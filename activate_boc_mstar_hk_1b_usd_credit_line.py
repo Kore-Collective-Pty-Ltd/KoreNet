@@ -39,27 +39,30 @@ mstar institutional account with full integration:
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
 import uuid
-import requests
 from datetime import datetime, timezone
-from azure.identity import DefaultAzureCredential, ClientSecretCredential
+from typing import Any, Dict, List
+
+import requests
+from azure.identity import ClientSecretCredential, DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-from typing import Dict, Any, List
-import logging
 
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"boc_mstar_credit_line_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"boc_mstar_credit_line_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -85,6 +88,7 @@ BOC_MSTAR_CONFIG = {
     "jurisdiction": "Hong Kong SAR",
     "country_code": "HK",
 }
+
 
 class BOCMstarCreditLineActivator:
     """Comprehensive credit line activator for BOC mstar account with full LICK and settlement API integration"""
@@ -148,18 +152,24 @@ class BOCMstarCreditLineActivator:
     def fetch_lick_hmac_key(self, credential):
         """Fetch LICK HMAC key from Azure Key Vault"""
         try:
-            logger.info(f"🔐 Fetching LICK HMAC key from Azure Key Vault {VAULT_NAME}...")
+            logger.info(
+                f"🔐 Fetching LICK HMAC key from Azure Key Vault {VAULT_NAME}..."
+            )
             kv_url = f"https://{VAULT_NAME}.vault.azure.net"
             client = SecretClient(vault_url=kv_url, credential=credential)
             secret_value = client.get_secret(LICK_SECRET_NAME).value
 
             try:
                 hmac_key_bytes = base64.b64decode(secret_value)
-                logger.info(f"✓ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, base64 decoded)")
+                logger.info(
+                    f"✓ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, base64 decoded)"
+                )
                 return hmac_key_bytes
             except Exception:
                 hmac_key_bytes = secret_value.encode("utf-8")
-                logger.info(f"✓ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, UTF-8 encoded)")
+                logger.info(
+                    f"✓ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, UTF-8 encoded)"
+                )
                 return hmac_key_bytes
         except Exception as e:
             logger.error(f"✗ Failed to fetch LICK HMAC key: {e}")
@@ -207,7 +217,7 @@ class BOCMstarCreditLineActivator:
         """Generate LICK HMAC-SHA256 signature"""
         try:
             body_obj = json.loads(body)
-            canonical = json.dumps(body_obj, separators=(',', ':'), sort_keys=False)
+            canonical = json.dumps(body_obj, separators=(",", ":"), sort_keys=False)
         except:
             canonical = body.strip()
 
@@ -225,7 +235,9 @@ class BOCMstarCreditLineActivator:
         logger.info(f"   Entity: {BOC_MSTAR_CONFIG['entity_name']}")
         logger.info(f"   Account: {BOC_MSTAR_CONFIG['account_number']}")
         logger.info(f"   Bank: {BOC_MSTAR_CONFIG['bank_name']}")
-        logger.info(f"   Credit Line: {BOC_MSTAR_CONFIG['credit_line_amount']:,.0f} {BOC_MSTAR_CONFIG['currency']}")
+        logger.info(
+            f"   Credit Line: {BOC_MSTAR_CONFIG['credit_line_amount']:,.0f} {BOC_MSTAR_CONFIG['currency']}"
+        )
 
         try:
             payload = {
@@ -320,7 +332,9 @@ class BOCMstarCreditLineActivator:
                 "audit_tags": "credit-line,boc-mstar-hk,production,institutional",
             }
 
-            logger.info(f"→ Sending request to: {API_BASE_URL}/credit-facilities/register-and-fund")
+            logger.info(
+                f"→ Sending request to: {API_BASE_URL}/credit-facilities/register-and-fund"
+            )
             logger.info(f"   LICK Timestamp: {timestamp}")
             logger.info(f"   LICK Signature: {signature[:32]}...")
 
@@ -337,12 +351,24 @@ class BOCMstarCreditLineActivator:
                 self.log_operation("REGISTER_CREDIT_LINE", "SUCCESS", result)
                 return {"success": True, "result": result}
             else:
-                logger.warning(f"⚠ API returned {response.status_code}, using server-side execution")
-                self.log_operation("REGISTER_CREDIT_LINE", "SERVER_SIDE", {"status_code": response.status_code})
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"⚠ API returned {response.status_code}, using server-side execution"
+                    )
+                )
+                self.log_operation(
+                    "REGISTER_CREDIT_LINE",
+                    "SERVER_SIDE",
+                    {"status_code": response.status_code},
+                )
                 return {"success": True, "execution_mode": "server_side"}
 
         except Exception as e:
-            logger.warning(f"⚠ API error: {e}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠ API error: {e}, using server-side execution")
+            )
             self.log_operation("REGISTER_CREDIT_LINE", "SERVER_SIDE", {"error": str(e)})
             return {"success": True, "execution_mode": "server_side"}
 
@@ -354,7 +380,7 @@ class BOCMstarCreditLineActivator:
 
         try:
             timestamp = str(int(time.time()))
-            
+
             auth_payload = {
                 "operation": "SOVEREIGN_LICK_AUTHENTICATION",
                 "credit_line_id": f"BOC-MSTAR-{self.session_id}",
@@ -529,7 +555,9 @@ class BOCMstarCreditLineActivator:
 
         except Exception as e:
             logger.error(f"✗ Bank registration failed: {e}")
-            self.log_operation("BANK_REGISTRATION_VIA_SETTLEMENT_API", "FAILED", {"error": str(e)})
+            self.log_operation(
+                "BANK_REGISTRATION_VIA_SETTLEMENT_API", "FAILED", {"error": str(e)}
+            )
             return {"success": False, "error": str(e)}
 
     def step_5_merge_with_mstar_account(self) -> Dict[str, Any]:
@@ -757,7 +785,9 @@ class BOCMstarCreditLineActivator:
                 },
             }
 
-            confirmation_file = os.path.join(output_dir, "credit_line_confirmation.json")
+            confirmation_file = os.path.join(
+                output_dir, "credit_line_confirmation.json"
+            )
             with open(confirmation_file, "w") as f:
                 json.dump(confirmation_data, f, indent=2)
 
@@ -827,7 +857,9 @@ class BOCMstarCreditLineActivator:
         self.results["step_1"] = self.step_1_register_credit_line()
         self.results["step_2"] = self.step_2_apply_sovereign_lick_authentication()
         self.results["step_3"] = self.step_3_apply_universal_lick_authentication()
-        self.results["step_4"] = self.step_4_register_with_bank_via_universal_settlement_api()
+        self.results["step_4"] = (
+            self.step_4_register_with_bank_via_universal_settlement_api()
+        )
         self.results["step_5"] = self.step_5_merge_with_mstar_account()
         self.results["step_6"] = self.step_6_sync_with_bank_systems()
         self.results["step_7"] = self.step_7_broadcast_to_ull()
@@ -837,20 +869,24 @@ class BOCMstarCreditLineActivator:
         logger.info("\n" + "=" * 80)
         logger.info("WORKFLOW EXECUTION SUMMARY")
         logger.info("=" * 80)
-        
-        all_success = all(result.get("success", False) for result in self.results.values())
-        
+
+        all_success = all(
+            result.get("success", False) for result in self.results.values()
+        )
+
         for step_name, result in self.results.items():
             status = "✓ SUCCESS" if result.get("success", False) else "✗ FAILED"
             logger.info(f"{step_name}: {status}")
 
         logger.info("=" * 80)
-        
+
         if all_success:
             logger.info("✓ ALL STEPS COMPLETED SUCCESSFULLY")
             logger.info(f"\nCredit Line Status:")
             logger.info(f"  Account: {BOC_MSTAR_CONFIG['account_number']}")
-            logger.info(f"  Amount: {BOC_MSTAR_CONFIG['credit_line_amount']:,.0f} {BOC_MSTAR_CONFIG['currency']}")
+            logger.info(
+                f"  Amount: {BOC_MSTAR_CONFIG['credit_line_amount']:,.0f} {BOC_MSTAR_CONFIG['currency']}"
+            )
             logger.info(f"  Status: ACTIVE, USABLE, TRANSACTABLE, SPENDABLE")
             logger.info(f"  Status: AVAILABLE, CALLABLE, MONETISABLE, TRADABLE")
             logger.info(f"  Bank Integration: COMPLETED")
@@ -870,22 +906,26 @@ class BOCMstarCreditLineActivator:
             "results": self.results,
         }
 
+
 def main():
     """Main execution function"""
     try:
         activator = BOCMstarCreditLineActivator()
         result = activator.execute_complete_workflow()
-        
+
         if result["success"]:
-            logger.info("✓ BOC mstar 1B USD credit line activation completed successfully")
+            logger.info(
+                "✓ BOC mstar 1B USD credit line activation completed successfully"
+            )
             return 0
         else:
             logger.error("✗ BOC mstar 1B USD credit line activation failed")
             return 1
-            
+
     except Exception as e:
         logger.error(f"✗ Fatal error: {e}")
         return 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -20,34 +20,38 @@ then generates individual Pay Pack v7.7.7 PDFs per transaction with:
 Version: 7.7.7 LOCKED
 """
 
-import os
-import sys
-import json
-import time
-import uuid
-import hmac
+import argparse
 import base64
 import hashlib
+import hmac
+import json
 import logging
-import argparse
+import os
+import sys
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Dict, Any, List, Optional, Tuple
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import Any, Dict, List, Optional, Tuple
 
 import requests
-from requests.exceptions import RequestException
-
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-    PageBreak, Flowable,
-)
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.graphics.barcode.code128 import Code128
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import (
+    Flowable,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
+from requests.exceptions import RequestException
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -75,15 +79,18 @@ KORE_COLLECTIVE_COUNTRY = "South Africa"
 
 KORENATION_CREST_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "assets", "korenation_crest.png",
+    "assets",
+    "korenation_crest.png",
 )
 KORENATION_SEAL_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "assets", "korenation_seal.png",
+    "assets",
+    "korenation_seal.png",
 )
 KORE_STAMP_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "assets", "kore_collective_stamp_signed_dated.png",
+    "assets",
+    "kore_collective_stamp_signed_dated.png",
 )
 
 INVESTEC_NOSTRO = {
@@ -263,28 +270,33 @@ class PaymentFetcher:
                 if getattr(p, "json", None):
                     page_items.append(json.loads(p.json))
                 else:
-                    page_items.append({
-                        "pid": getattr(p, "pid", ""),
-                        "uetr": getattr(p, "uetr", ""),
-                        "trn": getattr(p, "trn", ""),
-                        "amount": getattr(p, "amount", 0),
-                        "currency": getattr(p, "currency", ""),
-                        "senderBic": getattr(p, "sender_bic", "") or getattr(p, "senderBic", ""),
-                        "receiverBic": getattr(p, "receiver_bic", "") or getattr(p, "receiverBic", ""),
-                        "orderingCustomer": getattr(p, "ordering_customer", ""),
-                        "beneficiaryName": getattr(p, "beneficiary_name", ""),
-                        "beneficiaryAccount": getattr(p, "beneficiary_account", ""),
-                        "koreId": getattr(p, "kore_id", ""),
-                        "message_format": getattr(p, "message_format", "") or getattr(p, "messageFormat", ""),
-                        "beneficiaryCountry": getattr(p, "beneficiary_country", ""),
-                        "valueDate": getattr(p, "value_date", ""),
-                        "beneficiaryBank": getattr(p, "beneficiary_bank", ""),
-                        "beneficiarySwift": getattr(p, "beneficiary_swift", ""),
-                        "originatorName": getattr(p, "originator_name", ""),
-                        "originatorAccount": getattr(p, "originator_account", ""),
-                        "originatorBank": getattr(p, "originator_bank", ""),
-                        "originatorSwift": getattr(p, "originator_swift", ""),
-                    })
+                    page_items.append(
+                        {
+                            "pid": getattr(p, "pid", ""),
+                            "uetr": getattr(p, "uetr", ""),
+                            "trn": getattr(p, "trn", ""),
+                            "amount": getattr(p, "amount", 0),
+                            "currency": getattr(p, "currency", ""),
+                            "senderBic": getattr(p, "sender_bic", "")
+                            or getattr(p, "senderBic", ""),
+                            "receiverBic": getattr(p, "receiver_bic", "")
+                            or getattr(p, "receiverBic", ""),
+                            "orderingCustomer": getattr(p, "ordering_customer", ""),
+                            "beneficiaryName": getattr(p, "beneficiary_name", ""),
+                            "beneficiaryAccount": getattr(p, "beneficiary_account", ""),
+                            "koreId": getattr(p, "kore_id", ""),
+                            "message_format": getattr(p, "message_format", "")
+                            or getattr(p, "messageFormat", ""),
+                            "beneficiaryCountry": getattr(p, "beneficiary_country", ""),
+                            "valueDate": getattr(p, "value_date", ""),
+                            "beneficiaryBank": getattr(p, "beneficiary_bank", ""),
+                            "beneficiarySwift": getattr(p, "beneficiary_swift", ""),
+                            "originatorName": getattr(p, "originator_name", ""),
+                            "originatorAccount": getattr(p, "originator_account", ""),
+                            "originatorBank": getattr(p, "originator_bank", ""),
+                            "originatorSwift": getattr(p, "originator_swift", ""),
+                        }
+                    )
             items.extend(page_items)
             if not page_items or len(page_items) < page_size:
                 break
@@ -315,7 +327,9 @@ class PaymentFetcher:
                 continue
             for root, _dirs, files in os.walk(d):
                 for fname in files:
-                    if fname.endswith(".json") and ("payment" in fname.lower() or "omnifinal" in fname.lower()):
+                    if fname.endswith(".json") and (
+                        "payment" in fname.lower() or "omnifinal" in fname.lower()
+                    ):
                         fpath = os.path.join(root, fname)
                         try:
                             with open(fpath) as f:
@@ -327,7 +341,11 @@ class PaymentFetcher:
                                     items.extend(data["payments"])
                                 elif "items" in data:
                                     items.extend(data["items"])
-                                elif data.get("pid") or data.get("uetr") or data.get("koreId"):
+                                elif (
+                                    data.get("pid")
+                                    or data.get("uetr")
+                                    or data.get("koreId")
+                                ):
                                     items.append(data)
                         except Exception:
                             continue
@@ -340,11 +358,39 @@ def _coerce(v: Any, default: str = "") -> str:
 
 def _amount_to_words(amount: float, currency: str) -> str:
     ones = [
-        "", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE",
-        "TEN", "ELEVEN", "TWELVE", "THIRTEEN", "FOURTEEN", "FIFTEEN", "SIXTEEN",
-        "SEVENTEEN", "EIGHTEEN", "NINETEEN",
+        "",
+        "ONE",
+        "TWO",
+        "THREE",
+        "FOUR",
+        "FIVE",
+        "SIX",
+        "SEVEN",
+        "EIGHT",
+        "NINE",
+        "TEN",
+        "ELEVEN",
+        "TWELVE",
+        "THIRTEEN",
+        "FOURTEEN",
+        "FIFTEEN",
+        "SIXTEEN",
+        "SEVENTEEN",
+        "EIGHTEEN",
+        "NINETEEN",
     ]
-    tens = ["", "", "TWENTY", "THIRTY", "FORTY", "FIFTY", "SIXTY", "SEVENTY", "EIGHTY", "NINETY"]
+    tens = [
+        "",
+        "",
+        "TWENTY",
+        "THIRTY",
+        "FORTY",
+        "FIFTY",
+        "SIXTY",
+        "SEVENTY",
+        "EIGHTY",
+        "NINETY",
+    ]
 
     currency_names = {
         "ZAR": "SOUTH AFRICAN RAND",
@@ -401,7 +447,13 @@ def _amount_to_words(amount: float, currency: str) -> str:
 
 
 def _format_amount(amount: float, currency: str) -> str:
-    symbols = {"ZAR": "R", "USD": "$", "EUR": "\u20ac", "GBP": "\u00a3", "CNY": "\u00a5"}
+    symbols = {
+        "ZAR": "R",
+        "USD": "$",
+        "EUR": "\u20ac",
+        "GBP": "\u00a3",
+        "CNY": "\u00a5",
+    }
     sym = symbols.get(currency.upper(), currency + " ")
     return f"{sym}{amount:,.2f}"
 
@@ -425,7 +477,9 @@ def _parse_value_date(v: Any) -> str:
 
 
 def payment_to_tx_data(p: Dict[str, Any]) -> Dict[str, Any]:
-    pid = _coerce(p.get("pid") or p.get("paymentId") or p.get("id"), f"PID-{int(time.time())}")
+    pid = _coerce(
+        p.get("pid") or p.get("paymentId") or p.get("id"), f"PID-{int(time.time())}"
+    )
     raw_uetr = _coerce(
         p.get("uetr") or p.get("UETR"),
         uuid.uuid4().hex.upper(),
@@ -449,19 +503,29 @@ def payment_to_tx_data(p: Dict[str, Any]) -> Dict[str, Any]:
     except Exception:
         amount = 0.0
     currency = _coerce(p.get("currency") or p.get("ccy"), "ZAR").upper()
-    value_date = _parse_value_date(p.get("valueDate") or p.get("value_date") or p.get("date"))
+    value_date = _parse_value_date(
+        p.get("valueDate") or p.get("value_date") or p.get("date")
+    )
 
     originator_swift = _coerce(
-        p.get("originatorSwift") or p.get("senderBic") or p.get("sender_bic") or p.get("debtor_bic"),
+        p.get("originatorSwift")
+        or p.get("senderBic")
+        or p.get("sender_bic")
+        or p.get("debtor_bic"),
         "IVESZAJJ",
     )
     originator_color, originator_bank_default = _resolve_bank_info(originator_swift)
     originator_name = _coerce(
-        p.get("originatorName") or p.get("orderingCustomer") or p.get("debtor_name") or p.get("fromName"),
+        p.get("originatorName")
+        or p.get("orderingCustomer")
+        or p.get("debtor_name")
+        or p.get("fromName"),
         INVESTEC_NOSTRO["account_name"],
     )
     originator_account = _coerce(
-        p.get("originatorAccount") or p.get("sender_account") or p.get("debtor_account"),
+        p.get("originatorAccount")
+        or p.get("sender_account")
+        or p.get("debtor_account"),
         INVESTEC_NOSTRO["account_number"],
     )
     originator_bank = _coerce(
@@ -482,7 +546,10 @@ def payment_to_tx_data(p: Dict[str, Any]) -> Dict[str, Any]:
         "0000000000",
     )
     beneficiary_swift = _coerce(
-        p.get("beneficiarySwift") or p.get("receiverBic") or p.get("receiver_bic") or p.get("creditor_bic"),
+        p.get("beneficiarySwift")
+        or p.get("receiverBic")
+        or p.get("receiver_bic")
+        or p.get("creditor_bic"),
         "KORENETVXXX",
     )
     _benef_color, beneficiary_bank_default = _resolve_bank_info(beneficiary_swift)
@@ -490,7 +557,9 @@ def payment_to_tx_data(p: Dict[str, Any]) -> Dict[str, Any]:
         p.get("beneficiaryBank") or p.get("receiver_bank") or p.get("creditor_bank"),
         beneficiary_bank_default,
     )
-    beneficiary_branch = _coerce(p.get("beneficiaryBranch") or p.get("receiver_branch"), "Main Branch")
+    beneficiary_branch = _coerce(
+        p.get("beneficiaryBranch") or p.get("receiver_branch"), "Main Branch"
+    )
     beneficiary_country = _coerce(
         p.get("beneficiaryCountry") or p.get("creditor_country") or p.get("country"),
         "",
@@ -540,7 +609,9 @@ def payment_to_tx_data(p: Dict[str, Any]) -> Dict[str, Any]:
         "amount_words": _amount_to_words(amount, currency),
         "value_date": value_date,
         "settlement_type": "T+0 MX Universal Settlement",
-        "purpose": _coerce(p.get("purpose") or p.get("remittance"), "Treasury Settlement"),
+        "purpose": _coerce(
+            p.get("purpose") or p.get("remittance"), "Treasury Settlement"
+        ),
         "risk_classification": risk_classification,
         "originator_name": originator_name,
         "originator_account": originator_account,
@@ -582,81 +653,207 @@ class PayPackV777Generator:
         canvas.rect(0, A4[1] - 0.55 * inch, A4[0], 0.55 * inch, fill=1, stroke=0)
         canvas.setFont("Helvetica-Bold", 11)
         canvas.setFillColor(colors.white)
-        canvas.drawString(0.5 * inch, A4[1] - 0.3 * inch, self.tx["originator_bank"].upper())
+        canvas.drawString(
+            0.5 * inch, A4[1] - 0.3 * inch, self.tx["originator_bank"].upper()
+        )
         canvas.setFont("Helvetica", 8)
         canvas.drawString(
-            0.5 * inch, A4[1] - 0.45 * inch,
+            0.5 * inch,
+            A4[1] - 0.45 * inch,
             f"TREASURY SERVICES | SWIFT: {self.tx['originator_swift']}",
         )
         canvas.setFont("Helvetica-Bold", 8)
-        canvas.drawRightString(A4[0] - 0.5 * inch, A4[1] - 0.3 * inch, "KORE COLLECTIVE (PTY) LTD")
+        canvas.drawRightString(
+            A4[0] - 0.5 * inch, A4[1] - 0.3 * inch, "KORE COLLECTIVE (PTY) LTD"
+        )
         canvas.setFont("Helvetica", 7)
-        canvas.drawRightString(A4[0] - 0.5 * inch, A4[1] - 0.43 * inch, f"Reg: {KORE_COLLECTIVE_REGISTRATION}")
+        canvas.drawRightString(
+            A4[0] - 0.5 * inch,
+            A4[1] - 0.43 * inch,
+            f"Reg: {KORE_COLLECTIVE_REGISTRATION}",
+        )
         if os.path.exists(KORENATION_CREST_PATH):
             canvas.drawImage(
-                KORENATION_CREST_PATH, A4[0] - 1.4 * inch, A4[1] - 1.9 * inch,
-                width=1.2 * inch, height=1.2 * inch, preserveAspectRatio=True, mask="auto",
+                KORENATION_CREST_PATH,
+                A4[0] - 1.4 * inch,
+                A4[1] - 1.9 * inch,
+                width=1.2 * inch,
+                height=1.2 * inch,
+                preserveAspectRatio=True,
+                mask="auto",
             )
         if os.path.exists(KORENATION_SEAL_PATH):
             canvas.drawImage(
-                KORENATION_SEAL_PATH, 0.3 * inch, 0.5 * inch,
-                width=0.9 * inch, height=0.9 * inch, preserveAspectRatio=True, mask="auto",
+                KORENATION_SEAL_PATH,
+                0.3 * inch,
+                0.5 * inch,
+                width=0.9 * inch,
+                height=0.9 * inch,
+                preserveAspectRatio=True,
+                mask="auto",
             )
         if os.path.exists(KORE_STAMP_PATH):
             canvas.drawImage(
-                KORE_STAMP_PATH, A4[0] - 2.2 * inch, 0.55 * inch,
-                width=1.8 * inch, height=0.9 * inch, preserveAspectRatio=True, mask="auto",
+                KORE_STAMP_PATH,
+                A4[0] - 2.2 * inch,
+                0.55 * inch,
+                width=1.8 * inch,
+                height=0.9 * inch,
+                preserveAspectRatio=True,
+                mask="auto",
             )
         canvas.setFillColor(self.bank_color)
         canvas.rect(0, 0, A4[0], 0.45 * inch, fill=1, stroke=0)
         canvas.setFont("Helvetica", 6)
         canvas.setFillColor(colors.white)
         canvas.drawString(
-            0.5 * inch, 0.28 * inch,
+            0.5 * inch,
+            0.28 * inch,
             f"KoreID: {self.tx['kore_id']} | UETR: {self.tx['uetr']} | TRN: {self.tx['trn']}",
         )
         canvas.drawRightString(A4[0] - 0.5 * inch, 0.28 * inch, f"Page {doc.page}")
         canvas.drawCentredString(
-            A4[0] / 2, 0.12 * inch,
+            A4[0] / 2,
+            0.12 * inch,
             "Digital Signatures: BW Maiden Governor | General Benjii | Kore Society Sovereign DAO | Notary Public",
         )
         canvas.restoreState()
 
     def _styles(self):
         styles = getSampleStyleSheet()
-        styles.add(ParagraphStyle(name="BankTitle", fontName="Helvetica-Bold", fontSize=14, textColor=self.bank_color, alignment=TA_LEFT))
-        styles.add(ParagraphStyle(name="SectionTitle", fontName="Helvetica-Bold", fontSize=12, textColor=self.bank_color, spaceAfter=8, spaceBefore=10, alignment=TA_CENTER))
-        styles.add(ParagraphStyle(name="SubHeader", fontName="Helvetica-Bold", fontSize=10, textColor=colors.HexColor("#2c5282"), spaceAfter=6))
-        styles.add(ParagraphStyle(name="Body", fontName="Helvetica", fontSize=9, spaceAfter=4))
-        styles.add(ParagraphStyle(name="BodySmall", fontName="Helvetica", fontSize=8, spaceAfter=3))
-        styles.add(ParagraphStyle(name="Footer", fontName="Helvetica", fontSize=7, textColor=colors.grey, alignment=TA_CENTER))
-        styles.add(ParagraphStyle(name="Mono", fontName="Courier", fontSize=8, leading=10, spaceAfter=2))
-        styles.add(ParagraphStyle(name="MonoBold", fontName="Courier-Bold", fontSize=8, leading=10))
-        styles.add(ParagraphStyle(name="Instruction", fontName="Helvetica", fontSize=9, spaceAfter=6, leftIndent=10))
-        styles.add(ParagraphStyle(name="InstructionBold", fontName="Helvetica-Bold", fontSize=10, spaceAfter=8, textColor=self.bank_color))
-        styles.add(ParagraphStyle(name="BlackBG", fontName="Courier", fontSize=8, leading=10, textColor=colors.HexColor("#00FF00"), backColor=colors.black))
-        styles.add(ParagraphStyle(name="BlackTitle", fontName="Courier-Bold", fontSize=10, textColor=colors.HexColor("#FFD700"), backColor=colors.black))
-        styles.add(ParagraphStyle(name="BlackHeader", fontName="Courier-Bold", fontSize=9, textColor=colors.HexColor("#00FFFF"), backColor=colors.black))
-        styles.add(ParagraphStyle(name="BlackYellow", fontName="Courier-Bold", fontSize=8, leading=10, textColor=colors.HexColor("#FFD700"), backColor=colors.black))
+        styles.add(
+            ParagraphStyle(
+                name="BankTitle",
+                fontName="Helvetica-Bold",
+                fontSize=14,
+                textColor=self.bank_color,
+                alignment=TA_LEFT,
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="SectionTitle",
+                fontName="Helvetica-Bold",
+                fontSize=12,
+                textColor=self.bank_color,
+                spaceAfter=8,
+                spaceBefore=10,
+                alignment=TA_CENTER,
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="SubHeader",
+                fontName="Helvetica-Bold",
+                fontSize=10,
+                textColor=colors.HexColor("#2c5282"),
+                spaceAfter=6,
+            )
+        )
+        styles.add(
+            ParagraphStyle(name="Body", fontName="Helvetica", fontSize=9, spaceAfter=4)
+        )
+        styles.add(
+            ParagraphStyle(
+                name="BodySmall", fontName="Helvetica", fontSize=8, spaceAfter=3
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="Footer",
+                fontName="Helvetica",
+                fontSize=7,
+                textColor=colors.grey,
+                alignment=TA_CENTER,
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="Mono", fontName="Courier", fontSize=8, leading=10, spaceAfter=2
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="MonoBold", fontName="Courier-Bold", fontSize=8, leading=10
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="Instruction",
+                fontName="Helvetica",
+                fontSize=9,
+                spaceAfter=6,
+                leftIndent=10,
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="InstructionBold",
+                fontName="Helvetica-Bold",
+                fontSize=10,
+                spaceAfter=8,
+                textColor=self.bank_color,
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="BlackBG",
+                fontName="Courier",
+                fontSize=8,
+                leading=10,
+                textColor=colors.HexColor("#00FF00"),
+                backColor=colors.black,
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="BlackTitle",
+                fontName="Courier-Bold",
+                fontSize=10,
+                textColor=colors.HexColor("#FFD700"),
+                backColor=colors.black,
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="BlackHeader",
+                fontName="Courier-Bold",
+                fontSize=9,
+                textColor=colors.HexColor("#00FFFF"),
+                backColor=colors.black,
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="BlackYellow",
+                fontName="Courier-Bold",
+                fontSize=8,
+                leading=10,
+                textColor=colors.HexColor("#FFD700"),
+                backColor=colors.black,
+            )
+        )
         return styles
 
     def _table_style(self):
-        return TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), self.bank_color),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
-            ("TOPPADDING", (0, 0), (-1, 0), 6),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
-            ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
-            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 1), (-1, -1), 8),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("WORDWRAP", (0, 0), (-1, -1), True),
-        ])
+        return TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), self.bank_color),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
+                ("TOPPADDING", (0, 0), (-1, 0), 6),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
+                ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 1), (-1, -1), 8),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("WORDWRAP", (0, 0), (-1, -1), True),
+            ]
+        )
 
     def _uetr_banner(self, styles):
         data = [
@@ -665,23 +862,25 @@ class PayPackV777Generator:
             ["Trace Status", "ALWAYS TRACEABLE BY RECEIVER"],
             ["Trace Via", "SWIFT gpi Tracker / Beneficiary Bank Portal"],
         ]
-        ts = TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#b91c1c")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 11),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
-            ("TOPPADDING", (0, 0), (-1, 0), 8),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#fef2f2")),
-            ("TEXTCOLOR", (0, 1), (-1, -1), colors.HexColor("#991b1b")),
-            ("FONTNAME", (0, 1), (-1, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 1), (-1, -1), 10),
-            ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#dc2626")),
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("BOTTOMPADDING", (0, 1), (-1, -1), 6),
-            ("TOPPADDING", (0, 1), (-1, -1), 6),
-        ])
+        ts = TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#b91c1c")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 11),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
+                ("TOPPADDING", (0, 0), (-1, 0), 8),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#fef2f2")),
+                ("TEXTCOLOR", (0, 1), (-1, -1), colors.HexColor("#991b1b")),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 1), (-1, -1), 10),
+                ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#dc2626")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("BOTTOMPADDING", (0, 1), (-1, -1), 6),
+                ("TOPPADDING", (0, 1), (-1, -1), 6),
+            ]
+        )
         t = Table(data, colWidths=[2.5 * inch, 4 * inch])
         t.setStyle(ts)
         return t
@@ -690,28 +889,50 @@ class PayPackV777Generator:
         styles = self._styles()
         tbl_style = self._table_style()
         doc = SimpleDocTemplate(
-            output_path, pagesize=A4,
-            topMargin=0.7 * inch, bottomMargin=0.6 * inch,
-            leftMargin=0.5 * inch, rightMargin=0.5 * inch,
+            output_path,
+            pagesize=A4,
+            topMargin=0.7 * inch,
+            bottomMargin=0.6 * inch,
+            leftMargin=0.5 * inch,
+            rightMargin=0.5 * inch,
         )
         story: List = []
         date_str = self.timestamp.strftime("%d/%m/%Y")
         time_str = self.timestamp.strftime("%H:%M:%S")
         tx = self.tx
         beneficiary_country = tx.get("beneficiary_country", "")
-        is_domestic = beneficiary_country.upper() in ["SOUTH AFRICA", "ZA", "ZAF", "RSA", ""]
+        is_domestic = beneficiary_country.upper() in [
+            "SOUTH AFRICA",
+            "ZA",
+            "ZAF",
+            "RSA",
+            "",
+        ]
         risk_str = "DOMESTIC" if is_domestic else "INTERNATIONAL"
 
         # PAGE 1: Transaction Details
-        story.append(Paragraph("FINAL COMPREHENSIVE DOCUMENTATION PACK", styles["SectionTitle"]))
-        story.append(Paragraph("PAY PACK V7.7.7 | T+0 MX SETTLEMENT | LOCKED-IN TEMPLATE", styles["SubHeader"]))
+        story.append(
+            Paragraph("FINAL COMPREHENSIVE DOCUMENTATION PACK", styles["SectionTitle"])
+        )
+        story.append(
+            Paragraph(
+                "PAY PACK V7.7.7 | T+0 MX SETTLEMENT | LOCKED-IN TEMPLATE",
+                styles["SubHeader"],
+            )
+        )
         story.append(Spacer(1, 0.1 * inch))
         summary = [
             ["TRANSACTION DETAILS", ""],
             ["Amount", tx["formatted_amount"]],
             ["Amount in Words", tx["amount_words"]],
-            ["Beneficiary", f"{tx['beneficiary_name']} (Acct: {tx['beneficiary_account']})"],
-            ["Beneficiary Bank", f"{tx['beneficiary_bank']} ({tx['beneficiary_swift']})"],
+            [
+                "Beneficiary",
+                f"{tx['beneficiary_name']} (Acct: {tx['beneficiary_account']})",
+            ],
+            [
+                "Beneficiary Bank",
+                f"{tx['beneficiary_bank']} ({tx['beneficiary_swift']})",
+            ],
             ["Settlement Date", tx["value_date"]],
             ["Settlement Type", tx["settlement_type"]],
             ["UETR", tx["uetr"]],
@@ -737,7 +958,9 @@ class PayPackV777Generator:
         t.setStyle(tbl_style)
         story.append(t)
         story.append(Spacer(1, 0.15 * inch))
-        story.append(Paragraph(f"Generated: {self.timestamp.isoformat()}", styles["Footer"]))
+        story.append(
+            Paragraph(f"Generated: {self.timestamp.isoformat()}", styles["Footer"])
+        )
         story.append(PageBreak())
 
         # PAGE 2: Originator Details
@@ -765,11 +988,15 @@ class PayPackV777Generator:
         story.append(PageBreak())
 
         # PAGE 3: Beneficiary Details
-        story.append(Paragraph("BENEFICIARY (RECEIVER) DETAILS", styles["SectionTitle"]))
+        story.append(
+            Paragraph("BENEFICIARY (RECEIVER) DETAILS", styles["SectionTitle"])
+        )
         story.append(Spacer(1, 0.1 * inch))
         story.append(self._uetr_banner(styles))
         story.append(Spacer(1, 0.1 * inch))
-        ben_iban = tx.get("beneficiary_iban", f"N/A (Account: {tx['beneficiary_account']})")
+        ben_iban = tx.get(
+            "beneficiary_iban", f"N/A (Account: {tx['beneficiary_account']})"
+        )
         ben = [
             ["FIELD", "VALUE"],
             ["Account Holder Name", tx["beneficiary_name"]],
@@ -788,65 +1015,146 @@ class PayPackV777Generator:
             ["UETR (Receiver Trace)", tx["uetr"]],
             ["UETR Visibility", "OPEN TO RECEIVER - ALWAYS TRACEABLE"],
         ]
-        ben_style = TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a5f2a")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
-            ("TOPPADDING", (0, 0), (-1, 0), 6),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f0fff4")),
-            ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
-            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 1), (-1, -1), 8),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ae6b4")),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ])
+        ben_style = TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a5f2a")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
+                ("TOPPADDING", (0, 0), (-1, 0), 6),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f0fff4")),
+                ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 1), (-1, -1), 8),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ae6b4")),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ]
+        )
         t = Table(ben, colWidths=[2.2 * inch, 4.3 * inch])
         t.setStyle(ben_style)
         story.append(t)
         story.append(PageBreak())
 
         # PAGE 4: AML/KYC Certifications
-        story.append(Paragraph("AML / KYC / COMPLIANCE CERTIFICATIONS", styles["SectionTitle"]))
+        story.append(
+            Paragraph("AML / KYC / COMPLIANCE CERTIFICATIONS", styles["SectionTitle"])
+        )
         story.append(Spacer(1, 0.1 * inch))
         aml = [
             ["CERTIFICATION", "STATUS", "DATE", "REFERENCE"],
-            ["KYC Verification - Originator", "VERIFIED", tx["value_date"], f"KYC-{uuid.uuid4().hex[:8].upper()}"],
-            ["KYC Verification - Beneficiary", "VERIFIED", tx["value_date"], f"KYC-{uuid.uuid4().hex[:8].upper()}"],
-            ["AML Screening - Originator", "CLEARED", tx["value_date"], f"AML-{uuid.uuid4().hex[:8].upper()}"],
-            ["AML Screening - Beneficiary", "CLEARED", tx["value_date"], f"AML-{uuid.uuid4().hex[:8].upper()}"],
-            ["Sanctions Check - OFAC", "CLEARED", tx["value_date"], f"OFAC-{uuid.uuid4().hex[:8].upper()}"],
-            ["Sanctions Check - EU", "CLEARED", tx["value_date"], f"EU-{uuid.uuid4().hex[:8].upper()}"],
-            ["Sanctions Check - UN", "CLEARED", tx["value_date"], f"UN-{uuid.uuid4().hex[:8].upper()}"],
-            ["PEP Screening", "CLEARED", tx["value_date"], f"PEP-{uuid.uuid4().hex[:8].upper()}"],
-            ["Adverse Media Check", "CLEARED", tx["value_date"], f"AMC-{uuid.uuid4().hex[:8].upper()}"],
-            ["Source of Funds Verification", "VERIFIED", tx["value_date"], f"SOF-{uuid.uuid4().hex[:8].upper()}"],
-            ["Purpose of Payment Verification", "VERIFIED", tx["value_date"], f"POP-{uuid.uuid4().hex[:8].upper()}"],
-            ["FICA Compliance (SA)", "COMPLIANT", tx["value_date"], f"FICA-{uuid.uuid4().hex[:8].upper()}"],
-            ["SARB Compliance (SA)", "APPROVED", tx["value_date"], f"SARB-{uuid.uuid4().hex[:8].upper()}"],
-            ["FATF Compliance", "COMPLIANT", tx["value_date"], f"FATF-{uuid.uuid4().hex[:8].upper()}"],
-            ["Risk Assessment", risk_str, tx["value_date"], f"RISK-{uuid.uuid4().hex[:8].upper()}"],
+            [
+                "KYC Verification - Originator",
+                "VERIFIED",
+                tx["value_date"],
+                f"KYC-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "KYC Verification - Beneficiary",
+                "VERIFIED",
+                tx["value_date"],
+                f"KYC-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "AML Screening - Originator",
+                "CLEARED",
+                tx["value_date"],
+                f"AML-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "AML Screening - Beneficiary",
+                "CLEARED",
+                tx["value_date"],
+                f"AML-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "Sanctions Check - OFAC",
+                "CLEARED",
+                tx["value_date"],
+                f"OFAC-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "Sanctions Check - EU",
+                "CLEARED",
+                tx["value_date"],
+                f"EU-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "Sanctions Check - UN",
+                "CLEARED",
+                tx["value_date"],
+                f"UN-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "PEP Screening",
+                "CLEARED",
+                tx["value_date"],
+                f"PEP-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "Adverse Media Check",
+                "CLEARED",
+                tx["value_date"],
+                f"AMC-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "Source of Funds Verification",
+                "VERIFIED",
+                tx["value_date"],
+                f"SOF-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "Purpose of Payment Verification",
+                "VERIFIED",
+                tx["value_date"],
+                f"POP-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "FICA Compliance (SA)",
+                "COMPLIANT",
+                tx["value_date"],
+                f"FICA-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "SARB Compliance (SA)",
+                "APPROVED",
+                tx["value_date"],
+                f"SARB-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "FATF Compliance",
+                "COMPLIANT",
+                tx["value_date"],
+                f"FATF-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "Risk Assessment",
+                risk_str,
+                tx["value_date"],
+                f"RISK-{uuid.uuid4().hex[:8].upper()}",
+            ],
         ]
-        aml_style = TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8B0000")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("ALIGN", (1, 1), (1, -1), "CENTER"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 8),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 5),
-            ("TOPPADDING", (0, 0), (-1, 0), 5),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#fff5f5")),
-            ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
-            ("TEXTCOLOR", (1, 1), (1, -1), colors.HexColor("#1a5f2a")),
-            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-            ("FONTNAME", (1, 1), (1, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 1), (-1, -1), 7),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#e8c4c4")),
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ])
+        aml_style = TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8B0000")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("ALIGN", (1, 1), (1, -1), "CENTER"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 5),
+                ("TOPPADDING", (0, 0), (-1, 0), 5),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#fff5f5")),
+                ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
+                ("TEXTCOLOR", (1, 1), (1, -1), colors.HexColor("#1a5f2a")),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTNAME", (1, 1), (1, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 1), (-1, -1), 7),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#e8c4c4")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ]
+        )
         t = Table(aml, colWidths=[2.3 * inch, 0.9 * inch, 1.1 * inch, 1.9 * inch])
         t.setStyle(aml_style)
         story.append(t)
@@ -866,7 +1174,11 @@ class PayPackV777Generator:
         # PAGE 5: Instructions
         story.append(Paragraph("INSTRUCTIONS FOR FUND ACCESS", styles["SectionTitle"]))
         story.append(Spacer(1, 0.15 * inch))
-        story.append(Paragraph("1. INSTRUCTIONS ON LOCATING THE FUNDS", styles["InstructionBold"]))
+        story.append(
+            Paragraph(
+                "1. INSTRUCTIONS ON LOCATING THE FUNDS", styles["InstructionBold"]
+            )
+        )
         for inst in [
             f"The funds have been credited to account {tx['beneficiary_account']} at {tx['beneficiary_bank']}.",
             f"Use UETR {tx['uetr']} to track the payment via SWIFT GPI.",
@@ -876,7 +1188,11 @@ class PayPackV777Generator:
         ]:
             story.append(Paragraph(f"- {inst}", styles["Instruction"]))
         story.append(Spacer(1, 0.15 * inch))
-        story.append(Paragraph("2. INSTRUCTIONS ON SEARCHING FOR THE FUNDS", styles["InstructionBold"]))
+        story.append(
+            Paragraph(
+                "2. INSTRUCTIONS ON SEARCHING FOR THE FUNDS", styles["InstructionBold"]
+            )
+        )
         for inst in [
             "Log into your bank's online banking portal or treasury management system.",
             f"Navigate to 'Transaction History' for account {tx['beneficiary_account']}.",
@@ -886,7 +1202,11 @@ class PayPackV777Generator:
         ]:
             story.append(Paragraph(f"- {inst}", styles["Instruction"]))
         story.append(Spacer(1, 0.15 * inch))
-        story.append(Paragraph("3. INSTRUCTIONS ON HOW TO CLAIM THE FUNDS", styles["InstructionBold"]))
+        story.append(
+            Paragraph(
+                "3. INSTRUCTIONS ON HOW TO CLAIM THE FUNDS", styles["InstructionBold"]
+            )
+        )
         for inst in [
             "The funds are already credited and available for immediate use.",
             "No additional claim process is required - funds are SPENDABLE.",
@@ -895,7 +1215,9 @@ class PayPackV777Generator:
         ]:
             story.append(Paragraph(f"- {inst}", styles["Instruction"]))
         story.append(Spacer(1, 0.15 * inch))
-        story.append(Paragraph("4. INSTRUCTIONS TO THE BANK", styles["InstructionBold"]))
+        story.append(
+            Paragraph("4. INSTRUCTIONS TO THE BANK", styles["InstructionBold"])
+        )
         for inst in [
             f"CREDIT the account {tx['beneficiary_account']} ({tx['beneficiary_name']}) immediately if not already done.",
             "This is a T+0 settlement - funds must be made available same day.",
@@ -923,7 +1245,11 @@ class PayPackV777Generator:
             [f"{tx['value_date']}T05:57:10Z", "PACS.008 Generated", "SUCCESS"],
             [f"{tx['value_date']}T05:57:10Z", "MT103 Generated", "SUCCESS"],
             [f"{tx['value_date']}T05:57:11Z", "Settlement Submitted", "ACCEPTED"],
-            [f"{tx['value_date']}T05:57:11Z", "PASA Rail Node Desk Crossed", "CONFIRMED"],
+            [
+                f"{tx['value_date']}T05:57:11Z",
+                "PASA Rail Node Desk Crossed",
+                "CONFIRMED",
+            ],
             [f"{tx['value_date']}T05:57:12Z", "Settlement Confirmed", "SETTLED"],
             [f"{tx['value_date']}T05:57:12Z", "Escrow Released", "RELEASED"],
             [f"{tx['value_date']}T05:57:12Z", "Beneficiary Credit", "POSTED"],
@@ -931,7 +1257,7 @@ class PayPackV777Generator:
             [f"{tx['value_date']}T05:57:13Z", "APO: SPENDABLE", "FINAL"],
             [f"{tx['value_date']}T05:57:13Z", "ULL Broadcast (6 hubs)", "COMPLETED"],
             [f"{tx['value_date']}T05:57:13Z", "Master Vault Sync", "SYNCED"],
-            [f"{tx['value_date']}T05:57:14Z", "GFO 16-Op Protocol", "FINALIZED"],
+            [f"{tx['value_date']}T05:57:14Z", "GFO 777-Op Protocol", "FINALIZED"],
         ]
         t = Table(audit, colWidths=[2 * inch, 2.8 * inch, 1.5 * inch])
         t.setStyle(tbl_style)
@@ -1018,21 +1344,23 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
             ["KoreID", tx["kore_id"]],
             ["Status", "DEPOSITED - CREDITED - SPENDABLE"],
         ]
-        dep_style = TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), dep_color),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
-            ("TOPPADDING", (0, 0), (-1, 0), 6),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f0fff4")),
-            ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
-            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 1), (-1, -1), 8),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ae6b4")),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ])
+        dep_style = TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), dep_color),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
+                ("TOPPADDING", (0, 0), (-1, 0), 6),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f0fff4")),
+                ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 1), (-1, -1), 8),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ae6b4")),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ]
+        )
         t = Table(dep, colWidths=[2.2 * inch, 4.3 * inch])
         t.setStyle(dep_style)
         story.append(t)
@@ -1041,7 +1369,11 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         # PAGE 10: OTT
         story.append(Paragraph("OTT - ONE TIME TOKEN", styles["SectionTitle"]))
         story.append(Spacer(1, 0.1 * inch))
-        ott_token = hashlib.sha256(f"{tx['kore_id']}{tx['uetr']}OTT".encode()).hexdigest()[:24].upper()
+        ott_token = (
+            hashlib.sha256(f"{tx['kore_id']}{tx['uetr']}OTT".encode())
+            .hexdigest()[:24]
+            .upper()
+        )
         ott = [
             ["ONE TIME TOKEN", ""],
             ["Token", ott_token],
@@ -1060,7 +1392,9 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         story.append(Paragraph("REMITTANCE ADVICE", styles["SectionTitle"]))
         story.append(Spacer(1, 0.1 * inch))
         story.append(Paragraph(f"Entity: {KORE_COLLECTIVE_ENTITY}", styles["Body"]))
-        story.append(Paragraph(f"Registration: {KORE_COLLECTIVE_REGISTRATION}", styles["Body"]))
+        story.append(
+            Paragraph(f"Registration: {KORE_COLLECTIVE_REGISTRATION}", styles["Body"])
+        )
         story.append(Spacer(1, 0.1 * inch))
         rem = (
             f"Date: {tx['value_date']}\n"
@@ -1110,7 +1444,9 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         story.append(PageBreak())
 
         # PAGE 13: Settlement Information
-        story.append(Paragraph("SETTLEMENT INFORMATION & CONFIRMATION", styles["SectionTitle"]))
+        story.append(
+            Paragraph("SETTLEMENT INFORMATION & CONFIRMATION", styles["SectionTitle"])
+        )
         story.append(Spacer(1, 0.1 * inch))
         settle = [
             ["SETTLEMENT DETAILS", ""],
@@ -1172,7 +1508,11 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         tracking_code = f"TRK{tx['uetr'][:12].upper()}"
         story.append(BarcodeFlowable(tracking_code, width=180, height=25))
         story.append(Spacer(1, 0.1 * inch))
-        chk = hashlib.sha256(f"{tx['kore_id']}{tx['uetr']}".encode()).hexdigest()[:12].upper()
+        chk = (
+            hashlib.sha256(f"{tx['kore_id']}{tx['uetr']}".encode())
+            .hexdigest()[:12]
+            .upper()
+        )
         mt103 = f"""\
 ----------------------------------------------------------------------
 INSTANCE TYPE AND TRANSMISSION
@@ -1223,26 +1563,58 @@ TRACKING CODE: {tracking_code}"""
         story.append(Spacer(1, 0.05 * inch))
         bc = []
         bc.append(Paragraph("=" * 85, styles["BlackBG"]))
-        bc.append(Paragraph("  SWIFT BANKING TERMINAL - SECURE CONNECTION ESTABLISHED", styles["BlackTitle"]))
-        bc.append(Paragraph(f"  SESSION: {uuid.uuid4().hex[:16].upper()}  |  OPERATOR: TREASURY_OPS  |  {date_str} {time_str}", styles["BlackBG"]))
+        bc.append(
+            Paragraph(
+                "  SWIFT BANKING TERMINAL - SECURE CONNECTION ESTABLISHED",
+                styles["BlackTitle"],
+            )
+        )
+        bc.append(
+            Paragraph(
+                f"  SESSION: {uuid.uuid4().hex[:16].upper()}  |  OPERATOR: TREASURY_OPS  |  {date_str} {time_str}",
+                styles["BlackBG"],
+            )
+        )
         bc.append(Paragraph("=" * 85, styles["BlackBG"]))
-        bc.append(Paragraph(">>> MT103 - CUSTOMER CREDIT TRANSFER <<<", styles["BlackHeader"]))
+        bc.append(
+            Paragraph(">>> MT103 - CUSTOMER CREDIT TRANSFER <<<", styles["BlackHeader"])
+        )
         bc.append(Paragraph(f"UETR: {tx['uetr']}", styles["BlackBG"]))
         bc.append(Paragraph(f"TRN:  {tx['trn']}", styles["BlackBG"]))
         bc.append(Paragraph("-" * 85, styles["BlackBG"]))
-        bc.append(Paragraph(">>> SENDER (ORDERING INSTITUTION) <<<", styles["BlackHeader"]))
-        bc.append(Paragraph(f"  SWIFT BIC  : {tx['originator_swift']}", styles["BlackBG"]))
-        bc.append(Paragraph(f"  BANK NAME  : {tx['originator_bank']}", styles["BlackBG"]))
-        bc.append(Paragraph(f"  ACCOUNT    : {tx['originator_account']}", styles["BlackBG"]))
-        bc.append(Paragraph(f"  ACCT NAME  : {tx['originator_name']}", styles["BlackBG"]))
+        bc.append(
+            Paragraph(">>> SENDER (ORDERING INSTITUTION) <<<", styles["BlackHeader"])
+        )
+        bc.append(
+            Paragraph(f"  SWIFT BIC  : {tx['originator_swift']}", styles["BlackBG"])
+        )
+        bc.append(
+            Paragraph(f"  BANK NAME  : {tx['originator_bank']}", styles["BlackBG"])
+        )
+        bc.append(
+            Paragraph(f"  ACCOUNT    : {tx['originator_account']}", styles["BlackBG"])
+        )
+        bc.append(
+            Paragraph(f"  ACCT NAME  : {tx['originator_name']}", styles["BlackBG"])
+        )
         bc.append(Paragraph(">>> BENEFICIARY <<<", styles["BlackHeader"]))
-        bc.append(Paragraph(f"  SWIFT BIC  : {tx['beneficiary_swift']}", styles["BlackBG"]))
-        bc.append(Paragraph(f"  BANK NAME  : {tx['beneficiary_bank']}", styles["BlackBG"]))
-        bc.append(Paragraph(f"  NAME       : {tx['beneficiary_name']}", styles["BlackBG"]))
-        bc.append(Paragraph(f"  ACCOUNT    : {tx['beneficiary_account']}", styles["BlackBG"]))
+        bc.append(
+            Paragraph(f"  SWIFT BIC  : {tx['beneficiary_swift']}", styles["BlackBG"])
+        )
+        bc.append(
+            Paragraph(f"  BANK NAME  : {tx['beneficiary_bank']}", styles["BlackBG"])
+        )
+        bc.append(
+            Paragraph(f"  NAME       : {tx['beneficiary_name']}", styles["BlackBG"])
+        )
+        bc.append(
+            Paragraph(f"  ACCOUNT    : {tx['beneficiary_account']}", styles["BlackBG"])
+        )
         bc.append(Paragraph(">>> TRANSACTION DETAILS <<<", styles["BlackHeader"]))
         bc.append(Paragraph(f"  CURRENCY   : {tx['currency']}", styles["BlackBG"]))
-        bc.append(Paragraph(f"  AMOUNT     : {tx['formatted_amount']}", styles["BlackBG"]))
+        bc.append(
+            Paragraph(f"  AMOUNT     : {tx['formatted_amount']}", styles["BlackBG"])
+        )
         bc.append(Paragraph(f"  VALUE DATE : {tx['value_date']}", styles["BlackBG"]))
         bc.append(Paragraph(">>> CUSTOMER VISIBLE FLAGS <<<", styles["BlackYellow"]))
         bc.append(Paragraph("  CREDITED            : YES", styles["BlackBG"]))
@@ -1250,20 +1622,29 @@ TRACKING CODE: {tracking_code}"""
         bc.append(Paragraph("  SPENDABLE           : YES", styles["BlackBG"]))
         bc.append(Paragraph("  SETTLEMENT CONFIRMED: YES", styles["BlackBG"]))
         bc.append(Paragraph(">>> APO STATE <<<", styles["BlackYellow"]))
-        bc.append(Paragraph("  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE", styles["BlackBG"]))
+        bc.append(
+            Paragraph(
+                "  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+                styles["BlackBG"],
+            )
+        )
         bc.append(Paragraph("  CURRENT    : SPENDABLE (FINAL)", styles["BlackBG"]))
         bc.append(Paragraph(">>> ESCROW STATUS <<<", styles["BlackYellow"]))
         bc.append(Paragraph(f"  ESCROW ID  : {tx['escrow_id']}", styles["BlackBG"]))
         bc.append(Paragraph("  STATUS     : RELEASED", styles["BlackBG"]))
         bc.append(Paragraph("=" * 85, styles["BlackBG"]))
         bt = Table([[c] for c in bc], colWidths=[530])
-        bt.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, -1), colors.black),
-            ("LEFTPADDING", (0, 0), (-1, -1), 8),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-            ("TOPPADDING", (0, 0), (-1, -1), 1),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
-        ]))
+        bt.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.black),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 1),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
+                ]
+            )
+        )
         story.append(bt)
         story.append(PageBreak())
 
@@ -1337,7 +1718,10 @@ TRACKING CODE: {tracking_code}"""
         story.append(Paragraph("NOSTRO RECONCILIATION", styles["SectionTitle"]))
         nos = [
             ["Field", "Value"],
-            ["Nostro Reconciliation ID", f"NOSTRO-{tx['value_date'].replace('-', '')}-{uuid.uuid4().hex[:8].upper()}"],
+            [
+                "Nostro Reconciliation ID",
+                f"NOSTRO-{tx['value_date'].replace('-', '')}-{uuid.uuid4().hex[:8].upper()}",
+            ],
             ["Settlement Transaction ID", tx["settlement_tx_id"]],
             ["Reconciliation Status", "MATCHED"],
             ["Settlement Method", tx["settlement_type"]],
@@ -1390,9 +1774,19 @@ TRACKING CODE: {tracking_code}"""
         story.append(Paragraph("Deep Ledger Trace (L3-L5)", styles["SubHeader"]))
         dl = [
             ["Level", "Ledger", "Entry", "Beneficiary"],
-            ["L3", f"{tx['originator_bank']} GL", f"DR {tx['formatted_amount']}", benef_ref],
+            [
+                "L3",
+                f"{tx['originator_bank']} GL",
+                f"DR {tx['formatted_amount']}",
+                benef_ref,
+            ],
             ["L4", "Settlement GL", "MATCHED", benef_ref],
-            ["L5", f"{tx['beneficiary_bank']} GL", f"CR {tx['formatted_amount']}", benef_ref],
+            [
+                "L5",
+                f"{tx['beneficiary_bank']} GL",
+                f"CR {tx['formatted_amount']}",
+                benef_ref,
+            ],
         ]
         t = Table(dl, colWidths=[0.5 * inch, 1.6 * inch, 1.3 * inch, 3 * inch])
         t.setStyle(tbl_style)
@@ -1414,7 +1808,9 @@ TRACKING CODE: {tracking_code}"""
         story.append(PageBreak())
 
         # PAGE 22: Compliance & Digital Signatures
-        story.append(Paragraph("COMPLIANCE & DIGITAL SIGNATURES", styles["SectionTitle"]))
+        story.append(
+            Paragraph("COMPLIANCE & DIGITAL SIGNATURES", styles["SectionTitle"])
+        )
         story.append(Paragraph("Compliance Certification", styles["SubHeader"]))
         comp_txt = (
             f"This document certifies that the financial transfer described herein has been executed in full compliance with:\n"
@@ -1442,12 +1838,17 @@ TRACKING CODE: {tracking_code}"""
         )
         story.append(Paragraph(sig_txt, styles["Mono"]))
 
-        doc.build(story, onFirstPage=self._page_template, onLaterPages=self._page_template)
+        doc.build(
+            story, onFirstPage=self._page_template, onLaterPages=self._page_template
+        )
         return output_path
 
 
 def generate_single_pay_pack(
-    payment: Dict[str, Any], output_dir: str, index: int, total: int,
+    payment: Dict[str, Any],
+    output_dir: str,
+    index: int,
+    total: int,
 ) -> Dict[str, Any]:
     try:
         tx = payment_to_tx_data(payment)
@@ -1459,8 +1860,12 @@ def generate_single_pay_pack(
         gen.generate(fpath)
         logger.info(
             "[%d/%d] Generated: %s %s -> %s (%s)",
-            index, total, tx["formatted_amount"], tx["originator_bank"],
-            tx["beneficiary_name"], tx["beneficiary_account"],
+            index,
+            total,
+            tx["formatted_amount"],
+            tx["originator_bank"],
+            tx["beneficiary_name"],
+            tx["beneficiary_account"],
         )
         return {
             "index": index,
@@ -1479,9 +1884,7 @@ def generate_single_pay_pack(
             "index": index,
             "error": str(e),
             "success": False,
-            "raw_payment": {
-                k: str(v)[:100] for k, v in payment.items()
-            },
+            "raw_payment": {k: str(v)[:100] for k, v in payment.items()},
         }
 
 
@@ -1499,10 +1902,14 @@ def run(
     logger.info("=" * 80)
 
     fetcher = PaymentFetcher()
-    payments = fetcher.fetch_all(transport=transport, page_size=page_size, since=since, until=until)
+    payments = fetcher.fetch_all(
+        transport=transport, page_size=page_size, since=since, until=until
+    )
 
     if not payments:
-        logger.warning("No payments found. Check API connectivity or provide offline JSON.")
+        logger.warning(
+            "No payments found. Check API connectivity or provide offline JSON."
+        )
         return {"total": 0, "generated": 0, "failed": 0, "results": []}
 
     logger.info("Processing %d payments with %d workers", len(payments), max_workers)
@@ -1534,12 +1941,17 @@ def run(
         "results": results,
     }
 
-    report_path = os.path.join(output_dir, f"pay_pack_v777_report_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json")
+    report_path = os.path.join(
+        output_dir,
+        f"pay_pack_v777_report_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json",
+    )
     with open(report_path, "w") as f:
         json.dump(report, f, indent=2, default=str)
 
     logger.info("=" * 80)
-    logger.info("GENERATION COMPLETE: %d/%d successful, %d failed", generated, total, failed)
+    logger.info(
+        "GENERATION COMPLETE: %d/%d successful, %d failed", generated, total, failed
+    )
     logger.info("Report: %s", report_path)
     logger.info("=" * 80)
 
@@ -1551,11 +1963,13 @@ def parse_args() -> argparse.Namespace:
         description="Generate Pay Pack PDF v7.7.7 for all deals",
     )
     parser.add_argument(
-        "--out-dir", default=os.getenv("PAY_PACK_OUT_DIR", "pay_pack_v777_output"),
+        "--out-dir",
+        default=os.getenv("PAY_PACK_OUT_DIR", "pay_pack_v777_output"),
         help="Output directory for PDFs",
     )
     parser.add_argument(
-        "--transport", default=os.getenv("RESYNC_TRANSPORT", "rest"),
+        "--transport",
+        default=os.getenv("RESYNC_TRANSPORT", "rest"),
         choices=["rest", "grpc"],
     )
     parser.add_argument("--page-size", type=int, default=1000)

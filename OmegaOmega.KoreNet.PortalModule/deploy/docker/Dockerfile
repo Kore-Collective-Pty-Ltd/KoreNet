@@ -1,6 +1,6 @@
 # Build stage
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-LABEL version="77.7.7"
+LABEL version="7.7.7"
 WORKDIR /src
 
 # Copy KoreNet shared libraries first

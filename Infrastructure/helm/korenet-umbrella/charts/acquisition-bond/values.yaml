@@ -1,8 +1,8 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/acquisition-bond
+  repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 77.7.7
+  tag: 20260429-live1
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -74,7 +74,7 @@ resources:
     cpu: 500m
     memory: 1Gi
 autoscaling:
-  enabled: true
+  enabled: false
   minReplicas: 1
   maxReplicas: 10
   targetCPUUtilizationPercentage: 70
@@ -307,14 +307,7 @@ secrets:
     key: LLOYDS_API_KEY
   - name: KORECHAIN_API_KEY
     key: KORECHAIN_API_KEY
-livenessProbe:
-  httpGet:
-    path: /health
-    port: 8080
-  initialDelaySeconds: 30
-  periodSeconds: 15
-  timeoutSeconds: 5
-  failureThreshold: 3
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/ready
@@ -362,16 +355,16 @@ platformAccess:
   enabled: true
   platforms:
   - name: KoreChain.io
-    url: https://korechain.io
-    apiEndpoint: https://api.korechain.io
+    url: https://korenet.cloud
+    apiEndpoint: https://api.korenet.cloud
     features:
     - settlement
     - ledger_reconciliation
     - live_operations
     - fund_management
   - name: KoreConex
-    url: https://koreconex.com
-    apiEndpoint: https://api.koreconex.com
+    url: https://koreconex.korenet.cloud
+    apiEndpoint: https://api.koreconex.korenet.cloud
     features:
     - settlement
     - ledger_reconciliation

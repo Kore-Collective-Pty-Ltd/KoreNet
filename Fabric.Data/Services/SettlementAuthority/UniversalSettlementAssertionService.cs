@@ -49,7 +49,7 @@ namespace Fabric.Data.Services.SettlementAuthority
         public async Task<SettlementAssertionResult> GenerateSettlementAssertionAsync(SettlementAssertionRequest request, CancellationToken ct = default)
         {
             var operationId = $"USA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
-            _logger.LogInformation("USA_V77.7.7: Generating settlement assertion - EventId={EventId}, Amount={Amount}", request.EventId, request.Amount);
+            _logger.LogInformation("USA_V7.7.7: Generating settlement assertion - EventId={EventId}, Amount={Amount}", request.EventId, request.Amount);
 
             try
             {
@@ -77,7 +77,7 @@ namespace Fabric.Data.Services.SettlementAuthority
                     SlaThresholdMinutes = 60,
                     SlaBreached = false,
                     CreatedAt = DateTime.UtcNow,
-                    CreatedBy = "USA_V77.7.7"
+                    CreatedBy = "USA_V7.7.7"
                 };
 
                 var settlementCertificate = new
@@ -121,7 +121,7 @@ namespace Fabric.Data.Services.SettlementAuthority
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "USA_V77.7.7: Failed to generate settlement assertion");
+                _logger.LogError(ex, "USA_V7.7.7: Failed to generate settlement assertion");
                 throw;
             }
         }

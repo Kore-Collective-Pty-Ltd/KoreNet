@@ -2,23 +2,20 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "grandmaster.fullname" . }}
-  labels:
-    {{- include "grandmaster.labels" . | nindent 4 }}
+  labels: {{ include "grandmaster.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "grandmaster.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "grandmaster.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
       annotations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      labels:
-        {{- include "grandmaster.selectorLabels" . | nindent 8 }}
+      labels: {{ include "grandmaster.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -50,10 +47,6 @@ spec:
             {{- if .Values.volumeMounts }}
             {{- toYaml .Values.volumeMounts | nindent 12 }}
             {{- end }}
-          livenessProbe:
-            {{- toYaml .Values.livenessProbe | nindent 12 }}
-          readinessProbe:
-            {{- toYaml .Values.readinessProbe | nindent 12 }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           {{- if kindIs "slice" .Values.env }}
@@ -119,6 +112,31 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
+            - name: MicrosoftGraph__TenantId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: MicrosoftGraph__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: MicrosoftGraph__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
           {{- end }}
           envFrom:
             - configMapRef:

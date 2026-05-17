@@ -1,0 +1,18 @@
+section,key,value
+transaction_core,pid,TXN-ACH-30K-REG-20260417004755
+transaction_core,uetr,902a8028-da65-4c57-b514-524a2c4ff3d5
+transaction_core,trn,TRN20260417004758
+transaction_core,amount,"USD 30,000.00"
+transaction_core,beneficiary,Leslie Peck Vierheilig
+transaction_core,beneficiary_account,0213393650
+transaction_core,risk_classification,international
+vault_evidence,certificate_hash,CC-20260417-85425B
+vault_evidence,settlement_tx_id,KESF-20260417-D0B33322
+compliance,certificate,CC-20260417-85425B
+compliance,status,PASSED
+ledgers,sender_gl,debit applied
+ledgers,receiver_gl,credit applied
+confirmations,wire_confirmation,generated
+confirmations,remittance_id,KORE-ACH-04172655/FFFB-65BB
+assurance,release_id,REL-20260417004758
+assurance,verification_hash,3250d191ccf0e11f8dafb2a4e5c8a600e110a36a46014c9b587b7e35f8ce23fa

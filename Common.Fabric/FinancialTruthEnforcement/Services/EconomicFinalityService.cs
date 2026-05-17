@@ -1,5 +1,5 @@
 // EconomicFinalityService.cs
-// Version 777.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 2: Financial Truth Enforcement - Economic Finality Gates
 // Invariant: No money exists unless it is survivable, settled, posted, reconciled, and legally owned
 
@@ -21,7 +21,7 @@ public class EconomicFinalityService : IEconomicFinalityService
 {
     private readonly ILogger<EconomicFinalityService> _logger;
     private readonly IAuditTrail _auditTrail;
-    private const string VERSION = "777.7.7";
+    private const string VERSION = "7.7.7";
 
     private readonly Dictionary<string, EconomicFinalityGate> _gates = new();
     private readonly Dictionary<string, FinalityProof> _proofs = new();

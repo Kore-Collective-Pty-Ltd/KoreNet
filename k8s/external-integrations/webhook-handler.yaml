@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
       - name: webhook-handler
-        image: korenet/webhook-handler:77.7.7
+        image: korenet/webhook-handler:7.7.7
         ports:
         - containerPort: 3000
         env:
@@ -98,13 +98,20 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
     nginx.ingress.kubernetes.io/rate-limit: "100"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   tls:
   - hosts:
-    - webhooks.korenet.io
+    - webhooks.korenet.cloud
     secretName: webhook-handler-tls
   rules:
-  - host: webhooks.korenet.io
+  - host: webhooks.korenet.cloud
     http:
       paths:
       - path: /

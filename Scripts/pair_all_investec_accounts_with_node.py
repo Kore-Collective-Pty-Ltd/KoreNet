@@ -11,14 +11,14 @@ import json
 import hmac
 import hashlib
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
     raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
-JWT_BEARER = os.getenv("KORENET_PROD_TOKEN", "")
+JWT_BEARER = os.getenv("KORENET_PROD_TOKEN")
 if not JWT_BEARER:
     raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
 
@@ -57,7 +57,7 @@ def create_vault_for_account(account_data):
         }
     }
     
-    timestamp = datetime.utcnow().isoformat() + "Z"
+    timestamp = datetime.now(timezone.utc).isoformat() + "Z"
     path = "/api/vault/create"
     body_json = json.dumps(vault_data, separators=(',', ':'))
     signature = generate_lick_signature("POST", path, body_json, timestamp)
@@ -117,7 +117,7 @@ def pair_account_with_vault(account_data, vault_id):
         "goldCertificatesEnabled": True
     }
     
-    timestamp = datetime.utcnow().isoformat() + "Z"
+    timestamp = datetime.now(timezone.utc).isoformat() + "Z"
     path = f"/api/vault/{vault_id}/pair-bank-account"
     body_json = json.dumps(pairing_data, separators=(',', ':'))
     signature = generate_lick_signature("POST", path, body_json, timestamp)
@@ -215,7 +215,7 @@ def main():
     print("="*80)
     print(f"API Endpoint: {API_BASE_URL}")
     print(f"Total Accounts: {len(accounts)}")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("="*80)
     
     pairing_results = []
@@ -263,7 +263,7 @@ def main():
             print(f"  • {result['entity']}")
             print(f"    Error: {result.get('error', 'Unknown error')}")
     
-    output_file = f"investec_pairing_results_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    output_file = f"investec_pairing_results_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(output_file, 'w') as f:
         json.dump(pairing_results, f, indent=2)
     

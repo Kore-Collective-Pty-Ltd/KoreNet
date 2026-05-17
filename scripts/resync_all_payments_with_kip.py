@@ -7,7 +7,7 @@ import hmac
 import base64
 import hashlib
 import argparse
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 from requests import Session
 from requests.exceptions import RequestException
@@ -295,7 +295,7 @@ def _parse_value_date(v: Any) -> datetime:
     try:
         return datetime.strptime(str(v), "%Y-%m-%d")
     except Exception:
-        return datetime.utcnow()
+        return datetime.now(timezone.utc)
 
 
 def _is_numeric_account(val: str) -> bool:
@@ -313,7 +313,7 @@ def _payment_to_ctx(p: Dict[str, Any]) -> PaymentContext:
         p.get("trn")
         or p.get("reference")
         or p.get("txRef")
-        or f"TRN{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+        or f"TRN{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
     )
     amount_raw = p.get("amount") or p.get("value") or 0
     try:
@@ -455,7 +455,7 @@ def resync_all(
             )
             continue
     index_path = os.path.join(
-        out_dir, f"resync_index_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        out_dir, f"resync_index_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     )
     try:
         with open(index_path, "w") as f:

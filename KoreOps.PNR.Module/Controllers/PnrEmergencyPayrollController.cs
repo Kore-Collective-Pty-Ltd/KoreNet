@@ -1,17 +1,17 @@
 using KoreOps.PNR.Module.Models;
+using KoreOps.PNR.Module.Security;
 using KoreOps.PNR.Module.Services;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
 namespace KoreOps.PNR.Module.Controllers;
 
 /// <summary>
-/// Emergency Payroll Release (PNR) ó fail-closed workflow: CRM ? approval ? MT199 ACK ? EFT/pacs.008.
+/// Emergency Payroll Release (PNR) ù fail-closed workflow: CRM ? approval ? MT199 ACK ? EFT/pacs.008.
 /// </summary>
 [ApiController]
 [Route("api/v1/pnr/emergency-payroll")]
-[Authorize]
+[PnrSentinelAuth]
 public class PnrEmergencyPayrollController : ControllerBase
 {
     private readonly IPnrEmergencyPayrollOrchestrator _orchestrator;
@@ -26,7 +26,6 @@ public class PnrEmergencyPayrollController : ControllerBase
     }
 
     [HttpPost("initiate")]
-    [Authorize(Policy = "SentinelAdmin")]
     public async Task<IActionResult> Initiate([FromBody] EmergencyPayrollInitiateRequest request, CancellationToken ct)
     {
         _logger.LogWarning("Emergency payroll initiate requested by {User}", User.Identity?.Name ?? "unknown");
@@ -35,7 +34,6 @@ public class PnrEmergencyPayrollController : ControllerBase
     }
 
     [HttpPost("{ticketId}/approve")]
-    [Authorize(Policy = "SentinelAdmin")]
     public async Task<IActionResult> Approve(string ticketId, [FromBody] EmergencyPayrollApproveRequest request, CancellationToken ct)
     {
         var result = await _orchestrator.RecordApprovalAsync(ticketId, request, ct);
@@ -43,7 +41,6 @@ public class PnrEmergencyPayrollController : ControllerBase
     }
 
     [HttpPost("{ticketId}/payslips/delivery")]
-    [Authorize(Policy = "SentinelAdmin")]
     public async Task<IActionResult> RecordPayslipDelivery(
         string ticketId,
         [FromBody] EmergencyPayrollPayslipDeliveryRequest request,
@@ -54,7 +51,6 @@ public class PnrEmergencyPayrollController : ControllerBase
     }
 
     [HttpPost("{ticketId}/mt199/send")]
-    [Authorize(Policy = "SentinelAdmin")]
     public async Task<IActionResult> SendMt199(string ticketId, CancellationToken ct)
     {
         var result = await _orchestrator.SendMt199Async(ticketId, ct);
@@ -62,7 +58,6 @@ public class PnrEmergencyPayrollController : ControllerBase
     }
 
     [HttpPost("{ticketId}/mt199/ack")]
-    [Authorize(Policy = "SentinelAdmin")]
     public async Task<IActionResult> RecordMt199Ack(
         string ticketId,
         [FromBody] EmergencyPayrollMt199AckRequest request,
@@ -73,7 +68,6 @@ public class PnrEmergencyPayrollController : ControllerBase
     }
 
     [HttpPost("{ticketId}/execute")]
-    [Authorize(Policy = "SentinelAdmin")]
     public async Task<IActionResult> Execute(string ticketId, CancellationToken ct)
     {
         _logger.LogWarning("Emergency payroll EXECUTE for {TicketId} by {User}", ticketId, User.Identity?.Name);
@@ -82,7 +76,6 @@ public class PnrEmergencyPayrollController : ControllerBase
     }
 
     [HttpPost("{ticketId}/verify")]
-    [Authorize(Policy = "SentinelAdmin")]
     public async Task<IActionResult> Verify(string ticketId, CancellationToken ct)
     {
         var result = await _orchestrator.VerifyAsync(ticketId, ct);
@@ -117,7 +110,7 @@ public class PnrEmergencyPayrollController : ControllerBase
         var release = _orchestrator.GetRelease(ticketId);
         if (release is null) return NotFound(new { error = "Ticket not found", ticketId });
         if (string.IsNullOrEmpty(release.Mt199Text))
-            return BadRequest(new { error = "MT199 not yet generated ó POST mt199/send first" });
+            return BadRequest(new { error = "MT199 not yet generated ù POST mt199/send first" });
         return Ok(new { release.Mt199Reference, release.Mt199Text, release.Mt199SentAtUtc });
     }
 }

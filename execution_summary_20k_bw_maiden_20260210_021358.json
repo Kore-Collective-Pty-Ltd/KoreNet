@@ -855,7 +855,7 @@
   },
   "funds_credited": true,
   "funds_spendable": true,
-  "pdf_path": "/home/ubuntu/repos/KoreNet/FNB_20K_ZAR_BW_Maiden_Pay_Pack_v77.7.7_20260210_021358.pdf",
+  "pdf_path": "/home/ubuntu/repos/KoreNet/FNB_20K_ZAR_BW_Maiden_Pay_Pack_v7.7.7_20260210_021358.pdf",
   "output_directory": "/home/ubuntu/repos/KoreNet",
   "timestamp": "2026-02-10T02:13:58.218407+00:00",
   "visibility_state": "SPENDABLE",

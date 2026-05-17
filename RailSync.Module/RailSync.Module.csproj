@@ -21,12 +21,14 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.3" />
+
+    <PackageReference Include="Npgsql" Version="10.0.0" />
     <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.2" />
+    <PackageReference Include="StackExchange.Redis" Version="2.8.16" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
+    <ProjectReference Include="../src/KoreNet.Messaging/KoreNet.Messaging.csproj" />
   </ItemGroup>
 
 </Project>

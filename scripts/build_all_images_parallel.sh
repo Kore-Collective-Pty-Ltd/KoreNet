@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-VERSION="77.7.7"
+VERSION="7.7.7"
 REGISTRY="korenetsacr.azurecr.io"
 CONCURRENCY=10
 BUILD_LOG_DIR="/tmp/korenet_builds"

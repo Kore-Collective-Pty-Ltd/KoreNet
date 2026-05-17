@@ -507,7 +507,7 @@ kubectl create secret docker-registry acr-secret \
 ### ⚠️ KoreNet API Deployment
 
 **Deployment Method**: Simplified Kubernetes manifest (Deployment + Service + Ingress)  
-**Image**: `korenetsacr.azurecr.io/korenet/api:77.7.7`  
+**Image**: `korenetsacr.azurecr.io/korenet/api:7.7.7`  
 **Replicas**: 1  
 **Resources**: 256Mi memory request, 512Mi limit; 100m CPU request, 500m limit
 
@@ -539,7 +539,7 @@ Npgsql.NpgsqlException (0x80004005): Exception while connecting
 ### ⚠️ Fabric.Data Deployment
 
 **Deployment Method**: Simplified Kubernetes manifest (Deployment + Service + Ingress)  
-**Image**: `korenetsacr.azurecr.io/fabric-data:77.7.7`  
+**Image**: `korenetsacr.azurecr.io/fabric-data:7.7.7`  
 **Replicas**: 1  
 **Resources**: 256Mi memory request, 512Mi limit; 100m CPU request, 500m limit
 
@@ -593,7 +593,7 @@ curl -I http://fabric-data.default.svc.cluster.local:8080/health
 
 1. **ACR Integration Works**: Successfully configured image pull secrets and pulled images from `korenetsacr.azurecr.io`
 
-2. **Container Images Exist**: Both `korenet/api:77.7.7` and `fabric-data:77.7.7` images are available in ACR and can be pulled
+2. **Container Images Exist**: Both `korenet/api:7.7.7` and `fabric-data:7.7.7` images are available in ACR and can be pulled
 
 3. **Configuration Complexity**: Production KoreNet services require significant configuration:
    - Database connection strings (PostgreSQL)
@@ -650,7 +650,7 @@ The KoreNet staging environment has been successfully deployed and validated usi
 - ✅ Ingress routing validated (internal HTTP 200 OK)
 - ✅ ACR authentication configured (image pull secrets working)
 - ✅ KoreNet API and Fabric.Data deployed (pods running)
-- ✅ Container images validated (77.7.7 images exist in ACR)
+- ✅ Container images validated (7.7.7 images exist in ACR)
 
 **Outstanding Items**:
 - ⚠️ vCPU quota constraints (9 node pools not deployed)

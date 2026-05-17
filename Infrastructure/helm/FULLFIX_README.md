@@ -243,7 +243,7 @@ Log entries include:
 Example log output:
 
 ```
-2025-10-16 12:00:00 [INFO] KoreNet Full-Fix Script v77.7.7
+2025-10-16 12:00:00 [INFO] KoreNet Full-Fix Script v7.7.7
 2025-10-16 12:00:01 [SUCCESS] All dependencies available
 2025-10-16 12:00:02 [INFO] Authenticating with Azure...
 2025-10-16 12:00:05 [SUCCESS] Azure authentication complete
@@ -467,7 +467,7 @@ For issues or questions:
 
 ## Version History
 
-- **v77.7.7** (2025-10-16): Initial production release
+- **v7.7.7** (2025-10-16): Initial production release
   - Comprehensive validation suite
   - Auto-fix capabilities
   - Parallel execution support

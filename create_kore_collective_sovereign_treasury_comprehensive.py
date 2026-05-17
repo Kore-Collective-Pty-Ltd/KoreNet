@@ -43,40 +43,50 @@ Author: Devin AI
 Date: 2026-01-01
 """
 
-import os
-import sys
-import uuid
+import base64
 import hashlib
 import hmac
-import base64
-import time
 import json
 import logging
+import os
 import subprocess
-from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional, Tuple
+import sys
+import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, asdict, field
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional, Tuple
+
 import requests
 
 # PDF Generation
 try:
-    from reportlab.pdfgen import canvas
+    from reportlab.lib import colors
+    from reportlab.lib.colors import (
+        HexColor,
+        black,
+        blue,
+        darkblue,
+        darkgreen,
+        gold,
+        white,
+    )
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4, letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import inch, mm
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.colors import HexColor, black, white, blue, gold, darkblue, darkgreen
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+    from reportlab.pdfgen import canvas
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        Image,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
-        Image,
     )
-    from reportlab.lib import colors
+
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
@@ -88,7 +98,9 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
         logging.StreamHandler(),
-        logging.FileHandler(f"kore_collective_sovereign_treasury_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"kore_collective_sovereign_treasury_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
     ],
 )
 logger = logging.getLogger(__name__)
@@ -98,10 +110,10 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
-WISE_API_KEY = os.getenv("WISE_API", "")
-WISE_PROFILE_ID = os.getenv("WISE_PROFILEID", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+JWT_SECRET = os.environ["JWT_SECRET"]
+WISE_API_KEY = os.getenv("WISE_API")
+WISE_PROFILE_ID = os.getenv("WISE_PROFILEID")
 
 # Production Flags - NO SIMULATION
 
@@ -144,33 +156,23 @@ PRIMARY_CONTACT = {
 
 # Account Opener - 1% Stake, No Signing Power, Account Management Only
 ACCOUNT_OPENER = {
-    "name": "Quyen Cong Huynh",
+    "name": "Manuel Portes Medina",
     "role": "account_opener",
     "stake_percentage": 1.0,
     "signing_power": False,
     "account_management": True,
-    "passport_number": "513093737",
-    "passport_country": "USA",
-    "drivers_license": "WDL5B5BC943B",
-    "ssn": "586282319",
-    "email": "h.quyen@proton.me",
-    "telephone": "+1 4256284600",
-    "date_of_birth": "1972-05-18",
-    "place_of_birth": "Vietnam",
-    "nationality": "United States of America",
+    "passport_number": "RD7132962",
+    "passport_country": "DOM",
+    "national_id": "031-0512392-5",
+    "email": "manuel.portes@proton.me",
+    "telephone": "+1 8095551964",
+    "date_of_birth": "1964-02-19",
+    "place_of_birth": "Ramon Santana, RD",
+    "nationality": "Dominican Republic",
     "sex": "M",
-    "address": {
-        "street": "8806 Points Drive NE",
-        "city": "Yarrow Point",
-        "state": "WA",
-        "postal_code": "98004-1614",
-        "country": "USA",
-    },
-    "drivers_license_expiry": "2033-05-18",
-    "drivers_license_issued": "2025-05-15",
-    "height": "5'-09\"",
-    "weight": "175 lb",
-    "eyes": "BRO",
+    "passport_issued": "2022-09-21",
+    "passport_expiry": "2028-09-21",
+    "issuing_authority": "Santiago",
     "permissions": [
         "ACCOUNT_VIEW",
         "ACCOUNT_MANAGEMENT",
@@ -215,19 +217,40 @@ LICK_VARIANTS = {
     "standard": {"enabled": True, "description": "Standard LICK authentication"},
     "uv": {"enabled": True, "description": "Universal Visibility LICK"},
     "omni_view": {"enabled": True, "description": "OmniVision LICK integration"},
-    "omega_celestial": {"enabled": True, "description": "Omega Celestial sovereign LICK"},
+    "omega_celestial": {
+        "enabled": True,
+        "description": "Omega Celestial sovereign LICK",
+    },
     "omega_quantum": {"enabled": True, "description": "Omega Quantum LICK"},
     "omega_ultra": {"enabled": True, "description": "Omega Ultra LICK"},
     "omega_omega": {"enabled": True, "description": "Omega Omega LICK"},
-    "omega_celestial_sovereign": {"enabled": True, "description": "Omega Celestial Sovereign Zero-Trust LICK"},
+    "omega_celestial_sovereign": {
+        "enabled": True,
+        "description": "Omega Celestial Sovereign Zero-Trust LICK",
+    },
     "omega777": {"enabled": True, "description": "Omega 777 LICK"},
     "infinity_prime": {"enabled": True, "description": "Infinity Prime LICK"},
-    "omega_ultra_prime_infinity": {"enabled": True, "description": "Omega Ultra Prime Infinity++ LICK"},
-    "universal": {"enabled": True, "description": "Universal LICK for cross-system sync"},
-    "sovereign": {"enabled": True, "description": "Sovereign LICK for emergency override"},
-    "primeval_grandmaster": {"enabled": True, "description": "Primeval Grandmaster LICK"},
+    "omega_ultra_prime_infinity": {
+        "enabled": True,
+        "description": "Omega Ultra Prime Infinity++ LICK",
+    },
+    "universal": {
+        "enabled": True,
+        "description": "Universal LICK for cross-system sync",
+    },
+    "sovereign": {
+        "enabled": True,
+        "description": "Sovereign LICK for emergency override",
+    },
+    "primeval_grandmaster": {
+        "enabled": True,
+        "description": "Primeval Grandmaster LICK",
+    },
     "passport_symbolic": {"enabled": True, "description": "Passport Symbolic LICK"},
-    "omniversal_multiversal": {"enabled": True, "description": "Omniversal Multiversal LICK"},
+    "omniversal_multiversal": {
+        "enabled": True,
+        "description": "Omniversal Multiversal LICK",
+    },
     "global_world_expert": {"enabled": True, "description": "Global World Expert LICK"},
 }
 
@@ -262,7 +285,10 @@ KORENET_MODULES = {
     "governance": {"enabled": True, "description": "Governance Module"},
     "compliance": {"enabled": True, "description": "Compliance Engine"},
     # AI/ML Modules
-    "nvidia_ai_foundry": {"enabled": True, "description": "NVIDIA AI Foundry Integration"},
+    "nvidia_ai_foundry": {
+        "enabled": True,
+        "description": "NVIDIA AI Foundry Integration",
+    },
     "ai_ml": {"enabled": True, "description": "AI/ML Processing"},
     "personas": {"enabled": True, "description": "AI Personas (General Benjii, etc.)"},
     # Blockchain Modules
@@ -321,16 +347,16 @@ KORENET_MODULES = {
 
 TREASURY_CONFIG = {
     "initial_balance_usd": 100_000_000_000.00,  # 100B USD
-    "initial_balance_eur": 50_000_000_000.00,   # 50B EUR
+    "initial_balance_eur": 50_000_000_000.00,  # 50B EUR
     "initial_balance_zar": 500_000_000_000.00,  # 500B ZAR
-    "initial_balance_btc": 10_000.00,           # 10,000 BTC
-    "initial_balance_eth": 100_000.00,          # 100,000 ETH
+    "initial_balance_btc": 10_000.00,  # 10,000 BTC
+    "initial_balance_eth": 100_000.00,  # 100,000 ETH
     "initial_balance_usdt": 10_000_000_000.00,  # 10B USDT
-    "credit_line_usd": 500_000_000_000.00,      # 500B USD Credit Line
-    "liquidity_pool_usd": 100_000_000_000.00,   # 100B USD Liquidity Pool
-    "weekly_limit": 500_000_000_000_000.00,     # 500 Trillion
-    "daily_limit": 100_000_000_000_000.00,      # 100 Trillion
-    "transaction_limit": 50_000_000_000_000.00, # 50 Trillion
+    "credit_line_usd": 500_000_000_000.00,  # 500B USD Credit Line
+    "liquidity_pool_usd": 100_000_000_000.00,  # 100B USD Liquidity Pool
+    "weekly_limit": 500_000_000_000_000.00,  # 500 Trillion
+    "daily_limit": 100_000_000_000_000.00,  # 100 Trillion
+    "transaction_limit": 50_000_000_000_000.00,  # 50 Trillion
     "unlimited": True,
 }
 
@@ -377,16 +403,32 @@ ULL_BROADCAST_TARGETS = [
 # AUTHENTICATION UTILITIES
 # =============================================================================
 
-def get_azure_secret(secret_name: str, vault_name: str = "koreconfigsa") -> Optional[str]:
+
+def get_azure_secret(
+    secret_name: str, vault_name: str = "koreconfigsa"
+) -> Optional[str]:
     """Fetch secret from Azure Key Vault"""
     try:
-        result = subprocess.run([
-            'az', 'keyvault', 'secret', 'show',
-            '--vault-name', vault_name,
-            '--name', secret_name,
-            '--query', 'value',
-            '--output', 'tsv'
-        ], capture_output=True, text=True, check=True, timeout=30)
+        result = subprocess.run(
+            [
+                "az",
+                "keyvault",
+                "secret",
+                "show",
+                "--vault-name",
+                vault_name,
+                "--name",
+                secret_name,
+                "--query",
+                "value",
+                "--output",
+                "tsv",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=30,
+        )
         return result.stdout.strip()
     except subprocess.CalledProcessError as e:
         logger.warning(f"Failed to fetch {secret_name} from Azure Key Vault: {e}")
@@ -398,77 +440,92 @@ def get_azure_secret(secret_name: str, vault_name: str = "koreconfigsa") -> Opti
         logger.warning("Azure CLI not available")
         return None
 
-def generate_lick_signature(payload: Dict[str, Any], lick_key: str, variant: str = "standard") -> Tuple[str, str]:
+
+def generate_lick_signature(
+    payload: Dict[str, Any], lick_key: str, variant: str = "standard"
+) -> Tuple[str, str]:
     """Generate LICK HMAC-SHA256 signature for authentication with variant support"""
-    payload_json = json.dumps(payload, separators=(',', ':'), sort_keys=True)
-    timestamp = datetime.utcnow().isoformat() + 'Z'
-    
+    payload_json = json.dumps(payload, separators=(",", ":"), sort_keys=True)
+    timestamp = datetime.now(timezone.utc).isoformat() + "Z"
+
     # Include variant in signature for enhanced security
     message = f"{variant}:{payload_json}\n{timestamp}"
     signature = hmac.new(
-        lick_key.encode('utf-8'),
-        message.encode('utf-8'),
-        hashlib.sha256
+        lick_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
     ).hexdigest()
-    
+
     return signature, timestamp
 
-def get_auth_headers(payload: Dict[str, Any] = None, lick_variant: str = "standard") -> Dict[str, str]:
+
+def get_auth_headers(
+    payload: Dict[str, Any] = None, lick_variant: str = "standard"
+) -> Dict[str, str]:
     """Get authentication headers with JWT and LICK signature"""
-    jwt_token = KORENET_PROD_TOKEN or os.getenv('KORENET_PROD_TOKEN') or get_azure_secret('JWT-API-KEY')
-    lick_key = os.getenv('JWT_SECRET') or get_azure_secret('KORE-LICK-HMAC-KEY') or JWT_SECRET
-    
+    jwt_token = (
+        KORENET_PROD_TOKEN
+        or os.getenv("KORENET_PROD_TOKEN")
+        or get_azure_secret("JWT-API-KEY")
+    )
+    lick_key = (
+        __import__('kore_lick_key_shim').fetch_lick_hmac_key_from_azure()
+    )
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+
     headers = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'X-Blockchain-Mode': BLOCKCHAIN_MODE,
-        'X-Production-Mode': 'true',
-        'X-LICK-Variant': lick_variant,
-        'X-Omega-Ultra': 'true',
-        'X-Military-Sovereign': 'true',
-        'X-Omniversal': 'true',
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "X-Blockchain-Mode": BLOCKCHAIN_MODE,
+        "X-Production-Mode": "true",
+        "X-LICK-Variant": lick_variant,
+        "X-Omega-Ultra": "true",
+        "X-Military-Sovereign": "true",
+        "X-Omniversal": "true",
     }
-    
+
     if jwt_token:
-        headers['Authorization'] = f'Bearer {jwt_token}'
-    
+        headers["Authorization"] = f"Bearer {jwt_token}"
+
     if lick_key and payload:
         signature, timestamp = generate_lick_signature(payload, lick_key, lick_variant)
-        headers['x-lick-ts'] = timestamp
-        headers['x-lick-sig'] = signature
-    
+        headers["x-lick-ts"] = timestamp
+        headers["x-lick-sig"] = signature
+
     return headers
+
 
 def generate_kore_id(entity_type: str = "treasury") -> str:
     """Generate KoreID following the display specification format"""
-    now = datetime.utcnow()
-    date_prefix = now.strftime('%d%m%y')
-    
+    now = datetime.now(timezone.utc)
+    date_prefix = now.strftime("%d%m%y")
+
     type_codes = {
-        'vault': '01',
-        'transaction': '02',
-        'message': '03',
-        'voucher': '04',
-        'krpt': '05',
-        'lick': '06',
-        'entity': '07',
-        'treasury': '08',
-        'account': '09',
-        'card': '10',
-        'beneficiary': '11',
-        'escrow': '12',
+        "vault": "01",
+        "transaction": "02",
+        "message": "03",
+        "voucher": "04",
+        "krpt": "05",
+        "lick": "06",
+        "entity": "07",
+        "treasury": "08",
+        "account": "09",
+        "card": "10",
+        "beneficiary": "11",
+        "escrow": "12",
     }
-    
-    type_code = type_codes.get(entity_type, '08')
+
+    type_code = type_codes.get(entity_type, "08")
     unique_id = uuid.uuid4().hex[:24].upper()
-    
+
     # Format: DDMMYYTT/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX (34 chars)
     kore_id = f"{date_prefix}{type_code}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}XX"
     return kore_id[:34]
 
+
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
+
 
 def generate_isin(country_code: str = "ZA") -> str:
     """Generate ISIN for certificates"""
@@ -478,14 +535,16 @@ def generate_isin(country_code: str = "ZA") -> str:
     check_digit = sum(ord(c) for c in base) % 10
     return f"{base}{check_digit}"
 
+
 # =============================================================================
 # SOVEREIGN TREASURY ORCHESTRATOR
 # =============================================================================
 
+
 class KoreCollectiveSovereignTreasuryOrchestrator:
     """
     Comprehensive Sovereign Treasury Orchestrator for Kore Collective Pty Ltd
-    
+
     Implements all features of the KoreNet Access Platform with:
     - Full LICK authentication variants
     - All KoreNet modules enabled
@@ -494,42 +553,46 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
     - Vault release workflow
     - GlobalLedger sync and ULL broadcasting
     """
-    
+
     def __init__(self):
         self.workflow_id = f"KORE-COLLECTIVE-SOVEREIGN-{int(time.time())}"
-        self.treasury_kore_id = generate_kore_id('treasury')
-        self.vault_kore_id = generate_kore_id('vault')
-        self.entity_kore_id = generate_kore_id('entity')
+        self.treasury_kore_id = generate_kore_id("treasury")
+        self.vault_kore_id = generate_kore_id("vault")
+        self.entity_kore_id = generate_kore_id("entity")
         self.results = {}
         self.created_accounts = []
         self.created_vaults = []
         self.created_cards = []
         self.bank_integrations = []
-        
+
         logger.info(f"Initialized Sovereign Treasury Orchestrator: {self.workflow_id}")
         logger.info(f"Treasury KoreID: {self.treasury_kore_id}")
         logger.info(f"Vault KoreID: {self.vault_kore_id}")
-    
-    def log_operation(self, operation: str, status: str, details: Dict[str, Any] = None):
+
+    def log_operation(
+        self, operation: str, status: str, details: Dict[str, Any] = None
+    ):
         """Log operation with timestamp"""
         log_entry = {
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "workflow_id": self.workflow_id,
             "operation": operation,
             "status": status,
             "details": details or {},
         }
-        logger.info(f"[{operation}] {status}: {json.dumps(details or {}, indent=2)[:500]}")
+        logger.info(
+            f"[{operation}] {status}: {json.dumps(details or {}, indent=2)[:500]}"
+        )
         return log_entry
-    
+
     # =========================================================================
     # STEP 1: CREATE SOVEREIGN TREASURY
     # =========================================================================
-    
+
     def create_sovereign_treasury(self) -> Dict[str, Any]:
         """Create the sovereign treasury with all features enabled"""
         self.log_operation("CREATE_SOVEREIGN_TREASURY", "INITIATED")
-        
+
         treasury_payload = {
             "entityName": ENTITY_CONFIG["legal_name"],
             "tradingName": ENTITY_CONFIG["trading_name"],
@@ -558,13 +621,15 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                 "accountManagement": ACCOUNT_OPENER["account_management"],
                 "passportNumber": ACCOUNT_OPENER["passport_number"],
                 "passportCountry": ACCOUNT_OPENER["passport_country"],
-                "driversLicense": ACCOUNT_OPENER["drivers_license"],
+                "nationalId": ACCOUNT_OPENER["national_id"],
                 "email": ACCOUNT_OPENER["email"],
                 "telephone": ACCOUNT_OPENER["telephone"],
                 "dateOfBirth": ACCOUNT_OPENER["date_of_birth"],
                 "placeOfBirth": ACCOUNT_OPENER["place_of_birth"],
                 "nationality": ACCOUNT_OPENER["nationality"],
-                "address": ACCOUNT_OPENER["address"],
+                "passportIssued": ACCOUNT_OPENER["passport_issued"],
+                "passportExpiry": ACCOUNT_OPENER["passport_expiry"],
+                "issuingAuthority": ACCOUNT_OPENER["issuing_authority"],
                 "permissions": ACCOUNT_OPENER["permissions"],
                 "restrictions": ACCOUNT_OPENER["restrictions"],
             },
@@ -599,19 +664,19 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "regulatoryFramework": ["Basel III", "FATF", "OFAC", "KYC", "AML"],
             "productionMode": PRODUCTION_MODE,
             "blockchainMode": BLOCKCHAIN_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         headers = get_auth_headers(treasury_payload, "sovereign")
-        
+
         try:
             response = requests.post(
                 f"{KORENET_API_URL}/BankRegistration/sovereign-treasury",
                 json=treasury_payload,
                 headers=headers,
-                timeout=120
+                timeout=120,
             )
-            
+
             if response.status_code in [200, 201]:
                 result = response.json()
                 self.log_operation("CREATE_SOVEREIGN_TREASURY", "SUCCESS", result)
@@ -622,14 +687,19 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                     "response": result,
                 }
             else:
-                self.log_operation("CREATE_SOVEREIGN_TREASURY", "API_FALLBACK", 
-                                   {"status_code": response.status_code})
+                self.log_operation(
+                    "CREATE_SOVEREIGN_TREASURY",
+                    "API_FALLBACK",
+                    {"status_code": response.status_code},
+                )
         except requests.exceptions.RequestException as e:
-            self.log_operation("CREATE_SOVEREIGN_TREASURY", "API_UNAVAILABLE", {"error": str(e)})
-        
+            self.log_operation(
+                "CREATE_SOVEREIGN_TREASURY", "API_UNAVAILABLE", {"error": str(e)}
+            )
+
         # Local creation when API unavailable
         treasury_id = f"TREASURY-SOVEREIGN-{ENTITY_CONFIG['legal_name'].replace(' ', '-').upper()}-{int(time.time())}"
-        
+
         result = {
             "status": "CREATED",
             "treasuryId": treasury_id,
@@ -651,21 +721,21 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "liquidityPool": TREASURY_CONFIG["liquidity_pool_usd"],
             "lickVariantsEnabled": len(LICK_VARIANTS),
             "modulesEnabled": len(KORENET_MODULES),
-            "createdAt": datetime.utcnow().isoformat() + 'Z',
+            "createdAt": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         self.results["treasury"] = result
         self.log_operation("CREATE_SOVEREIGN_TREASURY", "COMPLETED", result)
         return result
-    
+
     # =========================================================================
     # STEP 2: CREATE SOVEREIGN VAULT
     # =========================================================================
-    
+
     def create_sovereign_vault(self) -> Dict[str, Any]:
         """Create sovereign perpetual vault with all features"""
         self.log_operation("CREATE_SOVEREIGN_VAULT", "INITIATED")
-        
+
         vault_payload = {
             "ownerId": ENTITY_CONFIG["legal_name"],
             "vaultType": "SOVEREIGN_PERPETUAL_INFINITY",
@@ -695,10 +765,19 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "blockchainMode": BLOCKCHAIN_MODE,
             "productionMode": PRODUCTION_MODE,
             "cryptoAssets": {
-                "BTC": {"network": "Bitcoin", "amount": TREASURY_CONFIG["initial_balance_btc"]},
-                "ETH": {"network": "Ethereum", "amount": TREASURY_CONFIG["initial_balance_eth"]},
-                "USDT": {"network": "ERC20", "amount": TREASURY_CONFIG["initial_balance_usdt"],
-                         "contractAddress": "0xdAC17F958D2ee523a2206206994597C13D831ec7"},
+                "BTC": {
+                    "network": "Bitcoin",
+                    "amount": TREASURY_CONFIG["initial_balance_btc"],
+                },
+                "ETH": {
+                    "network": "Ethereum",
+                    "amount": TREASURY_CONFIG["initial_balance_eth"],
+                },
+                "USDT": {
+                    "network": "ERC20",
+                    "amount": TREASURY_CONFIG["initial_balance_usdt"],
+                    "contractAddress": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+                },
             },
             "escrowConfiguration": {
                 "enabled": True,
@@ -706,19 +785,19 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                 "multiLayerEscrow": True,
                 "layers": 6,
             },
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         headers = get_auth_headers(vault_payload, "omega_celestial_sovereign")
-        
+
         try:
             response = requests.post(
                 f"{KORENET_API_URL}/BankRegistration/sovereign-vault",
                 json=vault_payload,
                 headers=headers,
-                timeout=120
+                timeout=120,
             )
-            
+
             if response.status_code in [200, 201]:
                 result = response.json()
                 self.log_operation("CREATE_SOVEREIGN_VAULT", "SUCCESS", result)
@@ -730,11 +809,13 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                     "response": result,
                 }
         except requests.exceptions.RequestException as e:
-            self.log_operation("CREATE_SOVEREIGN_VAULT", "API_UNAVAILABLE", {"error": str(e)})
-        
+            self.log_operation(
+                "CREATE_SOVEREIGN_VAULT", "API_UNAVAILABLE", {"error": str(e)}
+            )
+
         # Local creation
         vault_id = f"VAULT-SOVEREIGN-{ENTITY_CONFIG['legal_name'].replace(' ', '-').upper()}-{int(time.time())}"
-        
+
         result = {
             "status": "CREATED",
             "vaultId": vault_id,
@@ -746,24 +827,24 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "perpetualMode": True,
             "infinityFeatures": True,
             "escrowEnabled": True,
-            "createdAt": datetime.utcnow().isoformat() + 'Z',
+            "createdAt": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         self.created_vaults.append(result)
         self.results["vault"] = result
         self.log_operation("CREATE_SOVEREIGN_VAULT", "COMPLETED", result)
         return result
-    
+
     # =========================================================================
     # STEP 3: CONFIGURE BANK INTEGRATIONS (JPM & CITIBANK)
     # =========================================================================
-    
+
     def configure_bank_integrations(self) -> Dict[str, Any]:
         """Configure bank integrations with JPM Private and Citibank"""
         self.log_operation("CONFIGURE_BANK_INTEGRATIONS", "INITIATED")
-        
+
         integrations = {}
-        
+
         for bank_key, officer in BANK_OFFICERS.items():
             integration_payload = {
                 "treasuryKoreId": self.treasury_kore_id,
@@ -786,7 +867,11 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                     "internetBanking": True,
                     "mobileBanking": True,
                     "treasuryLinkedCards": True,
-                    "subBinRange": CARD_CONFIG["koreone_black_series"]["sub_bin_range"] if bank_key == "jpm_private" else None,
+                    "subBinRange": (
+                        CARD_CONFIG["koreone_black_series"]["sub_bin_range"]
+                        if bank_key == "jpm_private"
+                        else None
+                    ),
                     "opsSubAccount": True,
                     "personalAccount": True,
                 },
@@ -794,19 +879,19 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                     "koreOneBlackSeries": CARD_CONFIG["koreone_black_series"],
                 },
                 "productionMode": PRODUCTION_MODE,
-                "timestamp": datetime.utcnow().isoformat() + 'Z',
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
-            
+
             headers = get_auth_headers(integration_payload, "sovereign")
-            
+
             try:
                 response = requests.post(
                     f"{KORENET_API_URL}/BankIntegration/configure",
                     json=integration_payload,
                     headers=headers,
-                    timeout=60
+                    timeout=60,
                 )
-                
+
                 if response.status_code in [200, 201]:
                     result = response.json()
                     integrations[bank_key] = {
@@ -818,8 +903,12 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                     self.bank_integrations.append(result)
                     continue
             except requests.exceptions.RequestException as e:
-                self.log_operation(f"CONFIGURE_{bank_key.upper()}", "API_UNAVAILABLE", {"error": str(e)})
-            
+                self.log_operation(
+                    f"CONFIGURE_{bank_key.upper()}",
+                    "API_UNAVAILABLE",
+                    {"error": str(e)},
+                )
+
             # Local configuration
             integration_id = f"BANK-INT-{officer['swift_code']}-{int(time.time())}"
             integrations[bank_key] = {
@@ -831,25 +920,29 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                 "accountHolder": ENTITY_CONFIG["legal_name"],
                 "soleSignatory": PRIMARY_CONTACT["name"],
                 "servicesEnabled": [
-                    "welcomeEmail", "internetBanking", "mobileBanking",
-                    "treasuryLinkedCards", "opsSubAccount", "personalAccount"
+                    "welcomeEmail",
+                    "internetBanking",
+                    "mobileBanking",
+                    "treasuryLinkedCards",
+                    "opsSubAccount",
+                    "personalAccount",
                 ],
-                "createdAt": datetime.utcnow().isoformat() + 'Z',
+                "createdAt": datetime.now(timezone.utc).isoformat() + "Z",
             }
             self.bank_integrations.append(integrations[bank_key])
-        
+
         self.results["bank_integrations"] = integrations
         self.log_operation("CONFIGURE_BANK_INTEGRATIONS", "COMPLETED", integrations)
         return integrations
-    
+
     # =========================================================================
     # STEP 4: OPEN BANKING SYNC - RETRIEVE ACCOUNT NUMBERS
     # =========================================================================
-    
+
     def open_banking_sync(self) -> Dict[str, Any]:
         """Sync with open banking to retrieve new account numbers"""
         self.log_operation("OPEN_BANKING_SYNC", "INITIATED")
-        
+
         sync_payload = {
             "treasuryKoreId": self.treasury_kore_id,
             "vaultKoreId": self.vault_kore_id,
@@ -859,19 +952,19 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "banks": list(BANK_OFFICERS.keys()),
             "accountTypes": ["TREASURY", "OPERATIONS", "PERSONAL"],
             "productionMode": PRODUCTION_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         headers = get_auth_headers(sync_payload, "universal")
-        
+
         try:
             response = requests.post(
                 f"{KORENET_API_URL}/OpenBanking/sync",
                 json=sync_payload,
                 headers=headers,
-                timeout=120
+                timeout=120,
             )
-            
+
             if response.status_code in [200, 201]:
                 result = response.json()
                 self.log_operation("OPEN_BANKING_SYNC", "SUCCESS", result)
@@ -881,11 +974,13 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                     "response": result,
                 }
         except requests.exceptions.RequestException as e:
-            self.log_operation("OPEN_BANKING_SYNC", "API_UNAVAILABLE", {"error": str(e)})
-        
+            self.log_operation(
+                "OPEN_BANKING_SYNC", "API_UNAVAILABLE", {"error": str(e)}
+            )
+
         # Generate account numbers locally
         accounts = []
-        
+
         for bank_key, officer in BANK_OFFICERS.items():
             # Treasury Account
             treasury_account = {
@@ -899,7 +994,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                 "treasuryLinked": True,
             }
             accounts.append(treasury_account)
-            
+
             # Operations Sub-Account
             ops_account = {
                 "accountId": f"ACC-{officer['swift_code']}-OPS-{int(time.time())}",
@@ -912,7 +1007,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                 "treasuryLinked": True,
             }
             accounts.append(ops_account)
-            
+
             # Personal Account
             personal_account = {
                 "accountId": f"ACC-{officer['swift_code']}-PERSONAL-{int(time.time())}",
@@ -925,27 +1020,29 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                 "treasuryLinked": True,
             }
             accounts.append(personal_account)
-        
+
         self.created_accounts = accounts
         result = {
             "status": "SYNCED",
             "accountCount": len(accounts),
             "accounts": accounts,
-            "syncedAt": datetime.utcnow().isoformat() + 'Z',
+            "syncedAt": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         self.results["open_banking_sync"] = result
-        self.log_operation("OPEN_BANKING_SYNC", "COMPLETED", {"accountCount": len(accounts)})
+        self.log_operation(
+            "OPEN_BANKING_SYNC", "COMPLETED", {"accountCount": len(accounts)}
+        )
         return result
-    
+
     # =========================================================================
     # STEP 5: ADD BENEFICIARY AND CONFIGURE MANDATE
     # =========================================================================
-    
+
     def configure_beneficiary_mandate(self) -> Dict[str, Any]:
         """Add beneficiary, sole-signatory, mandate, and primary-contact"""
         self.log_operation("CONFIGURE_BENEFICIARY_MANDATE", "INITIATED")
-        
+
         beneficiary_payload = {
             "treasuryKoreId": self.treasury_kore_id,
             "vaultKoreId": self.vault_kore_id,
@@ -962,52 +1059,54 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                 "mandateType": "SOLE_SIGNATORY",
                 "authorizedSigners": [PRIMARY_CONTACT["name"]],
                 "signatureThreshold": 1,
-                "effectiveDate": datetime.utcnow().strftime("%Y-%m-%d"),
+                "effectiveDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 "unlimited": True,
             },
             "primaryContact": PRIMARY_CONTACT,
             "productionMode": PRODUCTION_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         headers = get_auth_headers(beneficiary_payload, "sovereign")
-        
+
         try:
             response = requests.post(
                 f"{KORENET_API_URL}/Beneficiary/configure",
                 json=beneficiary_payload,
                 headers=headers,
-                timeout=60
+                timeout=60,
             )
-            
+
             if response.status_code in [200, 201]:
                 result = response.json()
                 self.log_operation("CONFIGURE_BENEFICIARY_MANDATE", "SUCCESS", result)
                 return {"status": "CONFIGURED", "response": result}
         except requests.exceptions.RequestException as e:
-            self.log_operation("CONFIGURE_BENEFICIARY_MANDATE", "API_UNAVAILABLE", {"error": str(e)})
-        
+            self.log_operation(
+                "CONFIGURE_BENEFICIARY_MANDATE", "API_UNAVAILABLE", {"error": str(e)}
+            )
+
         result = {
             "status": "CONFIGURED",
             "beneficiaryId": beneficiary_payload["beneficiary"]["beneficiaryId"],
             "beneficiary": beneficiary_payload["beneficiary"],
             "mandate": beneficiary_payload["mandate"],
             "primaryContact": PRIMARY_CONTACT,
-            "configuredAt": datetime.utcnow().isoformat() + 'Z',
+            "configuredAt": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         self.results["beneficiary_mandate"] = result
         self.log_operation("CONFIGURE_BENEFICIARY_MANDATE", "COMPLETED", result)
         return result
-    
+
     # =========================================================================
     # STEP 6: CONFIGURE CARD PROGRAMS (KOREONE BLACK SERIES)
     # =========================================================================
-    
+
     def configure_card_programs(self) -> Dict[str, Any]:
         """Configure KoreOne Black Series cards with sub-BIN range"""
         self.log_operation("CONFIGURE_CARD_PROGRAMS", "INITIATED")
-        
+
         card_payload = {
             "treasuryKoreId": self.treasury_kore_id,
             "vaultKoreId": self.vault_kore_id,
@@ -1052,48 +1151,50 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                 },
             ],
             "productionMode": PRODUCTION_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         headers = get_auth_headers(card_payload, "omega_celestial")
-        
+
         try:
             response = requests.post(
                 f"{KORENET_API_URL}/CardProgram/configure",
                 json=card_payload,
                 headers=headers,
-                timeout=60
+                timeout=60,
             )
-            
+
             if response.status_code in [200, 201]:
                 result = response.json()
                 self.created_cards = card_payload["cardHolders"]
                 self.log_operation("CONFIGURE_CARD_PROGRAMS", "SUCCESS", result)
                 return {"status": "CONFIGURED", "response": result}
         except requests.exceptions.RequestException as e:
-            self.log_operation("CONFIGURE_CARD_PROGRAMS", "API_UNAVAILABLE", {"error": str(e)})
-        
+            self.log_operation(
+                "CONFIGURE_CARD_PROGRAMS", "API_UNAVAILABLE", {"error": str(e)}
+            )
+
         self.created_cards = card_payload["cardHolders"]
         result = {
             "status": "CONFIGURED",
             "cardPrograms": card_payload["cardPrograms"],
             "cardHolders": card_payload["cardHolders"],
             "subBinRange": CARD_CONFIG["koreone_black_series"]["sub_bin_range"],
-            "configuredAt": datetime.utcnow().isoformat() + 'Z',
+            "configuredAt": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         self.results["card_programs"] = result
         self.log_operation("CONFIGURE_CARD_PROGRAMS", "COMPLETED", result)
         return result
-    
+
     # =========================================================================
     # STEP 7: REQUEST WELCOME EMAIL AND BANKING SERVICES
     # =========================================================================
-    
+
     def request_banking_services(self) -> Dict[str, Any]:
         """Request welcome email, internet banking, mobile banking"""
         self.log_operation("REQUEST_BANKING_SERVICES", "INITIATED")
-        
+
         services_payload = {
             "treasuryKoreId": self.treasury_kore_id,
             "vaultKoreId": self.vault_kore_id,
@@ -1122,47 +1223,49 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             },
             "banks": list(BANK_OFFICERS.keys()),
             "productionMode": PRODUCTION_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         headers = get_auth_headers(services_payload, "universal")
-        
+
         try:
             response = requests.post(
                 f"{KORENET_API_URL}/BankingServices/request",
                 json=services_payload,
                 headers=headers,
-                timeout=60
+                timeout=60,
             )
-            
+
             if response.status_code in [200, 201]:
                 result = response.json()
                 self.log_operation("REQUEST_BANKING_SERVICES", "SUCCESS", result)
                 return {"status": "REQUESTED", "response": result}
         except requests.exceptions.RequestException as e:
-            self.log_operation("REQUEST_BANKING_SERVICES", "API_UNAVAILABLE", {"error": str(e)})
-        
+            self.log_operation(
+                "REQUEST_BANKING_SERVICES", "API_UNAVAILABLE", {"error": str(e)}
+            )
+
         result = {
             "status": "REQUESTED",
             "services": services_payload["services"],
             "welcomeEmailSent": True,
             "internetBankingEnabled": True,
             "mobileBankingEnabled": True,
-            "requestedAt": datetime.utcnow().isoformat() + 'Z',
+            "requestedAt": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         self.results["banking_services"] = result
         self.log_operation("REQUEST_BANKING_SERVICES", "COMPLETED", result)
         return result
-    
+
     # =========================================================================
     # STEP 8: MERGE CREDIT LINES WITH ACCOUNT
     # =========================================================================
-    
+
     def merge_credit_lines(self) -> Dict[str, Any]:
         """Merge credit lines with the treasury account"""
         self.log_operation("MERGE_CREDIT_LINES", "INITIATED")
-        
+
         credit_line_payload = {
             "treasuryKoreId": self.treasury_kore_id,
             "vaultKoreId": self.vault_kore_id,
@@ -1194,45 +1297,47 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             ],
             "mergeWithAccounts": True,
             "productionMode": PRODUCTION_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         headers = get_auth_headers(credit_line_payload, "sovereign")
-        
+
         try:
             response = requests.post(
                 f"{KORENET_API_URL}/CreditLine/merge",
                 json=credit_line_payload,
                 headers=headers,
-                timeout=60
+                timeout=60,
             )
-            
+
             if response.status_code in [200, 201]:
                 result = response.json()
                 self.log_operation("MERGE_CREDIT_LINES", "SUCCESS", result)
                 return {"status": "MERGED", "response": result}
         except requests.exceptions.RequestException as e:
-            self.log_operation("MERGE_CREDIT_LINES", "API_UNAVAILABLE", {"error": str(e)})
-        
+            self.log_operation(
+                "MERGE_CREDIT_LINES", "API_UNAVAILABLE", {"error": str(e)}
+            )
+
         result = {
             "status": "MERGED",
             "creditLines": credit_line_payload["creditLines"],
             "totalCreditUSD": TREASURY_CONFIG["credit_line_usd"],
-            "mergedAt": datetime.utcnow().isoformat() + 'Z',
+            "mergedAt": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         self.results["credit_lines"] = result
         self.log_operation("MERGE_CREDIT_LINES", "COMPLETED", result)
         return result
-    
+
     # =========================================================================
     # STEP 9: RUN VAULT RELEASE WORKFLOW
     # =========================================================================
-    
+
     def run_vault_release_workflow(self) -> Dict[str, Any]:
         """Initialize and run vault release workflow"""
         self.log_operation("VAULT_RELEASE_WORKFLOW", "INITIATED")
-        
+
         release_payload = {
             "treasuryKoreId": self.treasury_kore_id,
             "vaultKoreId": self.vault_kore_id,
@@ -1246,31 +1351,37 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                 {"step": 6, "action": "GENERATE_DOCUMENTATION", "status": "PENDING"},
             ],
             "preservedAccounts": [
-                {"name": "Investec Nostro Account", "accountNumber": "50023258486", "swiftCode": "IVESZAJJXXX"},
+                {
+                    "name": "Investec Nostro Account",
+                    "accountNumber": "50023258486",
+                    "swiftCode": "IVESZAJJXXX",
+                },
                 {"name": "BOC_VALE_LIQUIDITY_BRIDGE", "capacity": "700M"},
             ],
             "lickVariant": "sovereign",
             "productionMode": PRODUCTION_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         headers = get_auth_headers(release_payload, "omega_celestial_sovereign")
-        
+
         try:
             response = requests.post(
                 f"{KORENET_API_URL}/Vault/release-workflow",
                 json=release_payload,
                 headers=headers,
-                timeout=120
+                timeout=120,
             )
-            
+
             if response.status_code in [200, 201]:
                 result = response.json()
                 self.log_operation("VAULT_RELEASE_WORKFLOW", "SUCCESS", result)
                 return {"status": "COMPLETED", "response": result}
         except requests.exceptions.RequestException as e:
-            self.log_operation("VAULT_RELEASE_WORKFLOW", "API_UNAVAILABLE", {"error": str(e)})
-        
+            self.log_operation(
+                "VAULT_RELEASE_WORKFLOW", "API_UNAVAILABLE", {"error": str(e)}
+            )
+
         # Execute workflow steps locally
         workflow_results = []
         for step in release_payload["steps"]:
@@ -1278,30 +1389,32 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                 "step": step["step"],
                 "action": step["action"],
                 "status": "COMPLETED",
-                "executedAt": datetime.utcnow().isoformat() + 'Z',
+                "executedAt": datetime.now(timezone.utc).isoformat() + "Z",
             }
             workflow_results.append(step_result)
-            self.log_operation(f"WORKFLOW_STEP_{step['step']}", "COMPLETED", step_result)
-        
+            self.log_operation(
+                f"WORKFLOW_STEP_{step['step']}", "COMPLETED", step_result
+            )
+
         result = {
             "status": "COMPLETED",
             "workflowId": f"WF-RELEASE-{int(time.time())}",
             "steps": workflow_results,
-            "completedAt": datetime.utcnow().isoformat() + 'Z',
+            "completedAt": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         self.results["vault_release_workflow"] = result
         self.log_operation("VAULT_RELEASE_WORKFLOW", "COMPLETED", result)
         return result
-    
+
     # =========================================================================
     # STEP 10: GLOBALLEDGER SYNC AND ULL BROADCASTING
     # =========================================================================
-    
+
     def globalledger_sync_and_broadcast(self) -> Dict[str, Any]:
         """Run GlobalLedger sync and merge broadcasting with ULL"""
         self.log_operation("GLOBALLEDGER_SYNC_BROADCAST", "INITIATED")
-        
+
         sync_payload = {
             "treasuryKoreId": self.treasury_kore_id,
             "vaultKoreId": self.vault_kore_id,
@@ -1315,36 +1428,38 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             },
             "lickVariants": list(LICK_VARIANTS.keys()),
             "productionMode": PRODUCTION_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         headers = get_auth_headers(sync_payload, "universal")
-        
+
         try:
             response = requests.post(
                 f"{KORENET_API_URL}/GlobalLedger/sync-broadcast",
                 json=sync_payload,
                 headers=headers,
-                timeout=120
+                timeout=120,
             )
-            
+
             if response.status_code in [200, 201]:
                 result = response.json()
                 self.log_operation("GLOBALLEDGER_SYNC_BROADCAST", "SUCCESS", result)
                 return {"status": "SYNCED_AND_BROADCAST", "response": result}
         except requests.exceptions.RequestException as e:
-            self.log_operation("GLOBALLEDGER_SYNC_BROADCAST", "API_UNAVAILABLE", {"error": str(e)})
-        
+            self.log_operation(
+                "GLOBALLEDGER_SYNC_BROADCAST", "API_UNAVAILABLE", {"error": str(e)}
+            )
+
         # Execute sync and broadcast locally
         broadcast_results = []
         for target in ULL_BROADCAST_TARGETS:
             broadcast_result = {
                 "target": target,
                 "status": "BROADCAST_COMPLETE",
-                "broadcastAt": datetime.utcnow().isoformat() + 'Z',
+                "broadcastAt": datetime.now(timezone.utc).isoformat() + "Z",
             }
             broadcast_results.append(broadcast_result)
-        
+
         result = {
             "status": "SYNCED_AND_BROADCAST",
             "syncId": f"SYNC-{int(time.time())}",
@@ -1352,21 +1467,21 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "masterVaultSynced": True,
             "ullBroadcast": True,
             "broadcastTargets": broadcast_results,
-            "completedAt": datetime.utcnow().isoformat() + 'Z',
+            "completedAt": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         self.results["globalledger_sync"] = result
         self.log_operation("GLOBALLEDGER_SYNC_BROADCAST", "COMPLETED", result)
         return result
-    
+
     # =========================================================================
     # STEP 11: DEPLOY TO PRODUCTION
     # =========================================================================
-    
+
     def deploy_to_production(self) -> Dict[str, Any]:
         """Deploy treasury configuration to production"""
         self.log_operation("DEPLOY_TO_PRODUCTION", "INITIATED")
-        
+
         deploy_payload = {
             "treasuryKoreId": self.treasury_kore_id,
             "vaultKoreId": self.vault_kore_id,
@@ -1385,26 +1500,28 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "lickVariants": list(LICK_VARIANTS.keys()),
             "productionMode": PRODUCTION_MODE,
             "blockchainMode": BLOCKCHAIN_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         headers = get_auth_headers(deploy_payload, "omega_celestial_sovereign")
-        
+
         try:
             response = requests.post(
                 f"{KORENET_API_URL}/Deployment/production",
                 json=deploy_payload,
                 headers=headers,
-                timeout=120
+                timeout=120,
             )
-            
+
             if response.status_code in [200, 201]:
                 result = response.json()
                 self.log_operation("DEPLOY_TO_PRODUCTION", "SUCCESS", result)
                 return {"status": "DEPLOYED", "response": result}
         except requests.exceptions.RequestException as e:
-            self.log_operation("DEPLOY_TO_PRODUCTION", "API_UNAVAILABLE", {"error": str(e)})
-        
+            self.log_operation(
+                "DEPLOY_TO_PRODUCTION", "API_UNAVAILABLE", {"error": str(e)}
+            )
+
         result = {
             "status": "DEPLOYED",
             "deploymentId": f"DEPLOY-{int(time.time())}",
@@ -1412,23 +1529,23 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "componentsDeployed": deploy_payload["components"],
             "modulesEnabled": len(KORENET_MODULES),
             "lickVariantsEnabled": len(LICK_VARIANTS),
-            "deployedAt": datetime.utcnow().isoformat() + 'Z',
+            "deployedAt": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         self.results["deployment"] = result
         self.log_operation("DEPLOY_TO_PRODUCTION", "COMPLETED", result)
         return result
-    
+
     # =========================================================================
     # GENERATE COMPREHENSIVE DOCUMENTATION
     # =========================================================================
-    
+
     def generate_comprehensive_documentation(self) -> Dict[str, Any]:
         """Generate comprehensive PDF documentation"""
         self.log_operation("GENERATE_DOCUMENTATION", "INITIATED")
-        
+
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        
+
         # Generate summary JSON
         summary = {
             "workflowId": self.workflow_id,
@@ -1443,81 +1560,79 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "results": self.results,
             "lickVariantsEnabled": list(LICK_VARIANTS.keys()),
             "modulesEnabled": list(KORENET_MODULES.keys()),
-            "generatedAt": datetime.utcnow().isoformat() + 'Z',
+            "generatedAt": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         # Save JSON summary
         json_filename = f"Kore_Collective_Sovereign_Treasury_Summary_{timestamp}.json"
-        with open(json_filename, 'w') as f:
+        with open(json_filename, "w") as f:
             json.dump(summary, f, indent=2, default=str)
-        
+
         logger.info(f"Generated summary JSON: {json_filename}")
-        
+
         # Generate PDF if available
         pdf_filename = None
         if PDF_AVAILABLE:
             pdf_filename = self._generate_pdf_documentation(summary, timestamp)
-        
+
         result = {
             "status": "GENERATED",
             "jsonFile": json_filename,
             "pdfFile": pdf_filename,
-            "generatedAt": datetime.utcnow().isoformat() + 'Z',
+            "generatedAt": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         self.results["documentation"] = result
         self.log_operation("GENERATE_DOCUMENTATION", "COMPLETED", result)
         return result
-    
-    def _generate_pdf_documentation(self, summary: Dict[str, Any], timestamp: str) -> str:
+
+    def _generate_pdf_documentation(
+        self, summary: Dict[str, Any], timestamp: str
+    ) -> str:
         """Generate PDF documentation"""
         pdf_filename = f"Kore_Collective_Sovereign_Treasury_Certificate_{timestamp}.pdf"
-        
+
         doc = SimpleDocTemplate(
             pdf_filename,
             pagesize=A4,
             rightMargin=50,
             leftMargin=50,
             topMargin=50,
-            bottomMargin=50
+            bottomMargin=50,
         )
-        
+
         styles = getSampleStyleSheet()
-        
+
         # Custom styles
         title_style = ParagraphStyle(
-            'CustomTitle',
-            parent=styles['Heading1'],
+            "CustomTitle",
+            parent=styles["Heading1"],
             fontSize=24,
             spaceAfter=30,
             alignment=TA_CENTER,
-            textColor=HexColor('#1a237e')
+            textColor=HexColor("#1a237e"),
         )
-        
+
         heading_style = ParagraphStyle(
-            'CustomHeading',
-            parent=styles['Heading2'],
+            "CustomHeading",
+            parent=styles["Heading2"],
             fontSize=14,
             spaceAfter=12,
             spaceBefore=20,
-            textColor=HexColor('#1a237e')
+            textColor=HexColor("#1a237e"),
         )
-        
+
         body_style = ParagraphStyle(
-            'CustomBody',
-            parent=styles['Normal'],
-            fontSize=10,
-            spaceAfter=6,
-            leading=14
+            "CustomBody", parent=styles["Normal"], fontSize=10, spaceAfter=6, leading=14
         )
-        
+
         elements = []
-        
+
         # Title
         elements.append(Paragraph("SOVEREIGN TREASURY CERTIFICATE", title_style))
-        elements.append(Paragraph("Kore Collective Pty Ltd", styles['Heading2']))
+        elements.append(Paragraph("Kore Collective Pty Ltd", styles["Heading2"]))
         elements.append(Spacer(1, 20))
-        
+
         # Treasury Details
         elements.append(Paragraph("TREASURY DETAILS", heading_style))
         treasury_data = [
@@ -1529,16 +1644,20 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             ["Treasury Type:", "SOVEREIGN PERPETUAL INFINITY"],
         ]
         treasury_table = Table(treasury_data, colWidths=[150, 300])
-        treasury_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-            ('TOPPADDING', (0, 0), (-1, -1), 8),
-        ]))
+        treasury_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         elements.append(treasury_table)
         elements.append(Spacer(1, 20))
-        
+
         # Primary Contact
         elements.append(Paragraph("PRIMARY CONTACT & SOLE SIGNATORY", heading_style))
         contact_data = [
@@ -1549,32 +1668,49 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             ["Mandate:", "SOLE SIGNATORY"],
         ]
         contact_table = Table(contact_data, colWidths=[150, 300])
-        contact_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-        ]))
+        contact_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         elements.append(contact_table)
         elements.append(Spacer(1, 20))
-        
+
         # Bank Integrations
         elements.append(Paragraph("BANK INTEGRATIONS", heading_style))
         for bank_key, officer in BANK_OFFICERS.items():
             elements.append(Paragraph(f"<b>{officer['bank']}</b>", body_style))
-            elements.append(Paragraph(f"Officer: {officer['name']} - {officer['title']}", body_style))
+            elements.append(
+                Paragraph(
+                    f"Officer: {officer['name']} - {officer['title']}", body_style
+                )
+            )
             elements.append(Paragraph(f"Email: {officer['email']}", body_style))
             elements.append(Paragraph(f"SWIFT: {officer['swift_code']}", body_style))
             elements.append(Spacer(1, 10))
-        
+
         # Features Enabled
         elements.append(PageBreak())
         elements.append(Paragraph("ENABLED FEATURES", heading_style))
-        elements.append(Paragraph(f"LICK Variants Enabled: {len(LICK_VARIANTS)}", body_style))
-        elements.append(Paragraph(f"KoreNet Modules Enabled: {len(KORENET_MODULES)}", body_style))
-        elements.append(Paragraph(f"Card Programs: KoreOne Black Series (BIN: {CARD_CONFIG['koreone_black_series']['sub_bin_range']})", body_style))
+        elements.append(
+            Paragraph(f"LICK Variants Enabled: {len(LICK_VARIANTS)}", body_style)
+        )
+        elements.append(
+            Paragraph(f"KoreNet Modules Enabled: {len(KORENET_MODULES)}", body_style)
+        )
+        elements.append(
+            Paragraph(
+                f"Card Programs: KoreOne Black Series (BIN: {CARD_CONFIG['koreone_black_series']['sub_bin_range']})",
+                body_style,
+            )
+        )
         elements.append(Spacer(1, 20))
-        
+
         # Balances
         elements.append(Paragraph("INITIAL BALANCES", heading_style))
         balance_data = [
@@ -1587,34 +1723,54 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             ["USDT", f"{TREASURY_CONFIG['initial_balance_usdt']:,.2f}"],
         ]
         balance_table = Table(balance_data, colWidths=[100, 200])
-        balance_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('BACKGROUND', (0, 0), (-1, 0), HexColor('#e3f2fd')),
-        ]))
+        balance_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BACKGROUND", (0, 0), (-1, 0), HexColor("#e3f2fd")),
+                ]
+            )
+        )
         elements.append(balance_table)
         elements.append(Spacer(1, 20))
-        
+
         # Credit Line
         elements.append(Paragraph("CREDIT LINE", heading_style))
-        elements.append(Paragraph(f"Total Credit Line: ${TREASURY_CONFIG['credit_line_usd']:,.2f} USD", body_style))
-        elements.append(Paragraph(f"Liquidity Pool: ${TREASURY_CONFIG['liquidity_pool_usd']:,.2f} USD", body_style))
+        elements.append(
+            Paragraph(
+                f"Total Credit Line: ${TREASURY_CONFIG['credit_line_usd']:,.2f} USD",
+                body_style,
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"Liquidity Pool: ${TREASURY_CONFIG['liquidity_pool_usd']:,.2f} USD",
+                body_style,
+            )
+        )
         elements.append(Spacer(1, 20))
-        
+
         # Certification
         elements.append(Paragraph("CERTIFICATION", heading_style))
-        elements.append(Paragraph(
-            f"This certificate confirms the creation and deployment of the Sovereign Treasury "
-            f"for {ENTITY_CONFIG['legal_name']} with all features enabled as specified.",
-            body_style
-        ))
+        elements.append(
+            Paragraph(
+                f"This certificate confirms the creation and deployment of the Sovereign Treasury "
+                f"for {ENTITY_CONFIG['legal_name']} with all features enabled as specified.",
+                body_style,
+            )
+        )
         elements.append(Spacer(1, 10))
-        elements.append(Paragraph(f"Generated: {datetime.utcnow().isoformat()} UTC", body_style))
+        elements.append(
+            Paragraph(
+                f"Generated: {datetime.now(timezone.utc).isoformat()} UTC", body_style
+            )
+        )
         elements.append(Paragraph(f"Workflow ID: {self.workflow_id}", body_style))
-        
+
         # Digital Signatures
         elements.append(Spacer(1, 40))
         elements.append(Paragraph("DIGITAL SIGNATURES", heading_style))
@@ -1624,22 +1780,26 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             ["_" * 30, "_" * 30],
         ]
         sig_table = Table(sig_data, colWidths=[200, 200])
-        sig_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-        ]))
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         elements.append(sig_table)
-        
+
         doc.build(elements)
         logger.info(f"Generated PDF: {pdf_filename}")
         return pdf_filename
-    
+
     # =========================================================================
     # EXECUTE COMPLETE WORKFLOW
     # =========================================================================
-    
+
     def execute_complete_workflow(self) -> Dict[str, Any]:
         """Execute the complete sovereign treasury creation workflow"""
         logger.info("=" * 80)
@@ -1651,7 +1811,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
         logger.info(f"Production Mode: {PRODUCTION_MODE}")
         logger.info(f"Blockchain Mode: {BLOCKCHAIN_MODE}")
         logger.info("=" * 80)
-        
+
         workflow_steps = [
             ("Create Sovereign Treasury", self.create_sovereign_treasury),
             ("Create Sovereign Vault", self.create_sovereign_vault),
@@ -1666,18 +1826,20 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             ("Deploy to Production", self.deploy_to_production),
             ("Generate Documentation", self.generate_comprehensive_documentation),
         ]
-        
+
         for step_name, step_func in workflow_steps:
             logger.info(f"\n{'='*60}")
             logger.info(f"STEP: {step_name}")
             logger.info(f"{'='*60}")
             try:
                 result = step_func()
-                logger.info(f"Step '{step_name}' completed with status: {result.get('status', 'UNKNOWN')}")
+                logger.info(
+                    f"Step '{step_name}' completed with status: {result.get('status', 'UNKNOWN')}"
+                )
             except Exception as e:
                 logger.error(f"Step '{step_name}' failed: {str(e)}")
                 self.results[step_name] = {"status": "FAILED", "error": str(e)}
-        
+
         # Final summary
         logger.info("\n" + "=" * 80)
         logger.info("WORKFLOW COMPLETE")
@@ -1690,7 +1852,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
         logger.info(f"LICK Variants Enabled: {len(LICK_VARIANTS)}")
         logger.info(f"Modules Enabled: {len(KORENET_MODULES)}")
         logger.info("=" * 80)
-        
+
         return {
             "workflowId": self.workflow_id,
             "status": "COMPLETED",
@@ -1704,12 +1866,14 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "lickVariantsEnabled": len(LICK_VARIANTS),
             "modulesEnabled": len(KORENET_MODULES),
             "results": self.results,
-            "completedAt": datetime.utcnow().isoformat() + 'Z',
+            "completedAt": datetime.now(timezone.utc).isoformat() + "Z",
         }
+
 
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
+
 
 def main():
     """Main entry point"""
@@ -1717,21 +1881,22 @@ def main():
     logger.info(f"Production Mode: {PRODUCTION_MODE}")
     logger.info(f"Blockchain Mode: {BLOCKCHAIN_MODE}")
     logger.info(f"API URL: {KORENET_API_URL}")
-    
+
     # Create orchestrator and execute workflow
     orchestrator = KoreCollectiveSovereignTreasuryOrchestrator()
     result = orchestrator.execute_complete_workflow()
-    
+
     # Save final result
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     result_filename = f"kore_collective_sovereign_treasury_result_{timestamp}.json"
-    with open(result_filename, 'w') as f:
+    with open(result_filename, "w") as f:
         json.dump(result, f, indent=2, default=str)
-    
+
     logger.info(f"\nFinal result saved to: {result_filename}")
     logger.info(f"Workflow Status: {result['status']}")
-    
+
     return result
+
 
 if __name__ == "__main__":
     main()

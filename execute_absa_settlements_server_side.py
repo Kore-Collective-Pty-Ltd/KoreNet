@@ -4,10 +4,15 @@ Server-side ABSA settlement execution using kubectl exec to bypass API authentic
 Executes 3 ABSA payments (133M, 30M, 2.5M ZAR) directly from inside the KoreNet cluster.
 """
 
-import subprocess
+import hashlib
+import hmac
 import json
+import os
+import subprocess
 import time
-from datetime import datetime
+from datetime import datetime, timezone
+
+import requests
 
 
 def run_kubectl_command(command):
@@ -46,6 +51,47 @@ def execute_absa_transfer_server_side(pod_name, transfer_data):
     stdout, stderr, code = run_kubectl_command(curl_cmd)
 
     return stdout, stderr, code
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 def main():
@@ -107,19 +153,19 @@ def main():
         print("-" * 70)
 
         stdout, stderr, code = execute_absa_transfer_server_side(
-            pod_name, payment["data"]
+            pod_name, payment.get("data", None)
         )
 
         result = {
             "name": payment["name"],
-            "reference": payment["data"]["Reference"],
-            "amount": payment["data"]["Amount"],
-            "account": payment["data"]["AccountId"],
+            "reference": payment.get("data", None)["Reference"],
+            "amount": payment.get("data", None)["Amount"],
+            "account": payment.get("data", None)["AccountId"],
             "success": code == 0
             and ("HTTP_CODE:200" in stdout or "HTTP_CODE:201" in stdout),
             "response": stdout,
             "error": stderr,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         if result["success"]:
@@ -170,7 +216,7 @@ def main():
         json.dump(
             {
                 "execution_method": "server-side-kubectl-exec",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "pod_used": pod_name,
                 "total_transfers": len(payments),
                 "successful": len(successful),
@@ -183,8 +229,21 @@ def main():
         )
 
     print(f"\n📁 Results saved to: {output_file}")
-    print(f"🕒 Execution completed at: {datetime.utcnow().isoformat()} UTC")
+    print(f"🕒 Execution completed at: {datetime.now(timezone.utc).isoformat()} UTC")
     print("🔧 All transfers executed server-side via kubectl exec")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
 
 if __name__ == "__main__":

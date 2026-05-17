@@ -22,7 +22,7 @@ SERVICE = "fabric.vault.v1.VaultService"
 
 def get_korenet_prod_token():
     """Get KoreNet production token"""
-    return os.getenv("KORENET_PROD_TOKEN", "")
+    return os.getenv("KORENET_PROD_TOKEN")
 
 
 def generate_lick_signature(body, timestamp, hmac_key):

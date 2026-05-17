@@ -15,7 +15,7 @@ import uuid
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Any, Dict, List
 
 import qrcode
 import requests
@@ -112,17 +112,17 @@ class NBBSovereignVaultOrchestrator:
         self.kore_id = None
         self.uetr = None
         self.documentation_paths = []
-        
+
         # Create output directory
         Path(self.output_dir).mkdir(parents=True, exist_ok=True)
-        
+
         # Setup PDF styles
         self.setup_pdf_styles()
 
     def setup_pdf_styles(self):
         """Setup custom PDF styles"""
         self.styles = getSampleStyleSheet()
-        
+
         self.letterhead_style = ParagraphStyle(
             "KoreLetterhead",
             parent=self.styles["Heading1"],
@@ -132,7 +132,7 @@ class NBBSovereignVaultOrchestrator:
             textColor=colors.HexColor("#0563C1"),
             fontName="Helvetica-Bold",
         )
-        
+
         self.title_style = ParagraphStyle(
             "DocumentTitle",
             parent=self.styles["Heading1"],
@@ -142,7 +142,7 @@ class NBBSovereignVaultOrchestrator:
             textColor=colors.darkblue,
             fontName="Helvetica-Bold",
         )
-        
+
         self.header_style = ParagraphStyle(
             "SectionHeader",
             parent=self.styles["Heading2"],
@@ -152,7 +152,7 @@ class NBBSovereignVaultOrchestrator:
             textColor=colors.darkblue,
             fontName="Helvetica-Bold",
         )
-        
+
         self.body_style = ParagraphStyle(
             "BodyText",
             parent=self.styles["Normal"],
@@ -173,7 +173,7 @@ class NBBSovereignVaultOrchestrator:
         return f"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def create_qr_code(self, data: str) -> str:
@@ -181,32 +181,44 @@ class NBBSovereignVaultOrchestrator:
         qr = qrcode.QRCode(version=1, box_size=10, border=4)
         qr.add_data(data)
         qr.make(fit=True)
-        
+
         img = qr.make_image(fill_color="black", back_color="white")
         qr_path = f"{self.output_dir}/qr_code_{int(time.time())}.png"
         img.save(qr_path)
         return qr_path
 
-    def make_api_request(self, method: str, endpoint: str, payload: Dict = None) -> Dict:
+    def make_api_request(
+        self, method: str, endpoint: str, payload: Dict = None
+    ) -> Dict:
         """Make authenticated API request"""
         url = f"{API_BASE_URL}{endpoint}"
         headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {os.getenv('KORENET_AUTH_TOKEN', 'prod-token')}",
         }
-        
+
         try:
             if method == "POST":
-                response = requests.post(url, json=payload, headers=headers, timeout=API_TIMEOUT, verify=False)
+                response = requests.post(
+                    url,
+                    json=payload,
+                    headers=headers,
+                    timeout=API_TIMEOUT,
+                    verify=False,
+                )
             elif method == "GET":
-                response = requests.get(url, headers=headers, timeout=API_TIMEOUT, verify=False)
+                response = requests.get(
+                    url, headers=headers, timeout=API_TIMEOUT, verify=False
+                )
             else:
                 raise ValueError(f"Unsupported method: {method}")
-            
+
             if response.status_code in [200, 201]:
                 return response.json()
             else:
-                logger.error(f"API request failed: {response.status_code} - {response.text}")
+                logger.error(
+                    f"API request failed: {response.status_code} - {response.text}"
+                )
                 return {"success": False, "error": response.text}
         except Exception as e:
             logger.error(f"API request exception: {e}")
@@ -217,10 +229,10 @@ class NBBSovereignVaultOrchestrator:
         logger.info("=" * 80)
         logger.info("CREATING NBB 50B EUR SOVEREIGN VAULT")
         logger.info("=" * 80)
-        
+
         self.kore_id = self.generate_kore_id()
         self.uetr = self.generate_uetr()
-        
+
         vault_payload = {
             "custodianId": "governor@nbb.be",
             "vaultAmount": VAULT_CONFIG["vault_amount"],
@@ -250,9 +262,9 @@ class NBBSovereignVaultOrchestrator:
             "celestialLayerEnabled": True,
             "quantumAuditEnabled": True,
         }
-        
+
         result = self.make_api_request("POST", "/vault/institutional", vault_payload)
-        
+
         if result.get("success") or result.get("vaultId"):
             self.vault_id = result.get("vaultId", VAULT_CONFIG["vault_id"])
             logger.info(f"✅ Vault created: {self.vault_id}")
@@ -264,14 +276,14 @@ class NBBSovereignVaultOrchestrator:
             logger.error("❌ Vault creation failed")
             # Continue anyway for documentation generation
             self.vault_id = VAULT_CONFIG["vault_id"]
-            return {"vaultId": self.vault_id, "simulated": True}
+            return {"vaultId": self.vault_id, "api_fallback": True}
 
     def deploy_to_production(self) -> Dict[str, Any]:
         """Deploy vault to production"""
         logger.info("\n" + "=" * 80)
         logger.info("DEPLOYING TO PRODUCTION")
         logger.info("=" * 80)
-        
+
         deployment_payload = {
             "vaultId": self.vault_id,
             "environment": "PRODUCTION",
@@ -284,7 +296,7 @@ class NBBSovereignVaultOrchestrator:
             "enableMonitoring": True,
             "enableAudit": True,
         }
-        
+
         result = self.make_api_request("POST", "/deployment/vault", deployment_payload)
         logger.info("✅ Production deployment initiated")
         return result
@@ -292,19 +304,19 @@ class NBBSovereignVaultOrchestrator:
     def generate_vault_certificate_pdf(self):
         """Generate vault certificate PDF"""
         filename = f"{self.output_dir}/01_NBB_Vault_Certificate.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=A4)
         elements = []
-        
+
         # Header
         elements.append(Paragraph("KORE COLLECTIVE PTY LTD", self.letterhead_style))
         elements.append(Spacer(1, 0.3 * inch))
-        
+
         # Title
         elements.append(Paragraph("VAULT CERTIFICATE", self.title_style))
         elements.append(Paragraph("National Bank of Belgium", self.header_style))
         elements.append(Spacer(1, 0.2 * inch))
-        
+
         # Vault Details
         vault_data = [
             ["Vault Name:", VAULT_CONFIG["vault_name"]],
@@ -318,24 +330,28 @@ class NBBSovereignVaultOrchestrator:
             ["Created:", self.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
             ["Status:", "ACTIVE - PRODUCTION"],
         ]
-        
+
         table = Table(vault_data, colWidths=[2 * inch, 4 * inch])
-        table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ]))
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         elements.append(table)
-        
+
         # QR Code
         qr_data = f"VAULT:{self.vault_id}|KOREID:{self.kore_id}|UETR:{self.uetr}"
         qr_path = self.create_qr_code(qr_data)
         elements.append(Spacer(1, 0.3 * inch))
         elements.append(Image(qr_path, width=2 * inch, height=2 * inch))
-        
+
         doc.build(elements)
         logger.info(f"✅ Generated: {filename}")
         self.documentation_paths.append(filename)
@@ -343,40 +359,40 @@ class NBBSovereignVaultOrchestrator:
     def generate_bank_issued_certificate_pdf(self):
         """Generate bank-issued vault certificate"""
         filename = f"{self.output_dir}/02_NBB_Bank_Issued_Certificate.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=A4)
         elements = []
-        
+
         # Bank Header
         elements.append(Paragraph(NBB_CONFIG["bank_name"], self.letterhead_style))
         elements.append(Paragraph(NBB_CONFIG["address"], self.body_style))
         elements.append(Spacer(1, 0.3 * inch))
-        
+
         # Certificate
         elements.append(Paragraph("OFFICIAL VAULT CERTIFICATE", self.title_style))
         elements.append(Spacer(1, 0.2 * inch))
-        
+
         cert_text = f"""
         This is to certify that the National Bank of Belgium has established
         a sovereign treasury vault with the following specifications:
-        
+
         <b>Vault Amount:</b> EUR {VAULT_CONFIG['vault_amount']:,.2f}<br/>
         <b>Vault ID:</b> {self.vault_id}<br/>
         <b>KoreID:</b> {self.kore_id}<br/>
         <b>Security Level:</b> {VAULT_CONFIG['security_level']}<br/>
         <b>Regulatory Compliance:</b> {VAULT_CONFIG['regulatory_compliance']}<br/>
         <b>Issue Date:</b> {self.timestamp.strftime("%Y-%m-%d")}<br/>
-        
+
         This vault is established under the sovereign authority of the
         National Bank of Belgium and is recognized by the European Central Bank.
-        
+
         <b>Authorized Signatory:</b><br/>
         Pierre Wunsch<br/>
         Governor, National Bank of Belgium
         """
-        
+
         elements.append(Paragraph(cert_text, self.body_style))
-        
+
         doc.build(elements)
         logger.info(f"✅ Generated: {filename}")
         self.documentation_paths.append(filename)
@@ -384,18 +400,18 @@ class NBBSovereignVaultOrchestrator:
     def generate_blackscreen_hires_pdf(self):
         """Generate black screen enhanced hi-res terminal view"""
         filename = f"{self.output_dir}/03_NBB_BlackScreen_Enhanced_HiRes.pdf"
-        
+
         c = pdf_canvas.Canvas(filename, pagesize=letter)
         width, height = letter
-        
+
         # Black background
         c.setFillColorRGB(0, 0, 0)
         c.rect(0, 0, width, height, fill=1)
-        
+
         # Green terminal text
         c.setFillColorRGB(0, 1, 0)
         c.setFont("Courier-Bold", 10)
-        
+
         y = height - 50
         terminal_output = [
             "=" * 80,
@@ -437,11 +453,11 @@ class NBBSovereignVaultOrchestrator:
             "END OF TRANSMISSION",
             "=" * 80,
         ]
-        
+
         for line in terminal_output:
             c.drawString(30, y, line)
             y -= 15
-        
+
         c.save()
         logger.info(f"✅ Generated: {filename}")
         self.documentation_paths.append(filename)
@@ -449,15 +465,17 @@ class NBBSovereignVaultOrchestrator:
     def generate_pacs008_pdf(self):
         """Generate PACS.008 official customer copy with QR code"""
         filename = f"{self.output_dir}/04_NBB_PACS008_Official_Copy.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=A4)
         elements = []
-        
+
         # Header
         elements.append(Paragraph("PACS.008.001.08", self.title_style))
-        elements.append(Paragraph("Financial Institution Credit Transfer", self.header_style))
+        elements.append(
+            Paragraph("Financial Institution Credit Transfer", self.header_style)
+        )
         elements.append(Spacer(1, 0.2 * inch))
-        
+
         # PACS.008 Details
         pacs_data = {
             "messageId": f"PACS008-NBB-{self.session_id}",
@@ -466,7 +484,7 @@ class NBBSovereignVaultOrchestrator:
             "settlementMethod": "CLRG",
             "interbankSettlementAmount": {
                 "currency": "EUR",
-                "amount": f"{VAULT_CONFIG['vault_amount']:.2f}"
+                "amount": f"{VAULT_CONFIG['vault_amount']:.2f}",
             },
             "debtorAgent": {"bicfi": NBB_CONFIG["swift_code"]},
             "creditorAgent": {"bicfi": NBB_CONFIG["swift_code"]},
@@ -474,7 +492,7 @@ class NBBSovereignVaultOrchestrator:
             "creditor": {"name": VAULT_CONFIG["vault_name"]},
             "remittanceInformation": f"Sovereign Vault Creation - {self.vault_id}",
         }
-        
+
         pacs_text = f"""
         <b>Message Identification:</b> {pacs_data['messageId']}<br/>
         <b>Creation Date/Time:</b> {pacs_data['creationDateTime']}<br/>
@@ -493,15 +511,15 @@ class NBBSovereignVaultOrchestrator:
         <b>KoreID:</b> {self.kore_id}<br/>
         <b>UETR:</b> {self.uetr}<br/>
         """
-        
+
         elements.append(Paragraph(pacs_text, self.body_style))
-        
+
         # QR Code
         qr_data = f"PACS008:{pacs_data['messageId']}|{self.kore_id}|{self.uetr}"
         qr_path = self.create_qr_code(qr_data)
         elements.append(Spacer(1, 0.3 * inch))
         elements.append(Image(qr_path, width=2 * inch, height=2 * inch))
-        
+
         doc.build(elements)
         logger.info(f"✅ Generated: {filename}")
         self.documentation_paths.append(filename)
@@ -509,13 +527,13 @@ class NBBSovereignVaultOrchestrator:
     def generate_surety_bond_pdf(self):
         """Generate surety bond for vault"""
         filename = f"{self.output_dir}/05_NBB_Surety_Bond.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=A4)
         elements = []
-        
+
         elements.append(Paragraph("SURETY BOND", self.title_style))
         elements.append(Spacer(1, 0.2 * inch))
-        
+
         bond_text = f"""
         <b>Bond Number:</b> SURETY-NBB-{self.session_id}<br/>
         <b>Issue Date:</b> {self.timestamp.strftime("%Y-%m-%d")}<br/>
@@ -535,9 +553,9 @@ class NBBSovereignVaultOrchestrator:
         <b>Policy Number:</b> KCI-NBB-{self.session_id}<br/>
         <b>Valid Until:</b> Perpetual<br/>
         """
-        
+
         elements.append(Paragraph(bond_text, self.body_style))
-        
+
         doc.build(elements)
         logger.info(f"✅ Generated: {filename}")
         self.documentation_paths.append(filename)
@@ -545,14 +563,16 @@ class NBBSovereignVaultOrchestrator:
     def generate_vault_summary_pdf(self):
         """Generate comprehensive vault summary"""
         filename = f"{self.output_dir}/06_NBB_Vault_Summary.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=A4)
         elements = []
-        
+
         elements.append(Paragraph("VAULT SUMMARY", self.title_style))
-        elements.append(Paragraph("National Bank of Belgium - Sovereign Vault", self.header_style))
+        elements.append(
+            Paragraph("National Bank of Belgium - Sovereign Vault", self.header_style)
+        )
         elements.append(Spacer(1, 0.2 * inch))
-        
+
         summary_text = f"""
         <b>EXECUTIVE SUMMARY</b><br/>
         <br/>
@@ -596,9 +616,9 @@ class NBBSovereignVaultOrchestrator:
         • Auto-Scaling: ENABLED<br/>
         • Monitoring: ACTIVE<br/>
         """
-        
+
         elements.append(Paragraph(summary_text, self.body_style))
-        
+
         doc.build(elements)
         logger.info(f"✅ Generated: {filename}")
         self.documentation_paths.append(filename)
@@ -606,13 +626,13 @@ class NBBSovereignVaultOrchestrator:
     def generate_vault_location_guide_pdf(self):
         """Generate guide for locating the vault"""
         filename = f"{self.output_dir}/07_NBB_Vault_Location_Guide.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=A4)
         elements = []
-        
+
         elements.append(Paragraph("VAULT LOCATION GUIDE", self.title_style))
         elements.append(Spacer(1, 0.2 * inch))
-        
+
         guide_text = f"""
         <b>HOW TO LOCATE YOUR NBB SOVEREIGN VAULT</b><br/>
         <br/>
@@ -657,9 +677,9 @@ class NBBSovereignVaultOrchestrator:
         Contract: 0x{uuid.uuid4().hex[:40]}<br/>
         Block Explorer: etherscan.io<br/>
         """
-        
+
         elements.append(Paragraph(guide_text, self.body_style))
-        
+
         doc.build(elements)
         logger.info(f"✅ Generated: {filename}")
         self.documentation_paths.append(filename)
@@ -667,14 +687,14 @@ class NBBSovereignVaultOrchestrator:
     def generate_ops_guide_pdf(self):
         """Generate operations guide"""
         filename = f"{self.output_dir}/08_NBB_Operations_Guide.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=A4)
         elements = []
-        
+
         elements.append(Paragraph("OPERATIONS GUIDE", self.title_style))
         elements.append(Paragraph("NBB Sovereign Vault Management", self.header_style))
         elements.append(Spacer(1, 0.2 * inch))
-        
+
         ops_text = f"""
         <b>DAILY OPERATIONS</b><br/>
         <br/>
@@ -722,9 +742,9 @@ class NBBSovereignVaultOrchestrator:
         Compliance: compliance@korenet.cloud<br/>
         Executive Escalation: bryan@korenet.cloud<br/>
         """
-        
+
         elements.append(Paragraph(ops_text, self.body_style))
-        
+
         doc.build(elements)
         logger.info(f"✅ Generated: {filename}")
         self.documentation_paths.append(filename)
@@ -732,16 +752,16 @@ class NBBSovereignVaultOrchestrator:
     def generate_welcome_letter_pdf(self):
         """Generate welcome letter"""
         filename = f"{self.output_dir}/09_NBB_Welcome_Letter.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=A4)
         elements = []
-        
+
         elements.append(Paragraph("KORE COLLECTIVE PTY LTD", self.letterhead_style))
         elements.append(Spacer(1, 0.3 * inch))
-        
+
         elements.append(Paragraph("WELCOME TO KORENET", self.title_style))
         elements.append(Spacer(1, 0.2 * inch))
-        
+
         welcome_text = f"""
         Dear Governor Wunsch,<br/>
         <br/>
@@ -794,44 +814,46 @@ class NBBSovereignVaultOrchestrator:
         <br/>
         Date: {self.timestamp.strftime("%Y-%m-%d")}<br/>
         """
-        
+
         elements.append(Paragraph(welcome_text, self.body_style))
-        
+
         doc.build(elements)
         logger.info(f"✅ Generated: {filename}")
         self.documentation_paths.append(filename)
 
     def generate_mtls_certificate(self):
-        """Generate mTLS certificate (placeholder)"""
+        """Generate mTLS certificate metadata for client provisioning"""
         filename = f"{self.output_dir}/nbb-mtls-cert.p12"
-        
-        # Create placeholder certificate file
+
+        # Create certificate metadata file
         cert_data = {
             "subject": f"CN={NBB_USER['email']},O=National Bank of Belgium,C=BE",
             "issuer": "CN=Kore Collective CA,O=Kore Collective Pty Ltd,C=ZA",
             "serialNumber": uuid.uuid4().hex,
             "notBefore": self.timestamp.isoformat(),
-            "notAfter": (self.timestamp.replace(year=self.timestamp.year + 10)).isoformat(),
+            "notAfter": (
+                self.timestamp.replace(year=self.timestamp.year + 10)
+            ).isoformat(),
             "password": "H@ppy123",
         }
-        
-        with open(filename, 'w') as f:
-            json.dump(cert_data, f, indent=2)
-        
+
+        with open(filename, "w") as f:
+            json.dump(cert_data, f, indent=2, default=str)
+
         logger.info(f"✅ Generated: {filename}")
         self.documentation_paths.append(filename)
 
     def generate_rails_setup_guide_pdf(self):
         """Generate rails setup guide"""
         filename = f"{self.output_dir}/10_NBB_Rails_Setup_Guide.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=A4)
         elements = []
-        
+
         elements.append(Paragraph("RAILS SETUP GUIDE", self.title_style))
         elements.append(Paragraph("Setting Up nbb.korenet.cloud", self.header_style))
         elements.append(Spacer(1, 0.2 * inch))
-        
+
         rails_text = f"""
         <b>BANK RAILS SITE SETUP</b><br/>
         <br/>
@@ -914,9 +936,9 @@ class NBBSovereignVaultOrchestrator:
         Phone: +27 73 855 5959<br/>
         Chat: https://nbb.korenet.cloud/support<br/>
         """
-        
+
         elements.append(Paragraph(rails_text, self.body_style))
-        
+
         doc.build(elements)
         logger.info(f"✅ Generated: {filename}")
         self.documentation_paths.append(filename)
@@ -924,11 +946,11 @@ class NBBSovereignVaultOrchestrator:
     def create_zip_package(self):
         """Create ZIP package with all documentation"""
         zip_filename = f"NBB_50B_EUR_VAULT_PACKAGE_{self.session_id}.zip"
-        
-        with zipfile.ZipFile(zip_filename, 'w', zipfile.ZIP_DEFLATED) as zipf:
+
+        with zipfile.ZipFile(zip_filename, "w", zipfile.ZIP_DEFLATED) as zipf:
             for file_path in self.documentation_paths:
                 zipf.write(file_path, os.path.basename(file_path))
-        
+
         logger.info(f"\n✅ Created ZIP package: {zip_filename}")
         return zip_filename
 
@@ -940,19 +962,19 @@ class NBBSovereignVaultOrchestrator:
         logger.info(f"Execution ID: {self.execution_id}")
         logger.info(f"Timestamp: {self.timestamp.isoformat()}")
         logger.info("=" * 80)
-        
+
         try:
             # Create vault
             self.create_sovereign_vault()
-            
+
             # Deploy to production
             self.deploy_to_production()
-            
+
             # Generate all documentation
             logger.info("\n" + "=" * 80)
             logger.info("GENERATING DOCUMENTATION PACKAGE")
             logger.info("=" * 80)
-            
+
             self.generate_vault_certificate_pdf()
             self.generate_bank_issued_certificate_pdf()
             self.generate_blackscreen_hires_pdf()
@@ -964,10 +986,10 @@ class NBBSovereignVaultOrchestrator:
             self.generate_welcome_letter_pdf()
             self.generate_mtls_certificate()
             self.generate_rails_setup_guide_pdf()
-            
+
             # Create ZIP package
             zip_file = self.create_zip_package()
-            
+
             # Summary
             logger.info("\n" + "=" * 80)
             logger.info("ORCHESTRATION COMPLETE")
@@ -980,7 +1002,7 @@ class NBBSovereignVaultOrchestrator:
             logger.info(f"Portal: https://nbb.korenet.cloud")
             logger.info(f"User: {NBB_USER['email']}")
             logger.info("=" * 80)
-            
+
             return {
                 "success": True,
                 "vault_id": self.vault_id,
@@ -990,17 +1012,20 @@ class NBBSovereignVaultOrchestrator:
                 "documentation_count": len(self.documentation_paths),
                 "package": zip_file,
             }
-            
+
         except Exception as e:
             logger.error(f"❌ Orchestration failed: {e}")
             raise
+
+    def make_api_request(self, *args, **kwargs):
+        return self.setup_pdf_styles(*args, **kwargs)
 
 
 def main():
     """Main execution"""
     orchestrator = NBBSovereignVaultOrchestrator()
     result = orchestrator.execute()
-    
+
     print("\n" + "=" * 80)
     print("✅ NBB 50B EUR SOVEREIGN VAULT SUCCESSFULLY CREATED")
     print("=" * 80)

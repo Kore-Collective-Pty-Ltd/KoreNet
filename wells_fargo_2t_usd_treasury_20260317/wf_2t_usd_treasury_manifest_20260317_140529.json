@@ -2,7 +2,7 @@
   "manifest_id": "WF-2T-MANIFEST-20260317_140529",
   "manifest_type": "WELLS_FARGO_2T_USD_TREASURY_TRANSFER",
   "generated_at": "2026-03-17T14:05:29.145081+00:00",
-  "version": "77.7.7",
+  "version": "7.7.7",
   "edition": "Omega Ultra Sovereign Edition",
   "transfer_summary": {
     "amount": 2000000000000,

@@ -40,7 +40,7 @@ env:
   AZURE_CONTAINER_REGISTRY: korenetsacr.azurecr.io
   IMAGE_TAG: '77777.7.7'
   AKS_CLUSTER: akskoreneet
-  AKS_RESOURCE_GROUP: korenet-rg
+  AKS_RESOURCE_GROUP: korenetprod
   NAMESPACE: sentinel
 
 jobs:

@@ -1,15 +1,127 @@
 {
 	"servers": {
-		"Azure AI Foundry MCP Server": {
+		"korenet-mcp": {
+			"type": "http",
+			"url": "http://localhost:9091/mcp"
+		},
+		"eventbus-mcp": {
+			"type": "http",
+			"url": "http://localhost:9092/mcp"
+		},
+		"graph-mcp": {
+			"type": "http",
+			"url": "http://localhost:9093/mcp"
+		},
+		"runbook-mcp": {
+			"type": "http",
+			"url": "http://localhost:9094/mcp"
+		},
+		"azure-mcp": {
 			"type": "stdio",
-			"command": "uvx",
+			"command": "C:\\Program Files\\nodejs\\npx.cmd",
+			"args": [
+				"-y",
+				"@azure/mcp@latest",
+				"server",
+				"start"
+			]
+		},
+		"github": {
+			"type": "stdio",
+			"command": "C:\\Program Files\\nodejs\\npx.cmd",
+			"args": [
+				"-y",
+				"@modelcontextprotocol/server-github"
+			],
+			"env": {
+				"GITHUB_PERSONAL_ACCESS_TOKEN": "${input:github_pat}"
+			}
+		},
+		"filesystem": {
+			"type": "stdio",
+			"command": "C:\\Program Files\\nodejs\\npx.cmd",
+			"args": [
+				"-y",
+				"@modelcontextprotocol/server-filesystem",
+				"C:\\Code\\KoreNet\\KoreNet"
+			]
+		},
+		"memory": {
+			"type": "stdio",
+			"command": "C:\\Program Files\\nodejs\\npx.cmd",
+			"args": [
+				"-y",
+				"@modelcontextprotocol/server-memory"
+			]
+		},
+		"playwright": {
+			"type": "stdio",
+			"command": "C:\\Program Files\\nodejs\\npx.cmd",
+			"args": [
+				"-y",
+				"@playwright/mcp@latest"
+			]
+		},
+		"postgres": {
+			"type": "stdio",
+			"command": "C:\\Program Files\\nodejs\\npx.cmd",
+			"args": [
+				"-y",
+				"@modelcontextprotocol/server-postgres",
+				"postgresql://bryanadmin:S!exy!%40%2312345@korenetprog.postgres.database.azure.com:5432/postgres?sslmode=require"
+			]
+		},
+		"docker": {
+			"type": "stdio",
+			"command": "C:\\Program Files\\nodejs\\npx.cmd",
+			"args": [
+				"-y",
+				"@docker/mcp-server"
+			]
+		},
+		"kubernetes": {
+			"type": "stdio",
+			"command": "C:\\Program Files\\nodejs\\npx.cmd",
+			"args": [
+				"-y",
+				"mcp-server-kubernetes"
+			]
+		},
+		"sequential-thinking": {
+			"type": "stdio",
+			"command": "C:\\Program Files\\nodejs\\npx.cmd",
+			"args": [
+				"-y",
+				"@modelcontextprotocol/server-sequential-thinking"
+			]
+		},
+		"azure-ai-foundry": {
+			"type": "stdio",
+			"command": "C:\\Users\\BryanMaiden\\AppData\\Local\\Programs\\Python\\Python312\\Scripts\\uvx.exe",
 			"args": [
 				"--prerelease=allow",
 				"--from",
 				"git+https://github.com/azure-ai-foundry/mcp-foundry.git",
 				"run-azure-ai-foundry-mcp"
 			]
+		},
+		"microsoft-sentinel": {
+			"url": "https://sentinel.microsoft.com/mcp/data-exploration",
+			"type": "http"
 		}
 	},
-	"inputs": []
+	"inputs": [
+		{
+			"id": "github_pat",
+			"type": "promptString",
+			"description": "GitHub Personal Access Token (fine-grained, repo-scoped)",
+			"password": true
+		},
+		{
+			"id": "postgres_connection_string",
+			"type": "promptString",
+			"description": "PostgreSQL connection string",
+			"password": true
+		}
+	]
 }

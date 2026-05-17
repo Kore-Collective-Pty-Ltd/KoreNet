@@ -1,0 +1,74 @@
+{
+  "envelope": {
+    "autonomy": {
+      "gbcc_state": "ACTIVE",
+      "global_autonomy_state": "ACTIVE",
+      "is_fully_active": true,
+      "kors_state": "ACTIVE",
+      "sentinel_state": "ACTIVE"
+    },
+    "finished_at": "2026-04-22T21:42:54.991487+00:00",
+    "phases": [
+      {
+        "details": {
+          "armed_tiers": 6,
+          "mode": "LIVE",
+          "observed_state": "ARMED"
+        },
+        "error": null,
+        "finished_at": "2026-04-22T21:42:54.049880+00:00",
+        "phase": "SENTINEL_ARM",
+        "started_at": "2026-04-22T21:42:53.260053+00:00",
+        "status": "OK"
+      },
+      {
+        "details": {
+          "armed_banks": [
+            "FNB",
+            "ABSA",
+            "CAPITEC",
+            "DEUTSCHE",
+            "ABN_AMRO",
+            "JPMORGAN",
+            "CITIBANK"
+          ],
+          "mode": "AGGRESSIVE",
+          "observed_state": "ARMED"
+        },
+        "error": null,
+        "finished_at": "2026-04-22T21:42:54.744056+00:00",
+        "phase": "GBCC_ARM",
+        "started_at": "2026-04-22T21:42:54.049918+00:00",
+        "status": "OK"
+      },
+      {
+        "details": {
+          "gbcc_state": "ACTIVE",
+          "global_autonomy_state": "ACTIVE",
+          "kors_state": "ACTIVE",
+          "sentinel_state": "ACTIVE"
+        },
+        "error": null,
+        "finished_at": "2026-04-22T21:42:54.991462+00:00",
+        "phase": "GLOBAL_AUTONOMY_VERIFY",
+        "started_at": "2026-04-22T21:42:54.744086+00:00",
+        "status": "OK"
+      }
+    ],
+    "run_id": "a9f1f7fd-7d85-47b9-902f-4b1f2fc6ff78",
+    "started_at": "2026-04-22T21:42:53.260048+00:00",
+    "summary": {
+      "gbcc_endpoint": "http://127.0.0.1:18080/gbcc/arm",
+      "governance_endpoint": "http://127.0.0.1:18080/governance/state",
+      "overall_status": "OK",
+      "phase_counts": {
+        "FAILED": 0,
+        "OK": 3,
+        "SKIPPED": 0
+      },
+      "sentinel_endpoint": "http://127.0.0.1:18080/sentinel/arm"
+    }
+  },
+  "evidence_sha256": "a6f2a826d3c4aa5c09e215f1e95e4c4c6d9bf79bab1d9d79a59bdf4da8cfaa7d",
+  "evidence_signature": "b31193a6e16a8db06318b6adf888dec8201a52bb84f59b76b19629238507d021"
+}

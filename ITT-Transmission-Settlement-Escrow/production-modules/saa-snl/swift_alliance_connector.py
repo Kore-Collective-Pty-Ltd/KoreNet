@@ -17,7 +17,7 @@ from typing import Dict, Any, Optional, List, Callable
 from dataclasses import dataclass, asdict
 from enum import Enum
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
 import base64
@@ -182,7 +182,7 @@ class SWIFTAllianceConnector:
     
     def _build_auth_message(self) -> str:
         """Build authentication message"""
-        timestamp = datetime.utcnow().strftime("%Y%m%d%H%M%S")
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
         nonce = hashlib.sha256(f"{timestamp}{self.connection_config.username}".encode()).hexdigest()[:16]
         
         auth_data = {
@@ -245,7 +245,7 @@ class SWIFTAllianceConnector:
         
         # Set creation timestamp
         if not message.created_at:
-            message.created_at = datetime.utcnow().isoformat() + "Z"
+            message.created_at = datetime.now(timezone.utc).isoformat() + "Z"
         
         # Build SWIFT message structure
         swift_data = {
@@ -342,7 +342,7 @@ class SWIFTAllianceConnector:
         while self.status == ConnectionStatus.READY:
             try:
                 await self._send_heartbeat()
-                self.last_heartbeat = datetime.utcnow()
+                self.last_heartbeat = datetime.now(timezone.utc)
                 await asyncio.sleep(self.heartbeat_interval)
             except Exception as e:
                 logger.error(f"Heartbeat failed: {str(e)}")
@@ -353,7 +353,7 @@ class SWIFTAllianceConnector:
         """Send heartbeat message"""
         heartbeat_message = {
             "type": "heartbeat",
-            "timestamp": datetime.utcnow().isoformat() + "Z"
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
         }
         
         await self._send_message(json.dumps(heartbeat_message))
@@ -463,7 +463,7 @@ if __name__ == "__main__":
     # Configuration
     config = {
         'connection': {
-            'host': 'swift-gateway.kore.network',
+            'host': 'swift-gateway.kore.korenet.cloud',
             'port': 443,
             'username': 'KORE_VAULT_001',
             'password': 'secure_password',

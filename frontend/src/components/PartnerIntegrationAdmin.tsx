@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { partnerIntegrationService } from '../services/api';
 import './PartnerIntegrationAdmin.css';
+import SovereignBinderButton from './SovereignBinderButton';
 
 interface PartnerApplication {
   applicationId: string;
@@ -314,6 +315,16 @@ export default function PartnerIntegrationAdmin({ user }: Props) {
 
       {activeTab === 'platform' && platformReport && (
         <div className="platform-report">
+          <div className="platform-report-actions">
+            <SovereignBinderButton
+              binderType="report"
+              title="Partner platform report binder"
+              primaryId="partner-platform-report"
+              subtitle="Partner integration platform report binder"
+              badges={['REPORT', 'PARTNER_INTEGRATION', 'LIVE']}
+              data={platformReport}
+            />
+          </div>
           <div className="metrics-grid">
             <div className="metric-card"><div className="metric-value">{platformReport.totalPartners}</div><div className="metric-label">Total Partners</div></div>
             <div className="metric-card"><div className="metric-value">{platformReport.activePartners}</div><div className="metric-label">Active Partners</div></div>
@@ -329,7 +340,7 @@ export default function PartnerIntegrationAdmin({ user }: Props) {
       {activeTab === 'applications' && (
         <>
           <div className="filters">
-            <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}>
+            <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }} title="Application status filter" aria-label="Application status filter">
               <option value="">All Statuses</option>
               <option value="submitted">Submitted</option>
               <option value="under_review">Under Review</option>
@@ -359,7 +370,19 @@ export default function PartnerIntegrationAdmin({ user }: Props) {
                       <td><span className="status-badge" style={{ backgroundColor: STATUS_COLORS[app.status] }}>{app.status}</span></td>
                       <td style={{ color: RISK_COLOR(app.riskScore), fontWeight: 'bold' }}>{app.riskScore?.toFixed(1)}</td>
                       <td>{formatDate(app.submittedAt)}</td>
-                      <td><button className="view-btn" onClick={() => viewApplicationDetail(app.applicationId)}>View</button></td>
+                      <td>
+                        <button className="view-btn" onClick={() => viewApplicationDetail(app.applicationId)}>View</button>
+                        <SovereignBinderButton
+                          binderType="record"
+                          title={`${app.organizationName} application binder`}
+                          primaryId={app.applicationId}
+                          subtitle={`Partner application binder for ${app.integrationType}`}
+                          badges={['APPLICATION', app.status.toUpperCase(), 'PARTNER']}
+                          data={app}
+                          className="action-btn-sm report"
+                          label="Binder"
+                        />
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -429,7 +452,7 @@ export default function PartnerIntegrationAdmin({ user }: Props) {
       {activeTab === 'partners' && (
         <>
           <div className="filters">
-            <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}>
+            <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }} title="Partner status filter" aria-label="Partner status filter">
               <option value="">All Statuses</option>
               <option value="active">Active</option>
               <option value="suspended">Suspended</option>
@@ -460,6 +483,16 @@ export default function PartnerIntegrationAdmin({ user }: Props) {
                         <button className="view-btn" onClick={() => viewPartnerDetail(p.partnerId)}>View</button>
                         <button className="action-btn-sm lick" onClick={() => loadLickData(p.partnerId)}>LICK</button>
                         <button className="action-btn-sm uv" onClick={() => loadUvData(p.partnerId)}>UV</button>
+                        <SovereignBinderButton
+                          binderType="record"
+                          title={`${p.organizationName} partner binder`}
+                          primaryId={p.partnerId}
+                          subtitle={`Partner record binder for ${p.integrationType}`}
+                          badges={['PARTNER', p.status.toUpperCase(), p.tier.toUpperCase()]}
+                          data={p}
+                          className="action-btn-sm report"
+                          label="Binder"
+                        />
                         {p.status === 'active' && <button className="action-btn-sm suspend" onClick={() => handleSuspend(p.partnerId)}>Suspend</button>}
                         {p.status === 'suspended' && <button className="action-btn-sm activate" onClick={() => handleReactivate(p.partnerId)}>Reactivate</button>}
                       </td>

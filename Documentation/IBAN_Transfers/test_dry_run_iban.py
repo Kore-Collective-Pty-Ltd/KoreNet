@@ -7,7 +7,7 @@ WITHOUT executing actual transfer
 
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def validate_iban_checksum(iban: str) -> bool:
@@ -140,7 +140,7 @@ def determine_settlement_rail(currency: str, iban: str, urgent: bool) -> dict:
 
 def generate_mt103_preview(transfer_data: dict) -> str:
     """Generate MT103 SWIFT message preview"""
-    utc_now = datetime.utcnow()
+    utc_now = datetime.now(timezone.utc)
     value_date = utc_now.strftime("%y%m%d")
 
     mt103 = f"""

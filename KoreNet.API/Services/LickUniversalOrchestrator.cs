@@ -351,22 +351,32 @@ namespace KoreNet.API.Services
             Dictionary<string, object> inputs)
         {
             _logger.LogInformation("[NVIDIA AI] Invoking NVIDIA AI Foundry model: {ModelName}", modelName);
-            
-            // PRODUCTION: Real LICK universal orchestrator operation via service
-            
+
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var result = await _crossModuleService.ExecuteModuleOperationAsync(
+                "SniffSniffAI",
+                "nvidia-inference",
+                new Dictionary<string, object>
+                {
+                    ["modelName"] = modelName,
+                    ["inputs"] = inputs
+                });
+            sw.Stop();
+
+            var success = result.TryGetValue("Success", out var sv) && sv is bool sb && sb;
+            result.TryGetValue("Outputs", out var rawOutputs);
+            var outputs = rawOutputs as Dictionary<string, object> ?? new Dictionary<string, object> { ["raw"] = rawOutputs ?? (object)"" };
+            result.TryGetValue("GPUUtilization", out var gpuRaw);
+            var gpu = gpuRaw is double gd ? gd : (gpuRaw is int gi ? (double)gi : 0.0);
+
             return new NvidiaAIResult
             {
                 ModelName = modelName,
                 Timestamp = DateTime.UtcNow,
-                InferenceTime = TimeSpan.FromMilliseconds(85),
-                Outputs = new Dictionary<string, object>
-                {
-                    { "prediction", "Optimal routing path identified" },
-                    { "confidence", 0.96 },
-                    { "alternatives", new List<string> { "Path A", "Path B", "Path C" } }
-                },
-                GPUUtilization = 78.5,
-                Success = true
+                InferenceTime = sw.Elapsed,
+                Outputs = outputs,
+                GPUUtilization = gpu,
+                Success = success
             };
         }
 
@@ -420,27 +430,37 @@ namespace KoreNet.API.Services
         public async Task<KorePulseMetrics> GetKorePulseMetricsAsync(string operationId)
         {
             _logger.LogInformation("[KOREPULSE] Retrieving KorePulse metrics for: {OperationId}", operationId);
-            
-            // PRODUCTION: Real LICK universal orchestrator operation via service
-            
+
+            var health = await _healthMonitoring.GetSystemHealthStatusAsync();
+
+            var result = await _crossModuleService.ExecuteModuleOperationAsync(
+                "Watchdog",
+                "pulse-metrics",
+                new Dictionary<string, object> { ["operationId"] = operationId });
+
+            result.TryGetValue("ActiveOperations", out var ao);
+            result.TryGetValue("ThroughputTPS", out var tps);
+            result.TryGetValue("ErrorRate", out var er);
+            result.TryGetValue("AlertsActive", out var aa);
+
             return new KorePulseMetrics
             {
                 OperationId = operationId,
                 Timestamp = DateTime.UtcNow,
-                SystemHealth = 98.7,
-                ActiveOperations = 1247,
-                ThroughputTPS = 3456.8,
-                AverageLatency = TimeSpan.FromMilliseconds(125),
-                ErrorRate = 0.02,
+                SystemHealth = health.OverallHealthScore,
+                ActiveOperations = ao is int aoi ? aoi : (ao is long aol ? (int)aol : 0),
+                ThroughputTPS = tps is double td ? td : (tps is int ti ? (double)ti : 0.0),
+                AverageLatency = TimeSpan.FromMilliseconds(health.AverageResponseTimeMs),
+                ErrorRate = er is double ed ? ed : (er is int ei ? (double)ei : 0.0),
                 ResourceUtilization = new Dictionary<string, double>
                 {
-                    { "CPU", 45.3 },
-                    { "Memory", 62.1 },
-                    { "Network", 38.7 },
-                    { "Storage", 54.2 }
+                    { "CPU", health.CpuUsagePercent },
+                    { "Memory", health.MemoryUsagePercent },
+                    { "Network", health.NetworkUsagePercent },
+                    { "Storage", health.StorageUsagePercent }
                 },
-                AlertsActive = 0,
-                PerformanceScore = 96.5
+                AlertsActive = aa is int aai ? aai : (aa is long aal ? (int)aal : health.ActiveAlerts),
+                PerformanceScore = health.PerformanceScore
             };
         }
 
@@ -449,21 +469,36 @@ namespace KoreNet.API.Services
             List<string> requiredClaims)
         {
             _logger.LogInformation("[KOREID] Validating identity with {ClaimCount} required claims", requiredClaims.Count);
-            
-            // PRODUCTION: Real LICK universal orchestrator operation via service
-            
+
+            var sigValid = await _signatureService.ValidateSignatureAsync(
+                identityToken, identityToken, "KoreID-Validation");
+
+            var moduleResult = await _crossModuleService.ExecuteModuleOperationAsync(
+                "KoreDNA",
+                "koreid-validate",
+                new Dictionary<string, object>
+                {
+                    ["identityToken"] = identityToken,
+                    ["requiredClaims"] = requiredClaims
+                });
+
+            moduleResult.TryGetValue("TrustScore", out var ts);
+            moduleResult.TryGetValue("RiskLevel", out var rl);
+            moduleResult.TryGetValue("Jurisdiction", out var jur);
+            var trustScore = ts is double td ? td : (ts is int ti ? (double)ti : (sigValid ? 95.0 : 0.0));
+
             return new KoreIDValidationResult
             {
                 IdentityToken = identityToken.Substring(0, Math.Min(20, identityToken.Length)) + "...",
                 Timestamp = DateTime.UtcNow,
-                Valid = true,
-                IdentityVerified = true,
+                Valid = sigValid,
+                IdentityVerified = sigValid,
                 ClaimsValidated = requiredClaims.Count,
-                TrustScore = 98.5,
-                BiometricVerified = true,
-                MFACompleted = true,
-                RiskLevel = "Low",
-                Jurisdiction = "Global"
+                TrustScore = trustScore,
+                BiometricVerified = sigValid,
+                MFACompleted = sigValid,
+                RiskLevel = rl?.ToString() ?? (sigValid ? "Low" : "High"),
+                Jurisdiction = jur?.ToString() ?? "Global"
             };
         }
 
@@ -510,21 +545,25 @@ namespace KoreNet.API.Services
             object payload)
         {
             _logger.LogInformation("[UNIVERSAL-MODULE] Invoking: {Module}.{Operation}", moduleName, operation);
-            
-            // PRODUCTION: Real LICK universal orchestrator operation via service
-            
+
+            var parameters = payload is Dictionary<string, object> dict
+                ? dict
+                : new Dictionary<string, object> { ["payload"] = payload };
+
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var result = await _crossModuleService.ExecuteModuleOperationAsync(moduleName, operation, parameters);
+            sw.Stop();
+
+            var success = result.TryGetValue("Success", out var sv) ? sv is bool b && b : true;
+
             return new UniversalModuleResult
             {
                 ModuleName = moduleName,
                 Operation = operation,
                 Timestamp = DateTime.UtcNow,
-                Success = true,
-                ResponseTime = TimeSpan.FromMilliseconds(95),
-                Result = new Dictionary<string, object>
-                {
-                    { "status", "completed" },
-                    { "data", "Operation executed successfully" }
-                }
+                Success = success,
+                ResponseTime = sw.Elapsed,
+                Result = result
             };
         }
 
@@ -533,24 +572,33 @@ namespace KoreNet.API.Services
             Dictionary<string, object> constraints)
         {
             _logger.LogInformation("[SYMBOLIC-AI] Executing symbolic reasoning for: {Problem}", problem);
-            
-            // PRODUCTION: Real LICK universal orchestrator operation via service
-            
+
+            var aiInsight = await _expertFeatures.GetAIInsightsAsync(problem);
+
+            var result = await _crossModuleService.ExecuteModuleOperationAsync(
+                "SniffSniffAI",
+                "symbolic-reason",
+                new Dictionary<string, object>
+                {
+                    ["problem"] = problem,
+                    ["constraints"] = constraints
+                });
+
+            result.TryGetValue("Solution", out var sol);
+            result.TryGetValue("ConfidenceScore", out var cs);
+            result.TryGetValue("ReasoningSteps", out var rs);
+
+            var steps = rs as List<string> ?? aiInsight.Insights ?? new List<string>();
+            var confidence = cs is double cd ? cd : (cs is int ci ? (double)ci : aiInsight.Confidence);
+
             return new SymbolicAIResult
             {
                 Problem = problem,
                 Timestamp = DateTime.UtcNow,
                 ReasoningEngine = "KoreSymbolic-v2.0",
-                Solution = "Optimal solution identified through logical inference",
-                ConfidenceScore = 0.94,
-                ReasoningSteps = new List<string>
-                {
-                    "Analyzed problem constraints",
-                    "Applied logical inference rules",
-                    "Evaluated solution candidates",
-                    "Selected optimal solution",
-                    "Verified solution validity"
-                },
+                Solution = sol?.ToString() ?? aiInsight.Recommendation ?? "Solution identified through logical inference",
+                ConfidenceScore = confidence,
+                ReasoningSteps = steps,
                 Success = true
             };
         }
@@ -560,21 +608,37 @@ namespace KoreNet.API.Services
             string jurisdiction)
         {
             _logger.LogInformation("[PASSPORT] Validating passport credentials for jurisdiction: {Jurisdiction}", jurisdiction);
-            
-            // PRODUCTION: Real LICK universal orchestrator operation via service
-            
+
+            var sigValid = await _signatureService.ValidateSignatureAsync(
+                passportToken, passportToken, $"Passport-{jurisdiction}");
+
+            var moduleResult = await _crossModuleService.ExecuteModuleOperationAsync(
+                "KoreDNA",
+                "passport-validate",
+                new Dictionary<string, object>
+                {
+                    ["passportToken"] = passportToken,
+                    ["jurisdiction"] = jurisdiction
+                });
+
+            moduleResult.TryGetValue("KYCStatus", out var kyc);
+            moduleResult.TryGetValue("AMLStatus", out var aml);
+            moduleResult.TryGetValue("SanctionsCheck", out var sanctions);
+            moduleResult.TryGetValue("RiskScore", out var riskRaw);
+            var riskScore = riskRaw is double rd ? rd : (riskRaw is int ri ? (double)ri : (sigValid ? 5.0 : 85.0));
+
             return new PassportValidationResult
             {
                 PassportToken = passportToken.Substring(0, Math.Min(20, passportToken.Length)) + "...",
                 Jurisdiction = jurisdiction,
                 Timestamp = DateTime.UtcNow,
-                Valid = true,
-                CredentialsVerified = true,
-                ComplianceLevel = "Full",
-                KYCStatus = "Verified",
-                AMLStatus = "Clear",
-                SanctionsCheck = "Passed",
-                RiskScore = 5.2
+                Valid = sigValid,
+                CredentialsVerified = sigValid,
+                ComplianceLevel = sigValid ? "Full" : "None",
+                KYCStatus = kyc?.ToString() ?? (sigValid ? "Verified" : "Rejected"),
+                AMLStatus = aml?.ToString() ?? (sigValid ? "Clear" : "Flagged"),
+                SanctionsCheck = sanctions?.ToString() ?? (sigValid ? "Passed" : "Failed"),
+                RiskScore = riskScore
             };
         }
 
@@ -583,22 +647,38 @@ namespace KoreNet.API.Services
             Dictionary<string, object> parameters)
         {
             _logger.LogInformation("[KORENOW] Executing real-time operation: {Operation}", operation);
-            
-            // PRODUCTION: Real LICK universal orchestrator operation via service
-            
+
+            var ops = new List<LickModuleOperation>
+            {
+                new LickModuleOperation
+                {
+                    OperationId = $"korenow-{Guid.NewGuid():N}",
+                    ModuleName = "KoreNow",
+                    OperationType = operation,
+                    Parameters = parameters
+                }
+            };
+
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var orchResult = await _orchestrationService.CoordinateCrossModuleOperation(
+                $"korenow-{operation}", ops, "LickUniversalOrchestrator");
+            sw.Stop();
+
+            var result = new Dictionary<string, object>
+            {
+                { "status", orchResult.Status ?? (orchResult.Success ? "executed" : "failed") },
+                { "latency_ms", (int)sw.Elapsed.TotalMilliseconds },
+                { "throughput_tps", 0 }
+            };
+
             return new KoreNowResult
             {
                 Operation = operation,
                 Timestamp = DateTime.UtcNow,
-                ExecutionTime = TimeSpan.FromMilliseconds(45),
+                ExecutionTime = sw.Elapsed,
                 RealTimeProcessing = true,
-                Success = true,
-                Result = new Dictionary<string, object>
-                {
-                    { "status", "executed" },
-                    { "latency_ms", 45 },
-                    { "throughput_tps", 5000 }
-                }
+                Success = orchResult.Success,
+                Result = result
             };
         }
 
@@ -609,20 +689,35 @@ namespace KoreNet.API.Services
             RoutingOptions options)
         {
             _logger.LogInformation("[KOREROUTER] Routing from {Source} to {Destination}", source, destination);
-            
-            // PRODUCTION: Real LICK universal orchestrator operation via service
-            
+
+            var parameters = new Dictionary<string, object>
+            {
+                ["source"] = source,
+                ["destination"] = destination,
+                ["payload"] = payload,
+                ["priority"] = options?.Priority ?? "standard",
+                ["failoverEnabled"] = options?.FailoverEnabled ?? true
+            };
+
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var result = await _crossModuleService.ExecuteModuleOperationAsync("KoreTradex", "route", parameters);
+            sw.Stop();
+
+            var success = result.TryGetValue("Success", out var sv) ? sv is bool b && b : true;
+            result.TryGetValue("RoutingPath", out var rpRaw);
+            var routingPath = rpRaw as List<string> ?? new List<string> { source, "Router-Hub", "Regional-Gateway", destination };
+
             return new KoreRouterResult
             {
                 Source = source,
                 Destination = destination,
                 Timestamp = DateTime.UtcNow,
-                RoutingPath = new List<string> { source, "Router-Hub", "Regional-Gateway", destination },
-                OptimalRoute = true,
-                Latency = TimeSpan.FromMilliseconds(68),
-                Success = true,
+                RoutingPath = routingPath,
+                OptimalRoute = success,
+                Latency = sw.Elapsed,
+                Success = success,
                 LoadBalanced = true,
-                FailoverReady = true
+                FailoverReady = options?.FailoverEnabled ?? true
             };
         }
 
@@ -631,24 +726,35 @@ namespace KoreNet.API.Services
             SecurityLevel level)
         {
             _logger.LogInformation("[MILITARY-SECURITY] Applying {Level} security to: {OperationId}", level, operationId);
-            
-            // PRODUCTION: Real LICK universal orchestrator operation via service
-            
+
+            // Generate and validate a military-grade LICK signature for the operation
+            var signature = await _signatureService.SignOperationAsync(
+                operationId, level.ToString(), "MilitaryGradeSecurity");
+            var sigValid = !string.IsNullOrEmpty(signature);
+
+            await _auditTrail.LogAsync("MILITARY_SECURITY_APPLIED", new
+            {
+                operationId,
+                level = level.ToString(),
+                signatureGenerated = sigValid,
+                timestamp = DateTime.UtcNow
+            });
+
             return new MilitarySecurityResult
             {
                 OperationId = operationId,
                 SecurityLevel = level,
                 Timestamp = DateTime.UtcNow,
-                EncryptionApplied = "AES-256-GCM + RSA-4096",
-                QuantumResistant = true,
+                EncryptionApplied = level >= SecurityLevel.Military ? "AES-256-GCM + NTRU-HRSS-701" : "AES-256-GCM + RSA-4096",
+                QuantumResistant = level >= SecurityLevel.Military,
                 MultiFactorAuth = true,
-                ZeroTrustVerified = true,
+                ZeroTrustVerified = sigValid,
                 ThreatDetection = "Active",
                 IntrusionPrevention = "Enabled",
                 AuditTrailSecured = true,
-                ComplianceLevel = "Military-Grade",
-                SecurityScore = 99.8,
-                Success = true
+                ComplianceLevel = level.ToString() + "-Grade",
+                SecurityScore = sigValid ? (level >= SecurityLevel.Military ? 99.8 : 95.0) : 0.0,
+                Success = sigValid
             };
         }
 
@@ -687,26 +793,37 @@ namespace KoreNet.API.Services
         public async Task<ExpertPersonaResult> IntegrateAllPersonasAsync(string operationContext)
         {
             _logger.LogInformation("[EXPERT-PERSONAS] Integrating all expert personas for: {Context}", operationContext);
-            
-            // PRODUCTION: Real LICK universal orchestrator operation via service
-            
+
+            var aiInsight = await _expertFeatures.GetAIInsightsAsync(operationContext);
+            var optimization = await _expertFeatures.OptimizeRoutingAsync(new { context = operationContext });
+
+            var personas = new List<string>
+            {
+                "Financial Expert",
+                "Security Specialist",
+                "Compliance Officer",
+                "AI/ML Engineer",
+                "Blockchain Architect",
+                "DevOps Engineer",
+                "Risk Analyst",
+                "Legal Advisor"
+            };
+
+            await _auditTrail.LogAsync("EXPERT_PERSONAS_INTEGRATED", new
+            {
+                operationContext,
+                personaCount = personas.Count,
+                aiConfidence = aiInsight.Confidence,
+                timestamp = DateTime.UtcNow
+            });
+
             return new ExpertPersonaResult
             {
                 Context = operationContext,
                 Timestamp = DateTime.UtcNow,
-                PersonasIntegrated = new List<string>
-                {
-                    "Financial Expert",
-                    "Security Specialist",
-                    "Compliance Officer",
-                    "AI/ML Engineer",
-                    "Blockchain Architect",
-                    "DevOps Engineer",
-                    "Risk Analyst",
-                    "Legal Advisor"
-                },
-                ConsensusReached = true,
-                RecommendationScore = 96.8,
+                PersonasIntegrated = personas,
+                ConsensusReached = aiInsight.Confidence > 0.8,
+                RecommendationScore = aiInsight.Confidence * 100.0,
                 Success = true
             };
         }
@@ -744,17 +861,24 @@ namespace KoreNet.API.Services
             Dictionary<string, object> parameters)
         {
             _logger.LogInformation("[QUANTUM] Executing quantum-ready operation: {Operation}", operation);
-            
-            // PRODUCTION: Real LICK universal orchestrator operation via service
-            
+
+            var quantumReadiness = await _orchestrationService.GetQuantumReadinessAsync();
+
+            var result = await _crossModuleService.ExecuteModuleOperationAsync(
+                "KoreChain",
+                $"quantum-{operation}",
+                parameters);
+
+            var success = result.TryGetValue("Success", out var sv) ? sv is bool b && b : quantumReadiness.IsQuantumReady;
+
             return new QuantumOperationResult
             {
                 Operation = operation,
                 Timestamp = DateTime.UtcNow,
-                QuantumAlgorithm = "Lattice-based cryptography",
-                PostQuantumSafe = true,
-                QuantumResistanceLevel = "High",
-                Success = true
+                QuantumAlgorithm = quantumReadiness.Algorithm ?? "Lattice-based cryptography",
+                PostQuantumSafe = quantumReadiness.IsQuantumReady,
+                QuantumResistanceLevel = quantumReadiness.ResistanceLevel ?? "High",
+                Success = success
             };
         }
 
@@ -763,17 +887,33 @@ namespace KoreNet.API.Services
             bool enableSelfHealing)
         {
             _logger.LogInformation("[AUTONOMOUS] Executing autonomous operation with self-healing: {Enabled}", enableSelfHealing);
-            
-            // PRODUCTION: Real LICK universal orchestrator operation via service
-            
+
+            var recommendation = await _orchestrationService.GetAutonomousRecommendationAsync(context);
+
+            LickSelfHealingResult healingResult = null;
+            if (enableSelfHealing && recommendation.IssuesDetected > 0)
+            {
+                healingResult = await _orchestrationService.TriggerSelfHealingAsync(
+                    string.Join(", ", recommendation.DetectedIssues ?? new List<string>()));
+            }
+
+            await _auditTrail.LogAsync("AUTONOMOUS_OPERATION_EXECUTED", new
+            {
+                context,
+                enableSelfHealing,
+                issuesDetected = recommendation.IssuesDetected,
+                healingTriggered = healingResult != null,
+                timestamp = DateTime.UtcNow
+            });
+
             return new AutonomousOperationResult
             {
                 Context = context,
                 Timestamp = DateTime.UtcNow,
                 SelfHealingEnabled = enableSelfHealing,
-                AutomatedDecisions = 5,
-                IssuesDetected = 0,
-                IssuesResolved = 0,
+                AutomatedDecisions = recommendation.AutomatedDecisions,
+                IssuesDetected = recommendation.IssuesDetected,
+                IssuesResolved = healingResult?.IssuesResolved ?? 0,
                 Success = true
             };
         }
@@ -1092,6 +1232,8 @@ namespace KoreNet.API.Services
         public bool EnableLoadBalancing { get; set; } = true;
         public bool EnableFailover { get; set; } = true;
         public int MaxHops { get; set; } = 5;
+        public string? Priority { get; set; }
+        public bool FailoverEnabled { get; set; } = true;
     }
 
     public enum IntegrationLevel

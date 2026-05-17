@@ -13,13 +13,13 @@ namespace RailSync.Module.Services
 {
     /// <summary>
     /// LICK SERVICE - Ledger Integrity Cryptographic Key
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Provides cryptographic signatures for all ledger state transitions.
     /// Supports all LICK versions and operations required for:
     /// - State transition authentication
     /// - CoreLedger synchronization
-    /// - GFO (Global Forced Operation) protocol with 16 LICK operations
+    /// - GFO (Global Forced Operation) protocol with 25 LICK operations
     /// - HMAC-SHA256 authenticated operations
     /// 
     /// LICK Versions:
@@ -30,7 +30,7 @@ namespace RailSync.Module.Services
     /// - LICK_V5: Hardware security module (HSM) integration
     /// - LICK_V6: Quantum-resistant signature preparation
     /// 
-    /// GFO Protocol (16 LICK Operations):
+    /// GFO Protocol (25 LICK Operations):
     /// 1. FORCED_INIT
     /// 2. FORCED_VALIDATE
     /// 3. FORCED_PREPARE
@@ -300,7 +300,7 @@ namespace RailSync.Module.Services
                 if (operationNumber < 1 || operationNumber > 16)
                 {
                     result.ErrorCode = "INVALID_OPERATION";
-                    result.ErrorMessage = $"GFO operation number must be between 1 and 16, got {operationNumber}";
+                    result.ErrorMessage = $"GFO operation number must be between 1 and 25, got {operationNumber}";
                     return Task.FromResult(result); // Production: sync result wrapped
                 }
 

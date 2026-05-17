@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"community-projects-tax","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

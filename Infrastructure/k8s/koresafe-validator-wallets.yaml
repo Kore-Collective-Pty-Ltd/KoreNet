@@ -11,7 +11,7 @@ metadata:
 data:
   wallet_config.json: |
     {
-      "koresafe_version": "77.7.7",
+      "koresafe_version": "7.7.7",
       "quantum_security_enabled": true,
       "supersonic_enabled": true,
       "encryption_algorithm": "CRYSTALS-Kyber",
@@ -100,7 +100,7 @@ spec:
     spec:
       containers:
       - name: koresafe
-        image: korenetsacr.azurecr.io/koresafe:77.7.7
+        image: korenetsacr.azurecr.io/koresafe:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -187,7 +187,7 @@ spec:
     spec:
       containers:
       - name: vale
-        image: korenetsacr.azurecr.io/vale:77.7.7
+        image: korenetsacr.azurecr.io/vale:7.7.7
         ports:
         - containerPort: 8080
         - containerPort: 50051
@@ -260,7 +260,7 @@ spec:
     spec:
       containers:
       - name: bridge
-        image: korenetsacr.azurecr.io/korebridge:77.7.7
+        image: korenetsacr.azurecr.io/korebridge:7.7.7
         ports:
         - containerPort: 8080
         - containerPort: 50051
@@ -320,7 +320,7 @@ spec:
     spec:
       containers:
       - name: bridge
-        image: korenetsacr.azurecr.io/korebridge:77.7.7
+        image: korenetsacr.azurecr.io/korebridge:7.7.7
         ports:
         - containerPort: 8080
         - containerPort: 50051
@@ -382,7 +382,7 @@ spec:
     spec:
       containers:
       - name: bridge
-        image: korenetsacr.azurecr.io/korebridge:77.7.7
+        image: korenetsacr.azurecr.io/korebridge:7.7.7
         ports:
         - containerPort: 8080
         - containerPort: 50051
@@ -444,7 +444,7 @@ spec:
     spec:
       containers:
       - name: bridge
-        image: korenetsacr.azurecr.io/korebridge:77.7.7
+        image: korenetsacr.azurecr.io/korebridge:7.7.7
         ports:
         - containerPort: 8080
         - containerPort: 50051

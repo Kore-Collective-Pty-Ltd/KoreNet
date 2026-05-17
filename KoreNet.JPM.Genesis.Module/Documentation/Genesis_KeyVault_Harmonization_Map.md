@@ -1,6 +1,6 @@
 # JPM SOVEREIGN GENESIS Codex
 ## Genesis Key Vault Harmonization Map
-### Version 77.7.7 - Sovereign Genesis Edition
+### Version 7.7.7 - Sovereign Genesis Edition
 
 ---
 
@@ -322,6 +322,6 @@ This document provides the comprehensive Key Vault harmonization map for the JPM
 
 ---
 
-*Document Version: 77.7.7*
+*Document Version: 7.7.7*
 *Last Updated: December 2025*
 *Classification: CONFIDENTIAL - INTERNAL USE ONLY*

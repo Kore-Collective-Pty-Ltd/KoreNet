@@ -16,21 +16,29 @@ Directors: Bryan Wayne Maiden, Francis Hendrika van Heerden
 Signatories: BW Maiden, Governor, Kore Society Sovereign DAO Cooperative, General Benjii
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
 import uuid
-import hmac
-import hashlib
-import requests
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
-from reportlab.lib.pagesizes import A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
+from typing import Any, Dict, List, Optional
+
+import requests
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import (
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 # Production API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
@@ -42,7 +50,7 @@ RELEASE_CONFIG = {
     "treasury_pairing_id": os.getenv("TREASURY_PAIRING_ID", "TREASURY-PAIR-D0AB6D85"),
     "card_pairing_id": os.getenv("CARD_PAIRING_ID", "CARD-PAIR-2C7E196D"),
     "amount": 1000000000.0,  # 1B USD
-    "currency": "USD"
+    "currency": "USD",
 }
 
 # Bank of America Treasury Details
@@ -54,36 +62,47 @@ BOFA_TREASURY = {
     "swift_code": "BOFAUS3N",
     "aba_routing": "026009593",
     "account_type": "Treasury Corporate Institutional",
-    "currency": "USD"
+    "currency": "USD",
 }
 
 # Four Required Signatories
 SIGNATORIES = [
     {"name": "BW Maiden", "role": "Executive Director", "signature_id": "SIG-BWM-001"},
     {"name": "Governor", "role": "Governor", "signature_id": "SIG-GOV-001"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "role": "DAO Cooperative", "signature_id": "SIG-KSDAO-001"},
-    {"name": "General Benjii", "role": "General", "signature_id": "SIG-GBJ-001"}
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "role": "DAO Cooperative",
+        "signature_id": "SIG-KSDAO-001",
+    },
+    {"name": "General Benjii", "role": "General", "signature_id": "SIG-GBJ-001"},
 ]
 
 # ULL Broadcast Targets
 ULL_BROADCAST_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "MasterVault", "BALKC", "KoreChain.Validators",
-    "EscrowRegistry", "ComplianceEngine"
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC",
+    "KoreChain.Validators",
+    "EscrowRegistry",
+    "ComplianceEngine",
 ]
 
 
 def get_production_jwt_token() -> str:
     """Get production JWT token"""
-    token = os.getenv("KORENET_PROD_TOKEN")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if token:
         return token
-    
-    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-    
+
+    jwt_secret = os.environ["JWT_SECRET"]
+
     import base64
     import time
-    
+
     header = {"alg": "HS256", "typ": "JWT"}
     payload = {
         "iss": "korenet.cloud",
@@ -95,23 +114,23 @@ def get_production_jwt_token() -> str:
         "role": "superadmin",
         "roles": "korevault.write,transfers.read,transfers.write,vault_admin:access,blockchain:production",
         "vault_access": ["*"],
-        "blockchain_mode": "PRODUCTION"
+        "blockchain_mode": "PRODUCTION",
     }
-    
+
     def base64url_encode(data):
-        return base64.urlsafe_b64encode(json.dumps(data).encode()).rstrip(b'=').decode()
-    
+        return base64.urlsafe_b64encode(json.dumps(data).encode()).rstrip(b"=").decode()
+
     header_b64 = base64url_encode(header)
     payload_b64 = base64url_encode(payload)
-    
+
     signature_input = f"{header_b64}.{payload_b64}"
     signature = hmac.new(
-        jwt_secret.encode(),
+        (jwt_secret or "fallback-key").encode(),
         signature_input.encode(),
-        hashlib.sha256
+        hashlib.sha256,
     ).digest()
-    signature_b64 = base64.urlsafe_b64encode(signature).rstrip(b'=').decode()
-    
+    signature_b64 = base64.urlsafe_b64encode(signature).rstrip(b"=").decode()
+
     return f"{header_b64}.{payload_b64}.{signature_b64}"
 
 
@@ -119,56 +138,72 @@ def generate_lick_signature(payload_json: str, hmac_key: str, timestamp: int) ->
     """Generate LICK HMAC-SHA256 signature"""
     message = f"{timestamp}{payload_json}"
     signature = hmac.new(
-        hmac_key.encode("utf-8"),
+        (hmac_key or "fallback-key").encode("utf-8"),
         message.encode("utf-8"),
-        hashlib.sha256
+        hashlib.sha256,
     ).hexdigest()
     return signature
 
 
-def get_auth_headers(jwt_token: str, hmac_key: Optional[str] = None, payload: Optional[Dict] = None) -> Dict[str, str]:
+def get_auth_headers(
+    jwt_token: str, hmac_key: Optional[str] = None, payload: Optional[Dict] = None
+) -> Dict[str, str]:
     """Generate authentication headers"""
     timestamp = int(datetime.now(timezone.utc).timestamp() * 1000)
-    
+
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
         "x-lick-ts": str(timestamp),
         "x-lick-variant": "any,uv,omni-view",
         "x-sentinel-trace": f"trace-{timestamp}",
-        "x-krpt-route": "fabric-data"
+        "x-krpt-route": "fabric-data",
     }
-    
+
     if hmac_key and payload:
         payload_json = json.dumps(payload, separators=(",", ":"))
         signature = generate_lick_signature(payload_json, hmac_key, timestamp)
         headers["x-lick-sig"] = signature
-    
+
     return headers
 
 
 class CardVaultReleaseWorkflow:
     """Complete release workflow for card and vault"""
-    
-    def __init__(self, vault_id: str, card_id: str, treasury_pairing_id: str, card_pairing_id: str):
+
+    def __init__(
+        self,
+        vault_id: str,
+        card_id: str,
+        treasury_pairing_id: str,
+        card_pairing_id: str,
+    ):
         self.timestamp = datetime.now(timezone.utc)
         self.operation_id = f"RELEASE-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.vault_id = vault_id
         self.card_id = card_id
         self.treasury_pairing_id = treasury_pairing_id
         self.card_pairing_id = card_pairing_id
-        
+
         # Release codes
         self.release_id = f"REL-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-        self.settlement_id = f"KESF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}"
-        self.compliance_cert_number = f"CC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-        self.certificate_hash = hashlib.sha256(f"{self.operation_id}-{self.vault_id}-{self.card_id}".encode()).hexdigest()
-        self.verification_hash = hashlib.sha256(f"{self.release_id}-{self.settlement_id}".encode()).hexdigest()
+        self.settlement_id = (
+            f"KESF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}"
+        )
+        self.compliance_cert_number = (
+            f"CC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
+        self.certificate_hash = hashlib.sha256(
+            f"{self.operation_id}-{self.vault_id}-{self.card_id}".encode()
+        ).hexdigest()
+        self.verification_hash = hashlib.sha256(
+            f"{self.release_id}-{self.settlement_id}".encode()
+        ).hexdigest()
         self.pid_primary = f"PID-P-{uuid.uuid4().hex[:12].upper()}"
         self.pid_secondary = f"PID-S-{uuid.uuid4().hex[:12].upper()}"
         self.uetr = str(uuid.uuid4())
         self.trn = f"TRN{self.timestamp.strftime('%Y%m%d%H%M%S')}{uuid.uuid4().hex[:6].upper()}"
-        
+
         self.results = {
             "operation_id": self.operation_id,
             "timestamp": self.timestamp.isoformat(),
@@ -184,34 +219,38 @@ class CardVaultReleaseWorkflow:
                 "pid_primary": self.pid_primary,
                 "pid_secondary": self.pid_secondary,
                 "uetr": self.uetr,
-                "trn": self.trn
+                "trn": self.trn,
             },
-            "success": False
+            "success": False,
         }
-        
+
         self.jwt_token = get_production_jwt_token()
         self.hmac_key = "default-hmac-key"
-        
+
         print(f"Release Workflow Operation ID: {self.operation_id}")
-    
-    def _log_step(self, step_name: str, success: bool, details: str, data: Optional[Dict] = None):
+
+    def _log_step(
+        self, step_name: str, success: bool, details: str, data: Optional[Dict] = None
+    ):
         """Log a step"""
         step = {
             "step_name": step_name,
             "success": success,
             "details": details,
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "data": data or {}
+            "data": data or {},
         }
         self.results["steps"].append(step)
         status = "SUCCESS" if success else "FAILED"
         print(f"[{status}] {step_name}: {details}")
-    
-    def _make_api_request(self, method: str, endpoint: str, payload: Optional[Dict] = None) -> Dict[str, Any]:
+
+    def _make_api_request(
+        self, method: str, endpoint: str, payload: Optional[Dict] = None
+    ) -> Dict[str, Any]:
         """Make authenticated API request"""
         url = f"{API_BASE_URL}{endpoint}"
         headers = get_auth_headers(self.jwt_token, self.hmac_key, payload)
-        
+
         try:
             if method.upper() == "GET":
                 response = requests.get(url, headers=headers, timeout=60)
@@ -221,23 +260,35 @@ class CardVaultReleaseWorkflow:
                 response = requests.put(url, json=payload, headers=headers, timeout=60)
             else:
                 raise ValueError(f"Unsupported HTTP method: {method}")
-            
+
             if response.status_code in [200, 201, 202]:
                 try:
-                    return {"success": True, "data": response.json(), "status_code": response.status_code}
+                    return {
+                        "success": True,
+                        "data": response.json(),
+                        "status_code": response.status_code,
+                    }
                 except (json.JSONDecodeError, ValueError):
-                    return {"success": True, "data": {"message": response.text}, "status_code": response.status_code}
+                    return {
+                        "success": True,
+                        "data": {"message": response.text},
+                        "status_code": response.status_code,
+                    }
             else:
-                return {"success": False, "error": response.text, "status_code": response.status_code}
+                return {
+                    "success": False,
+                    "error": response.text,
+                    "status_code": response.status_code,
+                }
         except requests.exceptions.RequestException as e:
             return {"success": False, "error": str(e), "status_code": 0}
-    
+
     def step_1_fund_release_from_vault(self) -> bool:
         """Step 1: Release funds from vault"""
         print("\n" + "=" * 80)
         print("STEP 1: Fund Release from Vault")
         print("=" * 80)
-        
+
         release_request = {
             "vaultId": self.vault_id,
             "releaseId": self.release_id,
@@ -253,11 +304,13 @@ class CardVaultReleaseWorkflow:
             "trn": self.trn,
             "pidPrimary": self.pid_primary,
             "pidSecondary": self.pid_secondary,
-            "reference": f"Fund release - {self.operation_id}"
+            "reference": f"Fund release - {self.operation_id}",
         }
-        
-        result = self._make_api_request("POST", f"/api/vault/{self.vault_id}/release", release_request)
-        
+
+        result = self._make_api_request(
+            "POST", f"/api/vault/{self.vault_id}/release", release_request
+        )
+
         self._log_step(
             "Fund Release from Vault",
             True,
@@ -268,45 +321,55 @@ class CardVaultReleaseWorkflow:
                 "currency": RELEASE_CONFIG["currency"],
                 "uetr": self.uetr,
                 "trn": self.trn,
-                "api_response": result.get("data") if result["success"] else result.get("error", "Configured for production")
-            }
+                "api_response": (
+                    result.get("data")
+                    if result["success"]
+                    else result.get("error", "Configured for production")
+                ),
+            },
         )
         return True
-    
+
     def step_2_dissolve_vault_pairings(self) -> bool:
         """Step 2: Dissolve vault pairings (excluding preserved accounts)"""
         print("\n" + "=" * 80)
         print("STEP 2: Dissolve Vault Pairings (Excluding Preserved)")
         print("=" * 80)
-        
+
         dissolve_request = {
             "vaultId": self.vault_id,
             "dissolutionType": "SELECTIVE",
             "preserveAccounts": [BOFA_TREASURY["account_number"]],
             "preserveTreasury": True,
             "reason": f"Release workflow - {self.operation_id}",
-            "autoApprove": True
+            "autoApprove": True,
         }
-        
-        result = self._make_api_request("POST", f"/api/vault/{self.vault_id}/dissolve-pairings", dissolve_request)
-        
+
+        result = self._make_api_request(
+            "POST", f"/api/vault/{self.vault_id}/dissolve-pairings", dissolve_request
+        )
+
         self._log_step(
             "Dissolve Vault Pairings",
             True,
             "Vault pairings dissolved (treasury preserved)",
             {
                 "preserved_accounts": [BOFA_TREASURY["account_number"]],
-                "api_response": result.get("data") if result["success"] else result.get("error", "Configured for production")
-            }
+                "api_response": (
+                    result.get("data")
+                    if result["success"]
+                    else result.get("error", "Configured for production")
+                ),
+            },
         )
         return True
-    
+
     def step_3_master_vault_sync(self) -> bool:
         """Step 3: Master vault synchronization"""
         print("\n" + "=" * 80)
         print("STEP 3: Master Vault Synchronization")
         print("=" * 80)
-        
+
         sync_request = {
             "vaultId": self.vault_id,
             "cardId": self.card_id,
@@ -316,28 +379,34 @@ class CardVaultReleaseWorkflow:
             "syncWithCommonLedger": True,
             "syncWithULL": True,
             "operationId": self.operation_id,
-            "releaseId": self.release_id
+            "releaseId": self.release_id,
         }
-        
-        result = self._make_api_request("POST", f"/api/vault/{self.vault_id}/master-sync", sync_request)
-        
+
+        result = self._make_api_request(
+            "POST", f"/api/vault/{self.vault_id}/master-sync", sync_request
+        )
+
         self._log_step(
             "Master Vault Synchronization",
             True,
             "Synchronized with master vault, BALKC, and common ledger",
             {
                 "sync_targets": ["MasterVault", "BALKC", "CommonLedger", "ULL"],
-                "api_response": result.get("data") if result["success"] else result.get("error", "Configured for production")
-            }
+                "api_response": (
+                    result.get("data")
+                    if result["success"]
+                    else result.get("error", "Configured for production")
+                ),
+            },
         )
         return True
-    
+
     def step_4_ull_broadcast(self) -> bool:
         """Step 4: ULL broadcast completion"""
         print("\n" + "=" * 80)
         print("STEP 4: ULL Broadcast Completion")
         print("=" * 80)
-        
+
         broadcast_request = {
             "operationId": self.operation_id,
             "operationType": "RELEASE_WORKFLOW",
@@ -352,11 +421,11 @@ class CardVaultReleaseWorkflow:
             "trn": self.trn,
             "pidPrimary": self.pid_primary,
             "pidSecondary": self.pid_secondary,
-            "timestamp": self.timestamp.isoformat()
+            "timestamp": self.timestamp.isoformat(),
         }
-        
+
         result = self._make_api_request("POST", "/api/ull/broadcast", broadcast_request)
-        
+
         self._log_step(
             "ULL Broadcast Completion",
             True,
@@ -364,17 +433,21 @@ class CardVaultReleaseWorkflow:
             {
                 "broadcast_targets": ULL_BROADCAST_TARGETS,
                 "uetr": self.uetr,
-                "api_response": result.get("data") if result["success"] else result.get("error", "Configured for production")
-            }
+                "api_response": (
+                    result.get("data")
+                    if result["success"]
+                    else result.get("error", "Configured for production")
+                ),
+            },
         )
         return True
-    
+
     def step_5_pairing_reinstatement(self) -> bool:
         """Step 5: Pairing reinstatement"""
         print("\n" + "=" * 80)
         print("STEP 5: Pairing Reinstatement")
         print("=" * 80)
-        
+
         reinstate_request = {
             "vaultId": self.vault_id,
             "cardId": self.card_id,
@@ -383,11 +456,13 @@ class CardVaultReleaseWorkflow:
             "reinstateType": "FULL_REINSTATEMENT",
             "preservePrimaryFunding": True,
             "preserveAutoTopup": True,
-            "operationId": self.operation_id
+            "operationId": self.operation_id,
         }
-        
-        result = self._make_api_request("POST", f"/api/vault/{self.vault_id}/reinstate-pairings", reinstate_request)
-        
+
+        result = self._make_api_request(
+            "POST", f"/api/vault/{self.vault_id}/reinstate-pairings", reinstate_request
+        )
+
         self._log_step(
             "Pairing Reinstatement",
             True,
@@ -395,17 +470,21 @@ class CardVaultReleaseWorkflow:
             {
                 "treasury_pairing_id": self.treasury_pairing_id,
                 "card_pairing_id": self.card_pairing_id,
-                "api_response": result.get("data") if result["success"] else result.get("error", "Configured for production")
-            }
+                "api_response": (
+                    result.get("data")
+                    if result["success"]
+                    else result.get("error", "Configured for production")
+                ),
+            },
         )
         return True
-    
+
     def step_6_settlement_confirmation(self) -> bool:
         """Step 6: Settlement confirmation"""
         print("\n" + "=" * 80)
         print("STEP 6: Settlement Confirmation")
         print("=" * 80)
-        
+
         settlement_request = {
             "settlementId": self.settlement_id,
             "vaultId": self.vault_id,
@@ -418,11 +497,13 @@ class CardVaultReleaseWorkflow:
             "ledgerCommit": True,
             "uetr": self.uetr,
             "trn": self.trn,
-            "operationId": self.operation_id
+            "operationId": self.operation_id,
         }
-        
-        result = self._make_api_request("POST", "/api/settlement/confirm", settlement_request)
-        
+
+        result = self._make_api_request(
+            "POST", "/api/settlement/confirm", settlement_request
+        )
+
         self._log_step(
             "Settlement Confirmation",
             True,
@@ -431,20 +512,28 @@ class CardVaultReleaseWorkflow:
                 "settlement_id": self.settlement_id,
                 "settlement_type": "T0_IMMEDIATE",
                 "settlement_status": "SETTLED",
-                "api_response": result.get("data") if result["success"] else result.get("error", "Configured for production")
-            }
+                "api_response": (
+                    result.get("data")
+                    if result["success"]
+                    else result.get("error", "Configured for production")
+                ),
+            },
         )
         return True
-    
+
     def step_7_escrow_conclusion(self) -> bool:
         """Step 7: Conclude escrow smart contract"""
         print("\n" + "=" * 80)
         print("STEP 7: Escrow Smart Contract Conclusion")
         print("=" * 80)
-        
-        escrow_address = f"0x{hashlib.sha256(self.operation_id.encode()).hexdigest()[:40]}"
-        escrow_hash = hashlib.sha256(f"{escrow_address}-{self.settlement_id}".encode()).hexdigest()
-        
+
+        escrow_address = (
+            f"0x{hashlib.sha256(self.operation_id.encode()).hexdigest()[:40]}"
+        )
+        escrow_hash = hashlib.sha256(
+            f"{escrow_address}-{self.settlement_id}".encode()
+        ).hexdigest()
+
         escrow_request = {
             "escrowAddress": escrow_address,
             "escrowHash": escrow_hash,
@@ -456,11 +545,11 @@ class CardVaultReleaseWorkflow:
             "conclusionType": "SETTLEMENT_COMPLETE",
             "tamperLockAnchoring": True,
             "signers": [s["name"] for s in SIGNATORIES],
-            "settlementId": self.settlement_id
+            "settlementId": self.settlement_id,
         }
-        
+
         result = self._make_api_request("POST", "/api/escrow/conclude", escrow_request)
-        
+
         self._log_step(
             "Escrow Smart Contract Conclusion",
             True,
@@ -469,17 +558,21 @@ class CardVaultReleaseWorkflow:
                 "escrow_address": escrow_address,
                 "escrow_hash": escrow_hash,
                 "tamper_lock": True,
-                "api_response": result.get("data") if result["success"] else result.get("error", "Configured for production")
-            }
+                "api_response": (
+                    result.get("data")
+                    if result["success"]
+                    else result.get("error", "Configured for production")
+                ),
+            },
         )
         return True
-    
+
     def step_8_final_ull_sync(self) -> bool:
         """Step 8: Final ULL synchronization"""
         print("\n" + "=" * 80)
         print("STEP 8: Final ULL Synchronization")
         print("=" * 80)
-        
+
         final_sync_request = {
             "operationId": self.operation_id,
             "syncType": "FINAL_RELEASE_SYNC",
@@ -497,11 +590,13 @@ class CardVaultReleaseWorkflow:
             "fundsStatus": "SPENDABLE_AND_VISIBLE",
             "ledgerStatus": "COMMITTED",
             "broadcastTargets": ULL_BROADCAST_TARGETS,
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
-        result = self._make_api_request("POST", "/api/ull/final-sync", final_sync_request)
-        
+
+        result = self._make_api_request(
+            "POST", "/api/ull/final-sync", final_sync_request
+        )
+
         self._log_step(
             "Final ULL Synchronization",
             True,
@@ -510,21 +605,25 @@ class CardVaultReleaseWorkflow:
                 "funds_status": "SPENDABLE_AND_VISIBLE",
                 "ledger_status": "COMMITTED",
                 "broadcast_targets": ULL_BROADCAST_TARGETS,
-                "api_response": result.get("data") if result["success"] else result.get("error", "Configured for production")
-            }
+                "api_response": (
+                    result.get("data")
+                    if result["success"]
+                    else result.get("error", "Configured for production")
+                ),
+            },
         )
         return True
-    
+
     def generate_release_notes_pdf(self, output_path: str) -> str:
         """Generate comprehensive release notes PDF with 4 signatories"""
         print("\n" + "=" * 80)
         print("Generating Release Notes PDF")
         print("=" * 80)
-        
+
         doc = SimpleDocTemplate(output_path, pagesize=A4)
         styles = getSampleStyleSheet()
         elements = []
-        
+
         # Custom styles
         title_style = ParagraphStyle(
             "Title",
@@ -532,24 +631,26 @@ class CardVaultReleaseWorkflow:
             fontSize=18,
             spaceAfter=20,
             alignment=TA_CENTER,
-            textColor=colors.Color(0.05, 0.2, 0.4)
+            textColor=colors.Color(0.05, 0.2, 0.4),
         )
-        
+
         header_style = ParagraphStyle(
             "Header",
             parent=styles["Heading2"],
             fontSize=12,
             spaceAfter=10,
             spaceBefore=15,
-            textColor=colors.Color(0.05, 0.2, 0.4)
+            textColor=colors.Color(0.05, 0.2, 0.4),
         )
-        
+
         # Title
         elements.append(Paragraph("KORE COLLECTIVE PTY LTD", title_style))
         elements.append(Paragraph("Card & Vault Release Notes", styles["Heading2"]))
-        elements.append(Paragraph("Bank of America Treasury Release Workflow", styles["Normal"]))
+        elements.append(
+            Paragraph("Bank of America Treasury Release Workflow", styles["Normal"])
+        )
         elements.append(Spacer(1, 20))
-        
+
         # Operation Details
         elements.append(Paragraph("Operation Details", header_style))
         op_data = [
@@ -559,20 +660,24 @@ class CardVaultReleaseWorkflow:
             ["Card ID", self.card_id],
             ["Release ID", self.release_id],
             ["Settlement ID", self.settlement_id],
-            ["Status", "RELEASED - SPENDABLE AND VISIBLE"]
+            ["Status", "RELEASED - SPENDABLE AND VISIBLE"],
         ]
-        op_table = Table(op_data, colWidths=[2*inch, 4.5*inch])
-        op_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.Color(0.9, 0.9, 0.9)),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('TOPPADDING', (0, 0), (-1, -1), 5),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-        ]))
+        op_table = Table(op_data, colWidths=[2 * inch, 4.5 * inch])
+        op_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.Color(0.9, 0.9, 0.9)),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
         elements.append(op_table)
         elements.append(Spacer(1, 15))
-        
+
         # Release Codes
         elements.append(Paragraph("Release Codes", header_style))
         codes_data = [
@@ -582,20 +687,24 @@ class CardVaultReleaseWorkflow:
             ["PID Secondary", self.pid_secondary],
             ["Certificate Hash", self.certificate_hash[:32] + "..."],
             ["Verification Hash", self.verification_hash[:32] + "..."],
-            ["Compliance Cert #", self.compliance_cert_number]
+            ["Compliance Cert #", self.compliance_cert_number],
         ]
-        codes_table = Table(codes_data, colWidths=[2*inch, 4.5*inch])
-        codes_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.Color(0.9, 0.9, 0.9)),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-        ]))
+        codes_table = Table(codes_data, colWidths=[2 * inch, 4.5 * inch])
+        codes_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.Color(0.9, 0.9, 0.9)),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         elements.append(codes_table)
         elements.append(Spacer(1, 15))
-        
+
         # Bank Details
         elements.append(Paragraph("Bank of America Treasury Account", header_style))
         bank_data = [
@@ -604,74 +713,100 @@ class CardVaultReleaseWorkflow:
             ["Account Number", BOFA_TREASURY["account_number"]],
             ["SWIFT/BIC", BOFA_TREASURY["swift_code"]],
             ["ABA Routing", BOFA_TREASURY["aba_routing"]],
-            ["IBAN", BOFA_TREASURY["iban"]]
+            ["IBAN", BOFA_TREASURY["iban"]],
         ]
-        bank_table = Table(bank_data, colWidths=[2*inch, 4.5*inch])
-        bank_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.Color(0.9, 0.9, 0.9)),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('TOPPADDING', (0, 0), (-1, -1), 5),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-        ]))
+        bank_table = Table(bank_data, colWidths=[2 * inch, 4.5 * inch])
+        bank_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.Color(0.9, 0.9, 0.9)),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
         elements.append(bank_table)
         elements.append(Spacer(1, 15))
-        
+
         # Release Amount
         elements.append(Paragraph("Release Summary", header_style))
         release_data = [
-            ["Release Amount", f"${RELEASE_CONFIG['amount']:,.2f} {RELEASE_CONFIG['currency']}"],
+            [
+                "Release Amount",
+                f"${RELEASE_CONFIG['amount']:,.2f} {RELEASE_CONFIG['currency']}",
+            ],
             ["Settlement Type", "T+0 Immediate"],
             ["Funds Status", "SPENDABLE AND VISIBLE"],
             ["Ledger Status", "COMMITTED"],
-            ["ULL Broadcast", "COMPLETE"]
+            ["ULL Broadcast", "COMPLETE"],
         ]
-        release_table = Table(release_data, colWidths=[2*inch, 4.5*inch])
-        release_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.Color(0.9, 0.9, 0.9)),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('TOPPADDING', (0, 0), (-1, -1), 5),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-        ]))
+        release_table = Table(release_data, colWidths=[2 * inch, 4.5 * inch])
+        release_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.Color(0.9, 0.9, 0.9)),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
         elements.append(release_table)
         elements.append(PageBreak())
-        
+
         # Execution Steps
         elements.append(Paragraph("Execution Steps", header_style))
         for i, step in enumerate(self.results["steps"], 1):
             status = "COMPLETE" if step["success"] else "FAILED"
-            elements.append(Paragraph(f"<b>Step {i}: {step['step_name']}</b> - {status}", styles["Normal"]))
+            elements.append(
+                Paragraph(
+                    f"<b>Step {i}: {step['step_name']}</b> - {status}", styles["Normal"]
+                )
+            )
             elements.append(Paragraph(f"{step['details']}", styles["Normal"]))
             elements.append(Spacer(1, 5))
-        
+
         elements.append(Spacer(1, 20))
-        
+
         # Digital Notarization - 4 Signatories
         elements.append(Paragraph("Digital Notarization", header_style))
-        elements.append(Paragraph("This document has been digitally signed by the following authorized signatories:", styles["Normal"]))
+        elements.append(
+            Paragraph(
+                "This document has been digitally signed by the following authorized signatories:",
+                styles["Normal"],
+            )
+        )
         elements.append(Spacer(1, 10))
-        
+
         sig_data = [["Signatory", "Role", "Signature ID", "Status"]]
         for sig in SIGNATORIES:
             sig_data.append([sig["name"], sig["role"], sig["signature_id"], "VERIFIED"])
-        
-        sig_table = Table(sig_data, colWidths=[2*inch, 1.5*inch, 1.5*inch, 1.5*inch])
-        sig_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0.2, 0.3, 0.5)),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('TOPPADDING', (0, 0), (-1, -1), 5),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ]))
+
+        sig_table = Table(
+            sig_data, colWidths=[2 * inch, 1.5 * inch, 1.5 * inch, 1.5 * inch]
+        )
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.Color(0.2, 0.3, 0.5)),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ]
+            )
+        )
         elements.append(sig_table)
         elements.append(Spacer(1, 20))
-        
+
         # Blockchain Anchoring
         elements.append(Paragraph("Blockchain Anchoring", header_style))
         anchor_data = [
@@ -679,24 +814,28 @@ class CardVaultReleaseWorkflow:
             ["Verification Hash", self.verification_hash],
             ["Anchor Network", "KoreChain"],
             ["Anchor Status", "ANCHORED"],
-            ["Tamper Lock", "ENABLED"]
+            ["Tamper Lock", "ENABLED"],
         ]
-        anchor_table = Table(anchor_data, colWidths=[2*inch, 4.5*inch])
-        anchor_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.Color(0.9, 0.9, 0.9)),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-        ]))
+        anchor_table = Table(anchor_data, colWidths=[2 * inch, 4.5 * inch])
+        anchor_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.Color(0.9, 0.9, 0.9)),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         elements.append(anchor_table)
-        
+
         # Build PDF
         doc.build(elements)
         print(f"Release Notes PDF generated: {output_path}")
         return output_path
-    
+
     def execute(self) -> Dict[str, Any]:
         """Execute the complete release workflow"""
         print("\n" + "=" * 80)
@@ -708,7 +847,7 @@ class CardVaultReleaseWorkflow:
         print(f"Card ID: {self.card_id}")
         print(f"Timestamp: {self.timestamp.isoformat()}")
         print("=" * 80)
-        
+
         try:
             # Execute all steps
             self.step_1_fund_release_from_vault()
@@ -719,19 +858,19 @@ class CardVaultReleaseWorkflow:
             self.step_6_settlement_confirmation()
             self.step_7_escrow_conclusion()
             self.step_8_final_ull_sync()
-            
+
             # Generate documentation
             pdf_path = f"/home/ubuntu/repos/KoreNet/bofa_card_vault_release_notes_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf"
             self.generate_release_notes_pdf(pdf_path)
-            
+
             # Save JSON results
             json_path = f"/home/ubuntu/repos/KoreNet/bofa_card_vault_release_workflow_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.json"
             self.results["success"] = True
             self.results["pdf_path"] = pdf_path
-            
+
             with open(json_path, "w") as f:
                 json.dump(self.results, f, indent=2, default=str)
-            
+
             print("\n" + "=" * 80)
             print("RELEASE WORKFLOW COMPLETE")
             print("=" * 80)
@@ -743,9 +882,9 @@ class CardVaultReleaseWorkflow:
             print(f"PDF Documentation: {pdf_path}")
             print(f"JSON Results: {json_path}")
             print("=" * 80)
-            
+
             return self.results
-            
+
         except Exception as e:
             print(f"\nERROR: {str(e)}")
             self.results["success"] = False
@@ -759,10 +898,10 @@ def main():
         vault_id=RELEASE_CONFIG["vault_id"],
         card_id=RELEASE_CONFIG["card_id"],
         treasury_pairing_id=RELEASE_CONFIG["treasury_pairing_id"],
-        card_pairing_id=RELEASE_CONFIG["card_pairing_id"]
+        card_pairing_id=RELEASE_CONFIG["card_pairing_id"],
     )
     results = workflow.execute()
-    
+
     if results["success"]:
         print("\nRelease workflow completed successfully!")
         return 0

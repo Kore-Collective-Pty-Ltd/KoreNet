@@ -16,16 +16,17 @@ import json
 import logging
 import os
 import uuid
-from typing import Dict, Any, Optional
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from enum import Enum
+from typing import Any, Dict, Optional
 
 import aiohttp
 
 
 class MuntahaLedgerState(Enum):
     """Ledger lifecycle states as defined by the Muntaha system."""
+
     PENDING = "pending"
     VERIFIED = "verified"
     POSTED = "posted"
@@ -34,6 +35,7 @@ class MuntahaLedgerState(Enum):
 
 class MuntahaOperationType(Enum):
     """Types of operations supported by the Muntaha deposit rail."""
+
     RECORD_RECEIPT = "record_receipt"
     VERIFY_RECEIPT = "verify_receipt"
     POST_RECEIPT = "post_receipt"
@@ -45,6 +47,7 @@ class MuntahaOperationType(Enum):
 @dataclass
 class MuntahaDepositRequest:
     """Inbound deposit request for M1 funds."""
+
     uetr: str
     amount: str
     currency: str = "EUR"
@@ -54,6 +57,7 @@ class MuntahaDepositRequest:
 @dataclass
 class MuntahaLedgerEntry:
     """Represents a ledger entry in the Muntaha system."""
+
     uetr: str
     tx_id: str
     amount: str
@@ -84,20 +88,17 @@ class MuntahaDepositRailClient:
 
         # Production endpoints
         self.base_url = self.config.get(
-            "base_url",
-            os.getenv("MUNTAHA_BASE_URL", "https://muntaha-system.com")
+            "base_url", os.getenv("MUNTAHA_BASE_URL", "https://muntaha-system.com")
         )
         self.api_base = f"{self.base_url}/api/v1"
         self.token_url = f"{self.base_url}/get-token"
 
         # Basic Auth credentials (provisioned separately)
         self.basic_auth_user = self.config.get(
-            "basic_auth_user",
-            os.getenv("MUNTAHA_BASIC_AUTH_USER", "")
+            "basic_auth_user", os.getenv("MUNTAHA_BASIC_AUTH_USER")
         )
         self.basic_auth_pass = self.config.get(
-            "basic_auth_pass",
-            os.getenv("MUNTAHA_BASIC_AUTH_PASS", "")
+            "basic_auth_pass", os.getenv("MUNTAHA_BASIC_AUTH_PASS")
         )
 
         # JWT token state
@@ -159,7 +160,8 @@ class MuntahaDepositRailClient:
                     error_text = await response.text()
                     self.logger.error(
                         "Muntaha authentication failed: %s - %s",
-                        response.status, error_text
+                        response.status,
+                        error_text,
                     )
                     return {
                         "success": False,
@@ -179,7 +181,8 @@ class MuntahaDepositRailClient:
     async def _ensure_authenticated(self) -> bool:
         """Ensure we have a valid JWT token, refreshing if needed."""
         if not self._jwt_token or (
-            self._token_expires_at and datetime.now(timezone.utc) >= self._token_expires_at
+            self._token_expires_at
+            and datetime.now(timezone.utc) >= self._token_expires_at
         ):
             result = await self.authenticate()
             return result.get("success", False)
@@ -228,7 +231,8 @@ class MuntahaDepositRailClient:
 
                     self.logger.info(
                         "Muntaha receipt recorded: uetr=%s, tx_id=%s",
-                        deposit.uetr, data.get("tx_id")
+                        deposit.uetr,
+                        data.get("tx_id"),
                     )
 
                     return {
@@ -244,7 +248,8 @@ class MuntahaDepositRailClient:
                     error_text = await response.text()
                     self.logger.error(
                         "Muntaha record_receipt failed: %s - %s",
-                        response.status, error_text
+                        response.status,
+                        error_text,
                     )
                     return {
                         "success": False,
@@ -296,7 +301,8 @@ class MuntahaDepositRailClient:
                     error_text = await response.text()
                     self.logger.error(
                         "Muntaha verify_receipt failed: %s - %s",
-                        response.status, error_text
+                        response.status,
+                        error_text,
                     )
                     return {
                         "success": False,
@@ -352,7 +358,8 @@ class MuntahaDepositRailClient:
                     error_text = await response.text()
                     self.logger.error(
                         "Muntaha post_receipt failed: %s - %s",
-                        response.status, error_text
+                        response.status,
+                        error_text,
                     )
                     return {
                         "success": False,
@@ -407,7 +414,8 @@ class MuntahaDepositRailClient:
                     error_text = await response.text()
                     self.logger.error(
                         "Muntaha complete_receipt failed: %s - %s",
-                        response.status, error_text
+                        response.status,
+                        error_text,
                     )
                     return {
                         "success": False,
@@ -434,14 +442,13 @@ class MuntahaDepositRailClient:
         url = f"{self.api_base}/balance"
 
         try:
-            async with session.get(
-                url, headers=self._get_auth_headers()
-            ) as response:
+            async with session.get(url, headers=self._get_auth_headers()) as response:
                 if response.status == 200:
                     data = await response.json()
                     self.logger.info(
                         "Muntaha balance check: %s %s",
-                        data.get("balance"), data.get("currency")
+                        data.get("balance"),
+                        data.get("currency"),
                     )
 
                     return {
@@ -456,7 +463,8 @@ class MuntahaDepositRailClient:
                     error_text = await response.text()
                     self.logger.error(
                         "Muntaha balance check failed: %s - %s",
-                        response.status, error_text
+                        response.status,
+                        error_text,
                     )
                     return {
                         "success": False,
@@ -488,7 +496,8 @@ class MuntahaDepositRailClient:
 
         self.logger.info(
             "Starting Muntaha full deposit lifecycle: uetr=%s, lifecycle_id=%s",
-            deposit.uetr, lifecycle_id
+            deposit.uetr,
+            lifecycle_id,
         )
 
         # Stage 1: Record Receipt
@@ -534,7 +543,8 @@ class MuntahaDepositRailClient:
 
         self.logger.info(
             "Muntaha full deposit lifecycle completed: uetr=%s, tx_id=%s",
-            deposit.uetr, results.get("tx_id")
+            deposit.uetr,
+            results.get("tx_id"),
         )
 
         return results
@@ -559,7 +569,7 @@ class MuntahaDepositRailClient:
 
     @staticmethod
     def generate_uetr() -> str:
-        """Generate a UETR-standard unique transaction reference."""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     async def cleanup(self):

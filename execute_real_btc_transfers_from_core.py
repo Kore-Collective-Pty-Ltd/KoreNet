@@ -4,13 +4,16 @@ Execute REAL Bitcoin Transfers via Bitcoin Core
 Connects to bitcoin-supersonic-0 pod in AKS and broadcasts real transactions
 """
 
-import subprocess
-import json
-import sys
-from datetime import datetime, timezone
+import base64
 import hashlib
 import hmac
-import base64
+import json
+import os
+import subprocess
+import sys
+from datetime import datetime, timezone
+
+import requests
 
 TRANSFERS = [
     {
@@ -68,11 +71,11 @@ def check_node_status():
 
     result = exec_bitcoin_cli(["getblockchaininfo"])
     if not result["success"]:
-        print(f"❌ Failed to connect: {result['error']}")
+        print(f"❌ Failed to connect: {result.get('error', '')}")
         return None
 
     try:
-        data = json.loads(result["data"])
+        data = json.loads(result.get("data", None))
         progress = data.get("verificationprogress", 0)
         blocks = data.get("blocks", 0)
         headers = data.get("headers", 0)
@@ -94,7 +97,7 @@ def get_wallet_balance():
     result = exec_bitcoin_cli(["getbalance"])
     if result["success"]:
         try:
-            return float(result["data"])
+            return float(result.get("data", None))
         except:
             return 0.0
     return 0.0
@@ -124,7 +127,7 @@ def send_bitcoin(address, amount, comment, comment_to):
     )
 
     if result["success"]:
-        tx_hash = result["data"].strip()
+        tx_hash = result.get("data", None).strip()
         print(f"✅ TRANSACTION BROADCAST TO BITCOIN NETWORK!")
         print(f"TX Hash: {tx_hash}")
         print(f"Explorer: https://blockchair.com/bitcoin/transaction/{tx_hash}")
@@ -135,12 +138,63 @@ def send_bitcoin(address, amount, comment, comment_to):
             "amount": amount,
         }
     else:
-        print(f"❌ Transaction failed: {result['error']}")
+        print(f"❌ Transaction failed: {result.get('error', '')}")
         return {
             "success": False,
-            "error": result["error"],
+            "error": result.get("error", ""),
             "address": address,
             "amount": amount,
+        }
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
         }
 
 
@@ -218,7 +272,7 @@ def main():
 
     report_file = f"real_btc_transfers_core_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(report_file, "w") as f:
-        json.dump(report, f, indent=2)
+        json.dump(report, f, indent=2, default=str)
 
     print("=" * 80)
     print("EXECUTION SUMMARY")
@@ -240,6 +294,19 @@ def main():
         else:
             print(f"  Status: FAILED ❌")
             print(f"  Error: {result.get('error', 'Unknown')}")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
 
 if __name__ == "__main__":

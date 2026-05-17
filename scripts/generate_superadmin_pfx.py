@@ -4,7 +4,7 @@ from cryptography import x509
 from cryptography.x509.oid import NameOID
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.serialization import pkcs12
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 # === CONFIGURATION ===
 PFX_FILENAME = "korenet_superadmin.pfx"
@@ -25,8 +25,8 @@ cert = (
     .issuer_name(issuer)
     .public_key(key.public_key())
     .serial_number(x509.random_serial_number())
-    .not_valid_before(datetime.utcnow())
-    .not_valid_after(datetime.utcnow() + timedelta(days=3650))
+    .not_valid_before(datetime.now(timezone.utc))
+    .not_valid_after(datetime.now(timezone.utc) + timedelta(days=3650))
     .sign(key, hashes.SHA256())
 )
 

@@ -10,7 +10,7 @@ Links card 5456 to vault 1560706447 to enable transaction authorization.
 import os
 import json
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, List
 
 
@@ -54,7 +54,7 @@ class VaultSyncSystem:
             "masterVaultId": "INFINITY_MASTER_VAULT",
             "syncType": "FULL_SYNC",
             "authorizedSigners": ["BW Maiden", "General Benjii"],
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -72,7 +72,7 @@ class VaultSyncSystem:
                     "vault_id": vault_id,
                     "status": "SUCCESS",
                     "sync_id": result.get("syncId"),
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             else:
                 print(f"   ❌ Sync failed - Status: {response.status_code}")
@@ -94,7 +94,7 @@ class VaultSyncSystem:
             "syncId": sync_id,
             "broadcastType": "VAULT_SYNC_COMPLETE",
             "targetSystems": self.broadcast_systems,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         broadcast_results = {}
@@ -122,7 +122,7 @@ class VaultSyncSystem:
             "vault_id": vault_id,
             "sync_id": sync_id,
             "broadcasts": broadcast_results,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     def sync_all_vaults(self) -> Dict[str, Any]:
@@ -139,7 +139,7 @@ class VaultSyncSystem:
 
             if sync_result["status"] == "SUCCESS":
                 sync_id = sync_result.get(
-                    "sync_id", f"SYNC_{vault_id}_{int(datetime.utcnow().timestamp())}"
+                    "sync_id", f"SYNC_{vault_id}_{int(datetime.now(timezone.utc).timestamp())}"
                 )
                 broadcast_result = self.broadcast_to_all_systems(vault_id, sync_id)
                 self.broadcast_results.append(broadcast_result)
@@ -148,7 +148,7 @@ class VaultSyncSystem:
             "total_vaults": len(self.vaults),
             "sync_results": self.sync_results,
             "broadcast_results": self.broadcast_results,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     def generate_report(self, results: Dict[str, Any]) -> str:
@@ -191,7 +191,7 @@ class VaultSyncSystem:
             "timestamp": results["timestamp"],
         }
 
-        report_filename = f"vault_sync_report_{int(datetime.utcnow().timestamp())}.json"
+        report_filename = f"vault_sync_report_{int(datetime.now(timezone.utc).timestamp())}.json"
         with open(report_filename, "w") as f:
             json.dump(report_data, f, indent=2)
 

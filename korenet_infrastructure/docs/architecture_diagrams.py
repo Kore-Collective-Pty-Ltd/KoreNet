@@ -164,7 +164,7 @@ class ArchitectureDiagramGenerator:
         w, h = 1200, 800
         svg = self._svg_header(w, h)
         svg += '<defs>\n' + self._svg_arrowhead_defs(["#3b82f6", "#10b981", "#8b5cf6", "#4b5563"]) + '</defs>\n'
-        svg += self._svg_title(30, 40, "KoreNet System Topology", "v77.7.7 - 16 Core Modules")
+        svg += self._svg_title(30, 40, "KoreNet System Topology", "v7.7.7 - 16 Core Modules")
 
         # Central hub - Payment Interceptor
         svg += self._svg_box(440, 340, 320, 60, "KorePaymentInterceptor",
@@ -207,7 +207,7 @@ class ArchitectureDiagramGenerator:
 
         # Bottom row - Output
         modules_bottom = [
-            (100, 600, "PayPack v77.7.7", "Documentation"),
+            (100, 600, "PayPack v7.7.7", "Documentation"),
             (340, 600, "Bank Slip Capture", "Confirmation"),
             (580, 600, "Monitoring Fabric", "Alerting"),
             (820, 600, "Transaction Repair", "Recovery"),
@@ -231,7 +231,7 @@ class ArchitectureDiagramGenerator:
             svg += f'<line x1="1000" y1="{y + 25}" x2="760" y2="370" stroke="#8b5cf6" stroke-width="1" stroke-dasharray="4"/>\n'
 
         # Version badge
-        svg += self._svg_box(1050, 720, 120, 30, "v77.7.7", fill="#1e3a5f", stroke="#3b82f6", rx=15, font_size=11)
+        svg += self._svg_box(1050, 720, 120, 30, "v7.7.7", fill="#1e3a5f", stroke="#3b82f6", rx=15, font_size=11)
 
         svg += self._svg_footer()
         path = self._save_svg("system_topology.svg", svg)
@@ -410,7 +410,7 @@ class ArchitectureDiagramGenerator:
             ("10. Record Settlement", "Atomic Debit + Credit", "#10b981"),
             ("11. Merge Ledgers", "5-Layer Reconciliation", "#10b981"),
             ("12. Capture Bank Slip", "Confirmation Artifact", "#8b5cf6"),
-            ("13. Generate PayPack", "v77.7.7 Document", "#8b5cf6"),
+            ("13. Generate PayPack", "v7.7.7 Document", "#8b5cf6"),
             ("14. Broadcast Visibility", "6 Monitoring Hubs", "#06b6d4"),
             ("15. Activate Monitoring", "Post-Settlement Watch", "#06b6d4"),
         ]

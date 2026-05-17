@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Fabric.Data.Services.SettlementAuthority
 {
     /// <summary>
-    /// Settlement Authority Models - Version 77.7.7
+    /// Settlement Authority Models - Version 7.7.7
     /// Input and result types for Settlement Authority Controller endpoints
     /// </summary>
 

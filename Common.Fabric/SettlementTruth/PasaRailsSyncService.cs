@@ -12,6 +12,10 @@ using Common.Fabric.DLT.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Security.Cryptography;
+using Microsoft.Extensions.Configuration;
+using Microsoft.EntityFrameworkCore;
+using Fabric.Data.Data;
+using Fabric.Data.Entities;
 
 namespace Common.Fabric.SettlementTruth
 {
@@ -107,10 +111,8 @@ namespace Common.Fabric.SettlementTruth
         private readonly ILickSigner _lickSigner;
         private readonly IMessageBus _messageBus;
         private readonly ISABankRegistry _bankRegistry;
-
-        // In-memory storage for sync states
-        private static readonly Dictionary<string, PasaRailSyncState> _syncStates = new();
-        private static readonly object _lock = new();
+        private readonly IConfiguration _configuration;
+        private readonly FabricDbContext _db;
 
         // PASA Rail configurations
         private static readonly Dictionary<PasaRailType, PasaRailConfig> _railConfigs = new()
@@ -187,13 +189,21 @@ namespace Common.Fabric.SettlementTruth
             IAuditTrail auditTrail,
             ILickSigner lickSigner,
             IMessageBus messageBus,
-            ISABankRegistry bankRegistry)
+            ISABankRegistry bankRegistry,
+            IConfiguration configuration,
+            FabricDbContext db)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _lickSigner = lickSigner;
             _messageBus = messageBus;
             _bankRegistry = bankRegistry;
+            _configuration = configuration;
+            _db = db;
+
+            SettlementTruthProductionGuard.EnsurePersistentStoreConfigured(
+                _configuration,
+                nameof(PasaRailsSyncService));
         }
 
         public async Task<PasaRailSyncResult> SyncWithPasaRailAsync(
@@ -332,11 +342,45 @@ namespace Common.Fabric.SettlementTruth
 
             syncState.CompletedAt = DateTime.UtcNow;
 
-            // Store sync state
-            lock (_lock)
+            // Persist sync state
+            var stateJson = JsonSerializer.Serialize(new { syncState.SyncSteps, RailConfig = syncState.RailConfig });
+            var existing = await _db.PasaRailSyncStates.FirstOrDefaultAsync(e => e.KoreId == request.KoreId, ct);
+            if (existing == null)
             {
-                _syncStates[request.KoreId] = syncState;
+                _db.PasaRailSyncStates.Add(new PasaRailSyncStateEntity
+                {
+                    KoreId = syncState.KoreId,
+                    SyncId = syncState.SyncId,
+                    Uetr = syncState.Uetr,
+                    Rail = (int)syncState.Rail,
+                    Amount = syncState.Amount,
+                    Currency = syncState.Currency,
+                    SourceBank = syncState.SourceBank,
+                    BeneficiaryBank = syncState.BeneficiaryBank,
+                    BeneficiaryAccount = syncState.BeneficiaryAccount,
+                    BeneficiaryName = syncState.BeneficiaryName,
+                    Status = (int)syncState.Status,
+                    CreatedAt = syncState.CreatedAt,
+                    CompletedAt = syncState.CompletedAt,
+                    StateJson = stateJson
+                });
             }
+            else
+            {
+                existing.SyncId = syncState.SyncId;
+                existing.Uetr = syncState.Uetr;
+                existing.Rail = (int)syncState.Rail;
+                existing.Amount = syncState.Amount;
+                existing.Currency = syncState.Currency;
+                existing.SourceBank = syncState.SourceBank;
+                existing.BeneficiaryBank = syncState.BeneficiaryBank;
+                existing.BeneficiaryAccount = syncState.BeneficiaryAccount;
+                existing.BeneficiaryName = syncState.BeneficiaryName;
+                existing.Status = (int)syncState.Status;
+                existing.CompletedAt = syncState.CompletedAt;
+                existing.StateJson = stateJson;
+            }
+            await _db.SaveChangesAsync(ct);
 
             // Publish sync event
             await _messageBus.PublishAsync("pasa-rail-sync", new
@@ -492,14 +536,10 @@ namespace Common.Fabric.SettlementTruth
             string koreId,
             CancellationToken ct = default)
         {
-
-            lock (_lock)
-            {
-                if (_syncStates.TryGetValue(koreId, out var syncState))
-                {
-                    return syncState.Status;
-                }
-            }
+            var entity = await _db.PasaRailSyncStates.AsNoTracking()
+                .FirstOrDefaultAsync(e => e.KoreId == koreId, ct);
+            if (entity != null)
+                return (PasaRailSyncStatus)entity.Status;
 
             return PasaRailSyncStatus.NOT_FOUND;
         }

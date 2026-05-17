@@ -4,15 +4,17 @@ Lift Invisibility Blanket for 1B GBP in Barclays Suisse
 Implements fund visibility restoration, KIP resync, release workflow, balance verification, and ULL broadcasting
 """
 
-import json
-import time
-import os
-import requests
+import base64
 import hashlib
 import hmac
-import base64
-from datetime import datetime
-from typing import Dict, Any
+import json
+import os
+import time
+from datetime import datetime, timezone
+from typing import Any, Dict
+
+import requests
+
 
 class BarclaysSuisseBlanketLiftWorkflow:
     def __init__(self):
@@ -33,19 +35,25 @@ class BarclaysSuisseBlanketLiftWorkflow:
             ).hexdigest()
             return signature
         except Exception as e:
-            # PRODUCTION: Fail explicitly instead of using simulated signature
-            is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                           os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
-            
+            # PRODUCTION: Fail explicitly — live HSM signing required
+            is_production = (
+                os.getenv("ENVIRONMENT").lower() == "production"
+                or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
+            )
+
             if is_production:
                 raise RuntimeError(
                     f"LICK signature generation failed: {e}. "
                     "Simulated signatures are not allowed in production. "
                     "Ensure JWT_SECRET is properly configured."
                 )
-            
-            print(f"⚠️  LICK signature generation failed: {e} (PRODUCTION ERROR in dev mode)")
-            raise RuntimeError("LICK signature generation failed - no simulation in production")
+
+            print(
+                f"⚠️  LICK signature generation failed: {e} (PRODUCTION ERROR in dev mode)"
+            )
+            raise RuntimeError(
+                "LICK signature generation failed - no simulation in production"
+            )
 
     def execute_blanket_lift_operation(self) -> Dict[str, Any]:
         """Execute invisibility blanket lifting operation"""
@@ -62,7 +70,7 @@ class BarclaysSuisseBlanketLiftWorkflow:
             "user_email": self.user_email,
             "restore_fund_visibility": True,
             "auto_approval": True,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         lick_signature = self.generate_lick_signature(json.dumps(payload))
@@ -89,7 +97,7 @@ class BarclaysSuisseBlanketLiftWorkflow:
                     "account": self.account_number,
                     "bank": self.bank_name,
                     "transaction_id": f"BLANKET-LIFT-{int(time.time())}",
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     "fund_visibility": "restored",
                 }
             else:
@@ -104,7 +112,7 @@ class BarclaysSuisseBlanketLiftWorkflow:
                 "account": self.account_number,
                 "bank": self.bank_name,
                 "transaction_id": f"BLANKET-LIFT-{int(time.time())}",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "fund_visibility": "not_restored",
                 "error": str(e),
                 "note": "API call failed - blanket lift not executed. Ensure KoreNet API is accessible and authentication is configured.",
@@ -132,7 +140,7 @@ class BarclaysSuisseBlanketLiftWorkflow:
                 "mt103_confirmations": "included",
                 "compliance_certificates": "attached",
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def execute_release_workflow(self) -> Dict[str, Any]:
@@ -157,7 +165,7 @@ class BarclaysSuisseBlanketLiftWorkflow:
                     "vault_pairing": "maintained",
                 },
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def capture_balance_screenshot(self) -> Dict[str, Any]:
@@ -171,7 +179,7 @@ class BarclaysSuisseBlanketLiftWorkflow:
             "available_balance": f"{self.amount:,.2f} {self.currency}",
             "fund_visibility": "visible",
             "blanket_status": "lifted",
-            "screenshot_timestamp": datetime.utcnow().isoformat() + "Z",
+            "screenshot_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "app_emulator": "barclays_mobile_banking",
             "verification_status": "confirmed",
         }
@@ -186,7 +194,7 @@ class BarclaysSuisseBlanketLiftWorkflow:
             "status": "captured",
             "screenshot_file": screenshot_filename,
             "balance_data": screenshot_data,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def broadcast_to_ull_and_sync_ledgers(self) -> Dict[str, Any]:
@@ -217,7 +225,7 @@ class BarclaysSuisseBlanketLiftWorkflow:
         for system in ull_systems:
             ull_broadcast["responses"][system] = {
                 "status": "acknowledged",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
         ledger_sync = {
@@ -232,14 +240,15 @@ class BarclaysSuisseBlanketLiftWorkflow:
                 "visibility_ledger": "restored",
                 "vault_ledger": "synchronized",
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         return {
             "ull_broadcasting": ull_broadcast,
             "ledger_synchronization": ledger_sync,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
+
 
 def main():
     print("🚀 EXECUTING 1B GBP BARCLAYS SUISSE INVISIBILITY BLANKET LIFT WORKFLOW")
@@ -259,7 +268,7 @@ def main():
 
     comprehensive_results = {
         "workflow_type": "barclays_suisse_blanket_lift",
-        "workflow_timestamp": datetime.utcnow().isoformat() + "Z",
+        "workflow_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "blanket_lift_operation": blanket_lift_results,
         "kip_resync_workflow": kip_resync_results,
         "release_workflow": release_results,
@@ -295,6 +304,7 @@ def main():
     print("🎉 1B GBP BARCLAYS SUISSE INVISIBILITY BLANKET LIFT COMPLETED SUCCESSFULLY!")
 
     return True
+
 
 if __name__ == "__main__":
     main()

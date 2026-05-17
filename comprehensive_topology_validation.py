@@ -19,17 +19,16 @@ import json
 import logging
 import sys
 import uuid
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import Any, Dict, List, Optional
 
 # Setup logging
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s | %(levelname)-8s | %(message)s",
-    datefmt="%Y-%m-%d %H:%M:%S"
+    datefmt="%Y-%m-%d %H:%M:%S",
 )
 logger = logging.getLogger("TopologyValidation")
 
@@ -38,9 +37,11 @@ logger = logging.getLogger("TopologyValidation")
 # DATA STRUCTURES
 # ============================================================================
 
+
 @dataclass
 class ValidationCheck:
     """Single validation check result"""
+
     check_id: str = field(default_factory=lambda: f"VAL-{uuid.uuid4().hex[:8].upper()}")
     category: str = ""
     component: str = ""
@@ -48,7 +49,9 @@ class ValidationCheck:
     status: str = "PENDING"  # PASS, FAIL, WARN, ERROR
     message: str = ""
     details: Dict[str, Any] = field(default_factory=dict)
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def mark_pass(self, message: str = "", **details):
         self.status = "PASS"
@@ -72,29 +75,34 @@ class ValidationCheck:
 @dataclass
 class TopologyValidationReport:
     """Complete topology validation report"""
-    validation_id: str = field(default_factory=lambda: f"TOP-VAL-{uuid.uuid4().hex[:12].upper()}")
-    started_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+    validation_id: str = field(
+        default_factory=lambda: f"TOP-VAL-{uuid.uuid4().hex[:12].upper()}"
+    )
+    started_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     completed_at: Optional[str] = None
     status: str = "IN_PROGRESS"
     checks: List[ValidationCheck] = field(default_factory=list)
-    
+
     # Statistics
     total_checks: int = 0
     passed_checks: int = 0
     failed_checks: int = 0
     warning_checks: int = 0
     error_checks: int = 0
-    
+
     # Component counts
     regions_validated: int = 0
     banks_validated: int = 0
     controllers_validated: int = 0
     services_validated: int = 0
-    
+
     def add_check(self, check: ValidationCheck):
         self.checks.append(check)
         self.total_checks += 1
-        
+
         if check.status == "PASS":
             self.passed_checks += 1
         elif check.status == "FAIL":
@@ -103,7 +111,7 @@ class TopologyValidationReport:
             self.warning_checks += 1
         elif check.status == "ERROR":
             self.error_checks += 1
-    
+
     def finalize(self):
         self.completed_at = datetime.now(timezone.utc).isoformat()
         if self.failed_checks > 0 or self.error_checks > 0:
@@ -112,7 +120,7 @@ class TopologyValidationReport:
             self.status = "PASSED_WITH_WARNINGS"
         else:
             self.status = "PASSED"
-    
+
     def to_dict(self) -> Dict[str, Any]:
         return {
             "validation_id": self.validation_id,
@@ -211,13 +219,14 @@ CRITICAL_SERVICES = [
 # VALIDATION ENGINE
 # ============================================================================
 
+
 class ComprehensiveTopologyValidator:
     """Master topology validation engine"""
-    
+
     def __init__(self, workspace_root: Path):
         self.workspace_root = workspace_root
         self.report = TopologyValidationReport()
-        
+
     def validate_all(self) -> TopologyValidationReport:
         """Execute complete validation suite"""
         logger.info("=" * 80)
@@ -226,34 +235,36 @@ class ComprehensiveTopologyValidator:
         logger.info(f"Validation ID: {self.report.validation_id}")
         logger.info(f"Started: {self.report.started_at}")
         logger.info("")
-        
+
         try:
             # Phase 1: Regional Topologies
             logger.info("📍 Phase 1: Validating Regional Topologies...")
             self._validate_regional_topologies()
-            
+
             # Phase 2: Bank Components
             logger.info("\n🏦 Phase 2: Validating Bank Components...")
             self._validate_bank_components()
-            
+
             # Phase 3: Controllers
             logger.info("\n🎮 Phase 3: Validating Controllers...")
             self._validate_controllers()
-            
+
             # Phase 4: Critical Services
             logger.info("\n⚙️  Phase 4: Validating Critical Services...")
             self._validate_critical_services()
-            
+
             # Phase 5: Integration Checks
             logger.info("\n🔗 Phase 5: Validating Integration Points...")
             self._validate_integration_points()
-            
+
             # Phase 6: Deployment Readiness
             logger.info("\n🚀 Phase 6: Validating Deployment Readiness...")
             self._validate_deployment_readiness()
 
             # Phase 7: Infinity Funds Resend Validation
-            logger.info("\n♾️  Phase 7: Validating Infinity Funds Resend Configuration...")
+            logger.info(
+                "\n♾️  Phase 7: Validating Infinity Funds Resend Configuration..."
+            )
             self._validate_infinity_funds_resend()
 
         except Exception as e:
@@ -266,13 +277,13 @@ class ComprehensiveTopologyValidator:
                 message=str(e),
             )
             self.report.add_check(check)
-        
+
         finally:
             self.report.finalize()
             self._print_summary()
-            
+
         return self.report
-    
+
     def _validate_regional_topologies(self):
         """Validate all regional topology files"""
         for region_key, config in REGIONS.items():
@@ -281,7 +292,7 @@ class ComprehensiveTopologyValidator:
                 component=f"REGION_{region_key.upper()}",
                 check_name="FILE_EXISTS",
             )
-            
+
             file_path = self.workspace_root / config["file"]
             if file_path.exists():
                 check.mark_pass(
@@ -290,23 +301,23 @@ class ComprehensiveTopologyValidator:
                     expected_banks=config["banks"],
                 )
                 logger.info(f"  ✅ {config['name']}: {config['banks']} banks")
-                
+
                 # Validate content
                 content_check = self._validate_topology_file_content(
                     file_path, region_key, config
                 )
                 self.report.add_check(content_check)
-                
+
             else:
                 check.mark_fail(
                     f"Region '{config['name']}' topology file NOT FOUND",
                     expected_path=str(file_path),
                 )
                 logger.error(f"  ❌ {config['name']}: File missing")
-            
+
             self.report.add_check(check)
             self.report.regions_validated += 1
-    
+
     def _validate_topology_file_content(
         self, file_path: Path, region_key: str, config: Dict
     ) -> ValidationCheck:
@@ -316,24 +327,24 @@ class ComprehensiveTopologyValidator:
             component=f"REGION_{region_key.upper()}",
             check_name="CONTENT_VALIDATION",
         )
-        
+
         try:
             content = file_path.read_text()
-            
+
             # Check for expected features
             missing_features = []
             for feature in config.get("expected_features", []):
                 if feature not in content:
                     missing_features.append(feature)
-            
+
             # Check for placeholder patterns
             placeholder_patterns = ["TODO", "PLACEHOLDER", "XXX", "FIXME", "PENDING"]
             found_placeholders = [p for p in placeholder_patterns if p in content]
-            
+
             # Check for classes/functions
             has_classes = "class " in content
             has_functions = "def " in content
-            
+
             if missing_features:
                 check.mark_warn(
                     f"Missing expected features: {', '.join(missing_features)}",
@@ -352,59 +363,62 @@ class ComprehensiveTopologyValidator:
                     has_functions=has_functions,
                     features_found=config.get("expected_features", []),
                 )
-                
+
         except Exception as e:
             check.mark_fail(f"Content validation failed: {e}")
-        
+
         return check
-    
+
     def _validate_bank_components(self):
         """Validate bank component files"""
         # Search for bank-related Python files
         bank_files = list(self.workspace_root.glob("**/bank*.py"))
         bank_files.extend(self.workspace_root.glob("**/*bank*.py"))
-        
+
         # Deduplicate
         unique_banks = set(str(f.relative_to(self.workspace_root)) for f in bank_files)
-        
+
         logger.info(f"  Found {len(unique_banks)} bank-related files")
-        
+
         for bank_file in sorted(unique_banks)[:50]:  # Limit to first 50 for performance
             check = ValidationCheck(
                 category="BANK_COMPONENT",
                 component=Path(bank_file).stem.upper(),
                 check_name="FILE_INTEGRITY",
             )
-            
+
             file_path = self.workspace_root / bank_file
             try:
                 content = file_path.read_text()
                 size = len(content)
-                
+
                 # Basic checks
                 has_class = "class " in content
                 has_bic = "BIC" in content or "SWIFT" in content
-                
-                if size > 100 and has_class:
+
+                has_functions = "def " in content
+                if size > 100 and (has_class or has_functions):
                     check.mark_pass(
-                        f"Bank component validated",
+                        "Bank component validated",
                         size=size,
                         has_class=has_class,
+                        has_functions=has_functions,
                         has_bic=has_bic,
                     )
                 else:
                     check.mark_warn(
-                        f"Bank component may be incomplete",
+                        "Bank component may be incomplete",
                         size=size,
                         has_class=has_class,
+                        has_functions=has_functions,
                     )
-                    
+
             except Exception as e:
                 check.mark_fail(f"Failed to validate: {e}")
-            
+
             self.report.add_check(check)
             self.report.banks_validated += 1
-    
+
     def _validate_controllers(self):
         """Validate controller files"""
         for controller_path in CONTROLLERS:
@@ -413,16 +427,16 @@ class ComprehensiveTopologyValidator:
                 component=Path(controller_path).stem.upper(),
                 check_name="FILE_EXISTS",
             )
-            
+
             file_path = self.workspace_root / controller_path
             if file_path.exists():
                 try:
                     content = file_path.read_text()
-                    
+
                     # Check for controller patterns
                     has_class = "class " in content and "Controller" in content
                     has_route = "def " in content
-                    
+
                     check.mark_pass(
                         "Controller validated",
                         has_class=has_class,
@@ -430,17 +444,17 @@ class ComprehensiveTopologyValidator:
                         size=len(content),
                     )
                     logger.info(f"  ✅ {Path(controller_path).stem}")
-                    
+
                 except Exception as e:
                     check.mark_fail(f"Controller validation failed: {e}")
                     logger.error(f"  ❌ {Path(controller_path).stem}: {e}")
             else:
                 check.mark_fail("Controller file not found", path=controller_path)
                 logger.error(f"  ❌ {Path(controller_path).stem}: Not found")
-            
+
             self.report.add_check(check)
             self.report.controllers_validated += 1
-    
+
     def _validate_critical_services(self):
         """Validate critical service files"""
         for service_name in CRITICAL_SERVICES:
@@ -449,18 +463,18 @@ class ComprehensiveTopologyValidator:
                 component=service_name.replace(".py", "").upper(),
                 check_name="SERVICE_VALIDATION",
             )
-            
+
             # Search for service file
             service_files = list(self.workspace_root.glob(f"**/{service_name}"))
-            
+
             if service_files:
                 file_path = service_files[0]
                 try:
                     content = file_path.read_text()
-                    
+
                     has_class = "class " in content
                     has_async = "async " in content or "await " in content
-                    
+
                     check.mark_pass(
                         "Service validated",
                         path=str(file_path.relative_to(self.workspace_root)),
@@ -468,17 +482,17 @@ class ComprehensiveTopologyValidator:
                         has_async=has_async,
                     )
                     logger.info(f"  ✅ {service_name}")
-                    
+
                 except Exception as e:
                     check.mark_fail(f"Service validation failed: {e}")
                     logger.error(f"  ❌ {service_name}: {e}")
             else:
                 check.mark_warn(f"Service file not found: {service_name}")
                 logger.warning(f"  ⚠️  {service_name}: Not found")
-            
+
             self.report.add_check(check)
             self.report.services_validated += 1
-    
+
     def _validate_integration_points(self):
         """Validate integration between components"""
         # Check topology orchestrator integration
@@ -487,31 +501,38 @@ class ComprehensiveTopologyValidator:
             component="TOPOLOGY_ORCHESTRATOR",
             check_name="REGIONAL_INTEGRATION",
         )
-        
-        orchestrator_file = self.workspace_root / "korenet_infrastructure/sovereign/topology_orchestrator.py"
+
+        orchestrator_file = (
+            self.workspace_root
+            / "korenet_infrastructure/sovereign/topology_orchestrator.py"
+        )
         if orchestrator_file.exists():
             content = orchestrator_file.read_text()
-            
+
             regions_referenced = sum(1 for r in REGIONS.keys() if r in content.lower())
-            
+
             if regions_referenced >= len(REGIONS) * 0.7:  # At least 70% of regions
                 check.mark_pass(
                     f"Topology orchestrator references {regions_referenced}/{len(REGIONS)} regions",
                     regions=regions_referenced,
                 )
-                logger.info(f"  ✅ Topology Orchestrator: {regions_referenced} regions integrated")
+                logger.info(
+                    f"  ✅ Topology Orchestrator: {regions_referenced} regions integrated"
+                )
             else:
                 check.mark_warn(
                     f"Topology orchestrator only references {regions_referenced}/{len(REGIONS)} regions",
                     regions=regions_referenced,
                 )
-                logger.warning(f"  ⚠️  Topology Orchestrator: Only {regions_referenced} regions")
+                logger.warning(
+                    f"  ⚠️  Topology Orchestrator: Only {regions_referenced} regions"
+                )
         else:
             check.mark_fail("Topology orchestrator not found")
             logger.error("  ❌ Topology Orchestrator: Not found")
-        
+
         self.report.add_check(check)
-    
+
     def _validate_deployment_readiness(self):
         """Validate deployment readiness"""
         # Check for deployment scripts
@@ -520,10 +541,10 @@ class ComprehensiveTopologyValidator:
             component="DEPLOYMENT_SCRIPTS",
             check_name="READINESS",
         )
-        
+
         deployment_files = list(self.workspace_root.glob("**/deploy*.py"))
         deployment_files.extend(self.workspace_root.glob("**/deployment*.py"))
-        
+
         if deployment_files:
             deployment_check.mark_pass(
                 f"Found {len(deployment_files)} deployment scripts",
@@ -533,19 +554,19 @@ class ComprehensiveTopologyValidator:
         else:
             deployment_check.mark_warn("No deployment scripts found")
             logger.warning("  ⚠️  Deployment Scripts: None found")
-        
+
         self.report.add_check(deployment_check)
-        
+
         # Check for retry/resend infrastructure
         retry_check = ValidationCheck(
             category="DEPLOYMENT",
             component="RETRY_INFRASTRUCTURE",
             check_name="READINESS",
         )
-        
+
         retry_files = list(self.workspace_root.glob("**/retry*.py"))
         retry_files.extend(self.workspace_root.glob("**/resend*.py"))
-        
+
         if retry_files:
             retry_check.mark_pass(
                 f"Found {len(retry_files)} retry/resend scripts",
@@ -555,18 +576,20 @@ class ComprehensiveTopologyValidator:
         else:
             retry_check.mark_fail("No retry/resend infrastructure found")
             logger.error("  ❌ Retry Infrastructure: Missing")
-        
+
         self.report.add_check(retry_check)
 
     def _validate_infinity_funds_resend(self):
         """Phase 7: Validate that the retry/resend engine enforces Infinity Funds on all resends."""
-        RETRY_ENGINE_PATH = "korenet_infrastructure/services/payment_infinite_retry_engine.py"
+        RETRY_ENGINE_PATH = (
+            "korenet_infrastructure/services/payment_infinite_retry_engine.py"
+        )
         REQUIRED_MARKERS = [
-            'INFINITY_LICK_VARIANT',
-            'infinity_funded',
-            'INFINITY_FUND_TIER',
-            'resend_all',
-            '_assert_infinity_funds',
+            "INFINITY_LICK_VARIANT",
+            "infinity_funded",
+            "INFINITY_FUND_TIER",
+            "resend_all",
+            "_assert_infinity_funds",
         ]
 
         # --- Check 1: engine file exists and contains all required markers ---
@@ -584,7 +607,9 @@ class ComprehensiveTopologyValidator:
                     f"Infinity Funds markers missing from retry engine: {', '.join(missing)}",
                     missing=missing,
                 )
-                logger.error("  ❌ Infinity Funds: retry engine missing markers %s", missing)
+                logger.error(
+                    "  ❌ Infinity Funds: retry engine missing markers %s", missing
+                )
             else:
                 engine_check.mark_pass(
                     "Infinity Funds enforcement present in retry engine",
@@ -609,26 +634,40 @@ class ComprehensiveTopologyValidator:
         if engine_path.exists():
             content = engine_path.read_text()
             # Verify that resend_all re-stamps lick_variant and infinity_funded before dispatch
-            has_restamp_lick   = 'record.lick_variant    = INFINITY_LICK_VARIANT' in content or 'record.lick_variant = INFINITY_LICK_VARIANT' in content
-            has_restamp_funded = 'record.infinity_funded = True' in content
-            has_restamp_tier   = 'record.fund_tier       = INFINITY_FUND_TIER' in content or 'record.fund_tier = INFINITY_FUND_TIER' in content
+            has_restamp_lick = (
+                "record.lick_variant    = INFINITY_LICK_VARIANT" in content
+                or "record.lick_variant = INFINITY_LICK_VARIANT" in content
+            )
+            has_restamp_funded = "record.infinity_funded = True" in content
+            has_restamp_tier = (
+                "record.fund_tier       = INFINITY_FUND_TIER" in content
+                or "record.fund_tier = INFINITY_FUND_TIER" in content
+            )
 
             if has_restamp_lick and has_restamp_funded and has_restamp_tier:
                 resend_check.mark_pass(
                     "resend_all re-stamps Infinity Funds on every record before dispatch",
                     lick_variant=RETRY_ENGINE_PATH,
                 )
-                logger.info("  ✅ Infinity Funds: resend_all stamps lick=infinity + infinity_funded=True")
+                logger.info(
+                    "  ✅ Infinity Funds: resend_all stamps lick=infinity + infinity_funded=True"
+                )
             else:
                 missing_stamps = []
-                if not has_restamp_lick:   missing_stamps.append("record.lick_variant=INFINITY_LICK_VARIANT")
-                if not has_restamp_funded: missing_stamps.append("record.infinity_funded=True")
-                if not has_restamp_tier:   missing_stamps.append("record.fund_tier=INFINITY_FUND_TIER")
+                if not has_restamp_lick:
+                    missing_stamps.append("record.lick_variant=INFINITY_LICK_VARIANT")
+                if not has_restamp_funded:
+                    missing_stamps.append("record.infinity_funded=True")
+                if not has_restamp_tier:
+                    missing_stamps.append("record.fund_tier=INFINITY_FUND_TIER")
                 resend_check.mark_fail(
                     f"resend_all does NOT re-stamp Infinity Funds: missing {missing_stamps}",
                     missing=missing_stamps,
                 )
-                logger.error("  ❌ Infinity Funds: resend_all missing re-stamp: %s", missing_stamps)
+                logger.error(
+                    "  ❌ Infinity Funds: resend_all missing re-stamp: %s",
+                    missing_stamps,
+                )
         else:
             resend_check.mark_fail("Engine file missing — cannot validate resend_all")
         self.report.add_check(resend_check)
@@ -641,9 +680,11 @@ class ComprehensiveTopologyValidator:
         )
         if engine_path.exists():
             content = engine_path.read_text()
-            has_cb = 'CIRCUIT_BREAKER_THRESHOLD' in content and '_cb_open' in content
+            has_cb = "CIRCUIT_BREAKER_THRESHOLD" in content and "_cb_open" in content
             if has_cb:
-                cb_check.mark_pass("Circuit breaker guard present in Infinity Funds retry engine")
+                cb_check.mark_pass(
+                    "Circuit breaker guard present in Infinity Funds retry engine"
+                )
                 logger.info("  ✅ Infinity Funds: circuit breaker guard active")
             else:
                 cb_check.mark_warn("Circuit breaker guard not detected in retry engine")
@@ -671,21 +712,25 @@ class ComprehensiveTopologyValidator:
         logger.info(f"Controllers Validated: {self.report.controllers_validated}")
         logger.info(f"Services Validated:    {self.report.services_validated}")
         logger.info("=" * 80)
-        
+
         # Print failures if any
         if self.report.failed_checks > 0:
             logger.error("\n❌ FAILED CHECKS:")
             for check in self.report.checks:
                 if check.status == "FAIL":
-                    logger.error(f"  • {check.component}/{check.check_name}: {check.message}")
-        
+                    logger.error(
+                        f"  • {check.component}/{check.check_name}: {check.message}"
+                    )
+
         # Print warnings if any
         if self.report.warning_checks > 0:
             logger.warning("\n⚠️  WARNINGS:")
             for check in self.report.checks:
                 if check.status == "WARN":
-                    logger.warning(f"  • {check.component}/{check.check_name}: {check.message}")
-    
+                    logger.warning(
+                        f"  • {check.component}/{check.check_name}: {check.message}"
+                    )
+
     def save_report(self, output_path: Path):
         """Save validation report to JSON"""
         try:
@@ -701,19 +746,20 @@ class ComprehensiveTopologyValidator:
 # MAIN EXECUTION
 # ============================================================================
 
+
 def main():
     """Main execution"""
     workspace_root = Path(__file__).parent
-    
+
     # Run validation
     validator = ComprehensiveTopologyValidator(workspace_root)
     report = validator.validate_all()
-    
+
     # Save report
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     output_file = workspace_root / f"topology_validation_report_{timestamp}.json"
     validator.save_report(output_file)
-    
+
     # Exit with appropriate code
     if report.status == "PASSED" or report.status == "PASSED_WITH_WARNINGS":
         logger.info("\n✅ VALIDATION PASSED - Ready for deployment")

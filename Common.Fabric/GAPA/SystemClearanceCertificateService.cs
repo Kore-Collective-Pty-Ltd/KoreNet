@@ -18,7 +18,7 @@ namespace Common.Fabric.GAPA
     /// System Clearance Certificate (SCC) Service
     /// Issues immutable certificates when GAPA terminal success is achieved.
     /// Implements exactly-once semantics via idempotency keys.
-    /// Version: 777.7.7
+    /// Version: 7.7.7
     /// </summary>
     public interface ISystemClearanceCertificateService
     {

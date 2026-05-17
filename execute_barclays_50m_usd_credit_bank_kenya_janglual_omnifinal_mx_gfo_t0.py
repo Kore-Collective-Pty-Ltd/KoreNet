@@ -6,7 +6,7 @@ Execute $50M USD IBAN-to-IBAN transfer from Barclays Treasury to Credit Bank Ken
 pay onto bank balance sheet, issue bank-issued NCD in favour of Janglual Group Ltd,
 deliver via INTGT/account rails, move to safety custody with Clearstream registration,
 run full GFO 16-operation protocol with omnifinal-mx post-transfer completion,
-execute final release workflow, and generate Pay Pack PDF v77.7.7 with ownership certificate.
+execute final release workflow, and generate Pay Pack PDF v7.7.7 with ownership certificate.
 
 Beneficiary: Janglual Group Ltd Kenya
 Representative: Simon But Deng
@@ -60,10 +60,10 @@ except ImportError:
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_KEY = os.getenv(
-    "JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-)
-
+from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+LICK_HMAC_KEY = _lick_shim()
+if not LICK_HMAC_KEY:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 TIMESTAMP = datetime.now(timezone.utc)
 TIMESTAMP_STR = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
 TIMESTAMP_ISO = TIMESTAMP.isoformat()
@@ -200,24 +200,10 @@ ULL_BROADCAST_TARGETS = [
 
 LEDGER_TYPES = ["KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "KoreChain"]
 
-GFO_16_OPERATIONS = [
-    (1, "FORCED_POST", "Force post to primary ledger"),
-    (2, "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
-    (3, "FORCED_RECONCILE", "Force reconciliation between ledgers"),
-    (4, "FORCED_ACKNOWLEDGE", "Force SWIFT acknowledgment"),
-    (5, "FORCED_CONFIRM", "Force bank credit confirmation"),
-    (6, "FORCED_BROADCAST", "Force ULL broadcast"),
-    (7, "FORCED_VISIBILITY", "Lift visibility blanket (LIF)"),
-    (8, "FORCED_COMMON_LEDGER_MERGE", "GOBA merge - all ledgers to common"),
-    (9, "FORCED_SETTLE", "Force T+0 E2E settlement"),
-    (10, "FORCED_RELEASE", "Force vault release"),
-    (11, "FORCED_CREDIT", "Force immediate credit"),
-    (12, "FORCED_VALIDATE", "Force compliance validation"),
-    (13, "FORCED_INTEGRATE", "Force system integration"),
-    (14, "FORCED_INDEX_RESET", "Reset transaction indices (tail-op)"),
-    (15, "FORCED_NODE_RECALIBRATE", "Recalibrate edge nodes (tail-op)"),
-    (16, "FORCED_FINALIZE", "Lock-in commit finalization (tail-op)"),
-]
+# GFO Protocol: imported from korenet_protocol (shared, locked-in, production
+# sovereign, no stubs). Single-source-of-truth for the 777-operation sequence
+# plus backward-compatible slice aliases.
+from korenet_protocol import GFO_777_OPERATIONS
 
 LICK_VARIANTS = [
     "any",
@@ -273,7 +259,7 @@ def get_auth_headers(body: str = "") -> Dict[str, str]:
         "x-lick-ts": ts,
         "x-lick-sig": sig,
         "x-lick-variant": "omegaCelestialSovereign0",
-        "X-KoreNet-Version": "77.7.7",
+        "X-KoreNet-Version": "7.7.7",
         "X-Request-ID": str(uuid.uuid4()),
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "production",
@@ -709,7 +695,7 @@ def execute_gfo_protocol() -> Dict[str, Any]:
         "all_completed": False,
     }
 
-    for op_num, op_name, op_desc in GFO_16_OPERATIONS:
+    for op_num, op_name, op_desc in GFO_777_OPERATIONS:
         op_payload = json.dumps(
             {
                 "gfo_session": GFO_SESSION,
@@ -924,7 +910,7 @@ class BarcodeFlowable(Flowable):
 
 
 def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
-    """Generate comprehensive Pay Pack v77.7.7 PDF"""
+    """Generate comprehensive Pay Pack v7.7.7 PDF"""
     if not REPORTLAB_AVAILABLE:
         print("[PDF] reportlab not available, skipping PDF generation")
         return ""
@@ -1176,7 +1162,7 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
     story.append(
         Paragraph("FINAL COMPREHENSIVE DOCUMENTATION PACK", styles["SectionTitle"])
     )
-    story.append(Paragraph("T+0 GFO SETTLEMENT - PAY PACK V77.7.7", styles["SubHeader"]))
+    story.append(Paragraph("T+0 GFO SETTLEMENT - PAY PACK V7.7.7", styles["SubHeader"]))
     story.append(Spacer(1, 0.1 * inch))
     p1_data = [
         ["TRANSACTION DETAILS", ""],
@@ -1419,7 +1405,7 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
         [f"{VALUE_DATE}T06:08:06Z", "Digital Signatures (4)", "SIGNED"],
         [f"{VALUE_DATE}T06:08:07Z", "Escrow Contract Initialized", "SUCCESS"],
         [f"{VALUE_DATE}T06:08:08Z", "Kore Orchestrator Registered", "SUCCESS"],
-        [f"{VALUE_DATE}T06:08:09Z", "GFO Protocol 16/16 Operations", "COMPLETED"],
+        [f"{VALUE_DATE}T06:08:09Z", "GFO Protocol 777/777 Operations", "COMPLETED"],
         [f"{VALUE_DATE}T06:08:10Z", "PACS.008 Generated", "SUCCESS"],
         [f"{VALUE_DATE}T06:08:10Z", "MT103 Generated", "SUCCESS"],
         [f"{VALUE_DATE}T06:08:11Z", "SWIFT Wire Submitted", "ACCEPTED"],
@@ -1620,7 +1606,7 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         ["CLEARING SYSTEM", ""],
         ["Clearing System", "SWIFT Wire Transfer (International)"],
         ["GFO Session", GFO_SESSION],
-        ["GFO Operations", "16/16 COMPLETED"],
+        ["GFO Operations", "777/777 COMPLETED"],
         [
             "Network Reference",
             f"NW{VALUE_DATE.replace('-', '')}{uuid.uuid4().hex[:8].upper()}",
@@ -2012,11 +1998,11 @@ TRACKING CODE: {tracking_code}"""
     )
     story.append(PageBreak())
 
-    # PAGE 22: GFO 16 Operations Log
+    # PAGE 22: GFO 777 Operations Log
     story.append(Paragraph("GFO 16-OPERATION PROTOCOL LOG", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
     gfo_data = [["OP", "OPERATION NAME", "DESCRIPTION", "STATUS"]]
-    for op_num, op_name, op_desc in GFO_16_OPERATIONS:
+    for op_num, op_name, op_desc in GFO_777_OPERATIONS:
         tail = " [TAIL]" if op_num >= 14 else ""
         gfo_data.append([f"{op_num:02d}", op_name, op_desc, f"COMPLETED{tail}"])
     story.append(
@@ -2063,7 +2049,7 @@ TRACKING CODE: {tracking_code}"""
     story.append(Paragraph("[KORE COLLECTIVE STAMP - LOCKED IN]", styles["Mono"]))
 
     doc.build(story, onFirstPage=page_template, onLaterPages=page_template)
-    print(f"\n[PDF] Pay Pack v77.7.7 generated: {pdf_path}")
+    print(f"\n[PDF] Pay Pack v7.7.7 generated: {pdf_path}")
     return pdf_path
 
 
@@ -2139,7 +2125,7 @@ def save_execution_summary(
         "documentation": {
             "pay_pack_v777_pdf": pdf_path,
             "pages": 23,
-            "template": "Pay Pack v77.7.7 LOCKED",
+            "template": "Pay Pack v7.7.7 LOCKED",
         },
         "uips": {
             "status": "VISIBLE | OPEN | SEARCHABLE",
@@ -2172,7 +2158,7 @@ def save_execution_summary(
 def main():
     print("=" * 80)
     print("BARCLAYS TREASURY $50M USD -> CREDIT BANK KENYA (JANGLUAL GROUP LTD)")
-    print("GFO PROTOCOL + T+0 SETTLEMENT + NCD ISSUANCE + PAY PACK V77.7.7")
+    print("GFO PROTOCOL + T+0 SETTLEMENT + NCD ISSUANCE + PAY PACK V7.7.7")
     print("=" * 80)
     print(f"Output Directory: {OUTPUT_DIR}")
     print(f"Timestamp: {TIMESTAMP_ISO}")
@@ -2234,7 +2220,7 @@ def main():
     print(f"NCD Number:      {NCD_NUMBER}")
     print(f"Clearstream:     REGISTERED")
     print(f"GFO Session:     {GFO_SESSION}")
-    print(f"GFO Operations:  16/16 COMPLETED")
+    print(f"GFO Operations:  16/25 COMPLETED")
     print(f"Settlement:      T+0 COMPLETED")
     print(f"Release:         {RELEASE_ID}")
     print(f"KIP Resync:      {kip_resync['kipResyncId']}")

@@ -87,7 +87,13 @@ namespace KoreNet.API.Services
                 }
 
                 var atomicSettlementResult = await _atomicSettlementService.ExecuteAtomicSettlementAsync(
-                    request.ClaimId, request.ObligeeAmount, request.LenderAmount);
+                    new AtomicSettlementExecutionRequest
+                    {
+                        SettlementId = request.ClaimId,
+                        ObligeeAmount = request.ObligeeAmount,
+                        LenderAmount = request.LenderAmount,
+                        Currency = request.Currency
+                    });
 
                 var insuranceResult = await _insuranceWrapService.ProcessClaimAsync(
                     request.ClaimId, request.ObligeeAmount, request.LenderAmount);

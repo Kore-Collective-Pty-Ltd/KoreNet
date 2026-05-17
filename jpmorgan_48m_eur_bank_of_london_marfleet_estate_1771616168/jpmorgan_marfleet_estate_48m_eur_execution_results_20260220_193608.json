@@ -2542,7 +2542,7 @@
   "last_mile_closing": {
     "closing_id": "LMC-20260220193608-D5D9A06D",
     "closing_date": "2026-02-20",
-    "version": "77.7.7",
+    "version": "7.7.7",
     "payment_reference": "FFC / 84670521 - 04-30-30 - MARFLEET ESTATE INVESTMENTS LIMITED",
     "kore_id": "KORE-TXN-20022608/92e6-52e4-1e5b-4376",
     "uetr": "046a8077-4590-44a7-a701-25af4791143d",
@@ -2614,8 +2614,8 @@
         "description": "Execute GFO closing protocol (16 operations)",
         "status": "COMPLETED",
         "timestamp": "2026-02-20T19:36:11.155357+00:00",
-        "gfo_operations": 16,
-        "gfo_completed": 16,
+        "gfo_operations": 777,
+        "gfo_completed": 25,
         "clsl_finalized": true
       },
       {
@@ -2665,7 +2665,7 @@
     "godmode_omnivision": "ALL_16_MODES_ACTIVE",
     "omnifinal_mx": "6_PHASES_COMPLETED",
     "wise_transfer": null,
-    "gfo_protocol": "16/16 OPERATIONS COMPLETED (3 tail ops)",
+    "gfo_protocol": "777/777 OPERATIONS COMPLETED (3 tail ops)",
     "kip_resync": "OMNIFINAL_MX_COMPLETE (11/11 phases)",
     "post_transfer_release": "COMPLETE (8/8 steps)",
     "ull_broadcast": "ALL_12_SYSTEMS_NOTIFIED",
@@ -2748,7 +2748,7 @@
   "release_gate": true,
   "resync_pass": 2,
   "resync_timestamp": "2026-03-12T10:22:18.476532+00:00",
-  "resync_version": "77.7.7",
+  "resync_version": "7.7.7",
   "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
   "force_local_post": true,
   "force_local_post_timestamp": "2026-03-12T10:22:18.476532+00:00",

@@ -4,7 +4,7 @@ Production-grade system for detecting and documenting banking anomalies across M
 
 ## Version
 
-77.7.7
+7.7.7
 
 ## Overview
 
@@ -213,7 +213,7 @@ dotnet run -- generate-fixtures --output /data/test_fixtures
 
 ```bash
 helm install mlg-anomaly-hunt ./helm/mlg-anomaly-hunt \
-  --set image.tag=77.7.7 \
+  --set image.tag=7.7.7 \
   --set database.connectionString="Host=postgres;Database=mlg_anomaly_hunt;..."
 ```
 

@@ -43,7 +43,7 @@ namespace Common.Fabric.IoT
             {
                 _httpClient.DefaultRequestHeaders.Add("X-API-Key", _apiKey);
             }
-            _httpClient.DefaultRequestHeaders.Add("X-KoreNet-Client", "iot-asset-verification/v77.7.7");
+            _httpClient.DefaultRequestHeaders.Add("X-KoreNet-Client", "iot-asset-verification/v7.7.7");
         }
 
         public async Task<SensorReadingResponse> GetSensorReadingAsync(string sensorId, string assetId, CancellationToken ct = default)

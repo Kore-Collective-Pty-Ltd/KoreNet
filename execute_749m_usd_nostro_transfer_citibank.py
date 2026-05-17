@@ -11,10 +11,12 @@ import json
 import logging
 import os
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 from requests.exceptions import RequestException
+
+execution_results = []
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -29,7 +31,9 @@ def get_production_auth_token():
     """Get production authentication token for KoreNet API"""
     logger.info("ðŸ” Obtaining production authentication token...")
 
-    prod_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+    prod_token = os.getenv(
+        "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+    ) or os.getenv("JWT_BEARER", "")
     if prod_token and not prod_token.startswith("eyJ"):
         prod_token = None
 
@@ -38,9 +42,9 @@ def get_production_auth_token():
 
         import jwt
 
-        jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
+        jwt_secret = os.environ["JWT_SECRET"]
 
-        current_time = datetime.utcnow()
+        current_time = datetime.now(timezone.utc)
         payload = {
             "sub": "settlement.executor@korenet.vip",
             "email": "settlement.executor@korenet.vip",
@@ -71,7 +75,7 @@ def get_production_auth_token():
             subprocess.check_call(["pip", "install", "PyJWT"])
             import jwt
 
-            current_time = datetime.utcnow()
+            current_time = datetime.now(timezone.utc)
             payload = {
                 "sub": "settlement.executor@korenet.vip",
                 "email": "settlement.executor@korenet.vip",
@@ -86,7 +90,7 @@ def get_production_auth_token():
                 "bypassApproval": True,
                 "productionMode": True,
             }
-            jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
+            jwt_secret = os.environ["JWT_SECRET"]
             token = jwt.encode(payload, jwt_secret, algorithm="HS256")
             logger.info("âœ… Generated production JWT token after installing PyJWT")
             return token
@@ -115,11 +119,14 @@ def execute_749m_usd_nostro_transfer(auth_token):
         "idempotency_key": f"NOSTRO-749M-USD-{int(time.time())}",
     }
 
+    # SOURCE: Investec Nostro Account (Kore Collective ZAR cross-border nostro)
+    # Citibank is the USD *correspondent* for this nostro, NOT the source.
     transfer_payload = {
-        "sourceAccountId": "CITIBANK-INSTITUTIONAL-VAULT",
-        "sourceAccountName": "CITIBANK INSTITUTIONAL VAULT",
-        "sourceBankName": "CITIBANK N.A.",
-        "sourceSwiftCode": "CITIUS33",
+        "sourceAccountId": "50023258486",
+        "sourceAccountName": "KORE COLLECTIVE PTY LTD - INVESTEC NOSTRO",
+        "sourceBankName": "Investec Bank Limited",
+        "sourceSwiftCode": "IVESZAJJXXX",
+        "sourceVaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
         "destinationAccountId": "3200708998",
         "destinationAccountName": "EMPRESA TEJEDA MONTILLA, SRL",
         "destinationBankName": "CITIBANK F.S.B",
@@ -134,7 +141,7 @@ def execute_749m_usd_nostro_transfer(auth_token):
         },
         "amount": 749000000.00,
         "currency": "USD",
-        "transferType": "nostro_to_correspondent",
+        "transferType": "nostro_crossborder_outbound",
         "priority": "IMMEDIATE",
         "settlementMode": "T0_REAL_TIME",
         "flashSettle": True,

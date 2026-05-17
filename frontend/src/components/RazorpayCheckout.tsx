@@ -22,6 +22,32 @@ interface RazorpayPaymentResult {
   status: string;
 }
 
+interface RazorpayOrderPayload {
+  id: string;
+  amount: number;
+  currency: string;
+}
+
+interface RazorpayCreateOrderResponse {
+  success: boolean;
+  error?: string;
+  keyId: string;
+  order: RazorpayOrderPayload;
+}
+
+interface RazorpayVerifiedPayment {
+  amount?: number;
+  currency?: string;
+  method?: string;
+  status?: string;
+}
+
+interface RazorpayVerifyResponse {
+  success: boolean;
+  verified: boolean;
+  payment?: RazorpayVerifiedPayment;
+}
+
 interface RazorpayCheckoutOptions {
   key: string;
   amount: number;
@@ -132,7 +158,7 @@ const RazorpayCheckout: React.FC<RazorpayCheckoutProps> = ({
           customerName,
         },
         token
-      );
+      ) as RazorpayCreateOrderResponse;
 
       if (!orderResponse.success) {
         throw new Error(orderResponse.error || 'Failed to create order');
@@ -188,14 +214,14 @@ const RazorpayCheckout: React.FC<RazorpayCheckoutProps> = ({
           razorpay_signature: response.razorpay_signature,
         },
         token
-      );
+      ) as RazorpayVerifyResponse;
 
       if (verifyResponse.success && verifyResponse.verified) {
         const paymentResult: RazorpayPaymentResult = {
           verified: true,
           paymentId: response.razorpay_payment_id,
           orderId: response.razorpay_order_id,
-          amount: verifyResponse.payment?.amount / 100 || parseFloat(amount),
+          amount: verifyResponse.payment?.amount != null ? verifyResponse.payment.amount / 100 : parseFloat(amount),
           currency: verifyResponse.payment?.currency || currency,
           method: verifyResponse.payment?.method || 'unknown',
           status: verifyResponse.payment?.status || 'captured',

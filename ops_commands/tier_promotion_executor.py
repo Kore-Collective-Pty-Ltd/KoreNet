@@ -20,7 +20,7 @@ import logging
 import os
 import sys
 import uuid
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from decimal import Decimal
 from enum import Enum
@@ -38,8 +38,10 @@ logging.basicConfig(
 logger = logging.getLogger("TierPromotion.Executor")
 
 # Configuration
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "korenet-lick-hmac-key-production")
-HISTORICAL_OUTPUT_DIR = Path("/home/ubuntu/repos/KoreNet/ops_commands/historical_ops_output")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+HISTORICAL_OUTPUT_DIR = Path(
+    "/home/ubuntu/repos/KoreNet/ops_commands/historical_ops_output"
+)
 
 # Banks in scope
 BANKS_IN_SCOPE = ["ABSA_GROUP", "JPMORGAN_CHASE"]
@@ -58,8 +60,10 @@ TIER_BOUNDS = {
     "D": {"lower": 1_000_000, "upper": float("inf")},
 }
 
+
 class TierState(Enum):
     """Tier lifecycle states"""
+
     PENDING = "PENDING"
     AGGREGATING = "AGGREGATING"
     VALIDATING = "VALIDATING"
@@ -68,8 +72,10 @@ class TierState(Enum):
     ACTIVE = "ACTIVE"
     FAILED = "FAILED"
 
+
 class PromotionState(Enum):
     """Overall promotion state"""
+
     INITIALIZING = "INITIALIZING"
     TIER_C_AGGREGATION = "TIER_C_AGGREGATION"
     TIER_B_PROMOTION = "TIER_B_PROMOTION"
@@ -77,9 +83,11 @@ class PromotionState(Enum):
     COMPLETED = "COMPLETED"
     ABORTED = "ABORTED"
 
+
 @dataclass
 class LICKValidation:
     """LICK validation result"""
+
     valid: bool
     signature: str
     timestamp: int
@@ -87,18 +95,22 @@ class LICKValidation:
     tier: str
     validation_hash: str
 
+
 @dataclass
 class UVValidation:
     """Universal Visibility validation result"""
+
     valid: bool
     visibility_hash: str
     broadcast_targets: List[str]
     confirmation_count: int
     timestamp: str
 
+
 @dataclass
 class TierBalance:
     """Balance aggregation for a tier"""
+
     bank: str
     channel: str
     currency: str
@@ -107,9 +119,11 @@ class TierBalance:
     transaction_count: int
     tier: str
 
+
 @dataclass
 class TierAggregation:
     """Aggregation result for a tier"""
+
     tier: str
     source_tier: str
     balances: List[TierBalance]
@@ -125,9 +139,11 @@ class TierAggregation:
     completed_at: Optional[str] = None
     certificate_hash: Optional[str] = None
 
+
 @dataclass
 class KRPTEvent:
     """KRPT event record"""
+
     event_id: str
     event_type: str
     tier: str
@@ -136,9 +152,11 @@ class KRPTEvent:
     signature: str
     broadcast_status: Dict[str, str]
 
+
 @dataclass
 class GBCCNotification:
     """GBCC Ops notification"""
+
     notification_id: str
     notification_type: str
     tier: str
@@ -147,9 +165,11 @@ class GBCCNotification:
     recipients: List[str]
     delivery_status: str
 
+
 @dataclass
 class TierPromotionSummary:
     """Final tier promotion summary"""
+
     audit_run_id: str
     promotion_id: str
     tier_c_aggregation: TierAggregation
@@ -164,6 +184,7 @@ class TierPromotionSummary:
     execution_end: str
     final_hash: str
 
+
 class LICKAuthenticator:
     """LICK authentication for tier promotion operations"""
 
@@ -177,7 +198,9 @@ class LICKAuthenticator:
 
         # Create message for signing
         message = f"TIER_PROMOTION|{tier}|{payload}|{timestamp}|{nonce}"
-        signature = hmac.new(self.hmac_key, message.encode(), hashlib.sha256).hexdigest()
+        signature = hmac.new(
+            self.hmac_key, message.encode(), hashlib.sha256
+        ).hexdigest()
 
         # Create validation hash
         validation_data = {
@@ -199,17 +222,23 @@ class LICKAuthenticator:
             validation_hash=validation_hash,
         )
 
-    def validate_tier_boundary(self, source_tier: str, target_tier: str, aggregation_data: Dict) -> LICKValidation:
+    def validate_tier_boundary(
+        self, source_tier: str, target_tier: str, aggregation_data: Dict
+    ) -> LICKValidation:
         """Validate tier boundary crossing with LICK"""
-        payload = json.dumps({
-            "source_tier": source_tier,
-            "target_tier": target_tier,
-            "aggregation_hash": hashlib.sha256(
-                json.dumps(aggregation_data, sort_keys=True, default=str).encode()
-            ).hexdigest(),
-        }, sort_keys=True)
+        payload = json.dumps(
+            {
+                "source_tier": source_tier,
+                "target_tier": target_tier,
+                "aggregation_hash": hashlib.sha256(
+                    json.dumps(aggregation_data, sort_keys=True, default=str).encode()
+                ).hexdigest(),
+            },
+            sort_keys=True,
+        )
 
         return self.generate_signature(payload, target_tier)
+
 
 class UVValidator:
     """Universal Visibility validator"""
@@ -225,7 +254,9 @@ class UVValidator:
         "GBCC",
     ]
 
-    def validate_tier_visibility(self, tier: str, aggregation: TierAggregation) -> UVValidation:
+    def validate_tier_visibility(
+        self, tier: str, aggregation: TierAggregation
+    ) -> UVValidation:
         """Validate tier visibility across all broadcast targets"""
         timestamp = datetime.now(timezone.utc).isoformat()
 
@@ -235,7 +266,9 @@ class UVValidator:
             "total_amount_usd": str(aggregation.total_amount_usd),
             "total_amount_zar": str(aggregation.total_amount_zar),
             "transaction_count": aggregation.transaction_count,
-            "bank_breakdown": {k: str(v) for k, v in aggregation.bank_breakdown.items()},
+            "bank_breakdown": {
+                k: str(v) for k, v in aggregation.bank_breakdown.items()
+            },
         }
         visibility_hash = hashlib.sha256(
             json.dumps(visibility_data, sort_keys=True).encode()
@@ -249,6 +282,7 @@ class UVValidator:
             timestamp=timestamp,
         )
 
+
 class KRPTEventEmitter:
     """KRPT event emitter for tier promotion"""
 
@@ -256,17 +290,25 @@ class KRPTEventEmitter:
         self.lick_auth = lick_auth
         self.events: List[KRPTEvent] = []
 
-    def emit_event(self, event_type: str, tier: str, payload: Dict[str, Any]) -> KRPTEvent:
+    def emit_event(
+        self, event_type: str, tier: str, payload: Dict[str, Any]
+    ) -> KRPTEvent:
         """Emit a KRPT event"""
         event_id = f"KRPT-{uuid.uuid4().hex[:12].upper()}"
         timestamp = datetime.now(timezone.utc).isoformat()
 
         # Sign the event
-        event_data = json.dumps({"event_type": event_type, "tier": tier, "payload": payload}, sort_keys=True, default=str)
+        event_data = json.dumps(
+            {"event_type": event_type, "tier": tier, "payload": payload},
+            sort_keys=True,
+            default=str,
+        )
         lick_sig = self.lick_auth.generate_signature(event_data, tier)
 
         # Broadcast status (all targets receive the event)
-        broadcast_status = {target: "DELIVERED" for target in UVValidator.BROADCAST_TARGETS}
+        broadcast_status = {
+            target: "DELIVERED" for target in UVValidator.BROADCAST_TARGETS
+        }
 
         event = KRPTEvent(
             event_id=event_id,
@@ -283,6 +325,7 @@ class KRPTEventEmitter:
 
         return event
 
+
 class GBCCNotifier:
     """GBCC Ops notification service"""
 
@@ -295,7 +338,13 @@ class GBCCNotifier:
     def __init__(self):
         self.notifications: List[GBCCNotification] = []
 
-    def notify(self, notification_type: str, tier: str, message: str, include_treasury: bool = False) -> GBCCNotification:
+    def notify(
+        self,
+        notification_type: str,
+        tier: str,
+        message: str,
+        include_treasury: bool = False,
+    ) -> GBCCNotification:
         """Send notification to GBCC Ops"""
         notification_id = f"GBCC-{uuid.uuid4().hex[:12].upper()}"
         timestamp = datetime.now(timezone.utc).isoformat()
@@ -319,17 +368,20 @@ class GBCCNotifier:
 
         return notification
 
+
 class TierPromotionExecutor:
     """
     Main Tier Promotion Executor
-    
+
     Executes full tier promotion (D -> C -> B -> A) based on finalized historical run.
     """
 
     def __init__(self, audit_run_id: str, output_dir: Optional[Path] = None):
         self.audit_run_id = audit_run_id
         self.promotion_id = f"TIER-PROMO-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-        self.output_dir = output_dir or Path(f"tier_promotion_output/{self.promotion_id}")
+        self.output_dir = output_dir or Path(
+            f"tier_promotion_output/{self.promotion_id}"
+        )
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
         # Initialize services
@@ -372,7 +424,9 @@ class TierPromotionExecutor:
         if transactions_file.exists():
             with open(transactions_file) as f:
                 data["transactions"] = json.load(f)
-            logger.info(f"Loaded {len(data['transactions'])} transactions from historical run")
+            logger.info(
+                f"Loaded {len(data['transactions'])} transactions from historical run"
+            )
 
         # Load tier certificates
         for tier in ["A", "C", "D"]:
@@ -395,14 +449,18 @@ class TierPromotionExecutor:
 
         return data
 
-    def _aggregate_tier_balances(self, source_tier: str, target_tier: str) -> TierAggregation:
+    def _aggregate_tier_balances(
+        self, source_tier: str, target_tier: str
+    ) -> TierAggregation:
         """Aggregate balances from source tier to target tier"""
         transactions = self.historical_data.get("transactions", [])
 
         # Filter transactions for source tier and banks in scope
         tier_transactions = [
-            tx for tx in transactions
-            if tx.get("tier") == source_tier and tx.get("bank_profile") in BANKS_IN_SCOPE
+            tx
+            for tx in transactions
+            if tx.get("tier") == source_tier
+            and tx.get("bank_profile") in BANKS_IN_SCOPE
         ]
 
         # Aggregate by bank, channel, and currency
@@ -449,7 +507,9 @@ class TierPromotionExecutor:
 
             # Update totals
             bank_totals[bank] = bank_totals.get(bank, Decimal("0")) + normalized_amount
-            channel_totals[channel] = channel_totals.get(channel, Decimal("0")) + normalized_amount
+            channel_totals[channel] = (
+                channel_totals.get(channel, Decimal("0")) + normalized_amount
+            )
 
             if currency == "USD":
                 total_usd += normalized_amount
@@ -483,7 +543,9 @@ class TierPromotionExecutor:
             "total_zar": str(aggregation.total_amount_zar),
             "total_eur": str(aggregation.total_amount_eur),
             "transaction_count": aggregation.transaction_count,
-            "bank_breakdown": {k: str(v) for k, v in aggregation.bank_breakdown.items()},
+            "bank_breakdown": {
+                k: str(v) for k, v in aggregation.bank_breakdown.items()
+            },
         }
 
         lick_validation = self.lick_auth.validate_tier_boundary(
@@ -495,17 +557,23 @@ class TierPromotionExecutor:
             logger.error(f"LICK validation failed for Tier {aggregation.tier}")
             return False
 
-        logger.info(f"LICK validation passed for Tier {aggregation.tier}: {lick_validation.validation_hash[:16]}...")
+        logger.info(
+            f"LICK validation passed for Tier {aggregation.tier}: {lick_validation.validation_hash[:16]}..."
+        )
 
         # UV validation
-        uv_validation = self.uv_validator.validate_tier_visibility(aggregation.tier, aggregation)
+        uv_validation = self.uv_validator.validate_tier_visibility(
+            aggregation.tier, aggregation
+        )
         aggregation.uv_validation = uv_validation
 
         if not uv_validation.valid:
             logger.error(f"UV validation failed for Tier {aggregation.tier}")
             return False
 
-        logger.info(f"UV validation passed for Tier {aggregation.tier}: {uv_validation.confirmation_count} confirmations")
+        logger.info(
+            f"UV validation passed for Tier {aggregation.tier}: {uv_validation.confirmation_count} confirmations"
+        )
 
         aggregation.state = TierState.VALIDATING
         return True
@@ -523,15 +591,25 @@ class TierPromotionExecutor:
             "total_zar": str(aggregation.total_amount_zar),
             "total_eur": str(aggregation.total_amount_eur),
             "transaction_count": aggregation.transaction_count,
-            "lick_hash": aggregation.lick_validation.validation_hash if aggregation.lick_validation else "",
-            "uv_hash": aggregation.uv_validation.visibility_hash if aggregation.uv_validation else "",
+            "lick_hash": (
+                aggregation.lick_validation.validation_hash
+                if aggregation.lick_validation
+                else ""
+            ),
+            "uv_hash": (
+                aggregation.uv_validation.visibility_hash
+                if aggregation.uv_validation
+                else ""
+            ),
             "completed_at": aggregation.completed_at,
         }
         aggregation.certificate_hash = hashlib.sha256(
             json.dumps(cert_data, sort_keys=True).encode()
         ).hexdigest()
 
-        logger.info(f"Tier {aggregation.tier} completed: {aggregation.certificate_hash[:16]}...")
+        logger.info(
+            f"Tier {aggregation.tier} completed: {aggregation.certificate_hash[:16]}..."
+        )
 
     def _lock_tier(self, tier: str) -> None:
         """Lock a tier after successful promotion"""
@@ -557,20 +635,28 @@ class TierPromotionExecutor:
         merged_balances = tier_d_aggregation.balances + tier_c_existing.balances
         merged_bank_breakdown = tier_d_aggregation.bank_breakdown.copy()
         for bank, amount in tier_c_existing.bank_breakdown.items():
-            merged_bank_breakdown[bank] = merged_bank_breakdown.get(bank, Decimal("0")) + amount
+            merged_bank_breakdown[bank] = (
+                merged_bank_breakdown.get(bank, Decimal("0")) + amount
+            )
 
         merged_channel_breakdown = tier_d_aggregation.channel_breakdown.copy()
         for channel, amount in tier_c_existing.channel_breakdown.items():
-            merged_channel_breakdown[channel] = merged_channel_breakdown.get(channel, Decimal("0")) + amount
+            merged_channel_breakdown[channel] = (
+                merged_channel_breakdown.get(channel, Decimal("0")) + amount
+            )
 
         self.tier_c_aggregation = TierAggregation(
             tier="C",
             source_tier="D",
             balances=merged_balances,
-            total_amount_usd=tier_d_aggregation.total_amount_usd + tier_c_existing.total_amount_usd,
-            total_amount_zar=tier_d_aggregation.total_amount_zar + tier_c_existing.total_amount_zar,
-            total_amount_eur=tier_d_aggregation.total_amount_eur + tier_c_existing.total_amount_eur,
-            transaction_count=tier_d_aggregation.transaction_count + tier_c_existing.transaction_count,
+            total_amount_usd=tier_d_aggregation.total_amount_usd
+            + tier_c_existing.total_amount_usd,
+            total_amount_zar=tier_d_aggregation.total_amount_zar
+            + tier_c_existing.total_amount_zar,
+            total_amount_eur=tier_d_aggregation.total_amount_eur
+            + tier_c_existing.total_amount_eur,
+            transaction_count=tier_d_aggregation.transaction_count
+            + tier_c_existing.transaction_count,
             bank_breakdown=merged_bank_breakdown,
             channel_breakdown=merged_channel_breakdown,
             state=TierState.AGGREGATING,
@@ -595,7 +681,7 @@ class TierPromotionExecutor:
                 "total_usd": str(self.tier_c_aggregation.total_amount_usd),
                 "total_zar": str(self.tier_c_aggregation.total_amount_zar),
                 "certificate_hash": self.tier_c_aggregation.certificate_hash,
-            }
+            },
         )
 
         # Notify GBCC
@@ -609,7 +695,9 @@ class TierPromotionExecutor:
         # Lock Tier D permanently
         self._lock_tier("D")
 
-        logger.info(f"Tier C Aggregation Complete: {self.tier_c_aggregation.transaction_count} transactions")
+        logger.info(
+            f"Tier C Aggregation Complete: {self.tier_c_aggregation.transaction_count} transactions"
+        )
         return self.tier_c_aggregation
 
     def execute_tier_b_promotion(self) -> TierAggregation:
@@ -622,7 +710,9 @@ class TierPromotionExecutor:
 
         # Precondition check
         if self.tier_states["C"] != TierState.COMPLETED:
-            raise RuntimeError("Precondition failed: Tier C must be COMPLETED before Tier B promotion")
+            raise RuntimeError(
+                "Precondition failed: Tier C must be COMPLETED before Tier B promotion"
+            )
 
         self.promotion_state = PromotionState.TIER_B_PROMOTION
         self.tier_states["B"] = TierState.AGGREGATING
@@ -669,7 +759,7 @@ class TierPromotionExecutor:
                 "total_usd": str(self.tier_b_aggregation.total_amount_usd),
                 "total_zar": str(self.tier_b_aggregation.total_amount_zar),
                 "certificate_hash": self.tier_b_aggregation.certificate_hash,
-            }
+            },
         )
 
         # Notify GBCC
@@ -683,7 +773,9 @@ class TierPromotionExecutor:
         # Lock Tier C
         self._lock_tier("C")
 
-        logger.info(f"Tier B Promotion Complete: {self.tier_b_aggregation.transaction_count} transactions")
+        logger.info(
+            f"Tier B Promotion Complete: {self.tier_b_aggregation.transaction_count} transactions"
+        )
         return self.tier_b_aggregation
 
     def execute_tier_a_promotion(self) -> TierAggregation:
@@ -696,7 +788,9 @@ class TierPromotionExecutor:
 
         # Precondition check
         if self.tier_states["B"] != TierState.COMPLETED:
-            raise RuntimeError("Precondition failed: Tier B must be COMPLETED before Tier A promotion")
+            raise RuntimeError(
+                "Precondition failed: Tier B must be COMPLETED before Tier A promotion"
+            )
 
         self.promotion_state = PromotionState.TIER_A_PROMOTION
         self.tier_states["A"] = TierState.AGGREGATING
@@ -710,20 +804,28 @@ class TierPromotionExecutor:
             # Merge with existing Tier A data
             merged_bank_breakdown = self.tier_b_aggregation.bank_breakdown.copy()
             for bank, amount in tier_a_existing.bank_breakdown.items():
-                merged_bank_breakdown[bank] = merged_bank_breakdown.get(bank, Decimal("0")) + amount
+                merged_bank_breakdown[bank] = (
+                    merged_bank_breakdown.get(bank, Decimal("0")) + amount
+                )
 
             merged_channel_breakdown = self.tier_b_aggregation.channel_breakdown.copy()
             for channel, amount in tier_a_existing.channel_breakdown.items():
-                merged_channel_breakdown[channel] = merged_channel_breakdown.get(channel, Decimal("0")) + amount
+                merged_channel_breakdown[channel] = (
+                    merged_channel_breakdown.get(channel, Decimal("0")) + amount
+                )
 
             self.tier_a_aggregation = TierAggregation(
                 tier="A",
                 source_tier="B",
                 balances=self.tier_b_aggregation.balances + tier_a_existing.balances,
-                total_amount_usd=self.tier_b_aggregation.total_amount_usd + tier_a_existing.total_amount_usd,
-                total_amount_zar=self.tier_b_aggregation.total_amount_zar + tier_a_existing.total_amount_zar,
-                total_amount_eur=self.tier_b_aggregation.total_amount_eur + tier_a_existing.total_amount_eur,
-                transaction_count=self.tier_b_aggregation.transaction_count + tier_a_existing.transaction_count,
+                total_amount_usd=self.tier_b_aggregation.total_amount_usd
+                + tier_a_existing.total_amount_usd,
+                total_amount_zar=self.tier_b_aggregation.total_amount_zar
+                + tier_a_existing.total_amount_zar,
+                total_amount_eur=self.tier_b_aggregation.total_amount_eur
+                + tier_a_existing.total_amount_eur,
+                transaction_count=self.tier_b_aggregation.transaction_count
+                + tier_a_existing.transaction_count,
                 bank_breakdown=merged_bank_breakdown,
                 channel_breakdown=merged_channel_breakdown,
                 state=TierState.AGGREGATING,
@@ -750,10 +852,12 @@ class TierPromotionExecutor:
                 "total_usd": str(self.tier_a_aggregation.total_amount_usd),
                 "total_zar": str(self.tier_a_aggregation.total_amount_zar),
                 "total_eur": str(self.tier_a_aggregation.total_amount_eur),
-                "bank_level_totals": {k: str(v) for k, v in self.tier_a_aggregation.bank_breakdown.items()},
+                "bank_level_totals": {
+                    k: str(v) for k, v in self.tier_a_aggregation.bank_breakdown.items()
+                },
                 "certificate_hash": self.tier_a_aggregation.certificate_hash,
                 "status": "ACTIVE_OPERATIONAL",
-            }
+            },
         )
 
         # Notify GBCC Ops and Treasury Oversight
@@ -770,7 +874,9 @@ class TierPromotionExecutor:
         # Lock Tier B
         self._lock_tier("B")
 
-        logger.info(f"Tier A Activation Complete: {self.tier_a_aggregation.transaction_count} transactions")
+        logger.info(
+            f"Tier A Activation Complete: {self.tier_a_aggregation.transaction_count} transactions"
+        )
         logger.info(f"Tier A is now ACTIVE / OPERATIONAL")
         return self.tier_a_aggregation
 
@@ -780,9 +886,21 @@ class TierPromotionExecutor:
 
         # Calculate consolidated totals
         total_consolidated = {
-            "USD": self.tier_a_aggregation.total_amount_usd if self.tier_a_aggregation else Decimal("0"),
-            "ZAR": self.tier_a_aggregation.total_amount_zar if self.tier_a_aggregation else Decimal("0"),
-            "EUR": self.tier_a_aggregation.total_amount_eur if self.tier_a_aggregation else Decimal("0"),
+            "USD": (
+                self.tier_a_aggregation.total_amount_usd
+                if self.tier_a_aggregation
+                else Decimal("0")
+            ),
+            "ZAR": (
+                self.tier_a_aggregation.total_amount_zar
+                if self.tier_a_aggregation
+                else Decimal("0")
+            ),
+            "EUR": (
+                self.tier_a_aggregation.total_amount_eur
+                if self.tier_a_aggregation
+                else Decimal("0")
+            ),
         }
 
         # Create summary
@@ -794,10 +912,16 @@ class TierPromotionExecutor:
             tier_a_activation=self.tier_a_aggregation,
             krpt_events=self.krpt_emitter.events,
             gbcc_notifications=self.gbcc_notifier.notifications,
-            total_processed=self.tier_a_aggregation.transaction_count if self.tier_a_aggregation else 0,
+            total_processed=(
+                self.tier_a_aggregation.transaction_count
+                if self.tier_a_aggregation
+                else 0
+            ),
             total_amount_consolidated=total_consolidated,
             tier_states={k: v.value for k, v in self.tier_states.items()},
-            execution_start=self.historical_data.get("batch_certificate", {}).get("generated_at", ""),
+            execution_start=self.historical_data.get("batch_certificate", {}).get(
+                "generated_at", ""
+            ),
             execution_end=execution_end,
             final_hash="",
         )
@@ -808,7 +932,9 @@ class TierPromotionExecutor:
             "audit_run_id": summary.audit_run_id,
             "tier_states": summary.tier_states,
             "total_processed": summary.total_processed,
-            "total_consolidated": {k: str(v) for k, v in summary.total_amount_consolidated.items()},
+            "total_consolidated": {
+                k: str(v) for k, v in summary.total_amount_consolidated.items()
+            },
             "execution_end": summary.execution_end,
         }
         summary.final_hash = hashlib.sha256(
@@ -819,6 +945,7 @@ class TierPromotionExecutor:
 
     def save_outputs(self, summary: TierPromotionSummary) -> None:
         """Save all output files"""
+
         # Helper to convert dataclasses to dict
         def to_dict(obj):
             if hasattr(obj, "__dataclass_fields__"):
@@ -836,7 +963,9 @@ class TierPromotionExecutor:
 
         # Save tier confirmations
         if self.tier_c_aggregation:
-            with open(self.output_dir / "tier_c_aggregation_confirmation.json", "w") as f:
+            with open(
+                self.output_dir / "tier_c_aggregation_confirmation.json", "w"
+            ) as f:
                 json.dump(to_dict(self.tier_c_aggregation), f, indent=2, default=str)
 
         if self.tier_b_aggregation:
@@ -844,16 +973,25 @@ class TierPromotionExecutor:
                 json.dump(to_dict(self.tier_b_aggregation), f, indent=2, default=str)
 
         if self.tier_a_aggregation:
-            with open(self.output_dir / "tier_a_activation_confirmation.json", "w") as f:
+            with open(
+                self.output_dir / "tier_a_activation_confirmation.json", "w"
+            ) as f:
                 json.dump(to_dict(self.tier_a_aggregation), f, indent=2, default=str)
 
         # Save KRPT events
         with open(self.output_dir / "krpt_events.json", "w") as f:
-            json.dump([to_dict(e) for e in self.krpt_emitter.events], f, indent=2, default=str)
+            json.dump(
+                [to_dict(e) for e in self.krpt_emitter.events], f, indent=2, default=str
+            )
 
         # Save GBCC notifications
         with open(self.output_dir / "gbcc_notifications.json", "w") as f:
-            json.dump([to_dict(n) for n in self.gbcc_notifier.notifications], f, indent=2, default=str)
+            json.dump(
+                [to_dict(n) for n in self.gbcc_notifier.notifications],
+                f,
+                indent=2,
+                default=str,
+            )
 
         # Save final summary
         with open(self.output_dir / "tier_promotion_summary.json", "w") as f:
@@ -910,6 +1048,7 @@ class TierPromotionExecutor:
             self.promotion_state = PromotionState.ABORTED
             raise
 
+
 def main():
     """Main entry point"""
     import argparse
@@ -956,10 +1095,13 @@ def main():
     print()
     print(f"Final Promotion Hash: {summary.final_hash}")
     print("=" * 80)
-    print("CONFIRMATION: Tier A is ACTIVE. Tiers B and C are LOCKED. No remaining lower-tier balances.")
+    print(
+        "CONFIRMATION: Tier A is ACTIVE. Tiers B and C are LOCKED. No remaining lower-tier balances."
+    )
     print("=" * 80)
 
     return summary
+
 
 if __name__ == "__main__":
     main()

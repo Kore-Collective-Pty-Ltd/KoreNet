@@ -2,8 +2,8 @@ apiVersion: v2
 name: korenet-umbrella
 description: KoreNet Umbrella Chart - deploys korenet-ops, kore-orchestrator, korenet-sentinel
 type: application
-version: 77.7.7
-appVersion: "77.7.7"
+version: 7.7.7
+appVersion: "7.7.7"
 keywords:
   - korenet
   - umbrella
@@ -13,14 +13,30 @@ maintainers:
     email: devops@korenet.cloud
 dependencies:
   - name: korenet-ops
-    version: "77.7.7"
+    version: "7.7.7"
     repository: "file://../korenet-ops"
     condition: korenet-ops.enabled
   - name: kore-orchestrator
-    version: "77.7.7"
+    version: "7.7.7"
     repository: "file://../kore-orchestrator"
     condition: kore-orchestrator.enabled
   - name: korenet-sentinel
-    version: "77.7.7"
+    version: "7.7.7"
     repository: "file://../korenet-sentinel"
     condition: korenet-sentinel.enabled
+  - name: kore-praetor
+    version: "7.7.7"
+    repository: "file://../kore-praetor"
+    condition: kore-praetor.enabled
+  - name: kore-aegis
+    version: "7.7.7"
+    repository: "file://../kore-aegis"
+    condition: kore-aegis.enabled
+  - name: kore-diplomat
+    version: "7.7.7"
+    repository: "file://../kore-diplomat"
+    condition: kore-diplomat.enabled
+  - name: kore-veritas
+    version: "7.7.7"
+    repository: "file://../kore-veritas"
+    condition: kore-veritas.enabled

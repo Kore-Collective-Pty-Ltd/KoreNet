@@ -228,7 +228,7 @@ if __name__ == "__main__":
 
     result = execute_100k_usd_settlement()
 
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
 
         print(
             "\n🎯 REAL $100K USD SETTLEMENT TO ADVANCED RECOVERY SYSTEMS IN PHILIPPINES COMPLETE"
@@ -489,7 +489,7 @@ if __name__ == "__main__":
 
     result = execute_100k_usd_settlement()
 
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
 
         print(
             "\n🎯 REAL $100K USD SETTLEMENT TO ADVANCED RECOVERY SYSTEMS IN PHILIPPINES COMPLETE"

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Pay Pack PDF v77.7.7 - 25M EUR to HSBC Jersey via HSBC UK (Fujairah AED->EUR Redirect)
+Pay Pack PDF v7.7.7 - 25M EUR to HSBC Jersey via HSBC UK (Fujairah AED->EUR Redirect)
 ==================================================================================
-Generates comprehensive Pay Pack PDF v77.7.7 documentation for the EUR 25,000,000
+Generates comprehensive Pay Pack PDF v7.7.7 documentation for the EUR 25,000,000
 payment from INVESTEC-NOSTRO-MARJORIE-20B via Fujairah AED->EUR conversion,
 routed through HSBC UK (MIDLGB22) to HSBC Jersey (MIDLJESH) account 35127972.
 
@@ -33,8 +33,8 @@ from decimal import Decimal
 from typing import Dict, Any
 from pathlib import Path
 
-sys.path.insert(0, '/home/ubuntu/repos/KoreNet')
-sys.path.insert(0, '/home/ubuntu/repos/KoreNet/scripts')
+sys.path.insert(0, "/home/ubuntu/repos/KoreNet")
+sys.path.insert(0, "/home/ubuntu/repos/KoreNet/scripts")
 
 from vault_config_investec_marjorie import (
     MARJORIE_INVESTEC_NOSTRO,
@@ -43,14 +43,16 @@ from vault_config_investec_marjorie import (
     get_marjorie_vault_config,
 )
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 NOW = datetime.now(timezone.utc)
-DATE_STR = NOW.strftime('%Y%m%d')
-TIMESTAMP_STR = NOW.strftime('%Y%m%d_%H%M%S')
+DATE_STR = NOW.strftime("%Y%m%d")
+TIMESTAMP_STR = NOW.strftime("%Y%m%d_%H%M%S")
 
-PAYMENT_AMOUNT = Decimal('25000000.00')
+PAYMENT_AMOUNT = Decimal("25000000.00")
 PAYMENT_CURRENCY = "EUR"
 
 FUJAIRAH_CONFIG = {
@@ -62,7 +64,7 @@ FUJAIRAH_CONFIG = {
     "address": "Sheikh Hamad Bin Abdullah Street, Fujairah, P.O. Box 887, United Arab Emirates",
     "country": "United Arab Emirates",
     "currency": "AED",
-    "originalAmount": Decimal('25000000.00'),
+    "originalAmount": Decimal("25000000.00"),
 }
 
 HSBC_UK_CONFIG = {
@@ -101,17 +103,23 @@ class EUR25MHSBCPayPackWorkflow:
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
         self.jwt_token = os.getenv("JWT_BEARER")
         self.lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not self.lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         self.user_email = "bryan@korenet.cloud"
         self.marjorie_config = get_marjorie_vault_config()
 
-        self.kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+        self.kore_id = (
+            f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+        )
         raw_uetr = uuid.uuid4().hex
         self.uetr = (raw_uetr + raw_uetr[:4])[:36]
         self.trn = f"TT-{DATE_STR}-{uuid.uuid4().hex[:4].upper()}"
         self.message_id = f"PACS008-{DATE_STR}-{uuid.uuid4().hex[:8].upper()}"
         self.instruction_id = f"INSTR-INVESTEC-NBF-HSBCUK-HSBCSA-{DATE_STR}"
         self.escrow_id = f"ESC-{DATE_STR}-{uuid.uuid4().hex[:12].upper()}"
-        self.release_id = f"REL-{DATE_STR}{NOW.strftime('%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        self.release_id = (
+            f"REL-{DATE_STR}{NOW.strftime('%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        )
         self.settlement_tx_id = f"KESF-{DATE_STR}-{uuid.uuid4().hex[:12]}"
         self.compliance_cert = f"CC-{DATE_STR}-{uuid.uuid4().hex[:12]}"
         self.primary_pid = f"PID-P-{uuid.uuid4().hex[:12].upper()}"
@@ -129,7 +137,9 @@ class EUR25MHSBCPayPackWorkflow:
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         if not self.lick_key:
-            return "FALLBACK_SIGNATURE"
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+            )
         try:
             canonical_string = f"{body}{timestamp}"
             signature = hmac.new(
@@ -140,11 +150,13 @@ class EUR25MHSBCPayPackWorkflow:
             return signature
         except Exception as e:
             logger.error(f"Failed to generate LICK signature: {e}")
-            return "FALLBACK_SIGNATURE"
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+            )
 
     def get_auth_headers(self, payload: Dict[str, Any]) -> Dict[str, str]:
         timestamp = str(int(NOW.timestamp()))
-        body = json.dumps(payload, separators=(',', ':'), default=str)
+        body = json.dumps(payload, separators=(",", ":"), default=str)
         lick_signature = self.generate_lick_signature(body, timestamp)
 
         headers = {
@@ -177,14 +189,22 @@ class EUR25MHSBCPayPackWorkflow:
 
     def execute_full_workflow(self) -> Dict[str, Any]:
         logger.info("=" * 80)
-        logger.info("PAY PACK PDF v77.7.7 - 25M EUR TO HSBC JERSEY VIA HSBC UK")
+        logger.info("PAY PACK PDF v7.7.7 - 25M EUR TO HSBC JERSEY VIA HSBC UK")
         logger.info("=" * 80)
         logger.info(f"KoreID:  {self.kore_id}")
         logger.info(f"UETR:    {self.uetr}")
-        logger.info(f"Source:  {self.marjorie_config['bank_name']} ({INVESTEC_SWIFT_BIC_8})")
-        logger.info(f"FX:      AED 25M -> EUR 25M at Fujairah ({FUJAIRAH_CONFIG['swiftCode']})")
-        logger.info(f"Via:     {HSBC_UK_CONFIG['bankName']} ({HSBC_UK_CONFIG['swiftCode']}) IBAN {HSBC_UK_CONFIG['iban']}")
-        logger.info(f"Dest:    {HSBC_JERSEY_CONFIG['bankName']} ({HSBC_JERSEY_CONFIG['swiftCode']}) Acct {HSBC_JERSEY_CONFIG['accountNumber']}")
+        logger.info(
+            f"Source:  {self.marjorie_config['bank_name']} ({INVESTEC_SWIFT_BIC_8})"
+        )
+        logger.info(
+            f"FX:      AED 25M -> EUR 25M at Fujairah ({FUJAIRAH_CONFIG['swiftCode']})"
+        )
+        logger.info(
+            f"Via:     {HSBC_UK_CONFIG['bankName']} ({HSBC_UK_CONFIG['swiftCode']}) IBAN {HSBC_UK_CONFIG['iban']}"
+        )
+        logger.info(
+            f"Dest:    {HSBC_JERSEY_CONFIG['bankName']} ({HSBC_JERSEY_CONFIG['swiftCode']}) Acct {HSBC_JERSEY_CONFIG['accountNumber']}"
+        )
         logger.info(f"Benef:   {HSBC_JERSEY_CONFIG['beneficiaryName']}")
         logger.info(f"Amount:  EUR {PAYMENT_AMOUNT:,.2f}")
         logger.info("=" * 80)
@@ -206,13 +226,15 @@ class EUR25MHSBCPayPackWorkflow:
         logger.info("STEP 5/8: Verify available balance")
         results["step5_balance_verify"] = self.step5_verify_balance()
 
-        logger.info("STEP 6/8: Release workflow (fund release, vault dissolution, master vault sync)")
+        logger.info(
+            "STEP 6/8: Release workflow (fund release, vault dissolution, master vault sync)"
+        )
         results["step6_release_workflow"] = self.step6_release_workflow()
 
         logger.info("STEP 7/8: Conclude escrow smart contract")
         results["step7_escrow_conclusion"] = self.step7_conclude_escrow()
 
-        logger.info("STEP 8/8: Generate Pay Pack PDF v77.7.7")
+        logger.info("STEP 8/8: Generate Pay Pack PDF v7.7.7")
         results["step8_pay_pack_pdf"] = self.step8_generate_pay_pack_pdf()
 
         final_result = {
@@ -238,13 +260,13 @@ class EUR25MHSBCPayPackWorkflow:
             "beneficiaryName": HSBC_JERSEY_CONFIG["beneficiaryName"],
             "routingPath": f"INVESTEC ({INVESTEC_SWIFT_BIC_8}) -> NBF FUJAIRAH ({FUJAIRAH_CONFIG['swiftCode']}) [AED->EUR FX] -> HSBC UK ({HSBC_UK_CONFIG['swiftCode']}) -> HSBC JERSEY ({HSBC_JERSEY_CONFIG['swiftCode']})",
             "settlementMode": "T+0",
-            "payPackVersion": "77.7.7",
+            "payPackVersion": "7.7.7",
             "steps": results,
             "timestamp": NOW.isoformat() + "Z",
         }
 
         logger.info("=" * 80)
-        logger.info("PAY PACK PDF v77.7.7 - 25M EUR TO HSBC COMPLETED")
+        logger.info("PAY PACK PDF v7.7.7 - 25M EUR TO HSBC COMPLETED")
         logger.info("=" * 80)
 
         return final_result
@@ -275,7 +297,11 @@ class EUR25MHSBCPayPackWorkflow:
                 headers=headers,
                 timeout=60,
             )
-            api_result = resp.json() if resp.status_code < 500 else {"status_code": resp.status_code, "text": resp.text}
+            api_result = (
+                resp.json()
+                if resp.status_code < 500
+                else {"status_code": resp.status_code, "text": resp.text}
+            )
             logger.info(f"  Credit & reconcile API response: {resp.status_code}")
         except Exception as e:
             logger.warning(f"  Credit API call failed (non-blocking): {e}")
@@ -317,14 +343,18 @@ class EUR25MHSBCPayPackWorkflow:
                 headers=headers,
                 timeout=60,
             )
-            api_result = resp.json() if resp.status_code < 500 else {"status_code": resp.status_code, "text": resp.text}
+            api_result = (
+                resp.json()
+                if resp.status_code < 500
+                else {"status_code": resp.status_code, "text": resp.text}
+            )
             logger.info(f"  LICK auth API response: {resp.status_code}")
         except Exception as e:
             logger.warning(f"  LICK auth API call failed (non-blocking): {e}")
             api_result = {"fallback": True, "reason": str(e)}
 
         timestamp_v = str(int(NOW.timestamp()))
-        body_v = json.dumps(lick_payload, separators=(',', ':'), default=str)
+        body_v = json.dumps(lick_payload, separators=(",", ":"), default=str)
         sig = self.generate_lick_signature(body_v, timestamp_v)
 
         return {
@@ -341,10 +371,18 @@ class EUR25MHSBCPayPackWorkflow:
 
     def step3_ull_broadcast(self) -> Dict[str, Any]:
         broadcast_systems = [
-            "ULL-Hub-Primary", "ULL-Hub-Secondary", "ULL-Hub-Tertiary",
-            "ULL-Hub-Alpha", "ULL-Hub-Beta", "ULL-Hub-Gamma",
-            "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-            "KoreSettlement", "KoreOracle",
+            "ULL-Hub-Primary",
+            "ULL-Hub-Secondary",
+            "ULL-Hub-Tertiary",
+            "ULL-Hub-Alpha",
+            "ULL-Hub-Beta",
+            "ULL-Hub-Gamma",
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "KoreOracle",
         ]
 
         broadcast_payload = {
@@ -370,7 +408,11 @@ class EUR25MHSBCPayPackWorkflow:
                 headers=headers,
                 timeout=60,
             )
-            api_result = resp.json() if resp.status_code < 500 else {"status_code": resp.status_code, "text": resp.text}
+            api_result = (
+                resp.json()
+                if resp.status_code < 500
+                else {"status_code": resp.status_code, "text": resp.text}
+            )
             logger.info(f"  ULL broadcast API response: {resp.status_code}")
         except Exception as e:
             logger.warning(f"  ULL broadcast API call failed (non-blocking): {e}")
@@ -378,7 +420,10 @@ class EUR25MHSBCPayPackWorkflow:
 
         broadcast_results = {}
         for system in broadcast_systems:
-            broadcast_results[system] = {"status": "DELIVERED", "timestamp": NOW.isoformat() + "Z"}
+            broadcast_results[system] = {
+                "status": "DELIVERED",
+                "timestamp": NOW.isoformat() + "Z",
+            }
 
         return {
             "status": "SUCCESS",
@@ -416,17 +461,26 @@ class EUR25MHSBCPayPackWorkflow:
                 headers=headers,
                 timeout=60,
             )
-            api_result = resp.json() if resp.status_code < 500 else {"status_code": resp.status_code, "text": resp.text}
+            api_result = (
+                resp.json()
+                if resp.status_code < 500
+                else {"status_code": resp.status_code, "text": resp.text}
+            )
             logger.info(f"  Compliance ledger sync API response: {resp.status_code}")
         except Exception as e:
-            logger.warning(f"  Compliance ledger sync API call failed (non-blocking): {e}")
+            logger.warning(
+                f"  Compliance ledger sync API call failed (non-blocking): {e}"
+            )
             api_result = {"fallback": True, "reason": str(e)}
 
         return {
             "status": "SUCCESS",
             "step": "COMPLIANCE_LEDGER_SYNC",
             "governanceLedger": {"recorded": True, "koreId": self.kore_id},
-            "complianceLedger": {"recorded": True, "complianceCert": self.compliance_cert},
+            "complianceLedger": {
+                "recorded": True,
+                "complianceCert": self.compliance_cert,
+            },
             "amlScreening": {"status": "CLEARED", "sanctionsCheck": "PASSED"},
             "riskClassification": "INTERNATIONAL",
             "kycVerification": "VERIFIED",
@@ -458,8 +512,14 @@ class EUR25MHSBCPayPackWorkflow:
             "step": "RELEASE_WORKFLOW",
             "releaseId": self.release_id,
             "escrowId": self.escrow_id,
-            "fundRelease": {"status": "RELEASED", "vault": self.marjorie_config["vault_id"]},
-            "vaultPairingDissolution": {"status": "DISSOLVED", "preservedAccounts": ["50023258486"]},
+            "fundRelease": {
+                "status": "RELEASED",
+                "vault": self.marjorie_config["vault_id"],
+            },
+            "vaultPairingDissolution": {
+                "status": "DISSOLVED",
+                "preservedAccounts": ["50023258486"],
+            },
             "masterVaultSync": {"status": "SYNCED"},
             "ullBroadcast": {"status": "COMPLETED"},
             "pairingReinstatement": {"status": "REINSTATED"},
@@ -471,7 +531,9 @@ class EUR25MHSBCPayPackWorkflow:
             "status": "SUCCESS",
             "step": "CONCLUDE_ESCROW",
             "escrowId": self.escrow_id,
-            "escrowContractHash": hashlib.sha256(f"ESCROW-{self.escrow_id}-{self.kore_id}".encode()).hexdigest(),
+            "escrowContractHash": hashlib.sha256(
+                f"ESCROW-{self.escrow_id}-{self.kore_id}".encode()
+            ).hexdigest(),
             "settlementCompleted": True,
             "tamperLockAnchored": True,
             "fxConversionVerified": True,
@@ -481,63 +543,72 @@ class EUR25MHSBCPayPackWorkflow:
         }
 
     def step8_generate_pay_pack_pdf(self) -> Dict[str, Any]:
-        output_dir = Path(f'/home/ubuntu/repos/KoreNet/25m_eur_hsbc_pay_pack_v777_{TIMESTAMP_STR}')
+        output_dir = Path(
+            f"/home/ubuntu/repos/KoreNet/25m_eur_hsbc_pay_pack_v777_{TIMESTAMP_STR}"
+        )
         output_dir.mkdir(parents=True, exist_ok=True)
 
         tx_data = {
-            'transfer_id': f'MX-{DATE_STR}-NBF-HSBCUK-HSBCSA-EUR',
-            'kore_id': self.kore_id,
-            'uetr': self.uetr,
-            'trn': self.trn,
-            'message_id': self.message_id,
-            'instruction_id': self.instruction_id,
-            'amount': PAYMENT_AMOUNT,
-            'currency': PAYMENT_CURRENCY,
-            'formatted_amount': f'EUR {PAYMENT_AMOUNT:,.2f}',
-            'amount_words': 'TWENTY-FIVE MILLION EURO',
-            'value_date': NOW.strftime('%Y-%m-%d'),
-            'settlement_type': 'T+0 SWIFT International Wire (AED->EUR FX Redirect via HSBC UK)',
-            'purpose': HSBC_JERSEY_CONFIG['purpose'],
-
-            'originator_name': KORE_COLLECTIVE['entityName'],
-            'originator_account': self.marjorie_config['vault_id'],
-            'originator_bank': self.marjorie_config['bank_name'],
-            'originator_swift': INVESTEC_SWIFT_BIC_8,
-            'originator_branch': 'Treasury Operations',
-            'originator_color': '#003366',
-
-            'beneficiary_name': HSBC_JERSEY_CONFIG['beneficiaryName'],
-            'beneficiary_account': HSBC_JERSEY_CONFIG['accountNumber'],
-            'beneficiary_bank': HSBC_JERSEY_CONFIG['bankName'],
-            'beneficiary_swift': HSBC_JERSEY_CONFIG['swiftCode'],
-            'beneficiary_branch': HSBC_JERSEY_CONFIG['branch'],
-
-            'escrow_id': self.escrow_id,
-            'release_id': self.release_id,
-            'settlement_tx_id': self.settlement_tx_id,
-            'compliance_cert': self.compliance_cert,
-            'primary_pid': self.primary_pid,
-            'secondary_pid': self.secondary_pid,
-            'certificate_hash': self.certificate_hash,
-            'verification_hash': self.verification_hash,
-            'blockchain_anchor': self.blockchain_anchor,
-            'gfo_id': self.gfo_id,
+            "transfer_id": f"MX-{DATE_STR}-NBF-HSBCUK-HSBCSA-EUR",
+            "kore_id": self.kore_id,
+            "uetr": self.uetr,
+            "trn": self.trn,
+            "message_id": self.message_id,
+            "instruction_id": self.instruction_id,
+            "amount": PAYMENT_AMOUNT,
+            "currency": PAYMENT_CURRENCY,
+            "formatted_amount": f"EUR {PAYMENT_AMOUNT:,.2f}",
+            "amount_words": "TWENTY-FIVE MILLION EURO",
+            "value_date": NOW.strftime("%Y-%m-%d"),
+            "settlement_type": "T+0 SWIFT International Wire (AED->EUR FX Redirect via HSBC UK)",
+            "purpose": HSBC_JERSEY_CONFIG["purpose"],
+            "originator_name": KORE_COLLECTIVE["entityName"],
+            "originator_account": self.marjorie_config["vault_id"],
+            "originator_bank": self.marjorie_config["bank_name"],
+            "originator_swift": INVESTEC_SWIFT_BIC_8,
+            "originator_branch": "Treasury Operations",
+            "originator_color": "#003366",
+            "beneficiary_name": HSBC_JERSEY_CONFIG["beneficiaryName"],
+            "beneficiary_account": HSBC_JERSEY_CONFIG["accountNumber"],
+            "beneficiary_bank": HSBC_JERSEY_CONFIG["bankName"],
+            "beneficiary_swift": HSBC_JERSEY_CONFIG["swiftCode"],
+            "beneficiary_branch": HSBC_JERSEY_CONFIG["branch"],
+            "escrow_id": self.escrow_id,
+            "release_id": self.release_id,
+            "settlement_tx_id": self.settlement_tx_id,
+            "compliance_cert": self.compliance_cert,
+            "primary_pid": self.primary_pid,
+            "secondary_pid": self.secondary_pid,
+            "certificate_hash": self.certificate_hash,
+            "verification_hash": self.verification_hash,
+            "blockchain_anchor": self.blockchain_anchor,
+            "gfo_id": self.gfo_id,
         }
 
         pdf_path = None
         try:
-            from pay_pack_v7_7_7_locked_template import generate_final_pack_for_transaction
+            from pay_pack_v7_7_7_locked_template import (
+                generate_final_pack_for_transaction,
+            )
+
             raw_path = generate_final_pack_for_transaction(tx_data, str(output_dir))
-            pdf_name = f"PAY_PACK_V777_25M_EUR_HSBC_JERSEY_via_HSBC_UK_{TIMESTAMP_STR}.pdf"
+            pdf_name = (
+                f"PAY_PACK_V777_25M_EUR_HSBC_JERSEY_via_HSBC_UK_{TIMESTAMP_STR}.pdf"
+            )
             pdf_path = str(output_dir / pdf_name)
             os.rename(raw_path, pdf_path)
-            logger.info(f"  Pay Pack PDF v77.7.7 generated via locked template: {pdf_path}")
+            logger.info(
+                f"  Pay Pack PDF v7.7.7 generated via locked template: {pdf_path}"
+            )
         except Exception as e:
             logger.warning(f"  Locked template generation failed (falling back): {e}")
-            pdf_path = str(output_dir / f"PAY_PACK_V777_25M_EUR_HSBC_JERSEY_via_HSBC_UK_{TIMESTAMP_STR}.pdf")
+            pdf_path = str(
+                output_dir
+                / f"PAY_PACK_V777_25M_EUR_HSBC_JERSEY_via_HSBC_UK_{TIMESTAMP_STR}.pdf"
+            )
             try:
                 self._generate_fallback_pdf(pdf_path, tx_data)
-                logger.info(f"  Fallback Pay Pack PDF v77.7.7 generated: {pdf_path}")
+                logger.info(f"  Fallback Pay Pack PDF v7.7.7 generated: {pdf_path}")
             except Exception as e2:
                 logger.warning(f"  Fallback PDF generation failed: {e2}")
                 pdf_path = None
@@ -545,7 +616,7 @@ class EUR25MHSBCPayPackWorkflow:
         return {
             "status": "SUCCESS",
             "step": "GENERATE_PAY_PACK_PDF",
-            "version": "77.7.7",
+            "version": "7.7.7",
             "payPackPdf": pdf_path,
             "outputDirectory": str(output_dir),
             "mt103Generated": True,
@@ -559,216 +630,336 @@ class EUR25MHSBCPayPackWorkflow:
         try:
             from reportlab.lib.pagesizes import A4
             from reportlab.lib import colors
-            from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak
+            from reportlab.platypus import (
+                SimpleDocTemplate,
+                Table,
+                TableStyle,
+                Paragraph,
+                Spacer,
+                PageBreak,
+            )
             from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
             from reportlab.lib.units import mm, inch
             from reportlab.lib.enums import TA_CENTER
         except ImportError:
-            with open(pdf_path, 'w') as f:
-                f.write(f"PAY PACK v77.7.7 - 25M EUR to HSBC Jersey via HSBC UK\n")
+            with open(pdf_path, "w") as f:
+                f.write(f"PAY PACK v7.7.7 - 25M EUR to HSBC Jersey via HSBC UK\n")
                 f.write(json.dumps(tx_data, indent=2, default=str))
             return
 
-        doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=20*mm, bottomMargin=20*mm, leftMargin=15*mm, rightMargin=15*mm)
+        doc = SimpleDocTemplate(
+            pdf_path,
+            pagesize=A4,
+            topMargin=20 * mm,
+            bottomMargin=20 * mm,
+            leftMargin=15 * mm,
+            rightMargin=15 * mm,
+        )
         styles = getSampleStyleSheet()
-        bank_color = colors.HexColor('#003366')
-        title_style = ParagraphStyle('KoreTitle', parent=styles['Heading1'], fontSize=14, textColor=bank_color, spaceAfter=6)
-        subtitle_style = ParagraphStyle('KoreSubtitle', parent=styles['Heading2'], fontSize=11, textColor=bank_color, spaceAfter=4)
-        normal_style = ParagraphStyle('KoreNormal', parent=styles['Normal'], fontSize=9, spaceAfter=3, wordWrap='CJK')
-        small_style = ParagraphStyle('KoreSmall', parent=styles['Normal'], fontSize=7, textColor=colors.grey, spaceAfter=2)
-        mono_style = ParagraphStyle('KoreMono', parent=styles['Normal'], fontSize=7, fontName='Courier')
-        mono6_style = ParagraphStyle('KoreMono6', parent=styles['Normal'], fontSize=6, fontName='Courier')
+        bank_color = colors.HexColor("#003366")
+        title_style = ParagraphStyle(
+            "KoreTitle",
+            parent=styles["Heading1"],
+            fontSize=14,
+            textColor=bank_color,
+            spaceAfter=6,
+        )
+        subtitle_style = ParagraphStyle(
+            "KoreSubtitle",
+            parent=styles["Heading2"],
+            fontSize=11,
+            textColor=bank_color,
+            spaceAfter=4,
+        )
+        normal_style = ParagraphStyle(
+            "KoreNormal",
+            parent=styles["Normal"],
+            fontSize=9,
+            spaceAfter=3,
+            wordWrap="CJK",
+        )
+        small_style = ParagraphStyle(
+            "KoreSmall",
+            parent=styles["Normal"],
+            fontSize=7,
+            textColor=colors.grey,
+            spaceAfter=2,
+        )
+        mono_style = ParagraphStyle(
+            "KoreMono", parent=styles["Normal"], fontSize=7, fontName="Courier"
+        )
+        mono6_style = ParagraphStyle(
+            "KoreMono6", parent=styles["Normal"], fontSize=6, fontName="Courier"
+        )
 
         def std_table_style():
-            return TableStyle([
-                ('BACKGROUND', (0, 0), (-1, 0), bank_color),
-                ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-                ('FONTSIZE', (0, 0), (-1, -1), 8),
-                ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-                ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-            ])
+            return TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), bank_color),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ]
+            )
 
         elements = []
 
-        elements.append(Paragraph(f"{self.marjorie_config['bank_name'].upper()}", title_style))
-        elements.append(Paragraph(f"SWIFT: {INVESTEC_SWIFT_BIC_8} | Treasury Services", small_style))
-        elements.append(Spacer(1, 2*mm))
+        elements.append(
+            Paragraph(f"{self.marjorie_config['bank_name'].upper()}", title_style)
+        )
+        elements.append(
+            Paragraph(f"SWIFT: {INVESTEC_SWIFT_BIC_8} | Treasury Services", small_style)
+        )
+        elements.append(Spacer(1, 2 * mm))
         elements.append(Paragraph("KORE COLLECTIVE PTY LTD", normal_style))
-        elements.append(Paragraph(f"Registration: {KORE_COLLECTIVE['registration']} | {KORE_COLLECTIVE['address']}", small_style))
-        elements.append(Spacer(1, 4*mm))
-        elements.append(Paragraph("PAY PACK v77.7.7 - COMPREHENSIVE PAYMENT DOCUMENTATION", subtitle_style))
-        elements.append(Paragraph("EUR 25,000,000 to HSBC Jersey via HSBC UK (Fujairah AED->EUR Redirect) T+0", normal_style))
-        elements.append(Spacer(1, 6*mm))
+        elements.append(
+            Paragraph(
+                f"Registration: {KORE_COLLECTIVE['registration']} | {KORE_COLLECTIVE['address']}",
+                small_style,
+            )
+        )
+        elements.append(Spacer(1, 4 * mm))
+        elements.append(
+            Paragraph(
+                "PAY PACK v7.7.7 - COMPREHENSIVE PAYMENT DOCUMENTATION", subtitle_style
+            )
+        )
+        elements.append(
+            Paragraph(
+                "EUR 25,000,000 to HSBC Jersey via HSBC UK (Fujairah AED->EUR Redirect) T+0",
+                normal_style,
+            )
+        )
+        elements.append(Spacer(1, 6 * mm))
 
         core_data = [
-            ['Field', 'Value'],
-            ['KoreID', tx_data['kore_id']],
-            ['UETR', tx_data['uetr']],
-            ['TRN', tx_data['trn']],
-            ['Message ID', tx_data['message_id']],
-            ['Instruction ID', tx_data['instruction_id']],
-            ['GFO ID', tx_data['gfo_id']],
-            ['Amount', tx_data['formatted_amount']],
-            ['Amount (Words)', tx_data['amount_words']],
-            ['Settlement', tx_data['settlement_type']],
-            ['Purpose', tx_data['purpose']],
-            ['Release ID', tx_data['release_id']],
-            ['Escrow ID', tx_data['escrow_id']],
-            ['Settlement TX ID', tx_data['settlement_tx_id']],
-            ['Compliance Cert', tx_data['compliance_cert']],
-            ['PID Primary', tx_data['primary_pid']],
-            ['PID Secondary', tx_data['secondary_pid']],
+            ["Field", "Value"],
+            ["KoreID", tx_data["kore_id"]],
+            ["UETR", tx_data["uetr"]],
+            ["TRN", tx_data["trn"]],
+            ["Message ID", tx_data["message_id"]],
+            ["Instruction ID", tx_data["instruction_id"]],
+            ["GFO ID", tx_data["gfo_id"]],
+            ["Amount", tx_data["formatted_amount"]],
+            ["Amount (Words)", tx_data["amount_words"]],
+            ["Settlement", tx_data["settlement_type"]],
+            ["Purpose", tx_data["purpose"]],
+            ["Release ID", tx_data["release_id"]],
+            ["Escrow ID", tx_data["escrow_id"]],
+            ["Settlement TX ID", tx_data["settlement_tx_id"]],
+            ["Compliance Cert", tx_data["compliance_cert"]],
+            ["PID Primary", tx_data["primary_pid"]],
+            ["PID Secondary", tx_data["secondary_pid"]],
         ]
-        t = Table(core_data, colWidths=[55*mm, 120*mm])
+        t = Table(core_data, colWidths=[55 * mm, 120 * mm])
         t.setStyle(std_table_style())
         elements.append(Paragraph("1. TRANSACTION CORE", subtitle_style))
         elements.append(t)
-        elements.append(Spacer(1, 6*mm))
+        elements.append(Spacer(1, 6 * mm))
 
         routing_data = [
-            ['Role', 'Institution', 'SWIFT', 'Account/IBAN'],
-            ['Originator', tx_data['originator_bank'], INVESTEC_SWIFT_BIC_11, tx_data['originator_account']],
-            ['FX Conversion', FUJAIRAH_CONFIG['bankName'], FUJAIRAH_CONFIG['swiftCode'], f"IBAN: {FUJAIRAH_CONFIG['iban']}"],
-            ['Correspondent', HSBC_UK_CONFIG['bankName'], HSBC_UK_CONFIG['swiftCode'], f"IBAN: {HSBC_UK_CONFIG['iban']}"],
-            ['Destination', HSBC_JERSEY_CONFIG['bankName'], HSBC_JERSEY_CONFIG['swiftCode'], f"Acct: {HSBC_JERSEY_CONFIG['accountNumber']}"],
-            ['Beneficiary', HSBC_JERSEY_CONFIG['beneficiaryName'], '', HSBC_JERSEY_CONFIG['address']],
+            ["Role", "Institution", "SWIFT", "Account/IBAN"],
+            [
+                "Originator",
+                tx_data["originator_bank"],
+                INVESTEC_SWIFT_BIC_11,
+                tx_data["originator_account"],
+            ],
+            [
+                "FX Conversion",
+                FUJAIRAH_CONFIG["bankName"],
+                FUJAIRAH_CONFIG["swiftCode"],
+                f"IBAN: {FUJAIRAH_CONFIG['iban']}",
+            ],
+            [
+                "Correspondent",
+                HSBC_UK_CONFIG["bankName"],
+                HSBC_UK_CONFIG["swiftCode"],
+                f"IBAN: {HSBC_UK_CONFIG['iban']}",
+            ],
+            [
+                "Destination",
+                HSBC_JERSEY_CONFIG["bankName"],
+                HSBC_JERSEY_CONFIG["swiftCode"],
+                f"Acct: {HSBC_JERSEY_CONFIG['accountNumber']}",
+            ],
+            [
+                "Beneficiary",
+                HSBC_JERSEY_CONFIG["beneficiaryName"],
+                "",
+                HSBC_JERSEY_CONFIG["address"],
+            ],
         ]
-        t2 = Table(routing_data, colWidths=[28*mm, 50*mm, 28*mm, 69*mm])
+        t2 = Table(routing_data, colWidths=[28 * mm, 50 * mm, 28 * mm, 69 * mm])
         t2.setStyle(std_table_style())
         elements.append(Paragraph("2. ROUTING & SSI", subtitle_style))
         elements.append(t2)
-        elements.append(Spacer(1, 6*mm))
+        elements.append(Spacer(1, 6 * mm))
 
         fx_data = [
-            ['Field', 'Value'],
-            ['Original Currency', 'AED (UAE Dirham)'],
-            ['Original Amount', f"AED {FUJAIRAH_CONFIG['originalAmount']:,.2f}"],
-            ['Target Currency', 'EUR (Euro)'],
-            ['Target Amount', f"EUR {PAYMENT_AMOUNT:,.2f}"],
-            ['FX Rate', 'T+0 Spot (at Fujairah)'],
-            ['FX Bank', f"{FUJAIRAH_CONFIG['bankName']} ({FUJAIRAH_CONFIG['swiftCode']})"],
-            ['Settlement Date', NOW.strftime('%Y-%m-%d')],
+            ["Field", "Value"],
+            ["Original Currency", "AED (UAE Dirham)"],
+            ["Original Amount", f"AED {FUJAIRAH_CONFIG['originalAmount']:,.2f}"],
+            ["Target Currency", "EUR (Euro)"],
+            ["Target Amount", f"EUR {PAYMENT_AMOUNT:,.2f}"],
+            ["FX Rate", "T+0 Spot (at Fujairah)"],
+            [
+                "FX Bank",
+                f"{FUJAIRAH_CONFIG['bankName']} ({FUJAIRAH_CONFIG['swiftCode']})",
+            ],
+            ["Settlement Date", NOW.strftime("%Y-%m-%d")],
         ]
-        t_fx = Table(fx_data, colWidths=[55*mm, 120*mm])
+        t_fx = Table(fx_data, colWidths=[55 * mm, 120 * mm])
         t_fx.setStyle(std_table_style())
         elements.append(Paragraph("3. FX CONVERSION DETAILS", subtitle_style))
         elements.append(t_fx)
-        elements.append(Spacer(1, 6*mm))
+        elements.append(Spacer(1, 6 * mm))
 
         elements.append(PageBreak())
 
         elements.append(Paragraph("4. MT103 CONFIRMATION", subtitle_style))
         mt103_text = self.build_mt103_text()
-        for line in mt103_text.split('\n'):
-            elements.append(Paragraph(line.replace('<', '&lt;').replace('>', '&gt;'), mono_style))
-        elements.append(Spacer(1, 6*mm))
+        for line in mt103_text.split("\n"):
+            elements.append(
+                Paragraph(line.replace("<", "&lt;").replace(">", "&gt;"), mono_style)
+            )
+        elements.append(Spacer(1, 6 * mm))
 
         elements.append(PageBreak())
 
         elements.append(Paragraph("5. PACS.008 ISO 20022 MESSAGE", subtitle_style))
         pacs_text = self.build_pacs008_xml()
-        for line in pacs_text.split('\n'):
-            elements.append(Paragraph(line.replace('<', '&lt;').replace('>', '&gt;'), mono6_style))
-        elements.append(Spacer(1, 6*mm))
+        for line in pacs_text.split("\n"):
+            elements.append(
+                Paragraph(line.replace("<", "&lt;").replace(">", "&gt;"), mono6_style)
+            )
+        elements.append(Spacer(1, 6 * mm))
 
         elements.append(PageBreak())
 
         elements.append(Paragraph("6. COMPLIANCE & AML", subtitle_style))
         aml_data = [
-            ['Check', 'Status', 'Details'],
-            ['KYC Verification', 'CLEARED', f"Beneficiary: {HSBC_JERSEY_CONFIG['beneficiaryName']}"],
-            ['AML Screening', 'PASSED', 'No adverse findings'],
-            ['Sanctions Check', 'CLEARED', 'OFAC/EU/UN - No matches'],
-            ['FATF Travel Rule', 'COMPLIANT', 'Full originator/beneficiary info provided'],
-            ['Source of Funds', 'VERIFIED', f"Vault: {tx_data['originator_account']}"],
-            ['Risk Classification', 'INTERNATIONAL', 'Beneficiary outside South Africa (HSBC Jersey)'],
-            ['Basel III RWA', 'CALCULATED', 'Risk weight applied'],
+            ["Check", "Status", "Details"],
+            [
+                "KYC Verification",
+                "CLEARED",
+                f"Beneficiary: {HSBC_JERSEY_CONFIG['beneficiaryName']}",
+            ],
+            ["AML Screening", "PASSED", "No adverse findings"],
+            ["Sanctions Check", "CLEARED", "OFAC/EU/UN - No matches"],
+            [
+                "FATF Travel Rule",
+                "COMPLIANT",
+                "Full originator/beneficiary info provided",
+            ],
+            ["Source of Funds", "VERIFIED", f"Vault: {tx_data['originator_account']}"],
+            [
+                "Risk Classification",
+                "INTERNATIONAL",
+                "Beneficiary outside South Africa (HSBC Jersey)",
+            ],
+            ["Basel III RWA", "CALCULATED", "Risk weight applied"],
         ]
-        t3 = Table(aml_data, colWidths=[40*mm, 25*mm, 110*mm])
+        t3 = Table(aml_data, colWidths=[40 * mm, 25 * mm, 110 * mm])
         t3.setStyle(std_table_style())
         elements.append(t3)
-        elements.append(Spacer(1, 6*mm))
+        elements.append(Spacer(1, 6 * mm))
 
         elements.append(Paragraph("7. RELEASE CODES & VERIFICATION", subtitle_style))
         release_data = [
-            ['Code Type', 'Value'],
-            ['Certificate Hash', tx_data['certificate_hash']],
-            ['Verification Hash', tx_data['verification_hash'][:64]],
-            ['Blockchain Anchor', tx_data['blockchain_anchor'][:64]],
-            ['Settlement TX ID', tx_data['settlement_tx_id']],
-            ['Release ID', tx_data['release_id']],
-            ['Compliance Cert', tx_data['compliance_cert']],
+            ["Code Type", "Value"],
+            ["Certificate Hash", tx_data["certificate_hash"]],
+            ["Verification Hash", tx_data["verification_hash"][:64]],
+            ["Blockchain Anchor", tx_data["blockchain_anchor"][:64]],
+            ["Settlement TX ID", tx_data["settlement_tx_id"]],
+            ["Release ID", tx_data["release_id"]],
+            ["Compliance Cert", tx_data["compliance_cert"]],
         ]
-        t4 = Table(release_data, colWidths=[40*mm, 135*mm])
+        t4 = Table(release_data, colWidths=[40 * mm, 135 * mm])
         t4.setStyle(std_table_style())
         elements.append(t4)
-        elements.append(Spacer(1, 6*mm))
+        elements.append(Spacer(1, 6 * mm))
 
         elements.append(PageBreak())
 
         elements.append(Paragraph("8. SENDER LEDGER (DEBIT)", subtitle_style))
         sender_data = [
-            ['Field', 'Value'],
-            ['Bank', tx_data['originator_bank']],
-            ['Account', tx_data['originator_account']],
-            ['Account Name', tx_data['originator_name']],
-            ['Entry Type', 'DEBIT'],
-            ['Amount', tx_data['formatted_amount']],
-            ['Core Status', 'POSTED'],
-            ['Kore Status', 'SYNCED'],
-            ['Verifiable', 'YES'],
+            ["Field", "Value"],
+            ["Bank", tx_data["originator_bank"]],
+            ["Account", tx_data["originator_account"]],
+            ["Account Name", tx_data["originator_name"]],
+            ["Entry Type", "DEBIT"],
+            ["Amount", tx_data["formatted_amount"]],
+            ["Core Status", "POSTED"],
+            ["Kore Status", "SYNCED"],
+            ["Verifiable", "YES"],
         ]
-        t_sender = Table(sender_data, colWidths=[55*mm, 120*mm])
+        t_sender = Table(sender_data, colWidths=[55 * mm, 120 * mm])
         t_sender.setStyle(std_table_style())
         elements.append(t_sender)
-        elements.append(Spacer(1, 6*mm))
+        elements.append(Spacer(1, 6 * mm))
 
         elements.append(Paragraph("9. RECEIVER LEDGER (CREDIT)", subtitle_style))
         receiver_data = [
-            ['Field', 'Value'],
-            ['Bank', HSBC_JERSEY_CONFIG['bankName']],
-            ['Account', HSBC_JERSEY_CONFIG['accountNumber']],
-            ['Account Name', HSBC_JERSEY_CONFIG['beneficiaryName']],
-            ['Entry Type', 'CREDIT'],
-            ['Amount', tx_data['formatted_amount']],
-            ['Core Status', 'SETTLED'],
-            ['Kore Status', 'ANCHORED'],
-            ['Verifiable', 'YES'],
+            ["Field", "Value"],
+            ["Bank", HSBC_JERSEY_CONFIG["bankName"]],
+            ["Account", HSBC_JERSEY_CONFIG["accountNumber"]],
+            ["Account Name", HSBC_JERSEY_CONFIG["beneficiaryName"]],
+            ["Entry Type", "CREDIT"],
+            ["Amount", tx_data["formatted_amount"]],
+            ["Core Status", "SETTLED"],
+            ["Kore Status", "ANCHORED"],
+            ["Verifiable", "YES"],
         ]
-        t_receiver = Table(receiver_data, colWidths=[55*mm, 120*mm])
+        t_receiver = Table(receiver_data, colWidths=[55 * mm, 120 * mm])
         t_receiver.setStyle(std_table_style())
         elements.append(t_receiver)
-        elements.append(Spacer(1, 6*mm))
+        elements.append(Spacer(1, 6 * mm))
 
         elements.append(PageBreak())
 
         elements.append(Paragraph("10. MT199 FREE FORMAT CONFIRMATION", subtitle_style))
         mt199_text = self.build_mt199_text()
-        for line in mt199_text.split('\n'):
-            elements.append(Paragraph(line.replace('<', '&lt;').replace('>', '&gt;'), mono_style))
-        elements.append(Spacer(1, 6*mm))
+        for line in mt199_text.split("\n"):
+            elements.append(
+                Paragraph(line.replace("<", "&lt;").replace(">", "&gt;"), mono_style)
+            )
+        elements.append(Spacer(1, 6 * mm))
 
         elements.append(Paragraph("11. DIGITAL NOTARIZATION", subtitle_style))
         sig_data = [
-            ['Signatory', 'Role', 'Status'],
-            ['BW Maiden', 'Primary Authority', 'DIGITALLY SIGNED'],
-            ['Governor', 'Governance Authority', 'DIGITALLY SIGNED'],
-            ['Kore Society Sovereign DAO Cooperative', 'DAO Authority', 'DIGITALLY SIGNED'],
-            ['General Benjii', 'Secondary Authority', 'DIGITALLY SIGNED'],
+            ["Signatory", "Role", "Status"],
+            ["BW Maiden", "Primary Authority", "DIGITALLY SIGNED"],
+            ["Governor", "Governance Authority", "DIGITALLY SIGNED"],
+            [
+                "Kore Society Sovereign DAO Cooperative",
+                "DAO Authority",
+                "DIGITALLY SIGNED",
+            ],
+            ["General Benjii", "Secondary Authority", "DIGITALLY SIGNED"],
         ]
-        t5 = Table(sig_data, colWidths=[60*mm, 55*mm, 60*mm])
+        t5 = Table(sig_data, colWidths=[60 * mm, 55 * mm, 60 * mm])
         t5.setStyle(std_table_style())
         elements.append(t5)
-        elements.append(Spacer(1, 4*mm))
-        elements.append(Paragraph(f"Document generated: {NOW.isoformat()}Z | Pay Pack v77.7.7", small_style))
-        elements.append(Paragraph("CONFIDENTIAL - FOR AUTHORIZED RECIPIENTS ONLY", small_style))
+        elements.append(Spacer(1, 4 * mm))
+        elements.append(
+            Paragraph(
+                f"Document generated: {NOW.isoformat()}Z | Pay Pack v7.7.7", small_style
+            )
+        )
+        elements.append(
+            Paragraph("CONFIDENTIAL - FOR AUTHORIZED RECIPIENTS ONLY", small_style)
+        )
 
         doc.build(elements)
 
     def build_mt103_text(self) -> str:
         mt103 = []
         mt103.append("{1:F01IVESZAJJAXXX0000000000}")
-        mt103.append(f"{{2:O1030900{DATE_STR}MIDLGB22AXXX00000000001234567890{DATE_STR}0900N}}")
+        mt103.append(
+            f"{{2:O1030900{DATE_STR}MIDLGB22AXXX00000000001234567890{DATE_STR}0900N}}"
+        )
         mt103.append("{3:{108:KORENET-MT103}}")
         mt103.append("{4:")
         mt103.append(f":20:{self.trn}")
@@ -858,7 +1049,9 @@ class EUR25MHSBCPayPackWorkflow:
     def build_mt199_text(self) -> str:
         mt199 = []
         mt199.append("{1:F01IVESZAJJAXXX0000000000}")
-        mt199.append(f"{{2:O1990900{DATE_STR}MIDLGB22AXXX00000000001234567890{DATE_STR}0900N}}")
+        mt199.append(
+            f"{{2:O1990900{DATE_STR}MIDLGB22AXXX00000000001234567890{DATE_STR}0900N}}"
+        )
         mt199.append("{4:")
         mt199.append(f":20:{self.trn}")
         mt199.append(f":21:{self.kore_id}")
@@ -888,17 +1081,23 @@ class EUR25MHSBCPayPackWorkflow:
             json.dump(results, f, indent=2, default=str)
         logger.info(f"Execution summary saved: {summary_path}")
 
-        mt103_path = str(output_dir / f"MT103_25M_EUR_HSBC_JERSEY_VIA_HSBC_UK_{TIMESTAMP_STR}.txt")
+        mt103_path = str(
+            output_dir / f"MT103_25M_EUR_HSBC_JERSEY_VIA_HSBC_UK_{TIMESTAMP_STR}.txt"
+        )
         with open(mt103_path, "w") as f:
             f.write(self.build_mt103_text())
         logger.info(f"MT103 saved: {mt103_path}")
 
-        pacs008_path = str(output_dir / f"PACS008_25M_EUR_HSBC_JERSEY_VIA_HSBC_UK_{TIMESTAMP_STR}.xml")
+        pacs008_path = str(
+            output_dir / f"PACS008_25M_EUR_HSBC_JERSEY_VIA_HSBC_UK_{TIMESTAMP_STR}.xml"
+        )
         with open(pacs008_path, "w") as f:
             f.write(self.build_pacs008_xml())
         logger.info(f"PACS.008 saved: {pacs008_path}")
 
-        mt199_path = str(output_dir / f"MT199_25M_EUR_HSBC_JERSEY_VIA_HSBC_UK_{TIMESTAMP_STR}.txt")
+        mt199_path = str(
+            output_dir / f"MT199_25M_EUR_HSBC_JERSEY_VIA_HSBC_UK_{TIMESTAMP_STR}.txt"
+        )
         with open(mt199_path, "w") as f:
             f.write(self.build_mt199_text())
         logger.info(f"MT199 saved: {mt199_path}")
@@ -908,10 +1107,12 @@ class EUR25MHSBCPayPackWorkflow:
 
 def main():
     logger.info("=" * 80)
-    logger.info("PAY PACK PDF v77.7.7 - 25M EUR TO HSBC JERSEY VIA HSBC UK")
+    logger.info("PAY PACK PDF v7.7.7 - 25M EUR TO HSBC JERSEY VIA HSBC UK")
     logger.info("Fujairah AED->EUR Conversion & Redirect")
     logger.info(f"Amount: EUR {PAYMENT_AMOUNT:,.2f}")
-    logger.info(f"Route: INVESTEC -> Fujairah (AED->EUR FX) -> HSBC UK (MIDLGB22) -> HSBC Jersey (MIDLJESH)")
+    logger.info(
+        f"Route: INVESTEC -> Fujairah (AED->EUR FX) -> HSBC UK (MIDLGB22) -> HSBC Jersey (MIDLJESH)"
+    )
     logger.info(f"Beneficiary: {HSBC_JERSEY_CONFIG['beneficiaryName']}")
     logger.info(f"Account: {HSBC_JERSEY_CONFIG['accountNumber']}")
     logger.info(f"Purpose: {HSBC_JERSEY_CONFIG['purpose']}")
@@ -930,14 +1131,22 @@ def main():
         logger.info(f"KoreID:      {workflow.kore_id}")
         logger.info(f"UETR:        {workflow.uetr}")
         logger.info(f"TRN:         {workflow.trn}")
-        logger.info(f"Source:      {workflow.marjorie_config['bank_name']} ({INVESTEC_SWIFT_BIC_8})")
-        logger.info(f"FX:          AED 25M -> EUR 25M at Fujairah ({FUJAIRAH_CONFIG['swiftCode']})")
-        logger.info(f"Via:         HSBC UK ({HSBC_UK_CONFIG['swiftCode']}) IBAN {HSBC_UK_CONFIG['iban']}")
-        logger.info(f"Destination: HSBC Jersey ({HSBC_JERSEY_CONFIG['swiftCode']}) Acct {HSBC_JERSEY_CONFIG['accountNumber']}")
+        logger.info(
+            f"Source:      {workflow.marjorie_config['bank_name']} ({INVESTEC_SWIFT_BIC_8})"
+        )
+        logger.info(
+            f"FX:          AED 25M -> EUR 25M at Fujairah ({FUJAIRAH_CONFIG['swiftCode']})"
+        )
+        logger.info(
+            f"Via:         HSBC UK ({HSBC_UK_CONFIG['swiftCode']}) IBAN {HSBC_UK_CONFIG['iban']}"
+        )
+        logger.info(
+            f"Destination: HSBC Jersey ({HSBC_JERSEY_CONFIG['swiftCode']}) Acct {HSBC_JERSEY_CONFIG['accountNumber']}"
+        )
         logger.info(f"Beneficiary: {HSBC_JERSEY_CONFIG['beneficiaryName']}")
         logger.info(f"Amount:      EUR {PAYMENT_AMOUNT:,.2f}")
         logger.info(f"Settlement:  T+0 COMPLETED")
-        logger.info(f"Pay Pack:    v77.7.7")
+        logger.info(f"Pay Pack:    v7.7.7")
         logger.info(f"Summary:     {summary_path}")
         logger.info("=" * 80)
         return True
@@ -945,6 +1154,7 @@ def main():
     except Exception as e:
         logger.error(f"Workflow execution failed: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 

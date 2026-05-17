@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System.Collections.Concurrent;
 using System.Text;
@@ -9,21 +10,31 @@ public class TeamsNotificationService : ITeamsNotificationService
 {
     private readonly ILogger<TeamsNotificationService> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
+    // Scope factory, not a direct ITeamsThreadReplyService reference, so we
+    // don't capture a transient (HttpClient-backed) service inside this
+    // singleton. Each SendAlertAsync call opens its own scope, resolves a
+    // fresh reply service, and disposes it — keeping HttpMessageHandler
+    // rotation via IHttpClientFactory intact.
+    private readonly IServiceScopeFactory? _scopeFactory;
     private readonly ConcurrentDictionary<string, NotificationChannel> _channels = new();
     private readonly ConcurrentDictionary<string, NotificationTemplate> _templates = new();
     private readonly ConcurrentBag<NotificationRecord> _history = new();
 
-    public TeamsNotificationService(ILogger<TeamsNotificationService> logger, IHttpClientFactory httpClientFactory)
+    public TeamsNotificationService(
+        ILogger<TeamsNotificationService> logger,
+        IHttpClientFactory httpClientFactory,
+        IServiceScopeFactory? scopeFactory = null)
     {
         _logger = logger;
         _httpClientFactory = httpClientFactory;
+        _scopeFactory = scopeFactory;
         InitializeDefaultTemplates();
     }
 
     public async Task<bool> SendNotificationAsync(TeamsNotification notification)
     {
         _logger.LogInformation("Sending notification to channel {ChannelId}: {Title}", notification.ChannelId, notification.Title);
-        
+
         if (!_channels.TryGetValue(notification.ChannelId, out var channel))
         {
             _logger.LogWarning("Channel {ChannelId} not found", notification.ChannelId);
@@ -37,7 +48,7 @@ public class TeamsNotificationService : ITeamsNotificationService
     public async Task<bool> SendAdaptiveCardAsync(AdaptiveCardNotification notification)
     {
         _logger.LogInformation("Sending adaptive card to channel {ChannelId}", notification.ChannelId);
-        
+
         if (!_channels.TryGetValue(notification.ChannelId, out var channel))
             return false;
 
@@ -60,7 +71,48 @@ public class TeamsNotificationService : ITeamsNotificationService
     public async Task<bool> SendAlertAsync(TeamsAlert alert)
     {
         _logger.LogInformation("Sending alert to channel {ChannelId}: {AlertType} - {Severity}", alert.ChannelId, alert.AlertType, alert.Severity);
-        
+
+        // If the alert carries Teams thread context (teamId + rootMessageId
+        // via AdditionalInfo) — typically because it was raised by the
+        // LinearWebhookController to echo a Linear ticket update back into
+        // the originating channel conversation — route it through Graph as a
+        // threaded reply so the single-pane-of-glass model is preserved.
+        // Fall back to the webhook path on any failure or when Graph creds
+        // are not configured, so alerts are never silently dropped.
+        if (_scopeFactory is not null
+            && alert.AdditionalInfo is { } info
+            && info.TryGetValue("teamId", out var teamId)
+            && !string.IsNullOrWhiteSpace(teamId)
+            && info.TryGetValue("rootMessageId", out var rootMessageId)
+            && !string.IsNullOrWhiteSpace(rootMessageId))
+        {
+            var threadChannelId = info.TryGetValue("threadChannelId", out var tcid)
+                                  && !string.IsNullOrWhiteSpace(tcid)
+                ? tcid
+                : alert.ChannelId;
+
+            await using var scope = _scopeFactory.CreateAsyncScope();
+            var threadReplyService = scope.ServiceProvider
+                .GetService<ITeamsThreadReplyService>();
+            if (threadReplyService is not null)
+            {
+                var posted = await threadReplyService.PostReplyAsync(
+                    teamId,
+                    threadChannelId,
+                    rootMessageId,
+                    alert.Title,
+                    alert.Description).ConfigureAwait(false);
+                if (posted)
+                {
+                    return true;
+                }
+                _logger.LogWarning(
+                    "Thread reply to team {TeamId} root {RootMessageId} failed; "
+                    + "falling back to channel notification",
+                    teamId, rootMessageId);
+            }
+        }
+
         var color = alert.Severity switch
         {
             "Critical" => "FF0000",
@@ -97,7 +149,7 @@ public class TeamsNotificationService : ITeamsNotificationService
     public Task<bool> RegisterChannelAsync(ChannelRegistration registration)
     {
         _logger.LogInformation("Registering channel {Name}", registration.Name);
-        
+
         var channelId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         var channel = new NotificationChannel(
             channelId,
@@ -123,7 +175,7 @@ public class TeamsNotificationService : ITeamsNotificationService
     public async Task<bool> TestChannelAsync(string channelId)
     {
         _logger.LogInformation("Testing channel {ChannelId}", channelId);
-        
+
         var notification = new TeamsNotification(
             channelId,
             "Test Notification",
@@ -167,9 +219,9 @@ public class TeamsNotificationService : ITeamsNotificationService
     public Task<NotificationHistory> GetNotificationHistoryAsync(DateTime from, DateTime to)
     {
         _logger.LogInformation("Getting notification history from {From} to {To}", from, to);
-        
+
         var records = _history.Where(r => r.SentAt >= from && r.SentAt <= to).ToList();
-        
+
         return Task.FromResult(new NotificationHistory(
             from, to,
             records.Count,
@@ -182,10 +234,10 @@ public class TeamsNotificationService : ITeamsNotificationService
     public Task<NotificationStats> GetNotificationStatsAsync(DateTime from, DateTime to)
     {
         _logger.LogInformation("Getting notification stats from {From} to {To}", from, to);
-        
+
         var records = _history.Where(r => r.SentAt >= from && r.SentAt <= to).ToList();
         var total = records.Count;
-        
+
         return Task.FromResult(new NotificationStats(
             from, to,
             total,
@@ -199,7 +251,7 @@ public class TeamsNotificationService : ITeamsNotificationService
     public async Task<bool> SendBatchNotificationsAsync(IEnumerable<TeamsNotification> notifications)
     {
         _logger.LogInformation("Sending batch notifications");
-        
+
         var tasks = notifications.Select(SendNotificationAsync);
         var results = await Task.WhenAll(tasks);
         return results.All(r => r);
@@ -246,7 +298,7 @@ public class TeamsNotificationService : ITeamsNotificationService
             var client = _httpClientFactory.CreateClient();
             var content = new StringContent(payload, Encoding.UTF8, "application/json");
             var response = await client.PostAsync(channel.WebhookUrl, content);
-            
+
             var success = response.IsSuccessStatusCode;
             _history.Add(new NotificationRecord(
                 $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 16),

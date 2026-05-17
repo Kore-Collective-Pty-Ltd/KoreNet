@@ -39,6 +39,9 @@ try
         { "teams-client-secret", "Teams:Graph:ClientSecret" },
         { "teams-team-id", "Teams:Graph:TeamId" },
         { "teams-ops-channel-id", "Teams:ChannelRouting:OpsChannelId" },
+        { "teams-gbcc-channel-id", "Teams:ChannelRouting:GbccChannelId" },
+        { "teams-errors-channel-id", "Teams:ChannelRouting:ErrorsChannelId" },
+        { "teams-paymentmirror-channel-id", "Teams:ChannelRouting:PaymentMirrorChannelId" },
         { "teams-treasury-channel-id", "Teams:ChannelRouting:TreasuryChannelId" },
         { "teams-compliance-channel-id", "Teams:ChannelRouting:ComplianceChannelId" },
         { "teams-bank-escalations-channel-id", "Teams:ChannelRouting:BankEscalationsChannelId" },
@@ -82,7 +85,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new() { Title = "KoreNet Teams Integration API", Version = "v77.7.7" 
+    c.SwaggerDoc("v1", new() { Title = "KoreNet Teams Integration API", Version = "v7.7.7" });
     // Include XML documentation comments for Swagger
     var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
@@ -90,8 +93,6 @@ builder.Services.AddSwaggerGen(c =>
     {
         c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
     }
-});
-
 });
 
 builder.Services.AddGrpc();
@@ -141,7 +142,7 @@ app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
     module = "Teams.Integration",
-    version = "77.7.7",
+    version = "7.7.7",
     timestamp = DateTime.UtcNow,
     configuration = new
     {
@@ -155,7 +156,7 @@ app.MapGet("/health/ready", () => Results.Ok(new
 {
     status = "ready",
     module = "Teams.Integration",
-    version = "77.7.7",
+    version = "7.7.7",
     teamsIntegration = true,
     configuration = new
     {
@@ -169,13 +170,13 @@ app.MapGet("/health/live", () => Results.Ok(new
 {
     status = "live",
     module = "Teams.Integration",
-    version = "77.7.7"
+    version = "7.7.7"
 }));
 
 app.MapGet("/health/config", () => Results.Ok(new
 {
     module = "Teams.Integration",
-    version = "77.7.7",
+    version = "7.7.7",
     timestamp = DateTime.UtcNow,
     keyVault = new
     {

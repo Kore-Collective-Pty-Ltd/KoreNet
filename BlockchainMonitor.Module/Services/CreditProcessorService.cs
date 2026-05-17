@@ -32,7 +32,7 @@ namespace BlockchainMonitor.Module.Services
             
             _fabricGrpcEndpoint = _configuration["Fabric:GrpcEndpoint"]
                 ?? Environment.GetEnvironmentVariable("FABRIC_GRPC_ENDPOINT")
-                ?? "https://fabric.korenet.com:443";
+                ?? "https://fabric.korenet.cloud:443";
         }
 
         public async Task<CreditResult> CreditUserAsync(
@@ -161,7 +161,7 @@ namespace BlockchainMonitor.Module.Services
                 
                 command.Parameters.AddWithValue("txHash", txHash);
                 
-                var count = (long)await command.ExecuteScalarAsync();
+                var count = (long)(await command.ExecuteScalarAsync() ?? 0L);
                 return count > 0;
             }
             catch (Exception ex)

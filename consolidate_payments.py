@@ -7,7 +7,7 @@ Temporary script for data analysis and consolidation
 import json
 import os
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def parse_amount(amount_str):
@@ -110,7 +110,7 @@ def main():
         print(f'  {currency}: {data["count"]} payments, {data["total"]:,.2f} total')
 
     output = {
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "total_payments": len(unique_payments),
         "unique_payments": len(unique_payments),
         "sources_loaded": sources_loaded,

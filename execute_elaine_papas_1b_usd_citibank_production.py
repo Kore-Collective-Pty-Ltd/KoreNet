@@ -5,27 +5,32 @@ Complete integration: 0 test → ledger merge → multi-stage routing → KIP wo
 Full Citibank integration with receiving bank
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import uuid
-import hmac
-import hashlib
-import requests
-import logging
 from datetime import datetime, timezone
+
+import requests
+from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
-    Paragraph,
-    Spacer,
     PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
     Table,
     TableStyle,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
+
+execution_results = []
+
+results = {}
 
 logging.basicConfig(
     level=logging.INFO,
@@ -45,8 +50,11 @@ class ElainePapas1BUSDCitibankProductionTransfer:
         self.kore_id = f"KORE-TXN-1B-PAPAS-{uuid.uuid4().hex[:8].upper()}"
         self.uetr = str(uuid.uuid4())
 
-        self.jwt_token = os.getenv("JWT_BEARER")
-        self.lick_key = os.getenv("JWT_SECRET")
+        self.jwt_token = os.getenv("JWT_BEARER", "")
+        self.from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
         self.quest_api_url = "https://controlcenter-backend.azurewebsites.net/api/v1/quest/transaction/process"
 
         self.amount = 1000000000.00

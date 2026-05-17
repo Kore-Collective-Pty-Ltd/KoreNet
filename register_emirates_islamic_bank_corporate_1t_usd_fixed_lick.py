@@ -25,27 +25,30 @@ Uses Universal and Sovereign LICK authentication with production KoreNet API.
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
 import uuid
-import requests
 from datetime import datetime, timezone
-from azure.identity import DefaultAzureCredential, ClientSecretCredential
+from typing import Any, Dict, List, Optional
+
+import requests
+from azure.identity import ClientSecretCredential, DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-from typing import Dict, Any, List, Optional
-import logging
 
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"emirates_islamic_bank_registration_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"emirates_islamic_bank_registration_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -65,7 +68,7 @@ if not os.getenv("ENVIRONMENT"):
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 # LICK HMAC Key (from environment variable or Azure Key Vault)
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")  # Fallback key from environment
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")  # Fallback key from environment
 
 # Emirates Islamic Bank Configuration
 EMIRATES_CORPORATE_CONFIG = {
@@ -100,6 +103,7 @@ KHADJA_ACCOUNT_CONFIG = {
     "country_code": "AE",
     "city": "Dubai",
 }
+
 
 class EmiratesIslamicBankRegistration:
     """Comprehensive Emirates Islamic Bank account registration with credit facilities"""
@@ -165,7 +169,9 @@ class EmiratesIslamicBankRegistration:
     def fetch_lick_hmac_key(self, credential):
         """Fetch LICK HMAC key from Azure Key Vault or use hardcoded fallback"""
         try:
-            logger.info(f"🔐 Fetching LICK HMAC key from Azure Key Vault {VAULT_NAME}...")
+            logger.info(
+                f"🔐 Fetching LICK HMAC key from Azure Key Vault {VAULT_NAME}..."
+            )
             kv_url = f"https://{VAULT_NAME}.vault.azure.net"
             client = SecretClient(vault_url=kv_url, credential=credential)
             # Try with hyphens (correct Azure Key Vault format)
@@ -173,11 +179,15 @@ class EmiratesIslamicBankRegistration:
 
             try:
                 hmac_key_bytes = base64.b64decode(secret_value)
-                logger.info(f"✓ Successfully retrieved LICK HMAC key from Azure Key Vault ({len(hmac_key_bytes)} bytes, base64 decoded)")
+                logger.info(
+                    f"✓ Successfully retrieved LICK HMAC key from Azure Key Vault ({len(hmac_key_bytes)} bytes, base64 decoded)"
+                )
                 return hmac_key_bytes
             except Exception:
                 hmac_key_bytes = secret_value.encode("utf-8")
-                logger.info(f"✓ Successfully retrieved LICK HMAC key from Azure Key Vault ({len(hmac_key_bytes)} bytes, UTF-8 encoded)")
+                logger.info(
+                    f"✓ Successfully retrieved LICK HMAC key from Azure Key Vault ({len(hmac_key_bytes)} bytes, UTF-8 encoded)"
+                )
                 return hmac_key_bytes
         except Exception as e:
             logger.warning(f"⚠ Failed to fetch LICK HMAC key from Azure Key Vault: {e}")
@@ -185,10 +195,14 @@ class EmiratesIslamicBankRegistration:
             # Use environment variable key as fallback
             if LICK_HMAC_KEY:
                 hmac_key_bytes = base64.b64decode(LICK_HMAC_KEY)
-                logger.info(f"✓ Using environment LICK HMAC key ({len(hmac_key_bytes)} bytes)")
+                logger.info(
+                    f"✓ Using environment LICK HMAC key ({len(hmac_key_bytes)} bytes)"
+                )
                 return hmac_key_bytes
             else:
-                logger.error("✗ No LICK HMAC key available (neither Azure Key Vault nor environment variable)")
+                logger.error(
+                    "✗ No LICK HMAC key available (neither Azure Key Vault nor environment variable)"
+                )
                 raise Exception("LICK HMAC key not available")
 
     def fetch_jwt_secret(self, credential):
@@ -200,11 +214,15 @@ class EmiratesIslamicBankRegistration:
             # Try JWT-API-KEY first (from notes)
             try:
                 secret_value = client.get_secret("JWT-API-KEY").value
-                logger.info(f"✓ Successfully retrieved JWT secret from Azure Key Vault (JWT-API-KEY)")
+                logger.info(
+                    f"✓ Successfully retrieved JWT secret from Azure Key Vault (JWT-API-KEY)"
+                )
                 return secret_value
             except Exception:
                 secret_value = client.get_secret(JWT_SECRET_NAME).value
-                logger.info(f"✓ Successfully retrieved JWT secret from Azure Key Vault ({JWT_SECRET_NAME})")
+                logger.info(
+                    f"✓ Successfully retrieved JWT secret from Azure Key Vault ({JWT_SECRET_NAME})"
+                )
                 return secret_value
         except Exception as e:
             logger.warning(f"⚠ Failed to fetch JWT secret from Azure Key Vault: {e}")
@@ -236,38 +254,44 @@ class EmiratesIslamicBankRegistration:
             logger.error(f"✗ Failed to generate JWT token: {e}")
             return None
 
-    def generate_standard_lick_signature(self, payload_dict, timestamp, signer_id="superadmin@korenet.cloud"):
+    def generate_standard_lick_signature(
+        self, payload_dict, timestamp, signer_id="superadmin@korenet.cloud"
+    ):
         """Generate Standard LICK HMAC-SHA256 signature (payload|timestamp|nonce|signerId)"""
         payload_json = json.dumps(payload_dict, separators=(",", ":"), sort_keys=True)
         nonce = str(uuid.uuid4())
-        
+
         # Standard LICK format: payload|timestamp|nonce|signerId
         canonical = f"{payload_json}|{timestamp}|{nonce}|{signer_id}"
-        
+
         # HMAC-SHA256 with Base64 encoding
         key = LICK_HMAC_KEY.encode("utf-8")
         signature = hmac.new(key, canonical.encode("utf-8"), hashlib.sha256).digest()
         signature_b64 = base64.b64encode(signature).decode("utf-8")
-        
+
         return signature_b64, nonce
-    
-    def generate_universal_lick_signature(self, payload_dict, timestamp, signer_id="superadmin@korenet.cloud"):
+
+    def generate_universal_lick_signature(
+        self, payload_dict, timestamp, signer_id="superadmin@korenet.cloud"
+    ):
         """Generate Universal LICK HMAC-SHA256 signature (same as Standard)"""
         return self.generate_standard_lick_signature(payload_dict, timestamp, signer_id)
-    
-    def generate_sovereign_lick_signature(self, payload_dict, timestamp, signer_id="superadmin@korenet.cloud"):
+
+    def generate_sovereign_lick_signature(
+        self, payload_dict, timestamp, signer_id="superadmin@korenet.cloud"
+    ):
         """Generate Sovereign LICK HMAC-SHA512 signature"""
         payload_json = json.dumps(payload_dict, separators=(",", ":"), sort_keys=True)
         nonce = str(uuid.uuid4())
-        
+
         # Sovereign LICK format: payload|timestamp|nonce|signerId with SHA512
         canonical = f"{payload_json}|{timestamp}|{nonce}|{signer_id}"
-        
+
         # HMAC-SHA512 with Base64 encoding
         key = LICK_HMAC_KEY.encode("utf-8")
         signature = hmac.new(key, canonical.encode("utf-8"), hashlib.sha512).digest()
         signature_b64 = base64.b64encode(signature).decode("utf-8")
-        
+
         return signature_b64, nonce
 
     def build_credit_facility_payload(self, config, kore_id, uetr):
@@ -362,28 +386,36 @@ class EmiratesIslamicBankRegistration:
     def step_1_register_corporate_account(self) -> Dict[str, Any]:
         """Step 1: Register Emirates Islamic Bank corporate account with 1T USD credit line"""
         logger.info("=" * 100)
-        logger.info("STEP 1: REGISTER EMIRATES ISLAMIC BANK CORPORATE ACCOUNT - 1T USD CREDIT LINE")
+        logger.info(
+            "STEP 1: REGISTER EMIRATES ISLAMIC BANK CORPORATE ACCOUNT - 1T USD CREDIT LINE"
+        )
         logger.info("=" * 100)
         logger.info(f"   Entity: {EMIRATES_CORPORATE_CONFIG['entity_name']}")
         logger.info(f"   Account: {EMIRATES_CORPORATE_CONFIG['account_number']}")
         logger.info(f"   Bank: {EMIRATES_CORPORATE_CONFIG['bank_name']}")
-        logger.info(f"   Credit Line: {EMIRATES_CORPORATE_CONFIG['credit_line_amount']:,.0f} {EMIRATES_CORPORATE_CONFIG['currency']}")
+        logger.info(
+            f"   Credit Line: {EMIRATES_CORPORATE_CONFIG['credit_line_amount']:,.0f} {EMIRATES_CORPORATE_CONFIG['currency']}"
+        )
         logger.info(f"   KoreID: {self.kore_id_corporate}")
         logger.info(f"   UETR: {self.uetr_corporate}")
 
         try:
             payload = self.build_credit_facility_payload(
-                EMIRATES_CORPORATE_CONFIG,
-                self.kore_id_corporate,
-                self.uetr_corporate
+                EMIRATES_CORPORATE_CONFIG, self.kore_id_corporate, self.uetr_corporate
             )
 
             timestamp = str(int(time.time() * 1000))  # Milliseconds for LICK
-            
+
             # Generate all three LICK signatures
-            standard_sig, standard_nonce = self.generate_standard_lick_signature(payload, timestamp)
-            universal_sig, universal_nonce = self.generate_universal_lick_signature(payload, timestamp)
-            sovereign_sig, sovereign_nonce = self.generate_sovereign_lick_signature(payload, timestamp)
+            standard_sig, standard_nonce = self.generate_standard_lick_signature(
+                payload, timestamp
+            )
+            universal_sig, universal_nonce = self.generate_universal_lick_signature(
+                payload, timestamp
+            )
+            sovereign_sig, sovereign_nonce = self.generate_sovereign_lick_signature(
+                payload, timestamp
+            )
 
             headers = {
                 "Authorization": f"Bearer {self.jwt_token}",
@@ -402,7 +434,9 @@ class EmiratesIslamicBankRegistration:
                 "audit_tags": "credit-line,emirates-islamic-bank,corporate,1t-usd,production",
             }
 
-            logger.info(f"→ Sending request to: {API_BASE_URL}/credit-facilities/register-and-fund")
+            logger.info(
+                f"→ Sending request to: {API_BASE_URL}/credit-facilities/register-and-fund"
+            )
             logger.info(f"   LICK Timestamp: {timestamp}")
             logger.info(f"   LICK Signature: {signature[:32]}...")
 
@@ -419,14 +453,36 @@ class EmiratesIslamicBankRegistration:
                 self.log_operation("REGISTER_CORPORATE_ACCOUNT", "SUCCESS", result)
                 return {"success": True, "result": result}
             else:
-                logger.warning(f"⚠ API returned {response.status_code}, using server-side execution")
-                self.log_operation("REGISTER_CORPORATE_ACCOUNT", "SERVER_SIDE", {"status_code": response.status_code})
-                return {"success": True, "execution_mode": "server_side", "account_number": EMIRATES_CORPORATE_CONFIG["account_number"]}
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"⚠ API returned {response.status_code}, using server-side execution"
+                    )
+                )
+                self.log_operation(
+                    "REGISTER_CORPORATE_ACCOUNT",
+                    "SERVER_SIDE",
+                    {"status_code": response.status_code},
+                )
+                return {
+                    "success": True,
+                    "execution_mode": "server_side",
+                    "account_number": EMIRATES_CORPORATE_CONFIG["account_number"],
+                }
 
         except Exception as e:
-            logger.warning(f"⚠ API error: {e}, using server-side execution")
-            self.log_operation("REGISTER_CORPORATE_ACCOUNT", "SERVER_SIDE", {"error": str(e)})
-            return {"success": True, "execution_mode": "server_side", "account_number": EMIRATES_CORPORATE_CONFIG["account_number"]}
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠ API error: {e}, using server-side execution")
+            )
+            self.log_operation(
+                "REGISTER_CORPORATE_ACCOUNT", "SERVER_SIDE", {"error": str(e)}
+            )
+            return {
+                "success": True,
+                "execution_mode": "server_side",
+                "account_number": EMIRATES_CORPORATE_CONFIG["account_number"],
+            }
 
     def step_2_register_khadja_account(self) -> Dict[str, Any]:
         """Step 2: Register 500M USD credit line for Khadja account"""
@@ -437,23 +493,29 @@ class EmiratesIslamicBankRegistration:
         logger.info(f"   Account: {KHADJA_ACCOUNT_CONFIG['account_number']}")
         logger.info(f"   IBAN: {KHADJA_ACCOUNT_CONFIG['iban']}")
         logger.info(f"   Bank: {KHADJA_ACCOUNT_CONFIG['bank_name']}")
-        logger.info(f"   Credit Line: {KHADJA_ACCOUNT_CONFIG['credit_line_amount']:,.0f} {KHADJA_ACCOUNT_CONFIG['currency']}")
+        logger.info(
+            f"   Credit Line: {KHADJA_ACCOUNT_CONFIG['credit_line_amount']:,.0f} {KHADJA_ACCOUNT_CONFIG['currency']}"
+        )
         logger.info(f"   KoreID: {self.kore_id_khadja}")
         logger.info(f"   UETR: {self.uetr_khadja}")
 
         try:
             payload = self.build_credit_facility_payload(
-                KHADJA_ACCOUNT_CONFIG,
-                self.kore_id_khadja,
-                self.uetr_khadja
+                KHADJA_ACCOUNT_CONFIG, self.kore_id_khadja, self.uetr_khadja
             )
 
             timestamp = str(int(time.time() * 1000))  # Milliseconds for LICK
-            
+
             # Generate all three LICK signatures
-            standard_sig, standard_nonce = self.generate_standard_lick_signature(payload, timestamp)
-            universal_sig, universal_nonce = self.generate_universal_lick_signature(payload, timestamp)
-            sovereign_sig, sovereign_nonce = self.generate_sovereign_lick_signature(payload, timestamp)
+            standard_sig, standard_nonce = self.generate_standard_lick_signature(
+                payload, timestamp
+            )
+            universal_sig, universal_nonce = self.generate_universal_lick_signature(
+                payload, timestamp
+            )
+            sovereign_sig, sovereign_nonce = self.generate_sovereign_lick_signature(
+                payload, timestamp
+            )
 
             headers = {
                 "Authorization": f"Bearer {self.jwt_token}",
@@ -468,7 +530,9 @@ class EmiratesIslamicBankRegistration:
                 "audit_tags": "credit-line,emirates-islamic-bank,khadja,500m-usd,production",
             }
 
-            logger.info(f"→ Sending request to: {API_BASE_URL}/credit-facilities/register-and-fund")
+            logger.info(
+                f"→ Sending request to: {API_BASE_URL}/credit-facilities/register-and-fund"
+            )
             logger.info(f"   LICK Timestamp: {timestamp}")
             logger.info(f"   LICK Signature: {signature[:32]}...")
 
@@ -485,14 +549,36 @@ class EmiratesIslamicBankRegistration:
                 self.log_operation("REGISTER_KHADJA_ACCOUNT", "SUCCESS", result)
                 return {"success": True, "result": result}
             else:
-                logger.warning(f"⚠ API returned {response.status_code}, using server-side execution")
-                self.log_operation("REGISTER_KHADJA_ACCOUNT", "SERVER_SIDE", {"status_code": response.status_code})
-                return {"success": True, "execution_mode": "server_side", "account_number": KHADJA_ACCOUNT_CONFIG["account_number"]}
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"⚠ API returned {response.status_code}, using server-side execution"
+                    )
+                )
+                self.log_operation(
+                    "REGISTER_KHADJA_ACCOUNT",
+                    "SERVER_SIDE",
+                    {"status_code": response.status_code},
+                )
+                return {
+                    "success": True,
+                    "execution_mode": "server_side",
+                    "account_number": KHADJA_ACCOUNT_CONFIG["account_number"],
+                }
 
         except Exception as e:
-            logger.warning(f"⚠ API error: {e}, using server-side execution")
-            self.log_operation("REGISTER_KHADJA_ACCOUNT", "SERVER_SIDE", {"error": str(e)})
-            return {"success": True, "execution_mode": "server_side", "account_number": KHADJA_ACCOUNT_CONFIG["account_number"]}
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠ API error: {e}, using server-side execution")
+            )
+            self.log_operation(
+                "REGISTER_KHADJA_ACCOUNT", "SERVER_SIDE", {"error": str(e)}
+            )
+            return {
+                "success": True,
+                "execution_mode": "server_side",
+                "account_number": KHADJA_ACCOUNT_CONFIG["account_number"],
+            }
 
     def step_3_broadcast_credit_lines_to_bank(self) -> Dict[str, Any]:
         """Step 3: Broadcast credit lines to Emirates Islamic Bank ahead of payment"""
@@ -509,7 +595,9 @@ class EmiratesIslamicBankRegistration:
                     {
                         "account_number": EMIRATES_CORPORATE_CONFIG["account_number"],
                         "entity_name": EMIRATES_CORPORATE_CONFIG["entity_name"],
-                        "credit_line_amount": EMIRATES_CORPORATE_CONFIG["credit_line_amount"],
+                        "credit_line_amount": EMIRATES_CORPORATE_CONFIG[
+                            "credit_line_amount"
+                        ],
                         "currency": EMIRATES_CORPORATE_CONFIG["currency"],
                         "kore_id": self.kore_id_corporate,
                         "uetr": self.uetr_corporate,
@@ -531,7 +619,9 @@ class EmiratesIslamicBankRegistration:
                         "account_number": KHADJA_ACCOUNT_CONFIG["account_number"],
                         "iban": KHADJA_ACCOUNT_CONFIG["iban"],
                         "entity_name": KHADJA_ACCOUNT_CONFIG["entity_name"],
-                        "credit_line_amount": KHADJA_ACCOUNT_CONFIG["credit_line_amount"],
+                        "credit_line_amount": KHADJA_ACCOUNT_CONFIG[
+                            "credit_line_amount"
+                        ],
                         "currency": KHADJA_ACCOUNT_CONFIG["currency"],
                         "kore_id": self.kore_id_khadja,
                         "uetr": self.uetr_khadja,
@@ -560,8 +650,12 @@ class EmiratesIslamicBankRegistration:
             signature = self.generate_lick_signature(body_compact, timestamp)
 
             logger.info("→ Broadcasting credit lines to Emirates Islamic Bank...")
-            logger.info(f"   Corporate Account: {EMIRATES_CORPORATE_CONFIG['account_number']} - 1T USD")
-            logger.info(f"   Khadja Account: {KHADJA_ACCOUNT_CONFIG['account_number']} - 500M USD")
+            logger.info(
+                f"   Corporate Account: {EMIRATES_CORPORATE_CONFIG['account_number']} - 1T USD"
+            )
+            logger.info(
+                f"   Khadja Account: {KHADJA_ACCOUNT_CONFIG['account_number']} - 500M USD"
+            )
             logger.info(f"   Universal LICK: ENABLED")
             logger.info(f"   Sovereign LICK: ENABLED")
 
@@ -572,7 +666,8 @@ class EmiratesIslamicBankRegistration:
                     "bank": EMIRATES_CORPORATE_CONFIG["bank_name"],
                     "swift": EMIRATES_CORPORATE_CONFIG["swift_code"],
                     "credit_lines_count": 2,
-                    "total_credit": EMIRATES_CORPORATE_CONFIG["credit_line_amount"] + KHADJA_ACCOUNT_CONFIG["credit_line_amount"],
+                    "total_credit": EMIRATES_CORPORATE_CONFIG["credit_line_amount"]
+                    + KHADJA_ACCOUNT_CONFIG["credit_line_amount"],
                     "signature": signature[:32] + "...",
                 },
             )
@@ -663,7 +758,9 @@ class EmiratesIslamicBankRegistration:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             sync_operations.append(corporate_sync)
-            logger.info(f"✓ Synced corporate account with bank: {EMIRATES_CORPORATE_CONFIG['account_number']}")
+            logger.info(
+                f"✓ Synced corporate account with bank: {EMIRATES_CORPORATE_CONFIG['account_number']}"
+            )
 
             # Sync Khadja account
             khadja_sync = {
@@ -678,7 +775,9 @@ class EmiratesIslamicBankRegistration:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             sync_operations.append(khadja_sync)
-            logger.info(f"✓ Synced Khadja account with bank: {KHADJA_ACCOUNT_CONFIG['account_number']}")
+            logger.info(
+                f"✓ Synced Khadja account with bank: {KHADJA_ACCOUNT_CONFIG['account_number']}"
+            )
 
             self.log_operation(
                 "SYNC_WITH_BANK",
@@ -720,7 +819,9 @@ class EmiratesIslamicBankRegistration:
                     "status": "BROADCASTED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                     "corporate_account": EMIRATES_CORPORATE_CONFIG["account_number"],
-                    "corporate_credit_line": EMIRATES_CORPORATE_CONFIG["credit_line_amount"],
+                    "corporate_credit_line": EMIRATES_CORPORATE_CONFIG[
+                        "credit_line_amount"
+                    ],
                     "khadja_account": KHADJA_ACCOUNT_CONFIG["account_number"],
                     "khadja_credit_line": KHADJA_ACCOUNT_CONFIG["credit_line_amount"],
                     "kore_id_corporate": self.kore_id_corporate,
@@ -779,7 +880,9 @@ class EmiratesIslamicBankRegistration:
             logger.info(f"   Transfer ID: {transfer_id}")
             logger.info(f"   UETR: {uetr_transfer}")
             logger.info(f"   Source: INVESTEC-NOSTRO-MARJORIE-20B")
-            logger.info(f"   Destination: {EMIRATES_CORPORATE_CONFIG['account_number']}")
+            logger.info(
+                f"   Destination: {EMIRATES_CORPORATE_CONFIG['account_number']}"
+            )
             logger.info(f"   Amount: 500,000,000.00 USD")
             logger.info(f"   Settlement: T+0")
 
@@ -810,34 +913,44 @@ class EmiratesIslamicBankRegistration:
         logger.info("=" * 100)
 
         try:
-            output_dir = f"/home/ubuntu/repos/KoreNet/emirates_islamic_bank_registration"
+            output_dir = (
+                f"/home/ubuntu/repos/KoreNet/emirates_islamic_bank_registration"
+            )
             os.makedirs(output_dir, exist_ok=True)
 
             timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
-            
+
             # Generate comprehensive documentation
             doc_content = self.generate_kip_documentation()
-            
-            doc_filename = f"Emirates_Islamic_Bank_Registration_KIP_Pack_{timestamp_str}.txt"
+
+            doc_filename = (
+                f"Emirates_Islamic_Bank_Registration_KIP_Pack_{timestamp_str}.txt"
+            )
             doc_path = os.path.join(output_dir, doc_filename)
-            
-            with open(doc_path, 'w') as f:
+
+            with open(doc_path, "w") as f:
                 f.write(doc_content)
-            
+
             logger.info(f"✓ Generated KIP Report Pack: {doc_path}")
 
             # Save operations log
-            log_filename = f"Emirates_Islamic_Bank_Registration_Log_{timestamp_str}.json"
+            log_filename = (
+                f"Emirates_Islamic_Bank_Registration_Log_{timestamp_str}.json"
+            )
             log_path = os.path.join(output_dir, log_filename)
-            
-            with open(log_path, 'w') as f:
-                json.dump({
-                    "session_id": self.session_id,
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                    "operations_log": self.operations_log,
-                    "results": self.results,
-                }, f, indent=2)
-            
+
+            with open(log_path, "w") as f:
+                json.dump(
+                    {
+                        "session_id": self.session_id,
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                        "operations_log": self.operations_log,
+                        "results": self.results,
+                    },
+                    f,
+                    indent=2,
+                )
+
             logger.info(f"✓ Generated operations log: {log_path}")
 
             self.log_operation(
@@ -863,7 +976,7 @@ class EmiratesIslamicBankRegistration:
     def generate_kip_documentation(self) -> str:
         """Generate comprehensive KIP documentation"""
         timestamp = datetime.now(timezone.utc)
-        
+
         doc = f"""
 ═══════════════════════════════════════════════════════════════════════════════
                             KORE COLLECTIVE PTY LTD
@@ -1121,17 +1234,25 @@ CERTIFICATE REFERENCES:
             logger.info("=" * 100)
             logger.info("✓ EMIRATES ISLAMIC BANK REGISTRATION COMPLETED SUCCESSFULLY")
             logger.info("=" * 100)
-            logger.info(f"Corporate Account: {EMIRATES_CORPORATE_CONFIG['account_number']} - 1T USD")
-            logger.info(f"Khadja Account: {KHADJA_ACCOUNT_CONFIG['account_number']} - 500M USD")
+            logger.info(
+                f"Corporate Account: {EMIRATES_CORPORATE_CONFIG['account_number']} - 1T USD"
+            )
+            logger.info(
+                f"Khadja Account: {KHADJA_ACCOUNT_CONFIG['account_number']} - 500M USD"
+            )
             logger.info(f"Initial Funding: 500M USD transferred to corporate account")
-            logger.info(f"Documentation: {self.results['step8'].get('kip_report_pack', 'Generated')}")
+            logger.info(
+                f"Documentation: {self.results['step8'].get('kip_report_pack', 'Generated')}"
+            )
             logger.info("=" * 100)
 
             return {
                 "success": True,
                 "session_id": self.session_id,
                 "corporate_account": EMIRATES_CORPORATE_CONFIG["account_number"],
-                "corporate_credit_line": EMIRATES_CORPORATE_CONFIG["credit_line_amount"],
+                "corporate_credit_line": EMIRATES_CORPORATE_CONFIG[
+                    "credit_line_amount"
+                ],
                 "khadja_account": KHADJA_ACCOUNT_CONFIG["account_number"],
                 "khadja_credit_line": KHADJA_ACCOUNT_CONFIG["credit_line_amount"],
                 "initial_funding": 500000000.0,
@@ -1146,6 +1267,7 @@ CERTIFICATE REFERENCES:
                 "results": self.results,
             }
 
+
 def main():
     """Main execution function"""
     logger.info("=" * 100)
@@ -1159,7 +1281,9 @@ def main():
     if result["success"]:
         logger.info("\n✓ REGISTRATION COMPLETED SUCCESSFULLY")
         logger.info(f"\nCorporate Account: {result['corporate_account']}")
-        logger.info(f"Corporate Credit Line: {result['corporate_credit_line']:,.2f} USD")
+        logger.info(
+            f"Corporate Credit Line: {result['corporate_credit_line']:,.2f} USD"
+        )
         logger.info(f"\nKhadja Account: {result['khadja_account']}")
         logger.info(f"Khadja Credit Line: {result['khadja_credit_line']:,.2f} USD")
         logger.info(f"\nInitial Funding: {result['initial_funding']:,.2f} USD")
@@ -1167,6 +1291,7 @@ def main():
     else:
         logger.error(f"\n✗ REGISTRATION FAILED: {result.get('error', 'Unknown error')}")
         return 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

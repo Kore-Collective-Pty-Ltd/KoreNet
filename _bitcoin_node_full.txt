@@ -1,0 +1,103 @@
+﻿=== BITCOIN-NODE ===
+Name:             bitcoin-node-5fb957bcb6-wzmhg
+Namespace:        default
+Priority:         0
+Service Account:  bitcoin-node
+Node:             aks-btccore2-16887548-vmss000007/10.224.1.106
+Start Time:       Sat, 09 May 2026 15:41:42 +0200
+Labels:           app.kubernetes.io/instance=bitcoin-node
+                  app.kubernetes.io/name=bitcoin-node
+                  pod-template-hash=5fb957bcb6
+Annotations:      kubectl.kubernetes.io/restartedAt: 2026-05-09T15:39:19+02:00
+Status:           Pending
+IP:               
+IPs:              <none>
+Controlled By:    ReplicaSet/bitcoin-node-5fb957bcb6
+Containers:
+  bitcoin-node:
+    Container ID:   
+    Image:          korenetsacr.azurecr.io/korenet/api:7.7.7
+    Image ID:       
+    Ports:          8332/TCP (rpc), 8333/TCP (p2p)
+    Host Ports:     0/TCP (rpc), 0/TCP (p2p)
+    State:          Waiting
+      Reason:       ContainerCreating
+    Ready:          False
+    Restart Count:  0
+    Limits:
+      cpu:     2
+      memory:  4Gi
+    Requests:
+      cpu:     1
+      memory:  2Gi
+    Environment Variables from:
+      korenet-secrets               Secret     Optional: false
+      korevault-integration-config  ConfigMap  Optional: true
+    Environment:
+      ConnectionStrings__PostgresConnection:  Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;Password=S!exy1!@#12345
+      ConnectionStrings__PostgresConnection:  <set to the key 'ConnectionStrings__SentinelDb' in secret 'korenet-secrets'>  Optional: false
+      POSTGRES_CONNECTION_STRING:             Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;Password=S!exy1!@#12345;Ssl Mode=Require;Trust Server Certificate=true
+      POSTGRES_CONNECTION_STRING:             <set to the key 'ConnectionStrings__SentinelDb' in secret 'korenet-secrets'>  Optional: false
+      ConnectionStrings__ServiceBus:          Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+      SERVICEBUS_CONNECTION_STRING:           Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+      ConnectionStrings__ReconcileDb:         Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;Password=S!exy1!@#12345;Ssl Mode=Require;Trust Server Certificate=true
+      ConnectionStrings__GenesisDb:           Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;Password=S!exy1!@#12345;Ssl Mode=Require;Trust Server Certificate=true
+      ConnectionStrings__DefaultConnection:   Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;Password=S!exy1!@#12345;Ssl Mode=Require;Trust Server Certificate=true
+      DATABASE_CONNECTION_STRING:             Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;Password=S!exy1!@#12345;Ssl Mode=Require;Trust Server Certificate=true
+      OTEL_TRACES_EXPORTER:                   none
+      OTEL_METRICS_EXPORTER:                  none
+      OTEL_LOGS_EXPORTER:                     none
+      OTEL_SDK_DISABLED:                      true
+      ConnectionStrings__SentinelDb:          Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;Password=S!exy1!@#12345
+      ConnectionStrings__FabricDb:            Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;Password=S!exy1!@#12345
+      Azure__Storage__ConnectionString:       DefaultEndpointsProtocol=https;AccountName=korenetstorage;AccountKey=placeholder;EndpointSuffix=core.windows.net
+      Azure__Storage__ConnectionString:       <set to the key 'storage-connection-string' in secret 'korenet-secrets'>         Optional: false
+      Azure__Storage__ConnectionString:       <set to the key 'Azure__Storage__ConnectionString' in secret 'korenet-secrets'>  Optional: false
+      ConnectionStrings__AzureBlob:           DefaultEndpointsProtocol=https;AccountName=korenetstorage;AccountKey=placeholder;EndpointSuffix=core.windows.net
+      POSTGRES_PASSWORD:                      S!exy!@#12345
+      POSTGRES_HOST:                          korenetprog.postgres.database.azure.com
+      POSTGRES_USER:                          bryanadmin
+      AzureServiceBus__ConnectionString:      Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+      OTEL_EXPORTER_OTLP_ENDPOINT:            
+      ConnectionStrings__LedgerFinalityDb:    Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;Password=S!exy1!@#12345
+      ConnectionStrings__LedgerDb:            Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;Password=S!exy1!@#12345
+      ConnectionStrings__SovereignDb:         Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;Password=S!exy1!@#12345
+      Sentinel__ConfigBasePath:               /app/config
+    Mounts:
+      /.bitcoin from bitcoin-data (rw)
+      /app/config/krpt from krpt-config (ro)
+      /app/config/sentinel from sentinel-config (ro)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-6bcrg (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   False 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  sentinel-config:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      sentinel-escalation-files
+    Optional:  false
+  krpt-config:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      krpt-config-files
+    Optional:  true
+  bitcoin-data:
+    Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
+    ClaimName:  bitcoin-node-data
+    ReadOnly:   false
+  kube-api-access-6bcrg:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              dedicated=bitcoin-core
+Tolerations:                 dedicated=bitcoin-core:NoSchedule
+                             node.kubernetes.io/memory-pressure:NoSchedule op=Exists
+                             node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:                      <none>

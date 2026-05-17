@@ -1,0 +1,73 @@
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/korenet-api
+  pullPolicy: Always
+  tag: 20260429-live1
+imagePullSecrets:
+- name: acr-secret
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+podLabels:
+  app.kubernetes.io/component: uma
+  korenet.cloud/tier: omega-ultra-sovereign
+podSecurityContext:
+  fsGroup: 101
+  runAsNonRoot: true
+  runAsUser: 101
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 101
+  allowPrivilegeEscalation: false
+service:
+  type: ClusterIP
+  httpPort: 80
+  grpcPort: 50051
+  annotations: {}
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    - host: uma.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: wildcardcloudcert
+      hosts:
+        - uma.korenet.cloud
+grpcIngress:
+  enabled: false
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+autoscaling:
+  enabled: false
+resources:
+  requests:
+    cpu: 250m
+    memory: 4Gi
+  limits:
+    cpu: 500m
+    memory: 4Gi
+livenessProbe: {}
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: http
+  initialDelaySeconds: 15
+  periodSeconds: 5

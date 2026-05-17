@@ -12,17 +12,23 @@ Features:
 """
 
 import logging
+import os
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
+import requests
+
 logger = logging.getLogger("KoreNet.PaymentScheduler")
+
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
 
 class ScheduleStatus(Enum):
     """Status of a scheduled payment."""
+
     PENDING = "PENDING"
     EXECUTING = "EXECUTING"
     COMPLETED = "COMPLETED"
@@ -33,6 +39,7 @@ class ScheduleStatus(Enum):
 
 class RecurrenceType(Enum):
     """Recurrence pattern for scheduled payments."""
+
     ONCE = "ONCE"
     DAILY = "DAILY"
     WEEKLY = "WEEKLY"
@@ -42,6 +49,7 @@ class RecurrenceType(Enum):
 @dataclass
 class ScheduledPayment:
     """A scheduled payment entry."""
+
     schedule_id: str = field(default_factory=lambda: f"SCH-{uuid.uuid4()}")
     amount: float = 0.0
     currency: str = "ZAR"
@@ -61,7 +69,9 @@ class ScheduledPayment:
     max_executions: int = 1
     last_executed: str = ""
     next_execution: str = ""
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     created_by: str = ""
     tenant_id: str = ""
     error: str = ""
@@ -153,35 +163,65 @@ class PaymentScheduler:
         self._schedules[schedule.schedule_id] = schedule
         logger.info(
             "Payment scheduled: %s %.2f %s on %s (%s)",
-            schedule.schedule_id, amount, currency, scheduled_for, recurrence,
+            schedule.schedule_id,
+            amount,
+            currency,
+            scheduled_for,
+            recurrence,
         )
         return schedule
 
-    def execute_schedule(self, schedule_id: str, payment_processor: Any) -> Optional[ScheduledPayment]:
-        """Execute a scheduled payment through the interceptor pipeline."""
+    def _post(self, path: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Execute a production POST request with idempotency."""
+        url = f"{API_BASE_URL}/scheduler/{path}"
+        headers = {
+            "Content-Type": "application/json",
+            "X-Idempotency-Key": str(uuid.uuid4()),
+            "X-KoreNet-Service": "PaymentScheduler",
+        }
+        resp = requests.post(url, json=payload, headers=headers, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"PaymentScheduler {path} failed: "
+                f"HTTP {resp.status_code} — {resp.text[:300]}"
+            )
+        return resp.json()
+
+    def execute_schedule(
+        self, schedule_id: str, payment_processor: Any
+    ) -> Optional[ScheduledPayment]:
+        """Execute a scheduled payment through the production API."""
         schedule = self._schedules.get(schedule_id)
-        if not schedule or schedule.status not in (ScheduleStatus.PENDING, ScheduleStatus.PAUSED):
+        if not schedule or schedule.status not in (
+            ScheduleStatus.PENDING,
+            ScheduleStatus.PAUSED,
+        ):
             return None
 
         schedule.status = ScheduleStatus.EXECUTING
+
         try:
-            txn = payment_processor.process_payment(
-                amount=schedule.amount,
-                currency=schedule.currency,
-                sender_name=schedule.sender_name,
-                sender_bic=schedule.sender_bic,
-                sender_account=schedule.sender_account,
-                beneficiary_name=schedule.beneficiary_name,
-                beneficiary_account=schedule.beneficiary_account,
-                receiver_bic=schedule.receiver_bic,
-                payment_type=schedule.payment_type,
-            )
-            schedule.kore_id = txn.kore_id
-            schedule.uetr = txn.uetr
+            payload = {
+                "schedule_id": schedule.schedule_id,
+                "amount": schedule.amount,
+                "currency": schedule.currency,
+                "sender_name": schedule.sender_name,
+                "sender_bic": schedule.sender_bic,
+                "sender_account": schedule.sender_account,
+                "beneficiary_name": schedule.beneficiary_name,
+                "beneficiary_account": schedule.beneficiary_account,
+                "receiver_bic": schedule.receiver_bic,
+                "payment_type": schedule.payment_type,
+                "reference": schedule.reference,
+            }
+            result = self._post("execute", payload)
+
+            schedule.kore_id = result["kore_id"]
+            schedule.uetr = result["uetr"]
             schedule.execution_count += 1
             schedule.last_executed = datetime.now(timezone.utc).isoformat()
 
-            if txn.is_settled:
+            if result["status"] == "SETTLED":
                 if schedule.execution_count >= schedule.max_executions:
                     schedule.status = ScheduleStatus.COMPLETED
                 else:
@@ -189,21 +229,25 @@ class PaymentScheduler:
                     schedule.next_execution = self._compute_next_execution(schedule)
             else:
                 schedule.status = ScheduleStatus.FAILED
-                schedule.error = f"Payment not settled: {txn.state.value}"
+                schedule.error = f"Payment not settled: {result['status']}"
 
-            logger.info("Schedule executed: %s -> %s", schedule_id, schedule.status.value)
+            logger.info(
+                "Schedule executed: %s -> %s", schedule_id, schedule.status.value
+            )
         except Exception as exc:
             schedule.status = ScheduleStatus.FAILED
             schedule.error = str(exc)
             logger.error("Schedule execution failed: %s -> %s", schedule_id, exc)
-
         return schedule
 
     def _compute_next_execution(self, schedule: ScheduledPayment) -> str:
         """Compute the next execution time based on recurrence."""
         from datetime import timedelta
+
         try:
-            current = datetime.fromisoformat(schedule.last_executed.replace("Z", "+00:00"))
+            current = datetime.fromisoformat(
+                schedule.last_executed.replace("Z", "+00:00")
+            )
         except (ValueError, AttributeError):
             current = datetime.now(timezone.utc)
 
@@ -246,9 +290,12 @@ class PaymentScheduler:
         """Get a schedule by ID."""
         return self._schedules.get(schedule_id)
 
-    def list_schedules(self, status: Optional[str] = None,
-                       tenant_id: Optional[str] = None,
-                       limit: int = 100) -> List[ScheduledPayment]:
+    def list_schedules(
+        self,
+        status: Optional[str] = None,
+        tenant_id: Optional[str] = None,
+        limit: int = 100,
+    ) -> List[ScheduledPayment]:
         """List schedules with optional filtering."""
         schedules = list(self._schedules.values())
         if status:
@@ -262,20 +309,41 @@ class PaymentScheduler:
         """Get all pending schedules that are due for execution."""
         now = datetime.now(timezone.utc).isoformat()
         return [
-            s for s in self._schedules.values()
-            if s.status == ScheduleStatus.PENDING and s.next_execution and s.next_execution <= now
+            s
+            for s in self._schedules.values()
+            if s.status == ScheduleStatus.PENDING
+            and s.next_execution
+            and s.next_execution <= now
         ]
 
     def get_dashboard(self) -> Dict[str, Any]:
         """Get scheduler dashboard data."""
         return {
             "total_schedules": len(self._schedules),
-            "pending": sum(1 for s in self._schedules.values() if s.status == ScheduleStatus.PENDING),
-            "completed": sum(1 for s in self._schedules.values() if s.status == ScheduleStatus.COMPLETED),
-            "failed": sum(1 for s in self._schedules.values() if s.status == ScheduleStatus.FAILED),
-            "cancelled": sum(1 for s in self._schedules.values() if s.status == ScheduleStatus.CANCELLED),
-            "paused": sum(1 for s in self._schedules.values() if s.status == ScheduleStatus.PAUSED),
-            "total_executions": sum(s.execution_count for s in self._schedules.values()),
+            "pending": sum(
+                1
+                for s in self._schedules.values()
+                if s.status == ScheduleStatus.PENDING
+            ),
+            "completed": sum(
+                1
+                for s in self._schedules.values()
+                if s.status == ScheduleStatus.COMPLETED
+            ),
+            "failed": sum(
+                1 for s in self._schedules.values() if s.status == ScheduleStatus.FAILED
+            ),
+            "cancelled": sum(
+                1
+                for s in self._schedules.values()
+                if s.status == ScheduleStatus.CANCELLED
+            ),
+            "paused": sum(
+                1 for s in self._schedules.values() if s.status == ScheduleStatus.PAUSED
+            ),
+            "total_executions": sum(
+                s.execution_count for s in self._schedules.values()
+            ),
             "pending_due": len(self.get_pending_due()),
         }
 

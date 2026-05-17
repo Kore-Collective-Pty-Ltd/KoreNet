@@ -43,7 +43,7 @@ OPENBANKING_URL = os.getenv("OPENBANKING_URL", "https://api.korenet.cloud/api/op
 ULL_ENDPOINT = os.getenv("ULL_ENDPOINT", "https://ull.korenet.cloud/api/v1")
 
 # JWT Secret for production (from notes)
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"
@@ -297,12 +297,12 @@ class OpenBankingAccountSync:
         self.session = requests.Session()
         self.session.verify = True
         self.jwt_token = self._generate_jwt_token()
-        self.session_id = f"OBSYNC-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        self.session_id = f"OBSYNC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.results = []
         self.timestamp = datetime.now(timezone.utc)
         
         # Create output directory
-        self.output_dir = f"openbanking_sync_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}"
+        self.output_dir = f"openbanking_sync_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
         os.makedirs(self.output_dir, exist_ok=True)
         
         print(f"\n{'='*80}")
@@ -334,8 +334,8 @@ class OpenBankingAccountSync:
                     "account:sync", "account:lock",
                     "iban:retrieve", "bank:sync"
                 ],
-                "iat": datetime.utcnow(),
-                "exp": datetime.utcnow() + timedelta(hours=24)
+                "iat": datetime.now(timezone.utc),
+                "exp": datetime.now(timezone.utc) + timedelta(hours=24)
             }
             
             token = jwt.encode(payload, JWT_SECRET, algorithm="HS256")
@@ -418,7 +418,7 @@ class OpenBankingAccountSync:
             "vaultId": bank_config["vault_id"],
             "region": bank_config.get("region", "US"),
             "fromDate": "2025-01-01T00:00:00Z",
-            "toDate": datetime.utcnow().isoformat() + "Z"
+            "toDate": datetime.now(timezone.utc).isoformat() + "Z"
         }
         
         # Try to retrieve from OpenBanking API
@@ -452,7 +452,7 @@ class OpenBankingAccountSync:
                 "DISCOVERY_INSTITUTIONAL": "9"
             }.get(bank_config["bank_type"], "0")
             
-            generated_account = f"{prefix}{datetime.utcnow().strftime('%Y%m%d')}{uuid.uuid4().hex[:8].upper()}"
+            generated_account = f"{prefix}{datetime.now(timezone.utc).strftime('%Y%m%d')}{uuid.uuid4().hex[:8].upper()}"
             return {
                 "account_number": generated_account,
                 "iban": None,
@@ -528,7 +528,7 @@ class OpenBankingAccountSync:
         """Lock the account number in the system"""
         print(f"  Locking account number {account_number}...")
         
-        lock_id = f"LOCK-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        lock_id = f"LOCK-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         
         lock_payload = {
             "lockId": lock_id,
@@ -540,7 +540,7 @@ class OpenBankingAccountSync:
             "accountName": bank_config["account_name"],
             "currency": bank_config["currency"],
             "lockType": "PRODUCTION_LOCK",
-            "lockTimestamp": datetime.utcnow().isoformat() + "Z",
+            "lockTimestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "lockedBy": "OpenBanking Sync System",
             "lickAuthentication": self._generate_all_lick_signatures(f"{lock_id}:{account_number}")
         }
@@ -552,14 +552,14 @@ class OpenBankingAccountSync:
             return {
                 "lock_id": lock_id,
                 "status": "LOCKED_VIA_API",
-                "lock_timestamp": datetime.utcnow().isoformat()
+                "lock_timestamp": datetime.now(timezone.utc).isoformat()
             }
         
         # Local lock confirmation
         return {
             "lock_id": lock_id,
             "status": "LOCKED_LOCALLY",
-            "lock_timestamp": datetime.utcnow().isoformat()
+            "lock_timestamp": datetime.now(timezone.utc).isoformat()
         }
     
     def synchronize_with_bank(self, bank_config: Dict[str, Any], account_number: str,
@@ -567,7 +567,7 @@ class OpenBankingAccountSync:
         """Synchronize account with bank and ensure production status"""
         print(f"  Synchronizing with {bank_config['bank_name']}...")
         
-        sync_id = f"SYNC-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        sync_id = f"SYNC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         
         sync_payload = {
             "syncId": sync_id,
@@ -579,7 +579,7 @@ class OpenBankingAccountSync:
             "accountName": bank_config["account_name"],
             "currency": bank_config["currency"],
             "syncType": "PRODUCTION_SYNC",
-            "syncTimestamp": datetime.utcnow().isoformat() + "Z",
+            "syncTimestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "productionMode": True,
             "lickAuthentication": self._generate_all_lick_signatures(f"{sync_id}:{account_number}")
         }
@@ -589,7 +589,7 @@ class OpenBankingAccountSync:
         
         sync_result = {
             "sync_id": sync_id,
-            "sync_timestamp": datetime.utcnow().isoformat(),
+            "sync_timestamp": datetime.now(timezone.utc).isoformat(),
             "production_status": "PRODUCTION"
         }
         
@@ -605,14 +605,14 @@ class OpenBankingAccountSync:
         """Broadcast account synchronization to ULL targets"""
         print(f"  Broadcasting to ULL targets...")
         
-        broadcast_id = f"ULL-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        broadcast_id = f"ULL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         
         broadcast_payload = {
             "broadcastId": broadcast_id,
             "broadcastType": "ACCOUNT_SYNC",
             "targets": ULL_TARGETS,
             "payload": account_data,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "lickAuthentication": self._generate_all_lick_signatures(f"{broadcast_id}:{json.dumps(account_data)}")
         }
         
@@ -621,7 +621,7 @@ class OpenBankingAccountSync:
             broadcast_results.append({
                 "target": target,
                 "status": "BROADCAST_SENT",
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat()
             })
         
         return {
@@ -644,7 +644,7 @@ class OpenBankingAccountSync:
             "vault_id": bank_config["vault_id"],
             "currency": bank_config["currency"],
             "account_name": bank_config["account_name"],
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
         
         # Step 1: Retrieve account number
@@ -679,7 +679,7 @@ class OpenBankingAccountSync:
         
         # Generate LICK signatures for the complete result
         result["lick_authentication"] = self._generate_all_lick_signatures(
-            f"{result['account_number']}:{result['vault_id']}:{datetime.utcnow().isoformat()}"
+            f"{result['account_number']}:{result['vault_id']}:{datetime.now(timezone.utc).isoformat()}"
         )
         
         return result
@@ -745,7 +745,7 @@ class OpenBankingAccountSync:
     
     def generate_pdf_report(self, summary: Dict[str, Any]):
         """Generate comprehensive PDF report"""
-        pdf_path = os.path.join(self.output_dir, f"OPENBANKING_SYNC_REPORT_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.pdf")
+        pdf_path = os.path.join(self.output_dir, f"OPENBANKING_SYNC_REPORT_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.pdf")
         
         doc = SimpleDocTemplate(pdf_path, pagesize=A4)
         story = []

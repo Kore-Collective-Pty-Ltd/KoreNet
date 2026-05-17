@@ -5,7 +5,7 @@ import json
 import hmac
 import hashlib
 import base64
-from datetime import datetime
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 API_BASE_URL = "https://api.korenet.cloud"
@@ -13,7 +13,7 @@ INVESTEC_ONBOARDING_ENDPOINT = f"{API_BASE_URL}/api/investec/InvestecOnboarding/
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
     raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
-JWT_BEARER = os.getenv("KORENET_PROD_TOKEN", "")
+JWT_BEARER = os.getenv("KORENET_PROD_TOKEN")
 if not JWT_BEARER:
     raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
 
@@ -28,7 +28,7 @@ def register_account(account_data):
     print(f"🔄 Registering {name}...")
     
     body_json = json.dumps(account_data, separators=(',', ':'))
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     signature = generate_lick_signature(body_json, timestamp)
     
     headers = {

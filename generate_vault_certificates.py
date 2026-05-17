@@ -1,6 +1,6 @@
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 VAULTS = [
     {
@@ -60,7 +60,7 @@ def render(template, ctx):
 
 
 def main():
-    today = datetime.utcnow().strftime("%Y-%m-%d")
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     for v in VAULTS:
         ctx = v.copy()
         ctx["date"] = today

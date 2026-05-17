@@ -3,7 +3,7 @@ import hmac
 import hashlib
 import base64
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 import shlex
 import json
 
@@ -54,7 +54,7 @@ if __name__ == "__main__":
         body = sys.stdin.read().strip()
     else:
         body = '{"amount":100,"currency":"USD"}'
-    ts = str(int(datetime.utcnow().timestamp()))
+    ts = str(int(datetime.now(timezone.utc).timestamp()))
     signature = sign_request(hmac_key, body, ts, encoding="hex")
     headers = {
         "x-lick-ts": ts,

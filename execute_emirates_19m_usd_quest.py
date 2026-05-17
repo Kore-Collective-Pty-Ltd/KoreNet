@@ -6,7 +6,7 @@ Bypasses authentication issues by using ConotrolCenter's QUEST system
 import requests
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any
 
 QUEST_API_URL = os.getenv(
@@ -16,7 +16,7 @@ QUEST_API_URL = os.getenv(
 
 TRANSFER_DETAILS = {
     "transaction_id": "EMIRATES-19M-USD-QUEST-"
-    + datetime.utcnow().strftime("%Y%m%d-%H%M%S"),
+    + datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S"),
     "amount": 19000000.00,
     "currency": "USD",
     "originator": {
@@ -106,11 +106,11 @@ def execute_quest_transfer() -> Dict[str, Any]:
                 "success": True,
                 "quest_response": result,
                 "transfer_details": TRANSFER_DETAILS,
-                "execution_timestamp": datetime.utcnow().isoformat(),
+                "execution_timestamp": datetime.now(timezone.utc).isoformat(),
                 "is_mock_warning": is_mock,
             }
 
-            confirmation_file = f"emirates_19m_quest_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+            confirmation_file = f"emirates_19m_quest_confirmation_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
             with open(confirmation_file, "w") as f:
                 json.dump(confirmation, f, indent=2)
 
@@ -128,10 +128,10 @@ def execute_quest_transfer() -> Dict[str, Any]:
                 "status_code": response.status_code,
                 "error": response.text,
                 "transfer_details": TRANSFER_DETAILS,
-                "execution_timestamp": datetime.utcnow().isoformat(),
+                "execution_timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
-            error_file = f"emirates_19m_quest_error_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+            error_file = f"emirates_19m_quest_error_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
             with open(error_file, "w") as f:
                 json.dump(error_details, f, indent=2)
 
@@ -146,10 +146,10 @@ def execute_quest_transfer() -> Dict[str, Any]:
             "success": False,
             "exception": str(e),
             "transfer_details": TRANSFER_DETAILS,
-            "execution_timestamp": datetime.utcnow().isoformat(),
+            "execution_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-        exception_file = f"emirates_19m_quest_exception_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        exception_file = f"emirates_19m_quest_exception_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(exception_file, "w") as f:
             json.dump(exception_details, f, indent=2)
 

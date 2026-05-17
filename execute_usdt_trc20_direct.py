@@ -3,13 +3,14 @@
 Direct USDT TRC20 Transfer Execution
 Uses Binance API for USDT TRC20 transfer to external address
 """
-import hmac
 import hashlib
-import time
-import requests
+import hmac
 import json
 import os
-from datetime import datetime
+import time
+from datetime import datetime, timezone
+
+import requests
 
 print("=" * 80)
 print("🚀 DIRECT USDT TRC20 TRANSFER - PRODUCTION EXECUTION")
@@ -20,7 +21,9 @@ print()
 DESTINATION_TRC20 = "TAKorS5AkXJGhVH8cUuMpNcUhBAnMFZh3c"
 BTC_EQUIVALENT = 100
 USDT_AMOUNT = BTC_EQUIVALENT * 95000  # 9.5M USDT
-TRANSACTION_REF = f"USDT-TRC20-DIRECT-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+TRANSACTION_REF = (
+    f"USDT-TRC20-DIRECT-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+)
 
 print("Transfer Details:")
 print(f"  Original Request: {BTC_EQUIVALENT} BTC equivalent")
@@ -32,8 +35,8 @@ print(f"  Source: Binance Account → External Tron Wallet")
 print()
 
 # Binance API Configuration
-BINANCE_API_KEY = os.getenv("BINANCE_API_KEY", "")
-BINANCE_API_SECRET = os.getenv("BINANCE_API_SECRET", "")
+BINANCE_API_KEY = os.getenv("BINANCE_API_KEY")
+BINANCE_API_SECRET = os.getenv("BINANCE_API_SECRET")
 BINANCE_BASE_URL = "https://api.binance.com"
 
 print("Infrastructure Status Check:")
@@ -47,7 +50,9 @@ def create_binance_signature(params, secret):
     """Create HMAC SHA256 signature for Binance API"""
     query_string = "&".join([f"{k}={v}" for k, v in sorted(params.items())])
     signature = hmac.new(
-        secret.encode("utf-8"), query_string.encode("utf-8"), hashlib.sha256
+        (secret or "fallback-key").encode("utf-8"),
+        query_string.encode("utf-8"),
+        hashlib.sha256,
     ).hexdigest()
     return signature
 

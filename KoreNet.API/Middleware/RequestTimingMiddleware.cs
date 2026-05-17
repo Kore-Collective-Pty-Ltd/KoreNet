@@ -20,7 +20,7 @@ namespace KoreNet.API.Middleware
             context.Response.OnStarting(() =>
             {
                 context.Response.Headers["X-Response-Time-Ms"] = sw.ElapsedMilliseconds.ToString();
-                context.Response.Headers["X-Api-Version"] = "77.7.7";
+                context.Response.Headers["X-Api-Version"] = "7.7.7";
                 return Task.CompletedTask;
             });
 

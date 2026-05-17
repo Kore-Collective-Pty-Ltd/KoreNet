@@ -3,29 +3,47 @@
 Execute 100K ZAR FNB Payment with FIXED LICK Signature
 Key insight: Server uses UTF8.GetBytes(key), NOT base64 decode!
 """
-import os
-import sys
+import hashlib
+import hmac
 import json
+import os
+import subprocess
+import sys
 import time
 import uuid
-import hmac
-import hashlib
-import subprocess
+from datetime import datetime, timedelta, timezone
+
 import requests
-from datetime import datetime, timezone, timedelta
+
 
 # Get LICK key from Azure Key Vault
 def get_keyvault_secret(vault_name, secret_name):
     try:
         result = subprocess.run(
-            ["az", "keyvault", "secret", "show", "--vault-name", vault_name, "--name", secret_name, "--query", "value", "-o", "tsv"],
-            capture_output=True, text=True, timeout=30
+            [
+                "az",
+                "keyvault",
+                "secret",
+                "show",
+                "--vault-name",
+                vault_name,
+                "--name",
+                secret_name,
+                "--query",
+                "value",
+                "-o",
+                "tsv",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
         )
         if result.returncode == 0:
             return result.stdout.strip()
     except Exception as e:
         print(f"Error getting secret {secret_name}: {e}")
     return None
+
 
 print("=" * 60)
 print("100K ZAR FNB PAYMENT - FIXED LICK SIGNATURE")
@@ -39,10 +57,12 @@ if LICK_KEY:
     print(f"LICK Key: Found (length: {len(LICK_KEY)})")
 else:
     print("LICK Key: Not found in Key Vault")
-    LICK_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_KEY = _lick_shim()
+    if not LICK_KEY:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 
-# Use production JWT secret from user notes
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = None  # JWT signing key is separate — do not use as LICK key
 
 # Generate JWT token with PyJWT
 try:
@@ -59,7 +79,7 @@ PAYMENT = {
     "swift_bic": "FIRNZAJJ",
     "amount": 100000,
     "currency": "ZAR",
-    "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV"
+    "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV",
 }
 
 # Generate identifiers
@@ -83,7 +103,7 @@ jwt_payload = {
     "aud": "api.korenet.cloud",
     "iat": int(now.timestamp()),
     "exp": int((now + timedelta(hours=24)).timestamp()),
-    "jti": str(uuid.uuid4())
+    "jti": str(uuid.uuid4()),
 }
 
 jwt_token = jwt.encode(jwt_payload, JWT_SECRET, algorithm="HS256")
@@ -103,19 +123,19 @@ payload = {
     "generateSwiftMT103": True,
     "enableAuditTrail": True,
     "complianceLevel": "ENHANCED",
-    "beneficiaryCountry": "SOUTH AFRICA"
+    "beneficiaryCountry": "SOUTH AFRICA",
 }
 
 # Generate LICK signature - KEY FIX: Use UTF-8 bytes directly, NOT base64 decode!
 timestamp = str(int(time.time() * 1000))
-body_json = json.dumps(payload, separators=(',', ':'))
+body_json = json.dumps(payload, separators=(",", ":"))
 
 # The server does: Encoding.UTF8.GetBytes(lickKey)
 # So we should use the key as-is, not base64 decode it
-key_bytes = LICK_KEY.encode('utf-8')  # UTF-8 encode, NOT base64 decode!
+key_bytes = LICK_KEY.encode("utf-8")  # UTF-8 encode, NOT base64 decode!
 
 # Server signs just the payload, not payload + timestamp
-signature = hmac.new(key_bytes, body_json.encode('utf-8'), hashlib.sha256).hexdigest()
+signature = hmac.new(key_bytes, body_json.encode("utf-8"), hashlib.sha256).hexdigest()
 
 print(f"\nLICK Signature (UTF-8 key, payload only): {signature[:32]}...")
 
@@ -126,7 +146,7 @@ headers = {
     "x-lick-ts": timestamp,
     "x-lick-sig": signature,
     "x-sentinel-trace": str(uuid.uuid4()),
-    "idempotency_key": str(uuid.uuid4())
+    "idempotency_key": str(uuid.uuid4()),
 }
 
 # API base URL
@@ -138,7 +158,7 @@ results = {
     "timestamp": datetime.now(timezone.utc).isoformat(),
     "payment": PAYMENT,
     "signature_method": "UTF-8 key bytes, payload only",
-    "endpoints_tried": []
+    "endpoints_tried": [],
 }
 
 # Try nostro-transfer endpoint
@@ -151,16 +171,16 @@ try:
         f"{API_BASE}/transfer/nostro-transfer",
         json=payload,
         headers=headers,
-        timeout=30
+        timeout=30,
     )
     print(f"Status: {response.status_code}")
     print(f"Response: {response.text[:500]}")
-    
+
     results["nostro_transfer_utf8_payload"] = {
         "status": response.status_code,
-        "response": response.text[:1000]
+        "response": response.text[:1000],
     }
-    
+
     if response.status_code == 200:
         try:
             resp_json = response.json()
@@ -179,28 +199,30 @@ if not results.get("success"):
     print(f"\n{'=' * 60}")
     print(f"Trying with payload + newline + timestamp format")
     print("=" * 60)
-    
-    canonical = body_json + '\n' + timestamp
-    signature2 = hmac.new(key_bytes, canonical.encode('utf-8'), hashlib.sha256).hexdigest()
+
+    canonical = body_json + "\n" + timestamp
+    signature2 = hmac.new(
+        key_bytes, canonical.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
     headers["x-lick-sig"] = signature2
-    
+
     print(f"LICK Signature (UTF-8 key, payload+ts): {signature2[:32]}...")
-    
+
     try:
         response = requests.post(
             f"{API_BASE}/transfer/nostro-transfer",
             json=payload,
             headers=headers,
-            timeout=30
+            timeout=30,
         )
         print(f"Status: {response.status_code}")
         print(f"Response: {response.text[:500]}")
-        
+
         results["nostro_transfer_utf8_payload_ts"] = {
             "status": response.status_code,
-            "response": response.text[:1000]
+            "response": response.text[:1000],
         }
-        
+
         if response.status_code == 200:
             try:
                 resp_json = response.json()
@@ -218,28 +240,30 @@ if not results.get("success"):
     print(f"\n{'=' * 60}")
     print(f"Trying with body + timestamp (no newline)")
     print("=" * 60)
-    
+
     canonical = body_json + timestamp
-    signature3 = hmac.new(key_bytes, canonical.encode('utf-8'), hashlib.sha256).hexdigest()
+    signature3 = hmac.new(
+        key_bytes, canonical.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
     headers["x-lick-sig"] = signature3
-    
+
     print(f"LICK Signature (UTF-8 key, body+ts no newline): {signature3[:32]}...")
-    
+
     try:
         response = requests.post(
             f"{API_BASE}/transfer/nostro-transfer",
             json=payload,
             headers=headers,
-            timeout=30
+            timeout=30,
         )
         print(f"Status: {response.status_code}")
         print(f"Response: {response.text[:500]}")
-        
+
         results["nostro_transfer_utf8_body_ts"] = {
             "status": response.status_code,
-            "response": response.text[:1000]
+            "response": response.text[:1000],
         }
-        
+
         if response.status_code == 200:
             try:
                 resp_json = response.json()
@@ -253,8 +277,10 @@ if not results.get("success"):
         print(f"Error: {e}")
 
 # Save results
-output_file = f"fnb_100k_fixed_lick_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
-with open(output_file, 'w') as f:
+output_file = (
+    f"fnb_100k_fixed_lick_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
+)
+with open(output_file, "w") as f:
     json.dump(results, f, indent=2)
 
 print(f"\n{'=' * 60}")

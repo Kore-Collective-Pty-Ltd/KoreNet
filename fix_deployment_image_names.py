@@ -55,18 +55,18 @@ if __name__ == "__main__":
     print("=" * 50)
 
     image_fixes = {
-        "charts": "korenetsacr.azurecr.io/charts:77.7.7",
-        "docs": "korenetsacr.azurecr.io/docs:77.7.7",
-        "flashloan": "korenetsacr.azurecr.io/flashloan:77.7.7",
-        "flashmint": "korenetsacr.azurecr.io/flashmint:77.7.7",
-        "isdo": "korenetsacr.azurecr.io/isdo:77.7.7",
-        "keymanager": "korenetsacr.azurecr.io/keymanager:77.7.7",
-        "compliance": "korenetsacr.azurecr.io/korenet/api:77.7.7",
-        "governance": "korenetsacr.azurecr.io/korenet/api:77.7.7",
-        "koretunnel": "korenetsacr.azurecr.io/korenet/api:77.7.7",
-        "security": "korenetsacr.azurecr.io/korenet/api:77.7.7",
-        "smartcontract": "korenetsacr.azurecr.io/korenet/api:77.7.7",
-        "unify": "korenetsacr.azurecr.io/korenet/api:77.7.7",
+        "charts": "korenetsacr.azurecr.io/charts:7.7.7",
+        "docs": "korenetsacr.azurecr.io/docs:7.7.7",
+        "flashloan": "korenetsacr.azurecr.io/flashloan:7.7.7",
+        "flashmint": "korenetsacr.azurecr.io/flashmint:7.7.7",
+        "isdo": "korenetsacr.azurecr.io/isdo:7.7.7",
+        "keymanager": "korenetsacr.azurecr.io/keymanager:7.7.7",
+        "compliance": "korenetsacr.azurecr.io/korenet/api:7.7.7",
+        "governance": "korenetsacr.azurecr.io/korenet/api:7.7.7",
+        "koretunnel": "korenetsacr.azurecr.io/korenet/api:7.7.7",
+        "security": "korenetsacr.azurecr.io/korenet/api:7.7.7",
+        "smartcontract": "korenetsacr.azurecr.io/korenet/api:7.7.7",
+        "unify": "korenetsacr.azurecr.io/korenet/api:7.7.7",
     }
 
     results = []

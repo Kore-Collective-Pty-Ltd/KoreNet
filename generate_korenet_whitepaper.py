@@ -101,7 +101,7 @@ def generate_korenet_whitepaper():
     story.append(Spacer(1, 0.5*inch))
     story.append(Paragraph("Technical Whitepaper", styles['KoreSubtitle']))
     story.append(Spacer(1, 0.8*inch))
-    story.append(Paragraph("Version 77.7.7", styles['KoreBody']))
+    story.append(Paragraph("Version 7.7.7", styles['KoreBody']))
     story.append(Paragraph(f"Publication Date: {TIMESTAMP.strftime('%B %d, %Y')}", styles['KoreBody']))
     story.append(Spacer(1, 1*inch))
     story.append(Paragraph("Kore Collective (Pty) Ltd", styles['KoreFooter']))
@@ -150,7 +150,7 @@ def generate_korenet_whitepaper():
 
     metrics_data = [
         ["Metric", "Value"],
-        ["Version", "77.7.7"],
+        ["Version", "7.7.7"],
         ["Microservices", "70+ across 6 architectural layers"],
         ["Total Services (KoreISO)", "180+ in full SuperPak deployment"],
         ["Transaction Throughput", "100,000+ TPS"],
@@ -315,7 +315,7 @@ def generate_korenet_whitepaper():
         ["KorePay", "Universal payment gateway", "Unified API, batch processing, reconciliation"],
         ["KorePayX", "Extended payments", "Multi-party, conditional, subscription payments"],
         ["KoreRouter", "Intelligent routing", "gRPC, ISO 20022, ML optimization, 7+ rails"],
-        ["KoreNow", "Instant settlement", "Real-time, 30+ payment rails, v77.7.7"],
+        ["KoreNow", "Instant settlement", "Real-time, 30+ payment rails, v7.7.7"],
         ["Settlement", "Settlement matrix", "T+0, multi-rail, automated finality"],
         ["KoreBridge", "Cross-chain bridge", "Atomic swaps, &lt;500ms, multi-chain"],
     ]
@@ -443,7 +443,7 @@ def generate_korenet_whitepaper():
 
     roadmap_data = [
         ["Phase", "Timeline", "Deliverables"],
-        ["Phase 1: Foundation", "Completed", "Core services, 7 rails, quantum security, v77.7.7"],
+        ["Phase 1: Foundation", "Completed", "Core services, 7 rails, quantum security, v7.7.7"],
         ["Phase 2: AI Layer", "Q2 2026", "Full AI/ML integration, predictive analytics"],
         ["Phase 3: CBDC Native", "Q3 2026", "15+ CBDC bridges, direct central bank integration"],
         ["Phase 4: Autonomous", "Q4 2026", "Self-healing, self-optimizing infrastructure"],

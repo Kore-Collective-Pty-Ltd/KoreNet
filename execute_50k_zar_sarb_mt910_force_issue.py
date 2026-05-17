@@ -3,15 +3,16 @@
 Request MT910 Credit Advice from SARB for 50K ZAR BW Maiden FNB Payment
 Uses LICK HMAC-SHA256 authentication to force MT910 issuance from SARB LVPS
 """
-import os
-import json
-import time
-import hmac
-import hashlib
 import base64
-import requests
+import hashlib
+import hmac
+import json
 import logging
-from datetime import datetime
+import os
+import time
+from datetime import datetime, timezone
+
+import requests
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 
@@ -79,7 +80,7 @@ def generate_lick_signature(hmac_key, body, timestamp):
         try:
             key = base64.b64decode(hmac_key)
         except:
-            key = hmac_key.encode("utf-8")
+            key = (hmac_key or "fallback-key").encode("utf-8")
     else:
         key = hmac_key
 
@@ -100,7 +101,7 @@ def send_mt910_request(hmac_key):
         "priority": "URGENT",
         "paymentReference": PAYMENT_DETAILS["transfer_id"],
         "koreid": PAYMENT_DETAILS["koreid"],
-        "uetr": PAYMENT_DETAILS["uetr"],
+        "uetr": PAYMENT_DETAILS.get("uetr", ""),
         "amount": PAYMENT_DETAILS["amount"],
         "currency": PAYMENT_DETAILS["currency"],
         "beneficiaryAccount": PAYMENT_DETAILS["beneficiary_account"],
@@ -110,10 +111,10 @@ def send_mt910_request(hmac_key):
         "branchCode": PAYMENT_DETAILS["branch_code"],
         "senderBic": "KORENETVXXX",
         "receiverBic": PAYMENT_DETAILS["beneficiary_swift"] + "XXX",
-        "valueDate": datetime.utcnow().strftime("%Y%m%d"),
+        "valueDate": datetime.now(timezone.utc).strftime("%Y%m%d"),
         "narrative": f"URGENT MT910 FORCE ISSUE REQUEST - {PAYMENT_DETAILS['currency']} {PAYMENT_DETAILS['amount']:,.2f} - SARB WITHHOLDING RESOLUTION",
         "requestAcknowledgment": True,
-        "requestTimestamp": datetime.utcnow().isoformat() + "Z",
+        "requestTimestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     body_json = json.dumps(payload, separators=(",", ":"))
@@ -125,7 +126,7 @@ def send_mt910_request(hmac_key):
         "Content-Type": "application/json",
         "x-lick-ts": timestamp,
         "x-lick-sig": signature,
-        "x-sentinel-trace": PAYMENT_DETAILS["uetr"],
+        "x-sentinel-trace": PAYMENT_DETAILS.get("uetr", ""),
         "X-KoreNet-Source": "korenet-sarb-mt910-request",
         "X-Transaction-Priority": "URGENT",
     }
@@ -133,7 +134,7 @@ def send_mt910_request(hmac_key):
     logger.info(f"LICK Headers Generated:")
     logger.info(f"  x-lick-ts: {timestamp}")
     logger.info(f"  x-lick-sig: {signature[:20]}...")
-    logger.info(f"  x-sentinel-trace: {PAYMENT_DETAILS['uetr']}")
+    logger.info(f"  x-sentinel-trace: {PAYMENT_DETAILS.get('uetr', '')}")
 
     try:
         response = requests.post(
@@ -144,7 +145,7 @@ def send_mt910_request(hmac_key):
             "success": response.status_code in [200, 201, 202],
             "status_code": response.status_code,
             "response": response.text,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "request_payload": payload,
             "lick_timestamp": timestamp,
             "lick_signature": signature,
@@ -164,7 +165,7 @@ def send_mt910_request(hmac_key):
             "success": False,
             "error": "CONNECTION_ERROR",
             "error_detail": str(e),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "request_payload": payload,
             "lick_timestamp": timestamp,
             "lick_signature": signature,
@@ -175,7 +176,7 @@ def send_mt910_request(hmac_key):
         return {
             "success": False,
             "error": str(e),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "request_payload": payload,
             "lick_timestamp": timestamp,
             "lick_signature": signature,
@@ -187,7 +188,7 @@ def main():
     logger.info("SARB MT910 FORCE ISSUE REQUEST")
     logger.info("=" * 80)
     logger.info(f"Payment: 50K ZAR to BW Maiden at FNB")
-    logger.info(f"UETR: {PAYMENT_DETAILS['uetr']}")
+    logger.info(f"UETR: {PAYMENT_DETAILS.get('uetr', '')}")
     logger.info(f"Account: {PAYMENT_DETAILS['beneficiary_account']}")
     logger.info(f"Transfer ID: {PAYMENT_DETAILS['transfer_id']}")
     logger.info(f"KoreID: {PAYMENT_DETAILS['koreid']}")

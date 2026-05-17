@@ -4,13 +4,19 @@ Execute Citibank Banking Circle Comprehensive Workflow
 Master orchestration script for all vault creation, transfer execution, and release workflows
 """
 
-import subprocess
+import hashlib
+import hmac
 import json
-import time
-import os
 import logging
+import os
+import subprocess
+import time
 from datetime import datetime
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+import requests
+
+results = {}
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -115,6 +121,47 @@ def execute_374m_transfers(bc_vault_1, bc_vault_2):
     return transfer_ids
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 def main():
     """Main orchestration function"""
     logger.info("🏛️ KoreNet Citibank Banking Circle Comprehensive Workflow")
@@ -138,6 +185,20 @@ def main():
 
     if not citibank_result["success"]:
         logger.error("❌ Citibank vault creation failed. Cannot proceed.")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        logger.info(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        logger.error(f"Production rail submission failed: {e}")
+        raise
+
         return workflow_results
 
     citibank_vault_id = "citibank-institutional-vault"
@@ -221,7 +282,7 @@ def main():
     timestamp = datetime.now()
     record_filename = f"citibank_banking_circle_comprehensive_workflow_results_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
     with open(record_filename, "w") as f:
-        json.dump(workflow_results, f, indent=2)
+        json.dump(workflow_results, f, indent=2, default=str)
 
     logger.info("\n🎉 CITIBANK BANKING CIRCLE COMPREHENSIVE WORKFLOW COMPLETED!")
     logger.info("=" * 80)

@@ -17,7 +17,7 @@ namespace Common.Fabric.Genesis.Anchoring
 {
     /// <summary>
     /// Phase 1: Genesis Anchor Service
-    /// Version: 77.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
+    /// Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
     /// 
     /// Provides immutable anchoring of KoreNet genesis state with:
     /// - SHA-256 GenesisHash from canonical JSON

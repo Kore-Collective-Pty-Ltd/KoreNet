@@ -11,20 +11,20 @@ namespace PaymentFinality.Module.Services
 {
     /// <summary>
     /// Reconciliation Engine Service Implementation.
-    /// 
-    /// Version 77.7.7 - Production Ready
-    
-    /// 
+    ///
+    /// Version 7.7.7 - Production Ready
+
+    ///
     /// Builds a continuous reconciliation engine that ensures:
     /// - Nostro balance = GL balance
     /// - GL balance = Sum of sub-ledgers
     /// - No aged breaks > defined SLA
-    /// 
+    ///
     /// All mismatches produce:
     /// - Exception records
     /// - Aging timers
     /// - Immutable audit logs
-    /// 
+    ///
     /// Integrates with real external services:
     /// - INostroBalanceService for nostro account queries
     /// - IGLBalanceService for GL balance queries
@@ -360,7 +360,7 @@ namespace PaymentFinality.Module.Services
 
         /// <summary>
         /// Gets nostro balance from real external nostro balance service.
-        
+
         /// </summary>
         private async Task<decimal?> GetNostroBalanceAsync(PaymentFinalityEntity payment, CancellationToken cancellationToken)
         {
@@ -383,9 +383,9 @@ namespace PaymentFinality.Module.Services
 
                 if (!result.Success)
                 {
-                    _logger.LogWarning("Failed to get nostro balance for {KoreId}: {Error}", 
+                    _logger.LogWarning("Failed to get nostro balance for {KoreId}: {Error}",
                         payment.KoreId, result.ErrorMessage);
-                    
+
                     // Send alert for nostro balance retrieval failure
                     await _notificationService.SendAlertAsync(new AlertNotificationRequest
                     {
@@ -396,13 +396,13 @@ namespace PaymentFinality.Module.Services
                         Message = $"Failed to retrieve nostro balance for account {payment.NostroAccountRef}: {result.ErrorMessage}",
                         Recipients = new List<string> { "treasury-ops@korenet.cloud" }
                     }, cancellationToken);
-                    
+
                     return null;
                 }
 
-                _logger.LogDebug("Nostro balance for {KoreId}: {Balance} {Currency}", 
+                _logger.LogDebug("Nostro balance for {KoreId}: {Balance} {Currency}",
                     payment.KoreId, result.Balance, result.Currency);
-                
+
                 return result.Balance;
             }
             catch (Exception ex)
@@ -414,7 +414,7 @@ namespace PaymentFinality.Module.Services
 
         /// <summary>
         /// Gets GL balance from real external GL balance service.
-        
+
         /// </summary>
         private async Task<decimal?> GetGLBalanceAsync(PaymentFinalityEntity payment, CancellationToken cancellationToken)
         {
@@ -437,9 +437,9 @@ namespace PaymentFinality.Module.Services
 
                 if (!result.Success)
                 {
-                    _logger.LogWarning("Failed to get GL balance for {KoreId}: {Error}", 
+                    _logger.LogWarning("Failed to get GL balance for {KoreId}: {Error}",
                         payment.KoreId, result.ErrorMessage);
-                    
+
                     // Send alert for GL balance retrieval failure
                     await _notificationService.SendAlertAsync(new AlertNotificationRequest
                     {
@@ -450,13 +450,13 @@ namespace PaymentFinality.Module.Services
                         Message = $"Failed to retrieve GL balance for account {payment.PostingGLAccount}: {result.ErrorMessage}",
                         Recipients = new List<string> { "treasury-ops@korenet.cloud" }
                     }, cancellationToken);
-                    
+
                     return null;
                 }
 
-                _logger.LogDebug("GL balance for {KoreId}: {Balance} {Currency}", 
+                _logger.LogDebug("GL balance for {KoreId}: {Balance} {Currency}",
                     payment.KoreId, result.Balance, result.Currency);
-                
+
                 return result.Balance;
             }
             catch (Exception ex)
@@ -468,7 +468,7 @@ namespace PaymentFinality.Module.Services
 
         /// <summary>
         /// Gets sub-ledger balance from real external sub-ledger balance service.
-        
+
         /// </summary>
         private async Task<decimal?> GetSubledgerBalanceAsync(PaymentFinalityEntity payment, CancellationToken cancellationToken)
         {
@@ -491,9 +491,9 @@ namespace PaymentFinality.Module.Services
 
                 if (!result.Success)
                 {
-                    _logger.LogWarning("Failed to get sub-ledger balance for {KoreId}: {Error}", 
+                    _logger.LogWarning("Failed to get sub-ledger balance for {KoreId}: {Error}",
                         payment.KoreId, result.ErrorMessage);
-                    
+
                     // Send alert for sub-ledger balance retrieval failure
                     await _notificationService.SendAlertAsync(new AlertNotificationRequest
                     {
@@ -504,13 +504,13 @@ namespace PaymentFinality.Module.Services
                         Message = $"Failed to retrieve sub-ledger balance for account {payment.SubledgerTarget}: {result.ErrorMessage}",
                         Recipients = new List<string> { "treasury-ops@korenet.cloud" }
                     }, cancellationToken);
-                    
+
                     return null;
                 }
 
-                _logger.LogDebug("Sub-ledger balance for {KoreId}: {Balance} {Currency}", 
+                _logger.LogDebug("Sub-ledger balance for {KoreId}: {Balance} {Currency}",
                     payment.KoreId, result.Balance, result.Currency);
-                
+
                 return result.Balance;
             }
             catch (Exception ex)
@@ -523,7 +523,7 @@ namespace PaymentFinality.Module.Services
         /// <summary>
         /// Gets sum of all sub-ledger balances for a GL account from real external service.
         /// This is critical for reconciliation: GL balance must equal sum of all sub-ledgers.
-        
+
         /// </summary>
         private async Task<decimal?> GetSubledgerSumAsync(string? glAccount, string currency, CancellationToken cancellationToken)
         {
@@ -538,14 +538,14 @@ namespace PaymentFinality.Module.Services
 
                 if (!result.Success)
                 {
-                    _logger.LogWarning("Failed to get sub-ledger sum for GL {GLAccount}: {Error}", 
+                    _logger.LogWarning("Failed to get sub-ledger sum for GL {GLAccount}: {Error}",
                         glAccount, result.ErrorMessage);
                     return null;
                 }
 
-                _logger.LogDebug("Sub-ledger sum for GL {GLAccount}: {Sum} {Currency} ({Count} sub-ledgers)", 
+                _logger.LogDebug("Sub-ledger sum for GL {GLAccount}: {Sum} {Currency} ({Count} sub-ledgers)",
                     glAccount, result.TotalBalance, result.Currency, result.SubledgerCount);
-                
+
                 return result.TotalBalance;
             }
             catch (Exception ex)
@@ -557,10 +557,10 @@ namespace PaymentFinality.Module.Services
 
         /// <summary>
         /// Verifies settlement artifact using real external settlement artifact service.
-        
+
         /// </summary>
         private async Task<(bool verified, string? hash)> VerifySettlementArtifactAsync(
-            PaymentFinalityEntity payment, 
+            PaymentFinalityEntity payment,
             CancellationToken cancellationToken)
         {
             if (string.IsNullOrEmpty(payment.SettlementReference))
@@ -583,9 +583,9 @@ namespace PaymentFinality.Module.Services
 
                 if (!result.Success || !result.IsVerified)
                 {
-                    _logger.LogWarning("Settlement artifact verification failed for {KoreId}: {Issues}", 
+                    _logger.LogWarning("Settlement artifact verification failed for {KoreId}: {Issues}",
                         payment.KoreId, string.Join(", ", result.VerificationIssues));
-                    
+
                     // Send compliance alert for settlement artifact verification failure
                     await _notificationService.SendComplianceAlertAsync(new ComplianceAlertRequest
                     {
@@ -593,20 +593,20 @@ namespace PaymentFinality.Module.Services
                         AlertType = "SETTLEMENT_ARTIFACT_VERIFICATION_FAILED",
                         Description = $"Settlement artifact verification failed: {string.Join(", ", result.VerificationIssues)}",
                         Severity = "HIGH",
-                        RequiredActions = new List<string> 
-                        { 
+                        RequiredActions = new List<string>
+                        {
                             "Review settlement artifact",
                             "Contact correspondent bank if needed",
                             "Manual reconciliation may be required"
                         }
                     }, cancellationToken);
-                    
+
                     return (false, result.ArtifactHash);
                 }
 
-                _logger.LogInformation("Settlement artifact verified for {KoreId}: {Hash}", 
+                _logger.LogInformation("Settlement artifact verified for {KoreId}: {Hash}",
                     payment.KoreId, result.ArtifactHash);
-                
+
                 return (true, result.ArtifactHash);
             }
             catch (Exception ex)

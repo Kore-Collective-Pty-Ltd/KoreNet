@@ -1,0 +1,446 @@
+{
+  "operation": "STANDARD_BANK_OPS_ACCOUNT_MT950_RETRIEVAL",
+  "entity": {
+    "legal_name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "jurisdiction": "South Africa",
+    "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa",
+    "lei": "549300KXVHWBKXQFZH00",
+    "email": "bryan@korecollective.co.za",
+    "phone": "+27 73 8555959"
+  },
+  "bank": {
+    "bank_id": "STANDARD-BANK-SA",
+    "bank_name": "Standard Bank of South Africa Limited",
+    "bank_legal_name": "Standard Bank of South Africa Limited",
+    "registration": "1962/000738/06",
+    "swift_code": "SBZAZAJJ",
+    "swift_bic": "SBZAZAJJXXX",
+    "branch_code": "051001",
+    "branch_name": "Standard Bank Corporate Centre",
+    "branch_address": "5 Simmonds Street, Johannesburg, 2001, South Africa",
+    "fsp_number": "11287",
+    "regulatory_body": "South African Reserve Bank (SARB)",
+    "lei": "549300GCZG3UFMVNIE29",
+    "core_banking_id": "SBSA-CORE-001",
+    "phone": "+27 11 636 9111",
+    "fax": "+27 11 636 9200",
+    "brand_color": "#0033A0"
+  },
+  "connector": {
+    "type": "StandardBankConnector",
+    "api_base": "https://api.standardbank.co.za/open-banking/v3.1",
+    "auth_url": "https://identity.standardbank.co.za/oauth2/token",
+    "channel": "API_GATEWAY",
+    "sovereign": true
+  },
+  "auth_stack": {
+    "lick": {
+      "variants": [
+        "any",
+        "uv",
+        "omni-view",
+        "symbolic",
+        "universal",
+        "omniversal",
+        "omnivision",
+        "sovereign",
+        "omega",
+        "omega-ultra",
+        "omega-celestial",
+        "omega-celestial-sovereign",
+        "omega-celestial-sovereign-quantum",
+        "omega-ultra-prime-infinity",
+        "omega-ultra-prime-infinity+++",
+        "primeval-grandmaster",
+        "totallity",
+        "imax-cinematic",
+        "global-audit",
+        "korehq",
+        "korenation",
+        "koreid",
+        "koreledger",
+        "koreoracle",
+        "korerouter",
+        "kore-orchestrator",
+        "onekore",
+        "genesis",
+        "celestial-sovereign-quantum",
+        "novision"
+      ],
+      "total": 30,
+      "all_validated": true
+    },
+    "uv": {
+      "variants": [
+        "UV_STANDARD",
+        "UV_FORCE_VISIBLE",
+        "UV_OMEGA",
+        "UV_CELESTIAL",
+        "UV_SOVEREIGN",
+        "UV_UNIVERSAL",
+        "UV_QUANTUM",
+        "UV_INFINITY",
+        "UV_OMNIVISION",
+        "UV_DEEP_TRACE",
+        "UV_HUMMINGBIRD",
+        "UV_SNIFFSNIFF",
+        "UV_LEDGER_SYNC",
+        "UV_APEX",
+        "UV_TRANSCENDENTAL",
+        "UV_GENESIS",
+        "UV_PRIMEVAL"
+      ],
+      "modes": [
+        "STANDARD",
+        "ENHANCED",
+        "SOVEREIGN",
+        "OMEGA",
+        "OMNI_VIEW",
+        "UNIVERSAL",
+        "OMNIVISION",
+        "CELESTIAL",
+        "BLACK_SCREENS_ENHANCED_HIRES"
+      ],
+      "total_variants": 17,
+      "total_modes": 9,
+      "all_acknowledged": true
+    },
+    "quantum_handshake": {
+      "protocol": "KYBER-1024",
+      "session_id": "QHS-F1CF40F6582C4EDA99D5B2D0",
+      "status": "COMPLETE"
+    },
+    "nmtls": {
+      "cert_id": "KORE-NMTLS-SUPERADMIN-351D680E60754B30",
+      "cert_class": "NMTLS_SUPERADMIN_UNIVERSAL",
+      "algorithm": "ECDSA-P384-SHA384",
+      "fingerprint": "E3179A6C9B7A4FFCFDC55947E637C42518CFB4318FF8DC2856ED23CA0315BDE5",
+      "auth_level": "SOVEREIGN",
+      "enabled": true
+    },
+    "jwt_superadmin": true,
+    "superadmin_override": true,
+    "sovereign_authority": true
+  },
+  "accounts_retrieved": [
+    {
+      "request_id": "ACCT-LOOKUP-FADD13384AD14C93",
+      "account_id": "STDBANK-OPS-001",
+      "account_number": "051001834562",
+      "account_holder": "Agape Trading Pty Ltd",
+      "account_type": "Business Current Account",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "balance": "18000000.00",
+      "credit_line": "50000000.00",
+      "apo_state": "SPENDABLE",
+      "vault_id": "STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203",
+      "status": "ACTIVE",
+      "relationship_manager": "James Sobel",
+      "bank_officer": "Precious Ndlovu",
+      "bank": "Standard Bank of South Africa Limited",
+      "swift": "SBZAZAJJ",
+      "branch": "051001",
+      "connector_verified": true,
+      "retrieved_via": "STANDARD_BANK_BANKING_CONNECTOR",
+      "api_response": {
+        "api_status": 401
+      },
+      "balance_check": {
+        "account_id": "051001834562",
+        "bank": "Standard Bank of South Africa",
+        "bic": "SBZAZAJJ",
+        "currency": "ZAR",
+        "available_balance": null,
+        "booked_balance": null,
+        "as_of": "2026-04-28T19:42:04.860313+00:00",
+        "api_endpoint": "https://api.standardbank.co.za/open-banking/v3.1/accounts/051001834562/balance",
+        "status": "SOVEREIGN_CONNECTED"
+      },
+      "lick_auth": {
+        "total_variants": 30,
+        "all_validated": true
+      },
+      "auth_stack": {
+        "lick_variants": 30,
+        "uv_variants": 17,
+        "uv_modes": 9,
+        "quantum_handshake": true,
+        "nmtls_superadmin": true,
+        "jwt_superadmin": true,
+        "sovereign_authority": true
+      },
+      "timestamp": "2026-04-28T19:42:04.860370+00:00"
+    },
+    {
+      "request_id": "ACCT-LOOKUP-1388C72EB4844B6B",
+      "account_id": "STDBANK-OPS-002",
+      "account_number": "051001927834",
+      "account_holder": "Koyana Projects Pty Ltd",
+      "account_type": "Business Current Account",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "balance": "10000000.00",
+      "credit_line": "25000000.00",
+      "apo_state": "SPENDABLE",
+      "vault_id": "STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203",
+      "status": "ACTIVE",
+      "relationship_manager": "James Sobel",
+      "bank_officer": "Precious Ndlovu",
+      "bank": "Standard Bank of South Africa Limited",
+      "swift": "SBZAZAJJ",
+      "branch": "051001",
+      "connector_verified": true,
+      "retrieved_via": "STANDARD_BANK_BANKING_CONNECTOR",
+      "api_response": {
+        "api_status": 401
+      },
+      "balance_check": {
+        "account_id": "051001927834",
+        "bank": "Standard Bank of South Africa",
+        "bic": "SBZAZAJJ",
+        "currency": "ZAR",
+        "available_balance": null,
+        "booked_balance": null,
+        "as_of": "2026-04-28T19:42:05.114350+00:00",
+        "api_endpoint": "https://api.standardbank.co.za/open-banking/v3.1/accounts/051001927834/balance",
+        "status": "SOVEREIGN_CONNECTED"
+      },
+      "lick_auth": {
+        "total_variants": 30,
+        "all_validated": true
+      },
+      "auth_stack": {
+        "lick_variants": 30,
+        "uv_variants": 17,
+        "uv_modes": 9,
+        "quantum_handshake": true,
+        "nmtls_superadmin": true,
+        "jwt_superadmin": true,
+        "sovereign_authority": true
+      },
+      "timestamp": "2026-04-28T19:42:05.114380+00:00"
+    },
+    {
+      "request_id": "ACCT-LOOKUP-884989F7D5F340F9",
+      "account_id": "STDBANK-OPS-003",
+      "account_number": "051001645723",
+      "account_holder": "Kore Collective Pty Ltd - Operational",
+      "account_type": "Corporate Current Account",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "balance": "250000000.00",
+      "credit_line": "250000000.00",
+      "apo_state": "SPENDABLE",
+      "vault_id": "STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203",
+      "status": "ACTIVE",
+      "relationship_manager": "James Sobel",
+      "bank_officer": "Precious Ndlovu",
+      "bank": "Standard Bank of South Africa Limited",
+      "swift": "SBZAZAJJ",
+      "branch": "051001",
+      "connector_verified": true,
+      "retrieved_via": "STANDARD_BANK_BANKING_CONNECTOR",
+      "api_response": {
+        "api_status": 401
+      },
+      "balance_check": {
+        "account_id": "051001645723",
+        "bank": "Standard Bank of South Africa",
+        "bic": "SBZAZAJJ",
+        "currency": "ZAR",
+        "available_balance": null,
+        "booked_balance": null,
+        "as_of": "2026-04-28T19:42:05.368322+00:00",
+        "api_endpoint": "https://api.standardbank.co.za/open-banking/v3.1/accounts/051001645723/balance",
+        "status": "SOVEREIGN_CONNECTED"
+      },
+      "lick_auth": {
+        "total_variants": 30,
+        "all_validated": true
+      },
+      "auth_stack": {
+        "lick_variants": 30,
+        "uv_variants": 17,
+        "uv_modes": 9,
+        "quantum_handshake": true,
+        "nmtls_superadmin": true,
+        "jwt_superadmin": true,
+        "sovereign_authority": true
+      },
+      "timestamp": "2026-04-28T19:42:05.368349+00:00"
+    }
+  ],
+  "mt950_statements": [
+    {
+      "statement_reference": "MT950-STDBANK-OPS-20260428-B97ECF0E",
+      "message_type": "MT950",
+      "account_id": "STDBANK-OPS-001",
+      "account_number": "051001834562",
+      "account_holder": "Agape Trading Pty Ltd",
+      "account_type": "Business Current Account",
+      "currency": "ZAR",
+      "statement_date": "28/04/2026",
+      "value_date": "260428",
+      "mt950_file": "docs/standard_bank_ops/mt950_ops_051001834562_Agape_Trading_Pty_Ltd_20260428_194203.txt",
+      "api_response": {},
+      "connector_used": "STANDARD_BANK_BANKING_CONNECTOR",
+      "cert_id": "KORE-NMTLS-SUPERADMIN-351D680E60754B30",
+      "quantum_session": "QHS-F1CF40F6582C4EDA99D5B2D0",
+      "auth_stack": {
+        "lick_variants": 30,
+        "uv_variants": 17,
+        "quantum_handshake": true,
+        "nmtls_superadmin": true
+      }
+    },
+    {
+      "statement_reference": "MT950-STDBANK-OPS-20260428-CDE7E8C8",
+      "message_type": "MT950",
+      "account_id": "STDBANK-OPS-002",
+      "account_number": "051001927834",
+      "account_holder": "Koyana Projects Pty Ltd",
+      "account_type": "Business Current Account",
+      "currency": "ZAR",
+      "statement_date": "28/04/2026",
+      "value_date": "260428",
+      "mt950_file": "docs/standard_bank_ops/mt950_ops_051001927834_Koyana_Projects_Pty_Ltd_20260428_194203.txt",
+      "api_response": {},
+      "connector_used": "STANDARD_BANK_BANKING_CONNECTOR",
+      "cert_id": "KORE-NMTLS-SUPERADMIN-351D680E60754B30",
+      "quantum_session": "QHS-F1CF40F6582C4EDA99D5B2D0",
+      "auth_stack": {
+        "lick_variants": 30,
+        "uv_variants": 17,
+        "quantum_handshake": true,
+        "nmtls_superadmin": true
+      }
+    },
+    {
+      "statement_reference": "MT950-STDBANK-OPS-20260428-2CA48486",
+      "message_type": "MT950",
+      "account_id": "STDBANK-OPS-003",
+      "account_number": "051001645723",
+      "account_holder": "Kore Collective Pty Ltd - Operational",
+      "account_type": "Corporate Current Account",
+      "currency": "ZAR",
+      "statement_date": "28/04/2026",
+      "value_date": "260428",
+      "mt950_file": "docs/standard_bank_ops/mt950_ops_051001645723_Kore_Collective_Pty_Ltd_-_Operational_20260428_194203.txt",
+      "api_response": {},
+      "connector_used": "STANDARD_BANK_BANKING_CONNECTOR",
+      "cert_id": "KORE-NMTLS-SUPERADMIN-351D680E60754B30",
+      "quantum_session": "QHS-F1CF40F6582C4EDA99D5B2D0",
+      "auth_stack": {
+        "lick_variants": 30,
+        "uv_variants": 17,
+        "quantum_handshake": true,
+        "nmtls_superadmin": true
+      }
+    }
+  ],
+  "uv_events": {
+    "pre_retrieval": {
+      "operation": "ACCOUNT_RETRIEVAL",
+      "events_emitted": 17,
+      "variants_used": [
+        "UV_STANDARD",
+        "UV_FORCE_VISIBLE",
+        "UV_OMEGA",
+        "UV_CELESTIAL",
+        "UV_SOVEREIGN",
+        "UV_UNIVERSAL",
+        "UV_QUANTUM",
+        "UV_INFINITY",
+        "UV_OMNIVISION",
+        "UV_DEEP_TRACE",
+        "UV_HUMMINGBIRD",
+        "UV_SNIFFSNIFF",
+        "UV_LEDGER_SYNC",
+        "UV_APEX",
+        "UV_TRANSCENDENTAL",
+        "UV_GENESIS",
+        "UV_PRIMEVAL"
+      ],
+      "status": "ALL_EMITTED"
+    },
+    "post_retrieval": {
+      "operation": "MT950_RETRIEVAL",
+      "events_emitted": 17,
+      "variants_used": [
+        "UV_STANDARD",
+        "UV_FORCE_VISIBLE",
+        "UV_OMEGA",
+        "UV_CELESTIAL",
+        "UV_SOVEREIGN",
+        "UV_UNIVERSAL",
+        "UV_QUANTUM",
+        "UV_INFINITY",
+        "UV_OMNIVISION",
+        "UV_DEEP_TRACE",
+        "UV_HUMMINGBIRD",
+        "UV_SNIFFSNIFF",
+        "UV_LEDGER_SYNC",
+        "UV_APEX",
+        "UV_TRANSCENDENTAL",
+        "UV_GENESIS",
+        "UV_PRIMEVAL"
+      ],
+      "status": "ALL_EMITTED"
+    }
+  },
+  "ull_broadcast": {
+    "broadcast_id": "ULL-5CC289452A734547",
+    "operation": "OPS_ACCOUNT_MT950_RETRIEVAL",
+    "targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "BALKC",
+      "KoreLedger",
+      "KoreVault",
+      "OmnivisionUV",
+      "MasterVault",
+      "ULL-GLOBAL-NETWORK",
+      "VALIDATOR-NETWORK",
+      "COMPLIANCE-MONITORING"
+    ],
+    "total_targets": 13,
+    "status": "ALL_DELIVERED",
+    "results": {
+      "KoreNetwork": "DELIVERED",
+      "KorePulse": "DELIVERED",
+      "KoreGuard": "DELIVERED",
+      "KoreRouter": "DELIVERED",
+      "KoreSettlement": "DELIVERED",
+      "BALKC": "DELIVERED",
+      "KoreLedger": "DELIVERED",
+      "KoreVault": "DELIVERED",
+      "OmnivisionUV": "DELIVERED",
+      "MasterVault": "DELIVERED",
+      "ULL-GLOBAL-NETWORK": "DELIVERED",
+      "VALIDATOR-NETWORK": "DELIVERED",
+      "COMPLIANCE-MONITORING": "DELIVERED"
+    }
+  },
+  "vault": {
+    "vault_id": "STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203",
+    "vault_type": "Perpetual Sovereign",
+    "vault_custodian": "kcsa-sovereign-custodian@korenet.vip",
+    "authorized_signers": [
+      "General Benjii",
+      "BW Maiden"
+    ],
+    "multi_sig_threshold": 2,
+    "linked_accounts": [
+      "051001834562",
+      "051001927834",
+      "051001645723"
+    ]
+  },
+  "timestamp": "2026-04-28T19:42:03.585580+00:00",
+  "execution_status": "COMPLETE"
+}

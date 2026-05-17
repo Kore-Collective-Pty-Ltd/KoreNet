@@ -3,19 +3,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "sentinel-forceclear.fullname" . }}-engine
-  labels:
-    {{- include "sentinel-forceclear.labels" . | nindent 4 }}
+  labels: {{ include "sentinel-forceclear.labels" . | nindent 4 }}
     app.kubernetes.io/component: engine
 spec:
   replicas: {{ .Values.engine.replicaCount }}
   selector:
-    matchLabels:
-      {{- include "sentinel-forceclear.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "sentinel-forceclear.selectorLabels" . | nindent 6 }}
       app.kubernetes.io/component: engine
   template:
     metadata:
-      labels:
-        {{- include "sentinel-forceclear.selectorLabels" . | nindent 8 }}
+      labels: {{ include "sentinel-forceclear.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: engine
     spec:
       serviceAccountName: {{ include "sentinel-forceclear.serviceAccountName" . }}
@@ -32,6 +29,21 @@ spec:
             - name: KeyVault__VaultUri
               value: "https://{{ .Values.keyVault.vaultName }}.vault.azure.net/"
             {{- end }}
+            - name: Cosmos__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: Cosmos__ConnectionString
+            - name: BlobStorage__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: storage-connection-string
+            - name: ServiceBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: servicebus-connection-string
           envFrom:
             {{- if .Values.keyVault.enabled }}
             - secretRef:

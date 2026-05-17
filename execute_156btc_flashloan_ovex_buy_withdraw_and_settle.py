@@ -1,8 +1,9 @@
+import json
 import os
 import sys
-import json
 import time
 import uuid
+
 import requests
 from requests.exceptions import RequestException
 
@@ -29,17 +30,21 @@ REPORT_PATH = os.getenv(
     "OPERATION_REPORT_PATH", "./operation_report_156btc_flashloan_ovex.json"
 )
 
-FLASHLOAN_INITIATE_PATH = os.getenv("FLASHLOAN_INITIATE_PATH", "")
-FLASHLOAN_SETTLE_PATH = os.getenv("FLASHLOAN_SETTLE_PATH", "")
-FLASHLOAN_HOST_HEADER = os.getenv("FLASHLOAN_HOST_HEADER", "")
-SKIP_TLS_VERIFY = os.getenv("SKIP_TLS_VERIFY", "false").lower() in ("1", "true", "yes")
+FLASHLOAN_INITIATE_PATH = os.getenv("FLASHLOAN_INITIATE_PATH")
+FLASHLOAN_SETTLE_PATH = os.getenv("FLASHLOAN_SETTLE_PATH")
+FLASHLOAN_HOST_HEADER = os.getenv("FLASHLOAN_HOST_HEADER")
+SKIP_TLS_VERIFY = (os.getenv("SKIP_TLS_VERIFY", "false") or "").lower() in (
+    "1",
+    "true",
+    "yes",
+)
 VERIFY_SSL = not SKIP_TLS_VERIFY
 
 
 def auth_headers(url=None):
-    token = os.getenv("KORENET_PROD_TOKEN", "")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if not token:
-        raise RuntimeError("KORENET_PROD_TOKEN not set")
+        token = os.getenv("JWT_BEARER", "")
     headers = {
         "Authorization": f"Bearer {token}",
         "X-KoreNet-Client": "flashloan-ovex/1.0",
@@ -265,7 +270,7 @@ def dissolve_wallet(address, target_amount_btc, operation_id):
 
 def save_report(report):
     with open(REPORT_PATH, "w") as f:
-        json.dump(report, f, indent=2)
+        json.dump(report, f, indent=2, default=str)
 
 
 def ensure_prod_ready():
@@ -309,8 +314,8 @@ def main():
             print("Flash loan initiation failed")
             sys.exit(1)
         loan_id = (
-            step1["response"].get("loanId")
-            if isinstance(step1["response"], dict)
+            step1.get("response", "").get("loanId")
+            if isinstance(step1.get("response", ""), dict)
             else None
         )
 
@@ -340,10 +345,10 @@ def main():
             print("OVEX withdrawal failed")
             sys.exit(1)
         withdraw_txid = None
-        if isinstance(step3["response"], dict):
-            withdraw_txid = step3["response"].get("txid") or step3["response"].get(
-                "transactionId"
-            )
+        if isinstance(step3.get("response", ""), dict):
+            withdraw_txid = step3.get("response", "").get("txid") or step3.get(
+                "response", ""
+            ).get("transactionId")
         report["withdraw_txid"] = withdraw_txid
         if withdraw_txid:
             report["withdraw_explorer"] = f"https://mempool.space/tx/{withdraw_txid}"
@@ -380,7 +385,7 @@ def main():
 
         report["success"] = True
         save_report(report)
-        print(json.dumps(report, indent=2))
+        print(json.dumps(report, indent=2, default=str))
         sys.exit(0)
 
     except Exception as e:

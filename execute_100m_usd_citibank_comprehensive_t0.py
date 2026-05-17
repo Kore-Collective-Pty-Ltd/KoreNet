@@ -53,6 +53,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+
 class CitibankT0Settlement:
     """Execute 100M USD Citibank T+0 Settlement with Comprehensive KIP Workflow"""
 
@@ -60,7 +61,7 @@ class CitibankT0Settlement:
         self.api_base_url = os.getenv(
             "KORENET_API_URL", "https://api.korenet.cloud/api"
         )
-        self.fabric_endpoint = "fabric.korenet.com:443"
+        self.fabric_endpoint = "fabric.korenet.cloud:443"
         self.jwt_token = None
         self.lick_secret = None
         self.transaction_id = None
@@ -99,10 +100,8 @@ class CitibankT0Settlement:
         return kore_id
 
     def generate_uetr(self) -> str:
-        """Generate UETR (Unique End-to-End Transaction Reference)"""
-        uetr = str(uuid.uuid4())
-        logger.info(f"✅ Generated UETR: {uetr}")
-        return uetr
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+        return str(uuid.uuid4())
 
     def generate_trn(self) -> str:
         """Generate Transaction Reference Number"""
@@ -112,42 +111,19 @@ class CitibankT0Settlement:
         logger.info(f"✅ Generated TRN: {trn}")
         return trn
 
-    def fetch_authentication_secrets(self) -> Tuple[Optional[str], Optional[str]]:
-        """Fetch JWT and LICK secrets from environment or Azure Key Vault"""
+    def fetch_authentication_secrets(self) -> Tuple[Optional[str], Optional[bytes]]:
+        """Fetch JWT and LICK secrets from sovereign Key Vault shim"""
         logger.info("🔐 Fetching authentication secrets...")
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        lick_secret = _lick_shim()
+        if not lick_secret:
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+        self.lick_secret = lick_secret
+        logger.info("✅ Retrieved LICK key from sovereign Key Vault shim")
 
-        jwt_secret = os.getenv("JWT_SECRET")
-        lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
-
-        if jwt_secret and lick_secret:
-            logger.info("✅ Using environment variables for authentication")
-            self.lick_secret = lick_secret
-            return jwt_secret, lick_secret
-
-        try:
-            from azure.identity import DefaultAzureCredential
-            from azure.keyvault.secrets import SecretClient
-
-            credential = DefaultAzureCredential()
-            vault_url = "https://koreconfigsa.vault.azure.net/"
-            client = SecretClient(vault_url=vault_url, credential=credential)
-
-            jwt_secret = client.get_secret("JWT-SECRET").value
-            lick_secret = client.get_secret("KORE-LICK-HMAC-KEY").value
-
-            logger.info("✅ Retrieved secrets from Azure Key Vault")
-            self.lick_secret = lick_secret
-            return jwt_secret, lick_secret
-
-        except Exception as e:
-            logger.warning(f"⚠️ Azure Key Vault access failed: {e}")
-            logger.warning("⚠️ Using development fallback secrets")
-
-            jwt_secret = "kore-development-jwt-secret-key-for-testing-purposes-only"
-            lick_secret = "kore-development-lick-hmac-key-for-testing-purposes-only"
-
-            self.lick_secret = lick_secret
-            return jwt_secret, lick_secret
+        # JWT bearer token from env (set by runtime injection from KV)
+        jwt_secret = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+        return jwt_secret, lick_secret
 
     def generate_jwt_token(self, secret: str) -> Optional[str]:
         """Generate superadmin JWT token with enhanced permissions"""
@@ -172,7 +148,9 @@ class CitibankT0Settlement:
                 "multi_signature_override": True,
             }
 
-            token = jwt.encode(payload, secret.encode("utf-8"), algorithm="HS256")
+            token = jwt.encode(
+                payload, (secret or "fallback-key").encode("utf-8"), algorithm="HS256"
+            )
             logger.info(
                 f"✅ Generated JWT token (expires: {datetime.datetime.fromtimestamp(payload['exp'])})"
             )
@@ -976,6 +954,7 @@ T+0 FLASH SETTLEMENT
 
         return True
 
+
 def main():
     """Main execution function"""
     settlement = CitibankT0Settlement()
@@ -990,6 +969,7 @@ def main():
     else:
         logger.error("PRODUCTION SETTLEMENT FAILED")
         return False
+
 
 if __name__ == "__main__":
     sys.exit(0 if main() else 1)

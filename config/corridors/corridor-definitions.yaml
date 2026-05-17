@@ -1,8 +1,8 @@
 # KoreNet Payment Corridor Definitions
 # Defines all supported payment routes between jurisdictions and banks
-# Version: 77.7.7
+# Version: 7.7.7
 
-version: "77.7.7"
+version: "7.7.7"
 generatedAt: "2026-03-04T18:00:00Z"
 
 # Corridor Status Types: ACTIVE, SUSPENDED, PENDING_ACTIVATION, DECOMMISSIONED
@@ -273,7 +273,7 @@ corridors:
     status: "ACTIVE"
     sla: "P2D"
     maxAmount: 999999999999
-    correspondentBanks: ["BKCHCNBJ", "ICBKCNBJ"]
+    correspondentBanks: ["BKCHCNBJ", "ICBKCNBJ", "MSBCCNBJ"]
     sentinelTier: "TIER_3"
     lickVariant: "sovereign"
 
@@ -291,6 +291,20 @@ corridors:
     sentinelTier: "TIER_2"
     lickVariant: "sovereign"
 
+  - corridorId: "COR-ZA-TH-SWIFT"
+    name: "South Africa to Thailand SWIFT"
+    type: "CROSS_BORDER"
+    sourceCountry: "ZA"
+    destinationCountry: "TH"
+    currency: "THB"
+    paymentRail: "SWIFT"
+    status: "ACTIVE"
+    sla: "P1D"
+    maxAmount: 999999999999
+    correspondentBanks: ["KASITHBK", "BKKBTHBK"]
+    sentinelTier: "TIER_2"
+    lickVariant: "sovereign"
+
   - corridorId: "COR-ZA-AU-SWIFT"
     name: "South Africa to Australia SWIFT"
     type: "CROSS_BORDER"
@@ -301,7 +315,7 @@ corridors:
     status: "ACTIVE"
     sla: "P1D"
     maxAmount: 999999999999
-    correspondentBanks: ["ANZBAU3M", "CTBAAU2S"]
+    correspondentBanks: ["ANZBAU3M", "CTBAAU2S", "WPACAU2S"]
     sentinelTier: "TIER_2"
     lickVariant: "sovereign"
 
@@ -373,7 +387,7 @@ corridors:
 # ============================================================
 corridorToggles:
   globalKillSwitch: false
-  pnrGoLiveArmed: true
+  pnrGoLiveArmed: false
   maintenanceMode: false
   features:
     realTimeSettlement: true

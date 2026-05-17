@@ -68,9 +68,45 @@ public sealed class KoreLedgerKrptAnchor : IKrptLedgerAnchor
 
         try
         {
-            // PRODUCTION: Ledger reference ID generation requires real KoreID service integration
-            _logger?.LogError("PRODUCTION: AnchorAsync requires real KoreID service for ledger reference ID generation");
-            return new string?();
+            // Generate cryptographic ledger reference ID
+            var idBytes = new byte[16];
+            RandomNumberGenerator.Fill(idBytes);
+            var ledgerRefId = $"KRPT-{Convert.ToHexString(idBytes).ToLowerInvariant()}";
+
+            var payloadHash = ComputeSha256Hash(trigger.PayloadJson);
+
+            var anchorRequest = new KoreLedgerAnchorRequest
+            {
+                LedgerRefId = ledgerRefId,
+                EventName = trigger.Name,
+                Severity = trigger.Severity,
+                RaisedAtUtc = trigger.RaisedAtUtc,
+                SourceSystem = trigger.SourceSystem,
+                PayloadHash = payloadHash,
+                PayloadJson = trigger.PayloadJson,
+                AnchorType = "KRPT_TRIGGER"
+            };
+
+            var json = JsonSerializer.Serialize(anchorRequest);
+            using var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+            if (!string.IsNullOrWhiteSpace(_ledgerToken))
+            {
+                _httpClient.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", _ledgerToken);
+            }
+
+            using var response = await _httpClient.PostAsync($"{_ledgerUrl}/anchor", content, ct);
+            response.EnsureSuccessStatusCode();
+
+            var responseJson = await response.Content.ReadAsStringAsync(ct);
+            var anchorResponse = JsonSerializer.Deserialize<KoreLedgerAnchorResponse>(responseJson);
+
+            _logger?.LogInformation(
+                "KRPT trigger '{TriggerName}' anchored to KoreLedger with ref {LedgerRefId}",
+                trigger.Name, anchorResponse?.LedgerRefId ?? ledgerRefId);
+
+            return anchorResponse?.LedgerRefId ?? ledgerRefId;
         }
         catch (Exception ex)
         {

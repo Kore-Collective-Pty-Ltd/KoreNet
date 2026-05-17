@@ -26,7 +26,7 @@ import json
 import uuid
 import argparse
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Optional, Any
 from dataclasses import dataclass, field, asdict
 import psycopg2
@@ -578,9 +578,9 @@ def migrate_staged_transactions(conn, dry_run: bool = False, limit: Optional[int
                     'prepared_by': tx['prepared_by'],
                     'original_metadata': tx['metadata_json']
                 }),
-                created_at=tx['prepared_at'].replace(tzinfo=None) if tx['prepared_at'] else datetime.utcnow(),
-                settled_at=tx['prepared_at'].replace(tzinfo=None) if tx['prepared_at'] else datetime.utcnow(),
-                posted_at=tx['prepared_at'].replace(tzinfo=None) if tx['prepared_at'] else datetime.utcnow(),
+                created_at=tx['prepared_at'].replace(tzinfo=None) if tx['prepared_at'] else datetime.now(timezone.utc),
+                settled_at=tx['prepared_at'].replace(tzinfo=None) if tx['prepared_at'] else datetime.now(timezone.utc),
+                posted_at=tx['prepared_at'].replace(tzinfo=None) if tx['prepared_at'] else datetime.now(timezone.utc),
                 source_table='StagedTransactions',
                 source_id=str(tx['id'])
             )
@@ -638,7 +638,7 @@ def insert_settlement_records(conn, records: List[SettlementRecord], stats: Migr
                     record.gl_account,
                     record.description,
                     record.metadata,
-                    record.created_at or datetime.utcnow(),
+                    record.created_at or datetime.now(timezone.utc),
                     record.settled_at,
                     record.posted_at,
                     record.reconciled_at
@@ -817,7 +817,7 @@ def main():
                 json.dump({
                     'summary': summary,
                     'details': {k: asdict(v) for k, v in results.items()},
-                    'timestamp': datetime.utcnow().isoformat()
+                    'timestamp': datetime.now(timezone.utc).isoformat()
                 }, f, indent=2, default=str)
             print(f"\nSummary saved to: {args.output}")
         

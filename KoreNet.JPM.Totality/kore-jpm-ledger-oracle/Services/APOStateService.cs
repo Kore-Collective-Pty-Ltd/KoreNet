@@ -129,7 +129,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
                     };
                 }
 
-                var stateRecord = JsonSerializer.Deserialize<APOStateRecord>(stateJson!);
+                var stateRecord = JsonSerializer.Deserialize<APOStateRecord>((string)stateJson!);
 
                 return new APOStateResult
                 {
@@ -166,7 +166,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
                     };
                 }
 
-                var stateRecord = JsonSerializer.Deserialize<APOStateRecord>(stateJson!);
+                var stateRecord = JsonSerializer.Deserialize<APOStateRecord>((string)stateJson!);
                 if (stateRecord == null)
                 {
                     return new APOStateResult

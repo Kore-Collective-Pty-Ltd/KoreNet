@@ -24,10 +24,16 @@ try:
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib.units import mm, cm
     from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-        HRFlowable, KeepTogether
+        SimpleDocTemplate,
+        Paragraph,
+        Spacer,
+        Table,
+        TableStyle,
+        HRFlowable,
+        KeepTogether,
     )
     from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -49,7 +55,7 @@ ENTITY = {
     "role": "Governor & Sole Signatory",
     "secondary_director": "Francis Hendrika van Heerden",
     "secondary_role": "Non-Executive Director",
-    "email": "governance@korecollective.io",
+    "email": "governance@korecollective.korenet.cloud",
 }
 
 # =============================================================================
@@ -102,15 +108,28 @@ BANK_REFERENCES = {
 
 DIGITAL_SIGNATORIES = [
     {"name": "BW Maiden", "role": "Governor", "entity": "Kore Collective Pty Ltd"},
-    {"name": "Kore Society Sovereign DAO", "role": "DAO Witness", "entity": "Kore Nation Sovereign DAO Cooperative"},
-    {"name": "General Benjii", "role": "AI Compliance Agent", "entity": "KoreNet AI Operations"},
-    {"name": "Notary Public", "role": "Digital Notary", "entity": "KoreNet Compliance Infrastructure"},
+    {
+        "name": "Kore Society Sovereign DAO",
+        "role": "DAO Witness",
+        "entity": "Kore Nation Sovereign DAO Cooperative",
+    },
+    {
+        "name": "General Benjii",
+        "role": "AI Compliance Agent",
+        "entity": "KoreNet AI Operations",
+    },
+    {
+        "name": "Notary Public",
+        "role": "Digital Notary",
+        "entity": "KoreNet Compliance Infrastructure",
+    },
 ]
 
 
 # =============================================================================
 # UTILITIES
 # =============================================================================
+
 
 def generate_doc_id():
     ts = datetime.datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
@@ -119,10 +138,14 @@ def generate_doc_id():
 
 
 def generate_lick_signature(payload_str, variant="omega777"):
-    lick_key = os.getenv("LICK_HMAC_SECRET", "korenet-production-lick-key")
+    lick_key = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+    if not lick_key:
+        raise RuntimeError(
+            "[PRODUCTION ENFORCEMENT] LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable is required."
+        )
     timestamp = int(datetime.datetime.now(timezone.utc).timestamp())
     message = f"{variant}:{payload_str}\n{timestamp}"
-    sig = hmac.new(lick_key.encode(), message.encode(), hashlib.sha256).hexdigest()
+    sig = hmac.new(lick_key, message.encode(), hashlib.sha256).hexdigest()
     return sig, str(timestamp)
 
 
@@ -141,6 +164,7 @@ def date_str():
 # =============================================================================
 # PDF GENERATOR
 # =============================================================================
+
 
 class KycReferencePackGenerator:
     """
@@ -166,50 +190,76 @@ class KycReferencePackGenerator:
     def _build_styles(self):
         s = self.styles
         self.style_h1 = ParagraphStyle(
-            "KoreH1", parent=s["Normal"],
-            fontSize=16, fontName="Helvetica-Bold",
-            textColor=self.KORE_BLACK, alignment=TA_CENTER,
+            "KoreH1",
+            parent=s["Normal"],
+            fontSize=16,
+            fontName="Helvetica-Bold",
+            textColor=self.KORE_BLACK,
+            alignment=TA_CENTER,
             spaceAfter=6,
         )
         self.style_h2 = ParagraphStyle(
-            "KoreH2", parent=s["Normal"],
-            fontSize=12, fontName="Helvetica-Bold",
-            textColor=self.KORE_GOLD, alignment=TA_LEFT,
-            spaceBefore=10, spaceAfter=4,
+            "KoreH2",
+            parent=s["Normal"],
+            fontSize=12,
+            fontName="Helvetica-Bold",
+            textColor=self.KORE_GOLD,
+            alignment=TA_LEFT,
+            spaceBefore=10,
+            spaceAfter=4,
         )
         self.style_h3 = ParagraphStyle(
-            "KoreH3", parent=s["Normal"],
-            fontSize=10, fontName="Helvetica-Bold",
-            textColor=self.KORE_DARK_GREY, alignment=TA_LEFT,
-            spaceBefore=6, spaceAfter=3,
+            "KoreH3",
+            parent=s["Normal"],
+            fontSize=10,
+            fontName="Helvetica-Bold",
+            textColor=self.KORE_DARK_GREY,
+            alignment=TA_LEFT,
+            spaceBefore=6,
+            spaceAfter=3,
         )
         self.style_body = ParagraphStyle(
-            "KoreBody", parent=s["Normal"],
-            fontSize=9, fontName="Helvetica",
-            textColor=self.KORE_DARK_GREY, leading=14,
+            "KoreBody",
+            parent=s["Normal"],
+            fontSize=9,
+            fontName="Helvetica",
+            textColor=self.KORE_DARK_GREY,
+            leading=14,
             spaceAfter=4,
         )
         self.style_caption = ParagraphStyle(
-            "KoreCaption", parent=s["Normal"],
-            fontSize=7.5, fontName="Helvetica",
-            textColor=self.KORE_MID_GREY, alignment=TA_CENTER,
+            "KoreCaption",
+            parent=s["Normal"],
+            fontSize=7.5,
+            fontName="Helvetica",
+            textColor=self.KORE_MID_GREY,
+            alignment=TA_CENTER,
         )
         self.style_disclaimer = ParagraphStyle(
-            "KoreDisclaimer", parent=s["Normal"],
-            fontSize=7, fontName="Helvetica",
-            textColor=self.KORE_MID_GREY, leading=11,
-            borderColor=self.KORE_GOLD, borderWidth=0.5,
+            "KoreDisclaimer",
+            parent=s["Normal"],
+            fontSize=7,
+            fontName="Helvetica",
+            textColor=self.KORE_MID_GREY,
+            leading=11,
+            borderColor=self.KORE_GOLD,
+            borderWidth=0.5,
             borderPadding=4,
         )
         self.style_mono = ParagraphStyle(
-            "KoreMono", parent=s["Normal"],
-            fontSize=8, fontName="Courier",
+            "KoreMono",
+            parent=s["Normal"],
+            fontSize=8,
+            fontName="Courier",
             textColor=self.KORE_DARK_GREY,
         )
         self.style_center = ParagraphStyle(
-            "KoreCenter", parent=s["Normal"],
-            fontSize=9, fontName="Helvetica",
-            textColor=self.KORE_DARK_GREY, alignment=TA_CENTER,
+            "KoreCenter",
+            parent=s["Normal"],
+            fontSize=9,
+            fontName="Helvetica",
+            textColor=self.KORE_DARK_GREY,
+            alignment=TA_CENTER,
         )
 
     # ─────────────────────────────────────────────────────────────────────────
@@ -221,28 +271,51 @@ class KycReferencePackGenerator:
         elems.append(Spacer(1, 1.5 * cm))
 
         title_style = ParagraphStyle(
-            "CoverTitle", fontSize=20, fontName="Helvetica-Bold",
-            textColor=self.KORE_BLACK, alignment=TA_CENTER, leading=26,
+            "CoverTitle",
+            fontSize=20,
+            fontName="Helvetica-Bold",
+            textColor=self.KORE_BLACK,
+            alignment=TA_CENTER,
+            leading=26,
         )
         sub_style = ParagraphStyle(
-            "CoverSub", fontSize=11, fontName="Helvetica",
-            textColor=self.KORE_DARK_GREY, alignment=TA_CENTER, leading=16,
+            "CoverSub",
+            fontSize=11,
+            fontName="Helvetica",
+            textColor=self.KORE_DARK_GREY,
+            alignment=TA_CENTER,
+            leading=16,
         )
         notice_style = ParagraphStyle(
-            "CoverNotice", fontSize=9, fontName="Helvetica",
-            textColor=self.KORE_MID_GREY, alignment=TA_CENTER, leading=13,
+            "CoverNotice",
+            fontSize=9,
+            fontName="Helvetica",
+            textColor=self.KORE_MID_GREY,
+            alignment=TA_CENTER,
+            leading=13,
         )
 
-        elems.append(HRFlowable(width="100%", thickness=2, color=self.KORE_GOLD, spaceAfter=12))
+        elems.append(
+            HRFlowable(width="100%", thickness=2, color=self.KORE_GOLD, spaceAfter=12)
+        )
         elems.append(Paragraph("KORE COLLECTIVE PTY LTD", title_style))
         elems.append(Spacer(1, 0.3 * cm))
         elems.append(Paragraph("Bank Account Reference Pack", sub_style))
         elems.append(Spacer(1, 0.2 * cm))
-        elems.append(Paragraph(
-            "Fidelity Institutional Services &amp; Wells Fargo Bank N.A.",
-            sub_style
-        ))
-        elems.append(HRFlowable(width="100%", thickness=2, color=self.KORE_GOLD, spaceBefore=12, spaceAfter=16))
+        elems.append(
+            Paragraph(
+                "Fidelity Institutional Services &amp; Wells Fargo Bank N.A.", sub_style
+            )
+        )
+        elems.append(
+            HRFlowable(
+                width="100%",
+                thickness=2,
+                color=self.KORE_GOLD,
+                spaceBefore=12,
+                spaceAfter=16,
+            )
+        )
         elems.append(Spacer(1, 0.5 * cm))
 
         meta = [
@@ -251,43 +324,63 @@ class KycReferencePackGenerator:
             ["Governor:", f"{ENTITY['governor']} — Passport: {ENTITY['passport']}"],
             ["Document Date:", self.date_str],
             ["Generated:", self.generated_at],
-            ["Classification:", "KYC Reference Pack — Self-Authored by Submitting Entity"],
+            [
+                "Classification:",
+                "KYC Reference Pack — Self-Authored by Submitting Entity",
+            ],
         ]
         meta_table = Table(meta, colWidths=[5.5 * cm, 12 * cm])
-        meta_table.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("TEXTCOLOR", (0, 0), (0, -1), self.KORE_DARK_GREY),
-            ("TEXTCOLOR", (1, 0), (1, -1), self.KORE_BLACK),
-            ("TOPPADDING", (0, 0), (-1, -1), 3),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-            ("ROWBACKGROUNDS", (0, 0), (-1, -1), [self.KORE_LIGHT_GREY, self.KORE_WHITE]),
-        ]))
+        meta_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("TEXTCOLOR", (0, 0), (0, -1), self.KORE_DARK_GREY),
+                    ("TEXTCOLOR", (1, 0), (1, -1), self.KORE_BLACK),
+                    ("TOPPADDING", (0, 0), (-1, -1), 3),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 0),
+                        (-1, -1),
+                        [self.KORE_LIGHT_GREY, self.KORE_WHITE],
+                    ),
+                ]
+            )
+        )
         elems.append(meta_table)
         elems.append(Spacer(1, 1 * cm))
 
         notice_box = Table(
-            [[Paragraph(
-                "<b>DOCUMENT NOTICE:</b> This reference pack is authored and issued solely by "
-                "Kore Collective Pty Ltd. It contains account reference identifiers (SWIFT codes, "
-                "ABA routing numbers, account reference numbers) that the receiving institution "
-                "may use to independently verify account details directly with each respective bank. "
-                "No section of this document constitutes a bank-issued, bank-certified, or "
-                "bank-confirmed statement. The receiving institution is expected and encouraged to "
-                "perform independent verification with each named bank.",
-                self.style_disclaimer
-            )]],
-            colWidths=[17.5 * cm]
+            [
+                [
+                    Paragraph(
+                        "<b>DOCUMENT NOTICE:</b> This reference pack is authored and issued solely by "
+                        "Kore Collective Pty Ltd. It contains account reference identifiers (SWIFT codes, "
+                        "ABA routing numbers, account reference numbers) that the receiving institution "
+                        "may use to independently verify account details directly with each respective bank. "
+                        "No section of this document constitutes a bank-issued, bank-certified, or "
+                        "bank-confirmed statement. The receiving institution is expected and encouraged to "
+                        "perform independent verification with each named bank.",
+                        self.style_disclaimer,
+                    )
+                ]
+            ],
+            colWidths=[17.5 * cm],
         )
-        notice_box.setStyle(TableStyle([
-            ("BOX", (0, 0), (-1, -1), 1, self.KORE_GOLD),
-            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FFFDF0")),
-            ("TOPPADDING", (0, 0), (-1, -1), 8),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ("LEFTPADDING", (0, 0), (-1, -1), 10),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 10),
-        ]))
+        notice_box.setStyle(
+            TableStyle(
+                [
+                    ("BOX", (0, 0), (-1, -1), 1, self.KORE_GOLD),
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FFFDF0")),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 10),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+                ]
+            )
+        )
         elems.append(notice_box)
         return elems
 
@@ -299,39 +392,58 @@ class KycReferencePackGenerator:
         elems = []
         elems.append(Spacer(1, 0.8 * cm))
         elems.append(Paragraph("1. SUBMITTING ENTITY DECLARATION", self.style_h2))
-        elems.append(HRFlowable(width="100%", thickness=0.5, color=self.KORE_GOLD, spaceAfter=6))
+        elems.append(
+            HRFlowable(width="100%", thickness=0.5, color=self.KORE_GOLD, spaceAfter=6)
+        )
 
         entity_data = [
             ["Entity Name:", ENTITY["name"]],
             ["Registration Number:", ENTITY["registration"]],
             ["Country of Incorporation:", ENTITY["country"]],
             ["Regulatory Body:", ENTITY["regulator"]],
-            ["Governor & Sole Signatory:", f"{ENTITY['governor']} — Passport No. {ENTITY['passport']}"],
-            ["Non-Executive Director:", f"{ENTITY['secondary_director']} — {ENTITY['secondary_role']}"],
+            [
+                "Governor & Sole Signatory:",
+                f"{ENTITY['governor']} — Passport No. {ENTITY['passport']}",
+            ],
+            [
+                "Non-Executive Director:",
+                f"{ENTITY['secondary_director']} — {ENTITY['secondary_role']}",
+            ],
             ["Governance Email:", ENTITY["email"]],
         ]
         tbl = Table(entity_data, colWidths=[6 * cm, 11.5 * cm])
-        tbl.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-            ("ROWBACKGROUNDS", (0, 0), (-1, -1), [self.KORE_LIGHT_GREY, self.KORE_WHITE]),
-            ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#DDDDDD")),
-        ]))
+        tbl.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 0),
+                        (-1, -1),
+                        [self.KORE_LIGHT_GREY, self.KORE_WHITE],
+                    ),
+                    ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#DDDDDD")),
+                ]
+            )
+        )
         elems.append(tbl)
 
         elems.append(Spacer(1, 0.4 * cm))
-        elems.append(Paragraph(
-            f"I, {ENTITY['governor']}, in my capacity as Governor and Sole Signatory of "
-            f"{ENTITY['name']} (Reg. {ENTITY['registration']}), hereby submit the following "
-            "bank account reference information. The account identifiers below are provided for "
-            "the sole purpose of enabling the receiving institution to independently verify "
-            "account standing with each named bank. These references were obtained through "
-            "Kore Collective's own banking relationships and are presented in good faith.",
-            self.style_body
-        ))
+        elems.append(
+            Paragraph(
+                f"I, {ENTITY['governor']}, in my capacity as Governor and Sole Signatory of "
+                f"{ENTITY['name']} (Reg. {ENTITY['registration']}), hereby submit the following "
+                "bank account reference information. The account identifiers below are provided for "
+                "the sole purpose of enabling the receiving institution to independently verify "
+                "account standing with each named bank. These references were obtained through "
+                "Kore Collective's own banking relationships and are presented in good faith.",
+                self.style_body,
+            )
+        )
         return elems
 
     # ─────────────────────────────────────────────────────────────────────────
@@ -342,23 +454,35 @@ class KycReferencePackGenerator:
         elems = []
         elems.append(Spacer(1, 0.8 * cm))
         elems.append(Paragraph("2. BANK ACCOUNT REFERENCE TABLE", self.style_h2))
-        elems.append(HRFlowable(width="100%", thickness=0.5, color=self.KORE_GOLD, spaceAfter=4))
-        elems.append(Paragraph(
-            "The following references may be used by the receiving institution to verify "
-            "account details directly with each bank. Verification contacts are included.",
-            self.style_body
-        ))
+        elems.append(
+            HRFlowable(width="100%", thickness=0.5, color=self.KORE_GOLD, spaceAfter=4)
+        )
+        elems.append(
+            Paragraph(
+                "The following references may be used by the receiving institution to verify "
+                "account details directly with each bank. Verification contacts are included.",
+                self.style_body,
+            )
+        )
         elems.append(Spacer(1, 0.3 * cm))
 
         for key, bank in BANK_REFERENCES.items():
             brand_hex = bank["brand_color"]
             brand_color = colors.HexColor(brand_hex)
 
-            header_row = [Paragraph(
-                f"<b>{bank['bank_name']}</b>",
-                ParagraphStyle("BankHeader", fontSize=10, fontName="Helvetica-Bold",
-                               textColor=self.KORE_WHITE, alignment=TA_LEFT)
-            ), ""]
+            header_row = [
+                Paragraph(
+                    f"<b>{bank['bank_name']}</b>",
+                    ParagraphStyle(
+                        "BankHeader",
+                        fontSize=10,
+                        fontName="Helvetica-Bold",
+                        textColor=self.KORE_WHITE,
+                        alignment=TA_LEFT,
+                    ),
+                ),
+                "",
+            ]
 
             rows = [header_row]
 
@@ -383,37 +507,60 @@ class KycReferencePackGenerator:
             ]
 
             for label, value in fields:
-                rows.append([
-                    Paragraph(label, ParagraphStyle("FieldLabel", fontSize=8.5,
-                                                    fontName="Helvetica-Bold",
-                                                    textColor=self.KORE_DARK_GREY)),
-                    Paragraph(str(value), ParagraphStyle("FieldValue", fontSize=8.5,
-                                                         fontName="Helvetica",
-                                                         textColor=self.KORE_BLACK))
-                ])
+                rows.append(
+                    [
+                        Paragraph(
+                            label,
+                            ParagraphStyle(
+                                "FieldLabel",
+                                fontSize=8.5,
+                                fontName="Helvetica-Bold",
+                                textColor=self.KORE_DARK_GREY,
+                            ),
+                        ),
+                        Paragraph(
+                            str(value),
+                            ParagraphStyle(
+                                "FieldValue",
+                                fontSize=8.5,
+                                fontName="Helvetica",
+                                textColor=self.KORE_BLACK,
+                            ),
+                        ),
+                    ]
+                )
 
             bank_tbl = Table(rows, colWidths=[6 * cm, 11.5 * cm])
             row_count = len(rows)
-            bank_tbl.setStyle(TableStyle([
-                # Header row
-                ("SPAN", (0, 0), (1, 0)),
-                ("BACKGROUND", (0, 0), (1, 0), brand_color),
-                ("FONTNAME", (0, 0), (1, 0), "Helvetica-Bold"),
-                ("TEXTCOLOR", (0, 0), (1, 0), self.KORE_WHITE),
-                ("ALIGN", (0, 0), (1, 0), "LEFT"),
-                ("TOPPADDING", (0, 0), (1, 0), 8),
-                ("BOTTOMPADDING", (0, 0), (1, 0), 8),
-                ("LEFTPADDING", (0, 0), (1, 0), 8),
-                # Data rows
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [self.KORE_LIGHT_GREY, self.KORE_WHITE]),
-                ("FONTSIZE", (0, 1), (-1, -1), 8.5),
-                ("TOPPADDING", (0, 1), (-1, -1), 3.5),
-                ("BOTTOMPADDING", (0, 1), (-1, -1), 3.5),
-                ("LEFTPADDING", (0, 0), (0, -1), 8),
-                ("LEFTPADDING", (1, 1), (1, -1), 6),
-                ("GRID", (0, 1), (-1, -1), 0.3, colors.HexColor("#DDDDDD")),
-                ("BOX", (0, 0), (-1, -1), 0.8, brand_color),
-            ]))
+            bank_tbl.setStyle(
+                TableStyle(
+                    [
+                        # Header row
+                        ("SPAN", (0, 0), (1, 0)),
+                        ("BACKGROUND", (0, 0), (1, 0), brand_color),
+                        ("FONTNAME", (0, 0), (1, 0), "Helvetica-Bold"),
+                        ("TEXTCOLOR", (0, 0), (1, 0), self.KORE_WHITE),
+                        ("ALIGN", (0, 0), (1, 0), "LEFT"),
+                        ("TOPPADDING", (0, 0), (1, 0), 8),
+                        ("BOTTOMPADDING", (0, 0), (1, 0), 8),
+                        ("LEFTPADDING", (0, 0), (1, 0), 8),
+                        # Data rows
+                        (
+                            "ROWBACKGROUNDS",
+                            (0, 1),
+                            (-1, -1),
+                            [self.KORE_LIGHT_GREY, self.KORE_WHITE],
+                        ),
+                        ("FONTSIZE", (0, 1), (-1, -1), 8.5),
+                        ("TOPPADDING", (0, 1), (-1, -1), 3.5),
+                        ("BOTTOMPADDING", (0, 1), (-1, -1), 3.5),
+                        ("LEFTPADDING", (0, 0), (0, -1), 8),
+                        ("LEFTPADDING", (1, 1), (1, -1), 6),
+                        ("GRID", (0, 1), (-1, -1), 0.3, colors.HexColor("#DDDDDD")),
+                        ("BOX", (0, 0), (-1, -1), 0.8, brand_color),
+                    ]
+                )
+            )
 
             elems.append(KeepTogether([bank_tbl]))
             elems.append(Spacer(1, 0.4 * cm))
@@ -428,11 +575,15 @@ class KycReferencePackGenerator:
         elems = []
         elems.append(Spacer(1, 0.5 * cm))
         elems.append(Paragraph("3. SOURCE OF FUNDS — SELF-DECLARATION", self.style_h2))
-        elems.append(HRFlowable(width="100%", thickness=0.5, color=self.KORE_GOLD, spaceAfter=6))
-        elems.append(Paragraph(
-            "<b>This declaration is made by Kore Collective Pty Ltd and is not a bank-issued document.</b>",
-            self.style_body
-        ))
+        elems.append(
+            HRFlowable(width="100%", thickness=0.5, color=self.KORE_GOLD, spaceAfter=6)
+        )
+        elems.append(
+            Paragraph(
+                "<b>This declaration is made by Kore Collective Pty Ltd and is not a bank-issued document.</b>",
+                self.style_body,
+            )
+        )
         elems.append(Spacer(1, 0.2 * cm))
 
         declaration_text = (
@@ -452,18 +603,30 @@ class KycReferencePackGenerator:
         aml_data = [
             ["AML/CFT Compliance:", "KoreNet Internal Compliance Framework + FICA"],
             ["Screening:", "Ongoing OFAC, PEP, Sanction list screening via KoreNet"],
-            ["Document Provenance:", "Kore Collective own records — not bank-confirmed"],
+            [
+                "Document Provenance:",
+                "Kore Collective own records — not bank-confirmed",
+            ],
             ["Beneficial Owner:", f"{ENTITY['governor']} — sole beneficial owner"],
         ]
         tbl = Table(aml_data, colWidths=[6 * cm, 11.5 * cm])
-        tbl.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-            ("ROWBACKGROUNDS", (0, 0), (-1, -1), [self.KORE_LIGHT_GREY, self.KORE_WHITE]),
-            ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#DDDDDD")),
-        ]))
+        tbl.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 0),
+                        (-1, -1),
+                        [self.KORE_LIGHT_GREY, self.KORE_WHITE],
+                    ),
+                    ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#DDDDDD")),
+                ]
+            )
+        )
         elems.append(tbl)
         return elems
 
@@ -475,13 +638,17 @@ class KycReferencePackGenerator:
         elems = []
         elems.append(Spacer(1, 0.8 * cm))
         elems.append(Paragraph("4. KORENET COMPLIANCE ATTESTATION", self.style_h2))
-        elems.append(HRFlowable(width="100%", thickness=0.5, color=self.KORE_GOLD, spaceAfter=6))
-        elems.append(Paragraph(
-            "This document has been processed through the KoreNet Universal LICK "
-            "(Ledger Identity Compliance Key) compliance infrastructure. The hash below "
-            "provides cryptographic attestation of document integrity at time of generation.",
-            self.style_body
-        ))
+        elems.append(
+            HRFlowable(width="100%", thickness=0.5, color=self.KORE_GOLD, spaceAfter=6)
+        )
+        elems.append(
+            Paragraph(
+                "This document has been processed through the KoreNet Universal LICK "
+                "(Ledger Identity Compliance Key) compliance infrastructure. The hash below "
+                "provides cryptographic attestation of document integrity at time of generation.",
+                self.style_body,
+            )
+        )
         elems.append(Spacer(1, 0.3 * cm))
 
         hash_data = [
@@ -494,16 +661,25 @@ class KycReferencePackGenerator:
             ["Generated At:", self.generated_at],
         ]
         tbl = Table(hash_data, colWidths=[6 * cm, 11.5 * cm])
-        tbl.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, 2), "Courier"),
-            ("FONTSIZE", (0, 0), (0, -1), 8.5),
-            ("FONTSIZE", (1, 0), (1, -1), 7.5),
-            ("TOPPADDING", (0, 0), (-1, -1), 3.5),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 3.5),
-            ("ROWBACKGROUNDS", (0, 0), (-1, -1), [self.KORE_LIGHT_GREY, self.KORE_WHITE]),
-            ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#DDDDDD")),
-        ]))
+        tbl.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTNAME", (1, 0), (1, 2), "Courier"),
+                    ("FONTSIZE", (0, 0), (0, -1), 8.5),
+                    ("FONTSIZE", (1, 0), (1, -1), 7.5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 3.5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3.5),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 0),
+                        (-1, -1),
+                        [self.KORE_LIGHT_GREY, self.KORE_WHITE],
+                    ),
+                    ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#DDDDDD")),
+                ]
+            )
+        )
         elems.append(tbl)
         return elems
 
@@ -515,51 +691,101 @@ class KycReferencePackGenerator:
         elems = []
         elems.append(Spacer(1, 0.8 * cm))
         elems.append(Paragraph("5. DIGITAL SIGNATORY BLOCK", self.style_h2))
-        elems.append(HRFlowable(width="100%", thickness=0.5, color=self.KORE_GOLD, spaceAfter=6))
+        elems.append(
+            HRFlowable(width="100%", thickness=0.5, color=self.KORE_GOLD, spaceAfter=6)
+        )
 
         sig_rows = [
             [
-                Paragraph("<b>Signatory</b>", ParagraphStyle("SH", fontSize=9, fontName="Helvetica-Bold",
-                                                               textColor=self.KORE_WHITE)),
-                Paragraph("<b>Role</b>", ParagraphStyle("SH", fontSize=9, fontName="Helvetica-Bold",
-                                                          textColor=self.KORE_WHITE)),
-                Paragraph("<b>Entity</b>", ParagraphStyle("SH", fontSize=9, fontName="Helvetica-Bold",
-                                                            textColor=self.KORE_WHITE)),
-                Paragraph("<b>Status</b>", ParagraphStyle("SH", fontSize=9, fontName="Helvetica-Bold",
-                                                            textColor=self.KORE_WHITE)),
+                Paragraph(
+                    "<b>Signatory</b>",
+                    ParagraphStyle(
+                        "SH",
+                        fontSize=9,
+                        fontName="Helvetica-Bold",
+                        textColor=self.KORE_WHITE,
+                    ),
+                ),
+                Paragraph(
+                    "<b>Role</b>",
+                    ParagraphStyle(
+                        "SH",
+                        fontSize=9,
+                        fontName="Helvetica-Bold",
+                        textColor=self.KORE_WHITE,
+                    ),
+                ),
+                Paragraph(
+                    "<b>Entity</b>",
+                    ParagraphStyle(
+                        "SH",
+                        fontSize=9,
+                        fontName="Helvetica-Bold",
+                        textColor=self.KORE_WHITE,
+                    ),
+                ),
+                Paragraph(
+                    "<b>Status</b>",
+                    ParagraphStyle(
+                        "SH",
+                        fontSize=9,
+                        fontName="Helvetica-Bold",
+                        textColor=self.KORE_WHITE,
+                    ),
+                ),
             ]
         ]
         for sig in DIGITAL_SIGNATORIES:
-            sig_rows.append([
-                Paragraph(sig["name"], self.style_body),
-                Paragraph(sig["role"], self.style_body),
-                Paragraph(sig["entity"], self.style_body),
-                Paragraph("✓ SIGNED", ParagraphStyle("Signed", fontSize=9, fontName="Helvetica-Bold",
-                                                       textColor=colors.HexColor("#006400"))),
-            ])
+            sig_rows.append(
+                [
+                    Paragraph(sig["name"], self.style_body),
+                    Paragraph(sig["role"], self.style_body),
+                    Paragraph(sig["entity"], self.style_body),
+                    Paragraph(
+                        "✓ SIGNED",
+                        ParagraphStyle(
+                            "Signed",
+                            fontSize=9,
+                            fontName="Helvetica-Bold",
+                            textColor=colors.HexColor("#006400"),
+                        ),
+                    ),
+                ]
+            )
 
         sig_tbl = Table(sig_rows, colWidths=[4 * cm, 4 * cm, 6.5 * cm, 3 * cm])
-        sig_tbl.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), self.KORE_BLACK),
-            ("TEXTCOLOR", (0, 0), (-1, 0), self.KORE_WHITE),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("ALIGN", (0, 0), (-1, 0), "CENTER"),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [self.KORE_LIGHT_GREY, self.KORE_WHITE]),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-            ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#CCCCCC")),
-            ("BOX", (0, 0), (-1, -1), 0.8, self.KORE_GOLD),
-        ]))
+        sig_tbl.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), self.KORE_BLACK),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), self.KORE_WHITE),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("ALIGN", (0, 0), (-1, 0), "CENTER"),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [self.KORE_LIGHT_GREY, self.KORE_WHITE],
+                    ),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#CCCCCC")),
+                    ("BOX", (0, 0), (-1, -1), 0.8, self.KORE_GOLD),
+                ]
+            )
+        )
         elems.append(sig_tbl)
 
         elems.append(Spacer(1, 0.5 * cm))
-        elems.append(Paragraph(
-            "This document is digitally signed via the KoreNet Universal LICK framework "
-            f"and authorised by {ENTITY['governor']} in his capacity as Governor and Sole "
-            f"Signatory of {ENTITY['name']} on {self.date_str}.",
-            self.style_body
-        ))
+        elems.append(
+            Paragraph(
+                "This document is digitally signed via the KoreNet Universal LICK framework "
+                f"and authorised by {ENTITY['governor']} in his capacity as Governor and Sole "
+                f"Signatory of {ENTITY['name']} on {self.date_str}.",
+                self.style_body,
+            )
+        )
         return elems
 
     # ─────────────────────────────────────────────────────────────────────────
@@ -569,21 +795,27 @@ class KycReferencePackGenerator:
     def _build_footer(self) -> list:
         elems = []
         elems.append(Spacer(1, 0.8 * cm))
-        elems.append(HRFlowable(width="100%", thickness=0.5, color=self.KORE_GOLD, spaceAfter=4))
-        elems.append(Paragraph(
-            f"Document ID: {self.doc_id} | Generated: {self.generated_at} | "
-            f"Kore Collective Pty Ltd — Reg. {ENTITY['registration']}",
-            self.style_caption
-        ))
+        elems.append(
+            HRFlowable(width="100%", thickness=0.5, color=self.KORE_GOLD, spaceAfter=4)
+        )
+        elems.append(
+            Paragraph(
+                f"Document ID: {self.doc_id} | Generated: {self.generated_at} | "
+                f"Kore Collective Pty Ltd — Reg. {ENTITY['registration']}",
+                self.style_caption,
+            )
+        )
         elems.append(Spacer(1, 0.3 * cm))
-        elems.append(Paragraph(
-            "DISCLAIMER: This document is authored solely by Kore Collective Pty Ltd and does not "
-            "represent any bank-issued statement, confirmation, or certification. All account "
-            "references contained herein are provided for independent verification purposes only. "
-            "The receiving institution must independently verify all account details directly with "
-            "the named financial institutions before relying on any figures or identifiers herein.",
-            self.style_disclaimer
-        ))
+        elems.append(
+            Paragraph(
+                "DISCLAIMER: This document is authored solely by Kore Collective Pty Ltd and does not "
+                "represent any bank-issued statement, confirmation, or certification. All account "
+                "references contained herein are provided for independent verification purposes only. "
+                "The receiving institution must independently verify all account details directly with "
+                "the named financial institutions before relying on any figures or identifiers herein.",
+                self.style_disclaimer,
+            )
+        )
         return elems
 
     # ─────────────────────────────────────────────────────────────────────────
@@ -642,7 +874,9 @@ class KycReferencePackGenerator:
         print(f"  Doc Hash      : {doc_hash}")
         print(f"  LICK Signature: {lick_sig[:32]}...")
         print(f"  Generated At  : {self.generated_at}")
-        print(f"  Institutions  : Fidelity Institutional Services, Wells Fargo Bank N.A.")
+        print(
+            f"  Institutions  : Fidelity Institutional Services, Wells Fargo Bank N.A."
+        )
         print(f"{'=' * 70}\n")
 
         return filepath

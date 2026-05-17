@@ -10,11 +10,11 @@ import hmac
 import hashlib
 import time
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Configuration
 API_BASE = "https://api.korenet.cloud"
-LICK_KEY = os.environ.get("KORE_LICK_HMAC_KEY", "")
+LICK_KEY = os.environ.get("KORE_LICK_HMAC_KEY")
 OUTPUT_DIR = os.environ.get("OUTPUT_DIR", ".")
 
 # Account details from real transfers
@@ -51,7 +51,7 @@ def make_lick_request(endpoint: str, method: str = "GET", body: dict = None) -> 
         "Content-Type": "application/json",
         "x-lick-ts": timestamp,
         "x-lick-sig": signature,
-        "x-sentinel-trace": f"MT950-PULL-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+        "x-sentinel-trace": f"MT950-PULL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         "x-krpt-route": "mt950-production"
     }
     
@@ -87,7 +87,7 @@ def pull_mt950_statement():
     print()
     
     results = {
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "account": ACCOUNT,
         "account_holder": ACCOUNT_HOLDER,
         "swift_bic": SWIFT_BIC,

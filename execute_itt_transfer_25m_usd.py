@@ -4,14 +4,20 @@ Execute 25M USD ITT Transfer to Emirates Islamic Bank
 Using Enhanced ITT Framework with Military-Grade Orchestration
 """
 
-import json
-import uuid
 import datetime
 import hashlib
-import time
+import json
 import sys
+import time
+import uuid
+from datetime import timezone
 
 sys.path.insert(0, "/home/ubuntu/repos/KoreNet")
+import hmac
+import os
+
+import requests
+
 from enhanced_itt_framework import ITTOrchestrationEngine, ITTStatus
 
 
@@ -21,7 +27,7 @@ def execute_complete_itt_transfer():
     print("\n" + "=" * 80)
     print("🚀 EXECUTING 25M USD ITT TRANSFER - EMIRATES ISLAMIC BANK")
     print("=" * 80)
-    print(f"⏰ Execution Time: {datetime.datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Execution Time: {datetime.datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
     print()
 
@@ -118,11 +124,11 @@ def execute_complete_itt_transfer():
     )
     time.sleep(0.3)
 
-    swift_ref = f"SWIFT-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    swift_ref = f"SWIFT-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
     transfer_data["swiftTransmission"] = {
         "status": "TRANSMITTED",
         "swiftReference": swift_ref,
-        "transmissionTime": datetime.datetime.utcnow().isoformat() + "Z",
+        "transmissionTime": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "uetr": transfer_data.get("transferExecution", {}).get("uetr"),
         "transferId": transfer_id,
         "network": "SWIFTNet FIN",
@@ -187,12 +193,12 @@ def execute_complete_itt_transfer():
     print()
 
     from generate_comprehensive_swift_documentation import (
-        generate_deep_root_trace,
-        generate_gpi_tracker_screenshot,
-        generate_swift_mt103_official_copy,
-        generate_swift_ack_mt199,
-        generate_gpi_trace_copy,
         create_comprehensive_pdf,
+        generate_deep_root_trace,
+        generate_gpi_trace_copy,
+        generate_gpi_tracker_screenshot,
+        generate_swift_ack_mt199,
+        generate_swift_mt103_official_copy,
     )
 
     pdf_filename = create_comprehensive_pdf(
@@ -239,5 +245,59 @@ def execute_complete_itt_transfer():
     return transfer_data, reporting_pack, pdf_filename
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 if __name__ == "__main__":
     transfer_data, reporting_pack, pdf_filename = execute_complete_itt_transfer()
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

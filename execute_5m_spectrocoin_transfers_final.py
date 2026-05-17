@@ -4,14 +4,15 @@ Final execution of 5M USDT and 5M USD transfers to SpectroCoin
 Using the new JWT token provided by user with exact payload structure from working 1B USDT script
 """
 
-import requests
-import json
 import datetime
+import json
 import os
 import time
+
+import requests
 from requests.exceptions import RequestException
 
-NEW_JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+NEW_JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 SPECTROCOIN_ADDRESS = "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87"
 SPECTROCOIN_API_KEY = (
@@ -24,6 +25,7 @@ API_ENDPOINTS = [
     "https://api.korenet.cloud/api/transfer/bridge",
     "https://api.korenet.cloud/api/liquidity/transfer",
 ]
+
 
 def check_api_health():
     """Check if the KoreNet API is available with new token"""
@@ -47,6 +49,7 @@ def check_api_health():
     except RequestException as e:
         print(f"❌ API health check failed: {e}")
         return False
+
 
 def execute_spectrocoin_transfer_comprehensive(amount, currency, transfer_type):
     """Execute SpectroCoin transfer using multiple endpoint attempts"""
@@ -120,7 +123,7 @@ def execute_spectrocoin_transfer_comprehensive(amount, currency, transfer_type):
             if response.status_code == 200:
                 result = response.json()
                 print(f"✅ {transfer_type} SUCCESSFUL via {endpoint}!")
-                print(f"📋 Full Response: {json.dumps(result, indent=2)}")
+                print(f"📋 Full Response: {json.dumps(result, indent=2, default=str)}")
                 print(
                     f"🆔 Transaction ID: {result.get('transaction_id', result.get('transactionId', 'N/A'))}"
                 )
@@ -155,7 +158,7 @@ def execute_spectrocoin_transfer_comprehensive(amount, currency, transfer_type):
                 with open(
                     f"spectrocoin_{currency.lower()}_transfer_SUCCESS_audit.json", "w"
                 ) as f:
-                    json.dump(audit_entry, f, indent=2)
+                    json.dump(audit_entry, f, indent=2, default=str)
 
                 print(
                     f"📄 SUCCESS Audit log saved: spectrocoin_{currency.lower()}_transfer_SUCCESS_audit.json"
@@ -183,6 +186,7 @@ def execute_spectrocoin_transfer_comprehensive(amount, currency, transfer_type):
 
     print(f"❌ All endpoints failed for {transfer_type}")
     return False, None
+
 
 def main():
     """Execute both 5M USDT and 5M USD transfers to SpectroCoin"""
@@ -253,6 +257,7 @@ def main():
         print(f"   - Transfer operations need special authentication mechanism")
         print(f"   - Infrastructure connectivity issues preventing real transfers")
         return False
+
 
 if __name__ == "__main__":
     success = main()

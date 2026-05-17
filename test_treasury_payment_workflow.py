@@ -2,13 +2,13 @@
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
+JWT_BEARER_TOKEN = os.getenv("JWT_BEARER")
 
 if not JWT_BEARER_TOKEN:
     print("ERROR: JWT_BEARER environment variable not set")
@@ -99,7 +99,7 @@ def test_reservation_creation():
         "amount": 5000.00,
         "currency": "USD",
         "purpose": "devops_credits_purchase",
-        "reference": f"DEVIN-CRED-{datetime.utcnow().strftime('%Y%m%d-%H%M%S')}",
+        "reference": f"DEVIN-CRED-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}",
         "metadata": json.dumps(
             {
                 "initiated_by": "bryan@korenet.cloud",
@@ -219,7 +219,7 @@ def test_reservation_commit(reservation_id):
 def main():
     print("=== Treasury Payment Workflow: $5000 USD to Devin DevOps Credits ===")
     print(f"API Base URL: {API_BASE_URL}")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 
     # Step 1: Create recipient
     recipient = test_recipient_creation()

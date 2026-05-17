@@ -8,6 +8,7 @@ WORKDIR /src
 
 COPY ["PaymentFinality.Module/PaymentFinality.Module.csproj", "PaymentFinality.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreNet.Shared/KoreNet.Shared.csproj", "KoreNet.Shared/"]
 
@@ -15,6 +16,7 @@ RUN dotnet restore "PaymentFinality.Module/PaymentFinality.Module.csproj"
 
 COPY PaymentFinality.Module/ PaymentFinality.Module/
 COPY Common.Fabric/ Common.Fabric/
+COPY KoreNet.Common/ KoreNet.Common/
 COPY Fabric.Data/ Fabric.Data/
 COPY KoreNet.Shared/ KoreNet.Shared/
 COPY scripts/execute_omnifinal_mx_universal_payments.py /app/scripts/

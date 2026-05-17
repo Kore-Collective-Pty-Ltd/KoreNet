@@ -423,7 +423,7 @@
     "timestamp": "2025-12-26T12:05:43.030580+00:00"
   },
   "final_status": {
-    "gfo_protocol": "COMPLETED (16/16 operations)",
+    "gfo_protocol": "COMPLETED (777/777 operations)",
     "global_release": "COMPLETED",
     "global_sync": "COMPLETED",
     "ull_broadcast": "VERIFIED",

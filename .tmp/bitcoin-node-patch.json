@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"bitcoin-node","image":"korenetsacr.azurecr.io/korenet/bitcoin-node:25.0"}]}}}}

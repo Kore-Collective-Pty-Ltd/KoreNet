@@ -10,10 +10,10 @@ using System.Security.Cryptography;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Escalation Service - Version 77.7.7
+    /// Escalation Service - Version 7.7.7
     /// Handles 6-tier escalation for Sentinel Live-Fire triggers.
     /// Part of the Omega Prompt Sentinel Live-Fire system.
-    /// 
+    ///
     /// Tiers:
     /// 0 - OBSERVATION
     /// 1 - TECHNICAL_NUDGE
@@ -192,7 +192,7 @@ namespace Common.Fabric.Services
                     notifications.Add("technical-support@korenet.cloud");
                     break;
                 case 2: // OPERATIONS_ESCALATION
-                    notifications.Add("ops@korenet.cloud");
+                    notifications.Add("acbops@korenet.cloud");
                     notifications.Add("treasury-ops@korenet.cloud");
                     break;
                 case 3: // COMPLIANCE_NOTICE

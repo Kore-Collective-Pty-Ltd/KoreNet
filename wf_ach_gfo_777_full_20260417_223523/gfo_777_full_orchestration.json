@@ -1,0 +1,30 @@
+{
+  "sessionId": "GFO-777-FULL-20260417223523-DA2E02F6",
+  "startedAt": "2026-04-17T22:35:23Z",
+  "apiBase": "https://api.korenet.cloud",
+  "payments": [
+    {
+      "slug": "30k_regions_leslie_vierheilig",
+      "transactionId": "TXN-ACH-30K-REG-20260417004755",
+      "uetr": "902a8028-da65-4c57-b514-524a2c4ff3d5",
+      "amount": 30000.0,
+      "currency": "USD",
+      "totalOps": 777,
+      "payPack": "wf_ach_gfo_777_full_20260417_223523/30k_regions_leslie_vierheilig/PAY_PACK_V777_FULL_30K_REGIONS_LESLIE_VIERHEILIG_TXN-ACH-30K-REG-20260417004755_20260417_223622.pdf",
+      "summaryJson": "wf_ach_gfo_777_full_20260417_223523/30k_regions_leslie_vierheilig/GFO_777_SUMMARY_TXN-ACH-30K-REG-20260417004755.json",
+      "opsJsonl": "wf_ach_gfo_777_full_20260417_223523/30k_regions_leslie_vierheilig/GFO_777_OPS_TXN-ACH-30K-REG-20260417004755.jsonl"
+    },
+    {
+      "slug": "50k_mlg_iolta",
+      "transactionId": "TXN-ACH-50K-MLG-20260417004808",
+      "uetr": "e45a9e97-44f3-40da-a518-24286dc325a7",
+      "amount": 50000.0,
+      "currency": "USD",
+      "totalOps": 777,
+      "payPack": "wf_ach_gfo_777_full_20260417_223523/50k_mlg_iolta/PAY_PACK_V777_FULL_50K_MLG_IOLTA_TXN-ACH-50K-MLG-20260417004808_20260417_223721.pdf",
+      "summaryJson": "wf_ach_gfo_777_full_20260417_223523/50k_mlg_iolta/GFO_777_SUMMARY_TXN-ACH-50K-MLG-20260417004808.json",
+      "opsJsonl": "wf_ach_gfo_777_full_20260417_223523/50k_mlg_iolta/GFO_777_OPS_TXN-ACH-50K-MLG-20260417004808.jsonl"
+    }
+  ],
+  "finishedAt": "2026-04-17T22:37:21Z"
+}

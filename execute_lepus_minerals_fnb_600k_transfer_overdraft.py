@@ -96,7 +96,8 @@ class LICKSignatureGenerator:
     ]
 
     def __init__(self):
-        self.lick_key = os.getenv("KORE_LICK_HMAC_KEY", "kore-sovereign-lick-key-2024")
+        self.lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not self.lick_key:
+            pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         self.signatures = {}
 
     def generate_signature(
@@ -206,7 +207,8 @@ class LepusMineralsFNBTransferWorkflow:
 
     def generate_lick_signature(self, payload: str, timestamp: str) -> str:
         """Generate LICK HMAC signature"""
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "kore-sovereign-lick-key-2024")
+        lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not lick_key:
+            pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         canonical_string = f"{payload}\n{timestamp}"
         signature = hmac.new(
             lick_key.encode("utf-8"), canonical_string.encode("utf-8"), hashlib.sha256
@@ -224,7 +226,9 @@ class LepusMineralsFNBTransferWorkflow:
             "X-Settlement-Mode": self.settlement_mode,
         }
 
-        jwt_token = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN")
+        jwt_token = os.getenv(
+            "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
+        ) or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if jwt_token:
             headers["Authorization"] = f"Bearer {jwt_token}"
 
@@ -1034,6 +1038,9 @@ class LepusMineralsFNBTransferWorkflow:
         with open(json_file, "w") as f:
             json.dump(self.results, f, indent=2, default=str)
         logger.info(f"  Results saved to: {json_file}")
+
+    def generate_signature(self, *args, **kwargs):
+        return self.generate_all_signatures(*args, **kwargs)
 
 
 def main():

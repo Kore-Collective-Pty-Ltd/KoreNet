@@ -7,15 +7,16 @@ Real 10 BTC Transfer to OVEX Exchange
 - Generate transaction confirmation and documentation
 """
 
+import datetime
+import json
+import logging
 import os
 import sys
-import json
-import uuid
-import datetime
-import logging
-import requests
 import time
+import uuid
 from datetime import timezone
+
+import requests
 from requests.exceptions import RequestException
 
 logging.basicConfig(
@@ -33,20 +34,28 @@ logger = logging.getLogger(__name__)
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 OVEX_API_BASE = "https://www.ovex.io/api/v2"
 
+
 def get_auth_token():
     """Get production authentication token"""
-    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")) or os.getenv(
+        "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
+    )
     if not token:
         logger.error("❌ KORENET_PROD_TOKEN or JWT_BEARER environment variable not set")
         sys.exit(1)
     return token
 
+
 def get_ovex_jwt_token():
     """Get OVEX JWT token for authentication"""
-    ovex_token = os.getenv("OVEX_JWT_TOKEN", "")
+    ovex_token = os.getenv("OVEX_JWT_TOKEN")
     if not ovex_token:
-        raise RuntimeError("OVEX_JWT_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
+        raise RuntimeError(
+            "Production enforcement: ovex_token is required. "
+            "No fallback or silent skip allowed in production."
+        )
     return ovex_token
+
 
 def validate_bitcoin_amount(amount):
     """Validate Bitcoin amount (0-100 BTC limit)"""
@@ -57,6 +66,7 @@ def validate_bitcoin_amount(amount):
     if amount > 100:
         raise ValueError("Amount exceeds maximum limit of 100 BTC")
     return True
+
 
 def execute_ovex_btc_withdrawal(amount, btc_address=None):
     """Execute real Bitcoin withdrawal to OVEX exchange"""
@@ -91,7 +101,7 @@ def execute_ovex_btc_withdrawal(amount, btc_address=None):
     logger.info(f"   Amount: {amount} BTC")
     logger.info(f"   Network: Bitcoin")
     logger.info(f"   To Address: {btc_address}")
-    logger.info(f"   Reference: {withdrawal_request['reference']}")
+    logger.info(f"   Reference: {withdrawal_request.get('reference', '')}")
     logger.info(f"   Production Mode: {withdrawal_request['production_mode']}")
 
     max_retries = 10
@@ -133,7 +143,7 @@ def execute_ovex_btc_withdrawal(amount, btc_address=None):
                     "network": "bitcoin",
                     "fee": result.get("fee"),
                     "confirmation_time": result.get("confirmation_time"),
-                    "reference": withdrawal_request["reference"],
+                    "reference": withdrawal_request.get("reference", ""),
                     "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
 
@@ -188,6 +198,7 @@ def execute_ovex_btc_withdrawal(amount, btc_address=None):
         "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
     }
 
+
 def verify_bitcoin_transaction(transaction_id):
     """Verify Bitcoin transaction on blockchain"""
     if not transaction_id:
@@ -224,6 +235,7 @@ def verify_bitcoin_transaction(transaction_id):
     except RequestException as e:
         logger.error(f"❌ Verification request failed: {str(e)}")
         return None
+
 
 def generate_transfer_documentation(transfer_result, verification_result=None):
     """Generate comprehensive transfer documentation"""
@@ -265,10 +277,11 @@ def generate_transfer_documentation(transfer_result, verification_result=None):
 
     doc_filename = f"ovex_btc_transfer_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
     with open(doc_filename, "w") as f:
-        json.dump(documentation, f, indent=2)
+        json.dump(documentation, f, indent=2, default=str)
 
     logger.info(f"📄 Documentation saved to: {doc_filename}")
     return documentation
+
 
 def main():
     """Main execution function for OVEX BTC transfer"""
@@ -284,7 +297,7 @@ def main():
         if transfer_result.get("success") and transfer_result.get("transaction_id"):
             logger.info("\n🔍 STEP 2: Verifying transaction on Bitcoin blockchain...")
             verification_result = verify_bitcoin_transaction(
-                transfer_result["transaction_id"]
+                transfer_result.get("transaction_id", None)
             )
 
         logger.info("\n📄 STEP 3: Generating transfer documentation...")
@@ -331,6 +344,7 @@ def main():
     except Exception as e:
         logger.error(f"❌ Fatal error during OVEX BTC transfer: {str(e)}")
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

@@ -6,7 +6,7 @@ namespace Common.Fabric.Services.Sentinel
 {
     /// <summary>
     /// FORCE_LOCAL_POSTING_EXECUTION Sentinel Action Models
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// This action is invoked manually or automatically when funds are globally released
     /// but not locally posted to the beneficiary account.

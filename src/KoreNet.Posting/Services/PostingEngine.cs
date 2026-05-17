@@ -22,7 +22,7 @@ namespace KoreNet.Posting.Services;
 
 /// <summary>
 /// Posting engine implementation for Phase 2 ledger posting operations
-/// Version: 77.7.7 - Bank-Grade Ledger Posting Logic
+/// Version: 7.7.7 - Bank-Grade Ledger Posting Logic
 /// 
 /// Posting only allowed in ACTIVE state
 /// All postings auditable with hash chaining

@@ -24,10 +24,10 @@ namespace Sentinel.Inbound.Module.Services;
 /// <summary>
 /// Auto-Submission Hooks Service.
 /// Prepares and optionally submits regulator briefings with kill-switch safety.
-/// 
+///
 /// DEFAULT BEHAVIOR: PREPARE ONLY (no external sending)
 /// OPTIONAL BEHAVIOR (CONFIG-GATED): Auto-submit enabled ONLY if Sentinel_AutoSubmit_Enabled == true
-/// 
+///
 /// Kill-switch: Sentinel_AutoSubmit_Enabled must be read on every attempt (no caching)
 /// </summary>
 public interface IAutoSubmissionHooksService
@@ -514,7 +514,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
         body.AppendLine("KoreNet Sentinel System");
 
         var eml = new StringBuilder();
-        eml.AppendLine($"From: ops@korenet.cloud");
+        eml.AppendLine($"From: acbops@korenet.cloud");
         eml.AppendLine($"To: {regulatorTarget.EmailTo ?? "regulator@example.com"}");
         if (!string.IsNullOrEmpty(regulatorTarget.EmailCc))
         {
@@ -559,8 +559,8 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
         body.AppendLine("KoreNet Sentinel - Automated Escalation System");
 
         var eml = new StringBuilder();
-        eml.AppendLine($"From: ops@korenet.cloud");
-        eml.AppendLine($"To: {config.Submission.InternalOpsEmailTo ?? "ops@korenet.cloud"}");
+        eml.AppendLine($"From: acbops@korenet.cloud");
+        eml.AppendLine($"To: {config.Submission.InternalOpsEmailTo ?? "acbops@korenet.cloud"}");
         eml.AppendLine($"Cc: {config.Submission.InternalComplianceEmailTo ?? "compliance@korenet.cloud"}");
         eml.AppendLine($"Subject: {subject}");
         eml.AppendLine("MIME-Version: 1.0");

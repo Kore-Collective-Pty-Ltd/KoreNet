@@ -56,8 +56,8 @@ public class GlobalPaymentRecoveryService : IGlobalPaymentRecoveryService
                 $"{orchestratorUrl}/api/v1/recovery/unresolved-transactions", ct);
             if (!unresolvedResponse.IsSuccessStatusCode)
             {
-                _logger.LogWarning("[SECTION 10] Orchestrator returned HTTP {StatusCode} for unresolved-transactions — proceeding with empty list", unresolvedResponse.StatusCode);
-                unresolvedItems = new List<UnresolvedTransaction>();
+                throw new InvalidOperationException(
+                    $"Unresolved transaction discovery returned HTTP {unresolvedResponse.StatusCode}.");
             }
             else
             {
@@ -68,8 +68,8 @@ public class GlobalPaymentRecoveryService : IGlobalPaymentRecoveryService
         }
         catch (HttpRequestException ex)
         {
-            _logger.LogWarning(ex, "[SECTION 10] Orchestrator unreachable for unresolved-transactions — proceeding with empty list");
-            unresolvedItems = new List<UnresolvedTransaction>();
+            _logger.LogError(ex, "[SECTION 10] Orchestrator unreachable for unresolved-transactions — FAIL CLOSED");
+            throw new InvalidOperationException("Orchestrator unreachable for unresolved transaction discovery.", ex);
         }
 
         _logger.LogInformation("[SECTION 10] Found {Count} unresolved transactions", unresolvedItems.Count);
@@ -105,6 +105,12 @@ public class GlobalPaymentRecoveryService : IGlobalPaymentRecoveryService
                     using var requestContent = new StringContent(requestPayload, System.Text.Encoding.UTF8, "application/json");
                     using var artifactRequestResponse = await _httpClient.PostAsync(
                         $"{orchestratorUrl}/api/v1/recovery/{item.TransactionId}/request-artifacts", requestContent, ct);
+
+                    if (!artifactRequestResponse.IsSuccessStatusCode)
+                    {
+                        throw new InvalidOperationException(
+                            $"Artifact request for transaction {item.TransactionId} returned HTTP {artifactRequestResponse.StatusCode}.");
+                    }
 
                     if (artifactRequestResponse.IsSuccessStatusCode)
                     {
@@ -143,6 +149,12 @@ public class GlobalPaymentRecoveryService : IGlobalPaymentRecoveryService
 
                     var executionId = $"FLP-{Guid.NewGuid():N}";
                     var postSuccess = retryResponse.IsSuccessStatusCode;
+
+                    if (!postSuccess)
+                    {
+                        throw new InvalidOperationException(
+                            $"Force local posting failed for transaction {item.TransactionId} with HTTP {retryResponse.StatusCode}.");
+                    }
 
                     forcePostResults.Add(new ForcePostRecoveryDetail(
                         item.TransactionId,
@@ -208,10 +220,16 @@ public class GlobalPaymentRecoveryService : IGlobalPaymentRecoveryService
             var updatePayload = JsonSerializer.Serialize(new { recoveredCount = recovered, timestamp = DateTime.UtcNow });
             using var updateContent = new StringContent(updatePayload, System.Text.Encoding.UTF8, "application/json");
             using var updateResponse = await _httpClient.PostAsync($"{orchestratorUrl}/api/v1/recovery/update-ledger-view", updateContent, ct);
+            if (!updateResponse.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(
+                    $"Ledger view update returned HTTP {updateResponse.StatusCode}.");
+            }
         }
         catch (HttpRequestException ex)
         {
-            _logger.LogWarning(ex, "[SECTION 10] Orchestrator unreachable for update-ledger-view — continuing");
+            _logger.LogError(ex, "[SECTION 10] Orchestrator unreachable for update-ledger-view — FAIL CLOSED");
+            throw new InvalidOperationException("Orchestrator unreachable for ledger view update.", ex);
         }
 
         // Sign result with consistent LICK body (no embedded DateTime)
@@ -229,6 +247,12 @@ public class GlobalPaymentRecoveryService : IGlobalPaymentRecoveryService
             ExecutedAt: DateTime.UtcNow,
             LickSignature: lickSignature,
             ForcePostDetails: forcePostResults);
+
+        if (result.FailedCount > 0 || result.PendingCount > 0)
+        {
+            throw new InvalidOperationException(
+                $"Payment recovery incomplete: recovered={result.RecoveredCount}, pending={result.PendingCount}, failed={result.FailedCount}.");
+        }
 
         await _auditTrail.LogAsync("GlobalPaymentRecoveryComplete", new
         {

@@ -3,14 +3,14 @@
 Full PayShap RTP (Request to Pay), instant EFT, QR code payments,
 proxy resolution, and settlement integration with PASA/SARB.
 """
+
 from __future__ import annotations
 
 import hashlib
 import uuid
-from datetime import datetime, timezone
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Dict, List, Optional
-
 
 PAYSHAP_VERSION = "1.0.0-SOVEREIGN"
 
@@ -41,6 +41,7 @@ PAYSHAP_BANKS = [
 @dataclass
 class PayShapTransaction:
     """PayShap instant payment transaction."""
+
     txn_id: str = field(default_factory=lambda: f"PS-{uuid.uuid4().hex[:12].upper()}")
     sender_bank: str = ""
     sender_bic: str = ""
@@ -58,7 +59,9 @@ class PayShapTransaction:
     settlement_status: str = "SETTLED"
     uetr_compact: str = field(default_factory=lambda: uuid.uuid4().hex)
     uetr_dashed: str = ""
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     settlement_time_ms: int = 0
     seal_hash: str = ""
 
@@ -71,16 +74,25 @@ class PayShapTransaction:
 
     def to_dict(self) -> Dict:
         return {
-            "txn_id": self.txn_id, "sender_bank": self.sender_bank,
-            "sender_bic": self.sender_bic, "sender_account": self.sender_account,
-            "sender_proxy": self.sender_proxy, "receiver_bank": self.receiver_bank,
-            "receiver_bic": self.receiver_bic, "receiver_account": self.receiver_account,
-            "receiver_proxy": self.receiver_proxy, "amount": self.amount,
-            "currency": self.currency, "reference": self.reference,
-            "txn_type": self.txn_type, "status": self.status,
+            "txn_id": self.txn_id,
+            "sender_bank": self.sender_bank,
+            "sender_bic": self.sender_bic,
+            "sender_account": self.sender_account,
+            "sender_proxy": self.sender_proxy,
+            "receiver_bank": self.receiver_bank,
+            "receiver_bic": self.receiver_bic,
+            "receiver_account": self.receiver_account,
+            "receiver_proxy": self.receiver_proxy,
+            "amount": self.amount,
+            "currency": self.currency,
+            "reference": self.reference,
+            "txn_type": self.txn_type,
+            "status": self.status,
             "settlement_status": self.settlement_status,
-            "uetr_compact": self.uetr_compact, "uetr_dashed": self.uetr_dashed,
-            "timestamp": self.timestamp, "settlement_time_ms": self.settlement_time_ms,
+            "uetr_compact": self.uetr_compact,
+            "uetr_dashed": self.uetr_dashed,
+            "timestamp": self.timestamp,
+            "settlement_time_ms": self.settlement_time_ms,
             "seal_hash": self.seal_hash,
         }
 
@@ -88,6 +100,7 @@ class PayShapTransaction:
 @dataclass
 class PayShapRTP:
     """PayShap Request to Pay."""
+
     rtp_id: str = field(default_factory=lambda: f"RTP-{uuid.uuid4().hex[:12].upper()}")
     requester_bank: str = ""
     requester_bic: str = ""
@@ -101,24 +114,36 @@ class PayShapRTP:
     description: str = ""
     status: str = "PENDING"
     expiry: str = ""
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def to_dict(self) -> Dict:
         return {
-            "rtp_id": self.rtp_id, "requester_bank": self.requester_bank,
-            "requester_bic": self.requester_bic, "requester_account": self.requester_account,
-            "requester_proxy": self.requester_proxy, "payer_bank": self.payer_bank,
-            "payer_bic": self.payer_bic, "payer_proxy": self.payer_proxy,
-            "amount": self.amount, "currency": self.currency,
-            "description": self.description, "status": self.status,
-            "expiry": self.expiry, "timestamp": self.timestamp,
+            "rtp_id": self.rtp_id,
+            "requester_bank": self.requester_bank,
+            "requester_bic": self.requester_bic,
+            "requester_account": self.requester_account,
+            "requester_proxy": self.requester_proxy,
+            "payer_bank": self.payer_bank,
+            "payer_bic": self.payer_bic,
+            "payer_proxy": self.payer_proxy,
+            "amount": self.amount,
+            "currency": self.currency,
+            "description": self.description,
+            "status": self.status,
+            "expiry": self.expiry,
+            "timestamp": self.timestamp,
         }
 
 
 @dataclass
 class ProxyResolution:
     """PayShap proxy resolution record (phone → account)."""
-    proxy_id: str = field(default_factory=lambda: f"PROXY-{uuid.uuid4().hex[:10].upper()}")
+
+    proxy_id: str = field(
+        default_factory=lambda: f"PROXY-{uuid.uuid4().hex[:10].upper()}"
+    )
     proxy_type: str = "MOBILE"
     proxy_value: str = ""
     resolved_bank: str = ""
@@ -126,14 +151,20 @@ class ProxyResolution:
     resolved_account: str = ""
     resolved_name: str = ""
     active: bool = True
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def to_dict(self) -> Dict:
         return {
-            "proxy_id": self.proxy_id, "proxy_type": self.proxy_type,
-            "proxy_value": self.proxy_value, "resolved_bank": self.resolved_bank,
-            "resolved_bic": self.resolved_bic, "resolved_account": self.resolved_account,
-            "resolved_name": self.resolved_name, "active": self.active,
+            "proxy_id": self.proxy_id,
+            "proxy_type": self.proxy_type,
+            "proxy_value": self.proxy_value,
+            "resolved_bank": self.resolved_bank,
+            "resolved_bic": self.resolved_bic,
+            "resolved_account": self.resolved_account,
+            "resolved_name": self.resolved_name,
+            "active": self.active,
             "timestamp": self.timestamp,
         }
 
@@ -171,37 +202,70 @@ class PayShapEngine:
             "proxy_resolution_enabled": True,
         }
 
-    def send_instant_payment(self, sender_bank: str, sender_bic: str, sender_account: str,
-                              receiver_bank: str, receiver_bic: str, receiver_account: str,
-                              amount: float, reference: str = "",
-                              sender_proxy: str = "", receiver_proxy: str = "") -> Dict:
+    def send_instant_payment(
+        self,
+        sender_bank: str,
+        sender_bic: str,
+        sender_account: str,
+        receiver_bank: str,
+        receiver_bic: str,
+        receiver_account: str,
+        amount: float,
+        reference: str = "",
+        sender_proxy: str = "",
+        receiver_proxy: str = "",
+    ) -> Dict:
         """Execute a PayShap instant payment."""
         if amount > self.per_txn_limit_zar:
-            return {"status": "REJECTED", "reason": f"Amount R{amount} exceeds PayShap limit R{self.per_txn_limit_zar}"}
+            return {
+                "status": "REJECTED",
+                "reason": f"Amount R{amount} exceeds PayShap limit R{self.per_txn_limit_zar}",
+            }
         if amount <= 0:
             return {"status": "REJECTED", "reason": "Amount must be positive"}
 
         txn = PayShapTransaction(
-            sender_bank=sender_bank, sender_bic=sender_bic, sender_account=sender_account,
-            sender_proxy=sender_proxy, receiver_bank=receiver_bank, receiver_bic=receiver_bic,
-            receiver_account=receiver_account, receiver_proxy=receiver_proxy,
-            amount=amount, reference=reference or "PayShap instant payment",
+            sender_bank=sender_bank,
+            sender_bic=sender_bic,
+            sender_account=sender_account,
+            sender_proxy=sender_proxy,
+            receiver_bank=receiver_bank,
+            receiver_bic=receiver_bic,
+            receiver_account=receiver_account,
+            receiver_proxy=receiver_proxy,
+            amount=amount,
+            reference=reference or "PayShap instant payment",
         )
-        txn.seal_hash = hashlib.sha256(f"{txn.txn_id}:{txn.timestamp}:{amount}".encode()).hexdigest()
+        txn.seal_hash = hashlib.sha256(
+            f"{txn.txn_id}:{txn.timestamp}:{amount}".encode()
+        ).hexdigest()
         self.transactions[txn.txn_id] = txn
 
         return {"status": "COMPLETED", "transaction": txn.to_dict()}
 
-    def create_rtp(self, requester_bank: str, requester_bic: str, requester_account: str,
-                   payer_bank: str, payer_bic: str, amount: float,
-                   description: str = "", requester_proxy: str = "",
-                   payer_proxy: str = "") -> Dict:
+    def create_rtp(
+        self,
+        requester_bank: str,
+        requester_bic: str,
+        requester_account: str,
+        payer_bank: str,
+        payer_bic: str,
+        amount: float,
+        description: str = "",
+        requester_proxy: str = "",
+        payer_proxy: str = "",
+    ) -> Dict:
         """Create a Request to Pay (RTP)."""
         rtp = PayShapRTP(
-            requester_bank=requester_bank, requester_bic=requester_bic,
-            requester_account=requester_account, requester_proxy=requester_proxy,
-            payer_bank=payer_bank, payer_bic=payer_bic, payer_proxy=payer_proxy,
-            amount=amount, description=description or "PayShap RTP",
+            requester_bank=requester_bank,
+            requester_bic=requester_bic,
+            requester_account=requester_account,
+            requester_proxy=requester_proxy,
+            payer_bank=payer_bank,
+            payer_bic=payer_bic,
+            payer_proxy=payer_proxy,
+            amount=amount,
+            description=description or "PayShap RTP",
         )
         self.rtps[rtp.rtp_id] = rtp
         return {"status": "CREATED", "rtp": rtp.to_dict()}
@@ -216,12 +280,20 @@ class PayShapEngine:
 
         rtp.status = "APPROVED"
         txn_result = self.send_instant_payment(
-            sender_bank=rtp.payer_bank, sender_bic=rtp.payer_bic,
-            sender_account=payer_account, receiver_bank=rtp.requester_bank,
-            receiver_bic=rtp.requester_bic, receiver_account=rtp.requester_account,
-            amount=rtp.amount, reference=f"RTP-{rtp.rtp_id}",
+            sender_bank=rtp.payer_bank,
+            sender_bic=rtp.payer_bic,
+            sender_account=payer_account,
+            receiver_bank=rtp.requester_bank,
+            receiver_bic=rtp.requester_bic,
+            receiver_account=rtp.requester_account,
+            amount=rtp.amount,
+            reference=f"RTP-{rtp.rtp_id}",
         )
-        return {"status": "APPROVED_AND_PAID", "rtp": rtp.to_dict(), "transaction": txn_result}
+        return {
+            "status": "APPROVED_AND_PAID",
+            "rtp": rtp.to_dict(),
+            "transaction": txn_result,
+        }
 
     def reject_rtp(self, rtp_id: str, reason: str = "Declined by payer") -> Dict:
         """Reject an RTP."""
@@ -231,13 +303,23 @@ class PayShapEngine:
         rtp.status = "REJECTED"
         return {"status": "REJECTED", "rtp": rtp.to_dict(), "reason": reason}
 
-    def register_proxy(self, proxy_type: str, proxy_value: str, bank: str,
-                       bic: str, account: str, name: str) -> Dict:
+    def register_proxy(
+        self,
+        proxy_type: str,
+        proxy_value: str,
+        bank: str,
+        bic: str,
+        account: str,
+        name: str,
+    ) -> Dict:
         """Register a proxy (phone/email → bank account)."""
         proxy = ProxyResolution(
-            proxy_type=proxy_type, proxy_value=proxy_value,
-            resolved_bank=bank, resolved_bic=bic,
-            resolved_account=account, resolved_name=name,
+            proxy_type=proxy_type,
+            proxy_value=proxy_value,
+            resolved_bank=bank,
+            resolved_bic=bic,
+            resolved_account=account,
+            resolved_name=name,
         )
         self.proxies[proxy.proxy_id] = proxy
         return {"status": "REGISTERED", "proxy": proxy.to_dict()}
@@ -249,9 +331,14 @@ class PayShapEngine:
                 return {"status": "RESOLVED", "proxy": proxy.to_dict()}
         return {"status": "NOT_FOUND", "proxy_value": proxy_value}
 
-    def generate_qr_payment(self, merchant_bank: str, merchant_bic: str,
-                            merchant_account: str, amount: float,
-                            reference: str = "") -> Dict:
+    def generate_qr_payment(
+        self,
+        merchant_bank: str,
+        merchant_bic: str,
+        merchant_account: str,
+        amount: float,
+        reference: str = "",
+    ) -> Dict:
         """Generate a QR code payment payload."""
         qr_id = f"QR-{uuid.uuid4().hex[:12].upper()}"
         return {

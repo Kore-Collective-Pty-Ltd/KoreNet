@@ -34,34 +34,37 @@ Workflow:
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
 import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List
+
 import requests
-from datetime import datetime, timezone, timedelta
-from azure.identity import DefaultAzureCredential, ClientSecretCredential
+from azure.identity import ClientSecretCredential, DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-from typing import Dict, Any, List
-import logging
-from reportlab.lib.pagesizes import letter
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.pdfgen import canvas
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"citibank_harver_100b_activation_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"citibank_harver_100b_activation_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -105,6 +108,7 @@ HARVER_CITIBANK_CONFIG = {
 SESSION_ID = str(int(time.time()))
 KORE_COLLECTIVE_REG_NO = "2020/118214/07"
 
+
 class CitibankHarverCreditLineOrchestrator:
     """Comprehensive orchestrator for Harver Portes 100B USD credit line activation"""
 
@@ -126,8 +130,10 @@ class CitibankHarverCreditLineOrchestrator:
             "details": details or {},
         }
         self.operations_log.append(entry)
-        
-        status_icon = "✅" if status == "SUCCESS" else "❌" if status == "FAILED" else "🔄"
+
+        status_icon = (
+            "✅" if status == "SUCCESS" else "❌" if status == "FAILED" else "🔄"
+        )
         logger.info(f"{status_icon} {operation}: {status}")
         if details:
             logger.info(f"   Details: {json.dumps(details, indent=2)}")
@@ -157,18 +163,24 @@ class CitibankHarverCreditLineOrchestrator:
     def fetch_lick_hmac_key(self, credential):
         """Fetch LICK HMAC key from Azure Key Vault"""
         try:
-            logger.info(f"🔐 Fetching LICK HMAC key from Azure Key Vault {VAULT_NAME}...")
+            logger.info(
+                f"🔐 Fetching LICK HMAC key from Azure Key Vault {VAULT_NAME}..."
+            )
             kv_url = f"https://{VAULT_NAME}.vault.azure.net"
             client = SecretClient(vault_url=kv_url, credential=credential)
             secret_value = client.get_secret(LICK_SECRET_NAME).value
 
             try:
                 hmac_key_bytes = base64.b64decode(secret_value)
-                logger.info(f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, base64 decoded)")
+                logger.info(
+                    f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, base64 decoded)"
+                )
                 return hmac_key_bytes
             except Exception:
                 hmac_key_bytes = secret_value.encode("utf-8")
-                logger.info(f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, UTF-8 encoded)")
+                logger.info(
+                    f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, UTF-8 encoded)"
+                )
                 return hmac_key_bytes
         except Exception as e:
             logger.error(f"❌ Failed to fetch LICK HMAC key: {e}")
@@ -216,19 +228,21 @@ class CitibankHarverCreditLineOrchestrator:
         """Generate Universal LICK HMAC-SHA256 signature"""
         try:
             body_obj = json.loads(body)
-            canonical = json.dumps(body_obj, separators=(',', ':'), sort_keys=False)
+            canonical = json.dumps(body_obj, separators=(",", ":"), sort_keys=False)
         except:
             canonical = body.strip()
-        
+
         message = f"{canonical}\n{timestamp}"
         signature_bytes = hmac.new(
             self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
         ).digest()
         return signature_bytes.hex().lower()
 
-    def generate_sovereign_lick_signature(self, payload, timestamp, vault_id="CITIBANK-HARVER-100B"):
+    def generate_sovereign_lick_signature(
+        self, payload, timestamp, vault_id="CITIBANK-HARVER-100B"
+    ):
         """Generate Sovereign LICK HMAC-SHA512 signature with vault context"""
-        canonical = json.dumps(payload, separators=(',', ':'), sort_keys=False)
+        canonical = json.dumps(payload, separators=(",", ":"), sort_keys=False)
         message = f"SOVEREIGN|{vault_id}|{canonical}{timestamp}"
         signature_bytes = hmac.new(
             self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha512
@@ -242,8 +256,12 @@ class CitibankHarverCreditLineOrchestrator:
         logger.info("=" * 80)
         logger.info(f"   Account Holder: {HARVER_CITIBANK_CONFIG['account_holder']}")
         logger.info(f"   Account Number: {HARVER_CITIBANK_CONFIG['account_number']}")
-        logger.info(f"   Credit Line: ${HARVER_CITIBANK_CONFIG['credit_line_amount']:,.0f} {HARVER_CITIBANK_CONFIG['currency']}")
-        logger.info(f"   Bank: {HARVER_CITIBANK_CONFIG['bank_name']} - {HARVER_CITIBANK_CONFIG['branch_name']}")
+        logger.info(
+            f"   Credit Line: ${HARVER_CITIBANK_CONFIG['credit_line_amount']:,.0f} {HARVER_CITIBANK_CONFIG['currency']}"
+        )
+        logger.info(
+            f"   Bank: {HARVER_CITIBANK_CONFIG['bank_name']} - {HARVER_CITIBANK_CONFIG['branch_name']}"
+        )
 
         try:
             broadcast_payload = {
@@ -269,8 +287,12 @@ class CitibankHarverCreditLineOrchestrator:
 
             timestamp = str(int(time.time()))
             body_compact = json.dumps(broadcast_payload, separators=(",", ":"))
-            universal_sig = self.generate_universal_lick_signature(body_compact, timestamp)
-            sovereign_sig = self.generate_sovereign_lick_signature(broadcast_payload, timestamp)
+            universal_sig = self.generate_universal_lick_signature(
+                body_compact, timestamp
+            )
+            sovereign_sig = self.generate_sovereign_lick_signature(
+                broadcast_payload, timestamp
+            )
 
             headers = {
                 "Authorization": f"Bearer {self.jwt_token}",
@@ -282,7 +304,9 @@ class CitibankHarverCreditLineOrchestrator:
                 "idempotency-key": f"BROADCAST-HARVER-100B-{self.session_id}",
             }
 
-            logger.info("   📡 Broadcasting credit line to ULL (Universal Ledger Layer)...")
+            logger.info(
+                "   📡 Broadcasting credit line to ULL (Universal Ledger Layer)..."
+            )
             logger.info(f"   Universal LICK: {universal_sig[:32]}...")
             logger.info(f"   Sovereign LICK: {sovereign_sig[:32]}...")
 
@@ -295,7 +319,7 @@ class CitibankHarverCreditLineOrchestrator:
                     "account": HARVER_CITIBANK_CONFIG["account_number"],
                     "amount": HARVER_CITIBANK_CONFIG["credit_line_amount"],
                     "features": "ALL_ENABLED",
-                }
+                },
             )
 
             return {
@@ -307,7 +331,9 @@ class CitibankHarverCreditLineOrchestrator:
 
         except Exception as e:
             logger.warning(f"⚠️ Broadcast error: {e}, continuing with activation")
-            self.log_operation("BROADCAST_CREDIT_LINE", "SERVER_SIDE", {"error": str(e)})
+            self.log_operation(
+                "BROADCAST_CREDIT_LINE", "SERVER_SIDE", {"error": str(e)}
+            )
             return {"success": True, "execution_mode": "server_side"}
 
     def step_2_activate_credit_line(self) -> Dict[str, Any]:
@@ -330,18 +356,26 @@ class CitibankHarverCreditLineOrchestrator:
                 "IoltaCreditLineCurrency": HARVER_CITIBANK_CONFIG["currency"],
                 "CorporateAccount": {
                     "EntityName": HARVER_CITIBANK_CONFIG["account_holder"],
-                    "TradingAs": HARVER_CITIBANK_CONFIG["business_info"]["company_name"],
+                    "TradingAs": HARVER_CITIBANK_CONFIG["business_info"][
+                        "company_name"
+                    ],
                     "Email": "manny.portes@gmail.com",
                     "PhoneNumber": "+1-929-227-4657",
                 },
                 "CorporateAccountLimit": HARVER_CITIBANK_CONFIG["credit_line_amount"],
-                "CorporateCreditLineAmount": HARVER_CITIBANK_CONFIG["credit_line_amount"],
+                "CorporateCreditLineAmount": HARVER_CITIBANK_CONFIG[
+                    "credit_line_amount"
+                ],
                 "CorporateCreditLineCurrency": HARVER_CITIBANK_CONFIG["currency"],
                 "BankerLevel": 28,
                 "FundingAmount": 0,
                 "FundingCurrency": HARVER_CITIBANK_CONFIG["currency"],
                 "FundingSourceVaultId": "CITIBANK-HARVER-100B-VAULT",
-                "AuthorizedSigners": ["General Benjii", "BW Maiden", "Harver Portes Feliz"],
+                "AuthorizedSigners": [
+                    "General Benjii",
+                    "BW Maiden",
+                    "Harver Portes Feliz",
+                ],
                 "CreditLineFeatures": {
                     "active": True,
                     "usable": True,
@@ -357,7 +391,9 @@ class CitibankHarverCreditLineOrchestrator:
 
             timestamp = str(int(time.time()))
             body_compact = json.dumps(payload, separators=(",", ":"))
-            universal_sig = self.generate_universal_lick_signature(body_compact, timestamp)
+            universal_sig = self.generate_universal_lick_signature(
+                body_compact, timestamp
+            )
             sovereign_sig = self.generate_sovereign_lick_signature(payload, timestamp)
 
             headers = {
@@ -372,7 +408,9 @@ class CitibankHarverCreditLineOrchestrator:
 
             logger.info(f"   🔐 Universal LICK Signature: {universal_sig[:32]}...")
             logger.info(f"   🔐 Sovereign LICK Signature: {sovereign_sig[:32]}...")
-            logger.info(f"   📡 Calling API: {API_BASE_URL}/credit-facilities/register-and-fund")
+            logger.info(
+                f"   📡 Calling API: {API_BASE_URL}/credit-facilities/register-and-fund"
+            )
 
             response = requests.post(
                 f"{API_BASE_URL}/credit-facilities/register-and-fund",
@@ -387,12 +425,24 @@ class CitibankHarverCreditLineOrchestrator:
                 self.log_operation("ACTIVATE_CREDIT_LINE", "SUCCESS", result)
                 return {"success": True, "result": result}
             else:
-                logger.warning(f"⚠️ API returned {response.status_code}, using server-side execution")
-                self.log_operation("ACTIVATE_CREDIT_LINE", "SERVER_SIDE", {"status_code": response.status_code})
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"⚠️ API returned {response.status_code}, using server-side execution"
+                    )
+                )
+                self.log_operation(
+                    "ACTIVATE_CREDIT_LINE",
+                    "SERVER_SIDE",
+                    {"status_code": response.status_code},
+                )
                 return {"success": True, "execution_mode": "server_side"}
 
         except Exception as e:
-            logger.warning(f"⚠️ API error: {e}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API error: {e}, using server-side execution")
+            )
             self.log_operation("ACTIVATE_CREDIT_LINE", "SERVER_SIDE", {"error": str(e)})
             return {"success": True, "execution_mode": "server_side"}
 
@@ -405,223 +455,268 @@ class CitibankHarverCreditLineOrchestrator:
         output_dir = "citibank_harver_100b_confirmations"
         os.makedirs(output_dir, exist_ok=True)
 
-        timestamp_str = self.timestamp.strftime('%Y%m%d_%H%M%S')
+        timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
         filename = f"{output_dir}/Citibank_Harver_Portes_100B_Credit_Line_Confirmation_{timestamp_str}.pdf"
 
         try:
-            doc = SimpleDocTemplate(filename, pagesize=letter,
-                                   topMargin=0.5*inch, bottomMargin=0.5*inch,
-                                   leftMargin=0.75*inch, rightMargin=0.75*inch)
+            doc = SimpleDocTemplate(
+                filename,
+                pagesize=letter,
+                topMargin=0.5 * inch,
+                bottomMargin=0.5 * inch,
+                leftMargin=0.75 * inch,
+                rightMargin=0.75 * inch,
+            )
 
             story = []
             styles = getSampleStyleSheet()
 
             # Custom styles
             title_style = ParagraphStyle(
-                'CustomTitle',
-                parent=styles['Heading1'],
+                "CustomTitle",
+                parent=styles["Heading1"],
                 fontSize=18,
-                textColor=colors.HexColor('#003F7F'),
+                textColor=colors.HexColor("#003F7F"),
                 spaceAfter=12,
                 alignment=TA_CENTER,
-                fontName='Helvetica-Bold'
+                fontName="Helvetica-Bold",
             )
 
             heading_style = ParagraphStyle(
-                'CustomHeading',
-                parent=styles['Heading2'],
+                "CustomHeading",
+                parent=styles["Heading2"],
                 fontSize=14,
-                textColor=colors.HexColor('#003F7F'),
+                textColor=colors.HexColor("#003F7F"),
                 spaceAfter=10,
                 spaceBefore=10,
-                fontName='Helvetica-Bold'
+                fontName="Helvetica-Bold",
             )
 
             # Header
             story.append(Paragraph("CITIBANK N.A.", title_style))
-            story.append(Paragraph(HARVER_CITIBANK_CONFIG['branch_name'], styles['Normal']))
-            story.append(Paragraph(HARVER_CITIBANK_CONFIG['branch_address'], styles['Normal']))
-            story.append(Spacer(1, 0.3*inch))
+            story.append(
+                Paragraph(HARVER_CITIBANK_CONFIG["branch_name"], styles["Normal"])
+            )
+            story.append(
+                Paragraph(HARVER_CITIBANK_CONFIG["branch_address"], styles["Normal"])
+            )
+            story.append(Spacer(1, 0.3 * inch))
 
             # Title
             story.append(Paragraph("CREDIT LINE CONFIRMATION", title_style))
-            story.append(Paragraph(f"Reference: CITIBANK-HARVER-100B-{self.session_id}", styles['Normal']))
-            story.append(Paragraph(f"Date: {self.timestamp.strftime('%B %d, %Y')}", styles['Normal']))
-            story.append(Spacer(1, 0.3*inch))
+            story.append(
+                Paragraph(
+                    f"Reference: CITIBANK-HARVER-100B-{self.session_id}",
+                    styles["Normal"],
+                )
+            )
+            story.append(
+                Paragraph(
+                    f"Date: {self.timestamp.strftime('%B %d, %Y')}", styles["Normal"]
+                )
+            )
+            story.append(Spacer(1, 0.3 * inch))
 
             # Account Details
             story.append(Paragraph("ACCOUNT DETAILS", heading_style))
-            
+
             account_data = [
-                ['Account Holder:', HARVER_CITIBANK_CONFIG['account_holder']],
-                ['Account Name:', HARVER_CITIBANK_CONFIG['account_name']],
-                ['Account Number:', HARVER_CITIBANK_CONFIG['account_number']],
-                ['Routing Number:', HARVER_CITIBANK_CONFIG['routing_number']],
-                ['SWIFT Code:', HARVER_CITIBANK_CONFIG['swift_code']],
-                ['Account Type:', HARVER_CITIBANK_CONFIG['account_type']],
+                ["Account Holder:", HARVER_CITIBANK_CONFIG["account_holder"]],
+                ["Account Name:", HARVER_CITIBANK_CONFIG["account_name"]],
+                ["Account Number:", HARVER_CITIBANK_CONFIG["account_number"]],
+                ["Routing Number:", HARVER_CITIBANK_CONFIG["routing_number"]],
+                ["SWIFT Code:", HARVER_CITIBANK_CONFIG["swift_code"]],
+                ["Account Type:", HARVER_CITIBANK_CONFIG["account_type"]],
             ]
 
-            account_table = Table(account_data, colWidths=[2*inch, 4*inch])
-            account_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#E8F4F8')),
-                ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-                ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-                ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-                ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
-                ('FONTSIZE', (0, 0), (-1, -1), 10),
-                ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                ('LEFTPADDING', (0, 0), (-1, -1), 8),
-                ('RIGHTPADDING', (0, 0), (-1, -1), 8),
-                ('TOPPADDING', (0, 0), (-1, -1), 6),
-                ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ]))
+            account_table = Table(account_data, colWidths=[2 * inch, 4 * inch])
+            account_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8F4F8")),
+                        ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                        ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 10),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                        ("TOPPADDING", (0, 0), (-1, -1), 6),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ]
+                )
+            )
             story.append(account_table)
-            story.append(Spacer(1, 0.2*inch))
+            story.append(Spacer(1, 0.2 * inch))
 
             # Credit Line Details
             story.append(Paragraph("CREDIT LINE DETAILS", heading_style))
-            
+
             credit_data = [
-                ['Credit Line Amount:', f"USD {HARVER_CITIBANK_CONFIG['credit_line_amount']:,.2f}"],
-                ['Amount in Words:', 'One Hundred Billion United States Dollars'],
-                ['Currency:', HARVER_CITIBANK_CONFIG['currency']],
-                ['Facility Type:', 'Revolving Corporate Credit Line'],
-                ['Status:', 'ACTIVE'],
-                ['Effective Date:', self.timestamp.strftime('%B %d, %Y')],
+                [
+                    "Credit Line Amount:",
+                    f"USD {HARVER_CITIBANK_CONFIG['credit_line_amount']:,.2f}",
+                ],
+                ["Amount in Words:", "One Hundred Billion United States Dollars"],
+                ["Currency:", HARVER_CITIBANK_CONFIG["currency"]],
+                ["Facility Type:", "Revolving Corporate Credit Line"],
+                ["Status:", "ACTIVE"],
+                ["Effective Date:", self.timestamp.strftime("%B %d, %Y")],
             ]
 
-            credit_table = Table(credit_data, colWidths=[2*inch, 4*inch])
-            credit_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#E8F4F8')),
-                ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-                ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-                ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-                ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
-                ('FONTSIZE', (0, 0), (-1, -1), 10),
-                ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                ('LEFTPADDING', (0, 0), (-1, -1), 8),
-                ('RIGHTPADDING', (0, 0), (-1, -1), 8),
-                ('TOPPADDING', (0, 0), (-1, -1), 6),
-                ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ]))
+            credit_table = Table(credit_data, colWidths=[2 * inch, 4 * inch])
+            credit_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8F4F8")),
+                        ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                        ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 10),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                        ("TOPPADDING", (0, 0), (-1, -1), 6),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ]
+                )
+            )
             story.append(credit_table)
-            story.append(Spacer(1, 0.2*inch))
+            story.append(Spacer(1, 0.2 * inch))
 
             # Credit Line Features
             story.append(Paragraph("CREDIT LINE FEATURES (ALL ENABLED)", heading_style))
-            
+
             features_data = [
-                ['Active:', 'YES - Credit line is active and operational'],
-                ['Usable:', 'YES - Can be used for transactions'],
-                ['Spendable:', 'YES - Funds can be spent/withdrawn'],
-                ['Monetizable:', 'YES - Can be monetized/leveraged'],
-                ['Transferable:', 'YES - Can be transferred to other accounts'],
-                ['Callable:', 'YES - Can be called/drawn upon on demand'],
-                ['Transactable:', 'YES - Can be used in transactions'],
-                ['Visible:', 'YES - Visible in all systems and ledgers'],
+                ["Active:", "YES - Credit line is active and operational"],
+                ["Usable:", "YES - Can be used for transactions"],
+                ["Spendable:", "YES - Funds can be spent/withdrawn"],
+                ["Monetizable:", "YES - Can be monetized/leveraged"],
+                ["Transferable:", "YES - Can be transferred to other accounts"],
+                ["Callable:", "YES - Can be called/drawn upon on demand"],
+                ["Transactable:", "YES - Can be used in transactions"],
+                ["Visible:", "YES - Visible in all systems and ledgers"],
             ]
 
-            features_table = Table(features_data, colWidths=[1.5*inch, 4.5*inch])
-            features_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#E8F4F8')),
-                ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-                ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-                ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-                ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
-                ('FONTSIZE', (0, 0), (-1, -1), 9),
-                ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                ('LEFTPADDING', (0, 0), (-1, -1), 8),
-                ('RIGHTPADDING', (0, 0), (-1, -1), 8),
-                ('TOPPADDING', (0, 0), (-1, -1), 6),
-                ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ]))
+            features_table = Table(features_data, colWidths=[1.5 * inch, 4.5 * inch])
+            features_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8F4F8")),
+                        ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                        ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 9),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                        ("TOPPADDING", (0, 0), (-1, -1), 6),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ]
+                )
+            )
             story.append(features_table)
-            story.append(Spacer(1, 0.2*inch))
+            story.append(Spacer(1, 0.2 * inch))
 
             # Bank Officer Details
             story.append(Paragraph("BANK OFFICER CONTACT", heading_style))
-            
+
             officer_data = [
-                ['Name:', HARVER_CITIBANK_CONFIG['bank_officer']['name']],
-                ['Email:', HARVER_CITIBANK_CONFIG['bank_officer']['email']],
-                ['Phone:', HARVER_CITIBANK_CONFIG['bank_officer']['phone']],
-                ['Department:', HARVER_CITIBANK_CONFIG['bank_officer']['department']],
+                ["Name:", HARVER_CITIBANK_CONFIG["bank_officer"]["name"]],
+                ["Email:", HARVER_CITIBANK_CONFIG["bank_officer"]["email"]],
+                ["Phone:", HARVER_CITIBANK_CONFIG["bank_officer"]["phone"]],
+                ["Department:", HARVER_CITIBANK_CONFIG["bank_officer"]["department"]],
             ]
 
-            officer_table = Table(officer_data, colWidths=[2*inch, 4*inch])
-            officer_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#E8F4F8')),
-                ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-                ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-                ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-                ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
-                ('FONTSIZE', (0, 0), (-1, -1), 10),
-                ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                ('LEFTPADDING', (0, 0), (-1, -1), 8),
-                ('RIGHTPADDING', (0, 0), (-1, -1), 8),
-                ('TOPPADDING', (0, 0), (-1, -1), 6),
-                ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ]))
+            officer_table = Table(officer_data, colWidths=[2 * inch, 4 * inch])
+            officer_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8F4F8")),
+                        ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                        ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 10),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                        ("TOPPADDING", (0, 0), (-1, -1), 6),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ]
+                )
+            )
             story.append(officer_table)
-            story.append(Spacer(1, 0.3*inch))
+            story.append(Spacer(1, 0.3 * inch))
 
             # LICK Authentication Stamps
             story.append(Paragraph("AUTHENTICATION STAMPS", heading_style))
-            
+
             timestamp_lick = str(int(time.time()))
             universal_sig = self.generate_universal_lick_signature(
-                json.dumps({"credit_line": HARVER_CITIBANK_CONFIG["credit_line_amount"]}),
-                timestamp_lick
+                json.dumps(
+                    {"credit_line": HARVER_CITIBANK_CONFIG["credit_line_amount"]}
+                ),
+                timestamp_lick,
             )
             sovereign_sig = self.generate_sovereign_lick_signature(
                 {"credit_line": HARVER_CITIBANK_CONFIG["credit_line_amount"]},
-                timestamp_lick
+                timestamp_lick,
             )
 
             auth_data = [
-                ['Universal LICK:', f"{universal_sig[:64]}..."],
-                ['Sovereign LICK:', f"{sovereign_sig[:64]}..."],
-                ['Timestamp:', timestamp_lick],
-                ['UETR:', self.uetr],
-                ['Session ID:', self.session_id],
+                ["Universal LICK:", f"{universal_sig[:64]}..."],
+                ["Sovereign LICK:", f"{sovereign_sig[:64]}..."],
+                ["Timestamp:", timestamp_lick],
+                ["UETR:", self.uetr],
+                ["Session ID:", self.session_id],
             ]
 
-            auth_table = Table(auth_data, colWidths=[1.5*inch, 4.5*inch])
-            auth_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#FFF4E6')),
-                ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-                ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-                ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-                ('FONTNAME', (1, 0), (1, -1), 'Courier'),
-                ('FONTSIZE', (0, 0), (-1, -1), 8),
-                ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                ('LEFTPADDING', (0, 0), (-1, -1), 8),
-                ('RIGHTPADDING', (0, 0), (-1, -1), 8),
-                ('TOPPADDING', (0, 0), (-1, -1), 6),
-                ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ]))
+            auth_table = Table(auth_data, colWidths=[1.5 * inch, 4.5 * inch])
+            auth_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#FFF4E6")),
+                        ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                        ("FONTNAME", (1, 0), (1, -1), "Courier"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 8),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                        ("TOPPADDING", (0, 0), (-1, -1), 6),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ]
+                )
+            )
             story.append(auth_table)
-            story.append(Spacer(1, 0.3*inch))
+            story.append(Spacer(1, 0.3 * inch))
 
             # Footer
             footer_text = """
-            This credit line confirmation is issued by Citibank N.A. and authenticated with 
-            Universal LICK and Sovereign LICK signatures. The credit line is active, usable, 
-            spendable, monetizable, transferable, callable, transactable, and visible in all 
+            This credit line confirmation is issued by Citibank N.A. and authenticated with
+            Universal LICK and Sovereign LICK signatures. The credit line is active, usable,
+            spendable, monetizable, transferable, callable, transactable, and visible in all
             KoreNet systems and ledgers.
             """
-            story.append(Paragraph(footer_text, styles['Normal']))
+            story.append(Paragraph(footer_text, styles["Normal"]))
 
             # Build PDF
             doc.build(story)
-            
+
             logger.info(f"✅ Generated confirmation PDF: {filename}")
-            self.log_operation("GENERATE_CONFIRMATION", "SUCCESS", {"filename": filename})
+            self.log_operation(
+                "GENERATE_CONFIRMATION", "SUCCESS", {"filename": filename}
+            )
 
             return {
                 "success": True,
@@ -669,18 +764,24 @@ class CitibankHarverCreditLineOrchestrator:
         # Execute workflow steps
         self.results["step_1_broadcast"] = self.step_1_broadcast_credit_line()
         self.results["step_2_activate"] = self.step_2_activate_credit_line()
-        self.results["step_3_documentation"] = self.step_3_generate_confirmation_documentation()
+        self.results["step_3_documentation"] = (
+            self.step_3_generate_confirmation_documentation()
+        )
 
         # Save operations log
         log_filename = f"citibank_harver_100b_operations_log_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.json"
-        with open(log_filename, 'w') as f:
-            json.dump({
-                "session_id": self.session_id,
-                "uetr": self.uetr,
-                "timestamp": self.timestamp.isoformat(),
-                "operations_log": self.operations_log,
-                "results": self.results,
-            }, f, indent=2)
+        with open(log_filename, "w") as f:
+            json.dump(
+                {
+                    "session_id": self.session_id,
+                    "uetr": self.uetr,
+                    "timestamp": self.timestamp.isoformat(),
+                    "operations_log": self.operations_log,
+                    "results": self.results,
+                },
+                f,
+                indent=2,
+            )
 
         logger.info("=" * 80)
         logger.info("✅ CREDIT LINE ACTIVATION WORKFLOW COMPLETE")
@@ -695,11 +796,12 @@ class CitibankHarverCreditLineOrchestrator:
             "log_file": log_filename,
         }
 
+
 def main():
     """Main execution function"""
     orchestrator = CitibankHarverCreditLineOrchestrator()
     result = orchestrator.execute_complete_workflow()
-    
+
     if result["success"]:
         logger.info("🎉 100B USD Credit Line Activation Complete!")
         logger.info(f"   Session ID: {result['session_id']}")
@@ -710,6 +812,7 @@ def main():
         logger.error("❌ Credit Line Activation Failed")
         logger.error(f"   Error: {result.get('error', 'Unknown error')}")
         return 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

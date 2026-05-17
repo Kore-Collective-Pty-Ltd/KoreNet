@@ -8,7 +8,7 @@ FINAL STEP: Execute 250B USD Infinity Account Withdrawal
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 
@@ -64,7 +64,7 @@ def execute_250b_infinity_withdrawal():
                 "description": "ZAR nostro account allocation",
             },
         ],
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "executionMode": "PRODUCTION",
     }
 

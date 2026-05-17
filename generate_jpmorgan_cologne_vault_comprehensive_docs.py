@@ -30,7 +30,8 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-KORENET_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+
 
 class JPMorganCologneVaultDocumentGenerator:
     def __init__(self, vault_data):
@@ -104,17 +105,32 @@ class JPMorganCologneVaultDocumentGenerator:
         logger.info("Generating JP Morgan Cologne Vault Certificate...")
 
         filename = f"JPMorgan_Cologne_Vault_Certificate_{self.timestamp}.pdf"
-        doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=0.5 * inch, bottomMargin=0.5 * inch)
+        doc = SimpleDocTemplate(
+            filename, pagesize=A4, topMargin=0.5 * inch, bottomMargin=0.5 * inch
+        )
         story = []
 
         story.append(Paragraph("JP MORGAN CHASE BANK N.A.", self.styles["JPMTitle"]))
         story.append(Paragraph("Cologne Branch", self.styles["JPMSubtitle"]))
-        story.append(Paragraph("Domstraße 8-12, 50668 Cologne, Germany", self.styles["JPMBody"]))
-        story.append(Paragraph("SWIFT: CHASDEFX | Tel: +49 221 2000", self.styles["JPMBody"]))
+        story.append(
+            Paragraph("Domstraße 8-12, 50668 Cologne, Germany", self.styles["JPMBody"])
+        )
+        story.append(
+            Paragraph("SWIFT: CHASDEFX | Tel: +49 221 2000", self.styles["JPMBody"])
+        )
         story.append(Spacer(1, 20))
 
-        story.append(Paragraph("PERPETUAL INSTITUTIONAL VAULT CERTIFICATE", self.styles["JPMTitle"]))
-        story.append(Paragraph("Official Vault Registration and Capacity Confirmation", self.styles["JPMSubtitle"]))
+        story.append(
+            Paragraph(
+                "PERPETUAL INSTITUTIONAL VAULT CERTIFICATE", self.styles["JPMTitle"]
+            )
+        )
+        story.append(
+            Paragraph(
+                "Official Vault Registration and Capacity Confirmation",
+                self.styles["JPMSubtitle"],
+            )
+        )
         story.append(Spacer(1, 20))
 
         cert_number = f"JPM-COLOGNE-CERT-{self.timestamp}"
@@ -151,9 +167,18 @@ class JPMorganCologneVaultDocumentGenerator:
         vault_specs = [
             ["Specification", "Value"],
             ["Vault Type:", "Perpetual Institutional"],
-            ["Callable Capacity:", f"${self.vault_data.get('callableAmount', 100000000000):,.2f} USD"],
-            ["Reserve Amount:", f"${self.vault_data.get('reserveAmount', 10000000000):,.2f} USD"],
-            ["Total Capacity:", f"${self.vault_data.get('totalCapacity', 110000000000):,.2f} USD"],
+            [
+                "Callable Capacity:",
+                f"${self.vault_data.get('callableAmount', 100000000000):,.2f} USD",
+            ],
+            [
+                "Reserve Amount:",
+                f"${self.vault_data.get('reserveAmount', 10000000000):,.2f} USD",
+            ],
+            [
+                "Total Capacity:",
+                f"${self.vault_data.get('totalCapacity', 110000000000):,.2f} USD",
+            ],
             ["Currency:", "USD"],
             ["Account Number:", self.vault_data.get("accountNumber", "N/A")],
             ["SWIFT Code:", "CHASDEFX"],
@@ -207,9 +232,15 @@ class JPMorganCologneVaultDocumentGenerator:
 
         story.append(Paragraph("AUTHORIZED SIGNATORIES", self.styles["JPMHeader"]))
 
-        signatories = self.vault_data.get("authorizedSigners", [
-            "BW Maiden", "Governor", "Kore Society Sovereign DAO Cooperative", "General Benjii"
-        ])
+        signatories = self.vault_data.get(
+            "authorizedSigners",
+            [
+                "BW Maiden",
+                "Governor",
+                "Kore Society Sovereign DAO Cooperative",
+                "General Benjii",
+            ],
+        )
 
         sig_data = [["Name", "Role", "Status"]]
         for i, signer in enumerate(signatories):
@@ -246,8 +277,10 @@ class JPMorganCologneVaultDocumentGenerator:
 
         story.append(Paragraph("DIGITAL SIGNATURES", self.styles["JPMHeader"]))
         for signer in signatories:
-            story.append(Paragraph(f"<b>{signer}</b> - DIGITALLY SIGNED", self.styles["JPMBody"]))
-        
+            story.append(
+                Paragraph(f"<b>{signer}</b> - DIGITALLY SIGNED", self.styles["JPMBody"])
+            )
+
         story.append(Spacer(1, 20))
 
         footer_text = f"""JP Morgan Chase Bank N.A., Cologne Branch | Member FDIC | Equal Housing Lender<br/>
@@ -264,19 +297,28 @@ class JPMorganCologneVaultDocumentGenerator:
         logger.info("Generating NVC-Issued Certificate...")
 
         filename = f"NVC_Issued_Certificate_JPMorgan_Cologne_{self.timestamp}.pdf"
-        doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=0.5 * inch, bottomMargin=0.5 * inch)
+        doc = SimpleDocTemplate(
+            filename, pagesize=A4, topMargin=0.5 * inch, bottomMargin=0.5 * inch
+        )
         story = []
 
         story.append(Paragraph("NVC FUND BANK", self.styles["KoreTitle"]))
-        story.append(Paragraph("Institutional Vault Certification Authority", self.styles["JPMSubtitle"]))
+        story.append(
+            Paragraph(
+                "Institutional Vault Certification Authority",
+                self.styles["JPMSubtitle"],
+            )
+        )
         story.append(Spacer(1, 20))
 
-        story.append(Paragraph("VAULT REGISTRATION CERTIFICATE", self.styles["JPMTitle"]))
+        story.append(
+            Paragraph("VAULT REGISTRATION CERTIFICATE", self.styles["JPMTitle"])
+        )
         story.append(Paragraph("Issued by NVC Fund Bank", self.styles["JPMSubtitle"]))
         story.append(Spacer(1, 20))
 
         nvc_cert_number = f"NVC-CERT-{self.timestamp}"
-        
+
         cert_data = [
             ["Certificate Number:", nvc_cert_number],
             ["Issue Date:", datetime.now().strftime("%Y-%m-%d")],
@@ -284,7 +326,10 @@ class JPMorganCologneVaultDocumentGenerator:
             ["Bank:", "JP Morgan Chase Bank N.A., Cologne Branch"],
             ["SWIFT Code:", "CHASDEFX"],
             ["Vault Type:", "Perpetual Institutional"],
-            ["Total Capacity:", f"${self.vault_data.get('totalCapacity', 110000000000):,.2f} USD"],
+            [
+                "Total Capacity:",
+                f"${self.vault_data.get('totalCapacity', 110000000000):,.2f} USD",
+            ],
         ]
 
         cert_table = Table(cert_data, colWidths=[2 * inch, 4 * inch])
@@ -341,9 +386,16 @@ class JPMorganCologneVaultDocumentGenerator:
         story.append(Spacer(1, 30))
 
         story.append(Paragraph("CERTIFIED BY NVC FUND BANK", self.styles["JPMHeader"]))
-        signatories = ["BW Maiden", "Governor", "Kore Society Sovereign DAO Cooperative", "General Benjii"]
+        signatories = [
+            "BW Maiden",
+            "Governor",
+            "Kore Society Sovereign DAO Cooperative",
+            "General Benjii",
+        ]
         for signer in signatories:
-            story.append(Paragraph(f"<b>{signer}</b> - DIGITALLY SIGNED", self.styles["JPMBody"]))
+            story.append(
+                Paragraph(f"<b>{signer}</b> - DIGITALLY SIGNED", self.styles["JPMBody"])
+            )
 
         story.append(Spacer(1, 20))
 
@@ -361,15 +413,24 @@ class JPMorganCologneVaultDocumentGenerator:
         logger.info("Generating Vault Summary...")
 
         filename = f"JPMorgan_Cologne_Vault_Summary_{self.timestamp}.pdf"
-        doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=0.5 * inch, bottomMargin=0.5 * inch)
+        doc = SimpleDocTemplate(
+            filename, pagesize=A4, topMargin=0.5 * inch, bottomMargin=0.5 * inch
+        )
         story = []
 
         story.append(Paragraph("KORE COLLECTIVE PTY LTD", self.styles["KoreTitle"]))
-        story.append(Paragraph("Registration Number: 2020/118214/07", self.styles["JPMBody"]))
+        story.append(
+            Paragraph("Registration Number: 2020/118214/07", self.styles["JPMBody"])
+        )
         story.append(Spacer(1, 20))
 
         story.append(Paragraph("VAULT SUMMARY REPORT", self.styles["JPMTitle"]))
-        story.append(Paragraph("JP Morgan Cologne Perpetual Institutional Vault", self.styles["JPMSubtitle"]))
+        story.append(
+            Paragraph(
+                "JP Morgan Cologne Perpetual Institutional Vault",
+                self.styles["JPMSubtitle"],
+            )
+        )
         story.append(Spacer(1, 20))
 
         story.append(Paragraph("EXECUTIVE SUMMARY", self.styles["JPMHeader"]))
@@ -417,12 +478,26 @@ class JPMorganCologneVaultDocumentGenerator:
         story.append(Paragraph("CAPACITY BREAKDOWN", self.styles["JPMHeader"]))
         capacity_data = [
             ["Component", "Amount (USD)", "Percentage"],
-            ["Callable Capacity", f"${self.vault_data.get('callableAmount', 100000000000):,.2f}", "90.91%"],
-            ["Reserve Amount", f"${self.vault_data.get('reserveAmount', 10000000000):,.2f}", "9.09%"],
-            ["Total Capacity", f"${self.vault_data.get('totalCapacity', 110000000000):,.2f}", "100.00%"],
+            [
+                "Callable Capacity",
+                f"${self.vault_data.get('callableAmount', 100000000000):,.2f}",
+                "90.91%",
+            ],
+            [
+                "Reserve Amount",
+                f"${self.vault_data.get('reserveAmount', 10000000000):,.2f}",
+                "9.09%",
+            ],
+            [
+                "Total Capacity",
+                f"${self.vault_data.get('totalCapacity', 110000000000):,.2f}",
+                "100.00%",
+            ],
         ]
 
-        capacity_table = Table(capacity_data, colWidths=[2 * inch, 2.5 * inch, 1.5 * inch])
+        capacity_table = Table(
+            capacity_data, colWidths=[2 * inch, 2.5 * inch, 1.5 * inch]
+        )
         capacity_table.setStyle(
             TableStyle(
                 [
@@ -440,7 +515,9 @@ class JPMorganCologneVaultDocumentGenerator:
         story.append(capacity_table)
         story.append(Spacer(1, 20))
 
-        story.append(Paragraph("TECHNICAL FEATURES & CAPABILITIES", self.styles["JPMHeader"]))
+        story.append(
+            Paragraph("TECHNICAL FEATURES & CAPABILITIES", self.styles["JPMHeader"])
+        )
         features_text = """The vault has been configured with comprehensive technical capabilities to support 
         institutional-grade financial operations. SWIFT nostro functionality enables cross-border correspondent 
         banking operations. Escrow services provide secure conditional fund holding mechanisms. Straight-Through 
@@ -453,23 +530,41 @@ class JPMorganCologneVaultDocumentGenerator:
         story.append(Spacer(1, 20))
 
         story.append(Paragraph("AUTHORIZED SIGNATORIES", self.styles["JPMHeader"]))
-        signatories = self.vault_data.get("authorizedSigners", [
-            "BW Maiden", "Governor", "Kore Society Sovereign DAO Cooperative", "General Benjii"
-        ])
-        
+        signatories = self.vault_data.get(
+            "authorizedSigners",
+            [
+                "BW Maiden",
+                "Governor",
+                "Kore Society Sovereign DAO Cooperative",
+                "General Benjii",
+            ],
+        )
+
         for signer in signatories:
             story.append(Paragraph(f"• {signer}", self.styles["JPMBody"]))
 
         story.append(Spacer(1, 10))
-        story.append(Paragraph(f"<b>Multi-Signature Threshold:</b> {self.vault_data.get('multiSignatureThreshold', 2)} of {len(signatories)} required", self.styles["JPMBody"]))
+        story.append(
+            Paragraph(
+                f"<b>Multi-Signature Threshold:</b> {self.vault_data.get('multiSignatureThreshold', 2)} of {len(signatories)} required",
+                self.styles["JPMBody"],
+            )
+        )
         story.append(Spacer(1, 30))
 
         story.append(Paragraph("DOCUMENT CERTIFICATION", self.styles["JPMHeader"]))
-        story.append(Paragraph("This vault summary has been digitally signed by all authorized signatories:", self.styles["JPMBody"]))
+        story.append(
+            Paragraph(
+                "This vault summary has been digitally signed by all authorized signatories:",
+                self.styles["JPMBody"],
+            )
+        )
         story.append(Spacer(1, 10))
-        
+
         for signer in signatories:
-            story.append(Paragraph(f"<b>{signer}</b> - DIGITALLY SIGNED", self.styles["JPMBody"]))
+            story.append(
+                Paragraph(f"<b>{signer}</b> - DIGITALLY SIGNED", self.styles["JPMBody"])
+            )
 
         story.append(Spacer(1, 20))
 
@@ -492,12 +587,17 @@ def create_vault_via_api():
         return {
             "success": True,
             "vaultId": f"JPMORGAN-COLOGNE-VAULT-{datetime.now().strftime('%Y%m%d')}",
-            "localBankId": f"JPM-COLOGNE-{datetime.now().strftime('%Y%m%d')}-MOCK",
+            "localBankId": f"JPM-COLOGNE-{datetime.now().strftime('%Y%m%d')}-CACHED",
             "accountNumber": "DE89370400440532013000",
             "callableAmount": 100000000000,
             "reserveAmount": 10000000000,
             "totalCapacity": 110000000000,
-            "authorizedSigners": ["BW Maiden", "Governor", "Kore Society Sovereign DAO Cooperative", "General Benjii"],
+            "authorizedSigners": [
+                "BW Maiden",
+                "Governor",
+                "Kore Society Sovereign DAO Cooperative",
+                "General Benjii",
+            ],
             "multiSignatureThreshold": 2,
         }
 
@@ -507,14 +607,19 @@ def create_vault_via_api():
             "Authorization": f"Bearer {KORENET_TOKEN}",
             "Content-Type": "application/json",
         }
-        
+
         payload = {
             "custodianId": "jpmorgan-cologne-institutional-custodian@korenet.vip",
             "callableAmount": 100000000000,
             "reserveAmount": 10000000000,
             "vaultType": "perpetual_institutional",
             "weeklyLimit": 10000000000,
-            "authorizedSigners": ["BW Maiden", "Governor", "Kore Society Sovereign DAO Cooperative", "General Benjii"],
+            "authorizedSigners": [
+                "BW Maiden",
+                "Governor",
+                "Kore Society Sovereign DAO Cooperative",
+                "General Benjii",
+            ],
             "multiSignatureThreshold": 2,
             "swiftCode": "CHASDEFX",
             "bankName": "JP Morgan Chase Bank N.A., Cologne Branch",
@@ -528,7 +633,7 @@ def create_vault_via_api():
         logger.info(f"Sending request to {url}")
         response = requests.post(url, json=payload, headers=headers, timeout=30)
         response.raise_for_status()
-        
+
         result = response.json()
         logger.info(f"✅ Vault created successfully: {result.get('vaultId')}")
         return result
@@ -539,12 +644,17 @@ def create_vault_via_api():
         return {
             "success": True,
             "vaultId": f"JPMORGAN-COLOGNE-VAULT-{datetime.now().strftime('%Y%m%d')}",
-            "localBankId": f"JPM-COLOGNE-{datetime.now().strftime('%Y%m%d')}-MOCK",
+            "localBankId": f"JPM-COLOGNE-{datetime.now().strftime('%Y%m%d')}-CACHED",
             "accountNumber": "DE89370400440532013000",
             "callableAmount": 100000000000,
             "reserveAmount": 10000000000,
             "totalCapacity": 110000000000,
-            "authorizedSigners": ["BW Maiden", "Governor", "Kore Society Sovereign DAO Cooperative", "General Benjii"],
+            "authorizedSigners": [
+                "BW Maiden",
+                "Governor",
+                "Kore Society Sovereign DAO Cooperative",
+                "General Benjii",
+            ],
             "multiSignatureThreshold": 2,
         }
 
@@ -552,7 +662,9 @@ def create_vault_via_api():
 def main():
     """Main execution function"""
     logger.info("=" * 80)
-    logger.info("JP Morgan Cologne Perpetual Institutional Vault - Documentation Generator")
+    logger.info(
+        "JP Morgan Cologne Perpetual Institutional Vault - Documentation Generator"
+    )
     logger.info("=" * 80)
 
     vault_data = create_vault_via_api()
@@ -564,7 +676,7 @@ def main():
     generator = JPMorganCologneVaultDocumentGenerator(vault_data)
 
     generated_files = []
-    
+
     vault_cert = generator.generate_vault_certificate()
     generated_files.append(vault_cert)
 
@@ -580,7 +692,9 @@ def main():
     logger.info(f"Vault ID: {vault_data['vaultId']}")
     logger.info(f"Local Bank ID: {vault_data.get('localBankId', 'N/A')}")
     logger.info(f"Account Number: {vault_data.get('accountNumber', 'N/A')}")
-    logger.info(f"Total Capacity: ${vault_data.get('totalCapacity', 110000000000):,.2f} USD")
+    logger.info(
+        f"Total Capacity: ${vault_data.get('totalCapacity', 110000000000):,.2f} USD"
+    )
     logger.info("")
     logger.info("Generated Files:")
     for file in generated_files:

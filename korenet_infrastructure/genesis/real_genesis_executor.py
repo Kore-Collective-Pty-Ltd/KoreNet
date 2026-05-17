@@ -18,6 +18,7 @@ from typing import Any, Dict, Optional
 
 from ..services.interceptor import KorePaymentInterceptor
 from ..south_africa.sa_deployment import SouthAfricaDeployment
+from ..swift.swift_connector import SWIFTConnector
 from .settlement_pack_generator import SettlementPackGenerator
 
 logger = logging.getLogger("KoreNet.RealGenesis")
@@ -35,7 +36,7 @@ SENDER_NOSTRO = "INVESTEC-NOSTRO-MARJORIE-20B"
 BENEFICIARY_NAME = "Capiteus Pty Ltd"
 BENEFICIARY_BANK = "Capitec Bank Limited"
 BENEFICIARY_BIC = "CABLZAJJ"
-BENEFICIARY_BRANCH = "450105"
+BENEFICIARY_BRANCH = "470010"
 BENEFICIARY_ACCOUNT = "1051305969"
 BENEFICIARY_ACCOUNT_TYPE = "Current Account"
 BENEFICIARY_CONTACT = "Chris Visser"
@@ -60,7 +61,7 @@ class RealGenesisTransactionExecutor:
     2. Payment confirmation slip (bank slip)
     3. Kore ID (KID-TXN-UUID)
     4. UETR (UUID v4)
-    5. PayPack 77.7.7
+    5. PayPack 7.7.7
     6. Ledger records (debit + credit)
     7. Transaction visibility broadcast
     8. Comprehensive settlement pack (pacs.008, MT910, escrow, etc.)
@@ -77,6 +78,7 @@ class RealGenesisTransactionExecutor:
         self._settlement_pack_gen = SettlementPackGenerator(
             output_dir=os.path.join(output_dir, "settlement_packs"),
         )
+        self._swift_connector = SWIFTConnector()
         self._genesis_result: Optional[Dict[str, Any]] = None
         logger.info(
             "RealGenesisTransactionExecutor initialized (output: %s)", output_dir
@@ -112,7 +114,9 @@ class RealGenesisTransactionExecutor:
         sa_deployment = self._sa_deployment.deploy_all_banks()
 
         # ── Phase 2: Execute Genesis Payment ──────────────────────────
-        logger.info("Phase 2: Executing R%.2f Genesis Payment via %s", amount, CLEARING_RAIL)
+        logger.info(
+            "Phase 2: Executing R%.2f Genesis Payment via %s", amount, CLEARING_RAIL
+        )
         genesis_txn = self._interceptor.process_payment(
             amount=amount,
             currency=currency,
@@ -139,13 +143,30 @@ class RealGenesisTransactionExecutor:
         )
 
         if not genesis_txn.is_settled:
-            logger.error("Genesis Transaction FAILED - state: %s", genesis_txn.state.value)
+            logger.error(
+                "Genesis Transaction FAILED - state: %s", genesis_txn.state.value
+            )
             self._genesis_result = {
                 "status": "GENESIS_FAILED",
                 "transaction": genesis_txn.to_dict(),
                 "error": "Transaction did not reach FINAL_SETTLED",
             }
             return self._genesis_result
+
+        # ── Phase 2b: Cover Leg (MT202 COV + pacs.009 COV) ────────────
+        # SWIFT correspondent-banking cover payment (field :58A: = nostro
+        # account). Carries the SAME UETR as the customer leg per SWIFT
+        # gpi rules. For the KoreNet genesis the nostro is Standard Bank's
+        # Investec nostro: INVESTEC-NOSTRO-MARJORIE-20B.
+        logger.info(
+            "Phase 2b: Generating MT202 COV + pacs.009 COV cover leg (nostro=%s)",
+            SENDER_NOSTRO,
+        )
+        cover_leg_result = self._generate_cover_leg_artifacts(
+            customer_uetr=genesis_txn.uetr,
+            amount=amount,
+            currency=currency,
+        )
 
         # ── Phase 3: Generate Settlement Pack ─────────────────────────
         logger.info("Phase 3: Generating comprehensive settlement pack")
@@ -180,7 +201,7 @@ class RealGenesisTransactionExecutor:
             "genesis_transaction": {
                 "title": "KoreNet Real Genesis Transaction",
                 "subtitle": f"R{amount:.2f} {currency} via SAMOS RTGS T+0",
-                "version": "77.7.7",
+                "version": "7.7.7",
                 "executed_at": datetime.now(timezone.utc).isoformat(),
                 "status": "GENESIS_COMPLETE",
                 "sender": {
@@ -223,13 +244,21 @@ class RealGenesisTransactionExecutor:
                 "phase_1": {"name": "SA readiness deployment", "status": "COMPLETE"},
                 "phase_2": {"name": "Genesis payment execution", "status": "COMPLETE"},
                 "phase_3": {"name": "Settlement pack generation", "status": "COMPLETE"},
-                "phase_4": {"name": "Success criteria validation", "status": "COMPLETE"},
+                "phase_4": {
+                    "name": "Success criteria validation",
+                    "status": "COMPLETE",
+                },
             },
+            "cover_leg": cover_leg_result,
             "output_artifacts": {
-                "genesis_json": os.path.join(self._output_dir, "genesis_transaction.json"),
+                "genesis_json": os.path.join(
+                    self._output_dir, "genesis_transaction.json"
+                ),
                 "settlement_pack_json": settlement_pack["json_path"],
                 "settlement_pack_txt": settlement_pack["text_path"],
                 "paypack_json": genesis_txn.paypack_path,
+                "mt202_cov_path": cover_leg_result["mt202_cov"]["path"],
+                "pacs009_cov_path": cover_leg_result["pacs009_cov"]["path"],
             },
         }
 
@@ -245,13 +274,83 @@ class RealGenesisTransactionExecutor:
         logger.info("  State:    %s", genesis_txn.state.value)
         logger.info("  Amount:   R%.2f %s", amount, currency)
         logger.info("  From:     %s (%s)", SENDER_NAME, SENDER_BIC)
-        logger.info("  To:       %s (%s) Acct %s", BENEFICIARY_NAME, BENEFICIARY_BIC, BENEFICIARY_ACCOUNT)
+        logger.info(
+            "  To:       %s (%s) Acct %s",
+            BENEFICIARY_NAME,
+            BENEFICIARY_BIC,
+            BENEFICIARY_ACCOUNT,
+        )
         logger.info("  Rail:     %s", CLEARING_RAIL)
         logger.info("  PayPack:  %s", genesis_txn.paypack_path)
         logger.info("  Pack:     %s", settlement_pack["text_path"])
         logger.info("=" * 80)
 
         return self._genesis_result
+
+    def _generate_cover_leg_artifacts(
+        self,
+        customer_uetr: str,
+        amount: float,
+        currency: str,
+    ) -> Dict[str, Any]:
+        """
+        Generate the SWIFT cover leg (MT202 COV + pacs.009 COV) for the
+        genesis customer credit transfer and persist both messages to disk.
+
+        The cover leg carries the SAME UETR as the customer leg (SWIFT gpi
+        rule) and routes funds between correspondent banks via the debtor's
+        nostro account — field :58A: line 1 on MT202 COV (SWIFT FIN option A
+        party identifier). On pacs.009.001.08 COV the nostro is placed in
+        ``<IntrmyAgt1Acct>`` when an intermediary BIC is supplied, and in
+        ``<DbtrAgtAcct>`` when no intermediary is present (ISO 20022 schema
+        forbids ``IntrmyAgt1Acct`` without ``IntrmyAgt1``). For the KoreNet
+        genesis the nostro is Standard Bank's Investec nostro:
+        ``INVESTEC-NOSTRO-MARJORIE-20B``.
+        """
+        cover = self._swift_connector.generate_cover_leg(
+            customer_uetr=customer_uetr,
+            amount=amount,
+            currency=currency,
+            ordering_institution_bic=SENDER_BIC,
+            beneficiary_institution_bic=BENEFICIARY_BIC,
+            nostro_account=SENDER_NOSTRO,
+            cover_reference=f"GENESIS-COV-{customer_uetr[:8]}",
+            details_of_payment=(
+                f"Cover for KoreNet Genesis Transaction {currency} "
+                f"{amount:,.2f} from {SENDER_NAME} to {BENEFICIARY_NAME}"
+            ),
+        )
+
+        cov_dir = os.path.join(self._output_dir, "cover_leg")
+        os.makedirs(cov_dir, exist_ok=True)
+        mt_path = os.path.join(cov_dir, f"mt202_cov_{customer_uetr}.txt")
+        mx_path = os.path.join(cov_dir, f"pacs009_cov_{customer_uetr}.xml")
+        with open(mt_path, "w", encoding="utf-8") as f:
+            f.write(cover["mt202_cov"].content)
+        with open(mx_path, "w", encoding="utf-8") as f:
+            f.write(cover["pacs009_cov"].content)
+
+        return {
+            "mt202_cov": {
+                "message_id": cover["mt202_cov"].message_id,
+                "sender_bic": cover["mt202_cov"].sender_bic,
+                "receiver_bic": cover["mt202_cov"].receiver_bic,
+                "uetr": cover["mt202_cov"].uetr,
+                "hash": cover["mt202_cov"].content_hash,
+                "path": mt_path,
+            },
+            "pacs009_cov": {
+                "message_id": cover["pacs009_cov"].message_id,
+                "sender_bic": cover["pacs009_cov"].sender_bic,
+                "receiver_bic": cover["pacs009_cov"].receiver_bic,
+                "uetr": cover["pacs009_cov"].uetr,
+                "hash": cover["pacs009_cov"].content_hash,
+                "path": mx_path,
+            },
+            "nostro_account": SENDER_NOSTRO,
+            "ordering_institution_bic": SENDER_BIC,
+            "beneficiary_institution_bic": BENEFICIARY_BIC,
+        }
 
     def _validate_success_criteria(self, txn: Any) -> Dict[str, Any]:
         """

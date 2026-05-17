@@ -48,8 +48,7 @@ public class GenesisGatewayService : IGenesisGatewayService
     {
         _logger.LogInformation("Validating Genesis state: {GenesisId}", genesisId);
 
-        // PRODUCTION: Genesis state validation requires real Genesis gateway service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+        // KoreID integration: Genesis state validation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";

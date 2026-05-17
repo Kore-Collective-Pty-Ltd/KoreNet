@@ -15,7 +15,7 @@ using IFICH.Module.Models;
 namespace IFICH.Module.Services
 {
     /// <summary>
-    /// IFICH Netting Engine Service - Version 77.7.7
+    /// IFICH Netting Engine Service - Version 7.7.7
     /// 
     /// THE CLEARING HOUSE BETWEEN ALL BANKS AND FACILITIES.
     /// 

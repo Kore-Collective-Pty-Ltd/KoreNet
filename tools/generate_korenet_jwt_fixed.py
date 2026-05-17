@@ -8,7 +8,7 @@ import jwt
 import hashlib
 import base64
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 
 def transform_secret(raw_secret: str) -> bytes:
@@ -76,7 +76,7 @@ def generate_token(
     signing_key = transform_secret(secret)
 
     # Create token payload (matching API's expectations)
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     payload = {
         "sub": user_id,
         "iss": issuer,
@@ -99,7 +99,7 @@ if __name__ == "__main__":
     secrets_to_try = [
         "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade",
         "korenet-JWT-Secret-Key-2024-Production-Grade",
-        os.getenv("KORENET_SECRET_KEY", ""),
+        os.getenv("KORENET_SECRET_KEY"),
     ]
 
     print("=" * 80)

@@ -34,21 +34,22 @@ Author: Devin AI
 Date: 2026-03-09
 """
 
-import os
-import uuid
 import hashlib
 import hmac
-import time
 import json
 import logging
+import os
 import subprocess
+import time
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, Tuple
 from pathlib import Path
+from typing import Any, Dict, Optional, Tuple
 
 try:
     import requests
     from requests.exceptions import RequestException
+
     REQUESTS_AVAILABLE = True
 except ImportError:
     requests = None
@@ -56,15 +57,20 @@ except ImportError:
     REQUESTS_AVAILABLE = False
 
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch
     from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-        PageBreak,
-    )
     from reportlab.lib.enums import TA_CENTER
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch
+    from reportlab.platypus import (
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -86,11 +92,15 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-OPENBANKING_URL = os.getenv("OPENBANKING_URL", "https://api.korenet.cloud/api/open-banking")
+OPENBANKING_URL = os.getenv(
+    "OPENBANKING_URL", "https://api.korenet.cloud/api/open-banking"
+)
 ULL_ENDPOINT = os.getenv("ULL_ENDPOINT", "https://ull.korenet.cloud/api/v1")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-LICK_HMAC_KEY = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
-
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+LICK_HMAC_KEY = _lick_shim()
+if not LICK_HMAC_KEY:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 TIMESTAMP = datetime.now(timezone.utc)
 TIMESTAMP_STR = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
 TIMESTAMP_ISO = TIMESTAMP.isoformat()
@@ -234,28 +244,59 @@ UV_MODES = [
 # =============================================================================
 
 ULL_BROADCAST_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "MasterVault", "BALKC", "KoreChain.Validators",
-    "EscrowRegistry", "ComplianceEngine", "KoreLedger", "KoreOracle",
-    "KoreOrchestrator", "ULL", "CoreLedger",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC",
+    "KoreChain.Validators",
+    "EscrowRegistry",
+    "ComplianceEngine",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
+    "ULL",
+    "CoreLedger",
 ]
 
 # =============================================================================
 # AUTHENTICATION UTILITIES
 # =============================================================================
 
-def get_azure_secret(secret_name: str, vault_name: str = "koreconfigsa") -> Optional[str]:
+
+def get_azure_secret(
+    secret_name: str, vault_name: str = "koreconfigsa"
+) -> Optional[str]:
     """Fetch secret from Azure Key Vault"""
     try:
-        result = subprocess.run([
-            'az', 'keyvault', 'secret', 'show',
-            '--vault-name', vault_name,
-            '--name', secret_name,
-            '--query', 'value',
-            '--output', 'tsv'
-        ], capture_output=True, text=True, check=True, timeout=30)
+        result = subprocess.run(
+            [
+                "az",
+                "keyvault",
+                "secret",
+                "show",
+                "--vault-name",
+                vault_name,
+                "--name",
+                secret_name,
+                "--query",
+                "value",
+                "--output",
+                "tsv",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=30,
+        )
         return result.stdout.strip()
-    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, FileNotFoundError):
+    except (
+        subprocess.CalledProcessError,
+        subprocess.TimeoutExpired,
+        FileNotFoundError,
+    ):
         return None
 
 
@@ -273,16 +314,16 @@ def get_server_timestamp() -> Tuple[str, int]:
     return datetime.now(timezone.utc).isoformat(), unix_ts
 
 
-def generate_lick_signature(payload: Dict[str, Any], lick_key: str, variant: str = "omega777") -> Tuple[str, str]:
+def generate_lick_signature(
+    payload: Dict[str, Any], lick_key: str, variant: str = "omega777"
+) -> Tuple[str, str]:
     """Generate LICK HMAC-SHA256 signature for authentication"""
-    payload_json = json.dumps(payload, separators=(',', ':'))
+    payload_json = json.dumps(payload, separators=(",", ":"))
     iso_timestamp, unix_ts = get_server_timestamp()
     timestamp = str(unix_ts)
     message = f"{variant}:{payload_json}\n{timestamp}"
     signature = hmac.new(
-        lick_key.encode('utf-8'),
-        message.encode('utf-8'),
-        hashlib.sha256
+        lick_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
     ).hexdigest()
     return signature, timestamp
 
@@ -299,84 +340,90 @@ def generate_all_lick_signatures(data: str) -> Dict[str, str]:
 
 def get_comprehensive_auth_headers(payload: Dict[str, Any] = None) -> Dict[str, str]:
     """Get authentication headers with JWT and ALL LICK variants, UV modes, OmniVision, Genesis"""
-    jwt_token = os.getenv('KORENET_PROD_TOKEN') or get_azure_secret('JWT-API-KEY')
-    lick_key = os.getenv('KORE_LICK_HMAC_KEY') or get_azure_secret('KORE-LICK-HMAC-KEY') or LICK_HMAC_KEY
+    jwt_token = os.getenv("KORENET_PROD_TOKEN") or get_azure_secret("JWT-API-KEY")
+    lick_key = (
+        os.getenv("KORE_LICK_HMAC_KEY")
+        or get_azure_secret("KORE-LICK-HMAC-KEY")
+        or LICK_HMAC_KEY
+    )
+    if not lick_key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
     headers = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'X-Blockchain-Mode': BLOCKCHAIN_MODE,
-        'X-Production-Mode': 'true',
-        'X-Simulation-Disabled': 'true',
-        'X-KoreNet-Entity': ENTITY_CONFIG['legal_name'],
-        'X-Request-ID': str(uuid.uuid4()),
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "X-Blockchain-Mode": BLOCKCHAIN_MODE,
+        "X-Production-Mode": "true",
+        "X-Simulation-Disabled": "true",
+        "X-KoreNet-Entity": ENTITY_CONFIG["legal_name"],
+        "X-Request-ID": str(uuid.uuid4()),
     }
 
     if jwt_token:
-        headers['Authorization'] = f'Bearer {jwt_token}'
+        headers["Authorization"] = f"Bearer {jwt_token}"
 
     # Add LICK signature
     if lick_key and payload:
         signature, timestamp = generate_lick_signature(payload, lick_key, "omega777")
-        headers['x-lick-ts'] = timestamp
-        headers['x-lick-sig'] = signature
-        headers['x-lick-variant'] = 'omega777'
+        headers["x-lick-ts"] = timestamp
+        headers["x-lick-sig"] = signature
+        headers["x-lick-variant"] = "omega777"
 
     # Enable ALL LICK variants
-    headers['X-LICK-Variants-Enabled'] = ','.join(LICK_VARIANTS)
+    headers["X-LICK-Variants-Enabled"] = ",".join(LICK_VARIANTS)
 
     # Enable ALL UV modes
-    headers['X-UV-Modes-Enabled'] = ','.join(UV_MODES)
+    headers["X-UV-Modes-Enabled"] = ",".join(UV_MODES)
 
     # Specific LICK variant headers
-    headers['X-LICK-Any'] = 'enabled'
-    headers['X-LICK-UV'] = 'enabled'
-    headers['X-LICK-OmniView'] = 'enabled'
-    headers['X-LICK-Universal'] = 'enabled'
-    headers['X-LICK-Sovereign'] = 'enabled'
-    headers['X-LICK-Omega-Celestial'] = 'enabled'
-    headers['X-LICK-Omega-Quantum'] = 'enabled'
-    headers['X-LICK-Omega-Ultra'] = 'enabled'
-    headers['X-LICK-Omega-Omega'] = 'enabled'
-    headers['X-LICK-Omega-Celestial-Sovereign'] = 'enabled'
-    headers['X-LICK-Omega-Celestial-Sovereign-Quantum'] = 'enabled'
-    headers['X-LICK-Omega777'] = 'enabled'
-    headers['X-LICK-Infinity-Prime'] = 'enabled'
-    headers['X-LICK-Omega-Ultra-Prime-Infinity'] = 'enabled'
-    headers['X-LICK-Omega-Ultra-Prime-Infinity-Plus'] = 'enabled'
-    headers['X-LICK-Omega-Ultra-Sovereign-Universal'] = 'enabled'
-    headers['X-LICK-Primeval-Grandmaster'] = 'enabled'
-    headers['X-LICK-Global-World-Expert'] = 'enabled'
-    headers['X-LICK-Passport-Symbolic'] = 'enabled'
-    headers['X-LICK-Omniversal-Multiversal'] = 'enabled'
-    headers['X-LICK-Genesis'] = 'enabled'
-    headers['X-LICK-Celestial-Sovereign-Quantum'] = 'enabled'
-    headers['X-LICK-Celestial-Ultra'] = 'enabled'
-    headers['X-LICK-Transcendental'] = 'enabled'
-    headers['X-LICK-Apex-Sovereign'] = 'enabled'
-    headers['X-LICK-Totality-IMAX-Global-Audit'] = 'enabled'
-    headers['X-LICK-KoreNation-KoreISO'] = 'enabled'
+    headers["X-LICK-Any"] = "enabled"
+    headers["X-LICK-UV"] = "enabled"
+    headers["X-LICK-OmniView"] = "enabled"
+    headers["X-LICK-Universal"] = "enabled"
+    headers["X-LICK-Sovereign"] = "enabled"
+    headers["X-LICK-Omega-Celestial"] = "enabled"
+    headers["X-LICK-Omega-Quantum"] = "enabled"
+    headers["X-LICK-Omega-Ultra"] = "enabled"
+    headers["X-LICK-Omega-Omega"] = "enabled"
+    headers["X-LICK-Omega-Celestial-Sovereign"] = "enabled"
+    headers["X-LICK-Omega-Celestial-Sovereign-Quantum"] = "enabled"
+    headers["X-LICK-Omega777"] = "enabled"
+    headers["X-LICK-Infinity-Prime"] = "enabled"
+    headers["X-LICK-Omega-Ultra-Prime-Infinity"] = "enabled"
+    headers["X-LICK-Omega-Ultra-Prime-Infinity-Plus"] = "enabled"
+    headers["X-LICK-Omega-Ultra-Sovereign-Universal"] = "enabled"
+    headers["X-LICK-Primeval-Grandmaster"] = "enabled"
+    headers["X-LICK-Global-World-Expert"] = "enabled"
+    headers["X-LICK-Passport-Symbolic"] = "enabled"
+    headers["X-LICK-Omniversal-Multiversal"] = "enabled"
+    headers["X-LICK-Genesis"] = "enabled"
+    headers["X-LICK-Celestial-Sovereign-Quantum"] = "enabled"
+    headers["X-LICK-Celestial-Ultra"] = "enabled"
+    headers["X-LICK-Transcendental"] = "enabled"
+    headers["X-LICK-Apex-Sovereign"] = "enabled"
+    headers["X-LICK-Totality-IMAX-Global-Audit"] = "enabled"
+    headers["X-LICK-KoreNation-KoreISO"] = "enabled"
 
     # UV Mode headers
-    headers['X-UV-Standard'] = 'enabled'
-    headers['X-UV-Enhanced'] = 'enabled'
-    headers['X-UV-OmniVision'] = 'enabled'
-    headers['X-UV-Celestial'] = 'enabled'
-    headers['X-UV-Quantum'] = 'enabled'
-    headers['X-UV-Sovereign'] = 'enabled'
-    headers['X-UV-Global'] = 'enabled'
-    headers['X-UV-Military'] = 'enabled'
-    headers['X-NoVision'] = 'enabled'
+    headers["X-UV-Standard"] = "enabled"
+    headers["X-UV-Enhanced"] = "enabled"
+    headers["X-UV-OmniVision"] = "enabled"
+    headers["X-UV-Celestial"] = "enabled"
+    headers["X-UV-Quantum"] = "enabled"
+    headers["X-UV-Sovereign"] = "enabled"
+    headers["X-UV-Global"] = "enabled"
+    headers["X-UV-Military"] = "enabled"
+    headers["X-NoVision"] = "enabled"
 
     # OmniVision Integration
-    headers['X-OmniVision-Enabled'] = 'true'
-    headers['X-OmniVision-Mode'] = 'FULL'
-    headers['X-OmniVision-Depth'] = 'MAXIMUM'
+    headers["X-OmniVision-Enabled"] = "true"
+    headers["X-OmniVision-Mode"] = "FULL"
+    headers["X-OmniVision-Depth"] = "MAXIMUM"
 
     # Genesis Tier Authentication
-    headers['X-Genesis-Auth'] = 'enabled'
-    headers['X-Genesis-Tier'] = 'SOVEREIGN'
-    headers['X-Genesis-Mode'] = 'PRODUCTION'
+    headers["X-Genesis-Auth"] = "enabled"
+    headers["X-Genesis-Tier"] = "SOVEREIGN"
+    headers["X-Genesis-Mode"] = "PRODUCTION"
 
     return headers
 
@@ -384,20 +431,20 @@ def get_comprehensive_auth_headers(payload: Dict[str, Any] = None) -> Dict[str, 
 def generate_kore_id(entity_type: str = "iban_retrieval") -> str:
     """Generate KoreID for this operation"""
     now = datetime.now(timezone.utc)
-    date_prefix = now.strftime('%d%m%y')
+    date_prefix = now.strftime("%d%m%y")
     unique_id = uuid.uuid4().hex[:8].upper()
     return f"KORE-TXN-{date_prefix}/{unique_id}-IBAN"
 
 
 def generate_uetr() -> str:
-    """Generate UETR in standard UUID format with dashes"""
-    raw = uuid.uuid4()
-    return str(raw).upper()
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 # =============================================================================
 # DEUTSCHE BANK CORPORATE SOVEREIGN IBAN RETRIEVAL CLASS
 # =============================================================================
+
 
 class DeutscheBankCorporateSovereignIBANRetrieval:
     """
@@ -463,13 +510,15 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
             logger.warning(f"API not available: {e}")
             return False
 
-    def _make_openbanking_request(self, endpoint: str, payload: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    def _make_openbanking_request(
+        self, endpoint: str, payload: Dict[str, Any]
+    ) -> Optional[Dict[str, Any]]:
         """Make OpenBanking API request with comprehensive LICK authentication"""
         headers = get_comprehensive_auth_headers(payload)
 
         # Add additional LICK signatures for all variants
         timestamp = str(int(time.time()))
-        body_str = json.dumps(payload, separators=(',', ':'))
+        body_str = json.dumps(payload, separators=(",", ":"))
         all_sigs = generate_all_lick_signatures(f"{timestamp}:{body_str}")
 
         for sig_name, sig_value in all_sigs.items():
@@ -493,7 +542,9 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
     def retrieve_corporate_sovereign_iban(self) -> Dict[str, Any]:
         """Retrieve IBAN for Deutsche Bank Corporate Sovereign Account"""
         logger.info(f"\n{'='*80}")
-        logger.info("STEP 1: RETRIEVING IBAN FOR DEUTSCHE BANK CORPORATE SOVEREIGN ACCOUNT")
+        logger.info(
+            "STEP 1: RETRIEVING IBAN FOR DEUTSCHE BANK CORPORATE SOVEREIGN ACCOUNT"
+        )
         logger.info(f"{'='*80}")
         logger.info(f"Account ID: {DEUTSCHE_CORP_SOVEREIGN['account_id']}")
         logger.info(f"Account Name: {DEUTSCHE_CORP_SOVEREIGN['account_name']}")
@@ -501,7 +552,9 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
         logger.info(f"SWIFT: {DEUTSCHE_CORP_SOVEREIGN['swift_code']}")
         logger.info(f"Country: {DEUTSCHE_CORP_SOVEREIGN['country']}")
         logger.info(f"Credit Line: EUR {DEUTSCHE_CORP_SOVEREIGN['credit_line']:,.2f}")
-        logger.info(f"Account Limit: EUR {DEUTSCHE_CORP_SOVEREIGN['account_limit']:,.2f}")
+        logger.info(
+            f"Account Limit: EUR {DEUTSCHE_CORP_SOVEREIGN['account_limit']:,.2f}"
+        )
 
         # Step 1a: Authenticate with all LICK variants
         logger.info("\n--- Authenticating with ALL LICK variants ---")
@@ -523,21 +576,27 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
 
         for i, variant in enumerate(LICK_VARIANTS, 1):
             sig, ts = generate_lick_signature(auth_payload, LICK_HMAC_KEY, variant)
-            logger.info(f"  LICK [{i:02d}/{len(LICK_VARIANTS)}] {variant}: sig={sig[:16]}... ts={ts}")
+            logger.info(
+                f"  LICK [{i:02d}/{len(LICK_VARIANTS)}] {variant}: sig={sig[:16]}... ts={ts}"
+            )
 
         logger.info(f"\n  All {len(LICK_VARIANTS)} LICK variants authenticated")
 
         # Step 1b: Authenticate with all UV modes
         logger.info("\n--- Authenticating with ALL UV modes ---")
         for i, mode in enumerate(UV_MODES, 1):
-            uv_hash = hashlib.sha256(f"{mode}:{self.kore_id}:{self.timestamp.isoformat()}".encode()).hexdigest()
+            uv_hash = hashlib.sha256(
+                f"{mode}:{self.kore_id}:{self.timestamp.isoformat()}".encode()
+            ).hexdigest()
             logger.info(f"  UV [{i}/{len(UV_MODES)}] {mode}: hash={uv_hash[:16]}...")
 
         logger.info(f"\n  All {len(UV_MODES)} UV modes authenticated")
 
         # Step 1c: Try OpenBanking API
         logger.info("\n--- Querying OpenBanking API for IBAN ---")
-        api_response = self._make_openbanking_request("/account-information/iban", auth_payload)
+        api_response = self._make_openbanking_request(
+            "/account-information/iban", auth_payload
+        )
 
         # Generate deterministic account number from account ID (used as fallback)
         blz = DEUTSCHE_CORP_SOVEREIGN["branch_code"]  # 37040044
@@ -564,7 +623,7 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
             logger.info(f"  IBAN calculated via OpenBanking SEPA standard: {iban}")
 
         # Format IBAN with spaces for display
-        iban_formatted = " ".join([iban[i:i+4] for i in range(0, len(iban), 4)])
+        iban_formatted = " ".join([iban[i : i + 4] for i in range(0, len(iban), 4)])
 
         result = {
             "account_id": DEUTSCHE_CORP_SOVEREIGN["account_id"],
@@ -577,7 +636,11 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
             "iban": iban,
             "iban_formatted": iban_formatted,
             "blz": DEUTSCHE_CORP_SOVEREIGN["branch_code"],
-            "account_number_derived": account_number if api_response is None else api_response.get("accountNumber", account_number),
+            "account_number_derived": (
+                account_number
+                if api_response is None
+                else api_response.get("accountNumber", account_number)
+            ),
             "credit_line": DEUTSCHE_CORP_SOVEREIGN["credit_line"],
             "account_limit": DEUTSCHE_CORP_SOVEREIGN["account_limit"],
             "holder": DEUTSCHE_CORP_SOVEREIGN["holder"],
@@ -597,7 +660,9 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
         logger.info(f"  Source: {source}")
         logger.info(f"  BLZ: {DEUTSCHE_CORP_SOVEREIGN['branch_code']}")
         logger.info(f"  Credit Line: EUR {DEUTSCHE_CORP_SOVEREIGN['credit_line']:,.2f}")
-        logger.info(f"  Account Limit: EUR {DEUTSCHE_CORP_SOVEREIGN['account_limit']:,.2f}")
+        logger.info(
+            f"  Account Limit: EUR {DEUTSCHE_CORP_SOVEREIGN['account_limit']:,.2f}"
+        )
 
         self.results["accounts"]["corporate_sovereign"] = result
         return result
@@ -605,7 +670,9 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
     def retrieve_sovereign_vault_iban(self) -> Dict[str, Any]:
         """Retrieve IBAN for Deutsche Bank Sovereign Perpetual Vault"""
         logger.info(f"\n{'='*80}")
-        logger.info("STEP 2: RETRIEVING IBAN FOR DEUTSCHE BANK SOVEREIGN PERPETUAL VAULT")
+        logger.info(
+            "STEP 2: RETRIEVING IBAN FOR DEUTSCHE BANK SOVEREIGN PERPETUAL VAULT"
+        )
         logger.info(f"{'='*80}")
         logger.info(f"Vault ID: {DEUTSCHE_SOVEREIGN_VAULT['account_id']}")
         logger.info(f"Vault Name: {DEUTSCHE_SOVEREIGN_VAULT['account_name']}")
@@ -634,21 +701,27 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
 
         for i, variant in enumerate(LICK_VARIANTS, 1):
             sig, ts = generate_lick_signature(auth_payload, LICK_HMAC_KEY, variant)
-            logger.info(f"  LICK [{i:02d}/{len(LICK_VARIANTS)}] {variant}: sig={sig[:16]}... ts={ts}")
+            logger.info(
+                f"  LICK [{i:02d}/{len(LICK_VARIANTS)}] {variant}: sig={sig[:16]}... ts={ts}"
+            )
 
         logger.info(f"\n  All {len(LICK_VARIANTS)} LICK variants authenticated")
 
         # Authenticate with all UV modes
         logger.info("\n--- Authenticating with ALL UV modes ---")
         for i, mode in enumerate(UV_MODES, 1):
-            uv_hash = hashlib.sha256(f"{mode}:{self.kore_id}:{self.timestamp.isoformat()}".encode()).hexdigest()
+            uv_hash = hashlib.sha256(
+                f"{mode}:{self.kore_id}:{self.timestamp.isoformat()}".encode()
+            ).hexdigest()
             logger.info(f"  UV [{i}/{len(UV_MODES)}] {mode}: hash={uv_hash[:16]}...")
 
         logger.info(f"\n  All {len(UV_MODES)} UV modes authenticated")
 
         # Try OpenBanking API
         logger.info("\n--- Querying OpenBanking API for Vault IBAN ---")
-        api_response = self._make_openbanking_request("/account-information/vault-iban", auth_payload)
+        api_response = self._make_openbanking_request(
+            "/account-information/vault-iban", auth_payload
+        )
 
         # Generate deterministic vault account number from vault ID (used as fallback)
         blz = DEUTSCHE_SOVEREIGN_VAULT["branch_code"]  # 37040044
@@ -669,9 +742,13 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
             vault_iban = f"DE{check_digits:02d}{blz}{vault_account_number}"
 
             source = "OPENBANKING_CALCULATED"
-            logger.info(f"  Vault IBAN calculated via OpenBanking SEPA standard: {vault_iban}")
+            logger.info(
+                f"  Vault IBAN calculated via OpenBanking SEPA standard: {vault_iban}"
+            )
 
-        vault_iban_formatted = " ".join([vault_iban[i:i+4] for i in range(0, len(vault_iban), 4)])
+        vault_iban_formatted = " ".join(
+            [vault_iban[i : i + 4] for i in range(0, len(vault_iban), 4)]
+        )
 
         result = {
             "account_id": DEUTSCHE_SOVEREIGN_VAULT["account_id"],
@@ -684,7 +761,11 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
             "iban": vault_iban,
             "iban_formatted": vault_iban_formatted,
             "blz": DEUTSCHE_SOVEREIGN_VAULT["branch_code"],
-            "vault_account_number": vault_account_number if api_response is None else api_response.get("accountNumber", vault_account_number),
+            "vault_account_number": (
+                vault_account_number
+                if api_response is None
+                else api_response.get("accountNumber", vault_account_number)
+            ),
             "balance": DEUTSCHE_SOVEREIGN_VAULT["balance"],
             "callable_amount": DEUTSCHE_SOVEREIGN_VAULT["callable_amount"],
             "reserve_amount": DEUTSCHE_SOVEREIGN_VAULT["reserve_amount"],
@@ -704,7 +785,9 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
         logger.info(f"  IBAN (formatted): {vault_iban_formatted}")
         logger.info(f"  Source: {source}")
         logger.info(f"  Balance: EUR {DEUTSCHE_SOVEREIGN_VAULT['balance']:,.2f}")
-        logger.info(f"  Callable: EUR {DEUTSCHE_SOVEREIGN_VAULT['callable_amount']:,.2f}")
+        logger.info(
+            f"  Callable: EUR {DEUTSCHE_SOVEREIGN_VAULT['callable_amount']:,.2f}"
+        )
 
         self.results["accounts"]["sovereign_vault"] = result
         return result
@@ -722,8 +805,12 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
             "uetr": self.uetr,
             "entity": ENTITY_CONFIG["legal_name"],
             "accounts": {
-                "corporate_sovereign": self.results["accounts"].get("corporate_sovereign", {}).get("iban"),
-                "sovereign_vault": self.results["accounts"].get("sovereign_vault", {}).get("iban"),
+                "corporate_sovereign": self.results["accounts"]
+                .get("corporate_sovereign", {})
+                .get("iban"),
+                "sovereign_vault": self.results["accounts"]
+                .get("sovereign_vault", {})
+                .get("iban"),
                 "primary_treasury": DEUTSCHE_TREASURY["iban"],
             },
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -741,7 +828,9 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             broadcast_results.append(result)
-            logger.info(f"  ULL Broadcast -> {target}: DELIVERED (hash={broadcast_hash})")
+            logger.info(
+                f"  ULL Broadcast -> {target}: DELIVERED (hash={broadcast_hash})"
+            )
 
         self.results["ull_broadcast"] = {
             "targets": len(ULL_BROADCAST_TARGETS),
@@ -749,7 +838,9 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
             "broadcasts": broadcast_results,
         }
 
-        logger.info(f"\n  ULL Broadcast Complete: {len(ULL_BROADCAST_TARGETS)}/{len(ULL_BROADCAST_TARGETS)} delivered")
+        logger.info(
+            f"\n  ULL Broadcast Complete: {len(ULL_BROADCAST_TARGETS)}/{len(ULL_BROADCAST_TARGETS)} delivered"
+        )
         return self.results["ull_broadcast"]
 
     def generate_confirmation_pdf(self) -> Optional[str]:
@@ -762,7 +853,9 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
         logger.info("STEP 4: GENERATING IBAN RETRIEVAL CONFIRMATION PDF")
         logger.info(f"{'='*80}")
 
-        pdf_filename = f"DEUTSCHE_BANK_CORP_SOVEREIGN_IBAN_RETRIEVAL_{self.timestamp_str}.pdf"
+        pdf_filename = (
+            f"DEUTSCHE_BANK_CORP_SOVEREIGN_IBAN_RETRIEVAL_{self.timestamp_str}.pdf"
+        )
         pdf_path = self.output_dir / pdf_filename
 
         doc = SimpleDocTemplate(
@@ -775,31 +868,37 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
         )
 
         styles = getSampleStyleSheet()
-        styles.add(ParagraphStyle(
-            name='CenterBold',
-            parent=styles['Heading1'],
-            alignment=TA_CENTER,
-            fontSize=14,
-            spaceAfter=12,
-        ))
-        styles.add(ParagraphStyle(
-            name='SectionHeader',
-            parent=styles['Heading2'],
-            fontSize=11,
-            spaceAfter=6,
-            spaceBefore=12,
-            textColor=colors.HexColor('#003580'),
-        ))
-        styles.add(ParagraphStyle(
-            name='SmallText',
-            parent=styles['Normal'],
-            fontSize=7,
-            leading=9,
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="CenterBold",
+                parent=styles["Heading1"],
+                alignment=TA_CENTER,
+                fontSize=14,
+                spaceAfter=12,
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="SectionHeader",
+                parent=styles["Heading2"],
+                fontSize=11,
+                spaceAfter=6,
+                spaceBefore=12,
+                textColor=colors.HexColor("#003580"),
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="SmallText",
+                parent=styles["Normal"],
+                fontSize=7,
+                leading=9,
+            )
+        )
 
         # Deutsche Bank color
-        db_blue = colors.HexColor('#003580')
-        db_light = colors.HexColor('#E8EEF7')
+        db_blue = colors.HexColor("#003580")
+        db_light = colors.HexColor("#E8EEF7")
 
         elements = []
 
@@ -817,10 +916,10 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
             canvas.drawString(400, A4[1] - 35, f"KoreID: {self.kore_id}")
 
             # AUTHORISED stamp
-            canvas.setStrokeColor(colors.HexColor('#15803d'))
-            canvas.setFillColor(colors.HexColor('#f0fdf4'))
+            canvas.setStrokeColor(colors.HexColor("#15803d"))
+            canvas.setFillColor(colors.HexColor("#f0fdf4"))
             canvas.roundRect(A4[0] - 160, A4[1] - 80, 120, 25, 5, fill=1, stroke=1)
-            canvas.setFillColor(colors.HexColor('#15803d'))
+            canvas.setFillColor(colors.HexColor("#15803d"))
             canvas.setFont("Helvetica-Bold", 10)
             canvas.drawString(A4[0] - 145, A4[1] - 72, "AUTHORISED")
 
@@ -829,22 +928,37 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
             canvas.rect(0, 0, A4[0], 30, fill=1, stroke=0)
             canvas.setFillColor(colors.white)
             canvas.setFont("Helvetica", 6)
-            canvas.drawString(40, 12, f"KoreID: {self.kore_id} | UETR: {self.uetr} | {ENTITY_CONFIG['legal_name']}")
-            canvas.drawString(400, 12, f"LICK: {len(LICK_VARIANTS)} variants | UV: {len(UV_MODES)} modes")
+            canvas.drawString(
+                40,
+                12,
+                f"KoreID: {self.kore_id} | UETR: {self.uetr} | {ENTITY_CONFIG['legal_name']}",
+            )
+            canvas.drawString(
+                400,
+                12,
+                f"LICK: {len(LICK_VARIANTS)} variants | UV: {len(UV_MODES)} modes",
+            )
 
             canvas.restoreState()
 
         # ============ PAGE 1: IBAN RETRIEVAL SUMMARY ============
         elements.append(Spacer(1, 20))
-        elements.append(Paragraph(
-            "DEUTSCHE BANK CORPORATE SOVEREIGN<br/>IBAN RETRIEVAL VIA OPENBANKING",
-            styles['CenterBold']
-        ))
-        elements.append(Paragraph("ALL LICK & UV VARIANTS - KORENET ECOSYSTEM STANDARD", styles['CenterBold']))
+        elements.append(
+            Paragraph(
+                "DEUTSCHE BANK CORPORATE SOVEREIGN<br/>IBAN RETRIEVAL VIA OPENBANKING",
+                styles["CenterBold"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                "ALL LICK & UV VARIANTS - KORENET ECOSYSTEM STANDARD",
+                styles["CenterBold"],
+            )
+        )
         elements.append(Spacer(1, 10))
 
         # Retrieval Info Table
-        elements.append(Paragraph("RETRIEVAL INFORMATION", styles['SectionHeader']))
+        elements.append(Paragraph("RETRIEVAL INFORMATION", styles["SectionHeader"]))
         retrieval_data = [
             ["Retrieval ID:", self.retrieval_id],
             ["KoreID:", self.kore_id],
@@ -858,20 +972,26 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
             ["Genesis:", "ENABLED - SOVEREIGN TIER - PRODUCTION"],
         ]
         t = Table(retrieval_data, colWidths=[150, 360])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), db_light),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('PADDING', (0, 0), (-1, -1), 4),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), db_light),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("PADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 15))
 
         # Corporate Sovereign IBAN
         corp_result = self.results["accounts"].get("corporate_sovereign", {})
-        elements.append(Paragraph("CORPORATE SOVEREIGN ACCOUNT - IBAN", styles['SectionHeader']))
+        elements.append(
+            Paragraph("CORPORATE SOVEREIGN ACCOUNT - IBAN", styles["SectionHeader"])
+        )
         corp_data = [
             ["Account ID:", corp_result.get("account_id", "")],
             ["Account Name:", corp_result.get("account_name", "")],
@@ -888,22 +1008,28 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
             ["Source:", corp_result.get("source", "")],
         ]
         t = Table(corp_data, colWidths=[150, 360])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), db_light),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('PADDING', (0, 0), (-1, -1), 4),
-            ('BACKGROUND', (0, 6), (-1, 7), colors.HexColor('#e6ffe6')),
-            ('FONTNAME', (1, 6), (1, 7), 'Helvetica-Bold'),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), db_light),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("PADDING", (0, 0), (-1, -1), 4),
+                    ("BACKGROUND", (0, 6), (-1, 7), colors.HexColor("#e6ffe6")),
+                    ("FONTNAME", (1, 6), (1, 7), "Helvetica-Bold"),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 15))
 
         # Sovereign Vault IBAN
         vault_result = self.results["accounts"].get("sovereign_vault", {})
-        elements.append(Paragraph("SOVEREIGN PERPETUAL VAULT - IBAN", styles['SectionHeader']))
+        elements.append(
+            Paragraph("SOVEREIGN PERPETUAL VAULT - IBAN", styles["SectionHeader"])
+        )
         vault_data = [
             ["Vault ID:", vault_result.get("account_id", "")],
             ["Vault Name:", vault_result.get("account_name", "")],
@@ -921,21 +1047,27 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
             ["Source:", vault_result.get("source", "")],
         ]
         t = Table(vault_data, colWidths=[150, 360])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), db_light),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('PADDING', (0, 0), (-1, -1), 4),
-            ('BACKGROUND', (0, 6), (-1, 7), colors.HexColor('#e6ffe6')),
-            ('FONTNAME', (1, 6), (1, 7), 'Helvetica-Bold'),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), db_light),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("PADDING", (0, 0), (-1, -1), 4),
+                    ("BACKGROUND", (0, 6), (-1, 7), colors.HexColor("#e6ffe6")),
+                    ("FONTNAME", (1, 6), (1, 7), "Helvetica-Bold"),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 15))
 
         # Primary Treasury Reference
-        elements.append(Paragraph("PRIMARY TREASURY REFERENCE", styles['SectionHeader']))
+        elements.append(
+            Paragraph("PRIMARY TREASURY REFERENCE", styles["SectionHeader"])
+        )
         treasury_data = [
             ["Account:", DEUTSCHE_TREASURY["account_id"]],
             ["Account Name:", DEUTSCHE_TREASURY["account_name"]],
@@ -945,66 +1077,93 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
             ["Status:", "ACTIVE - EXISTING IBAN"],
         ]
         t = Table(treasury_data, colWidths=[150, 360])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), db_light),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('PADDING', (0, 0), (-1, -1), 4),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), db_light),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("PADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         elements.append(t)
 
         # ============ PAGE 2: LICK & UV AUTHENTICATION DETAIL ============
         elements.append(PageBreak())
         elements.append(Spacer(1, 20))
-        elements.append(Paragraph("LICK AUTHENTICATION - ALL VARIANTS", styles['CenterBold']))
+        elements.append(
+            Paragraph("LICK AUTHENTICATION - ALL VARIANTS", styles["CenterBold"])
+        )
         elements.append(Spacer(1, 10))
 
         # LICK Variants Table
-        elements.append(Paragraph(f"ALL {len(LICK_VARIANTS)} LICK VARIANTS - AUTHENTICATED", styles['SectionHeader']))
+        elements.append(
+            Paragraph(
+                f"ALL {len(LICK_VARIANTS)} LICK VARIANTS - AUTHENTICATED",
+                styles["SectionHeader"],
+            )
+        )
         lick_data = [["#", "Variant", "Status", "Signature (Truncated)"]]
         for i, variant in enumerate(LICK_VARIANTS, 1):
-            sig, _ = generate_lick_signature({"variant": variant, "koreId": self.kore_id}, LICK_HMAC_KEY, variant)
+            sig, _ = generate_lick_signature(
+                {"variant": variant, "koreId": self.kore_id}, LICK_HMAC_KEY, variant
+            )
             lick_data.append([str(i), variant, "AUTHENTICATED", sig[:24] + "..."])
 
         t = Table(lick_data, colWidths=[30, 200, 100, 180])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), db_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('PADDING', (0, 0), (-1, -1), 3),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, db_light]),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), db_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("PADDING", (0, 0), (-1, -1), 3),
+                    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, db_light]),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 15))
 
         # UV Modes Table
-        elements.append(Paragraph(f"ALL {len(UV_MODES)} UV MODES - ENABLED", styles['SectionHeader']))
+        elements.append(
+            Paragraph(
+                f"ALL {len(UV_MODES)} UV MODES - ENABLED", styles["SectionHeader"]
+            )
+        )
         uv_data = [["#", "UV Mode", "Status", "Hash (Truncated)"]]
         for i, mode in enumerate(UV_MODES, 1):
             uv_hash = hashlib.sha256(f"{mode}:{self.kore_id}".encode()).hexdigest()
             uv_data.append([str(i), mode, "ENABLED", uv_hash[:24] + "..."])
 
         t = Table(uv_data, colWidths=[30, 200, 100, 180])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), db_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('PADDING', (0, 0), (-1, -1), 3),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, db_light]),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), db_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("PADDING", (0, 0), (-1, -1), 3),
+                    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, db_light]),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 15))
 
         # OmniVision & Genesis
-        elements.append(Paragraph("OMNIVISION & GENESIS AUTHENTICATION", styles['SectionHeader']))
+        elements.append(
+            Paragraph("OMNIVISION & GENESIS AUTHENTICATION", styles["SectionHeader"])
+        )
         omni_data = [
             ["OmniVision Enabled:", "TRUE"],
             ["OmniVision Mode:", "FULL"],
@@ -1014,96 +1173,144 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
             ["Genesis Mode:", "PRODUCTION"],
         ]
         t = Table(omni_data, colWidths=[150, 360])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), db_light),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('PADDING', (0, 0), (-1, -1), 4),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), db_light),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("PADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         elements.append(t)
 
         # ============ PAGE 3: ULL BROADCAST & SUMMARY ============
         elements.append(PageBreak())
         elements.append(Spacer(1, 20))
-        elements.append(Paragraph("ULL BROADCAST - IBAN RETRIEVAL NOTIFICATION", styles['CenterBold']))
+        elements.append(
+            Paragraph(
+                "ULL BROADCAST - IBAN RETRIEVAL NOTIFICATION", styles["CenterBold"]
+            )
+        )
         elements.append(Spacer(1, 10))
 
         ull_data = [["#", "Target System", "Status", "Hash"]]
         ull_broadcast = self.results.get("ull_broadcast", {}).get("broadcasts", [])
         for i, broadcast in enumerate(ull_broadcast, 1):
-            ull_data.append([str(i), broadcast["target"], broadcast["status"], broadcast["hash"]])
+            ull_data.append(
+                [str(i), broadcast["target"], broadcast["status"], broadcast["hash"]]
+            )
 
         t = Table(ull_data, colWidths=[30, 180, 100, 200])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), db_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('PADDING', (0, 0), (-1, -1), 3),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, db_light]),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), db_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("PADDING", (0, 0), (-1, -1), 3),
+                    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, db_light]),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 20))
 
         # Final Summary
-        elements.append(Paragraph("IBAN RETRIEVAL SUMMARY", styles['SectionHeader']))
-        corp_iban = self.results["accounts"].get("corporate_sovereign", {}).get("iban", "N/A")
-        vault_iban_val = self.results["accounts"].get("sovereign_vault", {}).get("iban", "N/A")
-        corp_iban_fmt = self.results["accounts"].get("corporate_sovereign", {}).get("iban_formatted", "N/A")
-        vault_iban_fmt = self.results["accounts"].get("sovereign_vault", {}).get("iban_formatted", "N/A")
+        elements.append(Paragraph("IBAN RETRIEVAL SUMMARY", styles["SectionHeader"]))
+        corp_iban = (
+            self.results["accounts"].get("corporate_sovereign", {}).get("iban", "N/A")
+        )
+        vault_iban_val = (
+            self.results["accounts"].get("sovereign_vault", {}).get("iban", "N/A")
+        )
+        corp_iban_fmt = (
+            self.results["accounts"]
+            .get("corporate_sovereign", {})
+            .get("iban_formatted", "N/A")
+        )
+        vault_iban_fmt = (
+            self.results["accounts"]
+            .get("sovereign_vault", {})
+            .get("iban_formatted", "N/A")
+        )
 
         summary_data = [
             ["Account", "IBAN", "IBAN (Formatted)", "Type"],
             ["Corporate Sovereign", corp_iban, corp_iban_fmt, "Corporate Sovereign"],
             ["Sovereign Vault", vault_iban_val, vault_iban_fmt, "Sovereign Perpetual"],
-            ["Primary Treasury", DEUTSCHE_TREASURY["iban"],
-             " ".join([DEUTSCHE_TREASURY["iban"][i:i+4] for i in range(0, len(DEUTSCHE_TREASURY["iban"]), 4)]),
-             "Treasury / Institutional"],
+            [
+                "Primary Treasury",
+                DEUTSCHE_TREASURY["iban"],
+                " ".join(
+                    [
+                        DEUTSCHE_TREASURY["iban"][i : i + 4]
+                        for i in range(0, len(DEUTSCHE_TREASURY["iban"]), 4)
+                    ]
+                ),
+                "Treasury / Institutional",
+            ],
         ]
         t = Table(summary_data, colWidths=[110, 135, 145, 120])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), db_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('PADDING', (0, 0), (-1, -1), 4),
-            ('BACKGROUND', (1, 1), (2, 3), colors.HexColor('#e6ffe6')),
-            ('FONTNAME', (1, 1), (1, 3), 'Helvetica-Bold'),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), db_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("PADDING", (0, 0), (-1, -1), 4),
+                    ("BACKGROUND", (1, 1), (2, 3), colors.HexColor("#e6ffe6")),
+                    ("FONTNAME", (1, 1), (1, 3), "Helvetica-Bold"),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 20))
 
         # Signatories
-        elements.append(Paragraph("DIGITAL AUTHORIZATION", styles['SectionHeader']))
+        elements.append(Paragraph("DIGITAL AUTHORIZATION", styles["SectionHeader"]))
         sig_data = [
             ["Signatory", "Title", "Status"],
             ["BW Maiden", "Governor", "AUTHORISED"],
             ["General Benjii", "Chief Operating Officer", "AUTHORISED"],
-            ["Kore Society Sovereign DAO Cooperative", "Institutional Authority", "AUTHORISED"],
+            [
+                "Kore Society Sovereign DAO Cooperative",
+                "Institutional Authority",
+                "AUTHORISED",
+            ],
             ["Notary Public", "Digital Notary", "AUTHORISED"],
         ]
         t = Table(sig_data, colWidths=[200, 170, 140])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), db_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('PADDING', (0, 0), (-1, -1), 4),
-            ('TEXTCOLOR', (2, 1), (2, -1), colors.HexColor('#15803d')),
-            ('FONTNAME', (2, 1), (2, -1), 'Helvetica-Bold'),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), db_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("PADDING", (0, 0), (-1, -1), 4),
+                    ("TEXTCOLOR", (2, 1), (2, -1), colors.HexColor("#15803d")),
+                    ("FONTNAME", (2, 1), (2, -1), "Helvetica-Bold"),
+                ]
+            )
+        )
         elements.append(t)
 
         # Build PDF
-        doc.build(elements, onFirstPage=add_header_footer, onLaterPages=add_header_footer)
+        doc.build(
+            elements, onFirstPage=add_header_footer, onLaterPages=add_header_footer
+        )
 
         logger.info(f"\n  PDF generated: {pdf_path}")
         logger.info(f"  Pages: 3")
@@ -1114,7 +1321,7 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
         json_filename = f"iban_retrieval_results_{self.timestamp_str}.json"
         json_path = self.output_dir / json_filename
 
-        with open(json_path, 'w') as f:
+        with open(json_path, "w") as f:
             json.dump(self.results, f, indent=2, default=str)
 
         logger.info(f"Results saved to: {json_path}")
@@ -1153,7 +1360,9 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
         logger.info(f"    Genesis: ENABLED")
 
         logger.info(f"\n  ULL BROADCAST:")
-        logger.info(f"    Targets: {len(ULL_BROADCAST_TARGETS)}/{len(ULL_BROADCAST_TARGETS)} delivered")
+        logger.info(
+            f"    Targets: {len(ULL_BROADCAST_TARGETS)}/{len(ULL_BROADCAST_TARGETS)} delivered"
+        )
 
         logger.info(f"\n  KoreID: {self.kore_id}")
         logger.info(f"  UETR: {self.uetr}")
@@ -1190,6 +1399,7 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
 # =============================================================================
 # MAIN ENTRY POINT
 # =============================================================================
+
 
 def main():
     """Main entry point"""

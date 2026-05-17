@@ -63,7 +63,7 @@ public sealed class PnrEmergencyPayrollCrmClient : IPnrEmergencyPayrollCrmClient
             executionRails = "ZA=EFT;International=SWIFT MX pacs.008",
             approvers = _configuration.GetSection("PnrEmergencyPayroll:Authorisers").Get<string[]>()
                 ?? new[] { "guy@korenet.cloud", "millicent@korenet.cloud" },
-            ceoNotified = "Bryan Maiden",
+            ceoNotified = _configuration["PnrEmergencyPayroll:CeoNotified"],
             status = release.Phase.ToString()
         };
 

@@ -5,8 +5,8 @@ metadata:
   labels:
     {{- include "korenet.labels" . | nindent 4 }}
     app.kubernetes.io/component: payment-processor
-    korenet.io/version: "77.7.7"
-    korenet.io/module-tag: "77.7.7"
+    korenet.cloud/version: "7.7.7"
+    korenet.cloud/module-tag: "7.7.7"
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.paymentProcessor.replicaCount }}
@@ -20,14 +20,14 @@ spec:
       {{- with .Values.podAnnotations }}
       annotations:
         {{- toYaml . | nindent 8 }}
-        korenet.io/version: "77.7.7"
-        korenet.io/escrow-mode: {{ .Values.escrow.mode | quote }}
+        korenet.cloud/version: "7.7.7"
+        korenet.cloud/escrow-mode: {{ .Values.escrow.mode | quote }}
       {{- end }}
       labels:
         {{- include "korenet.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: payment-processor
-        korenet.io/version: "77.7.7"
-        korenet.io/module-tag: "77.7.7"
+        korenet.cloud/version: "7.7.7"
+        korenet.cloud/module-tag: "7.7.7"
     spec:
       {{- with .Values.global.imagePullSecrets }}
       imagePullSecrets:
@@ -51,11 +51,11 @@ spec:
               protocol: TCP
           env:
             - name: KORENET_VERSION
-              value: "77.7.7"
+              value: "7.7.7"
             - name: MODULE_TAG
-              value: "77.7.7"
+              value: "7.7.7"
             - name: CHART_VERSION
-              value: "77.7.7"
+              value: "7.7.7"
             - name: PROCESSING_MODE
               value: {{ .Values.paymentProcessor.config.processingMode | quote }}
             - name: ENABLE_ESCROW

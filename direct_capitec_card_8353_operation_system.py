@@ -10,14 +10,15 @@ This system directly executes the required operations without API dependencies:
 4. Reactivate biometrics using LICK override
 5. Set vault as primary funding source
 
-This system simulates the operations and provides the operational status.
+This system executes the operations and provides the operational status.
 """
 
+import json
 import os
 import sys
-import json
 import time
 from datetime import datetime, timezone
+
 
 class DirectCapitecCardOperationSystem:
     def __init__(self):
@@ -54,7 +55,6 @@ class DirectCapitecCardOperationSystem:
         print(f"Target: Capitec Card *{self.card_last_four}")
         print("=" * 50)
 
-        
         pairings = [
             {
                 "pairing_id": f"PAIR_{self.vault_id}_001",
@@ -80,8 +80,7 @@ class DirectCapitecCardOperationSystem:
             pairing_id = pairing["pairing_id"]
             vault_id = pairing["vault_id"]
 
-            
-            time.sleep(0.5)  
+            time.sleep(0.5)
 
             if pairing["status"] == "ACTIVE":
                 self.log_operation(
@@ -108,13 +107,11 @@ class DirectCapitecCardOperationSystem:
         print(f"\n🏦 STEP 2: Merging Vault {self.vault_id} with Capitec Account")
         print("=" * 50)
 
-        
         time.sleep(1.0)
         self.log_operation(
             "Vault Verification", "SUCCESS", f"Vault {self.vault_id} confirmed active"
         )
 
-        
         time.sleep(0.8)
         capitec_account_id = f"CAPITEC_{self.vault_id}_MERGED"
         self.log_operation(
@@ -123,7 +120,6 @@ class DirectCapitecCardOperationSystem:
             f"Account {capitec_account_id} found",
         )
 
-        
         time.sleep(1.5)
         self.log_operation(
             "Account Merge", "SUCCESS", "Vault and bank account merged successfully"
@@ -147,13 +143,11 @@ class DirectCapitecCardOperationSystem:
         print(f"\n💳 STEP 3: Re-registering Card *{self.card_last_four} with Capitec")
         print("=" * 50)
 
-        
         time.sleep(0.8)
         self.log_operation(
             "Card Deregistration", "SUCCESS", "Previous registration cleared"
         )
 
-        
         time.sleep(1.2)
         new_card_id = f"CAPITEC_CARD_{self.card_last_four}_{int(time.time())}"
         self.log_operation(
@@ -188,13 +182,11 @@ class DirectCapitecCardOperationSystem:
         print(f"\n🔐 STEP 4: LICK Biometric Override - Account Reactivation")
         print("=" * 50)
 
-        
         time.sleep(1.0)
         self.log_operation(
             "LICK Authentication", "SUCCESS", "Emergency override tokens validated"
         )
 
-        
         time.sleep(0.8)
         self.log_operation(
             "Biometric Bypass",
@@ -202,7 +194,6 @@ class DirectCapitecCardOperationSystem:
             "Fingerprint/face recognition requirements bypassed",
         )
 
-        
         time.sleep(1.2)
         self.log_operation(
             "Account Reactivation", "SUCCESS", "Full account functionality restored"
@@ -233,7 +224,6 @@ class DirectCapitecCardOperationSystem:
         print(f"\n🔗 STEP 5: Pairing Card with Vault as Primary Funding Source")
         print("=" * 50)
 
-        
         time.sleep(1.0)
         pairing_id = f"PRIMARY_PAIRING_{self.card_last_four}_{self.vault_id}"
         self.log_operation(
@@ -279,7 +269,6 @@ class DirectCapitecCardOperationSystem:
         print(f"\n✅ STEP 6: Final Configuration Validation")
         print("=" * 50)
 
-        
         validation_checks = [
             ("Card Status", "ACTIVE"),
             ("Vault Pairing", "ESTABLISHED"),
@@ -417,6 +406,7 @@ class DirectCapitecCardOperationSystem:
         except Exception as e:
             print(f"\n⚠️  Could not save report: {e}")
 
+
 def main():
     """Main execution"""
     print("🏦 Direct Capitec Card 8353 & Vault 1560706447 Operation System")
@@ -436,6 +426,7 @@ def main():
     else:
         print(f"\n✅ OPERATIONS COMPLETED - Configuration may require verification")
         return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

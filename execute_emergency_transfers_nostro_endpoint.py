@@ -5,11 +5,12 @@ Using nostro-transfer endpoint as alternative to crypto-transfer per user notes
 150,000 EUR to Luke + 150,000 USD to Lara
 """
 
-import requests
 import json
-import uuid
 import os
+import uuid
 from datetime import datetime, timezone
+
+import requests
 
 
 def execute_emergency_transfers_nostro_endpoint():
@@ -21,8 +22,8 @@ def execute_emergency_transfers_nostro_endpoint():
     print("=" * 70)
 
     jwt_bearer = os.getenv("JWT_BEARER", "")
-    jwt_secret = os.getenv("JWT_SECRET", "")
-    korenet_prod_token = os.getenv("KORENET_PROD_TOKEN", "")
+    jwt_secret = os.environ["JWT_SECRET"]
+    korenet_prod_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
     tokens = []
     if jwt_bearer:
@@ -163,7 +164,7 @@ def execute_emergency_transfers_nostro_endpoint():
 
                                 filename = f'{transfer["name"].lower().replace(" ", "_")}_nostro_success_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
                                 with open(filename, "w") as f:
-                                    json.dump(confirmation, f, indent=2)
+                                    json.dump(confirmation, f, indent=2, default=str)
 
                                 print(f"Confirmation saved: {filename}")
                                 success_count += 1

@@ -10,6 +10,7 @@ using Common.Fabric.Security;
 
 using Common.Fabric.Extensions;
 using Common.Fabric.Models;
+using Rails.Module.Services;
 
 namespace Common.Fabric.Services
 {
@@ -26,6 +27,7 @@ namespace Common.Fabric.Services
     public class GlobalPaymentEscrowOrchestrator : IGlobalPaymentEscrowOrchestrator
     {
         private readonly ILogger<GlobalPaymentEscrowOrchestrator> _logger;
+    private readonly IRailsService _railsService;
         private readonly IEscrowSmartContractService _escrowService;
         private readonly IUniversalSettlementService _settlementService;
         private readonly IRegulatoryComplianceEngine _complianceEngine;
@@ -40,9 +42,11 @@ namespace Common.Fabric.Services
             IRegulatoryComplianceEngine complianceEngine,
             IUniversalLickService lickService,
             IAuditTrail auditTrail,
-            IKoreIdService koreIdService)
+            IKoreIdService koreIdService,
+        IRailsService railsService)
         {
             _logger = logger;
+        _railsService = railsService;
             _escrowService = escrowService;
             _settlementService = settlementService;
             _complianceEngine = complianceEngine;

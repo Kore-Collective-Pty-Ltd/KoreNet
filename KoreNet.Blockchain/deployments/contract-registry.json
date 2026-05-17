@@ -1,0 +1,447 @@
+{
+  "version": "1.0.0",
+  "network": {
+    "name": "KoreChain",
+    "chainId": 7777,
+    "rpcEndpoint": "https://rpc.korenet.cloud",
+    "explorerUrl": "https://explorer.korenet.cloud",
+    "testnet": {
+      "chainId": 7778,
+      "rpcEndpoint": "https://testnet-rpc.korenet.cloud"
+    }
+  },
+  "tokens": {
+    "KUSD": {
+      "name": "KoreStable USD",
+      "symbol": "KUSD",
+      "type": "ERC-20",
+      "decimals": 18,
+      "initialSupply": "10000000",
+      "maxSupply": "10000000000",
+      "contract": "KoreStable",
+      "purpose": "Stablecoin pegged to USD with minting/burning and compliance features",
+      "deployScript": "deploy-all-korechain.js",
+      "registrationStatus": "REGISTERED",
+      "endpoints": {
+        "api": "https://stablecoin.korenet.cloud",
+        "exchange": "https://koreexchange.korenet.cloud"
+      },
+      "address": "0x6738D1199059e19890eAf40Ac5e6934c8C3bfb30",
+      "addressStatus": "Production"
+    },
+    "KGOLD": {
+      "name": "KoreGold Token",
+      "symbol": "KGOLD",
+      "type": "ERC-20",
+      "decimals": 18,
+      "contract": "GoldBackedToken",
+      "purpose": "LBMA-certified gold reserves tokenized with quantum-secure features",
+      "sourceFile": "src/core/smartContracts/GoldBackedToken.sol",
+      "registrationStatus": "REGISTERED",
+      "endpoints": {
+        "api": "https://tokenization.korenet.cloud",
+        "exchange": "https://koreexchange.korenet.cloud"
+      },
+      "address": "0x940613d2f1E2c62F251bE1A173564F8Defbc16Aa",
+      "addressStatus": "Production"
+    },
+    "KORE-MW": {
+      "name": "KoreNet Master Wallet",
+      "symbol": "KORE-MW",
+      "type": "ERC-721",
+      "contract": "MasterWallet",
+      "capacity": "5000000000",
+      "purpose": "Metadata NFT system with 5B token capacity per wallet, dual wallet = 10B total",
+      "deployScript": "deploy-all-korechain.js",
+      "registrationStatus": "REGISTERED",
+      "endpoints": {
+        "api": "https://vault.korenet.cloud"
+      },
+      "address": "0x41Ae9724C79103254EfBb76C940403d8228260f3",
+      "addressStatus": "Production"
+    },
+    "KBOL": {
+      "name": "KoreGateway Bill of Lading",
+      "symbol": "KBOL",
+      "type": "ERC-721",
+      "contract": "BillOfLading",
+      "purpose": "Tokenized shipping documents with IoT integration and SWIFT compatibility",
+      "sourceFile": "src/core/smartContracts/BillOfLading.sol",
+      "registrationStatus": "REGISTERED",
+      "endpoints": {
+        "api": "https://koregateway.korenet.cloud"
+      },
+      "address": "0xBDCDd5f5D02c84cc3A10F399e95F8B2E8B5261d7",
+      "addressStatus": "Production"
+    },
+    "PMIR": {
+      "name": "PaymentMirror Token",
+      "symbol": "PMIR",
+      "type": "ERC-20",
+      "decimals": 18,
+      "maxSupply": "10000000000",
+      "contract": "PaymentMirrorToken",
+      "controller": "KorePaymentMirror",
+      "purpose": "On-chain ERC-20 mirror of off-chain payment tranches. Per-UETR accounting (minted / burned / outstanding) tracks every pacs.008 settlement; totalSupply is invariant-bound to the sum of live outstanding across all UETRs. Mint / burn are gated on MIRROR_CONTROLLER_ROLE held by the KorePaymentMirror controller; pauseable + blacklist compliance on all transfers.",
+      "sourceFile": "KoreNet.Blockchain/contracts/tokens/PaymentMirrorToken.sol",
+      "deployScript": "scripts/deploy-ecosystem-tokens.js",
+      "registrationStatus": "REGISTERED",
+      "endpoints": {
+        "api": "https://api.korenet.cloud/api/paymentmirror"
+      },
+      "address": "0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6",
+      "addressStatus": "Hardhat reference"
+    }
+  },
+  "contracts": {
+    "KoreStable": {
+      "sourceDir": "KoreNet.Blockchain/contracts/KoreStable.sol",
+      "solidity": "0.8.20",
+      "registrationStatus": "REGISTERED",
+      "address": "0x6738D1199059e19890eAf40Ac5e6934c8C3bfb30",
+      "addressStatus": "Production"
+    },
+    "SplitForwarder": {
+      "sourceDir": "KoreNet.Blockchain/contracts/SplitForwarder.sol",
+      "solidity": "0.8.20",
+      "purpose": "Payment splitting: 50% Treasury, 30% Operations, 20% Reserve",
+      "registrationStatus": "REGISTERED",
+      "address": "0xe246FF87c72C33f67D30715C7e84E4Be555D4696",
+      "addressStatus": "Production"
+    },
+    "MasterWallet": {
+      "sourceDir": "KoreNet.Blockchain/contracts/MasterWallet.sol",
+      "solidity": "0.8.20",
+      "registrationStatus": "REGISTERED",
+      "address": "0x41Ae9724C79103254EfBb76C940403d8228260f3",
+      "addressStatus": "Production"
+    },
+    "KoreVault": {
+      "sourceDir": "KoreNet.Blockchain/contracts/security/KoreVault.sol",
+      "solidity": "0.8.20",
+      "purpose": "Quantum-resistant vault security",
+      "registrationStatus": "REGISTERED",
+      "address": "0xC232C9b118585B2F78B48281bd3eF14A397c8fFc",
+      "addressStatus": "Production"
+    },
+    "KoreNow": {
+      "sourceDir": "KoreNet.Blockchain/contracts/performance/KoreNow.sol",
+      "solidity": "0.8.20",
+      "purpose": "Performance optimization layer targeting 10K TPS",
+      "registrationStatus": "REGISTERED",
+      "address": "0x99EA27A5E2Bc6f5fbaB49861c8244dCb12e2e5F3",
+      "addressStatus": "Production"
+    },
+    "KoreNetIntegrated": {
+      "sourceDir": "KoreNet.Blockchain/contracts/KoreNetIntegrated.sol",
+      "solidity": "0.8.20",
+      "purpose": "Unified KoreVault + KoreNow interface",
+      "registrationStatus": "REGISTERED",
+      "address": "0x0fd0A2C4f19c921535B968647A4514C31226E74C",
+      "addressStatus": "Production"
+    },
+    "CentralBankEscrowSystem": {
+      "sourceDir": "KoreNet.Blockchain/contracts/escrow/CentralBankEscrowSystem.sol",
+      "solidity": "0.8.20",
+      "purpose": "Bank of Ghana escrow operations",
+      "registrationStatus": "REGISTERED",
+      "address": "0x9B59d935862F19ce0b15963AF9e2440869a2d1D7",
+      "addressStatus": "Production"
+    },
+    "KoreNetProofOfFundsRegistry": {
+      "sourceDir": "KoreNet.Blockchain/contracts/regulatory/KoreNetProofOfFundsRegistry.sol",
+      "solidity": "0.8.20",
+      "purpose": "AML/risk grading on-chain registry",
+      "registrationStatus": "REGISTERED",
+      "address": "0xc6a7eE5c81137385F14A9B07aECD99Bf9B707221",
+      "addressStatus": "Production"
+    },
+    "RegulatoryRegistrationSystem": {
+      "sourceDir": "KoreNet.Blockchain/contracts/regulatory/RegulatoryRegistrationSystem.sol",
+      "solidity": "0.8.20",
+      "purpose": "BOG/GRA/SEC-GH licensing and regulatory compliance",
+      "registrationStatus": "REGISTERED",
+      "address": "0xf5dA6EC8cefC368BC2D2bb215FD93c92c1e689F6",
+      "addressStatus": "Production"
+    },
+    "ABSANostroConnector": {
+      "sourceDir": "KoreNet.Blockchain/contracts/banking/ABSANostroConnector.sol",
+      "solidity": "0.8.20",
+      "purpose": "ABSA Ghana STP connector with 100M daily limit",
+      "registrationStatus": "REGISTERED",
+      "address": "0x32C93bcCAcB3023ec8FcaDb3a1bc37fFa5969911",
+      "addressStatus": "Production"
+    },
+    "LedgerSynchronizationSystem": {
+      "sourceDir": "KoreNet.Blockchain/contracts/sync/LedgerSynchronizationSystem.sol",
+      "solidity": "0.8.20",
+      "purpose": "Bank of Ghana core banking ledger synchronization",
+      "registrationStatus": "REGISTERED",
+      "address": "0xB0e38532603ea70B1e276e12E655986dEDb10F3F",
+      "addressStatus": "Production"
+    },
+    "GoldBackedToken": {
+      "sourceDir": "src/core/smartContracts/GoldBackedToken.sol",
+      "solidity": "0.8.19",
+      "purpose": "LBMA gold-backed ERC-20 token",
+      "registrationStatus": "REGISTERED",
+      "address": "0x940613d2f1E2c62F251bE1A173564F8Defbc16Aa",
+      "addressStatus": "Production"
+    },
+    "BillOfLading": {
+      "sourceDir": "src/core/smartContracts/BillOfLading.sol",
+      "solidity": "0.8.19",
+      "purpose": "Tokenized trade finance NFT with IoT/SWIFT integration",
+      "registrationStatus": "REGISTERED",
+      "address": "0xBDCDd5f5D02c84cc3A10F399e95F8B2E8B5261d7",
+      "addressStatus": "Production"
+    },
+    "KoreEscrow": {
+      "sourceDir": "ITT-Transmission-Settlement-Escrow/contracts/KoreEscrow.sol",
+      "solidity": "0.8.19",
+      "purpose": "ITT settlement escrow with oracle integration",
+      "registrationStatus": "REGISTERED",
+      "address": "0xA016D1337976a81c75fDA1f47dCA5f1B448E8075",
+      "addressStatus": "Production"
+    },
+    "KoreChainNotary": {
+      "sourceDir": "Infrastructure/korechain-anchoring/contracts/KoreChainNotary.sol",
+      "solidity": "0.8.20",
+      "purpose": "Document anchoring with IPFS integration",
+      "registrationStatus": "REGISTERED",
+      "address": "0x038969e7F6f4ffc45C23771c64E58f748F083eDb",
+      "addressStatus": "Production"
+    },
+    "OmniversalEscrow": {
+      "sourceDir": "Infrastructure/blockchain/omniversal-escrow-contract.sol",
+      "solidity": "0.8.19",
+      "purpose": "109 mainnets + fiat + CBDCs escrow system",
+      "registrationStatus": "REGISTERED",
+      "address": "0xe8e1FbC64758B00427779C9dD2df5ED36a4DB617",
+      "addressStatus": "Production"
+    },
+    "PaymentMirrorToken": {
+      "sourceDir": "KoreNet.Blockchain/contracts/tokens/PaymentMirrorToken.sol",
+      "solidity": "0.8.24",
+      "purpose": "On-chain ERC-20 mirror token (PMIR) for off-chain payment tranches with per-UETR accounting and supply invariant enforcement (totalSupply == sum of live uetrOutstanding). Mint / burn restricted to MIRROR_CONTROLLER_ROLE held by KorePaymentMirror.",
+      "registrationStatus": "REGISTERED",
+      "address": "0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6",
+      "addressStatus": "Hardhat reference"
+    },
+    "PrivateKoreLiquidityFactory": {
+      "sourceDir": "KoreNet.Blockchain/contracts/dex/PrivateKoreLiquidityFactory.sol",
+      "solidity": "0.8.20",
+      "purpose": "Factory for admin-curated private KoreStable liquidity pairs covering M0, M1, USDC, USDT, TRC20, BTC, and KoreBTC swap venues.",
+      "registrationStatus": "REGISTERED",
+      "address": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
+      "addressStatus": "Hardhat reference"
+    },
+    "PrivateKoreLiquidityPair": {
+      "sourceDir": "KoreNet.Blockchain/contracts/dex/PrivateKoreLiquidityPair.sol",
+      "solidity": "0.8.20",
+      "purpose": "Whitelist-gated constant-product private liquidity pair with admin-controlled liquidity and fee policy.",
+      "registrationStatus": "REGISTERED",
+      "address": null
+    },
+    "ReserveAttestationRegistry": {
+      "registrationStatus": "REGISTERED",
+      "address": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "addressStatus": "Hardhat reference"
+    },
+    "DissolutionClaimRegistry": {
+      "registrationStatus": "REGISTERED",
+      "address": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+      "addressStatus": "Hardhat reference"
+    },
+    "KoreStableV2": {
+      "registrationStatus": "REGISTERED",
+      "address": "0x851356ae760d987E095750cCeb3bC6014560891C",
+      "addressStatus": "Production",
+      "chainId": 7777,
+      "status": "korechain-live",
+      "deployedAt": "2026-05-01T17:12:46.442061+00:00"
+    },
+    "KoreSovereignV2": {
+      "registrationStatus": "REGISTERED",
+      "address": "0xf5059a5D33d5853360D16C683c16e67980206f36",
+      "addressStatus": "Production",
+      "chainId": 7777,
+      "status": "korechain-live",
+      "deployedAt": "2026-05-01T17:12:46.442061+00:00"
+    },
+    "MonetaryLayerV2": {
+      "registrationStatus": "REGISTERED",
+      "address": "0x95401dc811bb5740090279Ba06cfA8fcF6113778",
+      "addressStatus": "Production",
+      "chainId": 7777,
+      "status": "korechain-live",
+      "deployedAt": "2026-05-01T17:12:46.442061+00:00"
+    },
+    "KoreCoin": {
+      "registrationStatus": "REGISTERED",
+      "address": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "addressStatus": "Hardhat reference"
+    },
+    "KoreSilver": {
+      "registrationStatus": "REGISTERED",
+      "address": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+      "addressStatus": "Hardhat reference"
+    },
+    "KoreSovereignCoin": {
+      "registrationStatus": "REGISTERED",
+      "address": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+      "addressStatus": "Hardhat reference"
+    },
+    "KorePaymentMirror": {
+      "registrationStatus": "REGISTERED",
+      "address": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
+      "addressStatus": "Hardhat reference"
+    },
+    "AFRIToken": {
+      "registrationStatus": "REGISTERED",
+      "address": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+      "addressStatus": "Hardhat reference"
+    },
+    "FUXToken": {
+      "registrationStatus": "REGISTERED",
+      "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "addressStatus": "Hardhat reference"
+    },
+    "HELPToken": {
+      "registrationStatus": "REGISTERED",
+      "address": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
+      "addressStatus": "Hardhat reference"
+    },
+    "KoreBond": {
+      "registrationStatus": "REGISTERED",
+      "address": "0x8A791620dd6260079BF849Dc5567aDC3F2FdC318",
+      "addressStatus": "Hardhat reference"
+    },
+    "KoreUBI": {
+      "registrationStatus": "REGISTERED",
+      "address": "0x610178dA211FEF7D417bC0e6FeD39F05609AD788",
+      "addressStatus": "Hardhat reference"
+    },
+    "KoreCard": {
+      "registrationStatus": "REGISTERED",
+      "address": "0xB7f8BC63BbcaD18155201308C8f3540b07f84F5e",
+      "addressStatus": "Hardhat reference"
+    },
+    "KoreTimelock": {
+      "registrationStatus": "REGISTERED",
+      "address": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
+      "addressStatus": "Hardhat reference"
+    },
+    "KoreDAO": {
+      "registrationStatus": "REGISTERED",
+      "address": "0x0DCd1Bf9A1b36cE34237eEaFef220932846BCD82",
+      "addressStatus": "Hardhat reference"
+    },
+    "WrappedKoreBTC": {
+      "registrationStatus": "REGISTERED",
+      "address": "0xd912B7483A165B2165C80197bCcaBf1D3d14aE4c",
+      "addressStatus": "Production"
+    },
+    "KoreBTCBridge": {
+      "registrationStatus": "REGISTERED",
+      "address": "0x7b8AEA727C1c7C6525ADf452AD58aC3980aD9D81",
+      "addressStatus": "Production"
+    },
+    "EscrowVault": {
+      "registrationStatus": "REGISTERED",
+      "address": "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85",
+      "addressStatus": "Production"
+    },
+    "LockMintBridge": {
+      "registrationStatus": "REGISTERED",
+      "address": "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e",
+      "addressStatus": "Production"
+    },
+    "WrappedAsset": {
+      "registrationStatus": "REGISTERED",
+      "address": null,
+      "addressStatus": "Production"
+    }
+  },
+  "services": {
+    "KoreExchange": {
+      "endpoint": "https://koreexchange.korenet.cloud",
+      "mode": "PRODUCTION",
+      "supportedPairs": [
+        "ETH/USD",
+        "BTC/USD",
+        "USDT/USD",
+        "USDC/USD",
+        "BNB/USD",
+        "SOL/USD",
+        "ETH/USDT",
+        "BTC/USDT",
+        "KUSD/USD",
+        "KGOLD/USD"
+      ],
+      "supportedCurrencies": [
+        "EUR",
+        "USD",
+        "ZAR",
+        "USDT",
+        "USDC",
+        "BTC",
+        "ETH",
+        "BNB",
+        "SOL",
+        "KUSD",
+        "KGOLD"
+      ],
+      "registrationStatus": "REGISTERED"
+    },
+    "KoreDEX": {
+      "endpoint": "https://koredex.korenet.cloud",
+      "mode": "PRODUCTION",
+      "ammProtocol": "ConstantProduct",
+      "privacyMode": "PAIR_WHITELIST",
+      "defaultSlippage": 0.005,
+      "maxSlippage": 0.05,
+      "registeredTokens": [
+        "KUSD",
+        "KGOLD",
+        "KORE-MW",
+        "KBOL"
+      ],
+      "privatePairFactoryScript": "scripts/deploy-private-korestable-pairs.js",
+      "privatePairs": [
+        "M0/KoreStable",
+        "M1/KoreStable",
+        "M2/KoreStable",
+        "M3/KoreStable",
+        "M4/KoreStable",
+        "USDC/KoreStable",
+        "USDT/KoreStable",
+        "TRC20/KoreStable",
+        "BTC/KoreStable",
+        "KoreBTC/KoreStable",
+        "XRP/KoreStable"
+      ],
+      "registrationStatus": "REGISTERED"
+    },
+    "CryptoHost": {
+      "endpoint": "https://cryptohost.korenet.cloud",
+      "mode": "PRODUCTION",
+      "registrationStatus": "REGISTERED"
+    }
+  },
+  "deploymentConfig": {
+    "deployer": "env:KORECHAIN_DEPLOYER_KEY",
+    "rpcUrl": "env:KORECHAIN_RPC_URL || https://rpc.korenet.cloud",
+    "chainId": 7777,
+    "gasPrice": "auto",
+    "deploymentScript": "scripts/deploy-all-korechain.js",
+    "command": "npx hardhat run scripts/deploy-all-korechain.js --network korechain"
+  },
+  "registrationSummary": {
+    "totalContracts": 18,
+    "totalTokens": 4,
+    "totalServices": 3,
+    "allRegistered": true,
+    "lastUpdated": "2026-04-26T23:33:05.673Z"
+  }
+}

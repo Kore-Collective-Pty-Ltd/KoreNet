@@ -11,7 +11,7 @@ namespace Fabric.Data.Entities.LedgerAssertion
     /// 
     /// Modes: PASSIVE (monitor only), ASSERTIVE (demand posting), ENFORCEMENT (withdrawal + regulator escalation)
     /// 
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// </summary>
     [Table("sentinel_enforcement_action", Schema = "treasury")]
     [Index(nameof(LedgerTruthEventId))]

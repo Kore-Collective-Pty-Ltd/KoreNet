@@ -10,7 +10,7 @@ import sys
 import json
 import asyncio
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
 
 if PRODUCTION_MODE and ALLOW_MOCKS:
@@ -21,7 +21,7 @@ class MasterVaultOrchestrator:
     """Master orchestrator for global vault synchronization"""
 
     def __init__(self):
-        self.timestamp = datetime.utcnow()
+        self.timestamp = datetime.now(timezone.utc)
         self.execution_results: Dict[str, Any] = {}
         self.phases = [
             {
@@ -51,7 +51,7 @@ class MasterVaultOrchestrator:
             {
                 "name": "Phase 5: AlphaOmega Mirror Sync",
                 "script": "alphaomega_mirror_sync.py",
-                "description": "Initialize AlphaOmega (Omega777) v77.7.7 mirror synchronization",
+                "description": "Initialize AlphaOmega (Omega777) v7.7.7 mirror synchronization",
                 "required": False,  # Feature-flagged
             },
         ]
@@ -71,7 +71,7 @@ class MasterVaultOrchestrator:
         result = {
             "phase": phase_name,
             "script": script,
-            "start_time": datetime.utcnow().isoformat(),
+            "start_time": datetime.now(timezone.utc).isoformat(),
             "end_time": None,
             "duration_seconds": None,
             "status": "pending",
@@ -80,7 +80,7 @@ class MasterVaultOrchestrator:
             "stderr": None,
         }
 
-        start_time = datetime.utcnow()
+        start_time = datetime.now(timezone.utc)
 
         try:
             process = subprocess.Popen(
@@ -117,7 +117,7 @@ class MasterVaultOrchestrator:
             result["stderr"] = str(e)
             print(f"\n❌ {phase_name} error: {e}")
 
-        end_time = datetime.utcnow()
+        end_time = datetime.now(timezone.utc)
         result["end_time"] = end_time.isoformat()
         result["duration_seconds"] = (end_time - start_time).total_seconds()
 

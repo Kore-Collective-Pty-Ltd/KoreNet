@@ -87,7 +87,7 @@ The vault-to-card funding system with comprehensive multi-layer architecture has
 **Workflow Run:** 18408178120  
 **Docker Build Status:** ✅ SUCCESS - No C# compilation errors  
 **Build Time:** ~26 minutes  
-**Container Image:** `korenetsacr.azurecr.io/korenet/korenet-api:77.7.7`
+**Container Image:** `korenetsacr.azurecr.io/korenet/korenet-api:7.7.7`
 
 ---
 

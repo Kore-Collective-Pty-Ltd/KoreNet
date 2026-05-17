@@ -4,7 +4,7 @@ Test crypto-transfer endpoints with actual Kubernetes JWT secret
 """
 import hashlib
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import jwt
 import requests
@@ -13,7 +13,7 @@ import requests
 def generate_jwt_with_k8s_secret():
     """Generate JWT token using actual Kubernetes secret"""
 
-    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    jwt_secret = os.environ["JWT_SECRET"]
 
     print(f"Using Kubernetes JWT secret: {jwt_secret}")
 
@@ -23,8 +23,8 @@ def generate_jwt_with_k8s_secret():
     payload = {
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "exp": int((datetime.utcnow() + timedelta(hours=24)).timestamp()),
-        "iat": int(datetime.utcnow().timestamp()),
+        "exp": int((datetime.now(timezone.utc) + timedelta(hours=24)).timestamp()),
+        "iat": int(datetime.now(timezone.utc).timestamp()),
         "sub": "bryan@korenet.cloud",
         "name": "bryan@korenet.cloud",
         "username": "bryan@korenet.cloud",

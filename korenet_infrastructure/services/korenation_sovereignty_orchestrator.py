@@ -12,14 +12,14 @@ Phases:
 
 from __future__ import annotations
 
-import hmac
 import hashlib
+import hmac
 import json
 import logging
 import os
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -27,6 +27,7 @@ import requests
 
 try:
     import jwt
+
     JWT_AVAILABLE = True
 except ImportError:
     JWT_AVAILABLE = False
@@ -38,15 +39,49 @@ logger = logging.getLogger("KoreNet.KoreNationSovereigntyOrchestrator")
 # ---------------------------------------------------------------------------
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "korenet-lick-sovereign-hmac-key")
-JWT_SECRET = os.getenv("GODMODE_JWT_SECRET", "korenet-godmode-sovereign-secret")
+_lick_hmac_key_raw = (os.getenv("LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("UNIVERSAL_LICK_HMAC_KEY"))
+if not _lick_hmac_key_raw:
+    raise RuntimeError("[LICK_KEY_MISSING] LICK_HMAC_KEY env var not set — refusing to load with an insecure default. Set from Azure Key Vault.")
+LICK_HMAC_KEY: str = _lick_hmac_key_raw
+_jwt_secret_raw = os.getenv("GODMODE_JWT_SECRET")
+if not _jwt_secret_raw:
+    raise RuntimeError("[GODMODE_JWT_SECRET_MISSING] GODMODE_JWT_SECRET env var not set — refusing to load with an insecure default. Set from Azure Key Vault.")
+JWT_SECRET: str = _jwt_secret_raw
+
+# Wildcard cloud certificate from Azure Key Vault (korenet-kv) for *.korenet.cloud
+_SSL_CERT = os.environ.get(
+    "KORENET_SSL_CERT_PATH", "/etc/ssl/certs/wildcardcloudcert.pem"
+)
+_SSL_VERIFY = _SSL_CERT if os.path.isfile(_SSL_CERT) else True
 
 AUTH_TIERS: List[str] = [
-    "celestial", "transcendental", "totality", "cinematic", "IMAX", "4K",
-    "primeval grandmaster", "world", "expert", "military", "passport",
-    "global", "symbolic", "OneKore", "Quest", "KoreHQ", "KESF", "omega",
-    "omega prime infinity++", "omega ultra prime infinity+++", "apex",
-    "sovereign", "infinite", "NoVision", "universal", "omniversal", "audit",
+    "celestial",
+    "transcendental",
+    "totality",
+    "cinematic",
+    "IMAX",
+    "4K",
+    "primeval grandmaster",
+    "world",
+    "expert",
+    "military",
+    "passport",
+    "global",
+    "symbolic",
+    "OneKore",
+    "Quest",
+    "KoreHQ",
+    "KESF",
+    "omega",
+    "omega prime infinity++",
+    "omega ultra prime infinity+++",
+    "apex",
+    "sovereign",
+    "infinite",
+    "NoVision",
+    "universal",
+    "omniversal",
+    "audit",
 ]
 
 
@@ -63,6 +98,7 @@ class KoreNationPhase(str, Enum):
 
 class SubSystemPhase(str, Enum):
     """Phases for ACB / AFRA / UAK sub-orchestrators."""
+
     INIT = "INIT"
     ACTIVATE = "ACTIVATE"
     LINK = "LINK"
@@ -73,6 +109,7 @@ class SubSystemPhase(str, Enum):
 # ---------------------------------------------------------------------------
 # AUTH
 # ---------------------------------------------------------------------------
+
 
 def _generate_jwt_token() -> str:
     if not JWT_AVAILABLE:
@@ -89,12 +126,26 @@ def _generate_jwt_token() -> str:
         "globalAutonomyState": "ACTIVE",
         "auth_tiers": AUTH_TIERS,
         "permissions": [
-            "korenation:sovereignty", "korenation:registry", "korenation:golive",
-            "acb:bridge", "acb:activate", "acb:all",
-            "afra:bridge", "afra:activate", "afra:all",
-            "uak:link", "uak:activate", "uak:all",
-            "korenow:launch", "omega777:launch", "omega:global", "infinity:global",
-            "sovereign:override", "omniversal:orchestrate", "lick:all", "uv:all",
+            "korenation:sovereignty",
+            "korenation:registry",
+            "korenation:golive",
+            "acb:bridge",
+            "acb:activate",
+            "acb:all",
+            "afra:bridge",
+            "afra:activate",
+            "afra:all",
+            "uak:link",
+            "uak:activate",
+            "uak:all",
+            "korenow:launch",
+            "omega777:launch",
+            "omega:global",
+            "infinity:global",
+            "sovereign:override",
+            "omniversal:orchestrate",
+            "lick:all",
+            "uv:all",
         ],
     }
     try:
@@ -103,10 +154,14 @@ def _generate_jwt_token() -> str:
         return "GODMODE-JWT-ENCODE-FALLBACK"
 
 
-def _get_auth_headers(payload: Dict[str, Any], variant: str = "lick-korenation") -> Dict[str, str]:
+def _get_auth_headers(
+    payload: Dict[str, Any], variant: str = "lick-korenation"
+) -> Dict[str, str]:
     token = _generate_jwt_token()
     body = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-    sig_hex = hmac.new(LICK_HMAC_KEY.encode(), body.encode(), hashlib.sha256).hexdigest()
+    sig_hex = hmac.new(
+        LICK_HMAC_KEY.encode(), body.encode(), hashlib.sha256
+    ).hexdigest()
     sig = f"LICK-{variant.upper()}-{sig_hex[:32]}"
     return {
         "Authorization": f"Bearer {token}",
@@ -133,7 +188,14 @@ def _api_call(
     payload = payload or {}
     headers = _get_auth_headers(payload, variant)
     try:
-        resp = requests.request(method, url, json=payload, headers=headers, timeout=timeout)
+        resp = requests.request(
+            method,
+            url,
+            json=payload,
+            headers=headers,
+            timeout=timeout,
+            verify=_SSL_VERIFY,
+        )
         try:
             body = resp.json()
         except Exception:
@@ -147,13 +209,16 @@ def _api_call(
 # DATACLASSES
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class KoreNationPhaseResult:
     phase: str
     endpoint: str
     http_status: int
     ok: bool
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -168,7 +233,9 @@ class KoreNationPhaseResult:
 @dataclass
 class KoreNationSovereigntyResult:
     execution_id: str = field(default_factory=lambda: f"KSO-{uuid.uuid4().hex[:12]}")
-    started_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    started_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     completed_at: str = ""
     overall_status: str = "INITIATED"
     phases: List[Dict[str, Any]] = field(default_factory=list)
@@ -189,6 +256,7 @@ class KoreNationSovereigntyResult:
 # ACB ORCHESTRATOR
 # ---------------------------------------------------------------------------
 
+
 class ACBOrchestrator:
     """African Central Bank bridge orchestrator."""
 
@@ -198,10 +266,22 @@ class ACBOrchestrator:
     def orchestrate(self, result: KoreNationSovereigntyResult) -> None:
         for phase, endpoint, extra in [
             (SubSystemPhase.INIT.value, "orchestrator/acb/init", {"acbInit": True}),
-            (SubSystemPhase.ACTIVATE.value, "orchestrator/acb/activate", {"acbActivate": True, "centralBankMode": True}),
-            (SubSystemPhase.LINK.value, "orchestrator/acb/link", {"linkKoreNation": True}),
+            (
+                SubSystemPhase.ACTIVATE.value,
+                "orchestrator/acb/activate",
+                {"acbActivate": True, "centralBankMode": True},
+            ),
+            (
+                SubSystemPhase.LINK.value,
+                "orchestrator/acb/link",
+                {"linkKoreNation": True},
+            ),
             (SubSystemPhase.SEAL.value, "orchestrator/acb/seal", {"sealACB": True}),
-            (SubSystemPhase.BROADCAST.value, "orchestrator/acb/broadcast", {"broadcastACB": True}),
+            (
+                SubSystemPhase.BROADCAST.value,
+                "orchestrator/acb/broadcast",
+                {"broadcastACB": True},
+            ),
         ]:
             payload: Dict[str, Any] = {
                 "system": "ACB",
@@ -217,7 +297,9 @@ class ACBOrchestrator:
             payload.update(extra)
             status, _ = _api_call("POST", endpoint, payload, variant="lick-acb")
             ok = status in (200, 201, 202, 204)
-            entry = KoreNationPhaseResult(phase=f"ACB_{phase}", endpoint=endpoint, http_status=status, ok=ok)
+            entry = KoreNationPhaseResult(
+                phase=f"ACB_{phase}", endpoint=endpoint, http_status=status, ok=ok
+            )
             result.phases.append(entry.to_dict())
             if not ok:
                 result.errors.append(f"ACB_{phase}: http={status}")
@@ -230,6 +312,7 @@ class ACBOrchestrator:
 # AFRA ORCHESTRATOR
 # ---------------------------------------------------------------------------
 
+
 class AFRAOrchestrator:
     """African Financial Regulatory Authority bridge orchestrator."""
 
@@ -239,10 +322,22 @@ class AFRAOrchestrator:
     def orchestrate(self, result: KoreNationSovereigntyResult) -> None:
         for phase, endpoint, extra in [
             (SubSystemPhase.INIT.value, "orchestrator/afra/init", {"afraInit": True}),
-            (SubSystemPhase.ACTIVATE.value, "orchestrator/afra/activate", {"afraActivate": True, "regulatoryMode": True}),
-            (SubSystemPhase.LINK.value, "orchestrator/afra/link", {"linkKoreNation": True}),
+            (
+                SubSystemPhase.ACTIVATE.value,
+                "orchestrator/afra/activate",
+                {"afraActivate": True, "regulatoryMode": True},
+            ),
+            (
+                SubSystemPhase.LINK.value,
+                "orchestrator/afra/link",
+                {"linkKoreNation": True},
+            ),
             (SubSystemPhase.SEAL.value, "orchestrator/afra/seal", {"sealAFRA": True}),
-            (SubSystemPhase.BROADCAST.value, "orchestrator/afra/broadcast", {"broadcastAFRA": True}),
+            (
+                SubSystemPhase.BROADCAST.value,
+                "orchestrator/afra/broadcast",
+                {"broadcastAFRA": True},
+            ),
         ]:
             payload: Dict[str, Any] = {
                 "system": "AFRA",
@@ -258,7 +353,9 @@ class AFRAOrchestrator:
             payload.update(extra)
             status, _ = _api_call("POST", endpoint, payload, variant="lick-afra")
             ok = status in (200, 201, 202, 204)
-            entry = KoreNationPhaseResult(phase=f"AFRA_{phase}", endpoint=endpoint, http_status=status, ok=ok)
+            entry = KoreNationPhaseResult(
+                phase=f"AFRA_{phase}", endpoint=endpoint, http_status=status, ok=ok
+            )
             result.phases.append(entry.to_dict())
             if not ok:
                 result.errors.append(f"AFRA_{phase}: http={status}")
@@ -271,6 +368,7 @@ class AFRAOrchestrator:
 # AFRICAN UNITED KINGDOM (UAK) ORCHESTRATOR
 # ---------------------------------------------------------------------------
 
+
 class AfricanUnitedKingdomOrchestrator:
     """African United Kingdom link orchestrator (payment_uak_*_r274 services)."""
 
@@ -279,11 +377,27 @@ class AfricanUnitedKingdomOrchestrator:
 
     def orchestrate(self, result: KoreNationSovereigntyResult) -> None:
         for phase, endpoint, extra in [
-            (SubSystemPhase.INIT.value, "orchestrator/uak/init", {"uakInit": True, "africanUnitedKingdom": True}),
-            (SubSystemPhase.ACTIVATE.value, "orchestrator/uak/activate", {"uakActivate": True, "r274Mode": True}),
-            (SubSystemPhase.LINK.value, "orchestrator/uak/link", {"linkKoreNation": True, "paymentUAKLink": True}),
+            (
+                SubSystemPhase.INIT.value,
+                "orchestrator/uak/init",
+                {"uakInit": True, "africanUnitedKingdom": True},
+            ),
+            (
+                SubSystemPhase.ACTIVATE.value,
+                "orchestrator/uak/activate",
+                {"uakActivate": True, "r274Mode": True},
+            ),
+            (
+                SubSystemPhase.LINK.value,
+                "orchestrator/uak/link",
+                {"linkKoreNation": True, "paymentUAKLink": True},
+            ),
             (SubSystemPhase.SEAL.value, "orchestrator/uak/seal", {"sealUAK": True}),
-            (SubSystemPhase.BROADCAST.value, "orchestrator/uak/broadcast", {"broadcastUAK": True}),
+            (
+                SubSystemPhase.BROADCAST.value,
+                "orchestrator/uak/broadcast",
+                {"broadcastUAK": True},
+            ),
         ]:
             payload: Dict[str, Any] = {
                 "system": "UAK",
@@ -299,7 +413,9 @@ class AfricanUnitedKingdomOrchestrator:
             payload.update(extra)
             status, _ = _api_call("POST", endpoint, payload, variant="lick-uak")
             ok = status in (200, 201, 202, 204)
-            entry = KoreNationPhaseResult(phase=f"UAK_{phase}", endpoint=endpoint, http_status=status, ok=ok)
+            entry = KoreNationPhaseResult(
+                phase=f"UAK_{phase}", endpoint=endpoint, http_status=status, ok=ok
+            )
             result.phases.append(entry.to_dict())
             if not ok:
                 result.errors.append(f"UAK_{phase}: http={status}")
@@ -311,6 +427,7 @@ class AfricanUnitedKingdomOrchestrator:
 # ---------------------------------------------------------------------------
 # MAIN ORCHESTRATOR
 # ---------------------------------------------------------------------------
+
 
 class KoreNationSovereigntyOrchestrator:
     """
@@ -332,7 +449,9 @@ class KoreNationSovereigntyOrchestrator:
         # ---- Sub-systems ----------------------------------------------------
         ACBOrchestrator(self.result.execution_id).orchestrate(self.result)
         AFRAOrchestrator(self.result.execution_id).orchestrate(self.result)
-        AfricanUnitedKingdomOrchestrator(self.result.execution_id).orchestrate(self.result)
+        AfricanUnitedKingdomOrchestrator(self.result.execution_id).orchestrate(
+            self.result
+        )
 
         # ---- Continue main phases -------------------------------------------
         self._african_uk_link()
@@ -349,11 +468,15 @@ class KoreNationSovereigntyOrchestrator:
         self._broadcast()
 
         self.result.completed_at = datetime.now(timezone.utc).isoformat()
-        self.result.overall_status = "COMPLETED" if not self.result.errors else "COMPLETED_WITH_WARNINGS"
+        self.result.overall_status = (
+            "COMPLETED" if not self.result.errors else "COMPLETED_WITH_WARNINGS"
+        )
         logger.info("[KoreNation] Done | status=%s", self.result.overall_status)
         return self.result.to_dict()
 
-    def _run_phase(self, phase: str, endpoint: str, extra: Optional[Dict[str, Any]] = None) -> bool:
+    def _run_phase(
+        self, phase: str, endpoint: str, extra: Optional[Dict[str, Any]] = None
+    ) -> bool:
         payload: Dict[str, Any] = {
             "system": "KoreNation",
             "phase": phase,
@@ -369,7 +492,9 @@ class KoreNationSovereigntyOrchestrator:
             payload.update(extra)
         status, _ = _api_call("POST", endpoint, payload)
         ok = status in (200, 201, 202, 204)
-        entry = KoreNationPhaseResult(phase=phase, endpoint=endpoint, http_status=status, ok=ok)
+        entry = KoreNationPhaseResult(
+            phase=phase, endpoint=endpoint, http_status=status, ok=ok
+        )
         self.result.phases.append(entry.to_dict())
         if not ok:
             self.result.errors.append(f"{phase}: http={status}")
@@ -383,7 +508,11 @@ class KoreNationSovereigntyOrchestrator:
         self._run_phase(
             KoreNationPhase.SOVEREIGNTY_INIT.value,
             "orchestrator/korenation/sovereignty/init",
-            {"sovereigntyInit": True, "fullSovereignty": True, "nationalStatus": "ACTIVE"},
+            {
+                "sovereigntyInit": True,
+                "fullSovereignty": True,
+                "nationalStatus": "ACTIVE",
+            },
         )
 
     def _national_registry(self) -> None:

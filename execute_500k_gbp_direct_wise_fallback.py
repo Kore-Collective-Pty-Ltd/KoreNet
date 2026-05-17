@@ -8,6 +8,7 @@ import requests
 import json
 import jwt
 import datetime
+from datetime import timezone
 import uuid
 from requests.exceptions import RequestException
 
@@ -18,7 +19,7 @@ WISE_BASE_URL = "https://api.wise.com"
 
 def generate_transfer_reference():
     """Generate unique transfer reference for Vale-Wise bridge"""
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     return f"VALE-WISE-{timestamp}-{str(uuid.uuid4())[:8].upper()}"
 
 
@@ -147,7 +148,7 @@ def execute_direct_wise_transfer():
             print(f"Status: FUNDED")
             print(f"Settlement: T+0 (Real-time)")
             print(f"Bridge: Vale-Wise Direct API")
-            print(f"Execution Time: {datetime.datetime.utcnow().isoformat()}Z")
+            print(f"Execution Time: {datetime.datetime.now(timezone.utc).isoformat()}Z")
             print("=" * 60)
             return True
         else:

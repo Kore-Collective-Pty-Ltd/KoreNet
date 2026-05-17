@@ -15,7 +15,7 @@ Includes:
 """
 
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -58,7 +58,7 @@ def create_header_footer(canvas, doc):
     canvas.setFont('Helvetica', 8)
     canvas.drawString(40, 35, "Kore Collective Pty Ltd | 70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa")
     canvas.drawString(40, 22, "This document is confidential and intended for banking and regulatory compliance purposes only.")
-    canvas.drawString(40, 10, f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')} | Blockchain Anchored | KoreNet Verified")
+    canvas.drawString(40, 10, f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')} | Blockchain Anchored | KoreNet Verified")
     
     canvas.restoreState()
 

@@ -1,7 +1,11 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Common.Fabric.Services;
+using KoreNet.Messaging.Abstractions;
+using KoreNet.Messaging.Models;
+using KoreNet.Messaging.Topics;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 
 namespace KoreOracle.Module.Services;
 
@@ -16,19 +20,22 @@ public class KoreOracleService : IKoreOracleService
     private readonly IStructuredLogger _structuredLogger;
     private readonly IUniversalVisibilityService _visibilityService;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IEventPublisher _eventPublisher;
 
     public KoreOracleService(
         ILogger<KoreOracleService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger,
         IUniversalVisibilityService visibilityService,
-        IHttpClientFactory httpClientFactory)
+        IHttpClientFactory httpClientFactory,
+        IEventPublisher eventPublisher)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
         _visibilityService = visibilityService;
         _httpClientFactory = httpClientFactory;
+        _eventPublisher = eventPublisher;
     }
 
     public async Task<PriceFeedResult> GetPriceFeedAsync(string assetPair, CancellationToken cancellationToken = default)
@@ -233,6 +240,112 @@ public class KoreOracleService : IKoreOracleService
 
     public Task<HealthCheckResult> GetHealthAsync()
     {
-        return Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow));
+        return Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow));
+    }
+
+    public async Task<UetrSearchResult> SearchByUetrAsync(string uetr, CancellationToken cancellationToken = default)
+    {
+        _logger.LogInformation("KoreOracle SearchByUetr: searching for UETR {Uetr}", uetr);
+
+        // Publish search event to EventBus
+        var searchEvent = new UetrSearchEvent
+        {
+            Uetr = uetr,
+            SearchSource = "KoreOracle",
+            SearchStatus = "Initiated",
+            TransactionStoreQueried = true,
+            GraphApiQueried = true,
+            CorrelationId = Guid.NewGuid().ToString(),
+            Source = "KoreOracle"
+        };
+        await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
+
+        // Query transaction store via Fabric (Azure PostgreSQL)
+        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
+            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+
+        string? koreId = null, coreStatus = null, koreStatus = null, currency = null, beneficiaryName = null, beneficiaryAccount = null, senderBic = null, beneficiaryBic = null;
+        decimal? amount = null;
+        var additionalData = new Dictionary<string, object>();
+
+        try
+        {
+            await using var conn = new NpgsqlConnection(connectionString);
+            await conn.OpenAsync(cancellationToken);
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = @"SELECT kore_id, core_status, kore_status, amount, currency,
+                                       beneficiary_name, beneficiary_account, sender_bic, beneficiary_bic
+                                FROM transactions
+                                WHERE uetr = @uetr
+                                  AND core_status IN ('POSTED','SETTLED')
+                                  AND kore_status IN ('SYNCED','ANCHORED','VERIFIED')
+                                LIMIT 1";
+            cmd.Parameters.AddWithValue("uetr", uetr);
+            await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
+            if (await reader.ReadAsync(cancellationToken))
+            {
+                koreId = reader.IsDBNull(0) ? null : reader.GetString(0);
+                coreStatus = reader.IsDBNull(1) ? null : reader.GetString(1);
+                koreStatus = reader.IsDBNull(2) ? null : reader.GetString(2);
+                amount = reader.IsDBNull(3) ? null : reader.GetDecimal(3);
+                currency = reader.IsDBNull(4) ? null : reader.GetString(4);
+                beneficiaryName = reader.IsDBNull(5) ? null : reader.GetString(5);
+                beneficiaryAccount = reader.IsDBNull(6) ? null : reader.GetString(6);
+                senderBic = reader.IsDBNull(7) ? null : reader.GetString(7);
+                beneficiaryBic = reader.IsDBNull(8) ? null : reader.GetString(8);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "KoreOracle SearchByUetr: transaction store query failed for UETR {Uetr}", uetr);
+            additionalData["transactionStoreError"] = ex.Message;
+        }
+
+        // Query Graph API (KORS.GoLive correlation graph)
+        try
+        {
+            var client = _httpClientFactory.CreateClient();
+            var graphApiEndpoint = Environment.GetEnvironmentVariable("KORS_GRAPH_API_ENDPOINT")
+                ?? "https://api.korenet.cloud/api/v1/graph";
+            var graphResponse = await client.GetAsync($"{graphApiEndpoint}/correlations/uetr/{uetr}", cancellationToken);
+            if (graphResponse.IsSuccessStatusCode)
+            {
+                var graphData = await graphResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: cancellationToken);
+                if (graphData != null)
+                {
+                    foreach (var kvp in graphData)
+                        additionalData[$"graph_{kvp.Key}"] = kvp.Value ?? "";
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "KoreOracle SearchByUetr: Graph API query failed for UETR {Uetr}", uetr);
+            additionalData["graphApiError"] = ex.Message;
+        }
+
+        var found = koreId != null;
+
+        // Publish result event
+        var resultEvent = new UetrSearchResultEvent
+        {
+            Uetr = uetr,
+            ResultSource = "KoreOracle",
+            MatchCount = found ? 1 : 0,
+            CoreStatus = coreStatus,
+            KoreStatus = koreStatus,
+            Amount = amount,
+            Currency = currency,
+            BeneficiaryName = beneficiaryName,
+            BeneficiaryAccount = beneficiaryAccount,
+            CorrelationId = searchEvent.CorrelationId,
+            Source = "KoreOracle"
+        };
+        await _eventPublisher.PublishAsync(resultEvent, cancellationToken);
+
+        await _auditTrail.LogAsync("KoreOracle.SearchByUetr", new { uetr, found, coreStatus, koreStatus });
+
+        return new UetrSearchResult(found, uetr, koreId, coreStatus, koreStatus, amount, currency,
+            beneficiaryName, beneficiaryAccount, senderBic, beneficiaryBic, "KoreOracle", DateTime.UtcNow, additionalData);
     }
 }

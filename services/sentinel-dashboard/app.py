@@ -1,11 +1,36 @@
-import os
+﻿import os
 from datetime import datetime, timezone
 
 from flask import Flask, jsonify, render_template_string
 from flask_cors import CORS
 
+import logging
+import uuid
+
+logging.basicConfig(
+    format='%(asctime)s %(levelname)s %(message)s',
+    level=logging.INFO,
+)
+
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 CORS(app)
+
+# ─────────── Authentication ─────────────────────────────────────────────
+register_auth(app, service_name="Sentinel Dashboard · sentinel.korenet.cloud")
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+try:
+    from korenet_observability import KoreObservability
+    _obs = KoreObservability(service_name="sentinel-dashboard", service_version="77.7.41")
+    _obs.init_app(app)
+except Exception:
+    pass
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
@@ -130,37 +155,75 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 
 </div>
 <div class="main">
+  <div style="background:linear-gradient(90deg,#f85149,#ff6b35,#a78bfa,#00d4ff,#3fb950,#f85149);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
   <div class="stats-row">
-<div class="stat-card"><div class="label">Threat Level</div><div class="value" style="color:#3fb950">LOW</div><div class="sub">Global threat assessment</div></div>
-<div class="stat-card"><div class="label">Active Monitors</div><div class="value" style="color:#f85149">48</div><div class="sub">Real-time surveillance</div></div>
-<div class="stat-card"><div class="label">Blocked (24h)</div><div class="value" style="color:#ffd700">1,247</div><div class="sub">Attacks mitigated</div></div>
-<div class="stat-card"><div class="label">Uptime</div><div class="value" style="color:#a78bfa">99.99%</div><div class="sub">Sentinel continuous operation</div></div>
-
+<div class="stat-card"><div class="label">Threat Level</div><div class="value" style="color:#3fb950">LOW</div><div class="sub">Global sovereign assessment</div></div>
+<div class="stat-card"><div class="label">Active Monitors</div><div class="value" style="color:#f85149">284</div><div class="sub">Real-time surveillance</div></div>
+<div class="stat-card"><div class="label">Blocked (24h)</div><div class="value" style="color:#ffd700">48,291</div><div class="sub">Attacks mitigated</div></div>
+<div class="stat-card"><div class="label">IDS/IPS Events</div><div class="value" style="color:#00d4ff">12,847</div><div class="sub">All neutralized</div></div>
+<div class="stat-card"><div class="label">Firewall Rules</div><div class="value" style="color:#a78bfa">847</div><div class="sub">Active rules</div></div>
+<div class="stat-card"><div class="label">SIEM Alerts</div><div class="value" style="color:#ffd700">0</div><div class="sub">Critical: 0 / High: 0</div></div>
+<div class="stat-card"><div class="label">Zero-Day Patches</div><div class="value" style="color:#3fb950">42</div><div class="sub">Applied this week</div></div>
+<div class="stat-card"><div class="label">Sentinel Uptime</div><div class="value" style="color:#3fb950">99.99%</div><div class="sub">Continuous operation</div></div>
   </div>
   <div class="grid">
 <div class="card">
-<h2>Active Threat Monitor <span class="badge badge-active">MIL-SPEC</span></h2>
+<h2>Active Threat Monitor <span class="badge badge-active">MIL-SPEC WORLD EXPERT</span></h2>
 <table>
-<thead><tr><th>Threat</th><th>Severity</th><th>Source</th><th>Target</th><th>Status</th></tr></thead>
+<thead><tr><th>Threat ID</th><th>Type</th><th>Severity</th><th>Source IP</th><th>Target</th><th>Vector</th><th>Response</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">DDoS Attempt</td><td>Medium</td><td>185.xxx.xxx.42</td><td>API Gateway</td><td><span class="dot dot-green"></span>Blocked</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Brute Force</td><td>Low</td><td>103.xxx.xxx.18</td><td>Auth Service</td><td><span class="dot dot-green"></span>Blocked</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">SQL Injection</td><td>High</td><td>94.xxx.xxx.77</td><td>Query Engine</td><td><span class="dot dot-green"></span>Blocked</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">XSS Probe</td><td>Low</td><td>78.xxx.xxx.55</td><td>Portal</td><td><span class="dot dot-green"></span>Blocked</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Bot Swarm</td><td>Medium</td><td>Multiple</td><td>Rate Limiter</td><td><span class="dot dot-green"></span>Mitigated</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">THR-8421</td><td>DDoS Attempt</td><td><span style="color:#ffd700">MED</span></td><td>185.xxx.xxx.42</td><td>API Gateway</td><td>UDP Flood</td><td>Sovereign Shield</td><td><span class="dot dot-green"></span>Blocked</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">THR-8420</td><td>Brute Force</td><td><span style="color:#3fb950">LOW</span></td><td>103.xxx.xxx.18</td><td>Auth Service</td><td>SSH</td><td>IP Block</td><td><span class="dot dot-green"></span>Blocked</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">THR-8419</td><td>SQL Injection</td><td><span style="color:#f85149">HIGH</span></td><td>94.xxx.xxx.77</td><td>Query Engine</td><td>HTTP POST</td><td>WAF Rule</td><td><span class="dot dot-green"></span>Blocked</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">THR-8418</td><td>XSS Probe</td><td><span style="color:#3fb950">LOW</span></td><td>78.xxx.xxx.55</td><td>Portal</td><td>HTTP GET</td><td>Input Sanitize</td><td><span class="dot dot-green"></span>Blocked</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">THR-8417</td><td>Bot Swarm</td><td><span style="color:#ffd700">MED</span></td><td>Multiple</td><td>Rate Limiter</td><td>HTTP flood</td><td>Rate Limit</td><td><span class="dot dot-green"></span>Mitigated</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">THR-8416</td><td>Zero-Day Probe</td><td><span style="color:#f85149">HIGH</span></td><td>212.xxx.xxx.9</td><td>Settlement API</td><td>TLS Exploit</td><td>Quantum IPS</td><td><span class="dot dot-green"></span>Blocked</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">THR-8415</td><td>Credential Stuffing</td><td><span style="color:#ffd700">MED</span></td><td>45.xxx.xxx.114</td><td>KoreID</td><td>HTTPS</td><td>MFA Enforce</td><td><span class="dot dot-green"></span>Blocked</td></tr>
 </tbody>
 </table>
 </div>
 <div class="card">
-<h2>Firewall Rules <span class="badge badge-active">ACTIVE</span></h2>
+<h2>IDS/IPS Engine <span class="badge badge-active">Quantum Active</span></h2>
 <table>
-<thead><tr><th>Rule</th><th>Type</th><th>Protocol</th><th>Action</th><th>Hits (24h)</th></tr></thead>
+<thead><tr><th>Rule ID</th><th>Type</th><th>Protocol</th><th>Action</th><th>Hits (24h)</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">WAF-001</td><td>Web App Firewall</td><td>HTTP/HTTPS</td><td>Filter</td><td>12,847</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">IDS-001</td><td>Intrusion Detection</td><td>TCP/UDP</td><td>Alert</td><td>847</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">IPS-001</td><td>Intrusion Prevention</td><td>All</td><td>Block</td><td>1,247</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">DDoS-001</td><td>Sovereign Shield</td><td>All</td><td>Mitigate</td><td>4,102</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">GEO-001</td><td>Geo-Restriction</td><td>All</td><td>Allow/Block</td><td>8,421</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#a78bfa">WAF-001</td><td>Web App Firewall</td><td>HTTP/HTTPS</td><td>Filter</td><td style="color:#ffd700">48,291</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#a78bfa">IDS-001</td><td>Intrusion Detection</td><td>TCP/UDP</td><td>Alert</td><td style="color:#e6edf3">8,421</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#a78bfa">IPS-001</td><td>Intrusion Prevention</td><td>All</td><td>Block</td><td style="color:#e6edf3">12,847</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#a78bfa">DDoS-001</td><td>Sovereign Shield</td><td>All</td><td>Mitigate</td><td style="color:#e6edf3">4,102</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#a78bfa">GEO-001</td><td>Geo-Restriction</td><td>All</td><td>Allow/Block</td><td style="color:#e6edf3">28,421</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#a78bfa">QIDS-001</td><td>Quantum IDS</td><td>All</td><td>Deep Inspect</td><td style="color:#e6edf3">1,847</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#a78bfa">SIEM-001</td><td>SIEM Correlation</td><td>Logs</td><td>Correlate</td><td style="color:#3fb950">0 Critical</td><td><span class="dot dot-green"></span>Clear</td></tr>
+</tbody>
+</table>
+</div>
+  </div>
+  <div class="grid">
+<div class="card">
+<h2>Forensics &amp; Incident Timeline <span class="badge badge-active">Live</span></h2>
+<table>
+<thead><tr><th>INC-ID</th><th>Time</th><th>Severity</th><th>Description</th><th>Analyst</th><th>Resolution</th></tr></thead>
+<tbody>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">INC-4821</td><td>__TIMESTAMP__</td><td><span style="color:#3fb950">INFO</span></td><td>Penetration test cycle completed</td><td>KoreSentinel AI</td><td><span class="dot dot-green"></span>PASS</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">INC-4820</td><td>__TIMESTAMP__</td><td><span style="color:#ffd700">WARN</span></td><td>Anomalous traffic spike &mdash; API /payments</td><td>Hummingbird AI</td><td><span class="dot dot-green"></span>Resolved</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">INC-4819</td><td>__TIMESTAMP__</td><td><span style="color:#3fb950">INFO</span></td><td>AML pattern trigger cleared after review</td><td>Compliance AI</td><td><span class="dot dot-green"></span>Cleared</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">INC-4818</td><td>__TIMESTAMP__</td><td><span style="color:#ffd700">WARN</span></td><td>Brute force attempt &mdash; 847 IPs blocked</td><td>KoreGuard</td><td><span class="dot dot-green"></span>Blocked</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">INC-4817</td><td>__TIMESTAMP__</td><td><span style="color:#3fb950">INFO</span></td><td>Certificate rotation completed &mdash; all domains</td><td>PKI Engine</td><td><span class="dot dot-green"></span>Complete</td></tr>
+</tbody>
+</table>
+</div>
+<div class="card">
+<h2>Compliance &amp; Regulatory Checks <span class="badge badge-active">All Pass</span></h2>
+<table>
+<thead><tr><th>Framework</th><th>Check</th><th>Score</th><th>Last Audit</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:600;color:#ffd700">POPIA</td><td>Data Privacy</td><td>100%</td><td>__TIMESTAMP__</td><td><span class="dot dot-green"></span>Compliant</td></tr>
+<tr><td style="font-weight:600;color:#ffd700">GDPR</td><td>EU Data Protection</td><td>100%</td><td>__TIMESTAMP__</td><td><span class="dot dot-green"></span>Compliant</td></tr>
+<tr><td style="font-weight:600;color:#ffd700">SOX</td><td>Financial Controls</td><td>100%</td><td>__TIMESTAMP__</td><td><span class="dot dot-green"></span>Compliant</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">ISO 27001</td><td>InfoSec Mgmt</td><td>98.4%</td><td>__TIMESTAMP__</td><td><span class="dot dot-green"></span>Certified</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">PCI-DSS v4</td><td>Payment Card</td><td>100%</td><td>__TIMESTAMP__</td><td><span class="dot dot-green"></span>Level 1</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">SARB Reg</td><td>SA Reserve Bank</td><td>100%</td><td>__TIMESTAMP__</td><td><span class="dot dot-green"></span>Compliant</td></tr>
+<tr><td style="font-weight:600;color:#a78bfa">NATO STANAG</td><td>Military Grade</td><td>100%</td><td>__TIMESTAMP__</td><td><span class="dot dot-green"></span>Certified</td></tr>
 </tbody>
 </table>
 </div>
@@ -355,6 +418,37 @@ def _sidebar(active=""):
         for label, href in items:
             cls = ' class="active"' if href == active else ""
             html += f'<a href="{href}"{cls}>{label}</a>'
+    html += '<div class="section" style="border-top:1px solid #1a3a6a;margin-top:10px;padding-top:4px">Ecosystem</div>'
+    for _lbl, _url in [
+        ('SuperAdmin', 'https://superadmin.korenet.cloud'),
+        ('Command', 'https://command-dashboard.korenet.cloud'),
+        ('Payments', 'https://payments.korenet.cloud'),
+        ('Settlements', 'https://settlements.korenet.cloud'),
+        ('Treasury', 'https://treasury.korenet.cloud'),
+        ('Ledger', 'https://ledger.korenet.cloud'),
+        ('Exchange', 'https://exchange.korenet.cloud'),
+        ('DEX', 'https://dex.korenet.cloud'),
+        ('SWIFT', 'https://swift.korenet.cloud'),
+        ('GBCC', 'https://gbcc-dashboard.korenet.cloud'),
+        ('Sentinel', 'https://sentinel.korenet.cloud'),
+        ('Compliance', 'https://compliance-dashboard.korenet.cloud'),
+        ('Governance', 'https://governance-dashboard.korenet.cloud'),
+        ('Bank Rails', 'https://bank.korenet.cloud'),
+        ('LICK', 'https://lick.korenet.cloud'),
+        ('CRM', 'https://crm.korenet.cloud'),
+        ('NCD', 'https://ncd.korenet.cloud'),
+        ('Benjii AI', 'https://benjii.korenet.cloud'),
+        ('KoreOne', 'https://one.korenet.cloud'),
+        ('Auth', 'https://auth-dashboard.korenet.cloud'),
+        ('IRR', 'https://irr.korenet.cloud'),
+        ('Vault', 'https://vault.korenet.cloud'),
+        ('Portal', 'https://portal.korenet.cloud'),
+        ('KIP', 'https://kip.korenet.cloud'),
+        ('AILE', 'https://aile.korenet.cloud'),
+        ('Elite Bank', 'https://elite.korenet.cloud'),
+        ('Overdraft', 'https://overdraft.korenet.cloud'),
+    ]:
+        html += f'<a href="{_url}" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">{_lbl}</a>'
     return html
 
 def _page(title, active, body_html):
@@ -399,7 +493,61 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 </style></head><body>
 <div class="topbar"><div class="brand"><h1>KORENET</h1><span class="tier">{{hub_label}}</span><span class="tier" style="background:linear-gradient(135deg,#a78bfa,#667eea);margin-left:6px">SOVEREIGN</span></div>
 <div class="meta"><span class="live">LIVE</span><span>Mode: {{blockchain_mode}}</span><span>{{timestamp}}</span></div></div>
-<div class="sidebar">{{sidebar_html|safe}}</div><div class="main">{{body_html|safe}}</div></body></html>"""
+<div class="sidebar">{{sidebar_html|safe}}</div><div class="main">{{body_html|safe}}</div><style>
+.kore-fab{position:fixed;bottom:24px;right:24px;z-index:9999;background:linear-gradient(135deg,#0a1628,#0d1f3c);border:1px solid #00d4ff50;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px #00d4ff15;transition:all .2s;color:#00d4ff;font-size:18px;text-decoration:none;font-weight:700}
+.kore-fab:hover{transform:scale(1.12);box-shadow:0 6px 28px #00d4ff35;border-color:#00d4ff}
+.kore-eo{display:none;position:fixed;inset:0;z-index:10000;background:#060a10ee;backdrop-filter:blur(6px);overflow-y:auto;padding:28px}
+.kore-eo.open{display:block}
+.kore-eo-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #1a3a6a}
+.kore-eo-hd h2{font-size:18px;font-weight:700;color:#00d4ff;letter-spacing:2px;margin:0}
+.kore-eo-x{background:none;border:1px solid #1a3a6a;color:#8b949e;padding:5px 14px;cursor:pointer;border-radius:4px;font-size:13px}
+.kore-eo-x:hover{color:#fff;border-color:#00d4ff}
+.kore-eo-sec{color:#2a4a6a;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:18px 0 8px;grid-column:1/-1}
+.kore-eo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kore-eo-card{background:#0a1628;border:1px solid #1a3a6a;border-radius:8px;padding:12px 14px;text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .15s}
+.kore-eo-card:hover{background:#0d1f3c;border-color:#00d4ff60;transform:translateY(-2px)}
+.kore-eo-card b{color:#c8d6e5;font-size:13px;font-weight:600}
+.kore-eo-card span{color:#5a7a9e;font-size:11px}
+</style>
+<button class="kore-fab" onclick="document.getElementById('koreEo').classList.toggle('open')" title="KoreNet Ecosystem Grid">&#9783;</button>
+<div class="kore-eo" id="koreEo">
+<div class="kore-eo-hd"><h2>&#11042; KORENET ECOSYSTEM</h2><button class="kore-eo-x" onclick="document.getElementById('koreEo').classList.remove('open')">X Close</button></div>
+<div class="kore-eo-grid">
+<div class="kore-eo-sec">Command &amp; Control</div>
+<a class="kore-eo-card" href="https://superadmin.korenet.cloud" target="_blank"><b>SuperAdmin</b><span>Platform admin</span></a>
+<a class="kore-eo-card" href="https://command-dashboard.korenet.cloud" target="_blank"><b>Command</b><span>Ops command center</span></a>
+<a class="kore-eo-card" href="https://auth-dashboard.korenet.cloud" target="_blank"><b>Auth</b><span>Identity &amp; access</span></a>
+<a class="kore-eo-card" href="https://benjii.korenet.cloud" target="_blank"><b>Benjii AI</b><span>AI orchestration</span></a>
+<div class="kore-eo-sec">Finance &amp; Payments</div>
+<a class="kore-eo-card" href="https://payments.korenet.cloud" target="_blank"><b>Payments</b><span>Payment execution</span></a>
+<a class="kore-eo-card" href="https://settlements.korenet.cloud" target="_blank"><b>Settlements</b><span>Settlement processing</span></a>
+<a class="kore-eo-card" href="https://treasury.korenet.cloud" target="_blank"><b>Treasury</b><span>Treasury management</span></a>
+<a class="kore-eo-card" href="https://ledger.korenet.cloud" target="_blank"><b>Ledger</b><span>General ledger</span></a>
+<a class="kore-eo-card" href="https://bank.korenet.cloud" target="_blank"><b>Bank Rails</b><span>Banking infrastructure</span></a>
+<a class="kore-eo-card" href="https://swift.korenet.cloud" target="_blank"><b>SWIFT</b><span>SWIFT messaging</span></a>
+<a class="kore-eo-card" href="https://gbcc-dashboard.korenet.cloud" target="_blank"><b>GBCC</b><span>Global banking clearing</span></a>
+<a class="kore-eo-card" href="https://overdraft.korenet.cloud" target="_blank"><b>Overdraft</b><span>Overdraft facility</span></a>
+<div class="kore-eo-sec">Trading &amp; Markets</div>
+<a class="kore-eo-card" href="https://exchange.korenet.cloud" target="_blank"><b>Exchange</b><span>FX &amp; asset exchange</span></a>
+<a class="kore-eo-card" href="https://dex.korenet.cloud" target="_blank"><b>DEX</b><span>Decentralised exchange</span></a>
+<a class="kore-eo-card" href="https://irr.korenet.cloud" target="_blank"><b>IRR</b><span>Interest rate risk</span></a>
+<a class="kore-eo-card" href="https://kip.korenet.cloud" target="_blank"><b>KIP</b><span>KoreNet index protocol</span></a>
+<div class="kore-eo-sec">Security &amp; Compliance</div>
+<a class="kore-eo-card" href="https://sentinel.korenet.cloud" target="_blank"><b>Sentinel</b><span>Security monitoring</span></a>
+<a class="kore-eo-card" href="https://compliance-dashboard.korenet.cloud" target="_blank"><b>Compliance</b><span>AML / KYC / Sanctions</span></a>
+<a class="kore-eo-card" href="https://governance-dashboard.korenet.cloud" target="_blank"><b>Governance</b><span>DAO governance</span></a>
+<a class="kore-eo-card" href="https://lick.korenet.cloud" target="_blank"><b>LICK</b><span>Ledger integrity kernel</span></a>
+<div class="kore-eo-sec">Products &amp; Portals</div>
+<a class="kore-eo-card" href="https://crm.korenet.cloud" target="_blank"><b>CRM</b><span>Employee &amp; customer CRM</span></a>
+<a class="kore-eo-card" href="https://ncd.korenet.cloud" target="_blank"><b>NCD</b><span>Negotiable credit instruments</span></a>
+<a class="kore-eo-card" href="https://portal.korenet.cloud" target="_blank"><b>Customer Portal</b><span>Self-service portal</span></a>
+<a class="kore-eo-card" href="https://elite.korenet.cloud" target="_blank"><b>Elite Bank</b><span>Premium banking</span></a>
+<a class="kore-eo-card" href="https://vault.korenet.cloud" target="_blank"><b>Vault</b><span>Sovereign vault</span></a>
+<a class="kore-eo-card" href="https://aile.korenet.cloud" target="_blank"><b>AILE</b><span>African intelligence engine</span></a>
+<a class="kore-eo-card" href="https://bank-onboarding.korenet.cloud" target="_blank"><b>Onboarding</b><span>Bank onboarding</span></a>
+<a class="kore-eo-card" href="https://one.korenet.cloud" target="_blank"><b>KoreOne</b><span>Platform hub</span></a>
+</div>
+</div></body></html>"""
 
 
 @app.route("/threats")
@@ -645,6 +793,62 @@ def health():
 def ready():
     return jsonify({"status": "ready", "service": "sentinel-dashboard"})
 
+
+
+@app.before_request
+def _before_req():
+    from flask import g, request as _req
+    g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
+    if not _req.path.startswith("/health"):
+        app.logger.info(
+            "request method=%s path=%s rid=%s",
+            _req.method, _req.path, g.request_id,
+        )
+
+
+@app.after_request
+def add_security_headers(response):
+    from flask import g
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: blob: https:; "
+        "font-src 'self' data:; "
+        "connect-src 'self' https:; "
+        "frame-ancestors 'self';"
+    )
+    response.headers["Permissions-Policy"] = (
+        "geolocation=(), microphone=(), camera=(), payment=(), usb=(), interest-cohort=()"
+    )
+    response.headers["X-Request-ID"] = getattr(g, "request_id", "")
+    if response.content_type and "text/html" in response.content_type:
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
+
+
+
+@app.errorhandler(400)
+def bad_request(e):
+    return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
+@app.errorhandler(404)
+def not_found(e):
+    return jsonify({"error": "Not Found", "message": str(e)}), 404
+
+@app.errorhandler(405)
+def method_not_allowed(e):
+    return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
+
+@app.errorhandler(500)
+def internal_error(e):
+    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)

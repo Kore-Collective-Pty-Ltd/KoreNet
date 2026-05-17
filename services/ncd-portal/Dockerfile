@@ -1,14 +1,38 @@
 FROM python:3.11-slim
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libreoffice-writer \
-    && rm -rf /var/lib/apt/lists/*
+LABEL org.opencontainers.image.title="KoreNet NCD Portal" \
+      org.opencontainers.image.vendor="KoreNet" \
+      org.opencontainers.image.licenses="Proprietary"
+
+# LibreOffice must be installed as root; retry loop for transient apt failures
+RUN echo 'Acquire::Retries "10";' > /etc/apt/apt.conf.d/80retries \
+    && echo 'Acquire::http::Timeout "120";' >> /etc/apt/apt.conf.d/80retries \
+    && echo 'Acquire::https::Timeout "120";' >> /etc/apt/apt.conf.d/80retries \
+    && for i in 1 2 3 4 5; do \
+        apt-get update && apt-get install -y --no-install-recommends \
+            libreoffice-writer curl \
+        && rm -rf /var/lib/apt/lists/* && break; \
+        echo "apt retry $i failed, sleeping 30s..."; sleep 30; rm -rf /var/lib/apt/lists/*; \
+    done
+
+# Create non-root user (UID 1002)
+RUN groupadd -r korenet && useradd -r -g korenet -u 1002 ncd
 
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+COPY --chown=ncd:korenet . .
 
-EXPOSE 5000
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--timeout", "300", "--workers", "2", "app:app"]
+# LibreOffice needs a writable home and tmp dir
+RUN mkdir -p /data /tmp/libreoffice && chown -R ncd:korenet /data /tmp/libreoffice
+
+USER 1002
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=90s --retries=3 \
+    CMD curl -fsS http://localhost:8080/health || exit 1
+
+CMD ["python", "-m", "gunicorn", "--bind", "0.0.0.0:8080", "--timeout", "300", "--workers", "1", "app:app"]

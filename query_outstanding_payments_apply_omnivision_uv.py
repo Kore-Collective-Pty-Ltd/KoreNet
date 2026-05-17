@@ -19,7 +19,7 @@ Integration:
 - ULL Broadcasting
 - CoreLedger/KoreLedger Synchronization
 
-Version: 77.7.7 - Omega Ultra Sovereign Edition
+Version: 7.7.7 - Omega Ultra Sovereign Edition
 """
 
 import os
@@ -34,8 +34,8 @@ from dataclasses import dataclass, field, asdict
 from typing import Dict, List, Any, Optional
 from pathlib import Path
 
-# LICK HMAC Key from environment or fallback
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", "kore-lick-hmac-secret-key-v7")
+# LICK HMAC Key — loaded from Key Vault at runtime via sovereign shim
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY")  # None forces shim resolution
 
 # Production endpoints
 API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
@@ -370,7 +370,7 @@ class OutstandingPaymentsOmnivisionOrchestrator:
             "run_id": self.run_id,
             "timestamp": self.timestamp,
             "operation": "QUERY_OUTSTANDING_PAYMENTS_APPLY_OMNIVISION_UV",
-            "version": "77.7.7",
+            "version": "7.7.7",
             "entity": {
                 "name": "Kore Collective Pty Ltd",
                 "registration": "2020/118214/07",
