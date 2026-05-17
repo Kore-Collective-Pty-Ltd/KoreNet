@@ -7,7 +7,7 @@ param(
     [string]$SignedDate = "2026-05-17",
     [string]$ApiBaseUrl = "",
     [string]$BearerToken = "",
-    [string]$ArmPath = "/api/v1/pnr/go-live/arm",
+    [string]$ArmPath = "/api/v1/campaigns/arm",
     [switch]$SkipServiceBusProvision
 )
 
@@ -110,4 +110,4 @@ if ($ApiBaseUrl) {
 
 Write-Host "PNR GO-LIVE ARMING COMPLETE (runtime). Set PNR_GO_LIVE_ARMED=true in cluster only after this ceremony if required."
 Write-Host "Do NOT commit pnrGoLiveArmed:true or PNR_GO_LIVE_ARMED:true to source control."
-Write-Host "Runtime armed via POST /api/v1/pnr/go-live/arm or this script only."
+Write-Host "Runtime armed via POST /api/v1/campaigns/arm or this script only."

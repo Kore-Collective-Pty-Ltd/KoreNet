@@ -27,12 +27,25 @@ public sealed class PnrEventEnvelope
 
 public sealed class PnrGoLiveArmingRequest
 {
-    public required string SignedByName { get; init; }
-    public required string SignedByRole { get; init; }
-    public required string Signature { get; init; }
-    public required string SignedDate { get; init; }
-    public string? AttestationPromptHash { get; init; }
-    public bool ConfirmShadowAttestation { get; init; }
+    public required string SignedByName { get; set; }
+    public required string SignedByRole { get; set; }
+    public required string Signature { get; set; }
+    public required string SignedDate { get; set; }
+    public string? AttestationPromptHash { get; set; }
+    public bool ConfirmShadowAttestation { get; set; }
+}
+
+public sealed class PnrGoLiveRevokeRequest
+{
+    public required string RevokedBy { get; set; }
+    public required string Reason { get; set; }
+}
+
+public sealed class PnrGateEvaluateRequest
+{
+    public required string Domain { get; set; }
+    public bool HasExplicitApproval { get; set; }
+    public bool HasVerification { get; set; }
 }
 
 public sealed class PnrGoLiveArmingResult

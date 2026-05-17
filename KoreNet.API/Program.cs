@@ -886,7 +886,7 @@ builder.Services.AddControllers()
     .AddApplicationPart(typeof(RailSync.Module.Controllers.SyncController).Assembly)
     // Expose GAPA ops + SCC/SIR controllers from Common.Fabric assembly
     .AddApplicationPart(typeof(Common.Fabric.GAPA.GapaOperationsController).Assembly)
-    .AddApplicationPart(typeof(KoreOps.PNR.Module.Controllers.PnrGoLiveController).Assembly);
+    .AddApplicationPart(typeof(KoreOps.PNR.Module.Controllers.CampaignsController).Assembly);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // AZURE SERVICE BUS — PRODUCTION MESSAGING INFRASTRUCTURE
@@ -2547,7 +2547,9 @@ app.UseWhen(
                !context.Request.Path.StartsWithSegments("/api/gbcc/authority") &&
                !context.Request.Path.StartsWithSegments("/api/treasury-ops") &&
                !context.Request.Path.StartsWithSegments("/api/open-banking") &&
-               !context.Request.Path.StartsWithSegments("/api/wells-fargo-ach"),
+               !context.Request.Path.StartsWithSegments("/api/wells-fargo-ach") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/campaigns") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/pnr"),
     builder => builder.UseMiddleware<global::Common.Fabric.Security.ZeroTrustMiddleware>()
 );
 
