@@ -4,6 +4,7 @@ using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Auth;
@@ -118,7 +119,7 @@ namespace KoreNet.API.Controllers
 
             if (adminUsers.TryGetValue(normalizedEmail, out var storedPassword))
             {
-                return Task.FromResult(password == storedPassword); // Production: sync result wrapped
+                return Task.FromResult(FixedTimeEquals(password, storedPassword));
             }
 
             var superAdminEmail = ResolveSuperAdminEmail();
@@ -130,10 +131,17 @@ namespace KoreNet.API.Controllers
                     _logger.LogError("[SUPERADMIN_AUTH_MISCONFIGURED] SuperAdmin password secret is not configured — denying superadmin login");
                     return Task.FromResult(false);
                 }
-                return Task.FromResult(password == superadminPassword); // Production: sync result wrapped
+                return Task.FromResult(FixedTimeEquals(password, superadminPassword));
             }
 
             return Task.FromResult(false); // Production: sync result wrapped
+        }
+
+        private static bool FixedTimeEquals(string suppliedPassword, string expectedPassword)
+        {
+            var suppliedHash = SHA256.HashData(Encoding.UTF8.GetBytes(suppliedPassword));
+            var expectedHash = SHA256.HashData(Encoding.UTF8.GetBytes(expectedPassword));
+            return CryptographicOperations.FixedTimeEquals(suppliedHash, expectedHash);
         }
 
         private string ResolveSuperAdminEmail()
