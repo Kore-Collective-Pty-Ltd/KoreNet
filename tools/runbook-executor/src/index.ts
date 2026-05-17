@@ -28,6 +28,51 @@ import { v4 as uuidv4 } from 'uuid';
 
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
+type RunbookRegistration = {
+  runbookId: string;
+  title: string;
+  registered: true;
+  disabledForExecution: true;
+  eligibleOnlyAfterArming: true;
+  executionIntentRequired: true;
+};
+
+const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
+  {
+    runbookId: 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0',
+    title: 'Emergency Payroll - New Run (T+0)',
+    registered: true,
+    disabledForExecution: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
+  {
+    runbookId: 'RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH',
+    title: 'Emergency Payroll - Override Existing Batch',
+    registered: true,
+    disabledForExecution: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
+];
+
+function registeredRunbook(runbookId: string): RunbookRegistration | undefined {
+  return EMERGENCY_PAYROLL_RUNBOOKS.find((runbook) => runbook.runbookId === runbookId);
+}
+
+function hasExecutionFlag(parameters: Record<string, unknown>): boolean {
+  return parameters['executionFlag'] === true || parameters['execution_flag'] === true;
+}
+
+function hasExecutionIntentObject(parameters: Record<string, unknown>): boolean {
+  const camel = parameters['executionIntentObject'];
+  const snake = parameters['execution_intent_object'];
+  return (
+    (typeof camel === 'object' && camel !== null && !Array.isArray(camel)) ||
+    (typeof snake === 'object' && snake !== null && !Array.isArray(snake))
+  );
+}
+
 function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
   process.stdout.write(
     JSON.stringify({
@@ -108,6 +153,21 @@ const server = new McpServer({
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 (server.tool as any)(
+  'runbooks.listRegistered',
+  'List registered Emergency Payroll runbooks. Both are disabled for execution and observe-only until a later execution intent exists.',
+  {},
+  async () => ({
+    content: [
+      {
+        type: 'text',
+        text: JSON.stringify({ runbooks: EMERGENCY_PAYROLL_RUNBOOKS, count: EMERGENCY_PAYROLL_RUNBOOKS.length }),
+      },
+    ],
+  })
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
   'runbooks.execute',
   [
     'Execute an approved KoreNet runbook.',
@@ -149,6 +209,36 @@ const server = new McpServer({
         `[SECURITY] Runbook execution rejected. Confirmation phrase did not match. ` +
         `Required: "CONFIRM RUNBOOK EXECUTION: ${runbookId}"`
       );
+    }
+
+    const registration = registeredRunbook(runbookId);
+    if (hasExecutionFlag(parameters) && !hasExecutionIntentObject(parameters)) {
+      const rejectionMsg = `Runbook execution REJECTED: execution flag requires a separate execution intent object for "${runbookId}"`;
+      log(corrId, 'CRITICAL', rejectionMsg, { runbookId });
+      await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+        event: 'RUNBOOK_EXECUTION_REJECTED',
+        runbookId,
+        reason: 'MISSING_EXECUTION_INTENT_OBJECT',
+        message: rejectionMsg,
+      }).catch((pubErr: unknown) => {
+        log(corrId, 'CRITICAL', `Failed to publish rejection audit event: ${pubErr instanceof Error ? pubErr.message : String(pubErr)}`);
+      });
+      throw new Error('[SECURITY] Execution flag rejected. A separate execution intent object is required.');
+    }
+
+    if (registration?.disabledForExecution) {
+      const rejectionMsg = `Runbook execution REJECTED: ${registration.title} is registered but disabled for execution`;
+      log(corrId, 'CRITICAL', rejectionMsg, { runbookId, registration });
+      await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+        event: 'RUNBOOK_EXECUTION_REJECTED',
+        runbookId,
+        reason: 'RUNBOOK_DISABLED_FOR_EXECUTION',
+        message: rejectionMsg,
+        registration,
+      }).catch((pubErr: unknown) => {
+        log(corrId, 'CRITICAL', `Failed to publish rejection audit event: ${pubErr instanceof Error ? pubErr.message : String(pubErr)}`);
+      });
+      throw new Error('[SECURITY] Emergency Payroll runbook is ARMED-eligible but execution-disabled.');
     }
 
     // ------------------------------------------------------------------

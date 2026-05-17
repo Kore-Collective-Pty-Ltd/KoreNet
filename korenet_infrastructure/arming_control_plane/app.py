@@ -11,6 +11,10 @@ Endpoints
 * ``PUT  /gbcc/arm``          Arm GBCC.  Body must contain ``mode`` +
                               ``bank_policies`` + ``global_rules``.
 * ``GET  /gbcc/state``        Returns ``{"state": "ARMED", ...}``.
+* ``PUT  /emergency-payroll/arm``      Bind Emergency Payroll arming intent.
+* ``PUT  /emergency-payroll/revoke``   Revoke Emergency Payroll arming.
+* ``GET  /emergency-payroll/state``    Observe READINESS / ARMED - NON-EXECUTING.
+* ``GET  /emergency-payroll/runbooks`` Observe disabled runbook registrations.
 * ``GET  /governance/state``  Composite ``{"sentinel": ..., "gbcc": ...,
                               "kors": ..., "global_autonomy_state": ...}``.
 * ``GET  /healthz``           Liveness probe (no auth).
@@ -187,6 +191,13 @@ def create_app(
         _verify_signature(hmac_key, body_for_sig, x_lick_signature)
         return raw_body
 
+    def _actor(
+        authorization: Optional[str],
+        x_korenet_actor: Optional[str] = None,
+    ) -> Optional[str]:
+        _ = x_korenet_actor
+        return authorization.split(" ", 1)[1].strip() if authorization else None
+
     # ---- health ------------------------------------------------------
 
     @app.get("/healthz")
@@ -261,6 +272,78 @@ def create_app(
     ) -> Mapping[str, Any]:
         await _read_body_and_verify(request, authorization, x_lick_signature)
         return state_store.get_state("gbcc")
+
+    # ---- Emergency Payroll KORS.GoLive arming -----------------------
+
+    @app.get("/emergency-payroll/state")
+    async def emergency_payroll_state(
+        request: Request,
+        authorization: Optional[str] = Header(None),
+        x_lick_signature: Optional[str] = Header(None),
+    ) -> Mapping[str, Any]:
+        await _read_body_and_verify(request, authorization, x_lick_signature)
+        return state_store.get_state("emergency_payroll")
+
+    @app.get("/emergency-payroll/runbooks")
+    async def emergency_payroll_runbooks(
+        request: Request,
+        authorization: Optional[str] = Header(None),
+        x_lick_signature: Optional[str] = Header(None),
+    ) -> Mapping[str, Any]:
+        await _read_body_and_verify(request, authorization, x_lick_signature)
+        return state_store.emergency_payroll_runbooks()
+
+    @app.put("/emergency-payroll/arm")
+    async def emergency_payroll_arm(
+        request: Request,
+        authorization: Optional[str] = Header(None),
+        x_lick_signature: Optional[str] = Header(None),
+        x_korenet_actor: Optional[str] = Header(None),
+    ) -> JSONResponse:
+        raw = await _read_body_and_verify(request, authorization, x_lick_signature)
+        body = json.loads(raw) if raw else {}
+        if not isinstance(body, dict):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="request body must be a JSON object",
+            )
+        result = state_store.arm_emergency_payroll(
+            payload=body,
+            request_signature=(x_lick_signature or "").strip(),
+            actor=_actor(authorization, x_korenet_actor),
+        )
+        return JSONResponse(
+            status_code=(
+                status.HTTP_200_OK if result["accepted"] else status.HTTP_409_CONFLICT
+            ),
+            content=result,
+        )
+
+    @app.put("/emergency-payroll/revoke")
+    async def emergency_payroll_revoke(
+        request: Request,
+        authorization: Optional[str] = Header(None),
+        x_lick_signature: Optional[str] = Header(None),
+        x_korenet_actor: Optional[str] = Header(None),
+    ) -> Mapping[str, Any]:
+        raw = await _read_body_and_verify(request, authorization, x_lick_signature)
+        body = json.loads(raw) if raw else {}
+        if not isinstance(body, dict):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="request body must be a JSON object",
+            )
+        try:
+            return state_store.revoke_emergency_payroll(
+                payload=body,
+                request_signature=(x_lick_signature or "").strip(),
+                actor=_actor(authorization, x_korenet_actor),
+            )
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=str(exc),
+            ) from exc
 
     # ---- governance --------------------------------------------------
 
