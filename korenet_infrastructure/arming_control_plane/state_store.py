@@ -444,7 +444,7 @@ class ArmingStateStore:
                 envelope=envelope_payload,
                 envelope_sha=envelope_sha,
                 envelope_sig=envelope_sig,
-                armed_at=decided_at,
+                armed_at=decided_at if accepted else None,
                 metadata=metadata,
             )
             with self._lock:
@@ -531,7 +531,7 @@ class ArmingStateStore:
                 envelope=envelope_payload,
                 envelope_sha=envelope_sha,
                 envelope_sig=envelope_sig,
-                armed_at=decided_at,
+                armed_at=None,
                 metadata=metadata,
             )
             with self._lock:
@@ -757,7 +757,7 @@ class ArmingStateStore:
         envelope: Mapping[str, Any],
         envelope_sha: str,
         envelope_sig: str,
-        armed_at: str,
+        armed_at: Optional[str],
         metadata: Mapping[str, Any],
     ) -> None:
         with self._connect() as conn:

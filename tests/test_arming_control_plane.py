@@ -49,6 +49,7 @@ class _MemoryStateStore(ArmingStateStore):
         self._components = {
             name: ComponentState(name=name) for name in self._COMPONENTS
         }
+        self.persisted_transitions: list[Dict[str, Any]] = []
         self._components[EMERGENCY_PAYROLL_COMPONENT].state = (
             EMERGENCY_PAYROLL_READINESS
         )
@@ -58,8 +59,8 @@ class _MemoryStateStore(ArmingStateStore):
         # ``AttributeError`` when the test subclass bypasses ``super().__init__``.
         self._write_locks = {name: threading.Lock() for name in self._COMPONENTS}
 
-    def _persist_transition(self, **_: Any) -> None:  # type: ignore[override]
-        return None
+    def _persist_transition(self, **kwargs: Any) -> None:  # type: ignore[override]
+        self.persisted_transitions.append(dict(kwargs))
 
 
 @pytest.fixture
@@ -217,6 +218,7 @@ def test_emergency_payroll_arms_without_execution_and_revokes(app_and_store):
         ]
         is True
     )
+    assert store.get_state("emergency_payroll")["metadata"]["actor"] == TOKEN
 
     state_resp = client.get("/emergency-payroll/state", headers=_signed_headers())
     assert state_resp.status_code == 200
@@ -233,6 +235,7 @@ def test_emergency_payroll_arms_without_execution_and_revokes(app_and_store):
     )
     assert revoke_resp.status_code == 200
     assert revoke_resp.json()["state"] == "READINESS"
+    assert store.persisted_transitions[-1]["armed_at"] is None
 
     reused_resp = client.put(
         "/emergency-payroll/arm",
@@ -263,6 +266,7 @@ def test_emergency_payroll_missing_evidence_fails_closed(app_and_store):
     assert "Pay Pack v7.7.7 reference or hash is required" in body["failures"]
     assert "evidence completeness check must pass" in body["failures"]
     assert store.get_state("emergency_payroll")["state"] == "READINESS"
+    assert store.persisted_transitions[-1]["armed_at"] is None
 
 
 def test_emergency_payroll_runbooks_are_registered_but_non_executing(app_and_store):

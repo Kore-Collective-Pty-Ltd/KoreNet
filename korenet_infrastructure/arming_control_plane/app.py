@@ -195,8 +195,7 @@ def create_app(
         authorization: Optional[str],
         x_korenet_actor: Optional[str] = None,
     ) -> Optional[str]:
-        if x_korenet_actor and x_korenet_actor.strip():
-            return x_korenet_actor.strip()
+        _ = x_korenet_actor
         return authorization.split(" ", 1)[1].strip() if authorization else None
 
     # ---- health ------------------------------------------------------
