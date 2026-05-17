@@ -20,6 +20,7 @@ using KoreNet.Topology.Extensions;
 using KoreNet.Ledger.Core.Extensions;
 using KoreNet.Messaging.Extensions;
 using KORS.GoLive.Module;
+using KoreOps.PNR.Module;
 using KoreOrchestrator.Module;
 using KoreNet.GenesisFinalization.Application;
 using Common.Fabric.Genesis;
@@ -554,6 +555,7 @@ builder.Services.AddTopologyDiscovery(koreNetDbCs!);
 // global BIC bank deployment + entity merge + orchestration.
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddKorsGoLive();
+builder.Services.AddKoreOpsPnrControlPlane();
 
 // ═══════════════════════════════════════════════════════════════════════════
 // GENESIS SERVICES — Phase 1-5 lifecycle:
@@ -786,7 +788,8 @@ builder.Services.AddRailSyncModule();
 builder.Services.AddControllers()
     .AddApplicationPart(typeof(RailSync.Module.Controllers.SyncController).Assembly)
     // Expose GAPA ops + SCC/SIR controllers from Common.Fabric assembly
-    .AddApplicationPart(typeof(Common.Fabric.GAPA.GapaOperationsController).Assembly);
+    .AddApplicationPart(typeof(Common.Fabric.GAPA.GapaOperationsController).Assembly)
+    .AddApplicationPart(typeof(KoreOps.PNR.Module.Controllers.PnrGoLiveController).Assembly);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // AZURE SERVICE BUS — PRODUCTION MESSAGING INFRASTRUCTURE
