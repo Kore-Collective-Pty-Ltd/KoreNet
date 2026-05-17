@@ -24,7 +24,20 @@ public static class VisibilityWatchdogServiceExtensions
         services.Configure<VisibilitySlaOptions>(configuration.GetSection("VisibilitySla"));
         services.Configure<TeamsEscalationOptions>(configuration.GetSection("Escalation:Teams"));
         services.Configure<EmailEscalationOptions>(configuration.GetSection("Escalation:Email"));
-        services.Configure<CrmEscalationOptions>(configuration.GetSection("Escalation:Crm"));
+        services.Configure<CrmEscalationOptions>(options =>
+        {
+            configuration.GetSection("Escalation:Crm").Bind(options);
+            if (IsUnresolvedPlaceholder(options.CrmApiKey))
+            {
+                options.CrmApiKey = FirstResolvedSecret(
+                    ResolvePlaceholderEnv(options.CrmApiKey),
+                    configuration["Escalation:Crm:CrmApiKey"],
+                    configuration["CRM:ApiKey"],
+                    Environment.GetEnvironmentVariable("CRM_API_KEY"),
+                    Environment.GetEnvironmentVariable("SENTINEL_BEARER"),
+                    Environment.GetEnvironmentVariable("SENTINEL-BEARER"));
+            }
+        });
         services.Configure<ServiceBusEscalationOptions>(configuration.GetSection("Escalation:ServiceBus"));
         services.Configure<BankEscalationOptions>(configuration.GetSection("Escalation:Bank"));
         services.Configure<KorsEscalationOptions>(configuration.GetSection("Escalation:Kors"));
@@ -80,5 +93,45 @@ public static class VisibilityWatchdogServiceExtensions
         services.AddHostedService<VisibilityWatchdogWorker>();
 
         return services;
+    }
+
+    private static bool IsUnresolvedPlaceholder(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return true;
+
+        var trimmed = value.Trim();
+        return trimmed.StartsWith("${", StringComparison.Ordinal) ||
+               trimmed.StartsWith("#{", StringComparison.Ordinal) ||
+               trimmed.Equals("placeholder", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Resolves ${ENV_VAR} placeholders to the named environment variable (e.g. CRM_API_KEY or SENTINEL_BEARER).
+    /// </summary>
+    private static string? ResolvePlaceholderEnv(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+
+        var trimmed = value.Trim();
+        if (!trimmed.StartsWith("${", StringComparison.Ordinal) || !trimmed.EndsWith('}'))
+            return null;
+
+        var envName = trimmed[2..^1];
+        return string.IsNullOrWhiteSpace(envName)
+            ? null
+            : Environment.GetEnvironmentVariable(envName);
+    }
+
+    private static string? FirstResolvedSecret(params string?[] values)
+    {
+        foreach (var value in values)
+        {
+            if (!IsUnresolvedPlaceholder(value))
+                return value!.Trim();
+        }
+
+        return null;
     }
 }
