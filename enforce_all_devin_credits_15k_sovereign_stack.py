@@ -353,55 +353,30 @@ class DevinCreditsEnforcementExecutor:
 
     def setup_authentication(self):
         logger.info("Initializing authentication credentials...")
-        jwt_secret = os.environ.get("JWT_SECRET", "")
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "") or os.getenv(
-            "LICK_HMAC_SECRET", ""
-        )
-        if not lick_key:
-            lick_key = jwt_secret
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        lick_key_bytes = _lick_shim()
+        if not lick_key_bytes:
+            raise RuntimeError(
+                "KoreNet production enforcement: LICK HMAC key unavailable from sovereign shim. "
+                "Refusing to proceed fail-closed."
+            )
+        self.hmac_key_bytes = lick_key_bytes
+        logger.info("Using LICK key from sovereign Key Vault shim")
 
-        if jwt_secret and lick_key:
-            logger.info("Using credentials from environment variables")
-            self.hmac_key_bytes = (
-                lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
-            )
-            self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
-        elif lick_key:
-            logger.info("Using LICK key from environment (no JWT_SECRET)")
-            self.hmac_key_bytes = (
-                lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
-            )
-            self.jwt_token = self._generate_superadmin_jwt(lick_key)
+        jwt_bearer = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+        if jwt_bearer:
+            self.jwt_token = jwt_bearer
         elif AZURE_AVAILABLE:
             try:
-                logger.info(f"Fetching credentials from Azure Key Vault: {VAULT_NAME}")
-                azure_sp = os.getenv("Azure_Service_Principal")
-                if azure_sp:
-                    sp_data = json.loads(azure_sp)
-                    credential = ClientSecretCredential(
-                        tenant_id=sp_data.get("tenantId") or sp_data.get("tenant_id"),
-                        client_id=sp_data.get("clientId")
-                        or sp_data.get("client_id")
-                        or sp_data.get("appId"),
-                        client_secret=sp_data.get("clientSecret")
-                        or sp_data.get("client_secret")
-                        or sp_data.get("password"),
-                    )
-                else:
-                    credential = DefaultAzureCredential()
-
+                logger.info(f"Fetching JWT from Azure Key Vault: {VAULT_NAME}")
+                credential = DefaultAzureCredential()
                 kv_url = f"https://{VAULT_NAME}.vault.azure.net"
                 client = SecretClient(vault_url=kv_url, credential=credential)
-                lick_secret = client.get_secret(LICK_SECRET_NAME).value
-                try:
-                    self.hmac_key_bytes = base64.b64decode(lick_secret)
-                except Exception:
-                    self.hmac_key_bytes = lick_secret.encode("utf-8")
                 jwt_secret_val = client.get_secret(JWT_SECRET_NAME).value
                 self.jwt_token = self._generate_superadmin_jwt(jwt_secret_val)
-                logger.info("Successfully retrieved credentials from Azure Key Vault")
+                logger.info("Successfully retrieved JWT from Azure Key Vault")
             except Exception as e:
-                logger.warning(f"Azure Key Vault access failed: {e}")
+                logger.warning(f"Azure Key Vault JWT access failed: {e}")
                 self._setup_fallback_credentials()
         else:
             self._setup_fallback_credentials()

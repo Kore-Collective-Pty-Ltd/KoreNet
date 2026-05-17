@@ -95,10 +95,13 @@ KORENET_PROD_TOKEN = os.getenv(
 )
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
-    os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]),
+    __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure(),
 )
 if not LICK_HMAC_SECRET:
-    LICK_HMAC_SECRET = os.environ["JWT_SECRET"]
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_HMAC_SECRET = _lick_shim()
+    if not LICK_HMAC_SECRET:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 TIMEOUT = 120
 
 TIMESTAMP = datetime.now(timezone.utc)
@@ -470,9 +473,7 @@ def get_lick_key_bytes() -> bytes:
     """Get LICK HMAC key bytes"""
     secret = LICK_HMAC_SECRET
     if not secret:
-        _lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        ) or os.getenv("LICK_HMAC_SECRET")
+        _lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
         if not _lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         return _lick_key.encode("utf-8")

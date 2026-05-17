@@ -8,29 +8,17 @@ PAYMENT REFERENCE: EMIRATES-5B-USD-1759358417
 CONFIRMATION DATE: 2025-10-01 22:40:17 UTC
 
 PAYMENT DETAILS
-<<<<<<< HEAD
-=======
-===============
->>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 Amount: USD 5,000,000,000.00
 Currency: USD
 Purpose: 5B USD Transfer T+0 Flash Settlement
 Reference: EMIRATES-5B-USD-T0
 
 ORIGINATOR INFORMATION
-<<<<<<< HEAD
-=======
-======================
->>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 Name: KORE COLLECTIVE PTY LTD
 Account: KORE-TREASURY-001
 Registration: 2020/118214/07
 
 BENEFICIARY INFORMATION
-<<<<<<< HEAD
-=======
-=======================
->>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 Name: KHADIJA ISLAM PERFUME TRADING L.L.C
 Account: 3708501517102
 IBAN: AE100340003708501517102
@@ -39,10 +27,6 @@ SWIFT Code: MEBLAEADXXX
 Country: UNITED ARAB EMIRATES
 
 SETTLEMENT INFORMATION
-<<<<<<< HEAD
-=======
-======================
->>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 Settlement Mode: T+0
 Settlement Status: COMPLETED
 Value Date: 2025-10-01
@@ -50,20 +34,12 @@ UETR: 72754385-b29f-4ae5-9727-988b2cfc061c
 KoreID: KORE-TXN-10012517/693C-905E
 
 COMPLIANCE & SECURITY
-<<<<<<< HEAD
-=======
-=====================
->>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 AML Screening: PASSED
 KYC Verification: VERIFIED
 OFAC Check: CLEARED
 Transaction Hash: 2ab5a7fa466bfd8443257cdd5c59a6b6cf9294d02379cd89c77bfa185c3c50be
 
 DIGITAL NOTARIZATION
-<<<<<<< HEAD
-=======
-====================
->>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 BW Maiden Governor: SIGNED
 General Benjii: SIGNED
 Kore Society Sovereign DAO Cooperative: SIGNED

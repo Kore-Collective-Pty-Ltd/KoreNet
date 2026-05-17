@@ -64,11 +64,11 @@ public class GlobalLiquidityPoolOrchestrator : IGlobalLiquidityPoolOrchestrator
 
     private static readonly Dictionary<string, string> LiquidityServiceEndpoints = new()
     {
-        { "korenet-treasury", "http://korenet-treasury.default.svc.cluster.local" },
-        { "korenet-treasury-module", "http://korenet-treasury-module.default.svc.cluster.local" },
-        { "korenet-korevault-master", "http://korenet-korevault-master.default.svc.cluster.local" },
-        { "korenet-korevault-ledger", "http://korenet-korevault-ledger.default.svc.cluster.local" },
-        { "korenet-koresettlement", "http://korenet-koresettlement.default.svc.cluster.local" }
+        { "korenet-treasury", "http://korenet-treasury.korenet.svc.cluster.local" },
+        { "korenet-treasury-module", "http://korenet-treasury-module.korenet.svc.cluster.local" },
+        { "korenet-korevault-master", "http://korenet-korevault-master.korenet.svc.cluster.local" },
+        { "korenet-korevault-ledger", "http://korenet-korevault-ledger.korenet.svc.cluster.local" },
+        { "korenet-koresettlement", "http://korenet-koresettlement.korenet.svc.cluster.local" }
     };
 
     // NOMFC 4ONE7-001 foundation vault registry — GBCC-validated sovereign capital
@@ -452,7 +452,7 @@ public class GlobalLiquidityPoolOrchestrator : IGlobalLiquidityPoolOrchestrator
         try
         {
             using var resp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-api.default.svc.cluster.local/internal/uv/transition",
+                "http://korenet-api.korenet.svc.cluster.local/internal/uv/transition",
                 new { transitionId, entityId, fromState, toState, signature = sig, timestamp = DateTime.UtcNow }, ct);
             transitionSuccess = resp.IsSuccessStatusCode;
             if (!transitionSuccess)
@@ -463,7 +463,7 @@ public class GlobalLiquidityPoolOrchestrator : IGlobalLiquidityPoolOrchestrator
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "UV_TRANSITION", payload = new { transitionId, entityId, fromState, toState, success = transitionSuccess }, source = "GlobalLiquidityPoolOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[GlobalLiquidityPoolOrchestrator] UV EventHub publish failed"); }
@@ -522,7 +522,7 @@ public class GlobalLiquidityPoolOrchestrator : IGlobalLiquidityPoolOrchestrator
             try
             {
                 using var resp = await _httpClient.PostAsJsonAsync(
-                    $"http://korenet-korequantum.default.svc.cluster.local/internal/handshake/mpc",
+                    $"http://korenet-korequantum.korenet.svc.cluster.local/internal/handshake/mpc",
                     new { handshakeId, operationId, node, payload, threshold = QUANTUM_THRESHOLD, timestamp = DateTime.UtcNow }, ct);
                 if (resp.IsSuccessStatusCode)
                 {
@@ -547,7 +547,7 @@ public class GlobalLiquidityPoolOrchestrator : IGlobalLiquidityPoolOrchestrator
         try
         {
             using var qehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "QUANTUM_HANDSHAKE_COMPLETE", payload = new { handshakeId, operationId, acks, thresholdMet }, source = "GlobalLiquidityPoolOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[GlobalLiquidityPoolOrchestrator] Quantum EventHub publish failed"); }
@@ -560,7 +560,7 @@ public class GlobalLiquidityPoolOrchestrator : IGlobalLiquidityPoolOrchestrator
     // Real queries against korenet_persistence
     // ======================================================
 
-    private static readonly string TransactionStoreEndpoint = "http://korenet-api.default.svc.cluster.local";
+    private static readonly string TransactionStoreEndpoint = "http://korenet-api.korenet.svc.cluster.local";
 
     /// <summary>
     /// Query transaction store for UETR with proper status filtering.
@@ -589,7 +589,7 @@ public class GlobalLiquidityPoolOrchestrator : IGlobalLiquidityPoolOrchestrator
             try
             {
                 using var txehResp = await _httpClient.PostAsJsonAsync(
-                    "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                    "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                     new { eventType = "TRANSACTION_STORE_QUERY", payload = new { uetr, found = resp.IsSuccessStatusCode }, source = "GlobalLiquidityPoolOrchestrator", timestamp = DateTime.UtcNow }, ct);
             }
             catch { /* EventHub publish best-effort */ }
@@ -668,7 +668,7 @@ public class GlobalLiquidityPoolOrchestrator : IGlobalLiquidityPoolOrchestrator
         try
         {
             using var lehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "LICK_ALL_VARIANTS_SIGNED", payload = new { signingId, operationId, variantsSigned = signatures.Count }, source = "GlobalLiquidityPoolOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* EventHub publish best-effort */ }
@@ -783,7 +783,7 @@ public class GlobalLiquidityPoolOrchestrator : IGlobalLiquidityPoolOrchestrator
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
                     payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                     source = "GlobalLiquidityPoolOrchestrator", timestamp = DateTime.UtcNow }, ct);

@@ -84,13 +84,10 @@ WISE_PROFILE_ID = os.environ.get("WISE_PROFILEID")
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 OMNIVIEW_BASE_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.cloud")
 
-LICK_HMAC_KEY = (
-    os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("JWT_SECRET") or ""
-)
-JWT_SECRET = os.environ.get("JWT_SECRET") or os.environ.get("KORE_LICK_HMAC_KEY") or ""
-
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not LICK_HMAC_KEY:
-    pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+JWT_SECRET = os.environ.get("JWT_SECRET")
 if not JWT_SECRET:
     raise RuntimeError(
         "Production enforcement: JWT_SECRET is required. "

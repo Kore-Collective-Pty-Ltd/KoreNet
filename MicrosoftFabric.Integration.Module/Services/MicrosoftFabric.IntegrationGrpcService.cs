@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using MicrosoftFabric.Integration.Module;
 
 namespace MicrosoftFabric.Integration.Module.Services;
@@ -6,10 +7,12 @@ namespace MicrosoftFabric.Integration.Module.Services;
 public class MicrosoftFabricIntegrationGrpcService : global::MicrosoftFabric.Integration.Module.MicrosoftFabricIntegrationService.MicrosoftFabricIntegrationServiceBase
 {
     private readonly IMicrosoftFabricIntegrationService _service;
+    private readonly ILogger<MicrosoftFabricIntegrationGrpcService> _logger;
 
-    public MicrosoftFabricIntegrationGrpcService(IMicrosoftFabricIntegrationService service)
+    public MicrosoftFabricIntegrationGrpcService(IMicrosoftFabricIntegrationService service, ILogger<MicrosoftFabricIntegrationGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

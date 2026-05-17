@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using KoreSafe.Module.Protos;
 
 namespace KoreSafe.Module.Services;
@@ -11,10 +12,12 @@ namespace KoreSafe.Module.Services;
     public class KoreSafeGrpcService : Protos.KoreSafeService.KoreSafeServiceBase
 {
     private readonly IKoreSafeService _service;
+    private readonly ILogger<KoreSafeGrpcService> _logger;
 
-    public KoreSafeGrpcService(IKoreSafeService service)
+    public KoreSafeGrpcService(IKoreSafeService service, ILogger<KoreSafeGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

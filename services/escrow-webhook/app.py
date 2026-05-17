@@ -4,13 +4,15 @@ KoreNet Escrow Webhook Service
 Handles escrow smart contract callbacks and events
 """
 
-from flask import Flask, request, jsonify
-import logging
-import json
-import hmac
 import hashlib
+import hmac
+import json
+import logging
 import os
+import uuid
 from datetime import datetime, timezone
+
+from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
@@ -19,11 +21,16 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-WEBHOOK_SECRET = os.getenv("ESCROW_WEBHOOK_SECRET", "korenet-escrow-secret-2024")
+WEBHOOK_SECRET = os.environ.get("ESCROW_WEBHOOK_SECRET")
 
 
 def verify_signature(payload: bytes, signature: str) -> bool:
     """Verify HMAC signature of webhook payload"""
+    if not WEBHOOK_SECRET:
+        logger.error(
+            "ESCROW_WEBHOOK_SECRET environment variable must be set — no insecure default permitted."
+        )
+        return False
     try:
         expected_signature = hmac.new(
             WEBHOOK_SECRET.encode(), payload, hashlib.sha256
@@ -63,10 +70,9 @@ def escrow_release():
     """Handle escrow release webhook"""
     try:
         signature = request.headers.get("X-Escrow-Signature")
-        if signature:
-            if not verify_signature(request.data, signature):
-                logger.warning("Invalid webhook signature")
-                return jsonify({"error": "Invalid signature"}), 401
+        if not signature or not verify_signature(request.data, signature):
+            logger.warning("Missing or invalid webhook signature")
+            return jsonify({"error": "Missing or invalid signature"}), 401
 
         data = request.json
         logger.info(f"Escrow release webhook received: {json.dumps(data)}")
@@ -100,10 +106,9 @@ def escrow_lock():
     """Handle escrow lock webhook"""
     try:
         signature = request.headers.get("X-Escrow-Signature")
-        if signature:
-            if not verify_signature(request.data, signature):
-                logger.warning("Invalid webhook signature")
-                return jsonify({"error": "Invalid signature"}), 401
+        if not signature or not verify_signature(request.data, signature):
+            logger.warning("Missing or invalid webhook signature")
+            return jsonify({"error": "Missing or invalid signature"}), 401
 
         data = request.json
         logger.info(f"Escrow lock webhook received: {json.dumps(data)}")
@@ -134,10 +139,9 @@ def escrow_dispute():
     """Handle escrow dispute webhook"""
     try:
         signature = request.headers.get("X-Escrow-Signature")
-        if signature:
-            if not verify_signature(request.data, signature):
-                logger.warning("Invalid webhook signature")
-                return jsonify({"error": "Invalid signature"}), 401
+        if not signature or not verify_signature(request.data, signature):
+            logger.warning("Missing or invalid webhook signature")
+            return jsonify({"error": "Missing or invalid signature"}), 401
 
         data = request.json
         logger.info(f"Escrow dispute webhook received: {json.dumps(data)}")
@@ -166,10 +170,9 @@ def escrow_status():
     """Handle escrow status update webhook"""
     try:
         signature = request.headers.get("X-Escrow-Signature")
-        if signature:
-            if not verify_signature(request.data, signature):
-                logger.warning("Invalid webhook signature")
-                return jsonify({"error": "Invalid signature"}), 401
+        if not signature or not verify_signature(request.data, signature):
+            logger.warning("Missing or invalid webhook signature")
+            return jsonify({"error": "Missing or invalid signature"}), 401
 
         data = request.json
         logger.info(f"Escrow status webhook received: {json.dumps(data)}")
@@ -193,13 +196,43 @@ def escrow_status():
         return jsonify({"error": str(e)}), 500
 
 
+@app.before_request
+def _before_req():
+    from flask import g
+    from flask import request as _req
+
+    g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
+    if not _req.path.startswith("/health"):
+        app.logger.info(
+            "request method=%s path=%s rid=%s",
+            _req.method,
+            _req.path,
+            g.request_id,
+        )
+
+
 @app.after_request
 def add_security_headers(response):
+    from flask import g
+
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-XSS-Protection"] = "1; mode=block"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    if response.content_type and response.content_type.startswith("text/html"):
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: blob: https:; "
+        "font-src 'self' data:; "
+        "connect-src 'self' https:; "
+        "frame-ancestors 'self';"
+    )
+    response.headers["Permissions-Policy"] = (
+        "geolocation=(), microphone=(), camera=(), payment=(), usb=(), interest-cohort=()"
+    )
+    response.headers["X-Request-ID"] = getattr(g, "request_id", "")
+    if response.content_type and "text/html" in response.content_type:
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
 

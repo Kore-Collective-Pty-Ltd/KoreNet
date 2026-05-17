@@ -50,6 +50,24 @@ namespace KoreNet.API.Services
 
         private static string ClientKey(string clientId) => $"ws:client:{clientId}";
         private static string HistoryKey(string eventType) => $"ws:history:{eventType}";
+        private const string ActiveClientsKey = "ws:clients:active";
+
+        private async Task AddToActiveClientsAsync(string clientId)
+        {
+            var raw = await _cache.GetStringAsync(ActiveClientsKey);
+            var ids = raw != null ? System.Text.Json.JsonSerializer.Deserialize<HashSet<string>>(raw) ?? new() : new HashSet<string>();
+            if (ids.Add(clientId))
+                await _cache.SetStringAsync(ActiveClientsKey, System.Text.Json.JsonSerializer.Serialize(ids), ClientTtl);
+        }
+
+        private async Task RemoveFromActiveClientsAsync(string clientId)
+        {
+            var raw = await _cache.GetStringAsync(ActiveClientsKey);
+            if (raw == null) return;
+            var ids = System.Text.Json.JsonSerializer.Deserialize<HashSet<string>>(raw) ?? new();
+            if (ids.Remove(clientId))
+                await _cache.SetStringAsync(ActiveClientsKey, System.Text.Json.JsonSerializer.Serialize(ids), ClientTtl);
+        }
 
         public WebSocketIntegrationService(
             ILogger<WebSocketIntegrationService> logger,
@@ -98,6 +116,7 @@ namespace KoreNet.API.Services
                 };
 
                 await SetClientAsync(subscription);
+                await AddToActiveClientsAsync(clientId);
                 ActiveConnections.WithLabels("websocket").Inc();
 
                 await _auditTrail.LogAsync("WebSocket:ClientRegistered", new
@@ -135,6 +154,7 @@ namespace KoreNet.API.Services
                     subscription.IsActive = false;
                     subscription.DisconnectedAt = DateTime.UtcNow;
                     await SetClientAsync(subscription);
+                    await RemoveFromActiveClientsAsync(clientId);
                     await _cache.RemoveAsync(ClientKey(clientId));
 
                     ActiveConnections.WithLabels("websocket").Dec();
@@ -236,12 +256,23 @@ namespace KoreNet.API.Services
             }
         }
 
-        public Task<List<string>> GetActiveClientsAsync()
+        public async Task<List<string>> GetActiveClientsAsync()
         {
-            // Active client enumeration requires a separate index; return empty list as
-            // individual lookups via GetClientSubscriptionAsync are still functional.
-            _logger.LogWarning("GetActiveClientsAsync: enumeration not supported with distributed cache; use per-client lookup");
-            return Task.FromResult(new List<string>());
+            var raw = await _cache.GetStringAsync(ActiveClientsKey);
+            if (raw == null) return new List<string>();
+            var ids = System.Text.Json.JsonSerializer.Deserialize<HashSet<string>>(raw) ?? new();
+
+            // Prune disconnected clients from the set
+            var verified = new HashSet<string>();
+            foreach (var id in ids)
+            {
+                var sub = await GetClientAsync(id);
+                if (sub != null && sub.IsActive) verified.Add(id);
+            }
+            if (verified.Count != ids.Count)
+                await _cache.SetStringAsync(ActiveClientsKey, System.Text.Json.JsonSerializer.Serialize(verified), ClientTtl);
+
+            return verified.OrderBy(s => s).ToList();
         }
 
         public async Task<ClientSubscription> GetClientSubscriptionAsync(string clientId)

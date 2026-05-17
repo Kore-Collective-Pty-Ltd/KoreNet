@@ -307,7 +307,7 @@ def generate_lick_authentication(bank_name):
     )
 
     # Use real LICK secret from environment (Devin secrets) or fallback
-    lick_secret = os.environ.get("JWT_SECRET") or os.environ.get(
+    lick_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
         "KORE_LICK_HMAC_KEY", ""
     )
     lick_signature = hmac.new(

@@ -3,11 +3,11 @@
   productionMode: true
   registry: korenetsacr.azurecr.io
   strictProduction: true
-  version: 7.7.8
+  version: 7.7.7
   database:
-    connectionString: "Server=korenetprog.postgres.database.azure.com;Database=postgres;Port=5432;User Id=bryanadmin;Password=S!exy1!@#12345;Ssl Mode=Require;"
+    connectionString: "#{KORENET_DB_CONNECTION_STRING}#"
 image:
-  tag: 7.7.8
+  tag: 7.7.7
 serviceAccount:
   create: false
   name: Korenet-deploy

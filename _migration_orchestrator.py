@@ -6,9 +6,9 @@ Steps:
   1.  CRM schema migrations (beneficiary + instrument new columns)
   2.  fabric bond_records new columns + unique index
   3.  All 35 vault instruments upserted into bond_records with valid ISIN/CUSIP/CINS
-  4.  bond_records → crm_instruments sync
+  4.  bond_records -> crm_instruments sync
   5.  Blackstone UK Investments Ltd beneficiary upsert (reg: 09475253)
-  6.  Link all crm_instruments.beneficiary_id → Blackstone UK
+  6.  Link all crm_instruments.beneficiary_id -> Blackstone UK
   7.  bond_records.beneficiary text update
   8.  Trigger CRM import via HTTP
 """
@@ -109,7 +109,7 @@ INSTRUMENTS = [
 ]
 
 def hard_fail(step, exc):
-    print(f"\n\n!!! HARD FAIL — {step}: {exc}", file=sys.stderr)
+    print(f"\n\n!!! HARD FAIL -- {step}: {exc}", file=sys.stderr)
     raise SystemExit(1)
 
 async def step(label, coro):
@@ -122,7 +122,7 @@ async def step(label, coro):
         hard_fail(label, e)
 
 async def main():
-    print("KoreNet Migration Orchestrator — starting")
+    print("KoreNet Migration Orchestrator -- starting")
     fabric = await asyncpg.connect(FABRIC_DSN)
     crm    = await asyncpg.connect(CRM_DSN)
 
@@ -262,7 +262,7 @@ async def main():
         return f"{ok} instruments upserted"
     await step("4. Upsert vault instruments into bond_records", _upsert_bonds())
 
-    # ── 5. Sync bond_records → crm_instruments ───────────────────────────────
+    # ── 5. Sync bond_records -> crm_instruments ───────────────────────────────
     async def _sync_instruments():
         bonds = await fabric.fetch("""
             SELECT bond_id, bond_type, face_value, currency, is_active,
@@ -322,7 +322,7 @@ async def main():
         if fail:
             raise RuntimeError(f"{fail} instruments failed CRM sync")
         return f"{ok} instruments synced to crm_instruments"
-    await step("5. Sync bond_records → crm_instruments", _sync_instruments())
+    await step("5. Sync bond_records -> crm_instruments", _sync_instruments())
 
     # ── 6. Upsert Blackstone UK Investments Ltd as CRM beneficiary ───────────
     async def _blackstone_ben():
@@ -361,7 +361,7 @@ async def main():
         return "Blackstone UK Investments Ltd upserted (reg: 09475253)"
     await step("6. Upsert Blackstone UK Investments Ltd", _blackstone_ben())
 
-    # ── 7. Link ALL crm_instruments.beneficiary_id → Blackstone ─────────────
+    # ── 7. Link ALL crm_instruments.beneficiary_id -> Blackstone ────────────
     async def _link_instruments():
         bstone_id = await crm.fetchval(
             "SELECT id FROM crm_beneficiaries WHERE beneficiary_id='BEN-BLACKSTONE-UK-001'"
@@ -376,17 +376,17 @@ async def main():
             "SELECT COUNT(*) FROM crm_instruments WHERE beneficiary_id=$1", bstone_id
         )
         return f"{count} crm_instruments linked to Blackstone UK (id={bstone_id})"
-    await step("7. Link all instruments → Blackstone UK", _link_instruments())
+    await step("7. Link all instruments -> Blackstone UK", _link_instruments())
 
     # ── 8. Update bond_records beneficiary text ──────────────────────────────
     async def _update_bond_beneficiary():
-        n = await fabric.fetchval(
+        await fabric.execute(
             "UPDATE public.bond_records SET beneficiary='Blackstone UK Investments Ltd', "
             "updated_at=NOW() WHERE beneficiary != 'Blackstone UK Investments Ltd' "
             "OR beneficiary IS NULL"
         )
         total = await fabric.fetchval("SELECT COUNT(*) FROM public.bond_records")
-        return f"bond_records.beneficiary updated — total bonds: {total}"
+        return f"bond_records.beneficiary updated -- total bonds: {total}"
     await step("8. Update bond_records.beneficiary", _update_bond_beneficiary())
 
     # ── 9. Trigger CRM import via HTTP ───────────────────────────────────────

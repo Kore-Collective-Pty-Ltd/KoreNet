@@ -1,0 +1,14 @@
+apiVersion: v2
+name: kore-praetor
+description: KorePraetor - Human Authority Boundary and Duress Governance
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - praetor
+  - authority
+  - duress
+maintainers:
+  - name: KoreNet Team
+    email: devops@korenet.cloud

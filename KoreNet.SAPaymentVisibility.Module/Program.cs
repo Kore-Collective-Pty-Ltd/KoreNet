@@ -86,16 +86,14 @@ builder.Services.AddSwaggerGen(options =>
         Title = "KoreNet SA Payment Visibility API",
         Version = "7.7.7",
         Description = "South Africa Payment Visibility - BankservAfrica EFT/RTC, SAMOS reconciliation, compliance hold detection, value date validation, ledger posting verification, channel sync, suspense detection, and immutable audit logging"
-    
-    // Include XML documentation comments for Swagger
+    });
+
     var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
     if (File.Exists(xmlPath))
     {
-        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+        options.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
     }
-});
-
 });
 
 builder.Services.AddHealthChecks();

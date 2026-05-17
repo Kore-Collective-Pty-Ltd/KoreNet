@@ -17,12 +17,11 @@ print("=" * 60)
 # Configuration
 API_BASE = "https://api.korenet.cloud/api"
 JWT_BEARER = os.environ.get("JWT_BEARER")
-JWT_SECRET = os.environ.get("JWT_SECRET", "")
-LICK_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-) or os.getenv("LICK_HMAC_SECRET")
+JWT_SECRET = None  # Not used — LICK key loaded from sovereign shim
+from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+LICK_KEY = _lick_shim()
 if not LICK_KEY:
-    LICK_KEY = os.environ["JWT_SECRET"]
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 
 # Payment details
 AMOUNT = 100000.00

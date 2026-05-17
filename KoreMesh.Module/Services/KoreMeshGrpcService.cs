@@ -1,5 +1,6 @@
 using Grpc.Core;
 using KoreMesh.Module.Protos;
+using Microsoft.Extensions.Logging;
 using static KoreMesh.Module.Protos.KoreMeshService;
 
 namespace KoreMesh.Module.Services;
@@ -7,10 +8,12 @@ namespace KoreMesh.Module.Services;
 public class KoreMeshGrpcService : KoreMeshServiceBase
 {
     private readonly IKoreMeshService _service;
+    private readonly ILogger<KoreMeshGrpcService> _logger;
 
-    public KoreMeshGrpcService(IKoreMeshService service)
+    public KoreMeshGrpcService(IKoreMeshService service, ILogger<KoreMeshGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

@@ -51,12 +51,12 @@ namespace KoreVaultDAO.Module.Services
 
                 _logger.LogInformation(
                     "Asset tokenized successfully: token_id={TokenId}",
-                    result.TokenId);
+                    result.AssetId);
 
                 return new AssetTokenizationResponse
                 {
                     Status = "completed",
-                    TokenId = result.TokenId,
+                    TokenId = result.AssetId,
                     Message = "Asset successfully tokenized"
                 };
             }

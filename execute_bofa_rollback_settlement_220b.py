@@ -75,10 +75,7 @@ class BofARollbackSettlement:
         """Fetch LICK HMAC secret from environment or generate for testing"""
         print("\n[1/10] Fetching LICK authentication secret...")
 
-        self.lick_secret = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
-        if not self.lick_secret:
+        self.lick_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not self.lick_secret:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         if self.lick_secret:
             print(f"✅ LICK secret retrieved from environment")

@@ -73,6 +73,7 @@ public class ChatController : ControllerBase
             RandomNumberGenerator.Fill(_idBytes);
 
             var operationId = $"OP-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
+            return Ok(new { operationId, status = "accepted" });
         }
         catch (Exception ex)
         {

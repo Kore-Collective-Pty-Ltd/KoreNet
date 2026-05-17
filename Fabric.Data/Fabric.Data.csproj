@@ -24,11 +24,11 @@
     <Compile Include="Repositories/IBankAccountPairingRepository.cs" />
     <Compile Include="Repositories/IIdentityRepository.cs" />
     <Compile Include="Repositories/INostroRepository.cs" />
+    <Compile Include="Repositories/IValueRepository.cs" />
     <Compile Include="Repositories/ISequenceRepository.cs" />
     <Compile Include="Repositories/ISettlementTransactionRepository.cs" />
     <Compile Include="Repositories/IStagedTransactionRepository.cs" />
     <Compile Include="Repositories/IULLRepository.cs" />
-    <Compile Include="Repositories/IValueRepository.cs" />
     <Compile Include="Repositories/IVaultForcedCreditRepository.cs" />
     <Compile Include="Repositories/IVaultRepository.cs" />
     <Compile Include="Repositories/SettlementTransactionRepository.cs" />

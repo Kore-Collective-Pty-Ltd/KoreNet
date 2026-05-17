@@ -29,11 +29,7 @@ MESSAGE_FORMAT = "PACS.008.001.08"
 
 # Get credentials from environment
 JWT_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
-
-if not JWT_TOKEN:
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not JWT_TOKEN:
     print("❌ JWT_BEARER environment variable not set")
     sys.exit(1)
 

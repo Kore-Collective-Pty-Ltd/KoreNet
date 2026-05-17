@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Common.Fabric.GBCC;
+using global::Common.Fabric.GBCC;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KoreNet.API.Controllers;

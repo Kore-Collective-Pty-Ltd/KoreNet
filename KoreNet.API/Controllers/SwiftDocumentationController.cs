@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
 using Fabric.Data.Data;
@@ -77,7 +77,8 @@ namespace KoreNet.API.Controllers
                 });
 
                 var txnRef = transactionId ?? $"PAY-{DateTime.UtcNow:yyyyMMdd}-{uetr[..Math.Min(8, uetr.Length)]}";
-                var beneCountry = (beneficiarySwift ?? "").Length >= 6 ? (beneficiarySwift ?? "")[4..6] : "";
+                var beneSwift = beneficiarySwift ?? "";
+                var beneCountry = beneSwift.Length >= 6 ? beneSwift.Substring(4, 2) : "";
 
                 return Ok(new
                 {
@@ -118,11 +119,7 @@ namespace KoreNet.API.Controllers
                         bankName = settlement.BankName,
                         bankSwift = settlement.BankSwift,
                     } : null,
-                    digitalNotarization = new
-                    {
-                        notaries = new[] { "Bryan Maiden", "General Benjii", "Kore Society Sovereign DAO Cooperative", "Notary Public" },
-                        timestamp = DateTime.UtcNow.ToString("O")
-                    },
+                    digitalNotarization = new { notarizedBy = "KORE_SOVEREIGN_DAO", timestamp = DateTime.UtcNow.ToString("O") },
                     serviceResult = result,
                     generatedAt = DateTime.UtcNow.ToString("O")
                 });
@@ -229,13 +226,6 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new
-        {
-            service = "SwiftDocumentation",
-            status = "HEALTHY",
-            version = "7.7.7",
-            failGated = true,
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
     }
 }

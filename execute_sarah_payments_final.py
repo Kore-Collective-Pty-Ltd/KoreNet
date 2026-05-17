@@ -28,11 +28,7 @@ WISE_PROFILE_ID = os.getenv("WISE_PROFILEID", "Infinitepowersystemsllc")
 JWT_SECRET = os.environ["JWT_SECRET"]
 BTC_RPC_USER = os.getenv("BITCOIN_RPC_USERNAME")
 BTC_RPC_PASSWORD = os.getenv("BITCOIN_RPC_PASSWORD")
-LICK_HMAC_KEY_B64 = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
-
-BITCOIN_POD = "bitcoin-core-0"
+LICK_HMAC_KEY_B64 = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()BITCOIN_POD = "bitcoin-core-0"
 BITCOIN_NAMESPACE = "bitcoin-core"
 
 PAYMENTS = [

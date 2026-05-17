@@ -195,9 +195,10 @@ class TreasuryTransferExecutor:
         logger.info("Fetching authentication secrets...")
 
         jwt_secret = os.environ["JWT_SECRET"]
-        lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        lick_secret = _lick_shim()
         if not lick_secret:
-            pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 
         if jwt_secret and lick_secret:
             logger.info("Using environment variables for authentication")
@@ -220,14 +221,8 @@ class TreasuryTransferExecutor:
             return jwt_secret, lick_secret
 
         except Exception as e:
-            logger.warning(f"Azure Key Vault access failed: {e}")
-            logger.warning("Using development fallback secrets")
-
-            jwt_secret = "kore-development-jwt-secret-key-for-testing-purposes-only"
-            lick_secret = os.environ["KORE_LICK_HMAC_KEY"]
-
-            self.lick_secret = lick_secret
-            return jwt_secret, lick_secret
+            logger.error(f"Azure Key Vault access failed: {e}")
+            raise RuntimeError(f"Sovereign secret fetch failed. Refusing to proceed with hardcoded credentials: {e}") from e
 
     def generate_jwt_token(self, secret: str) -> Optional[str]:
         """Generate superadmin JWT token with enhanced permissions"""

@@ -223,10 +223,8 @@ def get_lick_hmac_secret() -> str:
     The LICK HMAC key is stored in Azure Key Vault 'koreconfigsa' as 'KORE_LICK_HMAC_KEY'.
     It must be provided via environment variable - do NOT use JWT_SECRET as fallback.
     """
-    secret = os.getenv("LICK_HMAC_SECRET") or os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    )
-    if not secret:
+    secret = os.getenv("LICK_HMAC_SECRET") or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not secret:
         print(
             "WARNING: LICK HMAC secret not found. Set LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY."
         )

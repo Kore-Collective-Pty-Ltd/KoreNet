@@ -108,13 +108,11 @@ def execute_iban_transfer():
     }
 
     # Try to get LICK key from environment or use default
-    lick_key = os.getenv("LICK_HMAC_KEY") or os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    )
-    if not lick_key:
-        lick_key = os.environ["JWT_SECRET"]
-
-    # Generate LICK signature
+    lick_key = os.getenv("LICK_HMAC_KEY") or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not lick_key:
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        lick_key = _lick_shim()
+        if not lick_key:
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
     payload_str = json.dumps(transfer_payload, sort_keys=True)
     lick_ts = datetime.datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     lick_sig = generate_lick_signature(payload_str, lick_ts, lick_key)

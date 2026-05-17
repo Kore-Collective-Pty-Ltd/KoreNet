@@ -34,13 +34,9 @@ if not JWT_TOKEN:
 logger.info(f"Using JWT_BEARER from Devin secrets (length: {len(JWT_TOKEN)})")
 logger.info(f"JWT_SECRET available: {bool(JWT_SECRET)} (length: {len(JWT_SECRET)})")
 
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET") or os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET") or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not LICK_HMAC_SECRET:
 
-if not LICK_HMAC_SECRET:
-
-    pass  # KORE_LICK_HMAC_KEY not required - using JWT_SECRET fallback
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 
 MAHKOTA_VAULT_ID = "MAHKOTA-VAULT-20251018225553"
 INVESTEC_NOSTRO = "INVESTEC-NOSTRO-MARJORIE-20B"

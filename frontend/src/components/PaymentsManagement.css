@@ -38,6 +38,134 @@
   border: 1px solid #cfc;
 }
 
+/* ── Execution Log Block ───────────────────────────────────────────────── */
+.execution-log-block {
+  background: #1a1a2e;
+  border: 1px solid #2d2d4e;
+  border-left: 4px solid #e74c3c;
+  border-radius: 6px;
+  margin-bottom: 1.5rem;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.82rem;
+}
+
+.execution-log-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.9rem;
+  background: #141428;
+  border-radius: 6px 6px 0 0;
+  border-bottom: 1px solid #2d2d4e;
+}
+
+.execution-log-title {
+  color: #ccc;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.execution-log-badge {
+  display: inline-block;
+  padding: 0.15em 0.55em;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.execution-log-badge.has-errors {
+  background: #4a1010;
+  color: #ff6b6b;
+  border: 1px solid #7a1a1a;
+}
+.execution-log-badge.all-ok {
+  background: #0d3320;
+  color: #4caf50;
+  border: 1px solid #1a5e2a;
+}
+
+.execution-log-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.execution-log-toggle,
+.execution-log-clear {
+  background: transparent;
+  border: 1px solid #444;
+  color: #999;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  transition: background 0.15s, color 0.15s;
+}
+.execution-log-toggle:hover {
+  background: #2d2d4e;
+  color: #ddd;
+}
+.execution-log-clear:hover {
+  background: #4a1010;
+  color: #ff6b6b;
+  border-color: #7a1a1a;
+}
+
+.execution-log-entries {
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 0.3rem 0;
+}
+
+.execution-log-entry {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.3rem 0.9rem;
+  border-bottom: 1px solid #1e1e36;
+  line-height: 1.4;
+}
+.execution-log-entry:last-child {
+  border-bottom: none;
+}
+.execution-log-entry.log-error {
+  background: rgba(200, 30, 30, 0.07);
+}
+.execution-log-entry.log-success {
+  background: rgba(30, 160, 60, 0.06);
+}
+
+.log-ts {
+  color: #666;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.log-rail {
+  background: #2a2a4a;
+  color: #8899cc;
+  border-radius: 3px;
+  padding: 0.05em 0.4em;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.log-msg {
+  color: #ccc;
+  word-break: break-word;
+}
+.log-error .log-msg {
+  color: #ff7070;
+}
+.log-success .log-msg {
+  color: #6dcc7a;
+}
+
 .payments-tabs {
   display: flex;
   gap: 0.5rem;
@@ -484,6 +612,106 @@
 .btn-send-payment:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.emergency-payroll-section {
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 2rem;
+}
+
+.emergency-payroll-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.emergency-payroll-header h2 {
+  margin: 0 0 0.5rem 0;
+  color: #1a1a1a;
+}
+
+.emergency-payroll-header p {
+  margin: 0;
+  color: #666;
+}
+
+.emergency-payroll-state {
+  border-radius: 999px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 0.5rem 0.9rem;
+  white-space: nowrap;
+}
+
+.emergency-payroll-state.armed {
+  background: #d1fae5;
+  color: #065f46;
+  border: 1px solid #34d399;
+}
+
+.emergency-payroll-state.readiness {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fbbf24;
+}
+
+.emergency-payroll-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.emergency-payroll-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 1rem;
+  background: #f9fafb;
+}
+
+.emergency-payroll-card h3 {
+  margin: 0 0 1rem 0;
+  color: #111827;
+}
+
+.emergency-payroll-check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #374151;
+  font-weight: 600;
+  margin: 0.75rem 0;
+}
+
+.emergency-payroll-safety {
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fff7ed;
+  color: #7f1d1d;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.btn-bind-intent {
+  align-self: flex-start;
+  background: #1f2937;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0.8rem 1.2rem;
+}
+
+.btn-bind-intent:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
 }
 
 @media (max-width: 768px) {
