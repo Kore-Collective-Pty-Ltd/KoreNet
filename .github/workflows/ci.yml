@@ -48,7 +48,7 @@ jobs:
 
       - name: Run pre-commit checks
         continue-on-error: true
-        run: pre-commit run --from-ref="origin/${BASE_REF}" --to-ref=HEAD || true
+        run: pre-commit run --from-ref="origin/${BASE_REF}" --to-ref=HEAD
 
       - name: Check formatting (black)
         continue-on-error: true
@@ -56,7 +56,7 @@ jobs:
           CHANGED_PY=$(git diff --name-only --diff-filter=ACMRTUXB "origin/${BASE_REF}"...HEAD | grep -E '\.py$' || true)
           if [ -n "$CHANGED_PY" ]; then
             echo "Checking formatting for changed Python files: $CHANGED_PY"
-            black --check $CHANGED_PY || true
+            black --check $CHANGED_PY
           else
             echo "No Python files changed, skipping black check"
           fi
@@ -67,7 +67,7 @@ jobs:
           CHANGED_PY=$(git diff --name-only --diff-filter=ACMRTUXB "origin/${BASE_REF}"...HEAD | grep -E '\.py$' || true)
           if [ -n "$CHANGED_PY" ]; then
             echo "Checking import order for changed Python files: $CHANGED_PY"
-            isort --check-only --profile black $CHANGED_PY || true
+            isort --check-only --profile black $CHANGED_PY
           else
             echo "No Python files changed, skipping isort check"
           fi
