@@ -60,7 +60,7 @@ spec:
               app: msteams-notification
       containers:
         - name: msteams-notification
-          image: korenetsacr.azurecr.io/msteams-notification:latest
+          image: korenetsacr.azurecr.io/msteams-notification:7.7.7
           imagePullPolicy: Always
           ports:
             - name: http
