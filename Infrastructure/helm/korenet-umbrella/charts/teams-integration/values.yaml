@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 20260429-live1
+  tag: 7.7.7
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -14,7 +14,7 @@ serviceAccount:
   name: korenet-deploy
 podAnnotations:
   prometheus.io/scrape: 'true'
-  prometheus.io/port: '8080'
+  prometheus.io/port: '8000'
 podLabels:
   app.kubernetes.io/component: teams-integration
   korenet.cloud/tier: integration
@@ -35,16 +35,14 @@ service:
   type: ClusterIP
   http:
     port: 80
-    targetPort: 8080
+    targetPort: 8000
   grpc:
     port: 50051
     targetPort: 50051
 ingress:
-  enabled: true
+  enabled: false
   className: nginx
   annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
@@ -65,7 +63,6 @@ grpcIngress:
   enabled: true
   className: nginx
   annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/backend-protocol: GRPC
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
@@ -172,8 +169,10 @@ env:
     value: 'true'
   - name: GRPC_PORT
     value: '50051'
+  - name: ASPNETCORE_URLS
+    value: http://+:8000
   - name: HTTP_PORT
-    value: '8080'
+    value: '8000'
   - name: JWT__Issuer
     value: korenet.cloud
   - name: JWT__Audience
@@ -641,7 +640,7 @@ livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/ready
-    port: 8080
+    port: http
   initialDelaySeconds: 10
   periodSeconds: 5
 omniversalIntegration:

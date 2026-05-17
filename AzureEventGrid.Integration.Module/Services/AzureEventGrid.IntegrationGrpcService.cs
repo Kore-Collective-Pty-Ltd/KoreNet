@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using AzureEventGrid.Integration.Module;
 
 namespace AzureEventGrid.Integration.Module.Services;
@@ -11,10 +12,12 @@ namespace AzureEventGrid.Integration.Module.Services;
     public class AzureEventGridIntegrationGrpcService : global::AzureEventGrid.Integration.Module.AzureEventGridIntegrationService.AzureEventGridIntegrationServiceBase
 {
     private readonly IAzureEventGridIntegrationService _service;
+    private readonly ILogger<AzureEventGridIntegrationGrpcService> _logger;
 
-    public AzureEventGridIntegrationGrpcService(IAzureEventGridIntegrationService service)
+    public AzureEventGridIntegrationGrpcService(IAzureEventGridIntegrationService service, ILogger<AzureEventGridIntegrationGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

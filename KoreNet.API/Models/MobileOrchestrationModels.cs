@@ -191,7 +191,9 @@ public class OracleEnrichmentRequest
     public string CorrelationId { get; set; }
     public string KoreId { get; set; }
     public string OriginatorName { get; set; }
+    public string OriginatorCountry { get; set; }
     public string BeneficiaryName { get; set; }
+    public string BeneficiaryCountry { get; set; }
     public decimal Amount { get; set; }
     public string Currency { get; set; }
     public bool IncludeRiskScoring { get; set; }

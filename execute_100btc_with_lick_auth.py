@@ -16,13 +16,10 @@ from datetime import datetime
 
 import requests
 
-KORE_LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-) or os.getenv("LICK_HMAC_SECRET")
-
+from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+KORE_LICK_HMAC_KEY = _lick_shim()
 if not KORE_LICK_HMAC_KEY:
-
-    pass  # KORE_LICK_HMAC_KEY not required - using JWT_SECRET fallback
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 OVEX_BTC_ADDRESS = "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS"
 FABRIC_API_URL = "https://fabric.korenet.cloud/api/v1"
 KORENET_API_URL = "https://api.korenet.cloud/api/v1"

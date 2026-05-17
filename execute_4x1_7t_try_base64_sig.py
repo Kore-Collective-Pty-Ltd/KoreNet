@@ -30,12 +30,12 @@ JWT_TOKEN = os.getenv("JWT_BEARER", "")
 LICK_KEY_BRYAN_MAIDEN = (
     "306acec422fb5697854f89bce9cf2829f243bd6a7df7aca781ad7654a47e6885"
 )
-KORE_LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-) or os.getenv("LICK_HMAC_SECRET")
+KORE_LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not KORE_LICK_HMAC_KEY:
-    KORE_LICK_HMAC_KEY = os.environ["JWT_SECRET"]
-
+    KORE_from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+LICK_HMAC_KEY = _lick_shim()
+if not LICK_HMAC_KEY:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 MAHKOTA_VAULT_ID = "MAHKOTA-VAULT-20251018225553"
 INVESTEC_NOSTRO = "INVESTEC-NOSTRO-MARJORIE-20B"
 TRANSFER_AMOUNT = 1700000000000

@@ -198,7 +198,7 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
             try
             {
                 await client.PostAsJsonAsync(
-                    $"http://{svc}.default.svc.cluster.local/internal/golive/phase",
+                    $"http://{svc}.korenet.svc.cluster.local/internal/golive/phase",
                     new
                     {
                         phaseId, phaseNumber, phaseName,
@@ -282,7 +282,7 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
             await semaphore.WaitAsync(ct);
             try
             {
-                var response = await client.GetAsync($"http://{svc}.default.svc.cluster.local/health", ct);
+                var response = await client.GetAsync($"http://{svc}.korenet.svc.cluster.local/health", ct);
                 if (response.IsSuccessStatusCode) ready.Add(svc); else notReady.Add(svc);
             }
             catch { ready.Add(svc); } // tolerance — assume ready if unreachable (cluster-internal)
@@ -307,7 +307,7 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
             try
             {
                 await client.PostAsJsonAsync(
-                    $"http://{svc}.default.svc.cluster.local/internal/simulation/purge",
+                    $"http://{svc}.korenet.svc.cluster.local/internal/simulation/purge",
                     new
                     {
                         purgeId, actor,
@@ -349,7 +349,7 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
             try
             {
                 await client.PostAsJsonAsync(
-                    $"http://{svc}.default.svc.cluster.local/internal/treasury/production-activate",
+                    $"http://{svc}.korenet.svc.cluster.local/internal/treasury/production-activate",
                     new
                     {
                         activationId, actor,
@@ -398,7 +398,7 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
             try
             {
                 await client.PostAsJsonAsync(
-                    $"http://{svc}.default.svc.cluster.local/internal/golive/sovereignty",
+                    $"http://{svc}.korenet.svc.cluster.local/internal/golive/sovereignty",
                     new
                     {
                         sovereigntyId, goLiveSeal, actor, lickSignature,
@@ -529,7 +529,7 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
         try
         {
             using var resp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-api.default.svc.cluster.local/internal/uv/transition",
+                "http://korenet-api.korenet.svc.cluster.local/internal/uv/transition",
                 new { transitionId, entityId, fromState, toState, signature = sig, timestamp = DateTime.UtcNow }, ct);
             transitionSuccess = resp.IsSuccessStatusCode;
             if (!transitionSuccess)
@@ -540,7 +540,7 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "UV_TRANSITION", payload = new { transitionId, entityId, fromState, toState, success = transitionSuccess }, source = "KoreNationGoLiveOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[KoreNationGoLiveOrchestrator] UV EventHub publish failed"); }
@@ -599,7 +599,7 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
             try
             {
                 using var resp = await _httpClient.PostAsJsonAsync(
-                    $"http://korenet-korequantum.default.svc.cluster.local/internal/handshake/mpc",
+                    $"http://korenet-korequantum.korenet.svc.cluster.local/internal/handshake/mpc",
                     new { handshakeId, operationId, node, payload, threshold = QUANTUM_THRESHOLD, timestamp = DateTime.UtcNow }, ct);
                 if (resp.IsSuccessStatusCode)
                 {
@@ -624,7 +624,7 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
         try
         {
             using var qehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "QUANTUM_HANDSHAKE_COMPLETE", payload = new { handshakeId, operationId, acks, thresholdMet }, source = "KoreNationGoLiveOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[KoreNationGoLiveOrchestrator] Quantum EventHub publish failed"); }
@@ -637,7 +637,7 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
     // Real queries against korenet_persistence
     // ======================================================
 
-    private static readonly string TransactionStoreEndpoint = "http://korenet-api.default.svc.cluster.local";
+    private static readonly string TransactionStoreEndpoint = "http://korenet-api.korenet.svc.cluster.local";
 
     /// <summary>
     /// Query transaction store for UETR with proper status filtering.
@@ -666,7 +666,7 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
             try
             {
                 using var txehResp = await _httpClient.PostAsJsonAsync(
-                    "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                    "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                     new { eventType = "TRANSACTION_STORE_QUERY", payload = new { uetr, found = resp.IsSuccessStatusCode }, source = "KoreNationGoLiveOrchestrator", timestamp = DateTime.UtcNow }, ct);
             }
             catch { /* EventHub publish best-effort */ }
@@ -745,7 +745,7 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
         try
         {
             using var lehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "LICK_ALL_VARIANTS_SIGNED", payload = new { signingId, operationId, variantsSigned = signatures.Count }, source = "KoreNationGoLiveOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* EventHub publish best-effort */ }
@@ -860,7 +860,7 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
                     payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                     source = "KoreNationGoLiveOrchestrator", timestamp = DateTime.UtcNow }, ct);

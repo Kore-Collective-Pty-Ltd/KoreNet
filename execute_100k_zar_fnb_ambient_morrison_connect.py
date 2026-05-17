@@ -126,17 +126,13 @@ def generate_provider_reference() -> str:
 
 
 def get_lick_hmac_key() -> bytes:
-    """Get LICK HMAC key from environment or Azure Key Vault"""
-    # First try environment variable (Devin secrets)
-    env_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
-    if not env_key:
-        env_key = os.environ["JWT_SECRET"]
-    if env_key:
-        logger.info("Using LICK HMAC key from environment variable")
-        try:
-            return base64.b64decode(env_key)
-        except Exception:
-            return env_key.encode("utf-8")
+    """Get LICK HMAC key from sovereign Key Vault shim."""
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    key = _lick_shim()
+    if not key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+    logger.info("Using LICK HMAC key from sovereign Key Vault shim")
+    return key
 
     # Try Azure Key Vault
     try:

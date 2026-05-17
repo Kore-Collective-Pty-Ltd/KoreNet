@@ -486,10 +486,8 @@ class WellsFargoHalHirschIOLTA487MTransfer:
                 self.jwt_token = None
 
         # --- Step 2: Resolve LICK HMAC key ---
-        lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
-        if not lick_key:
+        lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         if lick_key:
             self.hmac_key_bytes = (

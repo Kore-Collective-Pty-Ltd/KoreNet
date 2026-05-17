@@ -211,8 +211,8 @@ UV_MODES = [
 
 def get_hmac_key() -> bytes:
     """Get HMAC key from environment or Azure Key Vault"""
-    key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
-    if not key and AZURE_AVAILABLE:
+    key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not key and AZURE_AVAILABLE:
         try:
             credential = DefaultAzureCredential()
             client = SecretClient(vault_url=KEY_VAULT_URL, credential=credential)

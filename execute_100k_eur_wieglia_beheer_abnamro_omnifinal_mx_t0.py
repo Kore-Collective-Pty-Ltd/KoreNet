@@ -73,10 +73,11 @@ WISE_API_URL = "https://api.transferwise.com"
 WISE_API_TOKEN = os.environ.get("WISE_API")
 WISE_PROFILE_ID = os.environ.get("WISE_PROFILEID")
 
-LICK_HMAC_KEY = (
-    os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("JWT_SECRET") or ""
-)
-JWT_SECRET = os.environ.get("JWT_SECRET") or os.environ.get("KORE_LICK_HMAC_KEY") or ""
+from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim_wieglia
+LICK_HMAC_KEY = _lick_shim_wieglia()
+if not LICK_HMAC_KEY:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+JWT_SECRET = None  # JWT signing key is separate from LICK key
 
 if not WISE_API_TOKEN:
     logger.error("WISE_API environment variable is not set")

@@ -76,7 +76,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/korenet/paired-wallet-service:7.7.7"
+          image: "korenetsacr.azurecr.io/korenet/paired-wallet-service:livefix-20260507-fix1"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -109,17 +109,15 @@ spec:
                   name: korenet-secrets
                   key: encryption-key
           livenessProbe:
-            httpGet:
-              path: /health
-              port: 8081
+            tcpSocket:
+              port: 50051
             initialDelaySeconds: 15
             periodSeconds: 10
             timeoutSeconds: 5
             failureThreshold: 3
           readinessProbe:
-            httpGet:
-              path: /health
-              port: 8081
+            tcpSocket:
+              port: 50051
             initialDelaySeconds: 5
             periodSeconds: 5
             timeoutSeconds: 3

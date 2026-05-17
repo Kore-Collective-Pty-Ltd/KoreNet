@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using CryptoHostService.Module;
 
 namespace CryptoHostService.Module.Services;
@@ -6,10 +7,12 @@ namespace CryptoHostService.Module.Services;
 public class CryptoHostServiceGrpcService : global::CryptoHostService.Module.CryptoHostServiceService.CryptoHostServiceServiceBase
 {
     private readonly ICryptoHostServiceService _service;
+    private readonly ILogger<CryptoHostServiceGrpcService> _logger;
 
-    public CryptoHostServiceGrpcService(ICryptoHostServiceService service)
+    public CryptoHostServiceGrpcService(ICryptoHostServiceService service, ILogger<CryptoHostServiceGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

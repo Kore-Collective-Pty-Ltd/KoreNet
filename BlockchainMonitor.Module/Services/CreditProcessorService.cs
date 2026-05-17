@@ -161,7 +161,7 @@ namespace BlockchainMonitor.Module.Services
                 
                 command.Parameters.AddWithValue("txHash", txHash);
                 
-                var count = (long)await command.ExecuteScalarAsync();
+                var count = (long)(await command.ExecuteScalarAsync() ?? 0L);
                 return count > 0;
             }
             catch (Exception ex)

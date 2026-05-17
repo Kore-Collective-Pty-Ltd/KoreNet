@@ -76,14 +76,18 @@ namespace KoreNet.API.Services
 
                 if (balanceResult.Amount < (decimal)amount)
                 {
-                    _logger.LogWarning("Insufficient Wise balance: {Available} < {Required}", 
+                    _logger.LogWarning("Insufficient Wise balance: {Available} < {Required}",
                         balanceResult.Amount, amount);
                 }
+
+                // Assign a traceable UETR-style bridge routing reference
+                var bridgeRef = $"WBR-{Guid.NewGuid().ToString("N").ToUpper()[..16]}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
 
                 await _auditTrail.LogAsync("WiseBridgeRouted", new
                 {
                     FromVaultId = fromVaultId,
                     WiseBalance = balanceResult.Amount,
+                    BridgeRef = bridgeRef,
                     Status = "success",
                     Timestamp = DateTime.UtcNow
                 });
@@ -91,7 +95,7 @@ namespace KoreNet.API.Services
                 return new WiseBridgeResult
                 {
                     Success = true,
-                    WiseTransferId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    WiseTransferId = bridgeRef,
                     WiseBalance = balanceResult.Amount
                 };
             }

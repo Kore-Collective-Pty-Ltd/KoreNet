@@ -67,7 +67,7 @@ namespace Common.Fabric
     {
         public static IServiceCollection AddCommonFabric(this IServiceCollection services, IConfiguration config)
         {
-            services.AddScoped<IEncryptionService, EncryptionService>();
+            services.AddSingleton<IEncryptionService, EncryptionService>();
             services.AddScoped<ILickKeyService, LickKeyService>();
             services.AddScoped<ILickSigner, LickSigner>();
 
@@ -714,6 +714,12 @@ namespace Common.Fabric
             // Automation executes first; explanations come later.
             // Banks adapt - or they are routed around.
             services.AddScoped<GBCC.IGBCCPerBankAutomationService, GBCC.GBCCPerBankAutomationService>();
+
+            // GBCC Final Handover Service - Version 7.7.7
+            // Last governance gate before GBCC assumes full autonomous control.
+            // Executes Tier-A certification, KRPT posture declaration, prior tier state locking,
+            // and final handover completion broadcast. Irreversible once locked.
+            services.AddScoped<GBCC.IGBCCFinalHandoverService, GBCC.GBCCFinalHandoverService>();
 
             // Sentinel Ledger Finality Services - Version 7.7.7
             // Irreversible Ledger Finality Enforcement System

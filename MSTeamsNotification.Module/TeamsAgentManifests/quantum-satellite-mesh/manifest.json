@@ -1,245 +1,287 @@
-{
-  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
-  "manifestVersion": "1.19",
-  "version": "80.0.0",
-  "id": "0058e9ee-5f40-426f-aa42-79a0c638a668",
-  "developer": {
-    "name": "Kore Collective Pty Ltd",
-    "websiteUrl": "https://korenet.cloud",
-    "privacyUrl": "https://korenet.cloud/privacy",
-    "termsOfUseUrl": "https://korenet.cloud/terms"
-  },
-  "name": {
-    "short": "Quantum Satellite Mesh",
-    "full": "Quantum Satellite Mesh - Quantum-Resistant Satellite Relay Network"
-  },
-  "description": {
-    "short": "Quantum-resistant satellite mesh relay for sovereign out-of-band connectivity",
-    "full": "Quantum Satellite Mesh is the sovereign out-of-band relay network. It provides quantum-resistant key-exchange, satellite-backed mesh routing, disaster-tier continuity, and signed constellation telemetry for KoreNet operations when terrestrial links are compromised. Wired to EventBus, Graph API, and the infrastructure-errors Teams channel."
-  },
-  "icons": {
-    "color": "color.png",
-    "outline": "outline.png"
-  },
-  "accentColor": "#0B3D91",
-  "bots": [
-    {
-      "botId": "0058e9ee-5f40-426f-aa42-79a0c638a668",
-      "scopes": [
-        "team",
-        "personal",
-        "groupChat"
-      ],
-      "supportsFiles": true,
-      "isNotificationOnly": false,
-      "commandLists": [
-        {
-          "scopes": [
-            "team",
-            "personal",
-            "groupChat"
-          ],
-          "commands": [
-            {
-              "title": "constellation",
-              "description": "Show live constellation health and relay positions"
-            },
-            {
-              "title": "relay",
-              "description": "Establish a sovereign out-of-band relay session"
-            },
-            {
-              "title": "keyexchange",
-              "description": "Perform a quantum-resistant key exchange"
-            },
-            {
-              "title": "failover",
-              "description": "Failover a terrestrial corridor to satellite mesh"
-            },
-            {
-              "title": "telemetry",
-              "description": "Fetch signed constellation telemetry"
-            },
-            {
-              "title": "status",
-              "description": "Get satellite-mesh health status"
-            },
-            {
-              "title": "help",
-              "description": "Show available commands"
-            }
-          ]
-        }
-      ]
-    }
-  ],
-  "staticTabs": [
-    {
-      "entityId": "qsm-constellation",
-      "name": "Constellation",
-      "contentUrl": "https://api.korenet.cloud/qsm-constellation.html",
-      "websiteUrl": "https://api.korenet.cloud/qsm-constellation.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "qsm-telemetry",
-      "name": "Telemetry",
-      "contentUrl": "https://api.korenet.cloud/qsm-telemetry.html",
-      "websiteUrl": "https://api.korenet.cloud/qsm-telemetry.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    }
-  ],
-  "webApplicationInfo": {
-    "id": "0058e9ee-5f40-426f-aa42-79a0c638a668",
-    "resource": "api://teams-bot.korenet.cloud/0058e9ee-5f40-426f-aa42-79a0c638a668"
-  },
-  "permissions": [
-    "identity",
-    "messageTeamMembers"
-  ],
-  "validDomains": [
-    "teams-bot.korenet.cloud",
-    "api.korenet.cloud",
-    "admin.korenet.cloud",
-    "korenet.cloud",
-    "eventbus.korenet.cloud"
-  ],
-  "authorization": {
-    "permissions": {
-      "resourceSpecific": [
-        {
-          "name": "ChannelMessage.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "TeamsActivity.Send.Group",
-          "type": "Application"
-        },
-        {
-          "name": "TeamMember.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "ChatMessage.Read.Chat",
-          "type": "Delegated"
-        },
-        {
-          "name": "ChannelMessage.Send.Group",
-          "type": "Application"
-        },
-        {
-          "name": "ChatMessage.Send.Chat",
-          "type": "Delegated"
-        },
-        {
-          "name": "OnlineMeeting.ReadWrite.Chat",
-          "type": "Delegated"
-        }
-      ]
-    }
-  },
-  "configurableTabs": [
-    {
-      "configurationUrl": "https://api.korenet.cloud/agent-config.html",
-      "canUpdateConfiguration": true,
-      "scopes": [
-        "team",
-        "groupChat"
-      ],
-      "context": [
-        "channelTab",
-        "privateChatTab"
-      ]
-    }
-  ],
-  "copilotAgents": {
-    "declarativeAgents": [
-      {
-        "id": "da-0058e9ee-5f40-426f-aa42-79a0c638a668",
-        "file": "declarative-agent-manifest.json"
-      }
-    ]
-  },
-  "activities": {
-    "activityTypes": [
-      {
-        "type": "agentResponse",
-        "description": "KoreNet agent response with EventBus routing",
-        "templateText": "{actor} agent responded to {trigger}"
-      },
-      {
-        "type": "errorEvent",
-        "description": "Error routed to KoreNet EventBus",
-        "templateText": "{component} error: {errorCode} - {message}"
-      },
-      {
-        "type": "runtimeAccessPosture",
-        "description": "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed",
-        "templateText": "{agent} access posture: {status}"
-      },
-      {
-        "type": "trainingComplete",
-        "description": "Agent persona training contract and tool readiness are complete",
-        "templateText": "{agent} training complete for {capabilitySet}"
-      }
-    ]
-  },
-  "korenetAccessPosture": {
-    "graph": {
-      "mode": "Microsoft Graph delegated/application permissions with tenant admin consent",
-      "permissions": [
-        "Chat.ReadWrite",
-        "ChannelMessage.Send",
-        "User.Read",
-        "TeamMember.Read.Group",
-        "ChannelMessage.Read.Group",
-        "ChannelMessage.Send.Group",
-        "TeamsActivity.Send.Group",
-        "OnlineMeeting.ReadWrite.Chat"
-      ]
-    },
-    "entraAgents365": {
-      "mode": "Agents 365 app assignment plus Entra app-role grants; tenant admin consent required",
-      "adminGate": "Global Administrator or Privileged Role Administrator approval is required outside the manifest build"
-    },
-    "github": {
-      "mode": "Repository-scoped GitHub App or fine-grained PAT for Kore-Collective-Pty-Ltd/KoreNet",
-      "scopes": [
-        "contents:read",
-        "metadata:read",
-        "pull_requests:read",
-        "issues:read",
-        "actions:read"
-      ]
-    },
-    "clusterRuntime": {
-      "mode": "AKS workload identity or kubeconfig mapped to audited RBAC bindings",
-      "adminGate": "cluster-admin/superadministrator access is declared as a tenant-approved operational break-glass gate, not self-elevated by agents"
-    },
-    "eventHub": {
-      "mode": "EventHub consumer callback plus Azure Service Bus EventBus publisher/subscriber topics",
-      "callback": "https://api.korenet.cloud/api/v1/callbacks/events"
-    }
-  },
-  "korenetTraining": {
-    "state": "manifest-complete",
-    "completedAtUtc": "build-time",
-    "requiredContracts": [
-      "persona-instructions",
-      "fleet-roster-awareness",
-      "two-way-teams-graph-communication",
-      "eventhub-callbacks",
-      "servicebus-eventbus-publishing",
-      "github-repository-access-posture",
-      "cluster-runtime-access-posture",
-      "entra-agents365-access-posture"
-    ],
-    "runtimeApproval": "tenant and cluster administrators must grant the declared app roles/RBAC before runtime access is healthy"
-  }
+﻿{
+    "$schema":  "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+    "manifestVersion":  "1.19",
+    "version":  "80.0.0",
+    "id":  "0058e9ee-5f40-426f-aa42-79a0c638a668",
+    "developer":  {
+                      "name":  "Kore Collective Pty Ltd",
+                      "websiteUrl":  "https://korenet.cloud",
+                      "privacyUrl":  "https://korenet.cloud/privacy",
+                      "termsOfUseUrl":  "https://korenet.cloud/terms"
+                  },
+    "name":  {
+                 "short":  "Quantum Satellite Mesh",
+                 "full":  "Quantum Satellite Mesh - Quantum-Resistant Satellite Relay Network"
+             },
+    "description":  {
+                        "short":  "Quantum-resistant satellite mesh relay for sovereign out-of-band connectivity",
+                        "full":  "Quantum Satellite Mesh is the sovereign out-of-band relay network. It provides quantum-resistant key-exchange, satellite-backed mesh routing, disaster-tier continuity, and signed constellation telemetry for KoreNet operations when terrestrial links are compromised. Wired to EventBus, Graph API, and the infrastructure-errors Teams channel."
+                    },
+    "icons":  {
+                  "color":  "color.png",
+                  "outline":  "outline.png"
+              },
+    "accentColor":  "#0B3D91",
+    "bots":  [
+                 {
+                     "botId":  "0058e9ee-5f40-426f-aa42-79a0c638a668",
+                     "scopes":  [
+                                    "team",
+                                    "personal",
+                                    "groupChat"
+                                ],
+                     "supportsFiles":  true,
+                     "isNotificationOnly":  false,
+                     "commandLists":  [
+                                          {
+                                              "scopes":  [
+                                                             "team",
+                                                             "personal",
+                                                             "groupChat"
+                                                         ],
+                                              "commands":  [
+                                                               {
+                                                                   "title":  "constellation",
+                                                                   "description":  "Show live constellation health and relay positions"
+                                                               },
+                                                               {
+                                                                   "title":  "relay",
+                                                                   "description":  "Establish a sovereign out-of-band relay session"
+                                                               },
+                                                               {
+                                                                   "title":  "keyexchange",
+                                                                   "description":  "Perform a quantum-resistant key exchange"
+                                                               },
+                                                               {
+                                                                   "title":  "failover",
+                                                                   "description":  "Failover a terrestrial corridor to satellite mesh"
+                                                               },
+                                                               {
+                                                                   "title":  "telemetry",
+                                                                   "description":  "Fetch signed constellation telemetry"
+                                                               },
+                                                               {
+                                                                   "title":  "status",
+                                                                   "description":  "Get satellite-mesh health status"
+                                                               },
+                                                               {
+                                                                   "title":  "help",
+                                                                   "description":  "Show available commands"
+                                                               }
+                                                           ]
+                                          }
+                                      ]
+                 }
+             ],
+    "staticTabs":  [
+                       {
+                           "entityId":  "qsm-constellation",
+                           "name":  "Constellation",
+                           "contentUrl":  "https://api.korenet.cloud/qsm-constellation.html",
+                           "websiteUrl":  "https://api.korenet.cloud/qsm-constellation.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "qsm-telemetry",
+                           "name":  "Telemetry",
+                           "contentUrl":  "https://api.korenet.cloud/qsm-telemetry.html",
+                           "websiteUrl":  "https://api.korenet.cloud/qsm-telemetry.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "admin-portal",
+                           "name":  "Admin Portal",
+                           "contentUrl":  "https://admin.korenet.cloud",
+                           "websiteUrl":  "https://admin.korenet.cloud",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "superadmin-portal",
+                           "name":  "SuperAdmin",
+                           "contentUrl":  "https://admin.korenet.cloud/superadmin",
+                           "websiteUrl":  "https://admin.korenet.cloud/superadmin",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "customer-portal",
+                           "name":  "Portal",
+                           "contentUrl":  "https://portal.korenet.cloud",
+                           "websiteUrl":  "https://portal.korenet.cloud",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "ncd-portal",
+                           "name":  "NCD Portal",
+                           "contentUrl":  "https://ncd.korenet.cloud",
+                           "websiteUrl":  "https://ncd.korenet.cloud",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "crm-portal",
+                           "name":  "CRM",
+                           "contentUrl":  "https://crm.korenet.cloud",
+                           "websiteUrl":  "https://crm.korenet.cloud",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "cards-dashboard",
+                           "name":  "Cards",
+                           "contentUrl":  "https://api.korenet.cloud/cards-dashboard.html",
+                           "websiteUrl":  "https://api.korenet.cloud/cards-dashboard.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "overdrafts-dashboard",
+                           "name":  "Overdrafts",
+                           "contentUrl":  "https://api.korenet.cloud/overdrafts-dashboard.html",
+                           "websiteUrl":  "https://api.korenet.cloud/overdrafts-dashboard.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "banking-dashboard",
+                           "name":  "Banking",
+                           "contentUrl":  "https://banking.korenet.cloud",
+                           "websiteUrl":  "https://banking.korenet.cloud",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       }
+                   ],
+    "webApplicationInfo":  {
+                               "id":  "0058e9ee-5f40-426f-aa42-79a0c638a668",
+                               "resource":  "api://teams-bot.korenet.cloud/0058e9ee-5f40-426f-aa42-79a0c638a668"
+                           },
+    "permissions":  [
+                        "identity",
+                        "messageTeamMembers"
+                    ],
+    "validDomains":  [
+                         "teams-bot.korenet.cloud",
+                         "api.korenet.cloud",
+                         "admin.korenet.cloud",
+                         "korenet.cloud",
+                         "eventbus.korenet.cloud",
+                         "portal.korenet.cloud",
+                         "ncd.korenet.cloud",
+                         "crm.korenet.cloud",
+                         "cards.korenet.cloud",
+                         "banking.korenet.cloud",
+                         "superadmin.korenet.cloud"
+                     ],
+    "authorization":  {
+                          "permissions":  {
+                                              "resourceSpecific":  [
+                                                                       {
+                                                                           "name":  "ChannelMessage.Read.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "TeamsActivity.Send.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "TeamMember.Read.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "ChatMessage.Read.Chat",
+                                                                           "type":  "Delegated"
+                                                                       },
+                                                                       {
+                                                                           "name":  "ChannelMessage.Send.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "ChatMessage.Send.Chat",
+                                                                           "type":  "Delegated"
+                                                                       },
+                                                                       {
+                                                                           "name":  "OnlineMeeting.ReadWrite.Chat",
+                                                                           "type":  "Delegated"
+                                                                       },
+                                                                       {
+                                                                           "name":  "Sites.ReadWrite.All.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "Files.Read.Group",
+                                                                           "type":  "Delegated"
+                                                                       }
+                                                                   ]
+                                          }
+                      },
+    "configurableTabs":  [
+                             {
+                                 "configurationUrl":  "https://api.korenet.cloud/agent-config.html",
+                                 "canUpdateConfiguration":  true,
+                                 "scopes":  [
+                                                "team",
+                                                "groupChat"
+                                            ],
+                                 "context":  [
+                                                 "channelTab",
+                                                 "privateChatTab"
+                                             ]
+                             }
+                         ],
+    "copilotAgents":  {
+                          "declarativeAgents":  [
+                                                    {
+                                                        "id":  "da-0058e9ee-5f40-426f-aa42-79a0c638a668",
+                                                        "file":  "declarative-agent-manifest.json"
+                                                    }
+                                                ]
+                      },
+    "activities":  {
+                       "activityTypes":  [
+                                             {
+                                                 "type":  "agentResponse",
+                                                 "description":  "KoreNet agent response with EventBus routing",
+                                                 "templateText":  "{actor} agent responded to {trigger}"
+                                             },
+                                             {
+                                                 "type":  "errorEvent",
+                                                 "description":  "Error routed to KoreNet EventBus",
+                                                 "templateText":  "{component} error: {errorCode} - {message}"
+                                             },
+                                             {
+                                                 "type":  "runtimeAccessPosture",
+                                                 "description":  "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed",
+                                                 "templateText":  "{agent} access posture: {status}"
+                                             },
+                                             {
+                                                 "type":  "trainingComplete",
+                                                 "description":  "Agent persona training contract and tool readiness are complete",
+                                                 "templateText":  "{agent} training complete for {capabilitySet}"
+                                             }
+                                         ]
+                   }
 }

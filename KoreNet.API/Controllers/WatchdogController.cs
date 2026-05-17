@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -18,7 +18,7 @@ namespace KoreNet.API.Controllers
 
         private static readonly string WatchdogBaseUrl =
             Environment.GetEnvironmentVariable("WATCHDOG_API_ENDPOINT")
-            ?? "http://korenet-watchdog.default.svc.cluster.local:8080";
+            ?? "http://korenet-watchdog.korenet.svc.cluster.local:8080";
 
         public WatchdogController(ILogger<WatchdogController> logger, IHttpClientFactory httpClientFactory)
         {
@@ -80,9 +80,9 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-        // WATCHDOG SERVICE WEAPONS â€” full proxy, fail-gated
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ══════════════════════════════════════════════════
+        // WATCHDOG SERVICE WEAPONS — full proxy, fail-gated
+        // ══════════════════════════════════════════════════
 
         /// <summary>Get Watchdog Status.</summary>
         [HttpGet("status")]
@@ -193,9 +193,9 @@ namespace KoreNet.API.Controllers
         public Task<IActionResult> ExecuteRecoveryAction(string serviceId, string actionId) =>
             ProxyPostAsync($"/api/v1/watchdog/services/{serviceId}/recovery-actions/{actionId}/execute");
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ══════════════════════════════════════════════════
         // MONITORING WEAPONS
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ══════════════════════════════════════════════════
 
         /// <summary>Get Full System Health Report.</summary>
         [HttpGet("system/health")]
@@ -218,9 +218,9 @@ namespace KoreNet.API.Controllers
         public Task<IActionResult> TriggerMonitoringHealthCheck(string serviceId) =>
             ProxyPostAsync($"/api/v1/monitoring/services/{serviceId}/healthcheck");
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ══════════════════════════════════════════════════
         // CIRCUIT BREAKER WEAPONS
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ══════════════════════════════════════════════════
 
         /// <summary>Trip Circuit Breaker for a Service.</summary>
         [HttpPost("circuit-breaker")]
@@ -240,9 +240,9 @@ namespace KoreNet.API.Controllers
             return await ProxyPostAsync("/api/v1/watchdog/circuit-breaker/reset", request);
         }
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ══════════════════════════════════════════════════
         // LICK / UV / GFO / CROSS-INTEGRATION WEAPONS
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ══════════════════════════════════════════════════
 
         /// <summary>LICK Authenticate via Watchdog.</summary>
         [HttpPost("lick/authenticate")]
@@ -289,9 +289,9 @@ namespace KoreNet.API.Controllers
             return await ProxyPostAsync("/api/v1/watchdog/orchestrator/execute", request);
         }
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ══════════════════════════════════════════════════
         // WATCH WEAPONS
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ══════════════════════════════════════════════════
 
         /// <summary>Start a Watch on a Target.</summary>
         [HttpPost("watch")]
@@ -312,9 +312,9 @@ namespace KoreNet.API.Controllers
         public Task<IActionResult> ListActiveWatches() =>
             ProxyGetAsync("/api/v1/watchdog/active");
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ══════════════════════════════════════════════════
         // HEALTH + OBSERVABILITY
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ══════════════════════════════════════════════════
 
         /// <summary>Watchdog Health.</summary>
         [HttpGet("health")]

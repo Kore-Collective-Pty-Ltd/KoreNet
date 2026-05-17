@@ -1,5 +1,6 @@
 using Grpc.Core;
 using Escrow.Module.Protos;
+using Microsoft.Extensions.Logging;
 
 namespace Escrow.Module.Services;
 
@@ -11,6 +12,7 @@ namespace Escrow.Module.Services;
     public class EscrowGrpcService : Protos.EscrowService.EscrowServiceBase
 {
     private readonly IEscrowService _service;
+    private readonly ILogger<EscrowGrpcService>? _logger;
 
     public EscrowGrpcService(IEscrowService service)
     {

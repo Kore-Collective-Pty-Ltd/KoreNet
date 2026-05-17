@@ -40,6 +40,7 @@
   <ItemGroup>
     <Protobuf Include="Protos/koresettlement.proto" GrpcServices="Server" />
     <Protobuf Include="Protos/koresettlement_enhanced.proto" GrpcServices="Server" />
+    <Protobuf Include="Protos/postpaymentreport.proto" GrpcServices="Server" />
   </ItemGroup>
 
   <ItemGroup>

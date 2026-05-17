@@ -58,7 +58,7 @@ var connectionString = builder.Configuration.GetConnectionString("LedgerDb") ??
 builder.Services.AddDbContext<LedgerDbContext>(options =>
     options.UseNpgsql(connectionString));
 
-var redisConnection = builder.Configuration["Redis:ConnectionString"] ?? "redis-master.default.svc.cluster.local:6379";
+var redisConnection = builder.Configuration["Redis:ConnectionString"] ?? "redis-master.korenet.svc.cluster.local:6379";
 builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
     ConnectionMultiplexer.Connect(redisConnection));
 

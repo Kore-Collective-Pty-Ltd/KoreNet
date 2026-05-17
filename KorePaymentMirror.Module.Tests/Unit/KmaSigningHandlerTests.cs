@@ -183,8 +183,8 @@ public class KmaSigningHandlerTests
     }
 
     [Theory]
-    [InlineData("supersecret", "1700000000\nABCDEF\nPOST\n/api/v1/kma/resolve-mirror-recipient\nb94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9", "8c2efbb6b58a26da12d6c92e0c3eb4f4e15bd86b1f4f9b3b5a3d2e35a0a44d68")]
-    public void ComputeHmacHex_IsLowercaseHexHmacSha256(string secret, string canonical, string _expected)
+    [InlineData("supersecret", "1700000000\nABCDEF\nPOST\n/api/v1/kma/resolve-mirror-recipient\nb94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9")]
+    public void ComputeHmacHex_IsLowercaseHexHmacSha256(string secret, string canonical)
     {
         // Lock down the algorithm; the exact expected value is recomputed live to
         // catch any drift in System.Security.Cryptography.HMACSHA256 itself, but
