@@ -35,7 +35,7 @@ spec:
       containers:
         - name: arming-control-plane
           image: korenetsacr.azurecr.io/arming-control-plane:7.7.7
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Always
           ports:
             - name: http
               containerPort: 8080
@@ -43,6 +43,21 @@ spec:
           env:
             - name: PYTHONUNBUFFERED
               value: "1"
+            - name: ARMING_PG_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-credentials
+                  key: host
+            - name: ARMING_PG_USER
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-credentials
+                  key: username
+            - name: ARMING_PG_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-credentials
+                  key: password
           envFrom:
             - secretRef:
                 name: arming-control-plane-secrets
