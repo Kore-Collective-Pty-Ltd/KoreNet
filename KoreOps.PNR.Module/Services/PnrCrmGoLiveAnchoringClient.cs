@@ -68,7 +68,7 @@ public sealed class PnrCrmGoLiveAnchoringClient : IPnrCrmGoLiveAnchoringClient
 
         try
         {
-            var response = await _httpClient.SendAsync(request, ct);
+            using var response = await _httpClient.SendAsync(request, ct);
             if (response.IsSuccessStatusCode)
             {
                 _logger.LogInformation("CRM GoLiveStatus anchored: {Status} correlationId={CorrelationId}", status, correlationId);
