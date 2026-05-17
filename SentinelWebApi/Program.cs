@@ -125,15 +125,12 @@ SecretClient secretClient;
 try
 {
     // Azure credentials must be provided via environment variables or configuration - never hardcode
-    var clientId = builder.Configuration["AzureAd:ClientId"] 
-        ?? Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_ID")
-        ?? throw new InvalidOperationException("AZURE_AD_CLIENT_ID is required"); // Production: operation guard
-    var clientSecret = builder.Configuration["AzureAd:ClientSecret"] 
-        ?? Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_SECRET")
-        ?? throw new InvalidOperationException("AZURE_AD_CLIENT_SECRET is required"); // Production: operation guard
-    var tenantId = builder.Configuration["AzureAd:TenantId"] 
-        ?? Environment.GetEnvironmentVariable("AZURE_AD_TENANT_ID")
-        ?? throw new InvalidOperationException("AZURE_AD_TENANT_ID is required"); // Production: operation guard
+    var clientId = Common.Fabric.Configuration.EntraSecretResolver.ResolveClientId(builder.Configuration)
+        ?? throw new InvalidOperationException("Entra client id required (MicrosoftGraph-ClientId / GRAPH_CLIENT_ID / AZURE_AD_CLIENT_ID).");
+    var clientSecret = Common.Fabric.Configuration.EntraSecretResolver.ResolveClientSecret(builder.Configuration)
+        ?? throw new InvalidOperationException("Entra client secret required (MicrosoftGraph-ClientSecret / GRAPH_CLIENT_SECRET / AZURE_AD_CLIENT_SECRET).");
+    var tenantId = Common.Fabric.Configuration.EntraSecretResolver.ResolveTenantId(builder.Configuration)
+        ?? throw new InvalidOperationException("Entra tenant id required (MicrosoftGraph-TenantId / GRAPH_TENANT_ID / AZURE_AD_TENANT_ID).");
     
     var credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
     secretClient = new SecretClient(new Uri(keyVaultUrl), credential);
