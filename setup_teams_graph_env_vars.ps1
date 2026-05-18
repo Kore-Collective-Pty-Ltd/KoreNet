@@ -197,7 +197,7 @@ Write-Host "2. API Permissions (Grant admin consent):" -ForegroundColor White
 Write-Host "   Application:" -ForegroundColor Gray
 Write-Host "   - Channel.ReadBasic.All, Team.ReadBasic.All, TeamMember.Read.All" -ForegroundColor Gray
 Write-Host "   - User.Read.All, Group.Read.All, GroupMember.Read.All" -ForegroundColor Gray
-Write-Host "   - Mail.Send (required for CRM employee welcome/payslip via Graph sendMail)" -ForegroundColor Gray
+Write-Host "   - Mail.Send (required for MicrosoftGraphEmailService /users/{mailbox}/sendMail)" -ForegroundColor Gray
 Write-Host "   - TeamsAppInstallation.ReadWriteForTeam.All" -ForegroundColor Gray
 Write-Host "   - TeamsAppInstallation.ReadWriteSelfForTeam.All" -ForegroundColor Gray
 Write-Host "   Delegated:" -ForegroundColor Gray

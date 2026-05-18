@@ -12,7 +12,6 @@ GRAPH = "00000003-0000-0000-c000-000000000000"
 REVOKE_ROLE_NAMES = {
     "Application.ReadWrite.All",
     "Chat.ReadWrite.All",
-    "Mail.Send",
     "Files.ReadWrite.All",
     "Calendars.ReadWrite",
     "Directory.ReadWrite.All",
