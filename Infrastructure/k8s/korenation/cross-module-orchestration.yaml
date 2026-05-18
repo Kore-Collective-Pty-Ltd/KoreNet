@@ -237,7 +237,7 @@ data:
       },
       "event_bus": {
         "rabbitmq": {
-          "endpoint": "rabbitmq.korenet:5672",
+          "endpoint": "korenet-servicebus.servicebus.windows.net",
           "exchanges": {
             "cross_module_events": {
               "type": "topic",
@@ -253,7 +253,7 @@ data:
           }
         },
         "redis": {
-          "endpoint": "redis-master.korenet:6379",
+          "endpoint": "korenet-redis.redis.cache.windows.net:6380",
           "pub_sub_channels": [
             "real_time_updates",
             "ai_model_outputs",
@@ -429,7 +429,7 @@ spec:
               name: orchestrator-db-credentials
               key: connection-string
         - name: REDIS_ENDPOINT
-          value: "redis-master.korenet:6379"
+          value: "korenet-redis.redis.cache.windows.net:6380"
         - name: SERVICEBUS_ENDPOINT
           value: "korenet-servicebus.servicebus.windows.net"
         - name: AZURE_KEY_VAULT_URI
@@ -541,7 +541,7 @@ metadata:
   namespace: cross-module-orchestration
 type: Opaque
 stringData:
-  connection-string: "Host=postgresql.korenet;Database=orchestrator;Username=orchestrator;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=orchestrator;Username=orchestrator;Password=PLACEHOLDER_PASSWORD"
 ---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler

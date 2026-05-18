@@ -251,7 +251,7 @@ spec:
               name: security-db-credentials
               key: connection-string
         - name: REDIS_ENDPOINT
-          value: "redis-master.korenet:6379"
+          value: "korenet-redis.redis.cache.windows.net:6380"
         - name: SERVICEBUS_ENDPOINT
           value: "korenet-servicebus.servicebus.windows.net"
         - name: KORECHAIN_AUDIT_ENDPOINT
@@ -383,7 +383,7 @@ metadata:
   namespace: kore-security
 type: Opaque
 stringData:
-  connection-string: "Host=postgresql.korenet;Database=security;Username=security;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=security;Username=security;Password=PLACEHOLDER_PASSWORD"
 ---
 apiVersion: v1
 kind: Secret
