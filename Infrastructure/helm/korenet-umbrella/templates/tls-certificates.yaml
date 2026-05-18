@@ -1,4 +1,4 @@
-{{- if and .Values.global.tls.enabled .Values.global.tls.certificates.cloud.certManagerEnabled }}
+{{- if and ((.Values.global).tls).enabled (((.Values.global).tls).certificates).cloud.certManagerEnabled }}
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
@@ -33,3 +33,4 @@ spec:
   duration: 2160h
   renewBefore: 360h
 {{- end }}
+
