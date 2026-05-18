@@ -187,7 +187,7 @@ spec:
               name: one-db-credentials
               key: connection-string
         - name: REDIS_ENDPOINT
-          value: "redis-master.korenet:6379"
+          value: "korenet-redis.redis.cache.windows.net:6380"
         - name: SERVICEBUS_ENDPOINT
           value: "korenet-servicebus.servicebus.windows.net"
         - name: AZURE_KEY_VAULT_URI
@@ -304,7 +304,7 @@ metadata:
   namespace: one
 type: Opaque
 stringData:
-  connection-string: "Host=postgresql.korenet;Database=one;Username=one;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=one;Username=one;Password=PLACEHOLDER_PASSWORD"
 ---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler

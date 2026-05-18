@@ -166,6 +166,25 @@ if (string.Equals(builder.Environment.EnvironmentName, "Production", StringCompa
             "MessageBus:ConnectionString, SERVICEBUS_CONNECTION_STRING, or AZURE_SERVICEBUS_CONNECTION_STRING.");
     }
 
+    if (Common.Fabric.Configuration.AzureServiceBusManagedPolicy.ValidateOrNull(serviceBusConnectionString) is null)
+    {
+        throw new InvalidOperationException(
+            "[PRODUCTION-ENFORCEMENT] Messaging must use Azure Service Bus (servicebus.windows.net). " +
+            "In-cluster RabbitMQ (amqp://, :5672, rabbitmq.*) is forbidden.");
+    }
+
+    var rabbitCsProbe = GetFirstReal(
+        builder.Configuration.GetConnectionString("RabbitMQ"),
+        builder.Configuration["ConnectionStrings:RabbitMQ"],
+        Environment.GetEnvironmentVariable("ConnectionStrings__RabbitMQ"),
+        Environment.GetEnvironmentVariable("RABBITMQ_CONNECTION_STRING"));
+    if (!IsMissingOrPlaceholder(rabbitCsProbe)
+        && Common.Fabric.Configuration.AzureServiceBusManagedPolicy.ValidateOrNull(rabbitCsProbe) is null)
+    {
+        throw new InvalidOperationException(
+            "[PRODUCTION-ENFORCEMENT] RabbitMQ in-cluster endpoints are forbidden. Use Azure Service Bus only.");
+    }
+
     var graphTenantId = GetFirstReal(builder.Configuration["MicrosoftGraph:TenantId"], Environment.GetEnvironmentVariable("AZURE_TENANT_ID"));
     var graphClientId = GetFirstReal(builder.Configuration["MicrosoftGraph:ClientId"], Environment.GetEnvironmentVariable("AZURE_CLIENT_ID"));
     var graphClientSecret = GetFirstReal(builder.Configuration["MicrosoftGraph:ClientSecret"], Environment.GetEnvironmentVariable("AZURE_CLIENT_SECRET"));
@@ -406,10 +425,18 @@ if (string.IsNullOrWhiteSpace(koreNetDbCs))
         "DB_CONNECTION_STRING, FABRIC_DB_CONNECTION_STRING, AZURE_POSTGRESQL_CONNECTION_STRING, " +
         "ConnectionStrings__FabricDb, ConnectionStrings__KoreNetDb (env vars). " +
         "Set one of these to a valid Npgsql connection string: " +
-        "Host=<server>;Database=<db>;Username=<user>;Password=<pass>;SSL Mode=Require");
+        "Host=<server>.postgres.database.azure.com;Database=<db>;Username=<user>;Password=<pass>;SSL Mode=Require");
+}
+
+var managedDbCs = Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(koreNetDbCs);
+if (managedDbCs is null)
+{
+    throw new InvalidOperationException(
+        "[DB-CONNECTION] PostgreSQL must use Azure Database for PostgreSQL (managed). " +
+        "In-cluster Postgres hosts (postgresql-service, postgresql.korenet, .svc.cluster.local:5432) are forbidden.");
 }
 builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
-    options.UseNpgsql(koreNetDbCs));
+    options.UseNpgsql(managedDbCs));
 
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLAggregationOperators, LICK.Module.Services.ULLAggregationOperators>();
@@ -478,17 +505,27 @@ builder.Services.AddKoreVaultMasterServices();
 var hc = builder.Services.AddHealthChecks()
     .AddCheck<KoreNetHealthCheck>("korenet");
 
-var dbCs = builder.Configuration.GetConnectionString("FabricDb");
+var dbCs = Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(
+    builder.Configuration.GetConnectionString("FabricDb"));
 if (!string.IsNullOrWhiteSpace(dbCs))
     hc.AddNpgSql(dbCs);
 
-var redisCs = builder.Configuration.GetConnectionString("Redis");
+var redisCsRaw = builder.Configuration.GetConnectionString("Redis")
+    ?? builder.Configuration["Redis:ConnectionString"]
+    ?? builder.Configuration["REDIS_CONNECTION_STRING"];
+var redisCs = Common.Fabric.Configuration.RedisManagedServicePolicy.ValidateOrNull(redisCsRaw);
+if (!string.IsNullOrWhiteSpace(redisCsRaw) && redisCs is null)
+{
+    throw new InvalidOperationException(
+        "Redis connection must target Azure Cache for Redis (managed service). " +
+        "In-cluster Redis endpoints (redis-service, redis-master, :6379) are forbidden.");
+}
 if (!string.IsNullOrWhiteSpace(redisCs))
 {
     hc.AddRedis(redisCs, name: "redis");
 }
 
-// Register IDistributedCache backed by Redis (if configured) or in-memory as a safe fallback.
+// Register IDistributedCache backed by managed Redis only, or in-memory fallback.
 if (!string.IsNullOrWhiteSpace(redisCs))
 {
     builder.Services.AddStackExchangeRedisCache(opts =>
@@ -539,10 +576,12 @@ builder.Services.AddBankingLayers();
 
 // 3 mandatory omega layers (Reflexive, Teleological, SovereignFoundational)
 // + OmegaMonitoringService background service + SentinelEscalationHandler
-var serviceBusCs = builder.Configuration.GetConnectionString("ServiceBus")
-    ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
+var serviceBusCsRaw = builder.Configuration.GetConnectionString("ServiceBus")
+    ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING");
+var serviceBusCs = Common.Fabric.Configuration.AzureServiceBusManagedPolicy.ValidateOrNull(serviceBusCsRaw)
     ?? throw new InvalidOperationException(
-        "ServiceBus connection string is required. Set ConnectionStrings__ServiceBus or AZURE_SERVICEBUS_CONNECTION_STRING.");
+        "Azure Service Bus connection string is required (servicebus.windows.net). " +
+        "In-cluster RabbitMQ is forbidden. Set ConnectionStrings__ServiceBus or AZURE_SERVICEBUS_CONNECTION_STRING.");
 builder.Services.AddOmegaEngine(serviceBusCs);
 
 // Transaction gate (SettlementReleaseGate + TransactionContextBuilder)
@@ -561,11 +600,12 @@ builder.Services.AddSingleton<KoreNet.TransactionGate.BypassDetectionService>();
 
 // Sentinel mode service — queried by GovernanceStatusProvider for armed/autonomous state
 // PRODUCTION ENFORCEMENT: IAnomalyRepository requires PostgreSQL — no in-memory fallback.
-var sentinelDbCs = builder.Configuration.GetConnectionString("FabricDb")
-    ?? builder.Configuration.GetConnectionString("SentinelDb")
-    ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb")
+var sentinelDbCs = Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(
+        builder.Configuration.GetConnectionString("FabricDb")
+        ?? builder.Configuration.GetConnectionString("SentinelDb")
+        ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb"))
     ?? throw new InvalidOperationException(
-        "[PRODUCTION ENFORCEMENT] FabricDb connection string is required for IAnomalyRepository. No in-memory fallback allowed.");
+        "[PRODUCTION ENFORCEMENT] FabricDb must use Azure Database for PostgreSQL (managed). No in-cluster Postgres or in-memory fallback.");
 builder.Services.AddSingleton<KoreNet.Sentinel.Services.IAnomalyRepository>(sp =>
     new KoreNet.Sentinel.Services.PostgresAnomalyRepository(sentinelDbCs,
         sp.GetRequiredService<ILogger<KoreNet.Sentinel.Services.PostgresAnomalyRepository>>()));
@@ -932,6 +972,7 @@ builder.Services.AddSingleton<MSTeamsNotification.Module.Services.IAgentFleetTop
 // Migrated from RabbitMQ to Azure Service Bus for production reliability
 builder.Services.AddHttpClient("FleetHealth");
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetRegistry, KoreNet.API.Services.Fleet.FleetRegistry>();
+builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.FleetHeartbeatStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetCommunicationHealthService, KoreNet.API.Services.Fleet.FleetCommunicationHealthService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetManifestHealthService, KoreNet.API.Services.Fleet.FleetManifestHealthService>();
 
@@ -2540,6 +2581,8 @@ app.UseWhen(
                !IsTransferEndpoint(context) &&
                !context.Request.Path.StartsWithSegments("/health") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/health") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/fleet/governance") &&
+               !context.Request.Path.Value?.Contains("/heartbeat", StringComparison.OrdinalIgnoreCase) == true &&
                !context.Request.Path.StartsWithSegments("/api/v1/genesis/health") &&
                !context.Request.Path.StartsWithSegments("/api/v1/mesh/health") &&
                !context.Request.Path.StartsWithSegments("/api/v1/treasury") &&
