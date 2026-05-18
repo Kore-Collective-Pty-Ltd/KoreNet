@@ -409,13 +409,19 @@ performance:
 
 state:
   redis:
-    enabled: true
-    cluster: true
-    nodes: 6
+    enabled: false
+    host: korenet-redis.redis.cache.windows.net
+    port: 6380
+    ssl: true
   postgresql:
-    enabled: true
-    replication: "streaming"
-    replicas: 3
+    enabled: false
+    host: korenetprog.postgres.database.azure.com
+    port: 5432
+    sslMode: require
+  messageBus:
+    type: azureServiceBus
+    namespace: korenet-servicebus.servicebus.windows.net
+    port: 443
   blockchain:
     enabled: true
     chains: ["ethereum", "bitcoin", "korechain"]

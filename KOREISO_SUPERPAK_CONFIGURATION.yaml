@@ -534,20 +534,20 @@ environment:
   
 database:
   postgresql:
-    host: REPLACE_WITH_POSTGRES_HOST
+    host: korenetprog.postgres.database.azure.com
     port: 5432
-    database: REPLACE_WITH_DATABASE_NAME
+    database: korenet
     ssl_mode: require
   
   redis:
-    host: REPLACE_WITH_REDIS_HOST
-    port: 6379
+    host: korenet-redis.redis.cache.windows.net
+    port: 6380
     ssl: true
   
-  rabbitmq:
-    host: REPLACE_WITH_RABBITMQ_HOST
-    port: 5672
-    management_port: 15672
+  messageBus:
+    type: azureServiceBus
+    namespace: korenet-servicebus.servicebus.windows.net
+    port: 443
 
 external_integrations:
   banking:

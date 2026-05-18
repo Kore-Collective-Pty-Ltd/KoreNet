@@ -74,6 +74,18 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: azure-servicebus-connection-string
+        - name: Events__ServiceBus__BondConnectionString
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-servicebus-bond-connection-string
+              optional: true
+        - name: AZURE_SERVICEBUS_BOND_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-servicebus-bond-connection-string
+              optional: true
         - name: AZURE_TENANT_ID
           valueFrom:
             secretKeyRef:

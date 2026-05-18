@@ -1,0 +1,130 @@
+# Serves Teams manifest static tab HTML on api.korenet.cloud without hitting KoreNet.API zero-trust.
+# Apply: kubectl apply -f k8s/fleet-comms-plane/teams-static-tabs.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: teams-static-tabs-wwwroot
+  namespace: default
+  labels:
+    app.kubernetes.io/name: teams-static-tabs
+    app.kubernetes.io/part-of: korenet-comms
+data:
+  eventbus-dashboard.html: |
+    <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>EventBus</title>
+    <style>body{font-family:Segoe UI,sans-serif;background:#0a0e27;color:#e2e8f0;padding:16px}h1{color:#00d4ff}</style></head>
+    <body><h1>EventBus</h1><p>Control plane: <code>korenet-bond-servicebus</code></p>
+    <p>Topics: payment / settlement / compliance / infrastructure / vault errors</p></body></html>
+  agent-config.html: |
+    <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Agent config</title>
+    <style>body{font-family:Segoe UI,sans-serif;background:#0a0e27;color:#e2e8f0;padding:16px}</style></head>
+    <body><h1>Agent configuration</h1><p>Teams configurable tab ù no execution from this surface.</p></body></html>
+  cards-dashboard.html: |
+    <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Cards</title>
+    <style>body{font-family:Segoe UI,sans-serif;background:#0a0e27;color:#e2e8f0;padding:16px}</style></head>
+    <body><h1>Cards</h1><p>Read-only embed. Use cards portal for operations.</p></body></html>
+  overdrafts-dashboard.html: |
+    <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Overdrafts</title>
+    <style>body{font-family:Segoe UI,sans-serif;background:#0a0e27;color:#e2e8f0;padding:16px}</style></head>
+    <body><h1>Overdrafts</h1><p>Read-only embed. No funds movement from Teams tab.</p></body></html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: teams-static-tabs
+  namespace: default
+  labels:
+    app.kubernetes.io/name: teams-static-tabs
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: teams-static-tabs
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: teams-static-tabs
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: www
+              mountPath: /usr/share/nginx/html
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+      volumes:
+        - name: www
+          configMap:
+            name: teams-static-tabs-wwwroot
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: teams-static-tabs
+  namespace: default
+  labels:
+    app.kubernetes.io/name: teams-static-tabs
+spec:
+  selector:
+    app.kubernetes.io/name: teams-static-tabs
+  ports:
+    - port: 80
+      targetPort: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: teams-static-tabs-api-host
+  namespace: default
+  labels:
+    app.kubernetes.io/name: teams-static-tabs
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/priority: "2000"
+    nginx.ingress.kubernetes.io/upstream-vhost: teams-static-tabs.default.svc.cluster.local
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - api.korenet.cloud
+      secretName: wildcardcloudcert
+  rules:
+    - host: api.korenet.cloud
+      http:
+        paths:
+          - path: /eventbus-dashboard.html
+            pathType: Exact
+            backend:
+              service:
+                name: teams-static-tabs
+                port:
+                  number: 80
+          - path: /agent-config.html
+            pathType: Exact
+            backend:
+              service:
+                name: teams-static-tabs
+                port:
+                  number: 80
+          - path: /cards-dashboard.html
+            pathType: Exact
+            backend:
+              service:
+                name: teams-static-tabs
+                port:
+                  number: 80
+          - path: /overdrafts-dashboard.html
+            pathType: Exact
+            backend:
+              service:
+                name: teams-static-tabs
+                port:
+                  number: 80

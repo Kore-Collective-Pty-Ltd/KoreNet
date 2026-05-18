@@ -187,7 +187,7 @@ namespace KoreNet.API.Messaging
 
         public Task<bool> HealthAsync(CancellationToken ct = default)
         {
-            return Task.FromResult(_isConnected && _client != null);
+            return Task.FromResult(_isConnected && (_signalClient != null || _bondClient != null));
         }
 
         public void Dispose()
@@ -207,4 +207,14 @@ namespace KoreNet.API.Messaging
 
             try
             {
-                _client?.
+                if (!ReferenceEquals(_signalClient, _bondClient))
+                    _signalClient?.DisposeAsync().AsTask().GetAwaiter().GetResult();
+                _bondClient?.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "ServiceBusEventPublisher: Error disposing client");
+            }
+        }
+    }
+}

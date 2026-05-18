@@ -51,11 +51,13 @@ korenet-api:
     - name: MessageBus__Host
       value: "korenet-servicebus.servicebus.windows.net"
     - name: MessageBus__Port
-      value: "5672"
-    - name: MessageBus__Username
-      value: "guest"
-    - name: MessageBus__Password
-      value: "guest"
+      value: "443"
+    - name: SERVICEBUS_CONNECTION_STRING
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: azure-servicebus-connection-string
+          optional: true
     - name: REDIS_CONNECTION_STRING
       valueFrom:
         secretKeyRef:
@@ -134,11 +136,13 @@ fabric-data:
     - name: MessageBus__Host
       value: "korenet-servicebus.servicebus.windows.net"
     - name: MessageBus__Port
-      value: "5672"
-    - name: MessageBus__Username
-      value: "guest"
-    - name: MessageBus__Password
-      value: "guest"
+      value: "443"
+    - name: SERVICEBUS_CONNECTION_STRING
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: azure-servicebus-connection-string
+          optional: true
     - name: REDIS_CONNECTION_STRING
       valueFrom:
         secretKeyRef:
