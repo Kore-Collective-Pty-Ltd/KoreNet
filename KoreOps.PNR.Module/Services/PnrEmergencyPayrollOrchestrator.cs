@@ -24,7 +24,7 @@ public interface IPnrEmergencyPayrollOrchestrator
 public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrchestrator
 {
     private const string ChiefFinancialOfficerAuthorityRef = "Zaheer Sheikh CFO";
-    private const string ChiefExecutiveOfficerAuthorityRef = "Beyan Maiden CEO";
+    private const string ChiefExecutiveOfficerAuthorityRef = "Bryan Maiden CEO";
     private const string ProcessAckAuthorityRef = "Guy Vandal Ops";
 
     private static readonly string[] RequiredApprovalAuthorityRefs =
@@ -160,7 +160,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
             CorrelationId = correlationId,
             Phase = release.Phase,
             TeamsMessage = teamsMsg,
-            NextAction = "Await dual approval from Zaheer Sheikh CFO and Beyan Maiden CEO",
+            NextAction = "Await dual approval from Zaheer Sheikh CFO and Bryan Maiden CEO",
             Release = release
         };
     }
@@ -310,7 +310,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
             return Halt(release, payGate.Reason, release.Phase);
 
         if (!HasRequiredApprovals(release))
-            return Halt(release, "Dual approval not complete (Zaheer Sheikh CFO + Beyan Maiden CEO)", release.Phase);
+            return Halt(release, "Dual approval not complete (Zaheer Sheikh CFO + Bryan Maiden CEO)", release.Phase);
 
         if (!SameAuthority(release.ProcessAcknowledgedBy, ProcessAckAuthorityRef))
             return Halt(release, "Process acknowledgement missing from Guy Vandal Ops", release.Phase);
@@ -469,7 +469,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
             $"Batch: {release.BatchName} | Run: {release.PayrollRunDate:yyyy-MM-dd} | Employees: {release.EmployeeCount}\n" +
             $"Totals: {FormatTotals(release.TotalAmountByCurrency)} | RosterHash: {release.PayrollRosterHash[..16]}�\n" +
             $"Source: {release.SourceAccountLabel} (SSI: {release.SourceSsiRef}) | CRM: {release.CrmCaseId ?? "pending"}\n" +
-            "Required approvals: Zaheer Sheikh CFO + Beyan Maiden CEO; process ACK: Guy Vandal Ops",
+            "Required approvals: Zaheer Sheikh CFO + Bryan Maiden CEO; process ACK: Guy Vandal Ops",
         "approval-recorded" =>
             $"? APPROVAL RECORDED � {release.TicketId}\n" +
             $"Recorded: {string.Join(" + ", release.ApprovalAuthorityRefs.Select(a => a.AuthorityRef))}\n" +
@@ -572,7 +572,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
             or EmergencyPayrollPhase.AckReceived or EmergencyPayrollPhase.Executed
             or EmergencyPayrollPhase.Verified
             ? HasRequiredApprovals(release) ? null : "Awaiting dual approval (A3)"
-            : "Awaiting dual approval from Zaheer Sheikh CFO and Beyan Maiden CEO (A3)";
+            : "Awaiting dual approval from Zaheer Sheikh CFO and Bryan Maiden CEO (A3)";
 
     private static bool HasRequiredApprovals(EmergencyPayrollRelease release) =>
         RequiredApprovalAuthorityRefs.All(required =>
