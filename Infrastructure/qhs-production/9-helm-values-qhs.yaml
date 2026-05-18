@@ -312,11 +312,13 @@ security:
           - protocol: TCP
             port: 5001  # Fabric.Data
           - protocol: TCP
-            port: 5432  # PostgreSQL
+            port: 5432  # Azure Database for PostgreSQL (managed)
           - protocol: TCP
-            port: 6379  # Redis
+            port: 6380  # Azure Cache for Redis (managed, SSL)
           - protocol: TCP
-            port: 5672  # RabbitMQ
+            port: 443   # Azure Service Bus (HTTPS)
+          - protocol: TCP
+            port: 5671  # Azure Service Bus (AMQP over TLS)
       - to: []  # Allow external sovereign endpoints
         ports:
           - protocol: TCP
@@ -343,11 +345,12 @@ persistence:
 
 dependencies:
   postgresql:
-    enabled: true
-    host: "postgresql"
+    enabled: false
+    host: "korenetprog.postgres.database.azure.com"
     port: 5432
     database: "qhs_quantum"
     username: "qhs_user"
+    sslMode: "require"
   
   redis:
     enabled: false

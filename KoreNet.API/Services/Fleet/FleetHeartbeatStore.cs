@@ -41,7 +41,7 @@ namespace KoreNet.API.Services.Fleet
                 {
                     LastHeartbeat = DateTime.UtcNow,
                     EventsProcessed = prev.EventsProcessed + 1,
-                    ErrorCount = errorCount,
+                    ErrorCount = prev.ErrorCount + errorCount,
                     CurrentLoad = load,
                     Source = source ?? prev.Source
                 });

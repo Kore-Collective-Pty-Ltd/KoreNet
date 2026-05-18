@@ -200,9 +200,9 @@ jobs:
             --set globalmeshDashboard.image.tag="${IMAGE_TAG}" \
             --set fabric-data.enabled=true \
             --set controlcenter.enabled=true \
-            --set postgresql.enabled=true \
-            --set rabbitmq.enabled=true \
-            --set redis.enabled=true \
+            --set postgresql.enabled=false \
+            --set rabbitmq.enabled=false \
+            --set redis.enabled=false \
             --set bitcoin-node.enabled=true \
             --set bitcoin-node.persistence.enabled=true \
             --set bitcoin-node.persistence.size=16384Gi \

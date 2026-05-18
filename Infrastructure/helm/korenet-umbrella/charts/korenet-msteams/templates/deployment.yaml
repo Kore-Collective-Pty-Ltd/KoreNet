@@ -62,6 +62,20 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-servicebus-connection-string
+            - name: AzureServiceBus__BondConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-bond-connection-string
+                  optional: true
+            - name: Events__ServiceBus__BondConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-bond-connection-string
+                  optional: true
+            - name: SERVICE_BUS_BOND_NAMESPACE
+              value: "korenet-bond-servicebus.servicebus.windows.net"
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:
