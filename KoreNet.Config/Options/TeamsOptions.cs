@@ -157,7 +157,7 @@ public class TeamsBotOptions
     /// <summary>
     /// Bot display name
     /// </summary>
-    public string DisplayName { get; set; } = "KoreNet Ops Bot";
+    public string DisplayName { get; set; } = "KoreNet Teams Integration";
 
     /// <summary>
     /// Supported commands
