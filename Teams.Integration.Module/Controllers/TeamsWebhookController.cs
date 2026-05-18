@@ -1041,7 +1041,7 @@ public class TeamsWebhookController : ControllerBase
     private Task<IActionResult> HandleHelpCommand(string? conversationId, Guid correlationId)
     {
         var helpText = """
-            KoreNet Ops Bot Commands:
+            KoreNet Teams Integration Commands:
             
             /trace <koreId|uetr> - Generate trace pack for a transaction
             /escalate <caseId> <bank> - Escalate case to bank channel

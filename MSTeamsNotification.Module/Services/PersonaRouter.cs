@@ -15,10 +15,10 @@ public class PersonaRouter
     public PersonaRouter()
     {
         _defaultPersona = new AgentPersona(
-            "KoreNet Ops Bot",
-            "Operations Bot - Alerts, Approvals & Escalations",
+            "KoreNet Teams Integration",
+            "KoreNet Teams Integration - Alerts, Approvals & Escalations",
             "#1E3A5F",
-            "I'm the KoreNet Operations Bot. I handle alerts, approvals, escalations, and system health monitoring.\n\nType **help** to see available commands.",
+            "I'm **KoreNet Teams Integration**. I handle alerts, approvals, escalations, and system health monitoring.\n\nType **help** to see available commands.",
             new[]
             {
                 new PersonaCommand("help", "Show available commands"),
@@ -485,10 +485,10 @@ public class PersonaRouter
 
         Register(
             "ec240c51-f030-4c33-8691-55d7a9dffb0b",
-            "KoreNet Ops",
-            "Operations Bot - Alerts, Approvals & Escalations",
+            "KoreNet Teams Integration",
+            "KoreNet Teams Integration - Alerts, Approvals & Escalations",
             "#1E3A5F",
-            "I'm **KoreNet Ops**, handling alerts, approvals, escalations, and system health monitoring.\n\nType **help** to see available commands.",
+            "I'm **KoreNet Teams Integration**, handling alerts, approvals, escalations, and system health monitoring.\n\nType **help** to see available commands.",
             new[]
             {
                 new PersonaCommand("help", "Show available commands"),
