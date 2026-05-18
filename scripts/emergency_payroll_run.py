@@ -40,6 +40,7 @@ class HumanGate:
     method: str
     signature_ref: str
     role: str = ""
+    approval_statement: str = ""
 
     @classmethod
     def from_dict(cls, data: Mapping[str, object]) -> "HumanGate":
@@ -49,6 +50,7 @@ class HumanGate:
             method=str(data.get("method") or ""),
             signature_ref=str(data.get("signatureRef") or ""),
             role=str(data.get("role") or ""),
+            approval_statement=str(data.get("approvalStatement") or ""),
         )
 
     def verified(self) -> bool:
@@ -734,6 +736,7 @@ class EmergencyPayrollCoordinator:
             raise EmergencyPayrollError(
                 "PROCESS_ACK_REQUIRED", "PREREQUISITE", "PROCESS_ACK missing"
             )
+        self._validate_written_approvals(envelope, dry_validate)
         self._validate_approval_authorities(envelope, dry_validate)
         if self.policy.sovereign_stack_required():
             self._validate_sovereign_stack(envelope.sovereign_stack)
@@ -1089,6 +1092,23 @@ class EmergencyPayrollCoordinator:
             raise EmergencyPayrollError(
                 "LICK_REQUIRED", "ESCROW_GATE", "JWT and LICK envelope required"
             )
+
+    def _validate_written_approvals(
+        self, envelope: EmergencyExecutionEnvelope, dry_validate: bool
+    ) -> None:
+        required_statement = "APPROVED FOR EMERGENCY PAYROLL RELEASE"
+        gates = [envelope.init_approval]
+        if not dry_validate:
+            gates.append(envelope.final_release)
+        for gate in gates:
+            if gate is None:
+                continue
+            if required_statement not in gate.approval_statement.upper():
+                raise EmergencyPayrollError(
+                    "WRITTEN_APPROVAL_REQUIRED",
+                    "PREREQUISITE",
+                    "Written approval statement required for Bryan Maiden and Zaheer Sheikh",
+                )
 
     def _validate_approval_authorities(
         self, envelope: EmergencyExecutionEnvelope, dry_validate: bool
@@ -1608,6 +1628,7 @@ def gate_to_dict(gate: Optional[HumanGate]) -> Mapping[str, str] | None:
         "method": gate.method,
         "signatureRef": gate.signature_ref,
         "role": gate.role,
+        "approvalStatement": gate.approval_statement,
     }
 
 
@@ -1750,6 +1771,7 @@ def new_envelope_template(
                 "method": "MFA",
                 "signatureRef": "",
                 "role": "CFO",
+                "approvalStatement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
             },
             "FINAL_RELEASE": {
                 "approverUserId": "Bryan Maiden CEO",
@@ -1757,6 +1779,7 @@ def new_envelope_template(
                 "method": "MFA",
                 "signatureRef": "",
                 "role": "CEO",
+                "approvalStatement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
             },
             "PROCESS_ACK": {
                 "approverUserId": "Guy Vandal Ops",
