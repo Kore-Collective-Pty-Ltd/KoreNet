@@ -23,10 +23,14 @@ public interface IPnrEmergencyPayrollOrchestrator
 
 public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrchestrator
 {
-    private static readonly HashSet<string> Authorisers = new(StringComparer.OrdinalIgnoreCase)
+    private const string ChiefFinancialOfficerAuthorityRef = "Zaheer Sheikh CFO";
+    private const string ChiefExecutiveOfficerAuthorityRef = "Beyan Maiden CEO";
+    private const string ProcessAckAuthorityRef = "Guy Vandal Ops";
+
+    private static readonly string[] RequiredApprovalAuthorityRefs =
     {
-        "guy@korenet.cloud",
-        "millicent@korenet.cloud"
+        ChiefFinancialOfficerAuthorityRef,
+        ChiefExecutiveOfficerAuthorityRef
     };
 
     private readonly IEmergencyPayrollStateStore _store;
@@ -76,7 +80,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
             return Halt(null, gate.Reason, EmergencyPayrollPhase.Halted);
 
         if (!request.ConfirmTeamsVisibilityPosted)
-            return Halt(null, "Teams visibility not confirmed ù post Ops channel message first (A2)", EmergencyPayrollPhase.Halted);
+            return Halt(null, "Teams visibility not confirmed ÔøΩ post Ops channel message first (A2)", EmergencyPayrollPhase.Halted);
 
         EmergencyPayrollRosterFile roster;
         string rosterHash;
@@ -138,7 +142,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
             release = release with
             {
                 Phase = EmergencyPayrollPhase.TicketCreated,
-                HaltReason = "CRM not configured ù local ticket only; anchor in CRM before execution"
+                HaltReason = "CRM not configured ÔøΩ local ticket only; anchor in CRM before execution"
             };
         }
 
@@ -156,7 +160,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
             CorrelationId = correlationId,
             Phase = release.Phase,
             TeamsMessage = teamsMsg,
-            NextAction = "Await explicit CRM approval from guy@korenet.cloud or millicent@korenet.cloud",
+            NextAction = "Await dual approval from Zaheer Sheikh CFO and Beyan Maiden CEO",
             Release = release
         };
     }
@@ -169,27 +173,42 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
         var release = RequireRelease(ticketId);
         if (release is null) return NotFound(ticketId);
 
-        if (!Authorisers.Contains(request.ApprovedBy.Trim()))
+        var authorityRef = CanonicalApprovalAuthorityRef(request.ApprovedBy);
+        if (authorityRef is null)
             return Halt(release, $"Approver not authorised: {request.ApprovedBy}", release.Phase);
 
         if (!request.ApprovalStatement.Contains("APPROVED", StringComparison.OrdinalIgnoreCase))
             return Halt(release, "Approval statement must contain APPROVED FOR EMERGENCY PAYROLL RELEASE", release.Phase);
 
+        if (release.ApprovalAuthorityRefs.Any(a => SameAuthority(a.AuthorityRef, authorityRef)))
+            return Halt(release, $"Duplicate approval authority: {authorityRef}", release.Phase);
+
         if (!string.IsNullOrEmpty(release.CrmCaseId))
             await _crm.RecordApprovalAsync(release.CrmCaseId, request, ct);
 
+        var approvals = release.ApprovalAuthorityRefs
+            .Concat(new[] { new EmergencyPayrollApprovalRef(authorityRef, DateTime.UtcNow) })
+            .ToList();
+        var missing = MissingApprovalAuthorityRefs(approvals).ToList();
+        var approved = missing.Count == 0;
         var updated = release with
         {
-            Phase = EmergencyPayrollPhase.Approved,
-            ApprovedBy = request.ApprovedBy,
-            ApprovedAtUtc = DateTime.UtcNow,
+            Phase = approved ? EmergencyPayrollPhase.Approved : EmergencyPayrollPhase.AwaitingApproval,
+            ApprovalAuthorityRefs = approvals,
+            ApprovedBy = approved ? string.Join(" + ", approvals.Select(a => a.AuthorityRef)) : null,
+            ApprovedAtUtc = approved ? DateTime.UtcNow : null,
             HaltReason = null,
-            TeamsVisibilityLog = AppendLog(release, "APPROVED")
+            TeamsVisibilityLog = AppendLog(release, approved ? "DUAL_APPROVED" : $"APPROVAL_RECORDED:{authorityRef}")
         };
         _store.Save(updated);
-        await PublishEventAsync(PnrTopicRegistry.ApprovalApproved, updated, ct);
+        await PublishEventAsync(approved ? PnrTopicRegistry.ApprovalApproved : PnrTopicRegistry.ApprovalRequested, updated, ct);
 
-        return Ok(updated, BuildTeamsMessage(updated, "approved"), "Send MT199 pre-advice to Standard Bank");
+        if (!approved)
+            return Ok(updated, BuildTeamsMessage(updated, "approval-recorded"),
+                $"Await remaining dual approval from {string.Join(", ", missing)}");
+
+        return Ok(updated, BuildTeamsMessage(updated, "approved"),
+            "Send MT199 pre-advice to Standard Bank; process ACK must resolve to Guy Vandal Ops before execution");
     }
 
     public async Task<EmergencyPayrollOperationResult> RecordPayslipDeliveryAsync(
@@ -260,11 +279,17 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
         if (!request.BypassAckWithCorridorRule && string.IsNullOrWhiteSpace(request.AckReference))
             return Halt(release, "ACK reference required (A4)", release.Phase);
 
+        var processAck = CanonicalProcessAckAuthorityRef(request.AcknowledgedBy);
+        if (processAck is null)
+            return Halt(release, "Process acknowledgement must resolve to Guy Vandal Ops", release.Phase);
+
         var updated = release with
         {
             Phase = EmergencyPayrollPhase.AckReceived,
             Mt199AckReference = request.AckReference,
             Mt199AckAtUtc = DateTime.UtcNow,
+            ProcessAcknowledgedBy = processAck,
+            ProcessAcknowledgedAtUtc = DateTime.UtcNow,
             TeamsVisibilityLog = AppendLog(release, "ACK_RECEIVED")
         };
         _store.Save(updated);
@@ -278,14 +303,17 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
         if (release is null) return NotFound(ticketId);
 
         if (release.Phase != EmergencyPayrollPhase.AckReceived)
-            return Halt(release, "ACK gate not satisfied ù no EFT/pacs.008 (A4)", release.Phase);
+            return Halt(release, "ACK gate not satisfied ÔøΩ no EFT/pacs.008 (A4)", release.Phase);
 
         var payGate = _gates.Evaluate(PnrDomain.Payment, hasExplicitApproval: true);
         if (!payGate.Allowed)
             return Halt(release, payGate.Reason, release.Phase);
 
-        if (release.ApprovedBy is null)
-            return Halt(release, "No authoriser approval on record (A3)", release.Phase);
+        if (!HasRequiredApprovals(release))
+            return Halt(release, "Dual approval not complete (Zaheer Sheikh CFO + Beyan Maiden CEO)", release.Phase);
+
+        if (!SameAuthority(release.ProcessAcknowledgedBy, ProcessAckAuthorityRef))
+            return Halt(release, "Process acknowledgement missing from Guy Vandal Ops", release.Phase);
 
         var eftBatchRef = $"EFT-BATCH-EPR-{DateTime.UtcNow:yyyyMMddHHmmss}";
         var updatedPayments = new List<EmergencyPayrollPaymentLine>();
@@ -378,7 +406,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
 
         var sent = release.Payments.Count(p => p.Status == EmergencyPayrollPaymentStatus.Sent);
         if (sent + release.Payments.Count(p => p.Status == EmergencyPayrollPaymentStatus.Hold) != release.EmployeeCount)
-            return Halt(release, "Count mismatch ù STOP and escalate (A7)", release.Phase);
+            return Halt(release, "Count mismatch ÔøΩ STOP and escalate (A7)", release.Phase);
 
         var verifyGate = _gates.Evaluate(PnrDomain.Release, hasExplicitApproval: true, hasVerification: true);
         if (!verifyGate.Allowed)
@@ -426,6 +454,9 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
                 ExceptionCount = release.PayslipDelivery?.Exceptions.Count ?? 0,
                 Approver = release.ApprovedBy,
                 ApprovedAtUtc = release.ApprovedAtUtc,
+                ApprovalAuthorityRefs = release.ApprovalAuthorityRefs.Select(a => a.AuthorityRef).ToList(),
+                ProcessAckAuthorityRef = release.ProcessAcknowledgedBy,
+                ProcessAcknowledgedAtUtc = release.ProcessAcknowledgedAtUtc,
                 Mt199Reference = release.Mt199Reference
             }
         };
@@ -434,37 +465,43 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
     public string BuildTeamsMessage(EmergencyPayrollRelease release, string cadence) => cadence switch
     {
         "ticket-created" =>
-            $"?? EMERGENCY PAYROLL (PNR) ù Ticket {release.TicketId} created + awaiting approval\n" +
+            $"?? EMERGENCY PAYROLL (PNR) ÔøΩ Ticket {release.TicketId} created + awaiting approval\n" +
             $"Batch: {release.BatchName} | Run: {release.PayrollRunDate:yyyy-MM-dd} | Employees: {release.EmployeeCount}\n" +
-            $"Totals: {FormatTotals(release.TotalAmountByCurrency)} | RosterHash: {release.PayrollRosterHash[..16]}ù\n" +
-            $"Source: {release.SourceAccountLabel} (SSI: {release.SourceSsiRef}) | CRM: {release.CrmCaseId ?? "pending"}",
+            $"Totals: {FormatTotals(release.TotalAmountByCurrency)} | RosterHash: {release.PayrollRosterHash[..16]}ÔøΩ\n" +
+            $"Source: {release.SourceAccountLabel} (SSI: {release.SourceSsiRef}) | CRM: {release.CrmCaseId ?? "pending"}\n" +
+            "Required approvals: Zaheer Sheikh CFO + Beyan Maiden CEO; process ACK: Guy Vandal Ops",
+        "approval-recorded" =>
+            $"? APPROVAL RECORDED ÔøΩ {release.TicketId}\n" +
+            $"Recorded: {string.Join(" + ", release.ApprovalAuthorityRefs.Select(a => a.AuthorityRef))}\n" +
+            $"Outstanding: {string.Join(", ", MissingApprovalAuthorityRefs(release.ApprovalAuthorityRefs))}",
         "approved" =>
-            $"? APPROVED ù {release.TicketId} by {release.ApprovedBy} @ {release.ApprovedAtUtc:O}\n" +
-            "Next: MT199 pre-advice to Standard Bank",
+            $"? APPROVED ÔøΩ {release.TicketId} by {release.ApprovedBy} @ {release.ApprovedAtUtc:O}\n" +
+            "Next: MT199 pre-advice to Standard Bank; record Guy Vandal Ops process ACK with bank ACK",
         "mt199-sent" =>
-            $"?? MT199 SENT ù {release.TicketId} | Ref: {release.Mt199Reference}\n" +
+            $"?? MT199 SENT ÔøΩ {release.TicketId} | Ref: {release.Mt199Reference}\n" +
             "Awaiting bank ACK before EFT/pacs.008",
         "ack-received" =>
-            $"? ACK RECEIVED ù {release.TicketId} | ACK: {release.Mt199AckReference}\n" +
+            $"? ACK RECEIVED ÔøΩ {release.TicketId} | ACK: {release.Mt199AckReference}\n" +
+            $"Process ACK: {release.ProcessAcknowledgedBy} @ {release.ProcessAcknowledgedAtUtc:O}\n" +
             "Executing EFT (ZA) + pacs.008 (INTL) T+0",
         "executed" =>
-            $"? EXECUTION COMPLETE ù {release.TicketId} | EFT batch: {release.EftBatchReference}\n" +
+            $"? EXECUTION COMPLETE ÔøΩ {release.TicketId} | EFT batch: {release.EftBatchReference}\n" +
             $"Sent: {release.Payments.Count(p => p.Status == EmergencyPayrollPaymentStatus.Sent)} | " +
             $"HOLD: {release.Payments.Count(p => p.Status == EmergencyPayrollPaymentStatus.Hold)} | Reconciliation pending",
         "verified" =>
-            $"? VERIFIED ù {release.TicketId}\n" +
+            $"? VERIFIED ÔøΩ {release.TicketId}\n" +
             $"Processed: {release.Payments.Count(p => p.Status == EmergencyPayrollPaymentStatus.Sent)} | " +
             $"Holds: {release.Payments.Count(p => p.Status == EmergencyPayrollPaymentStatus.Hold)} | " +
-            $"Approver: {release.ApprovedBy}",
+            $"Approvers: {release.ApprovedBy} | Process ACK: {release.ProcessAcknowledgedBy}",
         "halt" =>
-            $"? HALT ù {release.TicketId}\nReason: {release.HaltReason}",
-        _ => $"EPR {release.TicketId} ù Phase: {release.Phase}"
+            $"? HALT ÔøΩ {release.TicketId}\nReason: {release.HaltReason}",
+        _ => $"EPR {release.TicketId} ÔøΩ Phase: {release.Phase}"
     };
 
     private static string BuildMt199Text(EmergencyPayrollRelease release, string mt199Ref)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("NON-VALUE PAYROLL PRE-ADVICE ù REQUEST ACKNOWLEDGEMENT");
+        sb.AppendLine("NON-VALUE PAYROLL PRE-ADVICE ÔøΩ REQUEST ACKNOWLEDGEMENT");
         sb.AppendLine($"Batch: {release.BatchName} | CRM/Ticket: {release.TicketId}");
         sb.AppendLine($"Payments: {release.EmployeeCount} | Value date: T+0 ({release.PayrollRunDate:yyyy-MM-dd})");
         sb.AppendLine($"Totals: {FormatTotals(release.TotalAmountByCurrency)}");
@@ -534,10 +571,27 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
         release.Phase is EmergencyPayrollPhase.Approved or EmergencyPayrollPhase.Mt199Sent
             or EmergencyPayrollPhase.AckReceived or EmergencyPayrollPhase.Executed
             or EmergencyPayrollPhase.Verified
-            ? null
-            : release.ApprovedBy is null
-                ? "Awaiting authoriser approval (A3)"
-                : "Approval required before MT199";
+            ? HasRequiredApprovals(release) ? null : "Awaiting dual approval (A3)"
+            : "Awaiting dual approval from Zaheer Sheikh CFO and Beyan Maiden CEO (A3)";
+
+    private static bool HasRequiredApprovals(EmergencyPayrollRelease release) =>
+        RequiredApprovalAuthorityRefs.All(required =>
+            release.ApprovalAuthorityRefs.Any(a => SameAuthority(a.AuthorityRef, required)));
+
+    private static IEnumerable<string> MissingApprovalAuthorityRefs(IEnumerable<EmergencyPayrollApprovalRef> approvals) =>
+        RequiredApprovalAuthorityRefs.Where(required => approvals.All(a => !SameAuthority(a.AuthorityRef, required)));
+
+    private static string? CanonicalApprovalAuthorityRef(string? authorityRef) =>
+        RequiredApprovalAuthorityRefs.FirstOrDefault(required => SameAuthority(authorityRef, required));
+
+    private static string? CanonicalProcessAckAuthorityRef(string? authorityRef) =>
+        SameAuthority(authorityRef, ProcessAckAuthorityRef) ? ProcessAckAuthorityRef : null;
+
+    private static bool SameAuthority(string? left, string right) =>
+        NormalizeAuthorityRef(left) == NormalizeAuthorityRef(right);
+
+    private static string NormalizeAuthorityRef(string? value) =>
+        string.Concat((value ?? string.Empty).Where(char.IsLetterOrDigit)).ToUpperInvariant();
 
     private static EmergencyPayrollOperationResult Ok(
         EmergencyPayrollRelease release, string? teams, string next) => new()
@@ -561,7 +615,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
         CorrelationId = release?.CorrelationId,
         Phase = phase,
         TeamsMessage = release is not null
-            ? $"? HALT ù {release.TicketId}\nReason: {reason}"
+            ? $"? HALT ÔøΩ {release.TicketId}\nReason: {reason}"
             : $"? HALT\nReason: {reason}",
         Release = release
     };
