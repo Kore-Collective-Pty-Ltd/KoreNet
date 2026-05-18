@@ -14,7 +14,10 @@
 param(
     [string]$AgentName = "",
     [switch]$ValidateOnly,
-    [switch]$CopilotOnly
+    [switch]$CopilotOnly,
+    # Include declarative Copilot agent files in the zip (Developer Portal / Copilot extensibility).
+    # Omit for Teams Admin Center upload (Manage apps → Upload) — default bot-only package.
+    [switch]$IncludeCopilot
 )
 
 $ErrorActionPreference = "Stop"
@@ -101,6 +104,20 @@ function Copy-MissingIcons([string]$targetDir) {
     }
 }
 
+function Write-Utf8NoBom([string]$path, [string]$content) {
+    $utf8 = New-Object System.Text.UTF8Encoding $false
+    [System.IO.File]::WriteAllText($path, $content, $utf8)
+}
+
+function Get-TeamsAdminUploadManifest([pscustomobject]$manifest) {
+    # Teams Admin Center upload validator lags latest schema; use 1.16 bot manifest without copilotAgents.
+    $manifest.PSObject.Properties.Remove('packageName') | Out-Null
+    $manifest.PSObject.Properties.Remove('copilotAgents') | Out-Null
+    $manifest.manifestVersion = '1.16'
+    $manifest.'$schema' = 'https://developer.microsoft.com/json-schemas/teams/v1.16/MicrosoftTeams.schema.json'
+    return $manifest
+}
+
 function Get-NormalizedAppManifest([pscustomobject]$manifest, [string]$folderName, [bool]$hasDeclarative) {
     $manifest.PSObject.Properties.Remove('packageName') | Out-Null
 
@@ -110,7 +127,7 @@ function Get-NormalizedAppManifest([pscustomobject]$manifest, [string]$folderNam
         }
     }
 
-    if ($hasDeclarative) {
+    if ($IncludeCopilot -and $hasDeclarative) {
         $manifest | Add-Member -NotePropertyName copilotAgents -NotePropertyValue ([ordered]@{
             declarativeAgents = @(
                 [ordered]@{
@@ -205,26 +222,32 @@ function Build-Package([string]$sourceDir, [string]$packageName) {
 
     $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json -ErrorAction Stop
     $hasDeclarative = Test-Path $declarativePath
-    $normalizedManifest = Get-NormalizedAppManifest $manifest (Split-Path $sourceDir -Leaf) $hasDeclarative
+    $folderName = Split-Path $sourceDir -Leaf
+    $normalizedManifest = Get-NormalizedAppManifest $manifest $folderName $hasDeclarative
+    if (-not $CopilotOnly -and -not $IncludeCopilot) {
+        $normalizedManifest = Get-TeamsAdminUploadManifest $normalizedManifest
+    }
 
     $stagingDir = Join-Path ([System.IO.Path]::GetTempPath()) ([System.Guid]::NewGuid().ToString())
     New-Item -ItemType Directory -Path $stagingDir | Out-Null
 
     # Create zip
     try {
-        $normalizedManifest | ConvertTo-Json -Depth 32 | Set-Content -Path (Join-Path $stagingDir "manifest.json") -Encoding utf8
+        $manifestJson = $normalizedManifest | ConvertTo-Json -Depth 100
+        Write-Utf8NoBom (Join-Path $stagingDir "manifest.json") $manifestJson
 
         foreach ($asset in @("color.png", "outline.png")) {
             Copy-Item (Join-Path $sourceDir $asset) (Join-Path $stagingDir $asset) -Force
         }
 
-        if ($hasDeclarative) {
+        if ($IncludeCopilot -and $hasDeclarative) {
             $declarativeManifest = Get-Content $declarativePath -Raw | ConvertFrom-Json -ErrorAction Stop
             $normalizedDeclarative, $normalizeNotes = Get-NormalizedDeclarativeAgentManifest $declarativeManifest
             foreach ($note in $normalizeNotes) {
                 Write-Host "    [COPILOT NORMALIZE] $note" -ForegroundColor DarkYellow
             }
-            $normalizedDeclarative | ConvertTo-Json -Depth 32 | Set-Content -Path (Join-Path $stagingDir "declarative-agent-manifest.json") -Encoding utf8
+            $declarativeJson = $normalizedDeclarative | ConvertTo-Json -Depth 100
+            Write-Utf8NoBom (Join-Path $stagingDir "declarative-agent-manifest.json") $declarativeJson
         }
 
         $zipFileName = if ($CopilotOnly -and $hasDeclarative) { "$packageName-copilot.zip" } else { "$packageName.zip" }

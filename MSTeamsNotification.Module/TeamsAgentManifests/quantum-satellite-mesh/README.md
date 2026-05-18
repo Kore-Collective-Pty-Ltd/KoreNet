@@ -1,9 +1,9 @@
-# Quantum Satellite Mesh — KoreNet Foundry Agent Manifest
+﻿# Quantum Satellite Mesh — KoreNet Foundry Agent Manifest
 
 **Version**: 80.0.0
 **Bot ID / App ID**: `0058e9ee-5f40-426f-aa42-79a0c638a668`
 **Folder**: `quantum-satellite-mesh`
-**Generated**: 20260507_051517
+**Generated**: 20260518_102701
 
 ## Endpoints
 
