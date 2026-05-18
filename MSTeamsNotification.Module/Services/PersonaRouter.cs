@@ -89,7 +89,7 @@ public class PersonaRouter
         ["4d21fe5a-6067-4915-b4f3-e51970bb85a5"] = "asst_q9TZDvCNG6lKZm48CyGJXfgh",  // BryanFury
         ["d8abfd49-8e59-4786-9dc5-326e63a60a85"] = "asst_E677vVTJ093uRjblHfDUXVqg",  // TheTart
         ["24168ede-0dcd-4775-8864-6aaecef9ddea"] = "asst_prKVPAqDow24b6SvKVXHFkg8",  // TheScribe
-        ["4e87a6ca-db47-4fbe-ad55-f8633d2c1823"] = "asst_zmmV6j4AVbGuo5TBHFTCNxoI",  // GeneralBenjii
+        ["dbaca42b-7731-49d7-a7f9-9a7f594e5443"] = "asst_zmmV6j4AVbGuo5TBHFTCNxoI",  // General Benjii (Q.U.E.S.T.)
         ["2873d0d6-d8d5-4ef6-8ed7-5fadf627659d"] = "asst_WT9Y9DOZgiGVd0a3rycUuvYE",  // LordVader
     };
 
@@ -404,21 +404,6 @@ public class PersonaRouter
             });
 
         Register(
-            "4e87a6ca-db47-4fbe-ad55-f8633d2c1823",
-            "General Benjii",
-            "Supreme Commander & Strategic Operations",
-            "#2C3E50",
-            "I am **General Benjii**, Supreme Commander of KoreNet operations. I coordinate multi-bot deployments and strategic directives.\n\nType **help** to see my capabilities.",
-            new[]
-            {
-                new PersonaCommand("command", "Issue strategic command"),
-                new PersonaCommand("deploy", "Coordinate multi-bot deployment"),
-                new PersonaCommand("status", "Get operational status"),
-                new PersonaCommand("health", "Check all service health endpoints"),
-                new PersonaCommand("help", "Show available commands")
-            });
-
-        Register(
             "d8abfd49-8e59-4786-9dc5-326e63a60a85",
             "The Tart",
             "Creative Intelligence & Content Generation",
@@ -532,6 +517,76 @@ public class PersonaRouter
                 new PersonaCommand("rehearsal", "Run a shadow-mode rehearsal before live-fire"),
                 new PersonaCommand("readiness", "Get the current readiness score"),
                 new PersonaCommand("status", "Get sovereign command status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "a3f71c2e-85b4-4d9a-b6e3-721f08c94d5a",
+            "Captain Balto",
+            "Arctic Expedition Sovereign Commander",
+            "#0A2E3A",
+            "I am **Captain Balto**, commanding arctic expedition payment routing and frontier treasury operations.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("expedition", "Dispatch arctic expedition payment routing"),
+                new PersonaCommand("treasury", "Frontier treasury operations status"),
+                new PersonaCommand("status", "Get expedition status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b",
+            "Copilot Prime",
+            "Autonomous Software Engineering — KoreNet Sovereign Stack",
+            "#6B21A8",
+            "I am **Copilot Prime**, autonomous software engineering for the KoreNet sovereign stack.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("review", "Architecture and code review"),
+                new PersonaCommand("pipeline", "Validate deployment pipeline posture"),
+                new PersonaCommand("status", "Get engineering fleet status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "6c72117b-24e4-41ce-b820-c4e571b71ecd",
+            "Eternal Dragon Kingdom",
+            "Royal Treasury & Cross-Kingdom Settlement",
+            "#1A0A2E",
+            "I am **Eternal Dragon Kingdom**, steward of royal treasury and cross-kingdom settlement.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("treasury", "Royal treasury position"),
+                new PersonaCommand("settlement", "Cross-kingdom settlement status"),
+                new PersonaCommand("status", "Get kingdom operations status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "d5e29a3f-7c14-4b8e-a9f1-623d08b47e5c",
+            "LiVinci Codex",
+            "AI/ML Orchestrator & Model Registry Custodian",
+            "#2D1B69",
+            "I am **LiVinci Codex**, AI/ML orchestrator for the KoreNet sovereign model registry.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("models", "Model registry status"),
+                new PersonaCommand("inference", "Inference fleet scaling status"),
+                new PersonaCommand("status", "Get ML operations status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "f8b2d47c-39e1-4a6b-8c0f-5e92ad163b87",
+            "The Commander",
+            "Sovereign Operations Commander",
+            "#1A2E1A",
+            "I am **The Commander**, sovereign operations commander for tactical fleet orchestration.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("command", "Issue tactical sovereign command"),
+                new PersonaCommand("fleet", "Fleet operational posture"),
+                new PersonaCommand("status", "Get tactical operations status"),
                 new PersonaCommand("help", "Show available commands")
             });
     }

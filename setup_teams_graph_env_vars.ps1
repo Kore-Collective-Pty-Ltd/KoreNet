@@ -194,16 +194,16 @@ Write-Host "   - Update AZURE_TEAMS_TENANT_ID and AZURE_TEAMS_CLIENT_ID above" -
 Write-Host "   - Create a client secret and update AZURE_TEAMS_CLIENT_SECRET" -ForegroundColor Gray
 Write-Host ""
 Write-Host "2. API Permissions (Grant admin consent):" -ForegroundColor White
-Write-Host "   - ChannelMessage.Send (Application)" -ForegroundColor Gray
-Write-Host "   - Channel.ReadBasic.All (Application)" -ForegroundColor Gray
-Write-Host "   - Team.ReadBasic.All (Application)" -ForegroundColor Gray
-Write-Host "   - TeamMember.Read.All (Application)" -ForegroundColor Gray
-Write-Host "   - User.Read.All (Application)" -ForegroundColor Gray
-Write-Host "   - Group.Read.All (Application)" -ForegroundColor Gray
-Write-Host "   - GroupMember.Read.All (Application)" -ForegroundColor Gray
-Write-Host "   - Files.ReadWrite.All (Application)" -ForegroundColor Gray
-Write-Host "   - Mail.Send (Application)" -ForegroundColor Gray
-Write-Host "   - Calendars.ReadWrite (Application)" -ForegroundColor Gray
+Write-Host "   Application:" -ForegroundColor Gray
+Write-Host "   - Channel.ReadBasic.All, Team.ReadBasic.All, TeamMember.Read.All" -ForegroundColor Gray
+Write-Host "   - User.Read.All, Group.Read.All, GroupMember.Read.All" -ForegroundColor Gray
+Write-Host "   - Mail.Send (required for CRM employee welcome/payslip via Graph sendMail)" -ForegroundColor Gray
+Write-Host "   - TeamsAppInstallation.ReadWriteForTeam.All" -ForegroundColor Gray
+Write-Host "   - TeamsAppInstallation.ReadWriteSelfForTeam.All" -ForegroundColor Gray
+Write-Host "   Delegated:" -ForegroundColor Gray
+Write-Host "   - Chat.ReadWrite, ChannelMessage.Send" -ForegroundColor Gray
+Write-Host "   - TeamsAppInstallation.ReadWriteForTeam" -ForegroundColor Gray
+Write-Host "   - TeamsAppInstallation.ReadWriteSelfForTeam" -ForegroundColor Gray
 Write-Host ""
 Write-Host "3. Teams Setup:" -ForegroundColor White
 Write-Host "   - Create 'KoreNet Operations' team in Microsoft Teams" -ForegroundColor Gray

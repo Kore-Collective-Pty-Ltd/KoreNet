@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -11,6 +12,18 @@ namespace KoreNet.API.Messaging
 {
     public class ServiceBusEventPublisher : IEventPublisher, IDisposable
     {
+        private static readonly HashSet<string> ServiceBusTopics = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "quest-decision-log",
+            "quest-campaign-events",
+            "korenet-payment-errors",
+            "korenet-settlement-errors",
+            "korenet-compliance-errors",
+            "korenet-infrastructure-errors",
+            "korenet-vault-errors",
+            "sentinel-events"
+        };
+
         private readonly ILogger<ServiceBusEventPublisher> _logger;
         private readonly ServiceBusClient? _client;
         private readonly string _defaultQueueName;
@@ -55,28 +68,32 @@ namespace KoreNet.API.Messaging
             if (!_isConnected || _client == null)
             {
                 _logger.LogWarning("ServiceBusEventPublisher: Not connected, skipping publish for topic: {Topic}", topic);
-                throw new InvalidOperationException("Service Bus not connected"); // Production: operation guard
+                throw new InvalidOperationException("Service Bus not connected");
             }
 
             try
             {
-                var queueName = NormalizeQueueName(topic);
-                var sender = _senders.GetOrAdd(queueName, name => _client.CreateSender(name));
+                var destination = ResolveDestination(topic);
+                var sender = _senders.GetOrAdd(destination, name => _client.CreateSender(name));
 
                 var body = JsonSerializer.Serialize(payload);
                 var message = new ServiceBusMessage(Encoding.UTF8.GetBytes(body))
                 {
                     Subject = topic,
                     ContentType = "application/json",
-                    MessageId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
+                    MessageId = $"ID-{Guid.NewGuid():N}"
                 };
 
+                ApplyEnvelopeProperties(message, payload);
+
                 await sender.SendMessageAsync(message, ct);
-                _logger.LogDebug("ServiceBusEventPublisher: Published message to queue: {Queue}, topic: {Topic}", queueName, topic);
+                _logger.LogDebug(
+                    "ServiceBusEventPublisher: Published to {Destination}, subject={Topic}, correlationId={CorrelationId}",
+                    destination, topic, message.CorrelationId);
             }
             catch (ServiceBusException ex) when (ex.Reason == ServiceBusFailureReason.MessagingEntityNotFound)
             {
-                _logger.LogWarning("ServiceBusEventPublisher: Queue '{Topic}' not found. Create it in Azure Portal.", topic);
+                _logger.LogWarning("ServiceBusEventPublisher: Destination '{Topic}' not found.", topic);
                 throw;
             }
             catch (Exception ex)
@@ -86,27 +103,66 @@ namespace KoreNet.API.Messaging
             }
         }
 
+        private string ResolveDestination(string topic)
+        {
+            if (ServiceBusTopics.Contains(topic))
+                return topic;
+
+            if (topic.StartsWith("korenet-", StringComparison.OrdinalIgnoreCase) ||
+                topic.StartsWith("quest-", StringComparison.OrdinalIgnoreCase))
+                return topic;
+
+            return NormalizeQueueName(topic);
+        }
+
+        private static void ApplyEnvelopeProperties(ServiceBusMessage message, object payload)
+        {
+            string? correlationId = null;
+            string? causationId = null;
+
+            try
+            {
+                var element = payload is JsonElement je
+                    ? je
+                    : JsonSerializer.SerializeToElement(payload);
+
+                if (element.ValueKind == JsonValueKind.Object)
+                {
+                    if (element.TryGetProperty("correlationId", out var c) && c.ValueKind == JsonValueKind.String)
+                        correlationId = c.GetString();
+                    if (element.TryGetProperty("causationId", out var ca) && ca.ValueKind == JsonValueKind.String)
+                        causationId = ca.GetString();
+                }
+            }
+            catch
+            {
+                // fail open on envelope parse — still publish with generated correlationId
+            }
+
+            correlationId ??= Guid.NewGuid().ToString();
+            message.CorrelationId = correlationId;
+            message.ApplicationProperties["correlationId"] = correlationId;
+            message.ApplicationProperties["schemaVersion"] = "1.0";
+
+            if (!string.IsNullOrEmpty(causationId))
+                message.ApplicationProperties["causationId"] = causationId;
+        }
+
         private string NormalizeQueueName(string topic)
         {
-            // Map topic patterns to queue names
-            // e.g., "vault.transfer.created" -> "korenet.vault.events"
-            // e.g., "bank.transfer.completed" -> "korenet.bank.events"
-            // e.g., "compliance.check.passed" -> "korenet.compliance.events"
-            // e.g., "settlement.completed" -> "korenet.settlement.events"
-            
-            if (topic.StartsWith("vault.")) return "korenet.vault.events";
-            if (topic.StartsWith("bank.")) return "korenet.bank.events";
-            if (topic.StartsWith("compliance.")) return "korenet.compliance.events";
-            if (topic.StartsWith("settlement.")) return "korenet.settlement.events";
-            if (topic.StartsWith("gbcc.")) return topic; // GBCC topics use their own queues
-            if (topic.StartsWith("treasury.")) return topic; // Treasury topics use their own queues
-            
+            if (topic.StartsWith("vault.", StringComparison.Ordinal)) return "korenet.vault.events";
+            if (topic.StartsWith("bank.", StringComparison.Ordinal)) return "korenet.bank.events";
+            if (topic.StartsWith("compliance.", StringComparison.Ordinal)) return "korenet.compliance.events";
+            if (topic.StartsWith("settlement.", StringComparison.Ordinal)) return "korenet.settlement.events";
+            if (topic.StartsWith("gbcc.", StringComparison.Ordinal)) return topic;
+            if (topic.StartsWith("treasury.", StringComparison.Ordinal)) return topic;
+
             return _defaultQueueName;
         }
 
         public Task<bool> HealthAsync(CancellationToken ct = default)
         {
-            return Task.FromResult(_isConnected && _client != null); // Production: sync result wrapped
+            return Task.FromResult(_isConnected && _client != null);
         }
 
         public void Dispose()
