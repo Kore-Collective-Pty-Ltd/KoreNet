@@ -201,7 +201,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
             TeamsVisibilityLog = AppendLog(release, approved ? "DUAL_APPROVED" : $"APPROVAL_RECORDED:{authorityRef}")
         };
         _store.Save(updated);
-        await PublishEventAsync(PnrTopicRegistry.ApprovalApproved, updated, ct);
+        await PublishEventAsync(approved ? PnrTopicRegistry.ApprovalApproved : PnrTopicRegistry.ApprovalRequested, updated, ct);
 
         if (!approved)
             return Ok(updated, BuildTeamsMessage(updated, "approval-recorded"),
