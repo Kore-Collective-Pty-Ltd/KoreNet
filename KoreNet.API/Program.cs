@@ -12,6 +12,7 @@ using KoreNet.API.Handlers;
 using global::Common.Fabric.ULL;
 using Common.Fabric;
 using Common.Fabric.Middleware;
+using Common.Fabric.Security;
 using Common.Fabric.Services;
 using global::Common.Fabric.Services.TreasuryTransfer;
 using global::Common.Fabric.Genesis.Reconcile;
@@ -2579,7 +2580,7 @@ app.UseAuthentication();
 app.UseWhen(
     context => !IsInternalClusterRequest(context) &&
                !IsTransferEndpoint(context) &&
-               !IsTeamsEmbedStaticPath(context) &&
+               !TeamsEmbedStaticPathPolicy.IsAllowed(context) &&
                !context.Request.Path.StartsWithSegments("/health") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/health") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/governance") &&
@@ -2756,22 +2757,6 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 }).AllowAnonymous();
 
 app.Run();
-
-static bool IsTeamsEmbedStaticPath(HttpContext context)
-{
-    if (!HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method))
-        return false;
-
-    var path = context.Request.Path.Value ?? string.Empty;
-    if (path.Equals("/agent-config.html", StringComparison.OrdinalIgnoreCase))
-        return true;
-
-    if (!path.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
-        return false;
-
-    return path.EndsWith("-dashboard.html", StringComparison.OrdinalIgnoreCase)
-        || path.Equals("/eventbus-dashboard.html", StringComparison.OrdinalIgnoreCase);
-}
 
 static bool IsInternalClusterRequest(HttpContext context)
 {
