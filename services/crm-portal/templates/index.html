@@ -2736,12 +2736,13 @@ async function renderPayroll() {
             <td>${bankBadge(r)}</td>
             <td>${statusBadge(r.status)}</td>
             <td>
-              <button class="topbar-btn" style="padding:3px 8px;font-size:11px" onclick="openEditEmployee('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\'")}','${(r.position||'').replace(/'/g,"\\'")}','${(r.department||'').replace(/'/g,"\\'")}',${r.salary_usd||0},'${r.email||''}','${r.status||'ACTIVE'}','${r.currency||'USD'}')"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+              <button class="topbar-btn" style="padding:3px 8px;font-size:11px" onclick="openEditEmployee('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\'")}','${(r.position||'').replace(/'/g,"\\'")}','${(r.department||'').replace(/'/g,"\\'")}',${r.salary_usd||0},'${r.email||''}','${r.status||'ACTIVE'}','${r.currency||'USD'}','${(r.recovery_email||'').replace(/'/g,"\\'")}','${(r.physical_address||'').replace(/'/g,"\\'").replace(/\n/g,'\\n')}')"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
               <button class="topbar-btn" style="padding:3px 8px;font-size:11px;margin-left:4px" onclick="openSetBank('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\'")}','${r.account_number||''}','${r.bank_name||''}','${r.branch_code||''}','${r.swift_bic||''}','${r.iban||''}','${r.currency||'USD'}')"><i class="fa-solid fa-building-columns"></i> Set Bank</button>
               <button class="topbar-btn" style="padding:3px 8px;font-size:11px;margin-left:4px" onclick="viewEmployeeProfile('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\'")}')"><i class="fa-solid fa-id-card"></i></button>
               <button class="topbar-btn" style="padding:3px 8px;font-size:11px;margin-left:4px" onclick="sendWelcomeEmail('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\\'")}')" title="Send welcome email">${r.welcome_sent_at ? '<i class="fa-solid fa-envelope-circle-check" style="color:#10b981"></i>' : '<i class="fa-solid fa-envelope"></i>'}</button>
               <span title="${r.m365_object_id ? 'M365 provisioned: '+r.m365_object_id : 'M365 not provisioned'}" style="display:inline-flex;align-items:center;margin-left:4px;cursor:pointer" onclick="provisionM365('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\'")}')"><i class="fa-brands fa-microsoft" style="font-size:12px;color:${r.m365_object_id ? '#0078d4' : '#4b5563'}" title="${r.m365_object_id ? 'M365 ✓' : 'Click to provision M365'}"></i></span>
               <button class="topbar-btn" style="padding:3px 8px;font-size:11px;margin-left:4px" onclick="generatePayslip('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\'")}')" title="Generate payslip from Kore Collective"><i class="fa-solid fa-file-invoice-dollar"></i> Payslip</button>
+              <button class="btn-icon btn-danger" style="margin-left:4px" title="Delete employee" onclick="deleteEmployee(${escAttr(JSON.stringify(String(r.employee_id||'')))}, ${escAttr(JSON.stringify(String(r.full_name||'')))})"><i class="fa-solid fa-trash"></i></button>
             </td>
           </tr>`).join('') : '<tr><td colspan="8"><div class="empty"><i class="fa-solid fa-money-check-dollar"></i><p>No employees found</p></div></td></tr>'}
         </tbody>
@@ -2925,6 +2926,15 @@ async function deletePayrollRun(runRef) {
   if (!confirm(`Delete payroll run ${runRef}?`)) return;
   await api(`/payroll/runs/${encodeURIComponent(runRef)}`, {method:'DELETE'});
   toast('Payroll run deleted', 'success');
+  renderPage('payroll');
+}
+
+async function deleteEmployee(empId, fullName) {
+  if (!empId) return;
+  const label = fullName ? `${fullName} (${empId})` : empId;
+  if (!confirm(`Delete employee ${label}? This removes their payroll record, benefits, and card history.`)) return;
+  await api('/payroll/' + encodeURIComponent(empId), {method:'DELETE'});
+  toast('Employee deleted', 'success');
   renderPage('payroll');
 }
 
@@ -3152,7 +3162,9 @@ async function viewEmployeeProfile(empId, name) {
       <div class="card" style="padding:16px">
         <div style="font-size:10px;color:var(--muted);letter-spacing:1px;margin-bottom:10px;text-transform:uppercase">Contact / Login</div>
         <table style="width:100%">
-          <tr><td style="color:var(--muted);font-size:12px;padding:5px 0;width:45%">Email</td><td style="font-family:monospace;font-size:11px">${emp.email||''}</td></tr>
+          <tr><td style="color:var(--muted);font-size:12px;padding:5px 0;width:45%">Work Email</td><td style="font-family:monospace;font-size:11px">${emp.email||''}</td></tr>
+          <tr><td style="color:var(--muted);font-size:12px;padding:5px 0">Recovery Email</td><td style="font-family:monospace;font-size:11px;color:var(--accent2)">${emp.recovery_email||'<span style="color:var(--muted)">— uses work email</span>'}</td></tr>
+          <tr><td style="color:var(--muted);font-size:12px;padding:5px 0;vertical-align:top">Physical Address</td><td style="font-size:12px;white-space:pre-wrap">${emp.physical_address||'<span style="color:var(--muted)">—</span>'}</td></tr>
           <tr><td style="color:var(--muted);font-size:12px;padding:5px 0">Username</td><td style="font-family:monospace;font-size:11px">${emp.username||''}</td></tr>
           <tr><td style="color:var(--muted);font-size:12px;padding:5px 0">M365 Object ID</td><td style="font-family:monospace;font-size:10px;color:var(--muted)">${emp.m365_object_id||'Not provisioned'}</td></tr>
         </table>
@@ -3162,7 +3174,8 @@ async function viewEmployeeProfile(empId, name) {
         <div style="display:flex;flex-direction:column;gap:8px">
           <button class="topbar-btn primary" onclick="sendWelcomeEmail('${safeEmpId}','${safeName}')"><i class="fa-solid fa-envelope"></i> Send Welcome Email</button>
           <button class="topbar-btn" onclick="provisionM365('${safeEmpId}','${safeName}')"><i class="fa-brands fa-microsoft"></i> Provision M365 / SSO</button>
-          <button class="topbar-btn" onclick="openEditEmployee('${safeEmpId}','${safeName}','${safePos}','${safeDept}',${emp.salary_usd||0},'${safeEmail}','${safeStatus}','${emp.currency||'USD'}')"><i class="fa-solid fa-pen-to-square"></i> Edit Details</button>
+          <button class="topbar-btn" onclick="openEditEmployee('${safeEmpId}','${safeName}','${safePos}','${safeDept}',${emp.salary_usd||0},'${safeEmail}','${safeStatus}','${emp.currency||'USD'}','${(emp.recovery_email||'').replace(/'/g,"\\'")}','${(emp.physical_address||'').replace(/'/g,"\\'").replace(/\n/g,'\\n')}')"><i class="fa-solid fa-pen-to-square"></i> Edit Details</button>
+          <button class="topbar-btn" onclick="sendPayslipEmail('${safeEmpId}','${safeName}')"><i class="fa-solid fa-paper-plane"></i> Email Payslip</button>
           <button class="topbar-btn" onclick="openSetBank('${safeEmpId}','${safeName}','${safeAcct}','${safeBank}','${safeBranch}','${safeBic}','${safeIban}','${safeCcy}')"><i class="fa-solid fa-building-columns"></i> Set Bank Account</button>
         </div>
         ${emp.notes ? `<div style="margin-top:10px;padding:10px;background:var(--card2);border-radius:8px;font-size:12px;color:var(--muted)">${emp.notes}</div>` : ''}
@@ -3331,7 +3344,7 @@ async function m365SendTeamsMsg(empId, name) {
 }
 
 async function sendWelcomeEmail(empId, name) {
-  if (!confirm('Send welcome email to ' + name + '?\n\nIncludes full employment details, benefits, card info, wallets, vaults, and login credentials.\nCC: bryan@korenet.cloud')) return;
+  if (!confirm('Send welcome email to ' + name + '?\n\nDelivered to recovery email (or work email if unset). Onboarding details only — initial password is never sent by email (IT secure handoff).\nCC: bryan@korenet.cloud')) return;
   toast('Sending welcome email…', 'info');
   try {
     const r = await api('/payroll/' + empId + '/send-welcome', {method:'POST'});
@@ -3343,6 +3356,16 @@ async function sendWelcomeEmail(empId, name) {
 function generatePayslip(empId, name) {
   const url = '/api/payroll/' + encodeURIComponent(empId) + '/payslip';
   window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+async function sendPayslipEmail(empId, name) {
+  if (!confirm('Email payslip to ' + name + '?\n\nSent to recovery email (or work email if unset).')) return;
+  toast('Sending payslip…', 'info');
+  try {
+    const r = await api('/payroll/' + empId + '/send-payslip', {method:'POST'});
+    if (r.warning) { toast('Email skipped — M365 not configured', 'info'); return; }
+    toast('Payslip sent to ' + r.email, 'success');
+  } catch(e) { /* toast shown */ }
 }
 
 async function provisionM365(empId, name) {
@@ -3429,9 +3452,10 @@ function openSetBank(empId, name, acct, bank, branch, bic, iban, ccy) {
   });
 }
 
-function openEditEmployee(empId, name, pos, dept, sal, email, status, currency) {
+function openEditEmployee(empId, name, pos, dept, sal, email, status, currency, recoveryEmail, physicalAddress) {
   const ccyVal = currency || 'USD';
   const ccyOpts = ['USD','ZAR','EUR','GBP','CAD','AED','NGN','KES','GHS','ZMW','MWK','TZS','UGX'].map(c => `<option value="${c}"${c===ccyVal?' selected':''}>${c}</option>`).join('');
+  const phys = (physicalAddress || '').replace(/</g,'&lt;');
   openModal(`Edit Employee — ${name}`, `
     <div class="form-grid">
       <div class="form-group"><label>Full Name *</label><input id="ee-name" value="${name||''}" placeholder="Full legal name"/></div>
@@ -3439,7 +3463,9 @@ function openEditEmployee(empId, name, pos, dept, sal, email, status, currency) 
       <div class="form-group"><label>Department</label><input id="ee-dept" value="${dept||''}" placeholder="e.g. Executive"/></div>
       <div class="form-group"><label>Monthly Salary *</label><input id="ee-sal" type="number" min="0" step="0.01" value="${sal||''}"/></div>
       <div class="form-group"><label>Salary Currency</label><select id="ee-ccy">${ccyOpts}</select></div>
-      <div class="form-group"><label>Email</label><input id="ee-email" type="email" value="${email||''}"/></div>
+      <div class="form-group"><label>Work Email (KoreNet / M365)</label><input id="ee-email" type="email" value="${email||''}" placeholder="name@korenet.cloud"/></div>
+      <div class="form-group"><label>Recovery Email</label><input id="ee-recovery" type="email" value="${recoveryEmail||''}" placeholder="personal email for welcome &amp; payslips"/></div>
+      <div class="form-group full"><label>Physical Address</label><textarea id="ee-address" rows="3" placeholder="Street, city, postal code, country">${phys}</textarea></div>
       <div class="form-group"><label>Status</label>
         <select id="ee-status">
           <option value="ACTIVE"${(status||'ACTIVE')==='ACTIVE'?' selected':''}>Active</option>
@@ -3456,7 +3482,8 @@ function openEditEmployee(empId, name, pos, dept, sal, email, status, currency) 
     await api('/payroll/' + empId, {method:'PUT', body:JSON.stringify({
       full_name: newName, position: newPos, department: v('ee-dept'),
       salary_usd: parseFloat(newSal), currency: v('ee-ccy') || 'USD',
-      email: v('ee-email') || undefined, status: v('ee-status'),
+      email: v('ee-email') || undefined, recovery_email: v('ee-recovery') || undefined,
+      physical_address: v('ee-address') || undefined, status: v('ee-status'),
     })});
     toast('Employee updated', 'success');
     renderPage('payroll');
@@ -3472,7 +3499,9 @@ function openNewPayrollEmployee() {
       <div class="form-group"><label>Department</label><input id="pr-dept" placeholder="e.g. Executive, Operations"/></div>
       <div class="form-group"><label>Monthly Salary *</label><input id="pr-sal" type="number" min="0" step="0.01" placeholder="20000"/></div>
       <div class="form-group"><label>Salary Currency</label><select id="pr-ccy">${ccyOpts}</select></div>
-      <div class="form-group"><label>Email</label><input id="pr-email" type="email" placeholder="name@korenet.cloud"/></div>
+      <div class="form-group"><label>Work Email</label><input id="pr-email" type="email" placeholder="name@korenet.cloud"/></div>
+      <div class="form-group"><label>Recovery Email</label><input id="pr-recovery" type="email" placeholder="personal email for welcome &amp; payslips"/></div>
+      <div class="form-group full"><label>Physical Address</label><textarea id="pr-address" rows="3" placeholder="Street, city, postal code, country"></textarea></div>
       <div class="form-group"><label>Start Date</label>${dateInputHtml('pr-start')}</div>
     </div>`, async () => {
     const name = v('pr-name');
@@ -3482,6 +3511,7 @@ function openNewPayrollEmployee() {
     await api('/payroll', {method:'POST', body:JSON.stringify({
       full_name: name, position: pos, department: v('pr-dept'),
       salary_usd: parseFloat(sal), currency: v('pr-ccy') || 'USD', email: v('pr-email') || undefined,
+      recovery_email: v('pr-recovery') || undefined, physical_address: v('pr-address') || undefined,
       start_date: optionalDateValue('pr-start', 'Start Date') || undefined,
     })});
     toast('Employee added to payroll', 'success');

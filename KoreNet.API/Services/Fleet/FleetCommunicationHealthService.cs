@@ -33,17 +33,20 @@ namespace KoreNet.API.Services.Fleet
     public sealed class FleetCommunicationHealthService : IFleetCommunicationHealthService
     {
         private readonly IEventPublisher _eventPublisher;
+        private readonly IFleetRegistry _fleetRegistry;
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IConfiguration _configuration;
         private readonly ILogger<FleetCommunicationHealthService> _logger;
 
         public FleetCommunicationHealthService(
             IEventPublisher eventPublisher,
+            IFleetRegistry fleetRegistry,
             IHttpClientFactory httpClientFactory,
             IConfiguration configuration,
             ILogger<FleetCommunicationHealthService> logger)
         {
             _eventPublisher = eventPublisher;
+            _fleetRegistry = fleetRegistry;
             _httpClientFactory = httpClientFactory;
             _configuration = configuration;
             _logger = logger;
@@ -84,11 +87,12 @@ namespace KoreNet.API.Services.Fleet
             }
 
             var expectedAgents = _configuration.GetValue("Fleet:ExpectedAgentCount", 28);
+            var registeredAgents = _fleetRegistry.Agents.Count;
             probes.Add(new FleetHealthProbeResult
             {
                 Name = "fleet-registry",
-                Healthy = expectedAgents == 28,
-                Detail = $"Expected {expectedAgents} fleet agents in registry"
+                Healthy = registeredAgents == expectedAgents,
+                Detail = $"Registry has {registeredAgents}/{expectedAgents} fleet agents"
             });
 
             var unhealthy = probes.FindAll(p => !p.Healthy);
