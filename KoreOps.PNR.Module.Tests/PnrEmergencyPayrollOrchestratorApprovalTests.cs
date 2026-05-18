@@ -18,7 +18,7 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
         var first = await orchestrator.RecordApprovalAsync(init.TicketId!, new EmergencyPayrollApproveRequest
         {
             ApprovedBy = "Zaheer Sheikh CFO",
-            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE"
+            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE - written approval by Zaheer Sheikh"
         }, CancellationToken.None);
 
         Assert.False(first.Halted);
@@ -30,7 +30,7 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
         var second = await orchestrator.RecordApprovalAsync(init.TicketId!, new EmergencyPayrollApproveRequest
         {
             ApprovedBy = "Bryan Maiden CEO",
-            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE"
+            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE - written approval by Bryan Maiden"
         }, CancellationToken.None);
 
         Assert.False(second.Halted);
@@ -38,6 +38,24 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
         Assert.Equal(PnrTopicRegistry.ApprovalApproved, eventBus.Events.Last().EventType);
         Assert.Equal(new[] { "Zaheer Sheikh CFO", "Bryan Maiden CEO" },
             second.Release!.ApprovalAuthorityRefs.Select(a => a.AuthorityRef).ToArray());
+        Assert.All(second.Release!.ApprovalAuthorityRefs,
+            approval => Assert.Contains("APPROVED FOR EMERGENCY PAYROLL RELEASE", approval.ApprovalStatement));
+    }
+
+    [Fact]
+    public async Task RecordApprovalAsync_requires_written_release_approval_statement()
+    {
+        var (orchestrator, _, _) = CreateOrchestrator();
+        var init = await InitiateAsync(orchestrator);
+
+        var rejected = await orchestrator.RecordApprovalAsync(init.TicketId!, new EmergencyPayrollApproveRequest
+        {
+            ApprovedBy = "Zaheer Sheikh CFO",
+            ApprovalStatement = "APPROVED"
+        }, CancellationToken.None);
+
+        Assert.True(rejected.Halted);
+        Assert.Contains("Written approval statement", rejected.Error);
     }
 
     [Fact]
@@ -100,12 +118,12 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
         await orchestrator.RecordApprovalAsync(init.TicketId!, new EmergencyPayrollApproveRequest
         {
             ApprovedBy = "Zaheer Sheikh CFO",
-            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE"
+            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE - written approval by Zaheer Sheikh"
         }, CancellationToken.None);
         var approved = await orchestrator.RecordApprovalAsync(init.TicketId!, new EmergencyPayrollApproveRequest
         {
             ApprovedBy = "Bryan Maiden CEO",
-            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE"
+            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE - written approval by Bryan Maiden"
         }, CancellationToken.None);
         var sent = await orchestrator.SendMt199Async(approved.TicketId!, CancellationToken.None);
         return sent.Release!;

@@ -152,8 +152,20 @@ class FakeDocuments:
         )
 
 
-def gate(name="Zaheer Sheikh CFO", role="CFO", signature_ref="sig-ref"):
-    return HumanGate(name, "2026-05-18T14:00:00Z", "MFA", signature_ref, role)
+def gate(
+    name="Zaheer Sheikh CFO",
+    role="CFO",
+    signature_ref="sig-ref",
+    approval_statement="APPROVED FOR EMERGENCY PAYROLL RELEASE",
+):
+    return HumanGate(
+        name,
+        "2026-05-18T14:00:00Z",
+        "MFA",
+        signature_ref,
+        role,
+        approval_statement,
+    )
 
 
 def payment(
@@ -400,21 +412,35 @@ def test_approval_authority_and_process_ack_are_enforced(tmp_path):
     wrong_approval = wrong_approval.with_input_hash(
         calculate_input_hash(wrong_approval, schedule)
     )
+    missing_written_approval = replace(
+        envelope_for(schedule),
+        final_release=gate("Bryan Maiden CEO", "CEO", approval_statement="APPROVED"),
+    )
+    missing_written_approval = missing_written_approval.with_input_hash(
+        calculate_input_hash(missing_written_approval, schedule)
+    )
     missing_ack = replace(envelope_for(schedule), process_ack=None)
     missing_ack = missing_ack.with_input_hash(
         calculate_input_hash(missing_ack, schedule)
     )
 
     wrong_result = coordinator().run(wrong_approval, schedule, tmp_path / "wrong")
+    missing_written_result = coordinator().run(
+        missing_written_approval, schedule, tmp_path / "written"
+    )
     missing_ack_result = coordinator().run(missing_ack, schedule, tmp_path / "ack")
 
     assert wrong_result.run_status == "BLOCKED"
+    assert missing_written_result.run_status == "BLOCKED"
     assert missing_ack_result.run_status == "BLOCKED"
     with open(wrong_result.summary_path, "r", encoding="utf-8") as handle:
         wrong_summary = json.load(handle)
+    with open(missing_written_result.summary_path, "r", encoding="utf-8") as handle:
+        written_summary = json.load(handle)
     with open(missing_ack_result.summary_path, "r", encoding="utf-8") as handle:
         ack_summary = json.load(handle)
     assert wrong_summary["failureCode"] == "APPROVAL_AUTHORITY_MISMATCH"
+    assert written_summary["failureCode"] == "WRITTEN_APPROVAL_REQUIRED"
     assert ack_summary["failureCode"] == "PROCESS_ACK_REQUIRED"
 
 
