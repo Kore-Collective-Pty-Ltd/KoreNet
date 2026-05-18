@@ -158,11 +158,13 @@ global:
 
   messageBus:
 
-    host: "rabbitmq"
+    type: "azureServiceBus"
 
-    port: 5672
+    host: "korenet-servicebus.servicebus.windows.net"
 
-    username: "korenet"
+    port: 443
+
+    namespace: "korenet-servicebus"
 
     
 
@@ -170,7 +172,7 @@ global:
 
     host: "korenet-redis.redis.cache.windows.net"
 
-    port: 6379
+    port: 6380
 
     
 
@@ -1172,109 +1174,46 @@ common-fabric:
 
 postgresql:
 
+  # In-cluster PostgreSQL chart disabled — Azure Database for PostgreSQL only (managed service).
   enabled: false
 
-  auth:
+  external:
 
-    postgresPassword: ""  # Set via environment variable POSTGRES_PASSWORD
+    host: "korenetprog.postgres.database.azure.com"
 
-    username: "korenet"
-
-    password: ""  # Set via environment variable POSTGRES_USER_PASSWORD
+    port: 5432
 
     database: "korenet"
 
-  primary:
-
-    persistence:
-
-      enabled: true
-
-      storageClass: managed-csi-premium
-
-      size: 100Gi
-
-    resources:
-
-      limits:
-
-        cpu: 500m
-
-        memory: 1Gi
-
-      requests:
-
-        cpu: 100m
-
-        memory: 256Mi
+    sslMode: "require"
 
 
 
 redis:
 
-  enabled: true
+  # In-cluster Redis chart disabled — Azure Cache for Redis only (managed service).
+  enabled: false
 
-stripehook
+  external:
 
-    enabled: true
+    host: "korenet-redis.redis.cache.windows.net"
 
-    password: ""  # Set via environment variablstripehookRD
+    port: 6380
 
-  master:
-
-    persistence:
-
-      enabled: true
-
-      size: 32Gi
-
-      storageClass: managed-csi-premium
-
-    resources:
-
-      limits:
-
-        cpu: 1000m
-
-        memory: 2Gi
-
-      requests:
-
-        cpu: 500m
-
-        memory: 1Gi
+    ssl: true
 
 
 
 rabbitmq:
 
-  enabled: true
+  # In-cluster RabbitMQ chart disabled — Azure Service Bus only (managed service).
+  enabled: false
 
-  auth:
+  external:
 
-    username: "korenet"
+    namespace: "korenet-servicebus.servicebus.windows.net"
 
-    password: ""  # Set via environment variable RABBITMQ_PASSWORD
-
-  persistence:
-
-    enabled: true
-
-    size: 8Gi
-
-  resources:
-
-    limits:
-
-      cpu: 200m
-
-      memory: 256Mi
-
-    requests:
-
-      cpu: 50m
-
-      memory: 64Mi
+    port: 443
 
 
 

@@ -305,7 +305,7 @@ spec:
     - protocol: TCP
       port: 8200  # Vault
     - protocol: TCP
-      port: 6379  # Redis
+      port: 6380  # Azure Cache for Redis (managed, SSL)
   - to: []  # Allow DNS
     ports:
     - protocol: UDP
