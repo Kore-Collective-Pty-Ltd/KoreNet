@@ -49,16 +49,21 @@
       "https://graph.microsoft.com/.default"
     ],
     "ApplicationPermissions": [
-      "ChannelMessage.Send",
       "Channel.ReadBasic.All",
       "Team.ReadBasic.All",
       "TeamMember.Read.All",
       "User.Read.All",
       "Group.Read.All",
       "GroupMember.Read.All",
-      "Files.ReadWrite.All",
       "Mail.Send",
-      "Calendars.ReadWrite"
+      "TeamsAppInstallation.ReadWriteForTeam.All",
+      "TeamsAppInstallation.ReadWriteSelfForTeam.All"
+    ],
+    "DelegatedPermissions": [
+      "Chat.ReadWrite",
+      "ChannelMessage.Send",
+      "TeamsAppInstallation.ReadWriteForTeam",
+      "TeamsAppInstallation.ReadWriteSelfForTeam"
     ]
   }
 }
