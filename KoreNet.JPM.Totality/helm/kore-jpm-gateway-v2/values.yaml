@@ -97,9 +97,9 @@ env:
   - name: ASPNETCORE_URLS
     value: "http://+:8080"
   - name: Redis__ConnectionString
-    value: "redis-master.korenet.svc.cluster.local:6379"
+    value: "${REDIS_CONNECTION_STRING}"
   - name: RabbitMQ__Host
-    value: "rabbitmq.korenet.svc.cluster.local"
+    value: "korenet-servicebus.servicebus.windows.net"
 
 livenessProbe:
   httpGet:

@@ -173,6 +173,22 @@ env:
     value: http://+:8000
   - name: HTTP_PORT
     value: '8000'
+  - name: Fleet__ApiBaseUrl
+    value: http://korenet-api
+  - name: Fleet__HeartbeatIntervalSeconds
+    value: '120'
+  - name: Fleet__HeartbeatReporterEnabled
+    value: 'true'
+  - name: REDIS_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: REDIS_CONNECTION_STRING
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: ConnectionStrings__Redis
   - name: JWT__Issuer
     value: korenet.cloud
   - name: JWT__Audience

@@ -3,9 +3,9 @@ namespaces:
   - default
 critical_secrets:
   korenet-secrets:
-    rabbitmq-connection-string: "amqp://user:password@rabbitmq.korenet-prod.svc.cluster.local:5672"
-    redis-connection-string: "redis://redis-master.korenet-prod.svc.cluster.local:6379"
-    database-connection-string: "Host=korenet-postgresql.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenetuser;Password=REPLACE_PASSWORD;Pooling=true"
+    servicebus-connection-string: "${SERVICEBUS_CONNECTION_STRING}"
+    redis-connection-string: "${REDIS_CONNECTION_STRING}"
+    database-connection-string: "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet;Username=${DB_USERNAME};Password=${DB_PASSWORD};SSL Mode=Require;Pooling=true"
 rwx_storage_class: "azurefile"
 bpu_endpoint: "http://bpu-livinci.local:8080"
 auto_convert_pvc_to_rwx: false

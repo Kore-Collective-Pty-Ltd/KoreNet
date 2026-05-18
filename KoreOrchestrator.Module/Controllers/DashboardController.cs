@@ -54,7 +54,7 @@ public class DashboardController : ControllerBase
                 {
                     ["Fabric"] = "fabric-grpc.korenet-prod.svc.cluster.local:50051",
                     ["ServiceBus"] = "korenet-servicebus.servicebus.windows.net",
-                    ["Redis"] = "redis.korenet-prod.svc.cluster.local:6379"
+                    ["Redis"] = "korenet-redis.redis.cache.windows.net:6380"
                 }
             },
             ModuleStatuses = GetModuleStatuses(),

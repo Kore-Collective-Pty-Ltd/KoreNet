@@ -12,6 +12,11 @@ using Common.Fabric.Tickets;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddHttpClient();
+builder.Services.AddHttpClient("FleetHeartbeat", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
+builder.Services.AddHostedService<FleetHeartbeatReporterService>();
 builder.Services.AddApplicationInsightsTelemetry(builder.Configuration);
 
 // Bot Framework registration - MultiBotAuthentication supports all 16 agent personas
