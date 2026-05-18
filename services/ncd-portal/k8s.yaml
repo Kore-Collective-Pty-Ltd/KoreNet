@@ -61,7 +61,7 @@ spec:
             - name: ncd-data
               mountPath: /data
         - name: ncd-portal
-          image: korenetsacr.azurecr.io/korenet/ncd-portal:1.0.1-tabfix
+          image: korenetsacr.azurecr.io/korenet/ncd-portal:77.7.43
           imagePullPolicy: Always
           ports:
             - name: http
@@ -97,20 +97,20 @@ spec:
             timeoutSeconds: 10
           readinessProbe:
             httpGet:
-              path: /health
+              path: /ready
               port: 8080
-            initialDelaySeconds: 20
-            periodSeconds: 10
-            failureThreshold: 3
-            timeoutSeconds: 10
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 6
+            timeoutSeconds: 5
           startupProbe:
             httpGet:
-              path: /health
+              path: /ready
               port: 8080
-            initialDelaySeconds: 30
-            periodSeconds: 10
-            failureThreshold: 18
-            timeoutSeconds: 10
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 36
+            timeoutSeconds: 5
           volumeMounts:
             - name: ncd-data
               mountPath: /data
@@ -189,8 +189,10 @@ metadata:
   name: ncd-portal
   namespace: default
   annotations:
+    korenet.io/canonical-route: ingress-nginx-controller
     cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
     # Timeout annotations are required because NCD generation (LibreOffice + PDF merge + ZIP)
     # takes 60-120 seconds. The nginx default is 60s, which causes 504 Gateway Timeout.
     # Gunicorn is configured with --timeout 300 to match these values.
