@@ -43,18 +43,29 @@ $allowedTabs = @(
 foreach ($path in $allowedTabs) {
     try {
         $r = Invoke-WebRequest -Uri "$ApiBase$path" -Method GET -UseBasicParsing -TimeoutSec 30
-        Add-Result "api$tab" ($r.StatusCode -eq 200) "HTTP $($r.StatusCode)"
-    } catch { Add-Result "api$tab" $false $_.Exception.Message }
+        Add-Result "api$path" ($r.StatusCode -eq 200) "HTTP $($r.StatusCode)"
+    } catch { Add-Result "api$path" $false $_.Exception.Message }
 }
 
-# Non-allowlisted dashboard (should still return 200 when zero-trust disabled; 403 when enabled)
+try {
+    $eb = Invoke-WebRequest -Uri "$ApiBase/eventbus-dashboard.html" -UseBasicParsing -TimeoutSec 30
+    $hasHealthProbe = $eb.Content -match "fetch\s*\(\s*['\`"]/health['\`"]\s*\)"
+    Add-Result "api/eventbus-dashboard health script" $hasHealthProbe $(if ($hasHealthProbe) { "present" } else { "missing (ConfigMap not synced from wwwroot)" })
+} catch {
+    Add-Result "api/eventbus-dashboard health script" $false $_.Exception.Message
+}
+
+# Non-allowlisted dashboard (200 when zero-trust off; 403 when on and not in allowlist)
 try {
     $r = Invoke-WebRequest -Uri "$ApiBase/payments-dashboard.html" -Method GET -UseBasicParsing -TimeoutSec 30
     $zt = kubectl get deploy korenet-api -n default -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="ZeroTrust__Enabled")].value}' 2>$null
-    $expectOk = ($zt -eq "false")
-    Add-Result "api/payments-dashboard (zt=$zt)" ($r.StatusCode -eq 200 -eq $expectOk -or ($r.StatusCode -eq 403 -and -not $expectOk)) "HTTP $($r.StatusCode)"
+    if ([string]::IsNullOrWhiteSpace($zt)) { $zt = "unknown" }
+    $ztOff = ($zt -eq "false")
+    $pass = if ($ztOff) { $r.StatusCode -eq 200 } else { $r.StatusCode -eq 403 }
+    Add-Result "api/payments-dashboard (zt=$zt)" $pass "HTTP $($r.StatusCode)"
 } catch {
-    Add-Result "api/payments-dashboard" $false $_.Exception.Message
+    $code = $_.Exception.Response.StatusCode.value__
+    Add-Result "api/payments-dashboard" ($code -eq 403) "HTTP $code"
 }
 
 # Teams bot
