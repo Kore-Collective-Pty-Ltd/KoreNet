@@ -12,7 +12,7 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
     [Fact]
     public async Task RecordApprovalAsync_requires_both_named_authorities_before_release()
     {
-        var (orchestrator, _) = CreateOrchestrator();
+        var (orchestrator, _, eventBus) = CreateOrchestrator();
         var init = await InitiateAsync(orchestrator);
 
         var first = await orchestrator.RecordApprovalAsync(init.TicketId!, new EmergencyPayrollApproveRequest
@@ -24,6 +24,8 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
         Assert.False(first.Halted);
         Assert.Equal(EmergencyPayrollPhase.AwaitingApproval, first.Phase);
         Assert.Contains("Beyan Maiden CEO", first.NextAction);
+        Assert.Equal(PnrTopicRegistry.ApprovalRequested, eventBus.Events.Last().EventType);
+        Assert.DoesNotContain(eventBus.Events, e => e.EventType == PnrTopicRegistry.ApprovalApproved);
 
         var second = await orchestrator.RecordApprovalAsync(init.TicketId!, new EmergencyPayrollApproveRequest
         {
@@ -33,6 +35,7 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
 
         Assert.False(second.Halted);
         Assert.Equal(EmergencyPayrollPhase.Approved, second.Phase);
+        Assert.Equal(PnrTopicRegistry.ApprovalApproved, eventBus.Events.Last().EventType);
         Assert.Equal(new[] { "Zaheer Sheikh CFO", "Beyan Maiden CEO" },
             second.Release!.ApprovalAuthorityRefs.Select(a => a.AuthorityRef).ToArray());
     }
@@ -40,7 +43,7 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
     [Fact]
     public async Task RecordMt199AckAsync_requires_guy_vandal_process_ack()
     {
-        var (orchestrator, _) = CreateOrchestrator();
+        var (orchestrator, _, _) = CreateOrchestrator();
         var release = await FullyApproveAndSendMt199Async(orchestrator);
 
         var rejected = await orchestrator.RecordMt199AckAsync(release.TicketId, new EmergencyPayrollMt199AckRequest
@@ -66,7 +69,7 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
     [Fact]
     public async Task ExecutePaymentsAsync_fails_closed_without_process_ack()
     {
-        var (orchestrator, store) = CreateOrchestrator();
+        var (orchestrator, store, _) = CreateOrchestrator();
         var release = await FullyApproveAndSendMt199Async(orchestrator);
         store.Save(release with
         {
@@ -108,7 +111,7 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
         return sent.Release!;
     }
 
-    private static (IPnrEmergencyPayrollOrchestrator Orchestrator, IEmergencyPayrollStateStore Store) CreateOrchestrator()
+    private static (IPnrEmergencyPayrollOrchestrator Orchestrator, IEmergencyPayrollStateStore Store, RecordingEventBusPublisher EventBus) CreateOrchestrator()
     {
         var store = new EmergencyPayrollStateStore();
         var goLive = new PnrGoLiveStateStore();
@@ -120,18 +123,19 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
             })
             .Build();
 
+        var eventBus = new RecordingEventBusPublisher();
         var orchestrator = new PnrEmergencyPayrollOrchestrator(
             store,
             new StaticRosterLoader(),
             new NoopCrmClient(),
             new PnrExecutionGateService(goLive, config),
             goLive,
-            new NoopEventBusPublisher(),
+            eventBus,
             new NoopRailExecutor(),
             new NoopAuditTrail(),
             config,
             NullLogger<PnrEmergencyPayrollOrchestrator>.Instance);
-        return (orchestrator, store);
+        return (orchestrator, store, eventBus);
     }
 
     private sealed class StaticRosterLoader : IEmergencyPayrollRosterLoader
@@ -161,9 +165,15 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
         public Task<bool> RecordApprovalAsync(string crmCaseId, EmergencyPayrollApproveRequest approval, CancellationToken ct) => Task.FromResult(true);
     }
 
-    private sealed class NoopEventBusPublisher : IPnrEventBusPublisher
+    private sealed class RecordingEventBusPublisher : IPnrEventBusPublisher
     {
-        public Task<bool> PublishAsync(PnrEventEnvelope envelope, CancellationToken ct = default) => Task.FromResult(true);
+        public List<PnrEventEnvelope> Events { get; } = new();
+
+        public Task<bool> PublishAsync(PnrEventEnvelope envelope, CancellationToken ct = default)
+        {
+            Events.Add(envelope);
+            return Task.FromResult(true);
+        }
     }
 
     private sealed class NoopRailExecutor : IPnrEmergencyPayrollPaymentRailExecutor
