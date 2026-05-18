@@ -350,14 +350,14 @@ dependencies:
     username: "qhs_user"
   
   redis:
-    enabled: true
-    host: "redis-master"
-    port: 6379
+    enabled: false
+    host: "korenet-redis.redis.cache.windows.net"
+    port: 6380
   
   rabbitmq:
-    enabled: true
-    host: "rabbitmq"
-    port: 5672
+    enabled: false
+    host: "korenet-servicebus.servicebus.windows.net"
+    port: 443
     username: "qhs_user"
   
   hsm:

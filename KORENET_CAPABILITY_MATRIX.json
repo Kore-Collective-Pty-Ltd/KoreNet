@@ -28,21 +28,21 @@
     "postgres": {
       "service": "postgres",
       "port": 5432,
-      "internalDNS": "postgres.korenet-prod.svc.cluster.local:5432",
+      "internalDNS": "korenetprog.postgres.database.azure.com:5432",
       "capabilities": ["PostgreSQL", "Replication", "Backup"],
       "status": "deployed"
     },
-    "rabbitmq": {
-      "service": "korenet-rabbitmq",
-      "port": 5672,
-      "internalDNS": "korenet-rabbitmq.korenet-prod.svc.cluster.local:5672",
-      "capabilities": ["AMQP", "MessageQueue", "PubSub"],
-      "status": "deployed"
+    "servicebus": {
+      "service": "korenet-servicebus",
+      "port": 443,
+      "internalDNS": "korenet-servicebus.servicebus.windows.net",
+      "capabilities": ["Topics", "Queues", "PubSub"],
+      "status": "managed"
     },
     "redis": {
-      "service": "korenet-redis-master",
-      "port": 6379,
-      "internalDNS": "korenet-redis-master.korenet-prod.svc.cluster.local:6379",
+      "service": "korenet-redis",
+      "port": 6380,
+      "internalDNS": "korenet-redis.redis.cache.windows.net:6380",
       "capabilities": ["Cache", "PubSub", "Persistence"],
       "status": "deployed"
     }

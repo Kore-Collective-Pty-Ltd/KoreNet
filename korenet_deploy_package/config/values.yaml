@@ -168,7 +168,7 @@ global:
 
   redis:
 
-    host: "redis-master"
+    host: "korenet-redis.redis.cache.windows.net"
 
     port: 6379
 

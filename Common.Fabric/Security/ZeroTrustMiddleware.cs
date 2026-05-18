@@ -138,9 +138,29 @@ namespace Common.Fabric.Security
             return false;
         }
 
+        private static bool IsFleetGovernancePath(HttpContext context)
+        {
+            var path = context.Request.Path;
+            if (path.StartsWithSegments("/api/v1/fleet/health") ||
+                path.StartsWithSegments("/api/v1/fleet/governance"))
+            {
+                return true;
+            }
+
+            if (HttpMethods.IsPost(context.Request.Method) &&
+                path.StartsWithSegments("/api/v1/fleet/agents") &&
+                path.Value?.Contains("/heartbeat", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
         private async Task<bool> ValidateRequestAsync(HttpContext context, string requestId)
         {
-            if (context.Request.Path.StartsWithSegments("/health") ||
+            if (IsFleetGovernancePath(context) ||
+                context.Request.Path.StartsWithSegments("/health") ||
                 context.Request.Path.StartsWithSegments("/metrics") ||
                 context.Request.Path.StartsWithSegments("/api/LickDissolution") ||
                 context.Request.Path.StartsWithSegments("/api/v1/webhooks") ||
@@ -288,7 +308,8 @@ namespace Common.Fabric.Security
 
         private async Task<bool> ValidateContinuousAuthenticationAsync(HttpContext context, string requestId)
         {
-            if (context.Request.Path.StartsWithSegments("/health") ||
+            if (IsFleetGovernancePath(context) ||
+                context.Request.Path.StartsWithSegments("/health") ||
                 context.Request.Path.StartsWithSegments("/metrics") ||
                 context.Request.Path.StartsWithSegments("/api/LickDissolution") ||
                 context.Request.Path.StartsWithSegments("/api/v1/webhooks") ||

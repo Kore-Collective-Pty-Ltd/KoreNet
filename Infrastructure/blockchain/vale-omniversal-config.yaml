@@ -299,12 +299,12 @@ performance:
   
 state:
   redis:
-    host: "redis-master"
-    port: 6379
+    host: "korenet-redis.redis.cache.windows.net"
+    port: 6380
     db: 3
     
   postgresql:
-    host: "postgresql"
+    host: "korenetprog.postgres.database.azure.com"
     port: 5432
     database: "vale_liquidity"
     

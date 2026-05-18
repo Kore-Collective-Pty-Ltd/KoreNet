@@ -16,8 +16,9 @@ global:
 
 namespace: korenet
 
+# Production uses Azure managed services; local helm must not deploy in-cluster Postgres
 postgresql:
-  enabled: true
+  enabled: false
   auth:
     postgresPassword: "korenet-local-dev"
     database: "korenet"
@@ -34,7 +35,7 @@ postgresql:
         cpu: "250m"
 
 redis:
-  enabled: true
+  enabled: false
   architecture: replication
   auth:
     enabled: true
@@ -56,7 +57,7 @@ redis:
         cpu: "100m"
 
 rabbitmq:
-  enabled: true
+  enabled: false
   auth:
     username: "korenet"
     password: "korenet-local-dev"

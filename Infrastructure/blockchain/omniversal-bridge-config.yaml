@@ -118,7 +118,7 @@ omniversal_bridge:
     challenge_period_seconds: 3600
     
   state:
-    redis_url: redis://redis:6379
+    redis_url: rediss://korenet-redis.redis.cache.windows.net:6380
     postgres_url: postgresql://postgres:postgres@postgres:5432/omniversal_bridge
     checkpoint_interval_seconds: 60
     
