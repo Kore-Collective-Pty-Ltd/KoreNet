@@ -44,7 +44,7 @@ namespace KoreNet.API.Messaging
                     ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
 
                 var bondConnectionString = config["Events:ServiceBus:BondConnectionString"]
-                    ?? config["AzureServiceBus__BondConnectionString"]
+                    ?? config["AzureServiceBus:BondConnectionString"]
                     ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_BOND_CONNECTION_STRING");
 
                 if (!string.IsNullOrEmpty(signalConnectionString))
