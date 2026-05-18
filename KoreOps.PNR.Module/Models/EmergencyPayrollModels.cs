@@ -1,6 +1,6 @@
 namespace KoreOps.PNR.Module.Models;
 
-public sealed record EmergencyPayrollApprovalRef(string AuthorityRef, DateTime ApprovedAtUtc);
+public sealed record EmergencyPayrollApprovalRef(string AuthorityRef, string ApprovalStatement, DateTime ApprovedAtUtc);
 
 public enum EmergencyPayrollPhase
 {
