@@ -16,7 +16,7 @@ spec:
   renewBefore: 360h
 {{- end }}
 ---
-{{- if and .Values.global.tls.enabled .Values.global.tls.certificates.vip.certManagerEnabled }}
+{{- if and ((.Values.global).tls).enabled (((.Values.global).tls).certificates).vip.certManagerEnabled }}
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
