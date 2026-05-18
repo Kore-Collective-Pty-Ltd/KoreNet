@@ -23,6 +23,7 @@ import io
 import json
 import logging
 import os
+import secrets
 import os as _os
 import sys
 import sys as _sys
@@ -697,6 +698,8 @@ DO $$ BEGIN
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS beneficiary_id UUID;
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS welcome_sent_at TIMESTAMPTZ;
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS m365_object_id TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS recovery_email TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS physical_address TEXT;
 END $$;
 
 -- Payroll runs (one row per payroll execution)
@@ -4137,12 +4140,12 @@ def create_payroll_employee():
             row = await conn.fetchrow(
                 """INSERT INTO crm_payroll_employees
                    (employee_id, full_name, position, department, salary_usd, currency,
-                    email, username, status, start_date, notes)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+                    email, username, status, start_date, notes, recovery_email, physical_address)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
                    ON CONFLICT (employee_id) DO UPDATE
                    SET full_name=$2, position=$3, department=$4, salary_usd=$5,
                        currency=$6, email=$7, username=$8, status=$9, start_date=$10,
-                       notes=$11, updated_at=NOW()
+                       notes=$11, recovery_email=$12, physical_address=$13, updated_at=NOW()
                    RETURNING *""",
                 emp_id,
                 raw_name,
@@ -4155,6 +4158,8 @@ def create_payroll_employee():
                 body.get("status", "ACTIVE").upper(),
                 start_date,
                 body.get("notes"),
+                (body.get("recovery_email") or "").strip() or None,
+                (body.get("physical_address") or "").strip() or None,
             )
             # Also upsert into crm_m365_users so they appear in the Users page
             await conn.execute(
@@ -4207,6 +4212,8 @@ def update_payroll_employee(employee_id: str):
                        notes=COALESCE($9, notes),
                        username=COALESCE($10, username),
                        m365_object_id=COALESCE($11, m365_object_id),
+                       recovery_email=COALESCE($12, recovery_email),
+                       physical_address=COALESCE($13, physical_address),
                        updated_at=NOW()
                    WHERE employee_id=$1 RETURNING *""",
                 employee_id,
@@ -4220,6 +4227,12 @@ def update_payroll_employee(employee_id: str):
                 body.get("notes"),
                 body.get("username") or None,
                 body.get("m365_object_id") or None,
+                (body.get("recovery_email") or "").strip() or None
+                if "recovery_email" in body
+                else None,
+                (body.get("physical_address") or "").strip() or None
+                if "physical_address" in body
+                else None,
             )
         return _serialize_row(updated)
 
@@ -4227,6 +4240,25 @@ def update_payroll_employee(employee_id: str):
     if result is None:
         return jsonify({"error": "Employee not found"}), 404
     return jsonify(result)
+
+
+@app.route("/api/payroll/<employee_id>", methods=["DELETE"])
+@require_role("admin", "superadmin", "crm_admin")
+def delete_payroll_employee(employee_id: str):
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """DELETE FROM crm_payroll_employees
+                   WHERE employee_id=$1
+                   RETURNING employee_id, full_name""",
+                employee_id,
+            )
+            return dict(row) if row else None
+
+    deleted = run_async(_q())
+    if deleted is None:
+        return jsonify({"error": "not_found", "message": "Employee not found"}), 404
+    return jsonify({"ok": True, "deleted": deleted["employee_id"], "full_name": deleted["full_name"]})
 
 
 @app.route("/api/payroll/<employee_id>/bank", methods=["PUT"])
@@ -5990,6 +6022,44 @@ def benefits_summary():
 
 # â”€â”€â”€ Employee Full Profile + Welcome Email + M365 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
+def _generate_employee_initial_password() -> str:
+    """Unique strong password per provision; optional env override for non-prod test only."""
+    override = (os.environ.get("KORENET_EMPLOYEE_INITIAL_PASSWORD") or "").strip()
+    if override:
+        return override
+    return secrets.token_urlsafe(12) + "K1!"
+
+
+def _employee_delivery_email(emp: dict) -> str:
+    """Personal mail (welcome, payslip, etc.) goes to recovery email when set."""
+    recovery = (emp.get("recovery_email") or "").strip()
+    if recovery:
+        return recovery
+    return (emp.get("email") or "").strip()
+
+
+def _send_employee_graph_mail(emp_dict: dict, subject: str, html_body: str) -> dict:
+    delivery = _employee_delivery_email(emp_dict)
+    if not delivery:
+        return {"error": "no_delivery_email", "message": "No recovery or work email on file"}
+    token = _get_graph_token()
+    if not token:
+        return {"error": "no_token", "message": "M365 not configured"}
+    sender_upn = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+    mail_payload = {
+        "message": {
+            "subject": subject,
+            "body": {"contentType": "HTML", "content": html_body},
+            "toRecipients": [{"emailAddress": {"address": delivery}}],
+            "ccRecipients": [{"emailAddress": {"address": "bryan@korenet.cloud"}}],
+        },
+        "saveToSentItems": True,
+    }
+    result = _graph_post(f"/users/{sender_upn}/sendMail", mail_payload, token)
+    if result.get("error") and result.get("error") != "ok":
+        return {"error": "send_failed", "detail": result}
+    return {"ok": True, "email": delivery}
+
 
 def _build_employee_profile_data(employee_id: str):
     """Shared helper â€” returns (emp_dict, profile_dict) or (None, None)."""
@@ -6059,15 +6129,15 @@ def _build_welcome_email_html(profile: dict) -> str:
     """
     Build the KoreNet employee onboarding welcome email.
 
-    Security policy: salary, banking details, benefits values, card loads,
-    wallets, and vault data are NEVER included in this email.
+    Delivered to recovery email when set. Credentials are never embedded in email;
+    initial password is set via M365 provisioning (forceChangePasswordNextSignIn)
+    and must be delivered through a separate secure channel (IT handoff).
     """
     emp = profile.get("employee", {})
-    # Intentionally unused â€” sensitive financial data not emitted in welcome email
-    _ = profile.get("benefits", [])
-    _ = profile.get("card_loads", [])
-    _ = profile.get("wallets", [])
-    _ = profile.get("vaults", [])
+    benefits = profile.get("benefits", [])
+    card_loads = profile.get("card_loads", [])
+    wallets = profile.get("wallets", [])
+    vaults = profile.get("vaults", [])
     _ = float(profile.get("total_monthly_benefits_usd") or 0)
 
     def fmt_usd(v: Any) -> str:
@@ -6146,6 +6216,14 @@ def _build_welcome_email_html(profile: dict) -> str:
     first_name = emp_name.split()[0] if emp_name else ""
     last_name = " ".join(emp_name.split()[1:]) if emp_name and " " in emp_name else ""
     emp_email = emp.get("email", "")
+    recovery_email = (emp.get("recovery_email") or "").strip()
+    delivery_email = recovery_email or emp_email
+    physical_address = (emp.get("physical_address") or "").strip()
+    physical_html = (
+        physical_address.replace("&", "&amp;").replace("<", "&lt;").replace("\n", "<br/>")
+        if physical_address
+        else "<span style='color:#64748b'>Not on file — update in CRM</span>"
+    )
     emp_position = emp.get("position", "")
     emp_dept = emp.get("department", "") or "KoreNet"
     emp_start = str(emp.get("start_date") or "Immediate")
@@ -6201,6 +6279,8 @@ def _build_welcome_email_html(profile: dict) -> str:
     {_row('Role', emp_position)}
     {_row('Department', emp_dept)}
     {_row('Start Date', emp_start)}
+    {_row('Registered Address', physical_html)}
+    {_row('Recovery Email', f'<span style="font-family:monospace;color:{BLUE}">{delivery_email}</span>')}
   </table>
 </td></tr>
 
@@ -6211,7 +6291,13 @@ def _build_welcome_email_html(profile: dict) -> str:
     <table width='100%' cellpadding='0' cellspacing='0'>
       {_row('KoreNet Email', f'<span style="font-family:monospace;color:{BLUE}">{emp_email}</span>')}
       {_row('Username / UPN', f'<span style="font-family:monospace">{emp_username}</span>')}
+      {_row('Initial Password', f'<span style="color:{SUBTLE}">Provided separately by IT (not sent by email)</span>')}
     </table>
+    <div style='margin-top:12px;font-size:12px;color:{SUBTLE};line-height:1.6'>
+      Sign in at Microsoft 365 using your KoreNet email. Your temporary password is issued only through
+      IT secure handoff (in person or encrypted channel)—never by email. You must choose a new password on first login.
+      Welcome letters and payslips are sent to your recovery email.
+    </div>
     <div style='margin-top:14px;border-top:1px solid {BORDER};padding-top:14px'>
       <div style='font-size:11px;color:{MUTED};margin-bottom:8px'>Sign-in portals:</div>
       <div style='font-size:13px;line-height:2.2'>
@@ -6232,8 +6318,8 @@ def _build_welcome_email_html(profile: dict) -> str:
   <div style='background:rgba(245,158,11,.07);border-radius:10px;padding:18px 22px;border:1px solid rgba(245,158,11,.25)'>
     <div style='font-size:11px;font-weight:700;color:{GOLD};letter-spacing:2px;text-transform:uppercase;margin-bottom:12px'>&#9888; Security Requirements (Fail-Closed)</div>
     <ul style='margin:0;padding-left:18px;font-size:13px;color:{WHITE};line-height:2.2'>
-      <li>You will be required to set or reset your password during first sign-in.</li>
-      <li>Do not share credentials over email or chat.</li>
+      <li>Your temporary password is delivered only via IT secure handoff—never by email. Change it on first sign-in.</li>
+      <li>Do not share credentials in email, chat, or unsecured channels.</li>
       <li>If you need access help, contact IT: <a href='mailto:it@korenet.cloud' style='color:{BLUE}'>it@korenet.cloud</a></li>
     </ul>
   </div>
@@ -6270,8 +6356,8 @@ def _build_welcome_email_html(profile: dict) -> str:
     <a href='https://crm.korenet.cloud' style='color:{BLUE}'>crm.korenet.cloud</a>
   </div>
   <div style='margin-top:12px;padding:10px 16px;background:rgba(100,116,139,.08);border-radius:8px;font-size:10px;color:{MUTED};font-style:italic'>
-    This message contains onboarding information only.
-    Credentials and sensitive payroll details are never distributed by email.
+    This message contains onboarding credentials for first sign-in only.
+    Change your password immediately after logging in. Payroll banking details are never emailed.
   </div>
 </td></tr>
 
@@ -6291,29 +6377,15 @@ def _send_welcome_background(employee_id: str) -> None:
             emp_dict, profile = _build_employee_profile_data(employee_id)
             if emp_dict is None:
                 return
-            emp_email = emp_dict.get("email", "")
-            if not emp_email:
+            delivery = _employee_delivery_email(emp_dict)
+            if not delivery:
                 return
             html_body = _build_welcome_email_html(profile)
-            token = _get_graph_token()
-            if not token:
-                log.info(
-                    "M365 not configured, skipping welcome email for %s", employee_id
-                )
-                return
-            mail_payload = {
-                "message": {
-                    "subject": "Welcome to KoreNet \u2014 Your Onboarding Starts Now",
-                    "body": {"contentType": "HTML", "content": html_body},
-                    "toRecipients": [{"emailAddress": {"address": emp_email}}],
-                    "ccRecipients": [
-                        {"emailAddress": {"address": "bryan@korenet.cloud"}}
-                    ],
-                },
-                "saveToSentItems": True,
-            }
-            sender_upn = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
-            result = _graph_post(f"/users/{sender_upn}/sendMail", mail_payload, token)
+            result = _send_employee_graph_mail(
+                emp_dict,
+                "Welcome to KoreNet \u2014 Your Onboarding Starts Now",
+                html_body,
+            )
             if result.get("error"):
                 log.warning("Welcome email failed for %s: %s", employee_id, result)
             else:
@@ -6326,7 +6398,7 @@ def _send_welcome_background(employee_id: str) -> None:
                         )
 
                 run_async(_mark())
-                log.info("Welcome email sent for %s to %s", employee_id, emp_email)
+                log.info("Welcome email sent for %s to %s", employee_id, delivery)
         except Exception as exc:
             log.warning(
                 "Welcome email background task error for %s: %s", employee_id, exc
@@ -6344,14 +6416,9 @@ def get_employee_full_profile(employee_id: str):
     return jsonify(profile)
 
 
-@app.route("/api/payroll/<employee_id>/payslip", methods=["GET"])
-def generate_payslip(employee_id: str):
-    """Generate an HTML payslip for an employee, branded as Kore Collective."""
+def _build_payslip_html(profile: dict) -> str:
+    """Build HTML payslip for an employee, branded as Kore Collective."""
     import datetime as _dt
-
-    emp_dict, profile = _build_employee_profile_data(employee_id)
-    if emp_dict is None:
-        return jsonify({"error": "Employee not found"}), 404
 
     emp = profile["employee"]
     benefits = profile.get("benefits", [])
@@ -6518,22 +6585,63 @@ def generate_payslip(employee_id: str):
 <script>window.onload = () => window.print();</script>
 </body>
 </html>"""
+    return html
 
+
+@app.route("/api/payroll/<employee_id>/payslip", methods=["GET"])
+def generate_payslip(employee_id: str):
+    """Generate an HTML payslip for an employee, branded as Kore Collective."""
+    emp_dict, profile = _build_employee_profile_data(employee_id)
+    if emp_dict is None:
+        return jsonify({"error": "Employee not found"}), 404
+    html = _build_payslip_html(profile)
     return html, 200, {"Content-Type": "text/html; charset=utf-8"}
+
+
+@app.route("/api/payroll/<employee_id>/send-payslip", methods=["POST"])
+def send_payslip_email(employee_id: str):
+    """Email payslip HTML to the employee recovery email (or work email fallback)."""
+    emp_dict, profile = _build_employee_profile_data(employee_id)
+    if emp_dict is None:
+        return jsonify({"error": "Employee not found"}), 404
+    delivery = _employee_delivery_email(emp_dict)
+    if not delivery:
+        return jsonify({"error": "No recovery or work email on file"}), 400
+    import datetime as _dt
+
+    period_label = _dt.datetime.utcnow().strftime("%B %Y")
+    payslip_html = _build_payslip_html(profile).replace(
+        "<script>window.onload = () => window.print();</script>", ""
+    )
+    result = _send_employee_graph_mail(
+        emp_dict,
+        f"Kore Collective Payslip \u2014 {emp_dict.get('full_name', '')} \u2014 {period_label}",
+        payslip_html,
+    )
+    if result.get("error") == "no_token":
+        return jsonify({"warning": "M365 not configured \u2014 email skipped", "email": delivery}), 200
+    if result.get("error"):
+        return jsonify({"error": "Failed to send payslip", "detail": result}), 502
+    log.info("Payslip emailed to %s for employee %s", delivery, employee_id)
+    return jsonify({"ok": True, "email": delivery})
 
 
 @app.route("/api/payroll/<employee_id>/send-welcome", methods=["POST"])
 def send_welcome_email_route(employee_id: str):
-    """Send welcome email to employee via Microsoft Graph Mail.Send."""
+    """Send welcome email to employee recovery email via Microsoft Graph Mail.Send."""
     emp_dict, profile = _build_employee_profile_data(employee_id)
     if emp_dict is None:
         return jsonify({"error": "Employee not found"}), 404
-    emp_email = emp_dict.get("email", "")
-    if not emp_email:
-        return jsonify({"error": "Employee has no email address"}), 400
+    delivery = _employee_delivery_email(emp_dict)
+    if not delivery:
+        return jsonify({"error": "No recovery or work email on file"}), 400
     html_body = _build_welcome_email_html(profile)
-    token = _get_graph_token()
-    if not token:
+    result = _send_employee_graph_mail(
+        emp_dict,
+        f"Welcome to KoreNet \u2014 {emp_dict.get('full_name', '')}",
+        html_body,
+    )
+    if result.get("error") == "no_token":
         log.warning(
             "M365 token unavailable \u2014 welcome email not sent for %s", employee_id
         )
@@ -6541,23 +6649,12 @@ def send_welcome_email_route(employee_id: str):
             jsonify(
                 {
                     "warning": "M365 not configured \u2014 email skipped",
-                    "email": emp_email,
+                    "email": delivery,
                 }
             ),
             200,
         )
-    mail_payload = {
-        "message": {
-            "subject": f"Welcome to KoreNet \u2014 {emp_dict.get('full_name', '')}",
-            "body": {"contentType": "HTML", "content": html_body},
-            "toRecipients": [{"emailAddress": {"address": emp_email}}],
-            "ccRecipients": [{"emailAddress": {"address": "bryan@korenet.cloud"}}],
-        },
-        "saveToSentItems": True,
-    }
-    sender_upn = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
-    result = _graph_post(f"/users/{sender_upn}/sendMail", mail_payload, token)
-    if result.get("error") and result.get("error") != "ok":
+    if result.get("error"):
         log.error("Graph sendMail failed: %s", result)
         return jsonify({"error": "Failed to send email", "detail": result}), 502
 
@@ -6569,8 +6666,8 @@ def send_welcome_email_route(employee_id: str):
             )
 
     run_async(_mark())
-    log.info("Welcome email sent to %s for employee %s", emp_email, employee_id)
-    return jsonify({"ok": True, "email": emp_email, "cc": "bryan@korenet.cloud"})
+    log.info("Welcome email sent to %s for employee %s", delivery, employee_id)
+    return jsonify({"ok": True, "email": delivery, "cc": "bryan@korenet.cloud"})
 
 
 @app.route("/api/payroll/<employee_id>/provision-m365", methods=["POST"])
@@ -6592,9 +6689,7 @@ def provision_m365_user(employee_id: str):
     token = _get_graph_token()
     if not token:
         return jsonify({"error": "M365 credentials not configured"}), 503
-    import secrets as _secrets
-
-    temp_password = _secrets.token_urlsafe(12) + "K1!"
+    initial_password = _generate_employee_initial_password()
     payload = {
         "accountEnabled": True,
         "displayName": emp["full_name"],
@@ -6606,7 +6701,7 @@ def provision_m365_user(employee_id: str):
         "department": emp["department"] or "KoreNet",
         "passwordProfile": {
             "forceChangePasswordNextSignIn": True,
-            "password": temp_password,
+            "password": initial_password,
         },
     }
     result = _graph_post("/users", payload, token)
@@ -6638,7 +6733,14 @@ def provision_m365_user(employee_id: str):
     run_async(_save())
     log.info("M365 user provisioned: %s (id=%s)", emp_email, m365_id)
     return jsonify(
-        {"ok": True, "userPrincipalName": emp_email, "m365_id": m365_id, "sso": True}
+        {
+            "ok": True,
+            "userPrincipalName": emp_email,
+            "m365_id": m365_id,
+            "sso": True,
+            "force_password_change": True,
+            "password_delivery": "IT secure handoff required — password is not returned by this API",
+        }
     )
 
 
@@ -6821,9 +6923,7 @@ def bulk_provision_m365():
         emp_email = emp["email"] or ""
         if not emp_email:
             continue
-        import secrets as _secrets
-
-        temp_password = _secrets.token_urlsafe(12) + "K1!"
+        initial_password = _generate_employee_initial_password()
         payload = {
             "accountEnabled": True,
             "displayName": emp["full_name"],
@@ -6835,7 +6935,7 @@ def bulk_provision_m365():
             "department": emp["department"] or "KoreNet",
             "passwordProfile": {
                 "forceChangePasswordNextSignIn": True,
-                "password": temp_password,
+                "password": initial_password,
             },
         }
         result = _graph_post("/users", payload, token)
@@ -7004,26 +7104,21 @@ def send_teams_message(employee_id: str):
         )
     else:
         # Fall back to sending as an email via Graph (Teams-style notification)
-        emp_email = emp_dict.get("email", "")
-        if not emp_email:
+        delivery = _employee_delivery_email(emp_dict)
+        if not delivery:
             return (
                 jsonify(
                     {
-                        "error": "Employee has no email and no team_id/channel_id provided"
+                        "error": "Employee has no recovery/work email and no team_id/channel_id provided"
                     }
                 ),
                 400,
             )
-        sender_upn = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
-        mail_payload = {
-            "message": {
-                "subject": f"KoreNet Teams Message â€” {emp_dict.get('full_name', '')}",
-                "body": {"contentType": "HTML", "content": f"<p>{message_text}</p>"},
-                "toRecipients": [{"emailAddress": {"address": emp_email}}],
-            },
-            "saveToSentItems": True,
-        }
-        result = _graph_post(f"/users/{sender_upn}/sendMail", mail_payload, token)
+        result = _send_employee_graph_mail(
+            emp_dict,
+            f"KoreNet Teams Message \u2014 {emp_dict.get('full_name', '')}",
+            f"<p>{message_text}</p>",
+        )
 
     if result.get("error") and result.get("error") != "ok":
         log.error("Teams message failed for %s: %s", employee_id, result)
