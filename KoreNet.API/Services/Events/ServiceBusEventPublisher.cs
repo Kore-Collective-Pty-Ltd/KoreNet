@@ -36,46 +36,65 @@ namespace KoreNet.API.Messaging
             _logger = logger;
             _defaultQueueName = config["Events:ServiceBus:DefaultQueue"] ?? "korenet.events";
 
-            try
+            var signalConnectionString = config["Events:ServiceBus:ConnectionString"]
+                ?? config["ServiceBus:ConnectionString"]
+                ?? config["MessageBus:ServiceBusConnectionString"]
+                ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
+
+            var bondConnectionString = config["Events:ServiceBus:BondConnectionString"]
+                ?? config["AzureServiceBus:BondConnectionString"]
+                ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_BOND_CONNECTION_STRING");
+
+            ServiceBusClient? signalClient = null;
+            ServiceBusClient? bondClient = null;
+
+            if (!string.IsNullOrEmpty(signalConnectionString))
             {
-                var signalConnectionString = config["Events:ServiceBus:ConnectionString"]
-                    ?? config["ServiceBus:ConnectionString"]
-                    ?? config["MessageBus:ServiceBusConnectionString"]
-                    ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
-
-                var bondConnectionString = config["Events:ServiceBus:BondConnectionString"]
-                    ?? config["AzureServiceBus:BondConnectionString"]
-                    ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_BOND_CONNECTION_STRING");
-
-                if (!string.IsNullOrEmpty(signalConnectionString))
+                try
                 {
-                    _signalClient = new ServiceBusClient(signalConnectionString);
+                    signalClient = new ServiceBusClient(signalConnectionString);
                     _logger.LogInformation("ServiceBusEventPublisher: Signal bus client ready (korenet-servicebus)");
                 }
-
-                if (!string.IsNullOrEmpty(bondConnectionString))
+                catch (Exception ex)
                 {
-                    _bondClient = new ServiceBusClient(bondConnectionString);
+                    _logger.LogWarning(ex, "ServiceBusEventPublisher: Failed to create signal bus client");
+                }
+            }
+
+            var bondConnectionStringConfigured = !string.IsNullOrEmpty(bondConnectionString);
+            if (bondConnectionStringConfigured)
+            {
+                try
+                {
+                    bondClient = new ServiceBusClient(bondConnectionString);
                     _logger.LogInformation("ServiceBusEventPublisher: Bond bus client ready (korenet-bond-servicebus)");
                 }
-                else if (!string.IsNullOrEmpty(signalConnectionString))
+                catch (Exception ex)
                 {
-                    _bondClient = _signalClient;
+                    _logger.LogWarning(ex, "ServiceBusEventPublisher: Failed to create bond bus client");
+                }
+            }
+
+            if (bondClient == null && signalClient != null)
+            {
+                bondClient = signalClient;
+                if (bondConnectionStringConfigured)
+                {
+                    _logger.LogWarning(
+                        "ServiceBusEventPublisher: Bond bus unavailable; control-plane topics will use signal bus (may fail for quest-/korenet-*-errors topics)");
+                }
+                else
+                {
                     _logger.LogWarning(
                         "ServiceBusEventPublisher: Bond connection string missing; control-plane topics will use signal bus (may fail for quest-/korenet-*-errors topics)");
                 }
+            }
 
-                _isConnected = _signalClient != null || _bondClient != null;
-                if (!_isConnected)
-                    _logger.LogWarning("ServiceBusEventPublisher: No Azure Service Bus connection strings found");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "ServiceBusEventPublisher: Failed to connect to Azure Service Bus on startup");
-                _signalClient = null;
-                _bondClient = null;
-                _isConnected = false;
-            }
+            _signalClient = signalClient;
+            _bondClient = bondClient;
+            _isConnected = signalClient != null || bondClient != null;
+            if (!_isConnected)
+                _logger.LogWarning("ServiceBusEventPublisher: No Azure Service Bus connection strings found");
         }
 
         public async Task PublishAsync(string topic, object payload, CancellationToken ct = default)
