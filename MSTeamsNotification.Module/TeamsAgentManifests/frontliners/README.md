@@ -1,9 +1,9 @@
-# Frontliners — KoreNet Foundry Agent Manifest
+﻿# Frontliners — KoreNet Foundry Agent Manifest
 
 **Version**: 80.0.0
 **Bot ID / App ID**: `dcbe7b37-fc2f-43ed-84d0-a76f07442697`
 **Folder**: `frontliners`
-**Generated**: 20260507_051517
+**Generated**: 20260518_102701
 
 ## Endpoints
 
