@@ -108,7 +108,7 @@ class ApprovalAuthorityRefs:
     @classmethod
     def full_default(cls) -> "ApprovalAuthorityRefs":
         return cls(
-            ("Zaheer Sheikh CFO", "Beyan Maiden CEO"),
+            ("Zaheer Sheikh CFO", "Bryan Maiden CEO"),
             ("Guy Vandal Ops",),
         )
 
@@ -1752,7 +1752,7 @@ def new_envelope_template(
                 "role": "CFO",
             },
             "FINAL_RELEASE": {
-                "approverUserId": "Beyan Maiden CEO",
+                "approverUserId": "Bryan Maiden CEO",
                 "approvalTimeUtc": "",
                 "method": "MFA",
                 "signatureRef": "",
