@@ -5,6 +5,9 @@ from dataclasses import replace
 from decimal import Decimal
 
 from scripts.emergency_payroll_run import (
+    FULL_SOVEREIGN_AUTH_TIERS,
+    FULL_SOVEREIGN_LICK_VARIANTS,
+    FULL_SOVEREIGN_UV_MODES,
     DocumentBundle,
     EmergencyExecutionEnvelope,
     EmergencyPayrollCoordinator,
@@ -149,8 +152,8 @@ class FakeDocuments:
         )
 
 
-def gate(name="approver@example.com"):
-    return HumanGate(name, "2026-05-18T14:00:00Z", "MFA", "sig-ref")
+def gate(name="Zaheer Sheikh CFO", role="CFO", signature_ref="sig-ref"):
+    return HumanGate(name, "2026-05-18T14:00:00Z", "MFA", signature_ref, role)
 
 
 def payment(
@@ -182,14 +185,17 @@ def envelope_for(schedule, final_release=True, concurrency=25, whitelist=()):
         allowed_rails=("SWIFT_MX", "PASA_199"),
         payroll_funding_account_ref="treasury-ref-only",
         whitelisted_non_payroll_payments=tuple(whitelist),
-        init_approval=gate("init@example.com"),
-        final_release=gate("final@example.com") if final_release else None,
+        init_approval=gate("Zaheer Sheikh CFO", "CFO", "sig-ref-cfo"),
+        final_release=(
+            gate("Beyan Maiden CEO", "CEO", "sig-ref-ceo") if final_release else None
+        ),
         integrity=EnvelopeIntegrity(
             input_hash="",
             code_version="test-code",
             policy_version="emergency-payroll-v7.7.7",
             signing_key_ref="keyvault://signing-key",
         ),
+        process_ack=gate("Guy Vandal Ops", "OPS", "sig-ref-ops"),
         constraints=EnvelopeConstraints(
             bounded_concurrency=concurrency,
             max_retry_attempts_per_payment=2,
@@ -214,7 +220,9 @@ def coordinator(
         documents=documents or FakeDocuments(),
         evidence_store=evidence or InMemoryEvidenceStore(encrypted=True),
         escrow_write_context=context
-        or EscrowWriteContext("jwt-ref", "lick-envelope-hash-ref"),
+        or EscrowWriteContext(
+            "jwt-ref", "lick-envelope-hash-ref", "sovereign-envelope-hash-ref"
+        ),
     )
 
 
@@ -336,7 +344,92 @@ def test_evidence_capture_documents_and_paypack_manifest(tmp_path):
         manifest = json.load(handle)
     assert manifest["version"] == "7.7.7"
     assert manifest["files"]["paymentRecord.json"]
+    assert manifest["files"]["sovereignStackEvidenceRef.json"]
     assert documents.calls == [("PAY-EVIDENCE", "BANK-MSG-PAY-EVIDENCE-SWIFT_MX")]
+
+
+def test_full_sovereign_stack_refs_are_carried_to_record_summary_and_manifest(tmp_path):
+    schedule = [payment("PAY-SOVEREIGN", "EMP-SOVEREIGN")]
+
+    result = coordinator().run(envelope_for(schedule), schedule, tmp_path)
+
+    record = result.payment_records[0]
+    assert record.status == "DONE"
+    assert record.sovereign_stack_refs["lickVariants"] == list(
+        FULL_SOVEREIGN_LICK_VARIANTS
+    )
+    assert record.sovereign_stack_refs["uvModes"] == list(FULL_SOVEREIGN_UV_MODES)
+    assert record.sovereign_stack_refs["authenticationTiers"] == list(
+        FULL_SOVEREIGN_AUTH_TIERS
+    )
+    assert record.sovereign_stack_refs["kipResyncMode"] == "omnifinal-mx"
+    with open(result.summary_path, "r", encoding="utf-8") as handle:
+        summary = json.load(handle)
+    assert summary["sovereignStack"]["required"] is True
+    manifest_path = record.evidence_pointers["payPackManifest"]
+    with open(manifest_path, "r", encoding="utf-8") as handle:
+        manifest = json.load(handle)
+    assert manifest["sovereignStackRefs"]["payPackVersion"] == "7.7.7"
+
+
+def test_sovereign_stack_missing_coverage_blocks_run_before_submission(tmp_path):
+    schedule = [payment("PAY-SOV-BLOCK", "EMP-SOV-BLOCK")]
+    envelope = envelope_for(schedule)
+    envelope = replace(
+        envelope,
+        sovereign_stack=replace(envelope.sovereign_stack, lick_variants=("any",)),
+    )
+    envelope = envelope.with_input_hash(calculate_input_hash(envelope, schedule))
+    gateway = FakeGateway()
+
+    result = coordinator(gateway=gateway).run(envelope, schedule, tmp_path)
+
+    assert result.run_status == "BLOCKED"
+    assert result.payment_records == ()
+    assert gateway.submitted == []
+    with open(result.summary_path, "r", encoding="utf-8") as handle:
+        summary = json.load(handle)
+    assert summary["failureCode"] == "SOVEREIGN_LICK_COVERAGE_REQUIRED"
+
+
+def test_approval_authority_and_process_ack_are_enforced(tmp_path):
+    schedule = [payment("PAY-AUTH", "EMP-AUTH")]
+    wrong_approval = replace(
+        envelope_for(schedule), init_approval=gate("Wrong Approver", "CFO")
+    )
+    wrong_approval = wrong_approval.with_input_hash(
+        calculate_input_hash(wrong_approval, schedule)
+    )
+    missing_ack = replace(envelope_for(schedule), process_ack=None)
+    missing_ack = missing_ack.with_input_hash(
+        calculate_input_hash(missing_ack, schedule)
+    )
+
+    wrong_result = coordinator().run(wrong_approval, schedule, tmp_path / "wrong")
+    missing_ack_result = coordinator().run(missing_ack, schedule, tmp_path / "ack")
+
+    assert wrong_result.run_status == "BLOCKED"
+    assert missing_ack_result.run_status == "BLOCKED"
+    with open(wrong_result.summary_path, "r", encoding="utf-8") as handle:
+        wrong_summary = json.load(handle)
+    with open(missing_ack_result.summary_path, "r", encoding="utf-8") as handle:
+        ack_summary = json.load(handle)
+    assert wrong_summary["failureCode"] == "APPROVAL_AUTHORITY_MISMATCH"
+    assert ack_summary["failureCode"] == "PROCESS_ACK_REQUIRED"
+
+
+def test_kip_resync_handoff_requires_policy_approval(tmp_path):
+    schedule = [payment("PAY-KIP", "EMP-KIP")]
+    policy = StaticEmergencyPayrollPolicy(
+        ["ESCROW-PAYROLL-APPROVED"], approve_kip_resync_handoff=False
+    )
+
+    result = coordinator(policy=policy).run(envelope_for(schedule), schedule, tmp_path)
+
+    assert result.run_status == "BLOCKED"
+    with open(result.summary_path, "r", encoding="utf-8") as handle:
+        summary = json.load(handle)
+    assert summary["failureCode"] == "KIP_RESYNC_NOT_APPROVED"
 
 
 def test_escrow_registry_failure_is_per_payment_only(tmp_path):
@@ -371,7 +464,7 @@ def test_missing_lick_context_fails_before_submission(tmp_path):
 
     result = coordinator(
         gateway=gateway,
-        context=EscrowWriteContext("", ""),
+        context=EscrowWriteContext("", "", "sovereign-envelope-hash-ref"),
     ).run(envelope_for(schedule), schedule, tmp_path)
 
     record = result.payment_records[0]
