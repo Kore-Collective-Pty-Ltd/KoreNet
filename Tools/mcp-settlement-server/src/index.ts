@@ -1,0 +1,188 @@
+/**
+ * KoreNet MCP Settlement Server
+ *
+ * Read-only settlement, reconciliation, SLA, and exception observability.
+ * Gated tools only propose runbooks; this server never executes settlement.
+ */
+
+import { DefaultAzureCredential } from '@azure/identity';
+import { ServiceBusClient } from '@azure/service-bus';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import express from 'express';
+import { v4 as uuidv4 } from 'uuid';
+import { z } from 'zod';
+
+type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+
+const SERVICE_NAME = 'mcp-settlement-server';
+const KORENET_API_BASE_URL = process.env['KORENET_API_BASE_URL'];
+const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? `${KORENET_API_BASE_URL}/.default`;
+const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
+const ERROR_TOPIC = 'korenet-settlement-errors';
+const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
+
+const credential = new DefaultAzureCredential();
+const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
+
+function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
+  process.stdout.write(JSON.stringify({ timestamp: new Date().toISOString(), source: SERVICE_NAME, correlationId, severity, message, ...(data !== undefined ? { data } : {}) }) + '\n');
+}
+
+async function routeError(correlationId: string, errorCode: string, message: string, context?: unknown): Promise<void> {
+  log(correlationId, 'HIGH', message, { errorCode, topic: ERROR_TOPIC, context });
+  if (!serviceBusClient) return;
+  const sender = serviceBusClient.createSender(ERROR_TOPIC);
+  try {
+    await sender.sendMessages({
+      body: { correlationId, severity: 'HIGH', source: SERVICE_NAME, timestamp: new Date().toISOString(), error: { code: errorCode, message, category: 'settlement' }, context },
+      contentType: 'application/json',
+      correlationId,
+      applicationProperties: { severity: 'HIGH', source: SERVICE_NAME, errorCode },
+    });
+  } catch (err: unknown) {
+    log(correlationId, 'HIGH', 'Error routing publish failed', { errorCode, message: err instanceof Error ? err.message : String(err) });
+  } finally {
+    await sender.close();
+  }
+}
+
+async function korenetGet(path: string, correlationId: string): Promise<unknown> {
+  if (!KORENET_API_BASE_URL) throw new Error('KORENET_API_BASE_URL env var is required');
+  const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
+  if (!tokenResponse?.token) throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
+  const response = await fetch(`${KORENET_API_BASE_URL}${path}`, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${tokenResponse.token}`, 'x-correlation-id': correlationId, Accept: 'application/json' },
+  });
+  if (!response.ok) throw new Error(`KoreNet API error ${response.status} for ${path}: ${await response.text()}`);
+  return response.json() as Promise<unknown>;
+}
+
+async function readTool(tool: string, path: string, correlationId: string, context?: unknown) {
+  try {
+    const data = await korenetGet(path, correlationId);
+    log(correlationId, 'LOW', tool, context);
+    return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    await routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, context);
+    throw new Error(`${tool} [correlationId=${correlationId}]: ${message}`);
+  }
+}
+
+const server = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'settlement.getTotals',
+  'Read settlement totals for a settlement window and optional corridor. READ-ONLY.',
+  { window: z.string().min(1), corridor: z.string().optional(), correlationId: z.string().uuid().optional() },
+  async ({ window, corridor, correlationId }: { window: string; corridor?: string; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    const params = new URLSearchParams({ window });
+    if (corridor) params.set('corridor', corridor);
+    return readTool('settlement.getTotals', `/api/v1/korenet/settlement/totals?${params}`, corrId, { window, corridor });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'settlement.getPending',
+  'Read pending settlement queue with aging buckets. READ-ONLY.',
+  { window: z.string().min(1), agingBuckets: z.boolean().default(true), correlationId: z.string().uuid().optional() },
+  async ({ window, agingBuckets, correlationId }: { window: string; agingBuckets: boolean; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    const params = new URLSearchParams({ window, agingBuckets: String(agingBuckets) });
+    return readTool('settlement.getPending', `/api/v1/korenet/settlement/pending?${params}`, corrId, { window, agingBuckets });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'settlement.getReconciliation',
+  'Read reconciliation summary for a settlement window. READ-ONLY.',
+  { window: z.string().min(1), correlationId: z.string().uuid().optional() },
+  async ({ window, correlationId }: { window: string; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('settlement.getReconciliation', `/api/v1/korenet/settlement/reconciliation/summary?window=${encodeURIComponent(window)}`, corrId, { window });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'settlement.getExceptions',
+  'Read settlement exception summary with optional type filter. READ-ONLY.',
+  { window: z.string().min(1), type: z.string().optional(), correlationId: z.string().uuid().optional() },
+  async ({ window, type, correlationId }: { window: string; type?: string; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    const params = new URLSearchParams({ window });
+    if (type) params.set('type', type);
+    return readTool('settlement.getExceptions', `/api/v1/korenet/settlement/exceptions/summary?${params}`, corrId, { window, type });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'settlement.getSlaStatus',
+  'Read settlement SLA compliance metrics. READ-ONLY.',
+  { window: z.string().min(1), correlationId: z.string().uuid().optional() },
+  async ({ window, correlationId }: { window: string; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('settlement.getSlaStatus', `/api/v1/korenet/settlement/sla/status?window=${encodeURIComponent(window)}`, corrId, { window });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'settlement.proposeRunbook',
+  'Return an approved gated settlement runbook and exact confirmation phrase. Does not execute anything.',
+  {
+    runbookId: z.enum(['RB-SETTLEMENT-RETRY-001', 'RB-RECONCILIATION-FORCE-001', 'RB-EXCEPTION-CLEAR-001']),
+    parameters: z.object({}).passthrough().default({}),
+    correlationId: z.string().uuid().optional(),
+  },
+  async ({ runbookId, parameters, correlationId }: { runbookId: string; parameters: Record<string, unknown>; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    const proposal = {
+      runbookId,
+      parameters,
+      expectedOutcome: 'Settlement operation submitted only through runbook-mcp after human confirmation',
+      confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
+      executionTool: 'runbooks.execute',
+      note: 'This settlement MCP server is observability-only and never executes state changes directly.',
+      correlationId: corrId,
+    };
+    log(corrId, 'MEDIUM', 'settlement.proposeRunbook', proposal);
+    return { content: [{ type: 'text' as const, text: JSON.stringify(proposal) }] };
+  }
+);
+
+const app = express();
+app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, timestamp: new Date().toISOString() }));
+app.get('/readyz', (_req, res) => {
+  if (!KORENET_API_BASE_URL) return res.status(503).json({ status: 'not ready', reason: 'KORENET_API_BASE_URL not set' });
+  return res.status(200).json({ status: 'ready', service: SERVICE_NAME });
+});
+
+async function main(): Promise<void> {
+  const httpEnabled = process.env['MCP_HTTP_ENABLED'] === 'true';
+  if (httpEnabled) {
+    app.use(express.json());
+    app.all('/mcp', async (req, res) => {
+      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
+      await server.connect(transport);
+      await transport.handleRequest(req, res, req.body);
+    });
+  } else {
+    await server.connect(new StdioServerTransport());
+  }
+  app.listen(PORT, () => log('startup', 'LOW', `Health server listening on :${PORT}${httpEnabled ? ' (MCP HTTP at /mcp)' : ''}`));
+  log('startup', 'LOW', `${SERVICE_NAME} started`);
+}
+
+main().catch((err: unknown) => {
+  log('startup', 'CRITICAL', `Fatal startup error: ${err instanceof Error ? err.message : String(err)}`);
+  process.exit(1);
+});
