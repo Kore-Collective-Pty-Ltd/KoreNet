@@ -38,31 +38,18 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: KORE_LICK_HMAC_KEY
-        - name: REDIS_HOST
-          value: "korenet-redis-master.korenet-prod.svc.cluster.local"
-        - name: REDIS_PORT
-          value: "6379"
-        - name: RABBITMQ_HOST
-          value: "korenet-rabbitmq.korenet-prod.svc.cluster.local"
-        - name: RABBITMQ_PORT
-          value: "5672"
-        - name: RABBITMQ_USER
+        - name: REDIS_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: korenet-backend-secrets
-              key: rabbitmq-user
-        - name: RABBITMQ_PASS
+              key: REDIS_CONNECTION_STRING
+        - name: SERVICEBUS_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: korenet-backend-secrets
-              key: rabbitmq-password
-        - name: REDIS_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: korenet-backend-secrets
-              key: redis-password
+              key: ServiceBus-ConnectionString
         - name: POSTGRES_HOST
-          value: "korenet-postgresql.korenet-prod.svc.cluster.local"
+          value: "korenetprog.postgres.database.azure.com"
         - name: POSTGRES_PORT
           value: "5432"
         - name: POSTGRES_DB

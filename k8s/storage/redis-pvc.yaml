@@ -1,16 +1,1 @@
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: redis-pvc
-  namespace: korenet-database
-  labels:
-    app: redis
-    component: storage
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: managed-csi  # Azure Standard SSD (sufficient for Redis)
-  resources:
-    requests:
-      storage: 20Gi
-  volumeMode: Filesystem
+# DO NOT APPLY — Redis persistence is on Azure Cache for Redis (managed). No PVC in AKS.
