@@ -16,9 +16,9 @@ rails:
     rail: SWIFT_MX_pacs.008
 authorisers:
   - Zaheer Sheikh CFO
-  - Beyan Maiden CEO
+  - Bryan Maiden CEO
 processAckAuthority: Guy Vandal Ops
-ceoNotified: Beyan Maiden
+ceoNotified: Bryan Maiden
 ingress:
   mailboxes:
     - acbops@korenet.cloud
