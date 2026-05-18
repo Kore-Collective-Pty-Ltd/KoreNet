@@ -12,10 +12,17 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Iterable, Mapping, Optional, Protocol, Sequence
 
+from korenet_infrastructure.engines.lick_engine import ALL_LICK_VARIANTS
+from korenet_infrastructure.engines.uv_engine import ALL_UV_MODES
+
 PAYPACK_VERSION = "7.7.7"
 SALARY_NARRATIVE = "Salary payment – emergency run – immediate credit T+0"
 APPROVED_RAILS = frozenset({"SWIFT_MX", "PASA_199"})
 ESCROW_LAYERS = (0, 1, 2, 3, 4, 5)
+FULL_SOVEREIGN_LICK_VARIANTS = tuple(variant.value for variant in ALL_LICK_VARIANTS)
+FULL_SOVEREIGN_UV_MODES = tuple(mode.value for mode in ALL_UV_MODES)
+FULL_SOVEREIGN_AUTH_TIERS = ("OmniVision", "Genesis", "Apex", "Sovereign")
+SOVEREIGN_KIP_RESYNC_MODE = "omnifinal-mx"
 
 
 class EmergencyPayrollError(Exception):
@@ -32,6 +39,7 @@ class HumanGate:
     approval_time_utc: str
     method: str
     signature_ref: str
+    role: str = ""
 
     @classmethod
     def from_dict(cls, data: Mapping[str, object]) -> "HumanGate":
@@ -40,6 +48,7 @@ class HumanGate:
             approval_time_utc=str(data.get("approvalTimeUtc") or ""),
             method=str(data.get("method") or ""),
             signature_ref=str(data.get("signatureRef") or ""),
+            role=str(data.get("role") or ""),
         )
 
     def verified(self) -> bool:
@@ -92,6 +101,85 @@ class EnvelopeConstraints:
 
 
 @dataclass(frozen=True)
+class ApprovalAuthorityRefs:
+    dual_approval_authority_refs: tuple[str, ...]
+    process_ack_authority_refs: tuple[str, ...]
+
+    @classmethod
+    def full_default(cls) -> "ApprovalAuthorityRefs":
+        return cls(
+            ("Zaheer Sheikh CFO", "Beyan Maiden CEO"),
+            ("Guy Vandal Ops",),
+        )
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, object]) -> "ApprovalAuthorityRefs":
+        defaults = cls.full_default()
+        dual = (
+            data.get("dualApprovalAuthorityRefs")
+            or defaults.dual_approval_authority_refs
+        )
+        ack = data.get("processAckAuthorityRefs") or defaults.process_ack_authority_refs
+        return cls(tuple(str(item) for item in dual), tuple(str(item) for item in ack))
+
+
+@dataclass(frozen=True)
+class SovereignStackRequirements:
+    carry_full_sovereign_stack: bool
+    lick_variants: tuple[str, ...]
+    uv_modes: tuple[str, ...]
+    authentication_tiers: tuple[str, ...]
+    kip_resync_mode: str
+    paypack_version: str
+    ull_anchor_required: bool
+    evidence_chain_required: bool
+    sovereign_envelope_ref: str
+    sentinel_policy_ref: str
+    kip_resync_policy_ref: str
+    ull_anchor_policy_ref: str
+
+    @classmethod
+    def full_default(cls) -> "SovereignStackRequirements":
+        return cls(
+            True,
+            FULL_SOVEREIGN_LICK_VARIANTS,
+            FULL_SOVEREIGN_UV_MODES,
+            FULL_SOVEREIGN_AUTH_TIERS,
+            SOVEREIGN_KIP_RESYNC_MODE,
+            PAYPACK_VERSION,
+            True,
+            True,
+            "SovereignEnvelopeModel",
+            "SENTINEL_FAIL_CLOSED",
+            "KIP_Master_Workflow:omnifinal-mx",
+            "ULL:BROADCAST_VERIFY:ALL",
+        )
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, object]) -> "SovereignStackRequirements":
+        defaults = cls.full_default()
+        lick_variants = data.get("lickVariants") or defaults.lick_variants
+        uv_modes = data.get("uvModes") or defaults.uv_modes
+        auth_tiers = data.get("authenticationTiers") or defaults.authentication_tiers
+        return cls(
+            bool(
+                data.get("carryFullSovereignStack", defaults.carry_full_sovereign_stack)
+            ),
+            tuple(str(item) for item in lick_variants),
+            tuple(str(item) for item in uv_modes),
+            tuple(str(item) for item in auth_tiers),
+            str(data.get("kipResyncMode") or defaults.kip_resync_mode),
+            str(data.get("payPackVersion") or defaults.paypack_version),
+            bool(data.get("ullAnchorRequired", defaults.ull_anchor_required)),
+            bool(data.get("evidenceChainRequired", defaults.evidence_chain_required)),
+            str(data.get("sovereignEnvelopeRef") or defaults.sovereign_envelope_ref),
+            str(data.get("sentinelPolicyRef") or defaults.sentinel_policy_ref),
+            str(data.get("kipResyncPolicyRef") or defaults.kip_resync_policy_ref),
+            str(data.get("ullAnchorPolicyRef") or defaults.ull_anchor_policy_ref),
+        )
+
+
+@dataclass(frozen=True)
 class EmergencyExecutionEnvelope:
     envelope_id: str
     reason_code: str
@@ -104,6 +192,13 @@ class EmergencyExecutionEnvelope:
     init_approval: Optional[HumanGate]
     final_release: Optional[HumanGate]
     integrity: EnvelopeIntegrity
+    process_ack: Optional[HumanGate] = None
+    approval_authorities: ApprovalAuthorityRefs = field(
+        default_factory=ApprovalAuthorityRefs.full_default
+    )
+    sovereign_stack: SovereignStackRequirements = field(
+        default_factory=SovereignStackRequirements.full_default
+    )
     constraints: EnvelopeConstraints = field(default_factory=EnvelopeConstraints)
 
     @classmethod
@@ -112,8 +207,11 @@ class EmergencyExecutionEnvelope:
         gate_map = gates if isinstance(gates, Mapping) else {}
         init_data = gate_map.get("INIT_APPROVAL")
         final_data = gate_map.get("FINAL_RELEASE")
+        process_ack_data = gate_map.get("PROCESS_ACK")
         integrity_data = data.get("integrity")
         constraints_data = data.get("constraints")
+        authority_data = data.get("approvalAuthorities")
+        sovereign_data = data.get("sovereignStack")
         whitelist = data.get("whitelistedNonPayrollPayments") or []
         rails = data.get("allowedRails") or []
         return cls(
@@ -137,6 +235,17 @@ class EmergencyExecutionEnvelope:
             ),
             integrity=EnvelopeIntegrity.from_dict(
                 integrity_data if isinstance(integrity_data, Mapping) else {}
+            ),
+            process_ack=(
+                HumanGate.from_dict(process_ack_data)
+                if isinstance(process_ack_data, Mapping)
+                else None
+            ),
+            approval_authorities=ApprovalAuthorityRefs.from_dict(
+                authority_data if isinstance(authority_data, Mapping) else {}
+            ),
+            sovereign_stack=SovereignStackRequirements.from_dict(
+                sovereign_data if isinstance(sovereign_data, Mapping) else {}
             ),
             constraints=EnvelopeConstraints.from_dict(
                 constraints_data if isinstance(constraints_data, Mapping) else {}
@@ -258,9 +367,13 @@ class EscrowStatus:
 class EscrowWriteContext:
     jwt_token_ref: str
     lick_envelope_hash_ref: str
+    sovereign_envelope_hash_ref: str = ""
 
     def valid(self) -> bool:
         return bool(self.jwt_token_ref.strip() and self.lick_envelope_hash_ref.strip())
+
+    def sovereign_valid(self) -> bool:
+        return bool(self.sovereign_envelope_hash_ref.strip())
 
 
 class EmergencyPayrollPolicy(Protocol):
@@ -281,6 +394,10 @@ class EmergencyPayrollPolicy(Protocol):
     def ack_only_finality_permitted(self) -> bool: ...
 
     def funding_account_reachable(self, payroll_funding_account_ref: str) -> bool: ...
+
+    def sovereign_stack_required(self) -> bool: ...
+
+    def kip_resync_handoff_approved(self) -> bool: ...
 
 
 class BeneficiaryBankVault(Protocol):
@@ -381,6 +498,7 @@ class PaymentRecord:
     attempts: list[Mapping[str, object]] = field(default_factory=list)
     evidence_pointers: dict[str, object] = field(default_factory=dict)
     escrow_contract_refs: list[Mapping[str, str]] = field(default_factory=list)
+    sovereign_stack_refs: dict[str, object] = field(default_factory=dict)
     failure_code: str = ""
     failure_stage: str = ""
     failure_retriable: bool = False
@@ -408,16 +526,27 @@ class FilePayPackManifestWriter:
         payment_record_path = payment_dir / "paymentRecord.json"
         ack_path = payment_dir / "ackEvidenceRef.json"
         pop_path = payment_dir / "popDocumentRef.json"
+        sovereign_path = payment_dir / "sovereignStackEvidenceRef.json"
         integrity_path = payment_dir / "integrity.json"
 
         payment_record = payment_record_dict(record)
         write_json(payment_record_path, payment_record)
         write_json(ack_path, {"ackEvidenceRef": record.evidence_pointers.get("ack")})
         write_json(pop_path, {"documentReferences": dict(documents.references)})
+        write_json(
+            sovereign_path,
+            {
+                "sovereignStackEvidenceRef": record.evidence_pointers.get(
+                    "sovereignStack"
+                ),
+                "sovereignStackRefs": record.sovereign_stack_refs,
+            },
+        )
         integrity = {
             "paymentRecordSha256": file_sha256(payment_record_path),
             "ackEvidenceSha256": file_sha256(ack_path),
             "popDocumentSha256": file_sha256(pop_path),
+            "sovereignStackEvidenceSha256": file_sha256(sovereign_path),
             "inputHash": envelope.integrity.input_hash,
         }
         write_json(integrity_path, integrity)
@@ -433,15 +562,18 @@ class FilePayPackManifestWriter:
                 "paymentRecord.json": file_sha256(payment_record_path),
                 "ackEvidenceRef.json": file_sha256(ack_path),
                 "popDocumentRef.json": file_sha256(pop_path),
+                "sovereignStackEvidenceRef.json": file_sha256(sovereign_path),
                 "integrity.json": file_sha256(integrity_path),
             },
             "folderStructureSpec": [
                 "paymentRecord.json",
                 "ackEvidenceRef.json",
                 "popDocumentRef.json or retrieved bank file pointer",
+                "sovereignStackEvidenceRef.json",
                 "payslip.pdf or payslipRef retrieval instruction",
                 "integrity.json",
             ],
+            "sovereignStackRefs": record.sovereign_stack_refs,
             "renderPayload": {
                 "payslipRef": payment.payslip_ref,
                 "sanitizedPaymentInstruction": dict(prepared.sanitized_instruction),
@@ -598,6 +730,25 @@ class EmergencyPayrollCoordinator:
             raise EmergencyPayrollError(
                 "FINAL_RELEASE_REQUIRED", "PREREQUISITE", "FINAL_RELEASE missing"
             )
+        if not envelope.process_ack or not envelope.process_ack.verified():
+            raise EmergencyPayrollError(
+                "PROCESS_ACK_REQUIRED", "PREREQUISITE", "PROCESS_ACK missing"
+            )
+        self._validate_approval_authorities(envelope, dry_validate)
+        if self.policy.sovereign_stack_required():
+            self._validate_sovereign_stack(envelope.sovereign_stack)
+            if not self.policy.kip_resync_handoff_approved():
+                raise EmergencyPayrollError(
+                    "KIP_RESYNC_NOT_APPROVED",
+                    "PREREQUISITE",
+                    "KIP resync handoff is not policy-approved",
+                )
+            if not dry_validate and not self.escrow_write_context.sovereign_valid():
+                raise EmergencyPayrollError(
+                    "SOVEREIGN_CONTEXT_REQUIRED",
+                    "PREREQUISITE",
+                    "Sovereign envelope hash reference missing",
+                )
         configured_rails = self.policy.allowed_rails()
         if (
             set(envelope.allowed_rails) - configured_rails
@@ -691,6 +842,10 @@ class EmergencyPayrollCoordinator:
                         "Separate treasury policy workflow required",
                     )
 
+            if self.policy.sovereign_stack_required():
+                self._record_sovereign_stack(envelope, payment, record, transaction_id)
+                record.transition("SOVEREIGN_STACK_CARRIED")
+
             if not dry_validate:
                 self._require_escrow_write_context()
                 contracts = self.escrow.get_contracts(transaction_id)
@@ -712,6 +867,14 @@ class EmergencyPayrollCoordinator:
                         "railType": rail,
                         "purposeCode": payment.purpose_code,
                         "valueDate": "T+0",
+                        "sovereignStackEvidenceRef": record.evidence_pointers.get(
+                            "sovereignStack"
+                        ),
+                        "processAckSignatureRef": (
+                            envelope.process_ack.signature_ref
+                            if envelope.process_ack
+                            else ""
+                        ),
                     },
                     self.escrow_write_context,
                 )
@@ -927,6 +1090,105 @@ class EmergencyPayrollCoordinator:
                 "LICK_REQUIRED", "ESCROW_GATE", "JWT and LICK envelope required"
             )
 
+    def _validate_approval_authorities(
+        self, envelope: EmergencyExecutionEnvelope, dry_validate: bool
+    ) -> None:
+        approved_dual = {
+            normalize_authority(item)
+            for item in envelope.approval_authorities.dual_approval_authority_refs
+        }
+        if not dry_validate and envelope.final_release is None:
+            raise EmergencyPayrollError(
+                "FINAL_RELEASE_REQUIRED", "PREREQUISITE", "FINAL_RELEASE missing"
+            )
+        gates = [envelope.init_approval]
+        if not dry_validate:
+            gates.append(envelope.final_release)
+        gate_authorities = {
+            normalize_authority(gate.approver_user_id)
+            for gate in gates
+            if gate is not None
+        }
+        if not gate_authorities.issubset(approved_dual) or not gate_authorities:
+            raise EmergencyPayrollError(
+                "APPROVAL_AUTHORITY_MISMATCH",
+                "PREREQUISITE",
+                "Dual approval authority mismatch",
+            )
+        if not dry_validate and gate_authorities != approved_dual:
+            raise EmergencyPayrollError(
+                "DUAL_APPROVAL_AUTHORITIES_REQUIRED",
+                "PREREQUISITE",
+                "CFO and CEO approval authorities required",
+            )
+        process_ack_refs = {
+            normalize_authority(item)
+            for item in envelope.approval_authorities.process_ack_authority_refs
+        }
+        process_ack = normalize_authority(
+            envelope.process_ack.approver_user_id if envelope.process_ack else ""
+        )
+        if process_ack not in process_ack_refs:
+            raise EmergencyPayrollError(
+                "PROCESS_ACK_AUTHORITY_MISMATCH",
+                "PREREQUISITE",
+                "Process acknowledgement authority mismatch",
+            )
+
+    def _validate_sovereign_stack(self, stack: SovereignStackRequirements) -> None:
+        if not stack.carry_full_sovereign_stack:
+            raise EmergencyPayrollError(
+                "SOVEREIGN_STACK_REQUIRED",
+                "PREREQUISITE",
+                "Full sovereign stack carry-through required",
+            )
+        if not set(FULL_SOVEREIGN_LICK_VARIANTS).issubset(set(stack.lick_variants)):
+            raise EmergencyPayrollError(
+                "SOVEREIGN_LICK_COVERAGE_REQUIRED",
+                "PREREQUISITE",
+                "All LICK variants required",
+            )
+        if not set(FULL_SOVEREIGN_UV_MODES).issubset(set(stack.uv_modes)):
+            raise EmergencyPayrollError(
+                "SOVEREIGN_UV_COVERAGE_REQUIRED",
+                "PREREQUISITE",
+                "All UV modes required",
+            )
+        if not set(FULL_SOVEREIGN_AUTH_TIERS).issubset(set(stack.authentication_tiers)):
+            raise EmergencyPayrollError(
+                "SOVEREIGN_AUTH_TIER_REQUIRED",
+                "PREREQUISITE",
+                "Full sovereign authentication tiers required",
+            )
+        if stack.kip_resync_mode.lower() != SOVEREIGN_KIP_RESYNC_MODE:
+            raise EmergencyPayrollError(
+                "KIP_OMNIFINAL_REQUIRED",
+                "PREREQUISITE",
+                "KIP resync mode must be omnifinal-mx",
+            )
+        if stack.paypack_version != PAYPACK_VERSION:
+            raise EmergencyPayrollError(
+                "PAYPACK_VERSION_REQUIRED",
+                "PREREQUISITE",
+                "PayPack v7.7.7 required",
+            )
+        required_refs = [
+            stack.sovereign_envelope_ref,
+            stack.sentinel_policy_ref,
+            stack.kip_resync_policy_ref,
+            stack.ull_anchor_policy_ref,
+        ]
+        if (
+            not stack.ull_anchor_required
+            or not stack.evidence_chain_required
+            or not all(item.strip() for item in required_refs)
+        ):
+            raise EmergencyPayrollError(
+                "SOVEREIGN_STACK_REF_REQUIRED",
+                "PREREQUISITE",
+                "Sovereign stack references required",
+            )
+
     def _validate_contract_registry(self, contracts: Sequence[EscrowContract]) -> None:
         approved = self.policy.approved_escrow_contract_ids()
         if not contracts:
@@ -996,13 +1258,45 @@ class EmergencyPayrollCoordinator:
     def _record_lick_write(self, record: PaymentRecord, operation: str) -> None:
         writes = record.evidence_pointers.setdefault("lickWriteRefs", [])
         if isinstance(writes, list):
-            writes.append(
-                {
-                    "operation": operation,
-                    "lickEnvelopeHashRef": self.escrow_write_context.lick_envelope_hash_ref,
-                    "jwtTokenRef": self.escrow_write_context.jwt_token_ref,
-                }
-            )
+            write_ref = {
+                "operation": operation,
+                "lickEnvelopeHashRef": self.escrow_write_context.lick_envelope_hash_ref,
+                "jwtTokenRef": self.escrow_write_context.jwt_token_ref,
+            }
+            if self.escrow_write_context.sovereign_envelope_hash_ref:
+                write_ref["sovereignEnvelopeHashRef"] = (
+                    self.escrow_write_context.sovereign_envelope_hash_ref
+                )
+            writes.append(write_ref)
+
+    def _record_sovereign_stack(
+        self,
+        envelope: EmergencyExecutionEnvelope,
+        payment: SchedulePayment,
+        record: PaymentRecord,
+        transaction_id: str,
+    ) -> None:
+        stack = envelope.sovereign_stack
+        refs: dict[str, object] = {
+            "sovereignEnvelopeRef": stack.sovereign_envelope_ref,
+            "sentinelPolicyRef": stack.sentinel_policy_ref,
+            "kipResyncMode": stack.kip_resync_mode,
+            "kipResyncPolicyRef": stack.kip_resync_policy_ref,
+            "ullAnchorPolicyRef": stack.ull_anchor_policy_ref,
+            "payPackVersion": stack.paypack_version,
+            "lickVariants": list(stack.lick_variants),
+            "uvModes": list(stack.uv_modes),
+            "authenticationTiers": list(stack.authentication_tiers),
+            "processAckRef": (
+                envelope.process_ack.signature_ref if envelope.process_ack else ""
+            ),
+            "transactionRef": hash_ref(transaction_id),
+            "paymentRef": hash_ref(payment.payment_id or record.payment_id),
+        }
+        record.sovereign_stack_refs = refs
+        record.evidence_pointers["sovereignStack"] = self.evidence_store.put(
+            envelope.envelope_id, record.payment_id, "sovereign-stack", refs
+        )
 
     def _require_op_anchored(self, result: EscrowOperationResult, stage: str) -> None:
         if not result.event_id or not result.tx_hash:
@@ -1065,6 +1359,15 @@ class EmergencyPayrollCoordinator:
                 for record in records
                 if record.evidence_pointers.get("payPackManifest")
             ],
+            "sovereignStack": {
+                "required": self.policy.sovereign_stack_required(),
+                "kipResyncMode": envelope.sovereign_stack.kip_resync_mode,
+                "payPackVersion": envelope.sovereign_stack.paypack_version,
+                "kipResyncHandoffApproved": self.policy.kip_resync_handoff_approved(),
+                "processAckAuthorityRefs": list(
+                    envelope.approval_authorities.process_ack_authority_refs
+                ),
+            },
         }
         if self.policy.amounts_allowed_in_summary():
             totals: dict[str, str] = {}
@@ -1113,6 +1416,8 @@ class StaticEmergencyPayrollPolicy:
         approved_non_payroll_ids: Iterable[str] = (),
         salary_purpose_code: str = "SALARY",
         policy_version_value: str = "emergency-payroll-v7.7.7",
+        require_sovereign_stack: bool = True,
+        approve_kip_resync_handoff: bool = True,
     ):
         self._approved_contract_ids = set(approved_contract_ids)
         self._reveal_amounts = reveal_amounts
@@ -1120,6 +1425,8 @@ class StaticEmergencyPayrollPolicy:
         self._approved_non_payroll = set(approved_non_payroll_ids)
         self._salary_purpose_code = salary_purpose_code
         self._policy_version = policy_version_value
+        self._require_sovereign_stack = require_sovereign_stack
+        self._approve_kip_resync_handoff = approve_kip_resync_handoff
 
     def allowed_rails(self) -> set[str]:
         return set(APPROVED_RAILS)
@@ -1147,6 +1454,12 @@ class StaticEmergencyPayrollPolicy:
 
     def funding_account_reachable(self, payroll_funding_account_ref: str) -> bool:
         return bool(payroll_funding_account_ref.strip())
+
+    def sovereign_stack_required(self) -> bool:
+        return self._require_sovereign_stack
+
+    def kip_resync_handoff_approved(self) -> bool:
+        return self._approve_kip_resync_handoff
 
 
 def derive_idempotency_key(
@@ -1192,6 +1505,10 @@ def sha256_hex(value: str | bytes) -> str:
 
 def hash_ref(value: str) -> str:
     return f"sha256:{sha256_hex(value)}"
+
+
+def normalize_authority(value: str) -> str:
+    return " ".join(value.casefold().replace("-", " ").split())
 
 
 def mask_reference(value: str) -> str:
@@ -1261,7 +1578,12 @@ def envelope_to_dict(envelope: EmergencyExecutionEnvelope) -> Mapping[str, objec
         "humanGates": {
             "INIT_APPROVAL": gate_to_dict(envelope.init_approval),
             "FINAL_RELEASE": gate_to_dict(envelope.final_release),
+            "PROCESS_ACK": gate_to_dict(envelope.process_ack),
         },
+        "approvalAuthorities": approval_authorities_to_dict(
+            envelope.approval_authorities
+        ),
+        "sovereignStack": sovereign_stack_to_dict(envelope.sovereign_stack),
         "integrity": {
             "inputHash": envelope.integrity.input_hash,
             "codeVersion": envelope.integrity.code_version,
@@ -1285,6 +1607,33 @@ def gate_to_dict(gate: Optional[HumanGate]) -> Mapping[str, str] | None:
         "approvalTimeUtc": gate.approval_time_utc,
         "method": gate.method,
         "signatureRef": gate.signature_ref,
+        "role": gate.role,
+    }
+
+
+def approval_authorities_to_dict(
+    authorities: ApprovalAuthorityRefs,
+) -> Mapping[str, object]:
+    return {
+        "dualApprovalAuthorityRefs": list(authorities.dual_approval_authority_refs),
+        "processAckAuthorityRefs": list(authorities.process_ack_authority_refs),
+    }
+
+
+def sovereign_stack_to_dict(stack: SovereignStackRequirements) -> Mapping[str, object]:
+    return {
+        "carryFullSovereignStack": stack.carry_full_sovereign_stack,
+        "lickVariants": list(stack.lick_variants),
+        "uvModes": list(stack.uv_modes),
+        "authenticationTiers": list(stack.authentication_tiers),
+        "kipResyncMode": stack.kip_resync_mode,
+        "payPackVersion": stack.paypack_version,
+        "ullAnchorRequired": stack.ull_anchor_required,
+        "evidenceChainRequired": stack.evidence_chain_required,
+        "sovereignEnvelopeRef": stack.sovereign_envelope_ref,
+        "sentinelPolicyRef": stack.sentinel_policy_ref,
+        "kipResyncPolicyRef": stack.kip_resync_policy_ref,
+        "ullAnchorPolicyRef": stack.ull_anchor_policy_ref,
     }
 
 
@@ -1300,6 +1649,7 @@ def payment_record_dict(record: PaymentRecord) -> Mapping[str, object]:
         "attempts": record.attempts,
         "evidencePointers": record.evidence_pointers,
         "escrowContractRefs": record.escrow_contract_refs,
+        "sovereignStackRefs": record.sovereign_stack_refs,
         "failureCode": record.failure_code,
         "failureStage": record.failure_stage,
         "failureRetriable": record.failure_retriable,
@@ -1373,6 +1723,10 @@ def json_safe(value: object) -> object:
         return payment_to_dict(value)
     if isinstance(value, EmergencyExecutionEnvelope):
         return envelope_to_dict(value)
+    if isinstance(value, ApprovalAuthorityRefs):
+        return approval_authorities_to_dict(value)
+    if isinstance(value, SovereignStackRequirements):
+        return sovereign_stack_to_dict(value)
     return str(value)
 
 
@@ -1391,18 +1745,33 @@ def new_envelope_template(
         "whitelistedNonPayrollPayments": [],
         "humanGates": {
             "INIT_APPROVAL": {
-                "approverUserId": "",
+                "approverUserId": "Zaheer Sheikh CFO",
                 "approvalTimeUtc": "",
                 "method": "MFA",
                 "signatureRef": "",
+                "role": "CFO",
             },
             "FINAL_RELEASE": {
-                "approverUserId": "",
+                "approverUserId": "Beyan Maiden CEO",
                 "approvalTimeUtc": "",
                 "method": "MFA",
                 "signatureRef": "",
+                "role": "CEO",
+            },
+            "PROCESS_ACK": {
+                "approverUserId": "Guy Vandal Ops",
+                "approvalTimeUtc": "",
+                "method": "MFA",
+                "signatureRef": "",
+                "role": "OPS",
             },
         },
+        "approvalAuthorities": approval_authorities_to_dict(
+            ApprovalAuthorityRefs.full_default()
+        ),
+        "sovereignStack": sovereign_stack_to_dict(
+            SovereignStackRequirements.full_default()
+        ),
         "integrity": {
             "inputHash": "",
             "codeVersion": code_version,
