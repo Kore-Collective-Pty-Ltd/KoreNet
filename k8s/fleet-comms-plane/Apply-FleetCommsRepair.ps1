@@ -1,14 +1,32 @@
-# Patches bond Service Bus secret, static tabs, workload identity SAs, and optional bond env (idempotent).
-#
-# WHEN TO USE WHAT:
-#   Helm (source of truth): Infrastructure/helm/korenet-umbrella charts korenet-api, korenet-msteams, koreorchestrator
-#     declare bond env vars. After `helm upgrade`, use -SkipBondEnvPatch or rely on idempotent skip.
-#   This script: emergency / pre-Helm clusters (secret key, static tabs, WI SAs, bond env only if missing).
-#
-# Idempotent bond env: skips deployments that already have required vars; never blind-append.
-# Use -RemoveDuplicateBondEnv to collapse duplicate bond env entries created by earlier script runs.
-#
-# Requires: az login, kubectl context akskoreneet
+<#
+.SYNOPSIS
+  Repairs fleet communications plane: bond Service Bus secret, static tabs, workload identity, bond env.
+
+.DESCRIPTION
+  Helm charts (korenet-api, korenet-msteams, koreorchestrator) are the source of truth for bond env vars.
+  This script patches the bond secret key, applies fleet-comms-plane manifests, and optionally adds bond
+  env only when missing (never blind-append). Safe to re-run.
+
+  Requires: az login, kubectl context akskoreneet
+
+.PARAMETER SkipBondEnvPatch
+  Skip bond env patching. Use after helm upgrade when charts already define bond env.
+
+.PARAMETER RemoveDuplicateBondEnv
+  Remove duplicate bond env entries left by an older version of this script.
+
+.EXAMPLE
+  # After Helm already defines bond env
+  .\Apply-FleetCommsRepair.ps1 -SkipBondEnvPatch
+
+.EXAMPLE
+  # Pre-Helm or missing bond env (safe to re-run)
+  .\Apply-FleetCommsRepair.ps1
+
+.EXAMPLE
+  # Clean up duplicates from an old script version
+  .\Apply-FleetCommsRepair.ps1 -RemoveDuplicateBondEnv
+#>
 param(
     [string]$ResourceGroup = "korenetprod",
     [string]$BondNamespace = "korenet-bond-servicebus",
