@@ -62,7 +62,7 @@ public sealed class PnrEmergencyPayrollCrmClient : IPnrEmergencyPayrollCrmClient
             sourceSsiRef = release.SourceSsiRef,
             executionRails = "ZA=PASA_199;International=SWIFT MX pacs.008",
             approvers = _configuration.GetSection("PnrEmergencyPayroll:Authorisers").Get<string[]>()
-                ?? new[] { "Zaheer Sheikh CFO", "Beyan Maiden CEO" },
+                ?? new[] { "Zaheer Sheikh CFO", "Bryan Maiden CEO" },
             processAck = _configuration["PnrEmergencyPayroll:ProcessAckAuthority"] ?? "Guy Vandal Ops",
             ceoNotified = _configuration["PnrEmergencyPayroll:CeoNotified"],
             status = release.Phase.ToString()
