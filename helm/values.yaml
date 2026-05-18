@@ -1868,7 +1868,7 @@ korenetCloudIngress:
     - subdomain: email
       serviceName: email-service
       port: 8080
-    # NOTE: redis (6379), kafka (9092), rabbitmq (5672), postgres (5432) are
+    # NOTE: redis 6380 (SSL), postgres 5432 (Azure), service bus 443/5671 — no in-cluster redis/rabbitmq/postgres pods
     # binary-protocol services and must NOT be exposed via HTTP ingress.
     - subdomain: gitops
       serviceName: gitops-service
