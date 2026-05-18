@@ -9,17 +9,18 @@ GRAPH_SP = "00000003-0000-0000-c000-000000000000"
 
 # Target permissions from fleet readiness audit
 TARGET_APP_ROLES = {
-    "ChannelMessage.Send",
     "Channel.ReadBasic.All",
     "Team.ReadBasic.All",
     "TeamMember.Read.All",
     "User.Read.All",
     "Group.Read.All",
     "GroupMember.Read.All",
+    "Mail.Send",
     "TeamsAppInstallation.ReadWriteForTeam.All",
     "TeamsAppInstallation.ReadWriteSelfForTeam.All",
 }
 
+# ChannelMessage.Send is delegated-only (no application app role in Graph).
 TARGET_DELEGATED = {
     "Chat.ReadWrite",
     "ChannelMessage.Send",
@@ -29,7 +30,6 @@ TARGET_DELEGATED = {
 
 # Over-privileged vs minimal fleet comms posture (remove if present)
 REMOVE_APP_ROLES = {
-    "Mail.Send",
     "Files.ReadWrite.All",
     "Calendars.ReadWrite",
 }
