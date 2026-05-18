@@ -13,6 +13,8 @@ namespace Common.Fabric.Configuration
         public const int PostgresPort = 5432;
 
         public const string ServiceBusNamespace = "korenet-servicebus.servicebus.windows.net";
+        public const int ServiceBusHttpsPort = 443;
+        public const int ServiceBusAmqpTlsPort = 5671;
 
         public const string RedisConnectionPlaceholder = "${REDIS_CONNECTION_STRING}";
         public const string PostgresConnectionPlaceholder = "${ConnectionStrings__FabricDb}";

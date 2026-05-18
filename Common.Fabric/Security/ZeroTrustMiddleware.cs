@@ -138,6 +138,22 @@ namespace Common.Fabric.Security
             return false;
         }
 
+        private static bool IsTeamsEmbedStaticPath(HttpContext context)
+        {
+            if (!HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method))
+                return false;
+
+            var path = context.Request.Path.Value ?? string.Empty;
+            if (path.Equals("/agent-config.html", StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            if (!path.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            return path.EndsWith("-dashboard.html", StringComparison.OrdinalIgnoreCase)
+                || path.Equals("/eventbus-dashboard.html", StringComparison.OrdinalIgnoreCase);
+        }
+
         private static bool IsFleetGovernancePath(HttpContext context)
         {
             var path = context.Request.Path;
@@ -159,7 +175,8 @@ namespace Common.Fabric.Security
 
         private async Task<bool> ValidateRequestAsync(HttpContext context, string requestId)
         {
-            if (IsFleetGovernancePath(context) ||
+            if (IsTeamsEmbedStaticPath(context) ||
+                IsFleetGovernancePath(context) ||
                 context.Request.Path.StartsWithSegments("/health") ||
                 context.Request.Path.StartsWithSegments("/metrics") ||
                 context.Request.Path.StartsWithSegments("/api/LickDissolution") ||
@@ -308,7 +325,8 @@ namespace Common.Fabric.Security
 
         private async Task<bool> ValidateContinuousAuthenticationAsync(HttpContext context, string requestId)
         {
-            if (IsFleetGovernancePath(context) ||
+            if (IsTeamsEmbedStaticPath(context) ||
+                IsFleetGovernancePath(context) ||
                 context.Request.Path.StartsWithSegments("/health") ||
                 context.Request.Path.StartsWithSegments("/metrics") ||
                 context.Request.Path.StartsWithSegments("/api/LickDissolution") ||

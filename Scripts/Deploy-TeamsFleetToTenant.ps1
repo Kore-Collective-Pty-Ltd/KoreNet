@@ -4,7 +4,7 @@
   Build and publish KoreNet Teams fleet app packages to the tenant catalog (organization LOB apps).
 
 .DESCRIPTION
-  1. Builds production agent ZIPs (Build-AgentManifests.ps1 ? manifest 1.19)
+  1. Builds production agent ZIPs (Build-AgentManifests.ps1 - manifest 1.19)
   2. Builds main KoreNet Teams Integration bot ZIP (Build-TeamsAppPackages.ps1)
   3. Publishes each ZIP via Microsoft Graph (delegated admin token required)
 
@@ -21,8 +21,9 @@
   Publish via New-TeamsApp (MicrosoftTeams module) instead of Graph REST.
 
 .NOTES
-  Requires: az login as Global Admin / Teams Administrator with AppCatalog.ReadWrite.All (delegated).
-  Graph app-only (client credentials) returns 403 for catalog publish  use signed-in user.
+  Requires: Global Admin / Teams Administrator. Auth via Connect-MgGraph (AppCatalog.ReadWrite.All).
+  Do NOT use: az login --scope AppCatalog.ReadWrite.All (Azure CLI returns AADSTS65002).
+  Graph app-only (client credentials) returns 403 for catalog publish - use delegated sign-in.
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(
@@ -39,27 +40,25 @@ $productionZips = Join-Path $moduleDir 'TeamsAgentManifests\production_zips'
 $teamsAppPackages = Join-Path $moduleDir 'TeamsAppPackages'
 $mainZip = Join-Path $teamsAppPackages 'KoreNetTeamsIntegration.zip'
 
-function Ensure-AppCatalogGraphToken {
-    $scope = 'https://graph.microsoft.com/AppCatalog.ReadWrite.All'
-    $token = az account get-access-token --resource https://graph.microsoft.com --scope $scope --query accessToken -o tsv 2>&1
-    if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($token)) {
-        return $token.Trim()
+function Ensure-MgGraphAppCatalogSession {
+    $requiredScope = 'AppCatalog.ReadWrite.All'
+    if (-not (Get-Module -ListAvailable Microsoft.Graph.Authentication)) {
+        Write-Host 'Installing Microsoft.Graph.Authentication (one-time)...' -ForegroundColor Gray
+        Install-Module Microsoft.Graph.Authentication -Scope CurrentUser -Force -AllowClobber
     }
+    Import-Module Microsoft.Graph.Authentication -ErrorAction Stop
 
-    Write-Host "`nGraph token missing AppCatalog.ReadWrite.All  one-time admin consent required." -ForegroundColor Yellow
-    Write-Host "Complete sign-in in the browser (or device code) when prompted.`n" -ForegroundColor Gray
-    az login --scope $scope --tenant (az account show --query tenantId -o tsv) 2>&1 | Out-Host
-    if ($LASTEXITCODE -ne 0) { throw 'az login failed  cannot publish to Teams catalog without AppCatalog.ReadWrite.All' }
+    $ctx = Get-MgContext -ErrorAction SilentlyContinue
+    $hasScope = $ctx -and (
+        ($ctx.Scopes -contains $requiredScope) -or
+        ($ctx.Scopes -contains "https://graph.microsoft.com/$requiredScope")
+    )
+    if ($hasScope) { return }
 
-    $token = az account get-access-token --resource https://graph.microsoft.com --scope $scope --query accessToken -o tsv 2>&1
-    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($token)) {
-        throw "Still missing AppCatalog.ReadWrite.All after login. Run: az login --scope $scope"
-    }
-    return $token.Trim()
-}
-
-function Get-GraphAccessToken {
-    return Ensure-AppCatalogGraphToken
+    Write-Host "`nTeams catalog requires AppCatalog.ReadWrite.All (delegated)." -ForegroundColor Yellow
+    Write-Host "Using Microsoft Graph PowerShell (not az login --scope AppCatalog..., which returns AADSTS65002)." -ForegroundColor Yellow
+    Write-Host "Open https://login.microsoft.com/device and enter the code when shown.`n" -ForegroundColor Gray
+    Connect-MgGraph -Scopes $requiredScope -UseDeviceAuthentication -NoWelcome -ErrorAction Stop
 }
 
 function Publish-TeamsAppPackage {
@@ -89,7 +88,7 @@ function Publish-TeamsAppPackage {
             }
             if (-not (Get-Module MicrosoftTeams)) { Import-Module MicrosoftTeams -ErrorAction Stop }
             if (-not (Get-PSSession | Where-Object { $_.ConfigurationName -eq 'Microsoft.Exchange' -or $_.Name -match 'Teams' })) {
-                $null = Ensure-AppCatalogGraphToken
+                $null = Ensure-MgGraphAppCatalogSession
                 Connect-MicrosoftTeams -ErrorAction Stop | Out-Null
             }
             $app = New-TeamsApp -DistributionMethod organization -Path $ZipPath -ErrorAction Stop
@@ -102,19 +101,12 @@ function Publish-TeamsAppPackage {
             }
         }
 
-        $token = Get-GraphAccessToken
-        $uri = 'https://graph.microsoft.com/v1.0/appCatalogs/teamsApps'
-        $bytes = [System.IO.File]::ReadAllBytes($ZipPath)
-        $response = Invoke-WebRequest -Method POST -Uri $uri `
-            -Headers @{
-                Authorization  = "Bearer $token"
-                'Content-Type'   = 'application/zip'
-            } `
-            -Body $bytes `
-            -UseBasicParsing
-
-        $app = $response.Content | ConvertFrom-Json
-        Write-Host "  [OK] $DisplayLabel  id=$($app.id) externalId=$($app.externalId)" -ForegroundColor Green
+        Ensure-MgGraphAppCatalogSession
+        $app = Invoke-MgGraphRequest -Method POST `
+            -Uri 'https://graph.microsoft.com/v1.0/appCatalogs/teamsApps' `
+            -InputFilePath $ZipPath `
+            -ContentType 'application/zip'
+        Write-Host "  [OK] $DisplayLabel - id=$($app.id) externalId=$($app.externalId)" -ForegroundColor Green
         return [pscustomobject]@{
             success    = $true
             status     = 'Published'
@@ -130,7 +122,7 @@ function Publish-TeamsAppPackage {
                 $detail = $err.error.message
             } catch { $detail = $_.ErrorDetails.Message }
         }
-        Write-Host "  [FAIL] $DisplayLabel  $detail" -ForegroundColor Red
+        Write-Host "  [FAIL] $DisplayLabel - $detail" -ForegroundColor Red
         return [pscustomobject]@{ success = $false; status = 'Failed'; name = $DisplayLabel; error = $detail }
     }
 }
@@ -158,13 +150,13 @@ if (-not $SkipBuild) {
 }
 
 Write-Host "`n[3/3] Publishing to tenant app catalog..." -ForegroundColor Yellow
-if (-not $DryRun) { $null = Ensure-AppCatalogGraphToken }
+if (-not $DryRun) { Ensure-MgGraphAppCatalogSession }
 $results = [System.Collections.Generic.List[object]]::new()
 
 if (Test-Path $mainZip) {
     $results.Add((Publish-TeamsAppPackage -ZipPath $mainZip -DisplayLabel 'KoreNet Teams Integration (main)'))
 } else {
-    Write-Host "  [WARN] Main package missing: $mainZip  run build without -SkipBuild" -ForegroundColor Yellow
+    Write-Host "  [WARN] Main package missing: $mainZip - run build without -SkipBuild" -ForegroundColor Yellow
 }
 
 $agentZips = @()
@@ -188,9 +180,10 @@ Write-Host "`n=== SUMMARY ===" -ForegroundColor White
 Write-Host "Published: $ok  Failed: $fail  Total: $($results.Count)"
 if ($fail -gt 0) {
     Write-Host "`nNext steps for failures:" -ForegroundColor Yellow
-    Write-Host "  - Confirm signed-in user has Teams Administrator + AppCatalog.ReadWrite.All (delegated)"
-    Write-Host "  - Fix manifest validation errors, rebuild, re-run without -SkipBuild"
-    Write-Host "  - Or upload single ZIP manually: Teams admin ? Manage apps ? Upload"
+    Write-Host "  - Sign in: Connect-MgGraph -Scopes AppCatalog.ReadWrite.All -UseDeviceAuthentication"
+    Write-Host "  - Do not use az login --scope AppCatalog... (Azure CLI AADSTS65002)"
+    Write-Host "  - Fix manifest errors, rebuild, re-run without -SkipBuild"
+    Write-Host "  - Or upload manually: Teams admin > Manage apps > Upload"
     exit 1
 }
 

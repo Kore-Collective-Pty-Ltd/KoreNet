@@ -370,11 +370,13 @@ spec:
     - protocol: TCP
       port: 443
     - protocol: TCP
-      port: 5432
+      port: 5432  # Azure Database for PostgreSQL (managed)
     - protocol: TCP
-      port: 6379
+      port: 6380  # Azure Cache for Redis (managed)
     - protocol: TCP
-      port: 5672
+      port: 443   # Azure Service Bus (HTTPS)
+    - protocol: TCP
+      port: 5671  # Azure Service Bus (AMQP over TLS)
 ---
 apiVersion: v1
 kind: Secret

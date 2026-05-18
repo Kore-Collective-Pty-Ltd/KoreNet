@@ -26,7 +26,8 @@ var sbConn = builder.Configuration["ServiceBus:ConnectionString"]
 builder.Services.AddKoreNetEventing(sbConn);
 builder.Services.AddTeamsNotifier(o => builder.Configuration.GetSection("TeamsNotifier").Bind(o));
 
-var redisConn = builder.Configuration["Redis:ConnectionString"] ?? "localhost:6379";
+var redisConn = builder.Configuration["Redis:ConnectionString"]
+    ?? "korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False";
 builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
     ConnectionMultiplexer.Connect(redisConn));
 builder.Services.AddSingleton<ReservationService>();
