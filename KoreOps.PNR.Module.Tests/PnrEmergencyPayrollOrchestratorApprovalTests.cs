@@ -23,20 +23,20 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
 
         Assert.False(first.Halted);
         Assert.Equal(EmergencyPayrollPhase.AwaitingApproval, first.Phase);
-        Assert.Contains("Beyan Maiden CEO", first.NextAction);
+        Assert.Contains("Bryan Maiden CEO", first.NextAction);
         Assert.Equal(PnrTopicRegistry.ApprovalRequested, eventBus.Events.Last().EventType);
         Assert.DoesNotContain(eventBus.Events, e => e.EventType == PnrTopicRegistry.ApprovalApproved);
 
         var second = await orchestrator.RecordApprovalAsync(init.TicketId!, new EmergencyPayrollApproveRequest
         {
-            ApprovedBy = "Beyan Maiden CEO",
+            ApprovedBy = "Bryan Maiden CEO",
             ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE"
         }, CancellationToken.None);
 
         Assert.False(second.Halted);
         Assert.Equal(EmergencyPayrollPhase.Approved, second.Phase);
         Assert.Equal(PnrTopicRegistry.ApprovalApproved, eventBus.Events.Last().EventType);
-        Assert.Equal(new[] { "Zaheer Sheikh CFO", "Beyan Maiden CEO" },
+        Assert.Equal(new[] { "Zaheer Sheikh CFO", "Bryan Maiden CEO" },
             second.Release!.ApprovalAuthorityRefs.Select(a => a.AuthorityRef).ToArray());
     }
 
@@ -104,7 +104,7 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
         }, CancellationToken.None);
         var approved = await orchestrator.RecordApprovalAsync(init.TicketId!, new EmergencyPayrollApproveRequest
         {
-            ApprovedBy = "Beyan Maiden CEO",
+            ApprovedBy = "Bryan Maiden CEO",
             ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE"
         }, CancellationToken.None);
         var sent = await orchestrator.SendMt199Async(approved.TicketId!, CancellationToken.None);
