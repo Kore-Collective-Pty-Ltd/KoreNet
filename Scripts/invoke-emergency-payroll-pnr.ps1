@@ -13,7 +13,7 @@
 .PARAMETER TicketId
   EPR ticket id from initiate response.
 .PARAMETER ApprovedBy
-  Zaheer Sheikh CFO or Beyan Maiden CEO. Run approval twice, once per authority.
+  Zaheer Sheikh CFO or Bryan Maiden CEO. Run approval twice, once per authority.
 .PARAMETER AckReference
   Bank MT199 ACK reference.
 .PARAMETER ProcessAckBy
@@ -85,7 +85,7 @@ Post to Ops Teams Channel (REQUIRED before initiate):
 Batch: EMERGENCY PAYROLL | Value date: $(Get-Date -Format 'yyyy-MM-dd') T+0
 Source: Standard Bank Operational Account (SSI: KORE-STD-SETTLEMENT-ZAR-001)
 Rails: ZA=PASA_199 | INTL=SWIFT MX pacs.008
-Authorisers: Zaheer Sheikh CFO AND Beyan Maiden CEO
+Authorisers: Zaheer Sheikh CFO AND Bryan Maiden CEO
 Process ACK: Guy Vandal Ops
 STATUS: Ticket pending � awaiting roster + CRM
 
@@ -179,12 +179,12 @@ Cross-post to Liquidity channel if international payments present.
             & $PSCommandPath -Action teams
             exit 1
         }
-        if (-not $ApprovedBy) { throw "-ApprovedBy must include both 'Zaheer Sheikh CFO' and 'Beyan Maiden CEO' separated by comma" }
+        if (-not $ApprovedBy) { throw "-ApprovedBy must include both 'Zaheer Sheikh CFO' and 'Bryan Maiden CEO' separated by comma" }
         if (-not $AckReference) { throw "-AckReference with a real bank ACK reference is required for proceed" }
         if ($ProcessAckBy -ne "Guy Vandal Ops") { throw "FAIL-CLOSED: -ProcessAckBy must be 'Guy Vandal Ops'" }
         $approvalRefs = $ApprovedBy -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }
-        if ($approvalRefs -notcontains "Zaheer Sheikh CFO" -or $approvalRefs -notcontains "Beyan Maiden CEO") {
-            throw "-ApprovedBy must include both 'Zaheer Sheikh CFO' and 'Beyan Maiden CEO' separated by comma"
+        if ($approvalRefs -notcontains "Zaheer Sheikh CFO" -or $approvalRefs -notcontains "Bryan Maiden CEO") {
+            throw "-ApprovedBy must include both 'Zaheer Sheikh CFO' and 'Bryan Maiden CEO' separated by comma"
         }
         Write-Host "=== PROCEED: Emergency Payroll PNR ===" -ForegroundColor Cyan
         $init = Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/initiate" -Body @{
