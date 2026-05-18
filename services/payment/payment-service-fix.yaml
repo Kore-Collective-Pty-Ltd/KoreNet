@@ -89,12 +89,10 @@ spec:
             - name: AUTH_SERVICE_URL
               value: "http://auth-service:8081"
             - name: SERVICEBUS_CONNECTION_STRING
-              value: "${SERVICEBUS_CONNECTION_STRING}"
-            - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: koreconfigsa
-                  key: rabbitmq-password
+                  key: ConnectionStrings__ServiceBus
           resources:
             limits:
               cpu: 2000m
