@@ -27,7 +27,7 @@ param lockDuration string = 'PT5M'
 param maxDeliveryCount int = 10
 
 // ── Service Bus Role Definition IDs ──────────────────────────
-var sbDataOwnerRoleId = '090c5cfd-751d-490a-894a-3ce6f1109419' // Azure Service Bus Data Owner
+var sbDataSenderRoleId = '69a216f6-b8a1-4f2d-8e37-df2d28e59b50' // Azure Service Bus Data Sender (publish-only)
 
 // ── Existing namespace reference ─────────────────────────────
 resource sbNamespace 'Microsoft.ServiceBus/namespaces@2022-10-01-preview' existing = {
@@ -110,15 +110,15 @@ resource logicAppErrorSubscription 'Microsoft.ServiceBus/namespaces/topics/subsc
   }
 }
 
-// ── RBAC: Managed Identity → Azure Service Bus Data Owner ────
+// ── RBAC: Managed Identity → Azure Service Bus Data Sender (least privilege) ────
 resource sbRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(sbNamespace.id, controlPlaneManagedIdentityPrincipalId, sbDataOwnerRoleId)
+  name: guid(sbNamespace.id, controlPlaneManagedIdentityPrincipalId, sbDataSenderRoleId)
   scope: sbNamespace
   properties: {
-    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', sbDataOwnerRoleId)
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', sbDataSenderRoleId)
     principalId: controlPlaneManagedIdentityPrincipalId
     principalType: 'ServicePrincipal'
-    description: 'KoreNet control plane managed identity — Service Bus Data Owner'
+    description: 'KoreNet control plane managed identity — Service Bus Data Sender (publish-only)'
   }
 }
 

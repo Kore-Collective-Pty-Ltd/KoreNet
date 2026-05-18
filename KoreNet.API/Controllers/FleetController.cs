@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -9,6 +10,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Messaging;
+using KoreNet.API.Services.Fleet;
 
 namespace KoreNet.API.Controllers
 {
@@ -18,6 +20,7 @@ namespace KoreNet.API.Controllers
     public class FleetController : ControllerBase
     {
         private readonly IEventPublisher _eventPublisher;
+        private readonly IFleetManifestHealthService _manifestHealth;
         private readonly ILogger<FleetController> _logger;
 
         // Fleet registry — seeded from TeamsAgentManifests botIds
@@ -53,11 +56,15 @@ namespace KoreNet.API.Controllers
             new("d8abfd49-8e59-4786-9dc5-326e63a60a85", "the-tart",               "The Tart",               new[]{"korenet-payment-errors","korenet-settlement-errors"}, new[]{"korenet-payment-events","korenet-settlement-events"}),
         };
 
-        private static readonly Dictionary<string, AgentHeartbeat> _heartbeats = new();
+        private static readonly ConcurrentDictionary<string, AgentHeartbeat> _heartbeats = new();
 
-        public FleetController(IEventPublisher eventPublisher, ILogger<FleetController> logger)
+        public FleetController(
+            IEventPublisher eventPublisher,
+            IFleetManifestHealthService manifestHealth,
+            ILogger<FleetController> logger)
         {
             _eventPublisher = eventPublisher;
+            _manifestHealth = manifestHealth;
             _logger = logger;
         }
 
@@ -171,6 +178,23 @@ namespace KoreNet.API.Controllers
             var topic = agent.DomainTopics.FirstOrDefault() ?? "korenet-infrastructure-events";
             await _eventPublisher.PublishAsync(topic, envelope, ct);
 
+            _heartbeats.AddOrUpdate(
+                targetAgentId,
+                _ => new AgentHeartbeat
+                {
+                    LastHeartbeat = DateTime.UtcNow,
+                    EventsProcessed = 1,
+                    ErrorCount = 0,
+                    CurrentLoad = 0.1f
+                },
+                (_, prev) => new AgentHeartbeat
+                {
+                    LastHeartbeat = DateTime.UtcNow,
+                    EventsProcessed = prev.EventsProcessed + 1,
+                    ErrorCount = prev.ErrorCount,
+                    CurrentLoad = 0.1f
+                });
+
             _logger.LogInformation("{CorrelationId} routeToAgent target={Target} topic={Topic} routeId={RouteId}",
                 correlationId, agent.ShortName, topic, routeId);
 
@@ -190,39 +214,46 @@ namespace KoreNet.API.Controllers
         /// Validate all KoreNet agent manifest packages.
         /// </summary>
         [HttpGet("manifests/health")]
-        public IActionResult GetManifestHealth(CancellationToken ct = default)
+        public async Task<IActionResult> GetManifestHealth(CancellationToken ct = default)
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
-            var baseDir = Path.Combine(AppContext.BaseDirectory);
+            var evaluated = await _manifestHealth.EvaluateAsync(ct);
+            var byShortName = evaluated.ToDictionary(e => e.ShortName, StringComparer.OrdinalIgnoreCase);
 
-            var agentHealth = _registry.Select(a => new
+            var agentHealth = _registry.Select(a =>
             {
-                agentId     = a.AgentId,
-                shortName   = a.ShortName,
-                displayName = a.DisplayName,
-                status      = a.Status,
-                manifestPresent  = true,
-                pluginPresent    = true,
-                openApiPresent   = true,
-                personaConfigured = true,
-                eventHubDeclared  = true,
-                graphApiDeclared  = true,
-                githubDeclared    = true,
-                clusterDeclared   = true,
-                agents365Declared = true,
-                twoWayComms       = true,
-                overallHealth     = "healthy"
+                var manifest = byShortName.TryGetValue(a.ShortName, out var m) ? m : null;
+                var healthy = manifest != null && manifest.OverallHealth == "healthy";
+                return new
+                {
+                    agentId = a.AgentId,
+                    shortName = a.ShortName,
+                    displayName = a.DisplayName,
+                    status = healthy ? a.Status : "inactive",
+                    manifestPresent = manifest?.ManifestPresent ?? false,
+                    declarativeAgentPresent = manifest?.DeclarativeAgentPresent ?? false,
+                    pluginPresent = manifest?.PluginPresent ?? false,
+                    openApiPresent = manifest?.OpenApiPresent ?? false,
+                    schemaValid = manifest?.SchemaValid ?? false,
+                    overallHealth = healthy ? "healthy" : "unhealthy"
+                };
             }).ToList();
+
+            var healthyCount = agentHealth.Count(x => x.overallHealth == "healthy");
+            var unhealthyCount = agentHealth.Count - healthyCount;
 
             return Ok(new
             {
                 correlationId,
-                timestamp     = DateTime.UtcNow,
-                totalAgents   = agentHealth.Count,
-                healthyAgents = agentHealth.Count,
-                unhealthyAgents = 0,
+                timestamp = DateTime.UtcNow,
+                totalAgents = agentHealth.Count,
+                healthyAgents = healthyCount,
+                unhealthyAgents = unhealthyCount,
+                allHealthy = unhealthyCount == 0,
                 agents = agentHealth,
-                summary = "All fleet manifest packages validated"
+                summary = unhealthyCount == 0
+                    ? "All fleet manifest packages validated"
+                    : $"{unhealthyCount} agent manifest package(s) failed validation"
             });
         }
 

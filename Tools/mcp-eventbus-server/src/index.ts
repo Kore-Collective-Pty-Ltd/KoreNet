@@ -56,6 +56,8 @@ if (!SB_NAMESPACE_FQDN) {
 }
 
 const VALID_TOPICS = new Set([
+  'quest-decision-log',
+  'quest-campaign-events',
   'korenet-payment-errors',
   'korenet-settlement-errors',
   'korenet-compliance-errors',
@@ -81,6 +83,8 @@ const server = new McpServer({
 
 const PublishInputSchema = z.object({
   topic: z.enum([
+    'quest-decision-log',
+    'quest-campaign-events',
     'korenet-payment-errors',
     'korenet-settlement-errors',
     'korenet-compliance-errors',
@@ -89,6 +93,7 @@ const PublishInputSchema = z.object({
   ]),
   payload: z.object({}).passthrough().describe('Arbitrary JSON payload object to include in the event'),
   correlationId: z.string().uuid().optional(),
+  causationId: z.string().uuid().optional(),
   severity: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).default('MEDIUM'),
 });
 
@@ -99,10 +104,12 @@ const PublishInputSchema = z.object({
   PublishInputSchema.shape,
   async (input: z.infer<typeof PublishInputSchema>) => {
     const correlationId = input.correlationId ?? uuidv4();
+    const causationId = input.causationId ?? correlationId;
     const sender = sbClient.createSender(input.topic);
 
     const message = {
       correlationId,
+      causationId,
       severity: input.severity,
       topic: input.topic,
       source: 'mcp-eventbus-server',
@@ -116,6 +123,8 @@ const PublishInputSchema = z.object({
         contentType: 'application/json',
         correlationId,
         applicationProperties: {
+          correlationId,
+          causationId,
           severity: input.severity,
           topic: input.topic,
           source: 'mcp-eventbus-server',
