@@ -74,7 +74,7 @@ namespace MSTeamsNotification.Module.Services
                 request.Headers.TryAddWithoutValidation("X-Heartbeat-Source", "msteams-notification");
                 request.Headers.TryAddWithoutValidation("X-Agent-Error-Count", "0");
 
-                var response = await client.SendAsync(request, ct);
+                using var response = await client.SendAsync(request, ct);
                 if (response.IsSuccessStatusCode)
                     reported++;
                 else
