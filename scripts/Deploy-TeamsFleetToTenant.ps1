@@ -14,6 +14,12 @@
 .PARAMETER DryRun
   List packages that would be published without calling Graph.
 
+.PARAMETER CopilotProduction
+  Publish Copilot-inclusive production_zips (v80.0.0). Default: bot-only TeamsAppPackages/*.zip.
+
+.PARAMETER UseTeamsModule
+  Publish via New-TeamsApp (MicrosoftTeams module) instead of Graph REST.
+
 .NOTES
   Requires: az login as Global Admin / Teams Administrator with AppCatalog.ReadWrite.All (delegated).
   Graph app-only (client credentials) returns 403 for catalog publish ù use signed-in user.
@@ -22,6 +28,7 @@
 param(
     [switch]$SkipBuild,
     [switch]$DryRun,
+    [switch]$CopilotProduction,
     [switch]$UseTeamsModule
 )
 
@@ -29,7 +36,8 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $moduleDir = Join-Path $root 'MSTeamsNotification.Module'
 $productionZips = Join-Path $moduleDir 'TeamsAgentManifests\production_zips'
-$mainZip = Join-Path $moduleDir 'TeamsAppPackages\KoreNetTeamsIntegration.zip'
+$teamsAppPackages = Join-Path $moduleDir 'TeamsAppPackages'
+$mainZip = Join-Path $teamsAppPackages 'KoreNetTeamsIntegration.zip'
 
 function Ensure-AppCatalogGraphToken {
     $scope = 'https://graph.microsoft.com/AppCatalog.ReadWrite.All'
@@ -130,17 +138,19 @@ function Publish-TeamsAppPackage {
 Write-Host "`n=== Deploy KoreNet Teams Fleet to Tenant ===" -ForegroundColor Cyan
 
 if (-not $SkipBuild) {
-    Write-Host "`n[1/3] Building production agent packages (manifest 1.19)..." -ForegroundColor Yellow
-    Push-Location $moduleDir
-    try {
-        & (Join-Path $moduleDir 'Build-AgentManifests.ps1')
-        if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "Build-AgentManifests.ps1 exited $LASTEXITCODE" }
-    } finally { Pop-Location }
+    if ($CopilotProduction) {
+        Write-Host "`n[1/3] Building production agent packages (manifest 1.19, Copilot)..." -ForegroundColor Yellow
+        Push-Location $moduleDir
+        try {
+            & (Join-Path $moduleDir 'Build-AgentManifests.ps1')
+            if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "Build-AgentManifests.ps1 exited $LASTEXITCODE" }
+        } finally { Pop-Location }
+    }
 
-    Write-Host "`n[2/3] Building main KoreNet Teams Integration bot package..." -ForegroundColor Yellow
+    Write-Host "`n[2/3] Building bot-only Teams app packages (manifest 1.16)..." -ForegroundColor Yellow
     Push-Location $moduleDir
     try {
-        & (Join-Path $moduleDir 'Build-TeamsAppPackages.ps1') -AgentName main
+        & (Join-Path $moduleDir 'Build-TeamsAppPackages.ps1')
         if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "Build-TeamsAppPackages.ps1 exited $LASTEXITCODE" }
     } finally { Pop-Location }
 } else {
@@ -158,8 +168,14 @@ if (Test-Path $mainZip) {
 }
 
 $agentZips = @()
-if (Test-Path $productionZips) {
-    $agentZips = Get-ChildItem $productionZips -Filter '*-copilot-manifest-v*.zip' | Sort-Object Name
+if ($CopilotProduction) {
+    if (Test-Path $productionZips) {
+        $agentZips = Get-ChildItem $productionZips -Filter '*-copilot-manifest-v*.zip' | Sort-Object Name
+    }
+} elseif (Test-Path $teamsAppPackages) {
+    $agentZips = Get-ChildItem $teamsAppPackages -Filter '*.zip' |
+        Where-Object { $_.Name -ne 'KoreNetTeamsIntegration.zip' } |
+        Sort-Object Name
 }
 foreach ($zip in $agentZips) {
     $results.Add((Publish-TeamsAppPackage -ZipPath $zip.FullName -DisplayLabel $zip.Name))
