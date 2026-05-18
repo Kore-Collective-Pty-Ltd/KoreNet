@@ -2756,6 +2756,22 @@ app.MapHealthChecks("/health", new HealthCheckOptions
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
 }).AllowAnonymous();
 
+// Zero-trust nginx auth_request gate.
+// ZeroTrustMiddleware validates this request exactly like any other (HMAC, Bearer, mTLS, CIDR).
+// nginx sends original request headers here via auth-url; 200 → allow, 4xx → block.
+// This endpoint MUST NOT be added to any bypass list in ZeroTrustMiddleware.
+app.MapGet("/api/v1/fleet/zero-trust/validate", (HttpContext ctx) =>
+    Results.Ok(new
+    {
+        validated = true,
+        correlationId = ctx.Request.Headers["X-Correlation-Id"].FirstOrDefault()
+                        ?? ctx.TraceIdentifier,
+        gateway = "korenet-nginx",
+        timestamp = DateTimeOffset.UtcNow
+    }))
+    .WithName("ZeroTrustValidate")
+    .ExcludeFromDescription();
+
 app.Run();
 
 static bool IsInternalClusterRequest(HttpContext context)
