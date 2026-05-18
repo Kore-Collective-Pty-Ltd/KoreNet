@@ -55,7 +55,7 @@ if (!SB_NAMESPACE_FQDN) {
   process.exit(1);
 }
 
-const VALID_TOPICS = new Set([
+const KORENET_EVENT_TOPICS = [
   'quest-decision-log',
   'quest-campaign-events',
   'korenet-payment-errors',
@@ -63,7 +63,10 @@ const VALID_TOPICS = new Set([
   'korenet-compliance-errors',
   'korenet-infrastructure-errors',
   'korenet-vault-errors',
-]);
+  'sentinel-events',
+] as const;
+
+const VALID_TOPICS = new Set<string>(KORENET_EVENT_TOPICS);
 
 // ---------------------------------------------------------------------------
 // Service Bus client (Workload Identity)
@@ -82,15 +85,7 @@ const server = new McpServer({
 });
 
 const PublishInputSchema = z.object({
-  topic: z.enum([
-    'quest-decision-log',
-    'quest-campaign-events',
-    'korenet-payment-errors',
-    'korenet-settlement-errors',
-    'korenet-compliance-errors',
-    'korenet-infrastructure-errors',
-    'korenet-vault-errors',
-  ]),
+  topic: z.enum(KORENET_EVENT_TOPICS),
   payload: z.object({}).passthrough().describe('Arbitrary JSON payload object to include in the event'),
   correlationId: z.string().uuid().optional(),
   causationId: z.string().uuid().optional(),
@@ -105,6 +100,11 @@ const PublishInputSchema = z.object({
   async (input: z.infer<typeof PublishInputSchema>) => {
     const correlationId = input.correlationId ?? uuidv4();
     const causationId = input.causationId ?? correlationId;
+    if (!VALID_TOPICS.has(input.topic)) {
+      throw new Error(
+        `eventbus.publish rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+      );
+    }
     const sender = sbClient.createSender(input.topic);
 
     const message = {

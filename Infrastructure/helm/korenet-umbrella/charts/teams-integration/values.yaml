@@ -1014,7 +1014,7 @@ botAgents:
   agents:
     - slug: general-benjii
       name: GeneralBenjii
-      appId: 4e87a6ca-db47-4fbe-ad55-f8633d2c1823
+      appId: dbaca42b-7731-49d7-a7f9-9a7f594e5443
     - slug: admiral-togo
       name: AdmiralTogo
       appId: ff90c742-8d2b-42bf-930a-c07b18136ffd
