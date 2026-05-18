@@ -187,7 +187,7 @@ def envelope_for(schedule, final_release=True, concurrency=25, whitelist=()):
         whitelisted_non_payroll_payments=tuple(whitelist),
         init_approval=gate("Zaheer Sheikh CFO", "CFO", "sig-ref-cfo"),
         final_release=(
-            gate("Beyan Maiden CEO", "CEO", "sig-ref-ceo") if final_release else None
+            gate("Bryan Maiden CEO", "CEO", "sig-ref-ceo") if final_release else None
         ),
         integrity=EnvelopeIntegrity(
             input_hash="",
