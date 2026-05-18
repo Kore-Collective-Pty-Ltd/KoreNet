@@ -69,11 +69,16 @@ builder.Services.AddAuthorization();
 
 builder.Services.AddHttpClient("WebhookClient");
 
-builder.Services.AddStackExchangeRedisCache(options =>
+var redisCs = Common.Fabric.Configuration.RedisManagedServicePolicy.ValidateOrNull(
+    builder.Configuration["Redis:ConnectionString"]
+    ?? builder.Configuration.GetConnectionString("Redis")
+    ?? Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING"));
+if (string.IsNullOrWhiteSpace(redisCs))
 {
-    options.Configuration = builder.Configuration["Redis:ConnectionString"] 
-        ?? "redis-service.korenet.svc.cluster.local:6379";
-});
+    throw new InvalidOperationException(
+        "Redis:ConnectionString must point to Azure Cache for Redis (korenet-redis.redis.cache.windows.net). In-cluster Redis is forbidden.");
+}
+builder.Services.AddStackExchangeRedisCache(options => { options.Configuration = redisCs; });
 
 builder.Services.AddScoped<IKoreIdService, KoreIdService>();
 builder.Services.AddScoped<IAuditTrail, Common.Fabric.Audit.AuditTrail>();

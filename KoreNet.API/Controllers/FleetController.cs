@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -22,19 +21,20 @@ namespace KoreNet.API.Controllers
         private readonly IEventPublisher _eventPublisher;
         private readonly IFleetRegistry _fleetRegistry;
         private readonly IFleetManifestHealthService _manifestHealth;
+        private readonly IFleetHeartbeatStore _heartbeatStore;
         private readonly ILogger<FleetController> _logger;
-
-        private static readonly ConcurrentDictionary<string, AgentHeartbeat> _heartbeats = new();
 
         public FleetController(
             IEventPublisher eventPublisher,
             IFleetRegistry fleetRegistry,
             IFleetManifestHealthService manifestHealth,
+            IFleetHeartbeatStore heartbeatStore,
             ILogger<FleetController> logger)
         {
             _eventPublisher = eventPublisher;
             _fleetRegistry = fleetRegistry;
             _manifestHealth = manifestHealth;
+            _heartbeatStore = heartbeatStore;
             _logger = logger;
         }
 
@@ -68,7 +68,7 @@ namespace KoreNet.API.Controllers
                 status    = a.Status,
                 errorTopics  = a.ErrorTopics,
                 domainTopics = a.DomainTopics,
-                lastHeartbeat = _heartbeats.TryGetValue(a.AgentId, out var hb) ? hb.LastHeartbeat : (DateTime?)null
+                lastHeartbeat = _heartbeatStore.TryGet(a.AgentId, out var hb) ? hb.LastHeartbeat : (DateTime?)null
             }).ToList();
 
             return Ok(new
@@ -91,7 +91,8 @@ namespace KoreNet.API.Controllers
             var agent = _fleetRegistry.Agents.FirstOrDefault(a => a.AgentId == agentId);
             if (agent is null) return NotFound(new { correlationId, error = $"Agent {agentId} not found in fleet registry" });
 
-            var hb = _heartbeats.TryGetValue(agentId, out var h) ? h : new AgentHeartbeat { LastHeartbeat = DateTime.UtcNow.AddSeconds(-30), EventsProcessed = 0, ErrorCount = 0, CurrentLoad = 0f };
+            var hasHb = _heartbeatStore.TryGet(agentId, out var hb);
+            var heartbeat = hasHb ? hb! : new AgentHeartbeatState { LastHeartbeat = DateTime.UtcNow.AddSeconds(-30) };
 
             return Ok(new
             {
@@ -100,10 +101,10 @@ namespace KoreNet.API.Controllers
                 shortName = agent.ShortName,
                 displayName = agent.DisplayName,
                 status    = agent.Status,
-                lastHeartbeat   = hb.LastHeartbeat,
-                eventsProcessed = hb.EventsProcessed,
-                errorCount      = hb.ErrorCount,
-                currentLoad     = hb.CurrentLoad,
+                lastHeartbeat   = heartbeat.LastHeartbeat,
+                eventsProcessed = heartbeat.EventsProcessed,
+                errorCount      = heartbeat.ErrorCount,
+                currentLoad     = heartbeat.CurrentLoad,
                 timestamp       = DateTime.UtcNow
             });
         }
@@ -148,22 +149,7 @@ namespace KoreNet.API.Controllers
             var topic = agent.DomainTopics.FirstOrDefault() ?? "korenet-infrastructure-events";
             await _eventPublisher.PublishAsync(topic, envelope, ct);
 
-            _heartbeats.AddOrUpdate(
-                targetAgentId,
-                _ => new AgentHeartbeat
-                {
-                    LastHeartbeat = DateTime.UtcNow,
-                    EventsProcessed = 1,
-                    ErrorCount = 0,
-                    CurrentLoad = 0.1f
-                },
-                (_, prev) => new AgentHeartbeat
-                {
-                    LastHeartbeat = DateTime.UtcNow,
-                    EventsProcessed = prev.EventsProcessed + 1,
-                    ErrorCount = prev.ErrorCount,
-                    CurrentLoad = 0.1f
-                });
+            _heartbeatStore.Record(targetAgentId, "fleet-route", errorCount: 0, load: 0.1f);
 
             _logger.LogInformation("{CorrelationId} routeToAgent target={Target} topic={Topic} routeId={RouteId}",
                 correlationId, agent.ShortName, topic, routeId);
@@ -246,12 +232,5 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        private class AgentHeartbeat
-        {
-            public DateTime LastHeartbeat { get; set; }
-            public int EventsProcessed { get; set; }
-            public int ErrorCount { get; set; }
-            public float CurrentLoad { get; set; }
-        }
     }
 }

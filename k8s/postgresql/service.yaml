@@ -1,39 +1,6 @@
-apiVersion: v1
-kind: Service
-metadata:
-  name: postgresql-service
-  namespace: korenet-database
-  labels:
-    app: postgresql
-    component: database
-spec:
-  type: ClusterIP
-  ports:
-  - name: postgresql
-    port: 5432
-    targetPort: postgresql
-    protocol: TCP
-  selector:
-    app: postgresql
-    component: database
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: postgresql-headless
-  namespace: korenet-database
-  labels:
-    app: postgresql
-    component: database
-    service-type: headless
-spec:
-  type: ClusterIP
-  clusterIP: None
-  ports:
-  - name: postgresql
-    port: 5432
-    targetPort: postgresql
-    protocol: TCP
-  selector:
-    app: postgresql
-    component: database
+# DO NOT APPLY — PostgreSQL runs only on Azure Database for PostgreSQL Flexible Server (managed).
+# Host: korenetprog.postgres.database.azure.com:5432 (SSL). Secret: koreconfigsa / KORENET-POSTGRES-URL or FabricDb-ConnectionString
+#
+# Remove any in-cluster postgres workloads:
+#   kubectl delete deployment,statefulset,svc,pvc -n korenet -l app=postgresql --ignore-not-found
+#   kubectl delete deployment,statefulset,svc,pvc -n korenet-database -l app=postgresql --ignore-not-found

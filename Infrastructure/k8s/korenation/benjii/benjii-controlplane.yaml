@@ -43,7 +43,7 @@ spec:
               name: benjii-secrets
               key: database_url
         - name: REDIS_URL
-          value: "redis://benjii-redis:6379"
+          value: "rediss://korenet-redis.redis.cache.windows.net:6380"
         - name: KORECHAIN_RPC_URL
           value: "http://korechain-rpc:26657"
         - name: KOREVAULT_URL

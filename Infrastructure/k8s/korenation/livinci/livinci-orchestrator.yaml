@@ -33,7 +33,7 @@ spec:
         - name: KAFKA_BROKERS
           value: "kafka-broker:9092"
         - name: REDIS_URL
-          value: "redis://livinci-redis:6379"
+          value: "rediss://korenet-redis.redis.cache.windows.net:6380"
         - name: MODEL_REGISTRY_URL
           value: "http://model-registry:8080"
         resources:

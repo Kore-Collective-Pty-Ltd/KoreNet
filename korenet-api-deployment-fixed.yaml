@@ -23,13 +23,20 @@ spec:
         name: api
         env:
         - name: ConnectionStrings__FabricDb
-          value: "Server=korenet-postgresql.korenet.svc.cluster.local,5432;Database=KoreNetFabric;User Id=korenet;Password=QbuCv4O4ri;TrustServerCertificate=true;"
-        - name: Events__Redis__ConnectionString
-          value: "korenet-redis-master.korenet.svc.cluster.local:6379"
-        - name: Events__RabbitMq__ConnectionString
-          value: "amqp://korenet:korenet-prod-rabbitmq@korenet-rabbitmq.korenet.svc.cluster.local:5672/"
-        - name: RabbitMQ__ConnectionString
-          value: "amqp://korenet:korenet-prod-rabbitmq@korenet-rabbitmq.korenet.svc.cluster.local:5672/"
+          valueFrom:
+            secretKeyRef:
+              name: korenet-backend-secrets
+              key: KORENET-POSTGRES-URL
+        - name: REDIS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-backend-secrets
+              key: REDIS_CONNECTION_STRING
+        - name: ServiceBus__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              name: korenet-backend-secrets
+              key: ServiceBus-ConnectionString
         - name: ASPNETCORE_ENVIRONMENT
           value: "Production"
         - name: ASPNETCORE_URLS

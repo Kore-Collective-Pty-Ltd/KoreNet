@@ -58,7 +58,12 @@ var connectionString = builder.Configuration.GetConnectionString("LedgerDb") ??
 builder.Services.AddDbContext<LedgerDbContext>(options =>
     options.UseNpgsql(connectionString));
 
-var redisConnection = builder.Configuration["Redis:ConnectionString"] ?? "redis-master.korenet.svc.cluster.local:6379";
+var redisConnection = builder.Configuration["Redis:ConnectionString"]
+    ?? builder.Configuration.GetConnectionString("Redis")
+    ?? throw new InvalidOperationException(
+        "Redis:ConnectionString must be set to Azure Cache for Redis (*.redis.cache.windows.net).");
+if (!redisConnection.Contains(".redis.cache.windows.net", StringComparison.OrdinalIgnoreCase))
+    throw new InvalidOperationException("In-cluster Redis endpoints are forbidden; use Azure Cache for Redis.");
 builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
     ConnectionMultiplexer.Connect(redisConnection));
 

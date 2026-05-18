@@ -47,15 +47,14 @@ data:
   FORENSICS_SERVICE_URL: "http://forensics-service:8108"
   VISIBILITY_SERVICE_URL: "http://visibility-service:8109"
 
-  # Infrastructure endpoints
-  POSTGRES_HOST: "korenet-postgresql"
+  # Managed Azure infrastructure (no in-cluster Redis/Postgres/RabbitMQ pods)
+  POSTGRES_HOST: "korenetprog.postgres.database.azure.com"
   POSTGRES_PORT: "5432"
-  REDIS_HOST: "korenet-redis-master"
-  REDIS_PORT: "6379"
+  REDIS_HOST: "korenet-redis.redis.cache.windows.net"
+  REDIS_PORT: "6380"
   MONGODB_HOST: "korenet-mongodb"
   MONGODB_PORT: "27017"
-  RABBITMQ_HOST: "korenet-rabbitmq"
-  RABBITMQ_PORT: "5672"
+  SERVICEBUS_NAMESPACE: "korenet-servicebus.servicebus.windows.net"
 
   # Monitoring endpoints
   PROMETHEUS_URL: "http://korenet-prometheus-server:9090"

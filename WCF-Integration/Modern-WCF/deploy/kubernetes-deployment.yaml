@@ -37,7 +37,10 @@ spec:
         - name: RabbitMQ__Host
           value: "rabbitmq"
         - name: Redis__ConnectionString
-          value: "redis:6379"
+          valueFrom:
+            secretKeyRef:
+              name: korenet-backend-secrets
+              key: REDIS_CONNECTION_STRING
         resources:
           requests:
             memory: "512Mi"
