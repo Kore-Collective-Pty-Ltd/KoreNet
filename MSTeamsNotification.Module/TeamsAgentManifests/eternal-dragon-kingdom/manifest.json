@@ -1,312 +1,320 @@
 ﻿{
-    "$schema":  "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
-    "manifestVersion":  "1.19",
-    "version":  "80.0.4",
-    "id":  "6c72117b-24e4-41ce-b820-c4e571b71ecd",
-    "developer":  {
-                      "name":  "Kore Collective Pty Ltd",
-                      "websiteUrl":  "https://korenet.cloud",
-                      "privacyUrl":  "https://korenet.cloud/privacy",
-                      "termsOfUseUrl":  "https://korenet.cloud/terms"
-                  },
-    "name":  {
-                 "short":  "Eternal Dragon Kingdom",
-                 "full":  "Eternal Dragon Kingdom - Royal Treasury \u0026 Sovereign Dominion"
-             },
-    "description":  {
-                        "short":  "Royal treasury governance, dragon vault control, and sovereign settlement",
-                        "full":  "Sovereign dominion commander for the Eternal Dragon Kingdom. Governs the Royal Treasury, 13 Dragon Vaults, and cross-kingdom settlement operations. Enforces royal compliance and executes sovereign payment orchestration with ultra-critical authority."
-                    },
-    "icons":  {
-                  "color":  "color.png",
-                  "outline":  "outline.png"
-              },
-    "accentColor":  "#1A0A2E",
-    "bots":  [
-                 {
-                     "botId":  "6c72117b-24e4-41ce-b820-c4e571b71ecd",
-                     "scopes":  [
-                                    "personal",
-                                    "team",
-                                    "groupChat"
-                                ],
-                     "supportsFiles":  true,
-                     "isNotificationOnly":  false,
-                     "commandLists":  [
-                                          {
-                                              "scopes":  [
-                                                             "team",
-                                                             "personal",
-                                                             "groupChat"
-                                                         ],
-                                              "commands":  [
-                                                               {
-                                                                   "title":  "treasury",
-                                                                   "description":  "Query Royal Treasury state and vault balances"
-                                                               },
-                                                               {
-                                                                   "title":  "vaults",
-                                                                   "description":  "Inspect the 13 Royal Dragon Vaults"
-                                                               },
-                                                               {
-                                                                   "title":  "settle",
-                                                                   "description":  "Initiate cross-kingdom sovereign settlement"
-                                                               },
-                                                               {
-                                                                   "title":  "comply",
-                                                                   "description":  "Run royal compliance enforcement"
-                                                               },
-                                                               {
-                                                                   "title":  "status",
-                                                                   "description":  "Get Eternal Dragon Kingdom operational status"
-                                                               },
-                                                               {
-                                                                   "title":  "help",
-                                                                   "description":  "Show available royal commands"
-                                                               },
-                                                               {
-                                                                   "title":  "eventbus",
-                                                                   "description":  "Query EventBus status and settlement error routing"
-                                                               },
-                                                               {
-                                                                   "title":  "errors",
-                                                                   "description":  "Show recent errors from EventBus settlement and vault queues"
-                                                               }
-                                                           ]
-                                          }
-                                      ]
-                 }
-             ],
-    "staticTabs":  [
-                       {
-                           "entityId":  "treasury-dashboard",
-                           "name":  "Royal Treasury",
-                           "contentUrl":  "https://api.korenet.cloud/treasury-dashboard.html",
-                           "websiteUrl":  "https://api.korenet.cloud/treasury-dashboard.html",
-                           "scopes":  [
-                                          "personal",
-                                          "team"
-                                      ]
-                       },
-                       {
-                           "entityId":  "dragon-vaults-dashboard",
-                           "name":  "Dragon Vaults",
-                           "contentUrl":  "https://api.korenet.cloud/dragon-vaults-dashboard.html",
-                           "websiteUrl":  "https://api.korenet.cloud/dragon-vaults-dashboard.html",
-                           "scopes":  [
-                                          "personal",
-                                          "team"
-                                      ]
-                       },
-                       {
-                           "entityId":  "eventbus-dashboard",
-                           "name":  "EventBus",
-                           "contentUrl":  "https://api.korenet.cloud/eventbus-dashboard.html",
-                           "websiteUrl":  "https://api.korenet.cloud/eventbus-dashboard.html",
-                           "scopes":  [
-                                          "personal",
-                                          "team"
-                                      ]
-                       },
-                       {
-                           "entityId":  "admin-portal",
-                           "name":  "Admin Portal",
-                           "contentUrl":  "https://admin.korenet.cloud",
-                           "websiteUrl":  "https://admin.korenet.cloud",
-                           "scopes":  [
-                                          "personal",
-                                          "team"
-                                      ]
-                       },
-                       {
-                           "entityId":  "superadmin-portal",
-                           "name":  "SuperAdmin",
-                           "contentUrl":  "https://admin.korenet.cloud/superadmin",
-                           "websiteUrl":  "https://admin.korenet.cloud/superadmin",
-                           "scopes":  [
-                                          "personal",
-                                          "team"
-                                      ]
-                       },
-                       {
-                           "entityId":  "customer-portal",
-                           "name":  "Portal",
-                           "contentUrl":  "https://portal.korenet.cloud",
-                           "websiteUrl":  "https://portal.korenet.cloud",
-                           "scopes":  [
-                                          "personal",
-                                          "team"
-                                      ]
-                       },
-                       {
-                           "entityId":  "ncd-portal",
-                           "name":  "NCD Portal",
-                           "contentUrl":  "https://ncd.korenet.cloud",
-                           "websiteUrl":  "https://ncd.korenet.cloud",
-                           "scopes":  [
-                                          "personal",
-                                          "team"
-                                      ]
-                       },
-                       {
-                           "entityId":  "crm-portal",
-                           "name":  "CRM",
-                           "contentUrl":  "https://crm.korenet.cloud",
-                           "websiteUrl":  "https://crm.korenet.cloud",
-                           "scopes":  [
-                                          "personal",
-                                          "team"
-                                      ]
-                       },
-                       {
-                           "entityId":  "cards-dashboard",
-                           "name":  "Cards",
-                           "contentUrl":  "https://api.korenet.cloud/cards-dashboard.html",
-                           "websiteUrl":  "https://api.korenet.cloud/cards-dashboard.html",
-                           "scopes":  [
-                                          "personal",
-                                          "team"
-                                      ]
-                       },
-                       {
-                           "entityId":  "overdrafts-dashboard",
-                           "name":  "Overdrafts",
-                           "contentUrl":  "https://api.korenet.cloud/overdrafts-dashboard.html",
-                           "websiteUrl":  "https://api.korenet.cloud/overdrafts-dashboard.html",
-                           "scopes":  [
-                                          "personal",
-                                          "team"
-                                      ]
-                       },
-                       {
-                           "entityId":  "banking-dashboard",
-                           "name":  "Banking",
-                           "contentUrl":  "https://banking.korenet.cloud",
-                           "websiteUrl":  "https://banking.korenet.cloud",
-                           "scopes":  [
-                                          "personal",
-                                          "team"
-                                      ]
-                       }
-                   ],
-    "webApplicationInfo":  {
-                               "id":  "6c72117b-24e4-41ce-b820-c4e571b71ecd",
-                               "resource":  "api://teams-bot.korenet.cloud/6c72117b-24e4-41ce-b820-c4e571b71ecd"
-                           },
-    "permissions":  [
-                        "identity",
-                        "messageTeamMembers"
-                    ],
-    "validDomains":  [
-                         "teams-bot.korenet.cloud",
-                         "api.korenet.cloud",
-                         "admin.korenet.cloud",
-                         "payments.korenet.cloud",
-                         "treasury.korenet.cloud",
-                         "korenet.cloud",
-                         "eventbus.korenet.cloud",
-                         "github.com",
-                         "api.github.com",
-                         "raw.githubusercontent.com",
-                         "copilotstudio.microsoft.com",
-                         "portal.azure.com",
-                         "management.azure.com",
-                         "servicebus.windows.net",
-                         "eventhubs.azure.com",
-                         "api.githubcopilot.com",
-                         "portal.korenet.cloud",
-                         "ncd.korenet.cloud",
-                         "crm.korenet.cloud",
-                         "cards.korenet.cloud",
-                         "banking.korenet.cloud",
-                         "superadmin.korenet.cloud"
-                     ],
-    "authorization":  {
-                          "permissions":  {
-                                              "resourceSpecific":  [
-                                                                       {
-                                                                           "name":  "ChannelMessage.Read.Group",
-                                                                           "type":  "Application"
-                                                                       },
-                                                                       {
-                                                                           "name":  "ChannelMessage.Send.Group",
-                                                                           "type":  "Application"
-                                                                       },
-                                                                       {
-                                                                           "name":  "TeamsActivity.Send.Group",
-                                                                           "type":  "Application"
-                                                                       },
-                                                                       {
-                                                                           "name":  "TeamMember.Read.Group",
-                                                                           "type":  "Application"
-                                                                       },
-                                                                       {
-                                                                           "name":  "Files.Read.Group",
-                                                                           "type":  "Application"
-                                                                       },
-                                                                       {
-                                                                           "name":  "Channel.Create.Group",
-                                                                           "type":  "Application"
-                                                                       },
-                                                                       {
-                                                                           "name":  "ChatMessage.Read.Chat",
-                                                                           "type":  "Delegated"
-                                                                       },
-                                                                       {
-                                                                           "name":  "OnlineMeeting.ReadBasic.Chat",
-                                                                           "type":  "Delegated"
-                                                                       },
-                                                                       {
-                                                                           "name":  "Sites.ReadWrite.All.Group",
-                                                                           "type":  "Application"
-                                                                       }
-                                                                   ]
-                                          }
-                      },
-    "configurableTabs":  [
-                             {
-                                 "configurationUrl":  "https://api.korenet.cloud/agent-config.html",
-                                 "canUpdateConfiguration":  true,
-                                 "scopes":  [
-                                                "team",
-                                                "groupChat"
-                                            ],
-                                 "context":  [
-                                                 "channelTab",
-                                                 "privateChatTab"
-                                             ]
-                             }
-                         ],
-    "copilotAgents":  {
-                          "declarativeAgents":  [
-                                                    {
-                                                        "id":  "da-6c72117b-24e4-41ce-b820-c4e571b71ecd",
-                                                        "file":  "declarative-agent-manifest.json"
-                                                    }
-                                                ]
-                      },
-    "activities":  {
-                       "activityTypes":  [
-                                             {
-                                                 "type":  "agentResponse",
-                                                 "description":  "KoreNet agent response with EventBus routing",
-                                                 "templateText":  "{actor} agent responded to {trigger}"
-                                             },
-                                             {
-                                                 "type":  "errorEvent",
-                                                 "description":  "Error routed to KoreNet EventBus",
-                                                 "templateText":  "{component} error: {errorCode} - {message}"
-                                             },
-                                             {
-                                                 "type":  "runtimeAccessPosture",
-                                                 "description":  "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed",
-                                                 "templateText":  "{agent} access posture: {status}"
-                                             },
-                                             {
-                                                 "type":  "trainingComplete",
-                                                 "description":  "Agent persona training contract and tool readiness are complete",
-                                                 "templateText":  "{agent} training complete for {capabilitySet}"
-                                             }
-                                         ]
-                   }
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.19",
+  "version": "80.0.0",
+  "id": "6c72117b-24e4-41ce-b820-c4e571b71ecd",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Eternal Dragon Kingdom",
+    "full": "Eternal Dragon Kingdom - Royal Treasury & Sovereign Dominion"
+  },
+  "description": {
+    "short": "Royal treasury governance, dragon vault control, and sovereign settlement",
+    "full": "Sovereign dominion commander for the Eternal Dragon Kingdom. Governs the Royal Treasury, 13 Dragon Vaults, and cross-kingdom settlement operations. Enforces royal compliance and executes sovereign payment orchestration with ultra-critical authority."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#1A0A2E",
+  "bots": [
+    {
+      "botId": "6c72117b-24e4-41ce-b820-c4e571b71ecd",
+      "scopes": [
+        "personal",
+        "team",
+        "groupChat"
+      ],
+      "supportsFiles": true,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "treasury",
+              "description": "Query Royal Treasury state and vault balances"
+            },
+            {
+              "title": "vaults",
+              "description": "Inspect the 13 Royal Dragon Vaults"
+            },
+            {
+              "title": "settle",
+              "description": "Initiate cross-kingdom sovereign settlement"
+            },
+            {
+              "title": "comply",
+              "description": "Run royal compliance enforcement"
+            },
+            {
+              "title": "status",
+              "description": "Get Eternal Dragon Kingdom operational status"
+            },
+            {
+              "title": "help",
+              "description": "Show available royal commands"
+            },
+            {
+              "title": "eventbus",
+              "description": "Query EventBus status and settlement error routing"
+            },
+            {
+              "title": "errors",
+              "description": "Show recent errors from EventBus settlement and vault queues"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "staticTabs": [
+    {
+      "entityId": "treasury-dashboard",
+      "name": "Royal Treasury",
+      "contentUrl": "https://api.korenet.cloud/treasury-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/treasury-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "dragon-vaults-dashboard",
+      "name": "Dragon Vaults",
+      "contentUrl": "https://api.korenet.cloud/dragon-vaults-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/dragon-vaults-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "eventbus-dashboard",
+      "name": "EventBus",
+      "contentUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "admin-portal",
+      "name": "Admin Portal",
+      "contentUrl": "https://admin.korenet.cloud",
+      "websiteUrl": "https://admin.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "superadmin-portal",
+      "name": "SuperAdmin",
+      "contentUrl": "https://admin.korenet.cloud/superadmin",
+      "websiteUrl": "https://admin.korenet.cloud/superadmin",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "customer-portal",
+      "name": "Portal",
+      "contentUrl": "https://portal.korenet.cloud",
+      "websiteUrl": "https://portal.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "ncd-portal",
+      "name": "NCD Portal",
+      "contentUrl": "https://ncd.korenet.cloud",
+      "websiteUrl": "https://ncd.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "crm-portal",
+      "name": "CRM",
+      "contentUrl": "https://crm.korenet.cloud",
+      "websiteUrl": "https://crm.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "cards-dashboard",
+      "name": "Cards",
+      "contentUrl": "https://api.korenet.cloud/cards-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/cards-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "overdrafts-dashboard",
+      "name": "Overdrafts",
+      "contentUrl": "https://api.korenet.cloud/overdrafts-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/overdrafts-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "banking-dashboard",
+      "name": "Banking",
+      "contentUrl": "https://banking.korenet.cloud",
+      "websiteUrl": "https://banking.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    }
+  ],
+  "webApplicationInfo": {
+    "id": "6c72117b-24e4-41ce-b820-c4e571b71ecd",
+    "resource": "api://teams-bot.korenet.cloud/6c72117b-24e4-41ce-b820-c4e571b71ecd"
+  },
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "payments.korenet.cloud",
+    "treasury.korenet.cloud",
+    "korenet.cloud",
+    "eventbus.korenet.cloud",
+    "github.com",
+    "api.github.com",
+    "raw.githubusercontent.com",
+    "copilotstudio.microsoft.com",
+    "portal.azure.com",
+    "management.azure.com",
+    "servicebus.windows.net",
+    "eventhubs.azure.com",
+    "api.githubcopilot.com",
+    "portal.korenet.cloud",
+    "ncd.korenet.cloud",
+    "crm.korenet.cloud",
+    "cards.korenet.cloud",
+    "banking.korenet.cloud",
+    "superadmin.korenet.cloud"
+  ],
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "ChannelMessage.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChannelMessage.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamsActivity.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamMember.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "Files.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "Channel.Create.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChatMessage.Read.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "OnlineMeeting.ReadBasic.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "Sites.ReadWrite.All.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChatMessage.Send.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "OnlineMeeting.ReadWrite.Chat",
+          "type": "Delegated"
+        }
+      ]
+    }
+  },
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://api.korenet.cloud/agent-config.html",
+      "canUpdateConfiguration": true,
+      "scopes": [
+        "team",
+        "groupChat"
+      ],
+      "context": [
+        "channelTab",
+        "privateChatTab"
+      ]
+    }
+  ],
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "da-6c72117b-24e4-41ce-b820-c4e571b71ecd",
+        "file": "declarative-agent-manifest.json"
+      }
+    ]
+  },
+  "activities": {
+    "activityTypes": [
+      {
+        "type": "agentResponse",
+        "description": "KoreNet agent response with EventBus routing",
+        "templateText": "{actor} agent responded to {trigger}"
+      },
+      {
+        "type": "errorEvent",
+        "description": "Error routed to KoreNet EventBus",
+        "templateText": "{component} error: {errorCode} - {message}"
+      },
+      {
+        "type": "runtimeAccessPosture",
+        "description": "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed",
+        "templateText": "{agent} access posture: {status}"
+      },
+      {
+        "type": "trainingComplete",
+        "description": "Agent persona training contract and tool readiness are complete",
+        "templateText": "{agent} training complete for {capabilitySet}"
+      }
+    ]
+  }
 }

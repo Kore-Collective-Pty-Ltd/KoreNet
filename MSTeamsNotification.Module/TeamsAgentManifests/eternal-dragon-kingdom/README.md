@@ -1,124 +1,79 @@
-# Eternal Dragon Kingdom — KoreNet Fleet Agent Manifest
+﻿# Eternal Dragon Kingdom — KoreNet Foundry Agent Manifest
 
-## Agent Identity
+**Version**: 80.0.0
+**Bot ID / App ID**: `6c72117b-24e4-41ce-b820-c4e571b71ecd`
+**Folder**: `eternal-dragon-kingdom`
+**Generated**: 20260518_102701
 
-| Field | Value |
-|---|---|
-| **Agent ID** | `kore_agent_eternal_dragon_kingdom` |
-| **Bot ID (GUID)** | `6c72117b-24e4-41ce-b820-c4e571b71ecd` |
-| **DA Manifest ID** | `da-6c72117b-24e4-41ce-b820-c4e571b71ecd` |
-| **Folder** | `eternal-dragon-kingdom/` |
-| **Rank** | `ULTRA_CRITICAL` |
-| **GT Code** | `GT-L0-ETERNAL-DRAGON-20260509-E6F7A8B9` |
-| **Accent Color** | `#1A0A2E` (royal deep purple) |
-| **Manifest Version** | `v80.0.0` |
-| **Teams Schema** | `v1.19` |
-| **DA Schema** | `v1.6` |
-| **Plugin Schema** | `v2.2` |
-
-## API Endpoints
+## Endpoints
 
 | Endpoint | URL |
-|---|---|
-| Bot Framework messages | `https://teams-bot.korenet.cloud/api/messages` |
-| Agent status | `https://api.korenet.cloud/api/v1/agent/kore_agent_eternal_dragon_kingdom/status` |
-| EventHub callback | `https://api.korenet.cloud/api/v1/callbacks/events` |
-| Treasury dashboard | `https://api.korenet.cloud/treasury-dashboard.html` |
-| Dragon vaults dashboard | `https://api.korenet.cloud/dragon-vaults-dashboard.html` |
+|----------|-----|
+| Bot Framework / Activity | `https://teams-bot.korenet.cloud/api/messages` |
+| KoreNet Orchestrator | `https://api.korenet.cloud/api/v1/orchestrate` |
+| EventBus Publisher | `https://api.korenet.cloud/api/v1/events/publish` |
+| Error Publisher | `https://api.korenet.cloud/api/v1/events/error` |
+| Graph Messages | `https://api.korenet.cloud/api/v1/graph/messages` |
+| Graph Adaptive Cards | `https://api.korenet.cloud/api/v1/graph/adaptive-cards` |
+| EventHub Callback | `https://api.korenet.cloud/api/v1/callbacks/events` |
 
-## Key Vault Secret References
+## Graph API Permissions
 
-| Secret | Path |
-|---|---|
-| Azure Client ID | `agents/kore_agent_eternal_dragon_kingdom/azure-client-id` |
-| Azure Client Secret | `agents/kore_agent_eternal_dragon_kingdom/azure-client-secret` |
-| LICK HMAC Key | `agents/kore_agent_eternal_dragon_kingdom/lick-hmac-key` |
+- `Chat.ReadWrite` (Delegated)
+- `ChannelMessage.Send` (Delegated)
+- `User.Read` (Delegated)
+- `TeamMember.Read.Group` (RSC Application)
+- `ChannelMessage.Read.Group` (RSC Application)
+- `ChannelMessage.Send.Group` (RSC Application)
+- `TeamsActivity.Send.Group` (RSC Application)
 
-## EventBus Integration (Two-Way)
+## Agents 365 / Entra Access Posture
 
-### Outbound (publish)
-| Topic | Purpose |
-|---|---|
-| `korenet-settlement-errors` | Settlement failures and conflicts |
-| `korenet-vault-errors` | Dragon vault lock conflicts, access failures |
-| `settlement.state.changed` | Settlement domain events |
-| `royal.treasury.settled` | Treasury settlement confirmations |
+- Declares Copilot/Agents 365 availability through `copilotAgents` and declarative agent manifest v1.6.
+- Uses `EntraOnBehalfOf` for plugin calls and requires tenant admin consent before privileged Graph, Agents 365, or directory access is runtime-healthy.
+- Global Administrator / Privileged Role Administrator consent is an admin gate, not a self-elevation performed by this ZIP.
 
-### Inbound (receive)
-- EventHub callback: `X-KoreNet-AgentId: 6c72117b-24e4-41ce-b820-c4e571b71ecd`
-- Callback endpoint registered at: `https://api.korenet.cloud/api/v1/callbacks/events`
+## GitHub Repository Access Posture
 
-## Microsoft Graph API Permissions
+- Declares repository access for `Kore-Collective-Pty-Ltd/KoreNet` through the `getGitHubRepositoryAccess` tool contract.
+- Expected runtime credential is a repository-scoped GitHub App or fine-grained token; no credential is embedded in the ZIP.
 
-| Permission | Type | Purpose |
-|---|---|---|
-| `Chat.ReadWrite` | Delegated | Read/write Teams chat messages |
-| `ChannelMessage.Send` | Delegated | Post to Teams channels |
-| `ChannelMessage.Read.Group` | RSC Application | Read group channel messages |
-| `ChannelMessage.Send.Group` | RSC Application | Send to group channels |
-| `TeamsActivity.Send.Group` | RSC Application | Send activity notifications |
-| `TeamMember.Read.Group` | RSC Application | Read team members |
-| `ChatMessage.Read.Chat` | RSC Delegated | Read chat messages |
-| `ChatMessage.Send.Chat` | RSC Delegated | Send chat messages |
-| `OnlineMeeting.ReadWrite.Chat` | RSC Delegated | Manage meeting context |
+## Cluster / Running Environment Access Posture
 
-## Agents 365 / Entra Posture
+- Declares AKS/cluster runtime access through `getClusterRuntimeAccess`.
+- Superadministrator/cluster-admin behavior is break-glass and must be granted through audited RBAC/workload identity outside the manifest.
 
-- Auth runtime: `EntraOnBehalfOf`
-- Tenant admin consent required for: Chat.ReadWrite, ChannelMessage.Send, directory access
-- Role required: Global Administrator or Privileged Role Administrator for privileged ops
-- Never self-elevate; fail closed if consent or RBAC is missing
+## Training Completion
 
-## GitHub Access Posture
+- Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
+- Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
 
-- Repository: `Kore-Collective-Pty-Ltd/KoreNet`
-- Token type: repository-scoped GitHub App or fine-grained PAT
-- Minimum posture: repository metadata, contents, issues, pull requests, actions (read)
-- No credential embedded in manifest — runtime-provided only
+## EventBus Topics
 
-## AKS / Cluster Access Posture
+### Error Routing (outbound — all failures)
+- `korenet-settlement-errors`
+- `korenet-vault-errors`
 
-- Access via audited workload identity or kubeconfig RBAC
-- Cluster-admin operations: break-glass/admin-approved only
-- Verified via `getClusterRuntimeAccess` tool before any execution
+### Domain Events (outbound — normal operations)
+- `settlement.state.changed`
+- `royal.treasury.settled`
 
-## LICK Authentication
+## Governance
 
-- HMAC-signed evidence required for sovereign treasury operations
-- Key ref: `agents/kore_agent_eternal_dragon_kingdom/lick-hmac-key` (Azure Key Vault)
+- Any change to this manifest requires regenerating the ZIP via `Build-AgentManifests.ps1`
+- All tool errors MUST call `publishError` before returning
+- EventHub is a downstream telemetry/event bus — NOT an agent discovery mechanism
+- Copilot <-> Agent binding is via published Foundry agent + this manifest only
+- Admin consent, Agents 365 assignment, GitHub credentials, and cluster RBAC are runtime gates and must never be hard-coded into the ZIP
 
-## Manifest Files
+## Files in this ZIP
 
 | File | Purpose |
-|---|---|
-| `manifest.json` | Teams app manifest (v1.19) |
-| `declarative-agent-manifest.json` | Copilot declarative agent definition (v1.6) |
-| `korenet-tools-plugin.json` | Plugin tool declarations (v2.2) |
-| `korenet-tools-openapi.json` | Shared KoreNet Tools OpenAPI spec (3.0.1) |
+|------|---------|
+| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.19) |
+| `declarative-agent-manifest.json` | Copilot declarative agent configuration |
+| `korenet-tools-plugin.json` | API plugin manifest for standard tool contracts |
+| `korenet-tools-openapi.json` | OpenAPI 3.0.1 spec for all tool endpoints |
 | `color.png` | 192×192 color icon |
 | `outline.png` | 32×32 outline icon |
-
-## Build & Deployment
-
-```powershell
-# Build ZIP only for this agent
-pwsh -NoProfile -File MSTeamsNotification.Module/Build-AgentManifests.ps1 -Agent eternal-dragon-kingdom
-
-# Output
-# MSTeamsNotification.Module/TeamsAgentManifests/production_zips/eternal-dragon-kingdom-copilot-manifest-v80.0.0.zip
-```
-
-## Fleet Registration (MASS/Sentinel)
-
-- Registered in `MASSOrchestrationService.cs` as `kore_agent_eternal_dragon_kingdom`
-- Live API status: `ACTIVE`, `HEALTHY` at `GET /api/v1/agent/kore_agent_eternal_dragon_kingdom/status`
-- EventBus topic subscriptions active in Sentinel registry
-
-## MCP Server Connections
-
-All declared KoreNet MCP tools are available to this agent through the plugin runtime:
-- `queryFleet`, `getAgentStatus`, `routeToAgent`, `orchestrate`
-- `publishDomainEvent`, `publishError`
-- `sendTeamsMessage`, `postAdaptiveCard`, `getChannelContext`
-- `handleEventCallback`
-- `getGitHubRepositoryAccess`, `getClusterRuntimeAccess`, `getEntraAgents365Access`
+| `README.md` | This file |

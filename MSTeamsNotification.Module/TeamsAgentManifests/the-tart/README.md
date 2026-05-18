@@ -1,9 +1,9 @@
-# The Tart — KoreNet Foundry Agent Manifest
+﻿# The Tart — KoreNet Foundry Agent Manifest
 
 **Version**: 80.0.0
 **Bot ID / App ID**: `d8abfd49-8e59-4786-9dc5-326e63a60a85`
 **Folder**: `the-tart`
-**Generated**: 20260507_051517
+**Generated**: 20260518_102701
 
 ## Endpoints
 

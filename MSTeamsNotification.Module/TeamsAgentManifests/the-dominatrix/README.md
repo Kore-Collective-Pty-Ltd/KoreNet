@@ -1,9 +1,9 @@
-# The Dominatrix — KoreNet Foundry Agent Manifest
+﻿# The Dominatrix — KoreNet Foundry Agent Manifest
 
 **Version**: 80.0.0
 **Bot ID / App ID**: `09f910fc-1190-45da-854f-573fd9894c8d`
 **Folder**: `the-dominatrix`
-**Generated**: 20260507_051517
+**Generated**: 20260518_102701
 
 ## Endpoints
 
