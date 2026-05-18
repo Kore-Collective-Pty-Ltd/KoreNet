@@ -207,7 +207,7 @@ spec:
               name: timescaledb-credentials
               key: connection-string
         - name: REDIS_ENDPOINT
-          value: "redis-master.korenet:6379"
+          value: "korenet-redis.redis.cache.windows.net:6380"
         - name: SERVICEBUS_ENDPOINT
           value: "korenet-servicebus.servicebus.windows.net"
         - name: PROMETHEUS_ENDPOINT
@@ -323,7 +323,7 @@ metadata:
   namespace: e2e-monitoring
 type: Opaque
 stringData:
-  connection-string: "Host=postgresql.korenet;Database=e2e_monitoring;Username=e2e;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=e2e_monitoring;Username=e2e;Password=PLACEHOLDER_PASSWORD"
 ---
 apiVersion: v1
 kind: Secret
