@@ -1,9 +1,9 @@
-# Sentinel — KoreNet Foundry Agent Manifest
+﻿# Sentinel — KoreNet Foundry Agent Manifest
 
 **Version**: 80.0.0
 **Bot ID / App ID**: `84e75303-7f8d-4f02-8f2d-09617fb86ac5`
 **Folder**: `sentinel`
-**Generated**: 20260507_051517
+**Generated**: 20260518_102701
 
 ## Endpoints
 
