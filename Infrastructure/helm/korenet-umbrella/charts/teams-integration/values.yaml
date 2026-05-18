@@ -266,7 +266,7 @@ env:
         name: teams-secrets
         key: bot-app-password
         optional: true
-  # Bot agent credentials - 16 agent personas (passwords from Key Vault via teams-bot-agents secret)
+  # Bot agent credentials - 28 agent personas (passwords from Key Vault via teams-bot-agents secret)
   - name: BotAgents__0__AppId
     value: 7178fbe6-a8a9-4637-b28b-89f55ee03307
   - name: BotAgents__0__AppPassword
@@ -402,6 +402,94 @@ env:
       secretKeyRef:
         name: teams-bot-agents
         key: lord-vader-secret
+        optional: true
+  - name: BotAgents__17__AppId
+    value: d8abfd49-8e59-4786-9dc5-326e63a60a85
+  - name: BotAgents__17__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: the-tart-secret
+        optional: true
+  - name: BotAgents__18__AppId
+    value: 24168ede-0dcd-4775-8864-6aaecef9ddea
+  - name: BotAgents__18__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: the-scribe-secret
+        optional: true
+  - name: BotAgents__19__AppId
+    value: dbaca42b-7731-49d7-a7f9-9a7f594e5443
+  - name: BotAgents__19__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: general-benjii-secret
+        optional: true
+  - name: BotAgents__20__AppId
+    value: dcbe7b37-fc2f-43ed-84d0-a76f07442697
+  - name: BotAgents__20__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: frontliners-secret
+        optional: true
+  - name: BotAgents__21__AppId
+    value: d6652e3d-9d78-4efd-b8a4-31233ba14c84
+  - name: BotAgents__21__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: hardkore-team-secret
+        optional: true
+  - name: BotAgents__22__AppId
+    value: 0058e9ee-5f40-426f-aa42-79a0c638a668
+  - name: BotAgents__22__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: quantum-satellite-mesh-secret
+        optional: true
+  - name: BotAgents__23__AppId
+    value: a3f71c2e-85b4-4d9a-b6e3-721f08c94d5a
+  - name: BotAgents__23__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: captain-balto-secret
+        optional: true
+  - name: BotAgents__24__AppId
+    value: e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b
+  - name: BotAgents__24__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: copilot-prime-secret
+        optional: true
+  - name: BotAgents__25__AppId
+    value: 6c72117b-24e4-41ce-b820-c4e571b71ecd
+  - name: BotAgents__25__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: eternal-dragon-kingdom-secret
+        optional: true
+  - name: BotAgents__26__AppId
+    value: d5e29a3f-7c14-4b8e-a9f1-623d08b47e5c
+  - name: BotAgents__26__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: livinci-codex-secret
+        optional: true
+  - name: BotAgents__27__AppId
+    value: f8b2d47c-39e1-4a6b-8c0f-5e92ad163b87
+  - name: BotAgents__27__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: the-commander-secret
         optional: true
   - name: Teams__CardSecurity__HmacSecret
     valueFrom:

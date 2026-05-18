@@ -930,6 +930,10 @@ builder.Services.AddSingleton<MSTeamsNotification.Module.Services.IAgentFleetTop
 
 // Event Publisher with failover chain: Azure Service Bus (primary) -> Redis -> gRPC
 // Migrated from RabbitMQ to Azure Service Bus for production reliability
+builder.Services.AddHttpClient("FleetHealth");
+builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetCommunicationHealthService, KoreNet.API.Services.Fleet.FleetCommunicationHealthService>();
+builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetManifestHealthService, KoreNet.API.Services.Fleet.FleetManifestHealthService>();
+
 builder.Services.AddSingleton<KoreNet.API.Messaging.IEventPublisher>(sp =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
@@ -2534,6 +2538,9 @@ app.UseWhen(
     context => !IsInternalClusterRequest(context) &&
                !IsTransferEndpoint(context) &&
                !context.Request.Path.StartsWithSegments("/health") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/fleet/health") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/genesis/health") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/mesh/health") &&
                !context.Request.Path.StartsWithSegments("/api/v1/treasury") &&
                !context.Request.Path.StartsWithSegments("/api/vault") &&
                !context.Request.Path.StartsWithSegments("/api/v1/vault") &&

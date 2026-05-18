@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Services;
+using KoreNet.API.Services.Fleet;
+using Microsoft.AspNetCore.Http;
 
 namespace KoreNet.API.Controllers
 {
@@ -19,13 +21,16 @@ namespace KoreNet.API.Controllers
     {
         private readonly ILogger<SovereigntyFleetGenesisController> _logger;
         private readonly ISentinelSovereignOrchestrator _orchestrator;
+        private readonly IFleetCommunicationHealthService _fleetHealth;
 
         public SovereigntyFleetGenesisController(
             ILogger<SovereigntyFleetGenesisController> logger,
-            ISentinelSovereignOrchestrator orchestrator)
+            ISentinelSovereignOrchestrator orchestrator,
+            IFleetCommunicationHealthService fleetHealth)
         {
             _logger       = logger       ?? throw new ArgumentNullException(nameof(logger));
             _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
+            _fleetHealth  = fleetHealth  ?? throw new ArgumentNullException(nameof(fleetHealth));
         }
 
         #region Sovereignty
@@ -568,7 +573,26 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/fleet/health")]
         [AllowAnonymous]
-        public IActionResult FleetHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> FleetHealth(CancellationToken ct = default)
+        {
+            var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
+            var report = await _fleetHealth.CheckAsync(correlationId, ct);
+
+            var payload = new
+            {
+                success = !report.FailClosed,
+                correlationId = report.CorrelationId,
+                overallStatus = report.OverallStatus,
+                failClosed = report.FailClosed,
+                probes = report.Probes,
+                timestamp = report.Timestamp
+            };
+
+            if (report.FailClosed)
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, payload);
+
+            return Ok(payload);
+        }
 
         /// <summary>
         /// Genesis Health.
