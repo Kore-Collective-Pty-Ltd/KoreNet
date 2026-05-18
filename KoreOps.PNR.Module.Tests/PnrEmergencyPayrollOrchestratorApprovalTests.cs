@@ -66,8 +66,14 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
     [Fact]
     public async Task ExecutePaymentsAsync_fails_closed_without_process_ack()
     {
-        var (orchestrator, _) = CreateOrchestrator();
+        var (orchestrator, store) = CreateOrchestrator();
         var release = await FullyApproveAndSendMt199Async(orchestrator);
+        store.Save(release with
+        {
+            Phase = EmergencyPayrollPhase.AckReceived,
+            Mt199AckReference = "ACK-001",
+            Mt199AckAtUtc = DateTime.UtcNow
+        });
 
         var executed = await orchestrator.ExecutePaymentsAsync(release.TicketId, CancellationToken.None);
 
