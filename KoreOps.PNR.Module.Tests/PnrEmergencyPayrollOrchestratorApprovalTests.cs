@@ -1,0 +1,183 @@
+using Common.Fabric.Audit;
+using KoreOps.PNR.Module.Models;
+using KoreOps.PNR.Module.Services;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
+using Xunit;
+
+namespace KoreOps.PNR.Module.Tests;
+
+public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
+{
+    [Fact]
+    public async Task RecordApprovalAsync_requires_both_named_authorities_before_release()
+    {
+        var (orchestrator, _) = CreateOrchestrator();
+        var init = await InitiateAsync(orchestrator);
+
+        var first = await orchestrator.RecordApprovalAsync(init.TicketId!, new EmergencyPayrollApproveRequest
+        {
+            ApprovedBy = "Zaheer Sheikh CFO",
+            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE"
+        }, CancellationToken.None);
+
+        Assert.False(first.Halted);
+        Assert.Equal(EmergencyPayrollPhase.AwaitingApproval, first.Phase);
+        Assert.Contains("Beyan Maiden CEO", first.NextAction);
+
+        var second = await orchestrator.RecordApprovalAsync(init.TicketId!, new EmergencyPayrollApproveRequest
+        {
+            ApprovedBy = "Beyan Maiden CEO",
+            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE"
+        }, CancellationToken.None);
+
+        Assert.False(second.Halted);
+        Assert.Equal(EmergencyPayrollPhase.Approved, second.Phase);
+        Assert.Equal(new[] { "Zaheer Sheikh CFO", "Beyan Maiden CEO" },
+            second.Release!.ApprovalAuthorityRefs.Select(a => a.AuthorityRef).ToArray());
+    }
+
+    [Fact]
+    public async Task RecordMt199AckAsync_requires_guy_vandal_process_ack()
+    {
+        var (orchestrator, _) = CreateOrchestrator();
+        var release = await FullyApproveAndSendMt199Async(orchestrator);
+
+        var rejected = await orchestrator.RecordMt199AckAsync(release.TicketId, new EmergencyPayrollMt199AckRequest
+        {
+            AckReference = "ACK-001",
+            AcknowledgedBy = "Zaheer Sheikh CFO"
+        }, CancellationToken.None);
+
+        Assert.True(rejected.Halted);
+        Assert.Contains("Guy Vandal Ops", rejected.Error);
+
+        var accepted = await orchestrator.RecordMt199AckAsync(release.TicketId, new EmergencyPayrollMt199AckRequest
+        {
+            AckReference = "ACK-001",
+            AcknowledgedBy = "Guy Vandal Ops"
+        }, CancellationToken.None);
+
+        Assert.False(accepted.Halted);
+        Assert.Equal(EmergencyPayrollPhase.AckReceived, accepted.Phase);
+        Assert.Equal("Guy Vandal Ops", accepted.Release!.ProcessAcknowledgedBy);
+    }
+
+    [Fact]
+    public async Task ExecutePaymentsAsync_fails_closed_without_process_ack()
+    {
+        var (orchestrator, _) = CreateOrchestrator();
+        var release = await FullyApproveAndSendMt199Async(orchestrator);
+
+        var executed = await orchestrator.ExecutePaymentsAsync(release.TicketId, CancellationToken.None);
+
+        Assert.True(executed.Halted);
+        Assert.Contains("Process acknowledgement", executed.Error);
+    }
+
+    private static async Task<EmergencyPayrollOperationResult> InitiateAsync(IPnrEmergencyPayrollOrchestrator orchestrator) =>
+        await orchestrator.InitiateAsync(new EmergencyPayrollInitiateRequest
+        {
+            BatchName = "EMERGENCY PAYROLL",
+            EncryptedRosterPath = "/secure/roster.json",
+            PayrollRunDate = DateOnly.FromDateTime(DateTime.UtcNow),
+            ConfirmTeamsVisibilityPosted = true,
+            TeamsPostReference = "ops-teams-test"
+        }, CancellationToken.None);
+
+    private static async Task<EmergencyPayrollRelease> FullyApproveAndSendMt199Async(IPnrEmergencyPayrollOrchestrator orchestrator)
+    {
+        var init = await InitiateAsync(orchestrator);
+        await orchestrator.RecordApprovalAsync(init.TicketId!, new EmergencyPayrollApproveRequest
+        {
+            ApprovedBy = "Zaheer Sheikh CFO",
+            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE"
+        }, CancellationToken.None);
+        var approved = await orchestrator.RecordApprovalAsync(init.TicketId!, new EmergencyPayrollApproveRequest
+        {
+            ApprovedBy = "Beyan Maiden CEO",
+            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE"
+        }, CancellationToken.None);
+        var sent = await orchestrator.SendMt199Async(approved.TicketId!, CancellationToken.None);
+        return sent.Release!;
+    }
+
+    private static (IPnrEmergencyPayrollOrchestrator Orchestrator, IEmergencyPayrollStateStore Store) CreateOrchestrator()
+    {
+        var store = new EmergencyPayrollStateStore();
+        var goLive = new PnrGoLiveStateStore();
+        goLive.ArmGoLive("unit-test", Guid.NewGuid());
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["PnrEmergencyPayroll:DryRun"] = "true"
+            })
+            .Build();
+
+        var orchestrator = new PnrEmergencyPayrollOrchestrator(
+            store,
+            new StaticRosterLoader(),
+            new NoopCrmClient(),
+            new PnrExecutionGateService(goLive, config),
+            goLive,
+            new NoopEventBusPublisher(),
+            new NoopRailExecutor(),
+            new NoopAuditTrail(),
+            config,
+            NullLogger<PnrEmergencyPayrollOrchestrator>.Instance);
+        return (orchestrator, store);
+    }
+
+    private sealed class StaticRosterLoader : IEmergencyPayrollRosterLoader
+    {
+        public Task<(EmergencyPayrollRosterFile Roster, string Sha256Hex)> LoadAndHashAsync(string encryptedRosterPath, CancellationToken ct) =>
+            Task.FromResult((new EmergencyPayrollRosterFile
+            {
+                Employees = new List<EmergencyPayrollRosterLine>
+                {
+                    new()
+                    {
+                        BeneficiaryId = "EMP001",
+                        Amount = 100m,
+                        Currency = "ZAR",
+                        Rail = EmergencyPayrollRail.Eft,
+                        Country = "ZA",
+                        SsiRef = "VAULT-BENEFICIARY-001"
+                    }
+                }
+            }, "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"));
+    }
+
+    private sealed class NoopCrmClient : IPnrEmergencyPayrollCrmClient
+    {
+        public bool IsConfigured => false;
+        public Task<string?> CreateTicketAsync(EmergencyPayrollRelease release, CancellationToken ct) => Task.FromResult<string?>(null);
+        public Task<bool> RecordApprovalAsync(string crmCaseId, EmergencyPayrollApproveRequest approval, CancellationToken ct) => Task.FromResult(true);
+    }
+
+    private sealed class NoopEventBusPublisher : IPnrEventBusPublisher
+    {
+        public Task<bool> PublishAsync(PnrEventEnvelope envelope, CancellationToken ct = default) => Task.FromResult(true);
+    }
+
+    private sealed class NoopRailExecutor : IPnrEmergencyPayrollPaymentRailExecutor
+    {
+        public Task<RailExecutionResult> SendMt199Async(EmergencyPayrollRelease release, string mt199Text, string mt199Ref, CancellationToken ct) =>
+            Task.FromResult(new RailExecutionResult(true, mt199Ref, null));
+
+        public Task<RailLineResult> ExecuteEftAsync(EmergencyPayrollRelease release, EmergencyPayrollPaymentLine line, string eftBatchRef, CancellationToken ct) =>
+            Task.FromResult(new RailLineResult(true, $"{eftBatchRef}-{line.BeneficiaryId}", null, null));
+
+        public Task<RailLineResult> ExecutePacs008Async(EmergencyPayrollRelease release, EmergencyPayrollPaymentLine line, CancellationToken ct) =>
+            Task.FromResult(new RailLineResult(true, $"PACS008-{line.BeneficiaryId}", Guid.NewGuid().ToString(), null));
+    }
+
+    private sealed class NoopAuditTrail : IAuditTrail
+    {
+        public Task LogAsync(string action, object data) => Task.CompletedTask;
+        public Task LogAsync(AuditEntry entry) => Task.CompletedTask;
+        public Task LogSecurityEventAsync(string eventType, string userId, object details) => Task.CompletedTask;
+        public Task LogVaultOperationAsync(string vaultId, string operation, object details) => Task.CompletedTask;
+        public Task LogComplianceEventAsync(string complianceType, object data) => Task.CompletedTask;
+    }
+}
