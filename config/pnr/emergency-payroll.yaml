@@ -1,4 +1,4 @@
-# Emergency Payroll Release (PNR) — operational binding
+# Emergency Payroll Release (PNR) ï¿½ operational binding
 version: "1.0.0"
 ticketType: EMERGENCY-PAYROLL-RELEASE
 priority: CRITICAL
@@ -11,13 +11,14 @@ rails:
   domestic:
     country: ZA
     currency: ZAR
-    rail: EFT
+    rail: PASA_199
   international:
     rail: SWIFT_MX_pacs.008
 authorisers:
-  - guy@korenet.cloud
-  - millicent@korenet.cloud
-ceoNotified: Bryan Maiden
+  - Zaheer Sheikh CFO
+  - Beyan Maiden CEO
+processAckAuthority: Guy Vandal Ops
+ceoNotified: Beyan Maiden
 ingress:
   mailboxes:
     - acbops@korenet.cloud
