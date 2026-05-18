@@ -102,15 +102,20 @@ _SERVICEBUS_TOPIC = "ncd-instruments"
 # Standard Pack Template (locked 2026-05-12 â€” Kore Nation Final NCD Pack)
 # All new instruments generate the full 17-document pack by default.
 # ---------------------------------------------------------------------------
-STANDARD_PACK_VERSION = "Kore Nation Final NCD Pack v1.0"
+STANDARD_PACK_VERSION = "Kore Nation Final NCD Pack v2.0 — Locked"
 STANDARD_PACK_DOCS = [
     "Long Form Certificate",
     "Ownership Certificate",
-    "PACS008 Customer Copy",
-    "MT103 Customer Copy",
+    "PACS008.009 Official Customer Copy",
     "MT950 Statement",
     "Balance Sheet Location Guide",
-    "Black Screen Transfer Visualization",
+    "Black Screen — Source Before Payment",
+    "Black Screen — Source After Payment",
+    "Black Screen — Transfer In Progress",
+    "Black Screen — Destination Before Payment",
+    "Black Screen — Destination After Payment",
+    "Black Screen — Ledger Reconciliation",
+    "Black Screen — Nostro Reconciliation",
     "ISIN CUSIP Registration",
     "Clearstream Registration",
     "Euroclear Registration",
@@ -121,6 +126,136 @@ STANDARD_PACK_DOCS = [
     "Nostro Reconciliation Statement",
     "Location of Funds & Contact Guide",
 ]
+
+_APP_READY = False
+
+
+def _apply_locked_pack_policy(params: dict) -> dict:
+    """Enforce the locked Final NCD Pack for every issuance and regeneration."""
+    locked = dict(params)
+    locked["long_form"] = True
+    locked["include_pacs"] = True
+    locked["include_mt103"] = False
+    locked["include_pof"] = True
+    locked["include_isin"] = True
+    locked["include_clearstream"] = True
+    locked["include_euroclear"] = True
+    locked["include_binance"] = True
+    locked["pack_template"] = STANDARD_PACK_VERSION
+    return locked
+
+
+def _treasury_fonts():
+    try:
+        return {
+            "lg": ImageFont.truetype(
+                "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 52
+            ),
+            "hd": ImageFont.truetype(
+                "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 64
+            ),
+            "xs": ImageFont.truetype(
+                "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 32
+            ),
+        }
+    except Exception:
+        d = ImageFont.load_default()
+        return {"lg": d, "hd": d, "xs": d}
+
+
+def _render_treasury_black_screen(
+    output_dir: str,
+    fname: str,
+    status_title: str,
+    lines: list,
+    palette: str = "pending",
+) -> str:
+    """Render a 4K hi-res treasury black-screen PNG; returns the filename."""
+    palettes = {
+        "pending": {
+            "primary": (255, 165, 0),
+            "accent": (255, 200, 50),
+            "border": (120, 70, 0),
+            "line": (180, 90, 0),
+            "marker": (255, 165, 0),
+            "footer": (10, 6, 0),
+            "footer_text": (120, 70, 0),
+        },
+        "complete": {
+            "primary": (0, 255, 0),
+            "accent": (0, 255, 100),
+            "border": (0, 160, 60),
+            "line": (0, 180, 60),
+            "marker": (0, 255, 100),
+            "footer": (0, 10, 5),
+            "footer_text": (0, 120, 50),
+        },
+        "transfer": {
+            "primary": (0, 180, 255),
+            "accent": (100, 220, 255),
+            "border": (0, 100, 160),
+            "line": (0, 140, 200),
+            "marker": (0, 200, 255),
+            "footer": (0, 8, 16),
+            "footer_text": (0, 100, 140),
+        },
+        "recon": {
+            "primary": (180, 130, 255),
+            "accent": (210, 180, 255),
+            "border": (100, 60, 160),
+            "line": (140, 90, 200),
+            "marker": (200, 150, 255),
+            "footer": (8, 4, 14),
+            "footer_text": (120, 80, 180),
+        },
+    }
+    pal = palettes.get(palette, palettes["pending"])
+    fonts = _treasury_fonts()
+    w, h = 3840, 2160
+    img = Image.new("RGB", (w, h), (0, 3, 8))
+    draw = ImageDraw.Draw(img)
+    for sl in range(0, h, 4):
+        draw.line([(0, sl), (w, sl)], fill=(0, 0, 0), width=1)
+    draw.rectangle([(10, 10), (w - 10, h - 10)], outline=pal["border"], width=4)
+    draw.rectangle([(22, 22), (w - 22, h - 22)], outline=pal["line"], width=2)
+    cm = 60
+    for cx, cy in [(40, 40), (w - 40, 40), (40, h - 40), (w - 40, h - 40)]:
+        draw.rectangle(
+            [(cx - cm // 2, cy - cm // 2), (cx + cm // 2, cy + cm // 2)],
+            outline=pal["marker"],
+            width=3,
+        )
+    y = 60
+    draw.text(
+        (60, y),
+        "KORENET SOVEREIGN TREASURY OPERATIONS",
+        fill=pal["primary"],
+        font=fonts["hd"],
+    )
+    y += 90
+    draw.text((60, y), status_title, fill=pal["accent"], font=fonts["hd"])
+    y += 80
+    draw.line([(60, y), (w - 60, y)], fill=pal["line"], width=3)
+    y += 40
+    for line in lines:
+        col = pal["primary"] if line else (40, 40, 40)
+        if any(
+            k in line
+            for k in ("CONFIRMED", "COMPLETED", "MATCHED", "RECONCILED", "SETTLED")
+        ):
+            col = pal["accent"]
+        draw.text((80, y), line, fill=col, font=fonts["lg"])
+        y += 72
+    draw.rectangle([(0, h - 90), (w, h)], fill=pal["footer"])
+    draw.text(
+        (60, h - 70),
+        f"KORENET SOVEREIGN TREASURY  |  {_PORTAL_BASE_URL}  |  CONFIDENTIAL — FOR AUTHORISED PERSONS ONLY",
+        fill=pal["footer_text"],
+        font=fonts["xs"],
+    )
+    out_path = os.path.join(output_dir, fname)
+    img.save(out_path, dpi=(300, 300))
+    return fname
 
 
 # ---------------------------------------------------------------------------
@@ -536,6 +671,7 @@ def _validate_swift_bic(code: str) -> bool:
 # ---------------------------------------------------------------------------
 def generate_ncd_pack(params):
     """Generate a complete NCD document pack based on user parameters."""
+    params = _apply_locked_pack_policy(params)
     now = datetime.now(timezone.utc)
     ts = now.strftime("%Y%m%d_%H%M%S")
 
@@ -990,8 +1126,8 @@ def generate_ncd_pack(params):
         generated_files.append(fname)
         manifest["documents"].append("PACS008.009 Customer Copy")
 
-    # 4. MT103 Customer Copy with barcode
-    if include_mt103:
+    # MT103 excluded from locked Final NCD Pack v2.0 — PACS.008 official customer copy only.
+    if False and include_mt103:
         ref = f"MT103-{ncd_id[:10]}"
         mt103_lines = [
             "{1:F01" + swift_code + "AXXX0000000000}",
@@ -1204,328 +1340,165 @@ def generate_ncd_pack(params):
     generated_files.append(fname)
     manifest["documents"].append("Balance Sheet & Fund Location Guide")
 
-    # 5.5 Pre-Transfer Black Screen â€” 4K hi-res
-    _BS_W, _BS_H = 3840, 2160
-    img_pre = Image.new("RGB", (_BS_W, _BS_H), (0, 3, 8))
-    draw_pre = ImageDraw.Draw(img_pre)
-    # Scanline overlay for CRT texture
-    for _sl in range(0, _BS_H, 4):
-        draw_pre.line([(0, _sl), (_BS_W, _sl)], fill=(0, 0, 0, 40), width=1)
-    try:
-        _ft_lg = ImageFont.truetype(
-            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 52
-        )
-        _ft_sm = ImageFont.truetype(
-            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 38
-        )
-        _ft_hd = ImageFont.truetype(
-            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 64
-        )
-        _ft_xs = ImageFont.truetype(
-            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 32
-        )
-    except Exception:
-        _ft_lg = ImageFont.load_default()
-        _ft_sm = _ft_lg
-        _ft_hd = _ft_lg
-        _ft_xs = _ft_lg
-    # Outer border
-    draw_pre.rectangle(
-        [(10, 10), (_BS_W - 10, _BS_H - 10)], outline=(120, 70, 0), width=4
-    )
-    draw_pre.rectangle(
-        [(22, 22), (_BS_W - 22, _BS_H - 22)], outline=(80, 45, 0), width=2
-    )
-    # Corner markers
-    _cm = 60
-    for cx, cy in [
-        (40, 40),
-        (_BS_W - 40, 40),
-        (40, _BS_H - 40),
-        (_BS_W - 40, _BS_H - 40),
-    ]:
-        draw_pre.rectangle(
-            [(cx - _cm // 2, cy - _cm // 2), (cx + _cm // 2, cy + _cm // 2)],
-            outline=(255, 165, 0),
-            width=3,
-        )
-    y_pre = 60
-    draw_pre.text(
-        (60, y_pre),
-        "KORENET SOVEREIGN TREASURY OPERATIONS",
-        fill=(255, 165, 0),
-        font=_ft_hd,
-    )
-    y_pre += 90
-    draw_pre.text(
-        (60, y_pre), "PRE-TRANSFER STATUS REPORT", fill=(255, 200, 50), font=_ft_hd
-    )
-    y_pre += 80
-    draw_pre.line([(60, y_pre), (_BS_W - 60, y_pre)], fill=(180, 90, 0), width=3)
-    draw_pre.line(
-        [(60, y_pre + 6), (_BS_W - 60, y_pre + 6)], fill=(100, 50, 0), width=1
-    )
-    y_pre += 40
+    # 5. Enhanced hi-res black screens (locked Final NCD Pack v2.0)
     _dest_bank = beneficiary_bank or bank_name
-    _dest_acct = (
-        beneficiary_account_number or f"{swift_code}-BENEFICIARY-{currency}-001"
-    )
+    _dest_acct = beneficiary_account_number or f"{swift_code}-BENEFICIARY-{currency}-001"
     _dest_name = beneficiary_name or "Kore Collective Pty Ltd"
-    pre_lines = [
+    _src_acct = originating_account or f"{swift_code}-TREASURY-{currency}-001"
+    _pacs_rail = "ISO 20022 PACS.008.001.09 Official Customer Copy"
+    _common_hdr = [
         f"{instrument_id_label + ':':<22}{ncd_id}",
         f"{'ISIN:':<22}{isin}",
         f"{'CUSIP:':<22}{cusip}",
         f"{'UETR:':<22}{uetr}",
         f"{'KOREID:':<22}{kore_id_ref}",
-        f"{'INSTRUMENT:':<22}{instrument_kore_id}",
-        "",
-        f"{'ISSUER:':<22}{bank_name}",
-        f"{'SWIFT/BIC:':<22}{swift_code}",
         f"{'AMOUNT:':<22}{currency} {float(amount):,.2f}",
-        f"{'COUPON:':<22}{coupon_rate}% p.a. (Semi-Annual)",
-        f"{'TERM:':<22}{period_years} Years",
-        f"{'ISSUE DATE:':<22}{issue_date}",
-        f"{'MATURITY DATE:':<22}{maturity_date}",
-        f"{'DELIVERY METHOD:':<22}{delivery_method}",
+        f"{'DELIVERY:':<22}{delivery_method}",
         "",
-        "=" * 72,
-        f"  SOURCE (FUNDS ORIGIN)",
-        "=" * 72,
-        f"{'  SOURCE BANK:':<24}{bank_name}",
-        f"{'  SOURCE SWIFT:':<24}{swift_code}",
-        f"{'  SOURCE ACCOUNT:':<24}{swift_code}-TREASURY-{currency}-001",
-        f"{'  BALANCE:':<24}{currency} {float(amount):,.2f}  [HELD ON BALANCE SHEET]",
-        f"{'  STATUS:':<24}PENDING RELEASE -- AWAITING TRANSFER EXECUTION",
-        "",
-        "  TRANSFER FLOW:",
-        f"  [ {bank_name} ]",
-        f"       |   SWIFT MT103 / PACS.008.001.09",
-        f"       |   UETR : {uetr}",
-        f"       |   AMOUNT: {currency} {float(amount):,.2f}",
-        f"       v",
-        f"  [ {_dest_name} ]",
-        "",
-        "=" * 72,
-        f"  DESTINATION (TARGET ACCOUNT)",
-        "=" * 72,
-        f"{'  DEST BENEFICIARY:':<24}{_dest_name}",
-        f"{'  DEST BANK:':<24}{_dest_bank}",
-        f"{'  DEST ACCOUNT:':<24}{_dest_acct}",
-        f"{'  CLEARSTREAM:':<24}CEDELULLXXX  (PENDING REGISTRATION)",
-        f"{'  EUROCLEAR:':<24}MABORBEAXXX  (PENDING REGISTRATION)",
-        "",
-        "=" * 72,
-        f"  WHO TO CONTACT TO LOCATE FUNDS AT DESTINATION",
-        "=" * 72,
-        f"  1. {_dest_bank} -- Correspondent Banking / Treasury Operations",
-        f"     Ref: {ncd_id}  |  UETR: {uetr}",
-        f"  2. Clearstream Banking S.A. -- Client Services: +352 243-0",
-        f"     SWIFT: CEDELULLXXX  |  ISIN: {isin}",
-        f"  3. Euroclear Bank SA/NV -- Client Services: +32 2 326 1211",
-        f"     SWIFT: MABORBEAXXX  |  ISIN: {isin}",
-        f"  4. SWIFT GPI Tracker -- UETR: {uetr}",
-        f"  5. KoreNet Treasury -- treasury@korenet.cloud",
-        "",
-        "=" * 72,
-        f"{'STATUS:':<22}FUNDS PENDING RELEASE -- AWAITING TRANSFER",
-        f"{'ESCROW:':<22}{escrow_id}",
-        f"{'TIMESTAMP:':<22}{now.strftime('%Y-%m-%d %H:%M:%S UTC')}",
-        f"{'VERIFICATION:':<22}{_PORTAL_BASE_URL}/registry/{ncd_id}",
     ]
-    if beneficiary_account_name:
-        pre_lines.insert(-1, f"{'  DEST ACCT NAME:':<24}{beneficiary_account_name}")
-    for line in pre_lines:
-        col = (255, 165, 0) if line else (60, 30, 0)
-        if "PENDING" in line:
-            col = (255, 210, 0)
-        if "AWAITING" in line or "AWAITING" in line:
-            col = (255, 140, 0)
-        if "VERIFICATION" in line:
-            col = (150, 100, 0)
-        draw_pre.text((80, y_pre), line, fill=col, font=_ft_lg)
-        y_pre += 72
-    # Footer bar
-    draw_pre.rectangle([(0, _BS_H - 90), (_BS_W, _BS_H)], fill=(10, 6, 0))
-    draw_pre.text(
-        (60, _BS_H - 70),
-        f"KORENET SOVEREIGN TREASURY  |  {_PORTAL_BASE_URL}  |  CONFIDENTIAL â€” FOR AUTHORISED PERSONS ONLY",
-        fill=(120, 70, 0),
-        font=_ft_xs,
-    )
-    bs_pre_fname = f"BlackScreen_PreTransfer_{ts}.png"
-    img_pre.save(os.path.join(output_dir, bs_pre_fname), dpi=(300, 300))
-    generated_files.append(bs_pre_fname)
-    manifest["documents"].append("Black Screen Pre-Transfer Status")
 
-    # 6. Black Screen â€” 4K hi-res post-transfer confirmation
-    img = Image.new("RGB", (_BS_W, _BS_H), (0, 3, 8))
-    draw = ImageDraw.Draw(img)
-    # Scanline overlay for CRT texture
-    for _sl2 in range(0, _BS_H, 4):
-        draw.line([(0, _sl2), (_BS_W, _sl2)], fill=(0, 0, 0, 40), width=1)
-    try:
-        font_large = ImageFont.truetype(
-            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 52
+    def _add_bs(fname, title, lines, palette, doc_label):
+        generated_files.append(
+            _render_treasury_black_screen(output_dir, fname, title, lines, palette)
         )
-        font_small = ImageFont.truetype(
-            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 38
-        )
-        font_header = ImageFont.truetype(
-            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 64
-        )
-        font_xs = ImageFont.truetype(
-            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 32
-        )
-    except Exception:
-        font_large = ImageFont.load_default()
-        font_small = font_large
-        font_header = font_large
-        font_xs = font_large
-    # Outer border
-    draw.rectangle([(10, 10), (_BS_W - 10, _BS_H - 10)], outline=(0, 160, 60), width=4)
-    draw.rectangle([(22, 22), (_BS_W - 22, _BS_H - 22)], outline=(0, 80, 30), width=2)
-    # Corner markers
-    for cx2, cy2 in [
-        (40, 40),
-        (_BS_W - 40, 40),
-        (40, _BS_H - 40),
-        (_BS_W - 40, _BS_H - 40),
-    ]:
-        draw.rectangle(
-            [(cx2 - _cm // 2, cy2 - _cm // 2), (cx2 + _cm // 2, cy2 + _cm // 2)],
-            outline=(0, 255, 100),
-            width=3,
-        )
-    y = 60
-    draw.text(
-        (60, y),
-        "KORENET SOVEREIGN TREASURY OPERATIONS",
-        fill=(0, 255, 0),
-        font=font_header,
-    )
-    y += 90
-    draw.text(
-        (60, y),
-        "TRANSFER CONFIRMATION -- FUNDS ON BALANCE SHEET",
-        fill=(0, 255, 100),
-        font=font_header,
-    )
-    y += 80
-    draw.line([(60, y), (_BS_W - 60, y)], fill=(0, 180, 60), width=3)
-    draw.line([(60, y + 6), (_BS_W - 60, y + 6)], fill=(0, 80, 30), width=1)
-    y += 40
-    lines = [
-        f"{'NCD ID:' if instrument_id_label == 'NCD ID' else instrument_id_label + ':':<22}{ncd_id}",
-        f"{'ISIN:':<22}{isin}",
-        f"{'CUSIP:':<22}{cusip}",
-        f"{'UETR:':<22}{uetr}",
-        f"{'KOREID:':<22}{kore_id_ref}",
-        f"{'INSTRUMENT:':<22}{instrument_kore_id}",
-        "",
-        f"{'ISSUER:':<22}{bank_name}",
-        f"{'SWIFT/BIC:':<22}{swift_code}",
-        f"{'AMOUNT:':<22}{currency} {float(amount):,.2f}",
-        f"{'COUPON:':<22}{coupon_rate}% p.a. (Semi-Annual)",
-        f"{'TERM:':<22}{period_years} Years",
-        f"{'ISSUE DATE:':<22}{issue_date}",
-        f"{'MATURITY DATE:':<22}{maturity_date}",
-        f"{'DELIVERY METHOD:':<22}{delivery_method}",
-        "",
-        "=" * 72,
-        f"  SOURCE (FUNDS ORIGIN -- CONFIRMED DEBITED)",
-        "=" * 72,
-        f"{'  SOURCE BANK:':<24}{bank_name}",
-        f"{'  SOURCE SWIFT:':<24}{swift_code}",
-        f"{'  SOURCE ACCOUNT:':<24}{swift_code}-TREASURY-{currency}-001",
-        f"{'  AMOUNT SENT:':<24}{currency} {float(amount):,.2f}",
-        f"{'  SOURCE STATUS:':<24}DEBITED -- TRANSFER EXECUTED",
-        "",
-        "  TRANSFER FLOW:",
-        f"  [ {bank_name} ]",
-        f"       |   SWIFT MT103 / PACS.008.001.09  [COMPLETED]",
-        f"       |   UETR : {uetr}",
-        f"       |   AMOUNT: {currency} {float(amount):,.2f}",
-        f"       v",
-        f"  [ {_dest_name} ]  <<< FUNDS CONFIRMED AT DESTINATION",
-        "",
-        "=" * 72,
-        f"  DESTINATION (FUNDS NOW LOCATED HERE)",
-        "=" * 72,
-        f"{'  DEST BENEFICIARY:':<24}{_dest_name}",
-        f"{'  DEST BANK:':<24}{_dest_bank}",
-        f"{'  DEST ACCOUNT:':<24}{_dest_acct}",
-        f"{'  CLEARSTREAM:':<24}CEDELULLXXX  -- REGISTERED",
-        f"{'  EUROCLEAR:':<24}MABORBEAXXX  -- REGISTERED",
-        f"{'  BINANCE:':<24}REGISTERED",
-        f"{'  GLOBALLY SEARCHABLE:':<24}YES",
-        "",
-        "=" * 72,
-        f"  WHO TO CONTACT TO LOCATE FUNDS AT DESTINATION",
-        "=" * 72,
-        f"  1. {_dest_bank} -- Correspondent Banking / Treasury Operations",
-        f"     Ref: {ncd_id}  |  UETR: {uetr}",
-        f"  2. Clearstream Banking S.A. -- Client Services: +352 243-0",
-        f"     SWIFT: CEDELULLXXX  |  ISIN: {isin}  |  Securities Settlements",
-        f"  3. Euroclear Bank SA/NV -- Client Services: +32 2 326 1211",
-        f"     SWIFT: MABORBEAXXX  |  ISIN: {isin}  |  Global Securities Financing",
-        f"  4. SWIFT GPI Tracker -- UETR: {uetr}",
-        f"     (gpi.swift.com -- authorised financial institution access only)",
-        f"  5. KoreNet Treasury -- treasury@korenet.cloud",
-        f"     Verification: {_PORTAL_BASE_URL}/registry/{ncd_id}",
-        "",
-        "=" * 72,
-        f"{'STATUS:':<22}FUNDS ON BALANCE SHEET -- CONFIRMED",
-        f"{'ESCROW:':<22}{escrow_id}",
-        f"{'TIMESTAMP:':<22}{now.strftime('%Y-%m-%d %H:%M:%S UTC')}",
-        f"{'VERIFICATION:':<22}{_PORTAL_BASE_URL}/registry/{ncd_id}",
-    ]
-    if beneficiary_account_number:
-        lines.append(f"{'ACCOUNT:':<22}{beneficiary_account_number}")
-    if binance_account_id:
-        lines.append(f"{'BINANCE ACCT:':<22}{binance_account_id}")
-    if okx_account_id:
-        lines.append(f"{'OKX ACCT:':<22}{okx_account_id}")
-    if register_okx:
-        lines.append(f"{'OKX REGISTRATION:':<22}SUBMITTED")
-    if tokenise_beneficiary:
-        lines.append(f"{'TOKENISATION:':<22}INITIATED")
-    if transmit_intrabank:
-        lines.append(f"{'INTRABANK TX:':<22}TRANSMITTED")
-    if immediate_put:
-        lines.append(f"{'IMMEDIATE PUT:':<22}EXECUTED")
-    if cins:
-        lines.append(f"{'CINS:':<22}{cins}")
-    if include_bloomberg:
-        lines.append(f"{'BLOOMBERG:':<22}REGISTERED")
+        manifest["documents"].append(doc_label)
 
-    for line in lines:
-        color = (0, 255, 0) if line else (0, 60, 20)
-        if "CONFIRMED" in line or "REGISTERED" in line or "YES" in line:
-            color = (0, 255, 100)
-        if (
-            "TRANSMITTED" in line
-            or "EXECUTED" in line
-            or "INITIATED" in line
-            or "SUBMITTED" in line
-        ):
-            color = (255, 215, 0)
-        if "VERIFICATION" in line:
-            color = (0, 180, 80)
-        draw.text((80, y), line, fill=color, font=font_large)
-        y += 72
-
-    # Footer bar
-    draw.rectangle([(0, _BS_H - 90), (_BS_W, _BS_H)], fill=(0, 10, 5))
-    draw.text(
-        (60, _BS_H - 70),
-        f"KORENET SOVEREIGN TREASURY  |  {_PORTAL_BASE_URL}  |  CONFIDENTIAL â€” FOR AUTHORISED PERSONS ONLY",
-        fill=(0, 120, 50),
-        font=font_xs,
+    _add_bs(
+        f"BlackScreen_Source_BeforePayment_{ts}.png",
+        "SOURCE ACCOUNT - BEFORE PAYMENT",
+        _common_hdr
+        + [
+            "=" * 72,
+            "  SOURCE (ORIGINATING ACCOUNT)",
+            "=" * 72,
+            f"{'  SOURCE BANK:':<24}{bank_name}",
+            f"{'  SOURCE SWIFT:':<24}{swift_code}",
+            f"{'  SOURCE ACCOUNT:':<24}{_src_acct}",
+            f"{'  BALANCE:':<24}{currency} {float(amount):,.2f}  [HELD - PRE-DEBIT]",
+            f"{'  STATUS:':<24}PENDING RELEASE - AWAITING PAYMENT EXECUTION",
+            f"{'  RAIL:':<24}{_pacs_rail}",
+            f"{'  TIMESTAMP:':<22}{now.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        ],
+        "pending",
+        "Black Screen - Source Before Payment",
     )
-    bs_fname = f"BlackScreen_{ts}.png"
-    img.save(os.path.join(output_dir, bs_fname), dpi=(300, 300))
-    generated_files.append(bs_fname)
-    manifest["documents"].append("Black Screen Transfer Visualization")
+    _add_bs(
+        f"BlackScreen_Source_AfterPayment_{ts}.png",
+        "SOURCE ACCOUNT - AFTER PAYMENT",
+        _common_hdr
+        + [
+            "=" * 72,
+            "  SOURCE (ORIGINATING ACCOUNT)",
+            "=" * 72,
+            f"{'  SOURCE BANK:':<24}{bank_name}",
+            f"{'  SOURCE SWIFT:':<24}{swift_code}",
+            f"{'  SOURCE ACCOUNT:':<24}{_src_acct}",
+            f"{'  AMOUNT DEBITED:':<24}{currency} {float(amount):,.2f}",
+            f"{'  STATUS:':<24}DEBITED - PAYMENT EXECUTED",
+            f"{'  RAIL:':<24}{_pacs_rail}  [COMPLETED]",
+            f"{'  TIMESTAMP:':<22}{now.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        ],
+        "complete",
+        "Black Screen - Source After Payment",
+    )
+    _add_bs(
+        f"BlackScreen_Transfer_InProgress_{ts}.png",
+        "TRANSFER IN PROGRESS - END-TO-END VISUALIZATION",
+        _common_hdr
+        + [
+            "  TRANSFER FLOW:",
+            f"  [ {bank_name} ]  <<< SOURCE",
+            f"       |   {_pacs_rail}",
+            f"       |   UETR : {uetr}",
+            f"       |   AMOUNT: {currency} {float(amount):,.2f}",
+            f"       |   STATUS: IN FLIGHT - GPI TRACKING ACTIVE",
+            f"       v",
+            f"  [ {_dest_name} ]  <<< DESTINATION",
+            f"{'  DEST BANK:':<24}{_dest_bank}",
+            f"{'  DEST ACCOUNT:':<24}{_dest_acct}",
+            f"{'  TIMESTAMP:':<22}{now.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        ],
+        "transfer",
+        "Black Screen - Transfer In Progress",
+    )
+    _add_bs(
+        f"BlackScreen_Destination_BeforePayment_{ts}.png",
+        "DESTINATION ACCOUNT - BEFORE CREDIT",
+        _common_hdr
+        + [
+            "=" * 72,
+            "  DESTINATION (BENEFICIARY ACCOUNT)",
+            "=" * 72,
+            f"{'  DEST BENEFICIARY:':<24}{_dest_name}",
+            f"{'  DEST BANK:':<24}{_dest_bank}",
+            f"{'  DEST ACCOUNT:':<24}{_dest_acct}",
+            f"{'  EXPECTED CREDIT:':<24}{currency} {float(amount):,.2f}",
+            f"{'  STATUS:':<24}PRE-CREDIT - AWAITING SETTLEMENT",
+            f"{'  RAIL:':<24}{_pacs_rail}",
+            f"{'  TIMESTAMP:':<22}{now.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        ],
+        "pending",
+        "Black Screen - Destination Before Payment",
+    )
+    _add_bs(
+        f"BlackScreen_Destination_AfterPayment_{ts}.png",
+        "DESTINATION ACCOUNT - AFTER CREDIT",
+        _common_hdr
+        + [
+            "=" * 72,
+            "  DESTINATION (FUNDS LOCATED HERE)",
+            "=" * 72,
+            f"{'  DEST BENEFICIARY:':<24}{_dest_name}",
+            f"{'  DEST BANK:':<24}{_dest_bank}",
+            f"{'  DEST ACCOUNT:':<24}{_dest_acct}",
+            f"{'  CREDIT AMOUNT:':<24}{currency} {float(amount):,.2f}",
+            f"{'  STATUS:':<24}CREDITED - FUNDS ON BALANCE SHEET",
+            f"{'  CLEARSTREAM:':<24}CEDELULLXXX  - REGISTERED",
+            f"{'  EUROCLEAR:':<24}MGTCBEBEECL  - REGISTERED",
+            f"{'  VERIFICATION:':<22}{_PORTAL_BASE_URL}/registry/{ncd_id}",
+            f"{'  TIMESTAMP:':<22}{now.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        ],
+        "complete",
+        "Black Screen - Destination After Payment",
+    )
+    _add_bs(
+        f"BlackScreen_Ledger_Recon_{ts}.png",
+        "LEDGER RECONCILIATION - TREASURY BLACK SCREEN",
+        _common_hdr
+        + [
+            "=" * 72,
+            "  GENERAL LEDGER POSITION",
+            "=" * 72,
+            f"{'  GL ACCOUNT:':<24}{swift_code}-GL-{currency}-NCD",
+            f"{'  DEBIT (ASSET):':<24}{currency} {float(amount):,.2f}",
+            f"{'  CREDIT (LIABILITY):':<24}{currency} {float(amount):,.2f}",
+            f"{'  LEDGER STATUS:':<24}RECONCILED - CONFIRMED ON BALANCE SHEET",
+            f"{'  RECON DATE:':<24}{issue_date}",
+            f"{'  ESCROW:':<24}{escrow_id}",
+            f"{'  TIMESTAMP:':<22}{now.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        ],
+        "recon",
+        "Black Screen - Ledger Reconciliation",
+    )
+    _add_bs(
+        f"BlackScreen_Nostro_Recon_{ts}.png",
+        "NOSTRO RECONCILIATION - CORRESPONDENT BLACK SCREEN",
+        _common_hdr
+        + [
+            "=" * 72,
+            "  NOSTRO / VOSTRO POSITION",
+            "=" * 72,
+            f"{'  NOSTRO BANK:':<24}{bank_name}",
+            f"{'  NOSTRO SWIFT:':<24}{swift_code}",
+            f"{'  NOSTRO ACCOUNT:':<24}{swift_code}-NOSTRO-{currency}",
+            f"{'  STATEMENT BAL:':<24}{currency} {float(amount):,.2f}",
+            f"{'  NOSTRO STATUS:':<24}MATCHED - NO BREAKS IDENTIFIED",
+            f"{'  UETR:':<24}{uetr}",
+            f"{'  TIMESTAMP:':<22}{now.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        ],
+        "recon",
+        "Black Screen - Nostro Reconciliation",
+    )
 
     # 7. ISIN & CUSIP Registration
     if include_isin:
@@ -2129,22 +2102,23 @@ def generate_ncd_pack(params):
             if _embed_png_as_pdf(_src, _dst):
                 png_pdfs.append(_dst)
 
+    _bs_embed_order = [
+        f"BlackScreen_Source_BeforePayment_{ts}.png",
+        f"BlackScreen_Source_AfterPayment_{ts}.png",
+        f"BlackScreen_Transfer_InProgress_{ts}.png",
+        f"BlackScreen_Destination_BeforePayment_{ts}.png",
+        f"BlackScreen_Destination_AfterPayment_{ts}.png",
+        f"BlackScreen_Ledger_Recon_{ts}.png",
+        f"BlackScreen_Nostro_Recon_{ts}.png",
+    ]
     pdf_merge_order = [
         f"{instrument_short_label}_Long_Form_Certificate_{ts}.pdf",
         f"{instrument_short_label}_Ownership_Certificate_{ts}.pdf",
         f"PACS008_Customer_Copy_{ts}.pdf",
-        f"MT103_Customer_Copy_{ts}.pdf",
         f"MT950_Statement_{ts}.pdf",
-        # Black screen PNG (sending account / payment visualization)
-        f"BlackScreen_{ts}.png_embedded.pdf",
         f"Proof_of_Funds_{ts}.pdf",
         f"Balance_Sheet_Location_Guide_{ts}.pdf",
-        # All other PNG files embedded
-        *[
-            os.path.basename(p)
-            for p in png_pdfs
-            if os.path.basename(p) not in (f"BlackScreen_{ts}.png_embedded.pdf",)
-        ],
+        *[bn.replace(".png", "_embedded.pdf") for bn in _bs_embed_order],
         f"ISIN_CUSIP_Registration_{ts}.pdf",
         f"Clearstream_Registration_{ts}.pdf",
         f"Euroclear_Registration_{ts}.pdf",
@@ -2423,6 +2397,7 @@ def _migrate_legacy_isins() -> None:
 
 # Run migration on startup (no-op if registry is absent or already migrated)
 _migrate_legacy_isins()
+_APP_READY = True
 
 
 # ---------------------------------------------------------------------------
@@ -2682,8 +2657,9 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
         <label class="checkbox-item"><input type="checkbox" name="include_bloomberg" checked> Bloomberg Registration</label>
       </div>
       <div class="checkbox-row">
-        <label class="checkbox-item"><input type="checkbox" name="include_pacs" checked> Official PACS008.009 with Barcode</label>
-        <label class="checkbox-item"><input type="checkbox" name="include_mt103" checked> Official MT103 with Barcode</label>
+        <label class="checkbox-item"><input type="checkbox" checked disabled> Official PACS.008.001.09 Customer Copy (locked)</label>
+        <input type="hidden" name="include_pacs" value="true">
+        <p style="color:#8b949e;font-size:11px;margin:4px 0 0 0">Final NCD Pack v2.0 is locked: long-form certificates, PACS.008 only (no MT103), enhanced hi-res black screens, ledger &amp; nostro recon.</p>
       </div>
       <div class="checkbox-row" style="margin-top:8px;padding-top:8px;border-top:1px solid #30363d">
         <label class="checkbox-item"><input type="checkbox" name="retain_isin" checked> Retain Existing ISIN (keep current ISIN on reissue)</label>
@@ -2824,7 +2800,7 @@ async function submitNCD(e) {
   fd.forEach((v, k) => { data[k] = v; });
   // Handle checkboxes (they only appear in FormData if checked)
   ['callable','puttable','long_form','include_isin','include_clearstream','include_euroclear',
-   'include_binance','include_bloomberg','include_pacs','include_mt103','transmit_intrabank',
+   'include_binance','include_bloomberg','include_pacs','transmit_intrabank',
    'immediate_put','register_okx','tokenise_beneficiary','retain_isin','change_isin','settle_standard_bank'].forEach(cb => {
     data[cb] = form.querySelector('[name="'+cb+'"]').checked;
   });
@@ -3050,9 +3026,9 @@ async function loadAnalytics() {
       + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">&#127968; ISSUER BREAKDOWN</h3>'
       + (issuerRows ? '<table style="width:100%;border-collapse:collapse"><thead><tr><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:left">Issuer</th><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:right">#</th><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:right">Face Value</th><th style="font-size:10px;color:#8b949e;padding:4px 10px">Cert.</th></tr></thead><tbody>' + issuerRows + '</tbody></table>'
          : '<p style="color:#8b949e;font-size:13px">No issuers</p>')
-      + '<div style="margin-top:12px;text-align:center"><button class="btn btn-primary" onclick="certifyAll()" style="padding:6px 18px;font-size:11px;font-weight:700">&#9989; Certify All Pending</button></div>'
-      + '</div>'
-      + '</div>'
+      + '<div style="margin-top:12px;text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn btn-primary" onclick="certifyAll()" style="padding:6px 18px;font-size:11px;font-weight:700">&#9989; Certify All Pending</button><a class="btn btn-secondary" href="/api/sovereign/apex-report.pdf" download style="padding:6px 18px;font-size:11px;font-weight:700">&#8659; Export Apex Report (PDF)</a></motion.div>'
+      + '</motion.div>'
+      + '</motion.div>'
       + '<p style="color:#484f58;font-size:10px;margin-top:20px">Report: ' + escHtml(d.report_id||'') + '  |  Generated: ' + escHtml(d.generated_at||'') + '  |  Instruments loaded: ' + instruments.length + '</p>';
   } catch(err) {
     wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load analytics: ' + err.message + '</div>';
@@ -4128,7 +4104,11 @@ def health():
 
 @app.route("/ready")
 def ready():
-    return jsonify({"status": "ready"})
+    if not _APP_READY:
+        return jsonify({"status": "starting", "service": "ncd-portal"}), 503
+    if not os.path.isdir(_PACKS_DIR) or not os.access(_PACKS_DIR, os.W_OK):
+        return jsonify({"status": "not_ready", "reason": "packs volume"}), 503
+    return jsonify({"status": "ready", "service": "ncd-portal"})
 
 
 @app.route("/api/instruments")
@@ -5407,6 +5387,86 @@ def api_apex_report():
             ),
         }
     )
+
+
+@app.route("/api/sovereign/apex-report.pdf")
+def api_apex_report_pdf():
+    """Export the Apex sovereign analytics report as PDF."""
+    with _registry_lock:
+        instruments = _load_registry()
+
+    total_face_value = {}
+    certified_count = 0
+    status_counts = {}
+    for inst in instruments:
+        ccy = inst.get("currency", "USD")
+        amt = float(inst.get("amount", 0))
+        total_face_value[ccy] = total_face_value.get(ccy, 0) + amt
+        if inst.get("sovereign_certified"):
+            certified_count += 1
+        st = inst.get("status", "ACTIVE")
+        status_counts[st] = status_counts.get(st, 0) + 1
+
+    report_id = f"APEX-RPT-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    buf = BytesIO()
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas as _c
+
+    cv = _c.Canvas(buf, pagesize=A4)
+    _, h = A4
+    y = h - 72
+    cv.setFont("Helvetica-Bold", 16)
+    cv.drawString(72, y, "Kore Nation Final NCD Pack - Apex Sovereign Report")
+    y -= 28
+    cv.setFont("Helvetica", 10)
+    cv.drawString(72, y, f"Report ID: {report_id}")
+    y -= 16
+    cv.drawString(72, y, f"Generated: {datetime.now(timezone.utc).isoformat()}")
+    y -= 16
+    cv.drawString(72, y, f"Pack template: {STANDARD_PACK_VERSION}")
+    y -= 24
+    cv.setFont("Helvetica-Bold", 12)
+    cv.drawString(72, y, "Summary")
+    y -= 18
+    cv.setFont("Helvetica", 10)
+    summary_lines = [
+        f"Total instruments: {len(instruments)}",
+        f"Sovereign certified: {certified_count}",
+    ]
+    if instruments:
+        summary_lines.append(
+            f"Certification rate: {(certified_count / len(instruments) * 100):.1f}%"
+        )
+    else:
+        summary_lines.append("Certification rate: N/A")
+    for line in summary_lines:
+        cv.drawString(72, y, line)
+        y -= 14
+    y -= 8
+    cv.setFont("Helvetica-Bold", 11)
+    cv.drawString(72, y, "Notional by currency")
+    y -= 16
+    cv.setFont("Helvetica", 10)
+    for ccy, val in sorted(total_face_value.items()):
+        cv.drawString(72, y, f"  {ccy}: {val:,.2f}")
+        y -= 14
+        if y < 72:
+            cv.showPage()
+            y = h - 72
+    cv.setFont("Helvetica-Bold", 11)
+    cv.drawString(72, y, "Status breakdown")
+    y -= 16
+    cv.setFont("Helvetica", 10)
+    for st, cnt in sorted(status_counts.items()):
+        cv.drawString(72, y, f"  {st}: {cnt}")
+        y -= 14
+        if y < 72:
+            cv.showPage()
+            y = h - 72
+    cv.save()
+    buf.seek(0)
+    fname = f"Apex_Sovereign_Report_{report_id}.pdf"
+    return send_file(buf, as_attachment=True, download_name=fname, mimetype="application/pdf")
 
 
 @app.route("/api/crm/beneficiary-lookup")
