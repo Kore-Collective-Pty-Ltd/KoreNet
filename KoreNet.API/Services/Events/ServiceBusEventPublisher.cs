@@ -25,7 +25,8 @@ namespace KoreNet.API.Messaging
         };
 
         private readonly ILogger<ServiceBusEventPublisher> _logger;
-        private readonly ServiceBusClient? _client;
+        private readonly ServiceBusClient? _signalClient;
+        private readonly ServiceBusClient? _bondClient;
         private readonly string _defaultQueueName;
         private readonly bool _isConnected;
         private readonly System.Collections.Concurrent.ConcurrentDictionary<string, ServiceBusSender> _senders = new();
@@ -37,35 +38,50 @@ namespace KoreNet.API.Messaging
 
             try
             {
-                var connectionString = config["Events:ServiceBus:ConnectionString"]
+                var signalConnectionString = config["Events:ServiceBus:ConnectionString"]
                     ?? config["ServiceBus:ConnectionString"]
                     ?? config["MessageBus:ServiceBusConnectionString"]
                     ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
 
-                if (!string.IsNullOrEmpty(connectionString))
+                var bondConnectionString = config["Events:ServiceBus:BondConnectionString"]
+                    ?? config["AzureServiceBus__BondConnectionString"]
+                    ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_BOND_CONNECTION_STRING");
+
+                if (!string.IsNullOrEmpty(signalConnectionString))
                 {
-                    _client = new ServiceBusClient(connectionString);
-                    _isConnected = true;
-                    _logger.LogInformation("ServiceBusEventPublisher: Connected to Azure Service Bus successfully");
+                    _signalClient = new ServiceBusClient(signalConnectionString);
+                    _logger.LogInformation("ServiceBusEventPublisher: Signal bus client ready (korenet-servicebus)");
                 }
-                else
+
+                if (!string.IsNullOrEmpty(bondConnectionString))
                 {
-                    _logger.LogWarning("ServiceBusEventPublisher: No Azure Service Bus connection string found");
-                    _client = null;
-                    _isConnected = false;
+                    _bondClient = new ServiceBusClient(bondConnectionString);
+                    _logger.LogInformation("ServiceBusEventPublisher: Bond bus client ready (korenet-bond-servicebus)");
                 }
+                else if (!string.IsNullOrEmpty(signalConnectionString))
+                {
+                    _bondClient = _signalClient;
+                    _logger.LogWarning(
+                        "ServiceBusEventPublisher: Bond connection string missing; control-plane topics will use signal bus (may fail for quest-/korenet-*-errors topics)");
+                }
+
+                _isConnected = _signalClient != null || _bondClient != null;
+                if (!_isConnected)
+                    _logger.LogWarning("ServiceBusEventPublisher: No Azure Service Bus connection strings found");
             }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "ServiceBusEventPublisher: Failed to connect to Azure Service Bus on startup");
-                _client = null;
+                _signalClient = null;
+                _bondClient = null;
                 _isConnected = false;
             }
         }
 
         public async Task PublishAsync(string topic, object payload, CancellationToken ct = default)
         {
-            if (!_isConnected || _client == null)
+            var client = ResolveClient(topic);
+            if (!_isConnected || client == null)
             {
                 _logger.LogWarning("ServiceBusEventPublisher: Not connected, skipping publish for topic: {Topic}", topic);
                 throw new InvalidOperationException("Service Bus not connected");
@@ -74,7 +90,8 @@ namespace KoreNet.API.Messaging
             try
             {
                 var destination = ResolveDestination(topic);
-                var sender = _senders.GetOrAdd(destination, name => _client.CreateSender(name));
+                var cacheKey = $"{client.FullyQualifiedNamespace}|{destination}";
+                var sender = _senders.GetOrAdd(cacheKey, _ => client.CreateSender(destination));
 
                 var body = JsonSerializer.Serialize(payload);
                 var message = new ServiceBusMessage(Encoding.UTF8.GetBytes(body))
@@ -101,6 +118,14 @@ namespace KoreNet.API.Messaging
                 _logger.LogWarning(ex, "ServiceBusEventPublisher: Failed to publish to topic: {Topic}", topic);
                 throw;
             }
+        }
+
+        private ServiceBusClient? ResolveClient(string topic)
+        {
+            if (ServiceBusTopics.Contains(topic))
+                return _bondClient ?? _signalClient;
+
+            return _signalClient ?? _bondClient;
         }
 
         private string ResolveDestination(string topic)
@@ -182,12 +207,4 @@ namespace KoreNet.API.Messaging
 
             try
             {
-                _client?.DisposeAsync().AsTask().GetAwaiter().GetResult();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "ServiceBusEventPublisher: Error disposing client");
-            }
-        }
-    }
-}
+                _client?.
