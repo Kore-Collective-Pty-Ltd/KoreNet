@@ -178,7 +178,7 @@ spec:
               name: neo4j-credentials
               key: connection-string
         - name: REDIS_ENDPOINT
-          value: "redis-master.korenet:6379"
+          value: "korenet-redis.redis.cache.windows.net:6380"
         - name: AZURE_KEY_VAULT_URI
           value: "https://wildcardcloudcert.vault.azure.net/"
         - name: TLS_CERT_SECRET_NAME
@@ -356,7 +356,7 @@ metadata:
   namespace: symbolic-reasoning
 type: Opaque
 stringData:
-  connection-string: "Host=postgresql.korenet;Database=symbolic;Username=symbolic;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=symbolic;Username=symbolic;Password=PLACEHOLDER_PASSWORD"
 ---
 apiVersion: v1
 kind: Secret
