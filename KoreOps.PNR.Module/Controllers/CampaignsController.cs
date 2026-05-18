@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 namespace KoreOps.PNR.Module.Controllers;
 
 /// <summary>
-/// QU.E.S.T. campaign theatre ù canonical live-fire arming at POST /api/v1/campaigns/arm.
+/// QU.E.S.T. campaign theatre ÔøΩ canonical live-fire arming at POST /api/v1/campaigns/arm.
 /// Delegates to the KoreOps PNR GO-LIVE control plane (pnr.go_live.armed).
 /// </summary>
 [ApiController]
@@ -31,7 +31,7 @@ public sealed class CampaignsController : ControllerBase
   }
 
   /// <summary>
-  /// Arm live-fire corridors ù sovereign CEO act; emits pnr.go_live.armed and unlocks PNR execution gates.
+  /// Arm live-fire corridors ÔøΩ sovereign CEO act; emits pnr.go_live.armed and unlocks PNR execution gates.
   /// </summary>
   [HttpPost("arm")]
   [ProducesResponseType(typeof(CampaignArmResponse), StatusCodes.Status200OK)]
