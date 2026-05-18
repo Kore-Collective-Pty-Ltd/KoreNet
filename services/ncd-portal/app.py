@@ -54,7 +54,8 @@ from reportlab.pdfgen import canvas as rl_canvas
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
-from korenet_auth import register_auth  # noqa: E402
+from korenet_auth import register_auth
+from ncd_final_pack_pdf import build_final_ncd_pack_pdfs  # noqa: E402  # noqa: E402
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(message)s",
@@ -882,463 +883,42 @@ def generate_ncd_pack(params):
         "documents": [],
     }
 
-    # 1. NCD Long Form Certificate (if selected)
-    if long_form:
-        doc = create_document()
-        add_title(doc, bank_name.upper(), size=16)
-        add_title(doc, instrument_type_label.upper(), size=14)
-        add_title(doc, "Long Form Certificate", size=12)
-        add_title(doc, f"{currency} {float(amount):,.2f}", size=16)
-        add_body_text(doc, f"({amount_words})")
-        doc.add_paragraph()
-        add_key_value(
-            doc, "Document Type", f"{instrument_display_label} Long Form Certificate"
-        )
-        add_key_value(doc, instrument_id_label, ncd_id)
-        add_key_value(doc, "ISIN", isin)
-        add_key_value(doc, "CUSIP", cusip)
-        add_key_value(doc, "Instrument KoreID", instrument_kore_id)
-        add_key_value(doc, "Issue Date", issue_date)
-        add_key_value(doc, "Classification", "CONFIDENTIAL -- BEARER INSTRUMENT")
-        add_stamp_paragraph(doc, now)
-        doc.add_page_break()
-
-        add_section_header(doc, "1. CERTIFICATE DETAILS")
-        add_key_value(doc, "Issuer", bank_name)
-        add_key_value(doc, f"{instrument_display_label} Number", ncd_id)
-        add_key_value(doc, "ISIN", isin)
-        add_key_value(doc, "CUSIP", cusip)
-        add_key_value(doc, "Principal Amount", f"{currency} {float(amount):,.2f}")
-        add_key_value(doc, "Issue Date", issue_date)
-        add_key_value(doc, "Maturity Date", maturity_date)
-        add_key_value(doc, "Interest Rate", f"{coupon_rate}% per annum (fixed)")
-        add_key_value(doc, "Coupon Frequency", "Semi-Annual")
-        add_key_value(doc, "Day Count Convention", "ACT/360")
-        if callable_by_holder:
-            add_key_value(doc, "Callable", "IMMEDIATELY CALLABLE BY HOLDER")
-        if puttable_by_holder:
-            add_key_value(doc, "Puttable", "IMMEDIATELY PUTTABLE BY HOLDER")
-        add_stamp_paragraph(doc, now)
-        doc.add_page_break()
-
-        if callable_by_holder:
-            add_section_header(doc, "2. HOLDER'S IMMEDIATE CALL RIGHT")
-            add_body_text(
-                doc,
-                f"The Holder of this {instrument_generic_name} has the unconditional and irrevocable right to demand immediate repayment of the full Principal Amount together with all accrued and unpaid interest at any time prior to the Maturity Date.",
-            )
-            add_body_text(
-                doc,
-                f"The Call Right shall be exercisable without penalty, premium, or additional cost to the Holder.",
-            )
-            doc.add_paragraph()
-
-        if puttable_by_holder:
-            add_section_header(doc, "3. HOLDER'S IMMEDIATE PUT RIGHT")
-            add_body_text(
-                doc,
-                f"The Holder has the unconditional right to put (sell back) this {instrument_generic_name} to the Issuer at any time prior to the Maturity Date at the full Principal Amount plus all accrued interest.",
-            )
-            doc.add_paragraph()
-
-        add_section_header(doc, "4. INTEREST AND MATURITY VALUE")
-        add_key_value(
-            doc,
-            "Semi-Annual Interest Payment",
-            f"{currency} {float(semi_annual_interest):,.2f}",
-        )
-        add_key_value(doc, "Total Interest", f"{currency} {float(total_interest):,.2f}")
-        add_key_value(doc, "Maturity Value", f"{currency} {float(maturity_value):,.2f}")
-        add_stamp_paragraph(doc, now)
-        doc.add_page_break()
-
-        add_section_header(doc, "5. GOVERNING LAW")
-        add_body_text(
-            doc,
-            f"This {instrument_generic_name} shall be governed by and construed in accordance with the laws of England and Wales.",
-        )
-        doc.add_paragraph()
-
-        add_section_header(doc, "6. SIGNATURE PAGE")
-        add_body_text(
-            doc,
-            f"IN WITNESS WHEREOF, the Issuer has caused this {instrument_generic_name} to be duly executed by its authorized signatories.",
-        )
-        add_signatory_table(doc, now)
-        add_release_codes(doc, ncd_id, now)
-        add_stamp_paragraph(doc, now)
-
-        fname = f"{instrument_short_label}_Long_Form_Certificate_{ts}.docx"
-        fpath = os.path.join(output_dir, fname)
-        doc.save(fpath)
-        convert_docx_to_pdf(fpath, output_dir)
-        generated_files.append(fname)
-        manifest["documents"].append(
-            f"{instrument_display_label} Long Form Certificate"
-        )
-
-    # 2. Ownership Certificate
-    doc = create_document()
-    add_title(doc, "CERTIFICATE OF OWNERSHIP", size=16)
-    add_title(doc, instrument_type_label, size=12)
-    add_title(doc, bank_name, size=12)
-    add_stamp_paragraph(doc, now)
-    doc.add_page_break()
-
-    add_section_header(doc, "1. OWNERSHIP DECLARATION")
-    add_body_text(
-        doc,
-        "This Certificate of Ownership confirms that the entity named below is the registered and beneficial owner of the described instrument.",
-    )
-    add_section_header(doc, "2. OWNER DETAILS")
-    add_key_value(doc, "Owner Name", beneficiary_name or "Kore Collective Pty Ltd")
-    add_key_value(doc, "Registration Number", holder_reg_number or KORE_COLLECTIVE_REG)
-    if holder_contact_person:
-        add_key_value(doc, "Contact Person", holder_contact_person)
-    if holder_contact_phone:
-        add_key_value(doc, "Contact Phone", holder_contact_phone)
-    if holder_contact_email:
-        add_key_value(doc, "Contact Email", holder_contact_email)
-    if holder_address:
-        add_key_value(doc, "Company Address", holder_address)
-    add_section_header(doc, "3. INSTRUMENT DETAILS")
-    add_key_value(doc, instrument_id_label, ncd_id)
-    add_key_value(doc, "ISIN", isin)
-    add_key_value(doc, "CUSIP", cusip)
-    add_key_value(doc, "Issuer", bank_name)
-    add_key_value(doc, "Principal Amount", f"{currency} {float(amount):,.2f}")
-    add_key_value(doc, "Interest Rate", f"{coupon_rate}% per annum")
-    add_key_value(doc, "Term", f"{period_years} Years")
-    add_key_value(doc, "Issue Date", issue_date)
-    add_key_value(doc, "Maturity Date", maturity_date)
-    if callable_by_holder:
-        add_key_value(doc, "Call Option", "IMMEDIATELY CALLABLE BY HOLDER")
-    if puttable_by_holder:
-        add_key_value(doc, "Put Option", "IMMEDIATELY PUTTABLE BY HOLDER")
-    add_key_value(doc, "Smart Contract Escrow ID", escrow_id)
-    add_key_value(doc, "Smart Contract Status", "ACTIVE_ESCROW")
-    add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
-    add_stamp_paragraph(doc, now)
-    doc.add_page_break()
-    add_signatory_table(doc, now)
-    add_release_codes(doc, ncd_id, now)
-    add_stamp_paragraph(doc, now)
-
-    fname = f"{instrument_short_label}_Ownership_Certificate_{ts}.docx"
-    fpath = os.path.join(output_dir, fname)
-    doc.save(fpath)
-    convert_docx_to_pdf(fpath, output_dir)
-    generated_files.append(fname)
-    manifest["documents"].append("Ownership Certificate")
-
-    # 3. PACS008.009 Customer Copy with barcode
-    if include_pacs:
-        msg_id = f"PACS008-{ncd_id}-{ts}"
-        creation_dt = now.strftime("%Y-%m-%dT%H:%M:%S")
-
-        root = Element(
-            "Document", xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.09"
-        )
-        fi_to_fi = SubElement(root, "FIToFICstmrCdtTrf")
-        grp_hdr = SubElement(fi_to_fi, "GrpHdr")
-        SubElement(grp_hdr, "MsgId").text = msg_id
-        SubElement(grp_hdr, "CreDtTm").text = creation_dt
-        SubElement(grp_hdr, "NbOfTxs").text = "1"
-        sttlm_inf = SubElement(grp_hdr, "SttlmInf")
-        SubElement(sttlm_inf, "SttlmMtd").text = "CLRG"
-        cdt_trf = SubElement(fi_to_fi, "CdtTrfTxInf")
-        pmt_id = SubElement(cdt_trf, "PmtId")
-        SubElement(pmt_id, "InstrId").text = ncd_id
-        SubElement(pmt_id, "EndToEndId").text = uetr
-        SubElement(pmt_id, "UETR").text = uetr
-        amt_el = SubElement(cdt_trf, "IntrBkSttlmAmt", Ccy=currency)
-        amt_el.text = str(amount)
-        SubElement(cdt_trf, "IntrBkSttlmDt").text = issue_date
-        dbtr = SubElement(cdt_trf, "Dbtr")
-        SubElement(dbtr, "Nm").text = bank_name
-        dbtr_acct = SubElement(cdt_trf, "DbtrAcct")
-        dbtr_id = SubElement(dbtr_acct, "Id")
-        dbtr_othr = SubElement(dbtr_id, "Othr")
-        SubElement(dbtr_othr, "Id").text = f"{swift_code}-TREASURY-{currency}-001"
-        dbtr_agt = SubElement(cdt_trf, "DbtrAgt")
-        dbtr_fin = SubElement(dbtr_agt, "FinInstnId")
-        SubElement(dbtr_fin, "BICFI").text = swift_code
-        cdtr = SubElement(cdt_trf, "Cdtr")
-        SubElement(cdtr, "Nm").text = beneficiary_name or "Kore Collective Pty Ltd"
-        rmt = SubElement(cdt_trf, "RmtInf")
-        SubElement(rmt, "Ustrd").text = (
-            f"{instrument_type_label} Issuance {ncd_id} ISIN {isin} {kore_id_ref}"
-        )
-
-        xml_str = xml_pretty(tostring(root, encoding="unicode")).toprettyxml(
-            indent="  "
-        )
-        xml_fname = f"PACS008_{ncd_id}_{ts}.xml"
-        with open(os.path.join(output_dir, xml_fname), "w") as f:
-            f.write(xml_str)
-        generated_files.append(xml_fname)
-
-        barcode_path = os.path.join(output_dir, f"barcode_pacs008_{ts}")
-        generate_barcode_image(msg_id[:40], barcode_path)
-        barcode_png = barcode_path + ".png"
-        generated_files.append(f"barcode_pacs008_{ts}.png")
-
-        doc = create_document()
-        add_title(doc, "OFFICIAL PACS.008.001.09 CUSTOMER COPY", size=14)
-        add_title(doc, "ISO 20022 Customer Credit Transfer", size=11)
-        add_title(doc, bank_name, size=11)
-        add_stamp_paragraph(doc, now)
-        doc.add_page_break()
-        add_section_header(doc, "MESSAGE DETAILS")
-        add_key_value(doc, "Message ID", msg_id)
-        add_key_value(doc, "Creation Date/Time", creation_dt)
-        add_key_value(doc, "Settlement Method", "CLRG")
-        add_key_value(doc, "KoreID", kore_id_ref)
-        add_section_header(doc, "CREDIT TRANSFER TRANSACTION")
-        add_key_value(doc, "End-to-End ID (UETR)", uetr)
-        add_key_value(doc, "Amount", f"{currency} {float(amount):,.2f}")
-        add_key_value(doc, "Settlement Date", issue_date)
-        add_section_header(doc, "DEBTOR (ISSUER)")
-        add_key_value(doc, "Name", bank_name)
-        add_key_value(doc, "SWIFT/BIC", swift_code)
-        add_section_header(doc, "CREDITOR (HOLDER)")
-        add_key_value(doc, "Name", beneficiary_name or "Kore Collective Pty Ltd")
-        if beneficiary_account_name:
-            add_key_value(doc, "Account Name", beneficiary_account_name)
-        if beneficiary_account_number:
-            add_key_value(doc, "Account Number", beneficiary_account_number)
-        add_section_header(doc, "TRANSACTION BARCODE (Code 128)")
-        if os.path.exists(barcode_png):
-            p = doc.add_paragraph()
-            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            r = p.add_run()
-            r.add_picture(barcode_png, width=Inches(4))
-        add_body_text(doc, f"Encoded Reference: {msg_id[:40]}")
-        add_stamp_paragraph(doc, now)
-        doc.add_page_break()
-        add_signatory_table(doc, now)
-        add_stamp_paragraph(doc, now)
-
-        fname = f"PACS008_Customer_Copy_{ts}.docx"
-        fpath = os.path.join(output_dir, fname)
-        doc.save(fpath)
-        convert_docx_to_pdf(fpath, output_dir)
-        generated_files.append(fname)
-        manifest["documents"].append("PACS008.009 Customer Copy")
-
-    # MT103 excluded from locked Final NCD Pack v2.0 — PACS.008 official customer copy only.
-    if False and include_mt103:
-        ref = f"MT103-{ncd_id[:10]}"
-        mt103_lines = [
-            "{1:F01" + swift_code + "AXXX0000000000}",
-            "{2:O1030900"
-            + now.strftime("%y%m%d")
-            + swift_code
-            + "AXXX00000000000000N}",
-            "{3:{108:" + uetr + "}}",
-            "{4:",
-            f":20:{ref}",
-            ":23B:CRED",
-            f":32A:{now.strftime('%y%m%d')}{currency}{float(amount):.2f}",
-            f":50K:/{swift_code}-TREASURY-{currency}-001",
-            f"  {bank_name}",
-            f"  {bank_address}",
-            f":52A:{swift_code}",
-            f":53A:{swift_code}",
-            f":57A:ABORFRPPXXX",
-            f":59:/{beneficiary_name or 'Kore Collective Pty Ltd'}",
-            f"  {beneficiary_account_number or ''}",
-            f":70:{instrument_display_label} ISSUANCE {ncd_id}",
-            f"  ISIN {isin}",
-            f"  {kore_id_ref}",
-            ":71A:SHA",
-            f":72:/ACK/REQUEST ACKNOWLEDGMENT",
-            f"  /KOREID/{kore_id_ref}",
-            "-}",
-        ]
-        mt103_text = "\n".join(mt103_lines)
-
-        fin_fname = f"MT103_{ncd_id}_{ts}.fin"
-        with open(os.path.join(output_dir, fin_fname), "w") as f:
-            f.write(mt103_text)
-        generated_files.append(fin_fname)
-
-        barcode_path = os.path.join(output_dir, f"barcode_mt103_{ts}")
-        generate_barcode_image(ref, barcode_path)
-        barcode_png = barcode_path + ".png"
-        generated_files.append(f"barcode_mt103_{ts}.png")
-
-        doc = create_document()
-        add_title(doc, "OFFICIAL MT103 CUSTOMER COPY", size=14)
-        add_title(doc, "SWIFT Customer Transfer", size=11)
-        add_title(doc, bank_name, size=11)
-        add_stamp_paragraph(doc, now)
-        doc.add_page_break()
-        add_section_header(doc, "SWIFT MESSAGE DETAILS")
-        add_key_value(doc, "Message Type", "MT103 Single Customer Credit Transfer")
-        add_key_value(doc, "Transaction Reference (Field 20)", ref)
-        add_key_value(doc, "UETR", uetr)
-        add_key_value(doc, "KoreID", kore_id_ref)
-        add_section_header(doc, "TRANSACTION DETAILS")
-        add_key_value(doc, "Value Date", now.strftime("%Y-%m-%d"))
-        add_key_value(doc, "Currency/Amount", f"{currency} {float(amount):,.2f}")
-        add_section_header(doc, "ORDERING CUSTOMER (ISSUER)")
-        add_key_value(doc, "Name", bank_name)
-        add_key_value(doc, "SWIFT/BIC", swift_code)
-        add_key_value(doc, "Address", bank_address)
-        add_section_header(doc, "BENEFICIARY")
-        add_key_value(doc, "Name", beneficiary_name or "Kore Collective Pty Ltd")
-        if beneficiary_account_name:
-            add_key_value(doc, "Account Name", beneficiary_account_name)
-        if beneficiary_account_number:
-            add_key_value(doc, "Account Number", beneficiary_account_number)
-        if beneficiary_account_type:
-            add_key_value(doc, "Account Type", beneficiary_account_type)
-        add_section_header(doc, "REMITTANCE")
-        add_body_text(
-            doc,
-            f"{instrument_type_label.upper()} ISSUANCE {ncd_id} ISIN {isin} {kore_id_ref}",
-        )
-        add_section_header(doc, "TRANSACTION BARCODE (Code 128)")
-        if os.path.exists(barcode_png):
-            p = doc.add_paragraph()
-            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            r = p.add_run()
-            r.add_picture(barcode_png, width=Inches(4))
-        add_body_text(doc, f"Encoded Reference: {ref}")
-        add_stamp_paragraph(doc, now)
-        doc.add_page_break()
-        add_signatory_table(doc, now)
-        add_stamp_paragraph(doc, now)
-
-        fname = f"MT103_Customer_Copy_{ts}.docx"
-        fpath = os.path.join(output_dir, fname)
-        doc.save(fpath)
-        convert_docx_to_pdf(fpath, output_dir)
-        generated_files.append(fname)
-        manifest["documents"].append("MT103 Customer Copy")
-
-    # 4.5 MT950 Statement Message (issuing bank account statement)
-    mt950_acct = f"{swift_code}-TREASURY-{currency}-001"
-    opening_balance = float(amount) * 1.02  # indicative prior balance
-    closing_balance = float(amount) * 0.02  # residual after transfer-out entry
-    mt950_lines = [
-        "{1:F01" + swift_code + "AXXX0000000000}",
-        "{2:O9500900" + now.strftime("%y%m%d") + swift_code + "AXXX00000000000000N}",
-        "{4:",
-        f":20:{ncd_id[:16]}",
-        f":25:{mt950_acct}",
-        f":28C:{now.strftime('%y%m%d')}/1",
-        f":60F:C{now.strftime('%y%m%d')}{currency}{opening_balance:.2f}",
-        f":61:{now.strftime('%y%m%d')}{now.strftime('%y%m%d')}D{float(amount):.2f}NTRF",
-        f"  {ncd_id}",
-        f":86:INSTRUMENT ISSUANCE {ncd_id} ISIN {isin}",
-        f"  UETR {uetr}",
-        f"  KOREID {kore_id_ref}",
-        f":62F:C{now.strftime('%y%m%d')}{currency}{closing_balance:.2f}",
-        "-}",
-    ]
-    mt950_text = "\n".join(mt950_lines)
-    mt950_fin_fname = f"MT950_{ncd_id}_{ts}.fin"
-    with open(os.path.join(output_dir, mt950_fin_fname), "w") as f:
-        f.write(mt950_text)
-    generated_files.append(mt950_fin_fname)
-
-    doc = create_document()
-    add_title(doc, "MT950 STATEMENT MESSAGE", size=14)
-    add_title(doc, f"{bank_name} â€” Treasury Account Statement", size=11)
-    add_stamp_paragraph(doc, now)
-    doc.add_page_break()
-    add_section_header(doc, "SWIFT MESSAGE DETAILS")
-    add_key_value(doc, "Message Type", "MT950 Statement Message")
-    add_key_value(doc, "Account Reference", mt950_acct)
-    add_key_value(doc, "Statement Number / Sequence", f"{now.strftime('%y%m%d')}/1")
-    add_key_value(doc, "Value Date", now.strftime("%Y-%m-%d"))
-    add_key_value(doc, "UETR", uetr)
-    add_key_value(doc, "KoreID", kore_id_ref)
-    add_section_header(doc, "OPENING BALANCE")
-    add_key_value(doc, "Status", "Credit")
-    add_key_value(doc, "Amount", f"{currency} {opening_balance:,.2f}")
-    add_section_header(doc, "STATEMENT ENTRY")
-    add_key_value(doc, "Date", now.strftime("%Y-%m-%d"))
-    add_key_value(
-        doc, "Transaction Type", "Debit (D) â€” NTRF (Non-Transfer Funds Release)"
-    )
-    add_key_value(doc, "Amount", f"{currency} {float(amount):,.2f}")
-    add_key_value(doc, "Reference", ncd_id)
-    add_key_value(doc, "ISIN", isin)
-    add_section_header(doc, "CLOSING BALANCE")
-    add_key_value(doc, "Status", "Credit")
-    add_key_value(doc, "Amount", f"{currency} {closing_balance:,.2f}")
-    add_section_header(doc, "SOVEREIGN STACK â€” FUND LOCATION CONTACTS")
-    add_body_text(
-        doc, f"Primary: {bank_name} Treasury Operations (SWIFT: {swift_code})"
-    )
-    add_body_text(doc, f"Account: {mt950_acct}")
-    add_body_text(doc, "Clearstream Banking S.A. â€” Client Services: +352 243-0")
-    add_body_text(doc, "  SWIFT: CEDELULLXXX | Securities Settlements Dept")
-    add_body_text(doc, "Euroclear Bank SA/NV â€” Client Services: +32 2 326 1211")
-    add_body_text(doc, "  SWIFT: MABORBEAXXX | Global Securities Financing")
-    add_body_text(doc, "KoreNet Treasury Operations â€” treasury@korenet.cloud")
-    add_body_text(doc, f"  Verification: {_PORTAL_BASE_URL}/registry/{ncd_id}")
-    add_key_value(doc, "Current Fund Location", f"On balance sheet of {bank_name}")
-    add_key_value(doc, "Depository (Primary)", "Clearstream Banking S.A. (CEDELULLXXX)")
-    add_key_value(doc, "Depository (Secondary)", "Euroclear Bank SA/NV (MABORBEAXXX)")
-    add_key_value(doc, "Escrow", escrow_id)
-    add_stamp_paragraph(doc, now)
-    doc.add_page_break()
-    add_signatory_table(doc, now)
-    add_stamp_paragraph(doc, now)
-
-    mt950_docx = f"MT950_Statement_{ts}.docx"
-    mt950_fpath = os.path.join(output_dir, mt950_docx)
-    doc.save(mt950_fpath)
-    convert_docx_to_pdf(mt950_fpath, output_dir)
-    generated_files.append(mt950_docx)
-    manifest["documents"].append("MT950 Statement Message")
-
-    # 5. Balance Sheet Entry
-    doc = create_document()
-    add_title(doc, "BALANCE SHEET ENTRY & FUND LOCATION GUIDE", size=14)
-    add_title(doc, bank_name, size=12)
-    add_stamp_paragraph(doc, now)
-    doc.add_page_break()
-    add_section_header(doc, "1. BALANCE SHEET TREATMENT")
-    add_body_text(
-        doc,
-        f"The {instrument_type_label} with principal amount {currency} {float(amount):,.2f} is recorded as follows:",
-    )
-    add_key_value(
-        doc,
-        "ASSET (Holder)",
-        f"{instrument_display_label} Receivable -- {currency} {float(amount):,.2f}",
-    )
-    add_key_value(
-        doc,
-        "LIABILITY (Issuer)",
-        f"{instrument_display_label} Payable -- {currency} {float(amount):,.2f}",
-    )
-    add_section_header(doc, "2. FUND LOCATION")
-    add_body_text(doc, f"Funds are held at {bank_name} Treasury, SWIFT: {swift_code}")
-    add_key_value(doc, "Treasury Account", f"{swift_code}-TREASURY-{currency}-001")
-    add_key_value(doc, "Clearstream Depository", "CEDELULLXXX")
-    add_key_value(doc, "Euroclear Depository", "MABORBEAXXX")
-    add_section_header(doc, "3. BEST SUITED TO LOCATE FUNDS")
-    add_body_text(doc, f"1. {bank_name} Treasury Operations")
-    add_body_text(doc, "2. Clearstream Banking S.A. Client Services (+352 243-0)")
-    add_body_text(doc, "3. Euroclear Bank SA/NV Client Services (+32 2 326 1211)")
-    add_body_text(doc, "4. KoreNet Treasury Operations (treasury@korenet.cloud)")
-    add_stamp_paragraph(doc, now)
-    doc.add_page_break()
-    add_signatory_table(doc, now)
-    add_stamp_paragraph(doc, now)
-
-    fname = f"Balance_Sheet_Location_Guide_{ts}.docx"
-    fpath = os.path.join(output_dir, fname)
-    doc.save(fpath)
-    convert_docx_to_pdf(fpath, output_dir)
-    generated_files.append(fname)
-    manifest["documents"].append("Balance Sheet & Fund Location Guide")
+    # Native PDF pack (ReportLab - Final NCD format, no Word/LibreOffice)
+    _pack_ctx = {
+        "output_dir": output_dir,
+        "ts": ts,
+        "now": now,
+        "manifest": manifest,
+        "bank_name": bank_name,
+        "swift_code": swift_code,
+        "currency": currency,
+        "amount": amount,
+        "coupon_rate": coupon_rate,
+        "period_years": period_years,
+        "ncd_id": ncd_id,
+        "isin": isin,
+        "cusip": cusip,
+        "uetr": uetr,
+        "kore_id_ref": kore_id_ref,
+        "instrument_kore_id": instrument_kore_id,
+        "issue_date": issue_date,
+        "maturity_date": maturity_date,
+        "instrument_short_label": instrument_short_label,
+        "instrument_type_label": instrument_type_label,
+        "instrument_display_label": instrument_display_label,
+        "instrument_id_label": instrument_id_label,
+        "beneficiary_name": beneficiary_name,
+        "escrow_id": escrow_id,
+        "long_form": long_form,
+        "include_pacs": include_pacs,
+        "include_pof": include_pof,
+        "include_isin": include_isin,
+        "include_clearstream": include_clearstream,
+        "include_euroclear": include_euroclear,
+        "include_binance": include_binance,
+        "portal_base_url": _PORTAL_BASE_URL,
+    }
+    generated_files.extend(build_final_ncd_pack_pdfs(_pack_ctx))
 
     # 5. Enhanced hi-res black screens (locked Final NCD Pack v2.0)
     _dest_bank = beneficiary_bank or bank_name
