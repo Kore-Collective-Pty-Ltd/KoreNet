@@ -140,12 +140,15 @@ if (-not $bondCs) { throw "Could not read bond namespace connection string" }
 
 Write-Host "=== Patch secret $SecretName (bond key only, merge) ==="
 $bondB64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($bondCs))
-kubectl patch secret $SecretName -n $SecretNamespace --type merge -p "{`"data`":{`"azure-servicebus-bond-connection-string`":`"$bondB64`"}}"
+$secretPatchFile = Join-Path $env:TEMP "korenet-bond-secret-patch.json"
+@{ data = @{ "azure-servicebus-bond-connection-string" = $bondB64 } } | ConvertTo-Json -Compress | Set-Content -Path $secretPatchFile -Encoding Ascii
+kubectl patch secret $SecretName -n $SecretNamespace --type merge --patch-file $secretPatchFile
 
 kubectl get secret $SecretName -n default 2>$null | Out-Null
 if ($LASTEXITCODE -eq 0) {
-    kubectl patch secret $SecretName -n default --type merge -p "{`"data`":{`"azure-servicebus-bond-connection-string`":`"$bondB64`"}}"
+    kubectl patch secret $SecretName -n default --type merge --patch-file $secretPatchFile
 }
+Remove-Item -Path $secretPatchFile -Force -ErrorAction SilentlyContinue
 
 Write-Host "=== Apply k8s fleet-comms-plane manifests ==="
 kubectl apply -f "$PSScriptRoot\teams-static-tabs.yaml"
@@ -182,8 +185,9 @@ if (-not $SkipBondEnvPatch) {
 }
 
 Write-Host "=== Workload identity service accounts (merge patch) ==="
-kubectl patch deployment korenet-akskoreneet-koreorchestrator -n korenet --type=strategic -p '{"spec":{"template":{"spec":{"serviceAccountName":"kore-orchestrator-sa"}}}}' 2>$null
-kubectl patch deployment korenet-akskoreneet-korenet-msteams -n korenet --type=strategic -p '{"spec":{"template":{"spec":{"serviceAccountName":"korenet-msteams-sa"}}}}' 2>$null
+$patchDir = Join-Path $PSScriptRoot "patches"
+kubectl patch deployment korenet-akskoreneet-koreorchestrator -n korenet --type=strategic --patch-file (Join-Path $patchDir "orchestrator-sa.json") 2>$null
+kubectl patch deployment korenet-akskoreneet-korenet-msteams -n korenet --type=strategic --patch-file (Join-Path $patchDir "msteams-sa.json") 2>$null
 
 Write-Host "=== Rollout (bond env changes only when vars were added) ==="
 kubectl rollout restart deployment/korenet-api -n default
