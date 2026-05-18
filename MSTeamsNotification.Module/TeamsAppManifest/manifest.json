@@ -10,12 +10,12 @@
     "termsOfUseUrl": "https://korenet.cloud/terms"
   },
   "name": {
-    "short": "KoreNet Ops Bot",
-    "full": "KoreNet Operations Bot - Alerts, Approvals & Escalations"
+    "short": "KoreNet Teams Integration",
+    "full": "KoreNet Teams Integration - Alerts, Approvals & Escalations"
   },
   "description": {
-    "short": "KoreNet operational alerts, approvals, and bank escalation management",
-    "full": "KoreNet Ops Bot provides real-time operational alerts, dual-control approval workflows via Adaptive Cards, payment trace requests, case management, and bank escalation pipelines with evidence pack generation. Integrated with Sentinel, LICK authentication, and UV tracking for production-grade financial operations."
+    "short": "KoreNet Teams integration for alerts, approvals, and escalations",
+    "full": "KoreNet Teams Integration provides real-time operational alerts, dual-control approval workflows via Adaptive Cards, payment trace requests, case management, and bank escalation pipelines with evidence pack generation. Integrated with Sentinel, LICK authentication, and UV tracking for production-grade financial operations."
   },
   "icons": {
     "color": "color.png",
