@@ -26,6 +26,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
     private const string ChiefFinancialOfficerAuthorityRef = "Zaheer Sheikh CFO";
     private const string ChiefExecutiveOfficerAuthorityRef = "Bryan Maiden CEO";
     private const string ProcessAckAuthorityRef = "Guy Vandal Ops";
+    private const string RequiredApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE";
 
     private static readonly string[] RequiredApprovalAuthorityRefs =
     {
@@ -177,8 +178,9 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
         if (authorityRef is null)
             return Halt(release, $"Approver not authorised: {request.ApprovedBy}", release.Phase);
 
-        if (!request.ApprovalStatement.Contains("APPROVED", StringComparison.OrdinalIgnoreCase))
-            return Halt(release, "Approval statement must contain APPROVED FOR EMERGENCY PAYROLL RELEASE", release.Phase);
+        var approvalStatement = request.ApprovalStatement.Trim();
+        if (!IsWrittenApprovalStatementAccepted(approvalStatement))
+            return Halt(release, "Written approval statement must contain APPROVED FOR EMERGENCY PAYROLL RELEASE", release.Phase);
 
         if (release.ApprovalAuthorityRefs.Any(a => SameAuthority(a.AuthorityRef, authorityRef)))
             return Halt(release, $"Duplicate approval authority: {authorityRef}", release.Phase);
@@ -187,7 +189,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
             await _crm.RecordApprovalAsync(release.CrmCaseId, request, ct);
 
         var approvals = release.ApprovalAuthorityRefs
-            .Concat(new[] { new EmergencyPayrollApprovalRef(authorityRef, DateTime.UtcNow) })
+            .Concat(new[] { new EmergencyPayrollApprovalRef(authorityRef, approvalStatement, DateTime.UtcNow) })
             .ToList();
         var missing = MissingApprovalAuthorityRefs(approvals).ToList();
         var approved = missing.Count == 0;
@@ -592,6 +594,9 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
 
     private static string NormalizeAuthorityRef(string? value) =>
         string.Concat((value ?? string.Empty).Where(char.IsLetterOrDigit)).ToUpperInvariant();
+
+    private static bool IsWrittenApprovalStatementAccepted(string approvalStatement) =>
+        approvalStatement.Contains(RequiredApprovalStatement, StringComparison.OrdinalIgnoreCase);
 
     private static EmergencyPayrollOperationResult Ok(
         EmergencyPayrollRelease release, string? teams, string next) => new()
