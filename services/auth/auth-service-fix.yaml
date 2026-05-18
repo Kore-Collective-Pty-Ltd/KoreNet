@@ -73,15 +73,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: auth-db-url
-            - name: REDIS_HOST
-              value: redis-master
-            - name: REDIS_PORT
-              value: "6379"
-            - name: REDIS_PASSWORD
+            - name: REDIS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
-                  name: redis-password
-                  key: password
+                  name: korenet-backend-secrets
+                  key: REDIS_CONNECTION_STRING
           resources:
             limits:
               cpu: 1000m

@@ -146,6 +146,12 @@ env:
         key: UNIVERSAL_LICK_HMAC_KEY
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
+  - name: Fleet__GovernanceProbeKey
+    value: sovereign-fleet-readiness
+  - name: Fleet__ExpectedAgentCount
+    value: '28'
+  - name: Fleet__HeartbeatStaleSeconds
+    value: '300'
   - name: Orchestration__Cards__EnableValidation
     value: 'true'
   - name: Orchestration__Cards__EnableCompliance

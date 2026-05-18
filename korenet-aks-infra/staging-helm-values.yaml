@@ -56,10 +56,11 @@ korenet-api:
       value: "guest"
     - name: MessageBus__Password
       value: "guest"
-    - name: Redis__Host
-      value: "redis-master.default.svc.cluster.local"
-    - name: Redis__Port
-      value: "6379"
+    - name: REDIS_CONNECTION_STRING
+      valueFrom:
+        secretKeyRef:
+          name: korenet-backend-secrets
+          key: REDIS_CONNECTION_STRING
     - name: ULL__Enabled
       value: "true"
     - name: PolicyEngine__Enabled
@@ -138,10 +139,11 @@ fabric-data:
       value: "guest"
     - name: MessageBus__Password
       value: "guest"
-    - name: Redis__Host
-      value: "redis-master.default.svc.cluster.local"
-    - name: Redis__Port
-      value: "6379"
+    - name: REDIS_CONNECTION_STRING
+      valueFrom:
+        secretKeyRef:
+          name: korenet-backend-secrets
+          key: REDIS_CONNECTION_STRING
     - name: PolicyEngine__Enabled
       value: "true"
     - name: ComplianceCheck__Enabled

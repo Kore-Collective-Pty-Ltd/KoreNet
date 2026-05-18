@@ -793,23 +793,14 @@ postgresql:
         cpu: 1000m
         memory: 2Gi
 
+# In-cluster Redis DISABLED — use Azure Cache for Redis only (managed service).
+# Endpoint: korenet-redis.redis.cache.windows.net:6380 (SSL). Secret: koreconfigsa/REDIS_CONNECTION_STRING
 redis:
-  enabled: true
-  auth:
-    enabled: true
-    password: "secure-redis-password"
-  master:
-    persistence:
-      enabled: true
-      size: 50Gi
-      storageClass: managed-premium
-    resources:
-      limits:
-        cpu: 1000m
-        memory: 2Gi
-      requests:
-        cpu: 500m
-        memory: 1Gi
+  enabled: false
+  external:
+    host: korenet-redis.redis.cache.windows.net
+    port: 6380
+    ssl: true
 
 mongodb:
   enabled: true
@@ -828,22 +819,12 @@ mongodb:
       cpu: 1000m
       memory: 2Gi
 
+# In-cluster RabbitMQ DISABLED — use Azure Service Bus only (managed service).
+# Namespace: korenet-servicebus.servicebus.windows.net. Secret: koreconfigsa/ServiceBus-ConnectionString
 rabbitmq:
-  enabled: true
-  auth:
-    username: korenet
-    password: "secure-rabbitmq-password"
-  persistence:
-    enabled: true
-    size: 20Gi
-    storageClass: managed-premium
-  resources:
-    limits:
-      cpu: 1000m
-      memory: 2Gi
-    requests:
-      cpu: 500m
-      memory: 1Gi
+  enabled: false
+  external:
+    namespace: korenet-servicebus.servicebus.windows.net
 
 # Monitoring Configuration
 monitoring:

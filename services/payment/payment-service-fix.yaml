@@ -77,21 +77,15 @@ spec:
                   name: korenet-secrets
                   key: swift-credentials
             - name: DATABASE_URL
-              value: "postgresql://korenet:$(POSTGRES_PASSWORD)@postgresql:5432/korenet"
-            - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: postgresql
-                  key: postgres-password
-            - name: REDIS_HOST
-              value: redis-master
-            - name: REDIS_PORT
-              value: "6379"
-            - name: REDIS_PASSWORD
+                  name: korenet-backend-secrets
+                  key: KORENET-POSTGRES-URL
+            - name: REDIS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
-                  name: redis-password
-                  key: password
+                  name: korenet-backend-secrets
+                  key: REDIS_CONNECTION_STRING
             - name: AUTH_SERVICE_URL
               value: "http://auth-service:8081"
             - name: SERVICEBUS_CONNECTION_STRING

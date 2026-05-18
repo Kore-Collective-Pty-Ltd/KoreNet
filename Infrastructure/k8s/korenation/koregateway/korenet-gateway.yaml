@@ -64,7 +64,7 @@ spec:
         - containerPort: 8081
         env:
         - name: REDIS_URL
-          value: "redis://koregateway-redis:6379"
+          value: "rediss://korenet-redis.redis.cache.windows.net:6380"
         - name: RATE_LIMIT_CONFIG
           value: "/etc/rate-limit/config.yaml"
         volumeMounts:
