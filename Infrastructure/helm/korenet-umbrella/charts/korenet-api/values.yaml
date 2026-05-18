@@ -1,4 +1,6 @@
 replicaCount: 1
+zeroTrust:
+  enabled: false
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
