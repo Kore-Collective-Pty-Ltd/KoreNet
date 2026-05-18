@@ -27,7 +27,9 @@ param lockDuration string = 'PT5M'
 param maxDeliveryCount int = 10
 
 // ── Service Bus Role Definition IDs ──────────────────────────
-var sbDataSenderRoleId = '69a216f6-b8a1-4f2d-8e37-df2d28e59b50' // Azure Service Bus Data Sender (publish-only)
+// Azure Service Bus Data Sender (publish-only). Corrected from an invalid/non-catalog
+// UUID (69a216f6-b8a1-4f2d-8e37-df2d28e59b50) that would fail role assignment at deploy.
+var sbDataSenderRoleId = '69a216fc-b8fb-44d8-bc22-1f3c2cd27a39'
 
 // ── Existing namespace reference ─────────────────────────────
 resource sbNamespace 'Microsoft.ServiceBus/namespaces@2022-10-01-preview' existing = {
