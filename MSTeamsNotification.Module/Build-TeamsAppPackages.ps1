@@ -253,15 +253,15 @@ $packaged = 0
 $failed   = 0
 $skipped  = 0
 
-# --- Main KoreNet Ops Bot (TeamsAppManifest) ---
+# --- Main KoreNet Teams Integration app (TeamsAppManifest) ---
 if (-not $AgentName -or $AgentName -eq "main") {
     Write-Host ""
-    Write-Host "[ KoreNet Ops Bot - main ]" -ForegroundColor Yellow
-    if (Build-Package $MainManifest "KoreNetOpsBot") {
-        Write-Host "  [OK] KoreNetOpsBot.zip" -ForegroundColor Green
+    Write-Host "[ KoreNet Teams Integration - main ]" -ForegroundColor Yellow
+    if (Build-Package $MainManifest "KoreNetTeamsIntegration") {
+        Write-Host "  [OK] KoreNetTeamsIntegration.zip" -ForegroundColor Green
         $packaged++
     } else {
-        Write-Host "  [FAIL] KoreNetOpsBot" -ForegroundColor Red
+        Write-Host "  [FAIL] KoreNetTeamsIntegration" -ForegroundColor Red
         $failed++
     }
 }
