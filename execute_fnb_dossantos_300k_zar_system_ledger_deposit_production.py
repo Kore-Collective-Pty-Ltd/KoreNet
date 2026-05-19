@@ -48,6 +48,7 @@ from generate_fnb_dossantos_300k_zar_ledger_deposit_pack import (  # noqa: E402
     AMOUNT,
     BEN,
     SYS,
+    assert_uetr_v4,
     make_ids,
     write_pack,
 )
@@ -167,6 +168,7 @@ def api_post(
     lick_key: bytes,
     use_lick: bool = True,
     require_ok: bool = True,
+    extra_headers: Optional[Dict[str, str]] = None,
 ) -> Tuple[int, Dict[str, Any]]:
     body = json.dumps(payload, separators=(",", ":"))
     ts = int(time.time())
@@ -179,6 +181,8 @@ def api_post(
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "fnb-dossantos-300k-ledger-deposit",
     }
+    if extra_headers:
+        headers.update(extra_headers)
     if use_lick:
         headers["x-lick-ts"] = str(ts)
         headers["x-lick-sig"] = lick_sign(body, ts, lick_key)
@@ -324,6 +328,10 @@ def main() -> int:
 
     ts = datetime.now(timezone.utc)
     ids = make_ids(ts)
+    try:
+        assert_uetr_v4(ids["uetr"])
+    except ValueError as exc:
+        fail_gate("uetr", False, str(exc))
     out = (
         REPO
         / "docs"
@@ -344,8 +352,8 @@ def main() -> int:
         json.dumps(api_results, indent=2), encoding="utf-8"
     )
 
-    auto_dir, _ = write_pack(out, "01_AUTO_DEPOSITED_MERGED", True)
-    manual_dir, _ = write_pack(out, "02_ON_FILE_MANUAL_DEPOSIT", False)
+    auto_dir, _ = write_pack(out, "01_AUTO_DEPOSITED_MERGED", True, ids=ids, ts=ts)
+    manual_dir, _ = write_pack(out, "02_ON_FILE_MANUAL_DEPOSIT", False, ids=ids, ts=ts)
     enrich_summary(auto_dir, ids, api_results)
     enrich_summary(manual_dir, ids, {**api_results, "manualPackNote": "on_file_for_beneficiary"})
 
