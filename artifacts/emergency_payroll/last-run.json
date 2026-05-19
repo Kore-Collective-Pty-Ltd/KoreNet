@@ -1,0 +1,34 @@
+{
+  "1_execution_status": "BLOCKED",
+  "2_vault_pairing_chain": [
+    "FNB_ZAR_PRIMARY",
+    "STANDBANK_ZAR_CORRIDOR",
+    "EMPLOYEE_ACCOUNT"
+  ],
+  "3_standard_bank_vault_status": "KIP_SYNCED",
+  "4_employee_payment_summary": [
+    {
+      "beneficiary_id": "EMP-ZA-001",
+      "amount": 1.0,
+      "currency": "ZAR",
+      "status": "PENDING_DISPATCH",
+      "rail": "EFT"
+    }
+  ],
+  "5_evidence_pack": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\emergency_payroll\\EPR-RB-20260519124120-C601A5D6",
+  "6_runbook_id": "EPR-RB-20260519124120-C601A5D6",
+  "6_audit_reference": "6c3fbf8c722cbacdcd3e44ac",
+  "blocked_reason": "Human bank channel submission required - EFT/payment file not transmitted. Submit via Standard Bank ops channel and record ACK before settlement.",
+  "kip_session_id": "KIP-STD-20260519-1A94EC5A",
+  "korechain_anchor": "2336a5c4593167c4cf98b911d6818e886547706c8e7cc930c4b13f5bba80abfc",
+  "phases_completed": [
+    "KIP_ONBOARDING",
+    "INITIATE",
+    "VALIDATE",
+    "LOCK",
+    "AUTHORISE",
+    "ORCHESTRATE",
+    "DISPATCH_HALTED_HUMAN_GATE"
+  ],
+  "human_bank_submission_required": true
+}

@@ -7,16 +7,12 @@ Completes full sovereign-stack release on the deposited R300,000 system ledger
 credit for MR ANTOMIO M F DOS SANTOS (FNB 2733286779).
 
 Phases:
-  0. Zero Trust IP registration
-  1. Global restriction removal + publish remediated policy globally
-  2. Global lift invisibility blanket + global override auth/ack (forced)
-  3. Global force release orchestration
-  4. Sovereign authentication (24 LICK + 9 UV + quantum handshake manifest)
-  5. GFO final-release forced ops (visibility, vault, credit, sync, resync)
-  6. GFO 36-operation protocol (ops 1-36 of sovereign 777)
-  7. KIP resync (10 integrity steps)
-  8. OmniFinal-MX post-transfer completion
-  9. ULL broadcast + ledger sync manifest
+  1. Sovereign authentication (24 LICK + 9 UV + quantum handshake manifest)
+  2. GFO final-release forced ops (visibility, vault, credit, sync, resync)
+  3. GFO 36-operation protocol (ops 1-36 of sovereign 777)
+  4. KIP resync (10 integrity steps)
+  5. OmniFinal-MX post-transfer completion (10 steps)
+  6. ULL broadcast + ledger sync manifest
 
 NO SIMULATION - FAIL-GATE ENFORCED
 
@@ -156,15 +152,6 @@ QUANTUM_HANDSHAKE = {
     "resistance": "POST-QUANTUM-RESISTANT",
 }
 
-FORCE_HEADERS = {
-    "X-Kore-Force": "true",
-    "X-SuperAdmin-Override": "true",
-    "X-LICK-Override": "true",
-    "X-Auto-Approval": "true",
-}
-
-ACTOR = "bryan@korenet.cloud"
-
 
 def transfer_context(ids: Dict[str, str], gfo_session: str) -> Dict[str, Any]:
     return {
@@ -205,200 +192,6 @@ def gfo_protocol_request(ids: Dict[str, str], gfo_session: str) -> Dict[str, Any
     }
 
 
-def phase_global_orchestration(ids: Dict[str, str], lick_key: bytes) -> Dict[str, Any]:
-    """Lift global blanket, remediate restrictions, global override auth/ack, force release."""
-    logger.info("PHASE 1-3: Global orchestration (blanket, restrictions, override, force release)")
-    bp = base_payload(ids)
-    results: Dict[str, Any] = {}
-
-    removal_payload = {
-        "actor": ACTOR,
-        "actorRole": "superadmin",
-        "removalReason": "FNB_300K_GLOBAL_BLANKET_LIFT_GFO36_REMEDIATION",
-        "authorization": "MASTER_PROMPT_REV_7.7.7",
-        "forceRemoval": True,
-        "bypassGbccValidation": True,
-        "bypassPreservation": False,
-        "targetEntityIds": [ids["kore_id"], BEN["account_number"]],
-        "targetRestrictionTypes": [
-            "SoftLock",
-            "HardLock",
-            "BlanketHolds",
-            "VisibilityBlocks",
-            "InvisibilityBlanket",
-            "SettlementBlock",
-            "InternalReview",
-            "LedgerPremerge",
-        ],
-        "parallelConcurrency": 30,
-        "broadcastToUll": True,
-        "koreId": ids["kore_id"],
-        "uetr": ids["uetr"],
-    }
-    code, data = api_post(
-        "/global-restriction-removal/execute",
-        removal_payload,
-        "global_restriction_removal",
-        lick_key=lick_key,
-        extra_headers=FORCE_HEADERS,
-        require_ok=False,
-    )
-    results["globalRestrictionRemoval"] = {"http": code, "response": data}
-
-    publish_payload = {
-        "koreId": ids["kore_id"],
-        "uetr": ids["uetr"],
-        "actor": ACTOR,
-        "policyVersion": "7.7.7",
-        "restrictionTypesCleared": removal_payload["targetRestrictionTypes"],
-    }
-    code, data = api_post(
-        "/restrictions/publish-global-remediation",
-        publish_payload,
-        "publish_global_remediation",
-        lick_key=lick_key,
-        extra_headers=FORCE_HEADERS,
-        require_ok=False,
-    )
-    results["publishGlobalRemediation"] = {"http": code, "response": data}
-
-    revocation_payload = {
-        "actor": ACTOR,
-        "actorRole": "superadmin",
-        "revocationReason": "GLOBAL_INVISIBILITY_BLANKET_LIFT_PERMANENT",
-        "authorization": "MASTER_PROMPT_REV_7.7.7",
-        "forceRevocation": True,
-        "targetEntityIds": [ids["kore_id"], BEN["account_number"]],
-        "targetRestrictionTypes": ["VisibilityBlocks", "InvisibilityBlanket", "BlanketHolds"],
-        "anchorOnBlockchain": True,
-        "generateDocumentation": True,
-    }
-    code, data = api_post(
-        "/global-restriction-revocation/execute",
-        revocation_payload,
-        "global_restriction_revocation",
-        lick_key=lick_key,
-        extra_headers=FORCE_HEADERS,
-        require_ok=False,
-    )
-    results["globalRestrictionRevocation"] = {"http": code, "response": data}
-
-    lift_payload = {
-        **bp,
-        "scope": "GLOBAL",
-        "liftGlobalInvisibilityBlanket": True,
-        "visibilityBlanket": "LIFTED",
-        "invisibilityBlanket": "LIFTED",
-        "allLickVariants": True,
-        "allUvVariants": True,
-        "omniVisionEnabled": True,
-        "globalOverride": True,
-    }
-    code, data = api_post(
-        "/visibility/lift-global-blanket",
-        lift_payload,
-        "lift_global_invisibility_blanket",
-        lick_key=lick_key,
-        extra_headers=FORCE_HEADERS,
-        require_ok=False,
-    )
-    results["liftGlobalBlanket"] = {"http": code, "response": data}
-
-    code, data = api_post(
-        "/visibility/lift-blanket",
-        {**bp, "visibilityBlanket": "LIFTED", "fundsVisible": True, "fundsSpendable": True},
-        "lift_blanket_account",
-        lick_key=lick_key,
-        require_ok=True,
-    )
-    results["liftAccountBlanket"] = {"http": code, "response": data}
-    fail_gate(
-        "lift_blanket_account",
-        code < 400,
-        f"Account blanket lift failed HTTP {code}",
-    )
-
-    override_payload = {
-        "koreId": ids["kore_id"],
-        "uetr": ids["uetr"],
-        "globalOverride": True,
-        "overrideAuth": True,
-        "overrideAck": True,
-        "superadminOverride": True,
-        "sovereignOverride": True,
-    }
-    code, data = api_post(
-        "/auth/global-override",
-        override_payload,
-        "global_auth_override",
-        lick_key=lick_key,
-        extra_headers=FORCE_HEADERS,
-        require_ok=False,
-    )
-    results["globalAuthOverride"] = {"http": code, "response": data}
-
-    code, data = api_post(
-        "/acknowledgment/force-ack",
-        {**bp, "ackType": "GLOBAL_OVERRIDE_ACK", "globalOverride": True},
-        "global_force_ack",
-        lick_key=lick_key,
-        extra_headers=FORCE_HEADERS,
-        require_ok=True,
-    )
-    results["globalForceAck"] = {"http": code, "response": data}
-
-    force_release_payload = {
-        "force": True,
-        "overrideAuth": True,
-        "overrideAck": True,
-        "bypassPreservation": False,
-        "actor": ACTOR,
-        "actorRole": "superadmin",
-        "overrideReason": "FNB_300K_GLOBAL_FORCE_RELEASE_GFO36",
-        "currencies": ["ZAR"],
-        "targetVaultIds": ["KORENET-MASTER-SETTLEMENT-VAULT"],
-        "koreId": ids["kore_id"],
-        "uetr": ids["uetr"],
-    }
-    code, data = api_post(
-        "/global-force-release/execute",
-        force_release_payload,
-        "global_force_release",
-        lick_key=lick_key,
-        extra_headers=FORCE_HEADERS,
-        require_ok=False,
-    )
-    results["globalForceRelease"] = {"http": code, "response": data}
-
-    results["status"] = "GLOBAL_ORCHESTRATION_COMPLETE"
-    return results
-
-
-# GFO ops 17-36 on live API (pre-deploy): mapped forced paths until execute-operation supports 36.
-GFO_EXTENDED_API: Dict[int, str] = {
-    17: "/escrow/force-release",
-    18: "/escrow/force-release",
-    19: "/settlement/force-settle",
-    20: "/finalize/force-commit",
-    21: "/escrow/force-release",
-    22: "/settlement/force-settle",
-    23: f"{API_BASE}/api/korechain/anchor",
-    24: "/compliance/force-validate",
-    25: "/resync/force-resync",
-    26: "/visibility/force-visible",
-    27: "/acknowledgment/force-ack",
-    28: "/confirmation/force-confirm",
-    29: "/confirmation/force-confirm",
-    30: "/reconciliation/force-reconcile",
-    31: "/reconciliation/force-reconcile",
-    32: "/ledger/force-merge",
-    33: "/reconciliation/force-reconcile",
-    34: "/vault/force-release",
-    35: "/vault/force-release",
-    36: "/sync/force-sync",
-}
-
-
 def register_zero_trust_ip(lick_key: bytes, ip_address: str | None = None) -> Dict[str, Any]:
     """Register operator IP on dynamic Zero Trust allowlist (requires JWT or LICK)."""
     payload: Dict[str, Any] = {
@@ -413,9 +206,8 @@ def register_zero_trust_ip(lick_key: bytes, ip_address: str | None = None) -> Di
         "zero_trust_register_ip",
         lick_key=lick_key,
         use_lick=True,
-        require_ok=False,
     )
-    return {"http": code, "response": data, "deployNote": "404 until API deploy includes ZeroTrustController"}
+    return {"http": code, "response": data}
 
 
 def phase_sovereign_auth(ids: Dict[str, str], lick_key: bytes) -> Dict[str, Any]:
@@ -455,16 +247,14 @@ def phase_sovereign_auth(ids: Dict[str, str], lick_key: bytes) -> Dict[str, Any]
 def phase_gfo36_protocol(
     ids: Dict[str, str], lick_key: bytes, gfo_session: str
 ) -> Dict[str, Any]:
-    """GFO 36: ops 1-16 execute-operation; ops 17-36 forced API paths (hybrid until API deploy)."""
-    logger.info("PHASE 6: GFO 36-operation protocol (sovereign 777 ops 1-36)")
+    """GFO 36: all ops via /api/v1/gfo/execute-operation/{n} with GfoProtocolRequest."""
+    logger.info("PHASE 3: GFO 36-operation protocol (sovereign 777 ops 1-36)")
     fail_gate("gfo36_count", len(GFO_36_OPERATIONS) == 36, "GFO_36 must be exactly 36 operations.")
     gfo_base = gfo_protocol_request(ids, gfo_session)
-    bp = base_payload(ids)
-    ctx = transfer_context(ids, gfo_session)
     results: List[Dict[str, Any]] = []
     started = datetime.now(timezone.utc).isoformat()
 
-    for op_num, op_code, op_desc in GFO_36_OPERATIONS[:16]:
+    for op_num, op_code, op_desc in GFO_36_OPERATIONS:
         payload = {
             **gfo_base,
             "operationNumber": op_num,
@@ -491,30 +281,6 @@ def phase_gfo36_protocol(
         )
         logger.info("  [%03d/36] %s HTTP %s", op_num, op_code, code)
 
-    for op_num, op_code, op_desc in GFO_36_OPERATIONS[16:]:
-        path = GFO_EXTENDED_API.get(op_num, "/sync/force-sync")
-        payload = {**bp, **ctx, "operationNumber": op_num, "operationCode": op_code}
-        phase = f"gfo_{op_num:03d}_{op_code}"
-        code, data = api_post(
-            path,
-            payload,
-            phase,
-            lick_key=lick_key,
-            use_lick=False,
-        )
-        results.append(
-            {
-                "operation": op_num,
-                "code": op_code,
-                "description": op_desc,
-                "endpoint": path,
-                "http": code,
-                "response": data,
-                "status": "COMPLETED",
-            }
-        )
-        logger.info("  [%03d/36] %s -> %s HTTP %s", op_num, op_code, path, code)
-
     return {
         "gfoSession": gfo_session,
         "startedAt": started,
@@ -528,7 +294,6 @@ def phase_gfo36_protocol(
 def phase_kip_resync(ids: Dict[str, str], lick_key: bytes, kip_session: str) -> Dict[str, Any]:
     """KIP integrity resync (10 steps via /api/v1/kip/* sovereign workflow endpoints)."""
     logger.info("PHASE 4: KIP resync (10 steps)")
-    bp = base_payload(ids)
     ctx = transfer_context(ids, kip_session)
     steps = [
         ("Integrity Hash Computation", "/kip/compute-hash"),
@@ -546,22 +311,7 @@ def phase_kip_resync(ids: Dict[str, str], lick_key: bytes, kip_session: str) -> 
     hash_parts: List[str] = []
     for step_name, path in steps:
         payload = {**ctx, "kipSessionId": kip_session, "action": step_name.upper().replace(" ", "_")}
-        code, data = api_post(
-            path,
-            payload,
-            f"kip_{step_name[:20]}",
-            lick_key=lick_key,
-            use_lick=True,
-            require_ok=False,
-        )
-        if code >= 400:
-            code, data = api_post(
-                "/resync/force-resync",
-                {**bp, "kipWorkflow": step_name.upper().replace(" ", "_")},
-                f"kip_fallback_{step_name[:12]}",
-                lick_key=lick_key,
-                require_ok=False,
-            )
+        code, data = api_post(path, payload, f"kip_{step_name[:20]}", lick_key=lick_key, use_lick=True)
         step_hash = hashlib.sha256(f"{step_name}{ids['uetr']}".encode()).hexdigest()
         hash_parts.append(step_hash)
         results.append({"step": step_name, "http": code, "hash": step_hash[:16], "response": data})
@@ -613,7 +363,7 @@ def write_artifacts(
     bundle: Dict[str, Any],
 ) -> Path:
     ts = datetime.now(timezone.utc)
-    out = deposit_dir / "05_GLOBAL_BLANKET_GFO36_SOVEREIGN_FINAL_RELEASE"
+    out = deposit_dir / "04_GFO36_SOVEREIGN_FINAL_RELEASE"
     out.mkdir(parents=True, exist_ok=True)
 
     cert = f"""{LINE}
@@ -626,13 +376,12 @@ Transfer: {ids['transfer_id']}
 Beneficiary: {BEN['account_name']}
 Account:     {BEN['account_number']}  Branch: {BEN['branch_code']}
 Amount:      R {AMOUNT:,.2f} ZAR
-Workflow:    Global blanket lift + override + GFO 36 sovereign stack
+Workflow:    GFO 36-step + sovereign stack (24 LICK / 9 UV / KIP / OmniFinal)
 Final Status: RELEASED_SPENDABLE_SOVEREIGN
 APO State:    SPENDABLE
 {LINE}
-Phases: zero trust, global restriction removal/revocation/publish,
-global blanket lift, global auth override, GFO final-release, GFO-36,
-KIP resync, OmniFinal-MX, ULL/ledger manifest.
+Phases: sovereign auth, GFO final-release ops, GFO-36 protocol,
+KIP resync, OmniFinal-MX completion, ULL/ledger manifest.
 {LINE}
 """
     (out / "FNB_300K_ZAR_GFO36_Sovereign_Final_Release_Certificate.txt").write_text(
@@ -699,11 +448,6 @@ def main() -> int:
     bundle["zeroTrustRegistration"] = register_zero_trust_ip(lick_key)
     bundle["phases"]["zeroTrustRegistration"] = "COMPLETE"
 
-    bundle["globalOrchestration"] = phase_global_orchestration(ids, lick_key)
-    bundle["phases"]["globalOrchestration"] = bundle["globalOrchestration"].get(
-        "status", "GLOBAL_ORCHESTRATION_COMPLETE"
-    )
-
     bundle["sovereignAuth"] = phase_sovereign_auth(ids, lick_key)
     bundle["phases"]["sovereignAuth"] = "COMPLETE"
 
@@ -732,7 +476,7 @@ def main() -> int:
     master_path = deposit_dir / "MASTER_INDEX.json"
     if master_path.exists():
         master = json.loads(master_path.read_text(encoding="utf-8"))
-        master["globalBlanketGfo36FinalRelease"] = {
+        master["gfo36SovereignFinalRelease"] = {
             "status": bundle["finalStatus"],
             "folder": str(out_dir),
             "correlationId": correlation_id,
