@@ -81,7 +81,7 @@ try {
 $corr = [guid]::NewGuid().ToString()
 $dryRunJson = kubectl run fleet-dryrun-$([guid]::NewGuid().ToString('N').Substring(0,8)) `
     --rm -i --restart=Never -n default --image=curlimages/curl:8.5.0 --quiet `
-    -- curl -s -w "\n%{http_code}" -X POST "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/governance/status-check/dry-run" `
+    -- curl -s -w "\n%{http_code}" -X POST "http://korenet-api.default.svc.cluster.local/api/v1/fleet/governance/status-check/dry-run" `
     -H "X-Governance-Probe: $GovernanceProbeKey" -H "X-Correlation-Id: $corr" -H "Content-Type: application/json" 2>&1
 if ($LASTEXITCODE -eq 0 -and $dryRunJson) {
     $lines = $dryRunJson -split "`n"
