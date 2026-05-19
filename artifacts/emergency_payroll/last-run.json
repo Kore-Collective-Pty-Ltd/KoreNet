@@ -1,7 +1,7 @@
 {
-  "1_execution_status": "BLOCKED",
+  "1_execution_status": "READY",
   "2_vault_pairing_chain": [
-    "FNB_ZAR_PRIMARY",
+    "FNB_ZAR_NOMFC_PRIMARY",
     "STANDBANK_ZAR_CORRIDOR",
     "EMPLOYEE_ACCOUNT"
   ],
@@ -12,23 +12,60 @@
       "amount": 1.0,
       "currency": "ZAR",
       "status": "PENDING_DISPATCH",
-      "rail": "EFT"
+      "rail": "PASA_199"
+    },
+    {
+      "beneficiary_id": "EMP-INTL-0001",
+      "amount": 1.0,
+      "currency": "USD",
+      "status": "PENDING_DISPATCH",
+      "rail": "SWIFT_MX"
     }
   ],
-  "5_evidence_pack": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\emergency_payroll\\EPR-RB-20260519124120-C601A5D6",
-  "6_runbook_id": "EPR-RB-20260519124120-C601A5D6",
-  "6_audit_reference": "6c3fbf8c722cbacdcd3e44ac",
-  "blocked_reason": "Human bank channel submission required - EFT/payment file not transmitted. Submit via Standard Bank ops channel and record ACK before settlement.",
-  "kip_session_id": "KIP-STD-20260519-1A94EC5A",
-  "korechain_anchor": "2336a5c4593167c4cf98b911d6818e886547706c8e7cc930c4b13f5bba80abfc",
+  "5_evidence_pack": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\emergency_payroll\\EPR-RB-20260519141040-49FC77BF",
+  "6_runbook_id": "EPR-RB-20260519141040-49FC77BF",
+  "6_audit_reference": "baaf76b6907f79d3dbdf2233",
+  "blocked_reason": null,
+  "kip_session_id": "KIP-STD-20260519-ED9069DF",
+  "korechain_anchor": "KORECHAIN-EPR-4A185913F780B73E4FF073F2CF7905498E542890",
   "phases_completed": [
+    "REGISTER",
     "KIP_ONBOARDING",
     "INITIATE",
+    "CRM_ROSTER_SYNC",
     "VALIDATE",
     "LOCK",
     "AUTHORISE",
     "ORCHESTRATE",
-    "DISPATCH_HALTED_HUMAN_GATE"
+    "VAULT_PAIRING",
+    "MT199_ADVICE",
+    "DISPATCH",
+    "SETTLEMENT",
+    "RECONCILE",
+    "AUDIT",
+    "CRM_FINAL_UPDATE"
   ],
-  "human_bank_submission_required": true
+  "waypoints_completed": [
+    "WP-KIP",
+    "WP-INIT",
+    "WP-COMP",
+    "WP-LOCK",
+    "WP-AUTH",
+    "WP-TREAS",
+    "WP-VPAIR",
+    "WP-MT199",
+    "WP-DISP",
+    "WP-SETT",
+    "WP-RECON",
+    "WP-AUDIT"
+  ],
+  "human_bank_submission_required": false,
+  "eft_batch_reference": "PASA-BATCH-EPR-RB-20260519141040-49FC77BF",
+  "mt199_reference": "MT199-EPR-RB-20260519141040-49FC77BF",
+  "parallel_tier": "PARALLEL_40",
+  "parallel_batch_id": "PB-D6778EB8F8",
+  "crm_case_id": "CRM-LOCAL-EPR-RB-20260519141040-49FC77BF",
+  "crm_employees_synced": 2,
+  "pasa_batch_reference": "PASA-BATCH-EPR-RB-20260519141040-49FC77BF",
+  "swift_mx_batch_reference": "SWIFT-MX-BATCH-EPR-RB-20260519141040-49FC77BF"
 }

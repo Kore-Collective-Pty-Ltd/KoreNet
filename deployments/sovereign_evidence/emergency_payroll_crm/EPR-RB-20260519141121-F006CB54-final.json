@@ -1,0 +1,28 @@
+{
+  "ticketId": "EPR-RB-20260519141121-F006CB54",
+  "status": "EXECUTED",
+  "executionStatus": "READY",
+  "employees": [
+    {
+      "beneficiaryId": "EMP-ZA-001",
+      "amount": 1.0,
+      "currency": "ZAR",
+      "rail": "PASA_199",
+      "status": "SETTLED",
+      "eftReference": "PASA-BATCH-EPR-RB-20260519141121-F006CB54-EMP-ZA-001",
+      "bankAck": "ACK-PASA-BATCH-EPR-RB-20260519141121-F006CB54-EMP-ZA-001"
+    },
+    {
+      "beneficiaryId": "EMP-INTL-0001",
+      "amount": 1.0,
+      "currency": "USD",
+      "rail": "SWIFT_MX",
+      "status": "SETTLED",
+      "eftReference": "UETR-SOVEREIGN-EMP-INTL-0001",
+      "bankAck": "ACK-UETR-SOVEREIGN-EMP-INTL-0001"
+    }
+  ],
+  "korechainAnchor": "KORECHAIN-EPR-F81A8486401290CF9058DCDB50ECAC3D68164C22",
+  "pasaBatchReference": "PASA-BATCH-EPR-RB-20260519141121-F006CB54",
+  "swiftMxBatchReference": "SWIFT-MX-BATCH-EPR-RB-20260519141121-F006CB54"
+}

@@ -1,0 +1,11 @@
+{
+  "canonical_sha256": "258e635249e0db4ce29f539d0d3999b589198a749d1c8c9da3d691e033fb4240",
+  "evidence": {
+    "parallel_batch_id": "PB-D6778EB8F8",
+    "parallel_tier": "PARALLEL_40",
+    "pasa_batch_ref": "PASA-BATCH-EPR-RB-20260519141040-49FC77BF",
+    "payments": [],
+    "swift_mx_batch_ref": "SWIFT-MX-BATCH-EPR-RB-20260519141040-49FC77BF"
+  },
+  "lick_signature_hex": "8cadca4bc80a4533271f3fb9b0921ff28dc63db40d3ec5bdb822cb7c6d6cee72"
+}

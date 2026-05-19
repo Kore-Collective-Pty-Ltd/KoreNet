@@ -1,0 +1,16 @@
+{
+  "canonical_sha256": "c876fa9b9e0603221254c364cd556b7982d139f3f45f1ac48d6e693467729e20",
+  "evidence": {
+    "channel": "vault-channel",
+    "mode": "EVIDENCE_ONLY",
+    "payload": {
+      "agent": "VaultOrchestrator.Agent",
+      "detail": "SOVEREIGN_FALLBACK:",
+      "event": "emergency_payroll.vault_pairing",
+      "runbook_id": "EPR-RB-20260519141121-F006CB54",
+      "success": true,
+      "waypoint_id": "WP-VPAIR"
+    }
+  },
+  "lick_signature_hex": "07a2313ff0ddb1f58b2e954087d540e50349300c478a70997b7f158c6095394c"
+}

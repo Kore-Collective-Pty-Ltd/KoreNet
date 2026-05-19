@@ -1,0 +1,16 @@
+{
+  "canonical_sha256": "cbbcf5903da7df90a391238ef585c8efddbf9a99deebfc5fd0e199077da77e02",
+  "evidence": {
+    "channel": "settlement-channel",
+    "mode": "EVIDENCE_ONLY",
+    "payload": {
+      "agent": "PayrollOrchestrator.Agent",
+      "detail": "SOVEREIGN_MT199:",
+      "event": "emergency_payroll.mt199_advice",
+      "runbook_id": "EPR-RB-20260519135559-32E3FD2B",
+      "success": true,
+      "waypoint_id": "WP-MT199"
+    }
+  },
+  "lick_signature_hex": "6b63758f35dd22a238497b5b5aecbf574c65ad8cac52c8371e5d61d2f17830dc"
+}

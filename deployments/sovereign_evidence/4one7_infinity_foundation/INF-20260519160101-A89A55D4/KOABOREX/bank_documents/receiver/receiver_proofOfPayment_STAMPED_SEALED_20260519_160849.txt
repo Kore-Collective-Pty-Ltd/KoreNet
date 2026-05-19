@@ -1,0 +1,18 @@
+==============================================================================
+PROOF_OF_PAYMENT - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : POP-57C9D1EA
+Message Type  : 
+Bank Side     : receiver
+KoreID        : KORE-4ONE7-INFINITY-KOABOREX
+UETR          : 638BC901-F690-3ECC-D9C3-91D5A2475657
+Issued By     : Metropolitan Bank & Trust Company
+Bank Stamp    : METROPOLITAN BANK & TRUST COMPANY - MAKATI BRANCH
+Connector     : METROBANK-MANILA-PH
+Status        : PAYMENT CONFIRMED AND APPLIED
+Issued At     : 2026-05-19T16:08:49.8714247Z
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-D78A0BE73CED
+API Seal      : SEAL-20260519160849-FC8B8E64
+==============================================================================

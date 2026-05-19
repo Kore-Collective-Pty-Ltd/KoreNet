@@ -1,0 +1,9 @@
+{
+  "canonical_sha256": "ed516a6122bcd743c118637e881d05ce77a04f0b71cb7109d951b9334c862af8",
+  "evidence": {
+    "bank_ack": "CONFIRMED",
+    "batch_ref": "EFT-BATCH-EPR-RB-20260519132727-E2D86D67",
+    "mode": "AUTOMATED"
+  },
+  "lick_signature_hex": "1f56b146fc7771862f6140c0290491fc2d5c5b2dc6dce69ad7297a642d0fee45"
+}

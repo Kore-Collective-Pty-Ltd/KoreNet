@@ -1,0 +1,10 @@
+{
+  "canonical_sha256": "a051b7823403e46517c49bfe0146b5d7a2367e8307d9e5144bc41cc790ab971c",
+  "evidence": {
+    "audit_reference": "b1202160892cbe94bceeff00",
+    "execution_status": "READY",
+    "korechain_anchor": "4e76cd3adbff4d89a18db6d4ce42d6a5b89e32d4db580ab0e040df61d1f13c4b",
+    "runbook_id": "EPR-RB-20260519132727-E2D86D67"
+  },
+  "lick_signature_hex": "e1e2e2f9d7410db7ec17f47f006697e2c32bdf334740cc4df9262329e773168f"
+}

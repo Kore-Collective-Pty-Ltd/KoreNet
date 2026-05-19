@@ -1,0 +1,161 @@
+{
+  "canonical_sha256": "677847844df38fc2d237ad84e6f7fe00dc0798c87d9d1d78b4837bd231878941",
+  "evidence": {
+    "bilateralIndex": {
+      "coreDocumentTypes": [
+        "mt910Confirmation",
+        "mt950Statement",
+        "settlementConfirmation",
+        "statementExtract"
+      ],
+      "corePackId": "UNI-E334A749",
+      "corePackJson": "core/CORE_BANK_DOCUMENT_PACK_20260519_160129.json",
+      "coreSides": {
+        "receiver": {
+          "mt910Confirmation": {
+            "json": "receiver_mt910_confirm_20260519_160129.json",
+            "txt": "receiver_mt910_confirm_STAMPED_SEALED_20260519_160129.txt"
+          },
+          "mt950Statement": {
+            "json": "receiver_mt950_stmt_20260519_160129.json",
+            "txt": "receiver_mt950_stmt_STAMPED_SEALED_20260519_160129.txt"
+          },
+          "settlementConfirmation": {
+            "json": "receiver_settlement_confirm_20260519_160129.json",
+            "txt": "receiver_settlement_confirm_STAMPED_SEALED_20260519_160129.txt"
+          },
+          "statementExtract": {
+            "json": "receiver_statementExtract_20260519_160129.json",
+            "txt": "receiver_statementExtract_STAMPED_SEALED_20260519_160129.txt"
+          }
+        },
+        "sender": {
+          "mt910Confirmation": {
+            "json": "sender_mt910_confirm_20260519_160129.json",
+            "txt": "sender_mt910_confirm_STAMPED_SEALED_20260519_160129.txt"
+          },
+          "mt950Statement": {
+            "json": "sender_mt950_stmt_20260519_160129.json",
+            "txt": "sender_mt950_stmt_STAMPED_SEALED_20260519_160129.txt"
+          },
+          "settlementConfirmation": {
+            "json": "sender_settlement_confirm_20260519_160129.json",
+            "txt": "sender_settlement_confirm_STAMPED_SEALED_20260519_160129.txt"
+          },
+          "statementExtract": {
+            "json": "sender_statementExtract_20260519_160129.json",
+            "txt": "sender_statementExtract_STAMPED_SEALED_20260519_160129.txt"
+          }
+        }
+      },
+      "correlationId": "4one7-4ONE7-RB-20260519160105-F3EB9BA9",
+      "documentTypes": [
+        "mt910Confirmation",
+        "mt950Statement",
+        "settlementConfirmation",
+        "statementExtract",
+        "proofOfPayment",
+        "mt103Confirmation",
+        "ackReply",
+        "pain001Initiation",
+        "pain002Status",
+        "pacs008Instruction",
+        "pacs002Status"
+      ],
+      "localSeal": "SOVEREIGN_LOCAL_SEAL_20260519_160129.json",
+      "retrievalMode": "LIVE_BANKBRIDGE_API",
+      "retrievedAtUtc": "2026-05-19T16:01:29Z",
+      "sides": {
+        "receiver": {
+          "mt910Confirmation": {
+            "json": "receiver_mt910_confirm_20260519_160129.json",
+            "txt": "receiver_mt910_confirm_STAMPED_SEALED_20260519_160129.txt"
+          },
+          "mt950Statement": {
+            "json": "receiver_mt950_stmt_20260519_160129.json",
+            "txt": "receiver_mt950_stmt_STAMPED_SEALED_20260519_160129.txt"
+          },
+          "proofOfPayment": {
+            "json": "receiver_proofOfPayment_20260519_160129.json",
+            "txt": "receiver_proofOfPayment_STAMPED_SEALED_20260519_160129.txt"
+          },
+          "settlementConfirmation": {
+            "json": "receiver_settlement_confirm_20260519_160129.json",
+            "txt": "receiver_settlement_confirm_STAMPED_SEALED_20260519_160129.txt"
+          },
+          "statementExtract": {
+            "json": "receiver_statementExtract_20260519_160129.json",
+            "txt": "receiver_statementExtract_STAMPED_SEALED_20260519_160129.txt"
+          }
+        },
+        "sender": {
+          "mt910Confirmation": {
+            "json": "sender_mt910_confirm_20260519_160129.json",
+            "txt": "sender_mt910_confirm_STAMPED_SEALED_20260519_160129.txt"
+          },
+          "mt950Statement": {
+            "json": "sender_mt950_stmt_20260519_160129.json",
+            "txt": "sender_mt950_stmt_STAMPED_SEALED_20260519_160129.txt"
+          },
+          "proofOfPayment": {
+            "json": "sender_proofOfPayment_20260519_160129.json",
+            "txt": "sender_proofOfPayment_STAMPED_SEALED_20260519_160129.txt"
+          },
+          "settlementConfirmation": {
+            "json": "sender_settlement_confirm_20260519_160129.json",
+            "txt": "sender_settlement_confirm_STAMPED_SEALED_20260519_160129.txt"
+          },
+          "statementExtract": {
+            "json": "sender_statementExtract_20260519_160129.json",
+            "txt": "sender_statementExtract_STAMPED_SEALED_20260519_160129.txt"
+          }
+        }
+      },
+      "unifiedJson": "UNIFIED_BILATERAL_20260519_160129.json",
+      "unifiedPackId": "UNI-E334A749"
+    },
+    "coreDocumentTypes": [
+      "mt910Confirmation",
+      "mt950Statement",
+      "settlementConfirmation",
+      "statementExtract"
+    ],
+    "corePackId": "UNI-E334A749",
+    "documentTypes": [
+      "mt910Confirmation",
+      "mt950Statement",
+      "settlementConfirmation",
+      "statementExtract",
+      "proofOfPayment",
+      "mt103Confirmation",
+      "ackReply",
+      "pain001Initiation",
+      "pain002Status",
+      "pacs008Instruction",
+      "pacs002Status"
+    ],
+    "koreId": "KORE-TXN-190526/45362728-8B8A",
+    "receiverConnector": "LLOYDS-UK-EU",
+    "retrievalMode": "LIVE_BANKBRIDGE_API",
+    "senderConnector": "FNB-SA-ZA",
+    "sovereignStack": {
+      "authority": "KoreNet Sovereign Authority",
+      "lickVersion": "V6",
+      "quantumHandshake": "QU.E.S.T-v1.0.0",
+      "status": "STAMPED_AND_SEALED"
+    },
+    "sovereignStackExecution": null,
+    "uetr": "C5B7E2E7-3CEE-468C-93E4-3B7F05B9ABAF",
+    "unifiedPackId": "UNI-E334A749",
+    "unifiedSovereignSeal": {
+      "authority": "KoreNet Sovereign Authority",
+      "lickVersion": "V6",
+      "quantumHandshake": "QU.E.S.T-v1.0.0",
+      "sealHash": "7374ed86cfe0cbc07a81fee71f15e4e71ecac0db83d853e2bf92968b243027f3",
+      "sealId": "SEAL-20260519160129-855300CE",
+      "sealedAt": "2026-05-19T16:01:29.3531429Z",
+      "status": "STAMPED_AND_SEALED"
+    }
+  },
+  "lick_signature_hex": "ab048c436e9c10f415cd500661b2e0b28a22cb70cfbde122a7422d3a84ae041b"
+}

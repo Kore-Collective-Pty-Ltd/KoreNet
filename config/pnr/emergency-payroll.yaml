@@ -1,9 +1,23 @@
-# Emergency Payroll Release (PNR) � operational binding
+# Emergency Payroll Release (PNR) - operational binding
 version: "1.0.0"
 ticketType: EMERGENCY-PAYROLL-RELEASE
 priority: CRITICAL
 batchNameDefault: EMERGENCY PAYROLL
+executionMode: AUTOMATED
+operatorHandoverRequired: false
+rosterSource: crm
+crmPayrollApiBase: https://crm.korenet.cloud
+crmApiEndpoint: https://crm.korenet.cloud/api/v1
+parallelTier: PARALLEL_40
+parallelConcurrency: 40
+parallelFailFast: true
 sourceAccount:
+  label: The 4one7 Movement NPO (FNB)
+  vaultId: FNB_ZAR_NOMFC_PRIMARY
+  accountNumber: "62792142095"
+  ssiRef: KORE-FNB-TREASURY-ZAR-001
+  swiftBic: FIRNZAJJ
+corridorAccount:
   label: Standard Bank Operational Account
   ssiRef: KORE-STD-SETTLEMENT-ZAR-001
   swiftBic: SBZAZAJJ
@@ -24,10 +38,10 @@ ingress:
     - acbops@korenet.cloud
     - acbliquidityops@korenet.cloud
 vaultPairing:
-  primaryVaultId: FNB_ZAR_PRIMARY
+  primaryVaultId: FNB_ZAR_NOMFC_PRIMARY
   corridorVaultId: STANDBANK_ZAR_CORRIDOR
   pairingChain:
-    - FNB_ZAR_PRIMARY
+    - FNB_ZAR_NOMFC_PRIMARY
     - STANDBANK_ZAR_CORRIDOR
     - EMPLOYEE_ACCOUNT
   corridorConfig: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml
@@ -41,4 +55,3 @@ failClosed:
   - kip_handshake_failed
   - ledger_drift_detected
   - missing_bank_ack
-  - human_bank_channel_required

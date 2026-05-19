@@ -1,0 +1,32 @@
+{
+  "success": true,
+  "documentType": "STATEMENT_EXTRACT",
+  "documentId": "STX-SENDER-D3CEB9E0",
+  "bankSide": "sender",
+  "uetr": "036334D8-F7AE-4796-B65A-DE1EA521F958",
+  "koreId": "KORE-TXN-190526/45362728-8B8A",
+  "issuedBy": "First National Bank",
+  "bankName": "First National Bank",
+  "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+  "bankConnector": "FNB-SA-ZA",
+  "accountNumber": "KORE-FNB-TREASURY-ZAR-001",
+  "accountName": "Kore Collective Treasury",
+  "statementNumber": "STX-036334D8-F7A",
+  "statementDate": "2026-05-19",
+  "statementLineDescription": "DEBIT EUR 70000000.00 REF 4ONE7-EUR-CORRIDOR-KORE-TXN-190526/45362728-8B8A",
+  "creditTotal": "0.00",
+  "debitTotal": "70000000.00",
+  "currency": "EUR",
+  "status": "EXTRACTED",
+  "issuedAt": "2026-05-19T15:27:22Z",
+  "service": "BankBridge",
+  "sovereignSeal": {
+    "sealId": "SEAL-20260519152722-961AA059",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "228bfa76a92790e07b0d5e95899fc7ea925a9f69234841dc21f44c63d8434c1a",
+    "lickVersion": "V6",
+    "quantumHandshake": "QU.E.S.T-v1.0.0",
+    "sealedAt": "2026-05-19T15:27:22Z"
+  }
+}

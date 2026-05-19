@@ -203,7 +203,10 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
     private sealed class NoopCrmClient : IPnrEmergencyPayrollCrmClient
     {
         public bool IsConfigured => false;
-        public Task<string?> CreateTicketAsync(EmergencyPayrollRelease release, CancellationToken ct) => Task.FromResult<string?>(null);
+        public Task<string?> CreateTicketAsync(
+            EmergencyPayrollRelease release,
+            IReadOnlyList<EmergencyPayrollRosterLine>? employees,
+            CancellationToken ct) => Task.FromResult<string?>(null);
         public Task<bool> RecordApprovalAsync(string crmCaseId, EmergencyPayrollApproveRequest approval, CancellationToken ct) => Task.FromResult(true);
     }
 

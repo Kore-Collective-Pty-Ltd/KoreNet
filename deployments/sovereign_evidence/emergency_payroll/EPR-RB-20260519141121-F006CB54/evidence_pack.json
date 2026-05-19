@@ -1,0 +1,65 @@
+{
+  "runbook_id": "EPR-RB-20260519141121-F006CB54",
+  "audit_reference": "1f0a54d8a6743af91a66c6c5",
+  "execution_status": "READY",
+  "vault_pairing_chain": [
+    "FNB_ZAR_NOMFC_PRIMARY",
+    "STANDBANK_ZAR_CORRIDOR",
+    "EMPLOYEE_ACCOUNT"
+  ],
+  "waypoints_completed": [
+    "WP-KIP",
+    "WP-INIT",
+    "WP-COMP",
+    "WP-LOCK",
+    "WP-AUTH",
+    "WP-TREAS",
+    "WP-VPAIR",
+    "WP-MT199",
+    "WP-DISP",
+    "WP-SETT",
+    "WP-RECON",
+    "WP-AUDIT"
+  ],
+  "standard_bank_vault_status": "KIP_SYNCED",
+  "korechain_anchor": "KORECHAIN-EPR-F81A8486401290CF9058DCDB50ECAC3D68164C22",
+  "eft_batch_reference": "PASA-BATCH-EPR-RB-20260519141121-F006CB54",
+  "mt199_reference": "MT199-EPR-RB-20260519141121-F006CB54",
+  "employee_payments": [
+    {
+      "beneficiary_id": "EMP-ZA-001",
+      "amount": 1.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******0000",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519141121-F006CB54-EMP-ZA-001",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519141121-F006CB54-EMP-ZA-001"
+    },
+    {
+      "beneficiary_id": "EMP-INTL-0001",
+      "amount": 1.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "******0001",
+      "eft_reference": "UETR-SOVEREIGN-EMP-INTL-0001",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-INTL-0001"
+    }
+  ],
+  "approvals": [
+    {
+      "authority_ref": "Bryan Maiden CEO",
+      "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+      "approved_at_utc": "2026-05-19T14:11:21Z",
+      "justification": ""
+    },
+    {
+      "authority_ref": "Zaheer Sheikh CFO",
+      "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+      "approved_at_utc": "2026-05-19T14:11:21Z",
+      "justification": ""
+    }
+  ],
+  "generated_at": "2026-05-19T14:11:46.530827+00:00"
+}
