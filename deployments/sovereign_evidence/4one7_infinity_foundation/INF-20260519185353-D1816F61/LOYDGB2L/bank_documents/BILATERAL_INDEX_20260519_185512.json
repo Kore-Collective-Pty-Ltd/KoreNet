@@ -1,0 +1,106 @@
+{
+  "correlationId": "4one7-infinity-INF-20260519185353-D1816F61-19",
+  "retrievalMode": "LIVE_SOVEREIGN_STACK_API",
+  "coreDocumentTypes": [
+    "mt910Confirmation",
+    "mt950Statement",
+    "settlementConfirmation",
+    "statementExtract"
+  ],
+  "documentTypes": [
+    "mt910Confirmation",
+    "mt950Statement",
+    "settlementConfirmation",
+    "statementExtract",
+    "proofOfPayment",
+    "mt103Confirmation",
+    "ackReply",
+    "pain001Initiation",
+    "pain002Status",
+    "pacs008Instruction",
+    "pacs002Status"
+  ],
+  "sides": {
+    "sender": {
+      "mt910Confirmation": {
+        "json": "sender_mt910_confirm_20260519_185512.json",
+        "txt": "sender_mt910_confirm_STAMPED_SEALED_20260519_185512.txt"
+      },
+      "mt950Statement": {
+        "json": "sender_mt950_stmt_20260519_185512.json",
+        "txt": "sender_mt950_stmt_STAMPED_SEALED_20260519_185512.txt"
+      },
+      "settlementConfirmation": {
+        "json": "sender_settlement_confirm_20260519_185512.json",
+        "txt": "sender_settlement_confirm_STAMPED_SEALED_20260519_185512.txt"
+      },
+      "statementExtract": {
+        "json": "sender_statementExtract_20260519_185512.json",
+        "txt": "sender_statementExtract_STAMPED_SEALED_20260519_185512.txt"
+      }
+    },
+    "receiver": {
+      "mt910Confirmation": {
+        "json": "receiver_mt910_confirm_20260519_185512.json",
+        "txt": "receiver_mt910_confirm_STAMPED_SEALED_20260519_185512.txt"
+      },
+      "mt950Statement": {
+        "json": "receiver_mt950_stmt_20260519_185512.json",
+        "txt": "receiver_mt950_stmt_STAMPED_SEALED_20260519_185512.txt"
+      },
+      "settlementConfirmation": {
+        "json": "receiver_settlement_confirm_20260519_185512.json",
+        "txt": "receiver_settlement_confirm_STAMPED_SEALED_20260519_185512.txt"
+      },
+      "statementExtract": {
+        "json": "receiver_statementExtract_20260519_185512.json",
+        "txt": "receiver_statementExtract_STAMPED_SEALED_20260519_185512.txt"
+      }
+    }
+  },
+  "coreSides": {
+    "sender": {
+      "mt910Confirmation": {
+        "json": "sender_mt910_confirm_20260519_185512.json",
+        "txt": "sender_mt910_confirm_STAMPED_SEALED_20260519_185512.txt"
+      },
+      "mt950Statement": {
+        "json": "sender_mt950_stmt_20260519_185512.json",
+        "txt": "sender_mt950_stmt_STAMPED_SEALED_20260519_185512.txt"
+      },
+      "settlementConfirmation": {
+        "json": "sender_settlement_confirm_20260519_185512.json",
+        "txt": "sender_settlement_confirm_STAMPED_SEALED_20260519_185512.txt"
+      },
+      "statementExtract": {
+        "json": "sender_statementExtract_20260519_185512.json",
+        "txt": "sender_statementExtract_STAMPED_SEALED_20260519_185512.txt"
+      }
+    },
+    "receiver": {
+      "mt910Confirmation": {
+        "json": "receiver_mt910_confirm_20260519_185512.json",
+        "txt": "receiver_mt910_confirm_STAMPED_SEALED_20260519_185512.txt"
+      },
+      "mt950Statement": {
+        "json": "receiver_mt950_stmt_20260519_185512.json",
+        "txt": "receiver_mt950_stmt_STAMPED_SEALED_20260519_185512.txt"
+      },
+      "settlementConfirmation": {
+        "json": "receiver_settlement_confirm_20260519_185512.json",
+        "txt": "receiver_settlement_confirm_STAMPED_SEALED_20260519_185512.txt"
+      },
+      "statementExtract": {
+        "json": "receiver_statementExtract_20260519_185512.json",
+        "txt": "receiver_statementExtract_STAMPED_SEALED_20260519_185512.txt"
+      }
+    }
+  },
+  "sovereignStackExecution": "SOVEREIGN_STACK_EXECUTION_20260519_185512.json",
+  "unifiedJson": "UNIFIED_BILATERAL_20260519_185512.json",
+  "corePackJson": "core/CORE_BANK_DOCUMENT_PACK_20260519_185512.json",
+  "localSeal": "SOVEREIGN_LOCAL_SEAL_20260519_185512.json",
+  "unifiedPackId": "UNI-STACK-C48EE76B",
+  "corePackId": "UNI-STACK-C48EE76B",
+  "retrievedAtUtc": "2026-05-19T18:55:12Z"
+}

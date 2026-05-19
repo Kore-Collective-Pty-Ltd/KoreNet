@@ -217,6 +217,28 @@ def main() -> int:
     parser.add_argument("--stack-only", action="store_true", help="Only per-account sovereign stack (no primary RB)")
     parser.add_argument("--skip-on-stack-error", action="store_true", default=True)
     parser.add_argument("--iso20022-model", default="", choices=["", "PAIN_PACS", "LEGACY_PACS008"])
+    parser.add_argument(
+        "--phase",
+        default="full",
+        choices=["full", "ready", "live-swift", "stack-only"],
+        help="ready=first run to READY; live-swift=second run live transmission; stack-only=per-account stack only",
+    )
+    parser.add_argument(
+        "--prior-runbook-id",
+        default="",
+        help="Required for --phase live-swift: prior 4ONE7-RB-* runbook from ready phase",
+    )
+    parser.add_argument(
+        "--live-swift-confirm",
+        action="store_true",
+        help="Required for --phase live-swift (explicit operator intent)",
+    )
+    parser.add_argument(
+        "--dispatch-channel",
+        default="",
+        choices=["", "FNB_H2H", "KORE_SWIFTNET"],
+        help="Phase-2 channel: FNB_H2H (default) or KORE_SWIFTNET",
+    )
     args = parser.parse_args()
 
     cfg = _load_config()
@@ -250,8 +272,26 @@ def main() -> int:
     health = _bankbridge_health(env)
     print(json.dumps({"bankbridge_health": health}, indent=2))
 
+    live_swift_result: Optional[Dict[str, Any]] = None
+    if args.phase == "live-swift":
+        from korenet_infrastructure.sovereign.fourone7_dispatch import dispatch_live_payment  # noqa: WPS433
+
+        if hmac_key is None:
+            from korenet_infrastructure.sovereign._evidence import load_hmac_key_from_env  # noqa: WPS433
+
+            hmac_key = load_hmac_key_from_env(env)
+        live_swift_result = dispatch_live_payment(
+            env,
+            runbook_id=args.prior_runbook_id,
+            hmac_key=hmac_key,
+            correlation_id=f"4one7-live-{batch_id}",
+        )
+        print(json.dumps({"live_dispatch": live_swift_result}, indent=2))
+        return 0 if live_swift_result.get("success") else 2
+
     primary_result: Optional[Dict[str, Any]] = None
-    if not args.stack_only:
+    skip_primary = args.stack_only or args.phase == "stack-only"
+    if not skip_primary:
         approvals: List[HumanApproval] = []
         if args.ceo_approval:
             approvals.append(
@@ -272,10 +312,16 @@ def main() -> int:
 
         orchestrator = FourOne7VaultOrchestrator(hmac_key=hmac_key, env=env)
         if not args.skip_primary_orchestration:
+            allow_auto = env.get("FOURONE7_AUTO_DISPATCH", "0").strip().lower() in (
+                "1",
+                "true",
+                "yes",
+                "on",
+            )
             result = orchestrator.execute(
                 approvals=approvals,
                 readiness_only=False,
-                allow_dispatch_without_human=False,
+                allow_dispatch_without_human=allow_auto,
             )
             primary_result = {
                 "runbook_id": result.runbook_id,
@@ -288,15 +334,17 @@ def main() -> int:
                 "iso20022_model": result.iso20022_model,
             }
 
-    account_results = _run_per_account_stack(
-        cfg,
-        env,
-        batch_id,
-        evidence_root,
-        skip_on_error=args.skip_on_stack_error,
-    )
+    account_results: List[Dict[str, Any]] = []
+    if args.phase not in ("ready",):
+        account_results = _run_per_account_stack(
+            cfg,
+            env,
+            batch_id,
+            evidence_root,
+            skip_on_error=args.skip_on_stack_error,
+        )
 
-    ok_count = sum(1 for r in account_results if r["status"] == "OK")
+    ok_count = sum(1 for r in account_results if r.get("status") == "OK")
     fail_count = len(account_results) - ok_count
     summary = {
         "batch_id": batch_id,
@@ -316,11 +364,15 @@ def main() -> int:
     summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))
 
-    if fail_count and not args.skip_on_stack_error:
+    if fail_count and not args.skip_on_stack_error and account_results:
         return 2
     if primary_result and primary_result.get("execution_status") != "READY":
         return 2
-    return 0 if ok_count == len(account_results) else 2
+    if args.phase == "ready" and primary_result:
+        return 0 if primary_result.get("execution_status") == "READY" else 2
+    if not account_results and primary_result:
+        return 0 if primary_result.get("execution_status") == "READY" else 2
+    return 0 if (not account_results or ok_count == len(account_results)) else 2
 
 
 if __name__ == "__main__":
