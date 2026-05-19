@@ -20,16 +20,19 @@ namespace Common.Fabric.Security
         private readonly HashSet<string> _superadminFingerprints;
         private readonly bool _enabled;
         private readonly DateTime? _disabledUntil;
+        private readonly IZeroTrustIpAllowlist? _ipAllowlist;
 
         public ZeroTrustMiddleware(
             RequestDelegate next,
             ILogger<ZeroTrustMiddleware> logger,
             IMilitaryGradeSecurity security,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IZeroTrustIpAllowlist? ipAllowlist = null)
         {
             _next = next;
             _logger = logger;
             _security = security;
+            _ipAllowlist = ipAllowlist;
             _trustedCidrs = configuration.GetSection("ZeroTrust:TrustedCIDRs").Get<string[]>()
                 ?? new[] { "10.224.0.0/16", "10.0.0.0/16", "10.244.0.0/16" };
             _universalMtlsEnabled = configuration.GetValue<bool>("ZeroTrust:UniversalMtlsEnabled", true);
@@ -159,6 +162,18 @@ namespace Common.Fabric.Security
 
         private async Task<bool> ValidateRequestAsync(HttpContext context, string requestId)
         {
+            if (context.Request.Path.StartsWithSegments("/api/v1/zero-trust/register-ip") &&
+                HttpMethods.IsPost(context.Request.Method))
+            {
+                return true;
+            }
+
+            if (context.Request.Path.StartsWithSegments("/api/v1/zero-trust/validate-ip") &&
+                HttpMethods.IsGet(context.Request.Method))
+            {
+                return true;
+            }
+
             if (TeamsEmbedStaticPathPolicy.IsAllowed(context) ||
                 IsFleetGovernancePath(context) ||
                 context.Request.Path.StartsWithSegments("/health") ||
@@ -189,6 +204,16 @@ namespace Common.Fabric.Security
                 await _security.LogSecurityEventAsync(
                     "ZeroTrust_TrustedCIDR",
                     $"RequestId: {requestId}, IP: {clientIp} in trusted CIDR, path: {context.Request.Path}",
+                    SecurityLevel.Info
+                );
+                return true;
+            }
+
+            if (clientIp != null && _ipAllowlist != null && _ipAllowlist.IsAllowed(clientIp))
+            {
+                await _security.LogSecurityEventAsync(
+                    "ZeroTrust_AllowedIP",
+                    $"RequestId: {requestId}, IP: {clientIp} on allowlist, path: {context.Request.Path}",
                     SecurityLevel.Info
                 );
                 return true;
