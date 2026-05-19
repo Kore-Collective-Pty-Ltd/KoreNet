@@ -1,0 +1,35 @@
+===============================================================================
+ FIRST NATIONAL BANK (FNB) - FNB Corporate Banking Centre
+===============================================================================
+
+                        LEDGER DEPOSIT CERTIFICATE
+                    SYSTEM LEDGER - COLLATERAL DOCUMENTATION
+
+===============================================================================
+
+DOCUMENT TYPE:           Ledger Deposit Certificate (System Ledger)
+CERTIFICATE NUMBER:      KORE-LEDGER-FNB-300K-20260519_113428
+ISSUE DATE:              19 May 2026
+ISSUE TIME:              11:34:28 UTC
+
+DEPOSITOR:               Kore Collective Pty Ltd (2020/118214/07)
+
+BANK:                    FirstRand Bank Limited (trading as First National Bank)
+SWIFT/BIC:               FIRNZAJJ
+BRANCH CODE:             250655
+ACCOUNT NUMBER:          62792142095
+VAULT ID:                FNB-ZAR-VAULT-TREASURY-627921
+
+DEPOSIT AMOUNT:          R 300,000.00
+AMOUNT IN WORDS:         THREE HUNDRED THOUSAND SOUTH AFRICAN RAND
+LEDGER CLASS:            SA_COMMERCIAL_DEPOSIT_LEDGER
+DEPOSIT READINESS:       READY_FOR_FNB_LEDGER_DEPOSIT
+VERIFICATION HASH:       1F3F90BD710ADB9AC1864E0ED08BC215
+
+===============================================================================
+
+This certificate documents a verifiable KoreNet system ledger for R 300,000.00
+earmarked for FNB ledger deposit. Actual account credit requires standard FNB
+settlement per the companion deposit instructions file.
+
+===============================================================================

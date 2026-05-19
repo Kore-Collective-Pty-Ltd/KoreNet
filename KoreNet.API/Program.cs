@@ -2262,7 +2262,7 @@ app.UseMiddleware<KoreNet.API.Middleware.SecurityHeadersMiddleware>();
 app.Use(async (context, next) =>
 {
     var ztCfg = context.RequestServices.GetRequiredService<IConfiguration>();
-    if (ztCfg.GetValue<bool>("ZeroTrust:Enabled") &&
+    if (ztCfg.GetValue<bool>("ZeroTrust:Enabled", true) &&
         (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)) &&
         context.Request.Path.Value?.EndsWith(".html", StringComparison.OrdinalIgnoreCase) == true &&
         !TeamsEmbedStaticPathPolicy.IsAllowed(context))
