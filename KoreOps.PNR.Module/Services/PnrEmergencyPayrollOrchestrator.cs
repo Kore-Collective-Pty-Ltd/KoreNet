@@ -475,14 +475,18 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
             $"Outstanding: {string.Join(", ", MissingApprovalAuthorityRefs(release.ApprovalAuthorityRefs))}",
         "approved" =>
             $"? APPROVED � {release.TicketId} by {release.ApprovedBy} @ {release.ApprovedAtUtc:O}\n" +
-            "Next: MT199 pre-advice to Standard Bank; record Guy Vandal Ops process ACK with bank ACK",
+            "Next: MT199 pre-advice to Standard Bank; record Guy Vandal Ops process ACK before execution",
         "mt199-sent" =>
             $"?? MT199 SENT � {release.TicketId} | Ref: {release.Mt199Reference}\n" +
-            "Awaiting bank ACK before EFT/pacs.008",
+            "Awaiting Guy Vandal Ops process ACK; bank ACK/NACK is captured after rail submission",
         "ack-received" =>
             $"? ACK RECEIVED � {release.TicketId} | ACK: {release.Mt199AckReference}\n" +
             $"Process ACK: {release.ProcessAcknowledgedBy} @ {release.ProcessAcknowledgedAtUtc:O}\n" +
             "Executing EFT (ZA) + pacs.008 (INTL) T+0",
+        "process-ack-recorded" =>
+            $"? PROCESS ACK RECORDED � {release.TicketId}\n" +
+            $"Process ACK: {release.ProcessAcknowledgedBy} @ {release.ProcessAcknowledgedAtUtc:O}\n" +
+            "Bank ACK/NACK captured after rail submission; POST .../execute to transmit EFT and pacs.008",
         "executed" =>
             $"? EXECUTION COMPLETE � {release.TicketId} | EFT batch: {release.EftBatchReference}\n" +
             $"Sent: {release.Payments.Count(p => p.Status == EmergencyPayrollPaymentStatus.Sent)} | " +
