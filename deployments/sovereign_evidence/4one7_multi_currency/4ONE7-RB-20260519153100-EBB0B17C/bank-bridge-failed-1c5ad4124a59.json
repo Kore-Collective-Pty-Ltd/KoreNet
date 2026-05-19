@@ -1,0 +1,10 @@
+{
+  "canonical_sha256": "1c5ad4124a59a46c80f531d5401faa82c4925a4c778b75641f5a2085035b45bd",
+  "evidence": {
+    "error": "BankBridge /BankBridge/unified-bilateral/retrieve failed: HTTP 404: {'detail': 'Not Found'} (HTTP 0)",
+    "fail_closed": true,
+    "kore_id": "KORE-TXN-190526/45362728-8B8A",
+    "uetr": "62289756BFB34A949D4A976AFD9557BE"
+  },
+  "lick_signature_hex": "228a74aff3e879653d17f3bae12228b5a4a25248cbd553f76da909c309b8f45b"
+}

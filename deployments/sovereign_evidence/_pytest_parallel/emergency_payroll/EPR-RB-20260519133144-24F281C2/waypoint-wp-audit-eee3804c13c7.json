@@ -1,0 +1,27 @@
+{
+  "canonical_sha256": "eee3804c13c7574676595a621aeaa6c43e7c330cb5ddf78d48cca43502d49af5",
+  "evidence": {
+    "agent": "Audit.Agent",
+    "api_response": {
+      "anchorHash": "KORECHAIN-EPR-C32A97865CA5E408EE2D54BBDEDBC197BA5A193D",
+      "mode": "SOVEREIGN_LOCAL"
+    },
+    "api_step": "korechain-anchor",
+    "channel": "compliance-channel",
+    "payload": {
+      "artifacts": {
+        "batch_ref": "EFT-BATCH-EPR-RB-20260519133144-24F281C2",
+        "employee_count": 1
+      },
+      "audit_reference": "0e4bb7d86bd1af08a73523fa",
+      "local_anchor": "KORECHAIN-EPR-C32A97865CA5E408EE2D54BBDEDBC197BA5A193D",
+      "runbook_id": "EPR-RB-20260519133144-24F281C2",
+      "uetr": "EPR-RB-20260519133144-24F281C2"
+    },
+    "phase": "AUDIT",
+    "success": true,
+    "timestamp": "2026-05-19T13:32:07.434083+00:00",
+    "waypoint_id": "WP-AUDIT"
+  },
+  "lick_signature_hex": "b09b15fba300824978124bc1bc4f70ab9ac99eab96eec4660ba9a4f5aeb1de55"
+}

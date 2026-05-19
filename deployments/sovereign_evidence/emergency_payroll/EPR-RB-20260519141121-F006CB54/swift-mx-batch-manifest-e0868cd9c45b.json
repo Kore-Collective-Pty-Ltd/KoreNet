@@ -1,0 +1,16 @@
+{
+  "canonical_sha256": "e0868cd9c45bf300cbf2df08db64b4c0e19942b021aad488215777f36cbf905d",
+  "evidence": {
+    "batchReference": "SWIFT-MX-BATCH-EPR-RB-20260519141121-F006CB54",
+    "beneficiaryIds": [
+      "EMP-INTL-0001"
+    ],
+    "paymentCount": 1,
+    "rail": "SWIFT_MX",
+    "runbookId": "EPR-RB-20260519141121-F006CB54",
+    "totalByCurrency": {
+      "USD": 1.0
+    }
+  },
+  "lick_signature_hex": "bdc3f614fe6f787e9346d28c0c2e1609cb9f1687f85bf55ceec828f3a04ed2c4"
+}

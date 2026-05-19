@@ -32,6 +32,13 @@ from korenet_infrastructure.sovereign._evidence import (
     seal_phase,
     utcnow,
 )
+from korenet_infrastructure.sovereign.fourone7_bank_bridge import (
+    CORE_BANK_DOCUMENT_TYPES,
+    DOCUMENT_TYPES,
+    SovereignStackError,
+    build_bank_bridge_payload,
+    retrieve_and_persist_bilateral,
+)
 from korenet_infrastructure.sovereign.treasury_orchestrator import TreasuryOrchestrator
 from korenet_infrastructure.sovereign.vault_orchestrator import VaultOrchestrator
 
@@ -57,6 +64,28 @@ CFO_AUTHORITY = "Zaheer Sheikh CFO"
 CFO_ALT_AUTHORITY = "Buddy Ford CFO"
 REQUIRED_APPROVAL_STATEMENT = "APPROVED FOR 4ONE7 MULTI-CURRENCY VAULT RELEASE"
 RUNBOOK_CONFIRM_PHRASE = "CONFIRM RUNBOOK EXECUTION: RB-4ONE7-MULTI-VAULT-001"
+
+# ISO 20022 models (override via env ISO20022_MODEL or CLI --iso20022-model):
+#   PAIN_PACS (default)  - pain.001 -> pain.002 -> pacs.008 -> pacs.002
+#   LEGACY_PACS008  - direct pacs.008 / MT103 ops channel (A/B testing)
+ISO20022_MODEL_PAIN_PACS = "PAIN_PACS"
+ISO20022_MODEL_LEGACY_PACS008 = "LEGACY_PACS008"
+ISO20022_MODEL_ALIASES = {
+    "PAIN_PACS": ISO20022_MODEL_PAIN_PACS,
+    "PAIN": ISO20022_MODEL_PAIN_PACS,
+    "LEGACY_PACS008": ISO20022_MODEL_LEGACY_PACS008,
+    "LEGACY_PACS": ISO20022_MODEL_LEGACY_PACS008,
+    "LEGACY": ISO20022_MODEL_LEGACY_PACS008,
+    "PACS008": ISO20022_MODEL_LEGACY_PACS008,
+    "DIRECT_PACS008": ISO20022_MODEL_LEGACY_PACS008,
+}
+PAIN_INIT_MSG = "pain.001.001.09"
+PAIN_STATUS_MSG = "pain.002.001.10"
+PACS_SETTLEMENT_MSG = "pacs.008.001.08"
+PACS_STATUS_MSG = "pacs.002.001.10"
+PAIN_TO_PACS_TRANSFORM = "KoreSwiftNet.Module/Transforms/pain001-to-pacs008.xslt"
+FNB_ORDERING_BIC = "FIRNZAJJ"
+LLOYDS_BENEFICIARY_BIC = "LOYDGB2L"
 
 
 @dataclass
@@ -95,6 +124,9 @@ class FourOne7OrchestrationResult:
     human_bank_submission_required: bool = True
     dispatch_halted: bool = True
     runbook_confirmation_string: str = RUNBOOK_CONFIRM_PHRASE
+    iso20022_model: str = ISO20022_MODEL_PAIN_PACS
+    unified_bilateral_pack_id: str = ""
+    bank_documents_mode: str = ""
 
 
 class FourOne7VaultOrchestrator:
@@ -153,6 +185,7 @@ class FourOne7VaultOrchestrator:
             required_bank_actions=[],
             korechain_anchor="",
             evidence_pack_dir=str(pack_dir),
+            iso20022_model=self._resolve_iso20022_model(),
         )
 
         phases: List[str] = []
@@ -271,27 +304,27 @@ class FourOne7VaultOrchestrator:
             return result
         phases.append("ORCHESTRATE")
 
-        seal_phase(
-            self._hmac_key,
-            pack_dir,
-            "dispatch-prepared",
-            {
-                "message_type": "pacs.008",
-                "kore_id": TXN_KORE_ID,
-                "amount": TXN_AMOUNT_EUR,
-                "currency": TXN_CURRENCY,
-                "corridor": LLOYDS_EUR,
-                "transmitted": False,
-                "human_bank_approval_required": True,
-            },
+        dispatch_phases, human_gate_reason, post_dispatch_reason = self._prepare_dispatch_evidence(
+            pack_dir, runbook_id, result.iso20022_model
         )
-        phases.append("DISPATCH_PREPARED")
+        phases.extend(dispatch_phases)
+
+        uetr = self._resolve_uetr_for_bank_bridge(pack_dir)
+        bilateral_summary = self._retrieve_bilateral_bank_documents(
+            pack_dir, runbook_id, uetr, result
+        )
+        if bilateral_summary:
+            phases.append("BANK_BILATERAL_RETRIEVED")
+        elif result.blocked_reason and "Sovereign stack" in result.blocked_reason:
+            result.execution_status = EXECUTION_STATUS_BLOCKED
+            result.phases_completed = phases
+            result.korechain_anchor = self._anchor_korechain(runbook_id, phases, result)
+            self._generate_audit_artifacts(result, approvals or [])
+            self._finalize(result, phases, approvals or [])
+            return result
 
         if not allow_dispatch_without_human:
-            result.blocked_reason = (
-                "Human bank channel submission required - SWIFT/pacs.008 not transmitted. "
-                "Submit via FNB/Lloyds ops channel and record MT103/PACS.008 ACK before settlement."
-            )
+            result.blocked_reason = human_gate_reason
             result.human_bank_submission_required = True
             result.dispatch_halted = True
             result.execution_status = EXECUTION_STATUS_BLOCKED
@@ -300,7 +333,11 @@ class FourOne7VaultOrchestrator:
                 self._hmac_key,
                 pack_dir,
                 "dispatch-halted",
-                {"reason": result.blocked_reason, "pairing_chain": pairing_chain},
+                {
+                    "reason": result.blocked_reason,
+                    "pairing_chain": pairing_chain,
+                    "iso20022_model": result.iso20022_model,
+                },
             )
             result.korechain_anchor = self._anchor_korechain(runbook_id, phases, result)
             self._generate_audit_artifacts(result, approvals or [])
@@ -309,7 +346,7 @@ class FourOne7VaultOrchestrator:
             return result
 
         phases.append("DISPATCH")
-        result.blocked_reason = "Missing bank ACK - settlement incomplete (fail-closed)"
+        result.blocked_reason = post_dispatch_reason
         result.phases_completed = phases
         result.korechain_anchor = self._anchor_korechain(runbook_id, phases, result)
         self._finalize(result, phases, approvals or [])
@@ -447,6 +484,288 @@ class FourOne7VaultOrchestrator:
             "sanctions": "CLEAR" if sanctions_clear else "FAIL",
         }
 
+    def _resolve_uetr_for_bank_bridge(self, pack_dir: Path) -> str:
+        for path in sorted(pack_dir.glob("pain-init-prepared-*.json")):
+            try:
+                wrapped = json.loads(path.read_text(encoding="utf-8"))
+                uetr = (wrapped.get("evidence") or wrapped).get("uetr")
+                if uetr:
+                    return str(uetr).replace("-", "")
+            except (json.JSONDecodeError, OSError):
+                continue
+        return uuid.uuid4().hex.upper()
+
+    def _retrieve_bilateral_bank_documents(
+        self,
+        pack_dir: Path,
+        runbook_id: str,
+        uetr: str,
+        result: FourOne7OrchestrationResult,
+    ) -> Optional[Dict[str, Any]]:
+        if self._env.get("FOURONE7_SKIP_BANK_BRIDGE", "").strip().lower() in ("1", "true", "yes"):
+            return None
+
+        correlation_id = f"4one7-{runbook_id}"
+        payload = build_bank_bridge_payload(
+            kore_id=TXN_KORE_ID,
+            uetr=uetr,
+            amount_eur=TXN_AMOUNT_EUR,
+            currency=TXN_CURRENCY,
+            sender_bic=FNB_ORDERING_BIC,
+            receiver_bic=LLOYDS_BENEFICIARY_BIC,
+        )
+        try:
+            unified, index = retrieve_and_persist_bilateral(
+                pack_dir, payload, self._env, correlation_id
+            )
+        except SovereignStackError as exc:
+            result.blocked_reason = f"Sovereign stack halt: {exc}"
+            seal_phase(
+                self._hmac_key,
+                pack_dir,
+                "bank-bridge-failed",
+                {"error": str(exc), "uetr": uetr, "kore_id": TXN_KORE_ID, "fail_closed": True},
+            )
+            self._notify_sentinel(result, tier="A")
+            return None
+        except Exception as exc:
+            result.blocked_reason = f"Sovereign stack unexpected error: {exc}"
+            seal_phase(
+                self._hmac_key,
+                pack_dir,
+                "bank-bridge-failed",
+                {"error": str(exc), "uetr": uetr, "kore_id": TXN_KORE_ID},
+            )
+            return None
+
+        result.unified_bilateral_pack_id = unified.get("unifiedPackId", "")
+        result.bank_documents_mode = unified.get("retrievalMode", "")
+        seal_phase(
+            self._hmac_key,
+            pack_dir,
+            "bank-bridge-unified-bilateral",
+            {
+                "unifiedPackId": result.unified_bilateral_pack_id,
+                "retrievalMode": result.bank_documents_mode,
+                "uetr": unified.get("uetr"),
+                "koreId": TXN_KORE_ID,
+                "senderConnector": (unified.get("senderBank") or {}).get("bankConnector"),
+                "receiverConnector": (unified.get("receiverBank") or {}).get("bankConnector"),
+                "documentTypes": DOCUMENT_TYPES,
+                "coreDocumentTypes": CORE_BANK_DOCUMENT_TYPES,
+                "corePackId": unified.get("corePackId", result.unified_bilateral_pack_id),
+                "bilateralIndex": index,
+                "sovereignStack": unified.get("sovereignStack"),
+                "sovereignStackExecution": unified.get("sovereignStackExecution"),
+                "unifiedSovereignSeal": unified.get("unifiedSovereignSeal"),
+            },
+        )
+        return index
+
+    def _resolve_iso20022_model(self) -> str:
+        raw = (self._env.get("ISO20022_MODEL") or ISO20022_MODEL_PAIN_PACS).strip().upper()
+        resolved = ISO20022_MODEL_ALIASES.get(raw)
+        if resolved:
+            return resolved
+        logger.warning("Unknown ISO20022_MODEL=%s - defaulting to PAIN_PACS", raw)
+        return ISO20022_MODEL_PAIN_PACS
+
+    def _prepare_dispatch_evidence(
+        self, pack_dir: Path, runbook_id: str, iso_model: str
+    ) -> Tuple[List[str], str, str]:
+        """Seal dispatch artifacts; return (phases, human_gate_reason, post_dispatch_reason)."""
+        if iso_model == ISO20022_MODEL_LEGACY_PACS008:
+            return self._prepare_legacy_pacs_dispatch(pack_dir)
+        return self._prepare_pain_pacs_dispatch(pack_dir, runbook_id)
+
+    def _prepare_pain_pacs_dispatch(
+        self, pack_dir: Path, runbook_id: str
+    ) -> Tuple[List[str], str, str]:
+        pain_pacs = self._build_pain_pacs_dispatch_model()
+        pain_msg_id = f"PAIN-4ONE7-{runbook_id[-8:]}"
+        uetr = uuid.uuid4().hex.upper()
+        pain_xml = self._generate_pain001_stub(pain_msg_id, uetr)
+        (pack_dir / "pain001_initiation.xml").write_text(pain_xml, encoding="utf-8")
+
+        seal_phase(
+            self._hmac_key,
+            pack_dir,
+            "pain-init-prepared",
+            {
+                "iso20022_model": ISO20022_MODEL_PAIN_PACS,
+                "initiation_message": PAIN_INIT_MSG,
+                "status_message_expected": PAIN_STATUS_MSG,
+                "msg_id": pain_msg_id,
+                "uetr": uetr,
+                "kore_id": TXN_KORE_ID,
+                "amount": TXN_AMOUNT_EUR,
+                "currency": TXN_CURRENCY,
+                "ordering_agent_bic": FNB_ORDERING_BIC,
+                "beneficiary_agent_bic": LLOYDS_BENEFICIARY_BIC,
+                "artifact": "pain001_initiation.xml",
+                "transmitted": False,
+            },
+        )
+        seal_phase(
+            self._hmac_key,
+            pack_dir,
+            "dispatch-prepared",
+            {
+                **pain_pacs,
+                "kore_id": TXN_KORE_ID,
+                "amount": TXN_AMOUNT_EUR,
+                "currency": TXN_CURRENCY,
+                "corridor": LLOYDS_EUR,
+                "pain001_artifact": "pain001_initiation.xml",
+                "transmitted": False,
+                "human_bank_approval_required": True,
+            },
+        )
+        human_gate = (
+            "Human bank channel submission required - PAIN/PACS not transmitted. "
+            "Submit pain.001 via FNB treasury ops; await pain.002 (ACTC/ACCP); "
+            "bank derives pacs.008 via ISO 20022 transform; record pacs.002 (ACCC) "
+            "before settlement."
+        )
+        post_dispatch = (
+            "Missing bank ACKs - pain.002 (initiation) and/or pacs.002 (settlement) "
+            "not recorded (fail-closed)"
+        )
+        return ["PAIN_PREPARED", "DISPATCH_PREPARED"], human_gate, post_dispatch
+
+    def _prepare_legacy_pacs_dispatch(self, pack_dir: Path) -> Tuple[List[str], str, str]:
+        legacy = self._build_legacy_pacs_dispatch_model()
+        seal_phase(
+            self._hmac_key,
+            pack_dir,
+            "dispatch-prepared",
+            {
+                **legacy,
+                "kore_id": TXN_KORE_ID,
+                "amount": TXN_AMOUNT_EUR,
+                "currency": TXN_CURRENCY,
+                "corridor": LLOYDS_EUR,
+                "transmitted": False,
+                "human_bank_approval_required": True,
+            },
+        )
+        human_gate = (
+            "Human bank channel submission required - SWIFT/pacs.008 not transmitted. "
+            "Submit via FNB/Lloyds ops channel and record MT103/PACS.008 ACK before settlement."
+        )
+        post_dispatch = "Missing bank ACK - settlement incomplete (fail-closed)"
+        return ["DISPATCH_PREPARED"], human_gate, post_dispatch
+
+    @staticmethod
+    def _build_legacy_pacs_dispatch_model() -> Dict[str, Any]:
+        return {
+            "iso20022_model": ISO20022_MODEL_LEGACY_PACS008,
+            "message_type": PACS_SETTLEMENT_MSG,
+            "flow": [
+                {
+                    "leg": 1,
+                    "direction": "ordering_bank_to_beneficiary_bank",
+                    "message": PACS_SETTLEMENT_MSG,
+                    "role": "FIToFICustomerCreditTransfer",
+                    "channel": "FNB/Lloyds ops (direct)",
+                },
+                {
+                    "leg": 2,
+                    "direction": "beneficiary_bank_to_ordering_bank",
+                    "message": "MT103",
+                    "role": "SingleCustomerCreditTransfer",
+                    "legacy_fin": True,
+                },
+            ],
+            "settlement_message": PACS_SETTLEMENT_MSG,
+            "initiation_message": None,
+            "legacy_mt103_compatible": True,
+            "ab_test_note": "LEGACY_PACS008 bypasses pain.001 initiation leg",
+        }
+
+    @staticmethod
+    def _build_pain_pacs_dispatch_model() -> Dict[str, Any]:
+        return {
+            "iso20022_model": ISO20022_MODEL_PAIN_PACS,
+            "flow": [
+                {
+                    "leg": 1,
+                    "direction": "treasury_to_ordering_bank",
+                    "message": PAIN_INIT_MSG,
+                    "role": "CustomerCreditTransferInitiation",
+                    "channel": "FNB treasury ops",
+                },
+                {
+                    "leg": 2,
+                    "direction": "ordering_bank_to_treasury",
+                    "message": PAIN_STATUS_MSG,
+                    "role": "CustomerPaymentStatusReport",
+                    "required_status": ["ACTC", "ACCP"],
+                },
+                {
+                    "leg": 3,
+                    "direction": "ordering_bank_to_beneficiary_bank",
+                    "message": PACS_SETTLEMENT_MSG,
+                    "role": "FIToFICustomerCreditTransfer",
+                    "derived_from": PAIN_INIT_MSG,
+                    "transform_ref": PAIN_TO_PACS_TRANSFORM,
+                },
+                {
+                    "leg": 4,
+                    "direction": "beneficiary_bank_to_ordering_bank",
+                    "message": PACS_STATUS_MSG,
+                    "role": "FIToFIPaymentStatusReport",
+                    "required_status": ["ACCC"],
+                },
+            ],
+            "settlement_message": PACS_SETTLEMENT_MSG,
+            "initiation_message": PAIN_INIT_MSG,
+            "legacy_mt103_compatible": True,
+        }
+
+    @staticmethod
+    def _generate_pain001_stub(msg_id: str, uetr_hex: str) -> str:
+        uetr_dashed = (
+            f"{uetr_hex[:8]}-{uetr_hex[8:12]}-{uetr_hex[12:16]}-"
+            f"{uetr_hex[16:20]}-{uetr_hex[20:32]}"
+        )
+        creation_dt = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+        return f"""<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:{PAIN_INIT_MSG}">
+  <CstmrCdtTrfInitn>
+    <GrpHdr>
+      <MsgId>{msg_id}</MsgId>
+      <CreDtTm>{creation_dt}</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <CtrlSum>{TXN_AMOUNT_EUR:.2f}</CtrlSum>
+      <InitgPty><Nm>Kore Collective Treasury</Nm></InitgPty>
+    </GrpHdr>
+    <PmtInf>
+      <PmtInfId>{msg_id}-PMT</PmtInfId>
+      <PmtMtd>TRF</PmtMtd>
+      <NbOfTxs>1</NbOfTxs>
+      <CtrlSum>{TXN_AMOUNT_EUR:.2f}</CtrlSum>
+      <PmtTpInf><SvcLvl><Cd>URGP</Cd></SvcLvl></PmtTpInf>
+      <ReqdExctnDt>{datetime.now(timezone.utc).strftime('%Y-%m-%d')}</ReqdExctnDt>
+      <Dbtr><Nm>Kore Collective Treasury</Nm></Dbtr>
+      <DbtrAcct><Id><Othr><Id>KORE-FNB-TREASURY-ZAR-001</Id></Othr></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>{FNB_ORDERING_BIC}</BICFI></FinInstnId></DbtrAgt>
+      <ChrgBr>SHAR</ChrgBr>
+      <CdtTrfTxInf>
+        <PmtId>
+          <InstrId>{msg_id}</InstrId>
+          <EndToEndId>{TXN_KORE_ID}</EndToEndId>
+          <UETR>{uetr_dashed}</UETR>
+        </PmtId>
+        <Amt><InstdAmt Ccy="{TXN_CURRENCY}">{TXN_AMOUNT_EUR:.2f}</InstdAmt></Amt>
+        <CdtrAgt><FinInstnId><BICFI>{LLOYDS_BENEFICIARY_BIC}</BICFI></FinInstnId></CdtrAgt>
+        <Cdtr><Nm>Lloyds Beneficiary Corridor</Nm></Cdtr>
+        <RmtInf><Ustrd>4ONE7 EUR corridor - {TXN_KORE_ID}</Ustrd></RmtInf>
+      </CdtTrfTxInf>
+    </PmtInf>
+  </CstmrCdtTrfInitn>
+</Document>"""
+
     def _check_authorisation(self, approvals: List[HumanApproval]) -> Tuple[bool, str]:
         refs = {self._norm(a.authority_ref) for a in approvals}
         ceo_ok = any("BRYANMAIDEN" in r and "CEO" in r for r in refs)
@@ -502,6 +821,14 @@ class FourOne7VaultOrchestrator:
             "approvals": [asdict(a) for a in approvals],
             "generated_at": utcnow(),
             "runbook_confirmation_string": RUNBOOK_CONFIRM_PHRASE,
+            "iso20022_model": result.iso20022_model,
+            "iso20022_flow": (
+                self._build_legacy_pacs_dispatch_model()
+                if result.iso20022_model == ISO20022_MODEL_LEGACY_PACS008
+                else self._build_pain_pacs_dispatch_model()
+            ),
+            "unified_bilateral_pack_id": result.unified_bilateral_pack_id,
+            "bank_documents_mode": result.bank_documents_mode,
         }
         (pack / "evidence_pack.json").write_text(json.dumps(evidence, indent=2), encoding="utf-8")
         (pack / "audit_certificate.txt").write_text(
@@ -525,10 +852,38 @@ class FourOne7VaultOrchestrator:
             "Vault Pairing Chain (hub-and-corridor):",
             f"  {' -> '.join(result.vault_pairing_chain)}",
             "",
+            f"ISO 20022 Model: {result.iso20022_model}",
             "FAIL-CLOSED: No real payment initiated. Human bank channel submission required.",
-            "",
-            f"Runbook Confirmation: {RUNBOOK_CONFIRM_PHRASE}",
         ]
+        if result.iso20022_model == ISO20022_MODEL_LEGACY_PACS008:
+            lines.extend(
+                [
+                    f"  Direct settlement: {PACS_SETTLEMENT_MSG} / MT103 via FNB/Lloyds ops",
+                    "  ACK: PACS.008 / MT910 before settlement",
+                ]
+            )
+        else:
+            lines.extend(
+                [
+                    "  PAIN initiation -> PACS settlement:",
+                    f"  Leg 1: {PAIN_INIT_MSG} to FNB treasury ops",
+                    f"  Leg 2: {PAIN_STATUS_MSG} ACK required (ACTC/ACCP)",
+                    f"  Leg 3: {PACS_SETTLEMENT_MSG} derived via bank transform",
+                    f"  Leg 4: {PACS_STATUS_MSG} settlement ACK required (ACCC)",
+                ]
+            )
+        if result.unified_bilateral_pack_id:
+            lines.extend(
+                [
+                    "",
+                    "Bilateral Bank Documents (full sovereign stack):",
+                    f"  Unified Pack ID : {result.unified_bilateral_pack_id}",
+                    f"  Retrieval Mode  : {result.bank_documents_mode}",
+                    "  Per side: MT910, MT950, Settlement Confirmation, Statement Extract, POP",
+                    "  Artifacts under: bank_documents/sender/ and bank_documents/receiver/",
+                ]
+            )
+        lines.extend(["", f"Runbook Confirmation: {RUNBOOK_CONFIRM_PHRASE}"])
         if result.required_bank_actions:
             lines.append("")
             lines.append("Required Bank Actions:")
@@ -563,6 +918,9 @@ class FourOne7VaultOrchestrator:
                     "phases_completed": phases,
                     "human_bank_submission_required": result.human_bank_submission_required,
                     "runbook_confirmation_string": RUNBOOK_CONFIRM_PHRASE,
+                    "iso20022_model": result.iso20022_model,
+                    "unified_bilateral_pack_id": result.unified_bilateral_pack_id,
+                    "bank_documents_mode": result.bank_documents_mode,
                 },
                 indent=2,
             ),

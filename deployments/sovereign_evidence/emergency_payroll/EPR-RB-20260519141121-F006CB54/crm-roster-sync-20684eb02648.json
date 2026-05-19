@@ -1,0 +1,10 @@
+{
+  "canonical_sha256": "20684eb02648bcd62fd3333dae7a972fe07886b06c18eecc7f942064530e13f3",
+  "evidence": {
+    "crm_case_id": "CRM-LOCAL-EPR-RB-20260519141121-F006CB54",
+    "detail": "CRM not configured - local evidence case only",
+    "employees_synced": 2,
+    "mode": "LOCAL_EVIDENCE"
+  },
+  "lick_signature_hex": "f8bf7faa8831bfc0e59dbbfc79b6817c512181b4ede557f339f146ea3ed6f1f7"
+}

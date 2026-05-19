@@ -1,0 +1,24 @@
+{
+  "canonical_sha256": "2160073404dbecf1e1cd3aa189131ddd0472a9814aabe7f132304805fb728d30",
+  "evidence": {
+    "agent": "PayrollOrchestrator.Agent",
+    "api_response": {
+      "mode": "SOVEREIGN_LOCAL",
+      "mt199Reference": "MT199-EPR-RB-20260519135559-32E3FD2B"
+    },
+    "api_step": "mt199",
+    "channel": "settlement-channel",
+    "payload": {
+      "mt199_reference": "MT199-EPR-RB-20260519135559-32E3FD2B",
+      "mt199_text": "NON-VALUE PAYROLL PRE-ADVICE - EMERGENCY BATCH EPR-RB-20260519135559-32E3FD2B\nPayments: 1 | Total ZAR: 1.00\nSource: The 4one7 Movement NPO FNB 62792142095 (KORE-FNB-TREASURY-ZAR-001)\nCorridor: STANDBANK_ZAR_CORRIDOR (KORE-STD-SETTLEMENT-ZAR-001)\nValue date: T+0",
+      "receiver_bic": "SBZAZAJJ",
+      "runbook_id": "EPR-RB-20260519135559-32E3FD2B",
+      "sender_bic": "FIRNZAJJ"
+    },
+    "phase": "MT199_ADVICE",
+    "success": true,
+    "timestamp": "2026-05-19T13:56:03.778916+00:00",
+    "waypoint_id": "WP-MT199"
+  },
+  "lick_signature_hex": "c8e2629d5e475c0641dce20b10fed7ba14f56afe85f3333e5563b8ec404cfee7"
+}

@@ -1,0 +1,11 @@
+{
+  "canonical_sha256": "bd5406cbb4a78e3db65b7909094b7c867cc3ce67f9c6704b9e2179debb2dc5aa",
+  "evidence": {
+    "amount": 70000000.0,
+    "lock_id": "VLCK-18B2C28EA8F9",
+    "payment_id": "KORE-TXN-190526/45362728-8B8A",
+    "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "version": "7.7.7"
+  },
+  "lick_signature_hex": "427bb8fb5afeffe46711852d22956f2ada99df01b0a19c74c4fc89c9dfe5dc95"
+}

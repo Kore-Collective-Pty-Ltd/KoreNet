@@ -1,0 +1,132 @@
+# 4ONE7 Infinity Foundation Accounts - The 4one7 Movement NPO
+# REF: JD-AUTH-INFINITY-GLOBAL-2025
+version: "1.0.0"
+entity:
+  legal_name: The 4one7 Movement NPO Foundation
+  trading_as: "#NotOnMyF!@ckingContinent (NOMFC)"
+  registration: 4ONE7-NPO-2024-001
+orderingInstitution:
+  bank_name: First National Bank
+  bic: FIRNZAJJ
+  account_ref: KORE-FNB-TREASURY-ZAR-001
+  account_number: "62792142095"
+  vault_id: FNB_ZAR_NOMFC_PRIMARY
+
+# Sovereign stack probe amount per currency (evidence retrieval only - not a payment instruction)
+probeAmounts:
+  EUR: "70000000.00"
+  USD: "70000000.00"
+  GBP: "70000000.00"
+  ZAR: "700000000.00"
+  default: "1000000.00"
+
+localInfinityAccounts:
+  - account_id: FNB-SOVEREIGN-PERPETUAL-INFINITY-001
+    label: Kore Collective Pty Ltd - FNB Infinity Account
+    bic: FIRNZAJJ
+    currency: ZAR
+    account_ref: KORE-FNB-INFINITY-TREASURY-001
+    vault_id: FNB_ZAR_NOMFC_PRIMARY
+  - account_id: FNB-NOMFC-FOUNDATION-INFINITY-001
+    label: NOMFC Foundation Infinity Account
+    bic: FIRNZAJJ
+    currency: ZAR
+    account_ref: KORE-NOMFC-FOUNDATION-INFINITY-001
+    vault_id: FNB_ZAR_NOMFC_PRIMARY
+
+globalFoundationBanks:
+  - bank: J.P. Morgan Chase Bank N.A.
+    swift: CHASUS33
+    country: USA
+    currency: USD
+    corridor_vault_id: JPM_USD_CORRIDOR
+  - bank: Citibank N.A.
+    swift: CITIUS33
+    country: USA
+    currency: USD
+    corridor_vault_id: CITI_USD_CORRIDOR
+  - bank: Bank of America N.A.
+    swift: BOFAUS3N
+    country: USA
+    currency: USD
+    corridor_vault_id: BOFA_USD_CORRIDOR
+  - bank: Truist Bank
+    swift: SUNTUS33
+    country: USA
+    currency: USD
+    corridor_vault_id: BOFA_USD_CORRIDOR
+  - bank: Barclays Bank PLC
+    swift: BARCGB22
+    country: United Kingdom
+    currency: GBP
+    corridor_vault_id: BARCLAYS_GBP_CORRIDOR
+  - bank: ABSA Bank Limited
+    swift: ABSAZAJJ
+    country: South Africa
+    currency: ZAR
+    corridor_vault_id: FNB_ZAR_NOMFC_PRIMARY
+  - bank: Capitec Bank Limited
+    swift: CABLZAJJ
+    country: South Africa
+    currency: ZAR
+    corridor_vault_id: FNB_ZAR_NOMFC_PRIMARY
+  - bank: Investec Bank Limited
+    swift: IVESZAJJ
+    country: South Africa
+    currency: ZAR
+    corridor_vault_id: FNB_ZAR_NOMFC_PRIMARY
+  - bank: Bank of China Limited
+    swift: BKCHCNBJ
+    country: China
+    currency: CNY
+  - bank: MetroBank - Metropolitan Bank & Trust Company
+    swift: MABORPH
+    country: Philippines
+    currency: PHP
+  - bank: ABN AMRO Bank N.V.
+    swift: ABNANL2A
+    country: Netherlands
+    currency: EUR
+    corridor_vault_id: ABN_EUR_CORRIDOR
+  - bank: ING Bank N.V.
+    swift: INGBNL2A
+    country: Netherlands
+    currency: EUR
+    corridor_vault_id: ABN_EUR_CORRIDOR
+  - bank: Bank Negara Indonesia (BNI)
+    swift: BRINIDJA
+    country: Indonesia
+    currency: IDR
+  - bank: KB Kookmin Bank
+    swift: ABORKKSE
+    country: South Korea
+    currency: KRW
+  - bank: Emirates Islamic Bank
+    swift: MABORAED
+    country: UAE
+    currency: AED
+  - bank: KEB Hana Bank
+    swift: KOABOREX
+    country: South Korea
+    currency: KRW
+  - bank: Lloyds Bank
+    swift: LOYDGB2L
+    country: United Kingdom
+    currency: GBP
+    corridor_vault_id: LLOYDS_GBP_CORRIDOR
+  - bank: Macquarie Bank
+    swift: MACQAU2S
+    country: Australia
+    currency: AUD
+  - bank: Reserve Bank of Dominican Republic
+    swift: BCRDDO
+    country: Dominican Republic
+    currency: DOP
+
+primaryEurCorridor:
+  kore_id: KORE-TXN-190526/45362728-8B8A
+  amount: 70000000
+  currency: EUR
+  receiver_bic: LOYDGB2L
+  beneficiary_account: KORE-LLOYDS-NOSTRO-EUR-001
+  corridor_vault_id: LLOYDS_EUR_CORRIDOR
