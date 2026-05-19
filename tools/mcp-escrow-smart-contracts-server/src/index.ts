@@ -113,6 +113,92 @@ const server = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 (server.tool as any)(
+  'escrow.getEscrow',
+  'Read escrow record by escrowId. READ-ONLY.',
+  { escrowId: z.string().min(1), correlationId: z.string().uuid().optional() },
+  async ({ escrowId, correlationId }: { escrowId: string; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('escrow.getEscrow', `/api/Escrow/${encodeURIComponent(escrowId)}`, corrId, { escrowId });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'escrow.getStats',
+  'Read escrow aggregate stats. READ-ONLY.',
+  { correlationId: z.string().uuid().optional() },
+  async ({ correlationId }: { correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('escrow.getStats', '/api/Escrow/stats', corrId);
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'escrow.getAuditTrail',
+  'Read escrow audit trail by escrowId. READ-ONLY.',
+  { escrowId: z.string().min(1), correlationId: z.string().uuid().optional() },
+  async ({ escrowId, correlationId }: { escrowId: string; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('escrow.getAuditTrail', `/api/Escrow/${encodeURIComponent(escrowId)}/audit-trail`, corrId, { escrowId });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'escrow.getSettlementPreview',
+  'Read escrow settlement preview by escrowId. READ-ONLY.',
+  { escrowId: z.string().min(1), correlationId: z.string().uuid().optional() },
+  async ({ escrowId, correlationId }: { escrowId: string; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('escrow.getSettlementPreview', `/api/Escrow/${encodeURIComponent(escrowId)}/settlement-preview`, corrId, { escrowId });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'escrow.monitorSettlement',
+  'Read escrow settlement monitor state by UETR. READ-ONLY.',
+  { uetr: z.string().uuid('UETR must be a lowercase UUID with hyphens'), correlationId: z.string().uuid().optional() },
+  async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('escrow.monitorSettlement', `/api/escrow/ops/settlement/monitor/${encodeURIComponent(uetr)}`, corrId, { uetr });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'escrow.getRuntimeEndpoint',
+  'Read escrow health/readiness/metrics endpoints. READ-ONLY.',
+  { component: z.enum(['escrow', 'escrowStatus']), endpoint: z.enum(['health', 'readiness', 'metrics']), correlationId: z.string().uuid().optional() },
+  async ({
+    component,
+    endpoint,
+    correlationId,
+  }: {
+    component: 'escrow' | 'escrowStatus';
+    endpoint: 'health' | 'readiness' | 'metrics';
+    correlationId?: string;
+  }) => {
+    const corrId = correlationId ?? uuidv4();
+    const paths = {
+      escrow: {
+        health: '/api/Escrow/health',
+        readiness: '/api/Escrow/readiness',
+        metrics: '/api/Escrow/metrics',
+      },
+      escrowStatus: {
+        health: '/api/escrow-db/health',
+        readiness: '/api/escrow-db/readiness',
+        metrics: '/api/escrow-db/metrics',
+      },
+    };
+    return readTool('escrow.getRuntimeEndpoint', paths[component][endpoint], corrId, { component, endpoint });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
   'escrow.getAnchoringPolicy',
   'Return escrow anchoring posture for agents: KoreChain preferred, no external Ethereum RPC writes.',
   { correlationId: z.string().uuid().optional() },

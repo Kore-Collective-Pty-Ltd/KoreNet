@@ -113,6 +113,55 @@ const server = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 (server.tool as any)(
+  'atomicSettlement.getRuntimeEndpoint',
+  'Read atomic settlement health/readiness/cross-integration endpoints. READ-ONLY.',
+  { endpoint: z.enum(['health', 'readiness', 'crossIntegrationStatus']), correlationId: z.string().uuid().optional() },
+  async ({ endpoint, correlationId }: { endpoint: 'health' | 'readiness' | 'crossIntegrationStatus'; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    const paths = {
+      health: '/api/AtomicSettlement/health',
+      readiness: '/api/AtomicSettlement/readiness',
+      crossIntegrationStatus: '/api/AtomicSettlement/cross-integration/status',
+    };
+    return readTool('atomicSettlement.getRuntimeEndpoint', paths[endpoint], corrId, { endpoint });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'atomicSettlement.getSwap',
+  'Read atomic swap state by swapId from the v1 atomic module. READ-ONLY.',
+  { swapId: z.string().min(1), correlationId: z.string().uuid().optional() },
+  async ({ swapId, correlationId }: { swapId: string; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('atomicSettlement.getSwap', `/api/v1/atomic/swaps/${encodeURIComponent(swapId)}`, corrId, { swapId });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'atomicSettlement.getActiveSwaps',
+  'Read active atomic swaps from the v1 atomic module. READ-ONLY.',
+  { correlationId: z.string().uuid().optional() },
+  async ({ correlationId }: { correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('atomicSettlement.getActiveSwaps', '/api/v1/atomic/swaps/active', corrId);
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'atomicSettlement.getAtomicModuleHealth',
+  'Read v1 atomic module health. READ-ONLY.',
+  { correlationId: z.string().uuid().optional() },
+  async ({ correlationId }: { correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('atomicSettlement.getAtomicModuleHealth', '/api/v1/atomic/health', corrId);
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
   'atomicSettlement.proposeRunbook',
   'Return a gated atomic settlement runbook proposal. Does not execute anything.',
   {
