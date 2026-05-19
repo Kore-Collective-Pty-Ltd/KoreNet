@@ -1,0 +1,22 @@
+{
+  "canonical_sha256": "7fead9880b5a101549d4a4ae1b3c4a78ad3e61d55f188f0e080b7ab213f8db06",
+  "evidence": {
+    "approvals": [
+      {
+        "approval_statement": "APPROVED FOR 4ONE7 MULTI-CURRENCY VAULT RELEASE",
+        "approved_at_utc": "2026-05-19T18:36:48Z",
+        "authority_ref": "Bryan Maiden CEO",
+        "justification": ""
+      },
+      {
+        "approval_statement": "APPROVED FOR 4ONE7 MULTI-CURRENCY VAULT RELEASE",
+        "approved_at_utc": "2026-05-19T18:36:48Z",
+        "authority_ref": "Zaheer Sheikh CFO",
+        "justification": ""
+      }
+    ],
+    "approved": true,
+    "reason": "Quorum satisfied (CEO + CFO mandatory signatories)"
+  },
+  "lick_signature_hex": "5b0ca9eecb2959497fe0524cea156d6971ae4ed6a36671642fe777094bf1f324"
+}

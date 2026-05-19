@@ -1,0 +1,20 @@
+==============================================================================
+MT910_CONFIRMATION_OF_CREDIT - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT910-AF141481
+Message Type  : MT910
+Bank Side     : receiver
+KoreID        : KORE-TXN-190526/45362728-8B8A
+UETR          : B38DDD71-6FA1-4341-976C-7669F6198FAC
+Issued By     : Lloyds Banking Group
+Bank Stamp    : LLOYDS BANKING GROUP PLC - AUTHORIZED
+Connector     : LLOYDS-UK-EU
+Status        : CREDIT_CONFIRMED
+Issued At     : 2026-05-19T18:37:18.8922388Z
+Entry Dir     : CREDIT
+Credit        : EUR 70000000.00
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-0458CC9CB750
+API Seal      : SEAL-20260519183718-F05F6998
+==============================================================================

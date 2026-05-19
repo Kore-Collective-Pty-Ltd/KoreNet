@@ -296,7 +296,158 @@ namespace KoreNet.API.Services
 
 
 
-        private async Task<string> GetAccessTokenAsync()
+        public async Task<FnbIso20022InitiationResult> SubmitCrossBorderPain001Async(
+            FnbIso20022InitiationRequest request,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                var scope = _configuration["FnbApi:Iso20022Scope"] ?? "cross_border_payment iso20022";
+                var accessToken = await GetAccessTokenAsync(scope);
+                var idempotencyKey = request.IdempotencyKey ?? request.Uetr;
+                var initiatePath = _configuration["FnbApi:Iso20022InitiatePath"]
+                    ?? "/v1/payments/cross-border/iso20022/pain001";
+
+                var payload = new
+                {
+                    uetr = request.Uetr,
+                    kore_id = request.KoreId,
+                    runbook_id = request.RunbookId,
+                    transaction_id = request.TransactionId,
+                    ordering_account_id = request.OrderingAccountId,
+                    beneficiary_bic = request.BeneficiaryBic,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    message_type = "pain.001.001.09",
+                    iso20022_xml = request.Pain001Xml,
+                    idempotency_key = idempotencyKey
+                };
+
+                var json = JsonSerializer.Serialize(payload);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                _httpClient.DefaultRequestHeaders.Clear();
+                _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
+                _httpClient.DefaultRequestHeaders.Add("X-Request-ID", idempotencyKey);
+                _httpClient.DefaultRequestHeaders.Add("X-Idempotency-Key", idempotencyKey);
+
+                var response = await _httpClient.PostAsync(initiatePath, content, ct);
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogError("FNB ISO20022 initiate failed {Status}: {Body}", response.StatusCode, responseContent);
+                    return new FnbIso20022InitiationResult
+                    {
+                        Success = false,
+                        Uetr = request.Uetr,
+                        Error = $"FNB ISO20022 error ({response.StatusCode}): {responseContent}"
+                    };
+                }
+
+                var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                var paymentId = result.TryGetProperty("paymentId", out var pid) ? pid.GetString()
+                    : result.TryGetProperty("payment_id", out var pid2) ? pid2.GetString()
+                    : $"FNB-PAY-{idempotencyKey}";
+
+                return new FnbIso20022InitiationResult
+                {
+                    Success = true,
+                    FnbPaymentId = paymentId,
+                    Uetr = request.Uetr,
+                    KoreId = request.KoreId,
+                    Status = result.TryGetProperty("status", out var st) ? st.GetString() : "SUBMITTED",
+                    Channel = "FNB_H2H"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "FNB cross-border pain.001 submission failed for UETR {Uetr}", request.Uetr);
+                return new FnbIso20022InitiationResult
+                {
+                    Success = false,
+                    Uetr = request.Uetr,
+                    Error = ex.Message
+                };
+            }
+        }
+
+        public async Task<IReadOnlyList<FnbIso20022InboundAckRequest>> PollCrossBorderStatusesAsync(
+            string uetr,
+            string? fnbPaymentId,
+            CancellationToken ct = default)
+        {
+            var acks = new List<FnbIso20022InboundAckRequest>();
+            try
+            {
+                var scope = _configuration["FnbApi:Iso20022Scope"] ?? "cross_border_payment iso20022";
+                var accessToken = await GetAccessTokenAsync(scope);
+                var statusPathTemplate = _configuration["FnbApi:Iso20022StatusPath"]
+                    ?? "/v1/payments/cross-border/iso20022/status/{uetr}";
+                var statusPath = statusPathTemplate.Replace("{uetr}", Uri.EscapeDataString(uetr), StringComparison.Ordinal);
+
+                _httpClient.DefaultRequestHeaders.Clear();
+                _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
+                _httpClient.DefaultRequestHeaders.Add("X-Request-ID", uetr);
+
+                var response = await _httpClient.GetAsync(statusPath, ct);
+                if (!response.IsSuccessStatusCode)
+                {
+                    return acks;
+                }
+
+                var body = await response.Content.ReadAsStringAsync(ct);
+                var doc = JsonSerializer.Deserialize<JsonElement>(body);
+
+                if (doc.TryGetProperty("pain002", out var pain002) && pain002.ValueKind == JsonValueKind.Object)
+                {
+                    acks.Add(MapStatusPayload(pain002, uetr, "pain.002.001.10", "FNB_API_POLL"));
+                }
+                if (doc.TryGetProperty("pacs002", out var pacs002) && pacs002.ValueKind == JsonValueKind.Object)
+                {
+                    acks.Add(MapStatusPayload(pacs002, uetr, "pacs.002.001.10", "FNB_API_POLL"));
+                }
+                if (acks.Count == 0 && doc.TryGetProperty("groupStatus", out _))
+                {
+                    acks.Add(new FnbIso20022InboundAckRequest
+                    {
+                        Uetr = uetr,
+                        MessageType = doc.TryGetProperty("messageType", out var mt) ? mt.GetString() ?? "pain.002.001.10" : "pain.002.001.10",
+                        GroupStatus = doc.TryGetProperty("groupStatus", out var gs) ? gs.GetString() : null,
+                        TransactionStatus = doc.TryGetProperty("transactionStatus", out var ts) ? ts.GetString() : null,
+                        StatusReason = doc.TryGetProperty("statusReason", out var sr) ? sr.GetString() : null,
+                        Iso20022Xml = doc.TryGetProperty("iso20022Xml", out var xml) ? xml.GetString() : null,
+                        Source = "FNB_API_POLL"
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "FNB status poll failed for UETR {Uetr}", uetr);
+            }
+
+            return acks;
+        }
+
+        private static FnbIso20022InboundAckRequest MapStatusPayload(
+            JsonElement node,
+            string uetr,
+            string defaultMessageType,
+            string source)
+        {
+            return new FnbIso20022InboundAckRequest
+            {
+                Uetr = uetr,
+                MessageType = node.TryGetProperty("messageType", out var mt) ? mt.GetString() ?? defaultMessageType : defaultMessageType,
+                GroupStatus = node.TryGetProperty("groupStatus", out var gs) ? gs.GetString() : null,
+                TransactionStatus = node.TryGetProperty("transactionStatus", out var ts) ? ts.GetString() : null,
+                StatusReason = node.TryGetProperty("statusReason", out var sr) ? sr.GetString() : null,
+                Iso20022Xml = node.TryGetProperty("iso20022Xml", out var xml) ? xml.GetString() : null,
+                Source = source
+            };
+        }
+
+        private async Task<string> GetAccessTokenAsync(string scope = "internal_transfer")
 
         {
 
@@ -316,7 +467,7 @@ namespace KoreNet.API.Services
 
                 new KeyValuePair<string, string>("client_secret", clientSecret),
 
-                new KeyValuePair<string, string>("scope", "internal_transfer")
+                new KeyValuePair<string, string>("scope", scope)
 
             });
 

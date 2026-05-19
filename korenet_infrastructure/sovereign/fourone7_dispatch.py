@@ -1,0 +1,41 @@
+"""4ONE7 phase-2 dispatch router (FNB H2H default, KoreSwiftNet optional)."""
+
+from __future__ import annotations
+
+from typing import Any, Dict, Optional
+
+
+def dispatch_live_payment(
+    env: Dict[str, str],
+    *,
+    runbook_id: str,
+    hmac_key: bytes,
+    correlation_id: Optional[str] = None,
+    require_ready: bool = True,
+) -> Dict[str, Any]:
+    channel = (env.get("FOURONE7_DISPATCH_CHANNEL") or "FNB_H2H").strip().upper()
+
+    if channel in ("FNB_H2H", "FNB", "FNB-API"):
+        from korenet_infrastructure.sovereign.fourone7_fnb_h2h_dispatch import (  # noqa: WPS433
+            transmit_fnb_h2h,
+        )
+
+        return transmit_fnb_h2h(
+            env,
+            runbook_id=runbook_id,
+            hmac_key=hmac_key,
+            correlation_id=correlation_id,
+            require_ready=require_ready,
+        )
+
+    from korenet_infrastructure.sovereign.fourone7_live_swift_dispatch import (  # noqa: WPS433
+        transmit_live_swift,
+    )
+
+    return transmit_live_swift(
+        env,
+        runbook_id=runbook_id,
+        hmac_key=hmac_key,
+        correlation_id=correlation_id,
+        require_ready=require_ready,
+    )

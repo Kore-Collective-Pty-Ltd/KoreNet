@@ -243,6 +243,33 @@ def _profile_connector(bic: str) -> str:
     return "CORRESPONDENT-GENERIC"
 
 
+def retrieve_pain001_initiation_xml(
+    payload: Dict[str, Any],
+    env: Dict[str, str],
+    correlation_id: str,
+    bank_side: str = "sender",
+) -> Tuple[str, Dict[str, Any]]:
+    """Live pain.001 from BankBridge (no local XML stub)."""
+    side_payload = {**payload, "bankSide": bank_side}
+    body = _bank_bridge_post(
+        "/BankBridge/pain001/retrieve",
+        side_payload,
+        env,
+        correlation_id,
+        f"4one7_pain001_{bank_side}",
+    )
+    xml = (
+        body.get("iso20022Xml")
+        or body.get("isoXml")
+        or (body.get("pain001Initiation") or {}).get("iso20022Xml")
+    )
+    if not xml or not str(xml).strip():
+        raise SovereignStackError(
+            f"BankBridge pain001/retrieve returned no iso20022Xml for side={bank_side}"
+        )
+    return str(xml).strip(), body
+
+
 def retrieve_full_sovereign_stack(
     payload: Dict[str, Any],
     env: Dict[str, str],
@@ -265,8 +292,22 @@ def retrieve_full_sovereign_stack(
         "yes",
     )
 
+    stack_path = "/BankBridge/sovereign-stack/full-retrieve"
+    if require_stack:
+        try:
+            body = _bank_bridge_post(
+                stack_path, payload, env, correlation_id, "4one7_full-retrieve"
+            )
+            body.setdefault("retrievalMode", RETRIEVAL_MODE_LIVE_STACK)
+            _validate_core_documents(body)
+            return body
+        except SovereignStackError as exc:
+            raise SovereignStackError(
+                f"Sovereign stack retrieval required but failed: {exc}"
+            ) from exc
+
     attempts: List[Tuple[str, str]] = [
-        ("/BankBridge/sovereign-stack/full-retrieve", RETRIEVAL_MODE_LIVE_STACK),
+        (stack_path, RETRIEVAL_MODE_LIVE_STACK),
         ("/BankBridge/core-bank-documents/bilateral-retrieve", RETRIEVAL_MODE_LIVE_CORE),
         ("/BankBridge/unified-bilateral/retrieve", RETRIEVAL_MODE_LIVE_BILATERAL),
     ]

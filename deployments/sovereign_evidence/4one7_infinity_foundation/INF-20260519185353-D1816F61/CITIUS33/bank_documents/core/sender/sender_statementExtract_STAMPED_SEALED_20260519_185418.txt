@@ -1,0 +1,21 @@
+==============================================================================
+STATEMENT_EXTRACT - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : STX-E4D69887
+Message Type  : 
+Bank Side     : sender
+KoreID        : KORE-4ONE7-INFINITY-CITIUS33
+UETR          : 2FEF418B-04E7-350E-8446-D30DC8E00DFE
+Issued By     : First National Bank
+Bank Stamp    : FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED
+Connector     : FNB-SA-ZA
+Status        : STATEMENT_ISSUED
+Issued At     : 2026-05-19T18:54:18.6168644Z
+Entry Dir     : DEBIT
+Stmt Line     : DEBIT 4ONE7-EUR-CORRIDOR-KORE-4ONE7-INFINITY-CITIUS33
+Statement No  : STM-20260519-SENDER
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-17637E168679
+API Seal      : SEAL-20260519185418-4D1EAC89
+==============================================================================

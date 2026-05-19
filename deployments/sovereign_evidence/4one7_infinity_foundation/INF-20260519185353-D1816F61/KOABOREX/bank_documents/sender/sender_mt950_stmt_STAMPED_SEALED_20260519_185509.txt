@@ -1,0 +1,29 @@
+==============================================================================
+MT950_STATEMENT - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-E9E89584
+Message Type  : MT950
+Bank Side     : sender
+KoreID        : KORE-4ONE7-INFINITY-KOABOREX
+UETR          : E462E93C-FEA4-D2DD-8322-1483BB44215E
+Issued By     : First National Bank
+Bank Stamp    : FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED
+Connector     : FNB-SA-ZA
+Status        : STATEMENT_ISSUED
+Issued At     : 2026-05-19T18:55:09.3195228Z
+Entry Dir     : DEBIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-E462E93C-SENDER
+:25:KORE-FNB-TREASURY-ZAR-001
+:28C:00001/001
+:60F:CKRW0,00
+:61:20260519D1000000,00NTRFNONREF//4ONE7-EUR-CORRIDOR-KORE-4ONE7-INFINITY-KOABOREX
+:62F:CKRW1000000,00
+
+Statement No  : STM950-20260519-SENDER
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-61304AE93E7E
+API Seal      : SEAL-20260519185509-8A374C22
+==============================================================================
