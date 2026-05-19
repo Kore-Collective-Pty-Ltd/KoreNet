@@ -1,0 +1,24 @@
+4ONE7 MULTI-CURRENCY VAULT ORCHESTRATION - AUDIT CERTIFICATE
+Evidence Pack ID: 4ONE7-RB-20260519124252-AD6F5785
+Runbook ID: 4ONE7-RB-20260519124252-AD6F5785
+Audit Reference: b33e630b21028dbe39e883d8
+Transaction: KORE-TXN-190526/45362728-8B8A
+Amount: EUR 70,000,000.00
+
+Funding Gate: BLOCKED (Option A)
+Execution Status: BLOCKED
+KoreChain Anchor: KORECHAIN-4ONE7-278A9E88A8B2BFD4A28BE18565ADF90FD4E7D030
+
+Vault Pairing Chain (hub-and-corridor):
+  FNB_ZAR_NOMFC_PRIMARY -> FX_LOCK_ZAR_EUR -> FNB_EUR_PRIMARY -> LLOYDS_EUR_CORRIDOR -> BENEFICIARY
+
+FAIL-CLOSED: No real payment initiated. Human bank channel submission required.
+
+Runbook Confirmation: CONFIRM RUNBOOK EXECUTION: RB-4ONE7-MULTI-VAULT-001
+
+Required Bank Actions:
+  1. Provision FNB EUR subaccount (FNB_EUR_PRIMARY) - register vault_id with bank ops
+  2. Confirm SSI KORE-FNB-NOSTRO-EUR-001 credited with EUR 70,000,000 funding evidence
+  3. Complete KIP onboarding handshake for FNB EUR nostro
+  4. Alternative: Execute FNB FX desk ZAR/EUR trade for EUR 70M equivalent (Option B)
+  5. Provision LLOYDS_EUR_CORRIDOR - KORE-LLOYDS-NOSTRO-EUR-001 for beneficiary settlement
