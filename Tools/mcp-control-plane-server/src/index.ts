@@ -135,6 +135,78 @@ const server = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 (server.tool as any)(
+  'controlPlane.getActiveAlerts',
+  'Read active watchdog alerts with optional severity filter. READ-ONLY.',
+  { severity: z.string().optional(), limit: z.number().int().min(1).max(500).default(50), correlationId: z.string().uuid().optional() },
+  async ({ severity, limit, correlationId }: { severity?: string; limit: number; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    const params = new URLSearchParams({ limit: String(limit) });
+    if (severity) params.set('severity', severity);
+    return readTool('controlPlane.getActiveAlerts', `/api/Watchdog/alerts?${params}`, corrId, { severity, limit });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'controlPlane.getIncidentHistory',
+  'Read watchdog incident history for an optional time range. READ-ONLY.',
+  { from: z.string().datetime().optional(), to: z.string().datetime().optional(), correlationId: z.string().uuid().optional() },
+  async ({ from, to, correlationId }: { from?: string; to?: string; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    const params = new URLSearchParams();
+    if (from) params.set('from', from);
+    if (to) params.set('to', to);
+    const query = params.toString();
+    return readTool('controlPlane.getIncidentHistory', `/api/Watchdog/incidents${query ? `?${query}` : ''}`, corrId, { from, to });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'controlPlane.getRecoveryActions',
+  'Read available recovery actions for a monitored service. READ-ONLY.',
+  { serviceId: z.string().min(1), correlationId: z.string().uuid().optional() },
+  async ({ serviceId, correlationId }: { serviceId: string; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('controlPlane.getRecoveryActions', `/api/Watchdog/services/${encodeURIComponent(serviceId)}/recovery-actions`, corrId, { serviceId });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'controlPlane.getSystemHealth',
+  'Read full monitoring system health report. READ-ONLY.',
+  { correlationId: z.string().uuid().optional() },
+  async ({ correlationId }: { correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('controlPlane.getSystemHealth', '/api/Watchdog/system/health', corrId);
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'controlPlane.getSystemServices',
+  'Read monitoring-engine service status inventory. READ-ONLY.',
+  { correlationId: z.string().uuid().optional() },
+  async ({ correlationId }: { correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('controlPlane.getSystemServices', '/api/Watchdog/system/services', corrId);
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'controlPlane.getSystemMetricsSnapshot',
+  'Read current monitoring metrics snapshot. READ-ONLY.',
+  { correlationId: z.string().uuid().optional() },
+  async ({ correlationId }: { correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('controlPlane.getSystemMetricsSnapshot', '/api/Watchdog/system/metrics/snapshot', corrId);
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
   'controlPlane.proposeRestartRunbook',
   'Return the gated service restart runbook and exact confirmation phrase. Does not restart anything.',
   { serviceId: z.string().min(1), reason: z.string().min(1), correlationId: z.string().uuid().optional() },
