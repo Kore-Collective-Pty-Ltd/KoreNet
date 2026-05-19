@@ -98,6 +98,8 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
         Assert.False(processAck.Halted);
         Assert.Null(processAck.Release!.Mt199AckReference);
         Assert.Null(processAck.Release.Mt199AckAtUtc);
+        Assert.Contains("PROCESS ACK RECORDED", processAck.TeamsMessage);
+        Assert.Contains("Bank ACK/NACK captured after rail submission", processAck.TeamsMessage);
 
         var executed = await orchestrator.ExecutePaymentsAsync(release.TicketId, CancellationToken.None);
 
