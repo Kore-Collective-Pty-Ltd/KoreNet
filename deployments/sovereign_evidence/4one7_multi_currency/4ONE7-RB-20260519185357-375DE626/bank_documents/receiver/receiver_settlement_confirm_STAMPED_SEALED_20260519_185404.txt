@@ -1,0 +1,21 @@
+==============================================================================
+SETTLEMENT_CONFIRMATION - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : SC-868680C0
+Message Type  : 
+Bank Side     : receiver
+KoreID        : KORE-TXN-190526/45362728-8B8A
+UETR          : 5D4B55AD-4081-43EC-B357-9B025B6BBB7B
+Issued By     : Lloyds Banking Group
+Bank Stamp    : LLOYDS BANKING GROUP PLC - AUTHORIZED
+Connector     : LLOYDS-UK-EU
+Status        : SETTLED
+Issued At     : 2026-05-19T18:54:03.9795514Z
+Entry Dir     : CREDIT
+Confirmation  : FINAL SETTLEMENT CONFIRMATION
+Settlement    : SWIFT TARGET2 / ISO 20022 PAIN-PACS
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-10770B9DFCDB
+API Seal      : SEAL-20260519185403-36728277
+==============================================================================

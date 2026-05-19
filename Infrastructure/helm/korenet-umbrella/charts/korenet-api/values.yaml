@@ -441,6 +441,10 @@ env:
     value: http://lick.korenet.svc:80
   - name: UV_ENDPOINT
     value: http://uv.korenet.svc:80
+  - name: VISIBILITY_API_ENDPOINT
+    value: http://127.0.0.1:8080/visibility-metrics
+  - name: COMPLIANCE_API_ENDPOINT
+    value: http://127.0.0.1:8080/api/v1/compliance
   - name: SENTINEL_ENDPOINT
     value: http://sentinel.korenet.svc:80
   - name: SNIFFSNIFF_ENDPOINT

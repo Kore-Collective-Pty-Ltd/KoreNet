@@ -1,0 +1,12 @@
+{
+  "canonical_sha256": "d0fb23c1a325b61d313cfe87fa5554ea13adbaed901ec294026d53b092b6ff55",
+  "evidence": {
+    "amount": 70000000.0,
+    "currency": "EUR",
+    "destination_vault": "LLOYDS_EUR_CORRIDOR",
+    "settlement_id": "VSET-E5828A564F80",
+    "source_vault": "FNB_EUR_PRIMARY",
+    "version": "7.7.7"
+  },
+  "lick_signature_hex": "0881c57bb87a530a353c82ab07fed5d1a440ec28095a3f9bc6d3cf5b08d0f5d3"
+}

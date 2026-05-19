@@ -289,6 +289,7 @@ builder.Services.AddScoped<KoreNet.API.Services.ITreasuryRecipientService, KoreN
 builder.Services.AddScoped<KoreNet.API.Services.IIbanParcelService, KoreNet.API.Services.IbanParcelService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator, global::Common.Fabric.Services.GlobalPaymentEscrowOrchestrator>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalLickService, global::Common.Fabric.Services.UniversalLickService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IVisibilityMetricsDataService, KoreNet.API.Services.FabricVisibilityMetricsDataService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalVisibilityService, global::Common.Fabric.Services.UniversalVisibilityService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAuthServiceHealthProbe, KoreNet.API.Services.AuthServiceHealthProbe>();
 builder.Services.AddScoped<KoreNet.API.Services.IAzureAdSsoService, KoreNet.API.Services.AzureAdSsoService>();
@@ -498,6 +499,16 @@ builder.Services.AddHttpClient<KoreNet.API.Services.ISwiftCorrespondentBankingSe
     var allianceUrl = builder.Configuration["SwiftAlliance:Endpoint"] ?? "https://swift.korenet.cloud/alliance/v1";
     client.BaseAddress = new Uri(allianceUrl);
     client.Timeout = TimeSpan.FromMinutes(5);
+});
+
+builder.Services.AddHttpClient("KoreSwiftNet", client =>
+{
+    var swiftNetBase = Environment.GetEnvironmentVariable("KORE_SWIFTNET_ENDPOINT")
+        ?? builder.Configuration["KoreSwiftNet:Endpoint"]
+        ?? "http://koreswiftnet.default.svc.cluster.local:8080";
+    client.BaseAddress = new Uri(swiftNetBase.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromMinutes(2);
+    client.DefaultRequestHeaders.Add("Accept", "application/json");
 });
 
 // builder.Services.AddHostedService<ULLSchedulerHostedService>();
@@ -1588,6 +1599,8 @@ builder.Services.AddHttpClient<KoreNet.API.Services.AfricanBankApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IIthalaApiService, KoreNet.API.Services.IthalaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.IthalaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IFnbApiService, KoreNet.API.Services.FnbApiService>();
+builder.Services.AddSingleton<KoreNet.API.Services.IFnbIso20022AckStore, KoreNet.API.Services.FnbIso20022AckStore>();
+builder.Services.AddScoped<KoreNet.API.Services.IFnbIso20022OrchestrationService, KoreNet.API.Services.FnbIso20022OrchestrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>();
 // Universal Bank Overdraft Activation Service — all SA, US, EU banks
 // Fully integrated with EventBus, Sentinel, GBCC, KORS, bank channel refresh.
@@ -1746,6 +1759,8 @@ builder.Services.AddHttpClient<KoreNet.API.Services.AfricanBankApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IIthalaApiService, KoreNet.API.Services.IthalaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.IthalaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IFnbApiService, KoreNet.API.Services.FnbApiService>();
+builder.Services.AddSingleton<KoreNet.API.Services.IFnbIso20022AckStore, KoreNet.API.Services.FnbIso20022AckStore>();
+builder.Services.AddScoped<KoreNet.API.Services.IFnbIso20022OrchestrationService, KoreNet.API.Services.FnbIso20022OrchestrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.ICapitecApiService, KoreNet.API.Services.CapitecApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.CapitecApiService>();
@@ -2610,6 +2625,7 @@ app.UseWhen(
                !IsTransferEndpoint(context) &&
                !TeamsEmbedStaticPathPolicy.IsAllowed(context) &&
                !context.Request.Path.StartsWithSegments("/health") &&
+               !context.Request.Path.StartsWithSegments("/visibility-metrics") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/health") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/governance") &&
                !context.Request.Path.Value?.Contains("/heartbeat", StringComparison.OrdinalIgnoreCase) == true &&

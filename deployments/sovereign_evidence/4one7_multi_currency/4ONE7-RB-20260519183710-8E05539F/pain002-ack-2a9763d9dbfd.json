@@ -1,0 +1,13 @@
+{
+  "canonical_sha256": "2a9763d9dbfd3b47aaec0902c0cde6255f24b0be97dcf959db009b805414368b",
+  "evidence": {
+    "ack_reference": "ACK-4ONE7-8E05539F-PAIN002",
+    "bank_documents_mode": "LIVE_SOVEREIGN_STACK_API",
+    "message": "pain.002.001.10",
+    "mode": "SOVEREIGN_AUTO",
+    "status_code": "ACCP",
+    "uetr": "B38DDD716FA14341976C7669F6198FAC",
+    "unified_pack_id": "UNI-STACK-285425D8"
+  },
+  "lick_signature_hex": "4e673b5c9b4386f52143e6e0a0f31eb4f4b31cac75b80ecfba0a12aa81cf663e"
+}

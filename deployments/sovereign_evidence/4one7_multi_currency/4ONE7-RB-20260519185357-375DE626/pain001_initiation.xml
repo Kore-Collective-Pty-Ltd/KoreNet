@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">
+  <CstmrCdtTrfInitn>
+    <GrpHdr>
+      <MsgId>KORE-TXN-190526/45362728-8B8A</MsgId>
+      <CreDtTm>2026-05-19T18:54:00.3533206Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <CtrlSum>70000000.00</CtrlSum>
+      <InitgPty><Nm>Kore Collective Treasury</Nm></InitgPty>
+    </GrpHdr>
+    <PmtInf>
+      <PmtInfId>KORE-TXN-190526/45362728-8B8A-PMT</PmtInfId>
+      <PmtMtd>TRF</PmtMtd>
+      <ReqdExctnDt>2026-05-19</ReqdExctnDt>
+      <Dbtr><Nm>Kore Collective Treasury</Nm></Dbtr>
+      <DbtrAcct><Id><IBAN>KORE-FNB-TREASURY-ZAR-001</IBAN></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>
+      <CdtTrfTxInf>
+        <PmtId><EndToEndId>4ONE7-EUR-CORRIDOR-KORE-TXN-190526/45362728-8B8A</EndToEndId><UETR>5D4B55AD-4081-43EC-B357-9B025B6BBB7B</UETR></PmtId>
+        <Amt><InstdAmt Ccy="EUR">70000000.00</InstdAmt></Amt>
+        <CdtrAgt><FinInstnId><BICFI>LOYDGB2L</BICFI></FinInstnId></CdtrAgt>
+        <Cdtr><Nm>Lloyds Beneficiary Corridor</Nm></Cdtr>
+        <CdtrAcct><Id><IBAN>KORE-LLOYDS-NOSTRO-EUR-001</IBAN></Id></CdtrAcct>
+      </CdtTrfTxInf>
+    </PmtInf>
+  </CstmrCdtTrfInitn>
+</Document>
