@@ -702,6 +702,17 @@ DO $$ BEGIN
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS physical_address TEXT;
 END $$;
 
+-- Emergency payroll sovereign cases (PNR orchestration anchor)
+CREATE TABLE IF NOT EXISTS crm_emergency_payroll_cases (
+    case_id          TEXT PRIMARY KEY,
+    ticket_id        TEXT UNIQUE NOT NULL,
+    correlation_id   TEXT,
+    payload          JSONB NOT NULL,
+    execution_status TEXT,
+    created_at       TIMESTAMPTZ DEFAULT NOW(),
+    updated_at       TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- Payroll runs (one row per payroll execution)
 CREATE TABLE IF NOT EXISTS crm_payroll_runs (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -4645,6 +4656,157 @@ def run_payroll():
             ),
             500,
         )
+
+
+def _upsert_emergency_payroll_case(body: dict) -> dict:
+    ticket_id = body.get("ticketId") or body.get("ticket_id")
+    if not ticket_id:
+        raise ValueError("ticketId required")
+    case_id = body.get("caseId") or body.get("case_id") or f"CRM-EPR-{ticket_id}"
+    correlation_id = body.get("correlationId") or body.get("correlation_id")
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            await conn.execute(
+                """INSERT INTO crm_emergency_payroll_cases
+                   (case_id, ticket_id, correlation_id, payload, execution_status)
+                   VALUES ($1, $2, $3, $4::jsonb, $5)
+                   ON CONFLICT (ticket_id) DO UPDATE SET
+                     payload = EXCLUDED.payload,
+                     execution_status = EXCLUDED.execution_status,
+                     correlation_id = EXCLUDED.correlation_id,
+                     updated_at = NOW()""",
+                case_id,
+                ticket_id,
+                correlation_id,
+                json.dumps(body),
+                body.get("status") or body.get("executionStatus") or "INITIATED",
+            )
+        return {
+            "caseId": case_id,
+            "ticketId": ticket_id,
+            "employeeCount": body.get("employeeCount"),
+        }
+
+    return run_async(_q())
+
+
+@app.route("/api/payroll/emergency-case", methods=["POST"])
+@app.route("/api/v1/cases/emergency-payroll", methods=["POST"])
+def create_emergency_payroll_case():
+    """Anchor sovereign emergency payroll run with full employee roster payload."""
+    body = request.get_json(force=True, silent=True) or {}
+    try:
+        return jsonify(_upsert_emergency_payroll_case(body))
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except Exception as exc:
+        log.exception("emergency payroll case create failed")
+        return jsonify({"error": "emergency_payroll_case_failed", "message": str(exc)}), 500
+
+
+@app.route("/api/payroll/emergency-case/<case_id>/update", methods=["POST"])
+@app.route("/api/v1/cases/<case_id>/emergency-payroll/update", methods=["POST"])
+def update_emergency_payroll_case(case_id: str):
+    body = request.get_json(force=True, silent=True) or {}
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_emergency_payroll_cases WHERE case_id=$1 OR ticket_id=$1",
+                case_id,
+            )
+            if not row:
+                return None
+            merged = dict(row["payload"] or {})
+            merged.update(body)
+            status = body.get("executionStatus") or body.get("status") or merged.get("status")
+            await conn.execute(
+                """UPDATE crm_emergency_payroll_cases
+                   SET payload=$2::jsonb, execution_status=$3, updated_at=NOW()
+                   WHERE case_id=$1""",
+                row["case_id"],
+                json.dumps(merged),
+                status,
+            )
+        return {"caseId": row["case_id"], "updated": True}
+
+    result = run_async(_q())
+    if result is None:
+        return jsonify({"error": "case not found"}), 404
+    return jsonify(result)
+
+
+@app.route("/api/v1/cases/<case_id>/approve", methods=["POST"])
+@app.route("/api/payroll/emergency-case/<case_id>/approve", methods=["POST"])
+def approve_emergency_payroll_case(case_id: str):
+    body = request.get_json(force=True, silent=True) or {}
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_emergency_payroll_cases WHERE case_id=$1 OR ticket_id=$1",
+                case_id,
+            )
+            if not row:
+                return None
+            merged = dict(row["payload"] or {})
+            approvals = list(merged.get("approvals") or [])
+            approvals.append(
+                {
+                    "approvedBy": body.get("approvedBy"),
+                    "statement": body.get("statement"),
+                    "approvedAtUtc": body.get("approvedAtUtc")
+                    or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                }
+            )
+            merged["approvals"] = approvals
+            await conn.execute(
+                """UPDATE crm_emergency_payroll_cases
+                   SET payload=$2::jsonb, execution_status='APPROVED', updated_at=NOW()
+                   WHERE case_id=$1""",
+                row["case_id"],
+                json.dumps(merged),
+            )
+        return {"caseId": row["case_id"], "approved": True}
+
+    result = run_async(_q())
+    if result is None:
+        return jsonify({"error": "case not found"}), 404
+    return jsonify(result)
+
+
+@app.route("/api/payroll/roster/export", methods=["GET"])
+@app.route("/api/v1/payroll/roster/export", methods=["GET"])
+def export_payroll_roster_for_sovereign():
+    """Machine export of ACTIVE payroll employees for sovereign emergency orchestration."""
+    status_filter = request.args.get("status", "ACTIVE")
+    page_size = min(200, int(request.args.get("limit", 200)))
+    page = max(1, int(request.args.get("page", 1)))
+    offset = (page - 1) * page_size
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            total = await conn.fetchval(
+                "SELECT COUNT(*) FROM crm_payroll_employees WHERE status=$1",
+                status_filter.upper(),
+            )
+            rows = await conn.fetch(
+                """SELECT * FROM crm_payroll_employees
+                   WHERE status=$1 ORDER BY employee_id ASC LIMIT $2 OFFSET $3""",
+                status_filter.upper(),
+                page_size,
+                offset,
+            )
+        data = _rows_to_list(rows)
+        return {
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "employees": data,
+        }
+
+    return jsonify(run_async(_q()))
 
 
 @app.route("/api/payroll/runs", methods=["GET"])

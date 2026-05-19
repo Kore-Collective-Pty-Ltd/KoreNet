@@ -1,0 +1,10 @@
+{
+  "canonical_sha256": "e9ccf79b3203acf6b9921eb7046cc3fc6791edffb10bb8d328b1883032489061",
+  "evidence": {
+    "halted_reason": null,
+    "kip_session_id": "KIP-STD-20260519-51D073B6",
+    "korechain_anchor": "89d5527c475d160f11f56a5425d7331886d6a2fc77bbea1a19afe80d694ec438",
+    "success": true
+  },
+  "lick_signature_hex": "fbf34a439c26e8e1ba6273e0bca3f76745e4ad8b56eabad2a09b6d8e16d5496e"
+}

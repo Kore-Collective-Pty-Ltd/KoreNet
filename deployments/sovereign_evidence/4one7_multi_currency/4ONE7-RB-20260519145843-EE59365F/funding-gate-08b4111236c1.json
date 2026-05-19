@@ -1,0 +1,18 @@
+{
+  "canonical_sha256": "08b4111236c10e9bbb582283e76a953485e1ff0b7149a3b30aa23166a5e38a6b",
+  "evidence": {
+    "amount_eur": 70000000.0,
+    "option": "A",
+    "reason": "Missing EUR funding evidence - FNB_EUR_PRIMARY PENDING_BANK_PROVISION, no FX deal confirmed",
+    "required_bank_actions": [
+      "Provision FNB EUR subaccount (FNB_EUR_PRIMARY) - register vault_id with bank ops",
+      "Confirm SSI KORE-FNB-NOSTRO-EUR-001 credited with EUR 70,000,000 funding evidence",
+      "Complete KIP onboarding handshake for FNB EUR nostro",
+      "Alternative: Execute FNB FX desk ZAR/EUR trade for EUR 70M equivalent (Option B)",
+      "Provision LLOYDS_EUR_CORRIDOR - KORE-LLOYDS-NOSTRO-EUR-001 for beneficiary settlement"
+    ],
+    "status": "BLOCKED",
+    "transaction_kore_id": "KORE-TXN-190526/45362728-8B8A"
+  },
+  "lick_signature_hex": "d9d0cfb49c0c2e8de5ab26730d77c784a8059050d4c9f26e74fdf22630aa3cee"
+}

@@ -1,0 +1,14 @@
+{
+  "canonical_sha256": "268ea0a1ce11968f12b4fe734bc5caba492c6695431f96c70f4d1324f87c747f",
+  "evidence": {
+    "batch_tag": "EMERGENCY",
+    "employee_count": 1,
+    "payroll_source_account": "62792142095",
+    "payroll_source_label": "The 4one7 Movement NPO (FNB)",
+    "payroll_source_ssi": "KORE-FNB-TREASURY-ZAR-001",
+    "payroll_source_vault": "FNB_ZAR_NOMFC_PRIMARY",
+    "roster_hash": "a09b3a7c050146e39b8a5222b16b516b281adc3f960e17f249662c1fbb4f37cd",
+    "total_zar": 1.0
+  },
+  "lick_signature_hex": "eea5a1b93d0219e6b1a5f8120a6000d19dfc49469310b1d86e971ba99117909e"
+}

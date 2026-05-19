@@ -1,0 +1,12 @@
+{
+  "canonical_sha256": "a279329f4b77d52f417b89d34dc1af06d1cdd2c3840d8b4a422450787ffcec66",
+  "evidence": {
+    "amount_eur": 70000000.0,
+    "option": "A",
+    "reason": "FNB EUR subaccount confirmed with funding evidence",
+    "required_bank_actions": [],
+    "status": "RESOLVED",
+    "transaction_kore_id": "KORE-TXN-190526/45362728-8B8A"
+  },
+  "lick_signature_hex": "ac0aecf736e3e0666c1187b51d01ac56b5016e495217f8cfc9b14c681a98317f"
+}

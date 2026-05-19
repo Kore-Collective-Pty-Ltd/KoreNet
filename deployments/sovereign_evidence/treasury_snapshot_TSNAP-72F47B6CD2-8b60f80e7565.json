@@ -1,0 +1,10 @@
+{
+  "canonical_sha256": "8b60f80e75656f2f8304c0d3ce2d6b852e74cfbadd1fb49bfa446f1252452050",
+  "evidence": {
+    "positions": 1,
+    "snapshot_id": "TSNAP-72F47B6CD2",
+    "total_zar_equivalent": 0,
+    "version": "7.7.7"
+  },
+  "lick_signature_hex": "a595e5877f156dc24a147dce9050226e9829c242288c4577756f1bfc783a66d3"
+}

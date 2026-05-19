@@ -13,6 +13,19 @@
       "destinationBankName": "Standard Bank",
       "email": "payroll-za@korenet.cloud",
       "rail": "eft"
+    },
+    {
+      "beneficiaryId": "EMP-INTL-0001",
+      "amount": 1.00,
+      "currency": "USD",
+      "country": "US",
+      "ssiRef": "KORE-INTL-BENEFICIARY-001",
+      "bic": "CHASUS33",
+      "destinationAccountNumber": "0000000001",
+      "destinationAccountHolder": "Payroll Beneficiary INTL",
+      "destinationBankName": "JPMorgan Chase",
+      "email": "payroll-intl@korenet.cloud",
+      "rail": "Pacs008"
     }
   ]
 }

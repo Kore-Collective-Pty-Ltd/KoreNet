@@ -102,7 +102,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
             .ToDictionary(g => g.Key, g => g.Sum(x => x.Amount));
 
         var payments = roster.Employees.Select(MapPaymentLine).ToList();
-        var sourceSsi = _configuration["PnrEmergencyPayroll:SourceSsiRef"] ?? "KORE-STD-SETTLEMENT-ZAR-001";
+        var sourceSsi = _configuration["PnrEmergencyPayroll:SourceSsiRef"] ?? "KORE-FNB-TREASURY-ZAR-001";
 
         var release = new EmergencyPayrollRelease
         {
@@ -114,7 +114,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
             EmployeeCount = roster.Employees.Count,
             TotalAmountByCurrency = totals,
             SourceAccountLabel = _configuration["PnrEmergencyPayroll:SourceAccountLabel"]
-                ?? "Standard Bank Operational Account",
+                ?? "The 4one7 Movement NPO (FNB)",
             SourceSsiRef = sourceSsi,
             Phase = EmergencyPayrollPhase.AwaitingApproval,
             Payments = payments,
@@ -125,7 +125,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
             CreatedAtUtc = DateTime.UtcNow
         };
 
-        var crmCaseId = await _crm.CreateTicketAsync(release, ct);
+        var crmCaseId = await _crm.CreateTicketAsync(release, roster.Employees, ct);
         release = release with
         {
             CrmCaseId = crmCaseId,

@@ -4,7 +4,11 @@
 Execute 4ONE7 multi-currency vault orchestration (fail-closed, pre-production).
 
 Resolves EUR 70M funding gate for KORE-TXN-190526/45362728-8B8A.
-DOES NOT initiate real payment - requires human bank channel submission.
+DOES NOT initiate real payment - uses ISO 20022 PAIN->PACS model (pain.001 -> pain.002 -> pacs.008 -> pacs.002).
+
+Bank documents require live BankBridge sovereign stack (no offline stubs):
+  KORENET_API_URL, LICK key (KORE_LICK_HMAC_KEY / Azure KV), deployed API with
+  BankBridge/sovereign-stack/full-retrieve endpoint.
 
 Usage:
   set LICK_HMAC_KEY=<hex>
@@ -16,6 +20,10 @@ Usage:
     --fnb-eur-vault-state ACTIVE \\
     --fnb-eur-funding-evidence CONFIRMED \\
     --lloyds-eur-vault-state ACTIVE
+
+  # A/B: legacy direct pacs.008 path (or set ISO20022_MODEL=LEGACY_PACS008):
+  python Scripts/execute_4one7_multi_currency_vault_orchestration.py \\
+    --iso20022-model LEGACY_PACS008 ...
 """
 
 from __future__ import annotations
@@ -90,6 +98,12 @@ def main() -> int:
         default="",
         help="Override KORENET_SOVEREIGN_EVIDENCE_DIR",
     )
+    parser.add_argument(
+        "--iso20022-model",
+        default="",
+        choices=["", "PAIN_PACS", "LEGACY_PACS008"],
+        help="ISO 20022 dispatch model (default PAIN_PACS; overrides ISO20022_MODEL env)",
+    )
     args = parser.parse_args()
 
     if not os.environ.get("LICK_HMAC_KEY"):
@@ -112,6 +126,10 @@ def main() -> int:
         os.environ["LLOYDS_EUR_VAULT_STATE"] = args.lloyds_eur_vault_state
     if args.fx_deal_confirmed:
         os.environ["FNB_FX_DEAL_CONFIRMED"] = "CONFIRMED"
+    if args.iso20022_model:
+        os.environ["ISO20022_MODEL"] = args.iso20022_model
+    elif not os.environ.get("ISO20022_MODEL"):
+        os.environ.setdefault("ISO20022_MODEL", "PAIN_PACS")
 
     approvals: list[HumanApproval] = []
     if args.ceo_approval:
@@ -156,6 +174,12 @@ def main() -> int:
         "blocked_reason": result.blocked_reason,
         "phases_completed": result.phases_completed,
         "human_bank_submission_required": result.human_bank_submission_required,
+        "iso20022_model": result.iso20022_model,
+        "unified_bilateral_pack_id": result.unified_bilateral_pack_id,
+        "bank_documents_mode": result.bank_documents_mode,
+        "bank_documents_dir": str(Path(result.evidence_pack_dir) / "bank_documents")
+        if result.unified_bilateral_pack_id
+        else "",
         "deployment_mode": "PRE_PRODUCTION_ORCHESTRATION",
     }
 
