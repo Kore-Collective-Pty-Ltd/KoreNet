@@ -10,6 +10,35 @@ namespace KoreOps.PNR.Module.Tests;
 public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
 {
     [Fact]
+    public async Task EmergencyPayrollRosterLoader_reads_decimal_amounts_encoded_as_strings()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"pnr-roster-{Guid.NewGuid():N}.json");
+        await File.WriteAllTextAsync(path, """
+        {
+          "employees": [
+            {
+              "beneficiaryId": "EMP001",
+              "amount": "100.25",
+              "currency": "ZAR",
+              "rail": "eft"
+            }
+          ]
+        }
+        """);
+
+        try
+        {
+            var (roster, _) = await new EmergencyPayrollRosterLoader().LoadAndHashAsync(path, CancellationToken.None);
+
+            Assert.Equal(100.25m, roster.Employees.Single().Amount);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public async Task RecordApprovalAsync_requires_both_named_authorities_before_release()
     {
         var (orchestrator, _, eventBus) = CreateOrchestrator();
