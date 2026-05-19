@@ -121,6 +121,58 @@ const server = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
   }
 );
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'ull.getMetrics',
+  'Read Universal Liquidity Ledger metrics. READ-ONLY.',
+  { correlationId: z.string().uuid().optional() },
+  async ({ correlationId }: { correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('ull.getMetrics', '/api/UniversalLiquidityLedger/metrics', corrId);
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'ull.getRuntimeEndpoint',
+  'Read ULL health/readiness/cross-integration endpoints. READ-ONLY.',
+  { endpoint: z.enum(['health', 'readiness', 'crossIntegrationStatus']), correlationId: z.string().uuid().optional() },
+  async ({ endpoint, correlationId }: { endpoint: 'health' | 'readiness' | 'crossIntegrationStatus'; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    const paths = {
+      health: '/api/UniversalLiquidityLedger/health',
+      readiness: '/api/UniversalLiquidityLedger/readiness',
+      crossIntegrationStatus: '/api/UniversalLiquidityLedger/cross-integration/status',
+    };
+    return readTool('ull.getRuntimeEndpoint', paths[endpoint], corrId, { endpoint });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'ull.proposeRunbook',
+  'Return a gated ULL operations runbook proposal. Does not execute anything.',
+  {
+    runbookId: z.enum(['RB-ULL-DEPLOY-001', 'RB-ULL-BANKING-INTEGRATE-001', 'RB-ULL-VALIDATOR-DEPLOY-001', 'RB-ULL-CIRCUIT-BREAKER-001']),
+    parameters: z.object({}).passthrough().default({}),
+    correlationId: z.string().uuid().optional(),
+  },
+  async ({ runbookId, parameters, correlationId }: { runbookId: string; parameters: Record<string, unknown>; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    const proposal = {
+      runbookId,
+      parameters,
+      expectedOutcome: 'ULL operation submitted only through runbook-mcp after human confirmation',
+      confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
+      executionTool: 'runbooks.execute',
+      note: 'This ULL MCP server is observability-only and never calls deployment, banking integration, validator, CBDC, or circuit-breaker endpoints directly.',
+      correlationId: corrId,
+    };
+    log(corrId, 'MEDIUM', 'ull.proposeRunbook', proposal);
+    return { content: [{ type: 'text' as const, text: JSON.stringify(proposal) }] };
+  }
+);
+
 const app = express();
 app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, timestamp: new Date().toISOString() }));
 app.get('/readyz', (_req, res) => {

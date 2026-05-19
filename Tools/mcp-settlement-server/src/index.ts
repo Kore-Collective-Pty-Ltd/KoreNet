@@ -136,6 +136,56 @@ const server = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 (server.tool as any)(
+  'settlement.getPendingForPost',
+  'Read settlement transactions pending customer/GL post. READ-ONLY.',
+  { limit: z.number().int().min(1).max(500).default(100), correlationId: z.string().uuid().optional() },
+  async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('settlement.getPendingForPost', `/v1/settlement/pending_for_post?limit=${limit}`, corrId, { limit });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'settlement.getReleasedToBeneficiary',
+  'Read transactions released to beneficiary ledger but not yet posted. READ-ONLY.',
+  { limit: z.number().int().min(1).max(500).default(100), correlationId: z.string().uuid().optional() },
+  async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('settlement.getReleasedToBeneficiary', `/api/treasury/booking/released-to-beneficiary?limit=${limit}`, corrId, { limit });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'settlement.getSettlementServiceMetrics',
+  'Read settlement service metrics. READ-ONLY.',
+  { correlationId: z.string().uuid().optional() },
+  async ({ correlationId }: { correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('settlement.getSettlementServiceMetrics', '/api/settlement/metrics', corrId);
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'settlement.getUniversalRuntimeEndpoint',
+  'Read Universal Settlement health/readiness/metrics/cross-integration endpoints. READ-ONLY.',
+  { endpoint: z.enum(['health', 'readiness', 'metrics', 'crossIntegrationStatus']), correlationId: z.string().uuid().optional() },
+  async ({ endpoint, correlationId }: { endpoint: 'health' | 'readiness' | 'metrics' | 'crossIntegrationStatus'; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    const paths = {
+      health: '/api/universal/health',
+      readiness: '/api/universal/readiness',
+      metrics: '/api/universal/metrics',
+      crossIntegrationStatus: '/api/universal/cross-integration/status',
+    };
+    return readTool('settlement.getUniversalRuntimeEndpoint', paths[endpoint], corrId, { endpoint });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
   'settlement.proposeRunbook',
   'Return an approved gated settlement runbook and exact confirmation phrase. Does not execute anything.',
   {

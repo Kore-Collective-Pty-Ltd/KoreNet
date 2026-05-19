@@ -193,6 +193,127 @@ const server = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 (server.tool as any)(
+  'payments.getPostSettlementStatus',
+  'Read post-settlement payment state, posting visibility, freeze, and rerun posture by KoreID/payment ID. READ-ONLY.',
+  { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
+  async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('payments.getPostSettlementStatus', `/api/payments/${encodeURIComponent(koreId)}/status`, corrId, { koreId });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'payments.searchByUetr',
+  'Search payment and post-settlement records by production UETR. READ-ONLY.',
+  { uetr: UetrSchema, correlationId: z.string().uuid().optional() },
+  async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('payments.searchByUetr', `/api/payments/search/uetr/${encodeURIComponent(uetr)}`, corrId, { uetr });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'payments.getPostSettlementHistory',
+  'Read post-settlement payment history by KoreID/payment ID. READ-ONLY.',
+  { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
+  async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('payments.getPostSettlementHistory', `/api/payments/${encodeURIComponent(koreId)}/history`, corrId, { koreId });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'payments.getPostSettlementEvidence',
+  'Read post-settlement payment evidence artifacts by KoreID/payment ID. READ-ONLY.',
+  { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
+  async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('payments.getPostSettlementEvidence', `/api/payments/${encodeURIComponent(koreId)}/evidences`, corrId, { koreId });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'payments.getPostCreditPendingQueue',
+  'Read payments pending post-credit confirmation and visibility posting. READ-ONLY.',
+  { limit: z.number().int().min(1).max(500).default(100), correlationId: z.string().uuid().optional() },
+  async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('payments.getPostCreditPendingQueue', `/api/payments/queue/post-credit-pending?limit=${limit}`, corrId, { limit });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'payments.getActiveEscalations',
+  'Read active Sentinel escalations created by payment/post-settlement checks. READ-ONLY.',
+  { correlationId: z.string().uuid().optional() },
+  async ({ correlationId }: { correlationId?: string }) => {
+    const corrId = correlationId ?? uuidv4();
+    return readTool('payments.getActiveEscalations', '/api/sentinel/escalations/active', corrId);
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'payments.getRuntimeEndpoint',
+  'Read health/readiness/metrics/cross-integration endpoints for payment services. READ-ONLY.',
+  {
+    component: z.enum(['payments', 'paymentExecution', 'postSettlement', 'paymentOps', 'saReconciliation', 'paymentDocumentation']),
+    endpoint: z.enum(['health', 'readiness', 'metrics', 'crossIntegrationStatus']),
+    correlationId: z.string().uuid().optional(),
+  },
+  async ({
+    component,
+    endpoint,
+    correlationId,
+  }: {
+    component: 'payments' | 'paymentExecution' | 'postSettlement' | 'paymentOps' | 'saReconciliation' | 'paymentDocumentation';
+    endpoint: 'health' | 'readiness' | 'metrics' | 'crossIntegrationStatus';
+    correlationId?: string;
+  }) => {
+    const corrId = correlationId ?? uuidv4();
+    const paths: Record<string, Partial<Record<typeof endpoint, string>>> = {
+      payments: {
+        health: '/api/Payments/health',
+        readiness: '/api/Payments/readiness',
+        metrics: '/api/Payments/metrics',
+        crossIntegrationStatus: '/api/Payments/cross-integration/status',
+      },
+      paymentExecution: {
+        health: '/api/v1/payment/health',
+        readiness: '/api/v1/payment/readiness',
+        metrics: '/api/v1/payment/metrics',
+        crossIntegrationStatus: '/api/v1/payment/cross-integration/status',
+      },
+      postSettlement: {
+        health: '/api/payments/health',
+        readiness: '/api/payments/readiness',
+        metrics: '/api/payments/metrics',
+      },
+      paymentOps: {
+        metrics: '/api/payment-ops/metrics',
+      },
+      saReconciliation: {
+        health: '/api/sa-reconciliation/health',
+        readiness: '/api/sa-reconciliation/readiness',
+        metrics: '/api/sa-reconciliation/metrics',
+      },
+      paymentDocumentation: {
+        health: '/api/payments/v1/health',
+      },
+    };
+    const path = paths[component][endpoint];
+    if (!path) throw new Error(`payments.getRuntimeEndpoint does not expose ${component}.${endpoint}`);
+    return readTool('payments.getRuntimeEndpoint', path, corrId, { component, endpoint });
+  }
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
   'payments.proposeRunbook',
   'Return the approved gated payment runbook and exact confirmation phrase. Does not execute anything.',
   {
