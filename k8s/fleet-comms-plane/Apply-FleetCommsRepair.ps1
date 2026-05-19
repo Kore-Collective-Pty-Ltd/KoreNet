@@ -128,7 +128,6 @@ $ApiBondEnvVars = @(
 $BondEnvTargets = @(
     @{ ns = "default"; name = "korenet-api"; vars = $ApiBondEnvVars; helmManaged = $true }
     @{ ns = "korenet"; name = "korenet-akskoreneet-koreorchestrator"; vars = $ApiBondEnvVars; helmManaged = $true }
-    @{ ns = "default"; name = "korenet-korenet-msteams"; vars = $ApiBondEnvVars; helmManaged = $true; msteamsChart = $true }
     @{ ns = "korenet"; name = "korenet-akskoreneet-korenet-msteams"; vars = $ApiBondEnvVars; helmManaged = $true; msteamsChart = $true }
 )
 
