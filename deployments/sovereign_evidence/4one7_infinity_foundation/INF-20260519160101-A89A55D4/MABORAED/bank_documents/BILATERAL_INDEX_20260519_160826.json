@@ -1,0 +1,113 @@
+{
+  "correlationId": "4one7-infinity-INF-20260519160101-A89A55D4-17",
+  "retrievalMode": "LIVE_BANKBRIDGE_API",
+  "coreDocumentTypes": [
+    "mt910Confirmation",
+    "mt950Statement",
+    "settlementConfirmation",
+    "statementExtract"
+  ],
+  "documentTypes": [
+    "mt910Confirmation",
+    "mt950Statement",
+    "settlementConfirmation",
+    "statementExtract",
+    "proofOfPayment",
+    "mt103Confirmation",
+    "ackReply",
+    "pain001Initiation",
+    "pain002Status",
+    "pacs008Instruction",
+    "pacs002Status"
+  ],
+  "sides": {
+    "sender": {
+      "proofOfPayment": {
+        "json": "sender_proofOfPayment_20260519_160826.json",
+        "txt": "sender_proofOfPayment_STAMPED_SEALED_20260519_160826.txt"
+      },
+      "mt910Confirmation": {
+        "json": "sender_mt910_confirm_20260519_160826.json",
+        "txt": "sender_mt910_confirm_STAMPED_SEALED_20260519_160826.txt"
+      },
+      "mt950Statement": {
+        "json": "sender_mt950_stmt_20260519_160826.json",
+        "txt": "sender_mt950_stmt_STAMPED_SEALED_20260519_160826.txt"
+      },
+      "settlementConfirmation": {
+        "json": "sender_settlement_confirm_20260519_160826.json",
+        "txt": "sender_settlement_confirm_STAMPED_SEALED_20260519_160826.txt"
+      },
+      "statementExtract": {
+        "json": "sender_statementExtract_20260519_160826.json",
+        "txt": "sender_statementExtract_STAMPED_SEALED_20260519_160826.txt"
+      }
+    },
+    "receiver": {
+      "proofOfPayment": {
+        "json": "receiver_proofOfPayment_20260519_160826.json",
+        "txt": "receiver_proofOfPayment_STAMPED_SEALED_20260519_160826.txt"
+      },
+      "mt910Confirmation": {
+        "json": "receiver_mt910_confirm_20260519_160826.json",
+        "txt": "receiver_mt910_confirm_STAMPED_SEALED_20260519_160826.txt"
+      },
+      "mt950Statement": {
+        "json": "receiver_mt950_stmt_20260519_160826.json",
+        "txt": "receiver_mt950_stmt_STAMPED_SEALED_20260519_160826.txt"
+      },
+      "settlementConfirmation": {
+        "json": "receiver_settlement_confirm_20260519_160826.json",
+        "txt": "receiver_settlement_confirm_STAMPED_SEALED_20260519_160826.txt"
+      },
+      "statementExtract": {
+        "json": "receiver_statementExtract_20260519_160826.json",
+        "txt": "receiver_statementExtract_STAMPED_SEALED_20260519_160826.txt"
+      }
+    }
+  },
+  "coreSides": {
+    "sender": {
+      "mt910Confirmation": {
+        "json": "sender_mt910_confirm_20260519_160826.json",
+        "txt": "sender_mt910_confirm_STAMPED_SEALED_20260519_160826.txt"
+      },
+      "mt950Statement": {
+        "json": "sender_mt950_stmt_20260519_160826.json",
+        "txt": "sender_mt950_stmt_STAMPED_SEALED_20260519_160826.txt"
+      },
+      "settlementConfirmation": {
+        "json": "sender_settlement_confirm_20260519_160826.json",
+        "txt": "sender_settlement_confirm_STAMPED_SEALED_20260519_160826.txt"
+      },
+      "statementExtract": {
+        "json": "sender_statementExtract_20260519_160826.json",
+        "txt": "sender_statementExtract_STAMPED_SEALED_20260519_160826.txt"
+      }
+    },
+    "receiver": {
+      "mt910Confirmation": {
+        "json": "receiver_mt910_confirm_20260519_160826.json",
+        "txt": "receiver_mt910_confirm_STAMPED_SEALED_20260519_160826.txt"
+      },
+      "mt950Statement": {
+        "json": "receiver_mt950_stmt_20260519_160826.json",
+        "txt": "receiver_mt950_stmt_STAMPED_SEALED_20260519_160826.txt"
+      },
+      "settlementConfirmation": {
+        "json": "receiver_settlement_confirm_20260519_160826.json",
+        "txt": "receiver_settlement_confirm_STAMPED_SEALED_20260519_160826.txt"
+      },
+      "statementExtract": {
+        "json": "receiver_statementExtract_20260519_160826.json",
+        "txt": "receiver_statementExtract_STAMPED_SEALED_20260519_160826.txt"
+      }
+    }
+  },
+  "unifiedJson": "UNIFIED_BILATERAL_20260519_160826.json",
+  "corePackJson": "core/CORE_BANK_DOCUMENT_PACK_20260519_160826.json",
+  "localSeal": "SOVEREIGN_LOCAL_SEAL_20260519_160826.json",
+  "unifiedPackId": "UNI-B50E6748",
+  "corePackId": "UNI-B50E6748",
+  "retrievedAtUtc": "2026-05-19T16:08:26Z"
+}

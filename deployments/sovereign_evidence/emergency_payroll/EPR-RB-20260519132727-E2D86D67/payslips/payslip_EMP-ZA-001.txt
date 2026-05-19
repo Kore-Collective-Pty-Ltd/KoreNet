@@ -1,0 +1,9 @@
+EMERGENCY PAYROLL PAYSLIP
+Runbook: EPR-RB-20260519132727-E2D86D67
+Audit: b1202160892cbe94bceeff00
+Beneficiary: EMP-ZA-001
+Amount: ZAR 1.00
+Source: The 4one7 Movement NPO (FNB) (FNB_ZAR_NOMFC_PRIMARY)
+Corridor: STANDBANK_ZAR_CORRIDOR
+Status: SETTLED (automated)
+KoreChain: 4e76cd3adbff4d89a18db6d4ce42d6a5-

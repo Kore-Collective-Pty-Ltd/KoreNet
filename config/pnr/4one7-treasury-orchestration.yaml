@@ -38,7 +38,28 @@ rails:
     currency: ZAR
     rail: SAMOS_RTGS
   international:
-    rail: SWIFT_MX_pacs.008
+    iso20022Model: PAIN_PACS
+    iso20022ModelOverride:
+      envVar: ISO20022_MODEL
+      default: PAIN_PACS
+      values: [PAIN_PACS, LEGACY_PACS008]
+      aliases:
+        LEGACY: LEGACY_PACS008
+        PACS008: LEGACY_PACS008
+    initiation:
+      message: pain.001.001.09
+      channel: FNB treasury ops
+    initiationStatus:
+      message: pain.002.001.10
+      requiredCodes: [ACTC, ACCP]
+    settlement:
+      message: pacs.008.001.08
+      derivedFrom: pain.001.001.09
+      transformRef: KoreSwiftNet.Module/Transforms/pain001-to-pacs008.xslt
+    settlementStatus:
+      message: pacs.002.001.10
+      requiredCodes: [ACCC]
+    legacyCompatible: MT103
     targetCurrency: EUR
 
 vaultPairing:
@@ -69,8 +90,47 @@ failClosed:
   - lloyds_corridor_not_provisioned
   - kip_handshake_failed
   - ledger_drift_detected
+  - missing_pain002_ack
+  - missing_pacs002_ack
   - missing_bank_ack
   - human_bank_channel_required
+
+bankDocuments:
+  enabled: true
+  primaryEndpoint: BankBridge/sovereign-stack/full-retrieve
+  coreEndpoint: BankBridge/core-bank-documents/bilateral-retrieve
+  explicitEndpoints:
+    mt910: BankBridge/mt910/retrieve
+    mt950: BankBridge/mt950/retrieve
+    settlementConfirmation: BankBridge/settlement-confirmation/retrieve
+    statementExtract: BankBridge/statement-extract/retrieve
+  fallbackEndpoint: BankBridge/unified-bilateral/retrieve
+  orderingBic: FIRNZAJJ
+  beneficiaryBic: LOYDGB2L
+  coreDocumentTypes:
+    - mt910Confirmation
+    - mt950Statement
+    - settlementConfirmation
+    - statementExtract
+  documentTypes:
+    - proofOfPayment
+    - mt103Confirmation
+    - mt910Confirmation
+    - mt950Statement
+    - settlementConfirmation
+    - statementExtract
+    - ackReply
+    - pain001Initiation
+    - pain002Status
+    - pacs008Instruction
+    - pacs002Status
+  iso20022RetrieveEndpoints:
+    pain001: BankBridge/pain001/retrieve
+    pain002: BankBridge/pain002/retrieve
+    pacs008: BankBridge/pacs008/retrieve
+    pacs002: BankBridge/pacs002/retrieve
+  envSkip: FOURONE7_SKIP_BANK_BRIDGE
+  failClosed: true
 
 runbookConfirmation:
   phrase: "CONFIRM RUNBOOK EXECUTION: RB-4ONE7-MULTI-VAULT-001"

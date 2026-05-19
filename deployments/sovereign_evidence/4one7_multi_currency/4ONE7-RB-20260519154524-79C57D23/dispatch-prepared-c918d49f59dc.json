@@ -1,0 +1,34 @@
+{
+  "canonical_sha256": "c918d49f59dc5d75836e40ba87ba28361b9c07d99bb723f93442371af051bd6c",
+  "evidence": {
+    "ab_test_note": "LEGACY_PACS008 bypasses pain.001 initiation leg",
+    "amount": 70000000.0,
+    "corridor": "LLOYDS_EUR_CORRIDOR",
+    "currency": "EUR",
+    "flow": [
+      {
+        "channel": "FNB/Lloyds ops (direct)",
+        "direction": "ordering_bank_to_beneficiary_bank",
+        "leg": 1,
+        "message": "pacs.008.001.08",
+        "role": "FIToFICustomerCreditTransfer"
+      },
+      {
+        "direction": "beneficiary_bank_to_ordering_bank",
+        "leg": 2,
+        "legacy_fin": true,
+        "message": "MT103",
+        "role": "SingleCustomerCreditTransfer"
+      }
+    ],
+    "human_bank_approval_required": true,
+    "initiation_message": null,
+    "iso20022_model": "LEGACY_PACS008",
+    "kore_id": "KORE-TXN-190526/45362728-8B8A",
+    "legacy_mt103_compatible": true,
+    "message_type": "pacs.008.001.08",
+    "settlement_message": "pacs.008.001.08",
+    "transmitted": false
+  },
+  "lick_signature_hex": "d2b862d25aeff39356ceb42ac571f3ad218f2db95e0344e05338abd603d71046"
+}

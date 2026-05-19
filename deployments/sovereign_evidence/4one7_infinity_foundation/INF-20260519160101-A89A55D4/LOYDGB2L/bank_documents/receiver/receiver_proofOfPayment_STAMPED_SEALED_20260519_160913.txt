@@ -1,0 +1,18 @@
+==============================================================================
+PROOF_OF_PAYMENT - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : POP-BDAEC8D5
+Message Type  : 
+Bank Side     : receiver
+KoreID        : KORE-4ONE7-INFINITY-LOYDGB2L
+UETR          : 2A10AD1E-87AF-0646-A910-A9AB36C3A954
+Issued By     : Lloyds Banking Group
+Bank Stamp    : LLOYDS BANKING GROUP PLC - AUTHORIZED
+Connector     : LLOYDS-UK-EU
+Status        : PAYMENT CONFIRMED AND APPLIED
+Issued At     : 2026-05-19T16:09:13.3591927Z
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-FC310BBCDA0F
+API Seal      : SEAL-20260519160913-ED18006E
+==============================================================================

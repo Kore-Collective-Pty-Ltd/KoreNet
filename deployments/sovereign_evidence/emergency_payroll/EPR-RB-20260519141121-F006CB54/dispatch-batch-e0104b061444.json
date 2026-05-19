@@ -1,0 +1,32 @@
+{
+  "canonical_sha256": "e0104b06144477782ef390c52e430ea80858aabce968fc856ac30a29f672642c",
+  "evidence": {
+    "parallel_batch_id": "PB-951B44606C",
+    "parallel_tier": "PARALLEL_40",
+    "pasa_batch_ref": "PASA-BATCH-EPR-RB-20260519141121-F006CB54",
+    "payments": [
+      {
+        "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519141121-F006CB54-EMP-ZA-001",
+        "beneficiary_id": "EMP-ZA-001",
+        "detail": "",
+        "duration_ms": 2033,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260519141121-F006CB54-EMP-ZA-001",
+        "seal_hash": "659fb773f27a53719cc4aa09bc9d8c2c4c19f5ad95c85a8c1e1f8fd2335d96b4",
+        "success": true,
+        "worker_id": 0
+      },
+      {
+        "bank_ack": "ACK-UETR-SOVEREIGN-EMP-INTL-0001",
+        "beneficiary_id": "EMP-INTL-0001",
+        "detail": "",
+        "duration_ms": 2043,
+        "eft_reference": "UETR-SOVEREIGN-EMP-INTL-0001",
+        "seal_hash": "784b057336e955e27d4c7571b6b9abbb63ade52ed5c31f36dd8d499bcbe26313",
+        "success": true,
+        "worker_id": 0
+      }
+    ],
+    "swift_mx_batch_ref": "SWIFT-MX-BATCH-EPR-RB-20260519141121-F006CB54"
+  },
+  "lick_signature_hex": "9d94bb90828babc136e179d24bc866ecac4bcbfd79624abc619f56ab6d4a82e5"
+}

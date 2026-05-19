@@ -1,0 +1,117 @@
+{
+  "canonical_sha256": "cb5127b9821d1b0628be14343348c99fa02fcfae1af8590eedb2d23cac3d95f2",
+  "evidence": {
+    "deployment_mode": "PRE_PRODUCTION_ORCHESTRATION",
+    "pairing_id": "4ONE7-MULTI-VAULT-CLUSTER-001",
+    "topology": "hub_and_corridor",
+    "vault_count": 15,
+    "vaults": [
+      {
+        "currency": "ZAR",
+        "role": "origin_liquidity",
+        "ssi_ref": "KORE-FNB-TREASURY-ZAR-001",
+        "state": "ACTIVE",
+        "vault_id": "FNB_ZAR_NOMFC_PRIMARY"
+      },
+      {
+        "currency": "EUR",
+        "role": "origin_liquidity",
+        "ssi_ref": "KORE-FNB-NOSTRO-EUR-001",
+        "state": "ACTIVE",
+        "vault_id": "FNB_EUR_PRIMARY"
+      },
+      {
+        "currency": "EUR",
+        "role": "fx_synthetic_lock",
+        "ssi_ref": "",
+        "state": "PENDING_BANK_PROVISION",
+        "vault_id": "FNB_EUR_FX_LOCK"
+      },
+      {
+        "currency": "EUR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-LLOYDS-NOSTRO-EUR-001",
+        "state": "ACTIVE",
+        "vault_id": "LLOYDS_EUR_CORRIDOR"
+      },
+      {
+        "currency": "EUR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-ABN-EUR-CORRIDOR-001",
+        "state": "PENDING_BANK_PROVISION",
+        "vault_id": "ABN_EUR_CORRIDOR"
+      },
+      {
+        "currency": "EUR",
+        "role": "clearing_corridor",
+        "ssi_ref": "KORE-DEUTSCHE-EUR-CORRIDOR-001",
+        "state": "PENDING_BANK_PROVISION",
+        "vault_id": "DEUTSCHE_EUR_CORRIDOR"
+      },
+      {
+        "currency": "USD",
+        "role": "origin_liquidity",
+        "ssi_ref": "KORE-FNB-NOSTRO-USD-001",
+        "state": "PENDING_BANK_PROVISION",
+        "vault_id": "FNB_USD_PRIMARY"
+      },
+      {
+        "currency": "USD",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-HSBC-HK-USD-CORRIDOR-001",
+        "state": "PENDING_BANK_PROVISION",
+        "vault_id": "HSBCHK_USD_CORRIDOR"
+      },
+      {
+        "currency": "USD",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-BOFA-USD-CORRIDOR-001",
+        "state": "PENDING_BANK_PROVISION",
+        "vault_id": "BOFA_USD_CORRIDOR"
+      },
+      {
+        "currency": "USD",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-CITI-USD-CORRIDOR-001",
+        "state": "PENDING_BANK_PROVISION",
+        "vault_id": "CITI_USD_CORRIDOR"
+      },
+      {
+        "currency": "USD",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-JPM-USD-CORRIDOR-001",
+        "state": "PENDING_BANK_PROVISION",
+        "vault_id": "JPM_USD_CORRIDOR"
+      },
+      {
+        "currency": "GBP",
+        "role": "origin_liquidity",
+        "ssi_ref": "KORE-FNB-NOSTRO-GBP-001",
+        "state": "PENDING_BANK_PROVISION",
+        "vault_id": "FNB_GBP_PRIMARY"
+      },
+      {
+        "currency": "GBP",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-LLOYDS-NOSTRO-GBP-001",
+        "state": "PENDING_BANK_PROVISION",
+        "vault_id": "LLOYDS_GBP_CORRIDOR"
+      },
+      {
+        "currency": "GBP",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-BARCLAYS-GBP-CORRIDOR-001",
+        "state": "PENDING_BANK_PROVISION",
+        "vault_id": "BARCLAYS_GBP_CORRIDOR"
+      },
+      {
+        "currency": "GBP",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-HSBC-UK-GBP-CORRIDOR-001",
+        "state": "PENDING_BANK_PROVISION",
+        "vault_id": "HSBCUK_GBP_CORRIDOR"
+      }
+    ]
+  },
+  "lick_signature_hex": "a4bb07b2043fd906870a89740dfcd10bf8a3f146ced0a3be4809763fc022d37b"
+}

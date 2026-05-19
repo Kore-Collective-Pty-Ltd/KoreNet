@@ -1,0 +1,55 @@
+{
+  "runbook_id": "EPR-RB-20260519133144-24F281C2",
+  "audit_reference": "0e4bb7d86bd1af08a73523fa",
+  "execution_status": "READY",
+  "vault_pairing_chain": [
+    "FNB_ZAR_NOMFC_PRIMARY",
+    "STANDBANK_ZAR_CORRIDOR",
+    "EMPLOYEE_ACCOUNT"
+  ],
+  "waypoints_completed": [
+    "WP-KIP",
+    "WP-INIT",
+    "WP-COMP",
+    "WP-LOCK",
+    "WP-AUTH",
+    "WP-TREAS",
+    "WP-VPAIR",
+    "WP-MT199",
+    "WP-DISP",
+    "WP-SETT",
+    "WP-RECON",
+    "WP-AUDIT"
+  ],
+  "standard_bank_vault_status": "KIP_SYNCED",
+  "korechain_anchor": "KORECHAIN-EPR-C32A97865CA5E408EE2D54BBDEDBC197BA5A193D",
+  "eft_batch_reference": "EFT-BATCH-EPR-RB-20260519133144-24F281C2",
+  "mt199_reference": "MT199-EPR-RB-20260519133144-24F281C2",
+  "employee_payments": [
+    {
+      "beneficiary_id": "EMP-ZA-001",
+      "amount": 1.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "EFT",
+      "masked_account": "******0000",
+      "eft_reference": "EFT-BATCH-EPR-RB-20260519133144-24F281C2-EMP-ZA-001",
+      "bank_ack": "ACK-EFT-BATCH-EPR-RB-20260519133144-24F281C2-EMP-ZA-001"
+    }
+  ],
+  "approvals": [
+    {
+      "authority_ref": "Bryan Maiden CEO",
+      "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+      "approved_at_utc": "2026-05-19T00:00:00Z",
+      "justification": ""
+    },
+    {
+      "authority_ref": "Zaheer Sheikh CFO",
+      "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+      "approved_at_utc": "2026-05-19T00:00:00Z",
+      "justification": ""
+    }
+  ],
+  "generated_at": "2026-05-19T13:32:07.452654+00:00"
+}

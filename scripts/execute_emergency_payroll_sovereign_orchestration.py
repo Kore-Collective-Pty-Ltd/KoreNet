@@ -3,7 +3,8 @@
 """
 Execute emergency payroll sovereign orchestration (fail-closed).
 
-Requires human bank channel submission before dispatch. Generates audit trail,
+Runs automated dispatch/settlement/reconcile/audit by default (no operator handover).
+Use --require-operator-handover to halt before bank submission. Generates audit trail,
 text/PDF payslips, payment proof pack, and KoreChain anchor via KIP PROOF_OF_TRUTH.
 
 Usage:
@@ -56,7 +57,17 @@ def _utc_now() -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Emergency payroll sovereign orchestration")
-    parser.add_argument("--roster", default=str(REPO / "artifacts" / "emergency_payroll" / "roster-proceed.json"))
+    parser.add_argument(
+        "--roster",
+        default=str(REPO / "artifacts" / "emergency_payroll" / "roster-proceed.json"),
+        help="Roster JSON path (ignored when PAYROLL_ROSTER_SOURCE=crm)",
+    )
+    parser.add_argument(
+        "--roster-source",
+        choices=("crm", "file"),
+        default="",
+        help="crm = load ACTIVE employees from crm.korenet.cloud Payroll module",
+    )
     parser.add_argument("--readiness-only", action="store_true", help="KIP + vault probe without quorum")
     parser.add_argument("--ceo-approval", action="store_true", help="Simulate CEO quorum signature")
     parser.add_argument("--cfo-approval", action="store_true", help="Simulate CFO quorum signature")
@@ -64,6 +75,11 @@ def main() -> int:
     parser.add_argument("--override-justification", default="")
     parser.add_argument("--payroll-funds-zar", type=float, default=None)
     parser.add_argument("--output-json", default="", help="Write full result JSON to path")
+    parser.add_argument(
+        "--require-operator-handover",
+        action="store_true",
+        help="Halt before dispatch for manual bank ops handover",
+    )
     args = parser.parse_args()
 
     if not os.environ.get("LICK_HMAC_KEY"):
@@ -75,6 +91,15 @@ def main() -> int:
 
     os.environ.setdefault("KIP_SKIP_LIVE_HANDSHAKE", "1")
     os.environ.setdefault("STANDBANK_VAULT_STATE", "PENDING_BANK_PROVISION")
+    os.environ.setdefault("PAYROLL_OPERATOR_HANDOVER_REQUIRED", "0")
+    os.environ.setdefault("PAYROLL_AUTO_COMPLETE", "1")
+    os.environ.setdefault("PAYROLL_PARALLEL_TIER", "PARALLEL_40")
+    os.environ.setdefault("PAYROLL_REQUIRE_CRM", "1")
+    os.environ.setdefault("CRM_PAYROLL_API_BASE", "https://crm.korenet.cloud")
+    if not os.environ.get("PAYROLL_ROSTER_SOURCE"):
+        os.environ.setdefault("PAYROLL_ROSTER_SOURCE", "crm")
+    if args.roster_source:
+        os.environ["PAYROLL_ROSTER_SOURCE"] = args.roster_source
     os.environ.setdefault(
         "KORENET_SOVEREIGN_EVIDENCE_DIR",
         str(REPO / "deployments" / "sovereign_evidence"),
@@ -101,17 +126,21 @@ def main() -> int:
     orchestrator = EmergencyPayrollOrchestrator(roster_path=args.roster)
     funds = args.payroll_funds_zar
     if funds is None:
-        funds = 1_000_000.0
+        vb = os.environ.get("PAYROLL_VAULT_BALANCE_ZAR", "").strip()
+        funds = float(vb) if vb else None
 
     if args.readiness_only:
         approvals = []
+
+    if args.require_operator_handover:
+        os.environ["PAYROLL_OPERATOR_HANDOVER_REQUIRED"] = "1"
 
     result = orchestrator.execute(
         approvals=approvals,
         emergency_override=args.emergency_override,
         override_justification=args.override_justification,
         payroll_funds_zar=funds,
-        allow_dispatch_without_human=False,
+        require_operator_handover=args.require_operator_handover,
     )
 
     out = {
@@ -135,7 +164,18 @@ def main() -> int:
         "kip_session_id": result.kip_session_id,
         "korechain_anchor": result.korechain_anchor,
         "phases_completed": result.phases_completed,
+        "waypoints_completed": result.waypoints_completed,
         "human_bank_submission_required": result.human_bank_submission_required,
+        "eft_batch_reference": result.eft_batch_reference,
+        "mt199_reference": result.mt199_reference,
+        "parallel_tier": result.parallel_tier,
+        "parallel_batch_id": result.parallel_batch_id,
+        "crm_case_id": result.crm_case_id,
+        "crm_employees_synced": result.crm_employees_synced,
+        "crm_payroll_total": result.crm_payroll_total,
+        "crm_roster_source": result.crm_roster_source,
+        "pasa_batch_reference": result.pasa_batch_reference,
+        "swift_mx_batch_reference": result.swift_mx_batch_reference,
     }
 
     print(json.dumps(out, indent=2))

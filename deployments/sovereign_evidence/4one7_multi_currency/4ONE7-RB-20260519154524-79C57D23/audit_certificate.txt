@@ -1,0 +1,26 @@
+4ONE7 MULTI-CURRENCY VAULT ORCHESTRATION - AUDIT CERTIFICATE
+Evidence Pack ID: 4ONE7-RB-20260519154524-79C57D23
+Runbook ID: 4ONE7-RB-20260519154524-79C57D23
+Audit Reference: b6285a30c0c397bba0ae3f81
+Transaction: KORE-TXN-190526/45362728-8B8A
+Amount: EUR 70,000,000.00
+
+Funding Gate: RESOLVED (Option A)
+Execution Status: BLOCKED
+KoreChain Anchor: KORECHAIN-4ONE7-6216933F1E8FBB0FF49C5055FFA62D190988E234
+
+Vault Pairing Chain (hub-and-corridor):
+  FNB_ZAR_NOMFC_PRIMARY -> FX_LOCK_ZAR_EUR -> FNB_EUR_PRIMARY -> LLOYDS_EUR_CORRIDOR -> BENEFICIARY
+
+ISO 20022 Model: LEGACY_PACS008
+FAIL-CLOSED: No real payment initiated. Human bank channel submission required.
+  Direct settlement: pacs.008.001.08 / MT103 via FNB/Lloyds ops
+  ACK: PACS.008 / MT910 before settlement
+
+Bilateral Bank Documents (full sovereign stack):
+  Unified Pack ID : CORE-527A3168
+  Retrieval Mode  : LIVE_BANKBRIDGE_EXPLICIT_API
+  Per side: MT910, MT950, Settlement Confirmation, Statement Extract, POP
+  Artifacts under: bank_documents/sender/ and bank_documents/receiver/
+
+Runbook Confirmation: CONFIRM RUNBOOK EXECUTION: RB-4ONE7-MULTI-VAULT-001
