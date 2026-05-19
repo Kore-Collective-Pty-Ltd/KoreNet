@@ -42,7 +42,7 @@ public sealed class PnrEmergencyPayrollCrmClient : IPnrEmergencyPayrollCrmClient
     {
         if (!IsConfigured)
         {
-            _logger.LogWarning("CRM not configured — emergency payroll ticket {TicketId} not anchored", release.TicketId);
+            _logger.LogWarning("CRM not configured ï¿½ emergency payroll ticket {TicketId} not anchored", release.TicketId);
             return null;
         }
 
@@ -50,7 +50,7 @@ public sealed class PnrEmergencyPayrollCrmClient : IPnrEmergencyPayrollCrmClient
         {
             caseType = "EMERGENCY-PAYROLL-RELEASE",
             priority = "CRITICAL",
-            title = $"EMERGENCY PAYROLL — {release.BatchName}",
+            title = $"EMERGENCY PAYROLL ï¿½ {release.BatchName}",
             release.TicketId,
             release.CorrelationId,
             release.BatchName,
@@ -60,9 +60,10 @@ public sealed class PnrEmergencyPayrollCrmClient : IPnrEmergencyPayrollCrmClient
             release.TotalAmountByCurrency,
             sourceAccount = release.SourceAccountLabel,
             sourceSsiRef = release.SourceSsiRef,
-            executionRails = "ZA=EFT;International=SWIFT MX pacs.008",
+            executionRails = "ZA=PASA_199;International=SWIFT MX pacs.008",
             approvers = _configuration.GetSection("PnrEmergencyPayroll:Authorisers").Get<string[]>()
-                ?? new[] { "guy@korenet.cloud", "millicent@korenet.cloud" },
+                ?? new[] { "Zaheer Sheikh CFO", "Bryan Maiden CEO" },
+            processAck = _configuration["PnrEmergencyPayroll:ProcessAckAuthority"] ?? "Guy Vandal Ops",
             ceoNotified = _configuration["PnrEmergencyPayroll:CeoNotified"],
             status = release.Phase.ToString()
         };
