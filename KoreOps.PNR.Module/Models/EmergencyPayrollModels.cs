@@ -1,5 +1,7 @@
 namespace KoreOps.PNR.Module.Models;
 
+public sealed record EmergencyPayrollApprovalRef(string AuthorityRef, string ApprovalStatement, DateTime ApprovedAtUtc);
+
 public enum EmergencyPayrollPhase
 {
     Halted,
@@ -48,7 +50,7 @@ public sealed class EmergencyPayrollApproveRequest
 
 public sealed class EmergencyPayrollMt199AckRequest
 {
-    public required string AckReference { get; init; }
+    public string? AckReference { get; init; }
     public string? AcknowledgedBy { get; init; }
     public string? CorridorRuleNote { get; init; }
     public bool BypassAckWithCorridorRule { get; init; }
@@ -123,6 +125,9 @@ public sealed record EmergencyPayrollRelease
     public string? HaltReason { get; init; }
     public string? ApprovedBy { get; init; }
     public DateTime? ApprovedAtUtc { get; init; }
+    public List<EmergencyPayrollApprovalRef> ApprovalAuthorityRefs { get; init; } = new();
+    public string? ProcessAcknowledgedBy { get; init; }
+    public DateTime? ProcessAcknowledgedAtUtc { get; init; }
     public string? Mt199Text { get; init; }
     public string? Mt199Reference { get; init; }
     public DateTime? Mt199SentAtUtc { get; init; }
@@ -178,5 +183,8 @@ public sealed class EmergencyPayrollExecutionSummary
     public int ExceptionCount { get; init; }
     public string? Approver { get; init; }
     public DateTime? ApprovedAtUtc { get; init; }
+    public IReadOnlyList<string> ApprovalAuthorityRefs { get; init; } = Array.Empty<string>();
+    public string? ProcessAckAuthorityRef { get; init; }
+    public DateTime? ProcessAcknowledgedAtUtc { get; init; }
     public string? Mt199Reference { get; init; }
 }
