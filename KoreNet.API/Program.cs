@@ -2253,6 +2253,27 @@ app.UseHttpsRedirection();
 
 app.UseMiddleware<KoreNet.API.Middleware.SecurityHeadersMiddleware>();
 
+// Zero-trust gate for static HTML files.
+// UseStaticFiles runs early (before ZeroTrustMiddleware) so non-allowlisted HTML
+// dashboards would otherwise be served without any identity/HMAC check.
+// This gate blocks any GET/HEAD *.html request that is not on the Teams embed
+// allowlist when ZeroTrust is enabled. Non-HTML static assets (JS, CSS, images)
+// are unaffected and pass through to UseStaticFiles normally.
+app.Use(async (context, next) =>
+{
+    var ztCfg = context.RequestServices.GetRequiredService<IConfiguration>();
+    if (ztCfg.GetValue<bool>("ZeroTrust:Enabled") &&
+        (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)) &&
+        context.Request.Path.Value?.EndsWith(".html", StringComparison.OrdinalIgnoreCase) == true &&
+        !TeamsEmbedStaticPathPolicy.IsAllowed(context))
+    {
+        context.Response.StatusCode = 403;
+        await context.Response.WriteAsync("Forbidden");
+        return;
+    }
+    await next();
+});
+
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")),
