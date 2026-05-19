@@ -1,0 +1,16 @@
+{
+  "canonical_sha256": "2f97b51cbe54e18f5abdc0c4781c729ccbcabc142345fc08ad3f40fe8458c2d9",
+  "evidence": {
+    "batchReference": "PASA-BATCH-EPR-RB-20260519141121-F006CB54",
+    "beneficiaryIds": [
+      "EMP-ZA-001"
+    ],
+    "paymentCount": 1,
+    "rail": "PASA_199",
+    "runbookId": "EPR-RB-20260519141121-F006CB54",
+    "totalByCurrency": {
+      "ZAR": 1.0
+    }
+  },
+  "lick_signature_hex": "c890925c9ed7e3bdd1bd55c4d6908fca2461a5ed1f813a5da488e0894174ac82"
+}

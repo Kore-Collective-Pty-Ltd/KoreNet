@@ -1,0 +1,11 @@
+{
+  "canonical_sha256": "ed4daa26f75657ffe93372f7d9399a3a169e45aab44a6143894a5ee51b8371e5",
+  "evidence": {
+    "balance": 1000000.0,
+    "currency": "ZAR",
+    "position_id": "TPOS-ZAR-AFA5F9B9",
+    "rail": "SAMOS_RTGS",
+    "version": "7.7.7"
+  },
+  "lick_signature_hex": "7d2b1ca615195a4c3502dc6775a49bfb0eeb47b7699c1074f6e0725b2735ce5d"
+}

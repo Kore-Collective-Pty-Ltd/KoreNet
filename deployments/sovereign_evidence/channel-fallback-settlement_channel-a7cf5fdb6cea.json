@@ -1,0 +1,16 @@
+{
+  "canonical_sha256": "a7cf5fdb6cea8d8610ceaf4486f066230a31d10d010c0bde1ea169a5ffdfdb50",
+  "evidence": {
+    "channel": "settlement-channel",
+    "mode": "EVIDENCE_ONLY",
+    "payload": {
+      "agent": "PayrollOrchestrator.Agent",
+      "detail": "",
+      "event": "emergency_payroll.dispatch",
+      "runbook_id": "EPR-RB-20260519141040-49FC77BF",
+      "success": true,
+      "waypoint_id": "WP-DISP"
+    }
+  },
+  "lick_signature_hex": "ee9a0f2e248116ad164770da36b4e210a17516be284e4bcf723e6fda73778ffc"
+}

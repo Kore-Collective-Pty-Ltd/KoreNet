@@ -1,0 +1,14 @@
+{
+  "canonical_sha256": "66086b5f14dbead19d141a2dee7167739fa2ffeb759572914d32b239675b208f",
+  "evidence": {
+    "channel": "notification-channel",
+    "mode": "EVIDENCE_ONLY",
+    "payload": {
+      "event": "EMERGENCY_PAYROLL_READY",
+      "korechain_anchor": "KORECHAIN-EPR-90C005C067F8874AC35E7B3AC9F836E34478B116",
+      "runbook_id": "EPR-RB-20260519132954-F5946E45",
+      "tier": "INFO"
+    }
+  },
+  "lick_signature_hex": "fbc3bdefbfa951776ac0993569223bfc4a39d7aabf572b07598d75c7adfa3673"
+}

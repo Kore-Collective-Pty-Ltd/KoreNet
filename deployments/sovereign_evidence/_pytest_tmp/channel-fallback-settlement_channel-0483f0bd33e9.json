@@ -1,0 +1,16 @@
+{
+  "canonical_sha256": "0483f0bd33e91c5e69c300ab4c44eef53cc62c0e3c6004e2794d0bcbb40d0bb2",
+  "evidence": {
+    "channel": "settlement-channel",
+    "mode": "EVIDENCE_ONLY",
+    "payload": {
+      "agent": "TreasuryOrchestrator.Agent",
+      "detail": "OK",
+      "event": "emergency_payroll.settlement",
+      "runbook_id": null,
+      "success": true,
+      "waypoint_id": "WP-SETT"
+    }
+  },
+  "lick_signature_hex": "4206ba156df2701c72319a999b49bd5773a1464b133df062d6b4ec11e3b11a59"
+}

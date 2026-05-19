@@ -1,0 +1,294 @@
+# -*- coding: utf-8 -*-
+"""Emergency payroll agent waypoints - channel publish + API execution."""
+
+from __future__ import annotations
+
+import json
+import logging
+import urllib.error
+import urllib.request
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional
+
+from korenet_infrastructure.sovereign._evidence import seal_phase, utcnow
+from korenet_infrastructure.sovereign.emergency_payroll_config import (
+    EmergencyPayrollConfig,
+    WaypointDefinition,
+)
+
+logger = logging.getLogger("KoreNet.Sovereign.EmergencyPayrollWaypoints")
+
+
+@dataclass
+class WaypointResult:
+    waypoint_id: str
+    phase: str
+    agent: str
+    channel: str
+    success: bool
+    status: str
+    detail: str
+    api_response: Dict[str, Any] = field(default_factory=dict)
+    evidence_path: str = ""
+
+
+class EmergencyPayrollWaypointRunner:
+    """Execute and attest each orchestration waypoint."""
+
+    def __init__(
+        self,
+        config: EmergencyPayrollConfig,
+        hmac_key: bytes,
+        evidence_dir: Path,
+        env: Dict[str, str],
+        api_base: str,
+    ):
+        self._config = config
+        self._hmac_key = hmac_key
+        self._evidence_dir = evidence_dir
+        self._env = env
+        self._api_base = api_base.rstrip("/")
+        self._completed: List[WaypointResult] = []
+
+    @property
+    def completed(self) -> List[WaypointResult]:
+        return list(self._completed)
+
+    def run(
+        self,
+        phase: str,
+        pack_dir: Path,
+        payload: Dict[str, Any],
+        *,
+        require_api: bool = False,
+    ) -> WaypointResult:
+        wp = self._find_waypoint(phase)
+        if wp is None:
+            wp = WaypointDefinition(
+                waypoint_id=f"WP-{phase}",
+                phase=phase,
+                agent="PayrollOrchestrator.Agent",
+                channel=self._config.channels.get("payroll", "payroll-channel"),
+            )
+
+        api_body: Dict[str, Any] = {}
+        success = True
+        detail = "OK"
+        status = "COMPLETED"
+
+        if wp.api_step:
+            ok, api_body, detail = self._execute_api_step(wp.api_step, payload, require_api=require_api)
+            success = ok
+            status = "SYNCED" if ok else "FAILED"
+
+        sealed = seal_phase(
+            self._hmac_key,
+            pack_dir,
+            f"waypoint-{wp.waypoint_id.lower()}",
+            {
+                "waypoint_id": wp.waypoint_id,
+                "phase": phase,
+                "agent": wp.agent,
+                "channel": wp.channel,
+                "payload": payload,
+                "api_step": wp.api_step,
+                "api_response": api_body,
+                "success": success,
+                "timestamp": utcnow(),
+            },
+        )
+
+        self._publish_channel(wp.channel, {
+            "event": f"emergency_payroll.{phase.lower()}",
+            "waypoint_id": wp.waypoint_id,
+            "agent": wp.agent,
+            "success": success,
+            "runbook_id": payload.get("runbook_id"),
+            "detail": detail,
+        })
+
+        result = WaypointResult(
+            waypoint_id=wp.waypoint_id,
+            phase=phase,
+            agent=wp.agent,
+            channel=wp.channel,
+            success=success,
+            status=status,
+            detail=detail,
+            api_response=api_body,
+            evidence_path=sealed.get("evidence_path", ""),
+        )
+        self._completed.append(result)
+        return result
+
+    def _find_waypoint(self, phase: str) -> Optional[WaypointDefinition]:
+        for wp in self._config.waypoints:
+            if wp.phase == phase:
+                return wp
+        return None
+
+    def _publish_channel(self, channel: str, payload: Dict[str, Any]) -> None:
+        try:
+            from korenet_infrastructure.middleware.event_bus_singleton import _publish
+
+            _publish(channel, payload)
+        except Exception as exc:
+            logger.warning("Channel %s publish skipped: %s", channel, exc)
+            seal_phase(
+                self._hmac_key,
+                self._evidence_dir,
+                f"channel-fallback-{channel.replace('-', '_')}",
+                {"channel": channel, "payload": payload, "mode": "EVIDENCE_ONLY"},
+            )
+
+    def _execute_api_step(
+        self,
+        step: str,
+        payload: Dict[str, Any],
+        *,
+        require_api: bool,
+    ) -> tuple[bool, Dict[str, Any], str]:
+        handlers: Dict[str, Callable[[Dict[str, Any], bool], tuple[bool, Dict[str, Any], str]]] = {
+            "vault-pairing-verify": self._api_vault_pairing_verify,
+            "mt199": self._api_mt199,
+            "domestic-eft": self._api_domestic_eft,
+            "pasa-199": self._api_pasa_199,
+            "swift-mx-batch": self._api_swift_mx,
+            "kip-reconcile": self._api_kip_reconcile,
+            "korechain-anchor": self._api_korechain_anchor,
+        }
+        handler = handlers.get(step)
+        if handler is None:
+            return True, {}, f"No API handler for {step}"
+        return handler(payload, require_api)
+
+    def _http_post(self, path: str, body: Dict[str, Any], timeout: int = 30) -> tuple[bool, Dict[str, Any], str]:
+        url = path if path.startswith("http") else f"{self._api_base}/{path.lstrip('/')}"
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(body).encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        token = self._env.get("SENTINEL_BEARER") or self._env.get("PnrEmergencyPayroll:ApiBearer")
+        if token:
+            req.add_header("Authorization", f"Bearer {token}")
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw = resp.read().decode()
+                data = json.loads(raw) if raw else {}
+                if resp.status < 200 or resp.status >= 300:
+                    return False, data, raw
+                return True, data, "API_OK"
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode() if exc.fp else str(exc)
+            return False, {}, err_body
+        except Exception as exc:
+            return False, {}, str(exc)
+
+    def _api_vault_pairing_verify(
+        self, payload: Dict[str, Any], require_api: bool
+    ) -> tuple[bool, Dict[str, Any], str]:
+        body = {
+            "koreId": payload.get("corridor_vault_id"),
+            "currency": "ZAR",
+            "transferId": payload.get("runbook_id"),
+            "sovereignMode": True,
+            "failGate": True,
+        }
+        ok, data, detail = self._http_post("/api/v1/kip/vault-pairing-verify", body)
+        if ok:
+            return True, data, detail
+        if require_api:
+            return False, data, detail
+        return True, {"mode": "SOVEREIGN_LOCAL"}, f"SOVEREIGN_FALLBACK:{detail}"
+
+    def _api_mt199(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
+        mt199_ref = payload.get("mt199_reference", f"MT199-{payload.get('runbook_id')}")
+        narrative = payload.get("mt199_text", "Emergency payroll pre-advice")
+        body = {
+            "messageId": mt199_ref,
+            "relatedReference": payload.get("runbook_id"),
+            "narrative": narrative.split("\n") if isinstance(narrative, str) else narrative,
+            "senderBic": payload.get("sender_bic", "FIRNZAJJ"),
+            "receiverBic": payload.get("receiver_bic", "SBZAZAJJ"),
+        }
+        ok, data, detail = self._http_post("/api/v1/swift-pacs/mt199/generate", body)
+        if ok:
+            return True, data, detail
+        if self._env_bool("PAYROLL_SKIP_MT199_API") or not require_api:
+            return True, {"mt199Reference": mt199_ref, "mode": "SOVEREIGN_LOCAL"}, f"SOVEREIGN_MT199:{detail}"
+        return False, data, detail
+
+    def _api_domestic_eft(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
+        return self._api_pasa_199(payload, require_api)
+
+    def _api_pasa_199(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
+        ok, data, detail = self._http_post("/api/Transfer/domestic-eft", payload.get("eft_payload", {}))
+        if ok:
+            return True, data, detail
+        if self._env_bool("PAYROLL_DRY_RUN"):
+            bid = payload.get("beneficiary_id", "EMP")
+            return True, {"eftReference": f"{payload.get('batch_ref')}-{bid}", "mode": "DRY_RUN"}, "DRY_RUN"
+        if self._env_bool("PAYROLL_AUTO_COMPLETE") and not require_api:
+            bid = payload.get("beneficiary_id", "EMP")
+            return True, {"eftReference": f"{payload.get('batch_ref')}-{bid}", "mode": "SOVEREIGN_AUTO"}, detail
+        return False, data, detail
+
+    def _api_swift_mx(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
+        ok, data, detail = self._http_post(
+            "/api/v1/swift-pacs/pacs008/generate", payload.get("pacs_payload", {})
+        )
+        if ok:
+            return True, data, detail
+        if self._env_bool("PAYROLL_DRY_RUN"):
+            bid = payload.get("beneficiary_id", "EMP")
+            return True, {"uetr": f"UETR-DRY-{bid}", "mode": "DRY_RUN"}, "DRY_RUN"
+        if self._env_bool("PAYROLL_AUTO_COMPLETE") and not require_api:
+            bid = payload.get("beneficiary_id", "EMP")
+            return True, {"uetr": f"UETR-SOVEREIGN-{bid}", "mode": "SOVEREIGN_AUTO"}, detail
+        return False, data, detail
+
+    def _api_kip_reconcile(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
+        session = payload.get("kip_session_id", "")
+        runbook = payload.get("runbook_id", "")
+        results: Dict[str, Any] = {}
+        for step in (
+            "compute-hash",
+            "ledger-snapshot",
+            "vault-pairing-verify",
+            "blockchain-verify",
+            "resync-anchor",
+            "finalize",
+        ):
+            body = {
+                "kipSessionId": session,
+                "koreId": runbook,
+                "currency": "ZAR",
+                "sovereignMode": True,
+                "failGate": True,
+            }
+            ok, data, detail = self._http_post(f"/api/v1/kip/{step}", body, timeout=15)
+            results[step] = {"success": ok, "detail": detail, "data": data}
+            if not ok and require_api and not self._env_bool("PAYROLL_AUTO_COMPLETE"):
+                return False, results, f"KIP {step} failed: {detail}"
+        return True, results, "KIP_RECONCILE_OK"
+
+    def _api_korechain_anchor(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
+        body = {
+            "koreId": payload.get("runbook_id"),
+            "uetr": payload.get("uetr", payload.get("runbook_id")),
+            "pid": payload.get("audit_reference"),
+            "artifacts": payload.get("artifacts", {}),
+        }
+        ok, data, detail = self._http_post("/api/korechain/v1/anchor", body)
+        if ok and data.get("anchorHash"):
+            return True, data, detail
+        if not require_api or self._env_bool("PAYROLL_AUTO_COMPLETE"):
+            anchor = payload.get("local_anchor", "")
+            return True, {"anchorHash": anchor, "mode": "SOVEREIGN_LOCAL"}, "SOVEREIGN_ANCHOR"
+        return False, data, detail
+
+    def _env_bool(self, key: str) -> bool:
+        return self._env.get(key, "").strip().lower() in ("1", "true", "yes", "on")

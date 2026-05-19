@@ -1,0 +1,16 @@
+{
+  "canonical_sha256": "fb84aab45ac575335282b059f61eb4c9f6d241d42ca395f8f17b5ad4c5a282b3",
+  "evidence": {
+    "batch_ref": "EFT-BATCH-EPR-RB-20260519132923-071C0DE5",
+    "payments": [
+      {
+        "bank_ack": "ACK-EFT-BATCH-EPR-RB-20260519132923-071C0DE5-EMP-ZA-001",
+        "beneficiary_id": "EMP-ZA-001",
+        "detail": "",
+        "eft_reference": "EFT-BATCH-EPR-RB-20260519132923-071C0DE5-EMP-ZA-001",
+        "success": true
+      }
+    ]
+  },
+  "lick_signature_hex": "685cccec561216d4f314ec81b4326124422269021a23ddcc5a1aa6f3baa33477"
+}

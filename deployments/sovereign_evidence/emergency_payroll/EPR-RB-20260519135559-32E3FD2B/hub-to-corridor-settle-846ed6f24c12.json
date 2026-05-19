@@ -1,0 +1,10 @@
+{
+  "canonical_sha256": "846ed6f24c12e13a210c101ce568ee682bc55f3cd5aa433dddb5adb17c9a162d",
+  "evidence": {
+    "amount_zar": 1.0,
+    "destination": "STANDBANK_ZAR_CORRIDOR",
+    "settlement_id": "VSET-1433F76F2D35",
+    "source": "FNB_ZAR_NOMFC_PRIMARY"
+  },
+  "lick_signature_hex": "0f1d06c33deaa57899234154c786b165a470023764ad8929d8a9ca26a8f05140"
+}

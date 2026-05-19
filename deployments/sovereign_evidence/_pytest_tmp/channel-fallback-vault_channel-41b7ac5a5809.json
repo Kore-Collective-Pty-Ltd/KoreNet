@@ -1,0 +1,16 @@
+{
+  "canonical_sha256": "41b7ac5a580906827b205009e0a27402c20ec00480d96a749074418280be3a6d",
+  "evidence": {
+    "channel": "vault-channel",
+    "mode": "EVIDENCE_ONLY",
+    "payload": {
+      "agent": "PayLockX.Agent",
+      "detail": "OK",
+      "event": "emergency_payroll.lock",
+      "runbook_id": null,
+      "success": true,
+      "waypoint_id": "WP-LOCK"
+    }
+  },
+  "lick_signature_hex": "35d1e14789ea263e25ac97abe03b620201d35a39b5f2ccfb2ceb5a8fc4e994c4"
+}

@@ -1,0 +1,18 @@
+==============================================================================
+PROOF_OF_PAYMENT - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : POP-FAA36DE7
+Message Type  : 
+Bank Side     : sender
+KoreID        : KORE-4ONE7-INFINITY-CABLZAJJ
+UETR          : 7A415575-905F-8E62-860C-478C2ECD9D5B
+Issued By     : First National Bank
+Bank Stamp    : FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED
+Connector     : FNB-SA-ZA
+Status        : PAYMENT CONFIRMED AND APPLIED
+Issued At     : 2026-05-19T16:05:09.7740930Z
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-947D578355B0
+API Seal      : SEAL-20260519160509-9DFC1401
+==============================================================================

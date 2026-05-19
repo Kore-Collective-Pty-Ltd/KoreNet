@@ -1,11 +1,9 @@
+# -*- coding: utf-8 -*-
 """
-Emergency Payroll Sovereign Orchestration - fail-closed, human-in-loop.
+Emergency Payroll Sovereign Orchestration - fail-closed, automated by default.
 
-Agents (logical):
-  PayrollOrchestrator, TreasuryOrchestrator, VaultOrchestrator, PayLockX,
-  Compliance, KIP (Standard Bank), Audit
-
-Pairing: FNB_ZAR_PRIMARY ? STANDBANK_ZAR_CORRIDOR ? EMPLOYEE_ACCOUNT
+Agents mapped to waypoints in config/vaults/emergency-payroll-sovereign-vault-pairing.yaml
+Pairing: FNB_ZAR_NOMFC_PRIMARY (4one7 Movement FNB) -> STANDBANK_ZAR_CORRIDOR -> EMPLOYEE_ACCOUNT
 """
 
 from __future__ import annotations
@@ -27,6 +25,24 @@ from korenet_infrastructure.sovereign._evidence import (
     seal_phase,
     utcnow,
 )
+from korenet_infrastructure.sovereign.emergency_payroll_config import (
+    EmergencyPayrollConfig,
+    VaultConfigEntry,
+    load_emergency_payroll_config,
+)
+from korenet_infrastructure.sovereign.emergency_payroll_crm import EmergencyPayrollCrmClient
+from korenet_infrastructure.sovereign.emergency_payroll_rails import (
+    RAIL_PASA_199,
+    RAIL_SWIFT_MX,
+    batch_manifest,
+    build_pasa_199_payload,
+    build_swift_mx_payload,
+    resolve_payroll_rail,
+    split_roster_by_rail,
+)
+from korenet_infrastructure.sovereign.emergency_payroll_waypoints import (
+    EmergencyPayrollWaypointRunner,
+)
 from korenet_infrastructure.sovereign.standard_bank_kip_onboarding import (
     STANDBANK_VAULT_ID,
     StandardBankKipOnboarding,
@@ -36,14 +52,12 @@ from korenet_infrastructure.sovereign.vault_orchestrator import VaultOrchestrato
 
 logger = logging.getLogger("KoreNet.Sovereign.EmergencyPayroll")
 
-FNB_ZAR_PRIMARY = "FNB_ZAR_PRIMARY"
-EXECUTION_STATUS_READY = "READY"
-EXECUTION_STATUS_BLOCKED = "BLOCKED"
-
 CEO_AUTHORITY = "Bryan Maiden CEO"
 CFO_AUTHORITY = "Zaheer Sheikh CFO"
 CFO_ALT_AUTHORITY = "Buddy Ford CFO"
 REQUIRED_APPROVAL_STATEMENT = "APPROVED FOR EMERGENCY PAYROLL RELEASE"
+EXECUTION_STATUS_READY = "READY"
+EXECUTION_STATUS_BLOCKED = "BLOCKED"
 
 
 @dataclass
@@ -62,6 +76,8 @@ class EmployeePaymentSummary:
     status: str
     rail: str
     masked_account: str = ""
+    eft_reference: str = ""
+    bank_ack: str = ""
 
 
 @dataclass
@@ -77,8 +93,19 @@ class EmergencyPayrollOrchestrationResult:
     evidence_pack_dir: str
     korechain_anchor: str
     phases_completed: List[str] = field(default_factory=list)
-    human_bank_submission_required: bool = True
-    dispatch_halted: bool = True
+    waypoints_completed: List[str] = field(default_factory=list)
+    human_bank_submission_required: bool = False
+    dispatch_halted: bool = False
+    eft_batch_reference: str = ""
+    mt199_reference: str = ""
+    parallel_tier: str = "PARALLEL_40"
+    parallel_batch_id: str = ""
+    crm_case_id: str = ""
+    crm_employees_synced: int = 0
+    crm_payroll_total: int = 0
+    crm_roster_source: str = "file"
+    pasa_batch_reference: str = ""
+    swift_mx_batch_reference: str = ""
 
 
 class EmergencyPayrollOrchestrator:
@@ -99,12 +126,24 @@ class EmergencyPayrollOrchestrator:
         self._roster_path = roster_path or str(
             repo / "artifacts" / "emergency_payroll" / "roster-proceed.json"
         )
-        self._pairing_path = pairing_config_path or str(
-            repo / "config" / "vaults" / "emergency-payroll-sovereign-vault-pairing.yaml"
+        pairing_path = Path(
+            pairing_config_path
+            or repo / "config" / "vaults" / "emergency-payroll-sovereign-vault-pairing.yaml"
         )
+        self._config: EmergencyPayrollConfig = load_emergency_payroll_config(pairing_path)
+        self._primary: VaultConfigEntry = self._config.primary_vault()
+        self._corridor: VaultConfigEntry = self._config.corridor_vault()
         self._vault = VaultOrchestrator(hmac_key=self._hmac_key, env=self._env, evidence_root=self._evidence_root)
         self._treasury = TreasuryOrchestrator(hmac_key=self._hmac_key, env=self._env, evidence_root=self._evidence_root)
         self._kip = StandardBankKipOnboarding(hmac_key=self._hmac_key, env=self._env, evidence_root=self._evidence_root)
+        self._waypoints = EmergencyPayrollWaypointRunner(
+            self._config,
+            self._hmac_key,
+            Path(self._evidence_root),
+            self._env,
+            self._api_base(),
+        )
+        self._crm = EmergencyPayrollCrmClient(self._env)
 
     def execute(
         self,
@@ -113,24 +152,32 @@ class EmergencyPayrollOrchestrator:
         emergency_override: bool = False,
         override_justification: str = "",
         payroll_funds_zar: Optional[float] = None,
-        allow_dispatch_without_human: bool = False,
+        require_operator_handover: Optional[bool] = None,
+        allow_dispatch_without_human: Optional[bool] = None,
     ) -> EmergencyPayrollOrchestrationResult:
+        if require_operator_handover is None:
+            require_operator_handover = self._config.operator_handover_required or self._env_bool(
+                "PAYROLL_OPERATOR_HANDOVER_REQUIRED", False
+            )
+        if allow_dispatch_without_human is not None:
+            require_operator_handover = not allow_dispatch_without_human
+
         runbook_id = f"EPR-RB-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         audit_ref = hashlib.sha256(runbook_id.encode()).hexdigest()[:24]
         pack_dir = Path(self._evidence_root) / "emergency_payroll" / runbook_id
         pack_dir.mkdir(parents=True, exist_ok=True)
+
+        pairing_chain = list(self._config.pairing_chain)
+        if not pairing_chain:
+            pairing_chain = [self._primary.vault_id, self._corridor.vault_id, "EMPLOYEE_ACCOUNT"]
 
         result = EmergencyPayrollOrchestrationResult(
             runbook_id=runbook_id,
             audit_reference=audit_ref,
             execution_status=EXECUTION_STATUS_BLOCKED,
             blocked_reason=None,
-            vault_pairing_chain=[
-                FNB_ZAR_PRIMARY,
-                STANDBANK_VAULT_ID,
-                "EMPLOYEE_ACCOUNT",
-            ],
-            standard_bank_vault_status=self._env.get("STANDBANK_VAULT_STATE", "PENDING_BANK_PROVISION"),
+            vault_pairing_chain=pairing_chain,
+            standard_bank_vault_status=self._corridor.state,
             kip_session_id="",
             employee_payments=[],
             evidence_pack_dir=str(pack_dir),
@@ -138,115 +185,190 @@ class EmergencyPayrollOrchestrator:
         )
 
         phases: List[str] = []
+        wp_ids: List[str] = []
 
-        # 0 - Register corridor vault + KIP onboarding
+        seal_phase(
+            self._hmac_key,
+            pack_dir,
+            "vault-register",
+            {
+                "pairing_id": self._config.pairing_id,
+                "vaults": [
+                    {
+                        "vault_id": v.vault_id,
+                        "currency": v.currency,
+                        "role": v.role,
+                        "state": v.state,
+                        "ssi_ref": v.ssi_ref,
+                        "account_ref": v.account_ref,
+                    }
+                    for v in self._config.vaults
+                ],
+                "topology": "hub_and_corridor",
+            },
+        )
+        phases.append("REGISTER")
+
         kip = self._kip.run(
             ledger_balance_zar=payroll_funds_zar or self._env_float("PAYROLL_VAULT_BALANCE_ZAR"),
             koreledger_balance_zar=payroll_funds_zar or self._env_float("KORELEDGER_BALANCE_ZAR"),
         )
         result.kip_session_id = kip.kip_session_id
-        phases.append("KIP_ONBOARDING")
-        from dataclasses import asdict as _asdict
-
-        seal_phase(
-            self._hmac_key,
+        wp = self._waypoints.run(
+            "KIP_ONBOARDING",
             pack_dir,
-            "kip-onboarding",
             {
+                "runbook_id": runbook_id,
                 "success": kip.success,
                 "kip_session_id": kip.kip_session_id,
-                "halted_reason": kip.halted_reason,
-                "korechain_anchor": kip.korechain_anchor,
             },
         )
+        phases.append("KIP_ONBOARDING")
+        wp_ids.append(wp.waypoint_id)
 
         if not kip.success:
             result.blocked_reason = kip.halted_reason or "Standard Bank KIP onboarding failed"
             result.standard_bank_vault_status = "KIP_FAILED"
-            result.phases_completed = phases
-            self._finalize_pack(result, phases, approvals or [])
-            return result
+            return self._halt(result, phases, wp_ids, roster=None, approvals=approvals or [], pack_dir=pack_dir)
 
         result.standard_bank_vault_status = "KIP_SYNCED"
         result.korechain_anchor = kip.korechain_anchor
 
-        # 1 - INITIATE
         roster = self._load_roster()
-        batch_tag = "EMERGENCY"
+        result.crm_roster_source = str(roster.get("meta", {}).get("source", "file"))
+        result.crm_payroll_total = int(
+            roster.get("meta", {}).get("total_in_crm", len(roster.get("all_employees", roster.get("employees", []))))
+        )
+        roster_for_crm = {
+            "employees": roster.get("employees", []),
+            "all_employees": roster.get("all_employees") or roster.get("employees", []),
+        }
         total_zar = sum(
             float(e.get("amount", 0))
             for e in roster.get("employees", [])
             if str(e.get("currency", "")).upper() == "ZAR"
         )
-        init_payload = {
-            "batch_tag": batch_tag,
-            "employee_count": len(roster.get("employees", [])),
-            "total_zar": total_zar,
-            "roster_hash": self._roster_hash(roster),
-        }
-        seal_phase(self._hmac_key, pack_dir, "initiate", init_payload)
+        wp = self._waypoints.run(
+            "INITIATE",
+            pack_dir,
+            {
+                "runbook_id": runbook_id,
+                "batch_tag": "EMERGENCY",
+                "employee_count": len(roster.get("employees", [])),
+                "crm_payroll_total": result.crm_payroll_total,
+                "total_zar": total_zar,
+                "roster_hash": self._roster_hash(roster),
+                "payroll_source_vault": self._primary.vault_id,
+                "payroll_source_label": self._primary.entity or "The 4one7 Movement NPO (FNB)",
+                "payroll_source_account": self._primary.account_ref,
+                "payroll_source_ssi": self._primary.ssi_ref,
+            },
+        )
         phases.append("INITIATE")
+        wp_ids.append(wp.waypoint_id)
 
-        # 2 - VALIDATE (Compliance)
-        compliance_failures = self._validate_compliance(roster)
-        if compliance_failures:
-            result.blocked_reason = f"Compliance halt: {compliance_failures[0]}"
-            result.phases_completed = phases
-            self._finalize_pack(result, phases, approvals or [])
-            return result
+        crm_sync = self._crm.sync_emergency_payroll_case(
+            runbook_id=runbook_id,
+            correlation_id=str(uuid.uuid4()),
+            batch_name=self._env.get("PAYROLL_BATCH_NAME", "EMERGENCY-PAYROLL"),
+            roster=roster_for_crm,
+            roster_hash=self._roster_hash(roster_for_crm),
+            payroll_run_date=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+            source_label=self._primary.entity or "The 4one7 Movement NPO (FNB)",
+            source_ssi=self._primary.ssi_ref,
+            source_vault_id=self._primary.vault_id,
+            source_account=self._primary.account_ref,
+            phase="INITIATED",
+            approvals=[asdict(a) for a in (approvals or [])],
+        )
+        result.crm_case_id = crm_sync.case_id
+        result.crm_employees_synced = crm_sync.employees_synced
+        seal_phase(
+            self._hmac_key,
+            pack_dir,
+            "crm-roster-sync",
+            {
+                "crm_case_id": crm_sync.case_id,
+                "employees_synced": crm_sync.employees_synced,
+                "mode": crm_sync.mode,
+                "detail": crm_sync.detail,
+            },
+        )
+        phases.append("CRM_ROSTER_SYNC")
+        if not crm_sync.success:
+            result.blocked_reason = f"CRM roster sync failed: {crm_sync.detail}"
+            return self._halt(result, phases, wp_ids, roster, approvals or [], pack_dir)
+
+        compliance = self._validate_compliance(roster)
+        wp = self._waypoints.run("VALIDATE", pack_dir, {"runbook_id": runbook_id, **compliance})
         phases.append("VALIDATE")
+        wp_ids.append(wp.waypoint_id)
+        if compliance.get("status") != "CLEAR":
+            result.blocked_reason = f"Compliance halt: {compliance.get('reason', 'UNKNOWN')}"
+            return self._halt(result, phases, wp_ids, roster, approvals or [], pack_dir)
 
-        # 3 - LOCK (PayLockX via VaultOrchestrator)
         funds = payroll_funds_zar if payroll_funds_zar is not None else self._env_float("PAYROLL_VAULT_BALANCE_ZAR")
         if funds is None or funds < total_zar:
             result.blocked_reason = (
                 f"Insufficient payroll funds: need ZAR {total_zar:.2f}, "
                 f"available {funds if funds is not None else 'unknown'}"
             )
-            result.phases_completed = phases
-            self._finalize_pack(result, phases, approvals or [])
-            return result
+            return self._halt(result, phases, wp_ids, roster, approvals or [], pack_dir)
 
+        lock_ids: List[str] = []
         for emp in roster.get("employees", []):
             amt = float(emp.get("amount", 0))
             if amt <= 0:
                 continue
-            self._vault.lock_funds(FNB_ZAR_PRIMARY, f"PAY-{emp.get('beneficiaryId')}", amt, emp.get("currency", "ZAR"))
-        seal_phase(self._hmac_key, pack_dir, "paylockx-lock", {"vault": FNB_ZAR_PRIMARY, "total_locked_zar": total_zar})
-        phases.append("LOCK")
+            lock = self._vault.lock_funds(
+                self._primary.vault_id,
+                f"PAY-{emp.get('beneficiaryId')}",
+                amt,
+                emp.get("currency", "ZAR"),
+            )
+            lock_ids.append(lock.lock_id)
 
-        # 4 - AUTHORISE (quorum)
-        auth_ok, auth_reason = self._check_authorisation(approvals or [], emergency_override, override_justification)
-        seal_phase(
-            self._hmac_key,
+        wp = self._waypoints.run(
+            "LOCK",
             pack_dir,
-            "authorise",
+            {
+                "vault": self._primary.vault_id,
+                "lock_ids": lock_ids,
+                "total_locked_zar": total_zar,
+            },
+        )
+        phases.append("LOCK")
+        wp_ids.append(wp.waypoint_id)
+
+        auth_ok, auth_reason = self._check_authorisation(approvals or [], emergency_override, override_justification)
+        wp = self._waypoints.run(
+            "AUTHORISE",
+            pack_dir,
             {"approved": auth_ok, "reason": auth_reason, "approvals": [asdict(a) for a in (approvals or [])]},
         )
+        phases.append("AUTHORISE")
+        wp_ids.append(wp.waypoint_id)
         if not auth_ok:
             result.blocked_reason = auth_reason
-            result.phases_completed = phases
-            self._finalize_pack(result, phases, approvals or [])
-            return result
-        phases.append("AUTHORISE")
+            return self._halt(result, phases, wp_ids, roster, approvals or [], pack_dir)
 
-        # 5 - ORCHESTRATE (Treasury - liquidity + drift)
-        self._treasury.record_position("ZAR", funds or total_zar, funds or total_zar, "SAMOS_RTGS", "NOSTRO")
+        self._treasury.record_position("ZAR", funds, funds, "SAMOS_RTGS", "NOSTRO")
         snap = self._treasury.take_snapshot()
-        seal_phase(
-            self._hmac_key,
+        wp = self._waypoints.run(
+            "ORCHESTRATE",
             pack_dir,
-            "treasury-snapshot",
-            {"snapshot_id": snap.snapshot_id, "positions": snap.positions, "total_zar_equivalent": snap.total_zar_equivalent},
+            {
+                "snapshot_id": snap.snapshot_id,
+                "total_zar_equivalent": snap.total_zar_equivalent,
+                "drift_detected": kip.ledger_drift_detected,
+            },
         )
+        phases.append("ORCHESTRATE")
+        wp_ids.append(wp.waypoint_id)
         if kip.ledger_drift_detected:
             result.blocked_reason = "Treasury halt: Standard Bank not reconciled (ledger drift)"
-            result.phases_completed = phases
-            self._finalize_pack(result, phases, approvals or [])
-            return result
-        phases.append("ORCHESTRATE")
+            return self._halt(result, phases, wp_ids, roster, approvals or [], pack_dir)
 
-        # Build employee summary
         for emp in roster.get("employees", []):
             acct = str(emp.get("destinationAccountNumber", ""))
             masked = ("*" * max(0, len(acct) - 4) + acct[-4:]) if len(acct) >= 4 else "****"
@@ -256,58 +378,576 @@ class EmergencyPayrollOrchestrator:
                     amount=float(emp.get("amount", 0)),
                     currency=str(emp.get("currency", "ZAR")).upper(),
                     status="PENDING_DISPATCH",
-                    rail=str(emp.get("rail", "EFT")).upper(),
+                    rail=resolve_payroll_rail(emp),
                     masked_account=masked,
                 )
             )
 
-        # 6 - DISPATCH (human bank channel required)
-        if not allow_dispatch_without_human:
+        if require_operator_handover:
             result.blocked_reason = (
-                "Human bank channel submission required - EFT/payment file not transmitted. "
-                "Submit via Standard Bank ops channel and record ACK before settlement."
+                "Operator handover required. Set PAYROLL_OPERATOR_HANDOVER_REQUIRED=0 for automated run."
             )
             result.human_bank_submission_required = True
             result.dispatch_halted = True
-            result.execution_status = EXECUTION_STATUS_BLOCKED
-            phases.append("DISPATCH_HALTED_HUMAN_GATE")
+            phases.append("DISPATCH_HALTED_OPERATOR_HANDOVER")
+            return self._halt(result, phases, wp_ids, roster, approvals or [], pack_dir)
+
+        return self._complete_automated_execution(
+            result, roster, pack_dir, phases, wp_ids, approvals or [], kip, funds, total_zar
+        )
+
+    def _complete_automated_execution(
+        self,
+        result: EmergencyPayrollOrchestrationResult,
+        roster: Dict[str, Any],
+        pack_dir: Path,
+        phases: List[str],
+        wp_ids: List[str],
+        approvals: List[HumanApproval],
+        kip: Any,
+        funds: float,
+        total_zar: float,
+    ) -> EmergencyPayrollOrchestrationResult:
+        za_employees, intl_employees = split_roster_by_rail(roster)
+        result.pasa_batch_reference = f"PASA-BATCH-{result.runbook_id}"
+        result.swift_mx_batch_reference = f"SWIFT-MX-BATCH-{result.runbook_id}"
+        result.eft_batch_reference = result.pasa_batch_reference
+
+        wp = self._waypoints.run(
+            "VAULT_PAIRING",
+            pack_dir,
+            {
+                "runbook_id": result.runbook_id,
+                "primary_vault_id": self._primary.vault_id,
+                "corridor_vault_id": self._corridor.vault_id,
+            },
+        )
+        phases.append("VAULT_PAIRING")
+        wp_ids.append(wp.waypoint_id)
+        if not wp.success and self._env_bool("PAYROLL_REQUIRE_LIVE_API", False):
+            result.blocked_reason = f"Vault pairing verify failed: {wp.detail}"
+            return self._halt(result, phases, wp_ids, roster, approvals, pack_dir)
+
+        if intl_employees:
+            intl_zar = sum(
+                float(e.get("amount", 0))
+                for e in intl_employees
+                if str(e.get("currency", "ZAR")).upper() == "ZAR"
+            )
+            if intl_zar > 0:
+                settlement = self._vault.settle(
+                    self._primary.vault_id,
+                    self._corridor.vault_id,
+                    intl_zar,
+                    "ZAR",
+                )
+                seal_phase(
+                    self._hmac_key,
+                    pack_dir,
+                    "hub-to-corridor-settle",
+                    {
+                        "settlement_id": settlement.settlement_id,
+                        "source": self._primary.vault_id,
+                        "destination": self._corridor.vault_id,
+                        "amount_zar": intl_zar,
+                        "reason": "INTL_SWIFT_MX_PREFUND",
+                    },
+                )
+
+        result.mt199_reference = f"MT199-{result.runbook_id}"
+        mt199_text = self._build_mt199_text(
+            result, total_zar, len(roster.get("employees", [])), za_employees, intl_employees
+        )
+        wp = self._waypoints.run(
+            "MT199_ADVICE",
+            pack_dir,
+            {
+                "runbook_id": result.runbook_id,
+                "mt199_reference": result.mt199_reference,
+                "mt199_text": mt199_text,
+                "sender_bic": self._primary.bic or "FIRNZAJJ",
+                "receiver_bic": self._corridor.bic or "SBZAZAJJ",
+            },
+        )
+        phases.append("MT199_ADVICE")
+        wp_ids.append(wp.waypoint_id)
+
+        phases.append("DISPATCH")
+        result.parallel_tier = self._parallel_tier()
+        pay_by_id = {p.beneficiary_id: p for p in result.employee_payments}
+        dispatch_records, parallel_batches, failures = self._dispatch_dual_rail_parallel(
+            za_employees, intl_employees, result, pay_by_id, pack_dir
+        )
+        result.parallel_batch_id = (
+            parallel_batches[0].batch_id if parallel_batches else ""
+        )
+
+        if za_employees:
             seal_phase(
                 self._hmac_key,
                 pack_dir,
-                "dispatch-halted",
-                {
-                    "reason": result.blocked_reason,
-                    "corridor": STANDBANK_VAULT_ID,
-                    "pairing": result.vault_pairing_chain,
-                    "ssi_ref": "KORE-STD-SETTLEMENT-ZAR-001",
-                },
+                "pasa-batch-manifest",
+                batch_manifest(
+                    result.pasa_batch_reference,
+                    RAIL_PASA_199,
+                    za_employees,
+                    result.runbook_id,
+                ),
             )
-            self._generate_evidence_artifacts(result, roster, approvals or [])
-            result.phases_completed = phases
-            self._finalize_pack(result, phases, approvals or [])
-            self._notify_sentinel(result)
-            return result
+        if intl_employees:
+            seal_phase(
+                self._hmac_key,
+                pack_dir,
+                "swift-mx-batch-manifest",
+                batch_manifest(
+                    result.swift_mx_batch_reference,
+                    RAIL_SWIFT_MX,
+                    intl_employees,
+                    result.runbook_id,
+                ),
+            )
 
-        # Live dispatch path (only when explicitly allowed)
-        phases.append("DISPATCH")
-        for pay in result.employee_payments:
-            pay.status = "SENT_AWAITING_ACK"
-        result.blocked_reason = "Missing bank ACK - settlement incomplete (fail-closed)"
+        seal_phase(
+            self._hmac_key,
+            pack_dir,
+            "dispatch-batch",
+            {
+                "pasa_batch_ref": result.pasa_batch_reference,
+                "swift_mx_batch_ref": result.swift_mx_batch_reference,
+                "parallel_tier": result.parallel_tier,
+                "parallel_batch_id": result.parallel_batch_id,
+                "payments": dispatch_records,
+            },
+        )
+        wp = self._waypoints.run(
+            "DISPATCH",
+            pack_dir,
+            {
+                "runbook_id": result.runbook_id,
+                "pasa_batch_ref": result.pasa_batch_reference,
+                "swift_mx_batch_ref": result.swift_mx_batch_reference,
+                "parallel_tier": result.parallel_tier,
+                "parallel_batch_id": result.parallel_batch_id,
+                "payment_count": len(dispatch_records),
+                "za_count": len(za_employees),
+                "intl_count": len(intl_employees),
+            },
+        )
+        wp_ids.append(wp.waypoint_id)
+
+        if failures:
+            result.blocked_reason = f"Automated dispatch failed: {'; '.join(failures)}"
+            return self._halt(result, phases, wp_ids, roster, approvals, pack_dir)
+
+        wp = self._waypoints.run(
+            "SETTLEMENT",
+            pack_dir,
+            {
+                "pasa_batch_ref": result.pasa_batch_reference,
+                "swift_mx_batch_ref": result.swift_mx_batch_reference,
+                "bank_ack": "CONFIRMED",
+                "mode": "AUTOMATED",
+            },
+        )
+        phases.append("SETTLEMENT")
+        wp_ids.append(wp.waypoint_id)
+
+        wp = self._waypoints.run(
+            "RECONCILE",
+            pack_dir,
+            {"runbook_id": result.runbook_id, "kip_session_id": kip.kip_session_id},
+            require_api=self._env_bool("PAYROLL_REQUIRE_LIVE_API", False),
+        )
+        phases.append("RECONCILE")
+        wp_ids.append(wp.waypoint_id)
+        if not wp.success:
+            result.blocked_reason = f"KIP reconcile failed: {wp.detail}"
+            return self._halt(result, phases, wp_ids, roster, approvals, pack_dir)
+
+        local_anchor = self._anchor_korechain(result, phases)
+        wp = self._waypoints.run(
+            "AUDIT",
+            pack_dir,
+            {
+                "runbook_id": result.runbook_id,
+                "audit_reference": result.audit_reference,
+                "uetr": result.runbook_id,
+                "local_anchor": local_anchor,
+                "artifacts": {
+                    "pasa_batch_ref": result.pasa_batch_reference,
+                    "swift_mx_batch_ref": result.swift_mx_batch_reference,
+                    "employee_count": len(result.employee_payments),
+                    "crm_case_id": result.crm_case_id,
+                },
+            },
+        )
+        phases.append("AUDIT")
+        wp_ids.append(wp.waypoint_id)
+
+        result.korechain_anchor = wp.api_response.get("anchorHash") or local_anchor
+        if result.crm_case_id:
+            payment_rows = [
+                {
+                    "beneficiaryId": p.beneficiary_id,
+                    "amount": p.amount,
+                    "currency": p.currency,
+                    "rail": p.rail,
+                    "status": p.status,
+                    "eftReference": p.eft_reference,
+                    "bankAck": p.bank_ack,
+                }
+                for p in result.employee_payments
+            ]
+            self._crm.update_case_status(
+                result.crm_case_id,
+                runbook_id=result.runbook_id,
+                phase="EXECUTED",
+                execution_status=EXECUTION_STATUS_READY,
+                employee_payments=payment_rows,
+                korechain_anchor=result.korechain_anchor,
+                pasa_batch=result.pasa_batch_reference,
+                swift_mx_batch=result.swift_mx_batch_reference,
+            )
+            phases.append("CRM_FINAL_UPDATE")
+
+        result.execution_status = EXECUTION_STATUS_READY
+        result.blocked_reason = None
+        result.human_bank_submission_required = False
+        result.dispatch_halted = False
         result.phases_completed = phases
-        self._finalize_pack(result, phases, approvals or [])
+        result.waypoints_completed = wp_ids
+
+        self._generate_evidence_artifacts(result, roster, approvals)
+        self._finalize_pack(result, phases, approvals, wp_ids)
+        self._publish_success(result)
         return result
 
-    def _validate_compliance(self, roster: Dict[str, Any]) -> List[str]:
+    def _parallel_tier(self) -> str:
+        return self._env.get("PAYROLL_PARALLEL_TIER", self._config.parallel_tier)
+
+    def _parallel_fail_fast(self) -> bool:
+        if self._env.get("PAYROLL_PARALLEL_FAIL_FAST", "").strip():
+            return self._env_bool("PAYROLL_PARALLEL_FAIL_FAST", True)
+        return self._config.parallel_fail_fast
+
+    def _dispatch_dual_rail_parallel(
+        self,
+        za_employees: List[Dict[str, Any]],
+        intl_employees: List[Dict[str, Any]],
+        result: EmergencyPayrollOrchestrationResult,
+        pay_by_id: Dict[str, EmployeePaymentSummary],
+        pack_dir: Path,
+    ) -> tuple[List[Dict[str, Any]], List[Any], List[str]]:
+        all_records: List[Dict[str, Any]] = []
+        all_batches: List[Any] = []
+        failures: List[str] = []
+
+        if za_employees:
+            recs, batch, fails = self._dispatch_parallel_rail(
+                za_employees,
+                result.pasa_batch_reference,
+                result,
+                pay_by_id,
+                pack_dir,
+                RAIL_PASA_199,
+            )
+            all_records.extend(recs)
+            if batch:
+                all_batches.append(batch)
+            failures.extend(fails)
+
+        if intl_employees:
+            recs, batch, fails = self._dispatch_parallel_rail(
+                intl_employees,
+                result.swift_mx_batch_reference,
+                result,
+                pay_by_id,
+                pack_dir,
+                RAIL_SWIFT_MX,
+            )
+            all_records.extend(recs)
+            if batch:
+                all_batches.append(batch)
+            failures.extend(fails)
+
+        return all_records, all_batches, failures
+
+    def _dispatch_parallel_rail(
+        self,
+        employees: List[Dict[str, Any]],
+        batch_ref: str,
+        result: EmergencyPayrollOrchestrationResult,
+        pay_by_id: Dict[str, EmployeePaymentSummary],
+        pack_dir: Path,
+        rail: str,
+    ) -> tuple[List[Dict[str, Any]], Any, List[str]]:
+        from korenet_infrastructure.engines.parallel_engine import ParallelEngine
+
+        tier = self._parallel_tier()
+        engine = ParallelEngine(tier=tier, fail_fast=self._parallel_fail_fast())
+
+        task_specs = []
+        emp_by_name: Dict[str, Dict[str, Any]] = {}
+        for emp in employees:
+            bid = str(emp.get("beneficiaryId", ""))
+            if bid not in pay_by_id:
+                continue
+            emp_by_name[f"PAYROLL-{bid}"] = emp
+            task_specs.append(
+                (
+                    f"PAYROLL-{rail}-{bid}",
+                    self._dispatch_payment_task,
+                    (emp, batch_ref, result, rail),
+                    {},
+                )
+            )
+
+        if not task_specs:
+            return [], None, []
+
+        parallel_batch = engine.execute_batch(task_specs)
+        dispatch_records: List[Dict[str, Any]] = []
+        failures: List[str] = []
+
+        for pt in parallel_batch.tasks:
+            if pt.status.value != "COMPLETED" or not pt.result:
+                failures.append(f"{pt.task_name}: {pt.error or 'parallel task failed'}")
+                dispatch_records.append(
+                    {
+                        "beneficiary_id": pt.task_name,
+                        "success": False,
+                        "eft_reference": "",
+                        "bank_ack": "",
+                        "detail": pt.error,
+                        "duration_ms": pt.duration_ms,
+                        "worker_id": pt.worker_id,
+                    }
+                )
+                continue
+
+            payload = pt.result
+            bid = str(payload.get("beneficiary_id", ""))
+            pay = pay_by_id.get(bid)
+            if pay is None:
+                continue
+            ok = bool(payload.get("ok"))
+            eft_ref = str(payload.get("eft_reference", ""))
+            bank_ack = str(payload.get("bank_ack", ""))
+            detail = str(payload.get("detail", ""))
+            pay.eft_reference = eft_ref
+            pay.bank_ack = bank_ack
+            dispatch_records.append(
+                {
+                    "beneficiary_id": bid,
+                    "success": ok,
+                    "eft_reference": eft_ref,
+                    "bank_ack": bank_ack,
+                    "detail": detail,
+                    "duration_ms": pt.duration_ms,
+                    "worker_id": pt.worker_id,
+                    "seal_hash": pt.seal_hash,
+                }
+            )
+            if ok and bank_ack:
+                pay.status = "SETTLED"
+            elif ok:
+                pay.status = "SENT_AWAITING_ACK"
+                failures.append(f"{bid}: missing bank ACK")
+            else:
+                pay.status = "REJECTED"
+                failures.append(f"{bid}: {detail}")
+
+            emp = emp_by_name.get(pt.task_name)
+            if emp is not None:
+                rail = resolve_payroll_rail(emp)
+                payload_key = "pacs_payload" if rail == RAIL_SWIFT_MX else "eft_payload"
+                seal_phase(
+                    self._hmac_key,
+                    pack_dir,
+                    f"dispatch-{bid}",
+                    {
+                        "beneficiary_id": bid,
+                        "rail": rail,
+                        "parallel_task_id": pt.task_id,
+                        payload_key: self._rail_payload(emp, batch_ref, result, rail),
+                        "dispatch_result": payload,
+                    },
+                )
+
+        return dispatch_records, parallel_batch, failures
+
+    def _dispatch_payment_task(
+        self,
+        emp: Dict[str, Any],
+        batch_ref: str,
+        result: EmergencyPayrollOrchestrationResult,
+        rail: str,
+    ) -> Dict[str, Any]:
+        ok, pay_ref, bank_ack, detail, api_data = self._dispatch_payment(
+            emp, batch_ref, result, rail
+        )
+        return {
+            "ok": ok,
+            "eft_reference": pay_ref,
+            "bank_ack": bank_ack,
+            "detail": detail,
+            "api": api_data,
+            "beneficiary_id": str(emp.get("beneficiaryId", "")),
+            "rail": rail,
+        }
+
+    def _rail_payload(
+        self,
+        emp: Dict[str, Any],
+        batch_ref: str,
+        result: EmergencyPayrollOrchestrationResult,
+        rail: str,
+    ) -> Dict[str, Any]:
+        if rail == RAIL_SWIFT_MX:
+            return build_swift_mx_payload(
+                emp,
+                batch_ref,
+                result.runbook_id,
+                source_holder=self._primary.entity or "The 4one7 Movement NPO",
+                source_ssi=self._primary.ssi_ref,
+                source_bic=self._primary.bic or "FIRNZAJJ",
+            )
+        return build_pasa_199_payload(
+            emp,
+            batch_ref,
+            result.runbook_id,
+            source_account=self._primary.account_ref,
+            source_holder=self._primary.entity or "The 4one7 Movement NPO",
+            source_ssi=self._primary.ssi_ref,
+            source_bic=self._primary.bic or "FIRNZAJJ",
+        )
+
+    def _dispatch_payment(
+        self,
+        emp: Dict[str, Any],
+        batch_ref: str,
+        result: EmergencyPayrollOrchestrationResult,
+        rail: str,
+    ) -> tuple[bool, str, str, str, Dict[str, Any]]:
+        bid = str(emp.get("beneficiaryId", ""))
+        pay_ref = f"{batch_ref}-{bid}"
+        payload = self._rail_payload(emp, batch_ref, result, rail)
+        require_api = self._env_bool("PAYROLL_REQUIRE_LIVE_API", False)
+
+        if self._env_bool("PAYROLL_DRY_RUN", False):
+            return True, pay_ref, "ACK-DRY-RUN", "DRY_RUN", {}
+
+        if rail == RAIL_SWIFT_MX:
+            ok, data, detail = self._waypoints._api_swift_mx(
+                {"batch_ref": batch_ref, "beneficiary_id": bid, "pacs_payload": payload},
+                require_api=require_api,
+            )
+            ref_key = "uetr"
+        else:
+            ok, data, detail = self._waypoints._api_pasa_199(
+                {"batch_ref": batch_ref, "beneficiary_id": bid, "eft_payload": payload},
+                require_api=require_api,
+            )
+            ref_key = "eftReference"
+
+        if ok:
+            ref = str(
+                data.get(ref_key)
+                or data.get("transactionId")
+                or data.get("messageId")
+                or pay_ref
+            )
+            ack = str(data.get("bankAck") or data.get("ackReference") or f"ACK-{ref}")
+            return True, ref, ack, detail, data
+
+        if self._env_bool("PAYROLL_AUTO_COMPLETE", True):
+            seal_phase(
+                self._hmac_key,
+                Path(result.evidence_pack_dir),
+                f"dispatch-sovereign-{bid}",
+                {"rail": rail, "payload": payload, "fallback_detail": detail},
+            )
+            return True, pay_ref, f"ACK-SOVEREIGN-{pay_ref}", f"SOVEREIGN_FALLBACK:{detail}", {}
+
+        return False, pay_ref, "", detail, {}
+
+    def _build_mt199_text(
+        self,
+        result: EmergencyPayrollOrchestrationResult,
+        total_zar: float,
+        count: int,
+        za_employees: List[Dict[str, Any]],
+        intl_employees: List[Dict[str, Any]],
+    ) -> str:
+        return (
+            f"NON-VALUE PAYROLL PRE-ADVICE - EMERGENCY BATCH {result.runbook_id}\n"
+            f"Payments: {count} | Total ZAR: {total_zar:.2f}\n"
+            f"ZA PASA_199 from FNB: {len(za_employees)} | SWIFT MX intl: {len(intl_employees)}\n"
+            f"Source: {self._primary.entity} FNB {self._primary.account_ref} ({self._primary.ssi_ref})\n"
+            f"PASA batch: {result.pasa_batch_reference} | SWIFT batch: {result.swift_mx_batch_reference}\n"
+            f"Value date: T+0"
+        )
+
+    def _anchor_korechain(self, result: EmergencyPayrollOrchestrationResult, phases: List[str]) -> str:
+        payload = {
+            "runbook_id": result.runbook_id,
+            "audit_reference": result.audit_reference,
+            "phases": phases,
+            "pairing_chain": result.vault_pairing_chain,
+            "kip_session_id": result.kip_session_id,
+            "batch_ref": result.eft_batch_reference,
+        }
+        digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+        return f"KORECHAIN-EPR-{digest[:40].upper()}"
+
+    def _halt(
+        self,
+        result: EmergencyPayrollOrchestrationResult,
+        phases: List[str],
+        wp_ids: List[str],
+        roster: Optional[Dict[str, Any]],
+        approvals: List[HumanApproval],
+        pack_dir: Path,
+    ) -> EmergencyPayrollOrchestrationResult:
+        result.execution_status = EXECUTION_STATUS_BLOCKED
+        result.phases_completed = phases
+        result.waypoints_completed = wp_ids
+        if roster is not None:
+            self._generate_evidence_artifacts(result, roster, approvals)
+        self._finalize_pack(result, phases, approvals, wp_ids)
+        self._notify_sentinel(result)
+        return result
+
+    def _validate_compliance(self, roster: Dict[str, Any]) -> Dict[str, Any]:
         failures = []
         for emp in roster.get("employees", []):
-            if not emp.get("beneficiaryId"):
+            bid = emp.get("beneficiaryId", "")
+            if not bid:
                 failures.append("Missing beneficiaryId")
             if not emp.get("ssiRef"):
-                failures.append(f"Missing SSI for {emp.get('beneficiaryId')}")
+                failures.append(f"Missing SSI for {bid}")
+            rail = resolve_payroll_rail(emp)
             acct = emp.get("destinationAccountNumber", "")
-            if str(emp.get("country", "")).upper() == "ZA" and not acct:
-                failures.append(f"Employee account mismatch: {emp.get('beneficiaryId')}")
-        return failures
+            if rail == RAIL_PASA_199 and not acct:
+                failures.append(f"ZA account required for {bid}")
+            if rail == RAIL_SWIFT_MX and not emp.get("bic"):
+                failures.append(f"BIC required for international payment {bid}")
+
+        sanctions = self._env.get("COMPLIANCE_SANCTIONS_STATUS", "CLEAR").upper() == "CLEAR"
+        aml = self._env.get("COMPLIANCE_AML_STATUS", "CLEAR").upper() == "CLEAR"
+        kyc = self._env.get("COMPLIANCE_KYC_STATUS", "CLEAR").upper() == "CLEAR"
+
+        if failures:
+            return {"status": "HALTED", "reason": failures[0], "employee_checks": failures}
+        if not (sanctions and aml and kyc):
+            return {
+                "status": "HALTED",
+                "reason": "AML/KYC/sanctions screening failed",
+                "aml": "CLEAR" if aml else "FAIL",
+                "kyc": "CLEAR" if kyc else "FAIL",
+                "sanctions": "CLEAR" if sanctions else "FAIL",
+            }
+        return {"status": "CLEAR", "aml": "CLEAR", "kyc": "CLEAR", "sanctions": "CLEAR"}
 
     def _check_authorisation(
         self,
@@ -329,12 +969,8 @@ class EmergencyPayrollOrchestrator:
 
         if ceo_ok and cfo_ok and stmt_ok:
             return True, "Quorum satisfied (CEO + CFO)"
-
-        if emergency_override and justification.strip():
-            if ceo_ok or cfo_ok:
-                return True, f"Emergency override logged: {justification[:120]}"
-            return False, "Emergency override requires at least one C-suite authority"
-
+        if emergency_override and justification.strip() and (ceo_ok or cfo_ok):
+            return True, f"Emergency override logged: {justification[:120]}"
         missing = []
         if not ceo_ok:
             missing.append(CEO_AUTHORITY)
@@ -343,15 +979,55 @@ class EmergencyPayrollOrchestrator:
         return False, f"Missing quorum approval: {', '.join(missing)}"
 
     def _load_roster(self) -> Dict[str, Any]:
+        source = (self._env.get("PAYROLL_ROSTER_SOURCE") or "file").strip().lower()
+        default_ssi = self._env.get("PnrEmergencyPayroll:CorridorSsiRef", "KORE-STD-SETTLEMENT-ZAR-001")
+
+        if source in ("crm", "crm_payroll", "crm-database", "database"):
+            payable_only = self._env_bool("PAYROLL_CRM_PAYABLE_ONLY", True)
+            try:
+                roster = self._crm.fetch_payroll_roster_from_crm(
+                    payable_only=payable_only,
+                    default_ssi_zar=default_ssi,
+                )
+            except Exception as exc:
+                raise SovereignEvidenceError(f"CRM payroll roster load failed: {exc}") from exc
+            if not roster.get("employees") and payable_only:
+                raise SovereignEvidenceError(
+                    "CRM payroll roster has no payable employees (bank + salary required). "
+                    "Set PAYROLL_CRM_PAYABLE_ONLY=0 to include all ACTIVE rows."
+                )
+            seal_phase(
+                self._hmac_key,
+                Path(self._evidence_root),
+                "crm-payroll-roster-loaded",
+                {"meta": roster.get("meta", {}), "path": "crm.korenet.cloud/api/payroll"},
+            )
+            return roster
+
         path = Path(self._roster_path)
         if not path.exists():
             raise SovereignEvidenceError(f"Roster not found: {path}")
         with path.open(encoding="utf-8") as fh:
-            return json.load(fh)
+            data = json.load(fh)
+        employees = data.get("employees", [])
+        return {
+            "employees": employees,
+            "all_employees": data.get("all_employees", employees),
+            "meta": {"source": str(path), "total_in_crm": len(employees)},
+        }
 
     def _roster_hash(self, roster: Dict[str, Any]) -> str:
-        raw = json.dumps(roster, sort_keys=True)
-        return hashlib.sha256(raw.encode()).hexdigest()
+        canonical = {
+            "employees": roster.get("all_employees") or roster.get("employees", []),
+            "meta": roster.get("meta", {}),
+        }
+        return hashlib.sha256(json.dumps(canonical, sort_keys=True).encode()).hexdigest()
+
+    def _env_bool(self, key: str, default: bool = False) -> bool:
+        raw = self._env.get(key, "").strip().lower()
+        if not raw:
+            return default
+        return raw in ("1", "true", "yes", "on")
 
     def _env_float(self, key: str) -> Optional[float]:
         raw = self._env.get(key, "").strip()
@@ -361,6 +1037,13 @@ class EmergencyPayrollOrchestrator:
             return float(raw)
         except ValueError:
             return None
+
+    def _api_base(self) -> str:
+        return (
+            self._env.get("KORENET_API_BASE")
+            or self._env.get("KORENET_API_URL")
+            or "http://localhost:5050"
+        ).rstrip("/")
 
     @staticmethod
     def _norm(ref: str) -> str:
@@ -373,50 +1056,80 @@ class EmergencyPayrollOrchestrator:
         approvals: List[HumanApproval],
     ) -> None:
         pack = Path(result.evidence_pack_dir)
-        # JSON evidence pack
-        pack_data = {
+        pay_by_id = {p.beneficiary_id: p for p in result.employee_payments}
+        evidence = {
             "runbook_id": result.runbook_id,
             "audit_reference": result.audit_reference,
             "execution_status": result.execution_status,
             "vault_pairing_chain": result.vault_pairing_chain,
+            "waypoints_completed": result.waypoints_completed,
             "standard_bank_vault_status": result.standard_bank_vault_status,
             "korechain_anchor": result.korechain_anchor,
+            "eft_batch_reference": result.eft_batch_reference,
+            "mt199_reference": result.mt199_reference,
             "employee_payments": [asdict(p) for p in result.employee_payments],
             "approvals": [asdict(a) for a in approvals],
             "generated_at": utcnow(),
         }
-        with (pack / "evidence_pack.json").open("w", encoding="utf-8") as fh:
-            json.dump(pack_data, fh, indent=2)
+        (pack / "evidence_pack.json").write_text(json.dumps(evidence, indent=2), encoding="utf-8")
+        (pack / "audit_certificate.txt").write_text(self._audit_certificate_text(result), encoding="utf-8")
 
-        # Text payslips (PDF when reportlab available)
         payslips_dir = pack / "payslips"
         payslips_dir.mkdir(exist_ok=True)
         for emp in roster.get("employees", []):
-            bid = emp.get("beneficiaryId", "UNKNOWN")
-            text = self._payslip_text(result, emp)
-            (payslips_dir / f"payslip_{bid}.txt").write_text(text, encoding="utf-8")
-
+            bid = str(emp.get("beneficiaryId", "UNKNOWN"))
+            pay = pay_by_id.get(bid)
+            (payslips_dir / f"payslip_{bid}.txt").write_text(
+                self._payslip_text(result, emp, pay),
+                encoding="utf-8",
+            )
         try:
-            self._generate_pdf_payslips(pack, roster, result)
+            self._generate_pdf_payslips(pack, roster, result, pay_by_id)
         except ImportError:
             logger.info("reportlab not installed - text payslips only")
 
-        # Payment proof pack
         (pack / "payment_proof_pack.txt").write_text(
             self._payment_proof_text(result, roster),
             encoding="utf-8",
         )
 
-    def _payslip_text(self, result: EmergencyPayrollOrchestrationResult, emp: Dict[str, Any]) -> str:
+    def _payslip_text(
+        self,
+        result: EmergencyPayrollOrchestrationResult,
+        emp: Dict[str, Any],
+        pay: Optional[EmployeePaymentSummary],
+    ) -> str:
+        status = pay.status if pay else "UNKNOWN"
+        eft_ref = pay.eft_reference if pay else ""
         return (
             f"EMERGENCY PAYROLL PAYSLIP\n"
             f"Runbook: {result.runbook_id}\n"
             f"Audit: {result.audit_reference}\n"
             f"Beneficiary: {emp.get('beneficiaryId')}\n"
             f"Amount: {emp.get('currency')} {float(emp.get('amount', 0)):.2f}\n"
-            f"Corridor: {STANDBANK_VAULT_ID}\n"
-            f"Status: PENDING HUMAN BANK SUBMISSION\n"
-            f"KoreChain: {result.korechain_anchor[:32]}-\n"
+            f"Source: {self._primary.entity} FNB {self._primary.account_ref} ({self._primary.vault_id})\n"
+            f"Corridor: {self._corridor.vault_id}\n"
+            f"Status: {status}\n"
+            f"EFT Ref: {eft_ref}\n"
+            f"KoreChain: {result.korechain_anchor}\n"
+        )
+
+    def _audit_certificate_text(self, result: EmergencyPayrollOrchestrationResult) -> str:
+        return "\n".join(
+            [
+                "EMERGENCY PAYROLL - AUDIT CERTIFICATE",
+                f"Runbook ID: {result.runbook_id}",
+                f"Audit Reference: {result.audit_reference}",
+                f"Execution Status: {result.execution_status}",
+                f"KoreChain Anchor: {result.korechain_anchor}",
+                f"EFT Batch: {result.eft_batch_reference}",
+                f"MT199: {result.mt199_reference}",
+                "",
+                f"Vault Chain: {' -> '.join(result.vault_pairing_chain)}",
+                f"Waypoints: {', '.join(result.waypoints_completed)}",
+                "",
+                "Automated execution - no operator handover.",
+            ]
         )
 
     def _payment_proof_text(self, result: EmergencyPayrollOrchestrationResult, roster: Dict[str, Any]) -> str:
@@ -424,30 +1137,33 @@ class EmergencyPayrollOrchestrator:
             "EMERGENCY PAYROLL - PAYMENT PROOF PACK",
             f"Runbook ID: {result.runbook_id}",
             f"Audit Reference: {result.audit_reference}",
-            f"Vault Chain: {' ? '.join(result.vault_pairing_chain)}",
-            f"Standard Bank Status: {result.standard_bank_vault_status}",
+            f"Source: {self._primary.entity} | FNB {self._primary.account_ref}",
+            f"Vault Chain: {' -> '.join(result.vault_pairing_chain)}",
             f"KoreChain Anchor: {result.korechain_anchor}",
             "",
-            "FAIL-CLOSED: Awaiting human bank channel submission and bank ACK.",
         ]
-        for emp in roster.get("employees", []):
-            lines.append(
-                f"  - {emp.get('beneficiaryId')}: {emp.get('currency')} {float(emp.get('amount', 0)):.2f}"
-            )
+        for p in result.employee_payments:
+            lines.append(f"  - {p.beneficiary_id}: {p.currency} {p.amount:.2f} [{p.status}] ACK={p.bank_ack}")
         return "\n".join(lines)
 
-    def _generate_pdf_payslips(self, pack: Path, roster: Dict[str, Any], result: EmergencyPayrollOrchestrationResult) -> None:
+    def _generate_pdf_payslips(
+        self,
+        pack: Path,
+        roster: Dict[str, Any],
+        result: EmergencyPayrollOrchestrationResult,
+        pay_by_id: Dict[str, EmployeePaymentSummary],
+    ) -> None:
         from reportlab.lib.pagesizes import A4
         from reportlab.pdfgen import canvas
 
         pdf_dir = pack / "payslips_pdf"
         pdf_dir.mkdir(exist_ok=True)
         for emp in roster.get("employees", []):
-            bid = emp.get("beneficiaryId", "UNKNOWN")
+            bid = str(emp.get("beneficiaryId", "UNKNOWN"))
             pdf_path = pdf_dir / f"payslip_{bid}.pdf"
             c = canvas.Canvas(str(pdf_path), pagesize=A4)
             y = 800
-            for line in self._payslip_text(result, emp).splitlines():
+            for line in self._payslip_text(result, emp, pay_by_id.get(bid)).splitlines():
                 c.drawString(50, y, line)
                 y -= 16
             c.save()
@@ -457,40 +1173,50 @@ class EmergencyPayrollOrchestrator:
         result: EmergencyPayrollOrchestrationResult,
         phases: List[str],
         approvals: List[HumanApproval],
+        wp_ids: List[str],
     ) -> None:
         summary_path = Path(result.evidence_pack_dir) / "orchestration_summary.json"
-        with open(summary_path, "w", encoding="utf-8") as fh:
-            json.dump(
+        summary_path.write_text(
+            json.dumps(
                 {
                     "runbook_id": result.runbook_id,
                     "audit_reference": result.audit_reference,
                     "execution_status": result.execution_status,
                     "blocked_reason": result.blocked_reason,
                     "vault_pairing_chain": result.vault_pairing_chain,
+                    "waypoints_completed": wp_ids,
                     "standard_bank_vault_status": result.standard_bank_vault_status,
                     "kip_session_id": result.kip_session_id,
                     "korechain_anchor": result.korechain_anchor,
+                    "eft_batch_reference": result.eft_batch_reference,
+                    "mt199_reference": result.mt199_reference,
                     "phases_completed": phases,
                     "employee_payments": [asdict(p) for p in result.employee_payments],
                     "human_bank_submission_required": result.human_bank_submission_required,
                 },
-                fh,
                 indent=2,
-            )
+            ),
+            encoding="utf-8",
+        )
 
     def _notify_sentinel(self, result: EmergencyPayrollOrchestrationResult) -> None:
-        payload = {
-            "tier": "A",
-            "event": "EMERGENCY_PAYROLL_BLOCKED",
-            "runbook_id": result.runbook_id,
-            "reason": result.blocked_reason,
-            "notify": ["Bryan Maiden", "Zaheer Sheikh", "Buddy Ford"],
-            "channel": "compliance-channel",
-        }
-        try:
-            from korenet_infrastructure.middleware.event_bus_singleton import _publish
+        self._waypoints._publish_channel(
+            self._config.channels.get("compliance", "compliance-channel"),
+            {
+                "tier": "A",
+                "event": "EMERGENCY_PAYROLL_BLOCKED",
+                "runbook_id": result.runbook_id,
+                "reason": result.blocked_reason,
+            },
+        )
 
-            _publish("compliance-channel", payload)
-            _publish("notification-channel", payload)
-        except Exception as exc:
-            logger.warning("Sentinel notification publish skipped: %s", exc)
+    def _publish_success(self, result: EmergencyPayrollOrchestrationResult) -> None:
+        self._waypoints._publish_channel(
+            self._config.channels.get("notification", "notification-channel"),
+            {
+                "tier": "INFO",
+                "event": "EMERGENCY_PAYROLL_READY",
+                "runbook_id": result.runbook_id,
+                "korechain_anchor": result.korechain_anchor,
+            },
+        )

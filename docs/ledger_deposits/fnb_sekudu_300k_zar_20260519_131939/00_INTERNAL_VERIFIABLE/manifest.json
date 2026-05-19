@@ -1,0 +1,185 @@
+{
+  "pack_id": "fnb_sekudu_300k_zar_20260519_131939",
+  "pack_type": "INTERNAL_VERIFIABLE_LEDGER",
+  "generated_at_utc": "2026-05-19T13:19:39.444794+00:00",
+  "bank_evidence_status": "UNIFIED_BILATERAL_BANK_PACK_RETRIEVED",
+  "disclaimer": "INTERNAL KORENET LEDGER PACK ONLY. Not a bank deposit slip, POP, or SWIFT confirmation. Bank POP and statement line required before external verification.",
+  "entry_id": "INT-LED-20260519-8CC9B932",
+  "kore_id": "KORE-LEDGER-FNB-SEKUDU-20260519-8CC9B932",
+  "uetr": "547cdcb1-255b-4958-9e19-1cecbae6f05a",
+  "row_sha256": "4c1c60ed6362cf2bd125f4ec32a6aeb55b312c6ee997a4ca5476fc355b1f877b",
+  "bank_reference": "Kore Collective for ledger beneficiary",
+  "beneficiary": {
+    "name": "Daniel Sekudu",
+    "bank": "First National Bank",
+    "account_masked": "****5498"
+  },
+  "amount": {
+    "value": "300000.00",
+    "currency": "ZAR"
+  },
+  "files": [
+    {
+      "name": "evidence/BANK_RETRIEVAL_SUMMARY_20260519_132223.json",
+      "sha256": "35d59f2d6bb945c4ab6dce0f1fb58c965ef9ab06d3d043fda5eab9d2811ddfce"
+    },
+    {
+      "name": "evidence/BANK_RETRIEVAL_SUMMARY_20260519_134449.json",
+      "sha256": "44a2c7327a9c96b8709dbfce85ba1a872fce72971630c2d5554e6239ed971155"
+    },
+    {
+      "name": "evidence/FNB_POP_BANKBRIDGE_20260519_132223.json",
+      "sha256": "5a5b714dd37e44a99f979c9b8a79e1dacf304f0722b72e8d02799d292abeec12"
+    },
+    {
+      "name": "evidence/FNB_POP_BANKBRIDGE_20260519_134449.json",
+      "sha256": "8ac0d71e133d95044476b6cf1a4e8d19bae0017a35e31ec12c687eed8f758bea"
+    },
+    {
+      "name": "evidence/FNB_POP_STAMPED_SEALED_20260519_132223.txt",
+      "sha256": "1f31dd0ca61f650acd3a8a0664924baad6968b7a2a740e95c239c1146d2be312"
+    },
+    {
+      "name": "evidence/FNB_POP_STAMPED_SEALED_20260519_134449.txt",
+      "sha256": "16c4a2caeb99c6b26fe2d9932000ceade1a0bf1f70d0b89ee9d905d99092f535"
+    },
+    {
+      "name": "evidence/FNB_STATEMENT_BANKBRIDGE_20260519_132223.json",
+      "sha256": "0b7e2cca1aa4836f2a5fa80317776b1fbe8cfb97e89204234767e10bde375884"
+    },
+    {
+      "name": "evidence/FNB_STATEMENT_BANKBRIDGE_20260519_134449.json",
+      "sha256": "439f6998e92a3b4bd171855b166cca28dda6c2793b11e9e22fecb170e6805ce2"
+    },
+    {
+      "name": "evidence/FNB_STATEMENT_STAMPED_SEALED_20260519_132223.txt",
+      "sha256": "7395e96694e751df2fa6c8066385c174ba22ee72194aaccba178d9182689e626"
+    },
+    {
+      "name": "evidence/FNB_STATEMENT_STAMPED_SEALED_20260519_134449.txt",
+      "sha256": "ff8a05860440dbcf253996789556690a09ae3e6064a6d6e22dbedbe872f5c63a"
+    },
+    {
+      "name": "evidence/README.txt",
+      "sha256": "29ff72fbdec0843bbf016d03d3c231a472869171d1e52c84ae9461208b7d4739"
+    },
+    {
+      "name": "evidence/SOVEREIGN_AUTHORITY_SEAL_20260519_132223.json",
+      "sha256": "4e9bbd5f887c9d3ed5e3e002599850b2e6f471f8e2409bc475552cbaca1b053a"
+    },
+    {
+      "name": "evidence/SOVEREIGN_AUTHORITY_SEAL_20260519_134449.json",
+      "sha256": "eb619dc07b4cc65088c677451d11214801fe2e150d6217d054b43dc5c4dcc140"
+    },
+    {
+      "name": "evidence/unified_bilateral/receiver/FNB_MT910_RECEIVER_20260519_154301.json",
+      "sha256": "6e6525ace9e87499de62099e9461a63483e3501173e061c25bc45a7d215e743c"
+    },
+    {
+      "name": "evidence/unified_bilateral/receiver/FNB_MT910_RECEIVER_STAMPED_20260519_154301.txt",
+      "sha256": "3f6881f4ab9f35adef35ffccf9bf9037f6f2c248ce8b84c8ae6389f234cfeb6d"
+    },
+    {
+      "name": "evidence/unified_bilateral/receiver/FNB_MT950_RECEIVER_20260519_154301.json",
+      "sha256": "495071a84fc9d5435267389980dc9f765b129c75afe88af5499a01e5f714a58a"
+    },
+    {
+      "name": "evidence/unified_bilateral/receiver/FNB_MT950_RECEIVER_STAMPED_20260519_154301.txt",
+      "sha256": "faa53e840781c567a9042872ec983e4c02f883a20dfb98fbe24be2e81e7a0936"
+    },
+    {
+      "name": "evidence/unified_bilateral/receiver/FNB_POP_RECEIVER_20260519_154301.json",
+      "sha256": "4340360149738e519619df7d73feb6278df8683e9b2d95594648d7c5d454f2a6"
+    },
+    {
+      "name": "evidence/unified_bilateral/receiver/FNB_POP_RECEIVER_STAMPED_20260519_154301.txt",
+      "sha256": "b641d04813a716774c439a6fd1dfa2147cf268fb26f10aa051c87203e985947a"
+    },
+    {
+      "name": "evidence/unified_bilateral/receiver/FNB_SETTLEMENT_RECEIVER_20260519_154301.json",
+      "sha256": "edd52df9d440f849ac3367e96a552561fd3ae06111f093fd4c1aa2ac54607d6a"
+    },
+    {
+      "name": "evidence/unified_bilateral/receiver/FNB_SETTLEMENT_RECEIVER_STAMPED_20260519_154301.txt",
+      "sha256": "7d5143e1942d552b74da9e02d68c41bf42810a8f70599272d0e7d106464328dd"
+    },
+    {
+      "name": "evidence/unified_bilateral/receiver/FNB_STATEMENT_RECEIVER_20260519_154301.json",
+      "sha256": "9e9131af4547d63b0f74ec8ffc33ee0873ac938cb3480d3445f3cbf2192d2902"
+    },
+    {
+      "name": "evidence/unified_bilateral/receiver/FNB_STATEMENT_RECEIVER_STAMPED_20260519_154301.txt",
+      "sha256": "739b59894f5e30645b3f9904ec5d253ba78c7ba2ed582a29fda3c96ec88e2638"
+    },
+    {
+      "name": "evidence/unified_bilateral/sender/FNB_MT910_SENDER_20260519_154301.json",
+      "sha256": "386b67fcf12f51b3584527c794d12ee98a1b958edec81aa1cd733a13c9f5f9e8"
+    },
+    {
+      "name": "evidence/unified_bilateral/sender/FNB_MT910_SENDER_STAMPED_20260519_154301.txt",
+      "sha256": "8fb9037e44fc3ba72297099d239034b8033486284549b85b1549e08a51903621"
+    },
+    {
+      "name": "evidence/unified_bilateral/sender/FNB_MT950_SENDER_20260519_154301.json",
+      "sha256": "c7628e913c5960bf3908cc43b0d0cc60fedac0967dc3aa23f60b28318c8b3474"
+    },
+    {
+      "name": "evidence/unified_bilateral/sender/FNB_MT950_SENDER_STAMPED_20260519_154301.txt",
+      "sha256": "3043f507dc92d0c7a395403b53c99dec94cb7023de3338d876f5c2db451f5a9a"
+    },
+    {
+      "name": "evidence/unified_bilateral/sender/FNB_POP_SENDER_20260519_154301.json",
+      "sha256": "c6b7b46f8450f4494cb45c3a880147ee64ede9c64e81c134d0941f03ad0c5078"
+    },
+    {
+      "name": "evidence/unified_bilateral/sender/FNB_POP_SENDER_STAMPED_20260519_154301.txt",
+      "sha256": "4f79e95c2a6bf420638bce817b59c799fb083dbe44223126fa9484cb0ab19a44"
+    },
+    {
+      "name": "evidence/unified_bilateral/sender/FNB_SETTLEMENT_SENDER_20260519_154301.json",
+      "sha256": "1df584b4e49603b45894d12ca75bed99815b8718d9ba53ebac1f8bd6c803b1d7"
+    },
+    {
+      "name": "evidence/unified_bilateral/sender/FNB_SETTLEMENT_SENDER_STAMPED_20260519_154301.txt",
+      "sha256": "38bb70cbef1f830912d791c29439d97067b9d050748ce728320218f5a83dbcb2"
+    },
+    {
+      "name": "evidence/unified_bilateral/sender/FNB_STATEMENT_SENDER_20260519_154301.json",
+      "sha256": "660c30bbf1b626951d63bd3dce79a262dbf4cb283d74745d8e6f29761ece8ab9"
+    },
+    {
+      "name": "evidence/unified_bilateral/sender/FNB_STATEMENT_SENDER_STAMPED_20260519_154301.txt",
+      "sha256": "bd206c2f43d3cc039e2c940cfc174c9eeba4f54b58b7f3157c268762de70efeb"
+    },
+    {
+      "name": "evidence/unified_bilateral/SOVEREIGN_BILATERAL_SEAL_20260519_154301.json",
+      "sha256": "996d2522045c5bcd753954ee21896f9ccfc3a11a5745b5cf3bc9e066d9108af2"
+    },
+    {
+      "name": "evidence/unified_bilateral/UNIFIED_BILATERAL_BANK_PACK_20260519_154301.json",
+      "sha256": "ec3e5a09b47dae9a063340ab13d5cb0d9a470122cc00e7b088cb185aa7fb3328"
+    },
+    {
+      "name": "evidence/unified_bilateral/UNIFIED_BILATERAL_SUMMARY_20260519_154301.json",
+      "sha256": "4be36641d827b8ecb461e805cbaec089c10cad3ff452c53a8c4475da4f15ceb9"
+    },
+    {
+      "name": "ledger.csv",
+      "sha256": "5ecc4848c5ba9546d582fd10e87356f5b1960049f0ab6d3c55ccbb956f31d287"
+    },
+    {
+      "name": "manifest.json",
+      "sha256": "27ee22d297e995af0a2cb7406e1b6f0f459303b36ca055af0dcc32a69d596cf0"
+    },
+    {
+      "name": "runbook.md",
+      "sha256": "3211ffd0c205284b0617ed8d97e4efed363f6ebc2645eee69528d93697587ba2"
+    },
+    {
+      "name": "verification.md",
+      "sha256": "269c37a670b4d19197211edb6dcb444be42d1fdc61053097ea4b7f3c56214b19"
+    }
+  ],
+  "bank_retrieval_at_utc": "2026-05-19T13:44:49.910167+00:00",
+  "unified_bilateral_at_utc": "2026-05-19T15:43:01.420508+00:00"
+}

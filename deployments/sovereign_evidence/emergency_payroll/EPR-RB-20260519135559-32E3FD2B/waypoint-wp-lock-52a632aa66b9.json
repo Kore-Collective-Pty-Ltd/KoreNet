@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "52a632aa66b91b9987cf0f7e5876a069857ed96ab584dcd232116eeb422a88a1",
+  "evidence": {
+    "agent": "PayLockX.Agent",
+    "api_response": {},
+    "api_step": "",
+    "channel": "vault-channel",
+    "payload": {
+      "lock_ids": [
+        "VLCK-C4F65C76C2FB"
+      ],
+      "total_locked_zar": 1.0,
+      "vault": "FNB_ZAR_NOMFC_PRIMARY"
+    },
+    "phase": "LOCK",
+    "success": true,
+    "timestamp": "2026-05-19T13:55:59.581968+00:00",
+    "waypoint_id": "WP-LOCK"
+  },
+  "lick_signature_hex": "e6f3796b2268003ee47037e9dbe614d5b94d8a11839bf56de126b490e3122f8e"
+}
