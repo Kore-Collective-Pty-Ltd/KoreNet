@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace KoreOps.PNR.Module.Controllers;
 
 /// <summary>
-/// Emergency Payroll Release (PNR) ù fail-closed workflow: CRM ? approval ? MT199 ACK ? EFT/pacs.008.
+/// Emergency Payroll Release (PNR) fail-closed workflow: CRM -> approval -> MT199 -> process acknowledgement -> EFT/pacs.008; bank ACK/NACK is captured after submission.
 /// </summary>
 [ApiController]
 [Route("api/v1/pnr/emergency-payroll")]
@@ -110,7 +110,7 @@ public class PnrEmergencyPayrollController : ControllerBase
         var release = _orchestrator.GetRelease(ticketId);
         if (release is null) return NotFound(new { error = "Ticket not found", ticketId });
         if (string.IsNullOrEmpty(release.Mt199Text))
-            return BadRequest(new { error = "MT199 not yet generated ù POST mt199/send first" });
+            return BadRequest(new { error = "MT199 not yet generated ÔøΩ POST mt199/send first" });
         return Ok(new { release.Mt199Reference, release.Mt199Text, release.Mt199SentAtUtc });
     }
 }

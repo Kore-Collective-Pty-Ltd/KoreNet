@@ -50,7 +50,7 @@ public sealed class EmergencyPayrollApproveRequest
 
 public sealed class EmergencyPayrollMt199AckRequest
 {
-    public required string AckReference { get; init; }
+    public string? AckReference { get; init; }
     public string? AcknowledgedBy { get; init; }
     public string? CorridorRuleNote { get; init; }
     public bool BypassAckWithCorridorRule { get; init; }
