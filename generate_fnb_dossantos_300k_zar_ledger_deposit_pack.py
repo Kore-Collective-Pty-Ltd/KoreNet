@@ -55,12 +55,25 @@ def now_utc():
     return datetime.now(timezone.utc)
 
 
+def new_uetr_v4() -> str:
+    """Canonical UUID v4 (lowercase, with hyphens) for SWIFT UETR."""
+    return str(uuid.uuid4())
+
+
+def assert_uetr_v4(uetr: str) -> None:
+    parsed = uuid.UUID(uetr)
+    if parsed.version != 4:
+        raise ValueError(f"UETR must be UUID v4, got version {parsed.version}: {uetr}")
+
+
 def make_ids(ts):
     tag = uuid.uuid4().hex[:8].upper()
     d = ts.strftime("%Y%m%d")
+    uetr = new_uetr_v4()
+    assert_uetr_v4(uetr)
     return {
         "kore_id": f"KORE-LEDGER-FNB-DOSSANTOS-{d}-{tag}",
-        "uetr": (uuid.uuid4().hex + uuid.uuid4().hex[:4])[:36],
+        "uetr": uetr,
         "trn": f"FNB-LEDGER-300K-{d}-{tag}",
         "cert": f"KORE-CERT-FNB-300K-{d}-{tag}",
         "merge_ref": f"MERGE-FNB-2733286779-{d}-{tag}",
@@ -281,9 +294,10 @@ def pdf_pack(pdf_path, png_path, ids, ts, title, merged):
     doc.build(story)
 
 
-def write_pack(root, folder, merged):
-    ts = now_utc()
-    ids = make_ids(ts)
+def write_pack(root, folder, merged, ids=None, ts=None):
+    ts = ts or now_utc()
+    ids = ids or make_ids(ts)
+    assert_uetr_v4(ids["uetr"])
     d = root / folder
     d.mkdir(parents=True, exist_ok=True)
     pre = "FNB_300K_ZAR"
@@ -327,10 +341,11 @@ def write_pack(root, folder, merged):
 
 def main():
     ts = now_utc()
+    ids = make_ids(ts)
     out = REPO / "docs" / "ledger_deposits" / f"fnb_dossantos_300k_zar_{ts.strftime('%Y%m%d_%H%M%S')}"
     out.mkdir(parents=True, exist_ok=True)
-    auto_dir, _ = write_pack(out, "01_AUTO_DEPOSITED_MERGED", True)
-    manual_dir, _ = write_pack(out, "02_ON_FILE_MANUAL_DEPOSIT", False)
+    auto_dir, _ = write_pack(out, "01_AUTO_DEPOSITED_MERGED", True, ids=ids, ts=ts)
+    manual_dir, _ = write_pack(out, "02_ON_FILE_MANUAL_DEPOSIT", False, ids=ids, ts=ts)
     idx = {
         "generatedAt": ts.isoformat(),
         "amountZAR": str(AMOUNT),
