@@ -37,7 +37,11 @@ from typing import Optional
 logger = logging.getLogger("korenet.lick_key_shim")
 
 _VAULT_NAME = os.environ.get("AZURE_VAULT_NAME", "koreconfigsa")
-_LICK_SECRET_NAME = "lick-signing-key"
+_LICK_SECRET_NAMES = (
+    "lick-signing-key",
+    "KORE-LICK-HMAC-KEY",
+    "LICK-HMAC-KEY",
+)
 _SB_ERROR_TOPIC = "korenet-vault-errors"
 
 # Cached key to avoid repeated KV calls within a process lifetime
@@ -55,7 +59,11 @@ def fetch_lick_hmac_key_from_azure() -> bytes:
         return _cached_key
 
     # Priority 1: operator-injected env var (must be set from KV-derived value by CI/CD)
-    env_key = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_SECRET")
+    env_key = (
+        os.environ.get("KORE_LICK_HMAC_KEY")
+        or os.environ.get("LICK_HMAC_SECRET")
+        or os.environ.get("LICK__HmacKey")
+    )
     if env_key:
         logger.info("[LICK_KEY_SHIM] Using LICK HMAC key from operator-injected env var")
         result = get_lick_key_bytes(env_key)
@@ -64,12 +72,13 @@ def fetch_lick_hmac_key_from_azure() -> bytes:
 
     # Priority 2: Azure Key Vault via DefaultAzureCredential
     try:
+        from azure.core.exceptions import ResourceNotFoundError
         from azure.identity import DefaultAzureCredential
         from azure.keyvault.secrets import SecretClient
     except ImportError as exc:
         _publish_vault_error(
             "azure SDK not installed",
-            "azure-identity and azure-keyvault-secrets are required"
+            "azure-identity and azure-keyvault-secrets are required",
         )
         raise RuntimeError(
             "[LICK_KEY_SHIM] CRITICAL: azure-identity / azure-keyvault-secrets not installed. "
@@ -80,30 +89,44 @@ def fetch_lick_hmac_key_from_azure() -> bytes:
     try:
         credential = DefaultAzureCredential()
         client = SecretClient(vault_url=vault_url, credential=credential)
-        secret_value = client.get_secret(_LICK_SECRET_NAME).value
-
-        if not secret_value:
-            _publish_vault_error(_LICK_SECRET_NAME, "Secret value is empty in Key Vault")
-            raise RuntimeError(
-                f"[LICK_KEY_SHIM] CRITICAL: Secret '{_LICK_SECRET_NAME}' in {vault_url} "
-                "is empty. Fail-closed."
+        errors: list[str] = []
+        for secret_name in _LICK_SECRET_NAMES:
+            try:
+                secret_value = client.get_secret(secret_name).value
+            except ResourceNotFoundError:
+                errors.append(f"{secret_name}: not found")
+                continue
+            except Exception as exc:
+                errors.append(f"{secret_name}: {exc}")
+                continue
+            if not secret_value:
+                errors.append(f"{secret_name}: empty")
+                continue
+            try:
+                key_bytes = base64.b64decode(secret_value)
+            except Exception:
+                key_bytes = secret_value.encode("utf-8")
+            logger.info(
+                "[LICK_KEY_SHIM] LICK HMAC key from KV secret '%s' (%s bytes)",
+                secret_name,
+                len(key_bytes),
             )
+            _cached_key = key_bytes
+            return key_bytes
 
-        try:
-            key_bytes = base64.b64decode(secret_value)
-        except Exception:
-            key_bytes = secret_value.encode("utf-8")
-
-        logger.info(f"[LICK_KEY_SHIM] LICK HMAC key retrieved from KV ({len(key_bytes)} bytes)")
-        _cached_key = key_bytes
-        return key_bytes
+        detail = "; ".join(errors) or "no secrets tried"
+        _publish_vault_error(",".join(_LICK_SECRET_NAMES), detail)
+        raise RuntimeError(
+            f"[LICK_KEY_SHIM] CRITICAL: No LICK HMAC key in {vault_url} "
+            f"(tried {_LICK_SECRET_NAMES}). Fail-closed. {detail}"
+        )
 
     except RuntimeError:
         raise
     except Exception as exc:
         _publish_vault_error(
-            _LICK_SECRET_NAME,
-            f"DefaultAzureCredential KV retrieval failed: {exc}"
+            ",".join(_LICK_SECRET_NAMES),
+            f"DefaultAzureCredential KV retrieval failed: {exc}",
         )
         raise RuntimeError(
             f"[LICK_KEY_SHIM] CRITICAL: Cannot retrieve LICK HMAC key from {vault_url}. "
