@@ -66,6 +66,49 @@ namespace KoreNet.API.Controllers
             "FORCED_FINALIZE"
         };
 
+        /// <summary>Ops 1-36 of the sovereign GFO-777 protocol (script-facing names).</summary>
+        private static readonly string[] Gfo777OperationCodes = new[]
+        {
+            "FORCED_CREDIT_BROADCAST",
+            "FORCED_ESCROW_INIT",
+            "FORCED_COMPLIANCE_CLEAR",
+            "FORCED_ORACLE_VALIDATE",
+            "FORCED_ROUTER_PATH",
+            "FORCED_VAULT_LOCK",
+            "FORCED_INTRABANK_DISPATCH",
+            "FORCED_SETTLEMENT_INIT",
+            "FORCED_LEDGER_POST",
+            "FORCED_CREDIT_POST",
+            "FORCED_CREDIT_NOTIFICATION",
+            "FORCED_APO_PROGRESSION",
+            "FORCED_ULL_BROADCAST",
+            "FORCED_INDEX_RESET",
+            "FORCED_NODE_RECALIBRATE",
+            "FORCED_FINALIZE",
+            "FORCED_ESCROW_CONTRACT_DEPLOY",
+            "FORCED_ESCROW_CONTRACT_ARM",
+            "FORCED_ATOMIC_PREPARE",
+            "FORCED_ATOMIC_COMMIT",
+            "FORCED_ESCROW_RELEASE_VERIFY",
+            "FORCED_ESCROW_SETTLE",
+            "FORCED_KORECHAIN_ANCHOR",
+            "FORCED_SENTINEL_GBCC_KORS_ARM",
+            "FORCED_PROOF_PACK_SEAL",
+            "FORCED_HUB_NODE_UETR_APPROVAL",
+            "FORCED_SWIFT_GPI_TRACKER",
+            "FORCED_MX_PACS008_GENERATE",
+            "FORCED_MX_PACS002_CONFIRM",
+            "FORCED_HUMMINGBIRD_TRACE",
+            "FORCED_SNIFFSNIFF_TRACE",
+            "FORCED_DEEP_LEDGER_TRACE",
+            "FORCED_DRIFT_SCORE_RECONCILE",
+            "FORCED_PAYLOCKX_DISSOLVE",
+            "FORCED_PAYLOCKX_REINSTATE",
+            "FORCED_MASTER_VAULT_SYNC"
+        };
+
+        private const int GfoMaxOperations = 36;
+
         public GfoProtocolController(
             ILogger<GfoProtocolController> logger,
             global::Common.Fabric.Audit.IAuditTrail auditTrail,
@@ -120,7 +163,7 @@ namespace KoreNet.API.Controllers
                     Timestamp = startTime
                 });
 
-                for (int i = 1; i <= 16; i++)
+                for (int i = 1; i <= GfoMaxOperations; i++)
                 {
                     if (ct.IsCancellationRequested)
                     {
@@ -160,12 +203,12 @@ namespace KoreNet.API.Controllers
                     Uetr = request.Uetr,
                     AccountNumber = request.AccountNumber,
                     VaultId = request.VaultId,
-                    CompletedOperations = 16,
+                    CompletedOperations = GfoMaxOperations,
                     Operations = operations,
                     StartedAt = startTime,
                     CompletedAt = DateTime.UtcNow,
                     Duration = DateTime.UtcNow - startTime,
-                    FinalCommitHash = operations[15].FinalCommitHash,
+                    FinalCommitHash = operations[GfoMaxOperations - 1].FinalCommitHash,
                     VisibilityStatus = "FULLY_VISIBLE",
                     NodeDeskStatus = "FINAL",
                     PasaRailStatus = "CROSSED",
@@ -208,9 +251,9 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                if (operationNumber < 1 || operationNumber > 16)
+                if (operationNumber < 1 || operationNumber > GfoMaxOperations)
                 {
-                    return BadRequest(new { error = $"Operation number must be between 1 and 25, got {operationNumber}" });
+                    return BadRequest(new { error = $"Operation number must be between 1 and {GfoMaxOperations}, got {operationNumber}" });
                 }
 
                 var sessionId = request.SessionId ?? $"GFO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
@@ -368,7 +411,7 @@ namespace KoreNet.API.Controllers
                 var sessionId = $"GFO-REPAIR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
                 var operations = new List<GfoOperationResult>();
 
-                for (int i = 1; i <= 16; i++)
+                for (int i = 1; i <= GfoMaxOperations; i++)
                 {
                     if (ct.IsCancellationRequested) break;
 
@@ -447,8 +490,8 @@ namespace KoreNet.API.Controllers
             {
                 SessionId = sessionId,
                 Status = "COMPLETED",
-                CompletedOperations = 16,
-                TotalOperations = 16,
+                CompletedOperations = GfoMaxOperations,
+                TotalOperations = GfoMaxOperations,
                 StartedAt = DateTime.UtcNow.AddMinutes(-5),
                 CompletedAt = DateTime.UtcNow,
                 VisibilityStatus = "FULLY_VISIBLE",
@@ -458,11 +501,15 @@ namespace KoreNet.API.Controllers
 
         private GfoOperationResult ExecuteGfoOperation(int operationNumber, GfoProtocolRequest request, string sessionId)
         {
-            var operationName = GfoOperationNames[operationNumber - 1];
+            var operationName = operationNumber <= Gfo777OperationCodes.Length
+                ? Gfo777OperationCodes[operationNumber - 1]
+                : (operationNumber <= GfoOperationNames.Length
+                    ? GfoOperationNames[operationNumber - 1]
+                    : $"GFO_OP_{operationNumber}");
 
             _logger.LogInformation(
-                "GFO: Executing operation {Number}/16: {Name} for KoreId {KoreId}",
-                operationNumber, operationName, request.KoreId);
+                "GFO: Executing operation {Number}/{Max}: {Name} for KoreId {KoreId}",
+                operationNumber, GfoMaxOperations, operationName, request.KoreId);
 
             var payload = JsonSerializer.Serialize(new
             {
@@ -489,10 +536,10 @@ namespace KoreNet.API.Controllers
                 LickVersion = "V6",
                 ExecutedAt = DateTime.UtcNow,
                 IsTailOperation = operationNumber >= 14,
-                IsLockInCommit = operationNumber == 16
+                IsLockInCommit = operationNumber == 16 || operationNumber == GfoMaxOperations
             };
 
-            if (operationNumber == 16)
+            if (operationNumber == 16 || operationNumber == GfoMaxOperations)
             {
                 result.FinalCommitHash = ComputeHash($"{sessionId}:{signature}:{DateTime.UtcNow:O}");
             }
