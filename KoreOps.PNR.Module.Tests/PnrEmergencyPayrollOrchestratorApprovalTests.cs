@@ -85,6 +85,28 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
     }
 
     [Fact]
+    public async Task ExecutePaymentsAsync_allows_process_ack_without_bank_ack()
+    {
+        var (orchestrator, _, _) = CreateOrchestrator();
+        var release = await FullyApproveAndSendMt199Async(orchestrator);
+
+        var processAck = await orchestrator.RecordMt199AckAsync(release.TicketId, new EmergencyPayrollMt199AckRequest
+        {
+            AcknowledgedBy = "Guy Vandal Ops"
+        }, CancellationToken.None);
+
+        Assert.False(processAck.Halted);
+        Assert.Null(processAck.Release!.Mt199AckReference);
+        Assert.Null(processAck.Release.Mt199AckAtUtc);
+
+        var executed = await orchestrator.ExecutePaymentsAsync(release.TicketId, CancellationToken.None);
+
+        Assert.False(executed.Halted);
+        Assert.Equal(EmergencyPayrollPhase.Executed, executed.Phase);
+        Assert.All(executed.Release!.Payments, payment => Assert.Equal(EmergencyPayrollPaymentStatus.Sent, payment.Status));
+    }
+
+    [Fact]
     public async Task ExecutePaymentsAsync_fails_closed_without_process_ack()
     {
         var (orchestrator, store, _) = CreateOrchestrator();
