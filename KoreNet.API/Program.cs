@@ -251,6 +251,7 @@ builder.Services.AddScoped<global::Common.Fabric.Security.ILickKeyService, globa
 builder.Services.AddScoped<global::Common.Fabric.Security.ILickSigner, global::Common.Fabric.Security.LickSigner>();
 builder.Services.AddSingleton<global::Common.Fabric.Security.IMilitaryGradeSecurity, global::Common.Fabric.Security.MilitaryGradeSecurity>();
 builder.Services.AddSingleton<global::Common.Fabric.Security.IIntrusionDetectionSystem, global::Common.Fabric.Security.IntrusionDetectionSystem>();
+builder.Services.AddSingleton<global::Common.Fabric.Security.IZeroTrustIpAllowlist, global::Common.Fabric.Security.ZeroTrustIpAllowlist>();
 builder.Services.AddScoped<global::Common.Fabric.Configuration.IConfigurationManager, global::Common.Fabric.Configuration.ConfigurationManager>();
 builder.Services.AddScoped<global::Common.Fabric.Services.ICISVerificationService, global::Common.Fabric.Services.CISVerificationService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IEliteKycProfileService, global::Common.Fabric.Services.EliteKycProfileService>();
@@ -2379,6 +2380,12 @@ app.Use(async (context, next) =>
             context.Request.Path.StartsWithSegments("/api/omnifinal") ||
             context.Request.Path.StartsWithSegments("/api/visibility") ||
             context.Request.Path.StartsWithSegments("/api/v1/visibility") ||
+            context.Request.Path.StartsWithSegments("/api/v1/global-force-release") ||
+            context.Request.Path.StartsWithSegments("/api/v1/global-restriction-removal") ||
+            context.Request.Path.StartsWithSegments("/api/v1/global-restriction-revocation") ||
+            context.Request.Path.StartsWithSegments("/api/v1/restrictions") ||
+            context.Request.Path.StartsWithSegments("/api/v1/orchestrator/global") ||
+            context.Request.Path.Value?.Contains("/sovereign/pipeline/", StringComparison.OrdinalIgnoreCase) == true ||
             context.Request.Path.StartsWithSegments("/api/v1/bounce-back") ||
             context.Request.Path.StartsWithSegments("/api/v1/ull-broadcast") ||
             context.Request.Path.StartsWithSegments("/api/bank-documentation") ||

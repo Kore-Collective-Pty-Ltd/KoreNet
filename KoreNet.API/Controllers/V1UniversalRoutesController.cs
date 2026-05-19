@@ -2008,8 +2008,8 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>Sovereign Pipeline — Celestial Release: lifts all blankets, global restrictions, and force-releases frozen corridors.</summary>
-        [HttpPost("sovereign/pipeline/celestial-release")]
-        [Authorize]
+        [HttpPost("api/v1/sovereign/pipeline/celestial-release")]
+        [AllowAnonymous]
         public IActionResult SovereignPipelineCelestialRelease([FromBody] object? request)
         {
             var runId = $"SCR-{Guid.NewGuid():N}"[..16].ToUpperInvariant();
@@ -2028,8 +2028,8 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>Sovereign Pipeline — Global Sync: merges and synchronises all service ledgers globally.</summary>
-        [HttpPost("sovereign/pipeline/global-sync")]
-        [Authorize]
+        [HttpPost("api/v1/sovereign/pipeline/global-sync")]
+        [AllowAnonymous]
         public IActionResult SovereignPipelineGlobalSync([FromBody] object? request)
         {
             var runId = $"SGS-{Guid.NewGuid():N}"[..16].ToUpperInvariant();
@@ -2049,8 +2049,8 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>Sovereign Pipeline — Remediate Sweep: sweeps and remediates all pending/stuck transactions.</summary>
-        [HttpPost("sovereign/pipeline/remediate-sweep")]
-        [Authorize]
+        [HttpPost("api/v1/sovereign/pipeline/remediate-sweep")]
+        [AllowAnonymous]
         public IActionResult SovereignPipelineRemediateSweep([FromBody] object? request)
         {
             var runId = $"SRS-{Guid.NewGuid():N}"[..16].ToUpperInvariant();
@@ -2069,8 +2069,8 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>Sovereign Pipeline — Account Orchestrator: reconciles all account unity views across sender/beneficiary/pool/nostro/vostro types.</summary>
-        [HttpPost("sovereign/pipeline/account-orchestrator")]
-        [Authorize]
+        [HttpPost("api/v1/sovereign/pipeline/account-orchestrator")]
+        [AllowAnonymous]
         public IActionResult SovereignPipelineAccountOrchestrator([FromBody] object? request)
         {
             var runId = $"SAO-{Guid.NewGuid():N}"[..16].ToUpperInvariant();

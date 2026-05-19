@@ -1,0 +1,63 @@
+# Emergency Payroll — Hub-and-Corridor Sovereign Vault Pairing
+# Pairing rule: PRIMARY ? CORRIDOR ? EMPLOYEE (no vault-to-vault loops)
+version: "1.0.0"
+pairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+mode: FAIL_CLOSED
+tag: EMERGENCY
+
+vaults:
+  - vault_id: FNB_ZAR_PRIMARY
+    currency: ZAR
+    role: payroll_origin
+    state: ACTIVE
+    ssi_ref: KORE-FNB-PAYROLL-ZAR-001
+    bank_name: First National Bank
+    bic: FIRNZAJJ
+
+  - vault_id: STANDBANK_ZAR_CORRIDOR
+    currency: ZAR
+    role: payroll_execution_corridor
+    state: PENDING_BANK_PROVISION
+    ssi_ref: KORE-STD-SETTLEMENT-ZAR-001
+    swift_bic: SBZAZAJJ
+    bank_name: Standard Bank
+    rails:
+      - RTGS
+      - EFT
+    kip_onboarding_required: true
+
+pairingChain:
+  - step: 1
+    from: FNB_ZAR_PRIMARY
+    to: STANDBANK_ZAR_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+  - step: 2
+    from: STANDBANK_ZAR_CORRIDOR
+    to: EMPLOYEE_ACCOUNT
+    direction: CORRIDOR_TO_BENEFICIARY
+    settlement_mode: T+0
+    require_bank_ack: true
+
+channels:
+  payroll: payroll-channel
+  vault: vault-channel
+  settlement: settlement-channel
+  compliance: compliance-channel
+  notification: notification-channel
+
+failClosed:
+  - insufficient_payroll_funds
+  - employee_account_mismatch
+  - missing_quorum_approval
+  - standard_bank_not_reconciled
+  - missing_bank_ack
+  - kip_handshake_failed
+  - ledger_drift_detected
+  - missing_account_attestation
+
+authorisers:
+  ceo: Bryan Maiden
+  cfo_primary: Zaheer Sheikh
+  cfo_alternate: Buddy Ford
+  process_ack: Guy Vandal Ops

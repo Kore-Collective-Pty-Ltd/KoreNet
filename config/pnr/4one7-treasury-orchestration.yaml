@@ -1,0 +1,76 @@
+# 4ONE7 Multi-Currency Treasury Orchestration (PNR binding)
+version: "1.0.0"
+ticketType: 4ONE7-MULTI-CURRENCY-VAULT-ORCHESTRATION
+priority: CRITICAL
+deploymentMode: PRE_PRODUCTION_ORCHESTRATION
+
+transaction:
+  koreId: KORE-TXN-190526/45362728-8B8A
+  amount: 70000000
+  currency: EUR
+  beneficiaryBank: Lloyds Banking Group
+  corridorVaultId: LLOYDS_EUR_CORRIDOR
+
+sourceAccount:
+  label: FNB NOMFC Pool
+  vaultId: FNB_ZAR_NOMFC_PRIMARY
+  ssiRef: KORE-FNB-TREASURY-ZAR-001
+  swiftBic: FIRNZAJJ
+
+fundingGate:
+  status: BLOCKED
+  reason: missing_eur_funding_evidence
+  preferredOption: A
+  options:
+    A:
+      description: Provision / confirm FNB EUR subaccount
+      vaultId: FNB_EUR_PRIMARY
+      ssiRef: KORE-FNB-NOSTRO-EUR-001
+    B:
+      description: Execute FX trade ZAR/EUR via FNB FX desk
+      vaultId: FNB_EUR_FX_LOCK
+      fxPair: ZAR/EUR
+      lockState: HARD_LOCKED
+
+rails:
+  domestic:
+    country: ZA
+    currency: ZAR
+    rail: SAMOS_RTGS
+  international:
+    rail: SWIFT_MX_pacs.008
+    targetCurrency: EUR
+
+vaultPairing:
+  clusterConfig: config/vaults/4one7-multi-currency-sovereign-vault-cluster.yaml
+  pairingChain:
+    - FNB_ZAR_NOMFC_PRIMARY
+    - FX_LOCK_ZAR_EUR
+    - FNB_EUR_PRIMARY
+    - LLOYDS_EUR_CORRIDOR
+    - BENEFICIARY
+
+authorisers:
+  - Bryan Maiden CEO
+  - Zaheer Sheikh CFO
+  - Buddy Ford CFO
+processAckAuthority: Guy Vandal Ops
+
+ingress:
+  mailboxes:
+    - treasuryops@korenet.cloud
+    - acbliquidityops@korenet.cloud
+
+failClosed:
+  - eur_vault_not_proven
+  - fx_deal_not_confirmed
+  - missing_quorum_signatures
+  - missing_eur_funding_evidence
+  - lloyds_corridor_not_provisioned
+  - kip_handshake_failed
+  - ledger_drift_detected
+  - missing_bank_ack
+  - human_bank_channel_required
+
+runbookConfirmation:
+  phrase: "CONFIRM RUNBOOK EXECUTION: RB-4ONE7-MULTI-VAULT-001"
