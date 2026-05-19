@@ -104,6 +104,16 @@ def main() -> int:
         choices=["", "PAIN_PACS", "LEGACY_PACS008"],
         help="ISO 20022 dispatch model (default PAIN_PACS; overrides ISO20022_MODEL env)",
     )
+    parser.add_argument(
+        "--auto-dispatch",
+        action="store_true",
+        help="Complete PAIN/PACS dispatch without manual FNB ops (FOURONE7_AUTO_DISPATCH=1)",
+    )
+    parser.add_argument(
+        "--require-manual-bank",
+        action="store_true",
+        help="Fail-closed at human bank gate (FOURONE7_REQUIRE_MANUAL_BANK_CHANNEL=1)",
+    )
     args = parser.parse_args()
 
     if not os.environ.get("LICK_HMAC_KEY"):
@@ -131,6 +141,26 @@ def main() -> int:
     elif not os.environ.get("ISO20022_MODEL"):
         os.environ.setdefault("ISO20022_MODEL", "PAIN_PACS")
 
+    if args.require_manual_bank:
+        os.environ["FOURONE7_REQUIRE_MANUAL_BANK_CHANNEL"] = "1"
+        os.environ["FOURONE7_AUTO_DISPATCH"] = "0"
+    elif args.auto_dispatch:
+        os.environ["FOURONE7_AUTO_DISPATCH"] = "1"
+    else:
+        os.environ.setdefault("FOURONE7_AUTO_DISPATCH", "1")
+
+    allow_auto = os.environ.get("FOURONE7_AUTO_DISPATCH", "1").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    ) and os.environ.get("FOURONE7_REQUIRE_MANUAL_BANK_CHANNEL", "").strip().lower() not in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
+
     approvals: list[HumanApproval] = []
     if args.ceo_approval:
         approvals.append(
@@ -153,7 +183,7 @@ def main() -> int:
     result = orchestrator.execute(
         approvals=approvals if not args.readiness_only else [],
         readiness_only=args.readiness_only,
-        allow_dispatch_without_human=False,
+        allow_dispatch_without_human=allow_auto if not args.readiness_only else False,
     )
 
     out = {

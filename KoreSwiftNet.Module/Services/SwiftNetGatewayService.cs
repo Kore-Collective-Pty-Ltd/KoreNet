@@ -105,9 +105,25 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
             _logger.LogInformation("Processing pain.001 message");
 
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
-            
-            var uetr = Guid.NewGuid().ToString();
+            var uetr = ExtractUetrFromXml(pain001Xml) ?? Guid.NewGuid().ToString();
+
             await _messageBus.PublishAsync("swift.pain001.received", new { KoreId = koreId, Uetr = uetr, Payload = pain001Xml });
+
+            if (IsLiveOutboundEnabled())
+            {
+                var outbound = await TransmitOutboundIso20022Async(pain001Xml, "pain.001.001.09", uetr, koreId);
+                if (!outbound.Success)
+                {
+                    return new SwiftNetResponse
+                    {
+                        Success = false,
+                        KoreId = koreId,
+                        Uetr = uetr,
+                        ErrorMessage = outbound.ErrorMessage
+                    };
+                }
+            }
+
             return new SwiftNetResponse { Success = true, KoreId = koreId, Uetr = uetr };
         }
         catch (Exception ex)
@@ -124,15 +140,97 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
             _logger.LogInformation("Processing pacs.008 message");
 
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
-            
-            var uetr = Guid.NewGuid().ToString();
+            var uetr = ExtractUetrFromXml(pacs008Xml) ?? Guid.NewGuid().ToString();
+
             await _messageBus.PublishAsync("swift.pacs008.received", new { KoreId = koreId, Uetr = uetr, Payload = pacs008Xml });
+
+            if (IsLiveOutboundEnabled())
+            {
+                var outbound = await TransmitOutboundIso20022Async(pacs008Xml, "pacs.008.001.08", uetr, koreId);
+                if (!outbound.Success)
+                {
+                    return new SwiftNetResponse
+                    {
+                        Success = false,
+                        KoreId = koreId,
+                        Uetr = uetr,
+                        ErrorMessage = outbound.ErrorMessage
+                    };
+                }
+            }
+
             return new SwiftNetResponse { Success = true, KoreId = koreId, Uetr = uetr };
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing pacs.008 message");
             throw;
+        }
+    }
+
+    private bool IsLiveOutboundEnabled()
+    {
+        var env = Environment.GetEnvironmentVariable("SWIFT_LIVE_OUTBOUND");
+        if (!string.IsNullOrWhiteSpace(env))
+        {
+            return env is "1" or "true" or "TRUE" or "yes" or "on";
+        }
+
+        return _configuration.GetValue<bool>("SwiftNet:LiveOutbound");
+    }
+
+    private static string? ExtractUetrFromXml(string xml)
+    {
+        if (string.IsNullOrWhiteSpace(xml))
+        {
+            return null;
+        }
+
+        var match = System.Text.RegularExpressions.Regex.Match(
+            xml,
+            @"<(?:[\w]+:)?UETR[^>]*>([0-9A-Fa-f\-]{36})</(?:[\w]+:)?UETR>",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        return match.Success ? match.Groups[1].Value.ToUpperInvariant() : null;
+    }
+
+    private async Task<(bool Success, string? ErrorMessage)> TransmitOutboundIso20022Async(
+        string xmlPayload,
+        string messageType,
+        string uetr,
+        string koreId)
+    {
+        var endpoint = Environment.GetEnvironmentVariable("SWIFT_NETWORK_ENDPOINT")
+            ?? _configuration["SwiftNet:Endpoint"];
+
+        if (string.IsNullOrWhiteSpace(endpoint))
+        {
+            _logger.LogWarning("SWIFT live outbound enabled but SwiftNet:Endpoint / SWIFT_NETWORK_ENDPOINT not configured");
+            return (false, "SWIFT outbound endpoint not configured");
+        }
+
+        try
+        {
+            var client = _httpClientFactory.CreateClient("SwiftNet");
+            var content = new StringContent(xmlPayload, Encoding.UTF8, "application/xml");
+            content.Headers.Add("X-Message-Type", messageType);
+            content.Headers.Add("X-UETR", uetr);
+            content.Headers.Add("X-Kore-Id", koreId);
+
+            _logger.LogInformation("Transmitting {MessageType} to SWIFT outbound {Endpoint} UETR={Uetr}", messageType, endpoint, uetr);
+            var response = await client.PostAsync(endpoint, content);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("SWIFT outbound failed {Status}: {Body}", response.StatusCode, body);
+                return (false, $"SWIFT outbound HTTP {(int)response.StatusCode}");
+            }
+
+            return (true, null);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "SWIFT outbound transmission error for UETR {Uetr}", uetr);
+            return (false, ex.Message);
         }
     }
 

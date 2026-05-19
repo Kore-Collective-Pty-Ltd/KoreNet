@@ -34,13 +34,16 @@ namespace Common.Fabric.Services
 
         private readonly ILogger<UniversalVisibilityService> _logger;
         private readonly IAuditTrail _auditTrail;
+        private readonly IVisibilityMetricsDataService? _metricsData;
 
         public UniversalVisibilityService(
             ILogger<UniversalVisibilityService> logger,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            IVisibilityMetricsDataService? metricsData = null)
         {
             _logger = logger;
             _auditTrail = auditTrail;
+            _metricsData = metricsData;
         }
 
         public async Task<VisibilityDashboardData> GetSystemDashboardAsync(CancellationToken ct = default)
@@ -82,13 +85,12 @@ namespace Common.Fabric.Services
 
                 await _auditTrail.LogAsync("UniversalEscrowVisibilityAccessed", new { escrowId });
 
-                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-                var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_API_ENDPOINT")
-                    ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot retrieve escrow visibility without a real data source.");
-                var response = await httpClient.GetAsync($"{endpoint}/escrow/{escrowId}", ct);
-                response.EnsureSuccessStatusCode();
-                var result = await response.Content.ReadFromJsonAsync<EscrowVisibilityData>(cancellationToken: ct);
-                return result ?? throw new InvalidOperationException("GetEscrowVisibilityAsync returned null response");
+                if (_metricsData != null)
+                {
+                    return await _metricsData.GetEscrowVisibilityAsync(escrowId, ct);
+                }
+
+                return await GetFromVisibilityEndpointAsync<EscrowVisibilityData>($"escrow/{escrowId}", ct);
             }
             catch (Exception ex)
             {
@@ -107,13 +109,12 @@ namespace Common.Fabric.Services
 
                 await _auditTrail.LogAsync("UniversalSettlementTracked", new { settlementId });
 
-                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-                var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_API_ENDPOINT")
-                    ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot retrieve settlement tracking without a real data source.");
-                var response = await httpClient.GetAsync($"{endpoint}/settlement/{settlementId}/track", ct);
-                response.EnsureSuccessStatusCode();
-                var result = await response.Content.ReadFromJsonAsync<SettlementTrackingData>(cancellationToken: ct);
-                return result ?? throw new InvalidOperationException("TrackSettlementAsync returned null response");
+                if (_metricsData != null)
+                {
+                    return await _metricsData.TrackSettlementAsync(settlementId, ct);
+                }
+
+                return await GetFromVisibilityEndpointAsync<SettlementTrackingData>($"settlement/{settlementId}/track", ct);
             }
             catch (Exception ex)
             {
@@ -130,16 +131,15 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Fetching active alerts with severity filter: {Severity}", severity?.ToString() ?? "ALL");
 
-                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-                var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_API_ENDPOINT")
-                    ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot retrieve active alerts without a real data source.");
-                var url = severity.HasValue
-                    ? $"{endpoint}/alerts?severity={severity.Value}"
-                    : $"{endpoint}/alerts";
-                var response = await httpClient.GetAsync(url, ct);
-                response.EnsureSuccessStatusCode();
-                var result = await response.Content.ReadFromJsonAsync<List<AlertData>>(cancellationToken: ct);
-                return result ?? throw new InvalidOperationException("GetActiveAlertsAsync returned null response");
+                if (_metricsData != null)
+                {
+                    return await _metricsData.GetActiveAlertsAsync(severity, ct);
+                }
+
+                var path = severity.HasValue
+                    ? $"alerts?severity={severity.Value}"
+                    : "alerts";
+                return await GetFromVisibilityEndpointAsync<List<AlertData>>(path, ct);
             }
             catch (Exception ex)
             {
@@ -153,6 +153,11 @@ namespace Common.Fabric.Services
             try
             {
                 _logger.LogInformation("Fetching compliance visibility data");
+
+                if (_metricsData != null)
+                {
+                    return await _metricsData.GetComplianceVisibilitySummaryAsync(ct);
+                }
 
                 var complianceEndpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT")
                     ?? throw new InvalidOperationException("COMPLIANCE_API_ENDPOINT is not configured. Cannot return compliance visibility without a real data source.");
@@ -181,13 +186,12 @@ namespace Common.Fabric.Services
 
                 await _auditTrail.LogAsync("UniversalTransactionFlowTraced", new { transactionId });
 
-                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-                var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_API_ENDPOINT")
-                    ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot retrieve transaction flow without a real data source.");
-                var response = await httpClient.GetAsync($"{endpoint}/transaction/{transactionId}/flow", ct);
-                response.EnsureSuccessStatusCode();
-                var result = await response.Content.ReadFromJsonAsync<TransactionFlowData>(cancellationToken: ct);
-                return result ?? throw new InvalidOperationException("TraceTransactionFlowAsync returned null response");
+                if (_metricsData != null)
+                {
+                    return await _metricsData.TraceTransactionFlowAsync(transactionId, ct);
+                }
+
+                return await GetFromVisibilityEndpointAsync<TransactionFlowData>($"transaction/{transactionId}/flow", ct);
             }
             catch (Exception ex)
             {
@@ -202,13 +206,12 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Fetching system health data");
 
-                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-                var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_API_ENDPOINT")
-                    ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot retrieve system health without a real data source.");
-                var response = await httpClient.GetAsync($"{endpoint}/health", ct);
-                response.EnsureSuccessStatusCode();
-                var result = await response.Content.ReadFromJsonAsync<SystemHealthData>(cancellationToken: ct);
-                return result ?? throw new InvalidOperationException("GetSystemHealthAsync returned null response");
+                if (_metricsData != null)
+                {
+                    return await _metricsData.GetSystemHealthAsync(ct);
+                }
+
+                return await GetFromVisibilityEndpointAsync<SystemHealthData>("health", ct);
             }
             catch (Exception ex)
             {
@@ -228,37 +231,31 @@ namespace Common.Fabric.Services
             });
         }
 
-        private async Task<EscrowMetrics> GetEscrowMetricsAsync(CancellationToken ct)
-        {
-            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_API_ENDPOINT")
-                ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot retrieve escrow metrics without a real data source.");
-            var response = await httpClient.GetAsync($"{endpoint}/metrics/escrow", ct);
-            response.EnsureSuccessStatusCode();
-            var result = await response.Content.ReadFromJsonAsync<EscrowMetrics>(cancellationToken: ct);
-            return result ?? throw new InvalidOperationException("GetEscrowMetricsAsync returned null response");
-        }
+        private Task<EscrowMetrics> GetEscrowMetricsAsync(CancellationToken ct) =>
+            _metricsData != null
+                ? _metricsData.GetEscrowMetricsAsync(ct)
+                : GetFromVisibilityEndpointAsync<EscrowMetrics>("metrics/escrow", ct);
 
-        private async Task<SettlementMetrics> GetSettlementMetricsAsync(CancellationToken ct)
-        {
-            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_API_ENDPOINT")
-                ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot retrieve settlement metrics without a real data source.");
-            var response = await httpClient.GetAsync($"{endpoint}/metrics/settlement", ct);
-            response.EnsureSuccessStatusCode();
-            var result = await response.Content.ReadFromJsonAsync<SettlementMetrics>(cancellationToken: ct);
-            return result ?? throw new InvalidOperationException("GetSettlementMetricsAsync returned null response");
-        }
+        private Task<SettlementMetrics> GetSettlementMetricsAsync(CancellationToken ct) =>
+            _metricsData != null
+                ? _metricsData.GetSettlementMetricsAsync(ct)
+                : GetFromVisibilityEndpointAsync<SettlementMetrics>("metrics/settlement", ct);
 
-        private async Task<PaymentMetrics> GetPaymentMetricsAsync(CancellationToken ct)
+        private Task<PaymentMetrics> GetPaymentMetricsAsync(CancellationToken ct) =>
+            _metricsData != null
+                ? _metricsData.GetPaymentMetricsAsync(ct)
+                : GetFromVisibilityEndpointAsync<PaymentMetrics>("metrics/payment", ct);
+
+        private async Task<T> GetFromVisibilityEndpointAsync<T>(string relativePath, CancellationToken ct)
         {
-            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
             var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_API_ENDPOINT")
-                ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot retrieve payment metrics without a real data source.");
-            var response = await httpClient.GetAsync($"{endpoint}/metrics/payment", ct);
+                ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot retrieve visibility without a real data source.");
+
+            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var response = await httpClient.GetAsync($"{endpoint.TrimEnd('/')}/{relativePath}", ct);
             response.EnsureSuccessStatusCode();
-            var result = await response.Content.ReadFromJsonAsync<PaymentMetrics>(cancellationToken: ct);
-            return result ?? throw new InvalidOperationException("GetPaymentMetricsAsync returned null response");
+            var result = await response.Content.ReadFromJsonAsync<T>(cancellationToken: ct);
+            return result ?? throw new InvalidOperationException($"Visibility endpoint returned null for {relativePath}");
         }
 
         public async Task<PasaRailValidationResult> ValidatePasaRailNodeDeskAsync(
@@ -317,27 +314,15 @@ namespace Common.Fabric.Services
             }
         }
 
-        private async Task<string> CheckPasaRailStatusAsync(string transactionId, CancellationToken ct)
-        {
-            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_API_ENDPOINT")
-                ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot check PASA rail status without a real data source.");
-            var response = await httpClient.GetAsync($"{endpoint}/pasa/{transactionId}/status", ct);
-            response.EnsureSuccessStatusCode();
-            var result = await response.Content.ReadFromJsonAsync<string>(cancellationToken: ct);
-            return result ?? throw new InvalidOperationException("CheckPasaRailStatusAsync returned null response");
-        }
+        private Task<string> CheckPasaRailStatusAsync(string transactionId, CancellationToken ct) =>
+            _metricsData != null
+                ? _metricsData.GetPasaRailStatusAsync(transactionId, ct)
+                : GetFromVisibilityEndpointAsync<string>($"pasa/{transactionId}/status", ct);
 
-        private async Task<bool> ValidateNodeDeskAsync(string transactionId, CancellationToken ct)
-        {
-            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_API_ENDPOINT")
-                ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot validate node desk without a real data source.");
-            var response = await httpClient.GetAsync($"{endpoint}/nodedesk/{transactionId}/validate", ct);
-            response.EnsureSuccessStatusCode();
-            var result = await response.Content.ReadFromJsonAsync<bool>(cancellationToken: ct);
-            return result;
-        }
+        private Task<bool> ValidateNodeDeskAsync(string transactionId, CancellationToken ct) =>
+            _metricsData != null
+                ? _metricsData.ValidateNodeDeskAsync(transactionId, ct)
+                : GetFromVisibilityEndpointAsync<bool>($"nodedesk/{transactionId}/validate", ct);
     }
 
     public class VisibilityDashboardData

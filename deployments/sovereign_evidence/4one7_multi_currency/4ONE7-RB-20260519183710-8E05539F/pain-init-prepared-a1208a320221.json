@@ -1,0 +1,18 @@
+{
+  "canonical_sha256": "a1208a320221c24f06c19d72854af67fe8f9449c896e0063347f101dca994d17",
+  "evidence": {
+    "amount": 70000000.0,
+    "artifact": "pain001_initiation.xml",
+    "beneficiary_agent_bic": "LOYDGB2L",
+    "currency": "EUR",
+    "initiation_message": "pain.001.001.09",
+    "iso20022_model": "PAIN_PACS",
+    "kore_id": "KORE-TXN-190526/45362728-8B8A",
+    "msg_id": "PAIN-4ONE7-8E05539F",
+    "ordering_agent_bic": "FIRNZAJJ",
+    "status_message_expected": "pain.002.001.10",
+    "transmitted": false,
+    "uetr": "B38DDD716FA14341976C7669F6198FAC"
+  },
+  "lick_signature_hex": "ac201606d936c03ac1192f8a95d6966bb7e5972be1e92d38c33bab3a5e3192ff"
+}

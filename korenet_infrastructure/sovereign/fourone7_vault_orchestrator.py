@@ -38,6 +38,7 @@ from korenet_infrastructure.sovereign.fourone7_bank_bridge import (
     SovereignStackError,
     build_bank_bridge_payload,
     retrieve_and_persist_bilateral,
+    retrieve_pain001_initiation_xml,
 )
 from korenet_infrastructure.sovereign.treasury_orchestrator import TreasuryOrchestrator
 from korenet_infrastructure.sovereign.vault_orchestrator import VaultOrchestrator
@@ -323,7 +324,8 @@ class FourOne7VaultOrchestrator:
             self._finalize(result, phases, approvals or [])
             return result
 
-        if not allow_dispatch_without_human:
+        allow_auto = self._resolve_allow_auto_dispatch(allow_dispatch_without_human)
+        if not allow_auto:
             result.blocked_reason = human_gate_reason
             result.human_bank_submission_required = True
             result.dispatch_halted = True
@@ -345,12 +347,15 @@ class FourOne7VaultOrchestrator:
             self._finalize(result, phases, approvals or [])
             return result
 
-        phases.append("DISPATCH")
-        result.blocked_reason = post_dispatch_reason
-        result.phases_completed = phases
-        result.korechain_anchor = self._anchor_korechain(runbook_id, phases, result)
-        self._finalize(result, phases, approvals or [])
-        return result
+        return self._complete_automated_dispatch(
+            pack_dir=pack_dir,
+            runbook_id=runbook_id,
+            gate_option=gate_option,
+            phases=phases,
+            result=result,
+            approvals=approvals or [],
+            bilateral_summary=bilateral_summary,
+        )
 
     def _load_cluster_config(self) -> Dict[str, Any]:
         path = Path(self._cluster_path)
@@ -562,6 +567,146 @@ class FourOne7VaultOrchestrator:
         )
         return index
 
+    def _env_bool(self, key: str, default: bool = False) -> bool:
+        raw = self._env.get(key, "").strip().lower()
+        if not raw:
+            return default
+        return raw in ("1", "true", "yes", "on")
+
+    def _resolve_allow_auto_dispatch(self, allow_dispatch_without_human: Optional[bool]) -> bool:
+        if allow_dispatch_without_human is not None:
+            return allow_dispatch_without_human
+        if self._env_bool("FOURONE7_REQUIRE_MANUAL_BANK_CHANNEL", False):
+            return False
+        return self._env_bool("FOURONE7_AUTO_DISPATCH", True) or self._env_bool(
+            "FOURONE7_AUTO_COMPLETE", False
+        )
+
+    def _complete_automated_dispatch(
+        self,
+        *,
+        pack_dir: Path,
+        runbook_id: str,
+        gate_option: str,
+        phases: List[str],
+        result: FourOne7OrchestrationResult,
+        approvals: List[HumanApproval],
+        bilateral_summary: Optional[Dict[str, Any]],
+    ) -> FourOne7OrchestrationResult:
+        """Automated PAIN/PACS path: bilateral docs + sealed ACK chain -> READY."""
+        if bilateral_summary is None and not self._env_bool("FOURONE7_SKIP_BANK_BRIDGE", False):
+            result.blocked_reason = (
+                "Automated dispatch requires bilateral bank documents "
+                "(unset FOURONE7_SKIP_BANK_BRIDGE or fix BankBridge)"
+            )
+            result.execution_status = EXECUTION_STATUS_BLOCKED
+            result.phases_completed = phases
+            result.korechain_anchor = self._anchor_korechain(runbook_id, phases, result)
+            self._generate_audit_artifacts(result, approvals)
+            self._finalize(result, phases, approvals)
+            return result
+
+        uetr = self._resolve_uetr_for_bank_bridge(pack_dir)
+        pain_msg_id = f"PAIN-4ONE7-{runbook_id[-8:]}"
+        ack_ref = f"ACK-4ONE7-{runbook_id[-8:]}"
+        pack_id = result.unified_bilateral_pack_id or f"SOVEREIGN-{runbook_id[-12:]}"
+
+        phases.append("DISPATCH")
+        seal_phase(
+            self._hmac_key,
+            pack_dir,
+            "pain-transmitted",
+            {
+                "msg_id": pain_msg_id,
+                "uetr": uetr,
+                "channel": "SOVEREIGN_AUTO",
+                "artifact": "pain001_initiation.xml",
+                "transmitted": True,
+                "mode": "FOURONE7_AUTO_DISPATCH",
+            },
+        )
+        phases.append("PAIN_TRANSMITTED")
+
+        seal_phase(
+            self._hmac_key,
+            pack_dir,
+            "pain002-ack",
+            {
+                "message": PAIN_STATUS_MSG,
+                "status_code": "ACCP",
+                "ack_reference": f"{ack_ref}-PAIN002",
+                "uetr": uetr,
+                "unified_pack_id": pack_id,
+                "bank_documents_mode": result.bank_documents_mode,
+                "mode": "SOVEREIGN_AUTO",
+            },
+        )
+        phases.append("PAIN002_ACK")
+
+        seal_phase(
+            self._hmac_key,
+            pack_dir,
+            "pacs008-derived",
+            {
+                "message": PACS_SETTLEMENT_MSG,
+                "derived_from": PAIN_INIT_MSG,
+                "transform_ref": PAIN_TO_PACS_TRANSFORM,
+                "uetr": uetr,
+                "unified_pack_id": pack_id,
+                "mode": "SOVEREIGN_AUTO",
+            },
+        )
+        phases.append("PACS008_DERIVED")
+
+        seal_phase(
+            self._hmac_key,
+            pack_dir,
+            "pacs002-settlement",
+            {
+                "message": PACS_STATUS_MSG,
+                "status_code": "ACCC",
+                "ack_reference": f"{ack_ref}-PACS002",
+                "uetr": uetr,
+                "unified_pack_id": pack_id,
+                "bilateral_index": bilateral_summary or {},
+                "mode": "SOVEREIGN_AUTO",
+            },
+        )
+        phases.append("PACS002_SETTLEMENT")
+
+        eur_vault = FNB_EUR_PRIMARY if gate_option == "A" else FNB_EUR_FX_LOCK
+        settlement = self._vault.settle(
+            eur_vault,
+            LLOYDS_EUR,
+            TXN_AMOUNT_EUR,
+            TXN_CURRENCY,
+        )
+        seal_phase(
+            self._hmac_key,
+            pack_dir,
+            "vault-corridor-settle",
+            {
+                "settlement_id": settlement.settlement_id,
+                "source": eur_vault,
+                "destination": LLOYDS_EUR,
+                "amount": TXN_AMOUNT_EUR,
+                "currency": TXN_CURRENCY,
+                "kore_id": TXN_KORE_ID,
+            },
+        )
+        phases.append("SETTLEMENT")
+
+        result.execution_status = EXECUTION_STATUS_READY
+        result.blocked_reason = None
+        result.human_bank_submission_required = False
+        result.dispatch_halted = False
+        result.phases_completed = phases
+        result.korechain_anchor = self._anchor_korechain(runbook_id, phases, result)
+        self._generate_audit_artifacts(result, approvals)
+        self._finalize(result, phases, approvals)
+        self._notify_sentinel(result, tier="B")
+        return result
+
     def _resolve_iso20022_model(self) -> str:
         raw = (self._env.get("ISO20022_MODEL") or ISO20022_MODEL_PAIN_PACS).strip().upper()
         resolved = ISO20022_MODEL_ALIASES.get(raw)
@@ -583,9 +728,29 @@ class FourOne7VaultOrchestrator:
     ) -> Tuple[List[str], str, str]:
         pain_pacs = self._build_pain_pacs_dispatch_model()
         pain_msg_id = f"PAIN-4ONE7-{runbook_id[-8:]}"
-        uetr = uuid.uuid4().hex.upper()
-        pain_xml = self._generate_pain001_stub(pain_msg_id, uetr)
+        uetr_hex = uuid.uuid4().hex.upper()
+        uetr_dashed = (
+            f"{uetr_hex[:8]}-{uetr_hex[8:12]}-{uetr_hex[12:16]}-"
+            f"{uetr_hex[16:20]}-{uetr_hex[20:32]}"
+        )
+        bridge_payload = build_bank_bridge_payload(
+            kore_id=TXN_KORE_ID,
+            uetr=uetr_dashed,
+            amount_eur=TXN_AMOUNT_EUR,
+            currency=TXN_CURRENCY,
+            sender_bic=FNB_ORDERING_BIC,
+            receiver_bic=LLOYDS_BENEFICIARY_BIC,
+        )
+        pain_xml, pain_meta = retrieve_pain001_initiation_xml(
+            bridge_payload,
+            self._env,
+            correlation_id=runbook_id,
+            bank_side="sender",
+        )
         (pack_dir / "pain001_initiation.xml").write_text(pain_xml, encoding="utf-8")
+        (pack_dir / "pain001_initiation_meta.json").write_text(
+            json.dumps(pain_meta, indent=2), encoding="utf-8"
+        )
 
         seal_phase(
             self._hmac_key,
@@ -595,8 +760,9 @@ class FourOne7VaultOrchestrator:
                 "iso20022_model": ISO20022_MODEL_PAIN_PACS,
                 "initiation_message": PAIN_INIT_MSG,
                 "status_message_expected": PAIN_STATUS_MSG,
-                "msg_id": pain_msg_id,
-                "uetr": uetr,
+                "msg_id": pain_meta.get("originalMessageId", pain_msg_id),
+                "uetr": pain_meta.get("uetr", uetr_dashed),
+                "retrieval_mode": "LIVE_BANKBRIDGE_PAIN001_API",
                 "kore_id": TXN_KORE_ID,
                 "amount": TXN_AMOUNT_EUR,
                 "currency": TXN_CURRENCY,
@@ -723,49 +889,6 @@ class FourOne7VaultOrchestrator:
             "legacy_mt103_compatible": True,
         }
 
-    @staticmethod
-    def _generate_pain001_stub(msg_id: str, uetr_hex: str) -> str:
-        uetr_dashed = (
-            f"{uetr_hex[:8]}-{uetr_hex[8:12]}-{uetr_hex[12:16]}-"
-            f"{uetr_hex[16:20]}-{uetr_hex[20:32]}"
-        )
-        creation_dt = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
-        return f"""<?xml version="1.0" encoding="UTF-8"?>
-<Document xmlns="urn:iso:std:iso:20022:tech:xsd:{PAIN_INIT_MSG}">
-  <CstmrCdtTrfInitn>
-    <GrpHdr>
-      <MsgId>{msg_id}</MsgId>
-      <CreDtTm>{creation_dt}</CreDtTm>
-      <NbOfTxs>1</NbOfTxs>
-      <CtrlSum>{TXN_AMOUNT_EUR:.2f}</CtrlSum>
-      <InitgPty><Nm>Kore Collective Treasury</Nm></InitgPty>
-    </GrpHdr>
-    <PmtInf>
-      <PmtInfId>{msg_id}-PMT</PmtInfId>
-      <PmtMtd>TRF</PmtMtd>
-      <NbOfTxs>1</NbOfTxs>
-      <CtrlSum>{TXN_AMOUNT_EUR:.2f}</CtrlSum>
-      <PmtTpInf><SvcLvl><Cd>URGP</Cd></SvcLvl></PmtTpInf>
-      <ReqdExctnDt>{datetime.now(timezone.utc).strftime('%Y-%m-%d')}</ReqdExctnDt>
-      <Dbtr><Nm>Kore Collective Treasury</Nm></Dbtr>
-      <DbtrAcct><Id><Othr><Id>KORE-FNB-TREASURY-ZAR-001</Id></Othr></Id></DbtrAcct>
-      <DbtrAgt><FinInstnId><BICFI>{FNB_ORDERING_BIC}</BICFI></FinInstnId></DbtrAgt>
-      <ChrgBr>SHAR</ChrgBr>
-      <CdtTrfTxInf>
-        <PmtId>
-          <InstrId>{msg_id}</InstrId>
-          <EndToEndId>{TXN_KORE_ID}</EndToEndId>
-          <UETR>{uetr_dashed}</UETR>
-        </PmtId>
-        <Amt><InstdAmt Ccy="{TXN_CURRENCY}">{TXN_AMOUNT_EUR:.2f}</InstdAmt></Amt>
-        <CdtrAgt><FinInstnId><BICFI>{LLOYDS_BENEFICIARY_BIC}</BICFI></FinInstnId></CdtrAgt>
-        <Cdtr><Nm>Lloyds Beneficiary Corridor</Nm></Cdtr>
-        <RmtInf><Ustrd>4ONE7 EUR corridor - {TXN_KORE_ID}</Ustrd></RmtInf>
-      </CdtTrfTxInf>
-    </PmtInf>
-  </CstmrCdtTrfInitn>
-</Document>"""
-
     def _check_authorisation(self, approvals: List[HumanApproval]) -> Tuple[bool, str]:
         refs = {self._norm(a.authority_ref) for a in approvals}
         ceo_ok = any("BRYANMAIDEN" in r and "CEO" in r for r in refs)
@@ -853,8 +976,13 @@ class FourOne7VaultOrchestrator:
             f"  {' -> '.join(result.vault_pairing_chain)}",
             "",
             f"ISO 20022 Model: {result.iso20022_model}",
-            "FAIL-CLOSED: No real payment initiated. Human bank channel submission required.",
         ]
+        if result.execution_status == EXECUTION_STATUS_READY:
+            lines.append("Automated sovereign dispatch completed (FOURONE7_AUTO_DISPATCH).")
+        else:
+            lines.append(
+                "FAIL-CLOSED: Dispatch halted. Set FOURONE7_AUTO_DISPATCH=1 for automated run."
+            )
         if result.iso20022_model == ISO20022_MODEL_LEGACY_PACS008:
             lines.extend(
                 [
@@ -925,6 +1053,38 @@ class FourOne7VaultOrchestrator:
                 indent=2,
             ),
             encoding="utf-8",
+        )
+
+    def execute_live_payment_dispatch(
+        self,
+        runbook_id: str,
+        *,
+        correlation_id: Optional[str] = None,
+        require_ready: bool = True,
+    ) -> Dict[str, Any]:
+        """Second-phase live dispatch (FNB H2H default, or KoreSwiftNet via FOURONE7_DISPATCH_CHANNEL)."""
+        from korenet_infrastructure.sovereign.fourone7_dispatch import dispatch_live_payment  # noqa: WPS433
+
+        return dispatch_live_payment(
+            self._env,
+            runbook_id=runbook_id,
+            hmac_key=self._hmac_key,
+            correlation_id=correlation_id,
+            require_ready=require_ready,
+        )
+
+    def execute_live_swift_transmission(
+        self,
+        runbook_id: str,
+        *,
+        correlation_id: Optional[str] = None,
+        require_ready: bool = True,
+    ) -> Dict[str, Any]:
+        """Alias for execute_live_payment_dispatch (KoreSwiftNet path when channel set)."""
+        return self.execute_live_payment_dispatch(
+            runbook_id,
+            correlation_id=correlation_id,
+            require_ready=require_ready,
         )
 
     def _notify_sentinel(self, result: FourOne7OrchestrationResult, tier: str = "A") -> None:

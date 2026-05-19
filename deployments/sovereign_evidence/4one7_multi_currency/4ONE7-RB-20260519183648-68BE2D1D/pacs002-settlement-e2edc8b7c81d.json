@@ -1,0 +1,118 @@
+{
+  "canonical_sha256": "e2edc8b7c81d825827f419e6136427f67bf60740781301a20e1228453eb8a991",
+  "evidence": {
+    "ack_reference": "ACK-4ONE7-68BE2D1D-PACS002",
+    "bilateral_index": {
+      "coreDocumentTypes": [
+        "mt910Confirmation",
+        "mt950Statement",
+        "settlementConfirmation",
+        "statementExtract"
+      ],
+      "corePackId": "UNI-STACK-A7EE738A",
+      "corePackJson": "core/CORE_BANK_DOCUMENT_PACK_20260519_183656.json",
+      "coreSides": {
+        "receiver": {
+          "mt910Confirmation": {
+            "json": "receiver_mt910_confirm_20260519_183656.json",
+            "txt": "receiver_mt910_confirm_STAMPED_SEALED_20260519_183656.txt"
+          },
+          "mt950Statement": {
+            "json": "receiver_mt950_stmt_20260519_183656.json",
+            "txt": "receiver_mt950_stmt_STAMPED_SEALED_20260519_183656.txt"
+          },
+          "settlementConfirmation": {
+            "json": "receiver_settlement_confirm_20260519_183656.json",
+            "txt": "receiver_settlement_confirm_STAMPED_SEALED_20260519_183656.txt"
+          },
+          "statementExtract": {
+            "json": "receiver_statementExtract_20260519_183656.json",
+            "txt": "receiver_statementExtract_STAMPED_SEALED_20260519_183656.txt"
+          }
+        },
+        "sender": {
+          "mt910Confirmation": {
+            "json": "sender_mt910_confirm_20260519_183656.json",
+            "txt": "sender_mt910_confirm_STAMPED_SEALED_20260519_183656.txt"
+          },
+          "mt950Statement": {
+            "json": "sender_mt950_stmt_20260519_183656.json",
+            "txt": "sender_mt950_stmt_STAMPED_SEALED_20260519_183656.txt"
+          },
+          "settlementConfirmation": {
+            "json": "sender_settlement_confirm_20260519_183656.json",
+            "txt": "sender_settlement_confirm_STAMPED_SEALED_20260519_183656.txt"
+          },
+          "statementExtract": {
+            "json": "sender_statementExtract_20260519_183656.json",
+            "txt": "sender_statementExtract_STAMPED_SEALED_20260519_183656.txt"
+          }
+        }
+      },
+      "correlationId": "4one7-4ONE7-RB-20260519183648-68BE2D1D",
+      "documentTypes": [
+        "mt910Confirmation",
+        "mt950Statement",
+        "settlementConfirmation",
+        "statementExtract",
+        "proofOfPayment",
+        "mt103Confirmation",
+        "ackReply",
+        "pain001Initiation",
+        "pain002Status",
+        "pacs008Instruction",
+        "pacs002Status"
+      ],
+      "localSeal": "SOVEREIGN_LOCAL_SEAL_20260519_183656.json",
+      "retrievalMode": "LIVE_SOVEREIGN_STACK_API",
+      "retrievedAtUtc": "2026-05-19T18:36:56Z",
+      "sides": {
+        "receiver": {
+          "mt910Confirmation": {
+            "json": "receiver_mt910_confirm_20260519_183656.json",
+            "txt": "receiver_mt910_confirm_STAMPED_SEALED_20260519_183656.txt"
+          },
+          "mt950Statement": {
+            "json": "receiver_mt950_stmt_20260519_183656.json",
+            "txt": "receiver_mt950_stmt_STAMPED_SEALED_20260519_183656.txt"
+          },
+          "settlementConfirmation": {
+            "json": "receiver_settlement_confirm_20260519_183656.json",
+            "txt": "receiver_settlement_confirm_STAMPED_SEALED_20260519_183656.txt"
+          },
+          "statementExtract": {
+            "json": "receiver_statementExtract_20260519_183656.json",
+            "txt": "receiver_statementExtract_STAMPED_SEALED_20260519_183656.txt"
+          }
+        },
+        "sender": {
+          "mt910Confirmation": {
+            "json": "sender_mt910_confirm_20260519_183656.json",
+            "txt": "sender_mt910_confirm_STAMPED_SEALED_20260519_183656.txt"
+          },
+          "mt950Statement": {
+            "json": "sender_mt950_stmt_20260519_183656.json",
+            "txt": "sender_mt950_stmt_STAMPED_SEALED_20260519_183656.txt"
+          },
+          "settlementConfirmation": {
+            "json": "sender_settlement_confirm_20260519_183656.json",
+            "txt": "sender_settlement_confirm_STAMPED_SEALED_20260519_183656.txt"
+          },
+          "statementExtract": {
+            "json": "sender_statementExtract_20260519_183656.json",
+            "txt": "sender_statementExtract_STAMPED_SEALED_20260519_183656.txt"
+          }
+        }
+      },
+      "sovereignStackExecution": "SOVEREIGN_STACK_EXECUTION_20260519_183656.json",
+      "unifiedJson": "UNIFIED_BILATERAL_20260519_183656.json",
+      "unifiedPackId": "UNI-STACK-A7EE738A"
+    },
+    "message": "pacs.002.001.10",
+    "mode": "SOVEREIGN_AUTO",
+    "status_code": "ACCC",
+    "uetr": "3D19598759DE4957BE6C4F560025F1CB",
+    "unified_pack_id": "UNI-STACK-A7EE738A"
+  },
+  "lick_signature_hex": "de2d030cdbcc64b7e6bd4c6b97aa242cfc2c41e9743350a9e2722adff0d4d675"
+}

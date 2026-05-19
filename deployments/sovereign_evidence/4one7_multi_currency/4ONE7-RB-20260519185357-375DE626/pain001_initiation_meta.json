@@ -1,0 +1,32 @@
+{
+  "success": true,
+  "documentType": "PAIN001_CUSTOMER_CREDIT_TRANSFER_INITIATION",
+  "documentId": "PAIN001-6C139F61",
+  "bankSide": "sender",
+  "uetr": "5D4B55AD-4081-43EC-B357-9B025B6BBB7B",
+  "koreId": "KORE-TXN-190526/45362728-8B8A",
+  "messageType": "pain.001.001.09",
+  "issuedBy": "First National Bank",
+  "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+  "bankConnector": "FNB-SA-ZA",
+  "originalMessageId": "KORE-TXN-190526/45362728-8B8A",
+  "groupStatus": "ACTC",
+  "transactionStatus": "ACTC",
+  "amount": "70000000.00",
+  "currency": "EUR",
+  "valueDate": "2026-05-19",
+  "status": "INITIATION_PREPARED",
+  "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pain.001.001.09\">\r\n  <CstmrCdtTrfInitn>\r\n    <GrpHdr>\r\n      <MsgId>KORE-TXN-190526/45362728-8B8A</MsgId>\r\n      <CreDtTm>2026-05-19T18:54:00.3533206Z</CreDtTm>\r\n      <NbOfTxs>1</NbOfTxs>\r\n      <CtrlSum>70000000.00</CtrlSum>\r\n      <InitgPty><Nm>Kore Collective Treasury</Nm></InitgPty>\r\n    </GrpHdr>\r\n    <PmtInf>\r\n      <PmtInfId>KORE-TXN-190526/45362728-8B8A-PMT</PmtInfId>\r\n      <PmtMtd>TRF</PmtMtd>\r\n      <ReqdExctnDt>2026-05-19</ReqdExctnDt>\r\n      <Dbtr><Nm>Kore Collective Treasury</Nm></Dbtr>\r\n      <DbtrAcct><Id><IBAN>KORE-FNB-TREASURY-ZAR-001</IBAN></Id></DbtrAcct>\r\n      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>\r\n      <CdtTrfTxInf>\r\n        <PmtId><EndToEndId>4ONE7-EUR-CORRIDOR-KORE-TXN-190526/45362728-8B8A</EndToEndId><UETR>5D4B55AD-4081-43EC-B357-9B025B6BBB7B</UETR></PmtId>\r\n        <Amt><InstdAmt Ccy=\"EUR\">70000000.00</InstdAmt></Amt>\r\n        <CdtrAgt><FinInstnId><BICFI>LOYDGB2L</BICFI></FinInstnId></CdtrAgt>\r\n        <Cdtr><Nm>Lloyds Beneficiary Corridor</Nm></Cdtr>\r\n        <CdtrAcct><Id><IBAN>KORE-LLOYDS-NOSTRO-EUR-001</IBAN></Id></CdtrAcct>\r\n      </CdtTrfTxInf>\r\n    </PmtInf>\r\n  </CstmrCdtTrfInitn>\r\n</Document>",
+  "sovereignMode": true,
+  "issuedAt": "2026-05-19T18:54:00.3564344Z",
+  "service": "BankBridge",
+  "sovereignSeal": {
+    "sealId": "SEAL-20260519185400-DD4699F9",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "7247877564a89fdc6df7a7f493458035d0505bad98d22874a53a2e1e8848a22d",
+    "lickVersion": "V6",
+    "quantumHandshake": "QU.E.S.T-v1.0.0",
+    "sealedAt": "2026-05-19T18:54:00.3615076Z"
+  }
+}
