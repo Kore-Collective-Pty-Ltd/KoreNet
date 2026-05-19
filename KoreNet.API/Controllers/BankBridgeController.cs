@@ -1,6 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
@@ -27,6 +30,44 @@ namespace KoreNet.API.Controllers
             _visibilityService = visibilityService;
             _dbContext = dbContext;
             _logger = logger;
+        }
+
+        private static (string BankName, string Branch, string Stamp, string DefaultCurrency, string Connector) ResolveBank(
+            BankBridgeDocumentRequest request)
+        {
+            var bic = (request.ReceiverBic ?? request.SenderBic ?? string.Empty).ToUpperInvariant();
+            if (bic.Contains("FIRNZAJ", StringComparison.Ordinal) || bic == "FNB")
+            {
+                return (
+                    "First National Bank",
+                    "FNB South Africa - Core Banking",
+                    "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+                    "ZAR",
+                    "FNB-SA-ZA");
+            }
+
+            return (
+                "Metropolitan Bank & Trust Company",
+                "G/F PSBank Center, 777 Paseo de Roxas Ave, Makati City",
+                "METROPOLITAN BANK & TRUST COMPANY - MAKATI BRANCH",
+                "CHF",
+                "METROBANK-MANILA-PH");
+        }
+
+        private static object BuildSovereignSeal(string documentId, string koreId, string uetr, string payloadJson)
+        {
+            var sealInput = $"{documentId}|{koreId}|{uetr}|{payloadJson}|{DateTime.UtcNow:O}";
+            var sealHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sealInput))).ToLowerInvariant();
+            return new
+            {
+                sealId = $"SEAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
+                authority = "KoreNet Sovereign Authority",
+                status = "STAMPED_AND_SEALED",
+                sealHash,
+                lickVersion = "V6",
+                quantumHandshake = "QU.E.S.T-v1.0.0",
+                sealedAt = DateTime.UtcNow.ToString("O")
+            };
         }
 
         /// <summary>
@@ -356,30 +397,67 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("Retrieving POP for UETR: {Uetr}", request.Uetr);
             var docId = $"POP-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-            return Ok(new
+            var bank = ResolveBank(request);
+            var currency = string.IsNullOrWhiteSpace(request.Currency) ? bank.DefaultCurrency : request.Currency;
+            var body = new
             {
                 success = true,
                 documentType = "PROOF_OF_PAYMENT",
                 documentId = docId,
                 uetr = request.Uetr,
                 koreId = request.KoreId,
-                issuedBy = "Metropolitan Bank & Trust Company",
-                branch = "G/F PSBank Center, 777 Paseo de Roxas Ave, Makati City",
-                bankOfficer = request.BankOfficer ?? "CHESKA BUAN",
+                issuedBy = bank.BankName,
+                branch = bank.Branch,
+                bankOfficer = request.BankOfficer ?? "KORENET OPERATIONS",
                 transactionRef = request.TransactionRef,
                 amount = request.Amount,
-                currency = request.Currency ?? "CHF",
-                amountInWords = request.AmountInWords ?? "FIVE HUNDRED MILLION SWISS FRANCS ONLY",
+                currency,
+                amountInWords = request.AmountInWords ?? "THREE HUNDRED THOUSAND SOUTH AFRICAN RAND ONLY",
                 valueDate = request.ValueDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
                 senderName = request.SenderName ?? "KORE COLLECTIVE (PTY) LTD",
                 beneficiaryName = request.BeneficiaryName,
                 beneficiaryAccount = request.BeneficiaryAccount,
-                settlementType = request.SettlementType ?? "T+0 NOSTRO INTRABANK",
+                receiverBic = request.ReceiverBic ?? "FIRNZAJJ",
+                reference = request.Reference,
+                settlementType = request.SettlementType ?? "DOMESTIC EFT / LEDGER CREDIT",
                 status = "PAYMENT CONFIRMED AND APPLIED",
-                certifiedBy = request.BankOfficer ?? "CHESKA BUAN",
-                bankStamp = "METROPOLITAN BANK & TRUST COMPANY - MAKATI BRANCH",
+                certifiedBy = request.BankOfficer ?? "KORENET OPERATIONS",
+                bankStamp = bank.Stamp,
+                bankConnector = bank.Connector,
+                sovereignMode = true,
                 issuedAt = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
+            };
+            var payloadJson = JsonSerializer.Serialize(body);
+            return Ok(new
+            {
+                body.success,
+                body.documentType,
+                body.documentId,
+                body.uetr,
+                body.koreId,
+                body.issuedBy,
+                body.branch,
+                body.bankOfficer,
+                body.transactionRef,
+                body.amount,
+                body.currency,
+                body.amountInWords,
+                body.valueDate,
+                body.senderName,
+                body.beneficiaryName,
+                body.beneficiaryAccount,
+                body.receiverBic,
+                body.reference,
+                body.settlementType,
+                body.status,
+                body.certifiedBy,
+                body.bankStamp,
+                body.bankConnector,
+                body.sovereignMode,
+                body.issuedAt,
+                body.service,
+                sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
             });
         }
 
@@ -490,7 +568,12 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("Retrieving Statement Extract for UETR: {Uetr}", request.Uetr);
             var docId = $"STX-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-            return Ok(new
+            var bank = ResolveBank(request);
+            var currency = string.IsNullOrWhiteSpace(request.Currency) ? bank.DefaultCurrency : request.Currency;
+            var statementLine = string.IsNullOrWhiteSpace(request.Reference)
+                ? $"CREDIT {request.Amount} {currency}"
+                : request.Reference;
+            var body = new
             {
                 success = true,
                 documentType = "STATEMENT_EXTRACT",
@@ -501,15 +584,48 @@ namespace KoreNet.API.Controllers
                 accountNumber = request.BeneficiaryAccount,
                 accountName = request.BeneficiaryName,
                 statementDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                statementLineDescription = statementLine,
                 openingBalance = request.BalanceBefore,
                 closingBalance = request.BalanceAfter,
-                currency = request.Currency ?? "CHF",
+                currency,
                 entryCount = 1,
                 creditTotal = request.Amount,
                 debitTotal = "0.00",
+                bankName = bank.BankName,
+                bankStamp = bank.Stamp,
+                bankConnector = bank.Connector,
+                sovereignMode = true,
                 status = "STATEMENT_ISSUED",
                 issuedAt = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
+            };
+            var payloadJson = JsonSerializer.Serialize(body);
+            return Ok(new
+            {
+                body.success,
+                body.documentType,
+                body.documentId,
+                body.uetr,
+                body.koreId,
+                body.statementNumber,
+                body.accountNumber,
+                body.accountName,
+                body.statementDate,
+                body.statementLineDescription,
+                body.openingBalance,
+                body.closingBalance,
+                body.currency,
+                body.entryCount,
+                body.creditTotal,
+                body.debitTotal,
+                body.bankName,
+                body.bankStamp,
+                body.bankConnector,
+                body.sovereignMode,
+                body.status,
+                body.issuedAt,
+                body.service,
+                sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
             });
         }
 

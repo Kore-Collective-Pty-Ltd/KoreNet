@@ -7,8 +7,11 @@ and attests the aggregate state under LICK.
 
 from __future__ import annotations
 
+import logging
 import os
 import uuid
+
+logger = logging.getLogger("KoreNet.Sovereign.GodModeAutonomous")
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional

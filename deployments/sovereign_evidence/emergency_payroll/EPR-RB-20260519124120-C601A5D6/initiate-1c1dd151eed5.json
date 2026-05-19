@@ -1,0 +1,10 @@
+{
+  "canonical_sha256": "1c1dd151eed54ae856e61139d169784ac57ddd6a64ddeaa4cf3dc06a9e436ea2",
+  "evidence": {
+    "batch_tag": "EMERGENCY",
+    "employee_count": 1,
+    "roster_hash": "a09b3a7c050146e39b8a5222b16b516b281adc3f960e17f249662c1fbb4f37cd",
+    "total_zar": 1.0
+  },
+  "lick_signature_hex": "00159143eb251b6d5fb2155658ad6431cc87bb333043d4c626629d0abd801de7"
+}

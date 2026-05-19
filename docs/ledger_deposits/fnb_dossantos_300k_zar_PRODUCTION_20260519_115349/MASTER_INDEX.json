@@ -1,0 +1,22 @@
+{
+  "generatedAt": "2026-05-19T11:53:49.275407+00:00",
+  "correlationId": "645f1fb5-34df-483f-87ff-7b7da0ef658f",
+  "amountZAR": "300000.00",
+  "beneficiary": {
+    "account_name": "MR ANTOMIO M F DOS SANTOS",
+    "account_number": "2733286779",
+    "branch_code": "252942",
+    "swift_bic": "FIRNZAJJ",
+    "swift_bic_11": "FIRNZAJJXXX",
+    "bank_name": "First National Bank",
+    "bank_legal": "FirstRand Bank Limited (trading as First National Bank)"
+  },
+  "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-C2BC3A71",
+  "uetr": "5ce4e78c-56c0-4d43-a45e-09ddffcbbced",
+  "productionMode": true,
+  "failGateEnforced": true,
+  "noSimulation": true,
+  "autoPack": "C:\\Code\\KoreNetFinal\\KoreNet\\docs\\ledger_deposits\\fnb_dossantos_300k_zar_PRODUCTION_20260519_115349\\01_AUTO_DEPOSITED_MERGED",
+  "manualPack": "C:\\Code\\KoreNetFinal\\KoreNet\\docs\\ledger_deposits\\fnb_dossantos_300k_zar_PRODUCTION_20260519_115349\\02_ON_FILE_MANUAL_DEPOSIT",
+  "apiResults": "C:\\Code\\KoreNetFinal\\KoreNet\\docs\\ledger_deposits\\fnb_dossantos_300k_zar_PRODUCTION_20260519_115349\\production_api_results.json"
+}

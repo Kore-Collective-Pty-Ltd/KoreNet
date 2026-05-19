@@ -23,6 +23,14 @@ ingress:
   mailboxes:
     - acbops@korenet.cloud
     - acbliquidityops@korenet.cloud
+vaultPairing:
+  primaryVaultId: FNB_ZAR_PRIMARY
+  corridorVaultId: STANDBANK_ZAR_CORRIDOR
+  pairingChain:
+    - FNB_ZAR_PRIMARY
+    - STANDBANK_ZAR_CORRIDOR
+    - EMPLOYEE_ACCOUNT
+  corridorConfig: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml
 failClosed:
   - no_crm_ticket
   - no_teams_visibility
@@ -30,3 +38,7 @@ failClosed:
   - no_mt199_ack
   - missing_ssi_hold
   - no_plaintext_payslips
+  - kip_handshake_failed
+  - ledger_drift_detected
+  - missing_bank_ack
+  - human_bank_channel_required

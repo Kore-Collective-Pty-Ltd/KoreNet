@@ -1,0 +1,13 @@
+{
+  "canonical_sha256": "06b081e9d9670ef4c49d114988e4981821c93fad092893dd097ab6498cba1070",
+  "evidence": {
+    "amount": 70000000.0,
+    "corridor": "LLOYDS_EUR_CORRIDOR",
+    "currency": "EUR",
+    "human_bank_approval_required": true,
+    "kore_id": "KORE-TXN-190526/45362728-8B8A",
+    "message_type": "pacs.008",
+    "transmitted": false
+  },
+  "lick_signature_hex": "48c37f4774d0dc13ac7b3d3e8c51310be68917c84863d493d592ef5e8adcc401"
+}
