@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Security.Cryptography;
+using System.Threading;
+using System.Threading.Tasks;
 using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
@@ -20,15 +22,38 @@ namespace KoreNet.API.Controllers
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private readonly global::Common.Fabric.Services.IVisibilityMetricsDataService _visibilityMetrics;
         private readonly ILogger<ComplianceScreeningController> _logger;
 
-        public ComplianceScreeningController(ILogger<ComplianceScreeningController> logger,
+        public ComplianceScreeningController(
+            ILogger<ComplianceScreeningController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            global::Common.Fabric.Services.IVisibilityMetricsDataService visibilityMetrics)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
+            _visibilityMetrics = visibilityMetrics;
             _logger = logger;
+        }
+
+        /// <summary>
+        /// Compliance visibility summary from Fabric regulatory and screening data.
+        /// GET /api/v1/compliance/visibility/summary
+        /// </summary>
+        [HttpGet("visibility/summary")]
+        public async Task<ActionResult<ComplianceVisibilityData>> GetVisibilitySummary(CancellationToken ct)
+        {
+            try
+            {
+                var summary = await _visibilityMetrics.GetComplianceVisibilitySummaryAsync(ct);
+                return Ok(summary);
+            }
+            catch (InvalidOperationException ex) when (ex.Message.Contains("database", StringComparison.OrdinalIgnoreCase))
+            {
+                _logger.LogError(ex, "Compliance visibility database unavailable");
+                return StatusCode(503, new { success = false, error = ex.Message });
+            }
         }
 
         /// <summary>

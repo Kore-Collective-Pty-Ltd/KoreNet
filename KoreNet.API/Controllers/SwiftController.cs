@@ -3,8 +3,10 @@ using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Models;
 using KoreNet.API.Models.ISO20022;
 using KoreNet.API.Services;
+using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
@@ -22,6 +24,7 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<SwiftController> _logger;
         private readonly IConfiguration _configuration;
+        private readonly IHttpClientFactory _httpClientFactory;
 
         // LICK HMAC keys for authentication - loaded from configuration or environment
         private static readonly string[] LICK_HMAC_KEYS = new[]
@@ -38,6 +41,7 @@ namespace KoreNet.API.Controllers
             ISwiftErrorMapperService errorMapperService,
             ILogger<SwiftController> logger,
             IConfiguration configuration,
+            IHttpClientFactory httpClientFactory,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
@@ -49,6 +53,23 @@ namespace KoreNet.API.Controllers
             _errorMapperService = errorMapperService;
             _logger = logger;
             _configuration = configuration;
+            _httpClientFactory = httpClientFactory;
+        }
+
+        private static bool IsSwiftLiveTransmitEnabled(IConfiguration configuration, bool requestLiveFlag = false)
+        {
+            if (requestLiveFlag)
+            {
+                return true;
+            }
+
+            var env = Environment.GetEnvironmentVariable("SWIFT_LIVE_TRANSMIT");
+            if (!string.IsNullOrWhiteSpace(env))
+            {
+                return env is "1" or "true" or "TRUE" or "yes" or "on";
+            }
+
+            return configuration.GetValue<bool>("Swift:LiveTransmit");
         }
 
         /// <summary>
@@ -458,33 +479,216 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Transmitting SWIFT messages for transaction: {TransactionId}", request.TransactionId);
 
-                var transmitted = true;
-                var adaptersUsed = new List<string>();
-
-                foreach (var adapter in request.Adapters)
+                var liveEnabled = IsSwiftLiveTransmitEnabled(_configuration, request.LiveTransmit);
+                if (liveEnabled && !string.IsNullOrWhiteSpace(request.Pain001Xml))
                 {
-                    adaptersUsed.Add(adapter);
+                    var liveResult = await DispatchLiveSwiftAsync(request, CancellationToken.None);
+                    if (!liveResult.Transmitted)
+                    {
+                        return StatusCode(502, liveResult);
+                    }
+
+                    return Ok(liveResult);
                 }
 
-                if (request.RebroadcastUetr)
+                if (liveEnabled)
                 {
-                    _logger.LogInformation("Rebroadcasting UETR for transaction: {TransactionId}", request.TransactionId);
+                    return BadRequest(new
+                    {
+                        error = "SWIFT_LIVE_TRANSMIT enabled but pain001Xml missing on transmit request",
+                        transaction_id = request.TransactionId
+                    });
                 }
 
-                return Ok(new
+                return BadRequest(new
                 {
-                    transaction_id = request.TransactionId,
-                    transmitted = transmitted,
-                    adapters_used = adaptersUsed,
-                    uetr_rebroadcast = request.RebroadcastUetr,
-                    timestamp = DateTime.UtcNow.ToString("O")
+                    error = "Synthetic SWIFT transmit disabled. Set SWIFT_LIVE_TRANSMIT=1 and supply pain001Xml, or use POST /api/v1/swift/live-dispatch",
+                    transaction_id = request.TransactionId
                 });
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error transmitting SWIFT messages");
-                return StatusCode(500, new { error = "Internal error transmitting SWIFT messages" });
+                return StatusCode(500, new { error = "Internal error transmitting SWIFT messages", detail = ex.Message });
             }
+        }
+
+        /// <summary>
+        /// Live SWIFT dispatch: pain.001 -> KoreSwiftNet -> pacs.008 -> outbound gateway.
+        /// </summary>
+        [HttpPost("live-dispatch")]
+        [Authorize]
+        public async Task<IActionResult> LiveDispatch([FromBody] LiveSwiftDispatchRequest request, CancellationToken ct)
+        {
+            if (!IsSwiftLiveTransmitEnabled(_configuration, request.LiveTransmit))
+            {
+                return BadRequest(new
+                {
+                    error = "Live SWIFT dispatch disabled. Set SWIFT_LIVE_TRANSMIT=1 or liveTransmit=true.",
+                    runbook_id = request.RunbookId
+                });
+            }
+
+            if (string.IsNullOrWhiteSpace(request.Pain001Xml))
+            {
+                return BadRequest(new { error = "pain001Xml is required for live dispatch" });
+            }
+
+            try
+            {
+                var transmitRequest = new TransmitMessagesRequest
+                {
+                    TransactionId = request.TransactionId,
+                    RunbookId = request.RunbookId,
+                    Uetr = request.Uetr,
+                    Pain001Xml = request.Pain001Xml,
+                    Adapters = request.Adapters?.Length > 0 ? request.Adapters : new[] { "KoreSwiftNet", "FIN" },
+                    RebroadcastUetr = request.RebroadcastUetr,
+                    LiveTransmit = true,
+                    CorrelationId = request.CorrelationId
+                };
+
+                var result = await DispatchLiveSwiftAsync(transmitRequest, ct);
+                if (!result.Transmitted)
+                {
+                    return StatusCode(502, result);
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Live SWIFT dispatch failed for runbook {RunbookId}", request.RunbookId);
+                return StatusCode(500, new { error = "Live SWIFT dispatch failed", detail = ex.Message });
+            }
+        }
+
+        private async Task<LiveSwiftDispatchResult> DispatchLiveSwiftAsync(
+            TransmitMessagesRequest request,
+            CancellationToken ct)
+        {
+            var client = _httpClientFactory.CreateClient("KoreSwiftNet");
+            var adaptersUsed = new List<string>();
+
+            _logger.LogInformation(
+                "Live SWIFT dispatch txn={TransactionId} runbook={RunbookId} uetr={Uetr}",
+                request.TransactionId,
+                request.RunbookId,
+                request.Uetr);
+
+            var painContent = new StringContent(request.Pain001Xml!, Encoding.UTF8, "application/xml");
+            var painResp = await client.PostAsync("api/SwiftNet/pain001", painContent, ct);
+            var painBody = await painResp.Content.ReadAsStringAsync(ct);
+            if (!painResp.IsSuccessStatusCode)
+            {
+                _logger.LogError("KoreSwiftNet pain001 failed: {Status} {Body}", painResp.StatusCode, painBody);
+                return new LiveSwiftDispatchResult
+                {
+                    TransactionId = request.TransactionId,
+                    RunbookId = request.RunbookId,
+                    Uetr = request.Uetr,
+                    Transmitted = false,
+                    Error = $"pain001 gateway failed: {(int)painResp.StatusCode}",
+                    AdaptersUsed = adaptersUsed
+                };
+            }
+
+            adaptersUsed.Add("KoreSwiftNet");
+            string? painKoreId = null;
+            try
+            {
+                using var painDoc = JsonDocument.Parse(painBody);
+                if (painDoc.RootElement.TryGetProperty("koreId", out var kid))
+                {
+                    painKoreId = kid.GetString();
+                }
+            }
+            catch
+            {
+                // non-json body tolerated
+            }
+
+            var transformContent = new StringContent(request.Pain001Xml!, Encoding.UTF8, "application/xml");
+            var transformResp = await client.PostAsync("api/SwiftNet/transform", transformContent, ct);
+            var pacs008Xml = await transformResp.Content.ReadAsStringAsync(ct);
+            if (!transformResp.IsSuccessStatusCode || string.IsNullOrWhiteSpace(pacs008Xml))
+            {
+                _logger.LogError("KoreSwiftNet transform failed: {Status}", transformResp.StatusCode);
+                return new LiveSwiftDispatchResult
+                {
+                    TransactionId = request.TransactionId,
+                    RunbookId = request.RunbookId,
+                    Uetr = request.Uetr,
+                    Transmitted = false,
+                    PainKoreId = painKoreId,
+                    Error = $"pain001-to-pacs008 transform failed: {(int)transformResp.StatusCode}",
+                    AdaptersUsed = adaptersUsed
+                };
+            }
+
+            var pacsContent = new StringContent(pacs008Xml, Encoding.UTF8, "application/xml");
+            var pacsResp = await client.PostAsync("api/SwiftNet/pacs008", pacsContent, ct);
+            var pacsBody = await pacsResp.Content.ReadAsStringAsync(ct);
+            if (!pacsResp.IsSuccessStatusCode)
+            {
+                _logger.LogError("KoreSwiftNet pacs008 failed: {Status} {Body}", pacsResp.StatusCode, pacsBody);
+                return new LiveSwiftDispatchResult
+                {
+                    TransactionId = request.TransactionId,
+                    RunbookId = request.RunbookId,
+                    Uetr = request.Uetr,
+                    Transmitted = false,
+                    PainKoreId = painKoreId,
+                    Error = $"pacs008 gateway failed: {(int)pacsResp.StatusCode}",
+                    AdaptersUsed = adaptersUsed
+                };
+            }
+
+            adaptersUsed.Add("FIN");
+            if (request.Adapters != null)
+            {
+                foreach (var adapter in request.Adapters)
+                {
+                    if (!adaptersUsed.Contains(adapter, StringComparer.OrdinalIgnoreCase))
+                    {
+                        adaptersUsed.Add(adapter);
+                    }
+                }
+            }
+
+            string? pacsKoreId = null;
+            try
+            {
+                using var pacsDoc = JsonDocument.Parse(pacsBody);
+                if (pacsDoc.RootElement.TryGetProperty("koreId", out var pkid))
+                {
+                    pacsKoreId = pkid.GetString();
+                }
+            }
+            catch
+            {
+                // ignore
+            }
+
+            if (request.RebroadcastUetr && !string.IsNullOrWhiteSpace(request.Uetr))
+            {
+                _logger.LogInformation("UETR rebroadcast requested for {Uetr}", request.Uetr);
+            }
+
+            return new LiveSwiftDispatchResult
+            {
+                TransactionId = request.TransactionId,
+                RunbookId = request.RunbookId,
+                Uetr = request.Uetr,
+                CorrelationId = request.CorrelationId,
+                Transmitted = true,
+                AdaptersUsed = adaptersUsed,
+                PainKoreId = painKoreId,
+                PacsKoreId = pacsKoreId,
+                UetrRebroadcast = request.RebroadcastUetr,
+                Timestamp = DateTime.UtcNow.ToString("O"),
+                Channel = "KORE_SWIFTNET_LIVE"
+            };
         }
     
 
@@ -684,8 +888,42 @@ namespace KoreNet.API.Controllers
 
     public class TransmitMessagesRequest
     {
-        public string TransactionId { get; set; }
-        public string[] Adapters { get; set; }
+        public string TransactionId { get; set; } = string.Empty;
+        public string? RunbookId { get; set; }
+        public string? Uetr { get; set; }
+        public string? Pain001Xml { get; set; }
+        public string? Pacs008Xml { get; set; }
+        public string? CorrelationId { get; set; }
+        public string[] Adapters { get; set; } = Array.Empty<string>();
         public bool RebroadcastUetr { get; set; }
+        public bool LiveTransmit { get; set; }
+    }
+
+    public class LiveSwiftDispatchRequest
+    {
+        public string TransactionId { get; set; } = string.Empty;
+        public string? RunbookId { get; set; }
+        public string? Uetr { get; set; }
+        public string Pain001Xml { get; set; } = string.Empty;
+        public string[]? Adapters { get; set; }
+        public bool RebroadcastUetr { get; set; } = true;
+        public bool LiveTransmit { get; set; } = true;
+        public string? CorrelationId { get; set; }
+    }
+
+    public class LiveSwiftDispatchResult
+    {
+        public string TransactionId { get; set; } = string.Empty;
+        public string? RunbookId { get; set; }
+        public string? Uetr { get; set; }
+        public string? CorrelationId { get; set; }
+        public bool Transmitted { get; set; }
+        public List<string> AdaptersUsed { get; set; } = new();
+        public string? PainKoreId { get; set; }
+        public string? PacsKoreId { get; set; }
+        public bool UetrRebroadcast { get; set; }
+        public string? Timestamp { get; set; }
+        public string? Channel { get; set; }
+        public string? Error { get; set; }
     }
 }

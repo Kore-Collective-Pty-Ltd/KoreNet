@@ -95,6 +95,12 @@ failClosed:
   - missing_bank_ack
   - human_bank_channel_required
 
+automation:
+  envAutoDispatch: FOURONE7_AUTO_DISPATCH
+  envAutoComplete: FOURONE7_AUTO_COMPLETE
+  envRequireManual: FOURONE7_REQUIRE_MANUAL_BANK_CHANNEL
+  defaultAutoDispatch: true
+
 bankDocuments:
   enabled: true
   primaryEndpoint: BankBridge/sovereign-stack/full-retrieve
