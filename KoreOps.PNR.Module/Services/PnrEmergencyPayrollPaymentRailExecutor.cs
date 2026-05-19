@@ -39,6 +39,15 @@ public sealed class PnrEmergencyPayrollPaymentRailExecutor : IPnrEmergencyPayrol
 
     private bool DryRun => _configuration.GetValue("PnrEmergencyPayroll:DryRun", false);
 
+    private string Endpoint(string configKey, string defaultPath)
+    {
+        var configured = _configuration[$"PnrEmergencyPayroll:{configKey}"];
+        var path = string.IsNullOrWhiteSpace(configured) ? defaultPath : configured.Trim();
+        if (Uri.TryCreate(path, UriKind.Absolute, out _))
+            return path;
+        return $"{BaseUrl}/{path.TrimStart('/')}";
+    }
+
     private void ApplyAuth(HttpRequestMessage request)
     {
         var token = _configuration["PnrEmergencyPayroll:ApiBearer"]
@@ -70,7 +79,7 @@ public sealed class PnrEmergencyPayrollPaymentRailExecutor : IPnrEmergencyPayrol
             receiverBic
         };
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"{BaseUrl}/api/Swift/internal/mt199")
+        using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint("Mt199Path", "/api/v1/swift-pacs/mt199/generate"))
         {
             Content = JsonContent.Create(payload)
         };
@@ -128,7 +137,7 @@ public sealed class PnrEmergencyPayrollPaymentRailExecutor : IPnrEmergencyPayrol
             orchestratorWorkflowId = release.CorrelationId.ToString()
         };
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"{BaseUrl}/api/Transfer/domestic-eft")
+        using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint("EftPath", "/api/Transfer/domestic-eft"))
         {
             Content = JsonContent.Create(payload)
         };
@@ -180,7 +189,7 @@ public sealed class PnrEmergencyPayrollPaymentRailExecutor : IPnrEmergencyPayrol
             beneficiaryAccount = line.DestinationAccountNumber ?? line.SsiRef
         };
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"{BaseUrl}/api/v1/mx/pacs008/generate")
+        using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint("Pacs008Path", "/api/v1/swift-pacs/pacs008/generate"))
         {
             Content = JsonContent.Create(payload)
         };
