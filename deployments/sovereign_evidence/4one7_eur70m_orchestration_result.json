@@ -1,0 +1,142 @@
+{
+  "1_vault_registry": [
+    {
+      "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+      "currency": "ZAR",
+      "role": "origin_liquidity",
+      "state": "ACTIVE",
+      "ssi_ref": "KORE-FNB-TREASURY-ZAR-001"
+    },
+    {
+      "vault_id": "FNB_EUR_PRIMARY",
+      "currency": "EUR",
+      "role": "origin_liquidity",
+      "state": "PENDING_BANK_PROVISION",
+      "ssi_ref": "KORE-FNB-NOSTRO-EUR-001"
+    },
+    {
+      "vault_id": "FNB_EUR_FX_LOCK",
+      "currency": "EUR",
+      "role": "fx_synthetic_lock",
+      "state": "PENDING_BANK_PROVISION",
+      "ssi_ref": ""
+    },
+    {
+      "vault_id": "LLOYDS_EUR_CORRIDOR",
+      "currency": "EUR",
+      "role": "settlement_corridor",
+      "state": "PENDING_BANK_PROVISION",
+      "ssi_ref": "KORE-LLOYDS-NOSTRO-EUR-001"
+    },
+    {
+      "vault_id": "ABN_EUR_CORRIDOR",
+      "currency": "EUR",
+      "role": "settlement_corridor",
+      "state": "PENDING_BANK_PROVISION",
+      "ssi_ref": "KORE-ABN-EUR-CORRIDOR-001"
+    },
+    {
+      "vault_id": "DEUTSCHE_EUR_CORRIDOR",
+      "currency": "EUR",
+      "role": "clearing_corridor",
+      "state": "PENDING_BANK_PROVISION",
+      "ssi_ref": "KORE-DEUTSCHE-EUR-CORRIDOR-001"
+    },
+    {
+      "vault_id": "FNB_USD_PRIMARY",
+      "currency": "USD",
+      "role": "origin_liquidity",
+      "state": "PENDING_BANK_PROVISION",
+      "ssi_ref": "KORE-FNB-NOSTRO-USD-001"
+    },
+    {
+      "vault_id": "HSBCHK_USD_CORRIDOR",
+      "currency": "USD",
+      "role": "settlement_corridor",
+      "state": "PENDING_BANK_PROVISION",
+      "ssi_ref": "KORE-HSBC-HK-USD-CORRIDOR-001"
+    },
+    {
+      "vault_id": "BOFA_USD_CORRIDOR",
+      "currency": "USD",
+      "role": "settlement_corridor",
+      "state": "PENDING_BANK_PROVISION",
+      "ssi_ref": "KORE-BOFA-USD-CORRIDOR-001"
+    },
+    {
+      "vault_id": "CITI_USD_CORRIDOR",
+      "currency": "USD",
+      "role": "settlement_corridor",
+      "state": "PENDING_BANK_PROVISION",
+      "ssi_ref": "KORE-CITI-USD-CORRIDOR-001"
+    },
+    {
+      "vault_id": "JPM_USD_CORRIDOR",
+      "currency": "USD",
+      "role": "settlement_corridor",
+      "state": "PENDING_BANK_PROVISION",
+      "ssi_ref": "KORE-JPM-USD-CORRIDOR-001"
+    },
+    {
+      "vault_id": "FNB_GBP_PRIMARY",
+      "currency": "GBP",
+      "role": "origin_liquidity",
+      "state": "PENDING_BANK_PROVISION",
+      "ssi_ref": "KORE-FNB-NOSTRO-GBP-001"
+    },
+    {
+      "vault_id": "LLOYDS_GBP_CORRIDOR",
+      "currency": "GBP",
+      "role": "settlement_corridor",
+      "state": "PENDING_BANK_PROVISION",
+      "ssi_ref": "KORE-LLOYDS-NOSTRO-GBP-001"
+    },
+    {
+      "vault_id": "BARCLAYS_GBP_CORRIDOR",
+      "currency": "GBP",
+      "role": "settlement_corridor",
+      "state": "PENDING_BANK_PROVISION",
+      "ssi_ref": "KORE-BARCLAYS-GBP-CORRIDOR-001"
+    },
+    {
+      "vault_id": "HSBCUK_GBP_CORRIDOR",
+      "currency": "GBP",
+      "role": "settlement_corridor",
+      "state": "PENDING_BANK_PROVISION",
+      "ssi_ref": "KORE-HSBC-UK-GBP-CORRIDOR-001"
+    }
+  ],
+  "2_pairing_chain_eur_70m": [
+    "FNB_ZAR_NOMFC_PRIMARY",
+    "FX_LOCK_ZAR_EUR",
+    "FNB_EUR_PRIMARY",
+    "LLOYDS_EUR_CORRIDOR",
+    "BENEFICIARY"
+  ],
+  "3_funding_gate_status": "BLOCKED",
+  "3_funding_gate_option": "A",
+  "4_required_bank_actions": [
+    "Provision FNB EUR subaccount (FNB_EUR_PRIMARY) - register vault_id with bank ops",
+    "Confirm SSI KORE-FNB-NOSTRO-EUR-001 credited with EUR 70,000,000 funding evidence",
+    "Complete KIP onboarding handshake for FNB EUR nostro",
+    "Alternative: Execute FNB FX desk ZAR/EUR trade for EUR 70M equivalent (Option B)",
+    "Provision LLOYDS_EUR_CORRIDOR - KORE-LLOYDS-NOSTRO-EUR-001 for beneficiary settlement"
+  ],
+  "5_evidence_pack_id": "4ONE7-RB-20260519124252-AD6F5785",
+  "5_evidence_pack_dir": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\4one7_multi_currency\\4ONE7-RB-20260519124252-AD6F5785",
+  "5_korechain_anchor": "KORECHAIN-4ONE7-278A9E88A8B2BFD4A28BE18565ADF90FD4E7D030",
+  "6_runbook_confirmation_string": "CONFIRM RUNBOOK EXECUTION: RB-4ONE7-MULTI-VAULT-001",
+  "transaction_kore_id": "KORE-TXN-190526/45362728-8B8A",
+  "transaction_amount_eur": 70000000.0,
+  "runbook_id": "4ONE7-RB-20260519124252-AD6F5785",
+  "audit_reference": "b33e630b21028dbe39e883d8",
+  "execution_status": "BLOCKED",
+  "blocked_reason": "Missing EUR funding evidence - FNB_EUR_PRIMARY PENDING_BANK_PROVISION, no FX deal confirmed",
+  "phases_completed": [
+    "REGISTER",
+    "VALIDATE",
+    "FUNDING_GATE"
+  ],
+  "human_bank_submission_required": true,
+  "deployment_mode": "PRE_PRODUCTION_ORCHESTRATION"
+}

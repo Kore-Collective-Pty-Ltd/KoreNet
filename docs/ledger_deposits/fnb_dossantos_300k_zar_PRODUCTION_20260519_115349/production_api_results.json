@@ -1,0 +1,172 @@
+{
+  "correlationId": "645f1fb5-34df-483f-87ff-7b7da0ef658f",
+  "productionMode": true,
+  "failGateEnforced": true,
+  "noSimulation": true,
+  "phases": {
+    "coreledger_deposit": {
+      "http": 201,
+      "response": {
+        "transfer_id": "CLDEP-8efd10efc586486a9f367a307317c79d",
+        "status": "processing",
+        "bank_id": "FNB-SA",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "created_at": "2026-05-19T11:53:56.3608441Z"
+      }
+    },
+    "ledger_force_merge": {
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_COMMON_LEDGER_MERGE-20260519-DDEB25A6",
+        "operation": "FORCED_COMMON_LEDGER_MERGE",
+        "opNumber": 8,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-C2BC3A71",
+        "uetr": "5ce4e78c-56c0-4d43-a45e-09ddffcbbced",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "0154fe2706f2f22ab7a00570bf4be8d9c0724862b8766555c98d9a1f201c0a47",
+          "timestamp": "1779191639",
+          "nonce": "NONCE-202605191153596334",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "sourceLedgers": [
+            "KORE_PRIMARY",
+            "VAULT_LEDGER",
+            "BANK_NOSTRO"
+          ],
+          "targetLedger": "COMMON_LEDGER",
+          "mergeType": "FULL_SYNC",
+          "merged": true,
+          "entriesReconciled": true
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T11:53:59.6333877Z"
+      }
+    },
+    "settlement_force_settle": {
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_SETTLE-20260519-385769BF",
+        "operation": "FORCED_SETTLE",
+        "opNumber": 9,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-C2BC3A71",
+        "uetr": "5ce4e78c-56c0-4d43-a45e-09ddffcbbced",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "7a64e14c7708ece0cc3bdb8bb6872521adbd10eb7752f01d1fdfcd568bbe4595",
+          "timestamp": "1779191643",
+          "nonce": "NONCE-202605191154030040",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "settlementType": "T+0",
+          "escrowRelease": true,
+          "e2eSettlement": true,
+          "settled": true,
+          "settledAt": "2026-05-19T11:54:03.003917Z",
+          "settlementReference": "STTL-C98CA496DCA1"
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T11:54:03.0040009Z"
+      }
+    },
+    "credit_force_credit": {
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_CREDIT-20260519-3410DCBE",
+        "operation": "FORCED_CREDIT",
+        "opNumber": 11,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-C2BC3A71",
+        "uetr": null,
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "9987c7720fc66ab450430bdce0071e329953999a58ad22cbfd07a9931a12cdc4",
+          "timestamp": "1779191646",
+          "nonce": "NONCE-202605191154065877",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "creditType": "IMMEDIATE",
+          "credited": true,
+          "creditedAt": "2026-05-19T11:54:06.5876626Z",
+          "apoState": "SPENDABLE",
+          "balanceUpdated": true
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T11:54:06.5877029Z"
+      }
+    }
+  },
+  "depositStatus": "POSTED_MERGED_READY_FOR_DEPOSIT"
+}
