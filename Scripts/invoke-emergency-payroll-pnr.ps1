@@ -1,9 +1,9 @@
 #!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-  Ops driver for Emergency Payroll Release (PNR) ù fail-closed API workflow.
+  Ops driver for Emergency Payroll Release (PNR) ÔøΩ fail-closed API workflow.
 .DESCRIPTION
-  1. Post Teams visibility (manual) ù script prints message template
+  1. Post Teams visibility (manual) ÔøΩ script prints message template
   2. Initiate ticket with encrypted roster path
   3. Guide through approval ? MT199 ? ACK ? execute ? verify
 .PARAMETER Action
@@ -13,9 +13,11 @@
 .PARAMETER TicketId
   EPR ticket id from initiate response.
 .PARAMETER ApprovedBy
-  guy@korenet.cloud or millicent@korenet.cloud
+  Zaheer Sheikh CFO or Bryan Maiden CEO. Run approval twice, once per authority.
 .PARAMETER AckReference
   Bank MT199 ACK reference.
+.PARAMETER ProcessAckBy
+  Guy Vandal Ops process acknowledgement authority.
 .PARAMETER ApiBaseUrl
   KoreNet API base (default https://api.korenet.cloud or localhost).
 .PARAMETER BearerToken
@@ -34,6 +36,7 @@ param(
     [string]$TicketId,
     [string]$ApprovedBy,
     [string]$AckReference,
+    [string]$ProcessAckBy = "Guy Vandal Ops",
     [string]$ApiBaseUrl = $(if ($env:KORENET_API_URL) { $env:KORENET_API_URL } else { "http://localhost:5000" }),
     [string]$BearerToken = $(if ($env:SENTINEL_BEARER) { $env:SENTINEL_BEARER } else { "" }),
     [switch]$ConfirmTeamsPosted
@@ -66,7 +69,7 @@ $templatePath = Join-Path $repoRoot "config\pnr\emergency-payroll-roster-templat
 switch ($Action) {
     "halt-template" {
         @"
-? HALT ù EMERGENCY PAYROLL (PNR)
+? HALT ÔøΩ EMERGENCY PAYROLL (PNR)
 Reason: [describe]
 TicketID: [EPR-...]
 CorrelationId: [guid]
@@ -78,12 +81,13 @@ Do NOT execute EFT or pacs.008 until resolved.
         Write-Host @"
 Post to Ops Teams Channel (REQUIRED before initiate):
 
-?? EMERGENCY PAYROLL RELEASE (PNR) ù INITIATED
+?? EMERGENCY PAYROLL RELEASE (PNR) ÔøΩ INITIATED
 Batch: EMERGENCY PAYROLL | Value date: $(Get-Date -Format 'yyyy-MM-dd') T+0
 Source: Standard Bank Operational Account (SSI: KORE-STD-SETTLEMENT-ZAR-001)
-Rails: ZA=EFT | INTL=SWIFT MX pacs.008
-Authorisers: guy@korenet.cloud OR millicent@korenet.cloud
-STATUS: Ticket pending ù awaiting roster + CRM
+Rails: ZA=PASA_199 | INTL=SWIFT MX pacs.008
+Authorisers: Zaheer Sheikh CFO AND Bryan Maiden CEO
+Process ACK: Guy Vandal Ops
+STATUS: Ticket pending ÔøΩ awaiting roster + CRM
 
 Cross-post to Liquidity channel if international payments present.
 "@ -ForegroundColor Cyan
@@ -115,7 +119,7 @@ Cross-post to Liquidity channel if international payments present.
         $totals = ($release.totalAmountByCurrency.PSObject.Properties | ForEach-Object { "$($_.Name) $($_.Value)" }) -join ", "
         $body = @{
             approvedBy         = $ApprovedBy
-            approvalStatement  = "APPROVED FOR EMERGENCY PAYROLL RELEASE ù Scope: $($release.batchName) + $totals + Count $($release.employeeCount) + ValueDate $($release.payrollRunDate)"
+            approvalStatement  = "APPROVED FOR EMERGENCY PAYROLL RELEASE ÔøΩ Scope: $($release.batchName) + $totals + Count $($release.employeeCount) + ValueDate $($release.payrollRunDate)"
         }
         $r = Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$TicketId/approve" -Body $body
         Write-Host ($r | ConvertTo-Json -Depth 6)
@@ -127,19 +131,20 @@ Cross-post to Liquidity channel if international payments present.
         $mt = Invoke-PnrApi -Method Get -Path "/api/v1/pnr/emergency-payroll/$TicketId/mt199/text"
         Write-Host "MT199 Ref: $($mt.mt199Reference)" -ForegroundColor Green
         Write-Host $mt.mt199Text
-        Write-Host "`nSend above MT199 to Standard Bank. Record ACK with: -Action mt199-ack -AckReference <bank-ref>"
+        Write-Host "`nSend above MT199 to Standard Bank. Record ACK with: -Action mt199-ack -AckReference <bank-ref> -ProcessAckBy 'Guy Vandal Ops'"
         break
     }
     "mt199-ack" {
         if (-not $TicketId -or -not $AckReference) { throw "-TicketId and -AckReference required" }
-        $body = @{ ackReference = $AckReference }
+        if ($ProcessAckBy -ne "Guy Vandal Ops") { throw "FAIL-CLOSED: -ProcessAckBy must be 'Guy Vandal Ops'" }
+        $body = @{ ackReference = $AckReference; acknowledgedBy = $ProcessAckBy }
         $r = Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$TicketId/mt199/ack" -Body $body
         Write-Host ($r | ConvertTo-Json -Depth 4)
         break
     }
     "execute" {
         if (-not $TicketId) { throw "-TicketId required" }
-        Write-Host "EXECUTING EFT + pacs.008 ù confirm gates satisfied" -ForegroundColor Yellow
+        Write-Host "EXECUTING EFT + pacs.008 ÔøΩ confirm gates satisfied" -ForegroundColor Yellow
         $r = Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$TicketId/execute"
         Write-Host ($r | ConvertTo-Json -Depth 6)
         break
@@ -174,7 +179,13 @@ Cross-post to Liquidity channel if international payments present.
             & $PSCommandPath -Action teams
             exit 1
         }
-        if (-not $ApprovedBy) { $ApprovedBy = "guy@korenet.cloud" }
+        if (-not $ApprovedBy) { throw "-ApprovedBy must include both 'Zaheer Sheikh CFO' and 'Bryan Maiden CEO' separated by comma" }
+        if (-not $AckReference) { throw "-AckReference with a real bank ACK reference is required for proceed" }
+        if ($ProcessAckBy -ne "Guy Vandal Ops") { throw "FAIL-CLOSED: -ProcessAckBy must be 'Guy Vandal Ops'" }
+        $approvalRefs = $ApprovedBy -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }
+        if ($approvalRefs -notcontains "Zaheer Sheikh CFO" -or $approvalRefs -notcontains "Bryan Maiden CEO") {
+            throw "-ApprovedBy must include both 'Zaheer Sheikh CFO' and 'Bryan Maiden CEO' separated by comma"
+        }
         Write-Host "=== PROCEED: Emergency Payroll PNR ===" -ForegroundColor Cyan
         $init = Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/initiate" -Body @{
             batchName                    = "EMERGENCY PAYROLL"
@@ -188,26 +199,27 @@ Cross-post to Liquidity channel if international payments present.
         Write-Host "Ticket: $tid" -ForegroundColor Green
         $rel = Invoke-PnrApi -Method Get -Path "/api/v1/pnr/emergency-payroll/$tid"
         $totals = ($rel.totalAmountByCurrency.PSObject.Properties | ForEach-Object { "$($_.Name) $($_.Value)" }) -join ", "
-        Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$tid/approve" -Body @{
-            approvedBy        = $ApprovedBy
-            approvalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE ù Scope: $($rel.batchName) + $totals + Count $($rel.employeeCount) + ValueDate $($rel.payrollRunDate)"
-        } | Out-Null
+        foreach ($approvalRef in $approvalRefs) {
+            Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$tid/approve" -Body @{
+                approvedBy        = $approvalRef
+                approvalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE ÔøΩ Scope: $($rel.batchName) + $totals + Count $($rel.employeeCount) + ValueDate $($rel.payrollRunDate)"
+            } | Out-Null
+        }
         Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$tid/payslips/delivery" -Body @{
             deliveryMethod = "portal"
             successCount   = $rel.employeeCount
             portalReference = "ESS-PORTAL-$tid"
         } | Out-Null
         Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$tid/mt199/send" | Out-Null
-        $ackRef = if ($AckReference) { $AckReference } else { "SIM-ACK-$(Get-Date -Format 'yyyyMMddHHmmss')" }
-        Write-Host "Recording MT199 ACK: $ackRef (use -AckReference for live bank ref)" -ForegroundColor Yellow
-        Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$tid/mt199/ack" -Body @{ ackReference = $ackRef } | Out-Null
+        Write-Host "Recording MT199 ACK: $AckReference" -ForegroundColor Yellow
+        Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$tid/mt199/ack" -Body @{ ackReference = $AckReference; acknowledgedBy = $ProcessAckBy } | Out-Null
         $exec = Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$tid/execute"
         $ver = Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$tid/verify"
         $pack = Invoke-PnrApi -Method Get -Path "/api/v1/pnr/emergency-payroll/$tid/report-pack"
         $outDir = Join-Path $repoRoot "artifacts\emergency_payroll\$tid"
         New-Item -ItemType Directory -Force -Path $outDir | Out-Null
         $pack | ConvertTo-Json -Depth 10 | Set-Content (Join-Path $outDir "EmergencyPayrollPack.json") -Encoding UTF8
-        Write-Host "DONE ù Phase: $($ver.phase) | Pack: $outDir\EmergencyPayrollPack.json" -ForegroundColor Green
+        Write-Host "DONE ÔøΩ Phase: $($ver.phase) | Pack: $outDir\EmergencyPayrollPack.json" -ForegroundColor Green
         if ($exec.release.teamsMessage) { Write-Host $exec.release.teamsMessage }
         break
     }
