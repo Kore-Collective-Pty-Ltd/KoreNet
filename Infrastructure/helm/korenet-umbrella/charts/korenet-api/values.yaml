@@ -4,7 +4,7 @@ zeroTrust:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: fleet-comms-20260518
+  tag: fleet-comms-20260519-0506
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
