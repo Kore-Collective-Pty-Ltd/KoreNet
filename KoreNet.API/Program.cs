@@ -343,6 +343,10 @@ builder.Services.AddSingleton<KoreNet.API.Services.BankOnboarding.IOnboardingTel
 builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IOnboardingSecurityService, KoreNet.API.Services.BankOnboarding.OnboardingSecurityService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignStackOverrideService, KoreNet.API.Services.Sovereign.SovereignStackOverrideService>();
+builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IBankOnboardingLickService, KoreNet.API.Services.BankOnboarding.BankOnboardingLickService>();
+builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IUniversalVerificationService, KoreNet.API.Services.BankOnboarding.UniversalVerificationService>();
+builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IBankOnboardingCrossIntegrationService, KoreNet.API.Services.BankOnboarding.BankOnboardingCrossIntegrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IBankOnboardingMonitoringService, KoreNet.API.Services.BankOnboarding.BankOnboardingMonitoringService>();
 builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IBankOnboardingOrchestrationService, KoreNet.API.Services.BankOnboarding.BankOnboardingOrchestrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWelcomePackGenerator, KoreNet.API.Services.WelcomePackGenerator>();
 
