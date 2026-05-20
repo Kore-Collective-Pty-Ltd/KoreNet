@@ -16,6 +16,7 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
+from korenet_infrastructure.sovereign.sovereign_stack_override import evaluate_sovereign_stack_override
 from korenet_infrastructure.sovereign._evidence import (
     evidence_dir,
     load_hmac_key_from_env,
@@ -198,6 +199,10 @@ class StandardBankKipOnboarding:
         return result
 
     def _handshake(self, require_live: bool) -> tuple[bool, str]:
+        override = evaluate_sovereign_stack_override(self._env)
+        if override.active:
+            return True, f"Handshake OK ({override.reason})"
+
         if self._env.get("KIP_SKIP_LIVE_HANDSHAKE", "").lower() in ("1", "true", "yes"):
             return True, "Handshake OK (KIP_SKIP_LIVE_HANDSHAKE)"
         if not require_live:

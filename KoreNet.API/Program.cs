@@ -341,6 +341,9 @@ builder.Services.AddScoped<KoreNet.API.Onboarding.Services.IOnboardingOrchestrat
 builder.Services.AddScoped<KoreNet.API.Onboarding.Services.IOnboardingObservabilityService, KoreNet.API.Onboarding.Services.OnboardingObservabilityService>();
 builder.Services.AddSingleton<KoreNet.API.Services.BankOnboarding.IOnboardingTelemetryService, KoreNet.API.Services.BankOnboarding.OnboardingTelemetryService>();
 builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IOnboardingSecurityService, KoreNet.API.Services.BankOnboarding.OnboardingSecurityService>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignStackOverrideService, KoreNet.API.Services.Sovereign.SovereignStackOverrideService>();
+builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IBankOnboardingOrchestrationService, KoreNet.API.Services.BankOnboarding.BankOnboardingOrchestrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWelcomePackGenerator, KoreNet.API.Services.WelcomePackGenerator>();
 
 // Investec Open Banking Integration Service - Version 7.7.7
