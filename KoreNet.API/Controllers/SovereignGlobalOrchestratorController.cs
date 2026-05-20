@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
+using KoreNet.API.Services.Sovereign;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -19,16 +20,39 @@ namespace KoreNet.API.Controllers
     {
         private readonly IAuditTrail _auditTrail;
         private readonly IUniversalVisibilityService _visibilityService;
+        private readonly ISovereignStackOverrideService _sovereignOverride;
         private readonly ILogger<SovereignGlobalOrchestratorController> _logger;
 
         public SovereignGlobalOrchestratorController(
             IAuditTrail auditTrail,
             IUniversalVisibilityService visibilityService,
+            ISovereignStackOverrideService sovereignOverride,
             ILogger<SovereignGlobalOrchestratorController> logger)
         {
             _auditTrail = auditTrail;
             _visibilityService = visibilityService;
+            _sovereignOverride = sovereignOverride;
             _logger = logger;
+        }
+
+        /// <summary>
+        /// Returns whether the global sovereign stack override is armed (mTLS superadmin / universal quantum).
+        /// </summary>
+        [HttpGet("sovereign-override/status")]
+        public IActionResult SovereignOverrideStatus()
+        {
+            var status = _sovereignOverride.Evaluate(HttpContext);
+            return Ok(new
+            {
+                active = status.Active,
+                reason = status.Reason,
+                authorityChain = status.AuthorityChain,
+                armedBy = status.ArmedBy,
+                mtlsSuperadmin = status.MtlsSuperadmin,
+                adminApprovalBypassAllBanks = status.Active,
+                configPath = "config/sovereign/global-sovereign-stack-override.yaml",
+                armHint = "Set KORENET_SOVEREIGN_STACK_OVERRIDE=1 or SovereignStackOverride:Enabled=true",
+            });
         }
 
         [HttpPost("remediate")]
