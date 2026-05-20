@@ -97,9 +97,11 @@ def initiate_workflow(
     body = {"applicationId": application_id, "triggeredBy": triggered_by}
     resp = _post(url, headers, body)
     try:
-        data = resp.json()
+        data = resp.json() if resp.text.strip() else {"raw": ""}
     except Exception:
         data = {"raw": resp.text[:500]}
+    if not resp.ok and isinstance(data, dict) and "error" not in data and resp.text.strip():
+        data["error"] = resp.text[:500]
     return {
         "applicationId": application_id,
         "status_code": resp.status_code,
