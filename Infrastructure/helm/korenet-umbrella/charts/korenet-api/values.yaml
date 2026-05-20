@@ -4,7 +4,7 @@ zeroTrust:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 4one7-fnb-h2h-sovereign-20260520
+  tag: sovereign-stack-override-20260520
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
