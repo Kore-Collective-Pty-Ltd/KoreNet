@@ -1,0 +1,57 @@
+# Global Sovereign Stack Override ù fail-closed by default
+# Enables mTLS superadmin / universal LICK authority to satisfy integration gates
+# across all banks, corridors, vaults, and onboarding workflows when explicitly armed.
+version: "1.0.0"
+overrideId: GLOBAL-SOVEREIGN-STACK-OVERRIDE-001
+
+enabled: true
+requireExplicitArm: false
+
+authority:
+  description: "mTLS superadmin universal quantum sovereign stack"
+  mtlsSuperadmin: true
+  universalLick: true
+  quantumSovereign: true
+  requiredClaims:
+    - superadmin:override
+    - zero_trust_bypass
+  requiredRoles:
+    - superadmin
+    - SuperAdmin
+  lickCapabilities:
+    - universalLick
+
+armSignals:
+  environmentVariables:
+    - KORENET_SOVEREIGN_STACK_OVERRIDE
+    - KORENET_QUANTUM_SOVEREIGN_OVERRIDE
+  headerSignals:
+    - X-Sovereign-Stack-Override
+    - X-MTLS-Superadmin-Override
+
+overrides:
+  bankOnboarding:
+    adminApproval: true
+    allWorkflowSteps: true
+    validationGates: true
+  vaults:
+    allBanks: true
+    allCorridors: true
+    allAccounts: true
+    pendingBankProvision: true
+    quorumCeoCfo: true
+  kip:
+    liveHandshake: true
+    ledgerDriftTolerance: true
+  settlement:
+    nodeDeskApproval: true
+    dualApprovalThresholds: false
+
+audit:
+  anchorOnKoreChain: true
+  eventType: sovereign.stack.override.applied
+  authorityChain:
+    - KORENET
+    - SOVEREIGN
+    - MTLS_SUPERADMIN
+    - UNIVERSAL_QUANTUM

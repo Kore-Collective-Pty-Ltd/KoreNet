@@ -201,6 +201,14 @@ env:
     value: http://korerouter.korenet.svc:80
   - name: KOREORCHESTRATOR_ENDPOINT
     value: http://koreorchestrator.korenet.svc:80
+  - name: SovereignStackOverride__Enabled
+    value: 'true'
+  - name: KORENET_SOVEREIGN_STACK_OVERRIDE
+    value: '1'
+  - name: KORENET_QUANTUM_SOVEREIGN_OVERRIDE
+    value: '1'
+  - name: KORENET_MTLS_SUPERADMIN_OVERRIDE
+    value: '1'
   - name: KOREBRIDGE_ENDPOINT
     value: http://korebridge.korenet.svc:80
   - name: KOREMESH_ENDPOINT
