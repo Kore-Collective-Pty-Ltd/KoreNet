@@ -57,6 +57,9 @@ config:
   signingProvider: LICK
   signingRequired: "true"
 
+  # Global sovereign stack override (mTLS superadmin) — mirrors korenet-api chart env
+  sovereignStackOverrideEnabled: true
+
   # Internal service DNS defaults; override if your service names differ
   ledgerEventStreamUrl: "http://korenet-ledger-stream.korenet.svc.cluster.local:8080"
   auditStoreUrl: "http://korenet-audit-store.korenet.svc.cluster.local:8080"
