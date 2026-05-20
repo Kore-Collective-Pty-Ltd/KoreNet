@@ -532,28 +532,23 @@ var redisCsRaw = builder.Configuration.GetConnectionString("Redis")
 var redisCs = Common.Fabric.Configuration.RedisManagedServicePolicy.ValidateOrNull(redisCsRaw);
 if (!string.IsNullOrWhiteSpace(redisCsRaw) && redisCs is null)
 {
-    // Degrade gracefully: forbidden in-cluster Redis must not block API startup.
-    redisCsRaw = null;
-    redisCs = null;
+    throw new InvalidOperationException(
+        "Redis connection must target Azure Cache for Redis (managed service). " +
+        "In-cluster, localhost, and :6379 endpoints are forbidden. In-memory cache is not permitted.");
 }
-if (!string.IsNullOrWhiteSpace(redisCs))
+if (string.IsNullOrWhiteSpace(redisCs))
 {
-    hc.AddRedis(redisCs, name: "redis");
+    throw new InvalidOperationException(
+        "Azure Cache for Redis is required. Configure ConnectionStrings:Redis or REDIS_CONNECTION_STRING " +
+        "to a *.redis.cache.windows.net endpoint. In-memory distributed cache is not permitted.");
 }
 
-// Register IDistributedCache backed by managed Redis only, or in-memory fallback.
-if (!string.IsNullOrWhiteSpace(redisCs))
+hc.AddRedis(redisCs, name: "redis");
+builder.Services.AddStackExchangeRedisCache(opts =>
 {
-    builder.Services.AddStackExchangeRedisCache(opts =>
-    {
-        opts.Configuration = redisCs;
-        opts.InstanceName  = "korenet:";
-    });
-}
-else
-{
-    builder.Services.AddDistributedMemoryCache();
-}
+    opts.Configuration = redisCs;
+    opts.InstanceName  = "korenet:";
+});
 
 // RabbitMQ health check disabled - migrated to Azure Service Bus/Event Hub
 // var rabbitCs = builder.Configuration.GetConnectionString("RabbitMQ");

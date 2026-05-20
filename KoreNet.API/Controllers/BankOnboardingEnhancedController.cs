@@ -468,8 +468,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Orchestration initiation failed");
-                throw;
+                _logger.LogError(ex, "Orchestration initiation failed for app={AppId}", request.ApplicationId);
+                return StatusCode(500, new { error = ex.Message, applicationId = request.ApplicationId });
             }
         }
 
