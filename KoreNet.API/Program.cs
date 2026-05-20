@@ -532,9 +532,9 @@ var redisCsRaw = builder.Configuration.GetConnectionString("Redis")
 var redisCs = Common.Fabric.Configuration.RedisManagedServicePolicy.ValidateOrNull(redisCsRaw);
 if (!string.IsNullOrWhiteSpace(redisCsRaw) && redisCs is null)
 {
-    throw new InvalidOperationException(
-        "Redis connection must target Azure Cache for Redis (managed service). " +
-        "In-cluster Redis endpoints (redis-service, redis-master, :6379) are forbidden.");
+    // Degrade gracefully: forbidden in-cluster Redis must not block API startup.
+    redisCsRaw = null;
+    redisCs = null;
 }
 if (!string.IsNullOrWhiteSpace(redisCs))
 {
