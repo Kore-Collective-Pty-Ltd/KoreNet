@@ -8,8 +8,8 @@ operatorHandoverRequired: false
 rosterSource: crm
 crmPayrollApiBase: https://crm.korenet.cloud
 crmApiEndpoint: https://crm.korenet.cloud/api/v1
-parallelTier: PARALLEL_40
-parallelConcurrency: 40
+parallelTier: PARALLEL_30
+parallelConcurrency: 30
 parallelFailFast: true
 sourceAccount:
   label: The 4one7 Movement NPO (FNB)

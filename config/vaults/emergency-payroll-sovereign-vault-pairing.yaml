@@ -78,8 +78,8 @@ channels:
 execution:
   mode: AUTOMATED
   operatorHandoverRequired: false
-  parallelTier: PARALLEL_40
-  parallelConcurrency: 40
+  parallelTier: PARALLEL_30
+  parallelConcurrency: 30
   parallelFailFast: true
 
 waypoints:
