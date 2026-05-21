@@ -469,7 +469,11 @@
 # NCD portal image build (2026-05-21)
 !services/ncd-portal/
 !services/ncd-portal/**
+!services/shared/
+!services/shared/**
 !assets/korenation_crest.png
 !assets/korenation_seal.png
 !config/banks/
 !config/banks/**
+!registries/
+!registries/**
