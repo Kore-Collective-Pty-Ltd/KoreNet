@@ -476,7 +476,7 @@ env:
   - name: KORENET_MTLS_SUPERADMIN_OVERRIDE
     value: '1'
   - name: KoreNet__SovereignEvidenceDir
-    value: /tmp/korenet/sovereign_evidence
+    value: /tmp/sovereign_evidence
   - name: SENTINEL_ENDPOINT
     value: http://sentinel.korenet.svc:80
   - name: SNIFFSNIFF_ENDPOINT
