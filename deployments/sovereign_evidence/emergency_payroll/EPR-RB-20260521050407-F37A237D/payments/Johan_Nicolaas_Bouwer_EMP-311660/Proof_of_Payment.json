@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-CAACC5AB",
+  "bankSide": "sender",
+  "uetr": "0a422e31-5e2d-4898-9912-4415f6fc8518",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-311660",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "766400.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Johan Nicolaas Bouwer",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:53Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-CAACC5AB",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "2e60b94c696e75497153bd3a7cb61e4af4c6e072472f9b587837b0974394d658",
+    "lickVersion": "V6"
+  }
+}

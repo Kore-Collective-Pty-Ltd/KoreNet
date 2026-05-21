@@ -1,0 +1,32 @@
+{
+  "version": "7.7.7",
+  "folderName": "Marcus_van_Nierop_EMP-846649",
+  "beneficiaryId": "EMP-846649",
+  "beneficiaryName": "Marcus van Nierop",
+  "runbookId": "EPR-RB-20260521051109-DDCC8DFA",
+  "documents": {
+    "proofOfPayment": {
+      "json": "Proof_of_Payment.json",
+      "txt": "Proof_of_Payment_STAMPED_SEALED.txt",
+      "pdf": "Proof_of_Payment_STAMPED_SEALED.pdf"
+    },
+    "transferSlip": {
+      "json": "Transfer_Slip.json",
+      "txt": "Transfer_Slip_STAMPED_SEALED.txt",
+      "pdf": "Transfer_Slip_STAMPED_SEALED.pdf"
+    },
+    "eftConfirmation": {
+      "json": "EFT_Confirmation.json",
+      "txt": "EFT_Confirmation_STAMPED_SEALED.txt",
+      "pdf": "EFT_Confirmation_STAMPED_SEALED.pdf"
+    }
+  },
+  "payslip": "Kore_Collective_Payslip.pdf",
+  "welcomeLetter": {
+    "welcomeLetterTxt": "Welcome_Letter.txt",
+    "welcomeLetterHtml": "Welcome_Letter.html",
+    "cardDetailsJson": "KoreOne_Card_Details.json",
+    "welcomeLetterPdf": "Welcome_Letter.pdf"
+  },
+  "generatedAtUtc": "2026-05-21T05:12:59Z"
+}

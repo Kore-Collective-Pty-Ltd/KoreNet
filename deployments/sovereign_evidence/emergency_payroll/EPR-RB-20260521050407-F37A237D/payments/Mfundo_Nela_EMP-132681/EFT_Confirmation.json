@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-4E8F423C",
+  "bankSide": "sender",
+  "uetr": "c3417c65-94a8-427e-8513-7c2293ef3eb1",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-132681",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "843200.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Mfundo Nela",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:47Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-4E8F423C",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "a832b418c0c6395dc757ef32a433c88d563660fd84a33b6f2ba10b92e5addb32",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

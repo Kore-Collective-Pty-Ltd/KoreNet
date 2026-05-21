@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-9D9FCA5B",
+  "bankSide": "sender",
+  "uetr": "e7cc3aef-8b27-425b-acb3-1389239a9033",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-842947",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "771900.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Dr Gloria Neo Coangae",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-842947",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:47Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-9D9FCA5B",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "1b914a0f0ff1d87a488712096f3813da22e71df7cf3097934f1107628aad7bb5",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

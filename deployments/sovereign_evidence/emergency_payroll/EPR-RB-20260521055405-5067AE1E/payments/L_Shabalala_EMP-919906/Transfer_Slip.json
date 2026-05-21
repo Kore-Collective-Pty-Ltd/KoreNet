@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-15C73F98",
+  "uetr": "EMP-919906",
+  "koreId": "EPR-RB-20260521055405-5067AE1E",
+  "slipNumber": "TRF-20260521-TS-15C73F98",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "L Shabalala",
+  "beneficiaryAccount": "2180 03146",
+  "amount": "815560.00",
+  "currency": "ZAR",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-919906",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:52.6723162Z",
+  "service": "BankBridge"
+}

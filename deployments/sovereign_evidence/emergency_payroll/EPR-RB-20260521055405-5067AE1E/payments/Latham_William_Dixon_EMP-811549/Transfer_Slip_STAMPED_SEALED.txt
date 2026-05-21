@@ -1,0 +1,20 @@
+==============================================================================
+TRANSFER SLIP - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : TS-3D8EA1E8
+Message Type  : 
+Bank Side     : 
+KoreID        : EPR-RB-20260521055405-5067AE1E
+UETR          : EMP-811549
+Sender Acct   : KORE-FNB-TREASURY-ZAR-001
+Receiver Acct : 10012872214
+Issued By     : 
+Bank Stamp    : 
+Connector     : 
+Status        : TRANSFER_COMPLETED
+Issued At     : 2026-05-21T05:55:45.6334990Z
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-49A91FB0B44A
+API Seal      : 
+==============================================================================

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+
+  <FIToFICstmrCdtTrf>
+
+    <GrpHdr>
+
+      <MsgId>MX-EMP-565211</MsgId>
+
+      <CreDtTm>2026-05-21T05:05:01</CreDtTm>
+
+      <NbOfTxs>1</NbOfTxs>
+
+      <CtrlSum>72500.00</CtrlSum>
+
+    </GrpHdr>
+
+    <CdtTrfTxInf>
+
+      <PmtId>
+
+        <InstrId>MX-EMP-565211</InstrId>
+
+        <EndToEndId>EPR-EPR-RB-20260521050407-F37A237D-EMP-565211</EndToEndId>
+
+        <UETR>59953ab0-0951-4d95-b952-b5595b47b173</UETR>
+
+      </PmtId>
+
+      <IntrBkSttlmAmt Ccy="USD">72500.00</IntrBkSttlmAmt>
+
+      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>
+
+      <CdtrAgt><FinInstnId><BICFI>UPNBUS44</BICFI></FinInstnId></CdtrAgt>
+
+      <Dbtr><Nm>The 4one7 Movement NPO</Nm></Dbtr>
+
+      <Cdtr><Nm>Leslie Peck Vierheilig</Nm></Cdtr>
+
+      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260521050407-F37A237D</Ustrd></RmtInf>
+
+    </CdtTrfTxInf>
+
+  </FIToFICstmrCdtTrf>
+
+</Document>

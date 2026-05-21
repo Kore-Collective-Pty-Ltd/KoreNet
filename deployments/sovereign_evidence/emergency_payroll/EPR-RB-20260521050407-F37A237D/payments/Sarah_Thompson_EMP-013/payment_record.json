@@ -1,0 +1,31 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-013",
+  "beneficiaryName": "Sarah Thompson",
+  "amount": 76087.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "PENDING_DISPATCH",
+  "eftReference": "",
+  "bankAck": "",
+  "runbookId": "EPR-RB-20260521050407-F37A237D",
+  "korechainAnchor": "9c044cb9c6c7f45a6e18edaa414dac5c5633308ec508b44bfb6636b682b31605",
+  "railPayload": {
+    "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-013",
+    "uetr": "be842cfb-544b-482c-8c5d-5e2555c42b05",
+    "amount": 76087.0,
+    "currency": "USD",
+    "messageType": "pacs.008.001.08",
+    "format": "SWIFT_MX",
+    "rail": "SWIFT_MX",
+    "senderBic": "FIRNZAJJ",
+    "senderName": "The 4one7 Movement NPO",
+    "senderAccount": "FNB_ZAR_NOMFC_PRIMARY",
+    "beneficiaryBic": "FLOCUS32",
+    "beneficiaryName": "Sarah Thompson",
+    "beneficiaryAccount": "1982063413",
+    "batchReference": "SWIFT-MX-BATCH-EPR-RB-20260521050407-F37A237D",
+    "ownReference": "EPR-RB-20260521050407-F37A237D",
+    "recipientReference": "PAYROLL-SWIFT-EMP-013"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-600634",
+  "beneficiaryName": "Phillip Vandal",
+  "amount": 45116.0,
+  "currency": "CAD",
+  "rail": "SWIFT_MX",
+  "status": "SETTLED",
+  "eftReference": "UETR-AUTO-EMP-600634",
+  "bankAck": "ACK-AUTO-UETR-AUTO-EMP-600634",
+  "runbookId": "EPR-RB-20260521055405-5067AE1E",
+  "korechainAnchor": "KORECHAIN-EPR-BF9FE41B42D1C10BB39B29019EBCB28C85AA2577",
+  "railPayload": {
+    "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-600634",
+    "uetr": "32a05c79-13cb-4989-9f78-ec7953c5b2ba",
+    "amount": 45116.0,
+    "currency": "CAD",
+    "messageType": "pacs.008.001.08",
+    "format": "SWIFT_MX",
+    "rail": "SWIFT_MX",
+    "senderBic": "FIRNZAJJ",
+    "senderName": "The 4one7 Movement NPO",
+    "senderAccount": "FNB_ZAR_NOMFC_PRIMARY",
+    "beneficiaryBic": "BNDCCAMMINT",
+    "beneficiaryName": "Phillip Vandal",
+    "beneficiaryAccount": "0009809",
+    "batchReference": "SWIFT-MX-BATCH-EPR-RB-20260521055405-5067AE1E",
+    "ownReference": "EPR-RB-20260521055405-5067AE1E",
+    "recipientReference": "PAYROLL-SWIFT-EMP-600634"
+  }
+}

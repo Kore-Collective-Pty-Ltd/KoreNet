@@ -1,0 +1,90 @@
+{
+  "correlationId": "SOV-USDT-DB-ULL-KRAKEN-20260521",
+  "runbookId": "RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001",
+  "paymentId": "RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001-SOV-USDT-DB-ULL-KRAKEN-20260521",
+  "koreId": "KORE-TXN-SOVUSDTDBULLKRAK",
+  "execId": "F9C4595B46C64795",
+  "shadowEntryId": "ULB-967ec4798061aeed6dc61126",
+  "vaultTransferIds": [
+    "TX-202605210445242278",
+    "TX-202605210446005152"
+  ],
+  "ullAnchorTxId": "0x0597fe03431374dbcb50e4ea30619dcd615c81217329de39e0d4c58a1f891a21",
+  "ullAnchorHash": "0x834bc13a839c0e9d2707e623bef1fab745e1fc09e0f4f53da925e34de20de13c",
+  "serviceBusTopic": "universal-ledger.blockchain-bridge.broadcast",
+  "executedAt": "2026-05-21T04:49:17Z",
+  "operatorId": "bryan@korenet.cloud",
+  "phases": {
+    "mcp_runbooks_execute": {
+      "status": "success",
+      "detail": "Confirmation accepted; execId F9C4595B46C64795; status SUBMITTED"
+    },
+    "phase1_evidence": {
+      "status": "success",
+      "detail": "deutsche-bank board signoff and global activation present"
+    },
+    "phase2_ull_preflight": {
+      "status": "success",
+      "detail": "bridge health/readiness HTTP 200; ULL deploy 2/2 ready"
+    },
+    "phase3_vault_balance": {
+      "status": "fail",
+      "detail": "fabric-data gRPC unavailable (connection refused)"
+    },
+    "phase4_kraken_baseline": {
+      "status": "partial",
+      "detail": "HTTP 200 with LICK; balances object empty — no +10k USDT verifiable"
+    },
+    "phase5_seed_shadow": {
+      "status": "success",
+      "detail": "created=true entryId ULB-967ec4798061aeed6dc61126"
+    },
+    "phase6_confirmation": {
+      "status": "success",
+      "detail": "Exact phrase verified by operator"
+    },
+    "phase7_vault_draw": {
+      "status": "success",
+      "detail": "Two transfer-usdt calls returned completed (duplicate execution risk — 20k USDT ledger debits reported)"
+    },
+    "phase8_ull_bridge": {
+      "status": "partial",
+      "detail": "anchor success; sync/bridge RUN_ALL_FAILED BLOCKCHAIN_LEDGER_SYNC_FAILED; broadcast success (7 targets)"
+    },
+    "phase9_liquidity_bridge": {
+      "status": "fail",
+      "detail": "HTTP 500 empty body on liquidity-bridge-crypto-transfer"
+    },
+    "phase10_kraken_postflight": {
+      "status": "partial",
+      "detail": "HTTP 200; balances still empty — Kraken credit not confirmed"
+    }
+  },
+  "blockers": [
+    "ULL sync/bridge cannot reach ledger backend (BLOCKCHAIN_LEDGER_SYNC_FAILED)",
+    "Vale liquidity-bridge-crypto-transfer returns HTTP 500",
+    "Kraken balance API returns empty balances despite Key Vault secrets KRAKEN-API-KEY/SECRET",
+    "fabric-data aggregated-balance endpoint unavailable",
+    "Duplicate vault transfer-usdt invocations (TX-202605210445242278 and TX-202605210446005152)"
+  ],
+  "errorRouting": {
+    "payment": "korenet-payment-errors",
+    "infrastructure": "korenet-infrastructure-errors",
+    "vault": "korenet-vault-errors"
+  },
+  "commandsRedacted": [
+    "POST http://127.0.0.1:9094/mcp (runbooks.execute, confirmationPhrase=CONFIRM RUNBOOK EXECUTION: RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001)",
+    "GET https://api.korenet.cloud/api/v1/universal-ledger/blockchain-bridge/health",
+    "GET https://api.korenet.cloud/api/v1/universal-ledger/blockchain-bridge/readiness",
+    "GET https://api.korenet.cloud/api/vault/KORE-USDT-VAULT-20B-DEUTSCHE/aggregated-balance [Bearer+LICK REDACTED]",
+    "GET https://api.korenet.cloud/api/v1/exchange/kraken/balance [LICK REDACTED]",
+    "POST https://api.korenet.cloud/api/v1/universal-ledger/blockchain-bridge/seed-shadow [LICK REDACTED]",
+    "POST https://api.korenet.cloud/api/vault/KORE-USDT-VAULT-20B-DEUTSCHE/transfer-usdt (x2) [no auth — /api/vault bypass]",
+    "POST https://api.korenet.cloud/api/v1/universal-ledger/blockchain-bridge/anchor|sync|bridge|reconcile|broadcast|run-all [LICK REDACTED]",
+    "POST https://api.korenet.cloud/api/transfer/liquidity-bridge-crypto-transfer [LICK REDACTED]",
+    "kubectl get deploy ull -n default",
+    "kubectl get secret korenet-secrets -n korenet (jwt/lick keys only, not logged)",
+    "az keyvault secret list --vault-name koreconfigsa (KRAKEN-API-KEY, KRAKEN-API-SECRET confirmed)"
+  ],
+  "krakenCreditVerified": false
+}

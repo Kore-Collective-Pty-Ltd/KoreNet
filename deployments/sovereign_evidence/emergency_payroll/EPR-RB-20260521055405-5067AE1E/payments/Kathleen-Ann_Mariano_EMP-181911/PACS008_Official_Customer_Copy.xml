@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-EPR-EPR-RB-20260521055405-5067AE1E-EMP-181911</MsgId>
+      <CreDtTm>2026-05-21T05:55:01.9254726Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId><EndToEndId>EPR-EPR-RB-20260521055405-5067AE1E-EMP-181911</EndToEndId><UETR>ed28953e-d0db-4f5c-a346-7305683dc3a1</UETR></PmtId>
+      <IntrBkSttlmAmt Ccy="CAD">34275.72</IntrBkSttlmAmt>
+      <InstgAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></InstgAgt>
+      <InstdAgt><FinInstnId><BICFI>ROYCCAT2</BICFI></FinInstnId></InstdAgt>
+      <Dbtr><Nm>Kore Collective Treasury</Nm></Dbtr>
+      <Cdtr><Nm>Kathleen-Ann Mariano</Nm></Cdtr>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

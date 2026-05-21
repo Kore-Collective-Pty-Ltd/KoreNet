@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-750D4B2F",
+  "bankSide": "sender",
+  "uetr": "4e853eac-a381-4278-916f-5a7a1dac6ce0",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-784656",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "25996.00",
+  "currency": "EUR",
+  "beneficiaryName": "Richard Rudolf Ruijtenbeek",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:09Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-750D4B2F",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "b0ce6cc8da8ee0dfedb4ca0a7fa23171f6edd3ed3fdf4f16cdd61976a21f7075",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

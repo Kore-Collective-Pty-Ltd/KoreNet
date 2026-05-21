@@ -19,14 +19,18 @@ RUN echo 'Acquire::Retries "10";' > /etc/apt/apt.conf.d/80retries \
 RUN groupadd -r korenet && useradd -r -g korenet -u 1002 ncd
 
 WORKDIR /app
-COPY requirements.txt .
+COPY services/ncd-portal/requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r requirements.txt
 
-COPY --chown=ncd:korenet . .
+COPY services/ncd-portal/ .
+RUN mkdir -p /app/assets
+COPY assets/korenation_crest.png assets/korenation_seal.png /app/assets/
+COPY config/banks/ /app/repo/config/banks/
+ENV NCD_REPO_ROOT=/app/repo
 
 # LibreOffice needs a writable home and tmp dir
-RUN mkdir -p /data /tmp/libreoffice && chown -R ncd:korenet /data /tmp/libreoffice
+RUN mkdir -p /data /tmp/libreoffice && chown -R ncd:korenet /data /tmp/libreoffice /app
 
 USER 1002
 

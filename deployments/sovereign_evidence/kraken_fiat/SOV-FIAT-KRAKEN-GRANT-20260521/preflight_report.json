@@ -1,0 +1,83 @@
+{
+  "phase": "preflight",
+  "runbookId": "RB-KRAKEN-FIAT50K-VAULT-WALLET-001",
+  "correlationId": "SOV-FIAT-KRAKEN-GRANT-20260521",
+  "timestamp": "2026-05-21T09:53:27.689534+00:00",
+  "apiBase": "https://api.korenet.cloud",
+  "amount": 50000.0,
+  "currency": "USD",
+  "sourceVaultId": "KRAKEN-TREASURY-VAULT-20B",
+  "destVaultId": "VAULT-EXCH-20260202014758-9942DF5B",
+  "destWalletId": "KRAKEN-INST-WALLET",
+  "idempotencyBlocked": false,
+  "pairing": {
+    "status": "ACTIVE",
+    "mode": "PRODUCTION",
+    "pairingId": "KRAKEN-WALLET-VAULT-PAIRING-001",
+    "path": "C:\\Code\\KoreNetFinal\\KoreNet\\config\\vaults\\kraken-vault-pairing.yaml"
+  },
+  "steps": {
+    "sourceAggregatedBalance": {
+      "path": "/api/vault/KRAKEN-TREASURY-VAULT-20B/aggregated-balance",
+      "method": "GET",
+      "status_code": 400,
+      "ok": false,
+      "body": {
+        "error": "Status(StatusCode=\"Unavailable\", Detail=\"Error connecting to subchannel.\", DebugException=\"System.Net.Sockets.SocketException: Connection refused\")"
+      }
+    },
+    "destAggregatedBalance": {
+      "path": "/api/vault/VAULT-EXCH-20260202014758-9942DF5B/aggregated-balance",
+      "method": "GET",
+      "status_code": 400,
+      "ok": false,
+      "body": {
+        "error": "Status(StatusCode=\"Unavailable\", Detail=\"Error connecting to subchannel.\", DebugException=\"System.Net.Sockets.SocketException: Connection refused\")"
+      }
+    },
+    "krakenBalance": {
+      "path": "/api/v1/exchange/kraken/balance",
+      "method": "GET",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "balances": {},
+        "exchange": "kraken",
+        "timestamp": "2026-05-21T09:53:30.2203638Z"
+      }
+    },
+    "krakenTickerSanity": {
+      "path": "/api/v1/exchange/kraken/ticker/USDUSD",
+      "method": "GET",
+      "status_code": 401,
+      "ok": false,
+      "body": {
+        "error": "Re-authentication required"
+      }
+    },
+    "ullReadiness": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/readiness",
+      "method": "GET",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "checks": {
+          "database": "connected",
+          "koreChain": "http://localhost:8080/api/korechain",
+          "universalLedgerEndpoint": "http://ull.korenet.svc:80",
+          "universalLedger": "reachable"
+        },
+        "timestamp": "2026-05-21T09:53:32.0728792Z"
+      }
+    }
+  },
+  "sourceSpendableUsd": null,
+  "balanceSufficient": false,
+  "failGates": [
+    "INSUFFICIENT_SOURCE_BALANCE"
+  ],
+  "preflightPassed": false
+}

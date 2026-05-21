@@ -29,6 +29,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 
 from korenet_infrastructure.sovereign.emergency_payroll_rails import (
+    resolve_payroll_destination_account,
+    resolve_payroll_source_account,
 
     RAIL_IBAN_AMD,
 
@@ -644,6 +646,34 @@ def _build_pacs008_xml(
 
     ben_bic = str(emp.get("bic") or "CORRESPONDENT")
 
+    ben_acct = resolve_payroll_destination_account(emp)
+
+    from_acct, from_ssi = resolve_payroll_source_account(
+        emp, source_account_number="", source_ssi=source_ssi
+    )
+
+    cdtr_acct_xml = ""
+
+    if ben_acct:
+
+        if len(ben_acct) >= 15 and ben_acct[:2].isalpha() and ben_acct[2:4].isdigit():
+
+            cdtr_acct_xml = f"      <CdtrAcct><Id><IBAN>{ben_acct}</IBAN></Id></CdtrAcct>\n"
+
+        else:
+
+            cdtr_acct_xml = (
+
+                f"      <CdtrAcct><Id><Othr><Id>{ben_acct}</Id></Othr></Id></CdtrAcct>\n"
+
+            )
+
+    dbtr_acct_xml = ""
+
+    if from_acct and not from_acct.upper().startswith("KORE-"):
+
+        dbtr_acct_xml = f"      <DbtrAcct><Id><Othr><Id>{from_acct}</Id></Othr></Id></DbtrAcct>\n"
+
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
@@ -682,9 +712,9 @@ def _build_pacs008_xml(
 
       <Dbtr><Nm>{source_holder}</Nm></Dbtr>
 
-      <Cdtr><Nm>{holder}</Nm></Cdtr>
+{dbtr_acct_xml}      <Cdtr><Nm>{holder}</Nm></Cdtr>
 
-      <RmtInf><Ustrd>Emergency payroll {runbook_id}</Ustrd></RmtInf>
+{cdtr_acct_xml}      <RmtInf><Ustrd>Emergency payroll {runbook_id}</Ustrd></RmtInf>
 
     </CdtTrfTxInf>
 
@@ -728,6 +758,20 @@ def _stub_bank_doc(
 
     seal_hash = hashlib.sha256(json.dumps(local_seal, sort_keys=True).encode()).hexdigest()
 
+    to_acct = str(
+        rail_payload.get("beneficiaryAccount")
+        or rail_payload.get("beneficiaryAccountNumber")
+        or resolve_payroll_destination_account(emp)
+        or ""
+    )
+
+    from_acct = str(
+        rail_payload.get("senderAccountNumber")
+        or rail_payload.get("sourceAccountNumber")
+        or rail_payload.get("senderAccount")
+        or ""
+    )
+
     return {
 
         "success": True,
@@ -741,6 +785,14 @@ def _stub_bank_doc(
         "uetr": uetr,
 
         "koreId": rail_payload.get("koreId") or f"EPR-{runbook_id}-{bid}",
+
+        "senderAccount": from_acct,
+
+        "senderAccountNumber": from_acct,
+
+        "beneficiaryAccount": to_acct,
+
+        "beneficiaryAccountNumber": to_acct,
 
         "issuedBy": KORE_COLLECTIVE_BRAND["legal"],
 
@@ -1068,31 +1120,31 @@ def write_payment_folder(
 
     live = _env_bool(env, "PAYROLL_LIVE_BANK_DOCS", False)
 
-    bank_payload = {
+    from korenet_infrastructure.sovereign.fourone7_bank_bridge import build_bank_bridge_payload
 
-        "koreId": rail_payload.get("koreId"),
+    from_acct, _from_ssi = resolve_payroll_source_account(
+        emp,
+        source_account_number=str(primary_account or ""),
+        source_ssi=str(primary_vault or ""),
+    )
+    to_acct = resolve_payroll_destination_account(emp) or str(
+        rail_payload.get("beneficiaryAccount") or ""
+    )
 
-        "uetr": rail_payload.get("uetr"),
-
-        "amount": f"{float(emp.get('amount', 0)):.2f}",
-
-        "currency": str(emp.get("currency", "ZAR")).upper(),
-
-        "senderBic": env.get("FNB_BIC", "FIRNZAJJ"),
-
-        "receiverBic": emp.get("bic") or "CORRESPONDENT",
-
-        "beneficiaryName": emp.get("destinationAccountHolder") or bid,
-
-        "beneficiaryAccount": emp.get("destinationAccountNumber") or emp.get("ssiRef"),
-
-        "transactionRef": pay.get("eft_reference"),
-
-        "bankSide": "sender",
-
-        "reference": f"EPR-{result.runbook_id}-{bid}",
-
-    }
+    bank_payload = build_bank_bridge_payload(
+        kore_id=str(rail_payload.get("koreId") or result.runbook_id),
+        uetr=str(rail_payload.get("uetr") or bid),
+        amount_eur=float(emp.get("amount", 0)),
+        currency=str(emp.get("currency", "ZAR")).upper(),
+        sender_bic=env.get("FNB_BIC", "FIRNZAJJ"),
+        receiver_bic=emp.get("bic") or "CORRESPONDENT",
+        sender_account=from_acct or str(rail_payload.get("senderAccount") or ""),
+        beneficiary_account=to_acct,
+    )
+    bank_payload["beneficiaryName"] = emp.get("destinationAccountHolder") or bid
+    bank_payload["transactionRef"] = pay.get("eft_reference") or bank_payload.get("transactionRef")
+    bank_payload["bankSide"] = "sender"
+    bank_payload["reference"] = f"EPR-{result.runbook_id}-{bid}"
 
 
 

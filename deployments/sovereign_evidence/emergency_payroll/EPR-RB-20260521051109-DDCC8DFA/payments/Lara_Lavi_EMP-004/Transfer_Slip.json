@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-C8FDF3E0",
+  "bankSide": "sender",
+  "uetr": "73a8c275-d770-4878-b562-539aff795751",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-004",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "154400.00",
+  "currency": "USD",
+  "beneficiaryName": "Lara Lavi",
+  "transactionRef": "UETR-AUTO-EMP-004",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:21Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-C8FDF3E0",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "2da9905a960fd2cd18089204d33e221d77c38ced7c3bdb7f8df6d8963b6b8a18",
+    "lickVersion": "V6"
+  }
+}

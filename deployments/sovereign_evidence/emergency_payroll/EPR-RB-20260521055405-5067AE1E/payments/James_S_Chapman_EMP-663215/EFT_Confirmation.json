@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-A0631C8D",
+  "bankSide": "sender",
+  "uetr": "020f7f26-81f9-442c-98f4-6a8d14aeeada",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-663215",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "875650.00",
+  "currency": "ZAR",
+  "beneficiaryName": "James S Chapman",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-663215",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:33Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-A0631C8D",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "d46414bbaf2ac53038f1fa1f5004aaa5b2a8cc38eb0d5a4820c7bfad76751275",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-B7D1A687",
+  "bankSide": "sender",
+  "uetr": "ce0dbc2a-a017-4ca1-ae84-e868959f566f",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-516825",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "832400.00",
+  "currency": "ZAR",
+  "beneficiaryName": "CBB Mahlati",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-516825",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:41Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-B7D1A687",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "19a725bccf4509c2226d63f2f7fa1a49ee7f4cd85a12b38a3870c595e9009d85",
+    "lickVersion": "V6"
+  }
+}

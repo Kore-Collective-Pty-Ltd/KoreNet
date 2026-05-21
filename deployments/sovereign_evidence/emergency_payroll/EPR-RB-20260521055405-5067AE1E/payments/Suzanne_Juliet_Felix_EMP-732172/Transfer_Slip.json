@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-72312996",
+  "uetr": "fc4b9091-0667-4a21-add3-6c2ac0ee15f9",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-732172",
+  "slipNumber": "TRF-20260521-TS-72312996",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Suzanne Juliet Felix",
+  "beneficiaryAccount": "NL05RABO0383162963",
+  "amount": "49875.00",
+  "currency": "EUR",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-732172",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:38.9942579Z",
+  "service": "BankBridge"
+}

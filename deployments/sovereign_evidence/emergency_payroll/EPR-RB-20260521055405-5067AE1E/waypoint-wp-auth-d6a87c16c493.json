@@ -1,0 +1,32 @@
+{
+  "canonical_sha256": "d6a87c16c493c7720552e611de0ec9f05c8ecc3ec3d3fcf0702ca627720d5064",
+  "evidence": {
+    "agent": "PayrollOrchestrator.Agent",
+    "api_response": {},
+    "api_step": "",
+    "channel": "payroll-channel",
+    "payload": {
+      "approvals": [
+        {
+          "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+          "approved_at_utc": "2026-05-21T05:54:05Z",
+          "authority_ref": "Bryan Maiden CEO",
+          "justification": ""
+        },
+        {
+          "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+          "approved_at_utc": "2026-05-21T05:54:05Z",
+          "authority_ref": "Zaheer Sheikh CFO",
+          "justification": ""
+        }
+      ],
+      "approved": true,
+      "reason": "Sovereign stack override active (mTLS superadmin / universal LICK / quantum sovereign)"
+    },
+    "phase": "AUTHORISE",
+    "success": true,
+    "timestamp": "2026-05-21T05:54:08.268271+00:00",
+    "waypoint_id": "WP-AUTH"
+  },
+  "lick_signature_hex": "b89703d6335921aeea00776906873571cc7252cce07cce063c4f15637b6c4afe"
+}

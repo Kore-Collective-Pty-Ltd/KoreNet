@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-6D7DBCBB",
+  "bankSide": "sender",
+  "uetr": "3f555d75-467a-4605-8c21-53d431ad07f7",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-516825",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "832400.00",
+  "currency": "ZAR",
+  "beneficiaryName": "CBB Mahlati",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-516825",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:21Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-6D7DBCBB",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "0a1719bb107187bc4c20e234cc16bcf339829d8a32ed2b9350195c30a85dcb8f",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

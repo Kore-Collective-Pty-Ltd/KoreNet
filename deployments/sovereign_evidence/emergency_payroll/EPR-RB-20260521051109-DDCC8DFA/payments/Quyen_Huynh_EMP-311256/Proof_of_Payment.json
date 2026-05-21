@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-D9D33425",
+  "bankSide": "sender",
+  "uetr": "619abd40-c2ba-4b6f-b53c-8880e420e741",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-311256",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "105220.00",
+  "currency": "USD",
+  "beneficiaryName": "Quyen Huynh",
+  "transactionRef": "UETR-AUTO-EMP-311256",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:32Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-D9D33425",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "71a74c2a5799c5c6f5f3c3a88eb08cce2e522f120911117e56294604d437bf54",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-CBC2C2BE",
+  "bankSide": "sender",
+  "uetr": "97f3fde7-18e9-4606-bff4-9a73bda9cd54",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-783484",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "65500.00",
+  "currency": "USD",
+  "beneficiaryName": "William Bozeman III",
+  "transactionRef": "UETR-AUTO-EMP-783484",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:53Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-CBC2C2BE",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "feefc379ed3b9b5ab3ecbe61c6214cfd38d36f6a918b11b90e03a54ff52ac82b",
+    "lickVersion": "V6"
+  }
+}

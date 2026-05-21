@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-953B9F54",
+  "bankSide": "sender",
+  "uetr": "9ebaef66-6e93-4ec9-976a-d65f1d46aca5",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-011",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "95676.00",
+  "currency": "USD",
+  "beneficiaryName": "Albert P Vandal",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:45Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-953B9F54",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "4ce11501f6bc316c994506b5d19675fd0da8fe3bba1690ef9368a20cd2146cc4",
+    "lickVersion": "V6"
+  }
+}

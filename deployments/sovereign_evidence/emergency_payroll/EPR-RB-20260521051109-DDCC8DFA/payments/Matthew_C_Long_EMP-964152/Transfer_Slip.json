@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-80FC598C",
+  "bankSide": "sender",
+  "uetr": "2bfd8a85-a188-4a48-b4d1-37a21ace3184",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-964152",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "144626.44",
+  "currency": "USD",
+  "beneficiaryName": "Matthew C Long",
+  "transactionRef": "UETR-AUTO-EMP-964152",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:13:03Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-80FC598C",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "6246311d6e28333c7dafb817d8f867000c190c08b92476773561e36f012e0e43",
+    "lickVersion": "V6"
+  }
+}
