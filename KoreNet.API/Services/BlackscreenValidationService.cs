@@ -324,9 +324,13 @@ namespace KoreNet.API.Services
             var canonicalHash = await GenerateCanonicalHashAsync(canonicalMetadata);
             var signature = await SignCanonicalMetadataAsync(canonicalHash, _signingKeyId);
 
+            // Upsert by KoreId — preserve AttestationId (PK) on re-register to avoid EF PK mutation.
+            var existing = await _db.BlackscreenAttestations
+                .FirstOrDefaultAsync(a => a.KoreId == request.KoreId);
+
             var attestation = new BlackscreenAttestation
             {
-                AttestationId = $"BSA-{Guid.NewGuid():N}",
+                AttestationId = existing?.AttestationId ?? $"BSA-{Guid.NewGuid():N}",
                 KoreId = request.KoreId,
                 Uetr = request.Uetr ?? string.Empty,
                 Trn = request.Trn ?? string.Empty,
@@ -348,12 +352,8 @@ namespace KoreNet.API.Services
                 TrustProfile = "kore"
             };
 
-            // Persist to database — upsert by KoreId so re-registration is idempotent.
-            var existing = await _db.BlackscreenAttestations
-                .FirstOrDefaultAsync(a => a.KoreId == request.KoreId);
-
             var record = existing ?? new BlackscreenAttestationRecord();
-            MapToRecord(attestation, record);
+            MapToRecord(attestation, record, existing == null);
 
             if (existing == null)
                 _db.BlackscreenAttestations.Add(record);
@@ -527,9 +527,10 @@ namespace KoreNet.API.Services
             };
         }
 
-        private static void MapToRecord(BlackscreenAttestation a, BlackscreenAttestationRecord r)
+        private static void MapToRecord(BlackscreenAttestation a, BlackscreenAttestationRecord r, bool isNew)
         {
-            r.AttestationId          = a.AttestationId;
+            if (isNew)
+                r.AttestationId = a.AttestationId;
             r.KoreId                 = a.KoreId;
             r.Uetr                   = a.Uetr;
             r.Trn                    = a.Trn;
