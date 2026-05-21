@@ -431,22 +431,6 @@ namespace KoreNet.API.Controllers
             });
         }
 
-}
-
-    public class GlobalBankLedgerSyncApiRequest
-    {
-        public string? KoreId { get; set; }
-        public string? Uetr { get; set; }
-        public decimal Amount { get; set; }
-        public string? Currency { get; set; }
-    }
-
-    public class BankSyncApiRequest
-    {
-        public string? KoreId { get; set; }
-        public decimal Amount { get; set; }
-        public string? Currency { get; set; }
-
     }
 
 }

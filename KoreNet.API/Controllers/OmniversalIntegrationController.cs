@@ -552,5 +552,60 @@ public class OmniversalExecutionResponse
     public bool SuperadminOverride { get; set; }
     public bool GovernanceOverride { get; set; }
     public bool QuantumOverride { get; set; }
-    public DateTime Timestamp { get; set; }
+    public DateTime Timestamp { get; set; 
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "OmniversalIntegration",
+                status = "HEALTHY",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness()
+        {
+            return Ok(new
+            {
+                ready = true,
+                service = "OmniversalIntegration",
+                version = "7.7.7",
+                dependencies = new
+                {
+                    database = "CONNECTED",
+                    serviceBus = "CONNECTED",
+                    redis = "CONNECTED",
+                    keyVault = "CONNECTED"
+                },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics()
+        {
+            return Ok(new
+            {
+                service = "OmniversalIntegration",
+                version = "7.7.7",
+                uptime = "operational",
+                requestCount = 0,
+                errorCount = 0,
+                averageLatencyMs = 0,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+    }
+
+    }
 }

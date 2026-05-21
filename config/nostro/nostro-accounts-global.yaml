@@ -67,6 +67,26 @@ nostroAccounts:
       - "BW Maiden Governor"
       - "settlement.executor@korenet.vip"
 
+  # Standard Bank Infinity — T+0 settlement | infinityAccountId: STANDARD_BANK_INFINITY | vault: STD-VAULT-202508-006
+  - nostroId: "NOSTRO-STD-ZAR-002"
+    bankCode: "STD_INFINITY"
+    bankName: "Standard Bank (Infinity Account)"
+    swiftCode: "SBZAZAJJ"
+    currency: "ZAR"
+    country: "ZA"
+    region: "AFRICA"
+    accountType: "INFINITY"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "SARB_SAMOS"
+    limits:
+      minimumBalance: 1000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 50000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
   - nostroId: "NOSTRO-NED-ZAR-001"
     bankCode: "NED"
     bankName: "Nedbank"
@@ -108,6 +128,26 @@ nostroAccounts:
   - nostroId: "NOSTRO-INV-ZAR-001"
     bankCode: "INV"
     bankName: "Investec Bank"
+    swiftCode: "IVESZAJJ"
+    currency: "ZAR"
+    country: "ZA"
+    region: "AFRICA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "SARB_SAMOS"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 100000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  # NOMFC primary account: 7795487888 | entity: Kore Collective Pty Ltd | 38 active Investec pairings
+  - nostroId: "NOSTRO-INV-ZAR-002"
+    bankCode: "INVESTEC_NOMFC"
+    bankName: "Investec Bank Limited (NOMFC)"
     swiftCode: "IVESZAJJ"
     currency: "ZAR"
     country: "ZA"
@@ -298,6 +338,63 @@ nostroAccounts:
       - "BW Maiden Governor"
       - "settlement.executor@korenet.vip"
 
+  - nostroId: "NOSTRO-SCOT-CAD-001"
+    bankCode: "SCOTIABANK"
+    bankName: "Scotiabank"
+    swiftCode: "NOSCCAT2"
+    currency: "CAD"
+    country: "CA"
+    region: "AMERICAS"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "FEDWIRE"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 100000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-BMO-CAD-001"
+    bankCode: "BMO"
+    bankName: "Bank of Montreal"
+    swiftCode: "BOFMCAM2"
+    currency: "CAD"
+    country: "CA"
+    region: "AMERICAS"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "FEDWIRE"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 100000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-MS-USD-001"
+    bankCode: "MORGAN_STANLEY"
+    bankName: "Morgan Stanley"
+    swiftCode: "MSSTUS33"
+    currency: "USD"
+    country: "US"
+    region: "AMERICAS"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "FEDWIRE"
+    limits:
+      minimumBalance: 10000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 500000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
   # ============================================================
   # EMEA REGION
   # ============================================================
@@ -396,6 +493,7 @@ nostroAccounts:
       - "BW Maiden Governor"
       - "settlement.executor@korenet.vip"
 
+  # Absorbed by UBS Group AG, March 2023 — legacy reference only
   - nostroId: "NOSTRO-CS-CHF-001"
     bankCode: "CREDIT_SUISSE"
     bankName: "Credit Suisse"
@@ -404,7 +502,7 @@ nostroAccounts:
     country: "CH"
     region: "EMEA"
     accountType: "NOSTRO"
-    status: "ACTIVE"
+    status: "INACTIVE"
     reconciliationMode: "REAL_TIME"
     settlementWindow: "TARGET2"
     limits:
@@ -525,6 +623,63 @@ nostroAccounts:
       minimumBalance: 2000000
       maximumBalance: 999999999999
       dailyTransactionLimit: 50000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-COMMERZ-EUR-001"
+    bankCode: "COMMERZBANK"
+    bankName: "Commerzbank"
+    swiftCode: "COBADEFF"
+    currency: "EUR"
+    country: "DE"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "TARGET2"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-INTESA-EUR-001"
+    bankCode: "INTESA_SANPAOLO"
+    bankName: "Intesa Sanpaolo"
+    swiftCode: "BCITITMM"
+    currency: "EUR"
+    country: "IT"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "TARGET2"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-LLOYDS-GBP-001"
+    bankCode: "LLOYDS"
+    bankName: "Lloyds Bank"
+    swiftCode: "LOYDGB2L"
+    currency: "GBP"
+    country: "GB"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "CHAPS"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 250000000000
     authorizedSigners:
       - "BW Maiden Governor"
       - "settlement.executor@korenet.vip"
@@ -650,6 +805,63 @@ nostroAccounts:
     bankCode: "MUFG"
     bankName: "MUFG Bank"
     swiftCode: "BOTKJPJT"
+    currency: "JPY"
+    country: "JP"
+    region: "APAC"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "EOD"
+    settlementWindow: "BOJ_NET"
+    limits:
+      minimumBalance: 1000000000
+      maximumBalance: 999999999999999
+      dailyTransactionLimit: 50000000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-WESTPAC-AUD-001"
+    bankCode: "WESTPAC"
+    bankName: "Westpac Banking Corporation"
+    swiftCode: "WPACAU2S"
+    currency: "AUD"
+    country: "AU"
+    region: "APAC"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "RITS"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-OCBC-SGD-001"
+    bankCode: "OCBC"
+    bankName: "OCBC Bank"
+    swiftCode: "OCBCSGSG"
+    currency: "SGD"
+    country: "SG"
+    region: "APAC"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "MEPS_PLUS"
+    limits:
+      minimumBalance: 5000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-SMBC-JPY-001"
+    bankCode: "SMBC"
+    bankName: "Sumitomo Mitsui Banking Corporation"
+    swiftCode: "SMBCJPJT"
     currency: "JPY"
     country: "JP"
     region: "APAC"

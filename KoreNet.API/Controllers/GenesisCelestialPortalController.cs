@@ -1081,6 +1081,19 @@ namespace KoreNet.API.Controllers
         public DateTime IntegratedAt { get; set; }
         public string? ErrorMessage { get; set; }
 
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "GenesisCelestialPortal",
+                status = "HEALTHY",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
     }
 #endregion
 }
