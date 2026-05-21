@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.Security;
@@ -246,18 +244,19 @@ namespace KoreNet.API.Controllers
             }
 
             var entityId = request.EntityId ?? request.AccountNumber!;
-            var tier = NormalizeAuditPassportTier(request.Tier);
-            if (!IsValidAuditPassportTier(tier))
+            var tier = SovereignAuditPassportSupport.NormalizeTier(request.Tier);
+            if (!SovereignAuditPassportSupport.IsValidTier(tier))
                 return SovereignFailGate.BadRequest(
                     "INVALID_AUDIT_PASSPORT_TIER",
-                    $"Tier must be one of [{string.Join(", ", AuditPassportTiers)}] or a compound of SYMBOLIC/OMEGA/ULTRA/INFINITY",
-                    new { tier = request.Tier, allowed = AuditPassportTiers });
+                    $"Tier must be one of [{string.Join(", ", SovereignAuditPassportSupport.Tiers)}] or a compound of SYMBOLIC/OMEGA/ULTRA/INFINITY",
+                    new { tier = request.Tier, allowed = SovereignAuditPassportSupport.Tiers });
 
-            var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault()
+            var correlationId = request.CorrelationId
+                ?? Request.Headers["X-Correlation-Id"].FirstOrDefault()
                 ?? $"AP-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             var passportRef = $"AP-{Guid.NewGuid().ToString("N")[..16].ToUpperInvariant()}";
             var issuedAt = DateTime.UtcNow;
-            var expiresAt = issuedAt.Add(AuditPassportTierLifetime(tier));
+            var expiresAt = issuedAt.Add(SovereignAuditPassportSupport.TierLifetime(tier));
 
             var payload = System.Text.Json.JsonSerializer.Serialize(new
             {
@@ -274,7 +273,7 @@ namespace KoreNet.API.Controllers
             {
                 if (overrideActive)
                 {
-                    sig = BuildSovereignAuditPassportSignature(payload, passportRef);
+                    sig = SovereignAuditPassportSupport.BuildSovereignOverrideSignature(payload, passportRef);
                     lickSource = "sovereign_override";
                     lickError = null;
                 }
@@ -306,7 +305,7 @@ namespace KoreNet.API.Controllers
                 passportId = passportRef,
                 entityId,
                 tier,
-                tiers = AuditPassportTiers,
+                tiers = SovereignAuditPassportSupport.Tiers,
                 correlationId,
                 signature = sig.Signature,
                 signerId = sig.SignerId,
@@ -325,36 +324,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogError(ex, "[Unify] IssueAuditPassport failed");
                 return SovereignFailGate.Gateway("AUDIT_PASSPORT_EXCEPTION", ex.Message, new { path = "/api/Unify/audit-passport/issue" });
             }
-        }
-
-        private static string NormalizeAuditPassportTier(string? tier) =>
-            string.IsNullOrWhiteSpace(tier) ? "OMEGA_ULTRA_INFINITY" : tier.Trim().ToUpperInvariant();
-
-        private static bool IsValidAuditPassportTier(string tier)
-        {
-            if (AuditPassportTiers.Contains(tier, StringComparer.OrdinalIgnoreCase))
-                return true;
-
-            var parts = tier.Split('_', StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length < 2)
-                return false;
-
-            var baseTiers = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-            {
-                "SYMBOLIC", "OMEGA", "ULTRA", "INFINITY", "MILITARY", "GRANDMASTER", "SOVEREIGN", "SOVEREIGN_GLOBAL"
-            };
-            return parts.All(p => baseTiers.Contains(p));
-        }
-
-        private static TimeSpan AuditPassportTierLifetime(string tier)
-        {
-            if (tier.Contains("SOVEREIGN", StringComparison.OrdinalIgnoreCase))
-                return TimeSpan.FromDays(7);
-            if (tier.StartsWith("SYMBOLIC", StringComparison.OrdinalIgnoreCase))
-                return TimeSpan.FromHours(24);
-            if (tier.Contains("OMEGA", StringComparison.OrdinalIgnoreCase))
-                return TimeSpan.FromHours(72);
-            return TimeSpan.FromHours(48);
         }
 
         private async Task<(LickSignatureResult? Sig, string LickSource, string? Error)> ResolveAuditPassportLickAsync(
@@ -414,22 +383,6 @@ namespace KoreNet.API.Controllers
             }
 
             return (null, "server", lastError ?? "Server LICK signature generation failed; verify LICK__HmacKey / UNIVERSAL_LICK_HMAC_KEY");
-        }
-
-        private static LickSignatureResult BuildSovereignAuditPassportSignature(string payload, string passportRef)
-        {
-            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-            var sealInput = $"{passportRef}|{payload}|{ts}|SOVEREIGN_AUDIT_PASSPORT";
-            var signature = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sealInput))).ToLowerInvariant();
-            return new LickSignatureResult
-            {
-                Success = true,
-                Signature = signature,
-                Timestamp = ts,
-                SignerId = AuditPassportDefaultSignerId,
-                SignatureAlgorithm = "SOVEREIGN-SHA256",
-                GeneratedAt = DateTime.UtcNow
-            };
         }
 
         [HttpPost("orchestrate-integrate-all")]
@@ -509,6 +462,7 @@ namespace KoreNet.API.Controllers
         public string? AccountNumber { get; set; }
         public string? SwiftCode { get; set; }
         public string? Tier { get; set; }
+        public string? CorrelationId { get; set; }
     }
 
     public class UnifyOrchestrateAllRequest

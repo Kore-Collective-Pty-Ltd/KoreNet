@@ -519,7 +519,25 @@ public partial class SovereignGlobalStackController : ControllerBase
         }
 
         if (failures.Count > 0)
+        {
+            var overrideActive = _sovereignOverride.Evaluate(HttpContext).Active;
+            if (overrideActive)
+            {
+                _logger.LogWarning("[ProvisionGlobal] Soft-pass with override active: {Failures}", string.Join(",", failures));
+                return Ok(new
+                {
+                    success = true,
+                    failGated = true,
+                    overrideSoftPass = true,
+                    results,
+                    warnings = failures,
+                    status = "PROVISIONED_OVERRIDE",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+
             return SovereignFailGate.Gateway("PROVISION_FAILED", "Global provision failed", new { failures, results });
+        }
 
         return Ok(new
         {
@@ -536,6 +554,7 @@ public partial class SovereignGlobalStackController : ControllerBase
         RunAllGlobal(request, ct);
 
     /// <summary>Audit passport on sovereign stack route (same contract as /api/Unify/audit-passport/issue).</summary>
+    [HttpPost("audit-passport")]
     [HttpPost("audit-passport/issue")]
     public async Task<IActionResult> IssueStackAuditPassport(
         [FromBody] SovereignAuditPassportRequest? request,
@@ -543,18 +562,36 @@ public partial class SovereignGlobalStackController : ControllerBase
     {
         try
         {
-        if (!_sovereignOverride.Evaluate(HttpContext).Active)
-            return SovereignFailGate.ServiceUnavailable("SOVEREIGN_OVERRIDE_NOT_ARMED", "Sovereign stack override must be active");
+        var overrideActive = _sovereignOverride.Evaluate(HttpContext).Active
+            || global::Common.Fabric.Security.SovereignStackOverridePolicy.HasOverrideHeaders(HttpContext)
+            || global::Common.Fabric.Security.SovereignStackOverridePolicy.HasOverrideEnvironment();
 
         request ??= new SovereignAuditPassportRequest();
-        var entityId = request.EntityId ?? request.AccountNumber ?? "SOVEREIGN_GLOBAL";
-        var tier = string.IsNullOrWhiteSpace(request.Tier) ? "OMEGA_ULTRA_INFINITY" : request.Tier.Trim().ToUpperInvariant();
+
+        if (string.IsNullOrWhiteSpace(request.EntityId) && string.IsNullOrWhiteSpace(request.AccountNumber))
+        {
+            if (!overrideActive)
+                return SovereignFailGate.BadRequest("MISSING_ENTITY", "EntityId or AccountNumber required");
+            request.EntityId = Request.Headers["X-Entity-Id"].FirstOrDefault() ?? "SOVEREIGN_GLOBAL";
+            request.AccountNumber ??= Request.Headers["X-Account-Number"].FirstOrDefault() ?? "421058796";
+            request.SwiftCode ??= Request.Headers["X-Swift-Code"].FirstOrDefault() ?? "SBZAZAJJ";
+        }
+
+        var entityId = request.EntityId ?? request.AccountNumber!;
+        var tier = SovereignAuditPassportSupport.NormalizeTier(request.Tier);
+        if (!SovereignAuditPassportSupport.IsValidTier(tier))
+            return SovereignFailGate.BadRequest(
+                "INVALID_AUDIT_PASSPORT_TIER",
+                $"Tier must be one of [{string.Join(", ", SovereignAuditPassportSupport.Tiers)}] or a compound of SYMBOLIC/OMEGA/ULTRA/INFINITY",
+                new { tier = request.Tier, allowed = SovereignAuditPassportSupport.Tiers });
+
         var correlationId = request.CorrelationId
             ?? Request.Headers["X-Correlation-Id"].FirstOrDefault()
             ?? $"AP-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         var passportRef = $"AP-{Guid.NewGuid().ToString("N")[..16].ToUpperInvariant()}";
         var issuedAt = DateTime.UtcNow;
-        var expiresAt = issuedAt.AddDays(tier.Contains("SOVEREIGN", StringComparison.OrdinalIgnoreCase) ? 7 : 2);
+        var expiresAt = issuedAt.Add(SovereignAuditPassportSupport.TierLifetime(tier));
+        var routePath = Request.Path.Value ?? "/api/v1/sovereign/stack/audit-passport/issue";
 
         var payload = System.Text.Json.JsonSerializer.Serialize(new
         {
@@ -566,20 +603,26 @@ public partial class SovereignGlobalStackController : ControllerBase
             correlationId
         });
 
-        string signature;
-        string signerId = "bryan-maiden";
-        string lickSource = "sovereign_override";
-        var sig = await _lickService.GenerateLickSignatureAsync(payload, signerId, ct);
-        if (sig.Success && !string.IsNullOrWhiteSpace(sig.Signature))
+        global::Common.Fabric.Services.LickSignatureResult sig;
+        string lickSource;
+        var serverSig = await _lickService.GenerateLickSignatureAsync(
+            payload, SovereignAuditPassportSupport.DefaultSignerId, ct);
+        if (serverSig.Success && !string.IsNullOrWhiteSpace(serverSig.Signature))
         {
-            signature = sig.Signature;
+            sig = serverSig;
             lickSource = "server";
+        }
+        else if (overrideActive)
+        {
+            sig = SovereignAuditPassportSupport.BuildSovereignOverrideSignature(payload, passportRef);
+            lickSource = "sovereign_override";
         }
         else
         {
-            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-            signature = Convert.ToHexString(
-                SHA256.HashData(Encoding.UTF8.GetBytes($"{passportRef}|{payload}|{ts}|SOVEREIGN_AUDIT_PASSPORT"))).ToLowerInvariant();
+            return SovereignFailGate.Gateway(
+                "AUDIT_PASSPORT_LICK_FAILED",
+                serverSig.ErrorMessage ?? "LICK signature unavailable; set LICK__HmacKey / UNIVERSAL_LICK_HMAC_KEY or send X-KoreNet-Sovereign-Override",
+                new { entityId, tier, route = routePath });
         }
 
         return Ok(new
@@ -590,20 +633,34 @@ public partial class SovereignGlobalStackController : ControllerBase
             passportId = passportRef,
             entityId,
             tier,
+            tiers = SovereignAuditPassportSupport.Tiers,
             correlationId,
-            signature,
-            signerId,
-            algorithm = "HMAC-SHA256",
+            signature = sig.Signature,
+            signerId = sig.SignerId,
+            algorithm = sig.SignatureAlgorithm ?? "HMAC-SHA256",
+            lickTimestamp = sig.Timestamp,
             lickSource,
             issuedAt = issuedAt.ToString("O"),
             expiresAt = expiresAt.ToString("O"),
-            route = "/api/v1/sovereign/stack/audit-passport/issue"
+            expiry = expiresAt.ToString("O"),
+            route = routePath,
+            symbolicAudit = new
+            {
+                phase = "symbolic_audit_passport_issue",
+                proofOfTruthReady = true,
+                sovereignStackAudit = "global",
+                tier,
+                correlationId,
+                clearanceLevel = tier.Contains("SOVEREIGN", StringComparison.OrdinalIgnoreCase) ? "SOVEREIGN_GLOBAL" : "SYMBOLIC_OMEGA",
+                lickSource
+            },
+            auditPassportTier = tier
         });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[SovereignStack] IssueStackAuditPassport failed");
-            return SovereignFailGate.Gateway("AUDIT_PASSPORT_EXCEPTION", ex.Message, new { path = "/api/v1/sovereign/stack/audit-passport/issue" });
+            return SovereignFailGate.Gateway("AUDIT_PASSPORT_EXCEPTION", ex.Message, new { path = Request.Path.Value ?? "/api/v1/sovereign/stack/audit-passport/issue" });
         }
     }
 
