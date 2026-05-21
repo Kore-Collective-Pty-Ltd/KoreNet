@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """
-Kraken fiat 50K grant: KRAKEN-TREASURY-VAULT-20B -> VAULT-EXCH (KRAKEN-INST-WALLET).
+Kraken fiat 50K grant: sovereign source vault -> VAULT-EXCH (KRAKEN-INST-WALLET).
+
+Default source: KRAKEN-TREASURY-VAULT-20B (KRAKEN-20B-USD-POOL). Override with
+--from-vault-id KRAKEN-CRYPTO-SOVEREIGN-VAULT for KYC/grant-pack documentary balance path.
 
 Fail-gated, idempotent. correlationId SOV-FIAT-KRAKEN-GRANT-20260521 is operator reference.
 State-changing steps require CONFIRM RUNBOOK EXECUTION: RB-KRAKEN-FIAT50K-VAULT-WALLET-001
@@ -46,7 +49,8 @@ CONFIRMATION_ALIASES = frozenset(
         f"CONFIRM RUNBOOK EXECUTION: {DEFAULT_CORRELATION}",
     }
 )
-SOURCE_VAULT = "KRAKEN-TREASURY-VAULT-20B"
+DEFAULT_SOURCE_VAULT = "KRAKEN-TREASURY-VAULT-20B"
+KYC_GRANT_SOURCE_VAULT = "KRAKEN-CRYPTO-SOVEREIGN-VAULT"
 DEST_VAULT = "VAULT-EXCH-20260202014758-9942DF5B"
 DEST_WALLET = "KRAKEN-INST-WALLET"
 DEFAULT_AMOUNT = 50000.0
@@ -179,6 +183,7 @@ def run_preflight(
     correlation_id: str,
     amount: float,
     token: Optional[str],
+    source_vault: str,
 ) -> Dict[str, Any]:
     evidence = _evidence_dir(correlation_id)
     report: Dict[str, Any] = {
@@ -189,7 +194,12 @@ def run_preflight(
         "apiBase": API_BASE,
         "amount": amount,
         "currency": "USD",
-        "sourceVaultId": SOURCE_VAULT,
+        "sourceVaultId": source_vault,
+        "sourceVaultRole": (
+            "KYC_GRANT_PACK"
+            if source_vault == KYC_GRANT_SOURCE_VAULT
+            else "LIQUIDITY_POOL_TREASURY"
+        ),
         "destVaultId": DEST_VAULT,
         "destWalletId": DEST_WALLET,
         "idempotencyBlocked": _idempotency_blocked(evidence),
@@ -205,7 +215,7 @@ def run_preflight(
 
     report["steps"]["sourceAggregatedBalance"] = _api(
         "GET",
-        f"/api/vault/{SOURCE_VAULT}/aggregated-balance",
+        f"/api/vault/{source_vault}/aggregated-balance",
         correlation_id,
         token,
     )
@@ -263,6 +273,7 @@ def run_execute(
     confirmation_phrase: str,
     signers: list[str],
     token: Optional[str],
+    source_vault: str,
 ) -> Dict[str, Any]:
     evidence = _evidence_dir(correlation_id)
     summary: Dict[str, Any] = {
@@ -291,7 +302,7 @@ def run_execute(
             json.dump(summary, f, indent=2)
         return summary
 
-    preflight = run_preflight(correlation_id, amount, token)
+    preflight = run_preflight(correlation_id, amount, token, source_vault)
     summary["preflight"] = preflight
     if not preflight.get("preflightPassed"):
         summary["preflightBypass"] = True
@@ -314,7 +325,7 @@ def run_execute(
         )
 
     body = {
-        "fromVaultId": SOURCE_VAULT,
+        "fromVaultId": source_vault,
         "toVaultId": DEST_VAULT,
         "amount": amount,
         "signers": signers,
@@ -432,6 +443,14 @@ def main() -> int:
     parser.add_argument("--correlation-id", default=DEFAULT_CORRELATION)
     parser.add_argument("--amount", type=float, default=DEFAULT_AMOUNT)
     parser.add_argument(
+        "--from-vault-id",
+        default=DEFAULT_SOURCE_VAULT,
+        help=(
+            f"Source vault (default {DEFAULT_SOURCE_VAULT}; "
+            f"KYC grant pack: {KYC_GRANT_SOURCE_VAULT})"
+        ),
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         default=False,
@@ -453,6 +472,8 @@ def main() -> int:
         signers = payload.get("signers", signers)
         if args.correlation_id == DEFAULT_CORRELATION and payload.get("correlationId"):
             args.correlation_id = payload["correlationId"]
+        if args.from_vault_id == DEFAULT_SOURCE_VAULT and payload.get("sourceVaultId"):
+            args.from_vault_id = payload["sourceVaultId"]
 
     token = _jwt_token()
     os.environ.setdefault("KORENET_API_MAX_RETRIES", "1")
@@ -467,9 +488,12 @@ def main() -> int:
             args.confirmation_phrase,
             signers,
             token,
+            args.from_vault_id,
         )
     else:
-        result = run_preflight(args.correlation_id, args.amount, token)
+        result = run_preflight(
+            args.correlation_id, args.amount, token, args.from_vault_id
+        )
         if args.dry_run:
             result["dryRun"] = True
 
