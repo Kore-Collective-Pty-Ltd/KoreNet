@@ -25,6 +25,13 @@ spec:
         - protocol: TCP
           port: 8080
     - from:
+        - podSelector:
+            matchLabels:
+              app: ncd-portal
+      ports:
+        - protocol: TCP
+          port: 8080
+    - from:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: kip-monitoring

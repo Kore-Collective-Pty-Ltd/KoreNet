@@ -61,6 +61,10 @@ from identifier_registry import (  # noqa: E402
     populate_anna_fields,
 )
 from ncd_final_pack_pdf import build_final_ncd_pack_pdfs  # noqa: E402
+from portal_migration_orchestrator import (  # noqa: E402
+    MigrationStep,
+    PortalMigrationOrchestrator,
+)
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(message)s",
@@ -77,7 +81,7 @@ register_auth(app, service_name="NCD Portal Â· ncd.korenet.cloud")
 try:
     from korenet_observability import KoreObservability
 
-    _obs = KoreObservability(service_name="ncd-portal", service_version="77.7.51")
+    _obs = KoreObservability(service_name="ncd-portal", service_version="77.7.55")
     _obs.init_app(app)
 except Exception:
     pass
@@ -88,6 +92,7 @@ except Exception:
 KORE_COLLECTIVE_REG = "2020/118214/07"
 _PORTAL_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.join(_PORTAL_DIR, "..", "..")
+_REPO_DATA_ROOT = os.environ.get("NCD_REPO_ROOT", _REPO_ROOT)
 STAMP_PATH = os.path.join(_REPO_ROOT, "templates", "kore_stamp.png")
 
 
@@ -1966,7 +1971,7 @@ _PACKS_DIR = "/data/packs"
 _REGISTRY_FILE = "/data/ncd_registry.json"
 _GLOBAL_REGISTRY_PATH = os.environ.get(
     "NCD_GLOBAL_REGISTRY_PATH",
-    os.path.join(_REPO_ROOT, "registries", "isin_registry.json"),
+    os.path.join(_REPO_DATA_ROOT, "registries", "isin_registry.json"),
 )
 _registry_lock = threading.Lock()
 
@@ -2007,11 +2012,20 @@ def _load_registry() -> list:
     """Load registry from file; return empty list if absent or corrupt."""
     try:
         if os.path.exists(_REGISTRY_FILE):
-            with open(_REGISTRY_FILE, "r") as _f:
+            with open(_REGISTRY_FILE, "r", encoding="utf-8") as _f:
                 data = json.load(_f)
                 return data if isinstance(data, list) else []
-    except Exception:
-        pass
+    except Exception as exc:
+        logging.error(
+            json.dumps(
+                {
+                    "event": "registry_load_failed",
+                    "severity": "HIGH",
+                    "error": str(exc),
+                    "registry_file": _REGISTRY_FILE,
+                }
+            )
+        )
     return []
 
 
@@ -2106,7 +2120,7 @@ def _isin_check_digit(country_and_nsin: str) -> str:
     return str((10 - (total % 10)) % 10)
 
 
-def _migrate_legacy_isins() -> None:
+def _migrate_legacy_isins() -> dict:
     """One-time, idempotent migration of legacy 13-character ISINs.
 
     Earlier versions of ``generate_isin`` produced 13-character ISINs
@@ -2144,9 +2158,10 @@ def _migrate_legacy_isins() -> None:
                 f"[Registry] Migrated {changed} legacy 13-char ISIN(s) "
                 f"to 12-char ISO 6166 format"
             )
+    return {"changed": changed}
 
 
-def _migrate_kore_ids_and_identifier_locks() -> None:
+def _migrate_kore_ids_and_identifier_locks() -> dict:
     """Backfill KoreID primary keys and default ISIN/CUSIP/CINS immutability flags."""
     with _registry_lock:
         instruments = _load_registry()
@@ -2196,12 +2211,208 @@ def _migrate_kore_ids_and_identifier_locks() -> None:
                 f"[Registry] Migrated {changed} instrument(s): KoreID backfill, "
                 "identifier lock defaults, pack template lock"
             )
+    return {"changed": changed}
 
 
-# Run migrations on startup (idempotent)
-_migrate_legacy_isins()
-_migrate_kore_ids_and_identifier_locks()
-_APP_READY = True
+_PORTAL_MIGRATION_TOKEN = os.environ.get("PORTAL_MIGRATION_INTERNAL_TOKEN", "")
+_NCD_BACKUP_MIN = int(os.environ.get("NCD_REGISTRY_BACKUP_MIN", "1"))
+
+
+def _import_from_isin_registry_file() -> dict:
+    """Idempotent bulk import from registries/isin_registry.json (leader / seed step)."""
+    isin_registry_path = os.path.join(
+        _REPO_DATA_ROOT, "registries", "isin_registry.json"
+    )
+    if not os.path.exists(isin_registry_path):
+        alt = _GLOBAL_REGISTRY_PATH
+        if alt and os.path.exists(alt):
+            isin_registry_path = alt
+        else:
+            return {"ok": True, "action": "skipped", "reason": "no_backup_registry"}
+
+    with open(isin_registry_path, "r", encoding="utf-8") as _f:
+        isin_data = json.load(_f)
+    source_records = isin_data.get("isins", {})
+    backup_meta = isin_data.get("metadata") or {}
+    backup_total = int(
+        backup_meta.get("portal_registry_total")
+        or backup_meta.get("total_isins")
+        or len(source_records)
+        or 0
+    )
+
+    with _registry_lock:
+        existing = _load_registry()
+        if existing:
+            return {
+                "ok": True,
+                "action": "skipped",
+                "reason": "registry_nonempty",
+                "local_count": len(existing),
+            }
+        existing_isins = {inst.get("isin", "") for inst in existing}
+        added = 0
+        skipped = 0
+        errors: list = []
+        for isin, rec in source_records.items():
+            if isin in existing_isins:
+                skipped += 1
+                continue
+            try:
+                additional = rec.get("additional_data") or {}
+                si = rec.get("searchable_identifiers") or {}
+                maturity_raw = (
+                    rec.get("maturity_date") or additional.get("maturity_date") or ""
+                )
+                issue_raw = rec.get("issue_date") or additional.get("issue_date") or ""
+                principal = rec.get("principal") or additional.get("face_value") or 0
+                try:
+                    amount_str = str(int(float(principal))) if principal else "0"
+                except Exception:
+                    amount_str = "0"
+                nid = rec.get("ncd_id") or rec.get("registration_id") or f"HIST-{isin}"
+                instrument_type = (rec.get("instrument_type") or "NCD").upper()
+                coupon = (
+                    additional.get("interest_rate")
+                    or additional.get("coupon_rate")
+                    or ""
+                )
+                period = additional.get("term_years") or ""
+                manifest = {
+                    "ncd_id": nid,
+                    "instrument_type": instrument_type,
+                    "isin": isin,
+                    "cusip": si.get("cusip") or rec.get("cusip") or "",
+                    "cins": si.get("cins") or rec.get("cins") or "",
+                    "bank_name": rec.get("issuer") or additional.get("issuer") or "",
+                    "swift_code": additional.get("swift_code") or "",
+                    "bank_address": additional.get("bank_address") or "",
+                    "bank_jurisdiction": additional.get("jurisdiction") or "",
+                    "currency": rec.get("currency") or "USD",
+                    "amount": amount_str,
+                    "coupon_rate": str(coupon) if coupon else "",
+                    "period_years": str(period) if period else "",
+                    "issue_date": str(issue_raw)[:10] if issue_raw else "",
+                    "maturity_date": str(maturity_raw)[:10] if maturity_raw else "",
+                    "beneficiary_name": rec.get("holder")
+                    or additional.get("holder")
+                    or "",
+                    "beneficiary_bank": additional.get("beneficiary_bank") or "",
+                    "beneficiary_account_number": additional.get(
+                        "beneficiary_account_number"
+                    )
+                    or "",
+                    "beneficiary_account_type": additional.get(
+                        "beneficiary_account_type"
+                    )
+                    or "",
+                    "globally_searchable": True,
+                    "pack_created_at": time.time(),
+                    "status": rec.get("status") or "ACTIVE",
+                    "verification_url": f"{_PORTAL_BASE_URL}/registry/{nid}",
+                    "smart_contract_status": "ACTIVE_ESCROW",
+                    "documents": [],
+                    "source": "ISIN_REGISTRY_IMPORT",
+                }
+                existing.append(manifest)
+                existing_isins.add(isin)
+                added += 1
+            except Exception as ex:
+                errors.append(f"{isin}: {ex}")
+        if added:
+            _save_registry(existing)
+
+    return {
+        "ok": True,
+        "added": added,
+        "skipped": skipped,
+        "errors": errors[:5],
+        "total_in_registry": len(existing),
+        "backup_total": backup_total,
+    }
+
+
+def _migration_sync_from_leader() -> dict:
+    orch = _build_migration_orchestrator()
+    if orch.is_leader:
+        return {"ok": True, "action": "skipped", "reason": "is_leader"}
+    snapshot = orch.fetch_leader_registry_snapshot()
+    if not snapshot:
+        return {"ok": True, "action": "skipped", "reason": "leader_unreachable"}
+    return orch.apply_leader_snapshot(snapshot)
+
+
+def _build_migration_orchestrator() -> PortalMigrationOrchestrator:
+    steps = [
+        MigrationStep(
+            step_id="sync_registry_from_leader",
+            order=10,
+            description="Follower: pull ncd_registry.json from StatefulSet leader pod-0",
+            run=_migration_sync_from_leader,
+            requires_leader=False,
+        ),
+        MigrationStep(
+            step_id="seed_registry_from_isin_backup",
+            order=20,
+            description="Any pod: seed empty PVC registry from registries/isin_registry.json",
+            run=_import_from_isin_registry_file,
+            requires_leader=False,
+        ),
+        MigrationStep(
+            step_id="migrate_legacy_isins",
+            order=30,
+            description="Rewrite legacy 13-char ISINs to ISO 6166 12-char",
+            run=_migrate_legacy_isins,
+        ),
+        MigrationStep(
+            step_id="migrate_kore_ids_and_identifier_locks",
+            order=40,
+            description="Backfill KoreID and identifier immutability defaults",
+            run=_migrate_kore_ids_and_identifier_locks,
+        ),
+    ]
+    return PortalMigrationOrchestrator(
+        service="ncd-portal",
+        data_dir=_DATA_DIR,
+        steps=steps,
+        headless_service=os.environ.get("MIGRATION_HEADLESS_SERVICE", "ncd-portal"),
+        registry_filename="ncd_registry.json",
+        backup_min_instruments=_NCD_BACKUP_MIN,
+        internal_token=_PORTAL_MIGRATION_TOKEN,
+    )
+
+
+def _run_portal_startup_migrations() -> dict:
+    orch = _build_migration_orchestrator()
+    report = orch.run_startup()
+    evidence_root = os.environ.get(
+        "PORTAL_MIGRATION_EVIDENCE_DIR",
+        os.path.join(_REPO_ROOT, "deployments", "sovereign_evidence", "migrations"),
+    )
+    try:
+        evidence_path = orch.write_evidence(report, evidence_root)
+        report["evidence_path"] = evidence_path
+    except Exception:
+        pass
+    return report
+
+
+_migration_report = _run_portal_startup_migrations()
+_verification = _migration_report.get("verification") or {}
+_registry_count = int(_verification.get("instrument_count", 0))
+if not _migration_report.get("ok", True) or _registry_count == 0:
+    logging.error(
+        json.dumps(
+            {
+                "event": "portal_migration_degraded",
+                "correlationId": _migration_report.get("correlationId"),
+                "verification": _verification,
+                "instrument_count": _registry_count,
+            }
+        )
+    )
+# Ready when migrations complete; registry may still be seeding on cold followers.
+_APP_READY = bool(_migration_report.get("ok", True))
 
 
 # ---------------------------------------------------------------------------
@@ -2354,7 +2565,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
 </div>
 <div style="background:linear-gradient(90deg,#ffd700,#a78bfa,#667eea,#00d4ff,#3fb950,#ffd700);height:3px;opacity:.8"></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;padding:16px 28px;background:#0a0d14;border-bottom:1px solid #21262d">
-  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">NCD Instruments</div><div style="font-size:22px;font-weight:700;color:#ffd700" id="kpi-total">0</div><div style="font-size:10px;color:#8b949e">Registry total</div></div>
+  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">NCD Instruments</div><div style="font-size:22px;font-weight:700;color:#ffd700" id="kpi-total">{{ registry_count }}</div><div style="font-size:10px;color:#8b949e">Registry total</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Total Notional</div><div style="font-size:22px;font-weight:700;color:#3fb950" id="kpi-notional">$0</div><div style="font-size:10px;color:#8b949e">Issued value</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Nostro Accounts</div><div style="font-size:22px;font-weight:700;color:#58a6ff" id="kpi-nostro">â€”</div><div style="font-size:10px;color:#8b949e">CRM live</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Vostro Accounts</div><div style="font-size:22px;font-weight:700;color:#a78bfa" id="kpi-vostro">â€”</div><div style="font-size:10px;color:#8b949e">CRM live</div></div>
@@ -2365,7 +2576,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
 </div>
 <div class="tab-nav">
   <button class="tab-btn" id="tab-issue-btn" onclick="showTab('issue')">ISSUE INSTRUMENT</button>
-  <button class="tab-btn active" id="tab-registry-btn" onclick="showTab('registry')">INSTRUMENT REGISTRY <span class="tab-badge" id="reg-badge">0</span></button>
+  <button class="tab-btn active" id="tab-registry-btn" onclick="showTab('registry')">INSTRUMENT REGISTRY <span class="tab-badge" id="reg-badge">{{ registry_count }}</span></button>
   <button class="tab-btn" id="tab-analytics-btn" onclick="showTab('analytics')">ANALYTICS</button>
 </div>
 <div id="tab-issue" class="container" style="display:none">
@@ -2736,13 +2947,29 @@ var _instrBadge = {
   'PROMISSORY_BOND': 'bond', 'TREASURY_BILL': 'tbill'
 };
 var _registryData = [];
+var _registryRenderLimit = 60;
+var _registryFiltered = [];
+function packAgeSeconds(m) {
+  var ts = m.pack_created_at;
+  if (!ts) return 999999;
+  if (typeof ts === 'number') return (Date.now() / 1000) - ts;
+  var parsed = Date.parse(ts);
+  return isNaN(parsed) ? 999999 : (Date.now() - parsed) / 1000;
+}
 async function loadRegistry() {
   var wrap = document.getElementById('registry-content');
   wrap.innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner"></div><p style="color:#ffd700;font-weight:600">Loading...</p></div>';
   try {
     var resp = await fetch('/api/instruments');
+    if (!resp.ok) {
+      throw new Error('HTTP ' + resp.status + ' ' + (resp.statusText || ''));
+    }
     var data = await resp.json();
+    if (data.error) {
+      throw new Error(data.error + (data.detail ? ': ' + data.detail : ''));
+    }
     _registryData = data.instruments || [];
+    _registryRenderLimit = 60;
     // Update header KPIs
     var kpiTotal = document.getElementById('kpi-total');
     var kpiNotional = document.getElementById('kpi-notional');
@@ -2754,10 +2981,15 @@ async function loadRegistry() {
       kpiNotional.textContent = total >= 1e9 ? '$' + (total/1e9).toFixed(1) + 'B' : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M' : '$' + total.toLocaleString();
     }
     var q = (document.getElementById('registry-search') || {}).value || '';
-    renderRegistry(q ? _registryData.filter(function(m){ return matchesSearch(m, q.toLowerCase()); }) : _registryData);
+    _registryFiltered = q ? _registryData.filter(function(m){ return matchesSearch(m, q.toLowerCase()); }) : _registryData;
+    renderRegistry(_registryFiltered);
   } catch(err) {
-    wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load registry: ' + err.message + '</div>';
+    wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load registry: ' + escHtml(err.message) + '. Try Refresh or sign in again.</div>';
   }
+}
+function showMoreRegistry() {
+  _registryRenderLimit += 60;
+  renderRegistry(_registryFiltered.length ? _registryFiltered : _registryData);
 }
 async function loadAnalytics() {
   var wrap = document.getElementById('analytics-content');
@@ -2865,9 +3097,9 @@ async function loadAnalytics() {
       + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">&#127968; ISSUER BREAKDOWN</h3>'
       + (issuerRows ? '<table style="width:100%;border-collapse:collapse"><thead><tr><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:left">Issuer</th><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:right">#</th><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:right">Face Value</th><th style="font-size:10px;color:#8b949e;padding:4px 10px">Cert.</th></tr></thead><tbody>' + issuerRows + '</tbody></table>'
          : '<p style="color:#8b949e;font-size:13px">No issuers</p>')
-      + '<div style="margin-top:12px;text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn btn-primary" onclick="certifyAll()" style="padding:6px 18px;font-size:11px;font-weight:700">&#9989; Certify All Pending</button><a class="btn btn-secondary" href="/api/sovereign/apex-report.pdf" download style="padding:6px 18px;font-size:11px;font-weight:700">&#8659; Export Apex Report (PDF)</a></motion.div>'
-      + '</motion.div>'
-      + '</motion.div>'
+      + '<div style="margin-top:12px;text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn btn-primary" onclick="certifyAll()" style="padding:6px 18px;font-size:11px;font-weight:700">&#9989; Certify All Pending</button><a class="btn btn-secondary" href="/api/sovereign/apex-report.pdf" download style="padding:6px 18px;font-size:11px;font-weight:700">&#8659; Export Apex Report (PDF)</a></div>'
+      + '</div>'
+      + '</div>'
       + '<p style="color:#484f58;font-size:10px;margin-top:20px">Report: ' + escHtml(d.report_id||'') + '  |  Generated: ' + escHtml(d.generated_at||'') + '  |  Instruments loaded: ' + instruments.length + '</p>';
   } catch(err) {
     wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load analytics: ' + err.message + '</div>';
@@ -2926,18 +3158,19 @@ function renderRegistry(instruments) {
     wrap.innerHTML = '<div class="empty-registry">' + (_registryData.length ? 'No instruments match your search.' : 'No instruments in registry yet.') + '</div>';
     return;
   }
-  var grouped = {};
-  instruments.forEach(function(m) {
-    var t = m.instrument_type || 'NCD';
-    if (!grouped[t]) grouped[t] = [];
-    grouped[t].push(m);
-  });
   var order = ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'];
-  var types = order.filter(function(t){ return grouped[t]; })
-    .concat(Object.keys(grouped).filter(function(t){ return order.indexOf(t) < 0; }));
-  var html = '';
+  var visible = instruments.slice(0, _registryRenderLimit);
+  var visibleGrouped = {};
+  visible.forEach(function(m) {
+    var t = m.instrument_type || 'NCD';
+    if (!visibleGrouped[t]) visibleGrouped[t] = [];
+    visibleGrouped[t].push(m);
+  });
+  var types = order.filter(function(t){ return visibleGrouped[t]; })
+    .concat(Object.keys(visibleGrouped).filter(function(t){ return order.indexOf(t) < 0; }));
+  var html = '<p style="color:#8b949e;font-size:12px;margin:0 0 12px 0">Showing ' + visible.length + ' of ' + instruments.length + ' instruments</p>';
   types.forEach(function(type) {
-    var items = grouped[type];
+    var items = visibleGrouped[type];
     var label = _instrTypeLabels[type] || type;
     var badge = _instrBadge[type] || '';
     html += '<div class="registry-section"><h3><span class="type-badge ' + badge + '">' + label + '</span> <span class="reg-count">' + items.length + '</span></h3>';
@@ -2946,7 +3179,7 @@ function renderRegistry(instruments) {
       var del = m.delivery_method || 'SWIFT';
       var cinsStr = m.cins ? '<br><span style="color:#58a6ff;font-size:10px">CINS: ' + m.cins + '</span>' : '';
       var amt = m.amount ? parseFloat(m.amount).toLocaleString() : '-';
-      var _packAge = m.pack_created_at ? (Date.now() / 1000 - m.pack_created_at) : 999999;
+      var _packAge = packAgeSeconds(m);
       var _finalPackPdf = m.final_pack_pdf || '';
       var _downloadFile = _finalPackPdf || m.zip_filename;
       var _downloadLabel = _finalPackPdf ? 'Final PDF' : 'Evidence ZIP';
@@ -3015,13 +3248,17 @@ function renderRegistry(instruments) {
     });
     html += '</tbody></table></div>';
   });
+  if (instruments.length > _registryRenderLimit) {
+    var remaining = instruments.length - _registryRenderLimit;
+    html += '<div style="text-align:center;margin:20px 0"><button class="btn btn-secondary" onclick="showMoreRegistry()" style="padding:10px 24px">Show more (' + remaining + ' remaining)</button></div>';
+  }
   wrap.innerHTML = html;
 }
 async function reprintNcd(encodedId) {
   var ncdId = decodeURIComponent(encodedId);
   var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
   if (!m) { alert('Instrument not found in local cache. Please refresh the registry.'); return; }
-  var packAge = m.pack_created_at ? (Date.now() / 1000 - m.pack_created_at) : 999999;
+  var packAge = packAgeSeconds(m);
   var downloadFile = m.final_pack_pdf || m.zip_filename;
   if (packAge <= 86400 && downloadFile) {
     window.location.href = '/api/download/' + encodeURIComponent(downloadFile);
@@ -4069,9 +4306,12 @@ async function loadDraft() {
 # ---------------------------------------------------------------------------
 @app.route("/")
 def index():
+    with _registry_lock:
+        _count = len(_load_registry())
     return render_template_string(
         PORTAL_HTML,
         timestamp=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+        registry_count=_count,
     )
 
 
@@ -4303,9 +4543,17 @@ def api_download(filename):
     return jsonify({"error": "File not found"}), 404
 
 
+def _internal_migration_authorized() -> bool:
+    if not _PORTAL_MIGRATION_TOKEN:
+        return True
+    return (
+        request.headers.get("X-Portal-Migration-Token") == _PORTAL_MIGRATION_TOKEN
+    )
+
+
 @app.route("/health")
 def health():
-    return jsonify({"status": "healthy", "service": "ncd-portal", "version": "77.7.51"})
+    return jsonify({"status": "healthy", "service": "ncd-portal", "version": "77.7.55"})
 
 
 @app.route("/ready")
@@ -4314,7 +4562,76 @@ def ready():
         return jsonify({"status": "starting", "service": "ncd-portal"}), 503
     if not os.path.isdir(_PACKS_DIR) or not os.access(_PACKS_DIR, os.W_OK):
         return jsonify({"status": "not_ready", "reason": "packs volume"}), 503
-    return jsonify({"status": "ready", "service": "ncd-portal"})
+    with _registry_lock:
+        count = len(_load_registry())
+    if count == 0:
+        return (
+            jsonify(
+                {
+                    "status": "not_ready",
+                    "service": "ncd-portal",
+                    "reason": "registry_empty",
+                    "registry_instruments": 0,
+                    "migration_ok": _migration_report.get("ok", True),
+                }
+            ),
+            503,
+        )
+    return jsonify(
+        {
+            "status": "ready",
+            "service": "ncd-portal",
+            "registry_instruments": count,
+            "migration_ok": _migration_report.get("ok", True),
+        }
+    )
+
+
+@app.route("/api/internal/migration/registry-snapshot")
+def api_internal_migration_registry_snapshot():
+    """Cluster-internal registry export for follower PVC sync (pod-0 canonical)."""
+    if not _internal_migration_authorized():
+        return jsonify({"error": "unauthorized"}), 401
+    with _registry_lock:
+        instruments = _load_registry()
+    return jsonify(
+        {
+            "service": "ncd-portal",
+            "hostname": os.environ.get("HOSTNAME", ""),
+            "instrument_count": len(instruments),
+            "instruments": instruments,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+
+
+@app.route("/api/internal/migration/status")
+def api_internal_migration_status():
+    if not _internal_migration_authorized():
+        return jsonify({"error": "unauthorized"}), 401
+    state_path = os.path.join(_DATA_DIR, "migration_state.json")
+    state = {}
+    if os.path.isfile(state_path):
+        with open(state_path, "r", encoding="utf-8") as fh:
+            state = json.load(fh)
+    return jsonify(
+        {
+            "service": "ncd-portal",
+            "hostname": os.environ.get("HOSTNAME", ""),
+            "migration_report": _migration_report,
+            "state": state,
+        }
+    )
+
+
+@app.route("/api/internal/migration/run", methods=["POST"])
+def api_internal_migration_run():
+    """Operator hook: re-run startup migration pipeline (idempotent)."""
+    if not _internal_migration_authorized():
+        return jsonify({"error": "unauthorized"}), 401
+    global _migration_report
+    _migration_report = _run_portal_startup_migrations()
+    return jsonify(_migration_report)
 
 
 @app.route("/api/instruments")
@@ -4781,109 +5098,11 @@ def api_override_identifiers(ncd_id):
 
 @app.route("/api/import-from-isin-registry", methods=["POST"])
 def api_import_from_isin_registry():
-    """Bulk-import all instruments from registries/isin_registry.json into the NCD portal registry.
-
-    Only adds records that are not already present (matched by ISIN). Returns counts of
-    added vs skipped.  Call with an empty POST body; no authentication required on the
-    internal cluster network (pod-to-pod only â€” do not expose via public Ingress).
-    """
-    isin_registry_path = os.path.join(_REPO_ROOT, "registries", "isin_registry.json")
-    if not os.path.exists(isin_registry_path):
-        return jsonify({"success": False, "error": "ISIN registry file not found"}), 404
-
-    with open(isin_registry_path, "r") as _f:
-        isin_data = json.load(_f)
-
-    source_records = isin_data.get("isins", {})
-
-    with _registry_lock:
-        existing = _load_registry()
-        existing_isins = {inst.get("isin", "") for inst in existing}
-
-        added = 0
-        skipped = 0
-        errors = []
-
-        for isin, rec in source_records.items():
-            if isin in existing_isins:
-                skipped += 1
-                continue
-            try:
-                additional = rec.get("additional_data") or {}
-                si = rec.get("searchable_identifiers") or {}
-                maturity_raw = (
-                    rec.get("maturity_date") or additional.get("maturity_date") or ""
-                )
-                issue_raw = rec.get("issue_date") or additional.get("issue_date") or ""
-                principal = rec.get("principal") or additional.get("face_value") or 0
-                try:
-                    amount_str = str(int(float(principal))) if principal else "0"
-                except Exception:
-                    amount_str = "0"
-
-                nid = rec.get("ncd_id") or rec.get("registration_id") or f"HIST-{isin}"
-                instrument_type = (rec.get("instrument_type") or "NCD").upper()
-                coupon = (
-                    additional.get("interest_rate")
-                    or additional.get("coupon_rate")
-                    or ""
-                )
-                period = additional.get("term_years") or ""
-
-                manifest = {
-                    "ncd_id": nid,
-                    "instrument_type": instrument_type,
-                    "isin": isin,
-                    "cusip": si.get("cusip") or rec.get("cusip") or "",
-                    "cins": si.get("cins") or rec.get("cins") or "",
-                    "bank_name": rec.get("issuer") or additional.get("issuer") or "",
-                    "swift_code": additional.get("swift_code") or "",
-                    "bank_address": additional.get("bank_address") or "",
-                    "bank_jurisdiction": additional.get("jurisdiction") or "",
-                    "currency": rec.get("currency") or "USD",
-                    "amount": amount_str,
-                    "coupon_rate": str(coupon) if coupon else "",
-                    "period_years": str(period) if period else "",
-                    "issue_date": str(issue_raw)[:10] if issue_raw else "",
-                    "maturity_date": str(maturity_raw)[:10] if maturity_raw else "",
-                    "beneficiary_name": rec.get("holder")
-                    or additional.get("holder")
-                    or "",
-                    "beneficiary_bank": additional.get("beneficiary_bank") or "",
-                    "beneficiary_account_number": additional.get(
-                        "beneficiary_account_number"
-                    )
-                    or "",
-                    "beneficiary_account_type": additional.get(
-                        "beneficiary_account_type"
-                    )
-                    or "",
-                    "globally_searchable": True,
-                    "pack_created_at": time.time(),
-                    "status": rec.get("status") or "ACTIVE",
-                    "verification_url": f"https://ncd.korenet.cloud/registry/{nid}",
-                    "smart_contract_status": "ACTIVE_ESCROW",
-                    "documents": [],
-                    "source": "ISIN_REGISTRY_IMPORT",
-                }
-                existing.append(manifest)
-                existing_isins.add(isin)
-                added += 1
-            except Exception as ex:
-                errors.append(f"{isin}: {ex}")
-
-        if added:
-            _save_registry(existing)
-
-    return jsonify(
-        {
-            "success": True,
-            "added": added,
-            "skipped": skipped,
-            "errors": errors,
-            "total_in_registry": len(existing),
-        }
-    )
+    """Bulk-import instruments from registries/isin_registry.json (idempotent)."""
+    if not _internal_migration_authorized():
+        return jsonify({"error": "unauthorized"}), 401
+    result = _import_from_isin_registry_file()
+    return jsonify({"success": result.get("ok", True), **result})
 
 
 @app.before_request
