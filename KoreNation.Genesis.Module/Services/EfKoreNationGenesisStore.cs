@@ -118,16 +118,14 @@ public sealed class EfKoreNationGenesisStore : IKoreNationGenesisStore
 
         if (existing == null)
         {
-            _db.KoreNationGenesisParticipants.Add(MapParticipantToEntity(participant));
+            var record = new KoreNationGenesisParticipantEntity();
+            MapParticipantToEntity(participant, record, isNew: true);
+            _db.KoreNationGenesisParticipants.Add(record);
         }
         else
         {
-            existing.EnrollmentState = participant.EnrollmentState.ToString();
-            existing.CertificateThumbprint = participant.CertificateThumbprint;
-            existing.KoreIdVerificationRef = participant.KoreIdVerificationRef;
-            existing.LastModifiedAtUtc = participant.LastModifiedAtUtc;
-            existing.LastStateChangeReason = participant.LastStateChangeReason;
-            existing.LastModifiedByKoreId = participant.LastModifiedByKoreId;
+            // Preserve Id (PK) on re-enroll — participant domain may carry a fresh Guid each load.
+            MapParticipantToEntity(participant, existing, isNew: false);
         }
 
         await _db.SaveChangesAsync(ct);
@@ -198,22 +196,26 @@ public sealed class EfKoreNationGenesisStore : IKoreNationGenesisStore
             MetadataJson = JsonSerializer.Serialize(t.Metadata)
         };
 
-    private static KoreNationGenesisParticipantEntity MapParticipantToEntity(KoreNationParticipant p) =>
-        new()
-        {
-            Id = p.Id,
-            KoreId = p.KoreId,
-            DisplayName = p.DisplayName,
-            Role = p.Role.ToString(),
-            EnrollmentState = p.EnrollmentState.ToString(),
-            CertificateThumbprint = p.CertificateThumbprint,
-            KoreIdVerificationRef = p.KoreIdVerificationRef,
-            GenesisContextId = p.GenesisContextId,
-            RegisteredAtUtc = p.RegisteredAtUtc,
-            LastModifiedAtUtc = p.LastModifiedAtUtc,
-            LastStateChangeReason = p.LastStateChangeReason,
-            LastModifiedByKoreId = p.LastModifiedByKoreId
-        };
+    private static void MapParticipantToEntity(
+        KoreNationParticipant p,
+        KoreNationGenesisParticipantEntity r,
+        bool isNew)
+    {
+        if (isNew)
+            r.Id = p.Id;
+        r.KoreId = p.KoreId;
+        r.DisplayName = p.DisplayName;
+        r.Role = p.Role.ToString();
+        r.EnrollmentState = p.EnrollmentState.ToString();
+        r.CertificateThumbprint = p.CertificateThumbprint;
+        r.KoreIdVerificationRef = p.KoreIdVerificationRef;
+        r.GenesisContextId = p.GenesisContextId;
+        if (isNew)
+            r.RegisteredAtUtc = p.RegisteredAtUtc;
+        r.LastModifiedAtUtc = p.LastModifiedAtUtc;
+        r.LastStateChangeReason = p.LastStateChangeReason;
+        r.LastModifiedByKoreId = p.LastModifiedByKoreId;
+    }
 
     private static KoreNationGenesisContext MapContextFromEntity(
         KoreNationGenesisContextEntity entity,

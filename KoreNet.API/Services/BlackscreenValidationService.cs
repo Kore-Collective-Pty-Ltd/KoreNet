@@ -357,8 +357,6 @@ namespace KoreNet.API.Services
 
             if (existing == null)
                 _db.BlackscreenAttestations.Add(record);
-            else
-                _db.BlackscreenAttestations.Update(record);
 
             await _db.SaveChangesAsync();
 

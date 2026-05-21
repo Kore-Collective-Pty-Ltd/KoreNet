@@ -85,6 +85,9 @@ namespace KoreNet.API.Controllers
             if (HttpContext.Items["LICKAuthenticated"] is true)
                 return true;
 
+            if (SovereignStackOverridePolicy.AllowsOpenBankingRead(HttpContext))
+                return true;
+
             if (SovereignStackOverridePolicy.HasOverrideHeaders(HttpContext)
                 || SovereignStackOverridePolicy.HasOverrideEnvironment())
                 return true;
@@ -607,7 +610,9 @@ namespace KoreNet.API.Controllers
                     authentication = SovereignStackOverridePolicy.HasOverrideHeaders(HttpContext)
                         || SovereignStackOverridePolicy.HasOverrideEnvironment()
                         ? "SOVEREIGN_OVERRIDE"
-                        : "LICK",
+                        : SovereignStackOverridePolicy.AllowsOpenBankingRead(HttpContext)
+                            ? "OPEN_BANKING_READ"
+                            : "LICK",
                     authMetadata = BuildAuthMetadata(),
                     timestamp = DateTime.UtcNow,
                     totalAccounts = accounts.Count,
@@ -663,7 +668,9 @@ namespace KoreNet.API.Controllers
                     authentication = SovereignStackOverridePolicy.HasOverrideHeaders(HttpContext)
                         || SovereignStackOverridePolicy.HasOverrideEnvironment()
                         ? "SOVEREIGN_OVERRIDE"
-                        : "LICK",
+                        : SovereignStackOverridePolicy.AllowsOpenBankingRead(HttpContext)
+                            ? "OPEN_BANKING_READ"
+                            : "LICK",
                     authMetadata = BuildAuthMetadata(),
                     timestamp = DateTime.UtcNow,
                     totalAccounts = accounts.Count,
@@ -1489,14 +1496,51 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpGet("api/v1/universal-accounts/health")]
         [AllowAnonymous]
-        public IActionResult V1Health() => ProductionEndpointUnavailable("health");
+        public async Task<IActionResult> V1Health()
+        {
+            try
+            {
+                var dashboard = await _visibilityService.GetSystemDashboardAsync();
+                var healthy = string.Equals(dashboard.SystemHealth.OverallHealth, "healthy", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(dashboard.SystemHealth.OverallHealth, "operational", StringComparison.OrdinalIgnoreCase);
+
+                var body = new
+                {
+                    success = healthy,
+                    service = "V1UniversalRoutes",
+                    status = healthy ? "healthy" : "degraded",
+                    systemHealth = dashboard.SystemHealth.OverallHealth,
+                    timestamp = DateTime.UtcNow.ToString("O")
+                };
+                return healthy ? Ok(body) : StatusCode(503, body);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "V1 universal accounts health check failed");
+                return StatusCode(503, new { success = false, service = "V1UniversalRoutes", status = "degraded", error = ex.Message });
+            }
+        }
         /// <summary>
         /// V1 readiness check
         /// Route: GET /api/v1/universal-accounts/readiness
         /// </summary>
         [HttpGet("api/v1/universal-accounts/readiness")]
         [AllowAnonymous]
-        public IActionResult V1Readiness() => ProductionEndpointUnavailable("readiness");
+        public IActionResult V1Readiness()
+        {
+            var ready = SovereignStackOverridePolicy.HasOverrideHeaders(HttpContext)
+                || SovereignStackOverridePolicy.HasOverrideEnvironment()
+                || GetCoreLedgerConfiguredAccounts().Count > 0;
+
+            var body = new
+            {
+                success = ready,
+                service = "V1UniversalRoutes",
+                ready,
+                timestamp = DateTime.UtcNow.ToString("O")
+            };
+            return ready ? Ok(body) : StatusCode(503, body);
+        }
 
         #endregion
 
