@@ -74,7 +74,7 @@ def test_automated_run_reaches_ready(tmp_path):
     assert "AUDIT" in result.phases_completed
     assert len(result.waypoints_completed) >= 1
     assert Path(result.evidence_pack_dir, "audit_certificate.txt").exists()
-    assert result.parallel_tier == "PARALLEL_40"
+    assert result.parallel_tier == "PARALLEL_30"
     payments_root = Path(result.evidence_pack_dir) / "payments"
     assert payments_root.is_dir()
     assert (payments_root / "PAYMENTS_INDEX.json").is_file()

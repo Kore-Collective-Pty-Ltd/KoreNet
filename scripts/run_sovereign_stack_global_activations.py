@@ -1352,7 +1352,15 @@ def run_global(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Global sovereign stack overdraft/card activations")
+    parser = argparse.ArgumentParser(
+        description="Global sovereign stack overdraft/card activations",
+        epilog=(
+            "Emergency payroll parallel dispatch uses PAYROLL_PARALLEL_TIER=PARALLEL_30 (30 workers) "
+            "via execute_emergency_payroll_sovereign_orchestration.py. "
+            "Partial production-safe probe: --banks standard-bank --mode truth --dry-run"
+        ),
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    )
     parser.add_argument("--correlation-id", default=None)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument(
@@ -1360,7 +1368,11 @@ def main() -> int:
         choices=["all", "overdraft", "cards", "treasury", "onboarding", "credentials", "pools", "unity", "truth", "provision"],
         default="all",
     )
-    parser.add_argument("--banks", default="", help="Comma-separated welcome-pack slugs")
+    parser.add_argument(
+        "--banks",
+        default="",
+        help="Comma-separated welcome-pack slugs (e.g. standard-bank for corridor-only partial activation)",
+    )
     parser.add_argument("--skip-deploy", action="store_true", help="Skip helm rollout (run only)")
     args = parser.parse_args()
 
