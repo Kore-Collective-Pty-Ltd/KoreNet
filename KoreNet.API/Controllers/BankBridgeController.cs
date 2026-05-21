@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
 using KoreNet.API.Models;
+using KoreNet.API.Services;
 using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
@@ -24,15 +25,20 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<BankBridgeController> _logger;
+        private readonly BankBridgeAccountDetailsService _accountDetailsService;
 
-        public BankBridgeController(FabricDbContext dbContext, ILogger<BankBridgeController> logger,
+        public BankBridgeController(
+            FabricDbContext dbContext,
+            ILogger<BankBridgeController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            BankBridgeAccountDetailsService accountDetailsService)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
             _dbContext = dbContext;
             _logger = logger;
+            _accountDetailsService = accountDetailsService;
         }
 
         private sealed record BankProfile(
@@ -1324,22 +1330,46 @@ namespace KoreNet.API.Controllers
         /// Get account details by account number.
         /// </summary>
         [HttpGet("accounts/{accountNumber}/details")]
-        public IActionResult GetAccountDetails(string accountNumber)
+        public async Task<IActionResult> GetAccountDetails(string accountNumber, CancellationToken ct = default)
         {
             _logger.LogInformation("Retrieving account details for: {AccountNumber}", accountNumber);
+            var resolved = await _accountDetailsService.ResolveAsync(accountNumber, HttpContext, ct);
+            if (!resolved.Found)
+                return NotFound(new { success = false, error = "account_not_found", accountNumber });
+
             return Ok(new
             {
                 success = true,
-                accountNumber,
-                accountStatus = "ACTIVE",
-                accountType = "CURRENT",
-                currency = "ZAR",
-                availableBalance = "0.00",
-                currentBalance = "0.00",
-                bankName = "KoreNet Treasury",
-                branchCode = "250655",
+                failGated = true,
+                overrideSoftPass = resolved.OverrideSoftPass,
+                accountNumber = resolved.AccountNumber,
+                accountId = resolved.AccountId,
+                entityId = resolved.EntityId,
+                accountName = resolved.AccountName,
+                accountStatus = resolved.AccountStatus,
+                accountType = resolved.AccountType,
+                currency = resolved.Currency,
+                availableBalance = resolved.AvailableBalance,
+                currentBalance = resolved.CurrentBalance,
+                bankName = resolved.BankName,
+                swiftCode = resolved.SwiftCode,
+                bic = resolved.SwiftCode,
+                branchCode = resolved.BranchCode,
+                routingNumber = resolved.RoutingNumber,
+                jurisdiction = resolved.Jurisdiction,
+                poolId = resolved.PoolId,
+                positions = resolved.Positions,
+                positionsSummary = new
+                {
+                    totalNetPosition = resolved.Positions.Values.Sum(),
+                    currencies = resolved.Positions.Keys.ToList(),
+                    accountCount = resolved.LinkedAccountIds.Count + 1
+                },
+                linkedAccounts = resolved.LinkedAccountIds,
+                dataSources = resolved.DataSources,
                 lastActivity = DateTime.UtcNow.ToString("O"),
-                service = "BankBridge"
+                service = "BankBridge",
+                timestamp = DateTime.UtcNow.ToString("O")
             });
         }
         /// <summary>

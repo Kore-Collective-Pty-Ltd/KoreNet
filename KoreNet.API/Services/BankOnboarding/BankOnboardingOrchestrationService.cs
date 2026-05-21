@@ -348,34 +348,21 @@ namespace KoreNet.API.Services.BankOnboarding
             SovereignStackOverrideStatus overrideStatus)
         {
             var correlationId = $"ONBOARD-OVERRIDE-{workflowId}";
-            var gates = new[]
-            {
-                SovereignSignatureGateTypes.AdminApproval,
-                SovereignSignatureGateTypes.BankOperations,
-                SovereignSignatureGateTypes.BankSignatories,
-                SovereignSignatureGateTypes.RegulatorySarb,
-            };
+            var results = await _signoffOverride.RecordIntegrationGatesAsync(
+                applicationId.StartsWith("BANK-ONBOARD-", StringComparison.OrdinalIgnoreCase)
+                    ? applicationId["BANK-ONBOARD-".Length..]
+                    : applicationId,
+                correlationId,
+                attestedBy: "BankOnboardingOrchestrationService",
+                workstream: "bank_onboarding_orchestration");
 
-            foreach (var gate in gates)
+            foreach (var result in results.Where(r => !r.Success))
             {
-                var result = await _signoffOverride.RecordSignoffAsync(new SovereignSignoffRecordRequest
-                {
-                    GateType = gate,
-                    SubjectId = applicationId,
-                    CorrelationId = correlationId,
-                    AttestedBy = "BankOnboardingOrchestrationService",
-                    Notes = $"Sovereign stack override workflow completion; armedBy={overrideStatus.ArmedBy}",
-                    Workstream = "bank_onboarding_orchestration",
-                });
-
-                if (!result.Success)
-                {
-                    _logger.LogWarning(
-                        "Signoff override not recorded gate={Gate} app={AppId}: {Error}",
-                        gate,
-                        applicationId,
-                        result.Error);
-                }
+                _logger.LogWarning(
+                    "Signoff override not recorded gate={Gate} app={AppId}: {Error}",
+                    result.FailGate,
+                    applicationId,
+                    result.Error);
             }
         }
 

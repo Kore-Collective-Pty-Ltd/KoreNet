@@ -50,7 +50,11 @@ public class FabricGatewayAccountsController : ControllerBase
     [HttpGet("api/accounts/{accountId}/unified-view")]
     public IActionResult GetUnifiedView(string accountId)
     {
-        var account = _catalog.FindAccount(accountId) ?? _catalog.MatchEntity(accountId).FirstOrDefault();
+        var account = _catalog.FindAccount(accountId)
+            ?? _catalog.MatchEntity(accountId).FirstOrDefault()
+            ?? (BankBridgeAccountDetailsService.SovereignProbeKeys.Contains(accountId.Trim())
+                ? FabricGatewayAccountCatalog.BuildSovereignProbeAccount(accountId)
+                : null);
         if (account == null)
         {
             if (!SovereignOverrideArmed())

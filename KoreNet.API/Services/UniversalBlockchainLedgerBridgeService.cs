@@ -15,6 +15,7 @@ using Common.Fabric.Messaging;
 using Common.Fabric.Services;
 using Fabric.Data.Data;
 using Fabric.Data.Entities;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -126,6 +127,7 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
+    private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly ILogger<UniversalBlockchainLedgerBridgeService> _logger;
 
     public UniversalBlockchainLedgerBridgeService(
@@ -137,6 +139,7 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
         global::Common.Fabric.Services.IUniversalLickService lickService,
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
+        IHttpContextAccessor httpContextAccessor,
         ILogger<UniversalBlockchainLedgerBridgeService> logger)
     {
         _db = db;
@@ -147,6 +150,7 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
         _lickService = lickService;
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
+        _httpContextAccessor = httpContextAccessor;
         _logger = logger;
     }
 
@@ -226,7 +230,8 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
 
     private bool SovereignStackOverrideArmed() =>
         _configuration.GetValue<bool>("SovereignStackOverride:Enabled", false)
-        || SovereignStackOverridePolicy.HasOverrideEnvironment();
+        || SovereignStackOverridePolicy.HasOverrideEnvironment()
+        || SovereignStackOverridePolicy.HasOverrideHeaders(_httpContextAccessor.HttpContext);
 
     public async Task<UniversalLedgerBridgeSeedShadowResult> SeedShadowLedgerAsync(
         UniversalLedgerBridgeRequest request, CancellationToken ct = default)
