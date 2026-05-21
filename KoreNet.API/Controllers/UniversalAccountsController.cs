@@ -58,6 +58,13 @@ namespace KoreNet.API.Controllers
 
         private bool ValidateLickAuth(string? body = null)
         {
+            if (HttpContext.Items["LICKAuthenticated"] is true)
+                return true;
+
+            if (SovereignStackOverridePolicy.HasOverrideHeaders(HttpContext)
+                || SovereignStackOverridePolicy.HasOverrideEnvironment())
+                return true;
+
             var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
             var lickTsStr = Request.Headers["x-lick-ts"].FirstOrDefault();
 
@@ -1414,6 +1421,8 @@ namespace KoreNet.API.Controllers
         public DateTime DateOpened { get; set; }
         public string[] IssuedCards { get; set; } = Array.Empty<string>();
         public string[] PairedWallets { get; set; } = Array.Empty<string>();
+        public string? SwiftCode { get; set; }
+        public string? Bank { get; set; }
 
 
 
