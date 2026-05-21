@@ -10,6 +10,10 @@ resource "azurerm_container_registry" "main" {
     days    = 30
     enabled = true
   }
+
+  georeplications {
+    location = "eastus"
+  }
 }
 
 variable "acr_name" { type = string }

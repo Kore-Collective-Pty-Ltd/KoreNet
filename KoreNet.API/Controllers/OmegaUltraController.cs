@@ -864,6 +864,19 @@ namespace KoreNet.API.Controllers
         public DateTime GeneratedAt { get; set; }
         public string OutputPath { get; set; } = string.Empty;
 
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "OmegaUltra",
+                status = "HEALTHY",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
     }
 #endregion
 }

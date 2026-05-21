@@ -42,6 +42,7 @@ spec:
               readOnly: true
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
+<<<<<<< HEAD
           env:
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
@@ -145,3 +146,13 @@ spec:
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml
+=======
+          {{- if .Values.env }}
+          {{- if kindIs "slice" .Values.env }}
+          env:
+            {{- toYaml .Values.env | nindent 12 }}
+          {{- end }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+>>>>>>> feat/korenet-prod-umbrella-orchestrator

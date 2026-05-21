@@ -461,6 +461,8 @@ REGIONS: Dict[str, Dict[str, Any]] = {
                 "ZAR",
             ),
             ("habib_bank_sa", "HBZ Bank", "HABZZAJJXXX", "Durban", "ZAR"),
+            ("std_infinity", "Standard Bank Infinity", "SBZAZAJJXXX", "Johannesburg", "ZAR"),
+            ("investec_nomfc", "Investec NOMFC", "IVESZAJJXXX", "Johannesburg", "ZAR"),
         ],
     },
     "canada": {

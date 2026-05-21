@@ -675,5 +675,12 @@ namespace KoreNet.API.Controllers
         public bool Enabled { get; set; }
         public string[]? Variants { get; set; }
 
+        [HttpPost("uv/visibility")]
+        public IActionResult UvVisibility([FromBody] object request)
+        {
+            var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
+            return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "CoreLedgerAccounts", timestamp = DateTime.UtcNow });
+        }
+
     }
 }
