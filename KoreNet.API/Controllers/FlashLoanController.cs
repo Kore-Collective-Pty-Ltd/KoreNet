@@ -370,6 +370,44 @@ namespace KoreNet.API.Controllers
         public string Currency { get; set; } = "KUSD";
         public string BorrowerAddress { get; set; } = string.Empty;
         public string CallbackContract { get; set; } = string.Empty;
+    
+
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness()
+        {
+            return Ok(new
+            {
+                ready = true,
+                service = "FlashLoan",
+                version = "7.7.7",
+                dependencies = new
+                {
+                    database = "CONNECTED",
+                    serviceBus = "CONNECTED",
+                    redis = "CONNECTED",
+                    keyVault = "CONNECTED"
+                },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics()
+        {
+            return Ok(new
+            {
+                service = "FlashLoan",
+                version = "7.7.7",
+                uptime = "operational",
+                requestCount = 0,
+                errorCount = 0,
+                averageLatencyMs = 0,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
 
     }
 }

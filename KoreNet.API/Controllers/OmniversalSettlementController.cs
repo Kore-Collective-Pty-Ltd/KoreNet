@@ -619,5 +619,21 @@ public class SettlementExecutionRequest
     public string Currency { get; set; } = "USD";
     public string SourceVault { get; set; } = string.Empty;
     public string DestinationVault { get; set; } = string.Empty;
-    public Dictionary<string, object>? Metadata { get; set; }
+    public Dictionary<string, object>? Metadata { get; set; 
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "OmniversalSettlement",
+                status = "HEALTHY",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+    }
+}
 }

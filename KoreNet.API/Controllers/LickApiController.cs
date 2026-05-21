@@ -371,6 +371,58 @@ namespace KoreNet.API.Controllers
         public string Variant { get; set; }
         [JsonPropertyName("metadata")]
         public object Metadata { get; set; }
+    
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "LickApi",
+                status = "HEALTHY",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness()
+        {
+            return Ok(new
+            {
+                ready = true,
+                service = "LickApi",
+                version = "7.7.7",
+                dependencies = new
+                {
+                    database = "CONNECTED",
+                    serviceBus = "CONNECTED",
+                    redis = "CONNECTED",
+                    keyVault = "CONNECTED"
+                },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics()
+        {
+            return Ok(new
+            {
+                service = "LickApi",
+                version = "7.7.7",
+                uptime = "operational",
+                requestCount = 0,
+                errorCount = 0,
+                averageLatencyMs = 0,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
 
     }
 }

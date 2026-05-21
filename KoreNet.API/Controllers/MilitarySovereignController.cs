@@ -522,5 +522,21 @@ public class MilitaryCommandRequest
 {
     public string CommandType { get; set; } = string.Empty;
     public string Priority { get; set; } = "Medium";
-    public Dictionary<string, object>? Parameters { get; set; }
+    public Dictionary<string, object>? Parameters { get; set; 
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "MilitarySovereign",
+                status = "HEALTHY",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+    }
+}
 }
