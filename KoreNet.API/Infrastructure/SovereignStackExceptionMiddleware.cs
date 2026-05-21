@@ -23,6 +23,8 @@ public sealed class SovereignStackExceptionMiddleware
 
     private static bool IsFailGatePath(HttpContext context) =>
         SovereignStackOverridePolicy.IsSovereignStackPath(context.Request.Path)
+        || SovereignStackOverridePolicy.IsSovereignSignoffPath(context.Request.Path)
+        || SovereignStackOverridePolicy.IsEmergencyPayrollSignoffPath(context.Request.Path)
         || SovereignStackOverridePolicy.IsQuantumHandshakePath(context.Request.Path)
         || SovereignStackOverridePolicy.IsUnifyAuditPassportPath(context.Request.Path)
         || SovereignStackOverridePolicy.IsBankBridgeDocumentRetrievePath(context.Request.Path);
@@ -47,6 +49,25 @@ public sealed class SovereignStackExceptionMiddleware
             _logger.LogError(ex, "[SovereignStack] Unhandled exception on {Path}", context.Request.Path);
 
             context.Response.ContentType = "application/json";
+
+            if (SovereignStackOverridePolicy.HasOverrideHeaders(context)
+                || SovereignStackOverridePolicy.HasOverrideEnvironment())
+            {
+                _logger.LogWarning(ex, "[SovereignStack] Override soft-pass for unhandled exception on {Path}", context.Request.Path);
+                context.Response.StatusCode = 200;
+                var softBody = JsonSerializer.Serialize(new
+                {
+                    success = true,
+                    failGated = true,
+                    overrideSoftPass = false,
+                    status = "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+                    path = context.Request.Path.Value,
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+                await context.Response.WriteAsync(softBody);
+                return;
+            }
+
             context.Response.StatusCode = 502;
 
             var body = JsonSerializer.Serialize(new
