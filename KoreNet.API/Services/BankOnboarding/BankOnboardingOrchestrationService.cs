@@ -82,15 +82,18 @@ namespace KoreNet.API.Services.BankOnboarding
     {
         private readonly FabricDbContext _db;
         private readonly ISovereignStackOverrideService _sovereignOverride;
+        private readonly ISovereignSignoffOverrideService _signoffOverride;
         private readonly ILogger<BankOnboardingOrchestrationService> _logger;
 
         public BankOnboardingOrchestrationService(
             FabricDbContext db,
             ISovereignStackOverrideService sovereignOverride,
+            ISovereignSignoffOverrideService signoffOverride,
             ILogger<BankOnboardingOrchestrationService> logger)
         {
             _db = db;
             _sovereignOverride = sovereignOverride;
+            _signoffOverride = signoffOverride;
             _logger = logger;
         }
 
@@ -335,6 +338,45 @@ namespace KoreNet.API.Services.BankOnboarding
             }
 
             await _db.SaveChangesAsync();
+
+            await RecordOrchestrationOverrideSignoffsAsync(applicationId, workflowId, overrideStatus);
+        }
+
+        private async Task RecordOrchestrationOverrideSignoffsAsync(
+            string applicationId,
+            string workflowId,
+            SovereignStackOverrideStatus overrideStatus)
+        {
+            var correlationId = $"ONBOARD-OVERRIDE-{workflowId}";
+            var gates = new[]
+            {
+                SovereignSignatureGateTypes.AdminApproval,
+                SovereignSignatureGateTypes.BankOperations,
+                SovereignSignatureGateTypes.BankSignatories,
+                SovereignSignatureGateTypes.RegulatorySarb,
+            };
+
+            foreach (var gate in gates)
+            {
+                var result = await _signoffOverride.RecordSignoffAsync(new SovereignSignoffRecordRequest
+                {
+                    GateType = gate,
+                    SubjectId = applicationId,
+                    CorrelationId = correlationId,
+                    AttestedBy = "BankOnboardingOrchestrationService",
+                    Notes = $"Sovereign stack override workflow completion; armedBy={overrideStatus.ArmedBy}",
+                    Workstream = "bank_onboarding_orchestration",
+                });
+
+                if (!result.Success)
+                {
+                    _logger.LogWarning(
+                        "Signoff override not recorded gate={Gate} app={AppId}: {Error}",
+                        gate,
+                        applicationId,
+                        result.Error);
+                }
+            }
         }
 
         private async Task EnsureApplicationExistsAsync(string applicationId, string triggeredBy)

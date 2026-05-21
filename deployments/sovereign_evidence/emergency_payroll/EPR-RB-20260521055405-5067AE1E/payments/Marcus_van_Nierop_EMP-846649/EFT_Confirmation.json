@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-F5472436",
+  "bankSide": "sender",
+  "uetr": "27b23395-61ab-45b9-9c51-e3e7de159c93",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-846649",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "25454.00",
+  "currency": "EUR",
+  "beneficiaryName": "Marcus van Nierop",
+  "transactionRef": "IBAN-AMD-AUTO-EMP-846649",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:48Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-F5472436",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "8bc5b2d5c27ae9789c7f6de1f4bdc7c2315d3f35bf8e9b2d3af07f0e3ed111fc",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

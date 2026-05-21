@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-E7587D5C",
+  "bankSide": "sender",
+  "uetr": "cc2185ad-6612-45f7-ac18-650395e88898",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-206049",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "833250.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Jabulani J Dhludhlu",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-206049",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:29Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-E7587D5C",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "083f3609a4d7f46afa15f7b3bba3f64ca74bb4aa39d0c46cd60f2839c46055f2",
+    "lickVersion": "V6"
+  }
+}

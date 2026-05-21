@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-FF7A308B",
+  "bankSide": "sender",
+  "uetr": "a95e41d9-a35d-4b0c-96c6-92d65a9bcebe",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-660782",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "829900.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Khutjo Kevin Moloto",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-660782",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:33Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-FF7A308B",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "cde03df5692481e06e5a4d0b677902699363433cc569afa57c90d21af4cc8322",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

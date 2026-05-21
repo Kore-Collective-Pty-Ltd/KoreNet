@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-8F4563CF",
+  "bankSide": "sender",
+  "uetr": "9d814e00-00e5-45b7-96a8-1374e34ff185",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-003",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "215500.00",
+  "currency": "GBP",
+  "beneficiaryName": "Zaheer Mohammed Sheikh",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:43Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-8F4563CF",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "2c17f8460988890eb589125d4c97bc0c00fd7ad11c403aef15fb323863dc7f3a",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "employeeId": "EMP-328366",
+  "physicalCard": {
+    "card_form": "PHYSICAL",
+    "card_number": "4916253657820353",
+    "card_cvv": "966",
+    "card_expiry_mmyy": "0831",
+    "card_expiry_display": "08/31",
+    "card_scheme": "KOREONE-BLACK",
+    "amount_usd": 5000000.0,
+    "parent_load_ref": "",
+    "load_ref": "PROV-PHYS-EMP-328366"
+  },
+  "virtualCard": {
+    "card_form": "VIRTUAL",
+    "card_number": "4917856774825425",
+    "card_cvv": "471",
+    "card_expiry_mmyy": "0831",
+    "card_expiry_display": "08/31",
+    "card_scheme": "KOREONE-BLACK-VIRTUAL",
+    "amount_usd": 5000000.0,
+    "parent_load_ref": "PROV-PHYS-EMP-328366",
+    "load_ref": "PROV-VIRT-EMP-328366"
+  },
+  "linkedCreditLineUsd": 5000000.0
+}

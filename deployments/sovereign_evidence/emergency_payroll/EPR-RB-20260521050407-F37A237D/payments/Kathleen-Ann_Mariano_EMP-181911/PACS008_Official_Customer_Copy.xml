@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+
+  <FIToFICstmrCdtTrf>
+
+    <GrpHdr>
+
+      <MsgId>MX-EMP-181911</MsgId>
+
+      <CreDtTm>2026-05-21T05:04:49</CreDtTm>
+
+      <NbOfTxs>1</NbOfTxs>
+
+      <CtrlSum>34275.72</CtrlSum>
+
+    </GrpHdr>
+
+    <CdtTrfTxInf>
+
+      <PmtId>
+
+        <InstrId>MX-EMP-181911</InstrId>
+
+        <EndToEndId>EPR-EPR-RB-20260521050407-F37A237D-EMP-181911</EndToEndId>
+
+        <UETR>8ba034d4-5568-4cd3-8585-a7252adaedbf</UETR>
+
+      </PmtId>
+
+      <IntrBkSttlmAmt Ccy="CAD">34275.72</IntrBkSttlmAmt>
+
+      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>
+
+      <CdtrAgt><FinInstnId><BICFI>ROYCCAT2</BICFI></FinInstnId></CdtrAgt>
+
+      <Dbtr><Nm>The 4one7 Movement NPO</Nm></Dbtr>
+
+      <Cdtr><Nm>Kathleen-Ann Mariano</Nm></Cdtr>
+
+      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260521050407-F37A237D</Ustrd></RmtInf>
+
+    </CdtTrfTxInf>
+
+  </FIToFICstmrCdtTrf>
+
+</Document>

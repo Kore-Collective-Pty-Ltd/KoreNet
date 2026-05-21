@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-84F1A9CE",
+  "bankSide": "sender",
+  "uetr": "01ae511b-6d47-477a-bdb6-e057344c288c",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-398832",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "829900.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Jemayne Andrews",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-398832",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:36Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-84F1A9CE",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "b09002f0b77776e993fd1febf03b0df7f1b825953ff46e158696e0b8e973eefa",
+    "lickVersion": "V6"
+  }
+}

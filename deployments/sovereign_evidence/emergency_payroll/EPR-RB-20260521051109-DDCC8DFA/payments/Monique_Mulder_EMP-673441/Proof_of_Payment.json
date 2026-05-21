@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-99BF0B98",
+  "bankSide": "sender",
+  "uetr": "c3ef0c06-b1aa-425a-b4c3-fd4ba41dfb58",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-673441",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "51450.00",
+  "currency": "EUR",
+  "beneficiaryName": "Monique Mulder",
+  "transactionRef": "IBAN-AMD-AUTO-EMP-673441",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:49Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-99BF0B98",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "9371b3dec7513751358fc48750de2260c8975c30966b6326673375bb9a5e9155",
+    "lickVersion": "V6"
+  }
+}

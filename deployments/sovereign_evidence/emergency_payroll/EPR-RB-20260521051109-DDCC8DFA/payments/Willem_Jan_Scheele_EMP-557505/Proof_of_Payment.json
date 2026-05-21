@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-52279D65",
+  "bankSide": "sender",
+  "uetr": "1403e471-8987-4078-9857-0fc5cfdaee8b",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-557505",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "52765.00",
+  "currency": "EUR",
+  "beneficiaryName": "Willem Jan Scheele",
+  "transactionRef": "IBAN-AMD-AUTO-EMP-557505",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:42Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-52279D65",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "050dee77d5d7b4cd9c51dc22b9a22283c80b70fb1844c3df0e5e52d831f4499e",
+    "lickVersion": "V6"
+  }
+}

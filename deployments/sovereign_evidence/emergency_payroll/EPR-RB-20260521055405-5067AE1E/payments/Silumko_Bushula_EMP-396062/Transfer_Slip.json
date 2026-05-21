@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-679D7095",
+  "uetr": "26de41db-7c7e-4091-b1e4-8e1de7579c88",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-396062",
+  "slipNumber": "TRF-20260521-TS-679D7095",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Silumko Bushula",
+  "beneficiaryAccount": "1567292990",
+  "amount": "79871.00",
+  "currency": "USD",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-396062",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:13.7344100Z",
+  "service": "BankBridge"
+}

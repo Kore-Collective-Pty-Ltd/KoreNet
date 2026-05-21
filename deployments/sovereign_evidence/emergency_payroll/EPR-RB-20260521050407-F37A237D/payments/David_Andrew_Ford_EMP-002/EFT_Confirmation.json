@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-AE8F69D0",
+  "bankSide": "sender",
+  "uetr": "9e699ed8-468d-4b86-902c-791ad1fc724e",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-002",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "5350770.00",
+  "currency": "ZAR",
+  "beneficiaryName": "David Andrew Ford",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:45Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-AE8F69D0",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "cf27f2b54d36944638744ec1c5d7a096e4a2fc4b3022abe989fb426b24e0c326",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

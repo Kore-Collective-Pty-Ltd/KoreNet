@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-AA128827",
+  "uetr": "4a617794-8f2d-4848-9839-0b162b1ff55a",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-276770",
+  "slipNumber": "TRF-20260521-TS-AA128827",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Linh Pham",
+  "beneficiaryAccount": "488068759931",
+  "amount": "79300.00",
+  "currency": "USD",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-276770",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:06.6447286Z",
+  "service": "BankBridge"
+}

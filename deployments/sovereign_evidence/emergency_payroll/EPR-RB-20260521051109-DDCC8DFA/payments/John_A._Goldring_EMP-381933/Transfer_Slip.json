@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-6D9C2902",
+  "bankSide": "sender",
+  "uetr": "4621d5c3-f7ad-4ffd-b563-d260eb06d739",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-381933",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "55980.00",
+  "currency": "USD",
+  "beneficiaryName": "John A. Goldring",
+  "transactionRef": "UETR-AUTO-EMP-381933",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:34Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-6D9C2902",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "6db7f6442e65d23875041a9ac38f7844a7a37621478b7a6ca0891da9c7eda98d",
+    "lickVersion": "V6"
+  }
+}

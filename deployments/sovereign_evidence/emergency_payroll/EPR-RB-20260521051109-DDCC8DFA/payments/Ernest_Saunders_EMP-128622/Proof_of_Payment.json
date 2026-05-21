@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-DEA69A06",
+  "bankSide": "sender",
+  "uetr": "b6a9d90c-9ded-44d4-9fb5-d24b5c7a8d42",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-128622",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "823500.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Ernest Saunders",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-128622",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:23Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-DEA69A06",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "3d6f3a29f1c66c56428e5ba1725ac5c68536dbb9fd7195a64ea463cd9297900b",
+    "lickVersion": "V6"
+  }
+}

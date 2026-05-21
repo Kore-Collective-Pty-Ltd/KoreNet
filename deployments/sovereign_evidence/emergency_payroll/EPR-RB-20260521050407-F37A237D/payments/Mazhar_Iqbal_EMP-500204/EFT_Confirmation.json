@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-8812C879",
+  "bankSide": "sender",
+  "uetr": "4973f383-bc8f-4ffe-883d-4036a1b5afab",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-500204",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "810090.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Mazhar Iqbal",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:59Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-8812C879",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "5bd11a7b268ee053bbd4090219d0fdf55c5fabbb8c4b43b3fc8c9572c5b6a9b2",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

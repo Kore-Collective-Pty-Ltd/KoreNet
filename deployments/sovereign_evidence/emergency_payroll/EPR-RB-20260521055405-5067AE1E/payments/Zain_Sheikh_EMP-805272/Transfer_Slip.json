@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-D27CE8AF",
+  "uetr": "e8dfb03a-558f-42c5-97cf-fc92af2b658b",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-805272",
+  "slipNumber": "TRF-20260521-TS-D27CE8AF",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Zain Sheikh",
+  "beneficiaryAccount": "GB47TRWI60846475421082",
+  "amount": "21350.00",
+  "currency": "GBP",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-805272",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:43.5357285Z",
+  "service": "BankBridge"
+}

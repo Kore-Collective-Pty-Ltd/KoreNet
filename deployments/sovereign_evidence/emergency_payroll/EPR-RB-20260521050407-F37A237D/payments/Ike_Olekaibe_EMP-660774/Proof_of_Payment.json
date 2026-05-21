@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-47249DF7",
+  "bankSide": "sender",
+  "uetr": "b9888ff8-8564-471b-82d9-7e20de3cb5c8",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-660774",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "47566.00",
+  "currency": "USD",
+  "beneficiaryName": "Ike Olekaibe",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:04Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-47249DF7",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "4247b823cd3e824f22a25c08dcbf38100222522ad6e7dc8573efa94cabdfb8a3",
+    "lickVersion": "V6"
+  }
+}

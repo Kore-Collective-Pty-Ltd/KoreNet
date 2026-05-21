@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-9ED51D9A",
+  "bankSide": "sender",
+  "uetr": "9504be58-0825-469d-b170-89a76bef2600",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-982501",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "423554.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Talitha Roxanne Du Rand",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-982501",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:13:03Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-9ED51D9A",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "a08bb53b8dbba49a56d2c41c558469bb85070dee58d5aad9cf468d446b7fb767",
+    "lickVersion": "V6"
+  }
+}

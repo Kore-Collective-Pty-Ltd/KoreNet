@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-A31859A8",
+  "uetr": "6157e923-a342-4bc7-8af4-eb1624f5b026",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-008",
+  "slipNumber": "TRF-20260521-TS-A31859A8",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Millicent E Bozeman",
+  "beneficiaryAccount": "0072493438",
+  "amount": "158787.00",
+  "currency": "USD",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-008",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:54:51.9271915Z",
+  "service": "BankBridge"
+}

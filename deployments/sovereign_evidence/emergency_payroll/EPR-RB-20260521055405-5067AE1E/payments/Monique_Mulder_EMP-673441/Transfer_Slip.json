@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-9DD6AB9C",
+  "uetr": "b6942ae2-d183-4ace-b94a-40194d65bcbd",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-673441",
+  "slipNumber": "TRF-20260521-TS-9DD6AB9C",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Monique Mulder",
+  "beneficiaryAccount": "NL28RABO0145541649",
+  "amount": "51450.00",
+  "currency": "EUR",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-673441",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:36.1431023Z",
+  "service": "BankBridge"
+}

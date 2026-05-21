@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-39955BA7",
+  "bankSide": "sender",
+  "uetr": "fe60e9d8-80df-4bbb-9fb0-ddb115e07013",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-996444",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "21200.00",
+  "currency": "GBP",
+  "beneficiaryName": "S.E Dawkins",
+  "transactionRef": "UETR-AUTO-EMP-996444",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:13:03Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-39955BA7",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "3d3265e104797da1140484ad5b403f63af6e0c47163d4df94ece4fdb87fb94bf",
+    "lickVersion": "V6"
+  }
+}

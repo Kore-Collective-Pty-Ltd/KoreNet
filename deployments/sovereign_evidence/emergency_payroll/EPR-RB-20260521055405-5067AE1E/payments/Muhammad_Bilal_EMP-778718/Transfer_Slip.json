@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-1BE4B149",
+  "uetr": "1d8a1720-017a-4376-9307-81f6fa2cd933",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-778718",
+  "slipNumber": "TRF-20260521-TS-1BE4B149",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Muhammad Bilal",
+  "beneficiaryAccount": "PK62ALFH0136001010457602",
+  "amount": "51250.00",
+  "currency": "USD",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-778718",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:41.5920676Z",
+  "service": "BankBridge"
+}

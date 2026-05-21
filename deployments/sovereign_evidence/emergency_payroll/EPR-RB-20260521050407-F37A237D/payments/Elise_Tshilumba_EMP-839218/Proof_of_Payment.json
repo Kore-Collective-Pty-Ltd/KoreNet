@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-89747CEC",
+  "bankSide": "sender",
+  "uetr": "221c43ea-9e5d-45b4-8dc9-e2759b45e9ad",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-839218",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "798056.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Elise Tshilumba",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:11Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-89747CEC",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "3972b51dcb225d7d6393357543f95f39d71ac6968838ea12d23561ad71ef114e",
+    "lickVersion": "V6"
+  }
+}

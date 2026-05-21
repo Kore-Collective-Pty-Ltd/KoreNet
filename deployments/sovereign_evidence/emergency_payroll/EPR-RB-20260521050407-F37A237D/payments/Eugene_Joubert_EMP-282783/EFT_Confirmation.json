@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-97987058",
+  "bankSide": "sender",
+  "uetr": "51d98a8c-4441-4df3-8cbd-53745db815a8",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-282783",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "822200.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Eugene Joubert",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:52Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-97987058",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "77830667655aba2910e4f5c350a7f34cc4d8d057d4fc8a6dc0d7d482c24d9ef4",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}
