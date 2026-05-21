@@ -1,38 +1,187 @@
-replicaCount: 1
+replicaCount: 2
+
+
+
 image:
-  repository: korenetsacr.azurecr.io/settlement
+
+  repository: korenetsacr.azurecr.io/korenet/api
+
   pullPolicy: Always
-  tag: 20260429-live1
+
+  tag: "7.7.7"
+
+
+
 imagePullSecrets:
-- name: acr-secret
+
+  - name: acr-secret
+
+
+
+serviceAccount:
+
+  create: false
+
+  name: ""
+
+
+
 podSecurityContext:
-  fsGroup: 101
-  runAsNonRoot: true
-  runAsUser: 101
+
+  fsGroup: 2000
+
+
+
 securityContext:
-  capabilities:
-    drop:
-    - ALL
-  readOnlyRootFilesystem: false
+
   runAsNonRoot: true
-  runAsUser: 101
+
+  runAsUser: 1000
+
+  readOnlyRootFilesystem: true
+
   allowPrivilegeEscalation: false
+
+
+
 service:
+
   type: ClusterIP
+
   port: 80
-  targetPort: 8080
+
+  targetPort: 5019
+
+
+
 ingress:
-  enabled: false
-  className: nginx
-  annotations: {}
-  hosts: []
-  tls: []
-autoscaling:
-  enabled: false
-livenessProbe: {}
-readinessProbe:
+
+  enabled: true
+
+  className: "nginx"
+
+  annotations:
+
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+
+  hosts:
+
+    - host: settlement.korenet.cloud
+
+      paths:
+
+        - path: /
+
+          pathType: Prefix
+
+  tls:
+
+    - secretName: korenetcloud
+
+      hosts:
+
+        - settlement.korenet.cloud
+
+
+
+livenessProbe:
+
   httpGet:
-    path: /health/ready
+
+    path: /health
+
     port: http
-  initialDelaySeconds: 15
+
+  initialDelaySeconds: 20
+
+  periodSeconds: 10
+
+
+
+readinessProbe:
+
+  httpGet:
+
+    path: /ready
+
+    port: http
+
+  initialDelaySeconds: 10
+
   periodSeconds: 5
+
+
+
+nodeSelector: {}
+
+
+
+tolerations: []
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
+  - name: ASPNETCORE_URLS
+    value: http://+:5019
+  - name: ConnectionStrings__ServiceBus
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-servicebus-connection-string
+  - name: Messaging__ServiceBus__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-servicebus-connection-string
+  - name: AZURE_SERVICEBUS_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-servicebus-connection-string
+  - name: SERVICEBUS_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-servicebus-connection-string
+  - name: ConnectionStrings__DefaultConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__FabricDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: FABRIC_DB_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: AZURE_POSTGRESQL_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+
+resources:
+  requests:
+    memory: 256Mi
+    cpu: 100m
+  limits:
+    memory: 1Gi
+    cpu: 500m
+
+
+
+affinity: {}
+

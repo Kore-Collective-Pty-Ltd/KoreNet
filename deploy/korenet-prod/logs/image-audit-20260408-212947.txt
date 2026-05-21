@@ -1,0 +1,281 @@
+[akskoreneet]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-australiacentral]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-australiaeast]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-australiasoutheast]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-brazilsouth]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-canadacentral]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-canadaeast]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-centralindia]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-centralus]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-eastasia]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-eastus] NO PODS / namespace empty
+[akskoreneet-eastus2]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-francecentral]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-germanywestcentral]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-indonesiacentral]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-israelcentral]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-italynorth]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-japaneast]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-japanwest]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-koreacentral]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-malaysiawest]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-mexicocentral]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-newzealandnorth]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-northcentralus]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-northeurope]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-norwayeast]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-polandcentral]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-southcentralus]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-southeastasia]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-southindia]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-spaincentral]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-swedencentral]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-uaenorth]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-uksouth]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-ukwest]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-westcentralus]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-westeurope]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-westus]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-westus2]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskoreneet-westus3]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+[akskorenet-sa]
+  korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+  korenetsaacr.azurecr.io/umbrella/api:prod
+  korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  korenetsaacr.azurecr.io/umbrella/snapshotter:prod

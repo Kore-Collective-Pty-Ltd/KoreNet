@@ -593,6 +593,20 @@ namespace KoreNet.API.Controllers
         public string[] BankDatastores { get; set; } = Array.Empty<string>();
         public List<string> AllSources { get; set; } = new();
         public Dictionary<string, string> SourceDetails { get; set; } = new();
+    
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "GlobalRestrictionImport",
+                status = "HEALTHY",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
 
     }
 #endregion

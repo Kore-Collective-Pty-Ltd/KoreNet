@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Security.Cryptography;
+using Common.Fabric.Audit;
 
 namespace CardManagementPortal.Module.Controllers;
 
@@ -14,15 +15,18 @@ public class CardPortalBFFController : ControllerBase
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<CardPortalBFFController> _logger;
     private readonly IConfiguration _configuration;
+    private readonly IAuditTrail _auditTrail;
 
     public CardPortalBFFController(
         IHttpClientFactory httpClientFactory,
         ILogger<CardPortalBFFController> logger,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IAuditTrail auditTrail)
     {
         _httpClientFactory = httpClientFactory;
         _logger = logger;
         _configuration = configuration;
+        _auditTrail = auditTrail;
     }
 
     /// <summary>
@@ -1575,7 +1579,9 @@ public class CardPortalBFFController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to log audit event");
+            _logger.LogError(ex, "Failed to log audit event via HTTP; falling back to IAuditTrail");
+            await _auditTrail.LogAsync(eventType, new { cardId, userEmail,
+                timestamp = DateTime.UtcNow, note = "http-transport-failed-fallback" });
         }
     }
 

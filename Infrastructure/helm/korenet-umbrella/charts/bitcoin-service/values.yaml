@@ -812,7 +812,7 @@ initContainers:
     \ connection...\"\n  sleep 5\ndone\necho \"PostgreSQL is ready!\"\n"
   resources:
     limits:
-      cpu: 100m
+      cpu: 500m
       memory: 128Mi
     requests:
       cpu: 50m
@@ -827,8 +827,8 @@ databaseMigration:
       cpu: 1000m
       memory: 4Gi
     requests:
-      cpu: 500m
-      memory: 1Gi
+      cpu: 100m
+      memory: 256Mi
   backoffLimit: 3
   restartPolicy: OnFailure
 omegaUltraSovereign:

@@ -38,7 +38,7 @@ public class UCCDeedController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("recent")]
-    [AllowAnonymous] // Allow ledger monitor to fetch without auth
+    [Authorize(Policy = "InternalServiceOnly")] // Only KoreNet internal services may fetch deeds
     public async Task<ActionResult<List<UCCDeedOfAssignment>>> GetRecentDeeds([FromQuery] int minutes = 5)
     {
         try
@@ -221,7 +221,7 @@ public class UCCDeedController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPut("{deedId}/validation")]
-    [AllowAnonymous] // Allow treasury to update without auth
+    [Authorize(Policy = "InternalServiceOnly")] // Only KoreNet internal services may update validation
     public async Task<ActionResult> UpdateValidationStatus(
         string deedId,
         [FromBody] ValidationStatusUpdate update)
@@ -266,7 +266,7 @@ public class UCCDeedController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPut("{deedId}/broadcast")]
-    [AllowAnonymous] // Allow ULL/Ledger to update without auth
+    [Authorize(Policy = "InternalServiceOnly")] // Only KoreNet internal services may update broadcast
     public async Task<ActionResult> UpdateBroadcastStatus(
         string deedId,
         [FromBody] BroadcastStatusUpdate update)
