@@ -9,6 +9,10 @@ import logging
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+from korenet_infrastructure.sovereign.payroll_letter_fx import (
+    fmt_benefit_amount_display,
+    fx_disclosure_for_currency,
+)
 from korenet_infrastructure.sovereign.koreone_card import (
     CARD_FORM_PHYSICAL,
     CARD_FORM_VIRTUAL,
@@ -31,6 +35,27 @@ try:
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
+
+
+def _employee_payroll_currency(profile: dict) -> str:
+    emp = profile.get("employee") or {}
+    return str(emp.get("currency") or "USD").upper()
+
+
+def _format_benefit_value(b: dict, payroll_ccy: str) -> str:
+    vtype = b.get("value_type") or ""
+    if vtype == "SERVICE":
+        return "Included"
+    if vtype == "TOKEN_GRANT":
+        return f"{float(b.get('token_amount') or 0):,.0f} KORE / year"
+    if vtype == "PCT_SALARY":
+        return f"{b.get('pct_salary')}% salary"
+    period = "year" if vtype == "ANNUAL_LUMP" else "month"
+    return fmt_benefit_amount_display(
+        float(b.get("effective_value_usd") or 0),
+        payroll_ccy,
+        period=period,
+    )
 
 
 def _fmt_usd(value: Any) -> str:
@@ -104,22 +129,18 @@ def build_welcome_letter_text(profile: dict, *, employee_id: str = "") -> str:
     ]
 
     benefits = profile.get("benefits") or []
+    payroll_ccy = _employee_payroll_currency(profile)
     if benefits:
         lines.extend(["BENEFITS ENROLLED", "-" * 40])
         for b in benefits[:12]:
             scheme = b.get("scheme_code") or ""
             nm = b.get("name") or scheme
             cat = b.get("category") or ""
-            vtype = b.get("value_type") or ""
-            if vtype == "SERVICE":
-                val = "Included"
-            elif vtype == "TOKEN_GRANT":
-                val = f"{float(b.get('token_amount') or 0):,.0f} KORE / year"
-            elif vtype == "PCT_SALARY":
-                val = f"{b.get('pct_salary')}% salary"
-            else:
-                val = _fmt_usd(b.get("effective_value_usd"))
+            val = _format_benefit_value(b, payroll_ccy)
             lines.append(f"  - {nm} [{cat}] - {val}")
+        fx_note = fx_disclosure_for_currency(payroll_ccy)
+        if fx_note:
+            lines.extend(["", fx_note])
         lines.append("")
 
     iban = (emp.get("iban") or "").strip()
@@ -163,22 +184,23 @@ def build_welcome_letter_html(profile: dict, *, employee_id: str = "") -> str:
     first = name.split()[0] if name else "Colleague"
     cards = resolve_employee_cards(profile, bid)
 
+    payroll_ccy = _employee_payroll_currency(profile)
     ben_rows = ""
     for b in (profile.get("benefits") or [])[:12]:
         nm = html.escape(str(b.get("name") or ""))
         cat = html.escape(str(b.get("category") or ""))
-        vtype = b.get("value_type") or ""
-        if vtype == "SERVICE":
-            val = "Included"
-        elif vtype == "TOKEN_GRANT":
-            val = f"{float(b.get('token_amount') or 0):,.0f} KORE / year"
-        else:
-            val = _fmt_usd(b.get("effective_value_usd"))
+        val = html.escape(_format_benefit_value(b, payroll_ccy))
         ben_rows += (
             f"<tr><td style='padding:8px;border-bottom:1px solid #1e2d45'>{nm}</td>"
             f"<td style='padding:8px;border-bottom:1px solid #1e2d45;color:#64748b'>{cat}</td>"
             f"<td style='padding:8px;border-bottom:1px solid #1e2d45;color:#10b981'>{val}</td></tr>"
         )
+    fx_note = fx_disclosure_for_currency(payroll_ccy)
+    fx_html = (
+        f"<p style='margin-top:12px;font-size:11px;color:#64748b;line-height:1.6'>{html.escape(fx_note)}</p>"
+        if fx_note
+        else ""
+    )
 
     return f"""<!DOCTYPE html>
 <html><head><meta charset='utf-8'/><title>Welcome - {html.escape(name)}</title></head>
@@ -200,7 +222,7 @@ def build_welcome_letter_html(profile: dict, *, employee_id: str = "") -> str:
     <strong>Department:</strong> {html.escape(str(emp.get('department') or 'KoreNet'))}<br/>
     <strong>Email:</strong> {html.escape(str(emp.get('email') or '-'))}
   </div>
-  {"<div style='margin-top:24px'><div style='font-size:11px;font-weight:700;color:#3b82f6;letter-spacing:2px;margin-bottom:10px'>BENEFITS</div><table width='100%' cellpadding='0' cellspacing='0'>" + ben_rows + "</table></div>" if ben_rows else ""}
+  {"<div style='margin-top:24px'><div style='font-size:11px;font-weight:700;color:#3b82f6;letter-spacing:2px;margin-bottom:10px'>BENEFITS</div><table width='100%' cellpadding='0' cellspacing='0'>" + ben_rows + "</table>" + fx_html + "</div>" if ben_rows else ""}
   <div style='margin-top:24px;font-size:12px;color:#94a3b8;line-height:1.8'>
     <a href='https://banking.korenet.cloud' style='color:#3b82f6'>banking.korenet.cloud</a> for virtual card activation
   </div>
@@ -339,6 +361,7 @@ def profile_from_roster_emp(emp: dict) -> dict:
             "iban": emp.get("iban"),
             "account_number": emp.get("destinationAccountNumber"),
             "bank_name": emp.get("destinationBankName"),
+            "currency": emp.get("currency") or "USD",
         },
         "benefits": [],
         "card_loads": [],
