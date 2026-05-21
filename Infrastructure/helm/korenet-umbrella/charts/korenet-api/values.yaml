@@ -4,7 +4,7 @@ zeroTrust:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: sovereign-endpoint-repair-20260521
+  tag: sovereign-stack-alias-fix-20260521
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -140,7 +140,13 @@ autoscaling:
 nodeSelector: {}
 tolerations: []
 affinity: {}
+emergencyPayrollPairing:
+  enabled: true
+  mountPath: /config/vaults
+
 env:
+  - name: EmergencyPayroll__PairingConfigPath
+    value: /config/vaults/emergency-payroll-sovereign-vault-pairing.yaml
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
