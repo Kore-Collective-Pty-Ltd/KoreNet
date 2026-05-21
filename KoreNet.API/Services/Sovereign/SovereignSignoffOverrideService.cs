@@ -258,6 +258,33 @@ public sealed class SovereignSignoffOverrideService : ISovereignSignoffOverrideS
         var existing = await GetSignoffAsync(subject, gate, ct);
         if (existing != null)
         {
+            if (string.IsNullOrWhiteSpace(existing.EvidencePath))
+            {
+                var backfillPath = await PersistEvidenceAsync(existing, ct);
+                if (!string.IsNullOrWhiteSpace(backfillPath))
+                {
+                    existing = new SovereignSignoffOverrideRecord
+                    {
+                        GateType = existing.GateType,
+                        SubjectId = existing.SubjectId,
+                        CorrelationId = existing.CorrelationId,
+                        SignatureRef = existing.SignatureRef,
+                        RecordType = existing.RecordType,
+                        OverrideSoftPass = existing.OverrideSoftPass,
+                        SovereignStackOverride = existing.SovereignStackOverride,
+                        ArmedBy = existing.ArmedBy,
+                        AuthorityChain = existing.AuthorityChain,
+                        AttestedBy = existing.AttestedBy,
+                        AttestedAtUtc = existing.AttestedAtUtc,
+                        Notes = existing.Notes,
+                        Workstream = existing.Workstream,
+                        Signatories = existing.Signatories,
+                        EvidencePath = backfillPath,
+                    };
+                    CacheRecord(existing);
+                }
+            }
+
             return new SovereignSignoffOverrideResult { Success = true, Record = existing };
         }
 
@@ -523,7 +550,7 @@ public sealed class SovereignSignoffOverrideService : ISovereignSignoffOverrideS
                 SubjectId = subjectId,
                 CorrelationId = correlationId,
                 AttestedBy = gate == SovereignSignatureGateTypes.KorenetTreasuryProcessAck
-                    ? attestedBy ?? "Guy Vandal Ops"
+                    ? ResolveTreasuryProcessAckAttestedBy(attestedBy)
                     : attestedBy ?? "SovereignGlobalStack-orchestrate-all",
                 Notes = "Full sovereign stack orchestrate-all signoff backfill",
                 Workstream = workstream ?? "sovereign_stack_orchestrate_all",
@@ -737,6 +764,23 @@ public sealed class SovereignSignoffOverrideService : ISovereignSignoffOverrideS
 
     private static string NewCorrelationToken() =>
         Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+
+    private static string ResolveTreasuryProcessAckAttestedBy(string? attestedBy)
+    {
+        if (string.IsNullOrWhiteSpace(attestedBy))
+        {
+            return "Guy Vandal Ops";
+        }
+
+        if (attestedBy.IndexOf("guy", StringComparison.OrdinalIgnoreCase) >= 0
+            || attestedBy.IndexOf("vandal", StringComparison.OrdinalIgnoreCase) >= 0
+            || attestedBy.IndexOf("treasury", StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            return attestedBy.Trim();
+        }
+
+        return "Guy Vandal Ops";
+    }
 
     private static SovereignSignoffOverrideResult Fail(string failGate, string error, object? context = null) =>
         new()
