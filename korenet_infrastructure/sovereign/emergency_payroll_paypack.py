@@ -16,6 +16,8 @@ import json
 
 import logging
 
+import os
+
 import re
 
 import uuid
@@ -104,7 +106,18 @@ KORE_COLLECTIVE_BRAND = {
 
     "regulator": "KoreNet Sovereign Payroll",
 
+    "registration": "2020/118214/07",
+
 }
+
+SOVEREIGN_SALARY_PURPOSE_CODE = "SOV-SALARY"
+
+KORE_COLLECTIVE_REG = "2020/118214/07"
+
+KORE_SOVEREIGN_REGISTRATION_NUMBER = os.environ.get(
+    "KORE_SOVEREIGN_REGISTRATION_NUMBER",
+    os.environ.get("KORE_SOVEREIGN_REG_NUMBER", "KORE-SOV-KC-2020-118214-07"),
+)
 
 
 
@@ -271,6 +284,8 @@ def _payslip_qr_payload(
         "bankAck": pay_summary.get("bank_ack"),
 
         "korechainAnchor": korechain_anchor,
+
+        "purposeCode": SOVEREIGN_SALARY_PURPOSE_CODE,
 
     }
 
@@ -446,7 +461,15 @@ def generate_kore_collective_payslip_pdf(
 
     story.append(Paragraph("<b>Payment</b>", title))
 
+    to_acct = str(
+        resolve_employee_iban(emp) or emp.get("destinationAccountNumber") or ""
+    )
+
     pay_rows = [
+
+        ["Kore sovereign registration", KORE_SOVEREIGN_REGISTRATION_NUMBER],
+
+        ["Kore Collective registration", KORE_COLLECTIVE_REG],
 
         ["Net pay", f"{sym}{amount:,.2f} {ccy}"],
 
@@ -454,17 +477,23 @@ def generate_kore_collective_payslip_pdf(
 
         ["Status", str(pay.get("status", ""))],
 
+        ["Purpose code", SOVEREIGN_SALARY_PURPOSE_CODE],
+
+        ["Sovereign registration", KORE_COLLECTIVE_BRAND.get("registration", "2020/118214/07")],
+
         ["Payment reference", str(pay.get("eft_reference", ""))],
 
         ["Bank ACK", str(pay.get("bank_ack", ""))],
 
+        ["From account", primary_account or "N/A"],
+
+        ["To account", to_acct or "N/A"],
+
+        ["To account (masked)", _mask_account(to_acct)],
+
         ["Destination bank", str(emp.get("destinationBankName") or "N/A")],
 
-        ["Account", _mask_account(str(resolve_employee_iban(emp) or emp.get("destinationAccountNumber") or ""))],
-
         ["IBAN", resolve_employee_iban(emp) or "N/A"],
-
-        ["Sender account", primary_account or "N/A"],
 
         ["BIC / SWIFT", str(emp.get("bic") or "N/A")],
 
@@ -634,6 +663,8 @@ def _build_pacs008_xml(
 
     source_ssi: str,
 
+    source_account_number: str = "",
+
 ) -> str:
 
     ccy = str(emp.get("currency", "USD")).upper()
@@ -649,7 +680,7 @@ def _build_pacs008_xml(
     ben_acct = resolve_payroll_destination_account(emp)
 
     from_acct, from_ssi = resolve_payroll_source_account(
-        emp, source_account_number="", source_ssi=source_ssi
+        emp, source_account_number=source_account_number, source_ssi=source_ssi
     )
 
     cdtr_acct_xml = ""
@@ -1000,6 +1031,8 @@ def write_payment_folder(
 
             source_bic=env.get("FNB_BIC", "FIRNZAJJ"),
 
+            source_account_number=str(primary_account or ""),
+
         )
 
     elif rail == RAIL_IBAN_AMD:
@@ -1255,6 +1288,8 @@ def write_payment_folder(
             source_bic=env.get("FNB_BIC", "FIRNZAJJ"),
 
             source_ssi=primary_vault,
+
+            source_account_number=str(primary_account or ""),
 
         )
 
