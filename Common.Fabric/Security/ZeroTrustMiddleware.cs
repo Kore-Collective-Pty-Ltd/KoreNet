@@ -170,8 +170,9 @@ namespace Common.Fabric.Security
                 return false;
 
             return path.StartsWithSegments("/api/v1/sovereign/emergency-payroll/corridor/status") ||
-                   path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/health") ||
-                   path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/readiness");
+                   path.StartsWithSegments("/api/v1/universal-accounts/health") ||
+                   path.StartsWithSegments("/api/v1/universal-accounts/readiness") ||
+                   SovereignStackOverridePolicy.IsUniversalLedgerBridgeHealthPath(path);
         }
 
         private static bool IsSovereignFailGateOperationsPath(HttpContext context) =>

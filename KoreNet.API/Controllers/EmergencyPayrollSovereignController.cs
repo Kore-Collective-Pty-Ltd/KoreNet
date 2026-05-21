@@ -151,58 +151,75 @@ public class EmergencyPayrollSovereignController : ControllerBase
         [FromBody] EmergencyPayrollSignoffRequest? request,
         CancellationToken ct)
     {
-        var correlationId = ResolveCorrelationId(request?.CorrelationId);
-        var gates = new[]
+        try
         {
-            SovereignSignatureGateTypes.BankOperations,
-            SovereignSignatureGateTypes.BankSignatories,
-            SovereignSignatureGateTypes.RegulatorySarb,
-            SovereignSignatureGateTypes.BankOfficers2OfN,
-        };
+            var correlationId = ResolveCorrelationId(request?.CorrelationId);
+            var gates = new[]
+            {
+                SovereignSignatureGateTypes.BankOperations,
+                SovereignSignatureGateTypes.BankSignatories,
+                SovereignSignatureGateTypes.RegulatorySarb,
+                SovereignSignatureGateTypes.BankOfficers2OfN,
+            };
 
-        var results = new List<object>();
-        var failures = 0;
-        foreach (var gate in gates)
-        {
-            var single = await _signoffOverride.RecordSignoffAsync(
-                new SovereignSignoffRecordRequest
+            var results = new List<object>();
+            var failures = 0;
+            foreach (var gate in gates)
+            {
+                var single = await _signoffOverride.RecordSignoffAsync(
+                    new SovereignSignoffRecordRequest
+                    {
+                        GateType = gate,
+                        SubjectId = subjectId,
+                        CorrelationId = correlationId,
+                        AttestedBy = request?.AttestedBy ?? "sovereign-override",
+                        Notes = request?.Notes,
+                        Workstream = request?.Workstream ?? "integration_signoff",
+                        Signatories = gate == SovereignSignatureGateTypes.BankOfficers2OfN
+                            ? request?.Signatories
+                                ?? new[] { "Bank Officer 1", "Bank Officer 2" }
+                            : request?.Signatories,
+                    },
+                    HttpContext,
+                    ct);
+
+                if (!single.Success)
                 {
-                    GateType = gate,
-                    SubjectId = subjectId,
-                    CorrelationId = correlationId,
-                    AttestedBy = request?.AttestedBy ?? "sovereign-override",
-                    Notes = request?.Notes,
-                    Workstream = request?.Workstream ?? "integration_signoff",
-                    Signatories = gate == SovereignSignatureGateTypes.BankOfficers2OfN
-                        ? request?.Signatories
-                            ?? new[] { "Bank Officer 1", "Bank Officer 2" }
-                        : request?.Signatories,
-                },
-                HttpContext,
-                ct);
+                    failures++;
+                    results.Add(new { gateType = gate, success = false, failGate = single.FailGate, error = single.Error });
+                }
+                else
+                {
+                    results.Add(new
+                    {
+                        gateType = gate,
+                        success = true,
+                        signatureRef = single.Record!.SignatureRef,
+                        evidencePath = single.Record.EvidencePath,
+                    });
+                }
+            }
 
-            if (!single.Success)
+            return Ok(new
             {
-                failures++;
-                results.Add(new { gateType = gate, success = false, failGate = single.FailGate, error = single.Error });
-            }
-            else
-            {
-                results.Add(new { gateType = gate, success = true, signatureRef = single.Record!.SignatureRef });
-            }
+                success = failures == 0,
+                failGated = true,
+                subjectId,
+                correlationId,
+                sovereignOverride = _sovereignOverride.Evaluate(HttpContext).Active,
+                recorded = gates.Length - failures,
+                failed = failures,
+                results,
+            });
         }
-
-        return Ok(new
+        catch (Exception ex)
         {
-            success = failures == 0,
-            failGated = true,
-            subjectId,
-            correlationId,
-            sovereignOverride = _sovereignOverride.Evaluate(HttpContext).Active,
-            recorded = gates.Length - failures,
-            failed = failures,
-            results,
-        });
+            _logger.LogError(ex, "[EmergencyPayroll] signoff-batch failed subject={SubjectId}", subjectId);
+            return SovereignFailGate.Gateway(
+                "SIGNOFF_BATCH_EXCEPTION",
+                ex.Message,
+                new { subjectId, path = Request.Path.Value });
+        }
     }
 
     [HttpPost("{runbookId}/bank-channel-ack")]
@@ -345,7 +362,7 @@ public class EmergencyPayrollSovereignController : ControllerBase
             return header.First()!.Trim();
         }
 
-        return $"EPR-SIGNOFF-{Guid.NewGuid():N[..16].ToUpperInvariant()}";
+        return $"EPR-SIGNOFF-{Guid.NewGuid().ToString("N")[..16].ToUpperInvariant()}";
     }
 
     private static IActionResult MapSignoffFail(SovereignSignoffOverrideResult result)

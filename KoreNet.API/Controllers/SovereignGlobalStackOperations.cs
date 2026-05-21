@@ -33,8 +33,9 @@ public partial class SovereignGlobalStackController
     };
     /// <summary>Dual approval (2-of-N) via Redis-backed approval workflow. Fail-gated.</summary>
     [HttpPost("dual-approvals/global")]
-    public async Task<IActionResult> DualApprovalsGlobal([FromBody] SovereignStackGlobalRequest request, CancellationToken ct)
+    public async Task<IActionResult> DualApprovalsGlobal([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct)
     {
+        request = NormalizeGlobalRequest(request);
         var validation = ValidateRequest(request);
         if (validation != null) return validation;
 
@@ -163,8 +164,9 @@ public partial class SovereignGlobalStackController
     }
     /// <summary>Register and validate blackscreen attestation. Fail-gated.</summary>
     [HttpPost("attestations/global")]
-    public async Task<IActionResult> AttestationsGlobal([FromBody] SovereignStackGlobalRequest request, CancellationToken ct)
+    public async Task<IActionResult> AttestationsGlobal([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct)
     {
+        request = NormalizeGlobalRequest(request);
         var validation = ValidateRequest(request);
         if (validation != null) return validation;
 
@@ -222,8 +224,9 @@ public partial class SovereignGlobalStackController
     }
     /// <summary>Reconcile entity positions and summary � fail on discrepancy.</summary>
     [HttpPost("reconcile/global")]
-    public async Task<IActionResult> ReconcileGlobal([FromBody] SovereignStackGlobalRequest request, CancellationToken ct)
+    public async Task<IActionResult> ReconcileGlobal([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct)
     {
+        request = NormalizeGlobalRequest(request);
         var validation = ValidateRequest(request);
         if (validation != null) return validation;
 
@@ -276,8 +279,9 @@ public partial class SovereignGlobalStackController
     }
     /// <summary>Structured audit event seal (LICK-signed).</summary>
     [HttpPost("audit/global")]
-    public async Task<IActionResult> AuditGlobal([FromBody] SovereignStackGlobalRequest request, CancellationToken ct)
+    public async Task<IActionResult> AuditGlobal([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct)
     {
+        request = NormalizeGlobalRequest(request);
         var validation = ValidateRequest(request);
         if (validation != null) return validation;
 
@@ -381,8 +385,9 @@ public partial class SovereignGlobalStackController
     }
     /// <summary>Broadcast to UV targets + Service Bus topic. Fail-gated.</summary>
     [HttpPost("broadcast/global")]
-    public async Task<IActionResult> BroadcastGlobal([FromBody] SovereignStackGlobalRequest request, CancellationToken ct)
+    public async Task<IActionResult> BroadcastGlobal([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct)
     {
+        request = NormalizeGlobalRequest(request);
         var validation = ValidateRequest(request);
         if (validation != null) return validation;
 
@@ -431,8 +436,9 @@ public partial class SovereignGlobalStackController
     }
     /// <summary>Run all sovereign phases; reconcile, audit, report, broadcast included. Fail-gated.</summary>
     [HttpPost("run-all")]
-    public async Task<IActionResult> RunAllGlobal([FromBody] SovereignStackGlobalRequest request, CancellationToken ct)
+    public async Task<IActionResult> RunAllGlobal([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct)
     {
+        request = NormalizeGlobalRequest(request);
         var correlationId = request.CorrelationId ?? $"RUNALL-{Guid.NewGuid().ToString("N")[..12]}";
         request.CorrelationId = correlationId;
         var phases = new Dictionary<string, string>();

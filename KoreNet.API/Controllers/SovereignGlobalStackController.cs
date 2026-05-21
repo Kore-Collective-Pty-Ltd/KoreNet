@@ -605,7 +605,7 @@ public partial class SovereignGlobalStackController : ControllerBase
     }
     /// <summary>Fail-gated full stack ? delegates to run-all.</summary>
     [HttpPost("orchestrate-all")]
-    public Task<IActionResult> OrchestrateAll([FromBody] SovereignStackGlobalRequest request, CancellationToken ct) =>
+    public Task<IActionResult> OrchestrateAll([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct) =>
         RunAllGlobal(request, ct);
 
     /// <summary>Audit passport on sovereign stack route (same contract as /api/Unify/audit-passport/issue).</summary>
@@ -719,10 +719,50 @@ public partial class SovereignGlobalStackController : ControllerBase
         }
     }
 
+    private SovereignStackGlobalRequest NormalizeGlobalRequest(SovereignStackGlobalRequest? request)
+    {
+        request ??= new SovereignStackGlobalRequest();
+        if (!IsSovereignOverrideActive())
+            return request;
+
+        var correlationId = request.CorrelationId
+            ?? Request.Headers["X-Correlation-Id"].FirstOrDefault()?.Trim()
+            ?? $"SOV-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+        request.CorrelationId = correlationId;
+
+        var swift = (request.Bic ?? request.SwiftCode
+            ?? Request.Headers["X-Swift-Code"].FirstOrDefault()
+            ?? Request.Headers["X-Bic"].FirstOrDefault()
+            ?? "SBZAZAJJ").Trim().ToUpperInvariant();
+        request.Bic ??= swift;
+        request.SwiftCode ??= swift;
+
+        if (string.IsNullOrWhiteSpace(request.EntityId))
+        {
+            request.EntityId = Request.Headers["X-Entity-Id"].FirstOrDefault()?.Trim()
+                ?? (swift == "SBZAZAJJ" ? "STANDBANK_ZAR_CORRIDOR" : $"{swift}_CORRIDOR");
+        }
+
+        request.KoreId ??= Request.Headers["X-Kore-Id"].FirstOrDefault()?.Trim() ?? request.EntityId;
+        request.Uetr ??= $"UNITY-{correlationId}-{swift}";
+
+        var kipSuffix = correlationId.Length >= 8 ? correlationId[..8] : correlationId;
+        request.KipSessionId ??= $"KIP-{swift}-{kipSuffix}";
+
+        var appId = request.ApplicationId ?? request.BankApplicationId ?? $"BANK-ONBOARD-{swift}";
+        request.ApplicationId ??= appId;
+        request.BankApplicationId ??= appId;
+
+        return request;
+    }
+
     private IActionResult? ValidateRequest(SovereignStackGlobalRequest? request)
     {
-        if (request == null)
+        if (request == null && !IsSovereignOverrideActive())
             return SovereignFailGate.BadRequest("MISSING_REQUEST", "Request body is required");
+
+        request = NormalizeGlobalRequest(request);
+
         if (string.IsNullOrWhiteSpace(request.EntityId))
             return SovereignFailGate.BadRequest("MISSING_ENTITY_ID", "EntityId is required");
         if (string.IsNullOrWhiteSpace(request.KoreId))
