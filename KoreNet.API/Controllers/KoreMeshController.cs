@@ -31,7 +31,6 @@ namespace KoreNet.API.Controllers
             _lickSignatureService = lickSignatureService;
             _crossModuleService = crossModuleService;
         }
-
         /// <summary>
         /// Register a service in the mesh.
         /// </summary>
@@ -63,7 +62,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Unregister a service from the mesh.
         /// </summary>
@@ -73,7 +71,6 @@ namespace KoreNet.API.Controllers
             await _meshService.UnregisterServiceAsync(serviceName);
             return Ok(new { success = true, serviceName, status = "UNREGISTERED", timestamp = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// Discover a specific service.
         /// </summary>
@@ -86,7 +83,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(new { success = true, registration, timestamp = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// List all registered services with health status.
         /// </summary>
@@ -106,7 +102,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Route a message through the mesh with circuit breaker enforcement.
         /// </summary>
@@ -143,7 +138,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Check the circuit breaker state for a service.
         /// </summary>
@@ -160,7 +154,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Record the outcome of a service call (for circuit breaker tracking).
         /// </summary>
@@ -171,7 +164,6 @@ namespace KoreNet.API.Controllers
             await _meshService.RecordServiceCallAsync(serviceName, request.Success, duration);
             return Ok(new { success = true, serviceName, recorded = true, timestamp = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// Get mesh topology with live health aggregation.
         /// </summary>
@@ -198,7 +190,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Peer Connect.
         /// </summary>
@@ -215,7 +206,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -243,7 +233,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -268,7 +257,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -300,8 +288,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -323,7 +309,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(new { success = true, authenticated = true, service = "KoreMesh", authorizedBy = request.AuthorizedBy, timestamp = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -353,7 +338,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -387,7 +371,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -416,7 +399,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

@@ -23,7 +23,6 @@ public class GBCCPerBankAutomationController : ControllerBase
         _automation = automation;
         _logger = logger;
     }
-
     /// <summary>Get the automation profile for a specific bank.</summary>
     [HttpGet("profile/{bankCode}")]
     public async Task<IActionResult> GetBankProfile(string bankCode, CancellationToken ct)
@@ -40,7 +39,6 @@ public class GBCCPerBankAutomationController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     /// <summary>Get automation profiles for all tracked banks.</summary>
     [HttpGet("profiles/all")]
     public async Task<IActionResult> GetAllBankProfiles(CancellationToken ct)
@@ -48,7 +46,6 @@ public class GBCCPerBankAutomationController : ControllerBase
         var profiles = await _automation.GetAllBankProfilesAsync(ct);
         return Ok(profiles);
     }
-
     /// <summary>Execute the automation timeline for a bank/transaction pair.</summary>
     [HttpPost("timeline/execute")]
     public async Task<IActionResult> ExecuteAutomationTimeline([FromBody] AutomationTimelineRequest request, CancellationToken ct)
@@ -69,7 +66,6 @@ public class GBCCPerBankAutomationController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     /// <summary>Evaluate SLA breach status and trigger appropriate automation actions.</summary>
     [HttpPost("sla/evaluate")]
     public async Task<IActionResult> EvaluateSlaBreach([FromBody] SlaEvaluateRequest request, CancellationToken ct)
@@ -90,7 +86,6 @@ public class GBCCPerBankAutomationController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     /// <summary>Evaluate routing preference for a bank (SWIFT/DIRECT/EXIT).</summary>
     [HttpGet("routing/{bankCode}")]
     public async Task<IActionResult> EvaluateRouting(string bankCode, CancellationToken ct)
@@ -99,7 +94,6 @@ public class GBCCPerBankAutomationController : ControllerBase
         var decision = await _automation.EvaluateRoutingPreferenceAsync(bankCode, ct);
         return Ok(decision);
     }
-
     /// <summary>Check if a bank should be auto-downgraded from preferred routing.</summary>
     [HttpGet("routing/{bankCode}/auto-downgrade")]
     public async Task<IActionResult> ShouldAutoDowngrade(string bankCode, CancellationToken ct)
@@ -107,7 +101,6 @@ public class GBCCPerBankAutomationController : ControllerBase
         var shouldDowngrade = await _automation.ShouldAutoDowngradeRoutingAsync(bankCode, ct);
         return Ok(new { bankCode, shouldAutoDowngrade = shouldDowngrade, evaluatedAt = DateTime.UtcNow });
     }
-
     /// <summary>Check if auto-regulator-send is enabled for a bank.</summary>
     [HttpGet("regulator/{bankCode}/auto-send")]
     public async Task<IActionResult> ShouldEnableAutoRegulatorSend(string bankCode, CancellationToken ct)
@@ -115,7 +108,6 @@ public class GBCCPerBankAutomationController : ControllerBase
         var enabled = await _automation.ShouldEnableAutoRegulatorSendAsync(bankCode, ct);
         return Ok(new { bankCode, autoRegulatorSendEnabled = enabled, evaluatedAt = DateTime.UtcNow });
     }
-
     /// <summary>Apply all global GBCC rules for a bank/transaction pair.</summary>
     [HttpPost("rules/apply")]
     public async Task<IActionResult> ApplyGlobalRules([FromBody] GlobalRulesRequest request, CancellationToken ct)

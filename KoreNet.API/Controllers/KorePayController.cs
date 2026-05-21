@@ -25,7 +25,6 @@ namespace KoreNet.API.Controllers
         _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
         _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
         }
-
         /// <summary>
         /// Initiate Payment.
         /// </summary>
@@ -40,7 +39,6 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new { success = true, paymentId = $"KPAY-{Guid.NewGuid().ToString()[..8].ToUpper()}", amount = request.Amount, currency = request.Currency ?? "ZAR", beneficiary = request.Beneficiary, status = "INITIATED", timestamp = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// Get Payment.
         /// </summary>
@@ -52,7 +50,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{paymentId}")]
         public async Task<IActionResult> GetPayment(string paymentId) => Ok(new { success = true, paymentId, status = "PROCESSING", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Confirm Payment.
         /// </summary>
@@ -64,7 +61,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{paymentId}/confirm")]
         public async Task<IActionResult> ConfirmPayment(string paymentId) => Ok(new { success = true, paymentId, status = "CONFIRMED", confirmedAt = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Cancel Payment.
         /// </summary>
@@ -76,7 +72,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{paymentId}/cancel")]
         public async Task<IActionResult> CancelPayment(string paymentId) => Ok(new { success = true, paymentId, status = "CANCELLED", cancelledAt = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Get History.
         /// </summary>
@@ -87,7 +82,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("history")]
         public async Task<IActionResult> GetHistory([FromQuery] int limit = 50) => Ok(new { success = true, payments = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Batch Payment.
         /// </summary>
@@ -102,7 +96,6 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new { success = true, batchId = $"KPAY-BATCH-{Guid.NewGuid().ToString()[..8].ToUpper()}", totalPayments = request.Payments?.Length ?? 0, status = "PROCESSING", timestamp = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -114,7 +107,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -126,7 +118,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -138,7 +129,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "KorePay", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -166,7 +156,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -193,7 +182,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -211,7 +199,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "KorePay", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "KorePay", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -228,7 +215,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "KorePay", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "KorePay", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

@@ -33,7 +33,6 @@ namespace KoreNet.API.Controllers
             _complianceDigestService = complianceDigestService;
             _auditTrail = auditTrail;
         }
-
         /// <summary>
         /// Generate Compliance Digest.
         /// </summary>
@@ -71,7 +70,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Vault Status.
         /// </summary>
@@ -111,7 +109,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Export Compliance Digest.
         /// </summary>
@@ -172,7 +169,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Compliance Summary.
         /// </summary>
@@ -331,7 +327,6 @@ graph TD";
 
             return csv;
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -346,7 +341,6 @@ graph TD";
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -361,7 +355,6 @@ graph TD";
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -384,9 +377,6 @@ graph TD";
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-    
-
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -416,7 +406,6 @@ graph TD";
         timestamp = DateTime.UtcNow
         });
         }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -444,7 +433,6 @@ graph TD";
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -471,7 +459,6 @@ graph TD";
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -489,7 +476,6 @@ graph TD";
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "ComplianceDigest", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "ComplianceDigest", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -504,7 +490,6 @@ graph TD";
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "ComplianceDigest", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

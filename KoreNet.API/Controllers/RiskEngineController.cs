@@ -27,7 +27,6 @@ namespace KoreNet.API.Controllers
             _service = service;
             _logger = logger;
         }
-
         /// <summary>
         /// Assess Risk.
         /// </summary>
@@ -44,7 +43,6 @@ namespace KoreNet.API.Controllers
             var assessment = await _service.AssessRiskAsync(request.TenantId, request.SubjectType, request.SubjectId, request.JurisdictionScore, request.BehaviorScore, request.AnomalyScore, request.DocumentScore, request.IpReputationScore);
             return Ok(new { success = true, assessmentId = assessment.AssessmentId, overallScore = assessment.OverallRiskScore, decision = assessment.Decision });
         }
-
         /// <summary>
         /// Get Assessment.
         /// </summary>
@@ -61,7 +59,6 @@ namespace KoreNet.API.Controllers
             if (assessment == null) return NotFound(new { message = $"Assessment {assessmentId} not found" });
             return Ok(assessment);
         }
-
         /// <summary>
         /// Get Assessments.
         /// </summary>
@@ -78,7 +75,6 @@ namespace KoreNet.API.Controllers
             var assessments = await _service.GetAssessmentsAsync(tenantId, decision);
             return Ok(new { assessments, totalCount = assessments.Length });
         }
-
         /// <summary>
         /// Get Dashboard.
         /// </summary>
@@ -94,7 +90,6 @@ namespace KoreNet.API.Controllers
             var dashboard = await _service.GetRiskDashboardAsync(tenantId);
             return Ok(dashboard);
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -106,7 +101,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -118,7 +112,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -130,7 +123,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "RiskEngine", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -158,7 +150,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -185,7 +176,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -203,7 +193,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "RiskEngine", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "RiskEngine", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -220,7 +209,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "RiskEngine", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "RiskEngine", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

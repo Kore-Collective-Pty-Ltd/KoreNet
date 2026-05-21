@@ -1,4 +1,4 @@
-﻿using global::Common.Fabric.Services;
+using global::Common.Fabric.Services;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using ComprehensiveSettlementRequestModel = KoreNet.API.Models.ComprehensiveSettlementRequest;
@@ -55,7 +55,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Execute universal settlement with full orchestration workflow
         /// Supports T+0 settlements, forced operations, and comprehensive documentation
@@ -218,7 +217,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get universal settlement health status
         /// </summary>
@@ -324,7 +322,6 @@ namespace KoreNet.API.Controllers
   </FIToFICstmrCdtTrf>
 </Document>";
         }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -352,7 +349,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -379,7 +375,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -394,7 +389,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("gfo/execute");
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -409,7 +403,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("cross-integration/sync");
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -424,10 +417,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("orchestrator/execute");
         }
-
-
-    
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -442,8 +431,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -577,42 +564,8 @@ namespace KoreNet.API.Controllers
         public string VerificationHash { get; set; } = string.Empty;
     
 
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness()
-        {
-            return Ok(new
-            {
-                ready = true,
-                service = "UniversalSettlement",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
 
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics()
-        {
-            return Ok(new
-            {
-                service = "UniversalSettlement",
-                version = "7.7.7",
-                uptime = "operational",
-                requestCount = 0,
-                errorCount = 0,
-                averageLatencyMs = 0,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
     }
 #endregion

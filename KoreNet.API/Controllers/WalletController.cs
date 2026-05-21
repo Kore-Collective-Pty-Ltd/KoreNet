@@ -30,7 +30,6 @@ namespace KoreNet.API.Controllers
 
             _wallets = wallets;
         }
-
         /// <summary>
         /// Create.
         /// </summary>
@@ -57,7 +56,6 @@ namespace KoreNet.API.Controllers
                 return UnprocessableEntity(new { code = "VALIDATION_ERROR", message = ex.Message, errors = new[] { new { field = "addressOrLabel", message = ex.Message, code = "invalid" } } });
             }
         }
-
         /// <summary>
         /// List.
         /// </summary>
@@ -76,7 +74,6 @@ namespace KoreNet.API.Controllers
             var res = await _wallets.ListAsync(page, perPage, chain, status, ct);
             return Ok(res);
         }
-
         /// <summary>
         /// Get.
         /// </summary>
@@ -95,7 +92,6 @@ namespace KoreNet.API.Controllers
             if (w == null) return NotFound(new { code = "WALLET_NOT_FOUND", message = "Wallet not found" });
             return Ok(w);
         }
-
         /// <summary>
         /// Patch.
         /// </summary>
@@ -122,7 +118,6 @@ namespace KoreNet.API.Controllers
                 return UnprocessableEntity(new { code = "VALIDATION_ERROR", message = ex.Message, errors = new[] { new { field = "addressOrLabel", message = ex.Message, code = "invalid" } } });
             }
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -137,7 +132,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -152,7 +146,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -175,9 +168,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -205,7 +195,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -232,7 +221,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -250,7 +238,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Wallet", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Wallet", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -267,7 +254,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "Wallet", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "Wallet", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

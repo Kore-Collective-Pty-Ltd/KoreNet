@@ -36,7 +36,6 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
             _logger = logger;
         }
-
         /// <summary>
         /// Execute With Sniff Sniff.
         /// </summary>
@@ -99,7 +98,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Nostro Operations.
         /// </summary>
@@ -145,7 +143,6 @@ namespace KoreNet.API.Controllers
             var result = await _zimbabweService.ProcessNostroOperationAsync(request);
             return Ok(result);
         }
-
         /// <summary>
         /// Get System Status.
         /// </summary>
@@ -160,7 +157,6 @@ namespace KoreNet.API.Controllers
             var status = await _zimbabweService.GetSystemStatusAsync();
             return Ok(status);
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -175,7 +171,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -190,7 +185,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -213,8 +207,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -244,8 +236,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
-        
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -273,7 +263,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -300,7 +289,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -318,8 +306,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "ZimbabweNostro", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "ZimbabweNostro", timestamp = DateTime.UtcNow });
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -334,7 +320,6 @@ namespace KoreNet.API.Controllers
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "ZimbabweNostro", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

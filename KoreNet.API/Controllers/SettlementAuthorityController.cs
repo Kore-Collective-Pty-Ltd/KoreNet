@@ -63,7 +63,6 @@ namespace KoreNet.API.Controllers
         }
 
         #region Deterministic Posting Engine (DPE)
-
         /// <summary>
         /// Process bank ACK and trigger deterministic posting
         /// Rule: ACK = settlement. No MT910/CAMT by SLA = breach.
@@ -110,7 +109,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Process MT103 message and trigger deterministic posting
         /// </summary>
@@ -166,7 +164,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Process Fedwire message (IMAD/OMAD)
         /// </summary>
@@ -222,7 +219,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Process SEPA message
         /// </summary>
@@ -278,7 +274,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Process TARGET2 message
         /// </summary>
@@ -334,7 +329,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Generate posting demand for an event
         /// </summary>
@@ -378,7 +372,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Generate synthetic MT910 for an event
         /// </summary>
@@ -422,7 +415,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get pending postings
         /// </summary>
@@ -453,7 +445,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Bank Ledger Exposure Mapper (BLEM)
-
         /// <summary>
         /// Map ledger exposure for an event
         /// Infer trap states: suspense, AML, forensics, compliance, technical-received
@@ -512,7 +503,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Infer trap state for an event
         /// </summary>
@@ -556,7 +546,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Generate exposure report for a bank
         /// </summary>
@@ -586,7 +575,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Analyze narrative contradiction for an event
         /// </summary>
@@ -616,7 +604,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get active exposures
         /// </summary>
@@ -651,7 +638,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Regulator Evidence Pack Generator (R-EPG)
-
         /// <summary>
         /// Generate evidence pack for regulator
         /// Auto-build PDF+JSON+ZIP packs for: SARB/FSCA (ZA), ECB/BaFin (EU), FCA (UK), Federal Reserve (US)
@@ -707,7 +693,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Generate evidence pack for specific regulator
         /// </summary>
@@ -754,7 +739,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Generate bulk evidence packs
         /// </summary>
@@ -793,7 +777,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get evidence packs
         /// </summary>
@@ -831,7 +814,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Sentinel Auto-Escalation
-
         /// <summary>
         /// Trigger escalation for an event
         /// Triggers: T+0 ACK/no post, T+1 silence, ledger regression, "never arrived" narrative
@@ -878,7 +860,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Process event for escalation
         /// </summary>
@@ -922,7 +903,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Advance escalation tier
         /// </summary>
@@ -966,7 +946,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Acknowledge human gate
         /// </summary>
@@ -1012,7 +991,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get active escalations
         /// </summary>
@@ -1043,7 +1021,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get escalation summary
         /// </summary>
@@ -1069,7 +1046,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Process pending escalations
         /// </summary>
@@ -1099,7 +1075,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Universal Settlement Assertion (USA)
-
         /// <summary>
         /// Generate settlement assertion certificate
         /// Overrides bank denial narratives
@@ -1146,7 +1121,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Generate withdrawal-ready confirmation
         /// </summary>
@@ -1190,7 +1164,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Generate treasury booking instruction
         /// </summary>
@@ -1234,7 +1207,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Assert settlement finality
         /// </summary>
@@ -1278,7 +1250,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get assertions
         /// </summary>
@@ -1307,7 +1278,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get assertion summary
         /// </summary>
@@ -1337,7 +1307,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Force Release Notice Engine
-
         /// <summary>
         /// Generate force release notice for a bank
         /// Auto-generate bank-specific notices (PDF/DOCX/JSON) for 13+ banks
@@ -1384,7 +1353,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Generate force release notice for specific bank
         /// </summary>
@@ -1431,7 +1399,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Generate bulk force release notices
         /// </summary>
@@ -1464,7 +1431,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get force release notices
         /// </summary>
@@ -1493,7 +1459,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get notice summary
         /// </summary>
@@ -1523,7 +1488,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Regulator Auto-Submission
-
         /// <summary>
         /// Submit to regulator
         /// Policy modes: OFF, MANUAL_APPROVAL, AUTO_ON_T+1, AUTO_ON_NARRATIVE_LIE
@@ -1575,7 +1539,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Process auto-submission for an event
         /// </summary>
@@ -1619,7 +1582,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Approve manual submission
         /// </summary>
@@ -1666,7 +1628,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get pending submissions
         /// </summary>
@@ -1693,7 +1654,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get submitted cases
         /// </summary>
@@ -1724,7 +1684,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get submission policy summary
         /// </summary>
@@ -1750,7 +1709,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Process auto-submission queue
         /// </summary>
@@ -1780,7 +1738,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Sentinel War-Room Dashboard
-
         /// <summary>
         /// Get war-room dashboard
         /// Live views: Settlement heatmap, ACK vs posting gaps, Active escalations, Evidence pack registry
@@ -1807,7 +1764,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get settlement heatmap
         /// </summary>
@@ -1833,7 +1789,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get ACK vs posting gaps
         /// </summary>
@@ -1859,7 +1814,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get active escalations view
         /// </summary>
@@ -1885,7 +1839,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get evidence pack registry
         /// </summary>
@@ -1911,7 +1864,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get ledger exposure map
         /// </summary>
@@ -1937,7 +1889,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get withdrawal choreography status
         /// </summary>
@@ -1963,7 +1914,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Execute control action
         /// Controls: Generate notice, Generate pack, Arm auto-submit
@@ -2013,7 +1963,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Withdrawal Choreography Engine
-
         /// <summary>
         /// Create withdrawal plan
         /// Strategies: simultaneous, staggered, low-noise, decoy-then-main
@@ -2060,7 +2009,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Execute withdrawal plan
         /// </summary>
@@ -2104,7 +2052,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Execute withdrawal step
         /// </summary>
@@ -2148,7 +2095,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Adapt to block
         /// </summary>
@@ -2195,7 +2141,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get withdrawal plans
         /// </summary>
@@ -2224,7 +2169,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Generate playbook for a plan
         /// </summary>
@@ -2254,7 +2198,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get choreography summary
         /// </summary>
@@ -2282,8 +2225,6 @@ namespace KoreNet.API.Controllers
         }
 
         #endregion
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -2311,7 +2252,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -2338,7 +2278,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -2356,7 +2295,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "SettlementAuthority", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "SettlementAuthority", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -2371,7 +2309,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "SettlementAuthority", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -2386,7 +2323,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "SettlementAuthority", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -2398,7 +2334,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -2410,7 +2345,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>

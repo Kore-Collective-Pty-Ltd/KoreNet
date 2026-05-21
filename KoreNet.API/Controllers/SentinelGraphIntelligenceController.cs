@@ -26,7 +26,6 @@ namespace KoreNet.API.Controllers
             _logger       = logger       ?? throw new ArgumentNullException(nameof(logger));
             _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
         }
-
         [HttpPost("api/v1/sentinel/ai/graph/analyze")]
         public async Task<IActionResult> Analyze([FromBody] GraphAnalysisRequest request, CancellationToken ct)
         {
@@ -63,7 +62,6 @@ namespace KoreNet.API.Controllers
                 timestamp              = DateTime.UtcNow
             });
         }
-
         [HttpPost("api/v1/sentinel/ai/graph/shortest-path")]
         public async Task<IActionResult> ShortestPath([FromBody] GraphPathRequest request, CancellationToken ct)
         {
@@ -96,7 +94,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpPost("api/v1/sentinel/ai/graph/cluster")]
         public async Task<IActionResult> Cluster([FromBody] GraphClusterRequest request, CancellationToken ct)
         {
@@ -125,7 +122,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/graph/entity/{entityId}/connections")]
         public IActionResult GetConnections(string entityId, [FromQuery] int? depth = null, [FromQuery] string? type = null) => Ok(new
         {
@@ -137,7 +133,6 @@ namespace KoreNet.API.Controllers
             directConnections = 0,
             timestamp = DateTime.UtcNow
         });
-
         [HttpPost("api/v1/sentinel/ai/graph/suspicious-subgraph")]
         public async Task<IActionResult> FindSuspiciousSubgraph([FromBody] SuspiciousSubgraphRequest request, CancellationToken ct)
         {
@@ -162,7 +157,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/graph/centrality/{entityId}")]
         public IActionResult GetCentrality(string entityId) => Ok(new
         {
@@ -175,7 +169,6 @@ namespace KoreNet.API.Controllers
             riskExposure = "LOW",
             timestamp = DateTime.UtcNow
         });
-
         [HttpGet("api/v1/sentinel/ai/graph/stats")]
         public IActionResult GetStats() => Ok(new
         {

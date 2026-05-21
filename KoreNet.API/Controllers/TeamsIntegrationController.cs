@@ -67,7 +67,6 @@ public class TeamsIntegrationController : ControllerBase
         _stateMachine = stateMachine;
         _configuration = configuration;
     }
-
     /// <summary>
     /// Receives KoreNet events and creates/updates Teams cases.
     /// </summary>
@@ -119,7 +118,6 @@ public class TeamsIntegrationController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Receives bot messages from Teams.
     /// </summary>
@@ -165,7 +163,6 @@ public class TeamsIntegrationController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Approves an action for a case.
     /// </summary>
@@ -277,7 +274,6 @@ public class TeamsIntegrationController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Rejects an action for a case.
     /// </summary>
@@ -362,7 +358,6 @@ public class TeamsIntegrationController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Executes a Sentinel action after approval and LICK verification.
     /// </summary>
@@ -511,7 +506,6 @@ public class TeamsIntegrationController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Gets an escalation pack for a case.
     /// </summary>
@@ -553,7 +547,6 @@ public class TeamsIntegrationController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Gets case details.
     /// </summary>
@@ -599,7 +592,6 @@ public class TeamsIntegrationController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Executes trace command to generate evidence pack.
     /// </summary>
@@ -694,7 +686,6 @@ public class TeamsIntegrationController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Executes escalate command to route pack to bank lane.
     /// </summary>
@@ -808,7 +799,6 @@ public class TeamsIntegrationController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Executes release command to initiate approval workflow.
     /// </summary>
@@ -918,7 +908,6 @@ public class TeamsIntegrationController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Gets audit logs for a case.
     /// </summary>
@@ -1090,7 +1079,6 @@ public class TeamsIntegrationController : ControllerBase
         public string Name { get; set; } = string.Empty;
         public string[] Arguments { get; set; } = Array.Empty<string>();
     }
-
     /// <summary>
     /// Health.
     /// </summary>
@@ -1101,7 +1089,6 @@ public class TeamsIntegrationController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -1112,7 +1099,6 @@ public class TeamsIntegrationController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Metrics.
     /// </summary>
@@ -1123,8 +1109,6 @@ public class TeamsIntegrationController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     public IActionResult Metrics() => Ok(new { service = "TeamsIntegration", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
-
-
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -1152,7 +1136,6 @@ public class TeamsIntegrationController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -1179,7 +1162,6 @@ public class TeamsIntegrationController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -1197,8 +1179,6 @@ public class TeamsIntegrationController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "TeamsIntegration", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "TeamsIntegration", timestamp = DateTime.UtcNow });
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -1213,7 +1193,6 @@ public class TeamsIntegrationController : ControllerBase
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "TeamsIntegration", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

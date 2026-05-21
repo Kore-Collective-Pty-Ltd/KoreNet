@@ -20,7 +20,6 @@ namespace KoreNet.API.Controllers
         {
             _logger = logger;
         }
-
         /// <summary>
         /// Submit a payment to the PASA node desk for processing.
         /// Called by the orchestrator at: POST api/v1/pasa/nodedesk/submit
@@ -55,7 +54,6 @@ namespace KoreNet.API.Controllers
             });
             return Task.FromResult(result);
         }
-
         /// <summary>
         /// Verify PASA acknowledgment for a submitted payment.
         /// Called by the orchestrator at: POST api/v1/pasa/acknowledgment/verify
@@ -89,7 +87,6 @@ namespace KoreNet.API.Controllers
             });
             return Task.FromResult(result);
         }
-
         /// <summary>
         /// Execute PASA clearing for an acknowledged payment.
         /// Called by the orchestrator at: POST api/v1/pasa/clearing/execute
@@ -127,7 +124,6 @@ namespace KoreNet.API.Controllers
             });
             return Task.FromResult(result);
         }
-
         /// <summary>
         /// Confirm PASA node desk crossing (route from one bank to another via PASA).
         /// Called by the orchestrator at: POST api/v1/pasa/nodedesk/crossing/confirm
@@ -163,7 +159,6 @@ namespace KoreNet.API.Controllers
             });
             return Task.FromResult(result);
         }
-
         /// <summary>
         /// Pasa Health.
         /// </summary>
@@ -175,7 +170,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("api/v1/pasa/health")]
         [AllowAnonymous]
         public IActionResult PasaHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Pasa Readiness.
         /// </summary>

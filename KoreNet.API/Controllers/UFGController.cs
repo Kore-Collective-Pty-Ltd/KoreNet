@@ -40,7 +40,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Create Guarantee.
         /// </summary>
@@ -49,7 +48,6 @@ namespace KoreNet.API.Controllers
         {
             return Task.FromResult<IActionResult>(ProductionEndpointUnavailable("guarantee/create"));
         }
-
         /// <summary>
         /// Get Guarantee.
         /// </summary>
@@ -58,7 +56,6 @@ namespace KoreNet.API.Controllers
         {
             return Task.FromResult<IActionResult>(ProductionEndpointUnavailable("guarantee/get"));
         }
-
         /// <summary>
         /// Claim Guarantee.
         /// </summary>
@@ -67,7 +64,6 @@ namespace KoreNet.API.Controllers
         {
             return Task.FromResult<IActionResult>(ProductionEndpointUnavailable("guarantee/claim"));
         }
-
         /// <summary>
         /// Release Guarantee.
         /// </summary>
@@ -76,7 +72,6 @@ namespace KoreNet.API.Controllers
         {
             return Task.FromResult<IActionResult>(ProductionEndpointUnavailable("guarantee/release"));
         }
-
         /// <summary>
         /// List Guarantees.
         /// </summary>
@@ -85,7 +80,6 @@ namespace KoreNet.API.Controllers
         {
             return Task.FromResult<IActionResult>(ProductionEndpointUnavailable("guarantee/list"));
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -95,7 +89,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("health");
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -105,7 +98,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("readiness");
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -115,7 +107,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("metrics");
         }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -138,7 +129,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -160,7 +150,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -169,7 +158,6 @@ namespace KoreNet.API.Controllers
         {
             return Task.FromResult<IActionResult>(ProductionEndpointUnavailable("gfo/execute"));
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -178,7 +166,6 @@ namespace KoreNet.API.Controllers
         {
             return Task.FromResult<IActionResult>(ProductionEndpointUnavailable("cross-integration/sync"));
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

@@ -26,7 +26,6 @@ namespace KoreNet.API.Controllers
             _logger       = logger       ?? throw new ArgumentNullException(nameof(logger));
             _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
         }
-
         [HttpGet("api/v1/sentinel/ai/threshold/current")]
         public IActionResult GetCurrentThresholds([FromQuery] string? engine = null) => Ok(new
         {
@@ -43,7 +42,6 @@ namespace KoreNet.API.Controllers
             nextAdaptationAt = DateTime.UtcNow.AddHours(18),
             timestamp = DateTime.UtcNow
         });
-
         [HttpPost("api/v1/sentinel/ai/threshold/update")]
         public async Task<IActionResult> UpdateThreshold([FromBody] ThresholdUpdateRequest request, CancellationToken ct)
         {
@@ -77,7 +75,6 @@ namespace KoreNet.API.Controllers
                 sovereignPassport = opResult.Passport
             });
         }
-
         [HttpPost("api/v1/sentinel/ai/threshold/adapt")]
         public async Task<IActionResult> TriggerAdaptation([FromBody] AdaptationRequest request, CancellationToken ct)
         {
@@ -104,7 +101,6 @@ namespace KoreNet.API.Controllers
                 startedAt            = DateTime.UtcNow
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/threshold/history/{engine}")]
         public IActionResult GetHistory(string engine, [FromQuery] int days = 30) => Ok(new
         {
@@ -115,7 +111,6 @@ namespace KoreNet.API.Controllers
             avgDrift = 0.02,
             timestamp = DateTime.UtcNow
         });
-
         [HttpPost("api/v1/sentinel/ai/threshold/reset")]
         public async Task<IActionResult> Reset([FromBody] ThresholdResetRequest request, CancellationToken ct)
         {
@@ -139,7 +134,6 @@ namespace KoreNet.API.Controllers
                 sovereignPassport = opResult.Passport
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/threshold/performance")]
         public IActionResult GetPerformance([FromQuery] int days = 7) => Ok(new
         {

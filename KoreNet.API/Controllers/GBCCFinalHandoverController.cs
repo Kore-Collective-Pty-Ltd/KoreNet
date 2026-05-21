@@ -24,7 +24,6 @@ public class GBCCFinalHandoverController : ControllerBase
         _finalHandover = finalHandover;
         _logger = logger;
     }
-
     /// <summary>Execute the full GBCC final handover pipeline.</summary>
     [HttpPost("execute")]
     public async Task<IActionResult> ExecuteFinalHandover([FromBody] GBCCFinalHandoverRequest request, CancellationToken ct)
@@ -43,7 +42,6 @@ public class GBCCFinalHandoverController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     /// <summary>Get the current GBCC handover state (in-progress or last completed).</summary>
     [HttpGet("state")]
     public async Task<IActionResult> GetCurrentState(CancellationToken ct)
@@ -53,7 +51,6 @@ public class GBCCFinalHandoverController : ControllerBase
             ? NotFound(new { error = "No handover state found", status = "NOT_INITIATED" })
             : Ok(state);
     }
-
     /// <summary>Generate a LICK-signed handover acceptance marker for audit.</summary>
     [HttpPost("acceptance-marker")]
     public async Task<IActionResult> GenerateAcceptanceMarker([FromBody] GBCCAcceptanceMarkerRequest request, CancellationToken ct)
@@ -71,7 +68,6 @@ public class GBCCFinalHandoverController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     /// <summary>Declare GBCC Sentinel KRPT operational posture.</summary>
     [HttpPost("sentinel/posture")]
     public async Task<IActionResult> DeclareSentinelPosture(CancellationToken ct)
@@ -88,7 +84,6 @@ public class GBCCFinalHandoverController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     /// <summary>Issue a GBCC Tier-A Operational Certificate.</summary>
     [HttpPost("certificate/tier-a")]
     public async Task<IActionResult> IssueTierACertificate([FromBody] GBCCIssueCertRequest request, CancellationToken ct)
@@ -106,7 +101,6 @@ public class GBCCFinalHandoverController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     /// <summary>Broadcast GBCC handover completion notice to all connected systems.</summary>
     [HttpPost("broadcast/completion")]
     public async Task<IActionResult> BroadcastCompletion([FromBody] GBCCBroadcastRequest request, CancellationToken ct)
@@ -124,7 +118,6 @@ public class GBCCFinalHandoverController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     /// <summary>Lock all prior GBCC tier states — irreversible once final handover is complete.</summary>
     [HttpPost("tiers/lock")]
     public async Task<IActionResult> LockPriorTierStates([FromBody] GBCCLockTiersRequest request, CancellationToken ct)

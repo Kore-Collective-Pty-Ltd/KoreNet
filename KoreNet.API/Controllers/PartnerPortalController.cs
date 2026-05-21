@@ -62,7 +62,6 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
             _logger = logger;
         }
-
         /// <summary>
         /// Get Dashboard.
         /// </summary>
@@ -109,7 +108,6 @@ namespace KoreNet.API.Controllers
                 metrics
             });
         }
-
         /// <summary>
         /// Get Integrations.
         /// </summary>
@@ -125,7 +123,6 @@ namespace KoreNet.API.Controllers
             var integrations = await _integrationService.GetIntegrationsAsync(partnerId);
             return Ok(new { success = true, integrations });
         }
-
         /// <summary>
         /// Create Integration.
         /// </summary>
@@ -144,7 +141,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, message = result.Message });
             return Ok(new { success = true, integrationId = result.IntegrationId, status = result.Status, message = result.Message });
         }
-
         /// <summary>
         /// Update Integration.
         /// </summary>
@@ -164,7 +160,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, message = result.Message });
             return Ok(new { success = true, message = result.Message });
         }
-
         /// <summary>
         /// Test Integration.
         /// </summary>
@@ -190,7 +185,6 @@ namespace KoreNet.API.Controllers
                 message = result.Message
             });
         }
-
         /// <summary>
         /// Trigger Sync.
         /// </summary>
@@ -218,7 +212,6 @@ namespace KoreNet.API.Controllers
             }
             return Ok(new { success = result.Success, syncType = result.SyncType, recordsProcessed = result.RecordsProcessed, message = result.Message });
         }
-
         /// <summary>
         /// Reconcile.
         /// </summary>
@@ -235,7 +228,6 @@ namespace KoreNet.API.Controllers
             var result = await _syncEngine.ReconcileAsync(integrationId);
             return Ok(new { success = result.Success, result.TotalRecords, result.MatchedRecords, result.MismatchedRecords, result.MissingRecords });
         }
-
         /// <summary>
         /// Detect Drift.
         /// </summary>
@@ -252,7 +244,6 @@ namespace KoreNet.API.Controllers
             var result = await _syncEngine.DetectDriftAsync(integrationId);
             return Ok(new { success = true, result.DriftDetected, result.DriftCount, result.Drifts });
         }
-
         /// <summary>
         /// Rotate Credential.
         /// </summary>
@@ -282,7 +273,6 @@ namespace KoreNet.API.Controllers
                 Message = result.Message
             });
         }
-
         /// <summary>
         /// Update Endpoints.
         /// </summary>
@@ -312,7 +302,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(new { success = true, message = "Endpoints updated" });
         }
-
         /// <summary>
         /// Get Metrics.
         /// </summary>
@@ -349,7 +338,6 @@ namespace KoreNet.API.Controllers
                 Integrations = integrations
             });
         }
-
         /// <summary>
         /// Get Maturity.
         /// </summary>
@@ -379,7 +367,6 @@ namespace KoreNet.API.Controllers
                 AutomationScore = score.AutomationScore
             });
         }
-
         /// <summary>
         /// Get Compliance.
         /// </summary>
@@ -410,7 +397,6 @@ namespace KoreNet.API.Controllers
                 GeneratedAt = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Get Logs.
         /// </summary>
@@ -434,7 +420,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(new { success = true, logs, totalCount, page, pageSize });
         }
-
         /// <summary>
         /// Get Platform Metrics.
         /// </summary>
@@ -478,7 +463,6 @@ namespace KoreNet.API.Controllers
                 rateLimits = ParseJson(partner.PlatformRateLimits)
             });
         }
-
         /// <summary>
         /// Get Platform Credentials.
         /// </summary>
@@ -531,8 +515,6 @@ namespace KoreNet.API.Controllers
                 return new();
             }
         }
-
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -544,7 +526,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -572,7 +553,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -599,7 +579,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -617,7 +596,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "PartnerPortal", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "PartnerPortal", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -634,7 +612,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "PartnerPortal", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "PartnerPortal", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -652,8 +629,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("orchestrator-execute", new System.Collections.Generic.Dictionary<string, object> { ["lickSignature"] = lickResult.Signature, ["service"] = "PartnerPortal", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "PartnerPortal", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -668,8 +643,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>

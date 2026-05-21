@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Net.Http;
@@ -100,7 +100,6 @@ namespace KoreNet.API.Controllers
             _httpClientFactory = httpClientFactory;
             _configuration = configuration;
         }
-
         /// <summary>
         /// Import restrictions from all data sources globally.
         /// </summary>
@@ -199,7 +198,6 @@ namespace KoreNet.API.Controllers
                 _ => StatusCode(503, result)
             };
         }
-
         /// <summary>
         /// Import restrictions from a specific data source.
         /// </summary>
@@ -222,7 +220,6 @@ namespace KoreNet.API.Controllers
 
             return result.Success ? Ok(result) : StatusCode(503, result);
         }
-
         /// <summary>
         /// Get list of all available data sources.
         /// </summary>
@@ -239,7 +236,6 @@ namespace KoreNet.API.Controllers
                 SourceDetails = SOURCE_NAMES
             });
         }
-
         /// <summary>
         /// Health check endpoint for restriction import service.
         /// </summary>
@@ -368,8 +364,6 @@ namespace KoreNet.API.Controllers
                 _ => _configuration["RestrictionImport:BankEndpoint"] ?? $"https://{source.ToLower().Replace("_", "-")}.korenet.cloud"
             };
         }
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -397,7 +391,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -424,7 +417,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -442,7 +434,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "GlobalRestrictionImport", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "GlobalRestrictionImport", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -457,7 +448,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "GlobalRestrictionImport", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -472,8 +462,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "GlobalRestrictionImport", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -485,7 +473,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -497,10 +484,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "GlobalRestrictionImport", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
-
-    
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -595,18 +578,6 @@ namespace KoreNet.API.Controllers
         public Dictionary<string, string> SourceDetails { get; set; } = new();
     
 
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health()
-        {
-            return Ok(new
-            {
-                service = "GlobalRestrictionImport",
-                status = "HEALTHY",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
     }
 #endregion

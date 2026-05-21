@@ -19,7 +19,6 @@ namespace KoreNet.API.Controllers
         {
             _logger = logger;
         }
-
         [HttpPost("mtls-universal")]
         public Task<IActionResult> MtlsUniversal([FromBody] JsonElement request, CancellationToken ct)
         {

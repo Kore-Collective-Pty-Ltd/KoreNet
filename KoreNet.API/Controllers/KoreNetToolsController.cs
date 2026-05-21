@@ -32,7 +32,6 @@ namespace KoreNet.API.Controllers
         // -------------------------------------------------------------------------
         // Settlement
         // -------------------------------------------------------------------------
-
         /// <summary>
         /// Get settlement totals by window and corridor.
         /// </summary>
@@ -80,7 +79,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { correlationId, error = "Settlement totals query failed. Error event published." });
             }
         }
-
         /// <summary>
         /// Get pending settlement queue with aging buckets.
         /// </summary>
@@ -129,7 +127,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { correlationId, error = "Pending settlements query failed. Error event published." });
             }
         }
-
         /// <summary>
         /// Get reconciliation summary.
         /// </summary>
@@ -167,7 +164,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { correlationId, error = "Reconciliation query failed. Error event published." });
             }
         }
-
         /// <summary>
         /// Get settlement exception summary.
         /// </summary>
@@ -204,7 +200,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { correlationId, error = "Exception summary query failed. Error event published." });
             }
         }
-
         /// <summary>
         /// Get SLA compliance status.
         /// </summary>
@@ -252,7 +247,6 @@ namespace KoreNet.API.Controllers
         // -------------------------------------------------------------------------
         // Banking
         // -------------------------------------------------------------------------
-
         /// <summary>
         /// Get banking dashboard overview.
         /// </summary>
@@ -290,7 +284,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { correlationId, error = "Banking dashboard query failed. Error event published." });
             }
         }
-
         /// <summary>
         /// Get all bank accounts.
         /// </summary>
@@ -327,7 +320,6 @@ namespace KoreNet.API.Controllers
         // -------------------------------------------------------------------------
         // Cards, Overdrafts, Admin, NCD, CRM
         // -------------------------------------------------------------------------
-
         /// <summary>
         /// Get cards dashboard.
         /// </summary>
@@ -361,7 +353,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { correlationId, error = "Cards dashboard query failed. Error event published." });
             }
         }
-
         /// <summary>
         /// Get overdrafts dashboard.
         /// </summary>
@@ -394,7 +385,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { correlationId, error = "Overdrafts dashboard query failed. Error event published." });
             }
         }
-
         /// <summary>
         /// Get admin dashboard summary.
         /// </summary>
@@ -432,7 +422,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { correlationId, error = "Admin dashboard query failed. Error event published." });
             }
         }
-
         /// <summary>
         /// Get NCD (National Currency Derivatives) data.
         /// </summary>
@@ -465,7 +454,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { correlationId, error = "NCD data query failed. Error event published." });
             }
         }
-
         /// <summary>
         /// Get CRM data by segment.
         /// </summary>

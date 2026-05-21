@@ -27,7 +27,6 @@ namespace KoreNet.API.Controllers
             _swiftComplianceService = swiftComplianceService;
             _logger = logger;
         }
-
         /// <summary>
         /// Validate Compliance.
         /// </summary>
@@ -57,7 +56,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal server error", message = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Csp Attestation.
         /// </summary>
@@ -87,7 +85,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal server error", message = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Api Compliance.
         /// </summary>
@@ -117,7 +114,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal server error", message = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Gpi Compliance.
         /// </summary>
@@ -147,7 +143,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal server error", message = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Compliance Metrics.
         /// </summary>
@@ -175,7 +170,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal server error", message = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Compliance Status.
         /// </summary>
@@ -223,7 +217,6 @@ namespace KoreNet.API.Controllers
         // PRODUCTION ENFORCEMENT: Demo endpoint permanently disabled
         // Demo/test endpoints are not allowed in production systems
         // Use the authenticated /validate endpoint with real transaction data
-    
     /// <summary>
     /// Health.
     /// </summary>
@@ -234,7 +227,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -245,7 +237,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Metrics.
     /// </summary>
@@ -256,8 +247,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("ops-metrics")]
     public IActionResult Metrics() => Ok(new { service = "SwiftCompliance", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
-
-
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -285,7 +274,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -312,7 +300,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -330,8 +317,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "SwiftCompliance", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "SwiftCompliance", timestamp = DateTime.UtcNow });
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -346,7 +331,6 @@ namespace KoreNet.API.Controllers
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "SwiftCompliance", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

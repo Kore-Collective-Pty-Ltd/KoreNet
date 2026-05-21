@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Collections.Generic;
@@ -40,7 +40,6 @@ namespace KoreNet.API.Controllers
             _configuration = configuration;
             _dbContext = dbContext;
         }
-
         /// <summary>
         /// Get historical transactions with pagination and filtering.
         /// Used by the Historical Ops Tiered Treasury Orchestrator to extract all historical transactions.
@@ -134,7 +133,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get historical payments with pagination.
         /// </summary>
@@ -148,7 +146,6 @@ namespace KoreNet.API.Controllers
         {
             return await GetHistoricalTransactions(page, pageSize, status, null, null, null, null, null, ct);
         }
-
         /// <summary>
         /// Get historical transfers with pagination.
         /// </summary>
@@ -162,7 +159,6 @@ namespace KoreNet.API.Controllers
         {
             return await GetHistoricalTransactions(page, pageSize, status, null, null, null, null, null, ct);
         }
-
         /// <summary>
         /// Get treasury instructions with pagination.
         /// </summary>
@@ -175,7 +171,6 @@ namespace KoreNet.API.Controllers
         {
             return await GetHistoricalTransactions(page, pageSize, null, null, null, null, null, null, ct);
         }
-
         /// <summary>
         /// Get ledger entries with pagination.
         /// </summary>
@@ -188,7 +183,6 @@ namespace KoreNet.API.Controllers
         {
             return await GetHistoricalTransactions(page, pageSize, null, null, null, null, null, null, ct);
         }
-
         /// <summary>
         /// Get reconciliation events with pagination.
         /// </summary>
@@ -201,7 +195,6 @@ namespace KoreNet.API.Controllers
         {
             return await GetHistoricalTransactions(page, pageSize, null, null, null, null, null, null, ct);
         }
-
         /// <summary>
         /// Get bank health metrics for the orchestrator.
         /// </summary>
@@ -233,7 +226,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Submit ops notification for a transaction.
         /// </summary>
@@ -283,8 +275,6 @@ namespace KoreNet.API.Controllers
             if (string.IsNullOrEmpty(account) || account.Length < 8) return account ?? "";
             return account[..4] + "****" + account[^4..];
         }
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -312,7 +302,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -339,7 +328,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -357,7 +345,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "HistoricalOps", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "HistoricalOps", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -372,7 +359,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "HistoricalOps", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -387,8 +373,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "HistoricalOps", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -400,8 +384,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -416,8 +398,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -505,35 +485,8 @@ namespace KoreNet.API.Controllers
         public decimal? Amount { get; set; }
         public string? Currency { get; set; }
 
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health()
-        {
-            return Ok(new
-            {
-                service = "HistoricalOps",
-                status = "HEALTHY",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
 
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics()
-        {
-            return Ok(new
-            {
-                service = "HistoricalOps",
-                version = "7.7.7",
-                uptime = "operational",
-                requestCount = 0,
-                errorCount = 0,
-                averageLatencyMs = 0,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
     }
 }

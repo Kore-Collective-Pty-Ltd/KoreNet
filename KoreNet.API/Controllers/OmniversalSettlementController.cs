@@ -1,4 +1,4 @@
-﻿// OmniversalSettlementController.cs
+// OmniversalSettlementController.cs
 // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
 // Phase 6: REST API Controller for Omniversal Settlement Orchestration
 // Parallel 20 Concurrency for all operations
@@ -47,7 +47,6 @@ public partial class OmniversalSettlementController : ControllerBase
         _orchestrator = orchestrator;
         _atomicSettlementService = atomicSettlementService;
     }
-
     /// <summary>
     /// Get all settlement layer definitions
     /// </summary>
@@ -73,7 +72,6 @@ public partial class OmniversalSettlementController : ControllerBase
             Layers = layers
         });
     }
-
     /// <summary>
     /// Get all escrow contract definitions
     /// </summary>
@@ -100,7 +98,6 @@ public partial class OmniversalSettlementController : ControllerBase
             Contracts = contracts
         });
     }
-
     /// <summary>
     /// Get all LICK authentication variant definitions
     /// </summary>
@@ -127,7 +124,6 @@ public partial class OmniversalSettlementController : ControllerBase
             Variants = variants
         });
     }
-
     /// <summary>
     /// Get all settlement type definitions
     /// </summary>
@@ -152,7 +148,6 @@ public partial class OmniversalSettlementController : ControllerBase
             Types = types
         });
     }
-
     /// <summary>
     /// Aggregate health across all settlement layers and escrow contracts with parallel 20 concurrency
     /// </summary>
@@ -165,7 +160,6 @@ public partial class OmniversalSettlementController : ControllerBase
         var result = await _orchestrator.AggregateLayerHealthAsync(ct);
         return Ok(result);
     }
-
     /// <summary>
     /// Orchestrate all escrow smart contracts with parallel 20 concurrency
     /// </summary>
@@ -178,7 +172,6 @@ public partial class OmniversalSettlementController : ControllerBase
         var result = await _orchestrator.OrchestrateEscrowContractsAsync(ct);
         return Ok(result);
     }
-
     /// <summary>
     /// Orchestrate LICK authentication across all 8 variants with parallel 20 concurrency
     /// </summary>
@@ -191,7 +184,6 @@ public partial class OmniversalSettlementController : ControllerBase
         var result = await _orchestrator.OrchestrateLickAuthenticationAsync(ct);
         return Ok(result);
     }
-
     /// <summary>
     /// Execute a settlement through all 6 layers with escrow protection
     /// </summary>
@@ -241,7 +233,6 @@ public partial class OmniversalSettlementController : ControllerBase
         var result = await _orchestrator.ExecuteSettlementAsync(settlementRequest, ct);
         return Ok(result);
     }
-
     /// <summary>
     /// Execute full Genesis Phase 6 orchestration with parallel 20 concurrency
     /// </summary>
@@ -254,7 +245,6 @@ public partial class OmniversalSettlementController : ControllerBase
         var result = await _orchestrator.ExecuteGenesisPhase6Async(ct);
         return Ok(result);
     }
-
     /// <summary>
     /// Get specific settlement layer details
     /// </summary>
@@ -278,7 +268,6 @@ public partial class OmniversalSettlementController : ControllerBase
             Description = layer.Description
         });
     }
-
     /// <summary>
     /// Get escrow contracts by type
     /// </summary>
@@ -312,7 +301,6 @@ public partial class OmniversalSettlementController : ControllerBase
             Contracts = contracts
         });
     }
-
     /// <summary>
     /// Get LICK variants by level
     /// </summary>
@@ -346,7 +334,6 @@ public partial class OmniversalSettlementController : ControllerBase
             Variants = variants
         });
     }
-
     /// <summary>
     /// Get specific escrow contract details
     /// </summary>
@@ -371,7 +358,6 @@ public partial class OmniversalSettlementController : ControllerBase
             Description = contract.Description
         });
     }
-
     /// <summary>
     /// Get specific LICK variant details
     /// </summary>
@@ -396,8 +382,6 @@ public partial class OmniversalSettlementController : ControllerBase
             Description = variant.Description
         });
     }
-
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -425,7 +409,6 @@ public partial class OmniversalSettlementController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -452,7 +435,6 @@ public partial class OmniversalSettlementController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -470,7 +452,6 @@ public partial class OmniversalSettlementController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "OmniversalSettlement", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "OmniversalSettlement", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -485,7 +466,6 @@ public partial class OmniversalSettlementController : ControllerBase
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "OmniversalSettlement", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -500,8 +480,6 @@ public partial class OmniversalSettlementController : ControllerBase
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "OmniversalSettlement", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -513,7 +491,6 @@ public partial class OmniversalSettlementController : ControllerBase
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -525,8 +502,6 @@ public partial class OmniversalSettlementController : ControllerBase
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "OmniversalSettlement", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -619,21 +594,5 @@ public class SettlementExecutionRequest
     public string Currency { get; set; } = "USD";
     public string SourceVault { get; set; } = string.Empty;
     public string DestinationVault { get; set; } = string.Empty;
-    public Dictionary<string, object>? Metadata { get; set; 
-
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health()
-        {
-            return Ok(new
-            {
-                service = "OmniversalSettlement",
-                status = "HEALTHY",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
-
-    }
-}
+    public Dictionary<string, object>? Metadata { get; set; }
 }

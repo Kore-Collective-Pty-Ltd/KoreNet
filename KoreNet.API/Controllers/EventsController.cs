@@ -33,7 +33,6 @@ namespace KoreNet.API.Controllers
             _config = config;
             _logger = logger;
         }
-
         /// <summary>
         /// Publish a domain event to a Service Bus topic.
         /// </summary>
@@ -59,7 +58,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Publish an ErrorEvent to the correct KoreNet error topic.
         /// </summary>
@@ -93,7 +91,6 @@ namespace KoreNet.API.Controllers
 
             return Accepted(new { correlationId, topic = targetTopic, errorCode, timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Publish an event to multiple topics (linear or parallel fan-out).
         /// </summary>
@@ -165,7 +162,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(new { correlationId, deliveries, allDelivered, timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Subscribe an agent to an EventBus topic.
         /// </summary>
@@ -206,7 +202,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Pull pending EventBus messages for an agent.
         /// </summary>
@@ -254,7 +249,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(new { correlationId, messages, count = messages.Count, topic, agentId, timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Acknowledge (complete) a received EventBus message.
         /// </summary>

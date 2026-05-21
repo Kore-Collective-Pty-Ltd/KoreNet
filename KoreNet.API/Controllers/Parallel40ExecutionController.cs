@@ -48,7 +48,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // TREASURY LINK BATCH
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>
         /// Execute a batch of treasury link operations in parallel (max 40 concurrent, max 50 items).
         /// Route: POST /api/parallel40/treasury-link-batch
@@ -140,7 +139,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // VAULT PAIR BATCH
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>
         /// Execute a batch of vault pairing operations in parallel (max 40 concurrent, max 50 items).
         /// Route: POST /api/parallel40/vault-pair-batch
@@ -229,7 +227,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // SOVEREIGN ORCHESTRATION BATCH
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>
         /// Execute a batch of sovereign orchestration operations — full quantum pipeline per item.
         /// Route: POST /api/parallel40/sovereign-orchestration-batch
@@ -358,7 +355,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // CRM BATCH — Parallel 40 CRM entity bulk operations
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>
         /// Bulk-create CRM contacts in parallel (max 40 concurrent, max 50 items).
         /// Route: POST /api/parallel40/crm-contacts-batch
@@ -460,7 +456,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // ONEKORE BATCH SYNC
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>
         /// Batch sync entities to OneKore ledger in parallel (max 40 concurrent, max 50 items).
         /// Route: POST /api/parallel40/onekore-sync-batch
@@ -562,7 +557,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // HEALTH
         // ════════════════════════════════════════════════════════════════════════
-
         [HttpGet("health")]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
     }

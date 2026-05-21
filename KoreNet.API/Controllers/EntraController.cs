@@ -28,7 +28,6 @@ namespace KoreNet.API.Controllers
             _config         = config;
             _logger         = logger;
         }
-
         /// <summary>
         /// Get Entra and Agents 365 access posture.
         /// </summary>
@@ -77,7 +76,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(403, new { correlationId, error = "Entra or Agents 365 admin consent missing or access failed." });
             }
         }
-
         /// <summary>
         /// Query Entra ID directory objects.
         /// </summary>
@@ -157,7 +155,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(403, new { correlationId, error = "Directory.Read.All consent missing or query failed." });
             }
         }
-
         /// <summary>
         /// Get Entra app role assignments for a principal.
         /// </summary>

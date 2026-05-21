@@ -29,7 +29,6 @@ namespace KoreNet.API.Controllers
             _orchestrationService = orchestrationService;
             _logger = logger;
         }
-
         /// <summary>
         /// Coordinate Basic.
         /// </summary>
@@ -49,7 +48,6 @@ namespace KoreNet.API.Controllers
             
             return Ok(result);
         }
-
         /// <summary>
         /// Coordinate Advanced.
         /// </summary>
@@ -70,7 +68,6 @@ namespace KoreNet.API.Controllers
             
             return Ok(result);
         }
-
         /// <summary>
         /// Get Insights.
         /// </summary>
@@ -86,7 +83,6 @@ namespace KoreNet.API.Controllers
             var insights = await _orchestrationService.GetOrchestrationInsightsAsync(operationId);
             return Ok(insights);
         }
-
         /// <summary>
         /// Optimize.
         /// </summary>
@@ -102,7 +98,6 @@ namespace KoreNet.API.Controllers
             var optimization = await _orchestrationService.OptimizeOrchestrationAsync(request.Pattern);
             return Ok(optimization);
         }
-
         /// <summary>
         /// Initiate Failover.
         /// </summary>
@@ -118,7 +113,6 @@ namespace KoreNet.API.Controllers
             var result = await _orchestrationService.InitiateFailoverAsync(request.SourceRegion, request.TargetRegion);
             return Ok(result);
         }
-
         /// <summary>
         /// Get Compliance Report.
         /// </summary>
@@ -135,7 +129,6 @@ namespace KoreNet.API.Controllers
             var report = await _orchestrationService.GenerateComplianceReportAsync(startDate, endDate);
             return Ok(report);
         }
-
         /// <summary>
         /// Get SLA Metrics.
         /// </summary>
@@ -151,7 +144,6 @@ namespace KoreNet.API.Controllers
             var metrics = await _orchestrationService.GetSLAMetricsAsync(pattern, TimeSpan.FromHours(periodHours));
             return Ok(metrics);
         }
-
         /// <summary>
         /// Replay Operations.
         /// </summary>
@@ -167,7 +159,6 @@ namespace KoreNet.API.Controllers
             var result = await _orchestrationService.ReplayOperationsAsync(request.OperationId, request.PointInTime);
             return Ok(result);
         }
-
         /// <summary>
         /// Get Quantum Readiness.
         /// </summary>
@@ -182,7 +173,6 @@ namespace KoreNet.API.Controllers
             var status = await _orchestrationService.GetQuantumReadinessAsync();
             return Ok(status);
         }
-
         /// <summary>
         /// Trigger Self Healing.
         /// </summary>
@@ -198,7 +188,6 @@ namespace KoreNet.API.Controllers
             var result = await _orchestrationService.TriggerSelfHealingAsync(request.HealthIssue);
             return Ok(result);
         }
-
         /// <summary>
         /// Get Global Mesh.
         /// </summary>
@@ -213,7 +202,6 @@ namespace KoreNet.API.Controllers
             var status = await _orchestrationService.GetGlobalMeshCoordinationAsync();
             return Ok(status);
         }
-
         /// <summary>
         /// Get Autonomous Recommendation.
         /// </summary>
@@ -229,7 +217,6 @@ namespace KoreNet.API.Controllers
             var decision = await _orchestrationService.GetAutonomousRecommendationAsync(request.Context);
             return Ok(decision);
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -244,7 +231,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -259,7 +245,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -282,9 +267,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-    
-
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -314,7 +296,6 @@ namespace KoreNet.API.Controllers
         timestamp = DateTime.UtcNow
         });
         }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -342,7 +323,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -369,7 +349,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -387,7 +366,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "LickOrchestration", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "LickOrchestration", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -402,7 +380,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "LickOrchestration", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
