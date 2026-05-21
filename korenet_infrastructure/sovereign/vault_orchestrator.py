@@ -230,7 +230,7 @@ class VaultOrchestrator:
             "version": VERSION,
             "ts": utcnow(),
         })
-        logger.info("VaultOrchestrator: funds locked — %s (%s %s)", lock_id, currency, amount)
+        logger.info("VaultOrchestrator: funds locked - %s (%s %s)", lock_id, currency, amount)
         return lock
 
     def settle(self, source_vault: str, destination_vault: str, amount: float, currency: str = "ZAR") -> VaultSettlement:
@@ -271,7 +271,13 @@ class VaultOrchestrator:
             "version": VERSION,
             "ts": utcnow(),
         })
-        logger.info("VaultOrchestrator: settled — %s → %s (%s %s)", source_vault, destination_vault, currency, amount)
+        logger.info(
+            "VaultOrchestrator: settled - %s -> %s (%s %s)",
+            source_vault,
+            destination_vault,
+            currency,
+            amount,
+        )
         return settlement
 
     def audit(self) -> VaultAuditSummary:

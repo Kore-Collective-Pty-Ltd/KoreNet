@@ -38,6 +38,14 @@ def test_config_loads_waypoints_and_vaults():
     assert len(cfg.waypoints) >= 10
     assert cfg.execution_mode == "AUTOMATED"
     assert cfg.operator_handover_required is False
+    assert cfg.hub_to_corridor is not None
+    assert cfg.hub_to_corridor.from_vault_id == "FNB_ZAR_NOMFC_PRIMARY"
+    assert cfg.hub_to_corridor.to_vault_id == "STANDBANK_ZAR_CORRIDOR"
+    corridor = cfg.corridor_vault()
+    assert corridor.bank_provision is not None
+    assert corridor.bank_provision.nostro_ref == "NOSTRO-STD-ZAR-001"
+    assert corridor.bank_provision.bank_channel_ack_required is True
+    assert any(s.get("require_bank_ack") for s in cfg.raw_pairing_steps)
 
 
 def test_automated_run_reaches_ready(tmp_path):
@@ -46,6 +54,9 @@ def test_automated_run_reaches_ready(tmp_path):
     os.environ["KIP_SKIP_LIVE_HANDSHAKE"] = "1"
     os.environ["PAYROLL_OPERATOR_HANDOVER_REQUIRED"] = "0"
     os.environ["PAYROLL_AUTO_COMPLETE"] = "1"
+    os.environ["PAYROLL_ALLOW_SOVEREIGN_FALLBACK"] = "1"
+    os.environ["PAYROLL_CORRIDOR_BANK_ACK"] = "MT199-ACK-TEST-AUTOMATED"
+    os.environ["PAYROLL_CORRIDOR_BANK_ACK_BY"] = "Test Harness"
 
     orch = EmergencyPayrollOrchestrator()
     result = orch.execute(
@@ -57,8 +68,17 @@ def test_automated_run_reaches_ready(tmp_path):
     )
     assert result.execution_status == "READY"
     assert result.human_bank_submission_required is False
+    assert "BANK_CHANNEL_ACK" in result.phases_completed
+    assert result.corridor_bank_channel_ack.startswith("MT199-ACK")
     assert "DISPATCH" in result.phases_completed
     assert "AUDIT" in result.phases_completed
     assert len(result.waypoints_completed) >= 1
     assert Path(result.evidence_pack_dir, "audit_certificate.txt").exists()
     assert result.parallel_tier == "PARALLEL_40"
+    payments_root = Path(result.evidence_pack_dir) / "payments"
+    assert payments_root.is_dir()
+    assert (payments_root / "PAYMENTS_INDEX.json").is_file()
+    sample_dirs = [p for p in payments_root.iterdir() if p.is_dir()]
+    assert sample_dirs
+    assert (sample_dirs[0] / "Kore_Collective_Payslip.pdf").is_file()
+    assert (sample_dirs[0] / "manifest.json").is_file()

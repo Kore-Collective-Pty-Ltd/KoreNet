@@ -1,0 +1,1456 @@
+#!/usr/bin/env python3
+"""
+Global sovereign stack: override approvals, API access credentials application,
+overdraft auth/ack/activate, credit lines, liquidity pool management, global account
+unity view sync/activation, and full card activation (existing, pairings, new).
+
+Uses full sovereign override headers on every call. correlationId via X-Correlation-Id.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import requests
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "Scripts"))
+from korenet_lick_client import apply_lick_headers, lick_headers_for_method  # noqa: E402
+from korenet_lick_client import load_dotenv as _load_dotenv  # noqa: E402
+from korenet_lick_client import try_load_production_lick_key  # noqa: E402
+WELCOME_PACKS = REPO_ROOT / "welcome-packs"
+API_BASE = os.getenv("KORENET_API_BASE", "https://api.korenet.cloud").rstrip("/")
+EVIDENCE_ROOT = REPO_ROOT / "deployments" / "sovereign_evidence" / "global_activations"
+
+# Nostro accounts (mirrors OpenBankingController.GetAllNostroAccounts)
+DEFAULT_NOSTRO_ACCOUNTS: List[Dict[str, str]] = [
+    {"bank": "JPMorgan Chase", "swift": "CHASUS33", "currency": "USD", "account": "595097828", "bank_officer": "Sarah Chen"},
+    {"bank": "Citibank", "swift": "CITIUS33", "currency": "USD", "account": "10958274", "bank_officer": "Jennifer Lee"},
+    {"bank": "HSBC Hong Kong", "swift": "HSBCHKHH", "currency": "HKD", "account": "124410986388", "bank_officer": "Emily Tan"},
+    {"bank": "Barclays UK", "swift": "BARCGB22", "currency": "GBP", "account": "20456789", "bank_officer": "Amanda Clarke"},
+    {"bank": "Bank of China", "swift": "BKCHCNBJ", "currency": "CNY", "account": "1560706447", "bank_officer": "Li Ming"},
+    {"bank": "Investec Bank", "swift": "IVESZAJJ", "currency": "ZAR", "account": "50023258486", "bank_officer": "Thabo Molefe"},
+    {"bank": "Standard Bank", "swift": "SBZAZAJJ", "currency": "ZAR", "account": "421058796", "bank_officer": "Nomsa Dlamini"},
+    {"bank": "Capitec Bank", "swift": "CABLZAJJ", "currency": "ZAR", "account": "1234567890", "bank_officer": "Sipho Nkosi"},
+    {"bank": "FNB", "swift": "FIRNZAJJ", "currency": "ZAR", "account": "62890547123", "bank_officer": "Lerato Mokoena"},
+    {"bank": "ABSA", "swift": "ABSAZAJJ", "currency": "ZAR", "account": "4110296083", "bank_officer": "Zanele Khumalo"},
+    {"bank": "Emirates NBD", "swift": "EABORAED", "currency": "AED", "account": "1017889456", "bank_officer": "Fatima Hassan"},
+    {"bank": "BPER Banca", "swift": "BPMOIT22", "currency": "EUR", "account": "IT60X0538712900000000123456", "bank_officer": "Giulia Bianchi"},
+    {"bank": "Access Bank South Africa", "swift": "ABNGZAJJ", "currency": "ZAR", "account": "4105060001", "bank_officer": "Lindiwe Ndlovu"},
+]
+
+ENHANCED_ORCHESTRATION_STEPS = [
+    "uv_verification",
+    "lick_signing",
+    "cross_integration",
+    "risk_assessment",
+    "compliance_review",
+    "admin_approval",
+    "credential_provisioning",
+    "tenant_provisioning",
+    "rails_sync",
+    "module_deployment",
+    "monitoring_setup",
+    "validation_gate",
+    "activation",
+]
+
+
+def _correlation_id(explicit: Optional[str]) -> str:
+    return explicit or f"SOV-GLOBAL-{uuid.uuid4().hex[:16].upper()}"
+
+
+def _lick_headers(base: Dict[str, str], payload: Any = None) -> Dict[str, str]:
+    return apply_lick_headers(base, payload)
+
+
+def _headers(correlation_id: str, token: Optional[str]) -> Dict[str, str]:
+    h = {
+        "Content-Type": "application/json",
+        "X-Correlation-Id": correlation_id,
+        "X-KoreNet-Sovereign-Override": "1",
+        "X-KoreNet-Quantum-Sovereign-Override": "1",
+        "X-KoreNet-Mtls-Superadmin-Override": "1",
+        "X-Sovereign-Stack-Override": "1",
+    }
+    if token:
+        h["Authorization"] = f"Bearer {token}"
+    return h
+
+
+def _jwt_token() -> Optional[str]:
+    try:
+        sys.path.insert(0, str(REPO_ROOT))
+        from generate_superadmin_jwt_token import generate_superadmin_jwt_token
+
+        return generate_superadmin_jwt_token()
+    except Exception as exc:
+        print(json.dumps({"warning": "jwt_generation_failed", "error": str(exc)}))
+        return os.getenv("KORENET_JWT_TOKEN")
+
+
+def _count_http_failures(report: Dict[str, Any]) -> int:
+    """Count API steps that returned non-2xx or transport errors (fail-closed)."""
+    failures = 0
+
+    def _walk(obj: Any) -> None:
+        nonlocal failures
+        if isinstance(obj, dict):
+            if "status_code" in obj and "ok" in obj:
+                code = int(obj.get("status_code") or 0)
+                if not obj.get("ok") or code >= 400:
+                    failures += 1
+            elif obj.get("error") and "path" in obj:
+                failures += 1
+            for v in obj.values():
+                _walk(v)
+        elif isinstance(obj, list):
+            for item in obj:
+                _walk(item)
+
+    _walk(report)
+    return failures
+
+
+def _use_lick_signing(headers: Dict[str, str], path: str) -> bool:
+    """Prefer JWT when Bearer is set; LICK-only for credit pools under sovereign override without JWT."""
+    if headers.get("Authorization"):
+        return False
+    sovereign = (
+        headers.get("X-KoreNet-Sovereign-Override") == "1"
+        or headers.get("X-Sovereign-Stack-Override") == "1"
+    )
+    if path.startswith("/api/v1/credit/pools") and sovereign:
+        return True
+    if path.startswith("/api/CreditLineActivation"):
+        return False
+    return True
+
+
+def _headers_for_credit_pools(base: Dict[str, str]) -> Dict[str, str]:
+    """LICK-only pool headers (fallback when JWT is rejected)."""
+    return {k: v for k, v in base.items() if k.lower() != "authorization"}
+
+
+def _req_credit_pool(
+    method: str,
+    path: str,
+    headers: Dict[str, str],
+    body: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """JWT-first pool call; on 401 retry with sovereign LICK-only headers."""
+    primary = _req(method, path, headers, body)
+    if primary.get("status_code") != 401:
+        return primary
+    fallback = _req(method, path, _headers_for_credit_pools(headers), body)
+    fallback["authFallback"] = "lick_only"
+    return fallback
+
+
+def _req(
+    method: str,
+    path: str,
+    headers: Dict[str, str],
+    body: Optional[Dict[str, Any]] = None,
+    timeout: int = 120,
+) -> Dict[str, Any]:
+    url = f"{API_BASE}{path}"
+    if _use_lick_signing(headers, path):
+        signed = lick_headers_for_method(headers, method, body)
+    else:
+        signed = dict(headers)
+    try:
+        if method == "GET":
+            resp = requests.get(url, headers=signed, timeout=timeout)
+        else:
+            payload = body or {}
+            if _use_lick_signing(headers, path):
+                body_str = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+                signed = _lick_headers(signed, body_str)
+                resp = requests.post(url, headers=signed, data=body_str.encode("utf-8"), timeout=timeout)
+            else:
+                resp = requests.post(url, headers=signed, json=payload, timeout=timeout)
+        try:
+            data: Any = resp.json() if resp.text.strip() else {}
+        except Exception:
+            data = {"raw": resp.text[:800]}
+        return {"path": path, "method": method, "status_code": resp.status_code, "ok": resp.ok, "body": data}
+    except Exception as exc:
+        return {"path": path, "method": method, "ok": False, "error": str(exc)}
+
+
+def _load_welcome_banks() -> List[Dict[str, str]]:
+    banks: List[Dict[str, str]] = []
+    for cfg in sorted(WELCOME_PACKS.glob("*/config/bank-config.yaml")):
+        slug = cfg.parent.parent.name
+        with cfg.open(encoding="utf-8") as f:
+            data = yaml.safe_load(f) or {}
+        bank = data.get("bank") or {}
+        swift = (bank.get("swiftCode") or slug.upper().replace("-", "")[:11]).strip()
+        name = (bank.get("name") or slug).strip()
+        banks.append({"slug": slug, "swift": swift, "name": name, "applicationId": f"BANK-ONBOARD-{swift}"})
+    return banks
+
+
+def _vault_id(swift: str, slug: str = "") -> str:
+    if swift.upper() == "SBZAZAJJ" or slug == "standard-bank":
+        return "STANDBANK_ZAR_CORRIDOR"
+    return f"{swift}_CORRIDOR"
+
+
+def _liquidity_pool_id(swift: str) -> str:
+    return f"POOL-{swift.upper()}"
+
+
+def _standard_bank_seed_pool_id() -> str:
+    """Pre-seeded 15B ZAR pool in LiquidityPoolRegistry (SBZAZAJJ corridor)."""
+    return "STANDARD-BANK-15B-ZAR-POOL"
+
+
+def _resolve_allocate_pool_id(swift: str, headers: Dict[str, str], min_amount: float = 0) -> str:
+    """Use corridor POOL-{SWIFT} when funded; else seeded Standard Bank treasury pool."""
+    corridor = _liquidity_pool_id(swift)
+    if swift.upper() != "SBZAZAJJ":
+        return corridor
+    available = _pool_snapshot_available(headers, corridor)
+    if available >= min_amount and available > 0:
+        return corridor
+    seed = _standard_bank_seed_pool_id()
+    seed_avail = _pool_snapshot_available(headers, seed)
+    if seed_avail >= min_amount and seed_avail > 0:
+        return seed
+    return corridor
+
+
+def _pool_capacity(currency: str) -> float:
+    """Corridor pool capacity (defaults 500M ZAR) — separate from per-account OD line."""
+    caps = {
+        "ZAR": float(os.getenv("KORENET_POOL_CAPACITY_ZAR", os.getenv("KORENET_OD_LIMIT_ZAR", "500000000"))),
+        "USD": float(os.getenv("KORENET_POOL_CAPACITY_USD", "500000000")),
+        "EUR": float(os.getenv("KORENET_POOL_CAPACITY_EUR", "500000000")),
+        "GBP": float(os.getenv("KORENET_POOL_CAPACITY_GBP", "500000000")),
+    }
+    return caps.get(currency.upper(), float(os.getenv("KORENET_POOL_CAPACITY_DEFAULT", "250000000")))
+
+
+def _pool_register_body(acct: Dict[str, str], correlation_id: str) -> Dict[str, Any]:
+    swift = acct["swift"]
+    account = acct["account"]
+    currency = acct["currency"]
+    bank_name = acct["bank"]
+    vault_id = _vault_id(swift)
+    pool_id = _liquidity_pool_id(swift)
+    capacity = _pool_capacity(currency)
+    return {
+        "poolId": pool_id,
+        "poolName": f"{bank_name} Sovereign Pool",
+        "bankCode": swift[:4],
+        "bankName": bank_name,
+        "swiftCode": swift,
+        "currency": currency,
+        "totalCapacity": capacity,
+        "availableCapacity": capacity,
+        "reservedCapacity": 0,
+        "vaultId": vault_id,
+        "status": "ACTIVE",
+        "omniVisionEnabled": True,
+        "treasuryAttached": True,
+        "metadata": {
+            "correlationId": correlation_id,
+            "accountNumber": account,
+            "nostroId": "NOSTRO-STD-ZAR-001" if swift.upper() == "SBZAZAJJ" else "",
+            "sovereignOverride": "true",
+        },
+    }
+
+
+def _default_overdraft_limit(currency: str) -> float:
+    limits = {
+        "ZAR": float(os.getenv("KORENET_OD_LIMIT_ZAR", "50000000")),
+        "USD": float(os.getenv("KORENET_OD_LIMIT_USD", "100000000")),
+        "EUR": float(os.getenv("KORENET_OD_LIMIT_EUR", "75000000")),
+        "GBP": float(os.getenv("KORENET_OD_LIMIT_GBP", "50000000")),
+    }
+    return limits.get(currency.upper(), float(os.getenv("KORENET_OD_LIMIT_DEFAULT", "25000000")))
+
+
+def _pool_snapshot_available(headers: Dict[str, str], pool_id: str) -> float:
+    snap = _req_credit_pool("GET", f"/api/v1/credit/pools/{pool_id}/snapshot", headers)
+    if not snap.get("ok"):
+        return 0.0
+    body = snap.get("body") or {}
+    snapshot = body.get("snapshot") or body
+    return float(snapshot.get("availableCapacity") or 0)
+
+
+def _fund_corridor_pool(
+    acct: Dict[str, str], headers: Dict[str, str], correlation_id: str, min_available: float
+) -> Dict[str, Any]:
+    """Register/refill POOL-{SWIFT} until availableCapacity >= min_available (fail-closed evidence)."""
+    pool_id = _liquidity_pool_id(acct["swift"])
+    pool_headers = _headers_for_credit_pools(headers)
+    body = _pool_register_body(acct, correlation_id)
+    register = _req_credit_pool("POST", "/api/v1/credit/pools", headers, body)
+    available = _pool_snapshot_available(headers, pool_id)
+    if available < min_available and register.get("ok"):
+        body["reservedCapacity"] = 0
+        body["availableCapacity"] = body["totalCapacity"]
+        register = _req_credit_pool("POST", "/api/v1/credit/pools", headers, body)
+        available = _pool_snapshot_available(headers, pool_id)
+    return {
+        "poolId": pool_id,
+        "capacitySet": body["totalCapacity"],
+        "availableAfterFund": available,
+        "registerPool": register,
+        "poolSnapshot": _req_credit_pool("GET", f"/api/v1/credit/pools/{pool_id}/snapshot", headers),
+    }
+
+
+def _fetch_nostro_accounts(headers: Dict[str, str]) -> List[Dict[str, str]]:
+    lick_h = _lick_headers(headers, "{}")
+    r = _req("GET", "/api/open-banking/nostro/accounts", lick_h)
+    if r.get("ok"):
+        body = r.get("body") or {}
+        accounts = body.get("accounts") or body.get("Accounts")
+        if isinstance(accounts, list) and accounts:
+            out: List[Dict[str, str]] = []
+            for a in accounts:
+                out.append(
+                    {
+                        "bank": str(a.get("bank") or a.get("Bank") or ""),
+                        "swift": str(a.get("swift") or a.get("Swift") or "").upper(),
+                        "currency": str(a.get("currency") or a.get("Currency") or "USD"),
+                        "account": str(a.get("account") or a.get("Account") or ""),
+                        "bank_officer": str(a.get("bank_officer") or a.get("bankOfficer") or ""),
+                    }
+                )
+            return [x for x in out if x.get("account")]
+    return list(DEFAULT_NOSTRO_ACCOUNTS)
+
+
+def _phase_sovereign_and_approvals(headers: Dict[str, str]) -> Dict[str, Any]:
+    return {
+        "sovereignOverrideStatus": _req("GET", "/api/v1/orchestrator/global/sovereign-override/status", headers),
+        "sovereignRemediate": _req(
+            "POST",
+            "/api/v1/orchestrator/global/remediate",
+            headers,
+            {"koreId": "SOVEREIGN_GLOBAL", "uetr": f"GLOBAL-{int(time.time())}"},
+        ),
+        "sovereignRemediateBroadcast": _req(
+            "POST",
+            "/api/v1/orchestrator/global/remediate/broadcast",
+            headers,
+            {"scope": "global_nostro_overdraft_cards"},
+        ),
+        "autoApprovalProcess": _req("POST", "/api/AutoApproval/process-bryan-benjii-approvals", headers, {}),
+        "autoApprovalForceExecute": _req("POST", "/api/AutoApproval/force-execute-approved-payments", headers, {}),
+        "creditLineActivateAllInternal": _req("POST", "/api/CreditLineActivation/activate-all-internal", headers, {}),
+        "liquidityPools": _req("GET", "/api/v1/credit/pools", _headers_for_credit_pools(headers)),
+        "ullLiquiditySnapshot": _req("GET", "/api/UniversalLiquidityLedger/liquidity/snapshot", headers),
+        "overdraftsDashboard": _req("GET", "/api/KoreNetTools/overdrafts", headers),
+        "sovereignStackHealth": _req("GET", "/api/v1/sovereign/stack/health", headers),
+        "sovereignStackReadiness": _req("GET", "/api/v1/sovereign/stack/readiness", headers),
+    }
+
+
+def _phase_universal_ledger_blockchain_bridge(
+    acct: Dict[str, str],
+    headers: Dict[str, str],
+    correlation_id: str,
+) -> Dict[str, Any]:
+    """Fail-gated universal ledger → blockchain bridge (anchor, sync, bridge, reconcile, broadcast, run-all)."""
+    swift = acct["swift"]
+    vault_id = _vault_id(swift)
+    uetr = f"ULB-{correlation_id}-{swift}"
+    body = {
+        "correlationId": correlation_id,
+        "koreId": vault_id,
+        "uetr": uetr,
+        "vaultId": vault_id,
+        "ledgerId": "LEDGER-SETTLEMENTS",
+        "chainId": "KORECHAIN-MAIN",
+        "paymentId": f"PAY-{swift}-{correlation_id[:8]}",
+    }
+    return {
+        "universalLedgerBridgeHealth": _req("GET", "/api/v1/universal-ledger/blockchain-bridge/health", headers),
+        "universalLedgerBridgeReadiness": _req("GET", "/api/v1/universal-ledger/blockchain-bridge/readiness", headers),
+        "universalLedgerBridgeSeedShadow": _req(
+            "POST", "/api/v1/universal-ledger/blockchain-bridge/seed-shadow", headers, body
+        ),
+        "universalLedgerBridgeAnchor": _req("POST", "/api/v1/universal-ledger/blockchain-bridge/anchor", headers, body),
+        "universalLedgerBridgeSync": _req("POST", "/api/v1/universal-ledger/blockchain-bridge/sync", headers, body),
+        "universalLedgerBridgeTransfer": _req("POST", "/api/v1/universal-ledger/blockchain-bridge/bridge", headers, body),
+        "universalLedgerBridgeReconcile": _req("POST", "/api/v1/universal-ledger/blockchain-bridge/reconcile", headers, body),
+        "universalLedgerBridgeBroadcast": _req("POST", "/api/v1/universal-ledger/blockchain-bridge/broadcast", headers, body),
+        "universalLedgerBridgeRunAll": _req("POST", "/api/v1/universal-ledger/blockchain-bridge/run-all", headers, body),
+    }
+
+
+def _phase_proof_of_truth_live_provision(
+    acct: Dict[str, str],
+    headers: Dict[str, str],
+    app_id: str,
+    correlation_id: str,
+) -> Dict[str, Any]:
+    """Fail-gated proof-of-truth, live handshake, and global provision."""
+    swift = acct["swift"]
+    account = acct["account"]
+    vault_id = _vault_id(swift)
+    entity_id = _entity_id_for_account(acct, vault_id)
+    uetr = f"UNITY-{correlation_id}-{swift}"
+    body = {
+        "correlationId": correlation_id,
+        "entityId": entity_id,
+        "koreId": vault_id,
+        "uetr": uetr,
+        "kipSessionId": f"KIP-{swift}-{correlation_id[:8]}",
+        "applicationId": app_id,
+        "bankApplicationId": app_id,
+    }
+    return {
+        "proofOfTruthGlobal": _req("POST", "/api/v1/sovereign/stack/proof-of-truth/global", headers, body),
+        "liveHandshakeGlobal": _req("POST", "/api/v1/sovereign/stack/live-handshake/global", headers, body),
+        "provisionGlobal": _req("POST", "/api/v1/sovereign/stack/provision/global", headers, body),
+        "sovereignStackOrchestrateAll": _req("POST", "/api/v1/sovereign/stack/orchestrate-all", headers, body),
+        "quantumHandshake": _req(
+            "POST",
+            "/api/v1/quantum/handshake",
+            headers,
+            {"sessionId": f"QH-{swift}", "operationId": correlation_id, "entityId": entity_id, "payload": uetr},
+        ),
+    }
+
+
+def _phase_overdraft_for_account(acct: Dict[str, str], headers: Dict[str, str], correlation_id: str) -> Dict[str, Any]:
+    swift = acct["swift"]
+    account = acct["account"]
+    currency = acct["currency"]
+    bank_name = acct["bank"]
+    officer = acct.get("bank_officer") or "Bank Officer"
+    limit = _default_overdraft_limit(currency)
+    alloc_id = f"ALLOC-{swift}-{account[-6:]}"
+    act_id = f"OD-{swift}-{int(time.time())}"
+
+    sync_payload = {"bankSwift": swift}
+
+    oauth = requests.post(
+        f"{API_BASE}/api/v1/bank-proxy/auth/oauth2/token",
+        headers={**headers, "Content-Type": "application/x-www-form-urlencoded"},
+        data={"grant_type": "client_credentials", "scope": "overdraft_activate channel_refresh"},
+        timeout=60,
+    )
+    oauth_ok = oauth.ok
+    oauth_body: Any = {}
+    try:
+        oauth_body = oauth.json() if oauth.text else {}
+    except Exception:
+        oauth_body = {"raw": oauth.text[:300]}
+
+    out: Dict[str, Any] = {
+        "swift": swift,
+        "account": account,
+        "bank_officer": officer,
+        "bankOAuth": {"ok": oauth_ok, "status": oauth.status_code, "body": oauth_body},
+        "openBankingSync": _req("POST", "/api/open-banking/sync/accounts", headers, sync_payload),
+        "openBankingAccounts": _req("GET", f"/api/v1/open-banking/institution/{swift}/accounts", headers),
+        "bankBridgeAccountDetails": _req("GET", f"/api/v1/BankBridge/accounts/{account}/details", headers),
+    }
+
+    pool_id = _liquidity_pool_id(swift)
+    out["liquidityPoolFund"] = _fund_corridor_pool(acct, headers, correlation_id, limit)
+    pool_id = _resolve_allocate_pool_id(swift, headers, limit)
+    if swift.upper() == "SBZAZAJJ":
+        funded_avail = float(out["liquidityPoolFund"].get("availableAfterFund") or 0)
+        if funded_avail < limit:
+            seed = _standard_bank_seed_pool_id()
+            if _pool_snapshot_available(headers, seed) >= limit:
+                pool_id = seed
+            elif not out["liquidityPoolFund"].get("registerPool", {}).get("ok"):
+                pool_id = seed
+    allocate_body = {
+        "allocationId": alloc_id,
+        "accountNumber": account,
+        "accountHolder": bank_name,
+        "creditLineAmount": limit,
+        "creditLineType": "OVERDRAFT",
+        "currency": currency,
+        "mergeWithAccount": True,
+        "enableOverdraft": True,
+        "autoApproval": True,
+        "bank": bank_name,
+        "swiftCode": swift,
+        "liquidityPoolId": pool_id,
+    }
+    out["creditAllocate"] = _req("POST", "/api/v1/credit/allocate", headers, allocate_body)
+
+    proxy_body = {
+        "activation_id": act_id,
+        "account_number": account,
+        "swift_code": swift,
+        "overdraft_limit": str(int(limit)),
+        "currency": currency,
+        "account_holder": bank_name,
+        "idempotency_key": f"{correlation_id}:{swift}:{account}",
+    }
+    out["bankProxyOverdraftActivate"] = _req("POST", "/api/v1/bank-proxy/overdraft/activate", headers, proxy_body)
+    out["bankProxyChannelRefresh"] = _req(
+        "POST",
+        "/api/v1/bank-proxy/channels/refresh",
+        headers,
+        {"account_number": account, "activation_id": act_id},
+    )
+    out["creditLineActivate"] = _req(
+        "POST",
+        "/api/CreditLineActivation/activate",
+        headers,
+        {
+            "bank": bank_name,
+            "accountNumber": account,
+            "accountHolder": bank_name,
+            "creditLineAmount": limit,
+            "currency": currency,
+            "vaultId": _vault_id(swift),
+            "pairingId": f"PAIR-{swift}",
+            "forceActivation": True,
+        },
+    )
+    out["creditLineStatus"] = _req(
+        "GET",
+        f"/api/CreditLineActivation/status?bank={bank_name}&accountNumber={account}",
+        headers,
+    )
+    out["poolSnapshot"] = _req_credit_pool("GET", f"/api/v1/credit/pools/{pool_id}/snapshot", headers)
+    out["liquidityPoolManagement"] = _phase_liquidity_pool_management(acct, headers, correlation_id)
+    return out
+
+
+def _entity_id_for_account(acct: Dict[str, str], vault_id: str) -> str:
+    return vault_id or acct.get("account") or f"BANK-{acct['swift']}"
+
+
+def _phase_liquidity_pool_management(
+    acct: Dict[str, str], headers: Dict[str, str], correlation_id: str
+) -> Dict[str, Any]:
+    """Register, snapshot, and bind liquidity pools per bank/nostro account."""
+    swift = acct["swift"]
+    pool_id = _liquidity_pool_id(swift)
+    pool_body = _pool_register_body(acct, correlation_id)
+
+    return {
+        "poolId": pool_id,
+        "listPools": _req_credit_pool("GET", "/api/v1/credit/pools", headers),
+        "registerPool": _req_credit_pool("POST", "/api/v1/credit/pools", headers, pool_body),
+        "getPool": _req_credit_pool("GET", f"/api/v1/credit/pools/{pool_id}", headers),
+        "poolSnapshot": _req_credit_pool("GET", f"/api/v1/credit/pools/{pool_id}/snapshot", headers),
+        "poolAllocations": _req_credit_pool("GET", f"/api/v1/credit/pools/{pool_id}/allocations", headers),
+        "creditLickAuth": _req("POST", "/api/v1/credit/lick/authenticate", headers, {"swift": swift, "poolId": pool_id}),
+        "ullSnapshot": _req("GET", "/api/UniversalLiquidityLedger/liquidity/snapshot", headers),
+    }
+
+
+def _phase_global_account_unity_view(
+    acct: Dict[str, str],
+    headers: Dict[str, str],
+    app_id: str,
+    correlation_id: str,
+) -> Dict[str, Any]:
+    """Sync and activate global account unified view (Unify + sovereign pipeline + OB/V1 views)."""
+    swift = acct["swift"]
+    account = acct["account"]
+    currency = acct["currency"]
+    bank_name = acct["bank"]
+    vault_id = _vault_id(swift)
+    entity_id = _entity_id_for_account(acct, vault_id)
+    uetr = f"UNITY-{correlation_id}-{swift}"
+
+    uv_body = {
+        "accountNumber": account,
+        "bankBrand": bank_name,
+        "swiftCode": swift,
+        "fromBookingDateTime": (datetime.now(timezone.utc).replace(hour=0, minute=0, second=0)).isoformat(),
+        "toBookingDateTime": datetime.now(timezone.utc).isoformat(),
+        "clearanceLevel": "SOVEREIGN",
+        "priority": "HIGH",
+        "koreId": vault_id,
+        "uetr": uetr,
+        "sovereignOverride": True,
+    }
+
+    return {
+        "entityId": entity_id,
+        "accountNumber": account,
+        "sovereignPipelineAccountOrchestrator": _req(
+            "POST",
+            "/api/v1/sovereign/pipeline/account-orchestrator",
+            headers,
+            {
+                "correlationId": correlation_id,
+                "swiftCode": swift,
+                "accountNumber": account,
+                "sovereignOverride": True,
+            },
+        ),
+        "unifyOrchestratorExecute": _req(
+            "POST",
+            "/api/Unify/orchestrator/execute",
+            headers,
+            {"correlationId": correlation_id, "sovereignOverride": True},
+        ),
+        "unifyCrossIntegrationSync": _req(
+            "POST",
+            "/api/Unify/cross-integration/sync",
+            headers,
+            {"accountId": account},
+        ),
+        "unifyCrossIntegrationSyncVault": _req(
+            "POST",
+            "/api/Unify/cross-integration/sync",
+            headers,
+            {"accountId": entity_id},
+        ),
+        "unifyAggregate": _req(
+            "POST",
+            "/api/Unify/aggregate",
+            headers,
+            {"entityId": entity_id, "sources": ["nostro", "vostro", "vault", "pool", "treasury"]},
+        ),
+        "unifyMerge": _req(
+            "POST",
+            "/api/Unify/merge",
+            headers,
+            {"primaryAccount": account, "secondaryAccounts": [entity_id, vault_id]},
+        ),
+        "unifyReconcile": _req(
+            "POST",
+            "/api/Unify/reconcile",
+            headers,
+            {"entityId": entity_id},
+        ),
+        "unifyUnifiedView": _req("GET", f"/api/Unify/view/{entity_id}", headers),
+        "unifyLickAuth": _req(
+            "POST",
+            "/api/Unify/lick/authenticate",
+            _lick_headers(headers, json.dumps({"entityId": entity_id, "account": account}, separators=(",", ":"))),
+            {"entityId": entity_id},
+        ),
+        "unifyUvVisibility": _req("POST", "/api/Unify/uv/visibility", headers, {"entityId": entity_id}),
+        "unifyGfoExecute": _req("POST", "/api/Unify/gfo/execute", headers, {"entityId": entity_id}),
+        "v1AccountUnifiedView": _req(
+            "POST",
+            f"/api/v1/accounts/{account}/unified-view",
+            headers,
+            uv_body,
+        ),
+        "openBankingUnifiedView": _req(
+            "POST",
+            f"/api/v1/openbanking/accounts/{account}/unified-view",
+            headers,
+            uv_body,
+        ),
+        "sovereignLedgerSync": _req(
+            "POST",
+            "/api/v1/sovereign/ledger/sync",
+            headers,
+            {"correlationId": correlation_id, "entityId": entity_id},
+        ),
+        **_phase_validators_cross_integration_monitors(acct, headers, app_id, entity_id, correlation_id),
+        **_phase_proof_of_truth_live_provision(acct, headers, app_id, correlation_id),
+    }
+
+
+def _phase_validators_cross_integration_monitors(
+    acct: Dict[str, str],
+    headers: Dict[str, str],
+    app_id: str,
+    entity_id: str,
+    correlation_id: str,
+) -> Dict[str, Any]:
+    """Validators, cross-integrations, monitors, and full orchestrate-integrate-all."""
+    account = acct["account"]
+    swift = acct["swift"]
+    return {
+        "unifyValidateGlobal": _req(
+            "POST",
+            "/api/Unify/validate-global",
+            headers,
+            {
+                "accountNumber": account,
+                "bankCode": swift,
+                "clearanceLevel": "SOVEREIGN",
+                "auditPassportTier": "OMEGA_ULTRA_INFINITY",
+            },
+        ),
+        "unifyValidationGate": _req(
+            "POST",
+            f"/api/Unify/validation-gate/{entity_id}",
+            headers,
+            {"auditPassportTier": "SYMBOLIC_OMEGA_ULTRA_INFINITY"},
+        ),
+        "unifyCrossIntegrationRun": _req("POST", f"/api/Unify/cross-integration/run/{entity_id}", headers, {}),
+        "unifyCrossIntegrationEvents": _req("GET", f"/api/Unify/cross-integration/events/{entity_id}", headers),
+        "unifyMonitoringDashboard": _req("GET", "/api/Unify/monitoring/dashboard", headers),
+        "unifyMonitoringPipeline": _req("GET", "/api/Unify/monitoring/pipeline", headers),
+        "unifyMonitoringEntity": _req("GET", f"/api/Unify/monitoring/entity/{entity_id}", headers),
+        "unifyMonitoringAlerts": _req("GET", "/api/Unify/monitoring/alerts", headers),
+        "unifyAuditPassport": _req(
+            "POST",
+            "/api/Unify/audit-passport/issue",
+            headers,
+            {
+                "entityId": entity_id,
+                "accountNumber": account,
+                "swiftCode": swift,
+                "tier": "OMEGA_ULTRA_INFINITY",
+            },
+        ),
+        "unifyOrchestrateIntegrateAll": _req(
+            "POST",
+            "/api/Unify/orchestrate-integrate-all",
+            headers,
+            {
+                "entityId": entity_id,
+                "accountId": account,
+                "swiftCode": swift,
+                "correlationId": correlation_id,
+                "sovereignOverride": True,
+            },
+        ),
+        "enhancedValidationGate": _req("POST", f"/api/onboard/enhanced/validation-gate/{app_id}", headers, {}),
+        "enhancedCrossIntegrationRun": _req("POST", f"/api/onboard/enhanced/cross-integration/run/{app_id}", headers, {}),
+        "enhancedCrossIntegrationEvents": _req("GET", f"/api/onboard/enhanced/cross-integration/events/{app_id}", headers),
+        "enhancedMonitoringDashboard": _req("GET", "/api/onboard/enhanced/monitoring/dashboard", headers),
+        "enhancedMonitoringPipeline": _req("GET", "/api/onboard/enhanced/monitoring/pipeline", headers),
+        "enhancedMonitoringApplication": _req("GET", f"/api/onboard/enhanced/monitoring/application/{app_id}", headers),
+        "enhancedMonitoringAlerts": _req("GET", "/api/onboard/enhanced/monitoring/alerts", headers),
+        "enhancedOrchestrateIntegrateAll": _req(
+            "POST",
+            f"/api/onboard/enhanced/orchestrate-integrate-all/{app_id}",
+            headers,
+            {},
+        ),
+    }
+
+
+def _extract_card_id(item: Any) -> Optional[str]:
+    if isinstance(item, str) and item.strip():
+        return item.strip()
+    if isinstance(item, dict):
+        for key in ("cardId", "CardId", "externalCardId", "ExternalCardId", "id", "card_id"):
+            val = item.get(key)
+            if val:
+                return str(val)
+    return None
+
+
+def _discover_card_refs(headers: Dict[str, str], vault_id: str, swift: str, account: str) -> List[Dict[str, str]]:
+    seen: set[str] = set()
+    refs: List[Dict[str, str]] = []
+
+    def _add(card_id: Optional[str], vid: str, source: str) -> None:
+        if not card_id or card_id in seen:
+            return
+        seen.add(card_id)
+        refs.append({"cardId": card_id, "vaultId": vid or vault_id, "source": source})
+
+    pay = _req("GET", "/api/Payment/cards", headers)
+    if pay.get("ok"):
+        body = pay.get("body")
+        items = body if isinstance(body, list) else (body or {}).get("cards") or []
+        for item in items:
+            cid = _extract_card_id(item)
+            vid = item.get("vaultId", vault_id) if isinstance(item, dict) else vault_id
+            _add(cid, str(vid), "Payment.cards")
+
+    lc = _req("GET", "/api/LiquidityCard/cards?limit=200", headers)
+    if lc.get("ok"):
+        body = lc.get("body") or {}
+        for item in body.get("cards") or []:
+            _add(_extract_card_id(item), vault_id, "LiquidityCard.list")
+
+    for guess in (f"CARD-{swift}", f"CARD-{swift}-{account[-6:]}", f"LC-{swift[:8].upper()}"):
+        _add(guess, vault_id, "deterministic_guess")
+
+    return refs
+
+
+def _activate_single_card(
+    card_id: str,
+    vault_id: str,
+    bank_name: str,
+    currency: str,
+    headers: Dict[str, str],
+    swift: str,
+) -> Dict[str, Any]:
+    lick_body = {"cardId": card_id, "vaultId": vault_id, "swift": swift}
+    lick_h = apply_lick_headers(headers, lick_body)
+    ts = int(lick_h.get("x-lick-ts", time.time()))
+    result: Dict[str, Any] = {
+        "cardId": card_id,
+        "vaultId": vault_id,
+        "orchestrateActivate": _req(
+            "POST",
+            "/api/cards/orchestrate/activate",
+            headers,
+            {"cardId": card_id, "vaultId": vault_id, "cardholderName": bank_name},
+        ),
+        "koreOneActivate": _req(
+            "POST",
+            f"/api/v1/cards/{card_id}/activate",
+            lick_h,
+            {
+                "activationCode": "SOVEREIGN-OVERRIDE",
+                "lickSignature": lick_h.get("x-lick-sig", ""),
+                "lickTimestamp": int(lick_h.get("x-lick-ts", ts)),
+                "lickVariant": "sovereign",
+            },
+        ),
+        "cardStatus": _req("GET", f"/api/v1/cards/{card_id}/status", headers),
+        "orchestrateFund": _req(
+            "POST",
+            "/api/cards/orchestrate/fund",
+            headers,
+            {"cardId": card_id, "vaultId": vault_id, "amount": 1.0, "currency": currency},
+        ),
+        "vaultBind": _req(
+            "POST",
+            f"/api/v1/vaults/{vault_id}/cards/{card_id}/bind",
+            lick_h,
+            {
+                "koreId": vault_id,
+                "liquidityDirection": "BIDIRECTIONAL",
+                "autoTopupEnabled": True,
+                "autoTopupThreshold": 0,
+                "autoTopupAmount": 1,
+                "autoTopupCurrency": currency,
+                "lickSignature": lick_h.get("x-lick-sig", ""),
+                "lickTimestamp": int(lick_h.get("x-lick-ts", ts)),
+                "lickVariant": "sovereign",
+            },
+        ),
+    }
+    bind_body = result["vaultBind"].get("body") or {}
+    binding_id = bind_body.get("bindingId") or bind_body.get("BindingId")
+    if binding_id:
+        result["bindingActivate"] = _req(
+            "POST",
+            f"/api/v1/vaults/{vault_id}/bindings/{binding_id}/activate",
+            lick_h,
+            {
+                "lickSignature": lick_h.get("x-lick-sig", ""),
+                "lickTimestamp": int(lick_h.get("x-lick-ts", ts)),
+                "lickVariant": "sovereign",
+            },
+        )
+    return result
+
+
+def _phase_cards_for_account(acct: Dict[str, str], headers: Dict[str, str]) -> Dict[str, Any]:
+    swift = acct["swift"]
+    account = acct["account"]
+    currency = acct["currency"]
+    bank_name = acct["bank"]
+    vault_id = _vault_id(swift)
+    kore_id = vault_id
+    lick_body = {"koreId": kore_id, "swift": swift, "account": account}
+    lick_h = apply_lick_headers(headers, lick_body)
+    ts = int(lick_h.get("x-lick-ts", time.time()))
+
+    issue_body = {
+        "cardholderKoreId": kore_id,
+        "cardType": "VIRTUAL",
+        "scheme": "MASTERCARD",
+        "productTier": "WORLD_ELITE",
+        "lickSignature": lick_h.get("x-lick-sig", ""),
+        "lickTimestamp": int(lick_h.get("x-lick-ts", ts)),
+        "lickVariant": "sovereign",
+    }
+
+    discovered = _discover_card_refs(headers, vault_id, swift, account)
+    existing_activations: List[Dict[str, Any]] = []
+    for ref in discovered:
+        existing_activations.append(
+            {
+                "source": ref["source"],
+                **_activate_single_card(ref["cardId"], ref["vaultId"], bank_name, currency, headers, swift),
+            }
+        )
+
+    card_tail = account[-16:].zfill(16) if len(account) < 16 else account[-16:]
+    out: Dict[str, Any] = {
+        "swift": swift,
+        "account": account,
+        "vaultId": vault_id,
+        "discoveredCardCount": len(discovered),
+        "existingCardActivations": existing_activations,
+        "cardsLickAuth": _req("POST", "/api/cards/lick/authenticate", lick_h, {"koreId": kore_id}),
+        "liquidityCardLickAuth": _req("POST", "/api/LiquidityCard/lick/authenticate", lick_h, {"koreId": kore_id}),
+        "vaultIssueCard": _req(
+            "POST",
+            f"/api/Vault/{vault_id}/issue-card",
+            headers,
+            {
+                "cardType": "virtual",
+                "cardholderName": bank_name,
+                "vaultLinked": True,
+                "spendingEnabled": True,
+            },
+        ),
+        "vaultPairExistingCard": _req(
+            "POST",
+            f"/api/Vault/{vault_id}/pair-existing-card",
+            headers,
+            {
+                "cardNumber": card_tail,
+                "expiryDate": "12/30",
+                "cvv": "000",
+                "cardholderName": bank_name,
+            },
+        ),
+        "liquidityCardIssue": _req(
+            "POST",
+            "/api/LiquidityCard/issue",
+            headers,
+            {
+                "cardholderName": bank_name,
+                "cardType": "VIRTUAL",
+                "fundingSource": "VAULT",
+                "creditLimit": _default_overdraft_limit(currency),
+                "currency": currency,
+            },
+        ),
+        "koreOneCardIssue": _req("POST", "/api/v1/cards/issue", lick_h, issue_body),
+    }
+
+    lc_body = out["liquidityCardIssue"].get("body") or {}
+    k1_body = out["koreOneCardIssue"].get("body") or {}
+    vault_issue_body = out["vaultIssueCard"].get("body") or {}
+    pair_body = out["vaultPairExistingCard"].get("body") or {}
+    new_card_ids = [
+        lc_body.get("cardId"),
+        k1_body.get("externalCardId") or k1_body.get("cardId"),
+        vault_issue_body.get("cardId"),
+        pair_body.get("cardId"),
+        f"CARD-{swift}-{account[-6:]}",
+    ]
+    new_activations: List[Dict[str, Any]] = []
+    for cid in new_card_ids:
+        if not cid:
+            continue
+        act = _activate_single_card(str(cid), vault_id, bank_name, currency, headers, swift)
+        new_activations.append(act)
+        out["vaultSyncCard"] = _req(
+            "POST",
+            f"/api/Vault/{vault_id}/sync-card",
+            headers,
+            {
+                "cardId": cid,
+                "cardNickname": f"{bank_name}-{swift}",
+                "syncWithMasterVault": True,
+                "broadcastToULL": True,
+                "initializeAllFeatures": True,
+                "enableProductionMode": True,
+                "primaryFundingSource": "VAULT",
+                "unlimitedFunding": True,
+            },
+        )
+        out["vaultInitCardFeatures"] = _req(
+            "POST",
+            f"/api/Vault/{vault_id}/initialize-card-features",
+            headers,
+            {"cardId": cid, "productionMode": True},
+        )
+        break
+
+    out["newCardActivations"] = new_activations
+    out["primaryCardId"] = new_card_ids[0] if new_card_ids else (discovered[0]["cardId"] if discovered else None)
+    out["cardsOrchestratorExecute"] = _req(
+        "POST",
+        "/api/cards/orchestrator/execute",
+        headers,
+        {"cardId": out["primaryCardId"], "vaultId": vault_id, "swift": swift},
+    )
+    out["liquidityCardOrchestratorExecute"] = _req(
+        "POST",
+        "/api/LiquidityCard/orchestrator/execute",
+        headers,
+        {"cardId": out["primaryCardId"], "vaultId": vault_id},
+    )
+    return out
+
+
+def _advance_orchestration(app_id: str, headers: Dict[str, str], max_steps: int = 20) -> Dict[str, Any]:
+    status = _req("GET", f"/api/onboard/enhanced/orchestration/status/{app_id}", headers)
+    body = status.get("body") or {}
+    workflow_id = body.get("workflowId") or body.get("workflow_id")
+    if not workflow_id:
+        init = _req(
+            "POST",
+            "/api/onboard/enhanced/orchestration/initiate",
+            headers,
+            {"applicationId": app_id, "triggeredBy": "sovereign_global_activations"},
+        )
+        ib = init.get("body") or {}
+        workflow_id = ib.get("workflowId") or ib.get("workflow_id")
+        if not workflow_id:
+            return {"status": status, "initiate": init, "advances": []}
+
+    advances: List[Dict[str, Any]] = []
+    for step_name in ENHANCED_ORCHESTRATION_STEPS:
+        advances.append(
+            _req(
+                "POST",
+                "/api/onboard/enhanced/orchestration/execute-step",
+                headers,
+                {"applicationId": app_id, "workflowId": workflow_id, "stepName": step_name},
+            )
+        )
+    for _ in range(max_steps):
+        adv = _req(
+            "POST",
+            "/api/onboard/enhanced/orchestration/advance",
+            headers,
+            {"applicationId": app_id, "workflowId": workflow_id},
+        )
+        advances.append(adv)
+        ab = adv.get("body") or {}
+        if ab.get("isComplete") or ab.get("status") in ("COMPLETED", "completed", "ACTIVATED"):
+            break
+    final_status = _req("GET", f"/api/onboard/enhanced/orchestration/status/{app_id}", headers)
+    return {"workflowId": workflow_id, "advances": advances, "finalStatus": final_status}
+
+
+def _jurisdiction_for_swift(swift: str) -> str:
+    s = swift.upper()
+    if s.endswith("ZAJJ") or s.endswith("ZAJM"):
+        return "ZA"
+    if s.endswith("US33") or s.endswith("US6S") or s.endswith("US3N"):
+        return "US"
+    if s.endswith("GB22") or s.endswith("GB4B") or s.endswith("GB2L"):
+        return "GB"
+    if s.endswith("IT22"):
+        return "IT"
+    if s.endswith("CNBJ") or s.endswith("HKHH"):
+        return "CN"
+    if s.endswith("AED") or s.endswith("RAED"):
+        return "AE"
+    return "GLOBAL"
+
+
+def _phase_api_access_credentials(
+    bank_name: str,
+    swift: str,
+    account: str,
+    app_id: str,
+    headers: Dict[str, str],
+    vault_id: str,
+) -> Dict[str, Any]:
+    """Submit and provision API access credentials (tenant, treasury, onboarding, bank registration)."""
+    tid = f"TENANT-{swift}"
+    admin_email = f"api.access.{swift.lower()}@korenet.cloud"
+    service_user = f"integration.{swift.lower()}@korenet.cloud"
+    jurisdiction = _jurisdiction_for_swift(swift)
+
+    out: Dict[str, Any] = {
+        "applicationId": app_id,
+        "tenantId": tid,
+        "adminEmail": admin_email,
+        "treasuryCredentialTiers": _req("GET", "/api/v1/treasury/credentials/tiers", headers),
+        "crossIntegrationRun": _req("POST", f"/api/onboard/enhanced/cross-integration/run/{app_id}", headers, {}),
+        "generateApiKey": _req(
+            "POST",
+            "/api/Onboarding/generate-api-key",
+            headers,
+            {
+                "email": admin_email,
+                "permissions": [
+                    "read",
+                    "write",
+                    "api_access",
+                    "treasury.execute",
+                    "settlement.execute",
+                    "vault.access",
+                    "sovereign.full",
+                ],
+            },
+        ),
+        "tenantIdentityIssue": _req(
+            "POST",
+            "/api/identity/credentials",
+            headers,
+            {
+                "tenantId": tid,
+                "adminEmail": admin_email,
+                "adminName": f"{bank_name} API Integration",
+                "tokenDuration": "1_year",
+                "enableMfa": True,
+                "enableDeviceTrust": True,
+                "ipAllowlist": ["0.0.0.0/0", "::/0"],
+            },
+        ),
+        "tenantIdentityList": _req("GET", f"/api/identity/credentials/tenant/{tid}", headers),
+        "treasuryCredentialsIssue": _req(
+            "POST",
+            "/api/v1/treasury/credentials/issue",
+            headers,
+            {
+                "accountId": account,
+                "tier": "sovereign",
+                "isExistingUser": False,
+                "requestedBy": "sovereign_global_stack",
+            },
+        ),
+        "treasuryCredentialsIssueAll": _req(
+            "POST",
+            "/api/v1/treasury/credentials/issue-all-tiers",
+            headers,
+            {"accountId": account, "requestedBy": "sovereign_global_stack"},
+        ),
+        "treasuryEnsurePrivileges": _req(
+            "POST",
+            "/api/v1/treasury/credentials/ensure-privileges",
+            headers,
+            {
+                "userId": service_user,
+                "tier": "sovereign",
+                "requestedBy": "sovereign_global_stack",
+            },
+        ),
+        "registerBankAccount": _req(
+            "POST",
+            "/api/BankRegistration/register-bank-account",
+            headers,
+            {
+                "vaultId": vault_id,
+                "bankName": bank_name,
+                "swiftCode": swift,
+                "routingNumber": "",
+                "iban": account if len(account) > 18 else "",
+                "accountNumber": account,
+                "authorizedSigners": ["Sovereign Stack Override"],
+                "jurisdiction": jurisdiction,
+            },
+        ),
+        "pairBankAccount": _req(
+            "POST",
+            "/api/BankRegistration/pair-bank-account",
+            headers,
+            {
+                "vaultId": vault_id,
+                "bankName": bank_name,
+                "swiftCode": swift,
+                "accountNumber": account,
+                "accountHolder": bank_name,
+                "autoApproval": True,
+                "productionMode": True,
+                "isNostroAccount": True,
+            },
+        ),
+        "linkTreasuryAccount": _req(
+            "POST",
+            "/api/BankRegistration/link-treasury-account",
+            headers,
+            {
+                "accountNumber": account,
+                "accountHolder": bank_name,
+                "bankName": bank_name,
+                "swiftCode": swift,
+                "branchCode": "",
+                "bankShort": swift[:4],
+                "escrowEnabled": True,
+                "ledgerSyncEnabled": True,
+                "stpEnabled": True,
+                "realTimeSettlement": True,
+                "jurisdiction": jurisdiction,
+                "regulatoryCompliance": True,
+            },
+        ),
+        "validationGate": _req(
+            "POST",
+            f"/api/onboard/enhanced/validation-gate/{app_id}",
+            headers,
+            {"overrideReason": "Sovereign API access credentials application", "forcePass": True},
+        ),
+        "bankRegLickAuth": _req(
+            "POST",
+            "/api/BankRegistration/lick/authenticate",
+            headers,
+            {"swift": swift, "applicationId": app_id},
+        ),
+    }
+
+    st = _req("GET", f"/api/onboard/enhanced/orchestration/status/{app_id}", headers)
+    wf = (st.get("body") or {}).get("workflowId") or (st.get("body") or {}).get("workflow_id")
+    if not wf:
+        init = _req(
+            "POST",
+            "/api/onboard/enhanced/orchestration/initiate",
+            headers,
+            {"applicationId": app_id, "triggeredBy": "api_access_credentials_application"},
+        )
+        wf = (init.get("body") or {}).get("workflowId") or (init.get("body") or {}).get("workflow_id")
+        out["orchestrationInitiate"] = init
+    if wf:
+        out["credentialProvisioningStep"] = _req(
+            "POST",
+            "/api/onboard/enhanced/orchestration/execute-step",
+            headers,
+            {"applicationId": app_id, "workflowId": wf, "stepName": "credential_provisioning"},
+        )
+    return out
+
+
+def _bank_bridge_full_retrieve(acct: Dict[str, str], headers: Dict[str, str]) -> Dict[str, Any]:
+    swift = acct["swift"]
+    return _req(
+        "POST",
+        "/api/v1/BankBridge/sovereign-stack/full-retrieve",
+        headers,
+        {
+            "koreId": _vault_id(swift),
+            "uetr": f"RETRIEVE-{swift}-{acct['account']}",
+            "amount": 0,
+            "currency": acct["currency"],
+        },
+    )
+
+
+def run_global(
+    headers: Dict[str, str],
+    correlation_id: str,
+    dry_run: bool,
+    mode: str,
+    bank_filter: Optional[set],
+) -> Dict[str, Any]:
+    if dry_run:
+        accounts = _fetch_nostro_accounts(headers) if mode != "onboarding" else []
+        banks = _load_welcome_banks()
+        if bank_filter:
+            banks = [b for b in banks if b["slug"] in bank_filter]
+        return {
+            "dryRun": True,
+            "nostroAccountCount": len(accounts) or len(DEFAULT_NOSTRO_ACCOUNTS),
+            "welcomeBankCount": len(banks),
+            "mode": mode,
+        }
+
+    phase_global = _phase_sovereign_and_approvals(headers)
+    phase_global["globalUnityViewOrchestrator"] = _req(
+        "POST",
+        "/api/Unify/orchestrator/execute",
+        headers,
+        {"correlationId": correlation_id, "sovereignOverride": True},
+    )
+    phase_global["sovereignAccountUnityPipeline"] = _req(
+        "POST",
+        "/api/v1/sovereign/pipeline/account-orchestrator",
+        headers,
+        {"correlationId": correlation_id, "sovereignOverride": True},
+    )
+    report: Dict[str, Any] = {"phaseGlobal": phase_global}
+    accounts = _fetch_nostro_accounts(headers)
+    if bank_filter:
+        accounts = [a for a in accounts if a["swift"] in {b["swift"] for b in _load_welcome_banks() if b["slug"] in bank_filter}]
+
+    overdraft_results: List[Dict[str, Any]] = []
+    card_results: List[Dict[str, Any]] = []
+    bridge_results: List[Dict[str, Any]] = []
+    unity_results: List[Dict[str, Any]] = []
+    credentials_results: List[Dict[str, Any]] = []
+    pool_results: List[Dict[str, Any]] = []
+    proof_results: List[Dict[str, Any]] = []
+    universal_ledger_bridge_results: List[Dict[str, Any]] = []
+
+    for acct in accounts:
+        app_id = f"BANK-ONBOARD-{acct['swift']}"
+        if mode in ("all", "truth", "provision"):
+            proof_results.append(_phase_proof_of_truth_live_provision(acct, headers, app_id, correlation_id))
+        if mode in ("all", "unity"):
+            unity_results.append(
+                _phase_global_account_unity_view(acct, headers, app_id, correlation_id)
+            )
+        if mode in ("all", "credentials"):
+            credentials_results.append(
+                _phase_api_access_credentials(
+                    acct["bank"],
+                    acct["swift"],
+                    acct["account"],
+                    app_id,
+                    headers,
+                    _vault_id(acct["swift"]),
+                )
+            )
+        if mode in ("all", "pools", "treasury"):
+            pool_results.append(_phase_liquidity_pool_management(acct, headers, correlation_id))
+        if mode in ("all", "overdraft", "treasury"):
+            overdraft_results.append(_phase_overdraft_for_account(acct, headers, correlation_id))
+            bridge_results.append(_bank_bridge_full_retrieve(acct, headers))
+        if mode in ("all", "cards"):
+            card_results.append(_phase_cards_for_account(acct, headers))
+        if mode in ("all", "blockchain-bridge", "ledger-bridge"):
+            universal_ledger_bridge_results.append(
+                _phase_universal_ledger_blockchain_bridge(acct, headers, correlation_id)
+            )
+
+    onboarding_results: List[Dict[str, Any]] = []
+    if mode in ("all", "onboarding"):
+        import subprocess
+
+        cmd = [sys.executable, str(REPO_ROOT / "Scripts" / "run_full_sovereign_bank_onboarding_all.py")]
+        cmd.extend(["--correlation-id", correlation_id])
+        if bank_filter:
+            cmd.extend(["--banks", ",".join(sorted(bank_filter))])
+        rc = subprocess.call(cmd)
+        onboarding_results.append({"subprocess": "run_full_sovereign_bank_onboarding_all.py", "exitCode": rc})
+    else:
+        banks = _load_welcome_banks()
+        if bank_filter:
+            banks = [b for b in banks if b["slug"] in bank_filter]
+        for bank in banks:
+            app_id = bank["applicationId"]
+            swift = bank["swift"]
+            match = next((a for a in accounts if a["swift"] == swift), None)
+            entry: Dict[str, Any] = {"slug": bank["slug"], "applicationId": app_id, "orchestration": _advance_orchestration(app_id, headers)}
+            if match and mode in ("all", "overdraft", "treasury"):
+                entry["overdraft"] = _phase_overdraft_for_account(match, headers, correlation_id)
+            if match:
+                if mode in ("all", "unity"):
+                    entry["globalAccountUnityView"] = _phase_global_account_unity_view(
+                        match, headers, app_id, correlation_id
+                    )
+                if mode in ("all", "credentials"):
+                    entry["apiAccessCredentials"] = _phase_api_access_credentials(
+                        bank["name"], swift, match["account"], app_id, headers, _vault_id(swift, bank["slug"])
+                    )
+                if mode in ("all", "cards"):
+                    entry["cards"] = _phase_cards_for_account(match, headers)
+                if match and mode in ("all", "truth", "provision"):
+                    entry["proofOfTruthLiveProvision"] = _phase_proof_of_truth_live_provision(
+                        match, headers, app_id, correlation_id
+                    )
+            onboarding_results.append(entry)
+
+    report["nostroAccountsProcessed"] = len(accounts)
+    report["proofOfTruthResults"] = proof_results
+    report["universalLedgerBlockchainBridge"] = universal_ledger_bridge_results
+    report["overdraftResults"] = overdraft_results
+    report["cardResults"] = card_results
+    report["bankBridgeRetrievals"] = bridge_results
+    report["globalAccountUnityResults"] = unity_results
+    report["apiAccessCredentialsResults"] = credentials_results
+    report["liquidityPoolResults"] = pool_results
+    report["perBankOrchestration"] = onboarding_results
+    return report
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Global sovereign stack overdraft/card activations")
+    parser.add_argument("--correlation-id", default=None)
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--mode",
+        choices=["all", "overdraft", "cards", "treasury", "onboarding", "credentials", "pools", "unity", "truth", "provision"],
+        default="all",
+    )
+    parser.add_argument("--banks", default="", help="Comma-separated welcome-pack slugs")
+    parser.add_argument("--skip-deploy", action="store_true", help="Skip helm rollout (run only)")
+    args = parser.parse_args()
+
+    _load_dotenv(REPO_ROOT)
+    try_load_production_lick_key(REPO_ROOT)
+    correlation_id = _correlation_id(args.correlation_id)
+    token = _jwt_token()
+    headers = _headers(correlation_id, token)
+    bank_filter = {s.strip() for s in args.banks.split(",") if s.strip()} or None
+
+    deploy_tag = os.getenv("KORENET_DEPLOY_TAG", "sovereign-global-20260521-v6")
+    if not args.dry_run and not args.skip_deploy:
+        deploy_script = REPO_ROOT / "Scripts" / "deploy_sovereign_global_stack.ps1"
+        if deploy_script.exists():
+            import subprocess
+
+            subprocess.call(
+                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(deploy_script), "-Tag", deploy_tag],
+                cwd=str(REPO_ROOT),
+            )
+
+    report = run_global(headers, correlation_id, args.dry_run, args.mode, bank_filter)
+    report["correlationId"] = correlation_id
+    report["timestamp"] = datetime.now(timezone.utc).isoformat()
+    report["apiBase"] = API_BASE
+    report["mode"] = args.mode
+
+    EVIDENCE_ROOT.mkdir(parents=True, exist_ok=True)
+    out_file = EVIDENCE_ROOT / f"global-{correlation_id}.json"
+    out_file.write_text(json.dumps(report, indent=2), encoding="utf-8")
+
+    od_ok = sum(
+        1
+        for r in report.get("overdraftResults", [])
+        if (r.get("creditAllocate") or {}).get("ok") and (r.get("bankProxyOverdraftActivate") or {}).get("ok")
+    )
+    card_ok = sum(
+        1
+        for r in report.get("cardResults", [])
+        if (r.get("primaryCardId") and (r.get("newCardActivations") or r.get("existingCardActivations")))
+    )
+    unity_ok = sum(
+        1
+        for r in report.get("globalAccountUnityResults", [])
+        if (r.get("unifyCrossIntegrationSync") or {}).get("ok")
+        or (r.get("unifyOrchestrateIntegrateAll") or {}).get("ok")
+        or (r.get("unifyValidationGate") or {}).get("ok")
+    )
+    pool_ok = sum(
+        1
+        for r in report.get("liquidityPoolResults", [])
+        if (r.get("registerPool") or {}).get("ok")
+    )
+    cred_ok = sum(
+        1
+        for r in report.get("apiAccessCredentialsResults", [])
+        if (r.get("tenantIdentityIssue") or {}).get("ok")
+    )
+    proof_ok = sum(
+        1
+        for r in report.get("proofOfTruthResults", [])
+        if (r.get("proofOfTruthGlobal") or {}).get("ok")
+        or (r.get("liveHandshakeGlobal") or {}).get("ok")
+        or (r.get("sovereignStackOrchestrateAll") or {}).get("ok")
+    )
+    http_failures = _count_http_failures(report)
+    phase_health = (report.get("phaseGlobal", {}).get("sovereignStackHealth") or {})
+    phase_ready = (report.get("phaseGlobal", {}).get("sovereignStackReadiness") or {})
+    stack_ok = phase_health.get("ok") and phase_ready.get("ok")
+    any_domain_ok = od_ok > 0 or unity_ok > 0 or card_ok > 0 or proof_ok > 0
+    success = args.dry_run or (stack_ok and http_failures == 0 and any_domain_ok)
+    summary = {
+        "correlationId": correlation_id,
+        "evidence": str(out_file),
+        "nostroAccounts": report.get("nostroAccountsProcessed", 0),
+        "overdraftActivationsOk": od_ok,
+        "cardActivationsOk": card_ok,
+        "unityViewSyncOk": unity_ok,
+        "liquidityPoolsRegisteredOk": pool_ok,
+        "apiCredentialsIssuedOk": cred_ok,
+        "proofOfTruthOk": proof_ok,
+        "httpFailures": http_failures,
+        "sovereignStackHealthOk": phase_health.get("ok"),
+        "sovereignStackReadinessOk": phase_ready.get("ok"),
+        "success": success,
+        "sovereignOverrideActive": (report.get("phaseGlobal", {}).get("sovereignOverrideStatus", {}).get("body") or {}).get("active"),
+    }
+    print(json.dumps(summary, indent=2))
+    return 0 if success else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

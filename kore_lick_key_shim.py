@@ -31,10 +31,16 @@ import base64
 import json
 import logging
 import os
+import threading
 import time
 from typing import Optional
 
 logger = logging.getLogger("korenet.lick_key_shim")
+
+# Suppress noisy IMDS 400 traces when running off-Azure (local dev / CI).
+logging.getLogger("azure").setLevel(logging.WARNING)
+logging.getLogger("azure.identity").setLevel(logging.WARNING)
+logging.getLogger("azure.core.pipeline.policies.http_logging_policy").setLevel(logging.WARNING)
 
 _VAULT_NAME = os.environ.get("AZURE_VAULT_NAME", "koreconfigsa")
 _LICK_SECRET_NAMES = (
@@ -46,6 +52,39 @@ _SB_ERROR_TOPIC = "korenet-vault-errors"
 
 # Cached key to avoid repeated KV calls within a process lifetime
 _cached_key: Optional[bytes] = None
+_cache_lock = threading.Lock()
+_credential = None
+_credential_lock = threading.Lock()
+
+
+def _on_azure_host() -> bool:
+    """True when running on Azure (AKS/VM) where IMDS managed identity is valid."""
+    return bool(
+        os.environ.get("MSI_ENDPOINT")
+        or os.environ.get("IDENTITY_ENDPOINT")
+        or os.environ.get("AZURE_POD_IDENTITY_AUTHORITY_HOST")
+        or os.environ.get("AKS_CLUSTER_NAME")
+    )
+
+
+def get_azure_credential():
+    """Shared DefaultAzureCredential — skips IMDS off-Azure to avoid 400 spam."""
+    global _credential
+    if _credential is not None:
+        return _credential
+    with _credential_lock:
+        if _credential is not None:
+            return _credential
+        from azure.identity import DefaultAzureCredential
+
+        if _on_azure_host():
+            _credential = DefaultAzureCredential()
+        else:
+            _credential = DefaultAzureCredential(
+                exclude_managed_identity_credential=True,
+                exclude_workload_identity_credential=True,
+            )
+        return _credential
 
 
 def fetch_lick_hmac_key_from_azure() -> bytes:
@@ -58,80 +97,81 @@ def fetch_lick_hmac_key_from_azure() -> bytes:
     if _cached_key is not None:
         return _cached_key
 
-    # Priority 1: operator-injected env var (must be set from KV-derived value by CI/CD)
-    env_key = (
-        os.environ.get("KORE_LICK_HMAC_KEY")
-        or os.environ.get("LICK_HMAC_SECRET")
-        or os.environ.get("LICK__HmacKey")
-    )
-    if env_key:
-        logger.info("[LICK_KEY_SHIM] Using LICK HMAC key from operator-injected env var")
-        result = get_lick_key_bytes(env_key)
-        _cached_key = result
-        return result
+    with _cache_lock:
+        if _cached_key is not None:
+            return _cached_key
 
-    # Priority 2: Azure Key Vault via DefaultAzureCredential
-    try:
-        from azure.core.exceptions import ResourceNotFoundError
-        from azure.identity import DefaultAzureCredential
-        from azure.keyvault.secrets import SecretClient
-    except ImportError as exc:
-        _publish_vault_error(
-            "azure SDK not installed",
-            "azure-identity and azure-keyvault-secrets are required",
+        # Priority 1: operator-injected env var (must be set from KV-derived value by CI/CD)
+        env_key = (
+            os.environ.get("KORE_LICK_HMAC_KEY")
+            or os.environ.get("LICK_HMAC_SECRET")
+            or os.environ.get("LICK__HmacKey")
         )
-        raise RuntimeError(
-            "[LICK_KEY_SHIM] CRITICAL: azure-identity / azure-keyvault-secrets not installed. "
-            "Install: pip install azure-identity azure-keyvault-secrets. Fail-closed."
-        ) from exc
+        if env_key:
+            logger.info("[LICK_KEY_SHIM] Using LICK HMAC key from operator-injected env var")
+            _cached_key = get_lick_key_bytes(env_key)
+            return _cached_key
 
-    vault_url = f"https://{_VAULT_NAME}.vault.azure.net"
-    try:
-        credential = DefaultAzureCredential()
-        client = SecretClient(vault_url=vault_url, credential=credential)
-        errors: list[str] = []
-        for secret_name in _LICK_SECRET_NAMES:
-            try:
-                secret_value = client.get_secret(secret_name).value
-            except ResourceNotFoundError:
-                errors.append(f"{secret_name}: not found")
-                continue
-            except Exception as exc:
-                errors.append(f"{secret_name}: {exc}")
-                continue
-            if not secret_value:
-                errors.append(f"{secret_name}: empty")
-                continue
-            try:
-                key_bytes = base64.b64decode(secret_value)
-            except Exception:
-                key_bytes = secret_value.encode("utf-8")
-            logger.info(
-                "[LICK_KEY_SHIM] LICK HMAC key from KV secret '%s' (%s bytes)",
-                secret_name,
-                len(key_bytes),
+        # Priority 2: Azure Key Vault via shared credential
+        try:
+            from azure.core.exceptions import ResourceNotFoundError
+            from azure.keyvault.secrets import SecretClient
+        except ImportError as exc:
+            _publish_vault_error(
+                "azure SDK not installed",
+                "azure-identity and azure-keyvault-secrets are required",
             )
-            _cached_key = key_bytes
-            return key_bytes
+            raise RuntimeError(
+                "[LICK_KEY_SHIM] CRITICAL: azure-identity / azure-keyvault-secrets not installed. "
+                "Install: pip install azure-identity azure-keyvault-secrets. Fail-closed."
+            ) from exc
 
-        detail = "; ".join(errors) or "no secrets tried"
-        _publish_vault_error(",".join(_LICK_SECRET_NAMES), detail)
-        raise RuntimeError(
-            f"[LICK_KEY_SHIM] CRITICAL: No LICK HMAC key in {vault_url} "
-            f"(tried {_LICK_SECRET_NAMES}). Fail-closed. {detail}"
-        )
+        vault_url = f"https://{_VAULT_NAME}.vault.azure.net"
+        try:
+            client = SecretClient(vault_url=vault_url, credential=get_azure_credential())
+            errors: list[str] = []
+            for secret_name in _LICK_SECRET_NAMES:
+                try:
+                    secret_value = client.get_secret(secret_name).value
+                except ResourceNotFoundError:
+                    errors.append(f"{secret_name}: not found")
+                    continue
+                except Exception as exc:
+                    errors.append(f"{secret_name}: {exc}")
+                    continue
+                if not secret_value:
+                    errors.append(f"{secret_name}: empty")
+                    continue
+                try:
+                    key_bytes = base64.b64decode(secret_value)
+                except Exception:
+                    key_bytes = secret_value.encode("utf-8")
+                logger.info(
+                    "[LICK_KEY_SHIM] LICK HMAC key from KV secret '%s' (%s bytes)",
+                    secret_name,
+                    len(key_bytes),
+                )
+                _cached_key = key_bytes
+                return _cached_key
 
-    except RuntimeError:
-        raise
-    except Exception as exc:
-        _publish_vault_error(
-            ",".join(_LICK_SECRET_NAMES),
-            f"DefaultAzureCredential KV retrieval failed: {exc}",
-        )
-        raise RuntimeError(
-            f"[LICK_KEY_SHIM] CRITICAL: Cannot retrieve LICK HMAC key from {vault_url}. "
-            f"Fail-closed. No fallback. Error: {exc}"
-        ) from exc
+            detail = "; ".join(errors) or "no secrets tried"
+            _publish_vault_error(",".join(_LICK_SECRET_NAMES), detail)
+            raise RuntimeError(
+                f"[LICK_KEY_SHIM] CRITICAL: No LICK HMAC key in {vault_url} "
+                f"(tried {_LICK_SECRET_NAMES}). Fail-closed. {detail}"
+            )
+
+        except RuntimeError:
+            raise
+        except Exception as exc:
+            _publish_vault_error(
+                ",".join(_LICK_SECRET_NAMES),
+                f"DefaultAzureCredential KV retrieval failed: {exc}",
+            )
+            raise RuntimeError(
+                f"[LICK_KEY_SHIM] CRITICAL: Cannot retrieve LICK HMAC key from {vault_url}. "
+                f"Fail-closed. No fallback. Error: {exc}"
+            ) from exc
 
 
 def get_lick_key_bytes(secret: str) -> bytes:
@@ -170,12 +210,11 @@ def _publish_vault_error(secret_name: str, detail: str) -> None:
     logger.critical(json.dumps(envelope))
     try:
         from azure.servicebus import ServiceBusClient, ServiceBusMessage
-        from azure.identity import DefaultAzureCredential
         ns = os.environ.get(
             "AZURE_SERVICEBUS_NAMESPACE",
             "korenet-bond-servicebus.servicebus.windows.net"
         )
-        cred = DefaultAzureCredential()
+        cred = get_azure_credential()
         with ServiceBusClient(fully_qualified_namespace=ns, credential=cred) as sbc:
             with sbc.get_topic_sender(_SB_ERROR_TOPIC) as sender:
                 sender.send_messages(ServiceBusMessage(

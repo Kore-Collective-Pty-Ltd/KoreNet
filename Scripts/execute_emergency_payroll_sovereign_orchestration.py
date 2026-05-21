@@ -12,6 +12,13 @@ Usage:
   set PAYROLL_VAULT_BALANCE_ZAR=1000000
   set KORELEDGER_BALANCE_ZAR=1000000
   set KIP_SKIP_LIVE_HANDSHAKE=1
+  rem Corridor-level ACK (Standard Bank SBZAZAJJ channel, before DISPATCH):
+  set PAYROLL_CORRIDOR_BANK_ACK=MT199-ACK-...   # bank channel confirms hub prefund / MT199
+  set PAYROLL_CORRIDOR_BANK_ACK_BY=Guy Vandal Ops
+  set PAYROLL_CORRIDOR_BANK_ACK_CHANNEL=standard-bank-zar
+  rem Or record into evidence: python Scripts/record_corridor_bank_channel_ack.py <runbook> ...
+  rem Per-payment EFT/SWIFT ACK (separate gate during dispatch):
+  set PAYROLL_REQUIRE_PAYMENT_BANK_ACK=1
 
   python Scripts/execute_emergency_payroll_sovereign_orchestration.py \\
     --ceo-approval --cfo-approval
@@ -49,6 +56,7 @@ from korenet_infrastructure.sovereign.emergency_payroll_orchestrator import (  #
     HumanApproval,
     REQUIRED_APPROVAL_STATEMENT,
 )
+from korenet_infrastructure.sovereign.emergency_payroll_crm import warmup_crm_payroll_auth  # noqa: E402
 
 
 def _utc_now() -> str:
@@ -72,6 +80,48 @@ def main() -> int:
     parser.add_argument("--ceo-approval", action="store_true", help="Simulate CEO quorum signature")
     parser.add_argument("--cfo-approval", action="store_true", help="Simulate CFO quorum signature")
     parser.add_argument("--emergency-override", action="store_true")
+    parser.add_argument(
+        "--sovereign-override",
+        action="store_true",
+        help="Arm KORENET_SOVEREIGN_STACK_OVERRIDE and bypass pending auth/ACK gates",
+    )
+    parser.add_argument(
+        "--rerun-pending",
+        action="store_true",
+        help="Include only employees not SETTLED in prior run plus any new CRM rows",
+    )
+    parser.add_argument(
+        "--rerun-new",
+        action="store_true",
+        help="Rerun new CRM employees since baseline runbook (implies --rerun-pending)",
+    )
+    parser.add_argument(
+        "--rerun-changed",
+        action="store_true",
+        help="Include CRM rows materially changed vs baseline PayPack payment_record",
+    )
+    parser.add_argument(
+        "--prior-runbook",
+        default="EPR-RB-20260520130840-2124F30D",
+        help="Baseline runbook for settled-employee exclusion",
+    )
+    parser.add_argument(
+        "--include-beneficiary",
+        action="append",
+        default=[],
+        metavar="EMP-ID",
+        help="Always include beneficiary ID in rerun (repeatable)",
+    )
+    parser.add_argument(
+        "--rerun-iban-amd",
+        action="store_true",
+        help="Resend all CRM IBAN employees on IBAN_AMD channel (new + amended)",
+    )
+    parser.add_argument(
+        "--include-name",
+        default="",
+        help="Always include employees whose name contains this substring (case-insensitive)",
+    )
     parser.add_argument("--override-justification", default="")
     parser.add_argument("--payroll-funds-zar", type=float, default=None)
     parser.add_argument("--output-json", default="", help="Write full result JSON to path")
@@ -80,19 +130,31 @@ def main() -> int:
         action="store_true",
         help="Halt before dispatch for manual bank ops handover",
     )
+    parser.add_argument(
+        "--allow-auto-complete",
+        action="store_true",
+        help="Dev/harness: PAYROLL_AUTO_COMPLETE + PAYROLL_ALLOW_SOVEREIGN_FALLBACK (not for production)",
+    )
     args = parser.parse_args()
 
     if not os.environ.get("LICK_HMAC_KEY"):
-        os.environ.setdefault("LICK_HMAC_KEY", "0x" + "ab" * 32)
-        print(
-            "NOTE: LICK_HMAC_KEY not set - using dev-only key for evidence sealing",
-            file=sys.stderr,
-        )
+        try:
+            from kore_lick_key_shim import fetch_lick_hmac_key_from_azure  # noqa: WPS433
+            import base64
+
+            os.environ["LICK_HMAC_KEY"] = base64.b64encode(
+                fetch_lick_hmac_key_from_azure()
+            ).decode("ascii")
+        except Exception as exc:
+            print(
+                json.dumps({"error": "lick_key_unavailable", "detail": str(exc)}),
+                file=sys.stderr,
+            )
+            return 1
 
     os.environ.setdefault("KIP_SKIP_LIVE_HANDSHAKE", "1")
     os.environ.setdefault("STANDBANK_VAULT_STATE", "PENDING_BANK_PROVISION")
     os.environ.setdefault("PAYROLL_OPERATOR_HANDOVER_REQUIRED", "0")
-    os.environ.setdefault("PAYROLL_AUTO_COMPLETE", "1")
     os.environ.setdefault("PAYROLL_PARALLEL_TIER", "PARALLEL_40")
     os.environ.setdefault("PAYROLL_REQUIRE_CRM", "1")
     os.environ.setdefault("CRM_PAYROLL_API_BASE", "https://crm.korenet.cloud")
@@ -121,6 +183,35 @@ def main() -> int:
                 approval_statement=REQUIRED_APPROVAL_STATEMENT,
                 approved_at_utc=_utc_now(),
             )
+        )
+
+    if args.allow_auto_complete or args.sovereign_override:
+        os.environ["PAYROLL_AUTO_COMPLETE"] = "1"
+        os.environ["PAYROLL_ALLOW_SOVEREIGN_FALLBACK"] = "1"
+    if args.sovereign_override:
+        os.environ["KORENET_SOVEREIGN_STACK_OVERRIDE"] = "1"
+        os.environ["PAYROLL_SOVEREIGN_OVERRIDE_ACKS"] = "1"
+        os.environ["FOURONE7_ALLOW_SOVEREIGN_AUTO_ACK"] = "1"
+    if args.rerun_pending or args.rerun_new:
+        os.environ["PAYROLL_RERUN_PENDING_ONLY"] = "1"
+    if args.rerun_changed:
+        os.environ["PAYROLL_RERUN_MATERIAL_CHANGED"] = "1"
+        os.environ["PAYROLL_RERUN_PENDING_ONLY"] = "1"
+    if args.rerun_iban_amd:
+        os.environ["PAYROLL_RERUN_IBAN_AMD"] = "1"
+        os.environ["PAYROLL_SOVEREIGN_OVERRIDE_ACKS"] = "1"
+    if args.prior_runbook:
+        os.environ["PAYROLL_SETTLED_BASELINE_RUNBOOK"] = args.prior_runbook
+    if args.include_beneficiary:
+        os.environ["PAYROLL_RERUN_INCLUDE_IDS"] = ",".join(args.include_beneficiary)
+    if args.include_name:
+        os.environ["PAYROLL_RERUN_INCLUDE_NAME"] = args.include_name
+
+    crm_key = warmup_crm_payroll_auth()
+    if not crm_key and os.environ.get("PAYROLL_ROSTER_SOURCE", "crm") == "crm":
+        print(
+            "WARNING: CRM service key not resolved — set CRM_API_KEY or ensure kubectl access to korenet-secrets",
+            file=sys.stderr,
         )
 
     orchestrator = EmergencyPayrollOrchestrator(roster_path=args.roster)
@@ -176,6 +267,7 @@ def main() -> int:
         "crm_roster_source": result.crm_roster_source,
         "pasa_batch_reference": result.pasa_batch_reference,
         "swift_mx_batch_reference": result.swift_mx_batch_reference,
+        "iban_amd_batch_reference": result.iban_amd_batch_reference,
     }
 
     print(json.dumps(out, indent=2))

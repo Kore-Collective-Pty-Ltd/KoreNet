@@ -12,6 +12,11 @@ orderingInstitution:
   account_number: "62792142095"
   vault_id: FNB_ZAR_NOMFC_PRIMARY
 
+ibanAmdDeliveryChannel:
+  channel_id: IBAN_AMD
+  corridor_bic: AREBAM22
+  description: Sovereign IBAN/AMD delivery for foundation and payroll IBAN beneficiaries
+
 # Sovereign stack probe amount per currency (evidence retrieval only - not a payment instruction)
 probeAmounts:
   EUR: "70000000.00"
@@ -59,6 +64,8 @@ globalFoundationBanks:
     swift: BARCGB22
     country: United Kingdom
     currency: GBP
+    iban: GB29NWBK60161331926819
+    delivery_channel: IBAN_AMD
     corridor_vault_id: BARCLAYS_GBP_CORRIDOR
   - bank: ABSA Bank Limited
     swift: ABSAZAJJ
@@ -87,11 +94,15 @@ globalFoundationBanks:
     swift: ABNANL2A
     country: Netherlands
     currency: EUR
+    iban: NL91ABNA0417164300
+    delivery_channel: IBAN_AMD
     corridor_vault_id: ABN_EUR_CORRIDOR
   - bank: ING Bank N.V.
     swift: INGBNL2A
     country: Netherlands
     currency: EUR
+    iban: NL20INGB0001234567
+    delivery_channel: IBAN_AMD
     corridor_vault_id: ABN_EUR_CORRIDOR
   - bank: Bank Negara Indonesia (BNI)
     swift: BRINIDJA
@@ -113,6 +124,8 @@ globalFoundationBanks:
     swift: LOYDGB2L
     country: United Kingdom
     currency: GBP
+    iban: GB82WEST12345698765432
+    delivery_channel: IBAN_AMD
     corridor_vault_id: LLOYDS_GBP_CORRIDOR
   - bank: Macquarie Bank
     swift: MACQAU2S

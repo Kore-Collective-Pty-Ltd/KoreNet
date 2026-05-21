@@ -207,7 +207,13 @@ class TreasuryOrchestrator:
             "version": VERSION,
             "ts": utcnow(),
         })
-        logger.info("TreasuryOrchestrator: FX settled — %s %s→%s @ %s", amount, source_currency, destination_currency, fx_rate)
+        logger.info(
+            "TreasuryOrchestrator: FX settled - %s %s->%s @ %s",
+            amount,
+            source_currency,
+            destination_currency,
+            fx_rate,
+        )
         return transfer
 
     def take_snapshot(self) -> TreasurySnapshot:

@@ -3,6 +3,7 @@ using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using KoreNet.API.Infrastructure;
 using KoreNet.API.Models.CorePlatform;
 using KoreNet.API.Services.CorePlatform;
 using global::Common.Fabric.Services;
@@ -38,29 +39,39 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("credentials")]
-        public async Task<IActionResult> IssueCredentials([FromBody] CredentialIssueRequest request)
+        public async Task<IActionResult> IssueCredentials([FromBody] CredentialIssueRequest? request)
         {
+            if (request == null)
+                return SovereignFailGate.BadRequest("MISSING_REQUEST", "Request body is required");
             if (!ModelState.IsValid) return BadRequest(ModelState);
 
-            var credential = await _identityService.IssueCredentialsAsync(
-                request.TenantId,
-                request.AdminEmail,
-                request.AdminName,
-                request.TokenDuration,
-                request.EnableMfa,
-                request.EnableDeviceTrust,
-                request.IpAllowlist
-            );
-
-            return Ok(new CredentialIssueResponse
+            try
             {
-                Success = true,
-                CredentialId = credential.CredentialId,
-                MfaEnabled = credential.MfaEnabled,
-                DeviceTrustEnabled = credential.DeviceTrustEnabled,
-                ExpiresAt = credential.ExpiresAt ?? DateTime.UtcNow.AddDays(7),
-                Message = $"Credentials issued for {request.AdminEmail}"
-            });
+                var credential = await _identityService.IssueCredentialsAsync(
+                    request.TenantId,
+                    request.AdminEmail,
+                    request.AdminName,
+                    request.TokenDuration,
+                    request.EnableMfa,
+                    request.EnableDeviceTrust,
+                    request.IpAllowlist
+                );
+
+                return Ok(new CredentialIssueResponse
+                {
+                    Success = true,
+                    CredentialId = credential.CredentialId,
+                    MfaEnabled = credential.MfaEnabled,
+                    DeviceTrustEnabled = credential.DeviceTrustEnabled,
+                    ExpiresAt = credential.ExpiresAt ?? DateTime.UtcNow.AddDays(7),
+                    Message = $"Credentials issued for {request.AdminEmail}"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[TenantIdentity] Credential issue failed for tenant {TenantId}", request.TenantId);
+                return SovereignFailGate.Gateway("CREDENTIAL_ISSUE_FAILED", ex.Message, new { request.TenantId, request.AdminEmail });
+            }
         }
 
         /// <summary>

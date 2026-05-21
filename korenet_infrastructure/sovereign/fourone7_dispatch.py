@@ -15,6 +15,19 @@ def dispatch_live_payment(
 ) -> Dict[str, Any]:
     channel = (env.get("FOURONE7_DISPATCH_CHANNEL") or "FNB_H2H").strip().upper()
 
+    if channel in ("IBAN_AMD", "IBANAMD", "IBAN-AMD"):
+        from korenet_infrastructure.sovereign.fourone7_iban_amd_dispatch import (  # noqa: WPS433
+            transmit_iban_amd,
+        )
+
+        return transmit_iban_amd(
+            env,
+            runbook_id=runbook_id,
+            hmac_key=hmac_key,
+            correlation_id=correlation_id,
+            require_ready=require_ready,
+        )
+
     if channel in ("FNB_H2H", "FNB", "FNB-API"):
         from korenet_infrastructure.sovereign.fourone7_fnb_h2h_dispatch import (  # noqa: WPS433
             transmit_fnb_h2h,

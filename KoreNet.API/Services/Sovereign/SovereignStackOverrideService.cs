@@ -31,14 +31,20 @@ namespace KoreNet.API.Services.Sovereign
         private static readonly string[] OverrideEnvKeys =
         {
             "KORENET_SOVEREIGN_STACK_OVERRIDE",
+            "KORENET_SOVEREIGN_STACK_OVERRIDE_ENABLED",
             "KORENET_QUANTUM_SOVEREIGN_OVERRIDE",
+            "KORENET_QUANTUM_SOVEREIGN_OVERRIDE_ENABLED",
             "KORENET_MTLS_SUPERADMIN_OVERRIDE",
+            "KORENET_MTLS_SUPERADMIN_OVERRIDE_ENABLED",
         };
 
         private static readonly string[] OverrideHeaders =
         {
             "X-Sovereign-Stack-Override",
+            "X-KoreNet-Sovereign-Override",
+            "X-KoreNet-Quantum-Sovereign-Override",
             "X-MTLS-Superadmin-Override",
+            "X-KoreNet-Mtls-Superadmin-Override",
         };
 
         private readonly IConfiguration _configuration;

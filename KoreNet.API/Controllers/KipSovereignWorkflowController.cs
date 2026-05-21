@@ -72,10 +72,24 @@ namespace KoreNet.API.Controllers
 
         private async Task<IActionResult> ExecuteStepAsync(string step, KipWorkflowRequest request)
         {
-            var kipSession = request.KipSessionId
-                ?? $"KIP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var failGate = request.FailGate ?? true;
             var koreId = request.KoreId ?? "";
             var uetr = request.Uetr ?? "";
+
+            if (failGate && (string.IsNullOrWhiteSpace(koreId) || string.IsNullOrWhiteSpace(uetr)))
+            {
+                return StatusCode(502, new
+                {
+                    success = false,
+                    failGated = true,
+                    failGate = "KIP_REQUIRED_FIELDS",
+                    error = "KoreId and Uetr are required when failGate is enabled",
+                    step
+                });
+            }
+
+            var kipSession = request.KipSessionId
+                ?? $"KIP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
 
             var stepHash = ComputeStepHash(step, uetr, koreId);
             _logger.LogInformation(
@@ -97,6 +111,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 success = true,
+                failGated = failGate,
                 step,
                 status = "SYNCED",
                 kipSessionId = kipSession,
@@ -105,7 +120,7 @@ namespace KoreNet.API.Controllers
                 hash = stepHash,
                 transferId = request.TransferId,
                 sovereignMode = request.SovereignMode ?? true,
-                failGate = request.FailGate ?? true,
+                failGate = failGate,
                 timestamp = DateTime.UtcNow,
             });
         }

@@ -4,7 +4,7 @@ zeroTrust:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: sovereign-stack-override-20260520
+  tag: sovereign-global-20260521-v6
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -499,9 +499,17 @@ env:
     value: http://escrow.korenet.svc:80
   - name: ULL_ENDPOINT
     value: http://ull.korenet.svc:80
+  - name: UniversalLedger__Endpoint
+    value: http://ull.korenet.svc:80
+  - name: UniversalLedger__HealthPath
+    value: /health/ready
+  - name: UniversalLedger__AutoSeedShadowLedger
+    value: 'true'
   - name: KORELEDGER_ENDPOINT
     value: http://koreledger.korenet.svc:80
   - name: KORECHAIN_ENDPOINT
+    value: http://korechain-api.korenet.svc:80
+  - name: KoreChain__Endpoint
     value: http://korechain-api.korenet.svc:80
   - name: VALE_ENDPOINT
     value: http://vale.korenet.svc:80

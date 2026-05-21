@@ -126,7 +126,24 @@ def main() -> int:
     parser.add_argument("--banks", default="", help="Comma-separated welcome-pack slugs (default: all)")
     parser.add_argument("--skip-override-check", action="store_true")
     parser.add_argument("--triggered-by", default="sovereign_stack_override_backfill")
+    parser.add_argument(
+        "--full",
+        action="store_true",
+        help="Run full sovereign onboarding (all API tracks, profile activation, KIP, vault, etc.)",
+    )
     args = parser.parse_args()
+
+    if args.full:
+        import subprocess
+
+        cmd = [sys.executable, str(REPO_ROOT / "Scripts" / "run_full_sovereign_bank_onboarding_all.py")]
+        if args.correlation_id:
+            cmd.extend(["--correlation-id", args.correlation_id])
+        if args.dry_run:
+            cmd.append("--dry-run")
+        if args.banks:
+            cmd.extend(["--banks", args.banks])
+        return subprocess.call(cmd)
 
     correlation_id = _correlation_id(args.correlation_id)
     token = _jwt_token()

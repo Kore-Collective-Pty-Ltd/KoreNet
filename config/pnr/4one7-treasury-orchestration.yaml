@@ -103,27 +103,41 @@ automation:
 
 bankDocuments:
   enabled: true
-  primaryEndpoint: BankBridge/sovereign-stack/full-retrieve
+  primaryEndpoint: BankBridge/unified-bilateral/retrieve
+  stackEndpoint: BankBridge/sovereign-stack/full-retrieve
   coreEndpoint: BankBridge/core-bank-documents/bilateral-retrieve
   explicitEndpoints:
+    mt900: BankBridge/mt900/retrieve
     mt910: BankBridge/mt910/retrieve
     mt950: BankBridge/mt950/retrieve
-    settlementConfirmation: BankBridge/settlement-confirmation/retrieve
+    outboundPaymentConfirmation: BankBridge/settlement-confirmation/retrieve
+    inboundSettlementConfirmation: BankBridge/settlement-confirmation/retrieve
     statementExtract: BankBridge/statement-extract/retrieve
-  fallbackEndpoint: BankBridge/unified-bilateral/retrieve
+    pain001: BankBridge/pain001/retrieve
+    pain002: BankBridge/pain002/retrieve
+    pacs008: BankBridge/pacs008/retrieve
+    pacs002: BankBridge/pacs002/retrieve
+  fallbackEndpoint: BankBridge/core-bank-documents/bilateral-retrieve
   orderingBic: FIRNZAJJ
   beneficiaryBic: LOYDGB2L
-  coreDocumentTypes:
+  senderCoreDocumentTypes:
+    - mt900Confirmation
+    - mt950Statement
+    - outboundPaymentConfirmation
+    - statementExtract
+  receiverCoreDocumentTypes:
     - mt910Confirmation
     - mt950Statement
-    - settlementConfirmation
+    - inboundSettlementConfirmation
     - statementExtract
   documentTypes:
     - proofOfPayment
     - mt103Confirmation
+    - mt900Confirmation
     - mt910Confirmation
     - mt950Statement
-    - settlementConfirmation
+    - outboundPaymentConfirmation
+    - inboundSettlementConfirmation
     - statementExtract
     - ackReply
     - pain001Initiation

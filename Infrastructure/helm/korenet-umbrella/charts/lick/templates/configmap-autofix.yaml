@@ -219,53 +219,59 @@ data:
     ]
 
     def get_lick_key_bytes():
-        """Get LICK HMAC key from environment or Azure Key Vault"""
-        secret = os.getenv('LICK_HMAC_KEY', '')
-        if not secret:
-            log('WARN', 'LICK_HMAC_KEY not set, using default key')
-            return b"kore-sovereign-lick-key-v1-production"
-        try:
-            return base64.b64decode(secret)
-        except Exception:
-            return secret.encode('utf-8')
+        """Resolve LICK HMAC key from korenet-secrets env (fail-closed)."""
+        for name in ('KORE_LICK_HMAC_KEY', 'UNIVERSAL_LICK_HMAC_KEY', 'LICK_HMAC_KEY'):
+            secret = (os.getenv(name) or '').strip()
+            if secret:
+                try:
+                    return base64.b64decode(secret, validate=True)
+                except Exception:
+                    return secret.encode('utf-8')
+        log('ERROR', 'LICK HMAC key missing — set KORE_LICK_HMAC_KEY or UNIVERSAL_LICK_HMAC_KEY')
+        raise RuntimeError('LICK HMAC key not configured')
 
-    def generate_lick_signature(payload: str, variant: str, operation: str, timestamp: int = None) -> Dict[str, Any]:
-        """Generate LICK signature with all authentication levels"""
-        timestamp = timestamp or int(time.time())
-        nonce = os.urandom(16).hex()
-        signer_id = f"korenet-{variant}-{operation.lower().replace('_', '-')}"
-        
+    def canonicalize_body(body):
+        """Match Common.Fabric.Security.LickHmac.Canonicalize."""
+        if body is None:
+            return ''
+        text = body if isinstance(body, str) else json.dumps(body, separators=(',', ':'), ensure_ascii=False)
+        text = text.strip()
+        if not text:
+            return ''
+        try:
+            return json.dumps(json.loads(text), separators=(',', ':'), ensure_ascii=False)
+        except json.JSONDecodeError:
+            return text
+
+    def compute_hex_hmac(canonical, ts, key_bytes):
+        msg = f"{canonical}\n{ts}".encode('utf-8')
+        return hmac.new(key_bytes, msg, hashlib.sha256).hexdigest().lower()
+
+    def lick_headers_for_payload(payload, ts=None):
         key_bytes = get_lick_key_bytes()
-        
-        # Classic signature (payload\ntimestamp)
-        message_classic = f"{payload}\n{timestamp}"
-        classic_sig = hmac.new(key_bytes, message_classic.encode(), hashlib.sha256).hexdigest()
-        
-        # Universal signature (payload|timestamp|nonce|signer_id)
-        message_universal = f"{payload}|{timestamp}|{nonce}|{signer_id}"
-        universal_sig = base64.b64encode(
-            hmac.new(key_bytes, message_universal.encode(), hashlib.sha256).digest()
-        ).decode()
-        
-        # Sovereign signature
-        message_sovereign = f"{payload}:{timestamp}:{nonce}:{signer_id}:sovereign"
-        sovereign_sig = hmac.new(key_bytes, message_sovereign.encode(), hashlib.sha256).hexdigest()
-        
-        return {
-            "variant": variant,
-            "classic": classic_sig,
-            "universal": universal_sig,
-            "sovereign": sovereign_sig,
-            "nonce": nonce,
-            "signer_id": signer_id,
-            "timestamp": timestamp,
-            "validated": True
-        }
+        canonical = canonicalize_body(payload)
+        stamp = str(int(ts if ts is not None else time.time()))
+        sig = compute_hex_hmac(canonical, stamp, key_bytes)
+        return {'x-lick-ts': stamp, 'x-lick-sig': sig, 'Content-Type': 'application/json'}
+
+    def probe_url(url, headers, skew_retry=True):
+        try:
+            req = urllib.request.Request(url, headers=headers, method='GET')
+            with urllib.request.urlopen(req, timeout=8) as response:
+                return response.status, 'OK'
+        except urllib.error.HTTPError as e:
+            if skew_retry and e.code in (401, 403):
+                log('WARN', f'{url} returned {e.code} — refreshing LICK headers (clock skew heal)')
+                return probe_url(url, lick_headers_for_payload(''), skew_retry=False)
+            return e.code, f'HTTP_{e.code}'
+        except urllib.error.URLError as e:
+            return 0, f'UNREACHABLE:{e}'
 
     def fix_lick_authentication():
-        """Regenerate LICK signatures for all variants"""
-        log('INFO', f'Regenerating signatures for {len(LICK_VARIANTS)} LICK variants...')
-        
+        """Regenerate canonical LICK headers and probe fleet health."""
+        key_bytes = get_lick_key_bytes()
+        log('INFO', f'LICK key loaded (len={len(key_bytes)} bytes)')
+
         results = {
             "fix_id": f"FIXLICK-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
             "timestamp": datetime.datetime.utcnow().isoformat(),
@@ -273,90 +279,47 @@ data:
             "uv_variants_fixed": [],
             "status": "IN_PROGRESS"
         }
-        
-        # Regenerate LICK variant signatures
+
         for variant in LICK_VARIANTS:
-            sig = generate_lick_signature("fixlick-validation", variant, "FIXLICK")
+            payload = json.dumps({"variant": variant, "operation": "autofix"}, separators=(',', ':'))
+            hdr = lick_headers_for_payload(payload)
             results["lick_variants_fixed"].append({
                 "variant": variant,
                 "signature_generated": True,
-                "timestamp": sig["timestamp"]
+                "timestamp": hdr["x-lick-ts"],
             })
-            log('INFO', f'  {variant}: Signature regenerated')
-        
-        # Regenerate UV variant signatures
-        log('INFO', f'Regenerating signatures for {len(UV_VARIANTS)} UV variants...')
+            log('INFO', f'  {variant}: canonical LICK header regenerated')
+
         for variant in UV_VARIANTS:
-            sig = generate_lick_signature(f"uv-{variant}", "uv", f"UV_{variant.upper()}")
+            payload = json.dumps({"uvVariant": variant, "operation": "autofix"}, separators=(',', ':'))
+            hdr = lick_headers_for_payload(payload)
             results["uv_variants_fixed"].append({
                 "variant": variant,
                 "signature_generated": True,
-                "timestamp": sig["timestamp"]
+                "timestamp": hdr["x-lick-ts"],
             })
-            log('INFO', f'  {variant}: Signature regenerated')
-        
-        # Test authentication against LICK API
+
         lick_api_url = os.getenv('LICK_API_URL', 'http://lick.korenet.svc.cluster.local:8080')
         korenet_api_url = os.getenv('KORENET_API_URL', 'https://api.korenet.cloud')
-        
-        try:
-            timestamp = str(int(time.time()))
-            payload = json.dumps({"operation": "health_check"}, separators=(',', ':'))
-            sig = generate_lick_signature(payload, "any", "HEALTH_CHECK")
-            
-            headers = {
-                "Content-Type": "application/json",
-                "x-lick-ts": timestamp,
-                "x-lick-sig": sig["classic"],
-                "x-lick-sig-universal": sig["universal"],
-                "x-lick-variant": "any,uv,universal,sovereign",
-                "x-lick-nonce": sig["nonce"],
-                "x-lick-signer": sig["signer_id"]
-            }
-            
-            # Test LICK API health
-            try:
-                req = urllib.request.Request(f"{lick_api_url}/healthz", headers=headers)
-                with urllib.request.urlopen(req, timeout=5) as response:
-                    if response.status == 200:
-                        log('INFO', f'LICK API health check passed: {lick_api_url}')
-                        results["lick_api_health"] = "HEALTHY"
-                    else:
-                        log('WARN', f'LICK API health check returned {response.status}')
-                        results["lick_api_health"] = f"HTTP_{response.status}"
-            except urllib.error.HTTPError as e:
-                log('WARN', f'LICK API health check returned {e.code}')
-                results["lick_api_health"] = f"HTTP_{e.code}"
-            except urllib.error.URLError as e:
-                log('WARN', f'LICK API health check failed: {e}')
-                results["lick_api_health"] = "UNREACHABLE"
-            
-            # Test KoreNet API health
-            try:
-                req = urllib.request.Request(f"{korenet_api_url}/health")
-                with urllib.request.urlopen(req, timeout=5) as response:
-                    if response.status == 200:
-                        log('INFO', f'KoreNet API health check passed: {korenet_api_url}')
-                        results["korenet_api_health"] = "HEALTHY"
-                    else:
-                        log('WARN', f'KoreNet API health check returned {response.status}')
-                        results["korenet_api_health"] = f"HTTP_{response.status}"
-            except urllib.error.HTTPError as e:
-                log('WARN', f'KoreNet API health check returned {e.code}')
-                results["korenet_api_health"] = f"HTTP_{e.code}"
-            except urllib.error.URLError as e:
-                log('WARN', f'KoreNet API health check failed: {e}')
-                results["korenet_api_health"] = "UNREACHABLE"
-                
-        except Exception as e:
-            log('ERROR', f'LICK authentication test failed: {e}')
-            results["auth_test"] = str(e)
-        
+        stack_health_url = f"{korenet_api_url.rstrip('/')}/api/v1/sovereign/stack/health"
+
+        lick_hdr = lick_headers_for_payload('')
+        code, status = probe_url(f"{lick_api_url.rstrip('/')}/healthz", lick_hdr)
+        results["lick_api_health"] = status if code == 200 else status
+        log('INFO', f'LICK API /healthz: {results["lick_api_health"]}')
+
+        code, status = probe_url(f"{korenet_api_url.rstrip('/')}/health", {})
+        results["korenet_api_health"] = status if code == 200 else status
+        log('INFO', f'KoreNet API /health: {results["korenet_api_health"]}')
+
+        stack_hdr = lick_headers_for_payload('')
+        code, status = probe_url(stack_health_url, stack_hdr)
+        results["sovereign_stack_health"] = status if code == 200 else status
+        log('INFO', f'Sovereign stack health: {results["sovereign_stack_health"]}')
+
         results["status"] = "COMPLETED"
         results["completion_timestamp"] = datetime.datetime.utcnow().isoformat()
-        
-        log('INFO', f'LICK authentication fix completed: {len(LICK_VARIANTS)} LICK + {len(UV_VARIANTS)} UV variants')
-        
+        log('INFO', 'LICK canonical autofix completed')
         return results
 
     if __name__ == "__main__":

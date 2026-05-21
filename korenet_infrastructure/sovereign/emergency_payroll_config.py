@@ -9,6 +9,39 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 
+CORRIDOR_PROVISIONED_STATES = frozenset(
+    {"ACTIVE", "BANK_CHANNEL_PROVISIONED", "PROVISIONED", "KIP_SYNCED"}
+)
+
+
+@dataclass
+class BankProvision:
+    status: str = ""
+    nostro_ref: str = ""
+    liquidity_pool_id: str = ""
+    open_banking_sync: bool = False
+    overdraft_limit_zar: float = 0.0
+    provisioned_at_utc: str = ""
+    evidence_ref: str = ""
+    bank_channel_ack_required: bool = True
+
+
+@dataclass
+class HubToCorridorDefinition:
+    pairing_id: str
+    from_vault_id: str
+    to_vault_id: str
+    direction: str = "HUB_TO_CORRIDOR"
+    settlement_mode: str = "T+0"
+    sender_bic: str = ""
+    receiver_bic: str = ""
+    sender_ssi_ref: str = ""
+    receiver_ssi_ref: str = ""
+    prefund_mode: str = "PAYROLL_TOTAL"
+    require_hub_active: bool = True
+    require_corridor_provisioned: bool = True
+
+
 @dataclass
 class VaultConfigEntry:
     vault_id: str
@@ -20,6 +53,19 @@ class VaultConfigEntry:
     bic: str = ""
     account_ref: str = ""
     entity: str = ""
+    bank_provision: Optional[BankProvision] = None
+
+
+def is_corridor_provisioned(state: str, bank_provision: Optional[BankProvision] = None) -> bool:
+    if state.upper() in CORRIDOR_PROVISIONED_STATES:
+        return True
+    if bank_provision and bank_provision.status.upper() in CORRIDOR_PROVISIONED_STATES:
+        return True
+    return False
+
+
+def is_hub_active(state: str) -> bool:
+    return state.upper() == "ACTIVE"
 
 
 @dataclass
@@ -42,9 +88,12 @@ class EmergencyPayrollConfig:
     waypoints: List[WaypointDefinition]
     operator_handover_required: bool
     execution_mode: str
+    hub_to_corridor: Optional[HubToCorridorDefinition] = None
+    raw_pairing_steps: List[Dict[str, Any]] = field(default_factory=list)
     parallel_tier: str = "PARALLEL_40"
     parallel_concurrency: int = 40
     parallel_fail_fast: bool = True
+    raw_pairing_steps: List[Dict[str, Any]] = field(default_factory=list)
 
     def vault_by_id(self, vault_id: str) -> Optional[VaultConfigEntry]:
         for v in self.vaults:
@@ -81,6 +130,19 @@ def load_emergency_payroll_config(path: Path) -> EmergencyPayrollConfig:
 def _from_dict(data: Dict[str, Any]) -> EmergencyPayrollConfig:
     vaults: List[VaultConfigEntry] = []
     for v in data.get("vaults", []):
+        bp_raw = v.get("bankProvision") or v.get("bank_provision")
+        bank_provision: Optional[BankProvision] = None
+        if isinstance(bp_raw, dict):
+            bank_provision = BankProvision(
+                status=str(bp_raw.get("status", "")),
+                nostro_ref=str(bp_raw.get("nostro_ref", "")),
+                liquidity_pool_id=str(bp_raw.get("liquidity_pool_id", "")),
+                open_banking_sync=bool(bp_raw.get("open_banking_sync", False)),
+                overdraft_limit_zar=float(bp_raw.get("overdraft_limit_zar", 0) or 0),
+                provisioned_at_utc=str(bp_raw.get("provisioned_at_utc", "")),
+                evidence_ref=str(bp_raw.get("evidence_ref", "")),
+                bank_channel_ack_required=bool(bp_raw.get("bank_channel_ack_required", True)),
+            )
         vaults.append(
             VaultConfigEntry(
                 vault_id=str(v.get("vault_id", "")),
@@ -92,12 +154,36 @@ def _from_dict(data: Dict[str, Any]) -> EmergencyPayrollConfig:
                 bic=str(v.get("bic", v.get("swift_bic", ""))),
                 account_ref=str(v.get("account_ref", "")),
                 entity=str(v.get("entity", "")),
+                bank_provision=bank_provision,
             )
         )
 
+    hub_raw = data.get("hubToCorridor") or data.get("hub_to_corridor")
+    hub_to_corridor: Optional[HubToCorridorDefinition] = None
+    if isinstance(hub_raw, dict):
+        hub_to_corridor = HubToCorridorDefinition(
+            pairing_id=str(hub_raw.get("pairing_id", data.get("pairingId", ""))),
+            from_vault_id=str(hub_raw.get("from_vault_id", "")),
+            to_vault_id=str(hub_raw.get("to_vault_id", "")),
+            direction=str(hub_raw.get("direction", "HUB_TO_CORRIDOR")),
+            settlement_mode=str(hub_raw.get("settlement_mode", "T+0")),
+            sender_bic=str(hub_raw.get("sender_bic", "")),
+            receiver_bic=str(hub_raw.get("receiver_bic", "")),
+            sender_ssi_ref=str(hub_raw.get("sender_ssi_ref", "")),
+            receiver_ssi_ref=str(hub_raw.get("receiver_ssi_ref", "")),
+            prefund_mode=str(hub_raw.get("prefund_mode", "PAYROLL_TOTAL")),
+            require_hub_active=bool(hub_raw.get("require_hub_active", True)),
+            require_corridor_provisioned=bool(hub_raw.get("require_corridor_provisioned", True)),
+        )
+
+    raw_pairing_steps: List[Dict[str, Any]] = [
+        step for step in data.get("pairingChain", []) if isinstance(step, dict)
+    ]
+    raw_pairing_steps: List[Dict[str, Any]] = []
     pairing_chain: List[str] = []
     for step in data.get("pairingChain", []):
         if isinstance(step, dict):
+            raw_pairing_steps.append(step)
             pairing_chain.extend([str(step.get("from", "")), str(step.get("to", ""))])
         else:
             pairing_chain.append(str(step))
@@ -130,6 +216,19 @@ def _from_dict(data: Dict[str, Any]) -> EmergencyPayrollConfig:
         for w in waypoints_raw
     ]
 
+    if hub_to_corridor is None and vaults:
+        primary = next((v for v in vaults if v.role == "payroll_origin"), vaults[0])
+        corridor = next((v for v in vaults if v.role == "payroll_execution_corridor"), vaults[-1])
+        hub_to_corridor = HubToCorridorDefinition(
+            pairing_id=str(data.get("pairingId", "")),
+            from_vault_id=primary.vault_id,
+            to_vault_id=corridor.vault_id,
+            sender_bic=primary.bic,
+            receiver_bic=corridor.bic,
+            sender_ssi_ref=primary.ssi_ref,
+            receiver_ssi_ref=corridor.ssi_ref,
+        )
+
     return EmergencyPayrollConfig(
         pairing_id=str(data.get("pairingId", "")),
         mode=str(data.get("mode", "FAIL_CLOSED")),
@@ -140,10 +239,20 @@ def _from_dict(data: Dict[str, Any]) -> EmergencyPayrollConfig:
         waypoints=waypoints,
         operator_handover_required=bool(execution.get("operatorHandoverRequired", False)),
         execution_mode=str(execution.get("mode", "AUTOMATED")),
+        hub_to_corridor=hub_to_corridor,
+        raw_pairing_steps=raw_pairing_steps,
         parallel_tier=parallel_tier,
         parallel_concurrency=parallel_concurrency,
         parallel_fail_fast=parallel_fail_fast,
     )
+
+
+def sync_corridor_env_from_config(config: EmergencyPayrollConfig, env: Dict[str, str]) -> Dict[str, str]:
+    """Align STANDBANK_VAULT_STATE with corridor vault config when not explicitly set."""
+    if "STANDBANK_VAULT_STATE" not in env:
+        corridor = config.corridor_vault()
+        env["STANDBANK_VAULT_STATE"] = corridor.state
+    return env
 
 
 def _default_waypoints() -> List[Dict[str, str]]:
@@ -156,6 +265,7 @@ def _default_waypoints() -> List[Dict[str, str]]:
         {"waypoint_id": "WP-TREAS", "phase": "ORCHESTRATE", "agent": "TreasuryOrchestrator.Agent", "channel": "settlement-channel"},
         {"waypoint_id": "WP-VPAIR", "phase": "VAULT_PAIRING", "agent": "VaultOrchestrator.Agent", "channel": "vault-channel", "api_step": "vault-pairing-verify"},
         {"waypoint_id": "WP-MT199", "phase": "MT199_ADVICE", "agent": "PayrollOrchestrator.Agent", "channel": "settlement-channel", "api_step": "mt199"},
+        {"waypoint_id": "WP-BANK-ACK", "phase": "BANK_CHANNEL_ACK", "agent": "KIP.Agent", "channel": "settlement-channel", "api_step": "ack-chain-validate"},
         {"waypoint_id": "WP-DISP", "phase": "DISPATCH", "agent": "PayrollOrchestrator.Agent", "channel": "settlement-channel", "api_step": "domestic-eft"},
         {"waypoint_id": "WP-SETT", "phase": "SETTLEMENT", "agent": "TreasuryOrchestrator.Agent", "channel": "settlement-channel"},
         {"waypoint_id": "WP-RECON", "phase": "RECONCILE", "agent": "KIP.Agent", "channel": "settlement-channel", "api_step": "kip-reconcile"},
