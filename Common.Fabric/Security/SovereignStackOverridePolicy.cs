@@ -51,7 +51,21 @@ public static class SovereignStackOverridePolicy
     public static bool IsSovereignStackHealthPath(HttpContext context) =>
         HttpMethods.IsGet(context.Request.Method)
         && (context.Request.Path.StartsWithSegments("/api/v1/sovereign/stack/health")
-            || context.Request.Path.StartsWithSegments("/api/v1/sovereign/stack/readiness"));
+            || context.Request.Path.StartsWithSegments("/api/v1/sovereign/stack/readiness")
+            || context.Request.Path.StartsWithSegments("/api/v1/sovereign/signoff/status"));
+
+    public static bool IsSovereignSignoffPath(PathString path) =>
+        path.StartsWithSegments("/api/v1/sovereign/signoff");
+
+    public static bool IsEmergencyPayrollSignoffPath(PathString path)
+    {
+        if (!path.StartsWithSegments("/api/v1/sovereign/emergency-payroll"))
+            return false;
+
+        var value = path.Value ?? string.Empty;
+        return value.Contains("/signoff", StringComparison.OrdinalIgnoreCase)
+               || value.Contains("/signoff-batch", StringComparison.OrdinalIgnoreCase);
+    }
 
     public static bool IsUnifyAuditPassportPath(PathString path) =>
         path.StartsWithSegments("/api/Unify/audit-passport");
@@ -96,7 +110,9 @@ public static class SovereignStackOverridePolicy
             return false;
 
         var path = context.Request.Path;
-        if (IsSovereignStackPath(path))
+        if (IsSovereignStackPath(path)
+            || IsSovereignSignoffPath(path)
+            || IsEmergencyPayrollSignoffPath(path))
             return true;
 
         return (IsQuantumHandshakePath(path) && HttpMethods.IsPost(context.Request.Method))
