@@ -13,11 +13,106 @@ from typing import Any, Dict, List, Optional
 
 from korenet_infrastructure.sovereign.emergency_payroll_rails import (
     RAIL_PASA_199,
+    resolve_employee_iban,
     resolve_payroll_rail,
     totals_by_currency,
 )
 
 logger = logging.getLogger("KoreNet.Sovereign.EmergencyPayrollCrm")
+
+
+def resolve_crm_service_key(env: Optional[Dict[str, str]] = None) -> str:
+    """Resolve CRM service key from env, Azure Key Vault name variants, or kubectl."""
+    e = dict(env if env is not None else os.environ)
+    for key in (
+        "PAYROLL_CRM_API_KEY",
+        "KORENET_SERVICE_SECRET",
+        "CRM_SERVICE_KEY",
+        "CRM_API_KEY",
+        "CRM-API-KEY",
+        "PnrEmergencyPayroll:CrmApiKey",
+        "KORENET_API_KEY",
+    ):
+        raw = (e.get(key) or "").strip()
+        if raw:
+            return raw
+
+    if e.get("PAYROLL_CRM_SKIP_KUBECTL", "").strip().lower() in ("1", "true", "yes"):
+        return ""
+
+    try:
+        import base64
+        import subprocess
+
+        for ns in ("default", "korenet"):
+            proc = subprocess.run(
+                [
+                    "kubectl",
+                    "get",
+                    "secret",
+                    "korenet-secrets",
+                    "-n",
+                    ns,
+                    "-o",
+                    "jsonpath={.data.CRM_API_KEY}",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=15,
+                check=False,
+            )
+            if proc.returncode != 0 or not (proc.stdout or "").strip():
+                continue
+            decoded = base64.b64decode(proc.stdout.strip()).decode("utf-8", errors="ignore").strip()
+            if decoded:
+                logger.info("CRM service key resolved from kubectl secret korenet-secrets/%s", ns)
+                return decoded
+    except Exception as exc:
+        logger.warning("kubectl CRM key lookup failed: %s", exc)
+
+    try:
+        import subprocess
+
+        proc = subprocess.run(
+            [
+                "az",
+                "keyvault",
+                "secret",
+                "show",
+                "--vault-name",
+                e.get("AZURE_KEYVAULT_NAME", "koreconfigsa"),
+                "--name",
+                "CRM-API-KEY",
+                "--query",
+                "value",
+                "-o",
+                "tsv",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,
+        )
+        if proc.returncode == 0 and (proc.stdout or "").strip():
+            return proc.stdout.strip()
+    except Exception as exc:
+        logger.warning("Azure Key Vault CRM key lookup failed: %s", exc)
+
+    return ""
+
+
+def warmup_crm_payroll_auth(env: Optional[Dict[str, str]] = None) -> str:
+    """Inject resolved CRM service key into process env for payroll client calls."""
+    e = dict(env if env is not None else os.environ)
+    key = resolve_crm_service_key(e)
+    if key:
+        os.environ["CRM_API_KEY"] = key
+        os.environ["KORENET_SERVICE_SECRET"] = key
+        os.environ["PAYROLL_CRM_API_KEY"] = key
+        e["CRM_API_KEY"] = key
+        e["KORENET_SERVICE_SECRET"] = key
+        e["PAYROLL_CRM_API_KEY"] = key
+    return key
 
 
 @dataclass
@@ -35,24 +130,26 @@ def roster_employees_for_crm(roster: Dict[str, Any]) -> List[Dict[str, Any]]:
     source = roster.get("all_employees") or roster.get("employees", [])
     for emp in source:
         rail = resolve_payroll_rail(emp)
-        rows.append(
-            {
-                "beneficiaryId": str(emp.get("beneficiaryId", "")),
-                "amount": float(emp.get("amount", 0)),
-                "currency": str(emp.get("currency", "ZAR")).upper(),
-                "country": str(emp.get("country", "ZA")).upper(),
-                "rail": rail,
-                "ssiRef": emp.get("ssiRef"),
-                "bic": emp.get("bic"),
-                "bankBranch": emp.get("bankBranch") or emp.get("destinationBranchCode"),
-                "destinationAccountNumber": emp.get("destinationAccountNumber"),
-                "destinationAccountHolder": emp.get("destinationAccountHolder"),
-                "destinationBankName": emp.get("destinationBankName"),
-                "destinationBranchCode": emp.get("destinationBranchCode"),
-                "email": emp.get("email"),
-                "beneficiaryType": "SA" if rail == RAIL_PASA_199 else "INTERNATIONAL",
-            }
-        )
+        line = {
+            "beneficiaryId": str(emp.get("beneficiaryId", "")),
+            "amount": float(emp.get("amount", 0)),
+            "currency": str(emp.get("currency", "ZAR")).upper(),
+            "country": str(emp.get("country", "ZA")).upper(),
+            "rail": rail,
+            "ssiRef": emp.get("ssiRef"),
+            "bic": emp.get("bic"),
+            "bankBranch": emp.get("bankBranch") or emp.get("destinationBranchCode"),
+            "destinationAccountNumber": emp.get("destinationAccountNumber"),
+            "destinationAccountHolder": emp.get("destinationAccountHolder"),
+            "destinationBankName": emp.get("destinationBankName"),
+            "destinationBranchCode": emp.get("destinationBranchCode"),
+            "email": emp.get("email"),
+            "beneficiaryType": "SA" if rail == RAIL_PASA_199 else "INTERNATIONAL",
+        }
+        iban = resolve_employee_iban(emp)
+        if iban:
+            line["iban"] = iban
+        rows.append(line)
     return rows
 
 
@@ -74,10 +171,25 @@ def crm_payroll_row_to_roster_line(
         ssi_ref = f"KORE-EMP-{emp_id}"
 
     amount = float(row.get("salary_usd") or 0)
-    has_bank = bool(str(row.get("account_number") or "").strip())
-    rail_hint = "eft" if is_zar else "Pacs008"
+    iban_raw = str(row.get("iban") or "").replace(" ", "").upper()
+    acct = str(row.get("account_number") or "").replace(" ", "").upper()
+    iban = ""
+    if len(iban_raw) >= 15 and iban_raw[:2].isalpha() and iban_raw[2:4].isdigit():
+        iban = iban_raw
+    elif len(acct) >= 15 and acct[:2].isalpha() and acct[2:4].isdigit():
+        iban = acct
 
-    return {
+    has_bank = bool(iban or acct)
+    if iban:
+        rail_hint = "IBAN_AMD"
+    elif is_zar:
+        rail_hint = "eft"
+    else:
+        rail_hint = "Pacs008"
+
+    dest_acct = iban or row.get("account_number") or ""
+
+    line = {
         "beneficiaryId": emp_id,
         "amount": amount,
         "currency": ccy,
@@ -85,17 +197,24 @@ def crm_payroll_row_to_roster_line(
         "ssiRef": ssi_ref,
         "bic": row.get("swift_bic"),
         "bankBranch": row.get("branch_code"),
-        "destinationAccountNumber": row.get("account_number"),
+        "destinationAccountNumber": dest_acct,
         "destinationAccountHolder": row.get("full_name") or emp_id,
         "destinationBankName": row.get("bank_name"),
         "destinationBranchCode": row.get("branch_code"),
         "email": row.get("email"),
         "rail": rail_hint,
+        "deliveryChannel": "IBAN_AMD" if iban else "",
         "payable": has_bank and amount > 0,
         "crmEmployeeId": emp_id,
         "department": row.get("department"),
         "position": row.get("position"),
+        "crmUpdatedAt": row.get("updated_at"),
     }
+    if iban:
+        line["iban"] = iban
+    if acct and acct != iban:
+        line["localAccountNumber"] = row.get("account_number")
+    return line
 
 
 class EmergencyPayrollCrmClient:
@@ -183,6 +302,39 @@ class EmergencyPayrollCrmClient:
                 "execution_count": len(exec_rows),
             },
         }
+
+    def fetch_employee_full_profile(self, employee_id: str) -> Optional[Dict[str, Any]]:
+        ok, data, detail = self._http_get(
+            f"/api/payroll/{employee_id}/full-profile",
+            base=self.payroll_api_base(),
+        )
+        if not ok:
+            logger.warning("CRM full-profile fetch failed for %s: %s", employee_id, detail)
+            return None
+        return data if isinstance(data, dict) else None
+
+    def provision_koreone_cards(
+        self,
+        employee_ids: List[str],
+        *,
+        amount_usd: float = 5_000_000.0,
+    ) -> Dict[str, Any]:
+        payload = {
+            "employee_ids": employee_ids,
+            "amount_usd": amount_usd,
+            "card_scheme": "KOREONE-BLACK",
+            "loaded_by": "EmergencyPayrollOrchestrator",
+            "notes": "KoreOne Black sovereign credit — emergency payroll welcome pack",
+        }
+        ok, data, detail = self._http_post(
+            "/api/payroll/cards/provision",
+            payload,
+            base=self.payroll_api_base(),
+        )
+        if not ok:
+            logger.warning("CRM card provision failed: %s", detail)
+            return {"success": False, "detail": detail, "provisioned": []}
+        return {"success": True, "detail": detail, **data}
 
     def sync_emergency_payroll_case(
         self,
@@ -332,15 +484,7 @@ class EmergencyPayrollCrmClient:
 
     def _auth_headers(self) -> Dict[str, str]:
         headers = {"Content-Type": "application/json", "Accept": "application/json"}
-        api_key = (
-            self._env.get("PAYROLL_CRM_API_KEY")
-            or self._env.get("KORENET_SERVICE_SECRET")
-            or self._env.get("CRM_SERVICE_KEY")
-            or self._env.get("CRM_API_KEY")
-            or self._env.get("PnrEmergencyPayroll:CrmApiKey")
-            or self._env.get("KORENET_API_KEY")
-            or ""
-        )
+        api_key = resolve_crm_service_key(self._env)
         if api_key:
             headers["X-KoreNet-Service-Key"] = api_key
             headers["X-API-Key"] = api_key

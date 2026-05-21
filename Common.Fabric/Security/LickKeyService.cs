@@ -28,11 +28,13 @@ namespace Common.Fabric.Security
                 return lickHmacKey;
             }
 
-            // Fallback to legacy env var name for backwards compatibility
-            var envKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY");
-            if (!string.IsNullOrEmpty(envKey))
+            foreach (var envName in new[] { "UNIVERSAL_LICK_HMAC_KEY", "KORE_LICK_HMAC_KEY", "LICK_HMAC_KEY" })
             {
-                return envKey;
+                var envKey = Environment.GetEnvironmentVariable(envName);
+                if (!string.IsNullOrEmpty(envKey))
+                {
+                    return envKey;
+                }
             }
 
             try

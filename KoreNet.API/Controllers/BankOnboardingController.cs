@@ -124,7 +124,32 @@ namespace KoreNet.API.Controllers
                     }
                 }
 
-                var applicationId = $"BANK-APP-{Guid.NewGuid():N}".Substring(0, 32);
+                var applicationId = !string.IsNullOrWhiteSpace(request.ApplicationId)
+                    ? request.ApplicationId.Trim()
+                    : $"BANK-APP-{Guid.NewGuid():N}".Substring(0, 32);
+                if (applicationId.Length > 64)
+                {
+                    return BadRequest(new BankOnboardingResponse
+                    {
+                        Success = false,
+                        Message = "ApplicationId exceeds 64 characters"
+                    });
+                }
+
+                var existingById = await _db.BankApplications
+                    .FirstOrDefaultAsync(a => a.ApplicationId == applicationId);
+                if (existingById != null)
+                {
+                    return Ok(new BankOnboardingResponse
+                    {
+                        Success = true,
+                        ApplicationId = existingById.ApplicationId,
+                        TrackingUrl = existingById.TrackingUrl,
+                        Status = existingById.Status,
+                        Message = "Application already exists (idempotent by ApplicationId)"
+                    });
+                }
+
                 var trackingUrl = $"https://bank.korenet.cloud/status/{applicationId}";
 
                 var validationResult = await _validationService.ValidateApplicationAsync(request, clientIp);

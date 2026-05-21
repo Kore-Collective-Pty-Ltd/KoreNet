@@ -19,6 +19,9 @@ sourceAccount:
   swiftBic: FIRNZAJJ
 corridorAccount:
   label: Standard Bank Operational Account
+  vaultId: STANDBANK_ZAR_CORRIDOR
+  accountNumber: "420069298"
+  nostroRef: NOSTRO-STD-ZAR-001
   ssiRef: KORE-STD-SETTLEMENT-ZAR-001
   swiftBic: SBZAZAJJ
 rails:
@@ -28,6 +31,11 @@ rails:
     rail: PASA_199
   international:
     rail: SWIFT_MX_pacs.008
+  ibanAmd:
+    rail: IBAN_AMD
+    deliveryChannel: IBAN_AMD
+    corridorBic: AREBAM22
+    description: IBAN / AMD sovereign delivery channel for IBAN-tagged beneficiaries
 authorisers:
   - Zaheer Sheikh CFO
   - Bryan Maiden CEO

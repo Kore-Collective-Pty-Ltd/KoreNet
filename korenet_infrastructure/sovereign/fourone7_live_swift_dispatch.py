@@ -1,5 +1,5 @@
 """
-4ONE7 live SWIFT dispatch — second phase after READY evidence pack.
+4ONE7 live SWIFT dispatch - second phase after READY evidence pack.
 
 Posts pain.001 / pacs.008 through KoreNet API live-dispatch (KoreSwiftNet + outbound gateway).
 DOES NOT fabricate pain002/pacs002 ACKs; fails closed on gateway errors.
@@ -10,9 +10,8 @@ from __future__ import annotations
 import json
 import logging
 import re
-import uuid
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Optional
 
 logger = logging.getLogger("KoreNet.Sovereign.FourOne7LiveSwift")
 
@@ -89,7 +88,7 @@ def transmit_live_swift(
     if not loaded.get("uetr"):
         raise RuntimeError(f"UETR could not be resolved for runbook {runbook_id}")
 
-    if not env.get("FOURONE7_LIVE_SWIFT", "").strip().lower() in ("1", "true", "yes", "on"):
+    if env.get("FOURONE7_LIVE_SWIFT", "").strip().lower() not in ("1", "true", "yes", "on"):
         raise RuntimeError(
             "FOURONE7_LIVE_SWIFT=1 required for live SWIFT transmission."
         )

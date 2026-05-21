@@ -10,11 +10,45 @@ namespace KoreNet.API.Controllers
 {
     public partial class BankBridgeController
     {
+        private static readonly string[] SenderCoreDocumentTypes =
+        {
+            "mt900Confirmation",
+            "mt950Statement",
+            "outboundPaymentConfirmation",
+            "statementExtract",
+        };
+
+        private static readonly string[] ReceiverCoreDocumentTypes =
+        {
+            "mt910Confirmation",
+            "mt950Statement",
+            "inboundSettlementConfirmation",
+            "statementExtract",
+        };
+
+        private static readonly string[] RoleCorrectDocumentTypes =
+        {
+            "proofOfPayment",
+            "mt103Confirmation",
+            "mt900Confirmation",
+            "mt910Confirmation",
+            "mt950Statement",
+            "outboundPaymentConfirmation",
+            "inboundSettlementConfirmation",
+            "statementExtract",
+            "ackReply",
+            "pain001Initiation",
+            "pain002Status",
+            "pacs008Instruction",
+            "pacs002Status",
+        };
+
         private object? InvokeRetrieve(string actionName, BankBridgeDocumentRequest request)
         {
             return actionName switch
             {
                 "mt103" => (RetrieveMt103(request) as OkObjectResult)?.Value,
+                "mt900" => (RetrieveMt900(request) as OkObjectResult)?.Value,
                 "mt910" => (RetrieveMt910(request) as OkObjectResult)?.Value,
                 "mt950" => (RetrieveMt950(request) as OkObjectResult)?.Value,
                 "pop" => (RetrievePop(request) as OkObjectResult)?.Value,
@@ -91,12 +125,37 @@ namespace KoreNet.API.Controllers
                 """;
         }
 
-        private object BuildSideDocumentBundle(BankBridgeDocumentRequest request, string side)
+        /// <summary>
+        /// Role-correct bilateral pack: ordering bank docs on sender, beneficiary bank docs on receiver.
+        /// </summary>
+        private object BuildRoleCorrectSideDocumentBundle(BankBridgeDocumentRequest request, string side)
         {
             request.BankSide = side;
             var connector = side == "sender"
                 ? ResolveBankFromBic(request.SenderBic).Connector
                 : ResolveBankFromBic(request.ReceiverBic).Connector;
+
+            if (side == "sender")
+            {
+                return new
+                {
+                    bankSide = side,
+                    bankConnector = connector,
+                    documents = new
+                    {
+                        proofOfPayment = InvokeRetrieve("pop", request),
+                        mt103Confirmation = InvokeRetrieve("mt103", request),
+                        mt900Confirmation = InvokeRetrieve("mt900", request),
+                        mt950Statement = InvokeRetrieve("mt950", request),
+                        outboundPaymentConfirmation = InvokeRetrieve("settlement", request),
+                        statementExtract = InvokeRetrieve("statement", request),
+                        ackReply = InvokeRetrieve("ack", request),
+                        pain001Initiation = InvokeRetrieve("pain001", request),
+                        pain002Status = InvokeRetrieve("pain002", request),
+                        pacs008Instruction = InvokeRetrieve("pacs008", request),
+                    }
+                };
+            }
 
             return new
             {
@@ -104,23 +163,18 @@ namespace KoreNet.API.Controllers
                 bankConnector = connector,
                 documents = new
                 {
-                    proofOfPayment = InvokeRetrieve("pop", request),
-                    mt103Confirmation = InvokeRetrieve("mt103", request),
                     mt910Confirmation = InvokeRetrieve("mt910", request),
                     mt950Statement = InvokeRetrieve("mt950", request),
-                    settlementConfirmation = InvokeRetrieve("settlement", request),
+                    inboundSettlementConfirmation = InvokeRetrieve("settlement", request),
                     statementExtract = InvokeRetrieve("statement", request),
                     ackReply = InvokeRetrieve("ack", request),
-                    pain001Initiation = InvokeRetrieve("pain001", request),
-                    pain002Status = InvokeRetrieve("pain002", request),
-                    pacs008Instruction = InvokeRetrieve("pacs008", request),
                     pacs002Status = InvokeRetrieve("pacs002", request),
                 }
             };
         }
 
         /// <summary>
-        /// MT910, MT950, settlement confirmation, statement extract only (both bank sides).
+        /// Core docs per bank role (MT900/MT910 split, outbound vs inbound settlement).
         /// </summary>
         private object BuildCoreSideDocumentBundle(BankBridgeDocumentRequest request, string side)
         {
@@ -129,6 +183,22 @@ namespace KoreNet.API.Controllers
                 ? ResolveBankFromBic(request.SenderBic).Connector
                 : ResolveBankFromBic(request.ReceiverBic).Connector;
 
+            if (side == "sender")
+            {
+                return new
+                {
+                    bankSide = side,
+                    bankConnector = connector,
+                    documents = new
+                    {
+                        mt900Confirmation = InvokeRetrieve("mt900", request),
+                        mt950Statement = InvokeRetrieve("mt950", request),
+                        outboundPaymentConfirmation = InvokeRetrieve("settlement", request),
+                        statementExtract = InvokeRetrieve("statement", request),
+                    }
+                };
+            }
+
             return new
             {
                 bankSide = side,
@@ -137,15 +207,20 @@ namespace KoreNet.API.Controllers
                 {
                     mt910Confirmation = InvokeRetrieve("mt910", request),
                     mt950Statement = InvokeRetrieve("mt950", request),
-                    settlementConfirmation = InvokeRetrieve("settlement", request),
+                    inboundSettlementConfirmation = InvokeRetrieve("settlement", request),
                     statementExtract = InvokeRetrieve("statement", request),
                 }
             };
         }
 
         /// <summary>
-        /// Bilateral core bank documents: MT910 + MT950 + settlement confirmation + statement extract.
-        /// Sender (ordering) and receiver (beneficiary) branded via bank API perspective.
+        /// Legacy alias - routes to role-correct bundle.
+        /// </summary>
+        private object BuildSideDocumentBundle(BankBridgeDocumentRequest request, string side) =>
+            BuildRoleCorrectSideDocumentBundle(request, side);
+
+        /// <summary>
+        /// Bilateral core bank documents with SWIFT-correct message roles per side.
         /// </summary>
         [HttpPost("core-bank-documents/bilateral-retrieve")]
         [AllowAnonymous]
@@ -172,7 +247,9 @@ namespace KoreNet.API.Controllers
                 uetr = request.Uetr,
                 koreId = request.KoreId,
                 retrievalMode = "LIVE_BANKBRIDGE_CORE_API",
-                coreDocumentTypes = new[] { "mt910Confirmation", "mt950Statement", "settlementConfirmation", "statementExtract" },
+                senderCoreDocumentTypes = SenderCoreDocumentTypes,
+                receiverCoreDocumentTypes = ReceiverCoreDocumentTypes,
+                roleCorrectDocumentTypes = RoleCorrectDocumentTypes,
                 sovereignStack = new
                 {
                     lickVersion = "V6",
@@ -189,15 +266,20 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// pain.001 Customer Credit Transfer Initiation (bank-branded, per side).
+        /// pain.001 Customer Credit Transfer Initiation (ordering bank / sender only).
         /// </summary>
         [HttpPost("pain001/retrieve")]
         [AllowAnonymous]
         public IActionResult RetrievePain001([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving pain.001 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
-            var docId = $"PAIN001-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             var ctx = ResolveBankSideContext(request);
+            if (ctx.BankSide != "sender")
+            {
+                return BadRequest(new { success = false, error = "pain001_ordering_bank_only" });
+            }
+
+            var docId = $"PAIN001-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
             var isoXml = BuildPain001Xml(ctx, request, currency);
             var body = new
@@ -209,6 +291,8 @@ namespace KoreNet.API.Controllers
                 uetr = request.Uetr,
                 koreId = request.KoreId,
                 messageType = "pain.001.001.09",
+                documentRole = "ORDERING_INITIATION",
+                retrievalSource = "BANKBRIDGE_RETRIEVE",
                 issuedBy = ctx.Bank.BankName,
                 bankStamp = ctx.Bank.Stamp,
                 bankConnector = ctx.Bank.Connector,
@@ -234,6 +318,8 @@ namespace KoreNet.API.Controllers
                 body.uetr,
                 body.koreId,
                 body.messageType,
+                body.documentRole,
+                body.retrievalSource,
                 body.issuedBy,
                 body.bankStamp,
                 body.bankConnector,
@@ -253,15 +339,20 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// pacs.008 FI Customer Credit Transfer (bank-branded, per side).
+        /// pacs.008 FI Customer Credit Transfer (ordering bank / sender only).
         /// </summary>
         [HttpPost("pacs008/retrieve")]
         [AllowAnonymous]
         public IActionResult RetrievePacs008([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving pacs.008 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
-            var docId = $"PACS008-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             var ctx = ResolveBankSideContext(request);
+            if (ctx.BankSide != "sender")
+            {
+                return BadRequest(new { success = false, error = "pacs008_ordering_bank_only" });
+            }
+
+            var docId = $"PACS008-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
             var isoXml = BuildPacs008Xml(ctx, request, currency);
             var body = new
@@ -273,6 +364,8 @@ namespace KoreNet.API.Controllers
                 uetr = request.Uetr,
                 koreId = request.KoreId,
                 messageType = "pacs.008.001.08",
+                documentRole = "ORDERING_SETTLEMENT_INSTRUCTION",
+                retrievalSource = "BANKBRIDGE_RETRIEVE",
                 issuedBy = ctx.Bank.BankName,
                 bankStamp = ctx.Bank.Stamp,
                 bankConnector = ctx.Bank.Connector,
@@ -299,6 +392,8 @@ namespace KoreNet.API.Controllers
                 body.uetr,
                 body.koreId,
                 body.messageType,
+                body.documentRole,
+                body.retrievalSource,
                 body.issuedBy,
                 body.bankStamp,
                 body.bankConnector,
@@ -319,15 +414,20 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// pain.002 Customer Payment Status Report (bank-branded, per side).
+        /// pain.002 Customer Payment Status Report (ordering bank / sender only).
         /// </summary>
         [HttpPost("pain002/retrieve")]
         [AllowAnonymous]
         public IActionResult RetrievePain002([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving pain.002 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
-            var docId = $"PAIN002-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             var ctx = ResolveBankSideContext(request);
+            if (ctx.BankSide != "sender")
+            {
+                return BadRequest(new { success = false, error = "pain002_ordering_bank_only" });
+            }
+
+            var docId = $"PAIN002-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
             var body = new
             {
@@ -338,6 +438,8 @@ namespace KoreNet.API.Controllers
                 uetr = request.Uetr,
                 koreId = request.KoreId,
                 messageType = "pain.002.001.10",
+                documentRole = "ORDERING_INITIATION_ACK",
+                retrievalSource = "BANKBRIDGE_RETRIEVE",
                 issuedBy = ctx.Bank.BankName,
                 bankStamp = ctx.Bank.Stamp,
                 bankConnector = ctx.Bank.Connector,
@@ -363,6 +465,8 @@ namespace KoreNet.API.Controllers
                 body.uetr,
                 body.koreId,
                 body.messageType,
+                body.documentRole,
+                body.retrievalSource,
                 body.issuedBy,
                 body.bankStamp,
                 body.bankConnector,
@@ -382,15 +486,20 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// pacs.002 FI Payment Status Report (bank-branded, per side).
+        /// pacs.002 FI Payment Status Report (beneficiary bank / receiver only).
         /// </summary>
         [HttpPost("pacs002/retrieve")]
         [AllowAnonymous]
         public IActionResult RetrievePacs002([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving pacs.002 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
-            var docId = $"PACS002-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             var ctx = ResolveBankSideContext(request);
+            if (ctx.BankSide != "receiver")
+            {
+                return BadRequest(new { success = false, error = "pacs002_beneficiary_bank_only" });
+            }
+
+            var docId = $"PACS002-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
             var body = new
             {
@@ -401,6 +510,8 @@ namespace KoreNet.API.Controllers
                 uetr = request.Uetr,
                 koreId = request.KoreId,
                 messageType = "pacs.002.001.10",
+                documentRole = "BENEFICIARY_SETTLEMENT_ACK",
+                retrievalSource = "BANKBRIDGE_RETRIEVE",
                 issuedBy = ctx.Bank.BankName,
                 bankStamp = ctx.Bank.Stamp,
                 bankConnector = ctx.Bank.Connector,
@@ -426,6 +537,8 @@ namespace KoreNet.API.Controllers
                 body.uetr,
                 body.koreId,
                 body.messageType,
+                body.documentRole,
+                body.retrievalSource,
                 body.issuedBy,
                 body.bankStamp,
                 body.bankConnector,
@@ -469,8 +582,7 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// Full sovereign stack: LICK, UV, cross-integration, orchestrator, core bilateral bank pack.
-        /// Core docs per side: MT910, MT950, settlement confirmation, statement extract.
+        /// Full sovereign stack: LICK, UV, cross-integration, orchestrator, role-correct bilateral bank pack.
         /// </summary>
         [HttpPost("sovereign-stack/full-retrieve")]
         [AllowAnonymous]
@@ -516,13 +628,13 @@ namespace KoreNet.API.Controllers
             object receiverBank;
             try
             {
-                senderBank = BuildCoreSideDocumentBundle(request, "sender");
-                receiverBank = BuildCoreSideDocumentBundle(request, "receiver");
+                senderBank = BuildRoleCorrectSideDocumentBundle(request, "sender");
+                receiverBank = BuildRoleCorrectSideDocumentBundle(request, "receiver");
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Sovereign stack core document bundle failed for UETR {Uetr}", request.Uetr);
-                return StatusCode(500, new { success = false, error = "core_document_bundle_failed", detail = ex.Message });
+                _logger.LogError(ex, "Sovereign stack role-correct document bundle failed for UETR {Uetr}", request.Uetr);
+                return StatusCode(500, new { success = false, error = "role_correct_document_bundle_failed", detail = ex.Message });
             }
 
             var unifiedId = $"UNI-STACK-{Guid.NewGuid().ToString()[..8].ToUpper()}";
@@ -538,7 +650,9 @@ namespace KoreNet.API.Controllers
                 uetr = request.Uetr,
                 koreId = request.KoreId,
                 retrievalMode = "LIVE_SOVEREIGN_STACK_API",
-                coreDocumentTypes = new[] { "mt910Confirmation", "mt950Statement", "settlementConfirmation", "statementExtract" },
+                senderCoreDocumentTypes = SenderCoreDocumentTypes,
+                receiverCoreDocumentTypes = ReceiverCoreDocumentTypes,
+                roleCorrectDocumentTypes = RoleCorrectDocumentTypes,
                 sovereignStackExecution = new
                 {
                     lick = lickVal,

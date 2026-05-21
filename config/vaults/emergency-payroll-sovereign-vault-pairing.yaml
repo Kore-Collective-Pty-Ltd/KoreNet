@@ -20,14 +20,39 @@ vaults:
   - vault_id: STANDBANK_ZAR_CORRIDOR
     currency: ZAR
     role: payroll_execution_corridor
-    state: PENDING_BANK_PROVISION
+    state: ACTIVE
     ssi_ref: KORE-STD-SETTLEMENT-ZAR-001
     swift_bic: SBZAZAJJ
     bank_name: Standard Bank
+    account_ref: "420069298"
     rails:
       - RTGS
       - EFT
     kip_onboarding_required: true
+    bankProvision:
+      status: BANK_CHANNEL_PROVISIONED
+      nostro_ref: NOSTRO-STD-ZAR-001
+      liquidity_pool_id: POOL-SBZAZAJJ
+      open_banking_sync: true
+      overdraft_limit_zar: 50000000
+      provisioned_at_utc: "2026-05-20T12:00:00Z"
+      evidence_ref: deployments/sovereign_evidence/kip_standard_bank/KIP-STD-20260520-FDD9E4B3
+      bank_channel_ack_required: true
+
+# Explicit hub -> corridor settlement definition (wired in orchestrator + API)
+hubToCorridor:
+  pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+  from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+  to_vault_id: STANDBANK_ZAR_CORRIDOR
+  direction: HUB_TO_CORRIDOR
+  settlement_mode: T+0
+  sender_bic: FIRNZAJJ
+  receiver_bic: SBZAZAJJ
+  sender_ssi_ref: KORE-FNB-TREASURY-ZAR-001
+  receiver_ssi_ref: KORE-STD-SETTLEMENT-ZAR-001
+  prefund_mode: PAYROLL_TOTAL
+  require_hub_active: true
+  require_corridor_provisioned: true
 
 pairingChain:
   - step: 1
@@ -48,6 +73,7 @@ channels:
   settlement: settlement-channel
   compliance: compliance-channel
   notification: notification-channel
+  iban_amd: iban-amd-delivery-channel
 
 execution:
   mode: AUTOMATED
@@ -62,6 +88,11 @@ waypoints:
     agent: KIP.Agent
     channel: vault-channel
     api_step: kip-onboarding
+  - waypoint_id: WP-HUB
+    phase: HUB_TO_CORRIDOR
+    agent: VaultOrchestrator.Agent
+    channel: vault-channel
+    api_step: hub-to-corridor-settle
   - waypoint_id: WP-INIT
     phase: INITIATE
     agent: PayrollOrchestrator.Agent
@@ -92,6 +123,11 @@ waypoints:
     agent: PayrollOrchestrator.Agent
     channel: settlement-channel
     api_step: mt199
+  - waypoint_id: WP-BANK-ACK
+    phase: BANK_CHANNEL_ACK
+    agent: KIP.Agent
+    channel: settlement-channel
+    api_step: ack-chain-validate
   - waypoint_id: WP-DISP
     phase: DISPATCH
     agent: PayrollOrchestrator.Agent
@@ -121,6 +157,8 @@ failClosed:
   - kip_handshake_failed
   - ledger_drift_detected
   - missing_account_attestation
+  - corridor_not_provisioned
+  - hub_not_active
 
 authorisers:
   ceo: Bryan Maiden

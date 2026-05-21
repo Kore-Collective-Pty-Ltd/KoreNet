@@ -31,6 +31,7 @@ import json
 import logging
 import os
 import sys
+import threading
 import time
 import uuid
 from datetime import datetime, timezone
@@ -53,7 +54,7 @@ from generate_fnb_dossantos_300k_zar_ledger_deposit_pack import (  # noqa: E402
     write_pack,
 )
 
-from kore_lick_key_shim import fetch_lick_hmac_key_from_azure  # noqa: E402
+from kore_lick_key_shim import fetch_lick_hmac_key_from_azure, get_azure_credential  # noqa: E402
 
 logging.basicConfig(
     level=logging.INFO,
@@ -61,6 +62,13 @@ logging.basicConfig(
     handlers=[logging.StreamHandler(sys.stdout)],
 )
 logger = logging.getLogger(__name__)
+logging.getLogger("azure").setLevel(logging.WARNING)
+logging.getLogger("azure.identity").setLevel(logging.WARNING)
+logging.getLogger("azure.core.pipeline.policies.http_logging_policy").setLevel(logging.WARNING)
+
+_jwt_secret_cache: Optional[str] = None
+_jwt_token_cache: Optional[str] = None
+_auth_lock = threading.Lock()
 
 API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
 API_V1 = f"{API_BASE}/api/v1"
@@ -124,40 +132,60 @@ def lick_sign(body_json: str, ts: int, key: bytes) -> str:
 
 
 def _resolve_jwt_secret() -> str:
+    global _jwt_secret_cache
     if JWT_SECRET:
         return JWT_SECRET
-    try:
-        from azure.identity import DefaultAzureCredential
-        from azure.keyvault.secrets import SecretClient
-        from azure.core.exceptions import ResourceNotFoundError
+    if _jwt_secret_cache:
+        return _jwt_secret_cache
+    with _auth_lock:
+        if _jwt_secret_cache:
+            return _jwt_secret_cache
+        try:
+            from azure.keyvault.secrets import SecretClient
+            from azure.core.exceptions import ResourceNotFoundError
 
-        vault = os.getenv("AZURE_VAULT_NAME", "koreconfigsa")
-        client = SecretClient(
-            f"https://{vault}.vault.azure.net", DefaultAzureCredential()
-        )
-        for name in _JWT_KV_SECRET_NAMES:
-            try:
-                val = client.get_secret(name).value
-                if val:
-                    logger.info("[auth] JWT signing secret from KV: %s", name)
-                    return val
-            except ResourceNotFoundError:
-                continue
-    except Exception as exc:
-        logger.warning("[auth] KV JWT secret lookup failed: %s", exc)
-    return ""
+            vault = os.getenv("AZURE_VAULT_NAME", "koreconfigsa")
+            client = SecretClient(
+                f"https://{vault}.vault.azure.net", get_azure_credential()
+            )
+            for name in _JWT_KV_SECRET_NAMES:
+                try:
+                    val = client.get_secret(name).value
+                    if val:
+                        logger.info("[auth] JWT signing secret from KV: %s", name)
+                        _jwt_secret_cache = val
+                        return val
+                except ResourceNotFoundError:
+                    continue
+        except Exception as exc:
+            logger.warning("[auth] KV JWT secret lookup failed: %s", exc)
+        return ""
 
 
 def jwt_token() -> str:
+    global _jwt_token_cache
     if JWT_BEARER:
         return JWT_BEARER
-    secret = _resolve_jwt_secret()
-    fail_gate("auth", bool(secret), "JWT_BEARER or JWT secret in KV (JWT--SecretKey) required.")
-    os.environ["KORENET_JWT_SECRET"] = secret
-    os.environ["JWT_SECRET"] = secret
-    from generate_superadmin_jwt_token import generate_superadmin_jwt_token
+    if _jwt_token_cache:
+        return _jwt_token_cache
+    with _auth_lock:
+        if _jwt_token_cache:
+            return _jwt_token_cache
+        secret = _resolve_jwt_secret()
+        fail_gate("auth", bool(secret), "JWT_BEARER or JWT secret in KV (JWT--SecretKey) required.")
+        os.environ["KORENET_JWT_SECRET"] = secret
+        os.environ["JWT_SECRET"] = secret
+        from generate_superadmin_jwt_token import generate_superadmin_jwt_token
 
-    return generate_superadmin_jwt_token(24)
+        _jwt_token_cache = generate_superadmin_jwt_token(24)
+        return _jwt_token_cache
+
+
+def warmup_sovereign_api_auth() -> bytes:
+    """Preload LICK + JWT once before parallel BankBridge workers (avoids KV/IMDS storms)."""
+    lick_key = fetch_lick_hmac_key_from_azure()
+    jwt_token()
+    return lick_key
 
 
 def api_post(
