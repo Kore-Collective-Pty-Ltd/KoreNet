@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Fabric.Data.Data;
 using KoreNet.API.Models.BankOnboarding;
@@ -855,6 +856,54 @@ namespace KoreNet.API.Controllers
             return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "BankOnboardingEnhanced", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrate and integrate all enhanced modules: validation gate, cross-integration, orchestration, monitoring.
+        /// </summary>
+        [HttpPost("orchestrate-integrate-all/{applicationId}")]
+        public async Task<IActionResult> OrchestrateIntegrateAll(string applicationId)
+        {
+            var phases = new System.Collections.Generic.Dictionary<string, object>();
+            try
+            {
+                phases["validationGate"] = await _monitoringService.RunValidationGateAsync(applicationId);
+                phases["crossIntegration"] = await _crossIntegrationService.RunFullCrossIntegrationAsync(applicationId);
+                phases["crossIntegrationSync"] = await CrossIntegrationSync(new { applicationId });
+                phases["orchestratorExecute"] = await OrchestratorExecute(new { applicationId });
+                phases["monitoringDashboard"] = await _monitoringService.GetDashboardMetricsAsync();
+                phases["monitoringApplication"] = await _monitoringService.GetApplicationMetricsAsync(applicationId);
+                phases["monitoringPipeline"] = await _monitoringService.GetPipelineHealthAsync();
+                phases["monitoringAlerts"] = await _monitoringService.GetActiveAlertsAsync();
+                phases["enhancedStatus"] = await GetEnhancedStatus(applicationId);
+
+                var wf = await _orchestrationService.GetWorkflowStatusAsync(applicationId);
+                if (!string.IsNullOrEmpty(wf?.WorkflowId) &&
+                    !string.Equals(wf.OverallStatus, "completed", StringComparison.OrdinalIgnoreCase))
+                {
+                    for (var i = 0; i < 5; i++)
+                    {
+                        var adv = await _orchestrationService.AdvanceWorkflowAsync(applicationId, wf.WorkflowId);
+                        if (string.Equals(adv.OverallStatus, "completed", StringComparison.OrdinalIgnoreCase))
+                            break;
+                    }
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    applicationId,
+                    phasesCompleted = phases.Count,
+                    phases,
+                    service = "BankOnboardingEnhanced",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "OrchestrateIntegrateAll failed for {ApplicationId}", applicationId);
+                return StatusCode(500, new { success = false, applicationId, error = ex.Message, phases });
+            }
+        }
+
 
         /// <summary>
         /// Validate Global.
@@ -936,25 +985,62 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health()
+        public async Task<IActionResult> Health(CancellationToken ct = default)
         {
-            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            var checks = new System.Collections.Generic.Dictionary<string, string>();
+            var healthy = true;
+            try
+            {
+                await _db.Database.CanConnectAsync(ct);
+                checks["database"] = "connected";
+            }
+            catch (Exception ex)
+            {
+                checks["database"] = $"error:{ex.Message}";
+                healthy = false;
+            }
+
+            try
+            {
+                var dash = await _universalVisibilityService.GetSystemDashboardAsync(ct);
+                checks["visibility"] = dash.SystemHealth.OverallHealth;
+            }
+            catch (Exception ex)
+            {
+                checks["visibility"] = $"error:{ex.Message}";
+                healthy = false;
+            }
+
+            var body = new { success = healthy, service = "BankOnboardingEnhanced", status = healthy ? "healthy" : "degraded", checks, timestamp = DateTime.UtcNow };
+            return healthy ? Ok(body) : StatusCode(503, new { success = false, failGated = true, failGate = "HEALTH_CHECK_FAILED", checks, timestamp = DateTime.UtcNow });
         }
 
 
         /// <summary>
         /// Readiness.
         /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness()
+        public async Task<IActionResult> Readiness(CancellationToken ct = default)
         {
-            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            var checks = new System.Collections.Generic.Dictionary<string, string>();
+            var ready = true;
+            try
+            {
+                await _db.Database.CanConnectAsync(ct);
+                checks["database"] = "ready";
+            }
+            catch (Exception ex)
+            {
+                checks["database"] = $"error:{ex.Message}";
+                ready = false;
+            }
+
+            checks["orchestration"] = _orchestrationService != null ? "registered" : "missing";
+            if (_orchestrationService == null) ready = false;
+
+            var body = new { success = ready, service = "BankOnboardingEnhanced", ready, checks, timestamp = DateTime.UtcNow };
+            return ready ? Ok(body) : StatusCode(503, new { success = false, failGated = true, failGate = "NOT_READY", checks, timestamp = DateTime.UtcNow });
         }
 
 

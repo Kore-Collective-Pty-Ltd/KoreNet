@@ -5,6 +5,12 @@ namespace KoreNet.API.Models.BankOnboarding
 {
     public class BankOnboardingRequest
     {
+        /// <summary>
+        /// Optional stable application id (e.g. BANK-ONBOARD-SBZAZAJJ) to align institutional submit with enhanced orchestration.
+        /// </summary>
+        [MaxLength(64)]
+        public string ApplicationId { get; set; } = string.Empty;
+
         [Required]
         [MaxLength(256)]
         public string InstitutionName { get; set; } = string.Empty;
