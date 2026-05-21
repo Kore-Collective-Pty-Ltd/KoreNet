@@ -53,6 +53,22 @@ public static class SovereignStackOverridePolicy
         && (context.Request.Path.StartsWithSegments("/api/v1/sovereign/stack/health")
             || context.Request.Path.StartsWithSegments("/api/v1/sovereign/stack/readiness"));
 
+    public static bool IsUnifyAuditPassportPath(PathString path) =>
+        path.StartsWithSegments("/api/Unify/audit-passport");
+
+    public static bool IsBankBridgeDocumentRetrievePath(PathString path)
+    {
+        if (!path.StartsWithSegments("/api/v1/BankBridge"))
+            return false;
+
+        var value = path.Value ?? string.Empty;
+        return value.Contains("/retrieve", StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static bool IsOpenBankingPath(PathString path) =>
+        path.StartsWithSegments("/api/v1/open-banking")
+        || path.StartsWithSegments("/api/open-banking");
+
     /// <summary>
     /// Fail-gate POST routes may bypass continuous auth when override is armed or LICK bypass already applied.
     /// </summary>
@@ -69,7 +85,13 @@ public static class SovereignStackOverridePolicy
         if (!HasOverrideHeaders(context) && !HasOverrideEnvironment())
             return false;
 
-        return IsSovereignStackPath(context.Request.Path)
-               || (IsQuantumHandshakePath(context.Request.Path) && HttpMethods.IsPost(context.Request.Method));
+        var path = context.Request.Path;
+        if (IsSovereignStackPath(path))
+            return true;
+
+        return (IsQuantumHandshakePath(path) && HttpMethods.IsPost(context.Request.Method))
+               || (IsUnifyAuditPassportPath(path) && HttpMethods.IsPost(context.Request.Method))
+               || IsBankBridgeDocumentRetrievePath(path)
+               || (IsOpenBankingPath(path) && HttpMethods.IsGet(context.Request.Method));
     }
 }

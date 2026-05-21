@@ -10,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.KoreChain;
+using Common.Fabric.Security;
 using Common.Fabric.Messaging;
 using Common.Fabric.Services;
 using Fabric.Data.Data;
@@ -210,8 +211,22 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
             }
         }
 
+        if (!ready
+            && health.Healthy
+            && SovereignStackOverrideArmed())
+        {
+            ready = true;
+            checks["universalLedger"] = checks.TryGetValue("universalLedger", out var ul)
+                ? $"sovereign_override_degraded:{ul}"
+                : "sovereign_override_degraded_ready";
+        }
+
         return new UniversalLedgerBridgeReadinessResult(ready, checks);
     }
+
+    private bool SovereignStackOverrideArmed() =>
+        _configuration.GetValue<bool>("SovereignStackOverride:Enabled", false)
+        || SovereignStackOverridePolicy.HasOverrideEnvironment();
 
     public async Task<UniversalLedgerBridgeSeedShadowResult> SeedShadowLedgerAsync(
         UniversalLedgerBridgeRequest request, CancellationToken ct = default)
@@ -306,7 +321,7 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
             var body = new
             {
                 ledgerId,
-                correlationId = request.CorrelationId ?? $"ULB-{Guid.NewGuid():N[..12]}",
+                correlationId = request.CorrelationId ?? $"ULB-{Guid.NewGuid().ToString("N")[..12]}",
                 chainId = request.ChainId ?? "KORECHAIN-MAIN",
                 timestamp = DateTime.UtcNow
             };
@@ -454,7 +469,7 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
     public async Task<UniversalLedgerBridgeBroadcastResult> BroadcastAsync(UniversalLedgerBridgeRequest request, CancellationToken ct = default)
     {
         var targets = GetBroadcastTargets();
-        var correlationId = request.CorrelationId ?? $"ULB-BCAST-{Guid.NewGuid():N[..12]}";
+        var correlationId = request.CorrelationId ?? $"ULB-BCAST-{Guid.NewGuid().ToString("N")[..12]}";
         var payload = new Dictionary<string, object>
         {
             ["correlationId"] = correlationId,
@@ -482,7 +497,7 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
 
     public async Task<UniversalLedgerBridgeRunAllResult> RunAllAsync(UniversalLedgerBridgeRequest request, CancellationToken ct = default)
     {
-        var correlationId = request.CorrelationId ?? $"ULB-RUNALL-{Guid.NewGuid():N[..12]}";
+        var correlationId = request.CorrelationId ?? $"ULB-RUNALL-{Guid.NewGuid().ToString("N")[..12]}";
         request.CorrelationId = correlationId;
         var phases = new Dictionary<string, string>();
         var failures = new List<string>();

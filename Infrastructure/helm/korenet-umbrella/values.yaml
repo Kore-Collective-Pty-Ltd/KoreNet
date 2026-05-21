@@ -474,6 +474,16 @@ ucc:
   enabled: true
 ull:
   enabled: true
+  replicaCount: 1
+  fullnameOverride: ull
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sovereign-global-20260521-v6
+    pullPolicy: Always
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 10
 ufg:
   enabled: true
 cryptohostservice-module:

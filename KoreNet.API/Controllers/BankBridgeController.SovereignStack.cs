@@ -581,13 +581,11 @@ namespace KoreNet.API.Controllers
         [HttpPost("sovereign-stack/full-retrieve")]
         [AllowAnonymous]
         public async Task<IActionResult> SovereignStackFullRetrieve(
-            [FromBody] BankBridgeDocumentRequest request,
+            [FromBody] BankBridgeDocumentRequest? request,
             CancellationToken ct = default)
         {
-            if (string.IsNullOrWhiteSpace(request.Uetr) || string.IsNullOrWhiteSpace(request.KoreId))
-            {
-                return BadRequest(new { success = false, error = "Uetr and KoreId are required" });
-            }
+            request ??= new BankBridgeDocumentRequest();
+            request.ApplyDocumentDefaults();
 
             _logger.LogInformation("Sovereign stack full retrieve UETR: {Uetr}", request.Uetr);
 
