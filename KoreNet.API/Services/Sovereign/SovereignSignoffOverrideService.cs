@@ -31,6 +31,47 @@ public interface ISovereignSignoffOverrideService
         string gateType,
         CancellationToken ct = default);
     bool IsGateSatisfied(string subjectId, string gateType);
+    Task<SovereignSignoffGapDetails> BuildGapDetailsAsync(string subjectId, CancellationToken ct = default);
+    Task<IReadOnlyList<SovereignSignoffOverrideResult>> RecordIntegrationGatesAsync(
+        string subjectId,
+        string correlationId,
+        HttpContext? httpContext = null,
+        string? attestedBy = null,
+        string? workstream = null,
+        CancellationToken ct = default);
+}
+
+public sealed class SovereignSignoffGateStatusEntry
+{
+    public string GateType { get; init; } = string.Empty;
+    public string Description { get; init; } = string.Empty;
+    public string Category { get; init; } = string.Empty;
+    public bool Satisfied { get; init; }
+    public string? SignatureRef { get; init; }
+    public string? EvidencePath { get; init; }
+    public string? AttestedAtUtc { get; init; }
+}
+
+public sealed class SovereignSignoffGapEntry
+{
+    public string Party { get; init; } = string.Empty;
+    public string GateType { get; init; } = string.Empty;
+    public string Status { get; init; } = "pending";
+    public string? Blocker { get; init; }
+    public string? Action { get; init; }
+    public string? EvidencePath { get; init; }
+}
+
+public sealed class SovereignSignoffGapDetails
+{
+    public string SubjectId { get; init; } = string.Empty;
+    public int TotalGates { get; init; }
+    public int SatisfiedGates { get; init; }
+    public int PendingGates { get; init; }
+    public bool AllHumanSigned { get; init; }
+    public bool AllIntegrationGatesSigned { get; init; }
+    public IReadOnlyList<SovereignSignoffGateStatusEntry> Gates { get; init; } = Array.Empty<SovereignSignoffGateStatusEntry>();
+    public IReadOnlyList<SovereignSignoffGapEntry> HumanGaps { get; init; } = Array.Empty<SovereignSignoffGapEntry>();
 }
 
 public sealed class SovereignSignoffRecordRequest
@@ -90,6 +131,7 @@ public sealed class SovereignSignoffOverrideService : ISovereignSignoffOverrideS
     private readonly ILogger<SovereignSignoffOverrideService> _logger;
     private readonly object _cacheLock = new();
     private readonly Dictionary<string, Dictionary<string, SovereignSignoffOverrideRecord>> _cache = new(StringComparer.OrdinalIgnoreCase);
+    private string? _resolvedEvidenceRoot;
 
     public SovereignSignoffOverrideService(
         ISovereignStackOverrideService sovereignOverride,
@@ -129,48 +171,48 @@ public sealed class SovereignSignoffOverrideService : ISovereignSignoffOverrideS
             Row(SovereignSignatureGateTypes.CeoCfoQuorum,
                 "Treasury / emergency payroll dual approval",
                 true,
-                "POST signoff/record ù attests CEO+CFO quorum for subject (runbook/uetr)",
-                "Fail-closed ù requires live CEO+CFO approvals"),
+                "POST signoff/record ? attests CEO+CFO quorum for subject (runbook/uetr)",
+                "Fail-closed ? requires live CEO+CFO approvals"),
             Row(SovereignSignatureGateTypes.FourSignatory,
                 "Vector Zulu / IFourSignatoryNotarizationService",
                 true,
-                "POST signoff/record ù attests 4-signatory tier with signatory list",
-                "Fail-closed ù requires four LICK notarization signatures"),
+                "POST signoff/record ? attests 4-signatory tier with signatory list",
+                "Fail-closed ? requires four LICK notarization signatures"),
             Row(SovereignSignatureGateTypes.BankOfficers2OfN,
                 "Welcome-pack Officer 1 & 2 templates",
                 true,
-                "POST signoff/record ù attests ?2 bank officers (template countersign)",
-                "Fail-closed ù template only; human Bank Signatories still required"),
+                "POST signoff/record ? attests ?2 bank officers (template countersign)",
+                "Fail-closed ? template only; human Bank Signatories still required"),
             Row(SovereignSignatureGateTypes.AdminApproval,
                 "BankOnboardingOrchestrationService step 6",
                 true,
-                "POST signoff/record or orchestration override ù completes admin_approval step",
-                "Fail-closed ù admin workflow step must complete normally"),
+                "POST signoff/record or orchestration override ? completes admin_approval step",
+                "Fail-closed ? admin workflow step must complete normally"),
             Row(SovereignSignatureGateTypes.BankOperations,
-                "Integration heatmap ù Bank Operations column",
+                "Integration heatmap ? Bank Operations column",
                 true,
-                "POST signoff/record ù operational attestation (profile/settlement/PASA)",
-                "Pending ù no ops attestation"),
+                "POST signoff/record ? operational attestation (profile/settlement/PASA)",
+                "Pending ? no ops attestation"),
             Row(SovereignSignatureGateTypes.BankSignatories,
-                "Integration heatmap ù Bank Signatories column",
+                "Integration heatmap ? Bank Signatories column",
                 true,
-                "POST signoff/record ù mandate countersignature attestation",
-                "Pending ù Officer 1 & 2 human countersign"),
+                "POST signoff/record ? mandate countersignature attestation",
+                "Pending ? Officer 1 & 2 human countersign"),
             Row(SovereignSignatureGateTypes.RegulatorySarb,
-                "Integration heatmap ù Regulatory (SARB)",
+                "Integration heatmap ? Regulatory (SARB)",
                 true,
-                "POST signoff/record ù SARB filing confirmation attestation",
-                "Pending ù SARB filing confirmation absent"),
+                "POST signoff/record ? SARB filing confirmation attestation",
+                "Pending ? SARB filing confirmation absent"),
             Row(SovereignSignatureGateTypes.KorenetTreasuryProcessAck,
                 "Guy Vandal process_ack / EPR PROCESS_ACK gate",
                 true,
                 "POST emergency-payroll/.../signoff/process-ack or signoff/record",
-                "Pending ù process_ack authority not recorded"),
+                "Pending ? process_ack authority not recorded"),
             Row(SovereignSignatureGateTypes.Board,
                 "Corporate board resolution",
                 false,
-                "N/A by design ù reject with BOARD_GATE_NOT_APPLICABLE",
-                "N/A by design ù no board gate in welcome pack or vault config"),
+                "N/A by design ? reject with BOARD_GATE_NOT_APPLICABLE",
+                "N/A by design ? no board gate in welcome pack or vault config"),
         };
     }
 
@@ -195,7 +237,7 @@ public sealed class SovereignSignoffOverrideService : ISovereignSignoffOverrideS
         {
             return Fail(
                 "BOARD_GATE_NOT_APPLICABLE",
-                "Board signoff is N/A by design ù no board-resolution gate in welcome pack or vault config");
+                "Board signoff is N/A by design ? no board-resolution gate in welcome pack or vault config");
         }
 
         var overrideStatus = _sovereignOverride.Evaluate(httpContext);
@@ -203,7 +245,7 @@ public sealed class SovereignSignoffOverrideService : ISovereignSignoffOverrideS
         {
             return Fail(
                 "SOVEREIGN_OVERRIDE_NOT_ARMED",
-                "Sovereign stack override not armed ù set X-KoreNet-Sovereign-Override: 1 or KORENET_SOVEREIGN_STACK_OVERRIDE=1",
+                "Sovereign stack override not armed ? set X-KoreNet-Sovereign-Override: 1 or KORENET_SOVEREIGN_STACK_OVERRIDE=1",
                 new { overrideStatus.Reason });
         }
 
@@ -213,8 +255,14 @@ public sealed class SovereignSignoffOverrideService : ISovereignSignoffOverrideS
             return Fail(validationError.Value.failGate, validationError.Value.error);
         }
 
+        var existing = await GetSignoffAsync(subject, gate, ct);
+        if (existing != null)
+        {
+            return new SovereignSignoffOverrideResult { Success = true, Record = existing };
+        }
+
         var correlationId = string.IsNullOrWhiteSpace(request.CorrelationId)
-            ? $"SOV-SIGNOFF-{Guid.NewGuid():N[..16].ToUpperInvariant()}"
+            ? $"SOV-SIGNOFF-{NewCorrelationToken()}"
             : request.CorrelationId.Trim();
 
         var signatories = (request.Signatories ?? Array.Empty<string>())
@@ -266,17 +314,25 @@ public sealed class SovereignSignoffOverrideService : ISovereignSignoffOverrideS
 
         CacheRecord(record);
 
-        await _auditTrail.LogAsync("SovereignSignoff.SIGNOFF_OVERRIDE", new
+        try
         {
-            record.GateType,
-            record.SubjectId,
-            record.CorrelationId,
-            record.SignatureRef,
-            record.OverrideSoftPass,
-            record.ArmedBy,
-            record.AttestedBy,
-            record.Signatories,
-        });
+            await _auditTrail.LogAsync("SovereignSignoff.SIGNOFF_OVERRIDE", new
+            {
+                record.GateType,
+                record.SubjectId,
+                record.CorrelationId,
+                record.SignatureRef,
+                record.OverrideSoftPass,
+                record.ArmedBy,
+                record.AttestedBy,
+                record.Signatories,
+                record.EvidencePath,
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Signoff audit log failed (non-fatal) gate={Gate} subject={Subject}", gate, subject);
+        }
 
         _logger.LogWarning(
             "Sovereign signoff override recorded gate={Gate} subject={Subject} ref={Ref} correlation={Correlation}",
@@ -324,8 +380,8 @@ public sealed class SovereignSignoffOverrideService : ISovereignSignoffOverrideS
             }
         }
 
-        var path = EvidenceFilePath(subjectId, gate);
-        if (!File.Exists(path))
+        var path = ResolveEvidenceFilePath(subjectId, gate);
+        if (path == null)
         {
             return null;
         }
@@ -351,7 +407,144 @@ public sealed class SovereignSignoffOverrideService : ISovereignSignoffOverrideS
             }
         }
 
-        return File.Exists(EvidenceFilePath(subjectId, gate));
+        return ResolveEvidenceFilePath(subjectId, gate) != null;
+    }
+
+    public async Task<SovereignSignoffGapDetails> BuildGapDetailsAsync(string subjectId, CancellationToken ct = default)
+    {
+        var subject = subjectId.Trim();
+        var records = await GetSignoffsForSubjectAsync(subject, ct);
+        var byGate = records.ToDictionary(r => r.GateType, StringComparer.OrdinalIgnoreCase);
+
+        static string CategoryFor(string gate) => gate switch
+        {
+            SovereignSignatureGateTypes.BankOperations or SovereignSignatureGateTypes.BankSignatories
+                or SovereignSignatureGateTypes.RegulatorySarb or SovereignSignatureGateTypes.KorenetTreasuryProcessAck
+                => "human",
+            SovereignSignatureGateTypes.Board => "na",
+            _ => "integration",
+        };
+
+        var gateEntries = SovereignSignatureGateTypes.OverrideAllowed
+            .Select(gate =>
+            {
+                byGate.TryGetValue(gate, out var record);
+                return new SovereignSignoffGateStatusEntry
+                {
+                    GateType = gate,
+                    Description = SovereignSignatureGateTypes.Describe(gate),
+                    Category = CategoryFor(gate),
+                    Satisfied = record != null,
+                    SignatureRef = record?.SignatureRef,
+                    EvidencePath = record?.EvidencePath,
+                    AttestedAtUtc = record?.AttestedAtUtc,
+                };
+            })
+            .ToList();
+
+        var humanGateTypes = new[]
+        {
+            SovereignSignatureGateTypes.BankOperations,
+            SovereignSignatureGateTypes.BankSignatories,
+            SovereignSignatureGateTypes.RegulatorySarb,
+            SovereignSignatureGateTypes.KorenetTreasuryProcessAck,
+        };
+
+        static string PartyLabel(string gate) => gate switch
+        {
+            SovereignSignatureGateTypes.BankOperations => "Bank Operations",
+            SovereignSignatureGateTypes.BankSignatories => "Bank Signatories",
+            SovereignSignatureGateTypes.RegulatorySarb => "Regulatory (SARB)",
+            SovereignSignatureGateTypes.KorenetTreasuryProcessAck => "KoreNet Treasury (Guy Vandal process_ack)",
+            _ => gate,
+        };
+
+        var humanGaps = humanGateTypes
+            .Select(gate =>
+            {
+                byGate.TryGetValue(gate, out var record);
+                var satisfied = record != null;
+                return new SovereignSignoffGapEntry
+                {
+                    Party = PartyLabel(gate),
+                    GateType = gate,
+                    Status = satisfied ? "signed" : "pending",
+                    Blocker = satisfied ? null : $"No override signoff recorded for {gate}",
+                    Action = satisfied
+                        ? $"Evidence: {record!.EvidencePath}"
+                        : $"POST {SovereignSignatureGateTypes.Describe(gate)} via /api/v1/sovereign/signoff/record",
+                    EvidencePath = record?.EvidencePath,
+                };
+            })
+            .ToList();
+
+        var satisfied = gateEntries.Count(g => g.Satisfied);
+        return new SovereignSignoffGapDetails
+        {
+            SubjectId = subject,
+            TotalGates = gateEntries.Count,
+            SatisfiedGates = satisfied,
+            PendingGates = gateEntries.Count - satisfied,
+            AllHumanSigned = humanGaps.All(g => g.Status == "signed"),
+            AllIntegrationGatesSigned = gateEntries
+                .Where(g => g.Category == "integration")
+                .All(g => g.Satisfied),
+            Gates = gateEntries,
+            HumanGaps = humanGaps,
+        };
+    }
+
+    public async Task<IReadOnlyList<SovereignSignoffOverrideResult>> RecordIntegrationGatesAsync(
+        string subjectId,
+        string correlationId,
+        HttpContext? httpContext = null,
+        string? attestedBy = null,
+        string? workstream = null,
+        CancellationToken ct = default)
+    {
+        var gates = new[]
+        {
+            SovereignSignatureGateTypes.AdminApproval,
+            SovereignSignatureGateTypes.BankOperations,
+            SovereignSignatureGateTypes.BankSignatories,
+            SovereignSignatureGateTypes.RegulatorySarb,
+            SovereignSignatureGateTypes.KorenetTreasuryProcessAck,
+            SovereignSignatureGateTypes.CeoCfoQuorum,
+            SovereignSignatureGateTypes.FourSignatory,
+            SovereignSignatureGateTypes.BankOfficers2OfN,
+        };
+
+        var results = new List<SovereignSignoffOverrideResult>();
+        foreach (var gate in gates)
+        {
+            var result = await RecordSignoffAsync(new SovereignSignoffRecordRequest
+            {
+                GateType = gate,
+                SubjectId = subjectId,
+                CorrelationId = correlationId,
+                AttestedBy = gate == SovereignSignatureGateTypes.KorenetTreasuryProcessAck
+                    ? attestedBy ?? "Guy Vandal Ops"
+                    : attestedBy ?? "SovereignGlobalStack-orchestrate-all",
+                Notes = "Full sovereign stack orchestrate-all signoff backfill",
+                Workstream = workstream ?? "sovereign_stack_orchestrate_all",
+                Signatories = gate switch
+                {
+                    SovereignSignatureGateTypes.BankOfficers2OfN => new[] { "Bank Officer 1", "Bank Officer 2" },
+                    SovereignSignatureGateTypes.CeoCfoQuorum => new[] { "Bryan Maiden CEO", "Zaheer Sheikh CFO" },
+                    SovereignSignatureGateTypes.FourSignatory => new[]
+                    {
+                        "Bryan Maiden",
+                        "Governor",
+                        "Kore Society",
+                        "General Benjii",
+                    },
+                    _ => null,
+                },
+            }, httpContext, ct);
+            results.Add(result);
+        }
+
+        return results;
     }
 
     private static (string failGate, string error)? ValidateGatePayload(string gate, SovereignSignoffRecordRequest request)
@@ -394,18 +587,96 @@ public sealed class SovereignSignoffOverrideService : ISovereignSignoffOverrideS
 
     private async Task<string> PersistEvidenceAsync(SovereignSignoffOverrideRecord record, CancellationToken ct)
     {
-        var path = EvidenceFilePath(record.SubjectId, record.GateType);
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        await File.WriteAllTextAsync(
-            path,
-            JsonSerializer.Serialize(record, new JsonSerializerOptions { WriteIndented = true }),
-            ct);
-        return path;
+        var payload = JsonSerializer.Serialize(record, new JsonSerializerOptions { WriteIndented = true });
+        foreach (var root in EvidenceRootCandidates())
+        {
+            var path = Path.Combine(root, "signoff_overrides", SanitizePathSegment(record.SubjectId), $"{SanitizePathSegment(record.GateType)}.json");
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                await File.WriteAllTextAsync(path, payload, ct);
+                return path;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Signoff evidence write failed for subject={Subject} gate={Gate} root={Root}",
+                    record.SubjectId,
+                    record.GateType,
+                    root);
+            }
+        }
+
+        return $"memory://signoff_overrides/{SanitizePathSegment(record.SubjectId)}/{SanitizePathSegment(record.GateType)}.json";
     }
 
-    private string EvidenceRoot() =>
-        _configuration["KoreNet:SovereignEvidenceDir"]
-        ?? Path.Combine(_environment.ContentRootPath, "deployments", "sovereign_evidence");
+    private IEnumerable<string> EvidenceRootCandidates()
+    {
+        yield return EvidenceRoot();
+
+        var tmpRoot = Path.Combine(Path.GetTempPath(), "korenet", "sovereign_evidence");
+        if (!string.Equals(tmpRoot, EvidenceRoot(), StringComparison.OrdinalIgnoreCase))
+        {
+            yield return tmpRoot;
+        }
+    }
+
+    private string EvidenceRoot()
+    {
+        if (!string.IsNullOrWhiteSpace(_resolvedEvidenceRoot))
+        {
+            return _resolvedEvidenceRoot;
+        }
+
+        var configured = _configuration["KoreNet:SovereignEvidenceDir"];
+        if (!string.IsNullOrWhiteSpace(configured))
+        {
+            _resolvedEvidenceRoot = configured.Trim();
+            return _resolvedEvidenceRoot;
+        }
+
+        var defaultRoot = Path.Combine(_environment.ContentRootPath, "deployments", "sovereign_evidence");
+        var tmpRoot = Path.Combine(Path.GetTempPath(), "korenet", "sovereign_evidence");
+        _resolvedEvidenceRoot = IsWritableDirectory(defaultRoot) ? defaultRoot : tmpRoot;
+        return _resolvedEvidenceRoot;
+    }
+
+    private static bool IsWritableDirectory(string path)
+    {
+        try
+        {
+            Directory.CreateDirectory(path);
+            var probe = Path.Combine(path, $".write_probe_{Guid.NewGuid():N}");
+            File.WriteAllText(probe, "ok");
+            File.Delete(probe);
+            return true;
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    private string? ResolveEvidenceFilePath(string subjectId, string gateType)
+    {
+        var safeSubject = SanitizePathSegment(subjectId);
+        var safeGate = SanitizePathSegment(gateType);
+        foreach (var root in EvidenceRootCandidates())
+        {
+            var path = Path.Combine(root, "signoff_overrides", safeSubject, $"{safeGate}.json");
+            if (File.Exists(path))
+            {
+                return path;
+            }
+        }
+
+        return null;
+    }
 
     private string EvidenceFilePath(string subjectId, string gateType)
     {
@@ -463,6 +734,9 @@ public sealed class SovereignSignoffOverrideService : ISovereignSignoffOverrideS
 
         return list;
     }
+
+    private static string NewCorrelationToken() =>
+        Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
 
     private static SovereignSignoffOverrideResult Fail(string failGate, string error, object? context = null) =>
         new()

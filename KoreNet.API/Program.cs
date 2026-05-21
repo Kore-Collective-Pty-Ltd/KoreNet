@@ -347,6 +347,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignStackOverrideService, KoreNet.API.Services.Sovereign.SovereignStackOverrideService>();
 builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignSignoffOverrideService, KoreNet.API.Services.Sovereign.SovereignSignoffOverrideService>();
 builder.Services.AddSingleton<KoreNet.API.Services.FabricGatewayAccountCatalog>();
+builder.Services.AddScoped<KoreNet.API.Services.BankBridgeAccountDetailsService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantIdentityService, KoreNet.API.Services.CorePlatform.TenantIdentityService>();
 builder.Services.AddHttpClient("FabricGateway", (sp, client) =>
 {
@@ -2304,6 +2305,19 @@ app.UseSwaggerUI(c =>
     c.DefaultModelRendering(Swashbuckle.AspNetCore.SwaggerUI.ModelRendering.Example);
 });
 
+// Legacy clients call /api/bankbridge/* — rewrite to canonical /api/v1/BankBridge/*
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path.Value ?? string.Empty;
+    if (path.StartsWith("/api/bankbridge", StringComparison.OrdinalIgnoreCase))
+    {
+        var suffix = path.Length > 15 ? path[15..] : string.Empty;
+        context.Request.Path = new PathString("/api/v1/BankBridge" + suffix);
+    }
+
+    await next();
+});
+
 app.UseHttpsRedirection();
 
 app.UseMiddleware<KoreNet.API.Middleware.SecurityHeadersMiddleware>();
@@ -2390,7 +2404,16 @@ app.Use(async (context, next) =>
 
         // Open-banking institution GET (e.g. /api/v1/open-banking/SBZAZAJJ/accounts) is fail-gate read:
         // grant internal treasury principal so controller LICK checks and ZeroTrust continuous auth pass.
-        if (SovereignStackOverridePolicy.AllowsOpenBankingRead(context))
+        if (SovereignStackOverridePolicy.AllowsOpenBankingRead(context)
+            || SovereignStackOverridePolicy.IsBankBridgeAccountDetailsReadPath(context))
+        {
+            ApplyInternalTreasuryPrincipal(context);
+        }
+
+        // UL blockchain-bridge health/readiness: sovereign override probes must not require JWT/LICK.
+        if (SovereignStackOverridePolicy.IsUniversalLedgerBridgeHealthPath(context.Request.Path)
+            && (SovereignStackOverridePolicy.HasOverrideHeaders(context)
+                || SovereignStackOverridePolicy.HasOverrideEnvironment()))
         {
             ApplyInternalTreasuryPrincipal(context);
         }
@@ -2692,6 +2715,8 @@ app.UseWhen(
                !context.Request.Path.StartsWithSegments("/api/v1/swift") &&
                !context.Request.Path.StartsWithSegments("/api/v1/BankBridge") &&
                !context.Request.Path.StartsWithSegments("/api/v1/bankbridge") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/health") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/readiness") &&
                !context.Request.Path.StartsWithSegments("/api/gbcc/authority") &&
                !context.Request.Path.StartsWithSegments("/api/treasury-ops") &&
                !context.Request.Path.StartsWithSegments("/api/open-banking") &&

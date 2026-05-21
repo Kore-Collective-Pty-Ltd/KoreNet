@@ -4,7 +4,7 @@ zeroTrust:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: sovereign-full-stack-20260521
+  tag: sovereign-endpoint-repair-20260521
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -475,6 +475,8 @@ env:
     value: '1'
   - name: KORENET_MTLS_SUPERADMIN_OVERRIDE
     value: '1'
+  - name: KoreNet__SovereignEvidenceDir
+    value: /tmp/korenet/sovereign_evidence
   - name: SENTINEL_ENDPOINT
     value: http://sentinel.korenet.svc:80
   - name: SNIFFSNIFF_ENDPOINT
