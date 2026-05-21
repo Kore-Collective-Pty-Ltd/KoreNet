@@ -7433,6 +7433,223 @@ def list_card_loads():
     return jsonify(run_async(_q()))
 
 
+def _luhn_check_digit(number: str) -> int:
+    digits = [int(c) for c in number if c.isdigit()]
+    total = 0
+    alternate = True
+    for digit in reversed(digits):
+        if alternate:
+            digit *= 2
+            if digit > 9:
+                digit -= 9
+        total += digit
+        alternate = not alternate
+    return (10 - (total % 10)) % 10
+
+
+def _generate_koreone_card_number(employee_id: str) -> str:
+    """Stable Visa-format PAN (BIN 4916) for KoreOne Black physical card."""
+    import hashlib
+
+    prefix = "4916"
+    seed = hashlib.sha256(f"KOREONE-BLACK:{employee_id}".encode()).digest()
+    body = ""
+    for byte in seed:
+        body += str(byte % 10)
+        if len(prefix) + len(body) >= 15:
+            break
+    partial = (prefix + body)[:15]
+    return partial + str(_luhn_check_digit(partial))
+
+
+def _generate_virtual_koreone_card_number(employee_id: str) -> str:
+    """Virtual card PAN linked to physical KoreOne Black (BIN 4917)."""
+    import hashlib
+
+    prefix = "4917"
+    seed = hashlib.sha256(f"KOREONE-VIRTUAL:{employee_id}".encode()).digest()
+    body = ""
+    for byte in seed:
+        body += str(byte % 10)
+        if len(prefix) + len(body) >= 15:
+            break
+    partial = (prefix + body)[:15]
+    return partial + str(_luhn_check_digit(partial))
+
+
+def _generate_card_cvv(employee_id: str, pan: str, card_form: str) -> str:
+    import hashlib
+
+    seed = hashlib.sha256(f"CVV:{card_form}:{employee_id}:{pan}".encode()).digest()
+    val = int.from_bytes(seed[:2], "big") % 900 + 100
+    return f"{val:03d}"
+
+
+def _generate_card_expiry(employee_id: str) -> dict:
+    import hashlib
+
+    seed = hashlib.sha256(f"EXP:{employee_id}".encode()).digest()
+    month = (seed[0] % 12) + 1
+    year = 2030 + (seed[1] % 6)
+    yy = str(year)[-2:]
+    mm = f"{month:02d}"
+    return {"mmyy": f"{mm}{yy}", "display": f"{mm}/{yy}"}
+
+
+async def _ensure_koreone_card_pair(conn, eid: str, full_name: str, amount_usd: float, card_scheme: str, loaded_by: str, notes: str, ts: str):
+    """Idempotently provision physical + virtual KoreOne cards with PAN, CVV, expiry."""
+    expiry = _generate_card_expiry(eid)
+    physical_ref = f"PROV-PHYS-{eid}"
+    virtual_ref = f"PROV-VIRT-{eid}"
+
+    physical_row = await conn.fetchrow(
+        """SELECT load_ref, card_number, card_cvv, card_expiry_mmyy, amount_usd
+           FROM crm_card_loads
+           WHERE employee_id=$1 AND card_scheme=$2 AND card_form='PHYSICAL' AND status='ACTIVE'
+           ORDER BY loaded_at DESC LIMIT 1""",
+        eid,
+        card_scheme,
+    )
+    if physical_row and physical_row["card_number"]:
+        physical_pan = physical_row["card_number"]
+        physical_cvv = physical_row["card_cvv"] or _generate_card_cvv(eid, physical_pan, "PHYSICAL")
+        physical_exp = physical_row["card_expiry_mmyy"] or expiry["mmyy"]
+        physical_ref = physical_row["load_ref"]
+    else:
+        physical_pan = _generate_koreone_card_number(eid)
+        physical_cvv = _generate_card_cvv(eid, physical_pan, "PHYSICAL")
+        physical_exp = expiry["mmyy"]
+        await conn.execute(
+            """INSERT INTO crm_card_loads
+               (load_ref, employee_id, card_scheme, card_number, card_cvv, card_expiry_mmyy,
+                card_form, rail_type, amount_usd, currency, load_type, status, loaded_by, notes)
+               VALUES ($1,$2,$3,$4,$5,$6,'PHYSICAL','KOREONE',$7,'USD','CREDIT','ACTIVE',$8,$9)
+               ON CONFLICT (load_ref) DO UPDATE SET
+                 card_number=EXCLUDED.card_number,
+                 card_cvv=EXCLUDED.card_cvv,
+                 card_expiry_mmyy=EXCLUDED.card_expiry_mmyy""",
+            physical_ref,
+            eid,
+            card_scheme,
+            physical_pan,
+            physical_cvv,
+            physical_exp,
+            amount_usd,
+            loaded_by,
+            notes,
+        )
+
+    virtual_row = await conn.fetchrow(
+        """SELECT load_ref, card_number, card_cvv, card_expiry_mmyy, amount_usd
+           FROM crm_card_loads
+           WHERE employee_id=$1 AND card_form='VIRTUAL' AND status='ACTIVE'
+           ORDER BY loaded_at DESC LIMIT 1""",
+        eid,
+    )
+    virtual_scheme = "KOREONE-BLACK-VIRTUAL"
+    status = "EXISTING" if physical_row and physical_row["card_number"] else "PROVISIONED"
+    if virtual_row and virtual_row["card_number"]:
+        virtual_pan = virtual_row["card_number"]
+        virtual_cvv = virtual_row["card_cvv"] or _generate_card_cvv(eid, virtual_pan, "VIRTUAL")
+        virtual_exp = virtual_row["card_expiry_mmyy"] or expiry["mmyy"]
+        virtual_ref = virtual_row["load_ref"]
+    else:
+        virtual_pan = _generate_virtual_koreone_card_number(eid)
+        virtual_cvv = _generate_card_cvv(eid, virtual_pan, "VIRTUAL")
+        virtual_exp = expiry["mmyy"]
+        await conn.execute(
+            """INSERT INTO crm_card_loads
+               (load_ref, employee_id, card_scheme, card_number, card_cvv, card_expiry_mmyy,
+                card_form, parent_load_ref, rail_type, amount_usd, currency, load_type, status, loaded_by, notes)
+               VALUES ($1,$2,$3,$4,$5,$6,'VIRTUAL',$7,'KOREONE',$8,'USD','CREDIT','ACTIVE',$9,$10)
+               ON CONFLICT (load_ref) DO UPDATE SET
+                 card_number=EXCLUDED.card_number,
+                 card_cvv=EXCLUDED.card_cvv,
+                 card_expiry_mmyy=EXCLUDED.card_expiry_mmyy,
+                 parent_load_ref=EXCLUDED.parent_load_ref""",
+            virtual_ref,
+            eid,
+            virtual_scheme,
+            virtual_pan,
+            virtual_cvv,
+            virtual_exp,
+            physical_ref,
+            amount_usd,
+            loaded_by,
+            f"{notes} | virtual card linked to {physical_ref}",
+        )
+        status = "PROVISIONED"
+
+    return {
+        "employee_id": eid,
+        "full_name": full_name,
+        "status": status,
+        "amount_usd": amount_usd,
+        "physical_card": {
+            "load_ref": physical_ref,
+            "card_form": "PHYSICAL",
+            "card_number": physical_pan,
+            "card_cvv": physical_cvv,
+            "card_expiry_mmyy": physical_exp,
+            "card_expiry_display": f"{physical_exp[:2]}/{physical_exp[2:]}",
+            "card_scheme": card_scheme,
+        },
+        "virtual_card": {
+            "load_ref": virtual_ref,
+            "card_form": "VIRTUAL",
+            "card_number": virtual_pan,
+            "card_cvv": virtual_cvv,
+            "card_expiry_mmyy": virtual_exp,
+            "card_expiry_display": f"{virtual_exp[:2]}/{virtual_exp[2:]}",
+            "card_scheme": virtual_scheme,
+            "parent_load_ref": physical_ref,
+        },
+    }
+
+
+@app.route("/api/payroll/cards/provision", methods=["POST"])
+def provision_koreone_cards():
+    """Idempotently issue KoreOne Black physical + virtual cards (PAN, CVV, expiry)."""
+    body = request.get_json(force=True, silent=True) or {}
+    employee_ids = body.get("employee_ids")
+    amount_usd = float(body.get("amount_usd") or 5_000_000.0)
+    card_scheme = body.get("card_scheme", "KOREONE-BLACK").upper()
+    loaded_by = body.get("loaded_by", "KoreNet Treasury")
+    notes = body.get("notes", "KoreOne Black sovereign credit — payroll welcome pack")
+
+    import datetime as _dt
+
+    ts = _dt.datetime.utcnow().strftime("%Y%m%d%H%M%S")
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            if employee_ids:
+                emps = await conn.fetch(
+                    "SELECT employee_id, full_name FROM crm_payroll_employees WHERE employee_id = ANY($1) AND status='ACTIVE'",
+                    employee_ids,
+                )
+            else:
+                emps = await conn.fetch(
+                    "SELECT employee_id, full_name FROM crm_payroll_employees WHERE status='ACTIVE' ORDER BY employee_id"
+                )
+            provisioned = []
+            for emp in emps:
+                row = await _ensure_koreone_card_pair(
+                    conn,
+                    emp["employee_id"],
+                    emp["full_name"],
+                    amount_usd,
+                    card_scheme,
+                    loaded_by,
+                    notes,
+                    ts,
+                )
+                provisioned.append(row)
+        return {"provisioned": provisioned, "count": len(provisioned)}
+
+    return jsonify(run_async(_q())), 201
+
+
 @app.route("/api/payroll/cards/load", methods=["POST"])
 def issue_card_load():
     body = request.get_json(force=True, silent=True) or {}
@@ -7463,14 +7680,36 @@ def issue_card_load():
                 )
             loaded = []
             for emp in emps:
-                ref = f"LOAD-{ts}-{emp['employee_id']}"
+                if card_scheme == "KOREONE-BLACK":
+                    row = await _ensure_koreone_card_pair(
+                        conn,
+                        emp["employee_id"],
+                        emp["full_name"],
+                        amount_usd,
+                        card_scheme,
+                        loaded_by,
+                        notes or "KoreOne Black card load",
+                        ts,
+                    )
+                    loaded.append(row)
+                    continue
+                eid = emp["employee_id"]
+                card_number = _generate_koreone_card_number(eid)
+                expiry = _generate_card_expiry(eid)
+                cvv = _generate_card_cvv(eid, card_number, "PHYSICAL")
+                ref = f"LOAD-{ts}-{eid}"
                 await conn.execute(
-                    """INSERT INTO crm_card_loads (load_ref, employee_id, card_scheme, amount_usd, currency, load_type, status, loaded_by, notes)
-                       VALUES ($1,$2,$3,$4,'USD',$5,'ACTIVE',$6,$7)
+                    """INSERT INTO crm_card_loads
+                       (load_ref, employee_id, card_scheme, card_number, card_cvv, card_expiry_mmyy,
+                        card_form, rail_type, amount_usd, currency, load_type, status, loaded_by, notes)
+                       VALUES ($1,$2,$3,$4,$5,$6,'PHYSICAL','KOREONE',$7,'USD',$8,'ACTIVE',$9,$10)
                        ON CONFLICT (load_ref) DO NOTHING""",
                     ref,
-                    emp["employee_id"],
+                    eid,
                     card_scheme,
+                    card_number,
+                    cvv,
+                    expiry["mmyy"],
                     amount_usd,
                     load_type,
                     loaded_by,
@@ -7478,9 +7717,12 @@ def issue_card_load():
                 )
                 loaded.append(
                     {
-                        "employee_id": emp["employee_id"],
+                        "employee_id": eid,
                         "full_name": emp["full_name"],
                         "load_ref": ref,
+                        "card_number": card_number,
+                        "card_cvv": cvv,
+                        "card_expiry_mmyy": expiry["mmyy"],
                         "amount_usd": amount_usd,
                     }
                 )
@@ -10069,6 +10311,10 @@ NEW_SCHEMA_EXTENSIONS = """
 -- Add card_number and rail_type columns to crm_card_loads if missing
 ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS card_number TEXT;
 ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS rail_type TEXT DEFAULT 'KOREONE';
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS card_cvv TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS card_expiry_mmyy TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS card_form TEXT DEFAULT 'PHYSICAL';
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS parent_load_ref TEXT;
 
 -- Relax employee_id FK on crm_card_loads to allow EXTERNAL pushes (Visa Direct / MC Send)
 -- We do this by dropping the FK constraint if present and not recreating it with RESTRICT.

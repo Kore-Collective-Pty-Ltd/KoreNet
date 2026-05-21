@@ -74,6 +74,8 @@ namespace Common.Fabric.Services
         private static readonly Regex QuantumSatelliteKoreIdPattern = new(@"^KORE-SAT-[A-F0-9]{8}-[A-F0-9]{4}$", RegexOptions.Compiled);
         private static readonly Regex AssetRegistryKoreIdPattern = new(@"^KORE-ASR-[A-F0-9]{8}-[A-F0-9]{4}$", RegexOptions.Compiled);
         private static readonly Regex ClearingChannelKoreIdPattern = new(@"^KORE-CLR-[A-F0-9]{8}-[A-F0-9]{4}$", RegexOptions.Compiled);
+        private static readonly Regex CorridorVaultKoreIdPattern = new(@"^[A-Z0-9_]+_CORRIDOR$", RegexOptions.Compiled);
+        private static readonly Regex NostroVaultKoreIdPattern = new(@"^[A-Z0-9_]+_NOMFC_[A-Z0-9_]+$", RegexOptions.Compiled);
 
         public string GenerateKoreId(KoreIdType type)
         {
@@ -158,6 +160,8 @@ namespace Common.Fabric.Services
                 return false;
 
             return PdfKoreIdPattern.IsMatch(koreId) ||
+                   CorridorVaultKoreIdPattern.IsMatch(koreId) ||
+                   NostroVaultKoreIdPattern.IsMatch(koreId) ||
                    StandardKoreIdPattern.IsMatch(koreId) ||
                    VaultKoreIdPattern.IsMatch(koreId) ||
                    TransactionKoreIdPattern.IsMatch(koreId) ||

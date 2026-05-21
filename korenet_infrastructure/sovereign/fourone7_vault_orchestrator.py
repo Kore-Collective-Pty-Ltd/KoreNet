@@ -588,6 +588,13 @@ class FourOne7VaultOrchestrator:
             "FOURONE7_AUTO_COMPLETE", False
         )
 
+    def _resolve_allow_auto_ack(self) -> bool:
+        if self._env_bool("FOURONE7_ALLOW_SOVEREIGN_AUTO_ACK", False):
+            return True
+        from korenet_infrastructure.sovereign.sovereign_stack_override import evaluate_sovereign_stack_override
+
+        return evaluate_sovereign_stack_override(self._env).active
+
     def _complete_automated_dispatch(
         self,
         *,
@@ -620,7 +627,7 @@ class FourOne7VaultOrchestrator:
             iso_evidence.get(k)
             for k in ("pain002", "pacs008", "pacs002")
         )
-        allow_auto = self._env_bool("FOURONE7_ALLOW_SOVEREIGN_AUTO_ACK", False)
+        allow_auto = self._resolve_allow_auto_ack()
 
         phases.append("DISPATCH")
         pain001_doc = iso_evidence.get("pain001") or {}

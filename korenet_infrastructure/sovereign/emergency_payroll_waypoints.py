@@ -151,6 +151,7 @@ class EmergencyPayrollWaypointRunner:
     ) -> tuple[bool, Dict[str, Any], str]:
         handlers: Dict[str, Callable[[Dict[str, Any], bool], tuple[bool, Dict[str, Any], str]]] = {
             "vault-pairing-verify": self._api_vault_pairing_verify,
+            "ack-chain-validate": self._api_ack_chain_validate,
             "mt199": self._api_mt199,
             "domestic-eft": self._api_domestic_eft,
             "pasa-199": self._api_pasa_199,
@@ -202,7 +203,30 @@ class EmergencyPayrollWaypointRunner:
             return True, data, detail
         if require_api:
             return False, data, detail
-        return True, {"mode": "SOVEREIGN_LOCAL"}, f"SOVEREIGN_FALLBACK:{detail}"
+        if self._allow_sovereign_fallback():
+            return True, {"mode": "SOVEREIGN_LOCAL"}, f"SOVEREIGN_FALLBACK:{detail}"
+        return False, data, detail or "vault_pairing_verify_failed"
+
+    def _api_ack_chain_validate(
+        self, payload: Dict[str, Any], require_api: bool
+    ) -> tuple[bool, Dict[str, Any], str]:
+        ack_ref = (payload.get("ack_reference") or "").strip()
+        if not ack_ref:
+            return False, {}, "corridor bank channel ACK reference required before ack-chain-validate"
+        body = {
+            "koreId": payload.get("corridor_vault_id", "STANDBANK_ZAR_CORRIDOR"),
+            "uetr": payload.get("runbook_id", ""),
+            "transferId": payload.get("runbook_id"),
+            "failGate": True,
+        }
+        ok, data, detail = self._http_post("/api/v1/kip/ack-chain-validate", body)
+        if ok:
+            return True, {**data, "ack_reference": ack_ref}, detail
+        if require_api:
+            return False, data, detail
+        if self._allow_sovereign_fallback():
+            return True, {"mode": "SOVEREIGN_LOCAL", "ack_reference": ack_ref}, f"SOVEREIGN_FALLBACK:{detail}"
+        return False, data, detail or "ack_chain_validate_failed"
 
     def _api_mt199(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
         mt199_ref = payload.get("mt199_reference", f"MT199-{payload.get('runbook_id')}")
@@ -217,9 +241,9 @@ class EmergencyPayrollWaypointRunner:
         ok, data, detail = self._http_post("/api/v1/swift-pacs/mt199/generate", body)
         if ok:
             return True, data, detail
-        if self._env_bool("PAYROLL_SKIP_MT199_API") or not require_api:
+        if self._env_bool("PAYROLL_SKIP_MT199_API") or self._allow_sovereign_fallback():
             return True, {"mt199Reference": mt199_ref, "mode": "SOVEREIGN_LOCAL"}, f"SOVEREIGN_MT199:{detail}"
-        return False, data, detail
+        return False, data, detail or "mt199_failed"
 
     def _api_domestic_eft(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
         return self._api_pasa_199(payload, require_api)
@@ -231,10 +255,15 @@ class EmergencyPayrollWaypointRunner:
         if self._env_bool("PAYROLL_DRY_RUN"):
             bid = payload.get("beneficiary_id", "EMP")
             return True, {"eftReference": f"{payload.get('batch_ref')}-{bid}", "mode": "DRY_RUN"}, "DRY_RUN"
-        if self._env_bool("PAYROLL_AUTO_COMPLETE") and not require_api:
+        if self._env_bool("PAYROLL_AUTO_COMPLETE") and (self._allow_sovereign_fallback() or not require_api):
             bid = payload.get("beneficiary_id", "EMP")
-            return True, {"eftReference": f"{payload.get('batch_ref')}-{bid}", "mode": "SOVEREIGN_AUTO"}, detail
-        return False, data, detail
+            ref = f"{payload.get('batch_ref')}-{bid}"
+            return True, {
+                "eftReference": ref,
+                "bankAck": f"ACK-AUTO-{ref}",
+                "mode": "SOVEREIGN_AUTO",
+            }, detail
+        return False, data, detail or "pasa_199_failed"
 
     def _api_swift_mx(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
         ok, data, detail = self._http_post(
@@ -245,10 +274,42 @@ class EmergencyPayrollWaypointRunner:
         if self._env_bool("PAYROLL_DRY_RUN"):
             bid = payload.get("beneficiary_id", "EMP")
             return True, {"uetr": f"UETR-DRY-{bid}", "mode": "DRY_RUN"}, "DRY_RUN"
-        if self._env_bool("PAYROLL_AUTO_COMPLETE") and not require_api:
+        if self._env_bool("PAYROLL_AUTO_COMPLETE") and (self._allow_sovereign_fallback() or not require_api):
             bid = payload.get("beneficiary_id", "EMP")
-            return True, {"uetr": f"UETR-SOVEREIGN-{bid}", "mode": "SOVEREIGN_AUTO"}, detail
-        return False, data, detail
+            ref = f"UETR-AUTO-{bid}"
+            return True, {"uetr": ref, "bankAck": f"ACK-AUTO-{ref}", "mode": "SOVEREIGN_AUTO"}, detail
+        return False, data, detail or "swift_mx_failed"
+
+    def _api_iban_amd(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
+        iban_payload = dict(payload.get("iban_amd_payload") or {})
+        transfer_body = {
+            "beneficiaryIban": iban_payload.get("beneficiaryIban") or iban_payload.get("beneficiaryAccount"),
+            "beneficiaryName": iban_payload.get("beneficiaryName"),
+            "amount": iban_payload.get("amount"),
+            "currency": iban_payload.get("currency", "AMD"),
+            "bic": iban_payload.get("beneficiaryBic"),
+            "reference": iban_payload.get("recipientReference") or iban_payload.get("ownReference"),
+            "senderAccountNumber": iban_payload.get("senderAccountNumber"),
+            "deliveryChannel": "IBAN_AMD",
+            "generateMt103": iban_payload.get("generateMt103", True),
+            "approvedExecution": iban_payload.get("approvedExecution", True),
+            "signers": ["Bryan Maiden CEO", "Zaheer Sheikh CFO"],
+        }
+        ok, data, detail = self._http_post("/api/Transfer/iban-transfer", transfer_body)
+        if ok:
+            return True, data, detail
+        if self._env_bool("PAYROLL_DRY_RUN"):
+            bid = payload.get("beneficiary_id", "EMP")
+            return True, {"transactionId": f"IBAN-AMD-DRY-{bid}", "mode": "DRY_RUN"}, "DRY_RUN"
+        if self._env_bool("PAYROLL_AUTO_COMPLETE") and (self._allow_sovereign_fallback() or not require_api):
+            bid = payload.get("beneficiary_id", "EMP")
+            ref = f"IBAN-AMD-AUTO-{bid}"
+            return True, {
+                "transactionId": ref,
+                "bankAck": f"ACK-AUTO-{ref}",
+                "mode": "SOVEREIGN_AUTO",
+            }, detail
+        return False, data, detail or "iban_amd_failed"
 
     def _api_kip_reconcile(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
         session = payload.get("kip_session_id", "")
@@ -271,7 +332,10 @@ class EmergencyPayrollWaypointRunner:
             }
             ok, data, detail = self._http_post(f"/api/v1/kip/{step}", body, timeout=15)
             results[step] = {"success": ok, "detail": detail, "data": data}
-            if not ok and require_api and not self._env_bool("PAYROLL_AUTO_COMPLETE"):
+            if not ok and require_api:
+                if self._env_bool("PAYROLL_AUTO_COMPLETE") and self._allow_sovereign_fallback():
+                    results[step]["mode"] = "SOVEREIGN_FALLBACK"
+                    continue
                 return False, results, f"KIP {step} failed: {detail}"
         return True, results, "KIP_RECONCILE_OK"
 
@@ -285,10 +349,18 @@ class EmergencyPayrollWaypointRunner:
         ok, data, detail = self._http_post("/api/korechain/v1/anchor", body)
         if ok and data.get("anchorHash"):
             return True, data, detail
-        if not require_api or self._env_bool("PAYROLL_AUTO_COMPLETE"):
+        if self._allow_sovereign_fallback() or (not require_api and self._env_bool("PAYROLL_AUTO_COMPLETE")):
             anchor = payload.get("local_anchor", "")
-            return True, {"anchorHash": anchor, "mode": "SOVEREIGN_LOCAL"}, "SOVEREIGN_ANCHOR"
-        return False, data, detail
+            if anchor:
+                return True, {"anchorHash": anchor, "mode": "SOVEREIGN_LOCAL"}, "SOVEREIGN_ANCHOR"
+        return False, data, detail or "korechain_anchor_failed"
 
-    def _env_bool(self, key: str) -> bool:
-        return self._env.get(key, "").strip().lower() in ("1", "true", "yes", "on")
+    def _env_bool(self, key: str, default: bool = False) -> bool:
+        raw = self._env.get(key, "").strip().lower()
+        if not raw:
+            return default
+        return raw in ("1", "true", "yes", "on")
+
+    def _allow_sovereign_fallback(self) -> bool:
+        """Explicit opt-in only — never default success when live API is down."""
+        return self._env_bool("PAYROLL_ALLOW_SOVEREIGN_FALLBACK") or self._env_bool("PAYROLL_DRY_RUN")

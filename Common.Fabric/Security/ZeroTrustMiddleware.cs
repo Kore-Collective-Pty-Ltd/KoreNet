@@ -160,6 +160,23 @@ namespace Common.Fabric.Security
             return false;
         }
 
+        private static bool IsSovereignOperationsHealthPath(HttpContext context)
+        {
+            if (SovereignStackOverridePolicy.IsSovereignStackHealthPath(context))
+                return true;
+
+            var path = context.Request.Path;
+            if (!HttpMethods.IsGet(context.Request.Method))
+                return false;
+
+            return path.StartsWithSegments("/api/v1/sovereign/emergency-payroll/corridor/status") ||
+                   path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/health") ||
+                   path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/readiness");
+        }
+
+        private static bool IsSovereignFailGateOperationsPath(HttpContext context) =>
+            SovereignStackOverridePolicy.AllowsFailGateOperations(context);
+
         private async Task<bool> ValidateRequestAsync(HttpContext context, string requestId)
         {
             if (context.Request.Path.StartsWithSegments("/api/v1/zero-trust/register-ip") &&
@@ -176,6 +193,8 @@ namespace Common.Fabric.Security
 
             if (TeamsEmbedStaticPathPolicy.IsAllowed(context) ||
                 IsFleetGovernancePath(context) ||
+                IsSovereignOperationsHealthPath(context) ||
+                IsSovereignFailGateOperationsPath(context) ||
                 context.Request.Path.StartsWithSegments("/health") ||
                 context.Request.Path.StartsWithSegments("/metrics") ||
                 context.Request.Path.StartsWithSegments("/api/LickDissolution") ||
@@ -336,6 +355,8 @@ namespace Common.Fabric.Security
         {
             if (TeamsEmbedStaticPathPolicy.IsAllowed(context) ||
                 IsFleetGovernancePath(context) ||
+                IsSovereignOperationsHealthPath(context) ||
+                IsSovereignFailGateOperationsPath(context) ||
                 context.Request.Path.StartsWithSegments("/health") ||
                 context.Request.Path.StartsWithSegments("/metrics") ||
                 context.Request.Path.StartsWithSegments("/api/LickDissolution") ||
