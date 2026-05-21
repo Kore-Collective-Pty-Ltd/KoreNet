@@ -154,52 +154,15 @@ public class EmergencyPayrollSovereignController : ControllerBase
         try
         {
             var correlationId = ResolveCorrelationId(request?.CorrelationId);
-            var gates = new[]
-            {
-                SovereignSignatureGateTypes.BankOperations,
-                SovereignSignatureGateTypes.BankSignatories,
-                SovereignSignatureGateTypes.RegulatorySarb,
-                SovereignSignatureGateTypes.BankOfficers2OfN,
-            };
+            var results = await _signoffOverride.RecordIntegrationGatesAsync(
+                subjectId,
+                correlationId,
+                HttpContext,
+                attestedBy: request?.AttestedBy ?? "Guy Vandal Ops",
+                workstream: request?.Workstream ?? "integration_signoff",
+                ct);
 
-            var results = new List<object>();
-            var failures = 0;
-            foreach (var gate in gates)
-            {
-                var single = await _signoffOverride.RecordSignoffAsync(
-                    new SovereignSignoffRecordRequest
-                    {
-                        GateType = gate,
-                        SubjectId = subjectId,
-                        CorrelationId = correlationId,
-                        AttestedBy = request?.AttestedBy ?? "sovereign-override",
-                        Notes = request?.Notes,
-                        Workstream = request?.Workstream ?? "integration_signoff",
-                        Signatories = gate == SovereignSignatureGateTypes.BankOfficers2OfN
-                            ? request?.Signatories
-                                ?? new[] { "Bank Officer 1", "Bank Officer 2" }
-                            : request?.Signatories,
-                    },
-                    HttpContext,
-                    ct);
-
-                if (!single.Success)
-                {
-                    failures++;
-                    results.Add(new { gateType = gate, success = false, failGate = single.FailGate, error = single.Error });
-                }
-                else
-                {
-                    results.Add(new
-                    {
-                        gateType = gate,
-                        success = true,
-                        signatureRef = single.Record!.SignatureRef,
-                        evidencePath = single.Record.EvidencePath,
-                    });
-                }
-            }
-
+            var failures = results.Count(r => !r.Success);
             return Ok(new
             {
                 success = failures == 0,
@@ -207,9 +170,18 @@ public class EmergencyPayrollSovereignController : ControllerBase
                 subjectId,
                 correlationId,
                 sovereignOverride = _sovereignOverride.Evaluate(HttpContext).Active,
-                recorded = gates.Length - failures,
+                recorded = results.Count - failures,
                 failed = failures,
-                results,
+                signoffGapDetails = await _signoffOverride.BuildGapDetailsAsync(subjectId, ct),
+                results = results.Select(r => new
+                {
+                    gateType = r.Record?.GateType,
+                    success = r.Success,
+                    failGate = r.FailGate,
+                    error = r.Error,
+                    signatureRef = r.Record?.SignatureRef,
+                    evidencePath = r.Record?.EvidencePath,
+                }),
             });
         }
         catch (Exception ex)
