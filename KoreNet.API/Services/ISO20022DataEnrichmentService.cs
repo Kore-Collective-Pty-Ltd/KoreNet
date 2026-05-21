@@ -45,6 +45,28 @@ namespace KoreNet.API.Services
             { "AED", ("UAE Dirham", "784", 2) }, { "SAR", ("Saudi Riyal", "682", 2) }
         };
 
+        // Internal BIC reference data when ISO20022:DataEnrichment:UseSWIFTRef=false (production default).
+        private static readonly IReadOnlyDictionary<string, BICDetails> InternalBicDirectory =
+            new Dictionary<string, BICDetails>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["ABNANL2A"] = new() { BIC = "ABNANL2A", InstitutionName = "ABN AMRO Bank N.V.", CountryCode = "NL", IsActive = true },
+            ["ABSAZAJJ"] = new() { BIC = "ABSAZAJJ", InstitutionName = "ABSA Bank Limited", CountryCode = "ZA", IsActive = true },
+            ["BARCGB22"] = new() { BIC = "BARCGB22", InstitutionName = "Barclays Bank PLC", CountryCode = "GB", IsActive = true },
+            ["BKCHHKHH"] = new() { BIC = "BKCHHKHH", InstitutionName = "Bank of China (Hong Kong) Limited", CountryCode = "HK", IsActive = true },
+            ["CABLZAJJ"] = new() { BIC = "CABLZAJJ", InstitutionName = "Capitec Bank Limited", CountryCode = "ZA", IsActive = true },
+            ["CHASUS33"] = new() { BIC = "CHASUS33", InstitutionName = "JPMorgan Chase Bank N.A.", CountryCode = "US", IsActive = true },
+            ["CITIUS33"] = new() { BIC = "CITIUS33", InstitutionName = "Citibank N.A.", CountryCode = "US", IsActive = true },
+            ["DEUTDEFF"] = new() { BIC = "DEUTDEFF", InstitutionName = "Deutsche Bank AG", CountryCode = "DE", IsActive = true },
+            ["FIRNZAJJ"] = new() { BIC = "FIRNZAJJ", InstitutionName = "First National Bank", CountryCode = "ZA", IsActive = true },
+            ["HSBCHKHH"] = new() { BIC = "HSBCHKHH", InstitutionName = "HSBC Hong Kong", CountryCode = "HK", IsActive = true },
+            ["HSBCGB22"] = new() { BIC = "HSBCGB22", InstitutionName = "HSBC Bank plc", CountryCode = "GB", IsActive = true },
+            ["INGBNL2A"] = new() { BIC = "INGBNL2A", InstitutionName = "ING Bank N.V.", CountryCode = "NL", IsActive = true },
+            ["IRVTUS3N"] = new() { BIC = "IRVTUS3N", InstitutionName = "The Bank of New York Mellon", CountryCode = "US", IsActive = true },
+            ["IVESZAJJ"] = new() { BIC = "IVESZAJJ", InstitutionName = "Investec Bank Limited", CountryCode = "ZA", IsActive = true },
+            ["MIDLGB22"] = new() { BIC = "MIDLGB22", InstitutionName = "HSBC Bank plc", CountryCode = "GB", IsActive = true },
+            ["SBZAZAJJ"] = new() { BIC = "SBZAZAJJ", InstitutionName = "Standard Bank of South Africa", CountryCode = "ZA", IsActive = true },
+        };
+
         public ISO20022DataEnrichmentService(
             ILogger<ISO20022DataEnrichmentService> logger,
             IAuditTrail auditTrail,
@@ -172,6 +194,8 @@ namespace KoreNet.API.Services
             try
             {
                 var details = await GetBICDetailsFromSwiftRefAsync(bicKey);
+                if (details == null)
+                    details = GetInternalBicDetails(bicKey);
                 if (details != null)
                     await _cache.SetStringAsync(cacheKey, JsonSerializer.Serialize(details), BicCacheTtl);
                 return details;
@@ -179,19 +203,36 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to retrieve BIC details for {BIC}", bic);
-                return null;
+                return GetInternalBicDetails(bicKey);
             }
+        }
+
+        private BICDetails? GetInternalBicDetails(string bic)
+        {
+            var useInternal = _configuration.GetValue<bool>("ISO20022:DataEnrichment:UseInternalReferenceData", true);
+            if (!useInternal)
+                return null;
+
+            if (InternalBicDirectory.TryGetValue(bic, out var exact))
+                return exact;
+
+            var bic8 = bic.Length >= 8 ? bic[..8] : bic;
+            return InternalBicDirectory.TryGetValue(bic8, out var prefix) ? prefix : null;
         }
 
         private async Task<BICDetails?> GetBICDetailsFromSwiftRefAsync(string bic)
         {
-            var useSWIFTRef = _configuration.GetValue<bool>("ISO20022:UseSWIFTRef");
-            var apiKey = _configuration["ISO20022:SWIFTRefApiKey"];
-            var apiUrl = _configuration["ISO20022:SWIFTRefApiUrl"] ?? "https://swiftref.swift.com/api/v1";
+            var useSWIFTRef = _configuration.GetValue<bool>("ISO20022:DataEnrichment:UseSWIFTRef")
+                || _configuration.GetValue<bool>("ISO20022:UseSWIFTRef");
+            var apiKey = _configuration["ISO20022:DataEnrichment:SWIFTRefApiKey"]
+                ?? _configuration["ISO20022:SWIFTRefApiKey"];
+            var apiUrl = _configuration["ISO20022:DataEnrichment:SWIFTRefApiUrl"]
+                ?? _configuration["ISO20022:SWIFTRefApiUrl"]
+                ?? "https://swiftref.swift.com/api/v1";
 
             if (!useSWIFTRef || string.IsNullOrWhiteSpace(apiKey))
             {
-                _logger.LogWarning("SWIFTRef API not configured (ISO20022:UseSWIFTRef=false or ISO20022:SWIFTRefApiKey not set) — BIC enrichment unavailable for {BIC}", bic);
+                _logger.LogDebug("SWIFTRef not configured — using internal BIC reference for {BIC}", bic);
                 return null;
             }
 
