@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+
+  <FIToFICstmrCdtTrf>
+
+    <GrpHdr>
+
+      <MsgId>UETR-AUTO-EMP-457020</MsgId>
+
+      <CreDtTm>2026-05-21T05:12:39</CreDtTm>
+
+      <NbOfTxs>1</NbOfTxs>
+
+      <CtrlSum>46556.00</CtrlSum>
+
+    </GrpHdr>
+
+    <CdtTrfTxInf>
+
+      <PmtId>
+
+        <InstrId>UETR-AUTO-EMP-457020</InstrId>
+
+        <EndToEndId>EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-457020</EndToEndId>
+
+        <UETR>258a51cc-c9bc-4634-8967-84df72b605d9</UETR>
+
+      </PmtId>
+
+      <IntrBkSttlmAmt Ccy="USD">46556.00</IntrBkSttlmAmt>
+
+      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>
+
+      <CdtrAgt><FinInstnId><BICFI>CHASUS33</BICFI></FinInstnId></CdtrAgt>
+
+      <Dbtr><Nm>The 4one7 Movement NPO</Nm></Dbtr>
+
+      <Cdtr><Nm>April Peebles</Nm></Cdtr>
+
+      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260521051109-DDCC8DFA</Ustrd></RmtInf>
+
+    </CdtTrfTxInf>
+
+  </FIToFICstmrCdtTrf>
+
+</Document>

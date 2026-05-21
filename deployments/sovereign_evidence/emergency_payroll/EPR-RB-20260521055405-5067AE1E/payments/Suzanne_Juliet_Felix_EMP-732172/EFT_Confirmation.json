@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-DC4B4A35",
+  "bankSide": "sender",
+  "uetr": "fc4b9091-0667-4a21-add3-6c2ac0ee15f9",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-732172",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "49875.00",
+  "currency": "EUR",
+  "beneficiaryName": "Suzanne Juliet Felix",
+  "transactionRef": "IBAN-AMD-AUTO-EMP-732172",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:39Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-DC4B4A35",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "827495f887502f30de691a0c0b78f7b496a6804a66645391834e1e6fcd33e8e2",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-BC74622B",
+  "bankSide": "sender",
+  "uetr": "d4366b9e-c4e9-4967-89d6-7ed0f399a698",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-809316",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "732335.00",
+  "currency": "ZAR",
+  "beneficiaryName": "EC Smith",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-809316",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:43Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-BC74622B",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "d171cdcd659dafb5f3b71c1d7d1992f8ba6acc96e7886c32864aa9c99c12007e",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

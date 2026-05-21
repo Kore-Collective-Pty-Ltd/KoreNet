@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-018113A5",
+  "bankSide": "sender",
+  "uetr": "9d0c3352-d674-4aca-963e-736f392a5352",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-967716",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "798700.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Gilbert T Makotore",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-967716",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:55Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-018113A5",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "69a25115441f2f1c6ed2bf0a7fdf6f0ce0971179bb05a393f68513cb2d3c488d",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

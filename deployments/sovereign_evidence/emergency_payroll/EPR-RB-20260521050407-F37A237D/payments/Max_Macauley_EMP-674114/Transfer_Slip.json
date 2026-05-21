@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-866ADE2D",
+  "bankSide": "sender",
+  "uetr": "ca5e842f-ba76-442a-88b7-57750380e935",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-674114",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "25987.00",
+  "currency": "GBP",
+  "beneficiaryName": "Max Macauley",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:06Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-866ADE2D",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "5152abeb7f4926ae6f732a33dd0373caf29dfe97516cfb917f8084f65b77c40e",
+    "lickVersion": "V6"
+  }
+}

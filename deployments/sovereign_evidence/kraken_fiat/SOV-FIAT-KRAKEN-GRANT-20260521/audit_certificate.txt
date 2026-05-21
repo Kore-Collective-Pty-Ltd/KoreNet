@@ -1,0 +1,43 @@
+KORENET SOVEREIGN EVIDENCE — KRAKEN FIAT 50K GRANT
+================================================================================
+correlationId:     SOV-FIAT-KRAKEN-GRANT-20260521
+runbookId:         RB-KRAKEN-FIAT50K-VAULT-WALLET-001
+operatorConfirm:   CONFIRM RUNBOOK EXECUTION: SOV-FIAT-KRAKEN-GRANT-20260521
+confirmationMap:   Accepted as alias ? RB-KRAKEN-FIAT50K-VAULT-WALLET-001
+amount:            50000 USD
+sourceVault:       KRAKEN-TREASURY-VAULT-20B
+destVault:         VAULT-EXCH-20260202014758-9942DF5B
+destWallet:        KRAKEN-INST-WALLET
+executedAt:        2026-05-21T09:53:32Z (approx)
+
+OUTCOME: PARTIAL / FAIL-CLOSED
+--------------------------------------------------------------------------------
+Primary path (vault-to-vault):
+  POST /api/Transfer/vault-to-vault ? HTTP 500 (empty body)
+  transferId: NONE
+  Blocker: Vault Fabric/gRPC subchannel Connection refused from API tier
+
+Preflight vault reads:
+  GET aggregated-balance (source/dest) ? HTTP 400 subchannel unavailable
+
+Kraken institutional credit verify:
+  GET /api/v1/exchange/kraken/balance ? HTTP 200, balances empty {}
+  Kraken fiat wallet credit: NOT VERIFIED
+
+Fallback (liquidity pool credit line — NOT vault ledger move):
+  POST /api/v1/credit/allocate ? HTTP 200
+  allocationId: CREDIT-KRAKEN-925FF0BB
+  pool: KRAKEN-20B-USD-POOL
+  Note: Credit line allocation only; does not debit treasury vault or credit Kraken exchange fiat.
+
+Idempotency:
+  execution_complete.json NOT written — safe to retry when vault data plane healthy.
+
+Retry requires:
+  1. Restore vault/Fabric gRPC connectivity (AKS vault service)
+  2. Re-confirm: CONFIRM RUNBOOK EXECUTION: RB-KRAKEN-FIAT50K-VAULT-WALLET-001
+     (or alias SOV-FIAT-KRAKEN-GRANT-20260521)
+  3. python scripts/kraken/execute_kraken_fiat50k_vault_wallet_grant.py --execute ...
+
+================================================================================
+NO SECRETS IN THIS FILE

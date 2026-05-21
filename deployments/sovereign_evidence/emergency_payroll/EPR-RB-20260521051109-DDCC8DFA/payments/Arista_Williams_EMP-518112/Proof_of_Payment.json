@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-8A86290F",
+  "bankSide": "sender",
+  "uetr": "72074e36-0917-4d1e-9673-985d0a93dbe3",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-518112",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "424540.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Arista Williams",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-518112",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:40Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-8A86290F",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "de3ab0587a4130578549fa38c0c257c0546a13cbad8925692921685fd958a7c5",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-660774",
+  "beneficiaryName": "Ike Olekaibe",
+  "amount": 47566.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "SETTLED",
+  "eftReference": "UETR-AUTO-EMP-660774",
+  "bankAck": "ACK-AUTO-UETR-AUTO-EMP-660774",
+  "runbookId": "EPR-RB-20260521055405-5067AE1E",
+  "korechainAnchor": "KORECHAIN-EPR-BF9FE41B42D1C10BB39B29019EBCB28C85AA2577",
+  "railPayload": {
+    "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-660774",
+    "uetr": "75cae784-1fda-4fd5-a1c0-e48ce202a614",
+    "amount": 47566.0,
+    "currency": "USD",
+    "messageType": "pacs.008.001.08",
+    "format": "SWIFT_MX",
+    "rail": "SWIFT_MX",
+    "senderBic": "FIRNZAJJ",
+    "senderName": "The 4one7 Movement NPO",
+    "senderAccount": "FNB_ZAR_NOMFC_PRIMARY",
+    "beneficiaryBic": "WFBIUS6SXXX",
+    "beneficiaryName": "Ike Olekaibe",
+    "beneficiaryAccount": "2925151405",
+    "batchReference": "SWIFT-MX-BATCH-EPR-RB-20260521055405-5067AE1E",
+    "ownReference": "EPR-RB-20260521055405-5067AE1E",
+    "recipientReference": "PAYROLL-SWIFT-EMP-660774"
+  }
+}

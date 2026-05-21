@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-53C05328",
+  "bankSide": "sender",
+  "uetr": "99beddcb-0bf2-419e-930d-e8e8ad744642",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-328366",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "822350.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Corne Van Tonder",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:54Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-53C05328",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "9239eb80b47a814eb486f6088553f86bc5b78c5f855e5a355c570084b48ff7d6",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

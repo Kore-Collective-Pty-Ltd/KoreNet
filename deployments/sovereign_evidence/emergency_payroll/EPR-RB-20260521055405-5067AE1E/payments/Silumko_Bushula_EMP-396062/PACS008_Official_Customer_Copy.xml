@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-EPR-EPR-RB-20260521055405-5067AE1E-EMP-396062</MsgId>
+      <CreDtTm>2026-05-21T05:55:14.7794141Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId><EndToEndId>EPR-EPR-RB-20260521055405-5067AE1E-EMP-396062</EndToEndId><UETR>26de41db-7c7e-4091-b1e4-8e1de7579c88</UETR></PmtId>
+      <IntrBkSttlmAmt Ccy="USD">79871.00</IntrBkSttlmAmt>
+      <InstgAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></InstgAgt>
+      <InstdAgt><FinInstnId><BICFI>CABLZAJJ</BICFI></FinInstnId></InstdAgt>
+      <Dbtr><Nm>Kore Collective Treasury</Nm></Dbtr>
+      <Cdtr><Nm>Silumko Bushula</Nm></Cdtr>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

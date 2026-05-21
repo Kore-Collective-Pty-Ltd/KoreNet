@@ -1,0 +1,31 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-420258",
+  "beneficiaryName": "Tahlia Torcat Iannucci",
+  "amount": 26455.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "SETTLED",
+  "eftReference": "UETR-AUTO-EMP-420258",
+  "bankAck": "ACK-AUTO-UETR-AUTO-EMP-420258",
+  "runbookId": "EPR-RB-20260521051109-DDCC8DFA",
+  "korechainAnchor": "KORECHAIN-EPR-43F796EF95EC5D46B6DC72BDD147DF26BA4FCE0C",
+  "railPayload": {
+    "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-420258",
+    "uetr": "7bcf0680-c8bc-49aa-bf12-4a40588582e2",
+    "amount": 26455.0,
+    "currency": "USD",
+    "messageType": "pacs.008.001.08",
+    "format": "SWIFT_MX",
+    "rail": "SWIFT_MX",
+    "senderBic": "FIRNZAJJ",
+    "senderName": "The 4one7 Movement NPO",
+    "senderAccount": "FNB_ZAR_NOMFC_PRIMARY",
+    "beneficiaryBic": "USBKUS44XXX",
+    "beneficiaryName": "Tahlia Torcat Iannucci",
+    "beneficiaryAccount": "253563688105",
+    "batchReference": "SWIFT-MX-BATCH-EPR-RB-20260521051109-DDCC8DFA",
+    "ownReference": "EPR-RB-20260521051109-DDCC8DFA",
+    "recipientReference": "PAYROLL-SWIFT-EMP-420258"
+  }
+}

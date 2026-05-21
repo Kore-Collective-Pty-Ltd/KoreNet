@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-6E30285A",
+  "bankSide": "sender",
+  "uetr": "af47a345-22cc-4675-9b65-69c07d6609a8",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-332930",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "52350.00",
+  "currency": "EUR",
+  "beneficiaryName": "Erica Swart",
+  "transactionRef": "IBAN-AMD-AUTO-EMP-332930",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:10Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-6E30285A",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "cf579e4f1215584496897a7f435c38fe16d6a5281d0bd3b975d7a497a04116e6",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

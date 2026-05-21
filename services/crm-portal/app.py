@@ -547,6 +547,7 @@ DO $$ BEGIN
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS wrap_mt103 BOOLEAN DEFAULT FALSE;
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS payroll_run_ref TEXT;
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS payroll_employee_id UUID;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS purpose_code TEXT;
 END $$;
 CREATE INDEX IF NOT EXISTS crm_payments_payroll_run_ref_idx
     ON crm_payments (payroll_run_ref);
@@ -886,6 +887,31 @@ UPDATE crm_payroll_employees
    AND salary_usd < 40000.00;
 """
 
+PATCH_PAYROLL_EMPLOYEE_OVERRIDES_SQL = """
+-- Smith Philip (CRM register: Smith Phillippus Lodewyk Jacobus, EMP-494692)
+UPDATE crm_payroll_employees
+   SET currency = 'USD',
+       account_number = '9030028229428',
+       updated_at = NOW()
+ WHERE employee_id = 'EMP-494692'
+   AND (
+        currency IS DISTINCT FROM 'USD'
+        OR COALESCE(account_number, '') IS DISTINCT FROM '9030028229428'
+   );
+
+UPDATE crm_beneficiaries b
+   SET currency = 'USD',
+       account_number = '9030028229428',
+       updated_at = NOW()
+  FROM crm_payroll_employees e
+ WHERE e.employee_id = 'EMP-494692'
+   AND b.id = e.beneficiary_id
+   AND (
+        b.currency IS DISTINCT FROM 'USD'
+        OR COALESCE(b.account_number, '') IS DISTINCT FROM '9030028229428'
+   );
+"""
+
 SEED_PAYROLL_USERS_SQL = """
 INSERT INTO crm_m365_users
     (m365_user_id, display_name, email, job_title, department, account_enabled)
@@ -1178,6 +1204,7 @@ async def _run_schema(pool: asyncpg.Pool) -> None:
         + _split_sql_statements(SEED_BANKS_SQL)
         + _split_sql_statements(SEED_INSTITUTIONS_SQL)
         + _split_sql_statements(SEED_PAYROLL_SQL)
+        + _split_sql_statements(PATCH_PAYROLL_EMPLOYEE_OVERRIDES_SQL)
         + _split_sql_statements(SEED_PAYROLL_USERS_SQL)
         + _split_sql_statements(SEED_PAYROLL_CONTACTS_SQL)
         + _split_sql_statements(SEED_BENEFITS_SQL)
@@ -4397,6 +4424,11 @@ def run_payroll():
 
     async def _q():
         async with _pool.acquire() as conn:
+            payroll_vault = await conn.fetchrow(
+                "SELECT * FROM crm_vaults WHERE vault_type='VAULT_PAYROLL' "
+                "AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1"
+            )
+            payroll_vault_dict = dict(payroll_vault) if payroll_vault else None
             employees = await conn.fetch(
                 "SELECT * FROM crm_payroll_employees WHERE status='ACTIVE' ORDER BY employee_id"
             )
@@ -10822,6 +10854,11 @@ CREATE INDEX IF NOT EXISTS crm_payroll_mt199_log_run_ref_idx
     ON crm_payroll_mt199_log (run_ref);
 CREATE INDEX IF NOT EXISTS crm_payroll_mt199_log_employee_idx
     ON crm_payroll_mt199_log (employee_id);
+
+-- Sovereign salary purpose code on payroll dispatch audit
+DO $$ BEGIN
+    ALTER TABLE crm_payroll_mt199_log ADD COLUMN IF NOT EXISTS purpose_code TEXT;
+END $$;
 """
 
 
@@ -12863,6 +12900,39 @@ def _crm_ncd_get(path: str, timeout: int = 6) -> dict:
 # â”€â”€ Payroll MT199 Pre-notification Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 _KORENET_SENDER_BIC = os.environ.get("KORENET_SENDER_BIC", "KORENETXXXX")
+
+# Fixed sovereign salary purpose code for all CRM payroll payments (not per-employee).
+SOVEREIGN_SALARY_PURPOSE_CODE = os.environ.get(
+    "KORENET_SOVEREIGN_SALARY_PURPOSE_CODE", "SOV-SALARY"
+)
+KORE_COLLECTIVE_REGISTRATION = os.environ.get(
+    "KORE_COLLECTIVE_REGISTRATION", "2020/118214/07"
+)
+KORE_PAYROLL_USD_SOURCE_ACCOUNT = os.environ.get(
+    "KORE_PAYROLL_USD_SOURCE_ACCOUNT", "9030028229428"
+)
+
+
+def _mask_account_number(account: str) -> str:
+    acct = (account or "").strip()
+    if len(acct) <= 4:
+        return acct or "N/A"
+    return f"{'*' * (len(acct) - 4)}{acct[-4:]}"
+
+
+def _payroll_source_account(currency: str, vault: dict | None = None) -> str:
+    """Treasury account debited for payroll — USD defaults to Smith Philip account."""
+    ccy = (currency or "USD").strip().upper()
+    if ccy == "USD":
+        return KORE_PAYROLL_USD_SOURCE_ACCOUNT
+    if vault:
+        vid = (vault.get("vault_id") or "").strip()
+        if vid:
+            return vid
+        name = (vault.get("name") or "").strip()
+        if name:
+            return name
+    return os.environ.get("KORE_PAYROLL_DEFAULT_SOURCE_ACCOUNT", KORE_PAYROLL_USD_SOURCE_ACCOUNT)
 
 
 def _normalize_payroll_currency(currency: str | None) -> str:

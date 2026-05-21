@@ -1,0 +1,10 @@
+{
+  "canonical_sha256": "a754d96077d5f8e263dea17a4d4fd8c86a6e436c583c4011b3a313474b969e2e",
+  "evidence": {
+    "anchored_at": "2026-05-21T05:11:09.841428+00:00",
+    "korechain_anchor": "e7032bd72c4296e807ff4cae2541d75c26998065e1706e677f91ff02f88c5e2d",
+    "proof_type": "PROOF_OF_TRUTH",
+    "vault_id": "STANDBANK_ZAR_CORRIDOR"
+  },
+  "lick_signature_hex": "e57e84a6a55d9874a26bc05ad7e71bc32be890182d75b979cf53e0355a32a5ef"
+}

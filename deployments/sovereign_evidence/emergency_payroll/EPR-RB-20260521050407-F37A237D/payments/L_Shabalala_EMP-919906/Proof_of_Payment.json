@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-E0BC336D",
+  "bankSide": "sender",
+  "uetr": "94275b21-2160-47cd-ae9b-70d22e671321",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-919906",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "815560.00",
+  "currency": "ZAR",
+  "beneficiaryName": "L Shabalala",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:14Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-E0BC336D",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "78bec650cc7c1ded4d686498bd151c65297f63b4cb76b848e73ce221d4eba490",
+    "lickVersion": "V6"
+  }
+}

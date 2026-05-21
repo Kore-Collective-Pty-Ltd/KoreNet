@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-1AE9ECF6",
+  "bankSide": "sender",
+  "uetr": "1158d2f0-dfb4-45a2-be58-c356f209868c",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-455192",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "745300.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Jackie Van Tonder",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-455192",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:16Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-1AE9ECF6",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "e88ea5ab692ae9647d8b9c1f38ec04d6f18d80dc9542ed86c51c364a5fd7c64f",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-9486EAC1",
+  "bankSide": "sender",
+  "uetr": "8805220e-4703-48e6-975b-771aaa96cf1a",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-893130",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "843560.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Johannes Michael Wilken",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:13Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-9486EAC1",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "a75f2e4671c556756d497c4bd5915380d0fabebea79f8e9ef9e29eebdcf42c12",
+    "lickVersion": "V6"
+  }
+}

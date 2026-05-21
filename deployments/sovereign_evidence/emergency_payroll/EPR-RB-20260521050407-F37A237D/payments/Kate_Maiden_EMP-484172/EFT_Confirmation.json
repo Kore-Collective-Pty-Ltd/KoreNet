@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-EE02B42F",
+  "bankSide": "sender",
+  "uetr": "90dcc124-d411-47fb-892b-1bf8a4fc1071",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-484172",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "25120.00",
+  "currency": "EUR",
+  "beneficiaryName": "Kate Maiden",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:58Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-EE02B42F",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "0a008432cec221923956dcc1cc74044e39e652efacc8a6c6bc282446c17522e6",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

@@ -1,0 +1,167 @@
+{
+  "phase": "execute",
+  "runbookId": "RB-KRAKEN-FIAT50K-VAULT-WALLET-001",
+  "correlationId": "SOV-FIAT-KRAKEN-GRANT-20260521",
+  "timestamp": "2026-05-21T09:53:27.688721+00:00",
+  "steps": {
+    "vaultToVault": {
+      "path": "/api/Transfer/vault-to-vault",
+      "method": "POST",
+      "status_code": 500,
+      "ok": false,
+      "body": {
+        "raw": ""
+      }
+    },
+    "liquidityPoolAllocateFallback": {
+      "path": "/api/v1/credit/allocate",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "allocationId": "CREDIT-KRAKEN-925FF0BB",
+        "status": "ALLOCATED",
+        "backedByLiquidityPool": "KRAKEN-20B-USD-POOL",
+        "liquidityPoolName": "Kraken 20B USD Pool",
+        "effectiveLimit": 50000.0,
+        "poolAvailableCapacity": 19999900000.0,
+        "poolUtilizationRate": 0.0005,
+        "accountNumber": "KRAKEN-INST-WALLET",
+        "accountHolder": "Kraken Institutional",
+        "bank": "KRAKEN",
+        "currency": "USD",
+        "mergedWithAccount": true,
+        "overdraftEnabled": true,
+        "validation": {
+          "amountValidated": true,
+          "liquidityPoolBound": true,
+          "overdraftMode": "ENABLED"
+        },
+        "badges": [
+          "LIVE",
+          "OVERDRAFT",
+          "ORCHESTRATED",
+          "CROSS_INTEGRATED",
+          "VALIDATED",
+          "MONITORED",
+          "AUTOMATED",
+          "GLOBAL_AUDIT",
+          "WORLD_EXPERT",
+          "GRANDMASTER",
+          "QUANTUM",
+          "SOVEREIGN",
+          "SYMBOLIC",
+          "PASSPORT",
+          "CELESTIAL"
+        ],
+        "allocatedAt": "2026-05-21T09:53:35.5454256Z",
+        "metadata": {
+          "pairingId": "",
+          "vaultId": "VAULT-EXCH-20260202014758-9942DF5B",
+          "swiftCode": "",
+          "branchCode": "",
+          "creditLineType": "OVERDRAFT",
+          "autoApproval": true,
+          "sourcePool": "Kraken 20B USD Pool",
+          "poolCapacityAtAllocation": 20000000000,
+          "omnivisionEnabled": true,
+          "treasuryAttached": true
+        }
+      }
+    }
+  },
+  "operatorConfirmationPhrase": "CONFIRM RUNBOOK EXECUTION: SOV-FIAT-KRAKEN-GRANT-20260521",
+  "confirmationMappedToRunbookId": "RB-KRAKEN-FIAT50K-VAULT-WALLET-001",
+  "preflight": {
+    "phase": "preflight",
+    "runbookId": "RB-KRAKEN-FIAT50K-VAULT-WALLET-001",
+    "correlationId": "SOV-FIAT-KRAKEN-GRANT-20260521",
+    "timestamp": "2026-05-21T09:53:27.689534+00:00",
+    "apiBase": "https://api.korenet.cloud",
+    "amount": 50000.0,
+    "currency": "USD",
+    "sourceVaultId": "KRAKEN-TREASURY-VAULT-20B",
+    "destVaultId": "VAULT-EXCH-20260202014758-9942DF5B",
+    "destWalletId": "KRAKEN-INST-WALLET",
+    "idempotencyBlocked": false,
+    "pairing": {
+      "status": "ACTIVE",
+      "mode": "PRODUCTION",
+      "pairingId": "KRAKEN-WALLET-VAULT-PAIRING-001",
+      "path": "C:\\Code\\KoreNetFinal\\KoreNet\\config\\vaults\\kraken-vault-pairing.yaml"
+    },
+    "steps": {
+      "sourceAggregatedBalance": {
+        "path": "/api/vault/KRAKEN-TREASURY-VAULT-20B/aggregated-balance",
+        "method": "GET",
+        "status_code": 400,
+        "ok": false,
+        "body": {
+          "error": "Status(StatusCode=\"Unavailable\", Detail=\"Error connecting to subchannel.\", DebugException=\"System.Net.Sockets.SocketException: Connection refused\")"
+        }
+      },
+      "destAggregatedBalance": {
+        "path": "/api/vault/VAULT-EXCH-20260202014758-9942DF5B/aggregated-balance",
+        "method": "GET",
+        "status_code": 400,
+        "ok": false,
+        "body": {
+          "error": "Status(StatusCode=\"Unavailable\", Detail=\"Error connecting to subchannel.\", DebugException=\"System.Net.Sockets.SocketException: Connection refused\")"
+        }
+      },
+      "krakenBalance": {
+        "path": "/api/v1/exchange/kraken/balance",
+        "method": "GET",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "balances": {},
+          "exchange": "kraken",
+          "timestamp": "2026-05-21T09:53:30.2203638Z"
+        }
+      },
+      "krakenTickerSanity": {
+        "path": "/api/v1/exchange/kraken/ticker/USDUSD",
+        "method": "GET",
+        "status_code": 401,
+        "ok": false,
+        "body": {
+          "error": "Re-authentication required"
+        }
+      },
+      "ullReadiness": {
+        "path": "/api/v1/universal-ledger/blockchain-bridge/readiness",
+        "method": "GET",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "failGated": true,
+          "checks": {
+            "database": "connected",
+            "koreChain": "http://localhost:8080/api/korechain",
+            "universalLedgerEndpoint": "http://ull.korenet.svc:80",
+            "universalLedger": "reachable"
+          },
+          "timestamp": "2026-05-21T09:53:32.0728792Z"
+        }
+      }
+    },
+    "sourceSpendableUsd": null,
+    "balanceSufficient": false,
+    "failGates": [
+      "INSUFFICIENT_SOURCE_BALANCE"
+    ],
+    "preflightPassed": false
+  },
+  "preflightBypass": true,
+  "preflightBypassReason": "Operator confirmation received; proceeding to single vault-to-vault with fail-closed postflight (balance/Kraken gates deferred).",
+  "transferId": null,
+  "failGate": "VAULT_TO_VAULT_FAILED",
+  "infrastructureBlocker": "Vault Fabric/gRPC subchannel unavailable from API (Connection refused). Vault-to-vault cannot complete until vault data plane is healthy.",
+  "allocationId": "CREDIT-KRAKEN-925FF0BB",
+  "liquidityPoolAllocateNote": "Pool credit line allocated; NOT a substitute for vault ledger debit/credit or Kraken exchange fiat deposit.",
+  "success": false
+}

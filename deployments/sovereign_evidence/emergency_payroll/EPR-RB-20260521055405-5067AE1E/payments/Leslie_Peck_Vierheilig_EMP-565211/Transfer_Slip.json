@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-07BA7687",
+  "uetr": "6d0392f5-f228-484e-9f22-18792026d084",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-565211",
+  "slipNumber": "TRF-20260521-TS-07BA7687",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Leslie Peck Vierheilig",
+  "beneficiaryAccount": "0213393650",
+  "amount": "72500.00",
+  "currency": "USD",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-565211",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:25.5590337Z",
+  "service": "BankBridge"
+}

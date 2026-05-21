@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-F6E5FA19",
+  "uetr": "d78f5e7c-82ec-4089-b6e2-f7774c7ab953",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-509702",
+  "slipNumber": "TRF-20260521-TS-F6E5FA19",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Antonia Maria van den Bedem (Lois)",
+  "beneficiaryAccount": "LT653250018079415582",
+  "amount": "25212.00",
+  "currency": "EUR",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-509702",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:21.4287264Z",
+  "service": "BankBridge"
+}

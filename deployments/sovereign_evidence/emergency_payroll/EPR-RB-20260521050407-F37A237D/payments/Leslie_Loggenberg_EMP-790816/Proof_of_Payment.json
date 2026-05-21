@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-3B0933AD",
+  "bankSide": "sender",
+  "uetr": "c1dbf991-057c-4f7b-9eb8-2f06454c6352",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-790816",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "416890.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Leslie Loggenberg",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:09Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-3B0933AD",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "8fca759ce6bf093eb65bfc9e83c3d19e914d210d938b0be83f62c136558a5a0b",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-8A864921",
+  "uetr": "9be9cffd-15dc-4a90-a394-09fef7b72a22",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-406077",
+  "slipNumber": "TRF-20260521-TS-8A864921",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Joy I Hughes",
+  "beneficiaryAccount": "8820597",
+  "amount": "68536.00",
+  "currency": "CAD",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-406077",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:14.9626756Z",
+  "service": "BankBridge"
+}

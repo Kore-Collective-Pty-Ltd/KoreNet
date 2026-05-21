@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-F30B8CA4",
+  "bankSide": "sender",
+  "uetr": "ced9979e-4d61-4d3a-8546-34d9cef076f4",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-557505",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "52765.00",
+  "currency": "EUR",
+  "beneficiaryName": "Willem Jan Scheele",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:01Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-F30B8CA4",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "073b2e02a4537cc203a8e4bbf442b3e149722054bca809ece226f73618f92a26",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

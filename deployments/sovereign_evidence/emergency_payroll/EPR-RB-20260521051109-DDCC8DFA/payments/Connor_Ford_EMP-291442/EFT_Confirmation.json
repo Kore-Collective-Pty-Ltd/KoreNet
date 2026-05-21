@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-9CC94223",
+  "bankSide": "sender",
+  "uetr": "8841f81b-41b2-4c4b-b3c0-e4362eec131c",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-291442",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "421150.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Connor Ford",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-291442",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:32Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-9CC94223",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "2457a3cf8577db43cd83856637ecf7bc4f257423070f615235dcba436bf73526",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

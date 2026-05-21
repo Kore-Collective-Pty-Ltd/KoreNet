@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-3F3AA73D",
+  "uetr": "32a05c79-13cb-4989-9f78-ec7953c5b2ba",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-600634",
+  "slipNumber": "TRF-20260521-TS-3F3AA73D",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Phillip Vandal",
+  "beneficiaryAccount": "0009809",
+  "amount": "45116.00",
+  "currency": "CAD",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-600634",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:27.2514825Z",
+  "service": "BankBridge"
+}

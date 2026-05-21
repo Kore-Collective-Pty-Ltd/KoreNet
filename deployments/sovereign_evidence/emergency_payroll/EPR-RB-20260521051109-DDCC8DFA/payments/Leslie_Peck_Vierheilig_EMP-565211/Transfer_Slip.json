@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-A68F4FA0",
+  "bankSide": "sender",
+  "uetr": "32843321-2aac-4f12-b37f-63bfc32c75f3",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-565211",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "72500.00",
+  "currency": "USD",
+  "beneficiaryName": "Leslie Peck Vierheilig",
+  "transactionRef": "UETR-AUTO-EMP-565211",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:43Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-A68F4FA0",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "fe32f51766d4075bb20021f562a35efd9ea117abf80f2ef5a25676628fef40f7",
+    "lickVersion": "V6"
+  }
+}

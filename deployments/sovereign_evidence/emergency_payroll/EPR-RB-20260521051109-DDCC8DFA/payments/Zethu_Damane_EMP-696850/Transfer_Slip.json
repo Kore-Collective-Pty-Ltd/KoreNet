@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-1EBA7A33",
+  "bankSide": "sender",
+  "uetr": "b8b643ab-4259-43b1-a673-cd3d8f820956",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-696850",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "801330.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Zethu Damane",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-696850",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:51Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-1EBA7A33",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "28b7fb7701b46eb40ea5a946631cd59fb9ee93ddaa3635a98455e041542959a7",
+    "lickVersion": "V6"
+  }
+}

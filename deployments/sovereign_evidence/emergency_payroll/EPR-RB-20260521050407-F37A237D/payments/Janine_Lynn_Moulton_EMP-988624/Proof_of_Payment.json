@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-B4710682",
+  "bankSide": "sender",
+  "uetr": "f4ced18f-3c9e-49f1-8eca-bab7cedb69ee",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-988624",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "50998.00",
+  "currency": "USD",
+  "beneficiaryName": "Janine Lynn Moulton",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:16Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-B4710682",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "6db5ef9931a9d691d99674b8189888af81ea81f80fc158228f6ec0fb3f219c3c",
+    "lickVersion": "V6"
+  }
+}

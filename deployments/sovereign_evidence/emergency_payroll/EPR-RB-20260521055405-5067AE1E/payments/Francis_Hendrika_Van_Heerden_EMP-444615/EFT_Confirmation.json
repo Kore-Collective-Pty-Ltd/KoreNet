@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-E8A21BF2",
+  "bankSide": "sender",
+  "uetr": "ad6adeff-0913-443f-ac00-c5ed4694d1b6",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-444615",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "1665590.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Francis Hendrika Van Heerden",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-444615",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:16Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-E8A21BF2",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "b3d2e91803fa3f1b04819f6a5beb1fdcfb061713d73f0533507aa751bccc1a09",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

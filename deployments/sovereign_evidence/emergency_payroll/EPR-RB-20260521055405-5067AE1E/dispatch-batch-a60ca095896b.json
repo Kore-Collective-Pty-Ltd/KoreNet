@@ -1,0 +1,1623 @@
+{
+  "canonical_sha256": "a60ca095896bb8acab781226ae1e69188e62fb9f93fa8385ec197e911d8db4cc",
+  "evidence": {
+    "iban_amd_batch_ref": "IBAN-AMD-BATCH-EPR-RB-20260521055405-5067AE1E",
+    "parallel_batch_id": "PB-611D832763",
+    "parallel_tier": "PARALLEL_30",
+    "pasa_batch_ref": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E",
+    "payments": [
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-001",
+        "beneficiary_id": "EMP-001",
+        "detail": "",
+        "duration_ms": 249,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-001",
+        "seal_hash": "8b0042fa14838e4dc83f40f454d53c2dbc8234c5a65efa8b1f6fc98c039db6dc",
+        "success": true,
+        "worker_id": 0
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-002",
+        "beneficiary_id": "EMP-002",
+        "detail": "",
+        "duration_ms": 304,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-002",
+        "seal_hash": "f5f1e582c68cbbcbcb2646a6348838513c0d64db2fd2c5adbfd9309679902f07",
+        "success": true,
+        "worker_id": 1
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-006",
+        "beneficiary_id": "EMP-006",
+        "detail": "",
+        "duration_ms": 291,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-006",
+        "seal_hash": "e52b562b7f79840054c79d52bb5bf9efa57a2fc8db1a02b0acedfd2f9edd85d8",
+        "success": true,
+        "worker_id": 2
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-007",
+        "beneficiary_id": "EMP-007",
+        "detail": "",
+        "duration_ms": 296,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-007",
+        "seal_hash": "d505b9b1e21964d78fd27ba14f523a04692f2270906221d79e28571ce60ad31c",
+        "success": true,
+        "worker_id": 3
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-009",
+        "beneficiary_id": "EMP-009",
+        "detail": "",
+        "duration_ms": 299,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-009",
+        "seal_hash": "9fceec7dea45386c8fc7e3c80ae5d39215d95adb98c20224e5b508a0d6f490d0",
+        "success": true,
+        "worker_id": 4
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-106523",
+        "beneficiary_id": "EMP-106523",
+        "detail": "",
+        "duration_ms": 247,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-106523",
+        "seal_hash": "2078625e62b0756fe55cb58f6199283c7f1e5ed4add0ddcbbefdc776488a82ba",
+        "success": true,
+        "worker_id": 5
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-110028",
+        "beneficiary_id": "EMP-110028",
+        "detail": "",
+        "duration_ms": 288,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-110028",
+        "seal_hash": "7d854ebb5af35115ba73ecfbcdf8250995c7959e11a9f05334925f28345a679c",
+        "success": true,
+        "worker_id": 6
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-110513",
+        "beneficiary_id": "EMP-110513",
+        "detail": "",
+        "duration_ms": 289,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-110513",
+        "seal_hash": "42008e69d6b16129d40192b97b5a4f1f68c324f1cd5284156b5deb6411c2e733",
+        "success": true,
+        "worker_id": 7
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-117433",
+        "beneficiary_id": "EMP-117433",
+        "detail": "",
+        "duration_ms": 286,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-117433",
+        "seal_hash": "8372979bf756cd1873f35b2db252fa60a040c393b5a22c4bb2064d67266b5d52",
+        "success": true,
+        "worker_id": 8
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-128622",
+        "beneficiary_id": "EMP-128622",
+        "detail": "",
+        "duration_ms": 296,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-128622",
+        "seal_hash": "d6639f441018fdab9384edbdea327022266cd02306171b125e38c445e521e9a8",
+        "success": true,
+        "worker_id": 9
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-132681",
+        "beneficiary_id": "EMP-132681",
+        "detail": "",
+        "duration_ms": 299,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-132681",
+        "seal_hash": "feb01387b0eb20f8d5ac9fbcb3f8a8258cbb274f645f87db2e6c6e5daa06383d",
+        "success": true,
+        "worker_id": 10
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-143105",
+        "beneficiary_id": "EMP-143105",
+        "detail": "",
+        "duration_ms": 288,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-143105",
+        "seal_hash": "84ce61e9182489eb033e5ed9169040ecdda2bdba76f8b51c23b96c2eb6c373a9",
+        "success": true,
+        "worker_id": 11
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-159104",
+        "beneficiary_id": "EMP-159104",
+        "detail": "",
+        "duration_ms": 294,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-159104",
+        "seal_hash": "00feea49b871a9d3750a1533638a3312257bf42f7fadb4b99f84bc7fe16b145e",
+        "success": true,
+        "worker_id": 12
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-170543",
+        "beneficiary_id": "EMP-170543",
+        "detail": "",
+        "duration_ms": 287,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-170543",
+        "seal_hash": "2fbdfd54c31b2cd978780233f1a3c4eb2fd11f11dc2cc14c1d8065d7253accf0",
+        "success": true,
+        "worker_id": 13
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-180054",
+        "beneficiary_id": "EMP-180054",
+        "detail": "",
+        "duration_ms": 285,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-180054",
+        "seal_hash": "00019c6ba1f8598a54afad06614ec5bc02b6e7f0dafffb59325df1eb25b48d3d",
+        "success": true,
+        "worker_id": 14
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-185581",
+        "beneficiary_id": "EMP-185581",
+        "detail": "",
+        "duration_ms": 295,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-185581",
+        "seal_hash": "50a6dde18566aa5d631712215e51c2dd4dccef0f62dbd567606d6ca1023bf278",
+        "success": true,
+        "worker_id": 15
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-190564",
+        "beneficiary_id": "EMP-190564",
+        "detail": "",
+        "duration_ms": 292,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-190564",
+        "seal_hash": "16605efd16f565c76f004af8ce88c5ad55b21472eadb8a6f851da8f06231fcaa",
+        "success": true,
+        "worker_id": 16
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-199932",
+        "beneficiary_id": "EMP-199932",
+        "detail": "",
+        "duration_ms": 289,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-199932",
+        "seal_hash": "2eabdcfc8c119bb5b1bfe145e1c76c0d092ca019a0cd2081be18c06c46f21621",
+        "success": true,
+        "worker_id": 17
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-206049",
+        "beneficiary_id": "EMP-206049",
+        "detail": "",
+        "duration_ms": 291,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-206049",
+        "seal_hash": "6b03b9fd84ef5015e15bbe5ec136228ffe36fdc977ca21c3b69af14eac16479f",
+        "success": true,
+        "worker_id": 18
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-217511",
+        "beneficiary_id": "EMP-217511",
+        "detail": "",
+        "duration_ms": 284,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-217511",
+        "seal_hash": "d43bd5ce2db86ef8ae1703a3ddd3452e11c7827cc0c0fe40dffd3a23903edb03",
+        "success": true,
+        "worker_id": 19
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-231181",
+        "beneficiary_id": "EMP-231181",
+        "detail": "",
+        "duration_ms": 294,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-231181",
+        "seal_hash": "a46c0c22a996c975e1a36d39f3c0f442300c063dbe27b6451ea67a35f48ee90b",
+        "success": true,
+        "worker_id": 20
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-236355",
+        "beneficiary_id": "EMP-236355",
+        "detail": "",
+        "duration_ms": 294,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-236355",
+        "seal_hash": "696f8b4640ed1477e6b3795569db85b40318f4b5cc1af925266d12a286b8a8cf",
+        "success": true,
+        "worker_id": 21
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-258069",
+        "beneficiary_id": "EMP-258069",
+        "detail": "",
+        "duration_ms": 287,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-258069",
+        "seal_hash": "6dfbb4b02b990738249302a728053785a477cea2ad0da6ce65f9861bc39b09b3",
+        "success": true,
+        "worker_id": 22
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-264795",
+        "beneficiary_id": "EMP-264795",
+        "detail": "",
+        "duration_ms": 283,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-264795",
+        "seal_hash": "558386687723f571a05c3583836109704c2866d3880393a6f22d04cd422682f8",
+        "success": true,
+        "worker_id": 23
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-268769",
+        "beneficiary_id": "EMP-268769",
+        "detail": "",
+        "duration_ms": 285,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-268769",
+        "seal_hash": "ad01d8cf6c654dae74dab602aabeace68e0fe63dad0d1ca2594e006d9b212959",
+        "success": true,
+        "worker_id": 24
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-282783",
+        "beneficiary_id": "EMP-282783",
+        "detail": "",
+        "duration_ms": 289,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-282783",
+        "seal_hash": "74f20e115ffc7f74105463f14732532f43248cc5797fdc7f1087e38bc92827c1",
+        "success": true,
+        "worker_id": 25
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-291442",
+        "beneficiary_id": "EMP-291442",
+        "detail": "",
+        "duration_ms": 283,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-291442",
+        "seal_hash": "5ea2cc2a1d6620bd9f35300e3f40682b48ea950a6c35b546c15639a53688e132",
+        "success": true,
+        "worker_id": 26
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-299451",
+        "beneficiary_id": "EMP-299451",
+        "detail": "",
+        "duration_ms": 286,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-299451",
+        "seal_hash": "dd6329158cd1331eff1365f5464e7a11bca8a82490506bfcde920b9fb84fb148",
+        "success": true,
+        "worker_id": 27
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-311660",
+        "beneficiary_id": "EMP-311660",
+        "detail": "",
+        "duration_ms": 278,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-311660",
+        "seal_hash": "81041a5bdb9b25072d90223a26b783cdd50910cfeb935691c222706737728ca5",
+        "success": true,
+        "worker_id": 28
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-321908",
+        "beneficiary_id": "EMP-321908",
+        "detail": "",
+        "duration_ms": 280,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-321908",
+        "seal_hash": "ea169d8f9353a7cfd4d7b55b2ca513ecd781a6875efbbb44c20b5db823a8910a",
+        "success": true,
+        "worker_id": 29
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-328366",
+        "beneficiary_id": "EMP-328366",
+        "detail": "",
+        "duration_ms": 53,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-328366",
+        "seal_hash": "d8cd936d8a64a3047681b92496f999b09072f3c230bbe0754ab6cf3e02e1fb48",
+        "success": true,
+        "worker_id": 30
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-333910",
+        "beneficiary_id": "EMP-333910",
+        "detail": "",
+        "duration_ms": 53,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-333910",
+        "seal_hash": "73ed8848fcfb8a29fed5dbe4fb390d0464445c4faa6b15c9dd8125623dd5a219",
+        "success": true,
+        "worker_id": 31
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-374197",
+        "beneficiary_id": "EMP-374197",
+        "detail": "",
+        "duration_ms": 67,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-374197",
+        "seal_hash": "7b86467703b8f661237f0268fabbc286c6d5cd85128c5a4e0e72843b961ac82a",
+        "success": true,
+        "worker_id": 32
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-382517",
+        "beneficiary_id": "EMP-382517",
+        "detail": "",
+        "duration_ms": 72,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-382517",
+        "seal_hash": "ec321bd13a5f7bc6ff85bdbce4363b8b15d07e998e9b0ba035bdee0c54bb0e2f",
+        "success": true,
+        "worker_id": 33
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-388448",
+        "beneficiary_id": "EMP-388448",
+        "detail": "",
+        "duration_ms": 86,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-388448",
+        "seal_hash": "f27d7568b6d0c2b2a30b98c5a9b6102780b56c28b75455da9cda4b983a282483",
+        "success": true,
+        "worker_id": 34
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-398832",
+        "beneficiary_id": "EMP-398832",
+        "detail": "",
+        "duration_ms": 87,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-398832",
+        "seal_hash": "31741cab5b16d79469303147e64617a56dd90a8dbcab64e735203a19d31fb953",
+        "success": true,
+        "worker_id": 35
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-435922",
+        "beneficiary_id": "EMP-435922",
+        "detail": "",
+        "duration_ms": 97,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-435922",
+        "seal_hash": "70699c5bccb643a16e94bcbcc131f9550092cf8ed70280c41d1158d288cf7eb9",
+        "success": true,
+        "worker_id": 36
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-444615",
+        "beneficiary_id": "EMP-444615",
+        "detail": "",
+        "duration_ms": 66,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-444615",
+        "seal_hash": "8ba6efe6ba75271defb75eefa78662d0c5b19f7f9b891b01215b252780eefc97",
+        "success": true,
+        "worker_id": 37
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-455192",
+        "beneficiary_id": "EMP-455192",
+        "detail": "",
+        "duration_ms": 66,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-455192",
+        "seal_hash": "822f6ca3c5ddf1c5fed753aeb6b0f6ae03a32905ccd23319df812aa32feaa632",
+        "success": true,
+        "worker_id": 38
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-457485",
+        "beneficiary_id": "EMP-457485",
+        "detail": "",
+        "duration_ms": 67,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-457485",
+        "seal_hash": "121993aa5885a84f90056ff9395e64fc40064c9779e85c1a26f84e428d27428b",
+        "success": true,
+        "worker_id": 39
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-457552",
+        "beneficiary_id": "EMP-457552",
+        "detail": "",
+        "duration_ms": 101,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-457552",
+        "seal_hash": "ef997a6974de4e698ca1ada0debed3dc651fca313c9d6af9fd379c73bae0230a",
+        "success": true,
+        "worker_id": 40
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-466482",
+        "beneficiary_id": "EMP-466482",
+        "detail": "",
+        "duration_ms": 79,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-466482",
+        "seal_hash": "01983739f93a03798f0f70957361e83f9130d2930575a0efdd04b11daea05060",
+        "success": true,
+        "worker_id": 41
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-476040",
+        "beneficiary_id": "EMP-476040",
+        "detail": "",
+        "duration_ms": 66,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-476040",
+        "seal_hash": "9b1736e51445c9199fae6efc2ff8803c797356d5333ad11474015dbd543c3eeb",
+        "success": true,
+        "worker_id": 42
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-483642",
+        "beneficiary_id": "EMP-483642",
+        "detail": "",
+        "duration_ms": 93,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-483642",
+        "seal_hash": "d8d2dd33285a8c35bd9e1c5c6e503b44d18aa3cbbba8fb2920cbc88f39646118",
+        "success": true,
+        "worker_id": 43
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-488431",
+        "beneficiary_id": "EMP-488431",
+        "detail": "",
+        "duration_ms": 77,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-488431",
+        "seal_hash": "1b7c43f3f55c0ee0cf2bf7e325cbca82499c51cc5f293f59b6fd84970814cf37",
+        "success": true,
+        "worker_id": 44
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-500204",
+        "beneficiary_id": "EMP-500204",
+        "detail": "",
+        "duration_ms": 82,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-500204",
+        "seal_hash": "dda1f554b33ec0dcade8711723d8aa2d62c15ac25cdf53e80a4da0e7e333a35b",
+        "success": true,
+        "worker_id": 45
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-516825",
+        "beneficiary_id": "EMP-516825",
+        "detail": "",
+        "duration_ms": 96,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-516825",
+        "seal_hash": "b8c0dda385dccbbe34bbf4d02523e4d0aeb84134dfa1870f8dda7e8fddfbd50d",
+        "success": true,
+        "worker_id": 46
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-518112",
+        "beneficiary_id": "EMP-518112",
+        "detail": "",
+        "duration_ms": 95,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-518112",
+        "seal_hash": "777fced031e22cd309abf89daecfcffeb9a6461e3ab8c9acca1effbed1f713f0",
+        "success": true,
+        "worker_id": 47
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-523141",
+        "beneficiary_id": "EMP-523141",
+        "detail": "",
+        "duration_ms": 62,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-523141",
+        "seal_hash": "d7c38a2c2e9ca3e3c4ef2b674b4d7ea27418a5bbe1c37352c6aa7b73fff7c1d0",
+        "success": true,
+        "worker_id": 48
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-523696",
+        "beneficiary_id": "EMP-523696",
+        "detail": "",
+        "duration_ms": 94,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-523696",
+        "seal_hash": "1e5687c01aa0def9c93d852f3247454a4cf18f81ce7468c872adea0fe579f682",
+        "success": true,
+        "worker_id": 49
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-547289",
+        "beneficiary_id": "EMP-547289",
+        "detail": "",
+        "duration_ms": 97,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-547289",
+        "seal_hash": "9bc9b4a3f3f845826f8f5d62b8912298237217ffabda3a8d086996d40b769a8a",
+        "success": true,
+        "worker_id": 50
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-547711",
+        "beneficiary_id": "EMP-547711",
+        "detail": "",
+        "duration_ms": 92,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-547711",
+        "seal_hash": "6b95c3c9e6db34d66ca6d45d614e3e4c272a8ffc1b45fca531b545baf6b20948",
+        "success": true,
+        "worker_id": 51
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-569101",
+        "beneficiary_id": "EMP-569101",
+        "detail": "",
+        "duration_ms": 77,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-569101",
+        "seal_hash": "67881b9b766781196afdd8e477bfdc279c38f3c6ff883718c22be55a8fa3dab9",
+        "success": true,
+        "worker_id": 52
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-583352",
+        "beneficiary_id": "EMP-583352",
+        "detail": "",
+        "duration_ms": 75,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-583352",
+        "seal_hash": "11df0d918b5f556a89814bc4994869455b2245a0989ff61fedd969359203c117",
+        "success": true,
+        "worker_id": 53
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-612512",
+        "beneficiary_id": "EMP-612512",
+        "detail": "",
+        "duration_ms": 75,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-612512",
+        "seal_hash": "edb6884e55684382bc874e5d763c26619b883042403785a7f59ef8eae60b24fe",
+        "success": true,
+        "worker_id": 54
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-638081",
+        "beneficiary_id": "EMP-638081",
+        "detail": "",
+        "duration_ms": 93,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-638081",
+        "seal_hash": "5e49a44141d8a731ddaf2741b3cc95a50da3bbf9efe8353acb04193ad5ad295d",
+        "success": true,
+        "worker_id": 55
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-640177",
+        "beneficiary_id": "EMP-640177",
+        "detail": "",
+        "duration_ms": 93,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-640177",
+        "seal_hash": "5828a82f93ee6bdd3f440dad33fef37bb214bcd7224d7e0636cf52a32cd01240",
+        "success": true,
+        "worker_id": 56
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-642968",
+        "beneficiary_id": "EMP-642968",
+        "detail": "",
+        "duration_ms": 76,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-642968",
+        "seal_hash": "622c8c3b268342efa95ef2606afc6218c76f4a94abebb159174a7e9659c46c34",
+        "success": true,
+        "worker_id": 57
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-649117",
+        "beneficiary_id": "EMP-649117",
+        "detail": "",
+        "duration_ms": 88,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-649117",
+        "seal_hash": "1300b8e0872dd6570fbefdfb48b09d1dd8f0abdead5799c1e9d15141c037433e",
+        "success": true,
+        "worker_id": 58
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-651474",
+        "beneficiary_id": "EMP-651474",
+        "detail": "",
+        "duration_ms": 89,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-651474",
+        "seal_hash": "40dea2404715a72130b3a01f4220f68d20e09162ba618a9703baffd8640ae0b2",
+        "success": true,
+        "worker_id": 59
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-651744",
+        "beneficiary_id": "EMP-651744",
+        "detail": "",
+        "duration_ms": 88,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-651744",
+        "seal_hash": "90dacd72d2142c61cc4734b4257d2379944645ea5ac6597e8553448c32230be6",
+        "success": true,
+        "worker_id": 60
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-656468",
+        "beneficiary_id": "EMP-656468",
+        "detail": "",
+        "duration_ms": 89,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-656468",
+        "seal_hash": "8a2c0ed7209b795530cd239ff02c62dcfc674af6ec858a94aed65240b10a2189",
+        "success": true,
+        "worker_id": 61
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-659993",
+        "beneficiary_id": "EMP-659993",
+        "detail": "",
+        "duration_ms": 44,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-659993",
+        "seal_hash": "e2b615b73b0e36a6ca31b9300a76fb7ed952275f6c5a7086a8e3586c1db3018d",
+        "success": true,
+        "worker_id": 62
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-660782",
+        "beneficiary_id": "EMP-660782",
+        "detail": "",
+        "duration_ms": 42,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-660782",
+        "seal_hash": "8919c7b61ec738b8dd470267041f36a48f315c8c6a1bea0e647752ca8bf799d8",
+        "success": true,
+        "worker_id": 63
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-660964",
+        "beneficiary_id": "EMP-660964",
+        "detail": "",
+        "duration_ms": 40,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-660964",
+        "seal_hash": "9dc944f1f08d83444bc965b56d96e80e9c4ee3e2db21f0dca2b87404b58abe8a",
+        "success": true,
+        "worker_id": 64
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-663215",
+        "beneficiary_id": "EMP-663215",
+        "detail": "",
+        "duration_ms": 46,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-663215",
+        "seal_hash": "04fd10e37a7aff6e7e5cbd5a5638a7b759fe439f7da84ebc38f24620b1d08fb5",
+        "success": true,
+        "worker_id": 65
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-671624",
+        "beneficiary_id": "EMP-671624",
+        "detail": "",
+        "duration_ms": 39,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-671624",
+        "seal_hash": "96af1e977ef5f1fa6df41f65fea49931aa57e648d187ee8d7d15db4dcfa3e864",
+        "success": true,
+        "worker_id": 66
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-685119",
+        "beneficiary_id": "EMP-685119",
+        "detail": "",
+        "duration_ms": 41,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-685119",
+        "seal_hash": "cb9a38b130f4a3788dc96d340e2e034d0a92f309e348cf05d64e73521bf72f96",
+        "success": true,
+        "worker_id": 67
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-696850",
+        "beneficiary_id": "EMP-696850",
+        "detail": "",
+        "duration_ms": 36,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-696850",
+        "seal_hash": "96ffe32e82cbc1243800d642366f4e9c566627f9ad3351ad1b0a75f6063db0ab",
+        "success": true,
+        "worker_id": 68
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-717931",
+        "beneficiary_id": "EMP-717931",
+        "detail": "",
+        "duration_ms": 30,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-717931",
+        "seal_hash": "72a69b54196d7a34f9d44839e72e022fc1a151cebc4005a3094ac029409ecba9",
+        "success": true,
+        "worker_id": 69
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-735074",
+        "beneficiary_id": "EMP-735074",
+        "detail": "",
+        "duration_ms": 38,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-735074",
+        "seal_hash": "16a3851af0c74da2b11b718173a23f1a13d0160cd0ec74a929e7d211e87ff2cd",
+        "success": true,
+        "worker_id": 70
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-761967",
+        "beneficiary_id": "EMP-761967",
+        "detail": "",
+        "duration_ms": 36,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-761967",
+        "seal_hash": "ad75859923fdbec36a0102a46e146b45b99ae21401858410fdc0c728cdaabca8",
+        "success": true,
+        "worker_id": 71
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-790816",
+        "beneficiary_id": "EMP-790816",
+        "detail": "",
+        "duration_ms": 57,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-790816",
+        "seal_hash": "381ed3c982e826fc6f3be4df1251b86fc0259e7ff12698867d3c709becc2500f",
+        "success": true,
+        "worker_id": 72
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-809316",
+        "beneficiary_id": "EMP-809316",
+        "detail": "",
+        "duration_ms": 57,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-809316",
+        "seal_hash": "d4253110e81e676e173774eeab1b2c8aedfac58a9b99015921caee6bb0203aaf",
+        "success": true,
+        "worker_id": 73
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-811549",
+        "beneficiary_id": "EMP-811549",
+        "detail": "",
+        "duration_ms": 86,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-811549",
+        "seal_hash": "0c507de54da254cd7b38825ba5f6f316f5893c2e03c9f72f07825811e30447b9",
+        "success": true,
+        "worker_id": 74
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-816729",
+        "beneficiary_id": "EMP-816729",
+        "detail": "",
+        "duration_ms": 36,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-816729",
+        "seal_hash": "9f3ee299dbcc3b31ead0cc90269dbd4ca9005e1b2b576fe1e6dc47b5eb9e4785",
+        "success": true,
+        "worker_id": 75
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-839218",
+        "beneficiary_id": "EMP-839218",
+        "detail": "",
+        "duration_ms": 56,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-839218",
+        "seal_hash": "3c026a5372d1f30ac8fe92d10a08fe9711814dbd6e32c3c52349f7840fa8a3b7",
+        "success": true,
+        "worker_id": 76
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-842947",
+        "beneficiary_id": "EMP-842947",
+        "detail": "",
+        "duration_ms": 36,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-842947",
+        "seal_hash": "640802df7c8f2d236bc4b028ab721e34849a4c5b46ef61604a9851a54f0a7b8a",
+        "success": true,
+        "worker_id": 77
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-844692",
+        "beneficiary_id": "EMP-844692",
+        "detail": "",
+        "duration_ms": 75,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-844692",
+        "seal_hash": "db99d18fab1ea303f213766525d92e2bd3f19e637dfc8f871b296ca28015b82d",
+        "success": true,
+        "worker_id": 78
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-854309",
+        "beneficiary_id": "EMP-854309",
+        "detail": "",
+        "duration_ms": 72,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-854309",
+        "seal_hash": "4205b7539d2bc0f66d0716731d82cca8f908a1d3fb55b0d687bfd035651b7a28",
+        "success": true,
+        "worker_id": 79
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-855182",
+        "beneficiary_id": "EMP-855182",
+        "detail": "",
+        "duration_ms": 73,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-855182",
+        "seal_hash": "696eaecd266b3e3269a3159cb1ed6f4e133cd25ceced99b3dd158e868677a268",
+        "success": true,
+        "worker_id": 80
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-866958",
+        "beneficiary_id": "EMP-866958",
+        "detail": "",
+        "duration_ms": 70,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-866958",
+        "seal_hash": "561570963186a826dc92d462a9157e9a4b3d7bd0e2afec694aa5e4c371e0d18e",
+        "success": true,
+        "worker_id": 81
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-867624",
+        "beneficiary_id": "EMP-867624",
+        "detail": "",
+        "duration_ms": 44,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-867624",
+        "seal_hash": "f94f9fc42dd806366de73e07f056848d6e37406d366b88ad71d69383d83a5ea7",
+        "success": true,
+        "worker_id": 82
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-868882",
+        "beneficiary_id": "EMP-868882",
+        "detail": "",
+        "duration_ms": 58,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-868882",
+        "seal_hash": "2888d893db2255466aa5560a1549880d7c5811c9eb663098ee6e0e5d972b3b6c",
+        "success": true,
+        "worker_id": 83
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-882899",
+        "beneficiary_id": "EMP-882899",
+        "detail": "",
+        "duration_ms": 57,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-882899",
+        "seal_hash": "5d1c10ac39e8edd353c3b3abc5bcc46e6c4318c5309654ed3f058836ac648a71",
+        "success": true,
+        "worker_id": 84
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-885943",
+        "beneficiary_id": "EMP-885943",
+        "detail": "",
+        "duration_ms": 55,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-885943",
+        "seal_hash": "a36b8d2297cdd97ef5bf88310d39fd9cb8c193cb4a58984a8cd81b3d23b3ca97",
+        "success": true,
+        "worker_id": 85
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-889662",
+        "beneficiary_id": "EMP-889662",
+        "detail": "",
+        "duration_ms": 55,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-889662",
+        "seal_hash": "9cbdc3fda7804cefee65f6129ba5d7369aa4d82da548b8d04637c14342b3487b",
+        "success": true,
+        "worker_id": 86
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-893038",
+        "beneficiary_id": "EMP-893038",
+        "detail": "",
+        "duration_ms": 70,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-893038",
+        "seal_hash": "5ed86b7ad4c028a4f9594e28fbc2d273af91a77cb917bd1b043edf7e0764258f",
+        "success": true,
+        "worker_id": 87
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-893130",
+        "beneficiary_id": "EMP-893130",
+        "detail": "",
+        "duration_ms": 55,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-893130",
+        "seal_hash": "13527522b2619fee07d91bdcd108b100d7ad51bf4917196bc48a6f4484324f25",
+        "success": true,
+        "worker_id": 88
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-919906",
+        "beneficiary_id": "EMP-919906",
+        "detail": "",
+        "duration_ms": 68,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-919906",
+        "seal_hash": "3893185e4efd5859d0938ddfb308ee4a1cf5079ac8282774f358c89aa052c278",
+        "success": true,
+        "worker_id": 89
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-937760",
+        "beneficiary_id": "EMP-937760",
+        "detail": "",
+        "duration_ms": 68,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-937760",
+        "seal_hash": "0150345b191a81fea1110b55b5e3a9301e7eb202207564e1d54b4f212ead154e",
+        "success": true,
+        "worker_id": 90
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-945150",
+        "beneficiary_id": "EMP-945150",
+        "detail": "",
+        "duration_ms": 66,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-945150",
+        "seal_hash": "0e7da098979f2c22ca2c0b83199594cd489bc0ba20d7cfaa97d37953b4264370",
+        "success": true,
+        "worker_id": 91
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-951788",
+        "beneficiary_id": "EMP-951788",
+        "detail": "",
+        "duration_ms": 50,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-951788",
+        "seal_hash": "8e987484ae2ca1e8e4679b81fcdea04d04a8b360416767fee0cb11533197b670",
+        "success": true,
+        "worker_id": 92
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-954948",
+        "beneficiary_id": "EMP-954948",
+        "detail": "",
+        "duration_ms": 52,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-954948",
+        "seal_hash": "3fd9e69512250de5cafa3b633cddca857272244b33afdcf3314551a165c9eacd",
+        "success": true,
+        "worker_id": 93
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-967716",
+        "beneficiary_id": "EMP-967716",
+        "detail": "",
+        "duration_ms": 62,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-967716",
+        "seal_hash": "5d8d35fb6f970df4bc449391897fadaf189e5a9d3e4c3b891a322d54517dfc66",
+        "success": true,
+        "worker_id": 94
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-982501",
+        "beneficiary_id": "EMP-982501",
+        "detail": "",
+        "duration_ms": 64,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-982501",
+        "seal_hash": "d19099ec283b5513d7856d2528a3c9a329281b17ac79db2d52ce6b64a92c27a6",
+        "success": true,
+        "worker_id": 95
+      },
+      {
+        "bank_ack": "ACK-AUTO-PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-987497",
+        "beneficiary_id": "EMP-987497",
+        "detail": "",
+        "duration_ms": 63,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-987497",
+        "seal_hash": "b06614d4dd8151c13bda26a13b105d85714dee0ed7bb1089ef5d5c1ffeaad602",
+        "success": true,
+        "worker_id": 96
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-004",
+        "beneficiary_id": "EMP-004",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 65,
+        "eft_reference": "UETR-AUTO-EMP-004",
+        "seal_hash": "f55f7f57266f97cb6c2f17ca8c8d3ee20d8ce1346d2ca70c2e15c7a8437a05f3",
+        "success": true,
+        "worker_id": 0
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-008",
+        "beneficiary_id": "EMP-008",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 64,
+        "eft_reference": "UETR-AUTO-EMP-008",
+        "seal_hash": "b8ac84910b3bd9099179460285dccbe509dea9a7b5e6259e99d9c70df20f2dd7",
+        "success": true,
+        "worker_id": 1
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-010",
+        "beneficiary_id": "EMP-010",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 71,
+        "eft_reference": "UETR-AUTO-EMP-010",
+        "seal_hash": "775162a4a7cb5799539af8f54839736e19f7a346d7e67432f3a772bb40f2c9ab",
+        "success": true,
+        "worker_id": 2
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-011",
+        "beneficiary_id": "EMP-011",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 61,
+        "eft_reference": "UETR-AUTO-EMP-011",
+        "seal_hash": "7019007555cfb2b34a495339f6f11e2c4516e0df76b07e4b736d20f892ca0188",
+        "success": true,
+        "worker_id": 3
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-012",
+        "beneficiary_id": "EMP-012",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 70,
+        "eft_reference": "UETR-AUTO-EMP-012",
+        "seal_hash": "01bafd1c92713e1d6c08a114fb74f7a5a7235d207b54e916d028628297df2899",
+        "success": true,
+        "worker_id": 4
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-013",
+        "beneficiary_id": "EMP-013",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 67,
+        "eft_reference": "UETR-AUTO-EMP-013",
+        "seal_hash": "fa0cb1a51e217358a681232a7fd3fed4fefeb65e5cbf288a2beaa923d6041284",
+        "success": true,
+        "worker_id": 5
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-014",
+        "beneficiary_id": "EMP-014",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 72,
+        "eft_reference": "UETR-AUTO-EMP-014",
+        "seal_hash": "e57d1163dfd7cd52ecb0f456fcfda7fe43e3c21481d7634aad3c8a59c0a420a5",
+        "success": true,
+        "worker_id": 6
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-015",
+        "beneficiary_id": "EMP-015",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 69,
+        "eft_reference": "UETR-AUTO-EMP-015",
+        "seal_hash": "93fd043c79d22c796bf6846efdee5ca9952f29939a2c280e55ef31be4784fa7c",
+        "success": true,
+        "worker_id": 7
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-181911",
+        "beneficiary_id": "EMP-181911",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 72,
+        "eft_reference": "UETR-AUTO-EMP-181911",
+        "seal_hash": "f75c57a80aa2ae3543b8bf754f54c598c565347a0c77a454191b708393c766c1",
+        "success": true,
+        "worker_id": 8
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-209706",
+        "beneficiary_id": "EMP-209706",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 66,
+        "eft_reference": "UETR-AUTO-EMP-209706",
+        "seal_hash": "3be1977bb53b29f7e0cfb9a6b4db3d93f25d429673841d3538903ec2218a5390",
+        "success": true,
+        "worker_id": 9
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-243160",
+        "beneficiary_id": "EMP-243160",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 69,
+        "eft_reference": "UETR-AUTO-EMP-243160",
+        "seal_hash": "7b220ccb7ac1bf6d832818c141a448f7c3b9fc5a9128a63f501b09c0c7eec7ef",
+        "success": true,
+        "worker_id": 10
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-276770",
+        "beneficiary_id": "EMP-276770",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 68,
+        "eft_reference": "UETR-AUTO-EMP-276770",
+        "seal_hash": "d0e8af5a408aec785fe8bd7f9411a4046eaa72efe0d0752c8da40c66b0f22ee8",
+        "success": true,
+        "worker_id": 11
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-308736",
+        "beneficiary_id": "EMP-308736",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 68,
+        "eft_reference": "UETR-AUTO-EMP-308736",
+        "seal_hash": "3f30ae6e057eb45d0c7573f58a063c818ba60bfe559b64d48be314d3c6fd0e0e",
+        "success": true,
+        "worker_id": 12
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-311256",
+        "beneficiary_id": "EMP-311256",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 68,
+        "eft_reference": "UETR-AUTO-EMP-311256",
+        "seal_hash": "79dcbe0c52c5035a87f06134d84a9205bf10ac2732c10a959a849b029d35b2bf",
+        "success": true,
+        "worker_id": 13
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-381933",
+        "beneficiary_id": "EMP-381933",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 61,
+        "eft_reference": "UETR-AUTO-EMP-381933",
+        "seal_hash": "e9cd1bf2b5cd61999fdb289df7465931bfea6effe8401ed3e3a4fb7170ad1e8e",
+        "success": true,
+        "worker_id": 14
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-388952",
+        "beneficiary_id": "EMP-388952",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 69,
+        "eft_reference": "UETR-AUTO-EMP-388952",
+        "seal_hash": "5bf29f735a20c20f68893c361f2defef4a475ac166d08e751f4ebd2f748498cd",
+        "success": true,
+        "worker_id": 15
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-396062",
+        "beneficiary_id": "EMP-396062",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 65,
+        "eft_reference": "UETR-AUTO-EMP-396062",
+        "seal_hash": "e30e51e35cc4c33a97c63527fb204f6ed74325e712dff183e2d61e0d895aba47",
+        "success": true,
+        "worker_id": 16
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-406077",
+        "beneficiary_id": "EMP-406077",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 59,
+        "eft_reference": "UETR-AUTO-EMP-406077",
+        "seal_hash": "35dd563286e59eb951ac40ceddfcabe7c124bb9398a2b35e96db73f1e855d10c",
+        "success": true,
+        "worker_id": 17
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-420258",
+        "beneficiary_id": "EMP-420258",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 58,
+        "eft_reference": "UETR-AUTO-EMP-420258",
+        "seal_hash": "fc362249cac99a730b9379aeaf7b6623d1257e79df34b7a0e98ba6bf28a216a9",
+        "success": true,
+        "worker_id": 18
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-457020",
+        "beneficiary_id": "EMP-457020",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 67,
+        "eft_reference": "UETR-AUTO-EMP-457020",
+        "seal_hash": "4615f222a9e724161c1845037eb7e9598c862cf36639bbdfc98e3e3592405d36",
+        "success": true,
+        "worker_id": 19
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-494692",
+        "beneficiary_id": "EMP-494692",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 65,
+        "eft_reference": "UETR-AUTO-EMP-494692",
+        "seal_hash": "e5114c387e7a66f604872c258aa9ba19eec2202e9fa4ce3f40b698661fb888c9",
+        "success": true,
+        "worker_id": 20
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-518510",
+        "beneficiary_id": "EMP-518510",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 63,
+        "eft_reference": "UETR-AUTO-EMP-518510",
+        "seal_hash": "99ce8c2d90e9c23d72eb444fcb253afdbf9cd13e777a20c6adfa51c354934950",
+        "success": true,
+        "worker_id": 21
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-565211",
+        "beneficiary_id": "EMP-565211",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 65,
+        "eft_reference": "UETR-AUTO-EMP-565211",
+        "seal_hash": "be2eeb3eb92b4e49c351b6ce4c4aeaad0905729da2c365a7be1d569e54eb660d",
+        "success": true,
+        "worker_id": 22
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-589181",
+        "beneficiary_id": "EMP-589181",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 52,
+        "eft_reference": "UETR-AUTO-EMP-589181",
+        "seal_hash": "c5ed4323d8158bffbaa1e8d27fafe69494315f0937a92c8e98a9796fdf761c02",
+        "success": true,
+        "worker_id": 23
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-589457",
+        "beneficiary_id": "EMP-589457",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 55,
+        "eft_reference": "UETR-AUTO-EMP-589457",
+        "seal_hash": "6190180ade35947a40fdc3eba4ef2b312771bfc78a02791abe5243adbae64c3c",
+        "success": true,
+        "worker_id": 24
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-600634",
+        "beneficiary_id": "EMP-600634",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 63,
+        "eft_reference": "UETR-AUTO-EMP-600634",
+        "seal_hash": "e8964da0fb8e907c0687581ffb729f736b256913e988a3803b626f231c4b3024",
+        "success": true,
+        "worker_id": 25
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-653293",
+        "beneficiary_id": "EMP-653293",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 56,
+        "eft_reference": "UETR-AUTO-EMP-653293",
+        "seal_hash": "148d267b315b076ae3e7358b86fafc64108a8161ab5a005442258541213e6e9a",
+        "success": true,
+        "worker_id": 26
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-660774",
+        "beneficiary_id": "EMP-660774",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 59,
+        "eft_reference": "UETR-AUTO-EMP-660774",
+        "seal_hash": "3ceb1e59659dade7535a9b5bdc18f844ea575d6ac1ff983f96b6dd8e36655fd7",
+        "success": true,
+        "worker_id": 27
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-668960",
+        "beneficiary_id": "EMP-668960",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 69,
+        "eft_reference": "UETR-AUTO-EMP-668960",
+        "seal_hash": "ffe113bc7ab35390392b7d32262ac32e861eba747af0940d5f0585022ad89ee4",
+        "success": true,
+        "worker_id": 28
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-748726",
+        "beneficiary_id": "EMP-748726",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 65,
+        "eft_reference": "UETR-AUTO-EMP-748726",
+        "seal_hash": "ff57a04860137d5d3eba16d6708b9cfced73c9dfff745b6430ab981f99d41373",
+        "success": true,
+        "worker_id": 29
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-753139",
+        "beneficiary_id": "EMP-753139",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 35,
+        "eft_reference": "UETR-AUTO-EMP-753139",
+        "seal_hash": "7c0712132b7745f649dff1d8a75ef560358aadc26aa0cfd149b4f133e1499d7d",
+        "success": true,
+        "worker_id": 30
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-783484",
+        "beneficiary_id": "EMP-783484",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 35,
+        "eft_reference": "UETR-AUTO-EMP-783484",
+        "seal_hash": "d9ae52f7733433b70cd4d80c42d55da89b4fe7dfb6b4c4384f3b4e9e2b233ed1",
+        "success": true,
+        "worker_id": 31
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-790746",
+        "beneficiary_id": "EMP-790746",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 35,
+        "eft_reference": "UETR-AUTO-EMP-790746",
+        "seal_hash": "a89e96b57374e6dac9b0682bb45068fd59ff931d6ee46563403851bd934fb1b0",
+        "success": true,
+        "worker_id": 32
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-810285",
+        "beneficiary_id": "EMP-810285",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 35,
+        "eft_reference": "UETR-AUTO-EMP-810285",
+        "seal_hash": "5e3fbef3b4e0825b00e5e6d243432590fb2e4726948b1065d5203ac35552d194",
+        "success": true,
+        "worker_id": 33
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-829087",
+        "beneficiary_id": "EMP-829087",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 35,
+        "eft_reference": "UETR-AUTO-EMP-829087",
+        "seal_hash": "3e8a9c7c60c9f435df3a99c359401d085c9a81804e1117daddc6ad93ba81feb1",
+        "success": true,
+        "worker_id": 34
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-892579",
+        "beneficiary_id": "EMP-892579",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 39,
+        "eft_reference": "UETR-AUTO-EMP-892579",
+        "seal_hash": "8aeeb0eeb78f7a7f69945767980bd9d3c862c60aacaf2cbd557c7f06d73c85f2",
+        "success": true,
+        "worker_id": 35
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-902618",
+        "beneficiary_id": "EMP-902618",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 30,
+        "eft_reference": "UETR-AUTO-EMP-902618",
+        "seal_hash": "f4851998e251477283653c4911208312644f346b6e4db421f27545ffcb556f87",
+        "success": true,
+        "worker_id": 36
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-964152",
+        "beneficiary_id": "EMP-964152",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 35,
+        "eft_reference": "UETR-AUTO-EMP-964152",
+        "seal_hash": "21bf8fb522f300a278f045c8e384cb23def156b8eb6bbbd2ce0d5682b5ffd690",
+        "success": true,
+        "worker_id": 37
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-988624",
+        "beneficiary_id": "EMP-988624",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 31,
+        "eft_reference": "UETR-AUTO-EMP-988624",
+        "seal_hash": "e8147405d88bc634ac44fc5bd14cadd96c88c4392f8aa7d4e64581e63f508616",
+        "success": true,
+        "worker_id": 38
+      },
+      {
+        "bank_ack": "ACK-AUTO-UETR-AUTO-EMP-996444",
+        "beneficiary_id": "EMP-996444",
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "duration_ms": 27,
+        "eft_reference": "UETR-AUTO-EMP-996444",
+        "seal_hash": "1a6746d62a058c1cfca69d0de04f7635123cffa2fa78d50e74938ea49069ccb9",
+        "success": true,
+        "worker_id": 39
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-003",
+        "beneficiary_id": "EMP-003",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 296,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-003",
+        "seal_hash": "c5d583743cd204a1e97c44c6e29eaf95325af85a57dfc5f90cfd4161519c46ff",
+        "success": true,
+        "worker_id": 0
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-005",
+        "beneficiary_id": "EMP-005",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 526,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-005",
+        "seal_hash": "daad59dba2170a7da4af70350d39cf06baf7903bafe98541a7d5cc845df0264d",
+        "success": true,
+        "worker_id": 1
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-160975",
+        "beneficiary_id": "EMP-160975",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 249,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-160975",
+        "seal_hash": "e1188efb5e8650e80a8f33d379c5583e8b8e66c0ac7cf3fd6dad877984440455",
+        "success": true,
+        "worker_id": 2
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-163941",
+        "beneficiary_id": "EMP-163941",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 438,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-163941",
+        "seal_hash": "0f8261f93aa1598d1abf6e43388a4ad28592d703454c7672cda9d8f396f13f2e",
+        "success": true,
+        "worker_id": 3
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-237221",
+        "beneficiary_id": "EMP-237221",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 437,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-237221",
+        "seal_hash": "7d5e1872b8463f2b232e746c189be04c3b302f70f59745b83df216e61d560f5d",
+        "success": true,
+        "worker_id": 4
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-308924",
+        "beneficiary_id": "EMP-308924",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 294,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-308924",
+        "seal_hash": "096057b16fab27a6716c23c9dc7a48ac97461e6c72126b019104bc4d485d371a",
+        "success": true,
+        "worker_id": 5
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-332930",
+        "beneficiary_id": "EMP-332930",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 344,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-332930",
+        "seal_hash": "688dbf9e2475394893ed6f957ecd029432e5e5eb120b6e6e81779807e5c16118",
+        "success": true,
+        "worker_id": 6
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-484172",
+        "beneficiary_id": "EMP-484172",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 523,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-484172",
+        "seal_hash": "ef942e42346305a94a5caca1043809dc405cb5a2427525a1d466df521626e0d1",
+        "success": true,
+        "worker_id": 7
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-509702",
+        "beneficiary_id": "EMP-509702",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 436,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-509702",
+        "seal_hash": "dd1ce460be67cf2be9c07c51bbe9498aaacd26c6f32699fa66d13c1b2d19964c",
+        "success": true,
+        "worker_id": 8
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-557505",
+        "beneficiary_id": "EMP-557505",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 521,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-557505",
+        "seal_hash": "7101db12a4071c8e2fa3a475b2275b05b0770100b4bcef1f0e891a498ae19fbd",
+        "success": true,
+        "worker_id": 9
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-670742",
+        "beneficiary_id": "EMP-670742",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 411,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-670742",
+        "seal_hash": "0ee8c7a9dfb4812ccf2313f57d67a0beddc6f468b9b23f8135015845c63e9abf",
+        "success": true,
+        "worker_id": 10
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-673441",
+        "beneficiary_id": "EMP-673441",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 434,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-673441",
+        "seal_hash": "ae1df9ccaf0bc9751b6b581292831195cfe92b19db007096af4c41b703ce7e98",
+        "success": true,
+        "worker_id": 11
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-674114",
+        "beneficiary_id": "EMP-674114",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 464,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-674114",
+        "seal_hash": "5ac178812600f36fd4cdbd4ef48a7ccafec5da16f5293ff4c97dddc934cc2bfc",
+        "success": true,
+        "worker_id": 12
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-682523",
+        "beneficiary_id": "EMP-682523",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 341,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-682523",
+        "seal_hash": "9c3f88b79116284679109fbe6a4a8b831626e994cf1ac751cc050051d389a22b",
+        "success": true,
+        "worker_id": 13
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-704462",
+        "beneficiary_id": "EMP-704462",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 316,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-704462",
+        "seal_hash": "b90fe5847f6ba570903f3281568539de54e9349b0ca2fc5da456fbe44ffd6e85",
+        "success": true,
+        "worker_id": 14
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-732172",
+        "beneficiary_id": "EMP-732172",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 519,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-732172",
+        "seal_hash": "13773912e95ddf721780172c40524d9693f0a31e985b1f6b14f9fa8edcbc6a91",
+        "success": true,
+        "worker_id": 15
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-772411",
+        "beneficiary_id": "EMP-772411",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 462,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-772411",
+        "seal_hash": "1083044bdabccf414644bc771ad872097f1a0c22331e60beaa19babfe1d193f3",
+        "success": true,
+        "worker_id": 16
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-776165",
+        "beneficiary_id": "EMP-776165",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 407,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-776165",
+        "seal_hash": "ee2052ae5db7fb239843277edde3becae223b69930fb1b2a44c298b8bf7bd937",
+        "success": true,
+        "worker_id": 17
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-778718",
+        "beneficiary_id": "EMP-778718",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 329,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-778718",
+        "seal_hash": "e97efc257c5e3fa0edea246f656d2b325a8543a4e9659e850010a17d20e98085",
+        "success": true,
+        "worker_id": 18
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-784656",
+        "beneficiary_id": "EMP-784656",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 306,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-784656",
+        "seal_hash": "febf37b94ececaf829b4b85dd5f42fe8c2f1aef3a2272e097da2f3c29a9d65de",
+        "success": true,
+        "worker_id": 19
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-805272",
+        "beneficiary_id": "EMP-805272",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 458,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-805272",
+        "seal_hash": "6be2aa925e8ab1b50fe588868f515630c8e6245d0672441eedc349783d6439fe",
+        "success": true,
+        "worker_id": 20
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-810945",
+        "beneficiary_id": "EMP-810945",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 327,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-810945",
+        "seal_hash": "3850796f165d59ca0fdf0b38637be3f39e565ef820e543df66d3f8988fc41cb3",
+        "success": true,
+        "worker_id": 21
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-846649",
+        "beneficiary_id": "EMP-846649",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 513,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-846649",
+        "seal_hash": "7d1d3e9fa56cb9b8e4d9207c3dde02aafe91bd638d835f308efc22567010f83f",
+        "success": true,
+        "worker_id": 22
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-951812",
+        "beneficiary_id": "EMP-951812",
+        "detail": "{\"detail\":\"Not Found\"}",
+        "duration_ms": 494,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-951812",
+        "seal_hash": "b20d0a317b1cc185f18eb270f367ad74f5a1c346dcd60257c6b2e647f7110338",
+        "success": true,
+        "worker_id": 23
+      }
+    ],
+    "swift_mx_batch_ref": "SWIFT-MX-BATCH-EPR-RB-20260521055405-5067AE1E"
+  },
+  "lick_signature_hex": "7c195ee851811d8a0162cbc247ccc51b12fc0a7cc9d548beded62de5a5195483"
+}

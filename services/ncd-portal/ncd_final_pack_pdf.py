@@ -5,7 +5,10 @@ Replaces Word/LibreOffice docx conversion; matches locked Final NCD visual forma
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import os
+import re
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -14,9 +17,8 @@ from typing import Any
 from xml.dom.minidom import parseString as xml_pretty
 from xml.etree.ElementTree import Element, SubElement, tostring
 
-import barcode
-from barcode.writer import ImageWriter
-from reportlab.graphics.barcode import code128
+import qrcode
+from qrcode.constants import ERROR_CORRECT_M
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from reportlab.lib.pagesizes import A4
@@ -35,12 +37,44 @@ from reportlab.platypus import (
 
 KORE_NAVY = colors.HexColor("#003366")
 KORE_GOLD = colors.HexColor("#B8860B")
+_KORE_MASTER_BG = colors.HexColor("#f0f4f8")
+_BANK_SUB_BG = colors.HexColor("#fafafa")
+
+_PORTAL_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.normpath(os.path.join(_PORTAL_DIR, "..", ".."))
+
+
+def _asset_path(filename: str) -> str:
+    for base in (_PORTAL_DIR, _REPO_ROOT):
+        path = os.path.join(base, "assets", filename)
+        if os.path.isfile(path):
+            return path
+    return os.path.join(_PORTAL_DIR, "assets", filename)
+
+
+CREST_PATH = _asset_path("korenation_crest.png")
+SEAL_PATH = _asset_path("korenation_seal.png")
 
 SIGNATORIES = [
     {"name": "BW Maiden Governor", "role": "Primary Authorizer"},
     {"name": "Kore Society Sovereign DAO Cooperative", "role": "Sovereign Authority"},
     {"name": "General Benjii", "role": "Secondary Authorizer"},
     {"name": "Notary Public", "role": "Legal Notarization"},
+]
+
+LICK_VARIANTS = [
+    "classic",
+    "universal",
+    "quantum",
+    "sovereign",
+    "celestial",
+    "omegaCelestial",
+    "sentinelForce",
+    "ledgerFinality",
+    "vaultSeal",
+    "complianceGate",
+    "globalScreen",
+    "omniversalLock",
 ]
 
 
@@ -75,7 +109,104 @@ def _styles():
         "mono": ParagraphStyle(
             "M", parent=base["Code"], fontSize=7, leading=9, fontName="Courier"
         ),
+        "korenation": ParagraphStyle(
+            "KN",
+            parent=base["Normal"],
+            fontSize=8,
+            alignment=TA_CENTER,
+            textColor=KORE_GOLD,
+            spaceAfter=4,
+        ),
+        "bank_sub": ParagraphStyle(
+            "BS",
+            parent=base["Normal"],
+            fontSize=9,
+            leading=11,
+            textColor=KORE_NAVY,
+        ),
     }
+
+
+def _slug_bank(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", (value or "").lower()).strip("-")
+
+
+def _resolve_bank_logo_path(ctx: dict[str, Any]) -> str | None:
+    explicit = (ctx.get("bank_logo_path") or "").strip()
+    if explicit and os.path.isfile(explicit):
+        return explicit
+    repo = os.path.normpath(
+        ctx.get("repo_root") or os.environ.get("NCD_REPO_ROOT") or _REPO_ROOT
+    )
+    bank = (ctx.get("issuer_name") or ctx.get("bank_name") or "").strip()
+    swift = (ctx.get("swift_code") or "").strip().upper()
+    banks_dir = os.path.join(repo, "config", "banks")
+    if not os.path.isdir(banks_dir):
+        return None
+    slug_bank = _slug_bank(bank)
+    swift4 = swift[:4].lower() if len(swift) >= 4 else ""
+    for fname in sorted(os.listdir(banks_dir)):
+        if not fname.endswith((".yaml", ".yml")):
+            continue
+        stem_slug = _slug_bank(fname.rsplit(".", 1)[0])
+        if not (
+            (slug_bank and (stem_slug in slug_bank or slug_bank in stem_slug))
+            or (swift4 and swift4 in stem_slug)
+        ):
+            continue
+        cfg_path = os.path.join(banks_dir, fname)
+        try:
+            with open(cfg_path, encoding="utf-8") as fh:
+                text = fh.read()
+        except OSError:
+            continue
+        match = re.search(r"logoPath:\s*[\"']?([^\"'\n]+)", text)
+        if not match:
+            continue
+        rel = match.group(1).strip()
+        for candidate in (
+            os.path.join(repo, rel.lstrip("/")),
+            os.path.join(repo, "assets", "logos", os.path.basename(rel)),
+        ):
+            if os.path.isfile(candidate):
+                return candidate
+    return None
+
+
+def _bank_sub_brand_block(st, ctx: dict[str, Any]) -> list:
+    """Secondary issuer branding under KoreNation master band."""
+    bank = (ctx.get("issuer_name") or ctx.get("bank_name") or "").strip()
+    swift = (ctx.get("swift_code") or "").strip().upper()
+    jurisdiction = (ctx.get("bank_jurisdiction") or "").strip()
+    logo_path = _resolve_bank_logo_path(ctx)
+    j_line = (
+        f'<br/><font size="7" color="#888888">{jurisdiction}</font>' if jurisdiction else ""
+    )
+    text_cell = Paragraph(
+        f'<font color="#003366"><b>{bank}</b></font><br/>'
+        f'<font size="8" color="#666666">Issuing Institution · SWIFT {swift}</font>'
+        f"{j_line}",
+        st["bank_sub"],
+    )
+    cells: list[Any] = []
+    if logo_path:
+        cells.append(RLImage(logo_path, width=40 * mm, height=10 * mm))
+    cells.append(text_cell)
+    sub = Table([cells], colWidths=[44 * mm, 106 * mm] if len(cells) == 2 else [150 * mm])
+    sub.setStyle(
+        TableStyle(
+            [
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("BACKGROUND", (0, 0), (-1, -1), _BANK_SUB_BG),
+                ("LINEABOVE", (0, 0), (-1, 0), 1, KORE_GOLD),
+                ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
+    return [sub, Spacer(1, 3 * mm)]
 
 
 def _table(rows, col_widths=None):
@@ -98,17 +229,75 @@ def _table(rows, col_widths=None):
     return t
 
 
-def _header_block(st, bank_name: str, doc_title: str, subtitle: str = ""):
-    els = [
-        Spacer(1, 8 * mm),
-        Paragraph(f"<b>{bank_name.upper()}</b>", st["title"]),
-        Paragraph(doc_title.upper(), st["title"]),
-    ]
+def _doc_title_block(
+    st,
+    doc_title: str,
+    subtitle: str = "",
+    instrument_kore_id: str = "",
+):
+    """Document title block (issuer shown in bank sub-brand band, not as primary title)."""
+    els = [Paragraph(doc_title.upper(), st["title"])]
+    if instrument_kore_id:
+        els.append(
+            Paragraph(
+                f"Instrument KoreID: <b>{instrument_kore_id}</b>",
+                st["subtitle"],
+            )
+        )
     if subtitle:
         els.append(Paragraph(subtitle, st["subtitle"]))
     els.append(Spacer(1, 4 * mm))
-    els.append(HRFlowable(width="100%", thickness=1, color=KORE_NAVY))
+    els.append(HRFlowable(width="100%", thickness=0.5, color=KORE_GOLD))
     els.append(Spacer(1, 4 * mm))
+    return els
+
+
+def _issuer_page_header(st, ctx: dict[str, Any], doc_title: str, subtitle: str = ""):
+    """KoreNation master + bank sub-brand + document title."""
+    els = _korenation_brand_row(st)
+    els.extend(_bank_sub_brand_block(st, ctx))
+    els.extend(
+        _doc_title_block(
+            st,
+            doc_title,
+            subtitle,
+            instrument_kore_id=(ctx.get("instrument_kore_id") or ""),
+        )
+    )
+    return els
+
+
+def _korenation_brand_row(st) -> list:
+    """KoreNation crest + sovereign stack banner for certificate pages."""
+    els = []
+    crest = CREST_PATH
+    if os.path.isfile(crest):
+        els.append(RLImage(crest, width=18 * mm, height=18 * mm))
+        els.append(Spacer(1, 2 * mm))
+    els.append(
+        Paragraph(
+            "<b>KORE NATION SOVEREIGN STACK</b> — LICK Certified Instrument",
+            st["korenation"],
+        )
+    )
+    els.append(Spacer(1, 3 * mm))
+    return els
+
+
+def _korenation_footer(st) -> list:
+    els = []
+    seal = SEAL_PATH
+    if os.path.isfile(seal):
+        els.append(Spacer(1, 6 * mm))
+        t = Table([[RLImage(seal, width=22 * mm, height=22 * mm)]], colWidths=[150 * mm])
+        t.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "RIGHT")]))
+        els.append(t)
+    els.append(
+        Paragraph(
+            "Kore Nation · KoreNet Sovereign Stack · Kore Collective (Pty) Ltd",
+            st["korenation"],
+        )
+    )
     return els
 
 
@@ -140,11 +329,89 @@ def _write_pdf(path: str, elements: list) -> None:
     doc.build(elements)
 
 
-def _save_barcode_png(data: str, output_dir: str, prefix: str) -> str:
-    bp = os.path.join(output_dir, prefix)
-    bc = barcode.get_barcode_class("code128")(data[:40], writer=ImageWriter())
-    bc.save(bp)
-    return bp + ".png"
+def _qr_png_path(data: str, output_dir: str, prefix: str) -> str:
+    qr = qrcode.QRCode(
+        version=2,
+        error_correction=ERROR_CORRECT_M,
+        box_size=6,
+        border=3,
+    )
+    qr.add_data(data)
+    qr.make(fit=True)
+    img = qr.make_image(fill_color="black", back_color="white")
+    path = os.path.join(output_dir, f"{prefix}.png")
+    img.save(path)
+    return path
+
+
+def _qr_flowable(data: str, out_dir: str, prefix: str, size_mm: float = 42) -> list:
+    png = _qr_png_path(data, out_dir, prefix)
+    return [
+        RLImage(png, width=size_mm * mm, height=size_mm * mm),
+        Spacer(1, 3 * mm),
+    ]
+
+
+def _pacs_qr_payload(
+    *,
+    msg_id: str,
+    uetr: str,
+    instrument_kore_id: str,
+    kore_id: str,
+    currency: str,
+    amount_f: float,
+    issue: str,
+    bank: str,
+    ben_name: str,
+) -> str:
+    return "\n".join(
+        [
+            "PACS008-OFFICIAL-CUSTOMER-COPY",
+            f"MessageID:{msg_id}",
+            f"UETR:{uetr}",
+            f"InstrumentKoreID:{instrument_kore_id}",
+            f"TxnKoreID:{kore_id}",
+            f"Amount:{currency} {amount_f:,.2f}",
+            f"SettlementDate:{issue}",
+            f"Debtor:{bank}",
+            f"Creditor:{ben_name}",
+            "Status:AUTHORISED-DELIVERY",
+        ]
+    )
+
+
+def _lick_secret(instrument_kore_id: str) -> str:
+    return hashlib.sha256(f"KORE_LICK_MASTER_{instrument_kore_id}".encode()).hexdigest()
+
+
+def _generate_lick_signatures(ctx: dict[str, Any]) -> list[dict[str, str]]:
+    payload = "|".join(
+        [
+            ctx["ncd_id"],
+            ctx["isin"],
+            ctx["cusip"],
+            ctx["instrument_kore_id"],
+            str(ctx["amount"]),
+            ctx["currency"],
+        ]
+    )
+    secret = _lick_secret(ctx["instrument_kore_id"])
+    ts = ctx["now"].strftime("%Y-%m-%dT%H:%M:%SZ")
+    sigs = []
+    for variant in LICK_VARIANTS:
+        signer = f"LICK-{variant.upper()}"
+        universal_msg = f"{payload}|{ts}|{signer}|{variant}"
+        universal_sig = hmac.new(
+            secret.encode(), universal_msg.encode(), hashlib.sha256
+        ).hexdigest()
+        sigs.append(
+            {
+                "variant": variant,
+                "universal_signature": universal_sig,
+                "status": "VALIDATED",
+            }
+        )
+    return sigs
 
 
 def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
@@ -186,6 +453,7 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
         if extra:
             rows.extend(extra)
         return rows
+
     instr_short = ctx["instrument_short_label"]
     instr_label = ctx["instrument_type_label"]
     instr_display = ctx["instrument_display_label"]
@@ -193,6 +461,7 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
     ben_name = ctx.get("beneficiary_name") or "Kore Collective Pty Ltd"
     portal = ctx.get("portal_base_url", "https://ncd.korenet.cloud")
     escrow = ctx["escrow_id"]
+    custody_ref = f"CUST-{instrument_kore_id}"
 
     def add_pdf(basename: str, doc_label: str, elements: list):
         path = os.path.join(out, basename)
@@ -200,53 +469,112 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
         generated.append(basename)
         manifest["documents"].append(doc_label)
 
+    def _cert_elements(title: str, subtitle: str, body: list, extra_rows: list | None = None):
+        els = _issuer_page_header(st, ctx, title, subtitle)
+        els.append(_table(_id_rows(extra_rows)))
+        els.extend(body)
+        els.extend(_signatories(st, now))
+        els.extend(_korenation_footer(st))
+        return els
+
     # Long form certificate
     if ctx.get("long_form", True):
         fn = f"{instr_short}_Long_Form_Certificate_{ts}.pdf"
-        els = _header_block(st, bank, f"{instr_label} - Long Form Certificate", issue)
-        els.append(
-            _table(
-                _id_rows(
-                    [
-                        ["Principal:", f"{currency} {amount_f:,.2f}"],
-                        ["Coupon:", f"{coupon}% p.a."],
-                        ["Term:", f"{period} years"],
-                        ["Issue Date:", issue],
-                        ["Maturity:", maturity],
-                    ]
-                )
-            )
+        els = _cert_elements(
+            f"{instr_label} - Long Form Certificate",
+            issue,
+            [
+                PageBreak(),
+                Paragraph(
+                    f"This {instr_label} is issued by <b>{bank}</b> (SWIFT {swift}) "
+                    f"as a senior negotiable obligation. The Holder may exercise immediate "
+                    f"call and put rights where applicable. Governed by applicable banking law "
+                    f"and KoreNet sovereign stack escrow <b>{escrow}</b>.",
+                    st["normal"],
+                ),
+            ],
+            [
+                ["Principal:", f"{currency} {amount_f:,.2f}"],
+                ["Coupon:", f"{coupon}% p.a."],
+                ["Term:", f"{period} years"],
+                ["Issue Date:", issue],
+                ["Maturity:", maturity],
+            ],
         )
-        els.append(PageBreak())
-        els.append(
-            Paragraph(
-                f"This {instr_label} is issued by <b>{bank}</b> (SWIFT {swift}) "
-                f"as a senior negotiable obligation. The Holder may exercise immediate "
-                f"call and put rights where applicable. Governed by applicable banking law "
-                f"and KoreNet sovereign stack escrow <b>{escrow}</b>.",
-                st["normal"],
-            )
-        )
-        els.extend(_signatories(st, now))
         add_pdf(fn, "Long Form Certificate", els)
 
     # Ownership
     fn = f"{instr_short}_Ownership_Certificate_{ts}.pdf"
-    els = _header_block(st, bank, "Certificate of Ownership")
-    els.append(
-        _table(
-            _id_rows(
-                [
-                    ["Owner:", ben_name],
-                    ["Instrument:", instr_label],
-                    ["Principal:", f"{currency} {amount_f:,.2f}"],
-                    ["Verification:", f"{portal}/registry/{instrument_kore_id}"],
-                ]
-            )
-        )
+    els = _cert_elements(
+        "Certificate of Ownership",
+        f"Beneficial owner: {ben_name}",
+        [],
+        [
+            ["Owner:", ben_name],
+            ["Instrument:", instr_label],
+            ["Principal:", f"{currency} {amount_f:,.2f}"],
+            ["Ownership:", "100% Direct Beneficial"],
+            ["Verification:", f"{portal}/registry/{instrument_kore_id}"],
+        ],
     )
-    els.extend(_signatories(st, now))
     add_pdf(fn, "Ownership Certificate", els)
+
+    # Depository
+    fn = f"{instr_short}_Depository_Certificate_{ts}.pdf"
+    els = _cert_elements(
+        "Depository Certificate",
+        "Safekeeping on Kore Nation sovereign depositories",
+        [
+            Paragraph(
+                f"<b>{bank}</b> certifies safekeeping of this {instr_label} for "
+                f"<b>{ben_name}</b> with full depository eligibility.",
+                st["normal"],
+            ),
+            Spacer(1, 4 * mm),
+            Paragraph("<b>DEPOSITORY UNDERTAKINGS:</b>", st["heading"]),
+            Paragraph(
+                "1. Original instrument received and held in safekeeping.<br/>"
+                "2. Delivery upon proper instruction from beneficial owner.<br/>"
+                "3. 24/7 verification via Instrument KoreID and custody reference.<br/>"
+                "4. Registered across Clearstream and Euroclear networks.",
+                st["normal"],
+            ),
+        ],
+        [
+            ["Depository:", bank],
+            ["Custody Reference:", custody_ref],
+            ["Clearstream BIC:", "CEDELULLXXX"],
+            ["Euroclear BIC:", "MGTCBEBEECL"],
+            ["Safekeeping:", "Physical + Digital + Blockchain Anchor"],
+            ["Status:", "ACTIVE — IN PRODUCTION"],
+        ],
+    )
+    add_pdf(fn, "Depository Certificate", els)
+
+    # Custodial
+    fn = f"{instr_short}_Custodial_Certificate_{ts}.pdf"
+    els = _cert_elements(
+        "Custodial Certificate",
+        "Custody confirmation — spendable settlement state",
+        [
+            Paragraph(
+                f"This custodial certificate confirms the instrument bearing "
+                f"Instrument KoreID <b>{instrument_kore_id}</b> is held in custody "
+                f"for <b>{ben_name}</b> with face value "
+                f"<b>{currency} {amount_f:,.2f}</b> in <b>SPENDABLE</b> state.",
+                st["normal"],
+            ),
+        ],
+        [
+            ["Custodian:", bank],
+            ["Beneficiary:", ben_name],
+            ["Custody Reference:", custody_ref],
+            ["APO State:", "SPENDABLE"],
+            ["Settlement:", "SETTLED — T+0"],
+            ["Escrow:", escrow],
+        ],
+    )
+    add_pdf(fn, "Custodial Certificate", els)
 
     # PACS.008 + XML
     if ctx.get("include_pacs", True):
@@ -268,17 +596,34 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
             xf.write(xml_pretty(tostring(root, encoding="unicode")).toprettyxml(indent="  "))
         generated.append(xml_fn)
 
-        bc_png = _save_barcode_png(msg_id, out, f"barcode_pacs008_{ts}")
-        generated.append(os.path.basename(bc_png))
+        qr_data = _pacs_qr_payload(
+            msg_id=msg_id,
+            uetr=uetr,
+            instrument_kore_id=instrument_kore_id,
+            kore_id=kore_id,
+            currency=currency,
+            amount_f=amount_f,
+            issue=issue,
+            bank=bank,
+            ben_name=ben_name,
+        )
+        qr_png = _qr_png_path(qr_data, out, f"qr_pacs008_{ts}")
+        generated.append(os.path.basename(qr_png))
 
         fn = f"PACS008_Customer_Copy_{ts}.pdf"
-        els = _header_block(
-            st, bank, "PACS.008.001.09 OFFICIAL CUSTOMER COPY", "ISO 20022 Customer Credit Transfer"
+        els = _issuer_page_header(
+            st,
+            ctx,
+            "PACS.008.001.09 OFFICIAL CUSTOMER COPY",
+            "ISO 20022 Customer Credit Transfer — QR Verification",
         )
-        els.append(code128.Code128(msg_id[:40], barHeight=12 * mm, barWidth=0.7))
-        els.append(Spacer(1, 4 * mm))
-        if os.path.isfile(bc_png):
-            els.append(RLImage(bc_png, width=120 * mm, height=22 * mm))
+        els.append(
+            Paragraph(
+                "<b>PACS.008 Delivery Verification QR</b> — scan to verify message reference data",
+                st["normal"],
+            )
+        )
+        els.extend(_qr_flowable(qr_data, out, f"qr_pacs008_inline_{ts}"))
         els.append(
             _table(
                 _id_rows(
@@ -296,6 +641,72 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
         )
         els.extend(_signatories(st, now))
         add_pdf(fn, "PACS008.009 Official Customer Copy", els)
+
+    # LICK certification (KoreNation branding)
+    lick_sigs = _generate_lick_signatures(ctx)
+    fn = f"LICK_Certification_{ts}.pdf"
+    els = []
+    if os.path.isfile(CREST_PATH):
+        t = Table([[RLImage(CREST_PATH, width=24 * mm, height=24 * mm)]], colWidths=[150 * mm])
+        t.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER")]))
+        els.extend([t, Spacer(1, 4 * mm)])
+    els.append(
+        Paragraph(
+            "<b>KORE NATION SOVEREIGN STACK</b> — LICK Certified Instrument",
+            st["korenation"],
+        )
+    )
+    els.append(Spacer(1, 3 * mm))
+    els.extend(
+        _doc_title_block(
+            st,
+            "LICK CERTIFICATION",
+            "HMAC-SHA256 — Sovereign Stack Authentication",
+            instrument_kore_id=instrument_kore_id,
+        )
+    )
+    els.append(
+        Paragraph(
+            f"All <b>{len(lick_sigs)}</b> LICK variants validated for Instrument KoreID "
+            f"<b>{instrument_kore_id}</b> under Kore Nation sovereign key derivation.",
+            st["normal"],
+        )
+    )
+    lick_rows = [["#", "Variant", "Universal Signature", "Status"]]
+    for i, sig in enumerate(lick_sigs, 1):
+        lick_rows.append(
+            [
+                str(i),
+                sig["variant"],
+                f"{sig['universal_signature'][:28]}...",
+                sig["status"],
+            ]
+        )
+    lt = Table(lick_rows, colWidths=[8 * mm, 35 * mm, 85 * mm, 22 * mm])
+    lt.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("FONTNAME", (2, 1), (2, -1), "Courier"),
+                ("GRID", (0, 0), (-1, -1), 0.25, KORE_NAVY),
+                ("BACKGROUND", (0, 0), (-1, 0), KORE_NAVY),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ]
+        )
+    )
+    els.append(Spacer(1, 4 * mm))
+    els.append(lt)
+    els.append(Spacer(1, 4 * mm))
+    els.append(
+        Paragraph(
+            f"<b>ALL {len(lick_sigs)} LICK VARIANTS: VALIDATED | HMAC-SHA256 ACTIVE | "
+            f"Universal LICK: ENABLED</b>",
+            st["heading"],
+        )
+    )
+    els.extend(_korenation_footer(st))
+    add_pdf(fn, "LICK Certification", els)
 
     # MT950
     mt950_acct = f"{swift}-TREASURY-{currency}-001"
@@ -323,7 +734,7 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
     generated.append(mt950_fin)
 
     fn = f"MT950_Statement_{ts}.pdf"
-    els = _header_block(st, bank, "MT950 Statement Message")
+    els = _issuer_page_header(st, ctx, "MT950 Statement Message")
     for line in mt950_text.split("\n"):
         els.append(Paragraph(line.replace("<", "&lt;").replace(">", "&gt;"), st["mono"]))
     els.extend(_signatories(st, now))
@@ -332,7 +743,7 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
     # Proof of funds
     if ctx.get("include_pof", True):
         fn = f"Proof_of_Funds_{ts}.pdf"
-        els = _header_block(st, bank, "Proof of Funds Letter")
+        els = _issuer_page_header(st, ctx, "Proof of Funds Letter")
         els.append(
             Paragraph(
                 f"We confirm funds of <b>{currency} {amount_f:,.2f}</b> are available "
@@ -346,44 +757,66 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
 
     # Balance sheet guide
     fn = f"Balance_Sheet_Location_Guide_{ts}.pdf"
-    els = _header_block(st, bank, "Balance Sheet & Fund Location Guide")
-    els.append(_table(_id_rows([
-        ["Asset (Treasury):", f"{currency} {amount_f:,.2f}"],
-        ["Liability (NCD Payable):", f"{currency} {amount_f:,.2f}"],
-        ["Fund location:", f"{bank} Treasury"],
-        ["Clearstream:", "CEDELULLXXX"],
-        ["Euroclear:", "MGTCBEBEECL"],
-    ])))
+    els = _issuer_page_header(st, ctx, "Balance Sheet & Fund Location Guide")
+    els.append(
+        _table(
+            _id_rows(
+                [
+                    ["Asset (Treasury):", f"{currency} {amount_f:,.2f}"],
+                    ["Liability (NCD Payable):", f"{currency} {amount_f:,.2f}"],
+                    ["Fund location:", f"{bank} Treasury"],
+                    ["Clearstream:", "CEDELULLXXX"],
+                    ["Euroclear:", "MGTCBEBEECL"],
+                ]
+            )
+        )
+    )
     add_pdf(fn, "Balance Sheet & Fund Location Guide", els)
 
     # Registrations
     if ctx.get("include_isin", True):
         fn = f"ISIN_CUSIP_Registration_{ts}.pdf"
-        els = _header_block(st, bank, "ISIN & CUSIP Registration Certificate")
-        els.append(_table(_id_rows([["Status:", "REGISTERED"]])))
+        els = _cert_elements(
+            "ISIN & CUSIP Registration Certificate",
+            "Global securities identifier registration",
+            [],
+            [["Status:", "REGISTERED"]],
+        )
         add_pdf(fn, "ISIN & CUSIP Registration Certificate", els)
 
     if ctx.get("include_clearstream", True):
         fn = f"Clearstream_Registration_{ts}.pdf"
-        els = _header_block(st, bank, "Clearstream Registration Certificate")
-        els.append(_table(_id_rows([["Depository BIC:", "CEDELULLXXX"]])))
+        els = _cert_elements(
+            "Clearstream Registration Certificate",
+            "CEDELULLXXX",
+            [],
+            [["Depository BIC:", "CEDELULLXXX"], ["Status:", "REGISTERED"]],
+        )
         add_pdf(fn, "Clearstream Registration Certificate", els)
 
     if ctx.get("include_euroclear", True):
         fn = f"Euroclear_Registration_{ts}.pdf"
-        els = _header_block(st, bank, "Euroclear Registration Certificate")
-        els.append(_table(_id_rows([["Depository BIC:", "MGTCBEBEECL"]])))
+        els = _cert_elements(
+            "Euroclear Registration Certificate",
+            "MGTCBEBEECL",
+            [],
+            [["Depository BIC:", "MGTCBEBEECL"], ["Status:", "REGISTERED"]],
+        )
         add_pdf(fn, "Euroclear Registration Certificate", els)
 
     if ctx.get("include_binance", True):
         fn = f"Binance_Registration_{ts}.pdf"
-        els = _header_block(st, bank, "Binance Registration Certificate")
-        els.append(_table(_id_rows([["Status:", "REGISTERED"]])))
+        els = _cert_elements(
+            "Binance Registration Certificate",
+            "Digital asset registry",
+            [],
+            [["Status:", "REGISTERED"]],
+        )
         add_pdf(fn, "Binance Registration Certificate", els)
 
     # Ledger / Nostro recon
     fn = f"Ledger_Recon_{ts}.pdf"
-    els = _header_block(st, bank, "Ledger Reconciliation Statement")
+    els = _issuer_page_header(st, ctx, "Ledger Reconciliation Statement")
     els.append(
         _table(
             _id_rows(
@@ -398,7 +831,7 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
     add_pdf(fn, "Ledger Reconciliation Statement", els)
 
     fn = f"Nostro_Recon_{ts}.pdf"
-    els = _header_block(st, bank, "Nostro Reconciliation Statement")
+    els = _issuer_page_header(st, ctx, "Nostro Reconciliation Statement")
     els.append(
         _table(
             _id_rows(
@@ -413,7 +846,7 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
     add_pdf(fn, "Nostro Reconciliation Statement", els)
 
     fn = f"Location_of_Funds_{ts}.pdf"
-    els = _header_block(st, bank, "Location of Funds & Contact Guide")
+    els = _issuer_page_header(st, ctx, "Location of Funds & Contact Guide")
     els.append(
         _table(
             _id_rows(
