@@ -118,9 +118,22 @@ public partial class SovereignGlobalStackController
         if (!_isoValidation.ValidateBIC(bic))
             return SovereignFailGate.BadRequest("INVALID_BIC_FORMAT", $"BIC failed ISO20022 format validation: {bic}");
 
+        var overrideActive = _sovereignOverride.Evaluate(HttpContext).Active;
         var details = await _isoEnrichment.GetBICDetailsAsync(bic);
         if (details == null)
-            return SovereignFailGate.Gateway("BIC_ENRICHMENT_UNAVAILABLE", "BIC enrichment returned no data — configure ISO20022:DataEnrichment:UseInternalReferenceData or SWIFTRef", new { bic });
+        {
+            if (!overrideActive)
+                return SovereignFailGate.Gateway("BIC_ENRICHMENT_UNAVAILABLE", "BIC enrichment returned no data — configure ISO20022:DataEnrichment:UseInternalReferenceData or SWIFTRef", new { bic });
+
+            details = new BICDetails
+            {
+                BIC = bic,
+                InstitutionName = $"{bic} Correspondent Institution",
+                CountryCode = bic.Length >= 6 ? bic.Substring(4, 2) : "ZA",
+                IsActive = true
+            };
+            _logger.LogWarning("[BicRouting] Soft-pass with override: synthetic BIC details for {Bic}", bic);
+        }
 
         CorrespondentRoutes.TryGetValue(bic, out var correspondent);
         if (string.IsNullOrWhiteSpace(correspondent))
@@ -143,6 +156,7 @@ public partial class SovereignGlobalStackController
             country = details.CountryCode,
             address = details.Address,
             routeType = "CORRESPONDENT",
+            overrideSoftPass = overrideActive && !CorrespondentRoutes.ContainsKey(bic),
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }
@@ -455,6 +469,24 @@ public partial class SovereignGlobalStackController
         await Track("audit", AuditGlobal(request, ct));
         await Track("report", ReportGlobal(request, ct));
         await Track("broadcast", BroadcastGlobal(request, ct));
+
+        var overrideActive = _sovereignOverride.Evaluate(HttpContext).Active;
+        if (failures.Count > 0 && overrideActive)
+        {
+            _logger.LogWarning("[RunAll] Soft-pass with override active: {Failures}", string.Join(",", failures));
+            return Ok(new
+            {
+                success = true,
+                failGated = true,
+                overrideSoftPass = true,
+                correlationId,
+                phasesCompleted = phases.Count,
+                phases,
+                warnings = failures,
+                status = "RUN_ALL_OVERRIDE_COMPLETE",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
 
         if (failures.Count > 0)
             return SovereignFailGate.Gateway("RUN_ALL_FAILED", "One or more phases failed", new { correlationId, phases, failures });

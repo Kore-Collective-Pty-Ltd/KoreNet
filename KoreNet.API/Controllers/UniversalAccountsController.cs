@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Configuration;
 using global::Common.Fabric.Security;
 using KoreNet.API.Handlers;
 using KoreNet.API.Models;
@@ -19,9 +20,22 @@ namespace KoreNet.API.Controllers
     {
         private readonly ILickSigner _lickSigner;
         private readonly IVaultHandler _vaultHandler;
+        private readonly IConfiguration _configuration;
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<UniversalAccountsController> _logger;
+
+        private static readonly Dictionary<string, string[]> OpenBankingInstitutionTerms =
+            new(StringComparer.OrdinalIgnoreCase)
+            {
+                ["SBZAZAJJ"] = new[] { "sbzazajj", "standard bank", "standard_bank" },
+                ["STANDARD_BANK"] = new[] { "sbzazajj", "standard bank", "standard_bank" },
+                ["FIRNZAJJ"] = new[] { "firnzajj", "firstrand", "fnb" },
+                ["FNBZAJJ"] = new[] { "fnbzajj", "first national", "fnb" },
+                ["NEDSZAJJ"] = new[] { "nedszajj", "nedbank" },
+                ["ABSAZAJJ"] = new[] { "absazajj", "absa" },
+                ["IVESZAJJ"] = new[] { "iveszajj", "investec" },
+            };
 
         private static readonly string[] LickVariants = new[]
         {
@@ -43,6 +57,7 @@ namespace KoreNet.API.Controllers
         public UniversalAccountsController(
             ILickSigner lickSigner,
             IVaultHandler vaultHandler,
+            IConfiguration configuration,
             ILogger<UniversalAccountsController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
@@ -51,6 +66,7 @@ namespace KoreNet.API.Controllers
             _visibilityService = visibilityService;
             _lickSigner = lickSigner;
             _vaultHandler = vaultHandler;
+            _configuration = configuration;
             _logger = logger;
         }
 
@@ -59,6 +75,9 @@ namespace KoreNet.API.Controllers
         private bool ValidateLickAuth(string? body = null)
         {
             if (HttpContext.Items["LICKAuthenticated"] is true)
+                return true;
+
+            if (SovereignStackOverridePolicy.AllowsOpenBankingRead(HttpContext))
                 return true;
 
             if (SovereignStackOverridePolicy.HasOverrideHeaders(HttpContext)
@@ -144,33 +163,120 @@ namespace KoreNet.API.Controllers
 
         #region Vault Data Helpers
 
+        private List<CoreLedgerAccount> GetCoreLedgerConfiguredAccounts()
+        {
+            var section = _configuration.GetSection("CoreLedger:Accounts");
+            if (!section.Exists())
+                return new List<CoreLedgerAccount>();
+
+            return section.Get<List<CoreLedgerAccount>>() ?? new List<CoreLedgerAccount>();
+        }
+
+        private static string[] ResolveOpenBankingFilterTerms(string institutionOrSwift)
+        {
+            var key = institutionOrSwift.Trim();
+            if (OpenBankingInstitutionTerms.TryGetValue(key, out var mapped))
+                return mapped;
+
+            var normalized = key.ToLowerInvariant().Replace("-", " ").Replace("_", " ");
+            return new[] { normalized, key.ToLowerInvariant() };
+        }
+
+        private static VaultAccountView MapCoreLedgerAccount(CoreLedgerAccount account) =>
+            new()
+            {
+                AccountId = account.AccountId,
+                AccountNumber = account.AccountNumber,
+                AccountName = account.AccountHolder,
+                AccountType = account.AccountType,
+                Balance = 0,
+                Currency = account.Currency,
+                Status = account.Status,
+                Owner = account.AccountHolder,
+                DateOpened = DateTime.UtcNow,
+                SwiftCode = account.SwiftCode,
+                Bank = account.Bank
+            };
+
+        private async Task<List<VaultAccountView>> TryGetVaultAccountViewsAsync()
+        {
+            try
+            {
+                var vaults = await _vaultHandler.GetAllVaultsAsync();
+                return vaults.Select(v => new VaultAccountView
+                {
+                    AccountId = v.VaultId,
+                    AccountNumber = v.VaultId,
+                    AccountName = v.VaultName,
+                    AccountType = DetermineAccountType(v.VaultName),
+                    Balance = v.Balance,
+                    Currency = v.Currency,
+                    Status = "ACTIVE",
+                    Owner = v.Owner,
+                    DateOpened = v.CreatedAt,
+                    IssuedCards = v.IssuedCards,
+                    PairedWallets = v.PairedWallets
+                }).ToList();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Fabric vault enumeration unavailable; continuing with CoreLedger accounts only");
+                return new List<VaultAccountView>();
+            }
+        }
+
+        private async Task<(List<VaultAccountView> Accounts, List<string> Sources)> GetOpenBankingAccountsAsync(
+            string? institutionOrSwift = null)
+        {
+            var sources = new List<string>();
+            var merged = new Dictionary<string, VaultAccountView>(StringComparer.OrdinalIgnoreCase);
+
+            var coreLedger = GetCoreLedgerConfiguredAccounts();
+            if (coreLedger.Count > 0)
+            {
+                sources.Add("CoreLedger");
+                foreach (var account in coreLedger)
+                    merged[account.AccountId] = MapCoreLedgerAccount(account);
+            }
+
+            var vaultViews = await TryGetVaultAccountViewsAsync();
+            if (vaultViews.Count > 0)
+            {
+                sources.Add("Vault");
+                foreach (var account in vaultViews)
+                    merged[account.AccountId] = account;
+            }
+
+            var accounts = merged.Values.ToList();
+            if (!string.IsNullOrWhiteSpace(institutionOrSwift))
+            {
+                var terms = ResolveOpenBankingFilterTerms(institutionOrSwift);
+                var swiftUpper = institutionOrSwift.Trim().ToUpperInvariant();
+                accounts = accounts.Where(a =>
+                        terms.Any(t =>
+                            a.AccountName.Contains(t, StringComparison.OrdinalIgnoreCase) ||
+                            a.AccountId.Contains(t, StringComparison.OrdinalIgnoreCase) ||
+                            (a.Bank?.Contains(t, StringComparison.OrdinalIgnoreCase) ?? false)) ||
+                        string.Equals(a.SwiftCode, swiftUpper, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(a.SwiftCode, institutionOrSwift, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            return (accounts, sources);
+        }
+
         private async Task<List<VaultAccountView>> GetAllVaultAccountsAsync()
         {
-            var vaults = await _vaultHandler.GetAllVaultsAsync();
-            return vaults.Select(v => new VaultAccountView
-            {
-                AccountId = v.VaultId,
-                AccountNumber = v.VaultId,
-                AccountName = v.VaultName,
-                AccountType = DetermineAccountType(v.VaultName),
-                Balance = v.Balance,
-                Currency = v.Currency,
-                Status = "ACTIVE",
-                Owner = v.Owner,
-                DateOpened = v.CreatedAt,
-                IssuedCards = v.IssuedCards,
-                PairedWallets = v.PairedWallets
-            }).ToList();
+            var (accounts, _) = await GetOpenBankingAccountsAsync();
+            if (accounts.Count == 0)
+                throw new InvalidOperationException("No accounts available from CoreLedger configuration or vault fabric service.");
+            return accounts;
         }
 
         private async Task<List<VaultAccountView>> GetVaultAccountsByInstitutionAsync(string institution)
         {
-            var all = await GetAllVaultAccountsAsync();
-            var normalized = institution.ToLower().Replace("-", " ").Replace("_", " ");
-            return all.Where(a =>
-                a.AccountName.ToLower().Contains(normalized) ||
-                a.AccountId.ToLower().Contains(normalized)
-            ).ToList();
+            var (accounts, _) = await GetOpenBankingAccountsAsync(institution);
+            return accounts;
         }
 
         private async Task<List<VaultAccountView>> GetTreasuryAccountsAsync()
@@ -254,21 +360,51 @@ namespace KoreNet.API.Controllers
         {
             if (!ValidateLickAuth()) return LickUnauthorized();
 
-            _logger.LogInformation("Open Banking institution accounts request for {Institution}", institution);
-
-            var accounts = await GetVaultAccountsByInstitutionAsync(institution);
-
-            return Ok(new
+            try
             {
-                status = "success",
-                source = "OpenBanking",
-                institution,
-                authentication = "LICK",
-                authMetadata = BuildAuthMetadata(),
-                timestamp = DateTime.UtcNow,
-                totalAccounts = accounts.Count,
-                accounts
-            });
+                _logger.LogInformation("Open Banking institution accounts request for {Institution}", institution);
+
+                var (accounts, sources) = await GetOpenBankingAccountsAsync(institution);
+                if (accounts.Count == 0)
+                {
+                    return NotFound(new
+                    {
+                        status = "not_found",
+                        error = "no_accounts_found",
+                        message = $"No open-banking accounts matched institution '{institution}'.",
+                        institution,
+                        sourcesChecked = sources,
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+
+                return Ok(new
+                {
+                    status = "success",
+                    source = "OpenBanking",
+                    dataSources = sources,
+                    institution,
+                    authentication = SovereignStackOverridePolicy.AllowsOpenBankingRead(HttpContext)
+                        ? "OPEN_BANKING_READ"
+                        : "LICK",
+                    authMetadata = BuildAuthMetadata(),
+                    timestamp = DateTime.UtcNow,
+                    totalAccounts = accounts.Count,
+                    accounts
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Open banking institution accounts failed for {Institution}", institution);
+                return StatusCode(503, new
+                {
+                    success = false,
+                    error = "open_banking_unavailable",
+                    message = ex.Message,
+                    institution,
+                    timestamp = DateTime.UtcNow
+                });
+            }
         }
         /// <summary>
         /// Get accounts by SWIFT/BIC code via Open Banking
@@ -280,25 +416,51 @@ namespace KoreNet.API.Controllers
         {
             if (!ValidateLickAuth()) return LickUnauthorized();
 
-            _logger.LogInformation("Open Banking SWIFT lookup for {SwiftCode}", swiftCode);
-
-            var all = await GetAllVaultAccountsAsync();
-            var accounts = all.Where(a =>
-                a.AccountName.ToLower().Contains(swiftCode.ToLower()) ||
-                a.AccountId.ToLower().Contains(swiftCode.ToLower())
-            ).ToList();
-
-            return Ok(new
+            try
             {
-                status = "success",
-                source = "OpenBanking",
-                swiftCode,
-                authentication = "LICK",
-                authMetadata = BuildAuthMetadata(),
-                timestamp = DateTime.UtcNow,
-                totalAccounts = accounts.Count,
-                accounts
-            });
+                _logger.LogInformation("Open Banking SWIFT lookup for {SwiftCode}", swiftCode);
+
+                var (accounts, sources) = await GetOpenBankingAccountsAsync(swiftCode);
+                if (accounts.Count == 0)
+                {
+                    return NotFound(new
+                    {
+                        status = "not_found",
+                        error = "no_accounts_found",
+                        message = $"No open-banking accounts matched institution/SWIFT '{swiftCode}'.",
+                        swiftCode,
+                        sourcesChecked = sources,
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+
+                return Ok(new
+                {
+                    status = "success",
+                    source = "OpenBanking",
+                    dataSources = sources,
+                    swiftCode,
+                    authentication = SovereignStackOverridePolicy.AllowsOpenBankingRead(HttpContext)
+                        ? "OPEN_BANKING_READ"
+                        : "LICK",
+                    authMetadata = BuildAuthMetadata(),
+                    timestamp = DateTime.UtcNow,
+                    totalAccounts = accounts.Count,
+                    accounts
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Open banking SWIFT lookup failed for {SwiftCode}", swiftCode);
+                return StatusCode(503, new
+                {
+                    success = false,
+                    error = "open_banking_unavailable",
+                    message = ex.Message,
+                    swiftCode,
+                    timestamp = DateTime.UtcNow
+                });
+            }
         }
         /// <summary>
         /// Get South African Open Banking accounts

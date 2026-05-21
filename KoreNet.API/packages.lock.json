@@ -2651,6 +2651,7 @@
           "Azure.AI.OpenAI": "[2.*, )",
           "Azure.Identity": "[1.14.1, )",
           "Azure.Messaging.EventGrid": "[4.25.0, )",
+          "Azure.Messaging.ServiceBus": "[7.18.1, )",
           "Common.Fabric": "[1.0.0, )",
           "Grpc.AspNetCore": "[2.67.0, )",
           "Microsoft.ApplicationInsights.AspNetCore": "[2.22.0, )",
