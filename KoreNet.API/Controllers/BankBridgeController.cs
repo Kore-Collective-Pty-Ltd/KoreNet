@@ -4,7 +4,9 @@ using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
+using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
@@ -607,8 +609,10 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpPost("pop/retrieve")]
         [AllowAnonymous]
-        public IActionResult RetrievePop([FromBody] BankBridgeDocumentRequest request)
+        public IActionResult RetrievePop([FromBody] BankBridgeDocumentRequest? request)
         {
+            request ??= new BankBridgeDocumentRequest();
+            request.ApplyDocumentDefaults();
             _logger.LogInformation("Retrieving POP for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
             var docId = $"POP-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             var ctx = ResolveBankSideContext(request);
@@ -1067,8 +1071,10 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpPost("transfer-slip/retrieve")]
         [AllowAnonymous]
-        public IActionResult RetrieveTransferSlip([FromBody] BankBridgeDocumentRequest request)
+        public IActionResult RetrieveTransferSlip([FromBody] BankBridgeDocumentRequest? request)
         {
+            request ??= new BankBridgeDocumentRequest();
+            request.ApplyDocumentDefaults();
             _logger.LogInformation("Retrieving Transfer Slip for UETR: {Uetr}", request.Uetr);
             var docId = $"TS-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             return Ok(new
@@ -1417,22 +1423,65 @@ namespace KoreNet.API.Controllers
         public string Uetr { get; set; } = string.Empty;
         public string KoreId { get; set; } = string.Empty;
         public string TransactionRef { get; set; } = string.Empty;
+        [JsonConverter(typeof(FlexibleStringJsonConverter))]
         public string Amount { get; set; } = "0.00";
         public string Currency { get; set; } = "CHF";
-        public string ValueDate { get; set; }
+        public string ValueDate { get; set; } = "";
         public string BeneficiaryName { get; set; } = string.Empty;
         public string BeneficiaryAccount { get; set; } = string.Empty;
-        public string SenderName { get; set; }
-        public string SenderAccount { get; set; }
-        public string SenderBic { get; set; }
-        public string ReceiverBic { get; set; }
-        public string BankOfficer { get; set; }
-        public string Reference { get; set; }
-        public string SettlementType { get; set; }
-        public string BalanceBefore { get; set; }
-        public string BalanceAfter { get; set; }
-        public string AmountInWords { get; set; }
+        public string SenderName { get; set; } = "KORE COLLECTIVE (PTY) LTD";
+        public string SenderAccount { get; set; } = "";
+        public string SenderBic { get; set; } = "FIRNZAJJ";
+        public string ReceiverBic { get; set; } = "FIRNZAJJ";
+        public string BankOfficer { get; set; } = "KORENET OPERATIONS";
+        public string Reference { get; set; } = "";
+        public string SettlementType { get; set; } = "DOMESTIC EFT / LEDGER CREDIT";
+        public string BalanceBefore { get; set; } = "";
+        public string BalanceAfter { get; set; } = "";
+        public string AmountInWords { get; set; } = "";
         /// <summary>sender or receiver — selects which bank API perspective to brand.</summary>
         public string BankSide { get; set; } = "receiver";
+
+        public void ApplyDocumentDefaults()
+        {
+            if (string.IsNullOrWhiteSpace(Uetr))
+                Uetr = $"UETR-{Guid.NewGuid():N}";
+            if (string.IsNullOrWhiteSpace(KoreId))
+                KoreId = "SOVEREIGN_GLOBAL";
+            if (string.IsNullOrWhiteSpace(TransactionRef))
+                TransactionRef = KoreId;
+            if (string.IsNullOrWhiteSpace(Reference))
+                Reference = TransactionRef;
+            if (string.IsNullOrWhiteSpace(ValueDate))
+                ValueDate = DateTime.UtcNow.ToString("yyyy-MM-dd");
+            if (string.IsNullOrWhiteSpace(SenderBic))
+                SenderBic = "FIRNZAJJ";
+            if (string.IsNullOrWhiteSpace(ReceiverBic))
+                ReceiverBic = SenderBic;
+            if (string.IsNullOrWhiteSpace(SenderName))
+                SenderName = "KORE COLLECTIVE (PTY) LTD";
+            if (string.IsNullOrWhiteSpace(BankOfficer))
+                BankOfficer = "KORENET OPERATIONS";
+            if (string.IsNullOrWhiteSpace(SettlementType))
+                SettlementType = "DOMESTIC EFT / LEDGER CREDIT";
+            if (string.IsNullOrWhiteSpace(AmountInWords) && !string.IsNullOrWhiteSpace(Amount))
+                AmountInWords = $"{Currency} {Amount}";
+        }
+    }
+
+    /// <summary>Accept JSON string or number for document amount fields.</summary>
+    internal sealed class FlexibleStringJsonConverter : JsonConverter<string>
+    {
+        public override string? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+            reader.TokenType switch
+            {
+                JsonTokenType.String => reader.GetString(),
+                JsonTokenType.Number => reader.GetDecimal().ToString(CultureInfo.InvariantCulture),
+                JsonTokenType.Null => null,
+                _ => throw new JsonException($"Unexpected token {reader.TokenType} for string field")
+            };
+
+        public override void Write(Utf8JsonWriter writer, string? value, JsonSerializerOptions options) =>
+            writer.WriteStringValue(value);
     }
 }

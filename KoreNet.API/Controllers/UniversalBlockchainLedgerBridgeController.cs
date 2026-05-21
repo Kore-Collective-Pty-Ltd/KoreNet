@@ -180,7 +180,7 @@ public class UniversalBlockchainLedgerBridgeController : ControllerBase
                 "MISSING_LEDGER_KEY",
                 "Provide EntryId, KoreId, Uetr, SettlementTransactionId, or PaymentId");
 
-        request.CorrelationId ??= $"ULB-{Guid.NewGuid():N[..12]}";
+        request.CorrelationId ??= $"ULB-{Guid.NewGuid().ToString("N")[..12]}";
         return null;
     }
 
