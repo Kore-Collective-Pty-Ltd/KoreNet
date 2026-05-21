@@ -603,10 +603,26 @@ public partial class SovereignGlobalStackController : ControllerBase
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }
-    /// <summary>Fail-gated full stack ? delegates to run-all.</summary>
+    /// <summary>Fail-gated full stack — delegates to run-all.</summary>
     [HttpPost("orchestrate-all")]
+    [HttpPost("orchestrate")]
     public Task<IActionResult> OrchestrateAll([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct) =>
         RunAllGlobal(request, ct);
+
+    /// <summary>Shorthand alias: POST /run → run-all.</summary>
+    [HttpPost("run")]
+    public Task<IActionResult> Run([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct) =>
+        RunAllGlobal(request, ct);
+
+    /// <summary>Shorthand alias: POST /activate and /activate-global → run-all (activation is phase 3 of run-all).</summary>
+    [HttpPost("activate")]
+    [HttpPost("activate-global")]
+    public Task<IActionResult> Activate([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct) =>
+        RunAllGlobal(request, ct);
+
+    /// <summary>Stack root GET — returns health manifest for the sovereign stack.</summary>
+    [HttpGet("")]
+    public Task<IActionResult> StackRoot(CancellationToken ct) => Health(ct);
 
     /// <summary>Audit passport on sovereign stack route (same contract as /api/Unify/audit-passport/issue).</summary>
     [HttpPost("audit-passport")]
