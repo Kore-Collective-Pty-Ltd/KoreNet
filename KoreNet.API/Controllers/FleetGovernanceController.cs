@@ -46,7 +46,6 @@ namespace KoreNet.API.Controllers
             _configuration = configuration;
             _logger = logger;
         }
-
         [HttpGet("agents")]
         public IActionResult QueryFleetForGovernance(
             [FromQuery] string? status = "active",
@@ -94,7 +93,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         [HttpGet("manifests/health")]
         public async Task<IActionResult> GetManifestHealthForGovernance(CancellationToken ct = default)
         {
@@ -134,7 +132,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Dry-run fleet status check: publishes audit envelope to quest-decision-log only. No routing or business execution.
         /// </summary>

@@ -20,7 +20,6 @@ public class GfoController : ControllerBase
         _visibilityService = visibilityService;
         _logger = logger;
     }
-
     /// <summary>
     /// Health.
     /// </summary>
@@ -31,7 +30,6 @@ public class GfoController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -42,7 +40,6 @@ public class GfoController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Metrics.
     /// </summary>
@@ -53,7 +50,6 @@ public class GfoController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     public IActionResult Metrics() => Ok(new { controller = "GfoController", operations = 21, lick_variants = 35, uv_modes = 20 });
-
     /// <summary>
     /// List Operations.
     /// </summary>
@@ -69,7 +65,6 @@ public class GfoController : ControllerBase
         tail = 3,
         operations = new[] { "GFO_INITIATE", "GFO_VALIDATE", "GFO_AUTHORIZE", "GFO_EXECUTE", "GFO_CONFIRM", "GFO_RECONCILE", "GFO_AUDIT", "GFO_BROADCAST", "GFO_VERIFY", "GFO_FINALIZE", "GFO_SEAL", "GFO_ANCHOR", "GFO_ARCHIVE", "FORCED_INDEX_RESET", "FORCED_NODE_RECALIBRATE", "FORCED_FINALIZE", "GFO_NOTIFY", "GFO_ESCALATE", "GFO_COMPLETE", "GFO_REPLAY", "BROADCAST_VERIFY" }
     });
-
     /// <summary>
     /// Gfo Initiate.
     /// </summary>
@@ -98,7 +93,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Gfo Validate.
     /// </summary>
@@ -127,7 +121,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Gfo Authorize.
     /// </summary>
@@ -156,7 +149,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -185,7 +177,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Gfo Confirm.
     /// </summary>
@@ -214,7 +205,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Gfo Reconcile.
     /// </summary>
@@ -243,7 +233,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Gfo Audit.
     /// </summary>
@@ -272,7 +261,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Gfo Broadcast.
     /// </summary>
@@ -301,7 +289,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Gfo Verify.
     /// </summary>
@@ -330,7 +317,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Gfo Finalize.
     /// </summary>
@@ -359,7 +345,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Gfo Seal.
     /// </summary>
@@ -388,7 +373,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Gfo Anchor.
     /// </summary>
@@ -417,7 +401,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Gfo Archive.
     /// </summary>
@@ -446,7 +429,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Forced Index Reset.
     /// </summary>
@@ -475,7 +457,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Forced Node Recalibrate.
     /// </summary>
@@ -504,7 +485,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Forced Finalize.
     /// </summary>
@@ -533,7 +513,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Gfo Notify.
     /// </summary>
@@ -562,7 +541,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Gfo Escalate.
     /// </summary>
@@ -591,7 +569,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Gfo Complete.
     /// </summary>
@@ -620,7 +597,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Gfo Replay.
     /// </summary>
@@ -649,7 +625,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Broadcast Verify.
     /// </summary>
@@ -678,7 +653,6 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -706,7 +680,6 @@ public class GfoController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -733,7 +706,6 @@ public class GfoController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -750,7 +722,6 @@ public class GfoController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "Gfo", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "Gfo", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

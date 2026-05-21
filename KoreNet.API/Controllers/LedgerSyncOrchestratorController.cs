@@ -29,7 +29,6 @@ namespace KoreNet.API.Controllers
             _orchestrator = orchestrator;
             _logger = logger;
         }
-
         /// <summary>
         /// Execute comprehensive ledger synchronization across all systems
         /// Syncs KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain and all vaults
@@ -78,7 +77,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         /// <summary>
         /// Merge all ledgers permanently into the master ledger
         /// Includes reconciliation and blockchain anchoring
@@ -129,7 +127,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         /// <summary>
         /// Broadcast to all channels (ULL, validators, compliance networks, etc.)
         /// </summary>
@@ -176,7 +173,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         /// <summary>
         /// Activate OmniVision GodMode with configurable duration
         /// Supports 48 hours, 12 months, and omega variants
@@ -226,7 +222,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         /// <summary>
         /// Launch Global Broadcast Command Center (gBCC) and go-live
         /// </summary>
@@ -275,7 +270,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         /// <summary>
         /// Assert global sovereignty with identity, value, actions, free will, and transparency
         /// </summary>
@@ -323,7 +317,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         /// <summary>
         /// Execute full orchestration workflow with Quantum Global Audit triple-flow
         /// Includes: Ledger Sync, Triple-Flow (Quantum + Global + Audit), OmniVision GodMode,
@@ -490,7 +483,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-    
     /// <summary>
     /// Health.
     /// </summary>
@@ -501,7 +493,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -512,7 +503,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Metrics.
     /// </summary>
@@ -523,8 +513,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     public IActionResult Metrics() => Ok(new { service = "LedgerSyncOrchestrator", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
-
-
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -552,7 +540,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -579,7 +566,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -597,8 +583,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "LedgerSyncOrchestrator", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "LedgerSyncOrchestrator", timestamp = DateTime.UtcNow });
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -613,7 +597,6 @@ namespace KoreNet.API.Controllers
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "LedgerSyncOrchestrator", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

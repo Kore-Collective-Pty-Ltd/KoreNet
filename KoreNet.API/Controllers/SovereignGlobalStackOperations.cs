@@ -25,7 +25,6 @@ public partial class SovereignGlobalStackController
         ["HSBCGB22"] = "MIDLGB22",
         ["IVESZAJJ"] = "SBZAZAJJ",
     };
-
     /// <summary>Dual approval (2-of-N) via Redis-backed approval workflow. Fail-gated.</summary>
     [HttpPost("dual-approvals/global")]
     public async Task<IActionResult> DualApprovalsGlobal([FromBody] SovereignStackGlobalRequest request, CancellationToken ct)
@@ -103,7 +102,6 @@ public partial class SovereignGlobalStackController
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }
-
     /// <summary>BIC validation + enrichment + correspondent routing. Fail-gated.</summary>
     [HttpPost("bic-routing/global")]
     public async Task<IActionResult> BicRoutingGlobal([FromBody] SovereignStackGlobalRequest request, CancellationToken ct)
@@ -117,7 +115,7 @@ public partial class SovereignGlobalStackController
 
         var details = await _isoEnrichment.GetBICDetailsAsync(bic);
         if (details == null)
-            return SovereignFailGate.Gateway("BIC_ENRICHMENT_UNAVAILABLE", "SWIFTRef BIC enrichment returned no data ù configure ISO20022:UseSWIFTRef", new { bic });
+            return SovereignFailGate.Gateway("BIC_ENRICHMENT_UNAVAILABLE", "SWIFTRef BIC enrichment returned no data ÔøΩ configure ISO20022:UseSWIFTRef", new { bic });
 
         CorrespondentRoutes.TryGetValue(bic, out var correspondent);
         if (string.IsNullOrWhiteSpace(correspondent))
@@ -138,7 +136,6 @@ public partial class SovereignGlobalStackController
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }
-
     /// <summary>Register and validate blackscreen attestation. Fail-gated.</summary>
     [HttpPost("attestations/global")]
     public async Task<IActionResult> AttestationsGlobal([FromBody] SovereignStackGlobalRequest request, CancellationToken ct)
@@ -198,8 +195,7 @@ public partial class SovereignGlobalStackController
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }
-
-    /// <summary>Reconcile entity positions and summary ù fail on discrepancy.</summary>
+    /// <summary>Reconcile entity positions and summary ÔøΩ fail on discrepancy.</summary>
     [HttpPost("reconcile/global")]
     public async Task<IActionResult> ReconcileGlobal([FromBody] SovereignStackGlobalRequest request, CancellationToken ct)
     {
@@ -244,7 +240,6 @@ public partial class SovereignGlobalStackController
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }
-
     /// <summary>Structured audit event seal (LICK-signed).</summary>
     [HttpPost("audit/global")]
     public async Task<IActionResult> AuditGlobal([FromBody] SovereignStackGlobalRequest request, CancellationToken ct)
@@ -287,7 +282,6 @@ public partial class SovereignGlobalStackController
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }
-
     /// <summary>Operational report from live dashboard + workflow state.</summary>
     [HttpPost("report/global")]
     public async Task<IActionResult> ReportGlobal([FromBody] SovereignStackGlobalRequest request, CancellationToken ct)
@@ -338,7 +332,6 @@ public partial class SovereignGlobalStackController
 
         return Ok(new { success = true, failGated = true, report });
     }
-
     /// <summary>Broadcast to UV targets + Service Bus topic. Fail-gated.</summary>
     [HttpPost("broadcast/global")]
     public async Task<IActionResult> BroadcastGlobal([FromBody] SovereignStackGlobalRequest request, CancellationToken ct)
@@ -389,7 +382,6 @@ public partial class SovereignGlobalStackController
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }
-
     /// <summary>Run all sovereign phases; reconcile, audit, report, broadcast included. Fail-gated.</summary>
     [HttpPost("run-all")]
     public async Task<IActionResult> RunAllGlobal([FromBody] SovereignStackGlobalRequest request, CancellationToken ct)

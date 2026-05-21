@@ -30,7 +30,6 @@ namespace KoreNet.API.Controllers
 
             _morrisonHandler = morrisonHandler;
         }
-
         /// <summary>
         /// Issue Kore Black Card.
         /// </summary>
@@ -62,7 +61,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message, module = "Morrison" });
             }
         }
-
         /// <summary>
         /// Issue Ambient Black Card.
         /// </summary>
@@ -94,7 +92,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message, module = "Morrison" });
             }
         }
-
         /// <summary>
         /// Get Issued Cards.
         /// </summary>
@@ -118,7 +115,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message, module = "Morrison" });
             }
         }
-
         /// <summary>
         /// Get Card Details.
         /// </summary>
@@ -142,7 +138,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message, module = "Morrison" });
             }
         }
-
         /// <summary>
         /// Validate Card Issuance.
         /// </summary>
@@ -167,7 +162,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message, module = "Morrison" });
             }
         }
-
         /// <summary>
         /// Pair Tyme Card.
         /// </summary>
@@ -214,7 +208,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message, module = "Morrison" });
             }
         }
-
         /// <summary>
         /// Pair Capitec Card.
         /// </summary>
@@ -264,7 +257,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message, module = "Morrison" });
             }
         }
-
         /// <summary>
         /// Update Tyme Card3DS Phone.
         /// </summary>
@@ -307,7 +299,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message, module = "Morrison" });
             }
         }
-
         /// <summary>
         /// Resync Tyme Card.
         /// </summary>
@@ -344,7 +335,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message, module = "Morrison" });
             }
         }
-
         /// <summary>
         /// Load Tyme Card.
         /// </summary>
@@ -388,7 +378,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message, module = "Morrison" });
             }
         }
-
         /// <summary>
         /// Get Card3DS Phone.
         /// </summary>
@@ -427,7 +416,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message, module = "Morrison" });
             }
         }
-
         /// <summary>
         /// Test Morrison Module.
         /// </summary>
@@ -451,7 +439,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -466,7 +453,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -481,7 +467,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -504,9 +489,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -534,7 +516,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -561,7 +542,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -579,7 +559,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Morrison", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Morrison", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -594,7 +573,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Morrison", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

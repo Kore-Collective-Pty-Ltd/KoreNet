@@ -43,7 +43,6 @@ namespace KoreNet.API.Controllers
             _lickSigner = lickSigner;
             _logger = logger;
         }
-
         /// <summary>
         /// Set Ledger State.
         /// </summary>
@@ -78,7 +77,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(new { status = "LEDGER_STATE_SET", request.TransactionId, request.CoreStatus, request.KoreStatus, lickTimestamp = ts });
         }
-
         /// <summary>
         /// Transition State.
         /// </summary>
@@ -114,7 +112,6 @@ namespace KoreNet.API.Controllers
                 transitionedAt = transition.TransitionedAt
             });
         }
-
         /// <summary>
         /// Get Current State.
         /// </summary>
@@ -131,7 +128,6 @@ namespace KoreNet.API.Controllers
             var state = await _apoStateService.GetCurrentStateAsync(transactionId, ct);
             return Ok(new { transactionId, currentState = state.ToString() });
         }
-
         /// <summary>
         /// Get Transition History.
         /// </summary>
@@ -163,7 +159,6 @@ namespace KoreNet.API.Controllers
                 t.TransitionedAt
             })});
         }
-
         /// <summary>
         /// Get State Requirements.
         /// </summary>
@@ -180,7 +175,6 @@ namespace KoreNet.API.Controllers
             var requirements = await _apoStateService.GetStateRequirementsAsync(state, ct);
             return Ok(requirements);
         }
-
         /// <summary>
         /// Check Double Credit.
         /// </summary>
@@ -197,7 +191,6 @@ namespace KoreNet.API.Controllers
             var hasBeenCredited = await _doubleCreditGuard.HasBeenCreditedAsync(transactionId, ct);
             return Ok(new { transactionId, hasBeenCredited });
         }
-
         /// <summary>
         /// Verify Settlement.
         /// </summary>
@@ -214,7 +207,6 @@ namespace KoreNet.API.Controllers
             var verification = await _settlementVerification.VerifySettlementAsync(request.TransactionId, ct);
             return Ok(verification);
         }
-
         /// <summary>
         /// Verify PASA Rail.
         /// </summary>
@@ -231,7 +223,6 @@ namespace KoreNet.API.Controllers
             var result = await _settlementVerification.VerifyPASARailCrossingAsync(request.TransactionId, ct);
             return Ok(new { transactionId = request.TransactionId, pasaRailCrossed = result });
         }
-
         /// <summary>
         /// Get Settlement Truth Status.
         /// </summary>
@@ -247,7 +238,6 @@ namespace KoreNet.API.Controllers
             var status = await _settlementVerification.GetSettlementTruthStatusAsync(ct);
             return Ok(status);
         }
-
         /// <summary>
         /// Assess Financial Truth.
         /// </summary>
@@ -263,7 +253,6 @@ namespace KoreNet.API.Controllers
             var state = await _financialTruth.AssessFinancialTruthAsync(ct);
             return Ok(state);
         }
-
         /// <summary>
         /// Enforce Financial Truth.
         /// </summary>
@@ -280,7 +269,6 @@ namespace KoreNet.API.Controllers
             var result = await _financialTruth.EnforceFinancialTruthAsync(request.TransactionId, ct);
             return Ok(new { transactionId = request.TransactionId, enforced = result });
         }
-
         /// <summary>
         /// Validate Money Exists.
         /// </summary>
@@ -297,7 +285,6 @@ namespace KoreNet.API.Controllers
             var exists = await _financialTruth.ValidateMoneyExistsAsync(request.TransactionId, ct);
             return Ok(new { transactionId = request.TransactionId, moneyExists = exists });
         }
-
         /// <summary>
         /// Get Active Violations.
         /// </summary>
@@ -313,7 +300,6 @@ namespace KoreNet.API.Controllers
             var violations = await _financialTruth.GetActiveViolationsAsync(ct);
             return Ok(new { count = violations.Count, violations });
         }
-
         /// <summary>
         /// Get Truth Score.
         /// </summary>
@@ -329,7 +315,6 @@ namespace KoreNet.API.Controllers
             var score = await _financialTruth.GetOverallTruthScoreAsync(ct);
             return Ok(new { overallTruthScore = score });
         }
-
         /// <summary>
         /// Run Full APO Pipeline.
         /// </summary>
@@ -408,7 +393,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -420,7 +404,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -432,7 +415,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -444,7 +426,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "FinancialTruth", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -472,7 +453,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -499,7 +479,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -517,7 +496,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "FinancialTruth", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "FinancialTruth", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -534,7 +512,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "FinancialTruth", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "FinancialTruth", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

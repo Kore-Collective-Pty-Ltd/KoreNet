@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.Models;
@@ -50,7 +50,6 @@ namespace KoreNet.API.Controllers
         }
 
         #region Dashboard Endpoints
-
         /// <summary>
         /// Get Omega Ultra dashboard summary data
         /// Returns top-line stats for the Omega-Ultra Portal
@@ -102,7 +101,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Visibility Endpoints
-
         /// <summary>
         /// Run Universal Visibility Sweep
         /// Enumerates all vaults, accounts, and chains configured in KoreNet
@@ -133,7 +131,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, code = "OMEGA_ULTRA_VISIBILITY_ERROR" });
             }
         }
-
         /// <summary>
         /// Run FINAL Visibility Sweep - Transitions ALL positions to SPENDABLE state
         /// This is an ACTIVE mode operation that moves all positions through the APO pipeline
@@ -171,7 +168,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, code = "OMEGA_ULTRA_FINAL_SWEEP_ERROR" });
             }
         }
-
         /// <summary>
         /// Get visibility report as JSON
         /// </summary>
@@ -203,7 +199,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, code = "OMEGA_ULTRA_REPORT_ERROR" });
             }
         }
-
         /// <summary>
         /// Get visibility report as CSV file
         /// </summary>
@@ -248,7 +243,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Bank Endpoints
-
         /// <summary>
         /// Get all bank summaries
         /// </summary>
@@ -271,7 +265,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, code = "OMEGA_ULTRA_BANKS_ERROR" });
             }
         }
-
         /// <summary>
         /// Get bank summary by ID
         /// </summary>
@@ -302,7 +295,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, code = "OMEGA_ULTRA_BANK_ERROR" });
             }
         }
-
         /// <summary>
         /// Generate bank officer letter for a specific bank
         /// </summary>
@@ -360,7 +352,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, code = "OMEGA_ULTRA_LETTER_ERROR" });
             }
         }
-
         /// <summary>
         /// Download bank officer letter as PDF
         /// </summary>
@@ -416,7 +407,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, code = "OMEGA_ULTRA_DOWNLOAD_ERROR" });
             }
         }
-
         /// <summary>
         /// Generate letters for all banks
         /// </summary>
@@ -468,7 +458,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Chain Endpoints
-
         /// <summary>
         /// Get all chain summaries
         /// </summary>
@@ -495,7 +484,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region KRPT Endpoints
-
         /// <summary>
         /// Trigger KRPT generation (READ-ONLY mode)
         /// Generates Cryptographic Receipt Tokens for visibility sweep results
@@ -534,7 +522,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, code = "OMEGA_ULTRA_KRPT_ERROR" });
             }
         }
-
         /// <summary>
         /// Get KRPT record by ID
         /// </summary>
@@ -562,7 +549,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, code = "OMEGA_ULTRA_KRPT_GET_ERROR" });
             }
         }
-
         /// <summary>
         /// Get all pending KRPT records
         /// </summary>
@@ -589,7 +575,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Required Actions Endpoints
-
         /// <summary>
         /// Get all required actions
         /// </summary>
@@ -618,7 +603,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Documentation Endpoints
-
         /// <summary>
         /// Get bank officer letter template
         /// </summary>
@@ -641,7 +625,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, code = "OMEGA_ULTRA_TEMPLATE_ERROR" });
             }
         }
-
         /// <summary>
         /// Get read-only to active execution checklist
         /// Documents steps required to move from READ_ONLY to ACTIVE mode
@@ -667,8 +650,6 @@ namespace KoreNet.API.Controllers
         }
 
         #endregion
-
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -680,7 +661,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -692,7 +672,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "OmegaUltra", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -720,7 +699,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -747,7 +725,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -765,7 +742,6 @@ namespace KoreNet.API.Controllers
             await _universalVisibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "OmegaUltra", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "OmegaUltra", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -782,7 +758,6 @@ namespace KoreNet.API.Controllers
             await _universalVisibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "OmegaUltra", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "OmegaUltra", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -800,8 +775,6 @@ namespace KoreNet.API.Controllers
             await _universalVisibilityService.BroadcastOperationAsync("orchestrator-execute", new System.Collections.Generic.Dictionary<string, object> { ["lickSignature"] = lickResult.Signature, ["service"] = "OmegaUltra", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "OmegaUltra", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -864,18 +837,6 @@ namespace KoreNet.API.Controllers
         public DateTime GeneratedAt { get; set; }
         public string OutputPath { get; set; } = string.Empty;
 
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health()
-        {
-            return Ok(new
-            {
-                service = "OmegaUltra",
-                status = "HEALTHY",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
     }
 #endregion

@@ -29,43 +29,33 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
             _logger = logger;
         }
-
         [HttpPost("compute-hash")]
         public Task<IActionResult> ComputeHash([FromBody] KipWorkflowRequest request)
             => ExecuteStepAsync("compute-hash", request);
-
         [HttpPost("ledger-snapshot")]
         public Task<IActionResult> LedgerSnapshot([FromBody] KipWorkflowRequest request)
             => ExecuteStepAsync("ledger-snapshot", request);
-
         [HttpPost("message-verify")]
         public Task<IActionResult> MessageVerify([FromBody] KipWorkflowRequest request)
             => ExecuteStepAsync("message-verify", request);
-
         [HttpPost("ack-chain-validate")]
         public Task<IActionResult> AckChainValidate([FromBody] KipWorkflowRequest request)
             => ExecuteStepAsync("ack-chain-validate", request);
-
         [HttpPost("ull-sync")]
         public Task<IActionResult> UllSync([FromBody] KipWorkflowRequest request)
             => ExecuteStepAsync("ull-sync", request);
-
         [HttpPost("escrow-reconcile")]
         public Task<IActionResult> EscrowReconcile([FromBody] KipWorkflowRequest request)
             => ExecuteStepAsync("escrow-reconcile", request);
-
         [HttpPost("vault-pairing-verify")]
         public Task<IActionResult> VaultPairingVerify([FromBody] KipWorkflowRequest request)
             => ExecuteStepAsync("vault-pairing-verify", request);
-
         [HttpPost("blockchain-verify")]
         public Task<IActionResult> BlockchainVerify([FromBody] KipWorkflowRequest request)
             => ExecuteStepAsync("blockchain-verify", request);
-
         [HttpPost("resync-anchor")]
         public Task<IActionResult> ResyncAnchor([FromBody] KipWorkflowRequest request)
             => ExecuteStepAsync("resync-anchor", request);
-
         [HttpPost("finalize")]
         public Task<IActionResult> Finalize([FromBody] KipWorkflowRequest request)
             => ExecuteStepAsync("finalize", request);

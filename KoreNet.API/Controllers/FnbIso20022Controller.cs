@@ -26,7 +26,6 @@ public class FnbIso20022Controller : ControllerBase
         _logger = logger;
         _configuration = configuration;
     }
-
     [HttpPost("initiate")]
     public async Task<IActionResult> Initiate([FromBody] FnbIso20022InitiationRequest request, CancellationToken ct)
     {
@@ -37,7 +36,6 @@ public class FnbIso20022Controller : ControllerBase
         }
         return Ok(result);
     }
-
     [HttpPost("4one7/dispatch")]
     public async Task<IActionResult> DispatchFourOne7([FromBody] FourOne7FnbDispatchRequest request, CancellationToken ct)
     {
@@ -59,7 +57,6 @@ public class FnbIso20022Controller : ControllerBase
         }
         return Ok(result);
     }
-
     [HttpGet("acks/{uetr}")]
     public IActionResult GetAcks(string uetr)
     {
@@ -69,7 +66,6 @@ public class FnbIso20022Controller : ControllerBase
         }
         return Ok(state);
     }
-
     [HttpPost("inbound/pain002")]
     [AllowAnonymous]
     public IActionResult InboundPain002([FromBody] FnbIso20022InboundAckRequest request)
@@ -85,7 +81,6 @@ public class FnbIso20022Controller : ControllerBase
         _logger.LogInformation("FNB pain.002 received UETR={Uetr} status={Status}", request.Uetr, request.GroupStatus);
         return Ok(new { accepted = true, uetr = request.Uetr, messageType = request.MessageType });
     }
-
     [HttpPost("inbound/pacs002")]
     [AllowAnonymous]
     public IActionResult InboundPacs002([FromBody] FnbIso20022InboundAckRequest request)

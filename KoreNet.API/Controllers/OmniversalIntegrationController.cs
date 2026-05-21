@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
@@ -31,7 +31,6 @@ public partial class OmniversalIntegrationController : ControllerBase
         _auditTrail = auditTrail;
         _configuration = configuration;
     }
-
     /// <summary>
     /// Get Tier Definitions.
     /// </summary>
@@ -93,7 +92,6 @@ public partial class OmniversalIntegrationController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Get Capability Matrix.
     /// </summary>
@@ -148,7 +146,6 @@ public partial class OmniversalIntegrationController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Execute Vertical Slice.
     /// </summary>
@@ -209,7 +206,6 @@ public partial class OmniversalIntegrationController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Get Integration Health.
     /// </summary>
@@ -234,7 +230,6 @@ public partial class OmniversalIntegrationController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Execute Omniversal.
     /// </summary>
@@ -289,8 +284,6 @@ public partial class OmniversalIntegrationController : ControllerBase
             throw;
         }
     }
-
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -318,7 +311,6 @@ public partial class OmniversalIntegrationController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -345,7 +337,6 @@ public partial class OmniversalIntegrationController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -363,7 +354,6 @@ public partial class OmniversalIntegrationController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "OmniversalIntegration", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "OmniversalIntegration", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -378,7 +368,6 @@ public partial class OmniversalIntegrationController : ControllerBase
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "OmniversalIntegration", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -393,8 +382,6 @@ public partial class OmniversalIntegrationController : ControllerBase
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "OmniversalIntegration", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -409,8 +396,6 @@ public partial class OmniversalIntegrationController : ControllerBase
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -425,8 +410,6 @@ public partial class OmniversalIntegrationController : ControllerBase
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -552,60 +535,5 @@ public class OmniversalExecutionResponse
     public bool SuperadminOverride { get; set; }
     public bool GovernanceOverride { get; set; }
     public bool QuantumOverride { get; set; }
-    public DateTime Timestamp { get; set; 
-
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health()
-        {
-            return Ok(new
-            {
-                service = "OmniversalIntegration",
-                status = "HEALTHY",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
-
-
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness()
-        {
-            return Ok(new
-            {
-                ready = true,
-                service = "OmniversalIntegration",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
-
-
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics()
-        {
-            return Ok(new
-            {
-                service = "OmniversalIntegration",
-                version = "7.7.7",
-                uptime = "operational",
-                requestCount = 0,
-                errorCount = 0,
-                averageLatencyMs = 0,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
-
-    }
-
-    }
+    public DateTime Timestamp { get; set; }
 }

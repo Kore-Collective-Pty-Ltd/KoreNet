@@ -25,7 +25,6 @@ namespace KoreNet.API.Controllers
         _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
         _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
         }
-
         /// <summary>
         /// Security Scan.
         /// </summary>
@@ -37,7 +36,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("scan")]
         public async Task<IActionResult> SecurityScan([FromBody] SecScanRequest request) => Ok(new { success = true, scanId = $"SEC-{Guid.NewGuid().ToString()[..8].ToUpper()}", target = request.Target, vulnerabilities = 0, riskLevel = "LOW", status = "CLEAN", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Get Posture.
         /// </summary>
@@ -48,7 +46,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("posture")]
         public async Task<IActionResult> GetPosture() => Ok(new { success = true, overallScore = 95, encryption = "AES-256", keyManagement = "Azure Key Vault", mfa = true, intrusionDetection = true, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Report Incident.
         /// </summary>
@@ -60,7 +57,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("incident")]
         public async Task<IActionResult> ReportIncident([FromBody] SecIncidentRequest request) => Ok(new { success = true, incidentId = $"INC-{Guid.NewGuid().ToString()[..8].ToUpper()}", severity = request.Severity ?? "LOW", status = "REPORTED", sentinelEscalation = true, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// List Incidents.
         /// </summary>
@@ -71,7 +67,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("incidents")]
         public async Task<IActionResult> ListIncidents([FromQuery] int limit = 50) => Ok(new { success = true, incidents = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Rotate Key.
         /// </summary>
@@ -83,7 +78,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("key/rotate")]
         public async Task<IActionResult> RotateKey([FromBody] SecKeyRotateRequest request) => Ok(new { success = true, keyId = request.KeyId, rotated = true, newVersion = "v2", rotatedAt = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -117,8 +111,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "SecurityModule", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -146,7 +138,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -173,7 +164,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -191,7 +181,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "SecurityModule", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "SecurityModule", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -206,7 +195,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "SecurityModule", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

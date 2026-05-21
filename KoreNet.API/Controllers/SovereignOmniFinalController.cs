@@ -25,11 +25,9 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
             _logger = logger;
         }
-
         [HttpPost("/api/v1/sovereign/finalize")]
         public Task<IActionResult> SovereignFinalize([FromBody] Dictionary<string, object>? request)
             => CompleteAsync("sovereign_finalize", request);
-
         [HttpPost("/api/transfer/nostro-reconcile")]
         public Task<IActionResult> NostroReconcile([FromBody] Dictionary<string, object>? request)
             => CompleteAsync("nostro_reconcile", request);

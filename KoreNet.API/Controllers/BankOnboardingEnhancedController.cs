@@ -49,7 +49,6 @@ namespace KoreNet.API.Controllers
             _universalLickService = universalLickService;
             _universalVisibilityService = universalVisibilityService;
         }
-
         /// <summary>
         /// Generate Lick Signature.
         /// </summary>
@@ -77,7 +76,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Generate All Lick Signatures.
         /// </summary>
@@ -105,7 +103,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Verify Lick Signature.
         /// </summary>
@@ -130,7 +127,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Verify All Lick Signatures.
         /// </summary>
@@ -154,7 +150,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Manage Lick Lifecycle.
         /// </summary>
@@ -179,7 +174,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Lick Signatures.
         /// </summary>
@@ -214,7 +208,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Lick Variants.
         /// </summary>
@@ -232,7 +225,6 @@ namespace KoreNet.API.Controllers
                 count = BankOnboardingLickService.AllLickVariants.Length
             });
         }
-
         /// <summary>
         /// Run All Uv Checks.
         /// </summary>
@@ -264,7 +256,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Run All Uv Checks For App.
         /// </summary>
@@ -307,7 +298,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Uv Results.
         /// </summary>
@@ -341,7 +331,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Uv Compliance Summary.
         /// </summary>
@@ -365,7 +354,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Uv Variants.
         /// </summary>
@@ -383,7 +371,6 @@ namespace KoreNet.API.Controllers
                 count = UvVariants.All.Length
             });
         }
-
         /// <summary>
         /// Run Cross Integration.
         /// </summary>
@@ -411,7 +398,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Cross Integration Events.
         /// </summary>
@@ -444,7 +430,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Initiate Orchestration.
         /// </summary>
@@ -473,7 +458,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, applicationId = request.ApplicationId });
             }
         }
-
         /// <summary>
         /// Advance Orchestration.
         /// </summary>
@@ -498,7 +482,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Execute Orchestration Step.
         /// </summary>
@@ -523,7 +506,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Orchestration Status.
         /// </summary>
@@ -547,7 +529,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Monitoring Dashboard.
         /// </summary>
@@ -570,7 +551,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Application Monitoring.
         /// </summary>
@@ -594,7 +574,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Active Alerts.
         /// </summary>
@@ -617,7 +596,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Pipeline Health.
         /// </summary>
@@ -640,7 +618,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Run Validation Gate.
         /// </summary>
@@ -669,7 +646,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Enhanced Status.
         /// </summary>
@@ -747,7 +723,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -775,7 +750,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -802,7 +776,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -820,7 +793,6 @@ namespace KoreNet.API.Controllers
             await _universalVisibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "BankOnboardingEnhanced", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "BankOnboardingEnhanced", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -837,7 +809,6 @@ namespace KoreNet.API.Controllers
             await _universalVisibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "BankOnboardingEnhanced", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "BankOnboardingEnhanced", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -855,7 +826,6 @@ namespace KoreNet.API.Controllers
             await _universalVisibilityService.BroadcastOperationAsync("orchestrator-execute", new System.Collections.Generic.Dictionary<string, object> { ["lickSignature"] = lickResult.Signature, ["service"] = "BankOnboardingEnhanced", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "BankOnboardingEnhanced", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrate and integrate all enhanced modules: validation gate, cross-integration, orchestration, monitoring.
         /// </summary>
@@ -903,8 +873,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { success = false, applicationId, error = ex.Message, phases });
             }
         }
-
-
         /// <summary>
         /// Validate Global.
         /// </summary>
@@ -942,7 +910,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
             return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", validatedAt = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// List Supported Banks.
         /// </summary>
@@ -973,8 +940,6 @@ namespace KoreNet.API.Controllers
                 new { code = "ABNANL2A", name = "ABN AMRO Bank N.V.", country = "NL", routing = "N/A" }
             }, timestamp = DateTime.UtcNow.ToString("O") });
         }
-
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -1014,8 +979,6 @@ namespace KoreNet.API.Controllers
             var body = new { success = healthy, service = "BankOnboardingEnhanced", status = healthy ? "healthy" : "degraded", checks, timestamp = DateTime.UtcNow };
             return healthy ? Ok(body) : StatusCode(503, new { success = false, failGated = true, failGate = "HEALTH_CHECK_FAILED", checks, timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -1042,8 +1005,6 @@ namespace KoreNet.API.Controllers
             var body = new { success = ready, service = "BankOnboardingEnhanced", ready, checks, timestamp = DateTime.UtcNow };
             return ready ? Ok(body) : StatusCode(503, new { success = false, failGated = true, failGate = "NOT_READY", checks, timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>

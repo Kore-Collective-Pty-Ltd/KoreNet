@@ -26,7 +26,6 @@ public sealed class GbccTeamsCommandsController : ControllerBase
         _gbcc = gbcc;
         _logger = logger;
     }
-
     [HttpPost("commands")]
     public async Task<IActionResult> HandleCommandAsync(
         [FromBody] GbccTeamsCommandRequest req,

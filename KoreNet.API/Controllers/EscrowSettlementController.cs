@@ -28,7 +28,6 @@ namespace KoreNet.API.Controllers
             _logger = logger;
             _escrowService = escrowService;
         }
-
         /// <summary>
         /// </summary>
         [HttpPost("settlement/initiate")]
@@ -76,7 +75,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// </summary>
         [HttpGet("settlement/monitor/{uetr}")]
@@ -108,7 +106,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// </summary>
         [HttpPost("settlement/release/{escrowId}")]
@@ -139,7 +136,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// </summary>
         [HttpPost("settlement/portal/{escrowId}")]
@@ -165,7 +161,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// </summary>
         [HttpPost("settlement/sign-off")]
@@ -209,7 +204,6 @@ namespace KoreNet.API.Controllers
         }
 
         // settlement/status moved to EscrowStatusController (lightweight, no heavy DI)
-
         /// <summary>
         /// </summary>
         [HttpPost("settlement/rollback")]
@@ -238,7 +232,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// </summary>
         [HttpPost("postpaymentreport")]
@@ -300,7 +293,6 @@ namespace KoreNet.API.Controllers
         }
 
         // health, readiness, metrics moved to EscrowStatusController (lightweight, no heavy DI)
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -328,7 +320,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -355,7 +346,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -373,7 +363,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "EscrowSettlement", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "EscrowSettlement", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -390,7 +379,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "EscrowSettlement", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "EscrowSettlement", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

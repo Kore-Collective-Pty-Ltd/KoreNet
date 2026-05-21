@@ -62,7 +62,6 @@ namespace KoreNet.API.Controllers
             _db = db;
             _sovereignOverride = sovereignOverride;
         }
-
         [HttpPost("aggregate")]
         public async Task<IActionResult> Aggregate(
             [FromBody] UnifyAggregateRequest request,
@@ -97,7 +96,6 @@ namespace KoreNet.API.Controllers
                 return SovereignFailGate.Gateway("AGGREGATE_EXCEPTION", ex.Message, new { aggregationId });
             }
         }
-
         [HttpPost("merge")]
         public async Task<IActionResult> MergeAccounts(
             [FromBody] UnifyMergeRequest request,
@@ -127,7 +125,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpGet("view/{entityId}")]
         public async Task<IActionResult> UnifiedView(string entityId, CancellationToken ct = default)
         {
@@ -185,7 +182,6 @@ namespace KoreNet.API.Controllers
                 return SovereignFailGate.Gateway("UNIFIED_VIEW_EXCEPTION", ex.Message, new { entityId });
             }
         }
-
         [HttpPost("reconcile")]
         public async Task<IActionResult> Reconcile(
             [FromBody] UnifyReconcileRequest request,
@@ -218,7 +214,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpPost("orchestrator/execute")]
         public async Task<IActionResult> OrchestratorExecute(
             [FromBody] object request,
@@ -250,7 +245,6 @@ namespace KoreNet.API.Controllers
                 return SovereignFailGate.Gateway("ORCHESTRATOR_EXCEPTION", ex.Message);
             }
         }
-
         [HttpPost("cross-integration/sync")]
         public async Task<IActionResult> CrossIntegrationSync(
             [FromBody] UnifySyncRequest request,
@@ -299,7 +293,6 @@ namespace KoreNet.API.Controllers
                 return SovereignFailGate.Gateway("CROSS_INTEGRATION_SYNC_EXCEPTION", ex.Message, new { request.AccountId });
             }
         }
-
         [HttpGet("health")]
         [AllowAnonymous]
         public async Task<IActionResult> Health(CancellationToken ct = default)
@@ -331,7 +324,6 @@ namespace KoreNet.API.Controllers
             var body = new { success = healthy, service = "Unify", status = healthy ? "healthy" : "degraded", checks, timestamp = DateTime.UtcNow };
             return healthy ? Ok(body) : SovereignFailGate.ServiceUnavailable("HEALTH_CHECK_FAILED", "Unify dependencies unhealthy", checks);
         }
-
         [HttpGet("readiness")]
         [AllowAnonymous]
         public async Task<IActionResult> Readiness(CancellationToken ct = default)
@@ -362,7 +354,6 @@ namespace KoreNet.API.Controllers
             var body = new { success = ready, service = "Unify", ready, checks, timestamp = DateTime.UtcNow };
             return ready ? Ok(body) : SovereignFailGate.ServiceUnavailable("NOT_READY", "Unify not ready", checks);
         }
-
         [HttpGet("metrics")]
         [AllowAnonymous]
         public async Task<IActionResult> Metrics(CancellationToken ct = default)
@@ -385,7 +376,6 @@ namespace KoreNet.API.Controllers
                 return SovereignFailGate.ServiceUnavailable("METRICS_UNAVAILABLE", ex.Message);
             }
         }
-
         [HttpPost("lick/authenticate")]
         public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
@@ -409,7 +399,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         [HttpPost("uv/visibility")]
         public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
@@ -427,7 +416,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         [HttpPost("gfo/execute")]
         public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {

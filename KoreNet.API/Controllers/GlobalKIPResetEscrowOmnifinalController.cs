@@ -43,7 +43,6 @@ namespace KoreNet.API.Controllers
             _logger = logger;
             _orchestrator = orchestrator;
         }
-
         /// <summary>
         /// Execute Global KIP Reset
         /// Resets all KIP states across the system with all 21 LICK variants and 16 UV variants
@@ -86,7 +85,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         /// <summary>
         /// Execute Escrow Settlement Omnifinal-MX
         /// 8-step escrow settlement workflow with on-chain anchoring and T+0 settlement
@@ -147,7 +145,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         /// <summary>
         /// Execute Complete Post-Transfer Workflow T+0
         /// Same-day settlement with credit line broadcasting, invisibility blanket lifting, and comprehensive documentation
@@ -199,7 +196,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         /// <summary>
         /// Execute Combined Workflow
         /// Executes KIP Reset + Escrow Settlement Omnifinal-MX + Post-Transfer T+0 in sequence
@@ -242,7 +238,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         /// <summary>
         /// Get workflow information and available endpoints
         /// </summary>
@@ -324,7 +319,6 @@ namespace KoreNet.API.Controllers
                 }
             });
         }
-    
     /// <summary>
     /// Health.
     /// </summary>
@@ -335,7 +329,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -346,7 +339,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Metrics.
     /// </summary>
@@ -357,8 +349,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     public IActionResult Metrics() => Ok(new { service = "GlobalKIPResetEscrowOmnifinal", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
-
-
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -386,7 +376,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -413,7 +402,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -431,8 +419,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "GlobalKIPResetEscrowOmnifinal", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "GlobalKIPResetEscrowOmnifinal", timestamp = DateTime.UtcNow });
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -447,7 +433,6 @@ namespace KoreNet.API.Controllers
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "GlobalKIPResetEscrowOmnifinal", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

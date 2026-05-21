@@ -31,7 +31,6 @@ namespace KoreNet.API.Controllers
             _logger = logger;
             _auditTrail = auditTrail;
         }
-
         /// <summary>
         /// Process Payment With Escrow.
         /// </summary>
@@ -76,7 +75,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, operationId });
             }
         }
-
         /// <summary>
         /// Process Payment With Escrow Auto.
         /// </summary>
@@ -115,7 +113,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Broadcast Payment To ULL.
         /// </summary>
@@ -167,42 +164,8 @@ namespace KoreNet.API.Controllers
         public string EscrowId { get; set; } = string.Empty;
     
 
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness()
-        {
-            return Ok(new
-            {
-                ready = true,
-                service = "GlobalPaymentEscrow",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
 
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics()
-        {
-            return Ok(new
-            {
-                service = "GlobalPaymentEscrow",
-                version = "7.7.7",
-                uptime = "operational",
-                requestCount = 0,
-                errorCount = 0,
-                averageLatencyMs = 0,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
     }
 }

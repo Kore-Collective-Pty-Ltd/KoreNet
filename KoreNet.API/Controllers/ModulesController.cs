@@ -30,7 +30,6 @@ namespace KoreNet.API.Controllers
             _moduleService = moduleService;
             _logger = logger;
         }
-
         /// <summary>
         /// Register Module.
         /// </summary>
@@ -61,7 +60,6 @@ namespace KoreNet.API.Controllers
                 Message = $"Module {request.ModuleName} registered"
             });
         }
-
         /// <summary>
         /// Get Module.
         /// </summary>
@@ -91,7 +89,6 @@ namespace KoreNet.API.Controllers
                 RegisteredAt = module.RegisteredAt
             });
         }
-
         /// <summary>
         /// List Modules.
         /// </summary>
@@ -124,7 +121,6 @@ namespace KoreNet.API.Controllers
                 TotalCount = modules.Length
             });
         }
-
         /// <summary>
         /// Heartbeat.
         /// </summary>
@@ -146,7 +142,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(new { success = true, moduleId = module.ModuleId, lastHeartbeat = module.LastHeartbeatAt });
         }
-
         /// <summary>
         /// Deregister Module.
         /// </summary>
@@ -162,7 +157,6 @@ namespace KoreNet.API.Controllers
             var module = await _moduleService.DeregisterModuleAsync(moduleId);
             return Ok(new { success = true, moduleId = module.ModuleId, status = module.Status });
         }
-
         /// <summary>
         /// Activate Module.
         /// </summary>
@@ -178,8 +172,6 @@ namespace KoreNet.API.Controllers
             var module = await _moduleService.ActivateModuleAsync(moduleId);
             return Ok(new { success = true, moduleId = module.ModuleId, status = module.Status });
         }
-
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -191,7 +183,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -219,7 +210,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -246,7 +236,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -264,7 +253,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Modules", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Modules", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -281,7 +269,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "Modules", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "Modules", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -299,8 +286,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("orchestrator-execute", new System.Collections.Generic.Dictionary<string, object> { ["lickSignature"] = lickResult.Signature, ["service"] = "Modules", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "Modules", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -315,8 +300,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>

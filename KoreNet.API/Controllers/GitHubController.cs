@@ -37,7 +37,6 @@ namespace KoreNet.API.Controllers
             _config            = config;
             _logger            = logger;
         }
-
         /// <summary>
         /// Get GitHub repository access posture.
         /// </summary>
@@ -80,7 +79,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { correlationId, error = "GitHub access check failed. Error event published." });
             }
         }
-
         /// <summary>
         /// List pull requests for KoreNet repository.
         /// </summary>
@@ -114,7 +112,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { correlationId, error = "GitHub API error. Error event published." });
             }
         }
-
         /// <summary>
         /// List recent GitHub Actions workflow runs.
         /// </summary>
@@ -156,7 +153,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { correlationId, error = "GitHub API error. Error event published." });
             }
         }
-
         /// <summary>
         /// Create a GitHub issue in the KoreNet repository.
         /// </summary>

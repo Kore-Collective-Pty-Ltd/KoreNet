@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
@@ -25,7 +25,6 @@ namespace KoreNet.API.Controllers
 
             _lickService = lickService;
         }
-
         /// <summary>
         /// Authenticate.
         /// </summary>
@@ -51,7 +50,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Validate Signature.
         /// </summary>
@@ -89,7 +87,6 @@ namespace KoreNet.API.Controllers
                 validatedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Rotate Keys.
         /// </summary>
@@ -126,7 +123,6 @@ namespace KoreNet.API.Controllers
                 rotatedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Multi Variant Auth.
         /// </summary>
@@ -161,7 +157,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Uv Authenticate.
         /// </summary>
@@ -185,7 +180,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Omni View Authenticate.
         /// </summary>
@@ -208,7 +202,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Omega Celestial Authenticate.
         /// </summary>
@@ -231,7 +224,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Omega Ultra Sovereign Authenticate.
         /// </summary>
@@ -254,7 +246,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Quantum Sovereign Authenticate.
         /// </summary>
@@ -277,7 +268,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Prime Infinity Authenticate.
         /// </summary>
@@ -300,7 +290,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Primeval Grandmaster Authenticate.
         /// </summary>
@@ -323,7 +312,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Genesis Authenticate.
         /// </summary>
@@ -346,7 +334,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Transcendental Authenticate.
         /// </summary>
@@ -369,7 +356,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Military Authenticate.
         /// </summary>
@@ -392,7 +378,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Global Audit Authenticate.
         /// </summary>
@@ -415,7 +400,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Passport Authenticate.
         /// </summary>
@@ -437,7 +421,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// No Vision Authenticate.
         /// </summary>
@@ -459,7 +442,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// World Expert Authenticate.
         /// </summary>
@@ -484,7 +466,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Symbolic Authenticate.
         /// </summary>
@@ -508,7 +489,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Ultra Authenticate.
         /// </summary>
@@ -532,7 +512,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Sovereign Authenticate.
         /// </summary>
@@ -556,7 +535,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Quantum Authenticate.
         /// </summary>
@@ -580,7 +558,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Audit Authenticate.
         /// </summary>
@@ -604,7 +581,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Infinity Authenticate.
         /// </summary>
@@ -628,7 +604,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Infinite Authenticate.
         /// </summary>
@@ -652,7 +627,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Celestial Authenticate.
         /// </summary>
@@ -676,7 +650,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Omega Authenticate.
         /// </summary>
@@ -700,7 +673,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Prime Authenticate.
         /// </summary>
@@ -724,7 +696,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Celestial Quantum Sovereign Authenticate.
         /// </summary>
@@ -749,7 +720,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// World Expert Primeval Grandmaster Military Authenticate.
         /// </summary>
@@ -774,7 +744,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Omega Prime Infinity Celestial Transcendental Authenticate.
         /// </summary>
@@ -799,7 +768,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Apex Authenticate.
         /// </summary>
@@ -824,7 +792,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Global Authenticate.
         /// </summary>
@@ -848,7 +815,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Full Spectrum Authenticate.
         /// </summary>
@@ -881,7 +847,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// List Variants.
         /// </summary>
@@ -936,7 +901,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -980,8 +944,6 @@ namespace KoreNet.API.Controllers
             "full-spectrum" => new[] { "read", "write", "execute", "sovereign", "world-expert", "primeval", "grandmaster", "military-grade", "celestial", "transcendental", "omega", "prime", "passport", "symbolic", "ultra", "global", "genesis", "sovereign", "quantum", "audit", "infinity", "infinite", "apex", "all", "unlimited", "command", "govern", "create", "cross-integration" },
             _ => new[] { "read", "write", "execute" }
         };
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -1009,7 +971,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -1036,7 +997,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -1054,7 +1014,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "LickAuth", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "LickAuth", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -1069,7 +1028,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "LickAuth", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -1084,7 +1042,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "LickAuth", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Validate_core.
         /// </summary>
@@ -1101,7 +1058,6 @@ namespace KoreNet.API.Controllers
         var result = await _lickService.ValidateLickSignatureAsync(request?.ToString() ?? "", "", "core", ct);
         return Ok(new { variant = "core", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Validate_advanced.
         /// </summary>
@@ -1118,7 +1074,6 @@ namespace KoreNet.API.Controllers
         var result = await _lickService.ValidateLickSignatureAsync(request?.ToString() ?? "", "", "advanced", ct);
         return Ok(new { variant = "advanced", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Validate_professional.
         /// </summary>
@@ -1135,7 +1090,6 @@ namespace KoreNet.API.Controllers
         var result = await _lickService.ValidateLickSignatureAsync(request?.ToString() ?? "", "", "professional", ct);
         return Ok(new { variant = "professional", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Validate_enterprise.
         /// </summary>
@@ -1152,7 +1106,6 @@ namespace KoreNet.API.Controllers
         var result = await _lickService.ValidateLickSignatureAsync(request?.ToString() ?? "", "", "enterprise", ct);
         return Ok(new { variant = "enterprise", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Validate_regulatory.
         /// </summary>
@@ -1169,7 +1122,6 @@ namespace KoreNet.API.Controllers
         var result = await _lickService.ValidateLickSignatureAsync(request?.ToString() ?? "", "", "regulatory", ct);
         return Ok(new { variant = "regulatory", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Validate_forensic.
         /// </summary>
@@ -1186,7 +1138,6 @@ namespace KoreNet.API.Controllers
         var result = await _lickService.ValidateLickSignatureAsync(request?.ToString() ?? "", "", "forensic", ct);
         return Ok(new { variant = "forensic", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Validate_omniversal.
         /// </summary>
@@ -1203,7 +1154,6 @@ namespace KoreNet.API.Controllers
         var result = await _lickService.ValidateLickSignatureAsync(request?.ToString() ?? "", "", "omniversal", ct);
         return Ok(new { variant = "omniversal", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Validate_universal.
         /// </summary>
@@ -1220,7 +1170,6 @@ namespace KoreNet.API.Controllers
         var result = await _lickService.ValidateLickSignatureAsync(request?.ToString() ?? "", "", "universal", ct);
         return Ok(new { variant = "universal", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Validate_master.
         /// </summary>
@@ -1237,7 +1186,6 @@ namespace KoreNet.API.Controllers
         var result = await _lickService.ValidateLickSignatureAsync(request?.ToString() ?? "", "", "master", ct);
         return Ok(new { variant = "master", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Validate_supreme.
         /// </summary>
@@ -1254,9 +1202,6 @@ namespace KoreNet.API.Controllers
         var result = await _lickService.ValidateLickSignatureAsync(request?.ToString() ?? "", "", "supreme", ct);
         return Ok(new { variant = "supreme", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
-
-    
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -1271,8 +1216,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -1327,42 +1270,8 @@ namespace KoreNet.API.Controllers
         public string SignerId { get; set; } = string.Empty;
     
 
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness()
-        {
-            return Ok(new
-            {
-                ready = true,
-                service = "LickAuth",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
 
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics()
-        {
-            return Ok(new
-            {
-                service = "LickAuth",
-                version = "7.7.7",
-                uptime = "operational",
-                requestCount = 0,
-                errorCount = 0,
-                averageLatencyMs = 0,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
     }
 }

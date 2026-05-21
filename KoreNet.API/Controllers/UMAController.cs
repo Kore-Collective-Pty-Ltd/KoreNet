@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -49,7 +49,6 @@ namespace KoreNet.API.Controllers
         }
 
         #region Address Resolution
-
         /// <summary>
         /// Resolve a UMA address to get receiver information
         /// </summary>
@@ -89,7 +88,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Validate a UMA address format
         /// </summary>
@@ -122,7 +120,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Payment Operations
-
         /// <summary>
         /// Create a new UMA payment request
         /// </summary>
@@ -178,7 +175,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Execute a UMA payment
         /// </summary>
@@ -230,7 +226,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get UMA payment status
         /// </summary>
@@ -261,7 +256,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Compliance
-
         /// <summary>
         /// Verify compliance for a UMA transaction
         /// </summary>
@@ -301,7 +295,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Process Travel Rule for a UMA transaction
         /// </summary>
@@ -349,7 +342,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Cross-Module Integration
-
         /// <summary>
         /// Get UMA module health status
         /// </summary>
@@ -379,7 +371,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get UMA integration metrics across all modules
         /// </summary>
@@ -407,7 +398,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Broadcast a UMA event to all integrated modules
         /// </summary>
@@ -455,11 +445,9 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region LICK Authentication
-
         /// <summary>
         /// Authenticate with LICK signature
         /// </summary>
-
         [HttpPost("lick/authenticate")]
         public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
@@ -478,7 +466,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -505,7 +492,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -523,7 +509,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "UMA", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "UMA", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -540,7 +525,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "UMA", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "UMA", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -569,8 +553,6 @@ namespace KoreNet.API.Controllers
         }
 
         #endregion
-
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -657,25 +639,6 @@ namespace KoreNet.API.Controllers
         public string Body { get; set; } = string.Empty;
         public string Timestamp { get; set; } = string.Empty;
 
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness()
-        {
-            return Ok(new
-            {
-                ready = true,
-                service = "UMA",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
     }
 }

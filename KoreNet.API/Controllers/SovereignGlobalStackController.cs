@@ -87,7 +87,6 @@ public partial class SovereignGlobalStackController : ControllerBase
         _db = db;
         _logger = logger;
     }
-
     [HttpGet("health")]
     public async Task<IActionResult> Health(CancellationToken ct)
     {
@@ -139,7 +138,6 @@ public partial class SovereignGlobalStackController : ControllerBase
         var body = new { success = healthy, service = "SovereignGlobalStack", status = healthy ? "healthy" : "degraded", checks, timestamp = DateTime.UtcNow };
         return healthy ? Ok(body) : SovereignFailGate.ServiceUnavailable("HEALTH_CHECK_FAILED", "One or more dependency checks failed", checks);
     }
-
     [HttpGet("readiness")]
     public async Task<IActionResult> Readiness(CancellationToken ct)
     {
@@ -183,7 +181,6 @@ public partial class SovereignGlobalStackController : ControllerBase
         var body = new { success = ready, service = "SovereignGlobalStack", ready, checks, timestamp = DateTime.UtcNow };
         return ready ? Ok(body) : SovereignFailGate.ServiceUnavailable("NOT_READY", "Sovereign stack not ready", checks);
     }
-
     /// <summary>Global proof-of-truth: KIP chain + UV pipeline + quantum threshold + TX store + all LICK variants. Fail-gated.</summary>
     [HttpPost("proof-of-truth/global")]
     public async Task<IActionResult> ProofOfTruthGlobal([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct)
@@ -311,7 +308,6 @@ public partial class SovereignGlobalStackController : ControllerBase
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }
-
     /// <summary>Live quantum handshake (7-of-10 MPC). Fail-gated ? no random stub keys.</summary>
     [HttpPost("live-handshake/global")]
     public async Task<IActionResult> LiveHandshakeGlobal([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct)
@@ -396,7 +392,6 @@ public partial class SovereignGlobalStackController : ControllerBase
             return SovereignFailGate.Gateway("LIVE_HANDSHAKE_FAILED", ex.Message, new { entityId, uetr });
         }
     }
-
     /// <summary>Global provision: entity and/or bank onboarding credential provisioning. Fail-gated.</summary>
     [HttpPost("provision/global")]
     public async Task<IActionResult> ProvisionGlobal([FromBody] SovereignStackProvisionRequest? request, CancellationToken ct)
@@ -514,7 +509,6 @@ public partial class SovereignGlobalStackController : ControllerBase
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }
-
     /// <summary>Fail-gated full stack ? delegates to run-all.</summary>
     [HttpPost("orchestrate-all")]
     public Task<IActionResult> OrchestrateAll([FromBody] SovereignStackGlobalRequest request, CancellationToken ct) =>

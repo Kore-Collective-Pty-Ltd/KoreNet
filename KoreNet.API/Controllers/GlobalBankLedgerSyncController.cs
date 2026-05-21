@@ -37,7 +37,6 @@ namespace KoreNet.API.Controllers
             _logger = logger;
             _auditTrail = auditTrail;
         }
-
         /// <summary>
         /// Sync With All Banks.
         /// </summary>
@@ -79,7 +78,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, operationId });
             }
         }
-
         /// <summary>
         /// Sync With All Banks Auto.
         /// </summary>
@@ -116,7 +114,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Sync With Bank.
         /// </summary>
@@ -159,7 +156,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, bankCode, operationId });
             }
         }
-
         /// <summary>
         /// Verify All Bank Connectivity.
         /// </summary>
@@ -185,7 +181,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Health Check.
         /// </summary>
@@ -201,8 +196,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -230,7 +223,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -257,7 +249,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -275,7 +266,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "GlobalBankLedgerSync", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "GlobalBankLedgerSync", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -290,7 +280,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "GlobalBankLedgerSync", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -305,7 +294,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "GlobalBankLedgerSync", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Get Bank Sync Status.
         /// </summary>
@@ -316,10 +304,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("bank-status")]
         public async Task<IActionResult> GetBankSyncStatus() => Ok(new { success = true, banks = new object[] { new { bank = "Wells Fargo", swift = "WFBIUS6SXXX", syncStatus = "IN_SYNC", lastSync = DateTime.UtcNow.ToString("O") }, new { bank = "Standard Bank", swift = "SBZAZAJJ", syncStatus = "IN_SYNC", lastSync = DateTime.UtcNow.ToString("O") }, new { bank = "Stanlib", swift = "SANLZAJJ", syncStatus = "IN_SYNC", lastSync = DateTime.UtcNow.ToString("O") } }, timestamp = DateTime.UtcNow.ToString("O") });
-
-
-    
-
         /// <summary>
         /// Validate Global.
         /// </summary>
@@ -357,8 +341,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
             return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", validatedAt = DateTime.UtcNow.ToString("O") });
         }
-
-
         /// <summary>
         /// List Supported Banks.
         /// </summary>
@@ -389,8 +371,6 @@ namespace KoreNet.API.Controllers
                 new { code = "ABNANL2A", name = "ABN AMRO Bank N.V.", country = "NL", routing = "N/A" }
             }, timestamp = DateTime.UtcNow.ToString("O") });
         }
-
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -405,8 +385,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -433,4 +411,19 @@ namespace KoreNet.API.Controllers
 
     }
 
+}
+
+public class GlobalBankLedgerSyncApiRequest
+{
+    public string? KoreId { get; set; }
+    public string? Uetr { get; set; }
+    public decimal Amount { get; set; }
+    public string? Currency { get; set; }
+}
+
+public class BankSyncApiRequest
+{
+    public string? KoreId { get; set; }
+    public decimal Amount { get; set; }
+    public string? Currency { get; set; }
 }

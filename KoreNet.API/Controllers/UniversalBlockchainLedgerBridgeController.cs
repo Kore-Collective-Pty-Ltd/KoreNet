@@ -27,7 +27,6 @@ public class UniversalBlockchainLedgerBridgeController : ControllerBase
         _bridge = bridge;
         _logger = logger;
     }
-
     [HttpGet("health")]
     public async Task<IActionResult> Health(CancellationToken ct)
     {
@@ -36,7 +35,6 @@ public class UniversalBlockchainLedgerBridgeController : ControllerBase
             return SovereignFailGate.ServiceUnavailable("BRIDGE_HEALTH_FAILED", "Universal ledger blockchain bridge unhealthy", result.Checks);
         return Ok(new { success = true, failGated = true, checks = result.Checks, timestamp = DateTime.UtcNow.ToString("O") });
     }
-
     [HttpGet("readiness")]
     public async Task<IActionResult> Readiness(CancellationToken ct)
     {
@@ -45,7 +43,6 @@ public class UniversalBlockchainLedgerBridgeController : ControllerBase
             return SovereignFailGate.ServiceUnavailable("BRIDGE_NOT_READY", "Universal ledger blockchain bridge not ready", result.Checks);
         return Ok(new { success = true, failGated = true, checks = result.Checks, timestamp = DateTime.UtcNow.ToString("O") });
     }
-
     [HttpPost("seed-shadow")]
     public async Task<IActionResult> SeedShadow([FromBody] UniversalLedgerBridgeRequest request, CancellationToken ct)
     {
@@ -63,7 +60,6 @@ public class UniversalBlockchainLedgerBridgeController : ControllerBase
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }
-
     [HttpPost("anchor")]
     public async Task<IActionResult> Anchor([FromBody] UniversalLedgerBridgeRequest request, CancellationToken ct)
     {
@@ -83,7 +79,6 @@ public class UniversalBlockchainLedgerBridgeController : ControllerBase
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }
-
     [HttpPost("sync")]
     public async Task<IActionResult> Sync([FromBody] UniversalLedgerBridgeRequest request, CancellationToken ct)
     {
@@ -100,7 +95,6 @@ public class UniversalBlockchainLedgerBridgeController : ControllerBase
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }
-
     [HttpPost("bridge")]
     public async Task<IActionResult> Bridge([FromBody] UniversalLedgerBridgeRequest request, CancellationToken ct)
     {
@@ -118,7 +112,6 @@ public class UniversalBlockchainLedgerBridgeController : ControllerBase
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }
-
     [HttpPost("reconcile")]
     public async Task<IActionResult> Reconcile([FromBody] UniversalLedgerBridgeRequest request, CancellationToken ct)
     {
@@ -137,7 +130,6 @@ public class UniversalBlockchainLedgerBridgeController : ControllerBase
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }
-
     [HttpPost("broadcast")]
     public async Task<IActionResult> Broadcast([FromBody] UniversalLedgerBridgeRequest request, CancellationToken ct)
     {
@@ -154,7 +146,6 @@ public class UniversalBlockchainLedgerBridgeController : ControllerBase
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }
-
     [HttpPost("run-all")]
     public async Task<IActionResult> RunAll([FromBody] UniversalLedgerBridgeRequest request, CancellationToken ct)
     {
