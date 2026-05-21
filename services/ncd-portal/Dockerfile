@@ -24,9 +24,11 @@ RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r requirements.txt
 
 COPY services/ncd-portal/ .
+COPY services/shared/ /shared/
 RUN mkdir -p /app/assets
 COPY assets/korenation_crest.png assets/korenation_seal.png /app/assets/
 COPY config/banks/ /app/repo/config/banks/
+COPY registries/ /app/repo/registries/
 ENV NCD_REPO_ROOT=/app/repo
 
 # LibreOffice needs a writable home and tmp dir
