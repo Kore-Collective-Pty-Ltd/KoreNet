@@ -115,7 +115,7 @@ class EmergencyPayrollOrchestrationResult:
     dispatch_halted: bool = False
     eft_batch_reference: str = ""
     mt199_reference: str = ""
-    parallel_tier: str = "PARALLEL_40"
+    parallel_tier: str = "PARALLEL_30"
     parallel_batch_id: str = ""
     crm_case_id: str = ""
     crm_employees_synced: int = 0
