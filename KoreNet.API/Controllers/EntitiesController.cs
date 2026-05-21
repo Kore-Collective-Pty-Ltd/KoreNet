@@ -72,7 +72,6 @@ namespace KoreNet.API.Controllers
                 ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
                 ?? throw new InvalidOperationException("No database connection string configured. Set ConnectionStrings:FabricDb or DATABASE_CONNECTION_STRING.");
         }
-
         /// <summary>
         /// Query entities by type with optional filtering.
         /// </summary>
@@ -172,7 +171,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "An internal error occurred while querying entities." });
             }
         }
-
         /// <summary>
         /// Get a single entity by type and ID.
         /// </summary>
@@ -207,7 +205,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "An internal error occurred while fetching the entity." });
             }
         }
-
         /// <summary>
         /// Create a new entity (generic upsert).
         /// </summary>
@@ -255,7 +252,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "An internal error occurred while creating the entity." });
             }
         }
-
         /// <summary>
         /// Update an existing entity.
         /// </summary>

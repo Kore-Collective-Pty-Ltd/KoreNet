@@ -24,7 +24,6 @@ namespace KoreNet.API.Controllers
             _visibilityService = visibilityService;
             _logger = logger;
         }
-
         /// <summary>
         /// Start Trace.
         /// </summary>
@@ -50,7 +49,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Get Trace.
         /// </summary>
@@ -80,7 +78,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Deep Trace.
         /// </summary>
@@ -111,7 +108,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// List Traces.
         /// </summary>
@@ -126,7 +122,6 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new { success = true, traces = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// Downstream Trace.
         /// </summary>
@@ -154,7 +149,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -166,7 +160,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -178,7 +171,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -190,7 +182,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "Hummingbird", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, tracesCompleted = 0, anomaliesDetected = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -218,7 +209,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -245,7 +235,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -263,7 +252,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Hummingbird", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Hummingbird", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -280,7 +268,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "Hummingbird", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "Hummingbird", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

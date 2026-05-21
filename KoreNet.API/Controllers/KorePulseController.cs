@@ -27,7 +27,6 @@ namespace KoreNet.API.Controllers
             _visibilityService = visibilityService;
             _logger = logger;
         }
-
         /// <summary>
         /// Heartbeat.
         /// </summary>
@@ -53,7 +52,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Get Status.
         /// </summary>
@@ -68,7 +66,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Start Monitor.
         /// </summary>
@@ -93,7 +90,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Get Alerts.
         /// </summary>
@@ -115,7 +111,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Acknowledge Alert.
         /// </summary>
@@ -136,7 +131,6 @@ namespace KoreNet.API.Controllers
                 acknowledgedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Get Topology.
         /// </summary>
@@ -163,7 +157,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -178,7 +171,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -193,7 +185,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -221,8 +212,6 @@ namespace KoreNet.API.Controllers
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(data));
             return BitConverter.ToString(hash).Replace("-", "");
         }
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -250,7 +239,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -277,7 +265,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -295,7 +282,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "KorePulse", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "KorePulse", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -310,7 +296,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "KorePulse", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

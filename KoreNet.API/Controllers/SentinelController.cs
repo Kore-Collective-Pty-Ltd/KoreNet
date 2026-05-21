@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Collections.Generic;
@@ -23,7 +23,6 @@ namespace KoreNet.API.Controllers
             _logger       = logger;
             _orchestrator = orchestrator;
         }
-
         /// <summary>
         /// Emit Event.
         /// </summary>
@@ -73,7 +72,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Fire Trigger.
         /// </summary>
@@ -123,7 +121,6 @@ namespace KoreNet.API.Controllers
                 firedAt           = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Escalate.
         /// </summary>
@@ -176,7 +173,6 @@ namespace KoreNet.API.Controllers
                 escalatedAt       = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// List Events.
         /// </summary>
@@ -198,7 +194,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// List Triggers.
         /// </summary>
@@ -226,7 +221,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Acknowledge Event.
         /// </summary>
@@ -247,7 +241,6 @@ namespace KoreNet.API.Controllers
                 acknowledgedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Tiered Escalation.
         /// </summary>
@@ -301,7 +294,6 @@ namespace KoreNet.API.Controllers
                 escalatedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// List Escalation Tiers.
         /// </summary>
@@ -342,7 +334,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Check Auto Escalation.
         /// </summary>
@@ -369,7 +360,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Monitor Genesis Signals.
         /// </summary>
@@ -416,7 +406,6 @@ namespace KoreNet.API.Controllers
                 timestamp          = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -442,8 +431,6 @@ namespace KoreNet.API.Controllers
             5 => ("REGULATORY_READINESS", new[] { "assemble_regulatory_pack", "freeze_replay_actions" }, -1, true),
             _ => ("OBSERVATION", new[] { "start_ack_timer" }, 24, false)
         };
-
-    
         /// <summary>
         /// Tier5Human Gate.
         /// </summary>
@@ -510,7 +497,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Spendability Enforcement.
         /// </summary>
@@ -548,7 +534,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Destination Finality Enforcement.
         /// </summary>
@@ -581,9 +566,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -616,7 +598,6 @@ namespace KoreNet.API.Controllers
                 timestamp          = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -649,7 +630,6 @@ namespace KoreNet.API.Controllers
                 timestamp          = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -689,7 +669,6 @@ namespace KoreNet.API.Controllers
                 timestamp          = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -727,7 +706,6 @@ namespace KoreNet.API.Controllers
                 timestamp          = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -774,7 +752,6 @@ namespace KoreNet.API.Controllers
                 timestamp           = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Escalate Tier0.
         /// </summary>
@@ -809,7 +786,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Escalate Tier1.
         /// </summary>
@@ -844,7 +820,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Escalate Tier2.
         /// </summary>
@@ -879,7 +854,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Escalate Tier3.
         /// </summary>
@@ -914,7 +888,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Escalate Tier4.
         /// </summary>
@@ -949,7 +922,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Escalate Tier5.
         /// </summary>
@@ -998,10 +970,6 @@ namespace KoreNet.API.Controllers
                 timestamp           = DateTime.UtcNow
             });
         }
-
-
-    
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -1016,8 +984,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -1118,42 +1084,8 @@ public class TieredEscalationRequest
 
     
 
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness()
-        {
-            return Ok(new
-            {
-                ready = true,
-                service = "Sentinel",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
 
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics()
-        {
-            return Ok(new
-            {
-                service = "Sentinel",
-                version = "7.7.7",
-                uptime = "operational",
-                requestCount = 0,
-                errorCount = 0,
-                averageLatencyMs = 0,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
     }
 }

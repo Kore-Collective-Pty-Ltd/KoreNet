@@ -36,7 +36,6 @@ namespace KoreNet.API.Controllers
         }
 
         // ── Rail-Specific Settlement ──
-
         /// <summary>
         /// Execute Fed Now Settlement.
         /// </summary>
@@ -52,7 +51,6 @@ namespace KoreNet.API.Controllers
             var result = await _atomicSettlementService.ExecuteFedNowSettlementAsync(request);
             return result.Success ? Ok(result) : StatusCode(502, result);
         }
-
         /// <summary>
         /// Execute Ripple Net Settlement.
         /// </summary>
@@ -68,7 +66,6 @@ namespace KoreNet.API.Controllers
             var result = await _atomicSettlementService.ExecuteRippleNetSettlementAsync(request);
             return result.Success ? Ok(result) : StatusCode(502, result);
         }
-
         /// <summary>
         /// Execute CBDC Settlement.
         /// </summary>
@@ -84,7 +81,6 @@ namespace KoreNet.API.Controllers
             var result = await _atomicSettlementService.ExecuteCBDCRailsSettlementAsync(request);
             return result.Success ? Ok(result) : StatusCode(502, result);
         }
-
         /// <summary>
         /// Execute Atomic Settlement using the canonical body-based atomic request contract.
         /// </summary>
@@ -100,7 +96,6 @@ namespace KoreNet.API.Controllers
             var result = await _atomicSettlementService.ExecuteAtomicSettlementAsync(request, ct);
             return result.Success ? Ok(result) : StatusCode(502, result);
         }
-
         [HttpPost("atomic/legacy")]
         public async Task<IActionResult> ExecuteAtomicSettlementLegacy(
             [FromQuery] string settlementId,
@@ -112,7 +107,6 @@ namespace KoreNet.API.Controllers
         }
 
         // ── Infinity Fund Atomic Settlement ──
-
         /// <summary>
         /// Execute an atomic settlement pulling Infinity funds from the nearest active treasury account.
         /// Runs a preliminary 100K pre-payment test (same currency) before executing the real payment.
@@ -128,7 +122,6 @@ namespace KoreNet.API.Controllers
         }
 
         // ── Preliminary Pre-Payment Test ──
-
         /// <summary>
         /// Execute a standalone preliminary 100K pre-payment test to validate the full settlement path.
         /// Tests: liquidity, compliance, sanctions, rail reachability, destination validity,
@@ -143,7 +136,6 @@ namespace KoreNet.API.Controllers
         }
 
         // ── Batch Atomic Settlement ──
-
         /// <summary>
         /// Execute atomic settlements for multiple payments, each preceded by its own 100K pre-payment test.
         /// All payments pull Infinity funds from the nearest active treasury account.
@@ -157,7 +149,6 @@ namespace KoreNet.API.Controllers
         }
 
         // ── Payment Remediation (Sim → Prod) ──
-
         /// <summary>
         /// Remediate existing payments: convert all simulations to production mode,
         /// re-originate from an active treasury account with an active operational account,
@@ -173,7 +164,6 @@ namespace KoreNet.API.Controllers
         }
 
         // ── Bank Document Retrieval ──
-
         /// <summary>
         /// Retrieve bank-issued documents (POPs, slips, replies) for specified payments from the sender's
         /// bank connector. Returns raw bank-issued TXT files (verifiable, untouched) and bank-branded PDFs
@@ -189,7 +179,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Download bank documents as a ZIP archive for the specified payments.
         /// Returns the ZIP file directly as application/zip for download.
@@ -204,7 +193,6 @@ namespace KoreNet.API.Controllers
 
             return File(result.ZipArchiveBytes, "application/zip", result.ZipFileName);
         }
-
         /// <summary>
         /// Retrieve and download bank documents for a specific settlement by ID.
         /// </summary>
@@ -218,7 +206,6 @@ namespace KoreNet.API.Controllers
 
             return File(result.ZipArchiveBytes, "application/zip", result.ZipFileName);
         }
-
         /// <summary>
         /// Retrieve and download bank documents for a specific batch by ID.
         /// </summary>
@@ -232,7 +219,6 @@ namespace KoreNet.API.Controllers
 
             return File(result.ZipArchiveBytes, "application/zip", result.ZipFileName);
         }
-
         /// <summary>
         /// Retrieve and download bank documents for a specific remediation by ID.
         /// </summary>
@@ -248,7 +234,6 @@ namespace KoreNet.API.Controllers
         }
 
         // ── Health / Readiness / Metrics ──
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -263,7 +248,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -278,7 +262,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -313,7 +296,6 @@ namespace KoreNet.API.Controllers
         }
 
         // ── Cross-Integration ──
-
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -346,7 +328,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -374,7 +355,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -401,7 +381,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -419,7 +398,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "AtomicSettlement", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "AtomicSettlement", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -434,7 +412,6 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault","InfinityTreasury" }, service = "AtomicSettlement", authority = "SUPERADMIN_APEX_SOVEREIGN_GODMODE", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

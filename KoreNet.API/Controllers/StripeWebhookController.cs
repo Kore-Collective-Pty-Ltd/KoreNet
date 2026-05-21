@@ -39,7 +39,6 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
             _messageBus = messageBus;
         }
-
         /// <summary>
         /// Handle Stripe Webhook.
         /// </summary>
@@ -102,7 +101,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, $"Webhook processing failed: {ex.Message}");
             }
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -116,7 +114,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Ready.
         /// </summary>
@@ -135,7 +132,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Test Webhook.
         /// </summary>
@@ -165,7 +161,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, ex.Message);
             }
         }
-
         /// <summary>
         /// Get Payment Status.
         /// </summary>
@@ -189,7 +184,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, ex.Message);
             }
         }
-
         /// <summary>
         /// Handle Benjii Ledger Webhook.
         /// </summary>
@@ -226,7 +220,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, $"Webhook processing failed: {ex.Message}");
             }
         }
-
         /// <summary>
         /// Handle Benjii Bank Webhook.
         /// </summary>
@@ -263,7 +256,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, $"Webhook processing failed: {ex.Message}");
             }
         }
-
         /// <summary>
         /// Handle Benjii Signature Webhook.
         /// </summary>
@@ -300,7 +292,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, $"Webhook processing failed: {ex.Message}");
             }
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -315,7 +306,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -338,8 +328,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -369,8 +357,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
-        
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -398,7 +384,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -425,7 +410,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -443,8 +427,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "stripehook", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "stripehook", timestamp = DateTime.UtcNow });
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -459,7 +441,6 @@ namespace KoreNet.API.Controllers
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "StripeWebhook", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

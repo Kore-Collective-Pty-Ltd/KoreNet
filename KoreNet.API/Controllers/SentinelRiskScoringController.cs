@@ -26,7 +26,6 @@ namespace KoreNet.API.Controllers
             _logger       = logger       ?? throw new ArgumentNullException(nameof(logger));
             _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
         }
-
         [HttpPost("api/v1/sentinel/ai/risk/score")]
         public async Task<IActionResult> Score([FromBody] RiskScoreRequest request, CancellationToken ct)
         {
@@ -66,7 +65,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpPost("api/v1/sentinel/ai/risk/score/transaction")]
         public async Task<IActionResult> ScoreTransaction([FromBody] TransactionRiskRequest request, CancellationToken ct)
         {
@@ -101,7 +99,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpPost("api/v1/sentinel/ai/risk/score/batch")]
         public async Task<IActionResult> BatchScore([FromBody] RiskBatchRequest request, CancellationToken ct)
         {
@@ -129,7 +126,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/risk/profile/{entityId}")]
         public IActionResult GetProfile(string entityId) => Ok(new
         {
@@ -142,7 +138,6 @@ namespace KoreNet.API.Controllers
             flags = Array.Empty<string>(),
             timestamp = DateTime.UtcNow
         });
-
         [HttpPost("api/v1/sentinel/ai/risk/override")]
         public async Task<IActionResult> Override([FromBody] RiskOverrideRequest request, CancellationToken ct)
         {
@@ -175,7 +170,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/risk/calibration")]
         public IActionResult GetCalibration() => Ok(new
         {

@@ -23,7 +23,6 @@ namespace KoreNet.API.Controllers
             _visibilityService = visibilityService;
             _escService = escService;
         }
-
         /// <summary>
         /// Ensure Data Residency Compliance.
         /// </summary>
@@ -39,7 +38,6 @@ namespace KoreNet.API.Controllers
             var result = await _escService.EnsureDataResidencyComplianceAsync(request.Jurisdiction, request.DataType);
             return Ok(result);
         }
-
         /// <summary>
         /// Establish Bilateral Settlement.
         /// </summary>
@@ -55,7 +53,6 @@ namespace KoreNet.API.Controllers
             var result = await _escService.EstablishBilateralSettlementServerAsync(request.SourceJurisdiction, request.TargetJurisdiction);
             return Ok(result);
         }
-
         /// <summary>
         /// Validate Jurisdictional Compliance.
         /// </summary>
@@ -71,7 +68,6 @@ namespace KoreNet.API.Controllers
             var result = await _escService.ValidateJurisdictionalComplianceAsync(request.Jurisdiction, request.OperationType);
             return Ok(result);
         }
-
         /// <summary>
         /// Get Available Sovereign Clouds.
         /// </summary>
@@ -86,7 +82,6 @@ namespace KoreNet.API.Controllers
             var clouds = await _escService.GetAvailableSovereignCloudsAsync();
             return Ok(clouds);
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -101,7 +96,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -116,7 +110,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -139,9 +132,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-    
-
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -171,7 +161,6 @@ namespace KoreNet.API.Controllers
         timestamp = DateTime.UtcNow
         });
         }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -199,7 +188,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -226,7 +214,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -244,7 +231,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "ElectronicSovereignClouds", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "ElectronicSovereignClouds", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -259,7 +245,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "ElectronicSovereignClouds", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

@@ -36,7 +36,6 @@ namespace KoreNet.API.Controllers
             _wfAchService = wfAchService;
             _configuration = configuration;
         }
-
         /// <summary>
         /// Submit an ACH direct debit payment via Wells Fargo API v2
         /// Production endpoint: https://api.wellsfargo.com/ach/v2/payments/direct-debits
@@ -87,7 +86,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Query the status of an ACH payment
         /// </summary>
@@ -121,7 +119,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Submit a batch of ACH direct debit payments
         /// </summary>
@@ -171,7 +168,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Transfer funds from KoreNet vault to external account via Wells Fargo ACH
         /// </summary>
@@ -221,7 +217,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Webhook endpoint for Wells Fargo ACH payment status updates
         /// </summary>
@@ -289,7 +284,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Health check endpoint for Wells Fargo ACH integration service
         /// </summary>
@@ -300,7 +294,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -328,7 +321,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -355,7 +347,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -373,7 +364,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "ACH", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "ACH", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -388,7 +378,6 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault","BALKC" }, service = "WellsFargoACH", bank = "Wells Fargo Bank, N.A.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -403,7 +392,6 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "WellsFargoACH", bank = "Wells Fargo Bank, N.A.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -418,7 +406,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -442,7 +429,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Validate Global.
         /// </summary>
@@ -480,7 +466,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
             return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "WellsFargoAch", validatedAt = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// List Supported Banks.
         /// </summary>
@@ -518,7 +503,6 @@ namespace KoreNet.API.Controllers
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
             return Convert.ToBase64String(hash);
         }
-
         /// <summary>
         /// Validate Account.
         /// </summary>
@@ -546,7 +530,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Return Payment.
         /// </summary>
@@ -601,7 +584,6 @@ namespace KoreNet.API.Controllers
         {
             _logger = logger;
         }
-
         /// <summary>
         /// Submit an ACH transaction.
         /// Called by orchestrator at: POST api/v1/ach/submit
@@ -650,7 +632,6 @@ namespace KoreNet.API.Controllers
             });
             return Task.FromResult(result);
         }
-
         /// <summary>
         /// Check ACH transaction status.
         /// Called by orchestrator at: POST api/v1/ach/status
@@ -677,7 +658,6 @@ namespace KoreNet.API.Controllers
             });
             return Task.FromResult(result);
         }
-
         /// <summary>
         /// Submit a SWIFT wire transfer.
         /// Called by orchestrator at: POST api/v1/ach/wire/submit
@@ -728,7 +708,6 @@ namespace KoreNet.API.Controllers
             });
             return Task.FromResult(result);
         }
-
         /// <summary>
         /// Submit a Fedwire transfer.
         /// Called by orchestrator at: POST api/v1/ach/fedwire/submit
@@ -770,7 +749,6 @@ namespace KoreNet.API.Controllers
         }
 
         #region Health
-
         /// <summary>
         /// Ach Health.
         /// </summary>

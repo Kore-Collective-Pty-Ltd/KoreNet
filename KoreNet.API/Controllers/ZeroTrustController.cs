@@ -32,7 +32,6 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
             _logger = logger;
         }
-
         /// <summary>Register client or specified IP on the dynamic Zero Trust allowlist.</summary>
         [HttpPost("register-ip")]
         [AllowAnonymous]
@@ -81,7 +80,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow,
             });
         }
-
         /// <summary>List configured + dynamically registered allowlist entries.</summary>
         [HttpGet("allowed-ips")]
         [Authorize(Roles = "superadmin")]
@@ -94,7 +92,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow,
             });
         }
-
         /// <summary>Validate whether the caller IP is on the allowlist (diagnostic).</summary>
         [HttpGet("validate-ip")]
         [AllowAnonymous]

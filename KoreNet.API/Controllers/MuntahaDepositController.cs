@@ -50,7 +50,6 @@ public class MuntahaDepositController : ControllerBase
         _valeBridgeService = valeBridgeService;
         _configuration = configuration;
     }
-
     /// <summary>
     /// Execute the full M1 deposit lifecycle through the Muntaha system.
     /// Record Receipt -> Verify -> Post -> Complete
@@ -146,7 +145,6 @@ public class MuntahaDepositController : ControllerBase
             return StatusCode(500, new { error = "An internal error occurred processing the deposit lifecycle." });
         }
     }
-
     /// <summary>
     /// Record a receipt in the Muntaha ledger (creates Pending entry).
     /// </summary>
@@ -201,7 +199,6 @@ public class MuntahaDepositController : ControllerBase
             return StatusCode(500, new { error = "An internal error occurred recording the receipt." });
         }
     }
-
     /// <summary>
     /// Verify a receipt in the Muntaha ledger (compliance confirmation).
     /// </summary>
@@ -210,7 +207,6 @@ public class MuntahaDepositController : ControllerBase
     {
         return await ExecuteStage("verify", request.Uetr);
     }
-
     /// <summary>
     /// Post a receipt in the Muntaha ledger (balance update stage).
     /// </summary>
@@ -219,7 +215,6 @@ public class MuntahaDepositController : ControllerBase
     {
         return await ExecuteStage("post", request.Uetr);
     }
-
     /// <summary>
     /// Complete a receipt in the Muntaha ledger (final settlement state).
     /// </summary>
@@ -228,7 +223,6 @@ public class MuntahaDepositController : ControllerBase
     {
         return await ExecuteStage("complete", request.Uetr);
     }
-
     /// <summary>
     /// Check the posted fund balance on the Muntaha system.
     /// </summary>
@@ -261,7 +255,6 @@ public class MuntahaDepositController : ControllerBase
             return StatusCode(500, new { error = "An internal error occurred checking the balance." });
         }
     }
-
     /// <summary>
     /// Get the status of a Muntaha ledger entry by UETR.
     /// </summary>
@@ -296,7 +289,6 @@ public class MuntahaDepositController : ControllerBase
             return StatusCode(500, new { error = "An internal error occurred querying entry status." });
         }
     }
-
     /// <summary>
     /// Bridge M1 deposit through Vale liquidity bridge to Muntaha system.
     /// Routes: Citibank -> JP Morgan -> Bank of China (Payout) -> Muntaha
@@ -440,7 +432,6 @@ public class MuntahaDepositController : ControllerBase
             return StatusCode(500, new { error = "An internal error occurred processing the ledger stage." });
         }
     }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -452,7 +443,6 @@ public class MuntahaDepositController : ControllerBase
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -464,7 +454,6 @@ public class MuntahaDepositController : ControllerBase
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -476,7 +465,6 @@ public class MuntahaDepositController : ControllerBase
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "MuntahaDeposit", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -504,7 +492,6 @@ public class MuntahaDepositController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -531,7 +518,6 @@ public class MuntahaDepositController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -549,7 +535,6 @@ public class MuntahaDepositController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "MuntahaDeposit", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "MuntahaDeposit", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -566,7 +551,6 @@ public class MuntahaDepositController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "MuntahaDeposit", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "MuntahaDeposit", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

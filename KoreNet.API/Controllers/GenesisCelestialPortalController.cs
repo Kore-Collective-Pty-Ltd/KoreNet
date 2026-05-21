@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -45,7 +45,6 @@ namespace KoreNet.API.Controllers
             _celestialOrchestrator = celestialOrchestrator;
             _auditTrail = auditTrail;
         }
-
         /// <summary>
         /// Aggregate portal health across all KoreNet portals with parallel 20 concurrency
         /// Called by: portal-health-check CronJob (*/2 * * * *)
@@ -106,7 +105,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, koreId, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// Synchronize dashboards across all KoreNet modules with parallel 20 concurrency
         /// Called by: dashboard-sync CronJob (*/5 * * * *)
@@ -174,7 +172,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, koreId, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// Propagate KoreID correlation across all portals with parallel 20 concurrency
         /// Called by: portal-correlation CronJob (*/3 * * * *)
@@ -243,7 +240,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, koreId, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// Integrate all modules with parallel 20 concurrency
         /// Called by: module-integration CronJob (*/10 * * * *)
@@ -319,7 +315,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, koreId, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// Get unified status across all portals, dashboards, modules, and websites
         /// Called by: unified-status CronJob (*/1 * * * *)
@@ -404,7 +399,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, koreId, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// Integrate all portals with parallel 20 concurrency
         /// </summary>
@@ -479,7 +473,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, koreId, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// Integrate all websites with parallel 20 concurrency
         /// </summary>
@@ -554,7 +547,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, koreId, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// Orchestrate all portal CronJobs with parallel 20 concurrency
         /// </summary>
@@ -622,7 +614,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, koreId, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// Execute full genesis celestial quantum state orchestration
         /// </summary>
@@ -695,8 +686,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, koreId, timestamp = DateTime.UtcNow });
             }
         }
-
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -708,7 +697,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -720,7 +708,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "GenesisCelestialPortal", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -748,7 +735,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -775,7 +761,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -793,7 +778,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "GenesisCelestialPortal", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "GenesisCelestialPortal", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -810,7 +794,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "GenesisCelestialPortal", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "GenesisCelestialPortal", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -828,8 +811,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("orchestrator-execute", new System.Collections.Generic.Dictionary<string, object> { ["lickSignature"] = lickResult.Signature, ["service"] = "GenesisCelestialPortal", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "GenesisCelestialPortal", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -1081,18 +1062,6 @@ namespace KoreNet.API.Controllers
         public DateTime IntegratedAt { get; set; }
         public string? ErrorMessage { get; set; }
 
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health()
-        {
-            return Ok(new
-            {
-                service = "GenesisCelestialPortal",
-                status = "HEALTHY",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
     }
 #endregion

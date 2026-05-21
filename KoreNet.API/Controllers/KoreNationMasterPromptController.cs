@@ -52,7 +52,6 @@ namespace KoreNet.API.Controllers
             _logger = logger;
             _masterPromptService = masterPromptService;
         }
-
         /// <summary>
         /// Execute the complete Kore Nation Master Prompt REV 7.7.7
         /// Phases: Authority Lock -> Ledger Convergence -> Notifications -> Sentinel Enforcement
@@ -97,7 +96,6 @@ namespace KoreNet.API.Controllers
         }
 
         #region Phase 1: Authority Lock
-
         /// <summary>
         /// Execute Phase 1: Authority Lock
         /// - Invalidate all prior mandates and cached revisions
@@ -127,7 +125,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { Error = ex.Message });
             }
         }
-
         /// <summary>
         /// Invalidate all prior mandates and cached revisions
         /// </summary>
@@ -151,7 +148,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { Error = ex.Message });
             }
         }
-
         /// <summary>
         /// Register a revision as the sole authority
         /// </summary>
@@ -180,7 +176,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Phase 2: Ledger Convergence
-
         /// <summary>
         /// Execute Phase 2: Ledger Convergence
         /// FOR ALL ACCOUNTS AND TRANSACTIONS: SETTLED -> POSTED -> AVAILABLE -> SPENDABLE
@@ -208,7 +203,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { Error = ex.Message });
             }
         }
-
         /// <summary>
         /// Converge a single transaction to SPENDABLE state
         /// </summary>
@@ -237,7 +231,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Phase 3: Notifications & Preadvice
-
         /// <summary>
         /// Execute Phase 3: Notifications & Preadvice
         /// - Distribute bank-specific organogram PDFs
@@ -266,7 +259,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { Error = ex.Message });
             }
         }
-
         /// <summary>
         /// Issue Go-Live notice to a specific bank
         /// </summary>
@@ -290,7 +282,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { Error = ex.Message });
             }
         }
-
         /// <summary>
         /// Issue Go-Live notices to all supported banks
         /// </summary>
@@ -317,7 +308,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Phase 4: Sentinel Enforcement
-
         /// <summary>
         /// Execute Phase 4: Sentinel Enforcement
         /// TRIGGER ON:
@@ -353,7 +343,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { Error = ex.Message });
             }
         }
-
         /// <summary>
         /// Check enforcement triggers for a specific transaction
         /// </summary>
@@ -378,7 +367,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { Error = ex.Message });
             }
         }
-
         /// <summary>
         /// Escalate a transaction to GBCC, Executives, and Regulator
         /// </summary>
@@ -408,7 +396,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Phase 5: Revoke Legacy Authority
-
         /// <summary>
         /// Execute Phase 5: Revoke Legacy Authority
         /// - Revoke all legacy system authorities
@@ -442,7 +429,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Phase 6: Promote Single Source of Truth
-
         /// <summary>
         /// Execute Phase 6: Promote KoreNet as Single Source of Truth
         /// - Establish KoreNet as the authoritative system for all financial data
@@ -476,7 +462,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Status
-
         /// <summary>
         /// Get current Master Prompt status
         /// </summary>
@@ -496,7 +481,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { Error = ex.Message });
             }
         }
-
         /// <summary>
         /// Get current Authority Chain status
         /// </summary>
@@ -517,7 +501,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { Error = ex.Message });
             }
         }
-
         /// <summary>
         /// Get hard assertions (non-negotiable)
         /// </summary>
@@ -539,7 +522,6 @@ namespace KoreNet.API.Controllers
         }
 
         #endregion
-    
     /// <summary>
     /// Health.
     /// </summary>
@@ -550,7 +532,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -561,7 +542,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Metrics.
     /// </summary>
@@ -572,8 +552,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     public IActionResult Metrics() => Ok(new { service = "KoreNationMasterPrompt", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
-
-
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -601,7 +579,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -628,7 +605,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -646,8 +622,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "KoreNationMasterPrompt", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "KoreNationMasterPrompt", timestamp = DateTime.UtcNow });
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -662,7 +636,6 @@ namespace KoreNet.API.Controllers
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "KoreNationMasterPrompt", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

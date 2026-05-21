@@ -50,7 +50,6 @@ namespace KoreNet.API.Controllers
             _httpClientFactory = httpClientFactory;
             _auditTrail = auditTrail;
         }
-
         /// <summary>
         /// Returns payments stuck in a non-terminal state for longer than the specified threshold.
         /// Use this to identify candidates for SWIFT re-dispatch.
@@ -107,7 +106,6 @@ namespace KoreNet.API.Controllers
                 retrievedAt = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Re-dispatches a payment via the SWIFT rail.
         /// Provide UETR (or koreId / paymentId) plus the SWIFT routing fields.
@@ -231,7 +229,6 @@ namespace KoreNet.API.Controllers
                 retriedAt = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Returns a raw count breakdown of all statuses in settlement_transactions.
         /// Used to diagnose what payment states actually exist in the DB.
@@ -268,7 +265,6 @@ ORDER BY cnt DESC";
                 await conn.CloseAsync();
             }
         }
-
         /// <summary>
         /// Returns the top payments by amount with any non-terminal status.
         /// Uses raw SQL to bypass EF Core translation issues.

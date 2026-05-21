@@ -22,7 +22,6 @@ namespace KoreNet.API.Controllers
             _logger = logger;
             _kycReferenceService = kycReferenceService;
         }
-
         /// <summary>
         /// Returns the list of institutions for which a KYC reference pack can be generated,
         /// together with their verified account reference identifiers.
@@ -46,7 +45,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Generates a KYC bank account reference pack for the specified institution.
         /// The pack is authored by Kore Collective Pty Ltd and contains account reference
@@ -79,7 +77,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Returns the status of a previously generated KYC reference pack by document ID.
         /// </summary>

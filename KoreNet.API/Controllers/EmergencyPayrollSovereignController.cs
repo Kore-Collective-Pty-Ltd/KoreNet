@@ -45,7 +45,6 @@ public class EmergencyPayrollSovereignController : ControllerBase
         _environment = environment;
         _logger = logger;
     }
-
     [HttpGet("corridor/status")]
     public IActionResult CorridorStatus()
     {
@@ -68,7 +67,6 @@ public class EmergencyPayrollSovereignController : ControllerBase
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }
-
     [HttpGet("{runbookId}/bank-channel-ack")]
     public IActionResult GetBankChannelAck(string runbookId)
     {
@@ -79,7 +77,6 @@ public class EmergencyPayrollSovereignController : ControllerBase
         var json = JsonSerializer.Deserialize<Dictionary<string, object>>(System.IO.File.ReadAllText(path));
         return Ok(new { success = true, runbookId, ack = json });
     }
-
     [HttpPost("{runbookId}/bank-channel-ack")]
     public async Task<IActionResult> RecordBankChannelAck(
         string runbookId,

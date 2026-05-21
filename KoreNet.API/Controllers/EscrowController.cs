@@ -28,7 +28,6 @@ namespace KoreNet.API.Controllers
             _escrowService = escrowService;
             _logger = logger;
         }
-
         /// <summary>
         /// Create Escrow.
         /// </summary>
@@ -58,7 +57,6 @@ namespace KoreNet.API.Controllers
                 createdAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Fund Escrow.
         /// </summary>
@@ -83,7 +81,6 @@ namespace KoreNet.API.Controllers
                 fundedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Release Escrow.
         /// </summary>
@@ -109,7 +106,6 @@ namespace KoreNet.API.Controllers
                 releasedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Conclude Escrow (finalize and close smart contract).
         /// </summary>
@@ -139,7 +135,6 @@ namespace KoreNet.API.Controllers
                 message = "Escrow smart contract concluded and finalized"
             });
         }
-
         /// <summary>
         /// Get Escrow.
         /// </summary>
@@ -171,7 +166,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Verify Condition.
         /// </summary>
@@ -195,7 +189,6 @@ namespace KoreNet.API.Controllers
                 verifiedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Raise Dispute.
         /// </summary>
@@ -220,7 +213,6 @@ namespace KoreNet.API.Controllers
                 raisedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Rollback Escrow.
         /// </summary>
@@ -245,7 +237,6 @@ namespace KoreNet.API.Controllers
                 rolledBackAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Get Stats.
         /// </summary>
@@ -268,7 +259,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -283,7 +273,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -298,7 +287,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -322,9 +310,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -352,7 +337,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -379,7 +363,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -397,7 +380,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Escrow", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Escrow", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -412,7 +394,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Escrow", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -427,7 +408,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Escrow", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Lock Escrow.
         /// </summary>
@@ -439,7 +419,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{escrowId}/lock")]
         public async Task<IActionResult> LockEscrow(string escrowId) => Ok(new { success = true, escrowId, lockId = $"ELCK-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "LOCKED", lockedAt = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Extend Escrow.
         /// </summary>
@@ -452,7 +431,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{escrowId}/extend")]
         public async Task<IActionResult> ExtendEscrow(string escrowId, [FromBody] ExtendEscrowRequest request) => Ok(new { success = true, escrowId, extensionId = $"EXT-{Guid.NewGuid().ToString()[..8].ToUpper()}", newExpiry = DateTime.UtcNow.AddDays(request.ExtensionDays).ToString("O"), reason = request.Reason, status = "EXTENDED", extendedAt = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Get Audit Trail.
         /// </summary>
@@ -464,7 +442,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{escrowId}/audit-trail")]
         public async Task<IActionResult> GetAuditTrail(string escrowId) => Ok(new { success = true, escrowId, auditEntries = Array.Empty<object>(), totalEntries = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Get Settlement Preview.
         /// </summary>
@@ -476,7 +453,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{escrowId}/settlement-preview")]
         public async Task<IActionResult> GetSettlementPreview(string escrowId) => Ok(new { success = true, escrowId, previewId = $"PREV-{Guid.NewGuid().ToString()[..8].ToUpper()}", estimatedSettlement = "T+0", conditions = new { allMet = false, pending = 3, completed = 0 }, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Multisig Approve.
         /// </summary>

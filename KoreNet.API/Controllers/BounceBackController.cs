@@ -346,27 +346,22 @@ namespace KoreNet.API.Controllers
         // ===============================================================
         // SWIFT DISPATCH
         // ===============================================================
-
         [HttpPost("/api/v1/swift/pacs004/dispatch")]
         public IActionResult DispatchPacs004([FromBody] JsonElement payload) =>
             AcceptHandOff("swift_pacs004", "/api/v1/swift/pacs004/dispatch", "DISPATCHED", payload,
                 new() { ["messageType"] = "pacs.004.001.09" });
-
         [HttpPost("/api/v1/swift/mt103/dispatch")]
         public IActionResult DispatchMt103([FromBody] JsonElement payload) =>
             AcceptHandOff("swift_mt103_retn", "/api/v1/swift/mt103/dispatch", "DISPATCHED", payload,
                 new() { ["messageType"] = "MT103", ["variant"] = "RETN" });
-
         [HttpPost("/api/v1/swift/mt202/dispatch")]
         public IActionResult DispatchMt202([FromBody] JsonElement payload) =>
             AcceptHandOff("swift_mt202_retn", "/api/v1/swift/mt202/dispatch", "DISPATCHED", payload,
                 new() { ["messageType"] = "MT202", ["variant"] = "COV_RETN" });
-
         [HttpPost("/api/v1/swift/mt910/dispatch")]
         public IActionResult DispatchMt910([FromBody] JsonElement payload) =>
             AcceptHandOff("swift_mt910", "/api/v1/swift/mt910/dispatch", "DISPATCHED", payload,
                 new() { ["messageType"] = "MT910" });
-
         [HttpPost("/api/v1/swift/mt199/dispatch")]
         public IActionResult DispatchMt199([FromBody] JsonElement payload) =>
             AcceptHandOff("swift_mt199", "/api/v1/swift/mt199/dispatch", "DISPATCHED", payload,
@@ -375,12 +370,10 @@ namespace KoreNet.API.Controllers
         // ===============================================================
         // BANK CONNECTORS
         // ===============================================================
-
         [HttpPost("/api/v1/bank-connector/hsbc-hk/return")]
         public IActionResult HsbcHkReturn([FromBody] JsonElement payload) =>
             AcceptHandOff("hsbc_hk_connector", "/api/v1/bank-connector/hsbc-hk/return", "DISPATCHED", payload,
                 new() { ["bank"] = "HSBC_HK", ["swift"] = "HSBCHKHHHKH", ["direction"] = "RETURN" });
-
         [HttpPost("/api/v1/bank-connector/investec/credit-return")]
         public IActionResult InvestecCreditReturn([FromBody] JsonElement payload)
         {
@@ -398,7 +391,6 @@ namespace KoreNet.API.Controllers
         // ===============================================================
         // LEDGER REVERSAL
         // ===============================================================
-
         [HttpPost("/api/v1/coreledger/entries/reverse")]
         public IActionResult CoreLedgerReverse([FromBody] JsonElement payload)
         {
@@ -413,7 +405,6 @@ namespace KoreNet.API.Controllers
                     ["toAccount"] = toAccount,
                 });
         }
-
         [HttpPost("/api/v1/koreledger/reversal")]
         public IActionResult KoreLedgerReversal([FromBody] JsonElement payload)
         {
@@ -432,7 +423,6 @@ namespace KoreNet.API.Controllers
         // ===============================================================
         // APO PIPELINE TRANSITION
         // ===============================================================
-
         [HttpPost("/api/v1/apo/transition")]
         public IActionResult ApoTransition([FromBody] JsonElement payload)
         {
@@ -444,12 +434,10 @@ namespace KoreNet.API.Controllers
         // ===============================================================
         // UNIVERSAL VISIBILITY — credit back + railsync
         // ===============================================================
-
         [HttpPost("/api/v1/universal-visibility/uetr/{uetr}/credit-back")]
         public IActionResult UvCreditBack(string uetr, [FromBody] JsonElement payload) =>
             AcceptHandOff("uv_uetr_tracker", $"/api/v1/universal-visibility/uetr/{uetr}/credit-back", "DISPATCHED", payload,
                 new() { ["uetr"] = uetr, ["uv_state"] = "CREDIT_BACK" });
-
         [HttpPost("/api/v1/railsync/uv/uetr/{uetr}/status")]
         public IActionResult RailSyncUvStatus(string uetr, [FromBody] JsonElement payload)
         {
@@ -472,7 +460,6 @@ namespace KoreNet.API.Controllers
         // ===============================================================
         // GFO-777 ORCHESTRATOR
         // ===============================================================
-
         [HttpPost("/api/v1/golive-orchestrator/execute")]
         public IActionResult GfoExecute([FromBody] JsonElement payload)
         {
@@ -490,7 +477,6 @@ namespace KoreNet.API.Controllers
         // ===============================================================
         // FX CONVERSION — USD → EUR (or any pair) for return-currency legs
         // ===============================================================
-
         /// <summary>
         /// Convert a bounced amount from its original currency into the
         /// return-leg currency (typically USD → EUR for Investec EUR nostro).
@@ -565,7 +551,6 @@ namespace KoreNet.API.Controllers
         // ===============================================================
         // PRODUCTION RAIL — settle (bounce-back return direction)
         // ===============================================================
-
         [HttpPost("/api/v1/payments/settle")]
         public IActionResult PaymentsSettle([FromBody] JsonElement payload)
         {
@@ -585,7 +570,6 @@ namespace KoreNet.API.Controllers
         // ===============================================================
         // AUDIT READ-BACK
         // ===============================================================
-
         [HttpGet("/api/v1/bounce-back/audit/{uetr}")]
         public async Task<IActionResult> GetAudit(string uetr)
         {

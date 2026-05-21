@@ -25,7 +25,6 @@ namespace KoreNet.API.Controllers
         _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
         _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
         }
-
         /// <summary>
         /// Create DAO Vault.
         /// </summary>
@@ -37,7 +36,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("vault/create")]
         public async Task<IActionResult> CreateDAOVault([FromBody] DAOVaultCreateRequest request) => Ok(new { success = true, vaultId = $"KVDAO-{Guid.NewGuid().ToString()[..8].ToUpper()}", name = request.Name, governors = request.Governors, quorum = request.Quorum > 0 ? request.Quorum : 2, status = "ACTIVE", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Get Vault.
         /// </summary>
@@ -49,7 +47,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("vault/{vaultId}")]
         public async Task<IActionResult> GetVault(string vaultId) => Ok(new { success = true, vaultId, status = "ACTIVE", balance = 0m, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Propose Withdrawal.
         /// </summary>
@@ -62,7 +59,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("vault/{vaultId}/propose-withdrawal")]
         public async Task<IActionResult> ProposeWithdrawal(string vaultId, [FromBody] DAOWithdrawalRequest request) => Ok(new { success = true, proposalId = $"KVDAO-P-{Guid.NewGuid().ToString()[..8].ToUpper()}", vaultId, amount = request.Amount, destination = request.Destination, approvals = 0, requiredApprovals = 2, status = "PENDING_APPROVAL", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Approve Withdrawal.
         /// </summary>
@@ -75,7 +71,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("proposal/{proposalId}/approve")]
         public async Task<IActionResult> ApproveWithdrawal(string proposalId, [FromBody] DAOApprovalRequest request) => Ok(new { success = true, proposalId, approver = request.Approver, approved = true, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Execute Withdrawal.
         /// </summary>
@@ -87,7 +82,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("proposal/{proposalId}/execute")]
         public async Task<IActionResult> ExecuteWithdrawal(string proposalId) => Ok(new { success = true, proposalId, status = "EXECUTED", executedAt = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// List Vaults.
         /// </summary>
@@ -98,7 +92,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("vaults")]
         public async Task<IActionResult> ListVaults([FromQuery] int limit = 50) => Ok(new { success = true, vaults = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -132,8 +125,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "KoreVaultDAO", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -161,7 +152,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -188,7 +178,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -206,7 +195,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "KoreVaultDAO", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "KoreVaultDAO", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -221,7 +209,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "KoreVaultDAO", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

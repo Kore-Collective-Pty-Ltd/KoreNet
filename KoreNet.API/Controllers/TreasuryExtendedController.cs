@@ -1,4 +1,4 @@
-﻿using global::Common.Fabric.Services;
+using global::Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -29,7 +29,6 @@ namespace KoreNet.API.Controllers
             _treasuryExtendedService = treasuryExtendedService;
             _logger = logger;
         }
-
         /// <summary>
         /// Fund Release.
         /// </summary>
@@ -54,7 +53,6 @@ namespace KoreNet.API.Controllers
                 releasedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Vault Dissolution.
         /// </summary>
@@ -78,7 +76,6 @@ namespace KoreNet.API.Controllers
                 dissolvedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Master Vault Sync.
         /// </summary>
@@ -102,7 +99,6 @@ namespace KoreNet.API.Controllers
                 syncedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Pairing Reinstatement.
         /// </summary>
@@ -125,7 +121,6 @@ namespace KoreNet.API.Controllers
                 reinstatedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Drawdown.
         /// </summary>
@@ -149,7 +144,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Immediate Pay And Clear.
         /// </summary>
@@ -175,7 +169,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Get Reserves.
         /// </summary>
@@ -200,7 +193,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -215,8 +207,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -244,7 +234,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -271,7 +260,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -289,7 +277,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "TreasuryExtended", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "TreasuryExtended", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -304,7 +291,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "TreasuryExtended", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -319,7 +305,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "TreasuryExtended", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Get Treasury Policy.
         /// </summary>
@@ -330,7 +315,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("policy")]
         public async Task<IActionResult> GetTreasuryPolicy() => Ok(new { success = true, policy = new { maxSingleTransfer = 500000000m, dailyLimit = 2000000000m, requireMultiSig = true, requiredSigners = 2, approvedCurrencies = new[] { "EUR", "USD", "ZAR", "GBP", "AED", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL" }, settlementType = "T+0", complianceLevel = "SOVEREIGN" }, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Rebalance.
         /// </summary>
@@ -342,7 +326,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("rebalance")]
         public async Task<IActionResult> Rebalance([FromBody] TreasuryRebalanceRequest request) => Ok(new { success = true, rebalanceId = $"TRBL-{Guid.NewGuid().ToString()[..8].ToUpper()}", sourceVault = request.SourceVault, targetVault = request.TargetVault, amount = request.Amount, currency = request.Currency ?? "USD", status = "REBALANCED", rebalancedAt = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Get Treasury Operations.
         /// </summary>
@@ -353,7 +336,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("operations")]
         public async Task<IActionResult> GetTreasuryOperations([FromQuery] int limit = 50) => Ok(new { success = true, operations = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Get Reserve Status.
         /// </summary>
@@ -364,8 +346,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("reserve-status")]
         public async Task<IActionResult> GetReserveStatus() => Ok(new { success = true, totalReserves = 0m, baselIIICompliant = true, lcr = 100.0, nsfr = 100.0, timestamp = DateTime.UtcNow.ToString("O") });
-
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -380,8 +360,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -455,42 +433,8 @@ namespace KoreNet.API.Controllers
         public decimal Amount { get; set; }
         public string? Currency { get; set; }
 
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness()
-        {
-            return Ok(new
-            {
-                ready = true,
-                service = "TreasuryExtended",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
 
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics()
-        {
-            return Ok(new
-            {
-                service = "TreasuryExtended",
-                version = "7.7.7",
-                uptime = "operational",
-                requestCount = 0,
-                errorCount = 0,
-                averageLatencyMs = 0,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
     }
 
