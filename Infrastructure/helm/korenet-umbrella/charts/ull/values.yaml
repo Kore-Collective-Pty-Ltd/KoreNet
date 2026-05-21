@@ -1,9 +1,26 @@
 enabled: true
 replicaCount: 1
+fullnameOverride: ull
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: 20260429-live1
+  tag: sovereign-global-20260521-v6
   pullPolicy: Always
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 6
+livenessProbe:
+  httpGet:
+    path: /health/live
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
 service:
   type: ClusterIP
   http:
@@ -34,6 +51,10 @@ ingress:
       port:
         number: 8080
 env:
+  - name: ASPNETCORE_URLS
+    value: http://+:8080
+  - name: Sentinel__ConfigBasePath
+    value: /app/config
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

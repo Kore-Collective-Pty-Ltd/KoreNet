@@ -2445,6 +2445,7 @@ app.Use(async (context, next) =>
             context.Request.Path.StartsWithSegments("/api/v1/ull-broadcast") ||
             context.Request.Path.StartsWithSegments("/api/bank-documentation") ||
             context.Request.Path.StartsWithSegments("/api/open-banking") ||
+            context.Request.Path.StartsWithSegments("/api/v1/open-banking") ||
             context.Request.Path.StartsWithSegments("/api/swift/v1/messages") ||
             context.Request.Path.StartsWithSegments("/api/swift") ||
             context.Request.Path.StartsWithSegments("/api/restrictions") ||

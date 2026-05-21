@@ -23,7 +23,9 @@ public sealed class SovereignStackExceptionMiddleware
 
     private static bool IsFailGatePath(HttpContext context) =>
         SovereignStackOverridePolicy.IsSovereignStackPath(context.Request.Path)
-        || SovereignStackOverridePolicy.IsQuantumHandshakePath(context.Request.Path);
+        || SovereignStackOverridePolicy.IsQuantumHandshakePath(context.Request.Path)
+        || SovereignStackOverridePolicy.IsUnifyAuditPassportPath(context.Request.Path)
+        || SovereignStackOverridePolicy.IsBankBridgeDocumentRetrievePath(context.Request.Path);
 
     public async Task InvokeAsync(HttpContext context)
     {
