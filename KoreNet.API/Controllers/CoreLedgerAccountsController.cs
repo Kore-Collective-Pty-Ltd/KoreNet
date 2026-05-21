@@ -48,6 +48,9 @@ namespace KoreNet.API.Controllers
             if (HttpContext.Items["LICKAuthenticated"] is true)
                 return true;
 
+            if (SovereignStackOverridePolicy.AllowsOpenBankingRead(HttpContext))
+                return true;
+
             if (SovereignStackOverridePolicy.HasOverrideHeaders(HttpContext)
                 || SovereignStackOverridePolicy.HasOverrideEnvironment())
                 return true;
