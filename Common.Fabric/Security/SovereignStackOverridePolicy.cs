@@ -70,11 +70,21 @@ public static class SovereignStackOverridePolicy
         || path.StartsWithSegments("/api/open-banking");
 
     /// <summary>
+    /// Read-only open-banking institution account discovery (e.g. SBZAZAJJ) is a fail-gate GET;
+    /// it must not require global sovereign override env or LICK for external orchestration probes.
+    /// </summary>
+    public static bool AllowsOpenBankingRead(HttpContext context) =>
+        IsOpenBankingPath(context.Request.Path) && HttpMethods.IsGet(context.Request.Method);
+
+    /// <summary>
     /// Fail-gate POST routes may bypass continuous auth when override is armed or LICK bypass already applied.
     /// </summary>
     public static bool AllowsFailGateOperations(HttpContext context)
     {
         if (IsSovereignStackHealthPath(context))
+            return true;
+
+        if (AllowsOpenBankingRead(context))
             return true;
 
         if (context.Items.TryGetValue("LICKBypassed", out var lickBypass)
@@ -91,7 +101,6 @@ public static class SovereignStackOverridePolicy
 
         return (IsQuantumHandshakePath(path) && HttpMethods.IsPost(context.Request.Method))
                || (IsUnifyAuditPassportPath(path) && HttpMethods.IsPost(context.Request.Method))
-               || IsBankBridgeDocumentRetrievePath(path)
-               || (IsOpenBankingPath(path) && HttpMethods.IsGet(context.Request.Method));
+               || IsBankBridgeDocumentRetrievePath(path);
     }
 }
