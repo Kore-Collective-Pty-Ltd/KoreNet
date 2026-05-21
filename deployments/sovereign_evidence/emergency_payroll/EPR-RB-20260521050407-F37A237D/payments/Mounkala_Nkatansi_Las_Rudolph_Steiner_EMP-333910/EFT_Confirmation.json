@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-5737DC12",
+  "bankSide": "sender",
+  "uetr": "3a2cd064-831c-4c0b-a5c0-b9c6430d28ff",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-333910",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "803400.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Mounkala Nkatansi Las Rudolph Steiner",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:55Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-5737DC12",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "787711021cb38269b070ac57527737b9389b44f1729e6cf6562cea58dcaab8fa",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

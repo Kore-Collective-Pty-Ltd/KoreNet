@@ -1,0 +1,32 @@
+{
+  "version": "7.7.7",
+  "folderName": "CBB_Mahlati_EMP-516825",
+  "beneficiaryId": "EMP-516825",
+  "beneficiaryName": "CBB Mahlati",
+  "runbookId": "EPR-RB-20260521050407-F37A237D",
+  "documents": {
+    "proofOfPayment": {
+      "json": "Proof_of_Payment.json",
+      "txt": "Proof_of_Payment_STAMPED_SEALED.txt",
+      "pdf": "Proof_of_Payment_STAMPED_SEALED.pdf"
+    },
+    "transferSlip": {
+      "json": "Transfer_Slip.json",
+      "txt": "Transfer_Slip_STAMPED_SEALED.txt",
+      "pdf": "Transfer_Slip_STAMPED_SEALED.pdf"
+    },
+    "eftConfirmation": {
+      "json": "EFT_Confirmation.json",
+      "txt": "EFT_Confirmation_STAMPED_SEALED.txt",
+      "pdf": "EFT_Confirmation_STAMPED_SEALED.pdf"
+    }
+  },
+  "payslip": "Kore_Collective_Payslip.pdf",
+  "welcomeLetter": {
+    "welcomeLetterTxt": "Welcome_Letter.txt",
+    "welcomeLetterHtml": "Welcome_Letter.html",
+    "cardDetailsJson": "KoreOne_Card_Details.json",
+    "welcomeLetterPdf": "Welcome_Letter.pdf"
+  },
+  "generatedAtUtc": "2026-05-21T05:05:01Z"
+}

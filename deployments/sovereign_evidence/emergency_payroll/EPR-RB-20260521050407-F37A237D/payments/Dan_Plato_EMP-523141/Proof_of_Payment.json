@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-F42134C5",
+  "bankSide": "sender",
+  "uetr": "5762df82-6870-4b9a-9cfe-c5b47bd2602e",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-523141",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "822120.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Dan Plato",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:59Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-F42134C5",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "80ed7381a0342fe3fe4f572a804543e7a8fafa2fc5dc416d9ee590e52a393754",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-004",
+  "beneficiaryName": "Lara Lavi",
+  "amount": 154400.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "SETTLED",
+  "eftReference": "UETR-AUTO-EMP-004",
+  "bankAck": "ACK-AUTO-UETR-AUTO-EMP-004",
+  "runbookId": "EPR-RB-20260521051109-DDCC8DFA",
+  "korechainAnchor": "KORECHAIN-EPR-43F796EF95EC5D46B6DC72BDD147DF26BA4FCE0C",
+  "railPayload": {
+    "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-004",
+    "uetr": "73a8c275-d770-4878-b562-539aff795751",
+    "amount": 154400.0,
+    "currency": "USD",
+    "messageType": "pacs.008.001.08",
+    "format": "SWIFT_MX",
+    "rail": "SWIFT_MX",
+    "senderBic": "FIRNZAJJ",
+    "senderName": "The 4one7 Movement NPO",
+    "senderAccount": "FNB_ZAR_NOMFC_PRIMARY",
+    "beneficiaryBic": "CHASUS33XXX",
+    "beneficiaryName": "Lara Lavi",
+    "beneficiaryAccount": "825097931",
+    "batchReference": "SWIFT-MX-BATCH-EPR-RB-20260521051109-DDCC8DFA",
+    "ownReference": "EPR-RB-20260521051109-DDCC8DFA",
+    "recipientReference": "PAYROLL-SWIFT-EMP-004"
+  }
+}

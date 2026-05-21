@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-D20EE253",
+  "uetr": "EMP-954948",
+  "koreId": "EPR-RB-20260521055405-5067AE1E",
+  "slipNumber": "TRF-20260521-TS-D20EE253",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Tandeka Toni",
+  "beneficiaryAccount": "2465065676",
+  "amount": "798800.00",
+  "currency": "ZAR",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-954948",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:54.9557413Z",
+  "service": "BankBridge"
+}

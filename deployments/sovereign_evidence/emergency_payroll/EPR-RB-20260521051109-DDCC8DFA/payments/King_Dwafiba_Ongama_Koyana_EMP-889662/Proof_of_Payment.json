@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-2544F027",
+  "bankSide": "sender",
+  "uetr": "92ae99cc-58b8-443a-8723-ec1a36ff2959",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-889662",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "1560080.00",
+  "currency": "ZAR",
+  "beneficiaryName": "King Dwafiba Ongama Koyana",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-889662",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:13:00Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-2544F027",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "2fe2bc217cef5dc221c62c86664c32caaaa7f7776bd9750e6916b0285e0f6898",
+    "lickVersion": "V6"
+  }
+}

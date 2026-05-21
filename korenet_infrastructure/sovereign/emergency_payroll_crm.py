@@ -14,6 +14,7 @@ from typing import Any, Dict, List, Optional
 from korenet_infrastructure.sovereign.emergency_payroll_rails import (
     RAIL_PASA_199,
     resolve_employee_iban,
+    resolve_payroll_destination_account,
     resolve_payroll_rail,
     totals_by_currency,
 )
@@ -187,7 +188,8 @@ def crm_payroll_row_to_roster_line(
     else:
         rail_hint = "Pacs008"
 
-    dest_acct = iban or row.get("account_number") or ""
+    acct_raw = str(row.get("account_number") or "").strip()
+    dest_acct = iban or acct_raw
 
     line = {
         "beneficiaryId": emp_id,
@@ -212,8 +214,12 @@ def crm_payroll_row_to_roster_line(
     }
     if iban:
         line["iban"] = iban
-    if acct and acct != iban:
-        line["localAccountNumber"] = row.get("account_number")
+    if acct_raw and acct_raw != iban:
+        line["localAccountNumber"] = acct_raw
+    line["account_number"] = acct_raw
+    resolved = resolve_payroll_destination_account(line)
+    if resolved:
+        line["destinationAccountNumber"] = resolved
     return line
 
 

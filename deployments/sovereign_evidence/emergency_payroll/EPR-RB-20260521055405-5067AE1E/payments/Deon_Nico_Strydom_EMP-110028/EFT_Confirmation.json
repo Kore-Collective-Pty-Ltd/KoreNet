@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-C6262D54",
+  "bankSide": "sender",
+  "uetr": "0e887d5d-d1f1-4d13-b224-728daa86e68d",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-110028",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "756500.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Deon Nico Strydom",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-110028",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:54:56Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-C6262D54",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "ac50c651882553dc842dd31d050bea44cdb12bd0f04104cfedf7afb4729b94bf",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

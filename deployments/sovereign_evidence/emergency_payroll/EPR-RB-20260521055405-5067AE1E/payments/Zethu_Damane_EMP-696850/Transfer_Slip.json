@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-41727E7C",
+  "uetr": "EMP-696850",
+  "koreId": "EPR-RB-20260521055405-5067AE1E",
+  "slipNumber": "TRF-20260521-TS-41727E7C",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Zethu Damane",
+  "beneficiaryAccount": "63206568511",
+  "amount": "801330.00",
+  "currency": "ZAR",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-696850",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:37.6398087Z",
+  "service": "BankBridge"
+}

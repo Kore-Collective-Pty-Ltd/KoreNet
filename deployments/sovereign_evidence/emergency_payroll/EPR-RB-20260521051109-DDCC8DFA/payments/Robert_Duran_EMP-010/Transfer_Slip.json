@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-62FF8A85",
+  "bankSide": "sender",
+  "uetr": "c88a9897-e47b-4db0-b6e3-4603b4695fe9",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-010",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "68955.00",
+  "currency": "USD",
+  "beneficiaryName": "Robert Duran",
+  "transactionRef": "UETR-AUTO-EMP-010",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:22Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-62FF8A85",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "7369465cbdc57c93d542c7aaf5c5dc21940326fedb528164752dc315da621ab3",
+    "lickVersion": "V6"
+  }
+}

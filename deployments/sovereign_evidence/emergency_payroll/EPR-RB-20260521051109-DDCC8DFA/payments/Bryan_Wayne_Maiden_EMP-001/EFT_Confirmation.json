@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-2E4DB173",
+  "bankSide": "sender",
+  "uetr": "f36ae326-fa1b-4677-b65d-beb8772dcc0f",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-001",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "9530500.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Bryan Wayne Maiden",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-001",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:21Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-2E4DB173",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "028c7fb11ebbe2ccbbcde0bc6c80743b199071bd602f15ef83d30ef2bbbd94ba",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

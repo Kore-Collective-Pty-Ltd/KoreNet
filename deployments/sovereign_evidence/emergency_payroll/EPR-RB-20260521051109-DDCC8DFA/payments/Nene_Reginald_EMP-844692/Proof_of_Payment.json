@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-08116D54",
+  "bankSide": "sender",
+  "uetr": "9e8e1908-589d-4fac-a7a3-53e2a73caf9f",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-844692",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "734344.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Nene  Reginald",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-844692",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:57Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-08116D54",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "d6d86dbf1e8a7f6e0a5019b67faf465e6158d1375cf91cc27e620f7c303bd4b9",
+    "lickVersion": "V6"
+  }
+}

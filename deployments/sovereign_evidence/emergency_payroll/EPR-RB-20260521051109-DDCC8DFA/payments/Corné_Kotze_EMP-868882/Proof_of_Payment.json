@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-55CE417E",
+  "bankSide": "sender",
+  "uetr": "033956e5-17e9-440e-8ff8-4fd8005eb05b",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-868882",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "1240900.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Corn\u00e9 Kotze",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-868882",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:59Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-55CE417E",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "c4a7d24c5a3042998daa86cfd277e43d9eb028c85956d1b828c51ca5c229c835",
+    "lickVersion": "V6"
+  }
+}

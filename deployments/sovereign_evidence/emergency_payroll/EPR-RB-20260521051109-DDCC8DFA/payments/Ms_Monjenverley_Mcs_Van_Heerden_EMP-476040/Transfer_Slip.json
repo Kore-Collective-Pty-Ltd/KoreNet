@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-9EEC3F24",
+  "bankSide": "sender",
+  "uetr": "8c0fb4b8-c030-4a6b-b7c1-6c0ed3516e57",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-476040",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "821428.51",
+  "currency": "ZAR",
+  "beneficiaryName": "Ms Monjenverley Mcs Van Heerden",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-476040",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:39Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-9EEC3F24",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "1cbae16d953b1f98240170e04f1bae208e8ead941e5f946fefc57aed54e6850c",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-2C10484E",
+  "uetr": "7611153b-dfb7-46de-946e-1c1a9f154c71",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-589457",
+  "slipNumber": "TRF-20260521-TS-2C10484E",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Katrina Giebelhaus",
+  "beneficiaryAccount": "3998244",
+  "amount": "68535.35",
+  "currency": "CAD",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-589457",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:26.9284778Z",
+  "service": "BankBridge"
+}

@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-C9C4AAE9",
+  "uetr": "d8689ee4-6f81-47f3-be15-d9ccde9723a8",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-388952",
+  "slipNumber": "TRF-20260521-TS-C9C4AAE9",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Robert Beringer",
+  "beneficiaryAccount": "1470015456426",
+  "amount": "52700.00",
+  "currency": "USD",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-388952",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:13.0195810Z",
+  "service": "BankBridge"
+}

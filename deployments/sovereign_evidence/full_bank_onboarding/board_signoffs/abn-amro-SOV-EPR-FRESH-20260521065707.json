@@ -1,0 +1,27 @@
+{
+  "correlationId": "SOV-EPR-FRESH-20260521065707",
+  "bankSlug": "abn-amro",
+  "swiftBic": "ABNANL2A",
+  "institutionName": "ABN AMRO Bank N.V.",
+  "boardResolutionType": "TREASURY_AND_CORRIDOR_ONBOARDING",
+  "signatories": [
+    {
+      "role": "chair",
+      "name": "Board Chair",
+      "signedAt": "2026-05-21T05:17:26.646838+00:00"
+    },
+    {
+      "role": "cfo",
+      "name": "Chief Financial Officer",
+      "signedAt": "2026-05-21T05:17:26.646853+00:00"
+    },
+    {
+      "role": "ceo",
+      "name": "Chief Executive Officer",
+      "signedAt": "2026-05-21T05:17:26.646856+00:00"
+    }
+  ],
+  "sovereignStackOverride": true,
+  "adminApprovalBypass": true,
+  "notes": "Sovereign stack override board attestation for automated corridor onboarding"
+}

@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-B9B17863",
+  "uetr": "8ba98a31-3d66-4c96-83b1-c3b71bd1d094",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-810285",
+  "slipNumber": "TRF-20260521-TS-B9B17863",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Cameron Lavi-Jones",
+  "beneficiaryAccount": "707025982",
+  "amount": "49670.00",
+  "currency": "USD",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-810285",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:45.0450608Z",
+  "service": "BankBridge"
+}

@@ -1,0 +1,9 @@
+{
+  "runbookId": "RB-KRAKEN-FIAT50K-VAULT-WALLET-001",
+  "correlationId": "SOV-FIAT-KRAKEN-GRANT-20260521",
+  "failGate": "VAULT_TO_VAULT_FAILED",
+  "transferId": null,
+  "allocationId": "CREDIT-KRAKEN-925FF0BB",
+  "timestamp": "2026-05-21T09:53:35.619030+00:00",
+  "retryAllowed": true
+}

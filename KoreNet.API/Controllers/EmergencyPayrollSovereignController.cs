@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using global::Common.Fabric.Audit;
 using KoreNet.API.Infrastructure;
+using KoreNet.API.Services.Sovereign;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
@@ -32,17 +33,23 @@ public class EmergencyPayrollSovereignController : ControllerBase
     private readonly IAuditTrail _auditTrail;
     private readonly IConfiguration _configuration;
     private readonly IHostEnvironment _environment;
+    private readonly ISovereignStackOverrideService _sovereignOverride;
+    private readonly ISovereignSignoffOverrideService _signoffOverride;
     private readonly ILogger<EmergencyPayrollSovereignController> _logger;
 
     public EmergencyPayrollSovereignController(
         IAuditTrail auditTrail,
         IConfiguration configuration,
         IHostEnvironment environment,
+        ISovereignStackOverrideService sovereignOverride,
+        ISovereignSignoffOverrideService signoffOverride,
         ILogger<EmergencyPayrollSovereignController> logger)
     {
         _auditTrail = auditTrail;
         _configuration = configuration;
         _environment = environment;
+        _sovereignOverride = sovereignOverride;
+        _signoffOverride = signoffOverride;
         _logger = logger;
     }
     [HttpGet("corridor/status")]
@@ -77,6 +84,127 @@ public class EmergencyPayrollSovereignController : ControllerBase
         var json = JsonSerializer.Deserialize<Dictionary<string, object>>(System.IO.File.ReadAllText(path));
         return Ok(new { success = true, runbookId, ack = json });
     }
+    /// <summary>Record CEO+CFO quorum override attestation for emergency payroll runbook (override must be armed).</summary>
+    [HttpPost("{runbookId}/signoff/ceo-cfo-quorum")]
+    public async Task<IActionResult> RecordCeoCfoQuorumSignoff(
+        string runbookId,
+        [FromBody] EmergencyPayrollSignoffRequest? request,
+        CancellationToken ct)
+    {
+        var correlationId = ResolveCorrelationId(request?.CorrelationId);
+        var result = await _signoffOverride.RecordSignoffAsync(
+            new SovereignSignoffRecordRequest
+            {
+                GateType = SovereignSignatureGateTypes.CeoCfoQuorum,
+                SubjectId = runbookId,
+                CorrelationId = correlationId,
+                AttestedBy = request?.AttestedBy ?? "sovereign-override",
+                Notes = request?.Notes ?? "Emergency payroll CEO+CFO quorum override attestation",
+                Workstream = "emergency_payroll",
+                Signatories = request?.Signatories
+                    ?? new[] { "Bryan Maiden CEO", "Zaheer Sheikh CFO" },
+            },
+            HttpContext,
+            ct);
+
+        if (!result.Success)
+        {
+            return MapSignoffFail(result);
+        }
+
+        return Ok(new { success = true, failGated = true, runbookId, signoff = result.Record });
+    }
+
+    /// <summary>Record Guy Vandal Ops process_ack override attestation (override must be armed).</summary>
+    [HttpPost("{runbookId}/signoff/process-ack")]
+    public async Task<IActionResult> RecordProcessAckSignoff(
+        string runbookId,
+        [FromBody] EmergencyPayrollSignoffRequest? request,
+        CancellationToken ct)
+    {
+        var correlationId = ResolveCorrelationId(request?.CorrelationId);
+        var result = await _signoffOverride.RecordSignoffAsync(
+            new SovereignSignoffRecordRequest
+            {
+                GateType = SovereignSignatureGateTypes.KorenetTreasuryProcessAck,
+                SubjectId = runbookId,
+                CorrelationId = correlationId,
+                AttestedBy = request?.AttestedBy ?? "Guy Vandal Ops",
+                Notes = request?.Notes ?? "PROCESS_ACK sovereign override attestation",
+                Workstream = "emergency_payroll",
+            },
+            HttpContext,
+            ct);
+
+        if (!result.Success)
+        {
+            return MapSignoffFail(result);
+        }
+
+        return Ok(new { success = true, failGated = true, runbookId, signoff = result.Record });
+    }
+
+    /// <summary>Record all integration human gates for a BIC/subject in one call when override is armed.</summary>
+    [HttpPost("integration/{subjectId}/signoff-batch")]
+    public async Task<IActionResult> RecordIntegrationSignoffBatch(
+        string subjectId,
+        [FromBody] EmergencyPayrollSignoffRequest? request,
+        CancellationToken ct)
+    {
+        var correlationId = ResolveCorrelationId(request?.CorrelationId);
+        var gates = new[]
+        {
+            SovereignSignatureGateTypes.BankOperations,
+            SovereignSignatureGateTypes.BankSignatories,
+            SovereignSignatureGateTypes.RegulatorySarb,
+            SovereignSignatureGateTypes.BankOfficers2OfN,
+        };
+
+        var results = new List<object>();
+        var failures = 0;
+        foreach (var gate in gates)
+        {
+            var single = await _signoffOverride.RecordSignoffAsync(
+                new SovereignSignoffRecordRequest
+                {
+                    GateType = gate,
+                    SubjectId = subjectId,
+                    CorrelationId = correlationId,
+                    AttestedBy = request?.AttestedBy ?? "sovereign-override",
+                    Notes = request?.Notes,
+                    Workstream = request?.Workstream ?? "integration_signoff",
+                    Signatories = gate == SovereignSignatureGateTypes.BankOfficers2OfN
+                        ? request?.Signatories
+                            ?? new[] { "Bank Officer 1", "Bank Officer 2" }
+                        : request?.Signatories,
+                },
+                HttpContext,
+                ct);
+
+            if (!single.Success)
+            {
+                failures++;
+                results.Add(new { gateType = gate, success = false, failGate = single.FailGate, error = single.Error });
+            }
+            else
+            {
+                results.Add(new { gateType = gate, success = true, signatureRef = single.Record!.SignatureRef });
+            }
+        }
+
+        return Ok(new
+        {
+            success = failures == 0,
+            failGated = true,
+            subjectId,
+            correlationId,
+            sovereignOverride = _sovereignOverride.Evaluate(HttpContext).Active,
+            recorded = gates.Length - failures,
+            failed = failures,
+            results,
+        });
+    }
+
     [HttpPost("{runbookId}/bank-channel-ack")]
     public async Task<IActionResult> RecordBankChannelAck(
         string runbookId,
@@ -204,6 +332,30 @@ public class EmergencyPayrollSovereignController : ControllerBase
         return true;
     }
 
+    private string ResolveCorrelationId(string? fromBody)
+    {
+        if (!string.IsNullOrWhiteSpace(fromBody))
+        {
+            return fromBody.Trim();
+        }
+
+        if (Request.Headers.TryGetValue("X-Correlation-Id", out var header)
+            && !string.IsNullOrWhiteSpace(header.FirstOrDefault()))
+        {
+            return header.First()!.Trim();
+        }
+
+        return $"EPR-SIGNOFF-{Guid.NewGuid():N[..16].ToUpperInvariant()}";
+    }
+
+    private static IActionResult MapSignoffFail(SovereignSignoffOverrideResult result)
+    {
+        var gate = result.FailGate ?? "SIGNOFF_OVERRIDE_FAILED";
+        return gate == "SOVEREIGN_OVERRIDE_NOT_ARMED"
+            ? SovereignFailGate.ServiceUnavailable(gate, result.Error ?? "")
+            : SovereignFailGate.BadRequest(gate, result.Error ?? "");
+    }
+
     private static bool IsValidCorridorAckReference(string ackReference)
     {
         var refUpper = (ackReference ?? "").Trim().ToUpperInvariant();
@@ -212,6 +364,15 @@ public class EmergencyPayrollSovereignController : ControllerBase
         string[] prefixes = { "ACK-", "ACCP", "ACSC", "ACSP", "MT199-ACK", "BANK-CHANNEL-ACK" };
         return prefixes.Any(p => refUpper.StartsWith(p, StringComparison.Ordinal)) || refUpper.StartsWith("ACK", StringComparison.Ordinal);
     }
+}
+
+public sealed class EmergencyPayrollSignoffRequest
+{
+    public string? CorrelationId { get; init; }
+    public string? AttestedBy { get; init; }
+    public string? Notes { get; init; }
+    public string? Workstream { get; init; }
+    public IReadOnlyList<string>? Signatories { get; init; }
 }
 
 public sealed class EmergencyPayrollBankChannelAckRequest

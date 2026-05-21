@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-CC39300D",
+  "bankSide": "sender",
+  "uetr": "7fab1142-bfda-45e8-94ee-4ca740a4da56",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-509702",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "25212.00",
+  "currency": "EUR",
+  "beneficiaryName": "Antonia Maria van den Bedem (Lois)",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:59Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-CC39300D",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "aed60ebdc8a9e556ff2bd4b518fe806383cedadb2cd194d775032d74160b4e10",
+    "lickVersion": "V6"
+  }
+}

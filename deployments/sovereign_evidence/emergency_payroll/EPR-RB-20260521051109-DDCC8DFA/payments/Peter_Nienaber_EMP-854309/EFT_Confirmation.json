@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-3D3C5EA4",
+  "bankSide": "sender",
+  "uetr": "ae1dfe3b-3204-4fc9-b4b0-feab53a3adcd",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-854309",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "819880.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Peter Nienaber",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-854309",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:58Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-3D3C5EA4",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "112cea09080f1017e11f13882089219e7253cec017001257c531ae2261204e37",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

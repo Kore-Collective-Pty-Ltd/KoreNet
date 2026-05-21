@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-48338EA5",
+  "uetr": "0e3e3598-75ac-42ec-8c1f-02643e9e3c5a",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-004",
+  "slipNumber": "TRF-20260521-TS-48338EA5",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Lara Lavi",
+  "beneficiaryAccount": "825097931",
+  "amount": "154400.00",
+  "currency": "USD",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-004",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:54:48.8856205Z",
+  "service": "BankBridge"
+}

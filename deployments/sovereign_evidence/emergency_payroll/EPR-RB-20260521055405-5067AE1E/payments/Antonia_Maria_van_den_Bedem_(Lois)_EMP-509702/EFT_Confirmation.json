@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-F7F80447",
+  "bankSide": "sender",
+  "uetr": "d78f5e7c-82ec-4089-b6e2-f7774c7ab953",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-509702",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "25212.00",
+  "currency": "EUR",
+  "beneficiaryName": "Antonia Maria van den Bedem (Lois)",
+  "transactionRef": "IBAN-AMD-AUTO-EMP-509702",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:21Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-F7F80447",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "f0356f95ed2c680fb4fe0ba1498009af895ffec3082564763c2be7cfbab369ab",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

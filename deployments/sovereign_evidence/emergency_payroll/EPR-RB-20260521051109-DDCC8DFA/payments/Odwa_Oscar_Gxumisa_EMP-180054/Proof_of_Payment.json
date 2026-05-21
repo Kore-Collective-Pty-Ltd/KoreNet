@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-9A462F99",
+  "bankSide": "sender",
+  "uetr": "30b885ff-6924-4944-b540-26c5799af549",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-180054",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "802155.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Odwa Oscar Gxumisa",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-180054",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:27Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-9A462F99",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "48071ddf9bccbd9340ecab491ce717f399c60452ab4c5e61cfd6d83bc5ab3ac2",
+    "lickVersion": "V6"
+  }
+}

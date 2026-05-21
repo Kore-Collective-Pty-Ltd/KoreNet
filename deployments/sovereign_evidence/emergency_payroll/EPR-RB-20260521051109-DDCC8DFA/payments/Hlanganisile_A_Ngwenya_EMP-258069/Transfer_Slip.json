@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-03DF440B",
+  "bankSide": "sender",
+  "uetr": "5f87c57f-2802-41de-bc97-4677b5f85e65",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-258069",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "788650.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Hlanganisile A Ngwenya",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-258069",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:31Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-03DF440B",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "6c664caf7db6df7f36a6915f3764766d9563bac181feea25a94948ace2e92336",
+    "lickVersion": "V6"
+  }
+}

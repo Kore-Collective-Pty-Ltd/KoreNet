@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-624E1CB1",
+  "bankSide": "sender",
+  "uetr": "c9eb8421-31ed-474f-b02a-71286d1a9ca5",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-651744",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "835720.00",
+  "currency": "ZAR",
+  "beneficiaryName": "A Nkosi",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-651744",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:46Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-624E1CB1",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "599cbbcd063cf8a7eeecf4c0a36e8d936981d0cf6282f307b5d60e0a368e2684",
+    "lickVersion": "V6"
+  }
+}

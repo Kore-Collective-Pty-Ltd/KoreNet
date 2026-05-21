@@ -1,0 +1,31 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-015",
+  "beneficiaryName": "Michael Joseph Iuliuicci",
+  "amount": 75543.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "PENDING_DISPATCH",
+  "eftReference": "",
+  "bankAck": "",
+  "runbookId": "EPR-RB-20260521050407-F37A237D",
+  "korechainAnchor": "9c044cb9c6c7f45a6e18edaa414dac5c5633308ec508b44bfb6636b682b31605",
+  "railPayload": {
+    "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-015",
+    "uetr": "149472eb-6aa2-4319-83d4-84f455cba034",
+    "amount": 75543.0,
+    "currency": "USD",
+    "messageType": "pacs.008.001.08",
+    "format": "SWIFT_MX",
+    "rail": "SWIFT_MX",
+    "senderBic": "FIRNZAJJ",
+    "senderName": "The 4one7 Movement NPO",
+    "senderAccount": "FNB_ZAR_NOMFC_PRIMARY",
+    "beneficiaryBic": "TRWIUS35XX",
+    "beneficiaryName": "Michael Joseph Iuliuicci",
+    "beneficiaryAccount": "458148146692943",
+    "batchReference": "SWIFT-MX-BATCH-EPR-RB-20260521050407-F37A237D",
+    "ownReference": "EPR-RB-20260521050407-F37A237D",
+    "recipientReference": "PAYROLL-SWIFT-EMP-015"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-F5964DA1",
+  "bankSide": "sender",
+  "uetr": "465ec7c2-5070-494d-ba5a-50665d835362",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-106523",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "789050.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Shani Naidoo",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-106523",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:54:55Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-F5964DA1",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "66271bc7079692f1a7448a7991fe73020a7572ae0340c5fd3582320279dc682b",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

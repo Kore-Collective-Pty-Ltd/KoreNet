@@ -1,0 +1,54 @@
+KORE COLLECTIVE (PTY) LTD - KORENET
+EMPLOYEE WELCOME LETTER
+============================================================
+
+Dear Mfundo Nela,
+
+Welcome to KoreNet. This letter confirms your onboarding access,
+employee benefits, and your KoreOne Black sovereign card pair
+(physical black titanium + virtual card linked to the same credit line).
+
+EMPLOYMENT
+  Employee ID:    EMP-132681
+  Role:           Consultant
+  Department:     Sales
+  Start Date:     01/03/2026
+  KoreNet Email:  mfundo.nela@korenet.cloud
+  Recovery Email: nelam23@gmail.com
+
+KOREONE BLACK - PHYSICAL CARD (FULL PAN)
+  Card Number:    4916 9731 7367 0640
+  CVV:            335
+  Expiry:         03/35 (MM/YY)
+  Scheme:         KOREONE-BLACK
+  Credit Line:    $5,000,000.00 USD
+
+KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
+  Card Number:    4917 0225 7037 6457
+  CVV:            951
+  Expiry:         03/35 (MM/YY)
+  Scheme:         KOREONE-BLACK-VIRTUAL
+  Credit Line:    $5,000,000.00 USD
+
+The virtual card is available immediately in banking.korenet.cloud.
+Physical black titanium card ships within 7-10 business days.
+
+PAYROLL BANKING
+  IBAN:           -
+  Account:        2318292198
+  Bank:           Capitec Bank
+
+SIGN-IN PORTALS
+  - Microsoft 365 / Teams: https://office.com
+  - CRM Portal:            https://crm.korenet.cloud
+  - Banking / Virtual Card: https://banking.korenet.cloud
+
+SUPPORT
+  IT:  it@korenet.cloud
+  HR:  hr@korenet.cloud
+  KoreOne Concierge: concierge@korenet.cloud | +1 800 KORENET
+
+This welcome letter is part of your sovereign payroll evidence pack.
+Store card numbers, CVV, and expiry securely. Do not share by email.
+
+- Kore Collective (Pty) Ltd | KoreNation

@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-2EB48E43",
+  "uetr": "af47a345-22cc-4675-9b65-69c07d6609a8",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-332930",
+  "slipNumber": "TRF-20260521-TS-2EB48E43",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Erica Swart",
+  "beneficiaryAccount": "NL37ABNA0125412649",
+  "amount": "52350.00",
+  "currency": "EUR",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-332930",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:10.5699603Z",
+  "service": "BankBridge"
+}

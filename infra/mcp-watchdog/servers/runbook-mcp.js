@@ -23,7 +23,14 @@ const APPROVED_RUNBOOKS = [
   { id:'RB-PAYMENT-RELEASE-001', name:'Payment Release', description:'Release a held payment', risk:'HIGH', requiresConfirmation: true },
   { id:'RB-CORRIDOR-SUSPEND-001', name:'Corridor Suspend', description:'Temporarily suspend a payment corridor', risk:'CRITICAL', requiresConfirmation: true },
   { id:'RB-HEALTH-RESTART-001', name:'Service Health Restart', description:'Rolling restart of a named KoreNet service', risk:'MEDIUM', requiresConfirmation: true },
+  { id:'RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001', name:'Deutsche USDT 10K ULL to Kraken', description:'10,000 USDT from KORE-USDT-VAULT-20B-DEUTSCHE via ULL bridge to KRAKEN-INST-WALLET (full sovereign stack)', risk:'CRITICAL', requiresConfirmation: true },
+  { id:'RB-KRAKEN-FIAT50K-VAULT-WALLET-001', name:'Kraken Fiat 50K Vault to Wallet', description:'50,000 USD fiat KRAKEN-TREASURY-VAULT-20B to VAULT-EXCH / KRAKEN-INST-WALLET (single vault-to-vault, idempotent)', risk:'CRITICAL', requiresConfirmation: true, correlationIdAlias:'SOV-FIAT-KRAKEN-GRANT-20260521' },
 ];
+
+/** Operator may confirm with runbookId or registered correlationId alias */
+const CONFIRMATION_ALIASES = {
+  'RB-KRAKEN-FIAT50K-VAULT-WALLET-001': ['SOV-FIAT-KRAKEN-GRANT-20260521'],
+};
 
 const TOOLS = [
   {
@@ -77,15 +84,20 @@ function executeRunbook(args) {
     return { success: false, correlationId, reason: `Runbook not found: ${runbookId}`, requiresHumanReview: true };
   }
 
-  // MANDATORY CONFIRMATION GATE — exact string match required
-  const expectedPhrase = `CONFIRM RUNBOOK EXECUTION: ${runbookId}`;
-  if (confirmationPhrase !== expectedPhrase) {
+  // MANDATORY CONFIRMATION GATE — runbookId or registered correlationId alias
+  const expectedPhrases = [
+    `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
+    ...(CONFIRMATION_ALIASES[runbookId] || []).map(id => `CONFIRM RUNBOOK EXECUTION: ${id}`),
+  ];
+  if (!expectedPhrases.includes(confirmationPhrase)) {
+    const expectedPhrase = expectedPhrases[0];
     auditEntry('EXECUTE_ATTEMPT', runbookId, correlationId, 'REJECTED', 'Confirmation phrase did not match', operatorId);
     return {
       success: false,
       correlationId,
       reason: 'Confirmation phrase did not match. Runbook execution rejected.',
       expectedPhrase,
+      acceptedPhrases: expectedPhrases,
       securityEvent: { severity: 'HIGH', topic: 'korenet-infrastructure-errors', code:'RUNBOOK_CONFIRMATION_MISMATCH' },
       requiresHumanReview: true
     };
