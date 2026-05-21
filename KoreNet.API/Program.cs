@@ -345,6 +345,7 @@ builder.Services.AddSingleton<KoreNet.API.Services.BankOnboarding.IOnboardingTel
 builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IOnboardingSecurityService, KoreNet.API.Services.BankOnboarding.OnboardingSecurityService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignStackOverrideService, KoreNet.API.Services.Sovereign.SovereignStackOverrideService>();
+builder.Services.AddSingleton<KoreNet.API.Services.FabricGatewayAccountCatalog>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantIdentityService, KoreNet.API.Services.CorePlatform.TenantIdentityService>();
 builder.Services.AddHttpClient("FabricGateway", (sp, client) =>
 {
@@ -2385,6 +2386,14 @@ app.Use(async (context, next) =>
         {
             context.Items["LICKHeadersPresent"] = true;
         }
+
+        // Open-banking institution GET (e.g. /api/v1/open-banking/SBZAZAJJ/accounts) is fail-gate read:
+        // grant internal treasury principal so controller LICK checks and ZeroTrust continuous auth pass.
+        if (SovereignStackOverridePolicy.AllowsOpenBankingRead(context))
+        {
+            ApplyInternalTreasuryPrincipal(context);
+        }
+
         await next();
         return;
     }
@@ -2685,6 +2694,7 @@ app.UseWhen(
                !context.Request.Path.StartsWithSegments("/api/gbcc/authority") &&
                !context.Request.Path.StartsWithSegments("/api/treasury-ops") &&
                !context.Request.Path.StartsWithSegments("/api/open-banking") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/open-banking") &&
                !context.Request.Path.StartsWithSegments("/api/wells-fargo-ach") &&
                !context.Request.Path.StartsWithSegments("/api/v1/campaigns") &&
                !context.Request.Path.StartsWithSegments("/api/v1/pnr"),
