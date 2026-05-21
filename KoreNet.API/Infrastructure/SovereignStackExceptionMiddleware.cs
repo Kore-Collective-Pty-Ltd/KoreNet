@@ -27,7 +27,8 @@ public sealed class SovereignStackExceptionMiddleware
         || SovereignStackOverridePolicy.IsEmergencyPayrollSignoffPath(context.Request.Path)
         || SovereignStackOverridePolicy.IsQuantumHandshakePath(context.Request.Path)
         || SovereignStackOverridePolicy.IsUnifyAuditPassportPath(context.Request.Path)
-        || SovereignStackOverridePolicy.IsBankBridgeDocumentRetrievePath(context.Request.Path);
+        || SovereignStackOverridePolicy.IsBankBridgeDocumentRetrievePath(context.Request.Path)
+        || SovereignStackOverridePolicy.IsUniversalLedgerBridgeHealthPath(context.Request.Path);
 
     public async Task InvokeAsync(HttpContext context)
     {
