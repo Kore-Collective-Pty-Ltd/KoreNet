@@ -25,7 +25,6 @@ namespace KoreNet.API.Controllers
             _fabricDb = fabricDb;
             _logger = logger;
         }
-
         /// <summary>
         /// Retrieve bank statement via OpenBanking for an account.
         /// Fail-gated: returns proper error if service unavailable.
@@ -136,7 +135,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         /// <summary>
         /// Retrieve account unified view via OpenBanking.
         /// Fail-gated: returns proper error if service unavailable.

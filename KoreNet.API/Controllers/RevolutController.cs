@@ -47,7 +47,6 @@ public class RevolutController : ControllerBase
     }
 
     // ──────────── Transfer Endpoints ────────────
-
     /// <summary>Transfer funds via Revolut with Classic LICK authentication.</summary>
     [HttpPost("transfer")]
     public async Task<IActionResult> Transfer([FromBody] RevolutTransferRequest request)
@@ -68,7 +67,6 @@ public class RevolutController : ControllerBase
             throw;
         }
     }
-
     /// <summary>Execute a payment via Revolut with Classic LICK authentication.</summary>
     [HttpPost("payment")]
     public async Task<IActionResult> Payment([FromBody] RevolutPaymentRequest request)
@@ -88,7 +86,6 @@ public class RevolutController : ControllerBase
             throw;
         }
     }
-
     /// <summary>Execute an FX exchange via Revolut with Classic LICK authentication.</summary>
     [HttpPost("fx/exchange")]
     public async Task<IActionResult> FxExchange([FromBody] RevolutFxRequest request)
@@ -108,7 +105,6 @@ public class RevolutController : ControllerBase
             throw;
         }
     }
-
     /// <summary>Execute a high-value transfer with dual-sign LICK (BWM + BENJII).</summary>
     [HttpPost("transfer/high-value")]
     public async Task<IActionResult> HighValueTransfer([FromBody] RevolutHighValueTransferRequest request)
@@ -130,7 +126,6 @@ public class RevolutController : ControllerBase
     }
 
     // ──────────── Account Endpoints ────────────
-
     /// <summary>Retrieve Revolut account list with LICK authentication.</summary>
     [HttpGet("accounts")]
     public async Task<IActionResult> GetAccounts()
@@ -146,7 +141,6 @@ public class RevolutController : ControllerBase
             throw;
         }
     }
-
     /// <summary>Get exchange rate between two currencies via Revolut.</summary>
     [HttpGet("fx/rate")]
     public async Task<IActionResult> GetExchangeRate([FromQuery] string from, [FromQuery] string to)
@@ -164,7 +158,6 @@ public class RevolutController : ControllerBase
     }
 
     // ──────────── Standard KoreNet endpoints ────────────
-
     /// <summary>
     /// Health.
     /// </summary>
@@ -176,7 +169,6 @@ public class RevolutController : ControllerBase
     [HttpGet("health")]
     [AllowAnonymous]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -188,7 +180,6 @@ public class RevolutController : ControllerBase
     [HttpGet("readiness")]
     [AllowAnonymous]
     public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Metrics.
     /// </summary>
@@ -200,7 +191,6 @@ public class RevolutController : ControllerBase
     [HttpGet("metrics")]
     [AllowAnonymous]
     public IActionResult Metrics() => Ok(new { service = "Revolut", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -228,7 +218,6 @@ public class RevolutController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -255,7 +244,6 @@ public class RevolutController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -273,7 +261,6 @@ public class RevolutController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Revolut", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Revolut", timestamp = DateTime.UtcNow });
         }
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -290,7 +277,6 @@ public class RevolutController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "Revolut", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "Revolut", timestamp = DateTime.UtcNow });
         }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

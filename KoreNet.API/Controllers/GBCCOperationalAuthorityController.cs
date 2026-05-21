@@ -35,7 +35,6 @@ namespace KoreNet.API.Controllers
             _authorityService = authorityService;
             _logger = logger;
         }
-
         /// <summary>
         /// Activate GBCC Full Operational Authority
         /// Enables all 7 subsystems: TOEB, FPA, DVM, CBTO, Sentinel Authority, Ops Contact Resolver, C2C Verifier
@@ -95,7 +94,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Deactivate GBCC Operational Authority - Return to OBSERVE mode
         /// </summary>
@@ -129,7 +127,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get current GBCC operational mode
         /// </summary>
@@ -157,7 +154,6 @@ namespace KoreNet.API.Controllers
         }
 
         #region Treasury Ops Escalation Bus (TOEB)
-
         /// <summary>
         /// Restart the Treasury Ops Escalation Bus with updated configuration
         /// </summary>
@@ -192,7 +188,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Escalate a transaction via Treasury Ops Escalation Bus
         /// </summary>
@@ -247,7 +242,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Forced Posting Authority (FPA)
-
         /// <summary>
         /// Issue manual credit confirmation via Forced Posting Authority
         /// </summary>
@@ -298,7 +292,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Request ledger override via Forced Posting Authority
         /// </summary>
@@ -352,7 +345,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Downstream Visibility Monitor (DVM)
-
         /// <summary>
         /// Trace downstream visibility for a transaction
         /// </summary>
@@ -396,7 +388,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Correspondent Bank Trace Orchestrator (CBTO)
-
         /// <summary>
         /// Trace correspondent bank chain for a transaction
         /// </summary>
@@ -450,7 +441,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Sentinel-Bound Authority
-
         /// <summary>
         /// Execute a Sentinel action
         /// </summary>
@@ -504,7 +494,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Ops Contact Resolver
-
         /// <summary>
         /// Resolve ops contacts for escalation
         /// </summary>
@@ -559,7 +548,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Certificate-to-Cash Verifier
-
         /// <summary>
         /// Verify certificate-to-cash linkage
         /// </summary>
@@ -603,7 +591,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Auto-Arming
-
         /// <summary>
         /// Check and auto-arm GBCC based on trigger conditions
         /// </summary>
@@ -649,8 +636,6 @@ namespace KoreNet.API.Controllers
         }
 
         #endregion
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -678,7 +663,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -705,7 +689,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -723,7 +706,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "GBCCOperationalAuthority", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "GBCCOperationalAuthority", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -738,7 +720,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "GBCCOperationalAuthority", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -753,7 +734,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "GBCCOperationalAuthority", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -765,7 +745,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -777,7 +756,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>

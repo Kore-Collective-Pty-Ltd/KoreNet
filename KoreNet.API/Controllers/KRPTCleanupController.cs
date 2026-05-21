@@ -34,7 +34,6 @@ namespace KoreNet.API.Controllers
             _sentinelPruneService = sentinelPruneService;
             _logger = logger;
         }
-
         /// <summary>
         /// Preview KRPT cleanup - shows what would be archived without making changes (dry run)
         /// </summary>
@@ -61,7 +60,6 @@ namespace KoreNet.API.Controllers
             var result = await _krptCleanupService.PreviewCleanupAsync(cleanupRequest, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Execute KRPT cleanup - archives stale triggers, events, and queue items
         /// Per 06-krpt-cleanup-procedure.md: Mark stale records as IsArchived=1 and move to archive table
@@ -99,7 +97,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Export KRPT data before archival - creates a full backup of all KRPT records
         /// Per 06-krpt-cleanup-procedure.md: A full-log export before any archival
@@ -117,7 +114,6 @@ namespace KoreNet.API.Controllers
             var result = await _krptCleanupService.ExportBeforeArchivalAsync(cleanupJobId, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Get stale KRPT triggers that would be archived
         /// </summary>
@@ -130,7 +126,6 @@ namespace KoreNet.API.Controllers
             var triggers = await _krptCleanupService.GetStaleTriggers(staleDays, ct);
             return Ok(triggers);
         }
-
         /// <summary>
         /// Get stale KRPT events that would be archived
         /// </summary>
@@ -143,7 +138,6 @@ namespace KoreNet.API.Controllers
             var events = await _krptCleanupService.GetStaleEvents(staleDays, ct);
             return Ok(events);
         }
-
         /// <summary>
         /// Get stale KRPT queue items that would be archived
         /// </summary>
@@ -156,7 +150,6 @@ namespace KoreNet.API.Controllers
             var queueItems = await _krptCleanupService.GetStaleQueueItems(staleDays, ct);
             return Ok(queueItems);
         }
-
         /// <summary>
         /// Preview Sentinel operator pruning - shows unauthorized operators without making changes
         /// Per 07-sentinel-operator-prune.md: List all Sentinel operators and identify unauthorized ones
@@ -182,7 +175,6 @@ namespace KoreNet.API.Controllers
             var result = await _sentinelPruneService.PreviewPruneAsync(pruneRequest, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Execute Sentinel operator pruning - disables unauthorized operators and revokes their access
         /// Per 07-sentinel-operator-prune.md: Disable Sentinel role, revoke API keys/tokens, log to AuditSentinelOperator
@@ -218,7 +210,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Get list of unauthorized Sentinel operators
         /// Per 07-sentinel-operator-prune.md: For each operator NOT on the allowed list
@@ -230,7 +221,6 @@ namespace KoreNet.API.Controllers
             var operators = await _sentinelPruneService.GetUnauthorizedOperatorsAsync(ct);
             return Ok(operators);
         }
-
         /// <summary>
         /// Get list of canonical allowed Sentinel operators
         /// Per 07-sentinel-operator-prune.md: Bryan under all official Kore identities + designated high-trust ops
@@ -242,7 +232,6 @@ namespace KoreNet.API.Controllers
             var operators = await _sentinelPruneService.GetCanonicalAllowedOperatorsAsync(ct);
             return Ok(operators);
         }
-
         /// <summary>
         /// Authorize a Sentinel operator - adds them to the allowed list
         /// Per 07-sentinel-operator-prune.md: All new Sentinel operators must be explicitly approved by CEO
@@ -273,7 +262,6 @@ namespace KoreNet.API.Controllers
                 return NotFound(new { error = $"Operator {request.OperatorId} not found" });
             }
         }
-
         /// <summary>
         /// Review KRPT actions for a specific operator - checks for anomalies
         /// Per 07-sentinel-operator-prune.md: Review KRPT actions historically linked to removed operators for anomalies
@@ -307,8 +295,6 @@ namespace KoreNet.API.Controllers
 
             return roleClaims.FirstOrDefault() ?? "Unknown";
         }
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -336,7 +322,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -363,7 +348,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -381,7 +365,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "KRPTCleanup", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "KRPTCleanup", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -396,7 +379,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "KRPTCleanup", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -411,7 +393,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "KRPTCleanup", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -423,7 +404,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -435,7 +415,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>

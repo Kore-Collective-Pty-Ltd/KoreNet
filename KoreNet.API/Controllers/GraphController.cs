@@ -32,7 +32,6 @@ namespace KoreNet.API.Controllers
             _config = config;
             _logger = logger;
         }
-
         /// <summary>
         /// Send a Teams message via Graph API.
         /// </summary>
@@ -88,7 +87,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { correlationId, error = "Graph API error. Error event published." });
             }
         }
-
         /// <summary>
         /// Post an Adaptive Card to Teams via Graph API.
         /// </summary>
@@ -148,7 +146,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { correlationId, error = "Graph API error. Error event published." });
             }
         }
-
         /// <summary>
         /// Read Teams channel context via Graph API.
         /// </summary>

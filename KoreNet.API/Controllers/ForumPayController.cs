@@ -41,7 +41,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         _forumPay = forumPay;
         _koreIdService = koreIdService;
     }
-
     /// <summary>List all supported crypto currencies on ForumPay.</summary>
     [HttpGet("currencies")]
     [AllowAnonymous]
@@ -54,7 +53,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "ForumPay GetCurrencies failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>Get crypto exchange rate for a fiat/crypto pair.</summary>
     [HttpGet("rate")]
     [AllowAnonymous]
@@ -67,7 +65,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "ForumPay GetRate failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>
     /// Start a ForumPay payment — generates a crypto address + exact amount for the customer.
     /// Returns paymentId to poll with CheckPayment.
@@ -84,7 +81,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "ForumPay StartPayment failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>Check the status of a ForumPay payment.</summary>
     [HttpGet("payment/{paymentId}")]
     public async Task<IActionResult> CheckPayment(string paymentId, CancellationToken ct)
@@ -96,7 +92,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "ForumPay CheckPayment failed for {PaymentId}", paymentId); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>Cancel a pending ForumPay payment.</summary>
     [HttpPost("payment/{paymentId}/cancel")]
     public async Task<IActionResult> CancelPayment(string paymentId, CancellationToken ct)
@@ -108,7 +103,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "ForumPay CancelPayment failed for {PaymentId}", paymentId); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>Request a refund for a completed ForumPay payment.</summary>
     [HttpPost("payment/{paymentId}/refund")]
     public async Task<IActionResult> RequestRefund(string paymentId, [FromBody] ForumPayRefundRequest request, CancellationToken ct)
@@ -120,7 +114,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "ForumPay RequestRefund failed for {PaymentId}", paymentId); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>
     /// Endpoint: health.
     /// </summary>

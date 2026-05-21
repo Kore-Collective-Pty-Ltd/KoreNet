@@ -25,7 +25,6 @@ namespace KoreNet.API.Controllers
         _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
         _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
         }
-
         /// <summary>
         /// Initiate.
         /// </summary>
@@ -37,7 +36,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("initiate")]
         public async Task<IActionResult> Initiate([FromBody] SwapInitiateRequest request) => Ok(new { success = true, swapId = $"ASWP-{Guid.NewGuid().ToString()[..8].ToUpper()}", initiator = request.Initiator, counterparty = request.Counterparty, offerAsset = request.OfferAsset, offerAmount = request.OfferAmount, wantAsset = request.WantAsset, wantAmount = request.WantAmount, status = "INITIATED", hashLock = $"0x{Guid.NewGuid():N}", timeLockExpiry = DateTime.UtcNow.AddHours(24).ToString("O"), timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Accept.
         /// </summary>
@@ -49,7 +47,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{swapId}/accept")]
         public async Task<IActionResult> Accept(string swapId) => Ok(new { success = true, swapId, status = "ACCEPTED", acceptedAt = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Claim.
         /// </summary>
@@ -62,7 +59,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{swapId}/claim")]
         public async Task<IActionResult> Claim(string swapId, [FromBody] SwapClaimRequest request) => Ok(new { success = true, swapId, status = "CLAIMED", secret = request.Secret, claimedAt = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Refund.
         /// </summary>
@@ -74,7 +70,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{swapId}/refund")]
         public async Task<IActionResult> Refund(string swapId) => Ok(new { success = true, swapId, status = "REFUNDED", refundedAt = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Get Swap.
         /// </summary>
@@ -86,7 +81,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{swapId}")]
         public async Task<IActionResult> GetSwap(string swapId) => Ok(new { success = true, swapId, status = "PENDING", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// List Active.
         /// </summary>
@@ -97,7 +91,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("active")]
         public async Task<IActionResult> ListActive([FromQuery] int limit = 50) => Ok(new { success = true, swaps = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -131,7 +124,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "AtomicSwap", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -159,7 +151,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -186,7 +177,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -204,7 +194,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "AtomicSwap", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "AtomicSwap", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -221,7 +210,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "AtomicSwap", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "AtomicSwap", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

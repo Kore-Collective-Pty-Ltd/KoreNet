@@ -19,7 +19,6 @@ namespace KoreNet.API.Controllers
             _bypass = bypass;
             _logger = logger;
         }
-
         [HttpPost("activate")]
         [AllowAnonymous]
         public async Task<IActionResult> Activate([FromBody] BypassActivateRequest req, CancellationToken ct)
@@ -28,7 +27,6 @@ namespace KoreNet.API.Controllers
             var result = await _bypass.ActivateStandbyBypassAsync(req.KoreId, ct);
             return Ok(new { success = true, result });
         }
-
         [HttpPost("execute")]
         [AllowAnonymous]
         public async Task<IActionResult> Execute([FromBody] TreasuryBypassRequest req, CancellationToken ct)
@@ -37,7 +35,6 @@ namespace KoreNet.API.Controllers
             var result = await _bypass.ExecuteTreasuryBypassAsync(req, ct);
             return Ok(new { success = true, result });
         }
-
         [HttpPost("deactivate")]
         [AllowAnonymous]
         public async Task<IActionResult> Deactivate([FromBody] BypassDeactivateRequest req, CancellationToken ct)
@@ -46,7 +43,6 @@ namespace KoreNet.API.Controllers
             var result = await _bypass.DeactivateBypassAsync(req.RequestId, req.Reason, ct);
             return Ok(new { success = true, result });
         }
-
         [HttpGet("active")]
         [AllowAnonymous]
         public async Task<IActionResult> GetActive(CancellationToken ct)
@@ -54,7 +50,6 @@ namespace KoreNet.API.Controllers
             var bypasses = await _bypass.GetActiveBypassesAsync(ct);
             return Ok(new { success = true, bypasses });
         }
-
         [HttpGet("status/{requestId}")]
         [AllowAnonymous]
         public async Task<IActionResult> GetStatus(string requestId, CancellationToken ct)
@@ -63,7 +58,6 @@ namespace KoreNet.API.Controllers
             if (status == null) return NotFound(new { success = false, message = "Bypass request not found" });
             return Ok(new { success = true, status });
         }
-
         [HttpGet("eligible/{koreId}")]
         [AllowAnonymous]
         public async Task<IActionResult> CheckEligibility(string koreId, [FromQuery] string bankCode, CancellationToken ct)
@@ -71,7 +65,6 @@ namespace KoreNet.API.Controllers
             var eligible = await _bypass.CheckBypassEligibilityAsync(koreId, bankCode, ct);
             return Ok(new { success = true, eligible });
         }
-
         [HttpPost("reconcile")]
         [AllowAnonymous]
         public async Task<IActionResult> Reconcile([FromBody] BypassReconcileRequest req, CancellationToken ct)

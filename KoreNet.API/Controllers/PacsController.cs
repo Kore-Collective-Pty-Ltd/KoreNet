@@ -41,7 +41,6 @@ namespace KoreNet.API.Controllers
             _koreIdService = koreIdService;
             _logger = logger;
         }
-
         /// <summary>
         /// Process Pacs008Message.
         /// </summary>
@@ -124,7 +123,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal error processing PACS message" });
             }
         }
-
         /// <summary>
         /// Cancel Payment.
         /// </summary>
@@ -165,7 +163,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal error cancelling payment" });
             }
         }
-
         /// <summary>
         /// Receive Pacs Webhook.
         /// </summary>
@@ -200,7 +197,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal error processing webhook" });
             }
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -215,7 +211,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -230,7 +225,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -253,9 +247,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-    
-
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -285,7 +276,6 @@ namespace KoreNet.API.Controllers
         timestamp = DateTime.UtcNow
         });
         }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -313,7 +303,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -340,7 +329,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -358,7 +346,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Pacs", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Pacs", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -373,7 +360,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Pacs", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

@@ -34,7 +34,6 @@ namespace KoreNet.API.Controllers
             _sovereignOverride = sovereignOverride;
             _logger = logger;
         }
-
         /// <summary>
         /// Returns whether the global sovereign stack override is armed (mTLS superadmin / universal quantum).
         /// </summary>
@@ -54,19 +53,15 @@ namespace KoreNet.API.Controllers
                 armHint = "Set KORENET_SOVEREIGN_STACK_OVERRIDE=1 or SovereignStackOverride:Enabled=true",
             });
         }
-
         [HttpPost("remediate")]
         public async Task<IActionResult> Remediate([FromBody] Dictionary<string, object>? request)
             => await RunPhaseAsync("remediate", request, "REMEDIATED");
-
         [HttpPost("remediate/seal")]
         public async Task<IActionResult> RemediateSeal([FromBody] Dictionary<string, object>? request)
             => await RunPhaseAsync("remediate-seal", request, "SEALED");
-
         [HttpPost("remediate/broadcast")]
         public async Task<IActionResult> RemediateBroadcast([FromBody] Dictionary<string, object>? request)
             => await RunPhaseAsync("remediate-broadcast", request, "BROADCAST");
-
         [HttpPost("repair/detect")]
         public async Task<IActionResult> RepairDetect([FromBody] Dictionary<string, object>? request)
             => await RunPhaseAsync("repair-detect", request, "DETECTED");

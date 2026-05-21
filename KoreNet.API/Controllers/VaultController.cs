@@ -39,7 +39,6 @@ namespace KoreNet.API.Controllers
             _deploymentConfigService = deploymentConfigService;
             _uccFilingService = uccFilingService;
         }
-
         /// <summary>
         /// Get Default Balance.
         /// </summary>
@@ -54,7 +53,6 @@ namespace KoreNet.API.Controllers
         {
             return BadRequest(new { error = "A vaultId is required. Use /api/vault/{vaultId}/balance." });
         }
-
         /// <summary>
         /// Get Balance.
         /// </summary>
@@ -77,7 +75,6 @@ namespace KoreNet.API.Controllers
                 return NotFound();
             }
         }
-
         /// <summary>
         /// Update Balance.
         /// </summary>
@@ -102,7 +99,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Create Pay Lock X Vault.
         /// </summary>
@@ -126,7 +122,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Validate Multi Signature.
         /// </summary>
@@ -150,7 +145,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Vaults.
         /// </summary>
@@ -181,7 +175,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get All Vaults By Type.
         /// </summary>
@@ -204,7 +197,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// List Vaults.
         /// </summary>
@@ -241,7 +233,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get All Vaults.
         /// </summary>
@@ -328,7 +319,6 @@ namespace KoreNet.API.Controllers
 
             return vaults;
         }
-
         /// <summary>
         /// Issue Card.
         /// </summary>
@@ -359,7 +349,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Pair Existing Card.
         /// </summary>
@@ -390,7 +379,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Sync Card.
         /// </summary>
@@ -425,7 +413,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Initialize Card Features.
         /// </summary>
@@ -456,7 +443,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Pair Wallet.
         /// </summary>
@@ -480,7 +466,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Create Institutional Vault.
         /// </summary>
@@ -513,7 +498,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Pair Bank Account.
         /// </summary>
@@ -538,7 +522,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Process Card Transaction.
         /// </summary>
@@ -562,7 +545,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Transfer USDT.
         /// </summary>
@@ -586,7 +568,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Paired Wallet Balances.
         /// </summary>
@@ -610,7 +591,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Verify Sasfin Ledger.
         /// </summary>
@@ -633,8 +613,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
-
         /// <summary>
         /// Get Aggregated Vault Balance.
         /// </summary>
@@ -662,7 +640,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Verify Standard Bank Ledger.
         /// </summary>
@@ -685,7 +662,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Create Sasfin Vault.
         /// </summary>
@@ -709,7 +685,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Setup Vault With Deployment Config.
         /// </summary>
@@ -733,7 +708,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Trigger Bank Side Action.
         /// </summary>
@@ -756,7 +730,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Store Deployment Config.
         /// </summary>
@@ -779,7 +752,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Reinitialize Absa Vault.
         /// </summary>
@@ -851,7 +823,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Release Funds.
         /// </summary>
@@ -885,7 +856,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Dissolve Pairings.
         /// </summary>
@@ -919,7 +889,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Master Sync.
         /// </summary>
@@ -954,7 +923,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Reinstate Pairings.
         /// </summary>
@@ -988,7 +956,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Create Vault (generic).
         /// </summary>
@@ -1029,7 +996,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Sync Master (alias for master-sync).
         /// </summary>
@@ -1064,7 +1030,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Create HSBCHK50B Vault.
         /// </summary>
@@ -1127,7 +1092,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Attach Ucc Filing.
         /// </summary>
@@ -1201,7 +1165,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Ucc Filings.
         /// </summary>
@@ -1246,7 +1209,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Ucc Filing.
         /// </summary>
@@ -1309,7 +1271,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Deals.
         /// </summary>
@@ -1352,7 +1313,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Vault Deals.
         /// </summary>
@@ -1395,7 +1355,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Validate Ucc Filing.
         /// </summary>
@@ -1443,8 +1402,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -1459,7 +1416,6 @@ namespace KoreNet.API.Controllers
         {
         return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -1474,7 +1430,6 @@ namespace KoreNet.API.Controllers
         {
         return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -1496,7 +1451,6 @@ namespace KoreNet.API.Controllers
         timestamp = DateTime.UtcNow.ToString("O")
         });
         }
-
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -1526,7 +1480,6 @@ namespace KoreNet.API.Controllers
         timestamp = DateTime.UtcNow
         });
         }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -1554,7 +1507,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -1581,7 +1533,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -1599,7 +1550,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Vault", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Vault", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -1614,7 +1564,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Vault", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

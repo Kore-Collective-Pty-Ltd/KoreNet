@@ -30,25 +30,21 @@ public class UllBroadcastController : ControllerBase
         _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
-
     /// <summary>
     /// Health.
     /// </summary>
     [HttpGet("health")]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Readiness.
     /// </summary>
     [HttpGet("readiness")]
     public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// List Hubs.
     /// </summary>
     [HttpGet("hubs")]
     public IActionResult ListHubs() => Ok(new { total = Hubs.Length, hubs = Hubs });
-
     /// <summary>
     /// Broadcast All — generate LICK signature and broadcast to all 15 ULL hubs via UV service.
     /// </summary>
@@ -77,7 +73,6 @@ public class UllBroadcastController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Verify All — validate broadcast integrity across all hubs using UV system health.
     /// </summary>
@@ -98,82 +93,66 @@ public class UllBroadcastController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>Broadcast to Johannesburg hub.</summary>
     [HttpPost("broadcast/johannesburg")]
     public Task<IActionResult> BroadcastToJohannesburg([FromBody] object request, CancellationToken ct = default)
         => BroadcastToHubAsync("johannesburg", request, ct);
-
     /// <summary>Broadcast to London hub.</summary>
     [HttpPost("broadcast/london")]
     public Task<IActionResult> BroadcastToLondon([FromBody] object request, CancellationToken ct = default)
         => BroadcastToHubAsync("london", request, ct);
-
     /// <summary>Broadcast to New York hub.</summary>
     [HttpPost("broadcast/new-york")]
     public Task<IActionResult> BroadcastToNewYork([FromBody] object request, CancellationToken ct = default)
         => BroadcastToHubAsync("new-york", request, ct);
-
     /// <summary>Broadcast to Singapore hub.</summary>
     [HttpPost("broadcast/singapore")]
     public Task<IActionResult> BroadcastToSingapore([FromBody] object request, CancellationToken ct = default)
         => BroadcastToHubAsync("singapore", request, ct);
-
     /// <summary>Broadcast to Tokyo hub.</summary>
     [HttpPost("broadcast/tokyo")]
     public Task<IActionResult> BroadcastToTokyo([FromBody] object request, CancellationToken ct = default)
         => BroadcastToHubAsync("tokyo", request, ct);
-
     /// <summary>Broadcast to Dubai hub.</summary>
     [HttpPost("broadcast/dubai")]
     public Task<IActionResult> BroadcastToDubai([FromBody] object request, CancellationToken ct = default)
         => BroadcastToHubAsync("dubai", request, ct);
-
     /// <summary>Broadcast to Frankfurt hub.</summary>
     [HttpPost("broadcast/frankfurt")]
     public Task<IActionResult> BroadcastToFrankfurt([FromBody] object request, CancellationToken ct = default)
         => BroadcastToHubAsync("frankfurt", request, ct);
-
     /// <summary>Broadcast to Sydney hub.</summary>
     [HttpPost("broadcast/sydney")]
     public Task<IActionResult> BroadcastToSydney([FromBody] object request, CancellationToken ct = default)
         => BroadcastToHubAsync("sydney", request, ct);
-
     /// <summary>Broadcast to Hong Kong hub.</summary>
     [HttpPost("broadcast/hong-kong")]
     public Task<IActionResult> BroadcastToHongKong([FromBody] object request, CancellationToken ct = default)
         => BroadcastToHubAsync("hong-kong", request, ct);
-
     /// <summary>Broadcast to Mumbai hub.</summary>
     [HttpPost("broadcast/mumbai")]
     public Task<IActionResult> BroadcastToMumbai([FromBody] object request, CancellationToken ct = default)
         => BroadcastToHubAsync("mumbai", request, ct);
-
     /// <summary>Broadcast to São Paulo hub.</summary>
     [HttpPost("broadcast/sao-paulo")]
     public Task<IActionResult> BroadcastToSaoPaulo([FromBody] object request, CancellationToken ct = default)
         => BroadcastToHubAsync("sao-paulo", request, ct);
-
     /// <summary>Broadcast to Toronto hub.</summary>
     [HttpPost("broadcast/toronto")]
     public Task<IActionResult> BroadcastToToronto([FromBody] object request, CancellationToken ct = default)
         => BroadcastToHubAsync("toronto", request, ct);
-
     /// <summary>Broadcast to Zurich hub.</summary>
     [HttpPost("broadcast/zurich")]
     public Task<IActionResult> BroadcastToZurich([FromBody] object request, CancellationToken ct = default)
         => BroadcastToHubAsync("zurich", request, ct);
-
     /// <summary>Broadcast to Nairobi hub.</summary>
     [HttpPost("broadcast/nairobi")]
     public Task<IActionResult> BroadcastToNairobi([FromBody] object request, CancellationToken ct = default)
         => BroadcastToHubAsync("nairobi", request, ct);
-
     /// <summary>Broadcast to Lagos hub.</summary>
     [HttpPost("broadcast/lagos")]
     public Task<IActionResult> BroadcastToLagos([FromBody] object request, CancellationToken ct = default)
         => BroadcastToHubAsync("lagos", request, ct);
-
     /// <summary>
     /// Lick Authenticate — generate LICK signature for ULL broadcast channel.
     /// </summary>
@@ -195,7 +174,6 @@ public class UllBroadcastController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// UV Visibility — retrieve system visibility dashboard for ULL broadcast channel.
     /// </summary>
@@ -217,7 +195,6 @@ public class UllBroadcastController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// GFO Execute — broadcast forced override operation across ULL network.
     /// </summary>
@@ -243,7 +220,6 @@ public class UllBroadcastController : ControllerBase
         });
         return Ok(new { executed = true, operations = ops.Length, service = "UllHubBroadcast", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Cross-Integration Sync — synchronise ULL broadcast state across all connected modules.
     /// </summary>
@@ -259,7 +235,6 @@ public class UllBroadcastController : ControllerBase
         });
         return Ok(new { synced = true, targets, service = "UllHubBroadcast", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Metrics.
     /// </summary>
@@ -275,7 +250,6 @@ public class UllBroadcastController : ControllerBase
         averageLatencyMs = 0,
         timestamp = DateTime.UtcNow.ToString("O")
     });
-
     /// <summary>
     /// Orchestrator Execute — route orchestration command through LICK-signed ULL channel.
     /// </summary>

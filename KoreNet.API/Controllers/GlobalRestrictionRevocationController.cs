@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Net.Mime;
@@ -37,7 +37,6 @@ namespace KoreNet.API.Controllers
             _logger = logger;
             _auditTrail = auditTrail;
         }
-
         /// <summary>
         /// Execute Global Revocation.
         /// </summary>
@@ -90,7 +89,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, operationId });
             }
         }
-
         /// <summary>
         /// Execute Global Revocation Auto.
         /// </summary>
@@ -136,7 +134,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Execute Blanket Revocation.
         /// </summary>
@@ -182,7 +179,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, operationId });
             }
         }
-
         /// <summary>
         /// Get Operation Status.
         /// </summary>
@@ -205,7 +201,6 @@ namespace KoreNet.API.Controllers
             }
             return Ok(result);
         }
-
         /// <summary>
         /// Health Check.
         /// </summary>
@@ -235,8 +230,6 @@ namespace KoreNet.API.Controllers
             }
             return result.Count > 0 ? result : null;
         }
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -264,7 +257,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -291,7 +283,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -309,7 +300,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "GlobalRestrictionRevocation", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "GlobalRestrictionRevocation", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -324,7 +314,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "GlobalRestrictionRevocation", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -339,9 +328,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "GlobalRestrictionRevocation", timestamp = DateTime.UtcNow });
         }
-
-    
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -356,8 +342,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -412,42 +396,8 @@ namespace KoreNet.API.Controllers
         public string? Authorization { get; set; }
     
 
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness()
-        {
-            return Ok(new
-            {
-                ready = true,
-                service = "GlobalRestrictionRevocation",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
 
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics()
-        {
-            return Ok(new
-            {
-                service = "GlobalRestrictionRevocation",
-                version = "7.7.7",
-                uptime = "operational",
-                requestCount = 0,
-                errorCount = 0,
-                averageLatencyMs = 0,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
     }
 }

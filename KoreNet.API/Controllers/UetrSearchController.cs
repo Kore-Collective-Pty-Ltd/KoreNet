@@ -30,7 +30,6 @@ namespace KoreNet.API.Controllers
             _dbContext = dbContext;
             _logger = logger;
         }
-
         /// <summary>
         /// Search UETR in Ledger subsystem.
         /// POST /api/v1/ledger/search-uetr
@@ -39,7 +38,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> SearchUetrLedger(
             [FromBody] UetrSearchRequest request, CancellationToken ct)
             => await SearchUetrInternal(request, "KoreLedger", ct);
-
         /// <summary>
         /// Search UETR in Escrow subsystem.
         /// POST /api/v1/escrow/search-uetr
@@ -48,7 +46,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> SearchUetrEscrow(
             [FromBody] UetrSearchRequest request, CancellationToken ct)
             => await SearchUetrInternal(request, "Escrow", ct);
-
         /// <summary>
         /// Search UETR in ULL subsystem.
         /// POST /api/v1/ull/search-uetr
@@ -57,7 +54,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> SearchUetrUll(
             [FromBody] UetrSearchRequest request, CancellationToken ct)
             => await SearchUetrInternal(request, "ULL", ct);
-
         /// <summary>
         /// Search UETR in KoreChain subsystem.
         /// POST /api/v1/korechain/search-uetr
@@ -66,7 +62,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> SearchUetrKoreChain(
             [FromBody] UetrSearchRequest request, CancellationToken ct)
             => await SearchUetrInternal(request, "KoreChain", ct);
-
         /// <summary>
         /// Search UETR in PostPaymentReport subsystem.
         /// POST /api/v1/postpaymentreport/search-uetr
@@ -75,7 +70,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> SearchUetrPostPaymentReport(
             [FromBody] UetrSearchRequest request, CancellationToken ct)
             => await SearchUetrInternal(request, "PostPaymentReport", ct);
-
         /// <summary>
         /// Search UETR in Settlement subsystem.
         /// POST /api/v1/settlement/search-uetr
@@ -84,7 +78,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> SearchUetrSettlement(
             [FromBody] UetrSearchRequest request, CancellationToken ct)
             => await SearchUetrInternal(request, "KoreSettlement", ct);
-
         /// <summary>
         /// Search UETR in Compliance subsystem.
         /// POST /api/v1/compliance/search-uetr
@@ -93,7 +86,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> SearchUetrCompliance(
             [FromBody] UetrSearchRequest request, CancellationToken ct)
             => await SearchUetrInternal(request, "Compliance", ct);
-
         /// <summary>
         /// Search UETR in Treasury subsystem.
         /// POST /api/treasury/transfer/search-uetr
@@ -102,7 +94,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> SearchUetrTreasury(
             [FromBody] UetrSearchRequest request, CancellationToken ct)
             => await SearchUetrInternal(request, "Treasury", ct);
-
         /// <summary>
         /// Search UETR in Orchestrator subsystem.
         /// POST /api/v1/orchestrator/search-uetr

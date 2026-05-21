@@ -44,7 +44,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     }
 
     // ──────────── Wallet Accounts ────────────
-
     /// <summary>List all Coinbase wallet accounts for the authenticated user.</summary>
     [HttpGet("accounts")]
     public async Task<IActionResult> GetAccounts(CancellationToken ct)
@@ -56,7 +55,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "Coinbase GetAccounts failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>Get a specific Coinbase wallet account by ID.</summary>
     [HttpGet("accounts/{accountId}")]
     public async Task<IActionResult> GetAccount(string accountId, CancellationToken ct)
@@ -70,7 +68,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     }
 
     // ──────────── Market Data ────────────
-
     /// <summary>Get spot price for a currency pair (e.g., BTC-USD, ETH-USD).</summary>
     [HttpGet("price/{currencyPair}")]
     [AllowAnonymous]
@@ -85,7 +82,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     }
 
     // ──────────── Wallet Transactions (Send) ────────────
-
     /// <summary>
     /// Send crypto from a Coinbase wallet account to an address or email.
     /// Provide a unique idem (idempotency key) to safely retry without double-sending.
@@ -103,7 +99,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "Coinbase SendMoney failed for account {AccountId}", accountId); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>Get a specific wallet transaction by ID.</summary>
     [HttpGet("accounts/{accountId}/transactions/{transactionId}")]
     public async Task<IActionResult> GetTransaction(string accountId, string transactionId, CancellationToken ct)
@@ -117,7 +112,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     }
 
     // ──────────── Advanced Trade Orders ────────────
-
     /// <summary>
     /// Place an Advanced Trade order (spot/limit) on Coinbase.
     /// productId: e.g. "BTC-USD". side: "BUY"|"SELL". orderType: "MARKET"|"LIMIT".
@@ -137,7 +131,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "Coinbase PlaceOrder failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>Get an Advanced Trade order by order ID.</summary>
     [HttpGet("orders/{orderId}")]
     public async Task<IActionResult> GetOrder(string orderId, CancellationToken ct)
@@ -149,7 +142,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "Coinbase GetOrder failed for {OrderId}", orderId); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>Cancel an open Advanced Trade order.</summary>
     [HttpDelete("orders/{orderId}")]
     public async Task<IActionResult> CancelOrder(string orderId, CancellationToken ct)
@@ -163,7 +155,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     }
 
     // ──────────── API Credential Management ────────────
-
     /// <summary>
     /// Create new Coinbase API credentials for production use.
     /// The secret is returned ONCE and must be stored in Azure Key Vault immediately.
@@ -202,7 +193,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "Coinbase CreateApiCredentials failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>
     /// Endpoint: health.
     /// </summary>

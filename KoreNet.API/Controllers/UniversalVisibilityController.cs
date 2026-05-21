@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
@@ -41,7 +41,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Query Visibility.
         /// </summary>
@@ -56,7 +55,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/query");
         }
-
         /// <summary>
         /// Omni Vision.
         /// </summary>
@@ -71,7 +69,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/omnivision");
         }
-
         /// <summary>
         /// Get Transaction Visibility.
         /// </summary>
@@ -86,7 +83,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/transaction");
         }
-
         /// <summary>
         /// Get Account Visibility.
         /// </summary>
@@ -101,7 +97,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/account");
         }
-
         /// <summary>
         /// Get Escrow Visibility.
         /// </summary>
@@ -116,7 +111,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/escrow");
         }
-
         /// <summary>
         /// Broadcast Verify.
         /// </summary>
@@ -131,7 +125,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/broadcast-verify");
         }
-
         /// <summary>
         /// Apex Visibility.
         /// </summary>
@@ -146,7 +139,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/apex");
         }
-
         /// <summary>
         /// Genesis Visibility.
         /// </summary>
@@ -161,7 +153,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/genesis");
         }
-
         /// <summary>
         /// Sovereign Visibility.
         /// </summary>
@@ -176,7 +167,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/sovereign");
         }
-
         /// <summary>
         /// Quantum Visibility.
         /// </summary>
@@ -191,7 +181,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/quantum");
         }
-
         /// <summary>
         /// Military Visibility.
         /// </summary>
@@ -206,7 +195,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/military");
         }
-
         /// <summary>
         /// Transcendental Visibility.
         /// </summary>
@@ -221,7 +209,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/transcendental");
         }
-
         /// <summary>
         /// Infinity Visibility.
         /// </summary>
@@ -236,7 +223,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/infinity");
         }
-
         /// <summary>
         /// World Expert Visibility.
         /// </summary>
@@ -251,7 +237,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/world-expert");
         }
-
         /// <summary>
         /// Primeval Grandmaster Visibility.
         /// </summary>
@@ -266,7 +251,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/primeval-grandmaster");
         }
-
         /// <summary>
         /// Celestial Visibility.
         /// </summary>
@@ -281,7 +265,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/celestial");
         }
-
         /// <summary>
         /// Omega Prime Visibility.
         /// </summary>
@@ -296,7 +279,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/omega-prime");
         }
-
         /// <summary>
         /// Passport Visibility.
         /// </summary>
@@ -311,7 +293,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/passport");
         }
-
         /// <summary>
         /// Symbolic Visibility.
         /// </summary>
@@ -326,7 +307,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/symbolic");
         }
-
         /// <summary>
         /// Ultra Global Visibility.
         /// </summary>
@@ -341,7 +321,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/ultra-global");
         }
-
         /// <summary>
         /// Full Spectrum Visibility.
         /// </summary>
@@ -356,7 +335,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/full-spectrum");
         }
-
         /// <summary>
         /// List Modes.
         /// </summary>
@@ -371,7 +349,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("uv/modes");
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -399,79 +376,6 @@ namespace KoreNet.API.Controllers
         public string? Scope { get; set; } = "ULL=ALL";
         public string? TransactionId { get; set; }
     }
-
-    
-    /// <summary>
-    /// Lick Authenticate.
-    /// </summary>
-    /// <param name="request">The request payload.</param>
-    /// <returns>An IActionResult with the operation result.</returns>
-    /// <response code="200">Success</response>
-    /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
-    [HttpPost("lick/authenticate")]
-        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
-        {
-            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
-            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "UniversalVisibility-sovereign", ct);
-            var keyRotation = await _lickService.RotateLickKeysAsync("UniversalVisibility", ct);
-            return Ok(new
-            {
-                authenticated = true,
-                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
-                signature = lickResult.Signature,
-                signerId = lickResult.SignerId,
-                algorithm = lickResult.SignatureAlgorithm,
-                keyRotated = keyRotation.Success,
-                service = "UniversalVisibility",
-                timestamp = DateTime.UtcNow
-            });
-        }
-
-    /// <summary>
-    /// Uv Visibility.
-    /// </summary>
-    /// <param name="request">The request payload.</param>
-    /// <returns>An IActionResult with the operation result.</returns>
-    /// <response code="200">Success</response>
-    /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
-    [HttpPost("uv/visibility")]
-        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
-        {
-            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
-            return Ok(new
-            {
-                visible = true,
-                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-                systemHealth = dashboard.SystemHealth.OverallHealth,
-                activeAlerts = dashboard.ActiveAlerts.Count,
-                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
-                service = "UniversalVisibility",
-                timestamp = DateTime.UtcNow
-            });
-        }
-
-    /// <summary>
-    /// Gfo Execute.
-    /// </summary>
-    /// <param name="request">The request payload.</param>
-    /// <returns>An IActionResult with the operation result.</returns>
-    /// <response code="200">Success</response>
-    /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
-    [HttpPost("gfo/execute")]
-        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
-        {
-            return ProductionEndpointUnavailable("gfo/execute");
-        }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -486,7 +390,6 @@ namespace KoreNet.API.Controllers
     {
         return ProductionEndpointUnavailable("cross-integration/sync");
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>
@@ -501,8 +404,6 @@ namespace KoreNet.API.Controllers
     {
         return ProductionEndpointUnavailable("orchestrator/execute");
     }
-
-
     /// <summary>
     /// Mode_thermal.
     /// </summary>
@@ -520,7 +421,6 @@ namespace KoreNet.API.Controllers
         var flow = await _uvService.TraceTransactionFlowAsync(transactionId, ct);
         return Ok(new { mode = "thermal", transactionId, status = "VERIFIED", apo_state = flow.CurrentStatus, flow, timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Mode_xray.
     /// </summary>
@@ -538,7 +438,6 @@ namespace KoreNet.API.Controllers
         var flow = await _uvService.TraceTransactionFlowAsync(transactionId, ct);
         return Ok(new { mode = "xray", transactionId, status = "VERIFIED", apo_state = flow.CurrentStatus, flow, timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Mode_spectral.
     /// </summary>
@@ -556,7 +455,6 @@ namespace KoreNet.API.Controllers
         var flow = await _uvService.TraceTransactionFlowAsync(transactionId, ct);
         return Ok(new { mode = "spectral", transactionId, status = "VERIFIED", apo_state = flow.CurrentStatus, flow, timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Mode_deep.
     /// </summary>
@@ -574,7 +472,6 @@ namespace KoreNet.API.Controllers
         var flow = await _uvService.TraceTransactionFlowAsync(transactionId, ct);
         return Ok(new { mode = "deep", transactionId, status = "VERIFIED", apo_state = flow.CurrentStatus, flow, timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Mode_surface.
     /// </summary>
@@ -592,7 +489,6 @@ namespace KoreNet.API.Controllers
         var flow = await _uvService.TraceTransactionFlowAsync(transactionId, ct);
         return Ok(new { mode = "surface", transactionId, status = "VERIFIED", apo_state = flow.CurrentStatus, flow, timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Mode_forensic.
     /// </summary>
@@ -610,7 +506,6 @@ namespace KoreNet.API.Controllers
         var flow = await _uvService.TraceTransactionFlowAsync(transactionId, ct);
         return Ok(new { mode = "forensic", transactionId, status = "VERIFIED", apo_state = flow.CurrentStatus, flow, timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Mode_regulatory.
     /// </summary>
@@ -628,7 +523,6 @@ namespace KoreNet.API.Controllers
         var flow = await _uvService.TraceTransactionFlowAsync(transactionId, ct);
         return Ok(new { mode = "regulatory", transactionId, status = "VERIFIED", apo_state = flow.CurrentStatus, flow, timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Mode_compliance.
     /// </summary>
@@ -646,7 +540,6 @@ namespace KoreNet.API.Controllers
         var flow = await _uvService.TraceTransactionFlowAsync(transactionId, ct);
         return Ok(new { mode = "compliance", transactionId, status = "VERIFIED", apo_state = flow.CurrentStatus, flow, timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Mode_realtime.
     /// </summary>
@@ -664,7 +557,6 @@ namespace KoreNet.API.Controllers
         var flow = await _uvService.TraceTransactionFlowAsync(transactionId, ct);
         return Ok(new { mode = "realtime", transactionId, status = "VERIFIED", apo_state = flow.CurrentStatus, flow, timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Mode_historical.
     /// </summary>
@@ -682,7 +574,6 @@ namespace KoreNet.API.Controllers
         var flow = await _uvService.TraceTransactionFlowAsync(transactionId, ct);
         return Ok(new { mode = "historical", transactionId, status = "VERIFIED", apo_state = flow.CurrentStatus, flow, timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Mode_predictive.
     /// </summary>
@@ -700,7 +591,6 @@ namespace KoreNet.API.Controllers
         var flow = await _uvService.TraceTransactionFlowAsync(transactionId, ct);
         return Ok(new { mode = "predictive", transactionId, status = "VERIFIED", apo_state = flow.CurrentStatus, flow, timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Mode_comparative.
     /// </summary>
@@ -718,7 +608,6 @@ namespace KoreNet.API.Controllers
         var flow = await _uvService.TraceTransactionFlowAsync(transactionId, ct);
         return Ok(new { mode = "comparative", transactionId, status = "VERIFIED", apo_state = flow.CurrentStatus, flow, timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Mode_differential.
     /// </summary>
@@ -736,7 +625,6 @@ namespace KoreNet.API.Controllers
         var flow = await _uvService.TraceTransactionFlowAsync(transactionId, ct);
         return Ok(new { mode = "differential", transactionId, status = "VERIFIED", apo_state = flow.CurrentStatus, flow, timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Mode_holographic.
     /// </summary>
@@ -754,7 +642,6 @@ namespace KoreNet.API.Controllers
         var flow = await _uvService.TraceTransactionFlowAsync(transactionId, ct);
         return Ok(new { mode = "holographic", transactionId, status = "VERIFIED", apo_state = flow.CurrentStatus, flow, timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Mode_multidimensional.
     /// </summary>
@@ -772,7 +659,6 @@ namespace KoreNet.API.Controllers
         var flow = await _uvService.TraceTransactionFlowAsync(transactionId, ct);
         return Ok(new { mode = "multidimensional", transactionId, status = "VERIFIED", apo_state = flow.CurrentStatus, flow, timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Mode_crystalline.
     /// </summary>
@@ -790,7 +676,6 @@ namespace KoreNet.API.Controllers
         var flow = await _uvService.TraceTransactionFlowAsync(transactionId, ct);
         return Ok(new { mode = "crystalline", transactionId, status = "VERIFIED", apo_state = flow.CurrentStatus, flow, timestamp = DateTime.UtcNow });
     }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -802,8 +687,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => ProductionEndpointUnavailable("uv/readiness");
-
-
         /// <summary>
         /// Metrics.
         /// </summary>

@@ -47,7 +47,6 @@ public class BinanceExchangeController : ControllerBase
     }
 
     // ──────────── Market Data ────────────
-
     /// <summary>Get current spot price for a trading pair.</summary>
     [HttpGet("price/{symbol}")]
     [AllowAnonymous]
@@ -66,7 +65,6 @@ public class BinanceExchangeController : ControllerBase
     }
 
     // ──────────── Account ────────────
-
     /// <summary>Get Binance account balances.</summary>
     [HttpGet("balance")]
     public async Task<IActionResult> GetBalance()
@@ -84,7 +82,6 @@ public class BinanceExchangeController : ControllerBase
     }
 
     // ──────────── Trading ────────────
-
     /// <summary>Place a spot order on Binance.</summary>
     [HttpPost("order/spot")]
     public async Task<IActionResult> PlaceSpotOrder([FromBody] BinanceSpotOrderRequest request)
@@ -102,7 +99,6 @@ public class BinanceExchangeController : ControllerBase
             throw;
         }
     }
-
     /// <summary>Withdraw crypto from Binance to an on-chain address.</summary>
     [HttpPost("withdraw")]
     public async Task<IActionResult> Withdraw([FromBody] BinanceWithdrawalRequest request)
@@ -120,7 +116,6 @@ public class BinanceExchangeController : ControllerBase
             throw;
         }
     }
-
     /// <summary>Get status of an existing Binance order.</summary>
     [HttpGet("order/{symbol}/{orderId}/status")]
     public async Task<IActionResult> GetOrderStatus(string symbol, string orderId)
@@ -138,7 +133,6 @@ public class BinanceExchangeController : ControllerBase
     }
 
     // ──────────── Standard KoreNet endpoints ────────────
-
     /// <summary>
     /// Health.
     /// </summary>
@@ -150,7 +144,6 @@ public class BinanceExchangeController : ControllerBase
     [HttpGet("health")]
     [AllowAnonymous]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -162,7 +155,6 @@ public class BinanceExchangeController : ControllerBase
     [HttpGet("readiness")]
     [AllowAnonymous]
     public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Metrics.
     /// </summary>
@@ -174,7 +166,6 @@ public class BinanceExchangeController : ControllerBase
     [HttpGet("metrics")]
     [AllowAnonymous]
     public IActionResult Metrics() => Ok(new { service = "BinanceExchange", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -202,7 +193,6 @@ public class BinanceExchangeController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -229,7 +219,6 @@ public class BinanceExchangeController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -247,7 +236,6 @@ public class BinanceExchangeController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "BinanceExchange", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "BinanceExchange", timestamp = DateTime.UtcNow });
         }
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -264,7 +252,6 @@ public class BinanceExchangeController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "BinanceExchange", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "BinanceExchange", timestamp = DateTime.UtcNow });
         }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

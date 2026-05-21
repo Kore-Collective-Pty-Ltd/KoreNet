@@ -43,7 +43,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         _payShap = payShap;
         _koreIdService = koreIdService;
     }
-
     /// <summary>
     /// Send an instant PayShap credit push payment (≤ R3,000, sub-second settlement).
     /// Supports receiver routing by PayShap proxy with optional resolved account.
@@ -96,7 +95,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         catch (ArgumentException ex) { return BadRequest(new { success = false, error = ex.Message }); }
         catch (Exception ex) { _logger.LogError(ex, "PayShap SendInstantPayment failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>
     /// Create a PayShap Request to Pay (RTP) — pull payment request sent to the payer.
     /// Payer is identified by proxy (MOBILE/ID/EMAIL).
@@ -114,7 +112,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         catch (ArgumentException ex) { return BadRequest(new { success = false, error = ex.Message }); }
         catch (Exception ex) { _logger.LogError(ex, "PayShap CreateRequestToPay failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>
     /// Resolve a PayShap proxy (cellphone/ID/email) to a bank account.
     /// proxyType: MOBILE | ID | EMAIL
@@ -130,7 +127,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         catch (ArgumentException ex) { return BadRequest(new { success = false, error = ex.Message }); }
         catch (Exception ex) { _logger.LogError(ex, "PayShap ResolveProxy failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>Get the status of a PayShap transaction.</summary>
     [HttpGet("transaction/{txnId}")]
     public async Task<IActionResult> GetTransactionStatus(string txnId, CancellationToken ct)
@@ -142,7 +138,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "PayShap GetTransactionStatus failed for {TxnId}", txnId); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>Generate a PayShap QR code for point-of-sale collection (≤ R3,000).</summary>
     [HttpPost("qr/generate")]
     public async Task<IActionResult> GenerateQrCode([FromBody] PayShapQrRequest request, CancellationToken ct)
@@ -155,7 +150,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         catch (ArgumentException ex) { return BadRequest(new { success = false, error = ex.Message }); }
         catch (Exception ex) { _logger.LogError(ex, "PayShap GenerateQrCode failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>List all banks participating in the PayShap scheme.</summary>
     [HttpGet("banks")]
     [AllowAnonymous]
@@ -164,7 +158,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         var banks = _payShap.GetParticipatingBanks();
         return Ok(new { success = true, rail = "PayShap", dailyLimitZar = 3000, perTransactionLimitZar = 3000, settlementTargetMs = 850, banks, count = banks.Length, timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Endpoint: health.
     /// </summary>

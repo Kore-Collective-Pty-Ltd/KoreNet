@@ -146,7 +146,6 @@ namespace KoreNet.API.Controllers
                 sealedAt = DateTime.UtcNow.ToString("O")
             };
         }
-
         /// <summary>
         /// Get Confirmation.
         /// </summary>
@@ -191,7 +190,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal error checking bank confirmation" });
             }
         }
-
         /// <summary>
         /// Notify Bank.
         /// </summary>
@@ -222,8 +220,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -251,7 +247,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -278,7 +273,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -296,7 +290,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "BankBridge", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "BankBridge", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -322,7 +315,6 @@ namespace KoreNet.API.Controllers
                 });
             return Ok(new { synced = true, targets, service = "BankBridge", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -420,7 +412,6 @@ namespace KoreNet.API.Controllers
             };
             return (healthy, checks);
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -444,7 +435,6 @@ namespace KoreNet.API.Controllers
             };
             return healthy ? Ok(body) : StatusCode(503, body);
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -468,7 +458,6 @@ namespace KoreNet.API.Controllers
             };
             return ready ? Ok(body) : StatusCode(503, body);
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -480,7 +469,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "BankBridge", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Validate Global.
         /// </summary>
@@ -518,7 +506,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
             return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "BankBridge", validatedAt = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// List Supported Banks.
         /// </summary>
@@ -549,7 +536,6 @@ namespace KoreNet.API.Controllers
                 new { code = "ABNANL2A", name = "ABN AMRO Bank N.V.", country = "NL", routing = "N/A" },
             }, timestamp = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// Retrieve MT103 Confirmation document.
         /// </summary>
@@ -616,7 +602,6 @@ namespace KoreNet.API.Controllers
                 sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
             });
         }
-
         /// <summary>
         /// Retrieve Proof of Payment document.
         /// </summary>
@@ -692,7 +677,6 @@ namespace KoreNet.API.Controllers
                 sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
             });
         }
-
         /// <summary>
         /// Retrieve Deposit Slip document.
         /// </summary>
@@ -724,7 +708,6 @@ namespace KoreNet.API.Controllers
                 service = "BankBridge"
             });
         }
-
         /// <summary>
         /// Retrieve SWIFT Screen capture document.
         /// </summary>
@@ -759,7 +742,6 @@ namespace KoreNet.API.Controllers
                 service = "BankBridge"
             });
         }
-
         /// <summary>
         /// Retrieve MT900 Confirmation of Debit (ordering bank / sender side only).
         /// </summary>
@@ -846,7 +828,6 @@ namespace KoreNet.API.Controllers
                 sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
             });
         }
-
         /// <summary>
         /// Retrieve MT910 Confirmation of Credit (beneficiary bank / receiver side only).
         /// </summary>
@@ -933,7 +914,6 @@ namespace KoreNet.API.Controllers
                 sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
             });
         }
-
         /// <summary>
         /// Retrieve MT950 statement (sender or receiver bank API, branded).
         /// </summary>
@@ -1003,7 +983,6 @@ namespace KoreNet.API.Controllers
                 sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
             });
         }
-
         /// <summary>
         /// Retrieve Statement Extract document.
         /// </summary>
@@ -1083,7 +1062,6 @@ namespace KoreNet.API.Controllers
                 sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
             });
         }
-
         /// <summary>
         /// Retrieve Transfer Slip document.
         /// </summary>
@@ -1116,7 +1094,6 @@ namespace KoreNet.API.Controllers
                 service = "BankBridge"
             });
         }
-
         /// <summary>
         /// Retrieve Bank Slip document.
         /// </summary>
@@ -1151,7 +1128,6 @@ namespace KoreNet.API.Controllers
                 service = "BankBridge"
             });
         }
-
         /// <summary>
         /// Retrieve ACK Reply document.
         /// </summary>
@@ -1182,7 +1158,6 @@ namespace KoreNet.API.Controllers
                 service = "BankBridge"
             });
         }
-
         /// <summary>
         /// Retrieve Settlement Confirmation document.
         /// </summary>
@@ -1278,7 +1253,6 @@ namespace KoreNet.API.Controllers
                 sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
             });
         }
-
         /// <summary>
         /// Unified bilateral retrieval: role-correct docs per ordering vs beneficiary bank.
         /// </summary>
@@ -1317,7 +1291,6 @@ namespace KoreNet.API.Controllers
                 unifiedSovereignSeal = BuildSovereignSeal(unifiedId, request.KoreId, request.Uetr, unifiedPayload)
             });
         }
-
         /// <summary>
         /// Verify bank account details.
         /// </summary>
@@ -1341,7 +1314,6 @@ namespace KoreNet.API.Controllers
                 service = "BankBridge"
             });
         }
-
         /// <summary>
         /// Get account details by account number.
         /// </summary>
@@ -1364,7 +1336,6 @@ namespace KoreNet.API.Controllers
                 service = "BankBridge"
             });
         }
-
         /// <summary>
         /// Force posting of a transaction.
         /// </summary>
@@ -1388,7 +1359,6 @@ namespace KoreNet.API.Controllers
                 service = "BankBridge"
             });
         }
-
         /// <summary>
         /// Get transaction visibility status.
         /// </summary>

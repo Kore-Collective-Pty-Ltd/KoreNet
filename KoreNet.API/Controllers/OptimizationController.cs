@@ -27,7 +27,6 @@ namespace KoreNet.API.Controllers
             _service = service;
             _logger = logger;
         }
-
         /// <summary>
         /// Create Recommendation.
         /// </summary>
@@ -44,7 +43,6 @@ namespace KoreNet.API.Controllers
             var rec = await _service.CreateRecommendationAsync(request.TenantId, request.Category, request.Title, request.Description, request.Impact, request.Effort, request.Priority);
             return Ok(new { success = true, recommendationId = rec.RecommendationId, status = rec.Status });
         }
-
         /// <summary>
         /// Resolve Recommendation.
         /// </summary>
@@ -60,7 +58,6 @@ namespace KoreNet.API.Controllers
             var rec = await _service.ResolveRecommendationAsync(recommendationId);
             return Ok(new { success = true, recommendationId = rec.RecommendationId, status = rec.Status });
         }
-
         /// <summary>
         /// Get Recommendations.
         /// </summary>
@@ -78,7 +75,6 @@ namespace KoreNet.API.Controllers
             var recs = await _service.GetRecommendationsAsync(tenantId, category, status);
             return Ok(new { recommendations = recs, totalCount = recs.Length });
         }
-
         /// <summary>
         /// Run Analysis.
         /// </summary>
@@ -95,7 +91,6 @@ namespace KoreNet.API.Controllers
             var result = await _service.RunAnalysisAsync(request.TenantId);
             return Ok(result);
         }
-
         /// <summary>
         /// Get Dashboard.
         /// </summary>
@@ -111,7 +106,6 @@ namespace KoreNet.API.Controllers
             var dashboard = await _service.GetOptimizationDashboardAsync(tenantId);
             return Ok(dashboard);
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -123,7 +117,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -135,7 +128,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -147,7 +139,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "Optimization", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -175,7 +166,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -202,7 +192,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -220,7 +209,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Optimization", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Optimization", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -237,7 +225,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "Optimization", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "Optimization", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

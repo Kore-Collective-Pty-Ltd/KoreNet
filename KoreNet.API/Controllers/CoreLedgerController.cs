@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Collections.Generic;
@@ -42,7 +42,6 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
             _logger = logger;
         }
-
         /// <summary>
         /// Register a new instrument (NCD, bond, etc.) with CoreLedger
         /// </summary>
@@ -141,7 +140,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get instrument details by ID
         /// </summary>
@@ -178,7 +176,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Health check for CoreLedger service
         /// </summary>
@@ -208,7 +205,6 @@ namespace KoreNet.API.Controllers
             var hash = sha256.ComputeHash(bytes);
             return Convert.ToHexString(hash).ToLowerInvariant();
         }
-
         /// <summary>
         /// Get Ledger Progression.
         /// </summary>
@@ -219,7 +215,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("progression")]
         public async Task<IActionResult> GetLedgerProgression() => Ok(new { success = true, progression = new { visible = 0, dependable = 0, available = 0, spendable = 0, held = 0, rejected = 0 }, pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", statusFilter = new { coreStatus = new[] { "POSTED", "SETTLED" }, koreStatus = new[] { "SYNCED", "ANCHORED", "VERIFIED" } }, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Get Bonds Tracking.
         /// </summary>
@@ -230,7 +225,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("bonds-tracking")]
         public async Task<IActionResult> GetBondsTracking() => Ok(new { success = true, activeBonds = 0, maturedBonds = 0, totalFaceValue = 0m, totalCouponsOutstanding = 0m, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Get NCD Tracking.
         /// </summary>
@@ -336,8 +330,6 @@ namespace KoreNet.API.Controllers
                 timestamp = now.ToString("O")
             });
         }
-
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -373,7 +365,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { success = false, error = "lick_authenticate_failed", message = ex.Message });
             }
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -408,7 +399,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { success = false, error = "uv_visibility_failed", message = ex.Message });
             }
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -426,7 +416,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "CoreLedger", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "CoreLedger", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -443,7 +432,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "CoreLedger", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "CoreLedger", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -461,10 +449,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("orchestrator-execute", new System.Collections.Generic.Dictionary<string, object> { ["lickSignature"] = lickResult.Signature, ["service"] = "CoreLedger", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "CoreLedger", timestamp = DateTime.UtcNow });
         }
-
-
-    
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -502,8 +486,6 @@ namespace KoreNet.API.Controllers
             };
             return ready ? Ok(payload) : StatusCode(503, payload);
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -572,42 +554,8 @@ namespace KoreNet.API.Controllers
         public string Status { get; set; }
     
 
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness()
-        {
-            return Ok(new
-            {
-                ready = true,
-                service = "CoreLedger",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
 
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics()
-        {
-            return Ok(new
-            {
-                service = "CoreLedger",
-                version = "7.7.7",
-                uptime = "operational",
-                requestCount = 0,
-                errorCount = 0,
-                averageLatencyMs = 0,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
     }
 }

@@ -52,7 +52,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // AGENT REGISTRATION
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>Register a new sovereign agent with full ecosystem integration.</summary>
         [HttpPost("register")]
         public async Task<IActionResult> RegisterAgent([FromBody] AgentRegisterRequest request, CancellationToken ct)
@@ -113,7 +112,6 @@ namespace KoreNet.API.Controllers
                 registeredAt           = DateTime.UtcNow
             });
         }
-
         /// <summary>Get an agent by ID.</summary>
         [HttpGet("{agentId}")]
         public IActionResult GetAgent(string agentId)
@@ -130,7 +128,6 @@ namespace KoreNet.API.Controllers
                 timestamp      = DateTime.UtcNow
             });
         }
-
         /// <summary>List all registered agents.</summary>
         [HttpGet]
         public IActionResult ListAgents([FromQuery] string? agentType, [FromQuery] string? status, [FromQuery] int limit = 50)
@@ -148,7 +145,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // AGENT INVOCATION
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>Invoke an agent to execute an operation with full sovereign orchestration.</summary>
         [HttpPost("{agentId}/invoke")]
         public async Task<IActionResult> InvokeAgent(string agentId, [FromBody] AgentInvokeRequest request, CancellationToken ct)
@@ -203,7 +199,6 @@ namespace KoreNet.API.Controllers
                 completedAt           = DateTime.UtcNow
             });
         }
-
         /// <summary>Invoke an agent through the full sovereign cross-module pipeline.</summary>
         [HttpPost("{agentId}/pipeline-invoke")]
         public async Task<IActionResult> PipelineInvokeAgent(string agentId, [FromBody] AgentInvokeRequest request, CancellationToken ct)
@@ -249,7 +244,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // AGENT STATUS & MONITORING
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>Get full agent status with sovereign health indicators.</summary>
         [HttpGet("{agentId}/status")]
         public async Task<IActionResult> GetAgentStatus(string agentId, CancellationToken ct)
@@ -281,7 +275,6 @@ namespace KoreNet.API.Controllers
                 timestamp          = DateTime.UtcNow
             });
         }
-
         /// <summary>Get invocation history for an agent.</summary>
         [HttpGet("{agentId}/history")]
         public IActionResult GetAgentHistory(string agentId, [FromQuery] int limit = 50)
@@ -301,7 +294,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // AGENT PASSPORT
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>Generate a sovereign quantum passport for an agent.</summary>
         [HttpPost("{agentId}/passport")]
         public async Task<IActionResult> GenerateAgentPassport(string agentId, CancellationToken ct)
@@ -355,7 +347,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // BATCH AGENT ORCHESTRATION (parallel 40, repeat 50)
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>
         /// Batch invoke multiple agents in parallel (max 40 concurrent, max 50 items).
         /// Route: POST /api/v1/agent/batch-invoke
@@ -470,7 +461,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // AGENT LIFECYCLE
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>Activate a registered agent.</summary>
         [HttpPost("{agentId}/activate")]
         public async Task<IActionResult> ActivateAgent(string agentId, [FromBody] AgentLifecycleRequest request, CancellationToken ct)
@@ -499,7 +489,6 @@ namespace KoreNet.API.Controllers
                 activatedAt       = DateTime.UtcNow
             });
         }
-
         /// <summary>Deactivate a registered agent.</summary>
         [HttpPost("{agentId}/deactivate")]
         public async Task<IActionResult> DeactivateAgent(string agentId, [FromBody] AgentLifecycleRequest request, CancellationToken ct)
@@ -538,10 +527,8 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // HEALTH
         // ════════════════════════════════════════════════════════════════════════
-
         [HttpGet("health")]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         [HttpGet("types")]
         public IActionResult GetTypes() => Ok(new
         {

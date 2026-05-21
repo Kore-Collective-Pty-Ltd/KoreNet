@@ -28,7 +28,6 @@ namespace KoreNet.API.Controllers
             _fabricDb = fabricDb;
             _logger = logger;
         }
-
         /// <summary>
         /// Retrieve statement extract for a payment reference.
         /// Fail-gated: returns proper error if service unavailable.
@@ -113,7 +112,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });

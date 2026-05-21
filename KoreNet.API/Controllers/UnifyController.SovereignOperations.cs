@@ -48,7 +48,6 @@ namespace KoreNet.API.Controllers
                 validatedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpPost("validation-gate/{entityId}")]
         public async Task<IActionResult> RunValidationGate(string entityId, [FromBody] UnifyValidationGateRequest? request, CancellationToken ct = default)
         {
@@ -84,7 +83,6 @@ namespace KoreNet.API.Controllers
                 executedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpPost("cross-integration/run/{entityId}")]
         public async Task<IActionResult> RunCrossIntegration(string entityId, CancellationToken ct = default)
         {
@@ -135,7 +133,6 @@ namespace KoreNet.API.Controllers
                 completedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpGet("cross-integration/events/{entityId}")]
         public async Task<IActionResult> GetCrossIntegrationEvents(string entityId, CancellationToken ct = default)
         {
@@ -153,7 +150,6 @@ namespace KoreNet.API.Controllers
             });
             return Ok(events);
         }
-
         [HttpGet("monitoring/dashboard")]
         public async Task<IActionResult> GetMonitoringDashboard(CancellationToken ct = default)
         {
@@ -171,7 +167,6 @@ namespace KoreNet.API.Controllers
                 reportedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpGet("monitoring/pipeline")]
         public async Task<IActionResult> GetMonitoringPipeline(CancellationToken ct = default)
         {
@@ -191,7 +186,6 @@ namespace KoreNet.API.Controllers
                 reportedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpGet("monitoring/entity/{entityId}")]
         public async Task<IActionResult> GetEntityMonitoring(string entityId, CancellationToken ct = default)
         {
@@ -213,7 +207,6 @@ namespace KoreNet.API.Controllers
                 reportedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpGet("monitoring/alerts")]
         public async Task<IActionResult> GetMonitoringAlerts(CancellationToken ct = default)
         {
@@ -228,7 +221,6 @@ namespace KoreNet.API.Controllers
                 occurredAt = a.CreatedAt
             }));
         }
-
         [HttpPost("audit-passport/issue")]
         public async Task<IActionResult> IssueAuditPassport([FromBody] UnifyAuditPassportRequest request, CancellationToken ct = default)
         {
@@ -388,7 +380,6 @@ namespace KoreNet.API.Controllers
 
             return (null, "server", lastError ?? "Server LICK signature generation failed; verify LICK__HmacKey / UNIVERSAL_LICK_HMAC_KEY");
         }
-
         [HttpPost("orchestrate-integrate-all")]
         public async Task<IActionResult> OrchestrateIntegrateAll([FromBody] UnifyOrchestrateAllRequest request, CancellationToken ct = default)
         {
