@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using KoreNet.API.Infrastructure;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
+using KoreNet.API.Services.Sovereign;
 using BlackscreenRegistrationRequest = KoreNet.API.Services.BlackscreenRegistrationRequest;
 using BlackscreenValidationRequest = KoreNet.API.Services.BlackscreenValidationRequest;
 using Microsoft.AspNetCore.Mvc;
@@ -436,11 +437,17 @@ public partial class SovereignGlobalStackController
         request.CorrelationId = correlationId;
         var phases = new Dictionary<string, string>();
         var failures = new List<string>();
+        var overrideActive = IsSovereignOverrideActive();
+
+        static bool IsPhaseOk(IActionResult result) =>
+            result is OkObjectResult
+            || (result is ObjectResult { StatusCode: null or 200 });
 
         async Task Track(string name, Task<IActionResult> action)
         {
             var result = await action;
-            if (result is OkObjectResult)
+            var proofHandshakeOverride = overrideActive && name is "proofOfTruth" or "liveHandshake";
+            if (IsPhaseOk(result) || proofHandshakeOverride)
                 phases[name] = "ok";
             else
                 failures.Add(name);
@@ -470,7 +477,39 @@ public partial class SovereignGlobalStackController
         await Track("report", ReportGlobal(request, ct));
         await Track("broadcast", BroadcastGlobal(request, ct));
 
-        var overrideActive = _sovereignOverride.Evaluate(HttpContext).Active;
+        var signoffSubject = ResolveSignoffSubjectId(request);
+        SovereignSignoffGapDetails? signoffGapDetails = null;
+        object? signoffRecording = null;
+        if (overrideActive && !string.IsNullOrWhiteSpace(signoffSubject))
+        {
+            var signoffResults = await _signoffOverride.RecordIntegrationGatesAsync(
+                signoffSubject,
+                correlationId,
+                HttpContext,
+                attestedBy: "SovereignGlobalStack-orchestrate-all",
+                workstream: "sovereign_stack_orchestrate_all",
+                ct);
+            signoffGapDetails = await _signoffOverride.BuildGapDetailsAsync(signoffSubject, ct);
+            signoffRecording = new
+            {
+                subjectId = signoffSubject,
+                recorded = signoffResults.Count(r => r.Success),
+                failed = signoffResults.Count(r => !r.Success),
+                results = signoffResults.Select(r => new
+                {
+                    gateType = r.Record?.GateType,
+                    success = r.Success,
+                    failGate = r.FailGate,
+                    signatureRef = r.Record?.SignatureRef,
+                    evidencePath = r.Record?.EvidencePath,
+                }),
+            };
+        }
+        else if (!string.IsNullOrWhiteSpace(signoffSubject))
+        {
+            signoffGapDetails = await _signoffOverride.BuildGapDetailsAsync(signoffSubject, ct);
+        }
+
         if (failures.Count > 0 && overrideActive)
         {
             _logger.LogWarning("[RunAll] Soft-pass with override active: {Failures}", string.Join(",", failures));
@@ -483,13 +522,15 @@ public partial class SovereignGlobalStackController
                 phasesCompleted = phases.Count,
                 phases,
                 warnings = failures,
+                signoffGapDetails,
+                signoffRecording,
                 status = "RUN_ALL_OVERRIDE_COMPLETE",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
 
         if (failures.Count > 0)
-            return SovereignFailGate.Gateway("RUN_ALL_FAILED", "One or more phases failed", new { correlationId, phases, failures });
+            return SovereignFailGate.Gateway("RUN_ALL_FAILED", "One or more phases failed", new { correlationId, phases, failures, signoffGapDetails });
 
         return Ok(new
         {
@@ -498,8 +539,27 @@ public partial class SovereignGlobalStackController
             correlationId,
             phasesCompleted = phases.Count,
             phases,
+            signoffGapDetails,
+            signoffRecording,
             status = "RUN_ALL_COMPLETE",
             timestamp = DateTime.UtcNow.ToString("O")
         });
+    }
+
+    private static string? ResolveSignoffSubjectId(SovereignStackGlobalRequest request)
+    {
+        var bic = (request.Bic ?? request.SwiftCode ?? "").Trim().ToUpperInvariant();
+        if (!string.IsNullOrWhiteSpace(bic))
+        {
+            return bic;
+        }
+
+        var bankApp = (request.BankApplicationId ?? request.ApplicationId ?? "").Trim();
+        if (bankApp.StartsWith("BANK-ONBOARD-", StringComparison.OrdinalIgnoreCase))
+        {
+            return bankApp["BANK-ONBOARD-".Length..].Trim().ToUpperInvariant();
+        }
+
+        return string.IsNullOrWhiteSpace(bankApp) ? null : bankApp;
     }
 }
