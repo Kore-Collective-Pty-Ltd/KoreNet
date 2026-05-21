@@ -61,7 +61,7 @@ spec:
             - name: ncd-data
               mountPath: /data
         - name: ncd-portal
-          image: korenetsacr.azurecr.io/korenet/ncd-portal:77.7.55
+          image: korenetsacr.azurecr.io/korenet/ncd-portal:77.7.56
           imagePullPolicy: Always
           ports:
             - name: http
