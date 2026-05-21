@@ -42,7 +42,6 @@ namespace KoreNet.API.Controllers
             _priorityOrchestrator = priorityOrchestrator;
             _auditTrail = auditTrail;
         }
-
         /// <summary>
         /// Get list of all priority services
         /// </summary>
@@ -74,7 +73,6 @@ namespace KoreNet.API.Controllers
                 GenesisState = "PHASE4_PRIORITY_SERVICES_REGISTERED"
             });
         }
-
         /// <summary>
         /// Aggregate health across all priority services
         /// Called by: priority-health-aggregation CronJob (*/5 * * * *)
@@ -121,7 +119,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, koreId, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// Integrate all priority services
         /// Called by: priority-service-integration CronJob (*/10 * * * *)
@@ -168,7 +165,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, koreId, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// Synchronize all priority services
         /// Called by: priority-service-sync CronJob (*/15 * * * *)
@@ -215,7 +211,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, koreId, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// Get unified status across priority services, ecosystem, and portals
         /// Called by: priority-unified-status CronJob (*/1 * * * *)
@@ -262,7 +257,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, koreId, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// Execute full Genesis Phase 4 orchestration
         /// 6-step workflow: Health -> Integration -> Sync -> Celestial State -> Portal Cross-Integration -> Validation
@@ -312,7 +306,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, koreId, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// Get services by tier
         /// </summary>
@@ -357,7 +350,6 @@ namespace KoreNet.API.Controllers
                 GenesisState = "PHASE4_TIER_QUERY_COMPLETE"
             });
         }
-
         /// <summary>
         /// Get specific service details
         /// </summary>
@@ -400,7 +392,6 @@ namespace KoreNet.API.Controllers
                 GenesisState = "PHASE4_SERVICE_QUERY_COMPLETE"
             });
         }
-    
     /// <summary>
     /// Health.
     /// </summary>
@@ -411,7 +402,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -422,7 +412,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Metrics.
     /// </summary>
@@ -433,8 +422,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     public IActionResult Metrics() => Ok(new { service = "PriorityService", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
-
-
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -462,7 +449,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -489,7 +475,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -507,8 +492,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "PriorityService", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "PriorityService", timestamp = DateTime.UtcNow });
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -523,7 +506,6 @@ namespace KoreNet.API.Controllers
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "PriorityService", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

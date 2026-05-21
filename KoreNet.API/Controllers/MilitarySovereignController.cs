@@ -1,4 +1,4 @@
-﻿// MilitarySovereignController.cs
+// MilitarySovereignController.cs
 // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
 // Phase 5: REST API Controller for Military-Sovereign Orchestration
 // Parallel 20 Concurrency for all operations
@@ -44,7 +44,6 @@ public partial class MilitarySovereignController : ControllerBase
         _logger = logger;
         _orchestrator = orchestrator;
     }
-
     /// <summary>
     /// Get all blockchain bridge definitions
     /// </summary>
@@ -72,7 +71,6 @@ public partial class MilitarySovereignController : ControllerBase
             Bridges = bridges
         });
     }
-
     /// <summary>
     /// Get all compliance framework definitions
     /// </summary>
@@ -99,7 +97,6 @@ public partial class MilitarySovereignController : ControllerBase
             Frameworks = frameworks
         });
     }
-
     /// <summary>
     /// Get all military command types
     /// </summary>
@@ -125,7 +122,6 @@ public partial class MilitarySovereignController : ControllerBase
             Commands = commands
         });
     }
-
     /// <summary>
     /// Aggregate health across all military-sovereign infrastructure with parallel 20 concurrency
     /// </summary>
@@ -138,7 +134,6 @@ public partial class MilitarySovereignController : ControllerBase
         var result = await _orchestrator.AggregateHealthAsync(ct);
         return Ok(result);
     }
-
     /// <summary>
     /// Orchestrate all blockchain bridges with parallel 20 concurrency
     /// </summary>
@@ -151,7 +146,6 @@ public partial class MilitarySovereignController : ControllerBase
         var result = await _orchestrator.OrchestrateBlockchainBridgesAsync(ct);
         return Ok(result);
     }
-
     /// <summary>
     /// Orchestrate all compliance frameworks with parallel 20 concurrency
     /// </summary>
@@ -164,7 +158,6 @@ public partial class MilitarySovereignController : ControllerBase
         var result = await _orchestrator.OrchestrateComplianceAsync(ct);
         return Ok(result);
     }
-
     /// <summary>
     /// Execute a military command with appropriate priority handling
     /// </summary>
@@ -184,7 +177,6 @@ public partial class MilitarySovereignController : ControllerBase
         var result = await _orchestrator.ExecuteMilitaryCommandAsync(command, ct);
         return Ok(result);
     }
-
     /// <summary>
     /// Execute full Genesis Phase 5 orchestration with parallel 20 concurrency
     /// </summary>
@@ -197,7 +189,6 @@ public partial class MilitarySovereignController : ControllerBase
         var result = await _orchestrator.ExecuteGenesisPhase5Async(ct);
         return Ok(result);
     }
-
     /// <summary>
     /// Get bridges by chain type
     /// </summary>
@@ -232,7 +223,6 @@ public partial class MilitarySovereignController : ControllerBase
             Bridges = bridges
         });
     }
-
     /// <summary>
     /// Get compliance frameworks by type
     /// </summary>
@@ -266,7 +256,6 @@ public partial class MilitarySovereignController : ControllerBase
             Frameworks = frameworks
         });
     }
-
     /// <summary>
     /// Get specific bridge details
     /// </summary>
@@ -292,7 +281,6 @@ public partial class MilitarySovereignController : ControllerBase
             ChainId = bridge.ChainId
         });
     }
-
     /// <summary>
     /// Get specific compliance framework details
     /// </summary>
@@ -317,8 +305,6 @@ public partial class MilitarySovereignController : ControllerBase
             Description = framework.Description
         });
     }
-
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -346,7 +332,6 @@ public partial class MilitarySovereignController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -373,7 +358,6 @@ public partial class MilitarySovereignController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -391,7 +375,6 @@ public partial class MilitarySovereignController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "MilitarySovereign", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "MilitarySovereign", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -406,7 +389,6 @@ public partial class MilitarySovereignController : ControllerBase
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "MilitarySovereign", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -421,8 +403,6 @@ public partial class MilitarySovereignController : ControllerBase
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "MilitarySovereign", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -434,7 +414,6 @@ public partial class MilitarySovereignController : ControllerBase
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -446,8 +425,6 @@ public partial class MilitarySovereignController : ControllerBase
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "MilitarySovereign", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -522,21 +499,5 @@ public class MilitaryCommandRequest
 {
     public string CommandType { get; set; } = string.Empty;
     public string Priority { get; set; } = "Medium";
-    public Dictionary<string, object>? Parameters { get; set; 
-
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health()
-        {
-            return Ok(new
-            {
-                service = "MilitarySovereign",
-                status = "HEALTHY",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
-
-    }
-}
+    public Dictionary<string, object>? Parameters { get; set; }
 }

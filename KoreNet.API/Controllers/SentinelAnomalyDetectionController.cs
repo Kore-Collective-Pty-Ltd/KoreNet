@@ -26,7 +26,6 @@ namespace KoreNet.API.Controllers
             _logger       = logger       ?? throw new ArgumentNullException(nameof(logger));
             _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
         }
-
         [HttpPost("api/v1/sentinel/ai/anomaly/detect")]
         public async Task<IActionResult> Detect([FromBody] AnomalyDetectRequest request, CancellationToken ct)
         {
@@ -61,7 +60,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpPost("api/v1/sentinel/ai/anomaly/batch")]
         public async Task<IActionResult> BatchDetect([FromBody] AnomalyBatchRequest request, CancellationToken ct)
         {
@@ -89,7 +87,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/anomaly/threshold")]
         public IActionResult GetThresholds() => Ok(new
         {
@@ -104,7 +101,6 @@ namespace KoreNet.API.Controllers
             lastCalibrated = DateTime.UtcNow.AddHours(-6),
             timestamp = DateTime.UtcNow
         });
-
         [HttpPut("api/v1/sentinel/ai/anomaly/threshold")]
         public async Task<IActionResult> UpdateThresholds([FromBody] AnomalyThresholdRequest request, CancellationToken ct)
         {
@@ -128,7 +124,6 @@ namespace KoreNet.API.Controllers
                 updatedAt         = DateTime.UtcNow
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/anomaly/history/{transactionId}")]
         public IActionResult GetHistory(string transactionId) => Ok(new
         {
@@ -138,7 +133,6 @@ namespace KoreNet.API.Controllers
             anomaliesFound = 0,
             timestamp = DateTime.UtcNow
         });
-
         [HttpGet("api/v1/sentinel/ai/anomaly/stats")]
         public IActionResult GetStats([FromQuery] int hours = 24) => Ok(new
         {

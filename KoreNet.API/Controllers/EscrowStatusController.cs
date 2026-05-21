@@ -24,7 +24,6 @@ namespace KoreNet.API.Controllers
             _logger = logger;
             _dbContext = dbContext;
         }
-
         [HttpGet("settlement/status")]
         [AllowAnonymous]
         public async Task<IActionResult> GetSettlementStatus(
@@ -74,7 +73,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "An error occurred while retrieving settlement status", code = "STATUS_ERROR" });
             }
         }
-
         [HttpGet("settlement/status/all")]
         [AllowAnonymous]
         public async Task<IActionResult> GetAllSettlementStatuses(
@@ -121,11 +119,9 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "An error occurred while retrieving settlement statuses", code = "STATUS_ERROR" });
             }
         }
-
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         [HttpGet("readiness")]
         [AllowAnonymous]
         public async Task<IActionResult> Readiness(CancellationToken ct)
@@ -147,7 +143,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new

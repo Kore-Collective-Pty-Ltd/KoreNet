@@ -41,7 +41,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         _paystack = paystack;
         _koreIdService = koreIdService;
     }
-
     /// <summary>
     /// Initialize a Paystack transaction. Returns authorization_url to redirect the customer.
     /// Amount is in the lowest denomination of the currency (kobo for NGN, pesewas for GHS).
@@ -58,7 +57,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "Paystack InitializeTransaction failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>Verify a Paystack transaction by reference.</summary>
     [HttpGet("transaction/verify/{reference}")]
     public async Task<IActionResult> VerifyTransaction(string reference, CancellationToken ct)
@@ -70,7 +68,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "Paystack VerifyTransaction failed for {Reference}", reference); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>Create a transfer recipient (bank account to send money to).</summary>
     [HttpPost("transfer/recipient")]
     public async Task<IActionResult> CreateTransferRecipient([FromBody] PaystackRecipientRequest request, CancellationToken ct)
@@ -82,7 +79,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "Paystack CreateTransferRecipient failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>Initiate a transfer to a recipient. Amount in lowest denomination (kobo for NGN).</summary>
     [HttpPost("transfer/initiate")]
     public async Task<IActionResult> InitiateTransfer([FromBody] PaystackTransferRequest request, CancellationToken ct)
@@ -96,7 +92,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "Paystack InitiateTransfer failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>Verify a Paystack transfer by reference.</summary>
     [HttpGet("transfer/verify/{reference}")]
     public async Task<IActionResult> VerifyTransfer(string reference, CancellationToken ct)
@@ -108,7 +103,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "Paystack VerifyTransfer failed for {Reference}", reference); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>Resolve a bank account number to get the registered account name.</summary>
     [HttpGet("bank/resolve")]
     public async Task<IActionResult> ResolveAccount([FromQuery] string accountNumber, [FromQuery] string bankCode, CancellationToken ct)
@@ -120,7 +114,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "Paystack ResolveAccount failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>Get Paystack account balances (per currency, amounts in kobo).</summary>
     [HttpGet("balance")]
     public async Task<IActionResult> GetBalances(CancellationToken ct)
@@ -132,7 +125,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "Paystack GetBalances failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>List supported banks for a country (default: Nigeria).</summary>
     [HttpGet("banks")]
     [AllowAnonymous]
@@ -145,7 +137,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "Paystack ListBanks failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>
     /// Endpoint: health.
     /// </summary>

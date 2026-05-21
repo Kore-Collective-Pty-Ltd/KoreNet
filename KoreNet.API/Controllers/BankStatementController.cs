@@ -41,7 +41,6 @@ namespace KoreNet.API.Controllers
             _configuration = configuration;
             _logger = logger;
         }
-
         /// <summary>
         /// Pull Comprehensive Bank Statement.
         /// </summary>
@@ -204,7 +203,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         /// <summary>
         /// Endpoint: comprehensive/pdf.
         /// </summary>
@@ -275,7 +273,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         /// <summary>
         /// Get Supported Variants.
         /// </summary>
@@ -363,7 +360,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Get Account Balance.
         /// </summary>
@@ -446,7 +442,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Unable to fetch account balance" });
             }
         }
-
         /// <summary>
         /// Get Account Transactions.
         /// </summary>
@@ -603,7 +598,6 @@ namespace KoreNet.API.Controllers
                          && (a.AccountTier == "CORPORATE_TREASURY" || a.AccountType == "TRANSACTIONAL"))
                 .ToList();
         }
-
         /// <summary>
         /// Pull Standard Bank Operational Statements.
         /// </summary>
@@ -747,7 +741,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         /// <summary>
         /// Endpoint: standard-bank/operational/comprehensive/pdf.
         /// </summary>
@@ -887,7 +880,6 @@ namespace KoreNet.API.Controllers
             }
             return combined;
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -899,7 +891,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -911,7 +902,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -923,7 +913,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "BankStatement", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -951,7 +940,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -978,7 +966,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -996,7 +983,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "BankStatement", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "BankStatement", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -1013,7 +999,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "BankStatement", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "BankStatement", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -1031,8 +1016,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("orchestrator-execute", new System.Collections.Generic.Dictionary<string, object> { ["lickSignature"] = lickResult.Signature, ["service"] = "BankStatement", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "BankStatement", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Validate Global.
         /// </summary>
@@ -1070,8 +1053,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
             return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", validatedAt = DateTime.UtcNow.ToString("O") });
         }
-
-
         /// <summary>
         /// List Supported Banks.
         /// </summary>

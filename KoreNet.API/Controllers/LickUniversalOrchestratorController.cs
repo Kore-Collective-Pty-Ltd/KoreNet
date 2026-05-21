@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
 using System;
@@ -36,7 +36,6 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
             _logger = logger;
         }
-
         /// <summary>
         /// Orchestrate Universal Operation.
         /// </summary>
@@ -73,7 +72,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Execute AI Powered Orchestration.
         /// </summary>
@@ -101,7 +99,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Invoke Nvidia AI Foundry.
         /// </summary>
@@ -128,7 +125,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Integrate All Modules.
         /// </summary>
@@ -155,7 +151,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Kore Pulse Metrics.
         /// </summary>
@@ -179,7 +174,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Validate With Kore ID.
         /// </summary>
@@ -206,7 +200,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Execute Escrow Contract.
         /// </summary>
@@ -234,7 +227,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Execute Symbolic Reasoning.
         /// </summary>
@@ -261,7 +253,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Validate Passport Credentials.
         /// </summary>
@@ -288,7 +279,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Execute Kore Now Operation.
         /// </summary>
@@ -315,7 +305,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Route With Kore Router.
         /// </summary>
@@ -344,7 +333,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Apply Military Grade Security.
         /// </summary>
@@ -371,7 +359,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Execute Cross Level Integration.
         /// </summary>
@@ -398,7 +385,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Integrate All Personas.
         /// </summary>
@@ -422,7 +408,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Coordinate Global Mesh.
         /// </summary>
@@ -449,7 +434,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Execute Quantum Ready Operation.
         /// </summary>
@@ -476,7 +460,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Execute Autonomous Operation.
         /// </summary>
@@ -503,7 +486,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Universal Health Status.
         /// </summary>
@@ -526,8 +508,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -555,7 +535,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -582,7 +561,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -600,7 +578,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "LickUniversalOrchestrator", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "LickUniversalOrchestrator", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -615,7 +592,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "LickUniversalOrchestrator", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -630,8 +606,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "LickUniversalOrchestrator", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -646,8 +620,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -765,42 +737,8 @@ namespace KoreNet.API.Controllers
         public string Context { get; set; } = string.Empty;
         public bool EnableSelfHealing { get; set; } = true;
 
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness()
-        {
-            return Ok(new
-            {
-                ready = true,
-                service = "LickUniversalOrchestrator",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
 
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics()
-        {
-            return Ok(new
-            {
-                service = "LickUniversalOrchestrator",
-                version = "7.7.7",
-                uptime = "operational",
-                requestCount = 0,
-                errorCount = 0,
-                averageLatencyMs = 0,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
     }
 }

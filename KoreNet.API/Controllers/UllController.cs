@@ -42,7 +42,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Broadcast.
         /// </summary>
@@ -80,7 +79,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-    
         /// <summary>
         /// Health.
         /// </summary>
@@ -95,7 +93,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -110,7 +107,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -132,8 +128,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -161,7 +155,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -188,7 +181,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -203,8 +195,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("gfo/execute");
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -219,7 +209,6 @@ namespace KoreNet.API.Controllers
     {
         return ProductionEndpointUnavailable("cross-integration/sync");
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

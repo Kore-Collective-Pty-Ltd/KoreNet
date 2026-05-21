@@ -28,7 +28,6 @@ namespace KoreNet.API.Controllers
             _sovereignOverride = sovereignOverride;
             _logger = logger;
         }
-
         /// <summary>Live quantum handshake via MPC mesh — fail-gated (7-of-10 threshold).</summary>
         [HttpPost("handshake")]
         public async Task<IActionResult> Handshake([FromBody] JsonElement request, CancellationToken ct)
@@ -100,7 +99,6 @@ namespace KoreNet.API.Controllers
                 return SovereignFailGate.Gateway("LIVE_HANDSHAKE_FAILED", ex.Message, new { sessionId });
             }
         }
-
         [HttpGet("status")]
         public IActionResult Status()
         {

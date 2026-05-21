@@ -25,7 +25,6 @@ namespace KoreNet.API.Controllers
         _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
         _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
         }
-
         /// <summary>
         /// Analyze.
         /// </summary>
@@ -37,7 +36,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("analyze")]
         public async Task<IActionResult> Analyze([FromBody] AIAnalyzeRequest request) => Ok(new { success = true, analysisId = $"KAI-{Guid.NewGuid().ToString()[..8].ToUpper()}", input = request.Input, result = "NORMAL", confidence = 0.95, model = "kore-ai-v7", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Predict.
         /// </summary>
@@ -49,7 +47,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("predict")]
         public async Task<IActionResult> Predict([FromBody] AIPredictRequest request) => Ok(new { success = true, predictionId = $"KAI-P-{Guid.NewGuid().ToString()[..8].ToUpper()}", target = request.Target, prediction = "STABLE", confidence = 0.88, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Anomaly Detect.
         /// </summary>
@@ -61,7 +58,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("anomaly-detect")]
         public async Task<IActionResult> AnomalyDetect([FromBody] AIAnomalyRequest request) => Ok(new { success = true, detectionId = $"KAI-AD-{Guid.NewGuid().ToString()[..8].ToUpper()}", transactionId = request.TransactionId, anomalous = false, anomalyScore = 0.02, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Risk Score.
         /// </summary>
@@ -73,7 +69,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("risk-score")]
         public async Task<IActionResult> RiskScore([FromBody] AIRiskRequest request) => Ok(new { success = true, entityId = request.EntityId, riskScore = 0.05, riskLevel = "LOW", factors = Array.Empty<string>(), timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// List Models.
         /// </summary>
@@ -84,7 +79,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("models")]
         public async Task<IActionResult> ListModels() => Ok(new { success = true, models = new[] { new { name = "kore-ai-v7", type = "ANOMALY_DETECTION", status = "ACTIVE" }, new { name = "kore-risk-v3", type = "RISK_SCORING", status = "ACTIVE" } }, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -96,7 +90,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -108,7 +101,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -120,8 +112,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "KoreAI", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -149,7 +139,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -176,7 +165,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -194,7 +182,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "KoreAI", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "KoreAI", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -209,7 +196,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "KoreAI", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

@@ -29,7 +29,6 @@ namespace KoreNet.API.Controllers
             _accountOrchestrationService = accountOrchestrationService;
             _logger = logger;
         }
-
         /// <summary>
         /// Create Account.
         /// </summary>
@@ -54,7 +53,6 @@ namespace KoreNet.API.Controllers
                 createdAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Get Account.
         /// </summary>
@@ -76,7 +74,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Get Balance.
         /// </summary>
@@ -102,7 +99,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Get Transactions.
         /// </summary>
@@ -125,7 +121,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Freeze Account.
         /// </summary>
@@ -148,7 +143,6 @@ namespace KoreNet.API.Controllers
                 frozenAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Unfreeze Account.
         /// </summary>
@@ -169,7 +163,6 @@ namespace KoreNet.API.Controllers
                 unfrozenAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Close Account.
         /// </summary>
@@ -192,7 +185,6 @@ namespace KoreNet.API.Controllers
                 closedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Get Statement.
         /// </summary>
@@ -219,7 +211,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -234,7 +225,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -249,7 +239,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -273,9 +262,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -303,7 +289,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -330,7 +315,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -348,7 +332,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Account", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Account", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -363,7 +346,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Account", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -378,7 +360,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Account", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Validate Global.
         /// </summary>
@@ -417,7 +398,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
             return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", validatedAt = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// List Supported Banks.
         /// </summary>

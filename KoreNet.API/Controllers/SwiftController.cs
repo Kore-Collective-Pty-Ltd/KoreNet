@@ -127,7 +127,6 @@ namespace KoreNet.API.Controllers
             _logger.LogWarning("LICK signature validation failed. Provided: {Signature}", signatureToValidate?.Substring(0, Math.Min(16, signatureToValidate?.Length ?? 0)));
             return (false, "Invalid LICK signature");
         }
-
         /// <summary>
         /// Process MT199 free-format SWIFT message.
         /// Supports both JWT and LICK authentication.
@@ -155,7 +154,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal error processing MT199 message" });
             }
         }
-
         /// <summary>
         /// MT199 nudge endpoint - alternative path for MT199 processing.
         /// Used for urgent ops requests and internal communications.
@@ -192,7 +190,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal error processing MT199 nudge message" });
             }
         }
-
         /// <summary>
         /// Internal MT199 endpoint - bypasses authentication for internal cluster operations.
         /// Used by internal services for ops requests and SWIFT message processing.
@@ -225,7 +222,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal error processing internal MT199 message" });
             }
         }
-
         /// <summary>
         /// Process ISO20022Payment.
         /// </summary>
@@ -258,7 +254,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal error processing ISO 20022 payment" });
             }
         }
-
         /// <summary>
         /// Track Payment.
         /// </summary>
@@ -291,7 +286,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal error tracking payment" });
             }
         }
-
         /// <summary>
         /// Get Error Mapping.
         /// </summary>
@@ -322,7 +316,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal error retrieving error mapping" });
             }
         }
-
         /// <summary>
         /// Get All Error Mappings.
         /// </summary>
@@ -346,7 +339,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal error retrieving error mappings" });
             }
         }
-
         /// <summary>
         /// Generate Pain001.
         /// </summary>
@@ -371,7 +363,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal error generating pain.001 XML" });
             }
         }
-
         /// <summary>
         /// Generate Pacs008.
         /// </summary>
@@ -396,7 +387,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal error generating pacs.008 XML" });
             }
         }
-
         /// <summary>
         /// Regenerate Messages.
         /// </summary>
@@ -461,7 +451,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal error regenerating SWIFT messages" });
             }
         }
-
         /// <summary>
         /// Transmit Messages.
         /// </summary>
@@ -512,7 +501,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Internal error transmitting SWIFT messages", detail = ex.Message });
             }
         }
-
         /// <summary>
         /// Live SWIFT dispatch: pain.001 -> KoreSwiftNet -> pacs.008 -> outbound gateway.
         /// </summary>
@@ -690,8 +678,6 @@ namespace KoreNet.API.Controllers
                 Channel = "KORE_SWIFTNET_LIVE"
             };
         }
-    
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -706,7 +692,6 @@ namespace KoreNet.API.Controllers
         {
         return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -721,7 +706,6 @@ namespace KoreNet.API.Controllers
         {
         return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -743,7 +727,6 @@ namespace KoreNet.API.Controllers
         timestamp = DateTime.UtcNow.ToString("O")
         });
         }
-
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -773,7 +756,6 @@ namespace KoreNet.API.Controllers
         timestamp = DateTime.UtcNow
         });
         }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -801,7 +783,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -828,7 +809,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -846,7 +826,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Swift", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Swift", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -861,7 +840,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Swift", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

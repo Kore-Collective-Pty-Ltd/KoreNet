@@ -47,7 +47,6 @@ public class OkxController : ControllerBase
     }
 
     // ──────────── Market Data ────────────
-
     /// <summary>Get current ticker for an instrument.</summary>
     [HttpGet("ticker/{instId}")]
     [AllowAnonymous]
@@ -66,7 +65,6 @@ public class OkxController : ControllerBase
     }
 
     // ──────────── Account ────────────
-
     /// <summary>Get OKX account balances.</summary>
     [HttpGet("balance")]
     public async Task<IActionResult> GetBalance()
@@ -84,7 +82,6 @@ public class OkxController : ControllerBase
     }
 
     // ──────────── Trading ────────────
-
     /// <summary>Place a spot or derivatives order on OKX.</summary>
     [HttpPost("order")]
     public async Task<IActionResult> PlaceOrder([FromBody] OkxPlaceOrderRequest request)
@@ -102,7 +99,6 @@ public class OkxController : ControllerBase
             throw;
         }
     }
-
     /// <summary>Withdraw crypto from OKX to an on-chain address.</summary>
     [HttpPost("withdraw")]
     public async Task<IActionResult> Withdraw([FromBody] OkxWithdrawalRequest request)
@@ -120,7 +116,6 @@ public class OkxController : ControllerBase
             throw;
         }
     }
-
     /// <summary>Get status of an OKX order.</summary>
     [HttpGet("order/{instId}/{ordId}/status")]
     public async Task<IActionResult> GetOrderStatus(string instId, string ordId)
@@ -138,7 +133,6 @@ public class OkxController : ControllerBase
     }
 
     // ──────────── Standard KoreNet endpoints ────────────
-
     /// <summary>
     /// Health.
     /// </summary>
@@ -150,7 +144,6 @@ public class OkxController : ControllerBase
     [HttpGet("health")]
     [AllowAnonymous]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -162,7 +155,6 @@ public class OkxController : ControllerBase
     [HttpGet("readiness")]
     [AllowAnonymous]
     public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Metrics.
     /// </summary>
@@ -174,7 +166,6 @@ public class OkxController : ControllerBase
     [HttpGet("metrics")]
     [AllowAnonymous]
     public IActionResult Metrics() => Ok(new { service = "OKX", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -202,7 +193,6 @@ public class OkxController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -229,7 +219,6 @@ public class OkxController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -247,7 +236,6 @@ public class OkxController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "OKX", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "OKX", timestamp = DateTime.UtcNow });
         }
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -264,7 +252,6 @@ public class OkxController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "OKX", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "OKX", timestamp = DateTime.UtcNow });
         }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

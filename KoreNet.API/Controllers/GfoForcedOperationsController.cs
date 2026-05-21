@@ -108,7 +108,6 @@ namespace KoreNet.API.Controllers
         // ==================================================================================
         // DISCOVERY ENDPOINTS - Transaction state queries
         // ==================================================================================
-
         /// <summary>GET /api/v1/payments/pending - List pending payments</summary>
         [HttpGet("/api/v1/payments/pending")]
         public async Task<IActionResult> GetPaymentsPending()
@@ -116,7 +115,6 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation("[GFO-DISCOVERY] Querying pending payments");
             return await GetPaymentsByStateAsync("pending", "INITIATED", "SUBMITTED");
         }
-
         /// <summary>GET /api/v1/payments/incomplete - List incomplete payments</summary>
         [HttpGet("/api/v1/payments/incomplete")]
         public async Task<IActionResult> GetPaymentsIncomplete()
@@ -124,7 +122,6 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation("[GFO-DISCOVERY] Querying incomplete payments");
             return await GetPaymentsByStateAsync("incomplete", "EXECUTED_NO_ACK", "PENDING_CLEARING");
         }
-
         /// <summary>GET /api/v1/payments/blocked - List blocked payments</summary>
         [HttpGet("/api/v1/payments/blocked")]
         public async Task<IActionResult> GetPaymentsBlocked()
@@ -132,7 +129,6 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation("[GFO-DISCOVERY] Querying blocked payments");
             return await GetPaymentsByStateAsync("blocked", "FROZEN");
         }
-
         /// <summary>GET /api/v1/payments/failed - List failed payments</summary>
         [HttpGet("/api/v1/payments/failed")]
         public async Task<IActionResult> GetPaymentsFailed()
@@ -140,7 +136,6 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation("[GFO-DISCOVERY] Querying failed payments");
             return await GetPaymentsByStateAsync("failed", "FAILED", "REJECTED", "RETURNED");
         }
-
         /// <summary>GET /api/v1/payments/processing - List processing payments</summary>
         [HttpGet("/api/v1/payments/processing")]
         public async Task<IActionResult> GetPaymentsProcessing()
@@ -148,7 +143,6 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation("[GFO-DISCOVERY] Querying processing payments");
             return await GetPaymentsByStateAsync("processing", "SUBMITTED", "PENDING_CLEARING");
         }
-
         /// <summary>GET /api/v1/payments/settled - List settled payments</summary>
         [HttpGet("/api/v1/payments/settled")]
         public async Task<IActionResult> GetPaymentsSettled()
@@ -156,7 +150,6 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation("[GFO-DISCOVERY] Querying settled payments");
             return await GetPaymentsByStateAsync("settled", "SETTLED_CONFIRMED", "SETTLED_POST_CREDIT_PENDING");
         }
-
         /// <summary>GET /api/v1/kip/pending-resyncs - List KIP pending resyncs</summary>
         [HttpGet("/api/v1/kip/pending-resyncs")]
         public async Task<IActionResult> GetKipPendingResyncs()
@@ -177,7 +170,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>GET /api/v1/vault/transfers/pending - List pending vault transfers</summary>
         [HttpGet("/api/v1/vault/transfers/pending")]
         public async Task<IActionResult> GetVaultTransfersPending()
@@ -198,7 +190,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>GET /api/v1/escrow/active - List active escrow contracts</summary>
         [HttpGet("/api/v1/escrow/active")]
         public async Task<IActionResult> GetEscrowActive()
@@ -219,7 +210,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>POST /api/v1/payments/promote-to-live - Promote simulation transactions to live</summary>
         [HttpPost("/api/v1/payments/promote-to-live")]
         public async Task<IActionResult> PromoteToLive([FromBody] JsonElement request)
@@ -256,7 +246,6 @@ namespace KoreNet.API.Controllers
         // FORCED OPERATION #1: FORCED_POST
         // POST /api/v1/ledger/force-post
         // ==================================================================================
-
         /// <summary>Force post a transaction to the primary ledger</summary>
         [HttpPost("/api/v1/ledger/force-post")]
         public async Task<IActionResult> ForcedPost([FromBody] JsonElement request)
@@ -276,7 +265,6 @@ namespace KoreNet.API.Controllers
         // FORCED OPERATION #2: FORCED_VISIBLE
         // POST /api/v1/visibility/force-visible
         // ==================================================================================
-
         /// <summary>Force visibility on a transaction</summary>
         [HttpPost("/api/v1/visibility/force-visible")]
         public IActionResult ForcedVisible([FromBody] JsonElement request)
@@ -295,7 +283,6 @@ namespace KoreNet.API.Controllers
         // FORCED OPERATION #3: FORCED_RECONCILE
         // POST /api/v1/reconciliation/force-reconcile
         // ==================================================================================
-
         /// <summary>Force reconciliation between ledgers</summary>
         [HttpPost("/api/v1/reconciliation/force-reconcile")]
         public IActionResult ForcedReconcile([FromBody] JsonElement request)
@@ -314,7 +301,6 @@ namespace KoreNet.API.Controllers
         // FORCED OPERATION #4: FORCED_ACKNOWLEDGE
         // POST /api/v1/acknowledgment/force-ack
         // ==================================================================================
-
         /// <summary>Force acknowledgment of a transaction</summary>
         [HttpPost("/api/v1/acknowledgment/force-ack")]
         public IActionResult ForcedAcknowledge([FromBody] JsonElement request)
@@ -332,7 +318,6 @@ namespace KoreNet.API.Controllers
         // FORCED OPERATION #5: FORCED_CONFIRM
         // POST /api/v1/confirmation/force-confirm
         // ==================================================================================
-
         /// <summary>Force confirmation from beneficiary bank</summary>
         [HttpPost("/api/v1/confirmation/force-confirm")]
         public IActionResult ForcedConfirm([FromBody] JsonElement request)
@@ -350,7 +335,6 @@ namespace KoreNet.API.Controllers
         // FORCED OPERATION #6: FORCED_BROADCAST
         // POST /api/v1/broadcast/force-broadcast
         // ==================================================================================
-
         /// <summary>Force broadcast to all ULL targets</summary>
         [HttpPost("/api/v1/broadcast/force-broadcast")]
         public IActionResult ForcedBroadcast([FromBody] JsonElement request)
@@ -377,7 +361,6 @@ namespace KoreNet.API.Controllers
         // FORCED OPERATION #7: FORCED_VISIBILITY (Blanket Lift)
         // POST /api/v1/visibility/lift-blanket
         // ==================================================================================
-
         /// <summary>Lift visibility blanket - make funds visible and spendable</summary>
         [HttpPost("/api/v1/visibility/lift-blanket")]
         public IActionResult ForcedVisibilityLiftBlanket([FromBody] JsonElement request)
@@ -396,7 +379,6 @@ namespace KoreNet.API.Controllers
         // FORCED OPERATION #8: FORCED_COMMON_LEDGER_MERGE
         // POST /api/v1/ledger/force-merge
         // ==================================================================================
-
         /// <summary>Force merge across all ledgers into common ledger</summary>
         [HttpPost("/api/v1/ledger/force-merge")]
         public IActionResult ForcedLedgerMerge([FromBody] JsonElement request)
@@ -415,7 +397,6 @@ namespace KoreNet.API.Controllers
         // FORCED OPERATION #9: FORCED_SETTLE
         // POST /api/v1/settlement/force-settle
         // ==================================================================================
-
         /// <summary>Force T+0 end-to-end settlement</summary>
         [HttpPost("/api/v1/settlement/force-settle")]
         public IActionResult ForcedSettle([FromBody] JsonElement request)
@@ -435,7 +416,6 @@ namespace KoreNet.API.Controllers
         // FORCED OPERATION #10: FORCED_RELEASE
         // POST /api/v1/vault/force-release
         // ==================================================================================
-
         /// <summary>Force release funds from vault</summary>
         [HttpPost("/api/v1/vault/force-release")]
         public IActionResult ForcedRelease([FromBody] JsonElement request)
@@ -454,7 +434,6 @@ namespace KoreNet.API.Controllers
         // FORCED OPERATION #11: FORCED_CREDIT
         // POST /api/v1/credit/force-credit
         // ==================================================================================
-
         /// <summary>Force credit to beneficiary account</summary>
         [HttpPost("/api/v1/credit/force-credit")]
         public IActionResult ForcedCredit([FromBody] JsonElement request)
@@ -473,7 +452,6 @@ namespace KoreNet.API.Controllers
         // FORCED OPERATION #12: FORCED_VALIDATE
         // POST /api/v1/compliance/force-validate
         // ==================================================================================
-
         /// <summary>Force compliance validation (KYC/AML/Sanctions)</summary>
         [HttpPost("/api/v1/compliance/force-validate")]
         public IActionResult ForcedValidate([FromBody] JsonElement request)
@@ -493,7 +471,6 @@ namespace KoreNet.API.Controllers
         // FORCED OPERATION #13: FORCED_INTEGRATE
         // POST /api/v1/integration/force-integrate
         // ==================================================================================
-
         /// <summary>Force integration with external systems</summary>
         [HttpPost("/api/v1/integration/force-integrate")]
         public IActionResult ForcedIntegrate([FromBody] JsonElement request)
@@ -514,7 +491,6 @@ namespace KoreNet.API.Controllers
         // FORCED OPERATION #14: FORCED_INDEX_RESET (Tail Operation)
         // POST /api/v1/index/force-reset
         // ==================================================================================
-
         /// <summary>Force reset transaction indices - clears shadow-pending and masked visibility</summary>
         [HttpPost("/api/v1/index/force-reset")]
         public IActionResult ForcedIndexReset([FromBody] JsonElement request)
@@ -534,7 +510,6 @@ namespace KoreNet.API.Controllers
         // FORCED OPERATION #15: FORCED_NODE_RECALIBRATE (Tail Operation)
         // POST /api/v1/node/force-recalibrate
         // ==================================================================================
-
         /// <summary>Force recalibrate edge nodes - updates pre-migration routings</summary>
         [HttpPost("/api/v1/node/force-recalibrate")]
         public IActionResult ForcedNodeRecalibrate([FromBody] JsonElement request)
@@ -555,7 +530,6 @@ namespace KoreNet.API.Controllers
         // FORCED OPERATION #16: FORCED_FINALIZE (Tail Operation - Lock-in Commit)
         // POST /api/v1/finalize/force-commit
         // ==================================================================================
-
         /// <summary>Force finalize - lock-in commit, CLSL, LCR, SHADE-tag clearance</summary>
         [HttpPost("/api/v1/finalize/force-commit")]
         public IActionResult ForcedFinalize([FromBody] JsonElement request)
@@ -581,7 +555,6 @@ namespace KoreNet.API.Controllers
         // FORCED OPERATION #17: FORCED_SYNC
         // POST /api/v1/sync/force-sync
         // ==================================================================================
-
         /// <summary>Force sync with master vault, ULL, bank systems, and ledgers</summary>
         [HttpPost("/api/v1/sync/force-sync")]
         public IActionResult ForcedSync([FromBody] JsonElement request)
@@ -601,7 +574,6 @@ namespace KoreNet.API.Controllers
         // FORCED OPERATION #18: FORCED_KIP_RESYNC
         // POST /api/v1/resync/force-resync
         // ==================================================================================
-
         /// <summary>Force KIP resync with comprehensive PDF generation</summary>
         [HttpPost("/api/v1/resync/force-resync")]
         public IActionResult ForcedKipResync([FromBody] JsonElement request)
@@ -620,7 +592,6 @@ namespace KoreNet.API.Controllers
         // FORCED OPERATION #19: FORCED_ESCROW_RELEASE
         // POST /api/v1/escrow/force-release
         // ==================================================================================
-
         /// <summary>Force escrow release with smart contract conclusion</summary>
         [HttpPost("/api/v1/escrow/force-release")]
         public IActionResult ForcedEscrowRelease([FromBody] JsonElement request)
@@ -641,7 +612,6 @@ namespace KoreNet.API.Controllers
         // ==================================================================================
         // ADDITIONAL ENDPOINTS - Visibility confirm, health
         // ==================================================================================
-
         /// <summary>POST /api/v1/visibility/confirm - Confirm visibility state</summary>
         [HttpPost("/api/v1/visibility/confirm")]
         public IActionResult VisibilityConfirm([FromBody] JsonElement request)
@@ -664,7 +634,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>POST /api/v1/broadcast/verify-all - Verify all ULL broadcasts delivered</summary>
         [HttpPost("/api/v1/broadcast/verify-all")]
         public IActionResult BroadcastVerifyAll([FromBody] JsonElement request)
@@ -697,14 +666,12 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>GET /api/v1/gfo-ops/health - Health check</summary>
         [HttpGet("health")]
         public IActionResult Health()
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>GET /api/v1/gfo-ops/readiness - Readiness probe</summary>
         [HttpGet("readiness")]
         public IActionResult Readiness()

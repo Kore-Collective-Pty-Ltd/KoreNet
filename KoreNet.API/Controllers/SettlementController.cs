@@ -55,7 +55,6 @@ namespace KoreNet.API.Controllers
             _settlementOrchestrator = settlementOrchestrator;
             _logger = logger;
         }
-
         /// <summary>
         /// Complete.
         /// </summary>
@@ -72,7 +71,6 @@ namespace KoreNet.API.Controllers
             var result = await _svc.CompleteAsync(req, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Get Pending For Post.
         /// </summary>
@@ -122,7 +120,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to retrieve pending settlements" });
             }
         }
-
         /// <summary>
         /// Post To Customer And GL.
         /// </summary>
@@ -199,7 +196,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "GL posting failed", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Reconcile Ledger.
         /// </summary>
@@ -253,7 +249,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Ledger reconciliation failed", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Rebind Vault.
         /// </summary>
@@ -307,7 +302,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Vault rebind failed", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Initiate a new settlement for a bank payment.
         /// This endpoint accepts minimal payload for LICK authentication compatibility.
@@ -406,7 +400,6 @@ namespace KoreNet.API.Controllers
         }
 
         // Universal settlement endpoint moved to PaymentOpsController for DI resilience
-
         /// <summary>
         /// V1 settlement creation endpoint.
         /// Alias for /api/settlement/initiate for backward compatibility.
@@ -427,7 +420,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "V1 settlement creation failed", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Create Settlement.
         /// </summary>
@@ -490,7 +482,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Settlement creation failed", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Triggers a treasury booking post query in Dynamics to encourage posting
         /// to the customer/beneficiary ledger for a specific transaction.
@@ -560,7 +551,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Treasury booking post query failed", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Triggers treasury booking post queries for all transactions released to beneficiary ledger.
         /// This endpoint processes multiple transactions in batch to encourage posting to customer/beneficiary ledger.
@@ -622,7 +612,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Batch treasury booking post query failed", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Gets all transactions that have been released to beneficiary ledger but not yet posted.
         /// These transactions are candidates for treasury booking post queries.
@@ -663,8 +652,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to retrieve transactions", details = ex.Message });
             }
         }
-    
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -679,7 +666,6 @@ namespace KoreNet.API.Controllers
         {
         return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -701,7 +687,6 @@ namespace KoreNet.API.Controllers
         timestamp = DateTime.UtcNow.ToString("O")
         });
         }
-
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -731,7 +716,6 @@ namespace KoreNet.API.Controllers
         timestamp = DateTime.UtcNow
         });
         }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -759,7 +743,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -786,7 +769,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -804,7 +786,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Settlement", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Settlement", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -819,7 +800,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Settlement", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

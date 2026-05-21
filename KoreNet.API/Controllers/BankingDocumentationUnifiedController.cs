@@ -47,7 +47,6 @@ namespace KoreNet.API.Controllers
         // ═══════════════════════════════════════════════════════════════════
         // SWIFT DOCUMENTATION: /api/swift-documentation/*
         // ═══════════════════════════════════════════════════════════════════
-
         [HttpPost("api/swift-documentation/mt103")]
         public IActionResult SwiftMt103([FromBody] JsonElement request)
         {
@@ -92,7 +91,6 @@ namespace KoreNet.API.Controllers
                 service = "SwiftDocumentation"
             });
         }
-
         [HttpPost("api/swift-documentation/mt910")]
         public IActionResult SwiftMt910([FromBody] JsonElement request)
         {
@@ -124,7 +122,6 @@ namespace KoreNet.API.Controllers
                 service = "SwiftDocumentation"
             });
         }
-
         [HttpPost("api/swift-documentation/mt199")]
         public IActionResult SwiftMt199([FromBody] JsonElement request)
         {
@@ -154,7 +151,6 @@ namespace KoreNet.API.Controllers
         // ═══════════════════════════════════════════════════════════════════
         // PAYMENT DOCUMENTATION: /api/payment-documentation/*
         // ═══════════════════════════════════════════════════════════════════
-
         [HttpPost("api/payment-documentation/generate")]
         public IActionResult GeneratePaymentDocumentation([FromBody] JsonElement request)
         {
@@ -203,7 +199,6 @@ namespace KoreNet.API.Controllers
                 service = "PaymentDocumentation"
             });
         }
-
         [HttpPost("api/payment-documentation/pop")]
         public IActionResult GenerateProofOfPayment([FromBody] JsonElement request)
         {
@@ -242,7 +237,6 @@ namespace KoreNet.API.Controllers
         // ═══════════════════════════════════════════════════════════════════
         // ACCOUNT DOCUMENTATION: /api/account-documentation/*
         // ═══════════════════════════════════════════════════════════════════
-
         [HttpPost("api/account-documentation/confirmation")]
         public IActionResult GenerateAccountConfirmation([FromBody] JsonElement request)
         {
@@ -275,7 +269,6 @@ namespace KoreNet.API.Controllers
                 service = "AccountDocumentation"
             });
         }
-
         [HttpPost("api/account-documentation/statement")]
         public IActionResult GenerateAccountStatement([FromBody] JsonElement request)
         {
@@ -313,7 +306,6 @@ namespace KoreNet.API.Controllers
         // ═══════════════════════════════════════════════════════════════════
         // BANK DOCUMENTATION EXTRA: /api/bank-documentation/mt103
         // ═══════════════════════════════════════════════════════════════════
-
         [HttpPost("api/bank-documentation/mt103")]
         public IActionResult BankDocMt103([FromBody] JsonElement request)
         {
@@ -353,7 +345,6 @@ namespace KoreNet.API.Controllers
                 service = "BankDocumentation"
             });
         }
-
         [HttpPost("api/bank-documentation/deposit-slip-branded")]
         public IActionResult BankDocDepositSlipBranded([FromBody] JsonElement request)
         {
@@ -392,7 +383,6 @@ namespace KoreNet.API.Controllers
         // OPEN BANKING ACCOUNT STATEMENTS: /api/v1/accounts/{accountNumber}/statements
         // (alternative route for V1CompatibilityController.Accounts)
         // ═══════════════════════════════════════════════════════════════════
-
         [HttpPost("api/v1/accounts/{accountNumber}/statement")]
         public IActionResult GetAccountStatementAlt(string accountNumber, [FromBody] JsonElement request)
         {
@@ -428,7 +418,6 @@ namespace KoreNet.API.Controllers
         // ═══════════════════════════════════════════════════════════════════
         // OPEN BANKING BALANCE: /api/open-banking/account-doc/balance
         // ═══════════════════════════════════════════════════════════════════
-
         [HttpGet("api/open-banking/account-doc/balance")]
         public IActionResult GetOpenBankingBalance([FromQuery] string? accountNumber, [FromQuery] string? bankId)
         {

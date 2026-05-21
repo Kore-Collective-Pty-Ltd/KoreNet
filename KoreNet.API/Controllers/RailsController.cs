@@ -29,7 +29,6 @@ namespace KoreNet.API.Controllers
             _syncService = syncService;
             _logger = logger;
         }
-
         /// <summary>
         /// Provision Rail.
         /// </summary>
@@ -61,7 +60,6 @@ namespace KoreNet.API.Controllers
                 Message = $"Rail provisioned: {rail.RailName}"
             });
         }
-
         /// <summary>
         /// Get Rail.
         /// </summary>
@@ -90,7 +88,6 @@ namespace KoreNet.API.Controllers
                 CreatedAt = rail.CreatedAt
             });
         }
-
         /// <summary>
         /// List Rails.
         /// </summary>
@@ -122,7 +119,6 @@ namespace KoreNet.API.Controllers
                 TotalCount = rails.Length
             });
         }
-
         /// <summary>
         /// Activate Rail.
         /// </summary>
@@ -138,7 +134,6 @@ namespace KoreNet.API.Controllers
             var rail = await _railsService.ActivateRailAsync(railId);
             return Ok(new { success = true, railId = rail.RailId, status = rail.Status });
         }
-
         /// <summary>
         /// Deactivate Rail.
         /// </summary>
@@ -154,7 +149,6 @@ namespace KoreNet.API.Controllers
             var rail = await _railsService.DeactivateRailAsync(railId);
             return Ok(new { success = true, railId = rail.RailId, status = rail.Status });
         }
-
         /// <summary>
         /// Sync Rail.
         /// </summary>
@@ -180,7 +174,6 @@ namespace KoreNet.API.Controllers
                 Message = result.Message
             });
         }
-
         /// <summary>
         /// Reconcile Rail.
         /// </summary>
@@ -196,7 +189,6 @@ namespace KoreNet.API.Controllers
             var result = await _syncService.ExecuteReconciliationAsync(railId);
             return Ok(result);
         }
-
         /// <summary>
         /// Detect Drift.
         /// </summary>
@@ -212,7 +204,6 @@ namespace KoreNet.API.Controllers
             var result = await _syncService.DetectDriftAsync(railId);
             return Ok(result);
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -223,7 +214,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -234,7 +224,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -245,7 +234,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         public IActionResult Metrics() => Ok(new { service = "Rails", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -273,7 +261,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -300,7 +287,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -318,7 +304,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Rails", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Rails", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -335,7 +320,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "Rails", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "Rails", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

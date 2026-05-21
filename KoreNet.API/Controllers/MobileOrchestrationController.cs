@@ -33,7 +33,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         _orchestrationService = orchestrationService;
         _auditTrail = auditTrail;
     }
-
     /// <summary>
     /// </summary>
     [HttpPost("payment/e2e")]
@@ -53,7 +52,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
 
         return Ok(response);
     }
-
     /// <summary>
     /// </summary>
     [HttpPost("escrow/lock")]
@@ -73,7 +71,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
 
         return Ok(response);
     }
-
     /// <summary>
     /// </summary>
     [HttpPost("escrow/release")]
@@ -93,7 +90,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
 
         return Ok(response);
     }
-
     /// <summary>
     /// </summary>
     [HttpPost("kip/resync")]
@@ -111,7 +107,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
 
         return Ok(response);
     }
-
     /// <summary>
     /// </summary>
     [HttpPost("blockchain/transfer")]
@@ -132,7 +127,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
 
         return Ok(response);
     }
-
     /// <summary>
     /// </summary>
     [HttpGet("status/{orchestrationId}")]
@@ -144,7 +138,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
 
         return Ok(response);
     }
-
     /// <summary>
     /// </summary>
     [HttpGet("health")]
@@ -155,7 +148,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
 
         return Ok(response);
     }
-
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -166,7 +158,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Metrics.
     /// </summary>
@@ -177,8 +168,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     public IActionResult Metrics() => Ok(new { service = "MobileOrchestration", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
-
-
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -206,7 +195,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -233,7 +221,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -251,8 +238,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "MobileOrchestration", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "MobileOrchestration", timestamp = DateTime.UtcNow });
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -267,7 +252,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "MobileOrchestration", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

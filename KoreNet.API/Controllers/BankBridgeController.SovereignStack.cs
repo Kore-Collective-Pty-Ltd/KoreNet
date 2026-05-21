@@ -218,7 +218,6 @@ namespace KoreNet.API.Controllers
         /// </summary>
         private object BuildSideDocumentBundle(BankBridgeDocumentRequest request, string side) =>
             BuildRoleCorrectSideDocumentBundle(request, side);
-
         /// <summary>
         /// Bilateral core bank documents with SWIFT-correct message roles per side.
         /// </summary>
@@ -264,7 +263,6 @@ namespace KoreNet.API.Controllers
                 unifiedSovereignSeal = BuildSovereignSeal(packId, request.KoreId, request.Uetr, payloadJson)
             });
         }
-
         /// <summary>
         /// pain.001 Customer Credit Transfer Initiation (ordering bank / sender only).
         /// </summary>
@@ -337,7 +335,6 @@ namespace KoreNet.API.Controllers
                 sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
             });
         }
-
         /// <summary>
         /// pacs.008 FI Customer Credit Transfer (ordering bank / sender only).
         /// </summary>
@@ -412,7 +409,6 @@ namespace KoreNet.API.Controllers
                 sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
             });
         }
-
         /// <summary>
         /// pain.002 Customer Payment Status Report (ordering bank / sender only).
         /// </summary>
@@ -484,7 +480,6 @@ namespace KoreNet.API.Controllers
                 sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
             });
         }
-
         /// <summary>
         /// pacs.002 FI Payment Status Report (beneficiary bank / receiver only).
         /// </summary>
@@ -580,7 +575,6 @@ namespace KoreNet.API.Controllers
                 return new { success = false, step = stepName, error = ex.Message };
             }
         }
-
         /// <summary>
         /// Full sovereign stack: LICK, UV, cross-integration, orchestrator, role-correct bilateral bank pack.
         /// </summary>

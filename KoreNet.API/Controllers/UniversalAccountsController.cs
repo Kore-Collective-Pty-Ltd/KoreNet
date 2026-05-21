@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Security;
 using KoreNet.API.Handlers;
@@ -211,7 +211,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Open Banking Endpoints
-
         /// <summary>
         /// Get all accounts via Open Banking standard
         /// Route: GET /api/open-banking/accounts
@@ -238,7 +237,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get accounts for a specific institution via Open Banking
         /// Route: GET /api/open-banking/{institution}/accounts
@@ -265,7 +263,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get accounts by SWIFT/BIC code via Open Banking
         /// Route: GET /api/open-banking/institution/{swiftCode}/accounts
@@ -296,7 +293,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get South African Open Banking accounts
         /// Route: GET /api/open-banking/za/accounts
@@ -322,7 +318,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get South African Open Banking accounts (v1)
         /// Route: GET /api/open-banking/za/v1/accounts
@@ -353,7 +348,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Universal Settlement Endpoints
-
         /// <summary>
         /// Get all settlement accounts
         /// Route: GET /api/universal-settlement/accounts
@@ -381,7 +375,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get settlement accounts for a specific institution
         /// Route: GET /api/universal-settlement/{institution}/accounts
@@ -411,7 +404,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Settlement Account Endpoints
-
         /// <summary>
         /// Get all settlement accounts listing
         /// Route: GET /api/settlement/accounts
@@ -437,7 +429,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get settlement info for a specific institution
         /// Route: GET /api/settlement/{institution}
@@ -463,7 +454,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get settlement accounts for a specific institution
         /// Route: GET /api/settlement/{institution}/accounts
@@ -493,7 +483,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Treasury Endpoints
-
         /// <summary>
         /// Get all treasury accounts
         /// Route: GET /api/treasury/accounts
@@ -519,7 +508,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get treasury info for a specific institution
         /// Route: GET /api/treasury/{institution}
@@ -548,7 +536,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get treasury accounts for a specific institution
         /// Route: GET /api/treasury/{institution}/accounts
@@ -581,7 +568,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Nostro Endpoints
-
         /// <summary>
         /// Get all nostro accounts
         /// Route: GET /api/nostro/accounts
@@ -607,7 +593,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get nostro info for a specific institution
         /// Route: GET /api/nostro/{institution}
@@ -636,7 +621,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get nostro accounts for a specific institution
         /// Route: GET /api/nostro/{institution}/accounts
@@ -669,7 +653,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region CoreLedger Extended Endpoints
-
         /// <summary>
         /// Get all CoreLedger accounts
         /// Route: GET /api/coreledger/accounts
@@ -695,7 +678,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get CoreLedger info for a specific institution
         /// Route: GET /api/coreledger/{institution}
@@ -720,7 +702,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get CoreLedger accounts for a specific institution
         /// Route: GET /api/coreledger/{institution}/accounts
@@ -749,7 +730,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region General Accounts Endpoints
-
         /// <summary>
         /// Get all accounts
         /// Route: GET /api/accounts
@@ -775,7 +755,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get accounts for a specific institution
         /// Route: GET /api/accounts/{institution}
@@ -800,7 +779,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get accounts for a specific institution
         /// Route: GET /api/accounts/{institution}/accounts
@@ -829,7 +807,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Banking Institution-Specific Endpoints
-
         /// <summary>
         /// Get banking accounts for a specific institution
         /// Route: GET /api/banking/{institution}/accounts
@@ -856,7 +833,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get banking accounts by institution name
         /// Route: GET /api/banking/institution/{institution}
@@ -885,7 +861,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region KCSA Institution-Specific Endpoints
-
         /// <summary>
         /// Get KCSA accounts for a specific institution
         /// Route: GET /api/kcsa/{institution}/accounts
@@ -916,7 +891,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Transfer Endpoints
-
         /// <summary>
         /// Get all transfer-eligible accounts
         /// Route: GET /api/Transfer/accounts
@@ -943,7 +917,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get transfer-eligible accounts for a specific institution
         /// Route: GET /api/Transfer/{institution}
@@ -969,7 +942,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get transfer-eligible accounts for a specific institution
         /// Route: GET /api/Transfer/{institution}/accounts
@@ -999,7 +971,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Investec Open Banking Endpoints
-
         /// <summary>
         /// Get Investec Open Banking accounts
         /// Route: GET /api/investec/open-banking/accounts
@@ -1025,7 +996,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get Investec accounts
         /// Route: GET /api/investec/accounts
@@ -1053,7 +1023,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Accounts by Type Endpoints
-
         /// <summary>
         /// Get all treasury and operational accounts
         /// Route: GET /api/accounts/treasury-operational
@@ -1080,7 +1049,6 @@ namespace KoreNet.API.Controllers
                 operational
             });
         }
-
         /// <summary>
         /// Get accounts filtered by type
         /// Route: GET /api/accounts/by-type/{accountType}
@@ -1108,7 +1076,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get accounts filtered by currency
         /// Route: GET /api/accounts/by-currency/{currency}
@@ -1140,7 +1107,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Omnivision Endpoints
-
         /// <summary>
         /// Get omnivision view of all accounts with full visibility
         /// Route: GET /api/omnivision/accounts
@@ -1178,7 +1144,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Get omnivision view for a specific institution
         /// Route: GET /api/omnivision/{institution}
@@ -1209,7 +1174,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Quantum Handshake Endpoints
-
         /// <summary>
         /// Quantum handshake account retrieval with full cryptographic verification
         /// Route: GET /api/quantum/accounts
@@ -1237,7 +1201,6 @@ namespace KoreNet.API.Controllers
                 accounts
             });
         }
-
         /// <summary>
         /// Quantum handshake institution-specific accounts
         /// Route: GET /api/quantum/{institution}/accounts
@@ -1267,7 +1230,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Cross-Integration Endpoints
-
         /// <summary>
         /// Get cross-integration account summary
         /// Route: GET /api/cross-integration/accounts
@@ -1296,7 +1258,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Standard Health/Operational Endpoints
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -1308,7 +1269,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("api/universal-accounts/health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -1320,7 +1280,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("api/universal-accounts/readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -1340,7 +1299,6 @@ namespace KoreNet.API.Controllers
         });
 
         #endregion
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -1368,7 +1326,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -1395,7 +1352,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -1410,7 +1366,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("gfo/execute");
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -1425,7 +1380,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("cross-integration/sync");
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -1461,56 +1415,10 @@ namespace KoreNet.API.Controllers
         public string[] IssuedCards { get; set; } = Array.Empty<string>();
         public string[] PairedWallets { get; set; } = Array.Empty<string>();
 
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health()
-        {
-            return Ok(new
-            {
-                service = "UniversalAccounts",
-                status = "HEALTHY",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
 
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness()
-        {
-            return Ok(new
-            {
-                ready = true,
-                service = "UniversalAccounts",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
 
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics()
-        {
-            return Ok(new
-            {
-                service = "UniversalAccounts",
-                version = "7.7.7",
-                uptime = "operational",
-                requestCount = 0,
-                errorCount = 0,
-                averageLatencyMs = 0,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
     }
 }

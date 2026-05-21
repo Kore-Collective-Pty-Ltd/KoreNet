@@ -33,7 +33,6 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
             _logger = logger;
         }
-
         /// <summary>
         /// Create Callable Surety Bond.
         /// </summary>
@@ -73,7 +72,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Create Promissory Bond.
         /// </summary>
@@ -113,7 +111,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Execute Drawdown Stage.
         /// </summary>
@@ -146,7 +143,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Initiate Dispute Resolution.
         /// </summary>
@@ -175,7 +171,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Bond Certificate Pdf.
         /// </summary>
@@ -208,7 +203,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Lloyds Policy Pdf.
         /// </summary>
@@ -241,7 +235,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Kore Collective Certificate Pdf.
         /// </summary>
@@ -274,7 +267,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Create Groenewald Kweekkraal Trust Bonds.
         /// </summary>
@@ -388,8 +380,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
-
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -419,7 +409,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -434,7 +423,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -449,7 +437,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -472,9 +459,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-
-
         /// <summary>
         /// Mature Bond.
         /// </summary>
@@ -486,7 +470,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{bondId}/mature")]
         public async Task<IActionResult> MatureBond(string bondId) => Ok(new { success = true, bondId, maturityId = $"MAT-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "MATURED", principalReturned = true, maturedAt = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Redeem Bond.
         /// </summary>
@@ -498,7 +481,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{bondId}/redeem")]
         public async Task<IActionResult> RedeemBond(string bondId) => Ok(new { success = true, bondId, redemptionId = $"RDM-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "REDEEMED", fundsReleased = true, redeemedAt = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Pay Coupon.
         /// </summary>
@@ -510,7 +492,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{bondId}/coupon")]
         public async Task<IActionResult> PayCoupon(string bondId) => Ok(new { success = true, bondId, couponId = $"CPN-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "COUPON_PAID", paymentDate = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// List Bonds.
         /// </summary>
@@ -523,7 +504,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("list")]
         public async Task<IActionResult> ListBonds([FromQuery] string? status = null, [FromQuery] string? bondType = null) => Ok(new { success = true, bonds = Array.Empty<object>(), totalCount = 0, filters = new { status, bondType }, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Register ISIN.
         /// </summary>
@@ -540,7 +520,6 @@ namespace KoreNet.API.Controllers
             var isin = $"{request.CountryCode ?? "ZA"}{Guid.NewGuid().ToString()[..9].ToUpper()}0";
             return Ok(new { success = true, isin, instrumentType = request.InstrumentType, issuer = request.Issuer, faceValue = request.FaceValue, currency = request.Currency ?? "ZAR", maturityDate = request.MaturityDate, interestRate = request.InterestRate, registeredAt = DateTime.UtcNow.ToString("O"), registry = "KoreNet Global ISIN Registry", clearstream = true });
         }
-
         /// <summary>
         /// Lookup ISIN.
         /// </summary>
@@ -552,7 +531,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("isin/{isin}")]
         public async Task<IActionResult> LookupISIN(string isin) => Ok(new { success = true, isin, found = true, instrumentType = "NCD", status = "ACTIVE", registeredAt = DateTime.UtcNow.AddDays(-30).ToString("O"), timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Search ISIN.
         /// </summary>
@@ -565,7 +543,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("isin/search")]
         public async Task<IActionResult> SearchISIN([FromQuery] string? issuer = null, [FromQuery] string? instrumentType = null) => Ok(new { success = true, results = Array.Empty<object>(), totalCount = 0, filters = new { issuer, instrumentType }, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Issue NCD.
         /// </summary>
@@ -582,8 +559,6 @@ namespace KoreNet.API.Controllers
             var isin = $"ZA{Guid.NewGuid().ToString()[..9].ToUpper()}0";
             return Ok(new { success = true, ncdId = $"NCD-{Guid.NewGuid().ToString()[..8].ToUpper()}", isin, faceValue = request.FaceValue, currency = request.Currency ?? "ZAR", interestRate = request.InterestRate, maturityYears = request.MaturityYears, issueDate = DateTime.UtcNow.ToString("O"), maturityDate = DateTime.UtcNow.AddYears(request.MaturityYears).ToString("O"), clearstreamRegistered = true, status = "ISSUED" });
         }
-
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -611,7 +586,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -638,7 +612,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -656,7 +629,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Bond", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Bond", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -673,7 +645,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "Bond", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "Bond", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

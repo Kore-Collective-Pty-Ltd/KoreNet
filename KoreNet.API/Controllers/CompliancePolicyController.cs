@@ -27,7 +27,6 @@ namespace KoreNet.API.Controllers
             _service = service;
             _logger = logger;
         }
-
         /// <summary>
         /// Create Policy.
         /// </summary>
@@ -44,7 +43,6 @@ namespace KoreNet.API.Controllers
             var policy = await _service.CreatePolicyAsync(request.TenantId, request.Framework, request.ControlId, request.ControlName, request.Description);
             return Ok(new { success = true, policyId = policy.PolicyId, framework = policy.Framework });
         }
-
         /// <summary>
         /// Get Policy.
         /// </summary>
@@ -61,7 +59,6 @@ namespace KoreNet.API.Controllers
             if (policy == null) return NotFound(new { message = $"Policy {policyId} not found" });
             return Ok(policy);
         }
-
         /// <summary>
         /// List Policies.
         /// </summary>
@@ -79,7 +76,6 @@ namespace KoreNet.API.Controllers
             var policies = await _service.ListPoliciesAsync(tenantId, framework, status);
             return Ok(new { policies, totalCount = policies.Length });
         }
-
         /// <summary>
         /// Assess Policy.
         /// </summary>
@@ -96,7 +92,6 @@ namespace KoreNet.API.Controllers
             var policy = await _service.AssessPolicyAsync(policyId, request.Status, request.Evidence, request.Assessor);
             return Ok(new { success = true, policyId = policy.PolicyId, status = policy.Status });
         }
-
         /// <summary>
         /// Get Dashboard.
         /// </summary>
@@ -112,7 +107,6 @@ namespace KoreNet.API.Controllers
             var dashboard = await _service.GetComplianceDashboardAsync(tenantId);
             return Ok(dashboard);
         }
-
         /// <summary>
         /// Get Mapping.
         /// </summary>
@@ -128,7 +122,6 @@ namespace KoreNet.API.Controllers
             var mapping = await _service.GetComplianceMappingAsync(tenantId);
             return Ok(mapping);
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -140,7 +133,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -152,7 +144,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -164,7 +155,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "CompliancePolicy", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -192,7 +182,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -219,7 +208,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -237,7 +225,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "CompliancePolicy", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "CompliancePolicy", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -254,7 +241,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "CompliancePolicy", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "CompliancePolicy", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

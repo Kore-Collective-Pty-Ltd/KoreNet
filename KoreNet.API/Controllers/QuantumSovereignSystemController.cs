@@ -19,7 +19,6 @@ public class QuantumSovereignSystemController : ControllerBase
         _launcher = launcher;
         _logger = logger;
     }
-
     [HttpPost("launch")]
     [AllowAnonymous]
     public async Task<IActionResult> Launch([FromBody] LaunchQuantumSovereignSystemRequest request, CancellationToken ct)
@@ -46,7 +45,6 @@ public class QuantumSovereignSystemController : ControllerBase
             return StatusCode(500, new { success = false, errorMessage = ex.Message });
         }
     }
-
     [HttpGet("state")]
     public async Task<IActionResult> State(CancellationToken ct)
     {
@@ -62,7 +60,6 @@ public class QuantumSovereignSystemController : ControllerBase
             return StatusCode(500, new { success = false, errorMessage = ex.Message });
         }
     }
-
     [HttpPost("assert")]
     public async Task<IActionResult> Assert([FromBody] AssertQuantumSovereigntyRequest request, CancellationToken ct)
     {
@@ -88,7 +85,6 @@ public class QuantumSovereignSystemController : ControllerBase
             return StatusCode(500, new { success = false, errorMessage = ex.Message });
         }
     }
-
     [HttpPost("boot/{stageNumber:int}")]
     public async Task<IActionResult> BootStage(int stageNumber, [FromQuery] string stageName, CancellationToken ct)
     {

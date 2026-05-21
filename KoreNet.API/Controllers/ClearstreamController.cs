@@ -95,7 +95,6 @@ namespace KoreNet.API.Controllers
 
             return isValid;
         }
-
         /// <summary>
         /// Register an ISIN with Clearstream
         /// Route: POST /api/v1/clearstream/register-isin
@@ -107,7 +106,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("register_clearstream_isin");
         }
-
         /// <summary>
         /// Get ISIN registration details
         /// Route: GET /api/v1/clearstream/isin/{isin}
@@ -119,7 +117,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("get_clearstream_isin");
         }
-
         /// <summary>
         /// List all registered ISINs
         /// Route: GET /api/v1/clearstream/isins
@@ -131,7 +128,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("list_clearstream_isins");
         }
-
         /// <summary>
         /// Search the Clearstream registry across ISIN, CoreLedger ISIN, Clearstream
         /// reference, NCD ID, deposit reference, issuer name, holder name, SWIFT BIC
@@ -157,7 +153,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("search_clearstream_isins");
         }
-
         /// <summary>
         /// Bulk register ISINs with Clearstream
         /// Route: POST /api/v1/clearstream/register-bulk
@@ -612,7 +607,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogError(ex, "Failed to persist Clearstream registry");
             }
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -624,7 +618,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -636,7 +629,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -648,7 +640,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "Clearstream", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -676,7 +667,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -703,7 +693,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -721,7 +710,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Clearstream", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Clearstream", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -738,7 +726,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "Clearstream", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "Clearstream", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
