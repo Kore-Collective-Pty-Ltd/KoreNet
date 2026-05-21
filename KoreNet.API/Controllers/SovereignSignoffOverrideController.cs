@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace KoreNet.API.Controllers;
 
 /// <summary>
-/// Per-gate sovereign override signoff attestation (operational only ó does not execute payments).
+/// Per-gate sovereign override signoff attestation (operational only ù does not execute payments).
 /// Requires X-KoreNet-Sovereign-Override or armed environment.
 /// </summary>
 [ApiController]
@@ -59,7 +59,7 @@ public class SovereignSignoffOverrideController : ControllerBase
             failGated = true,
             sovereignOverride = overrideStatus.Active,
             gates = matrix,
-            boardNote = "Board column is N/A by design ó no board-resolution gate in welcome pack or vault config",
+            boardNote = "Board column is N/A by design ù no board-resolution gate in welcome pack or vault config",
             timestamp = DateTime.UtcNow.ToString("O"),
         });
     }
@@ -182,6 +182,8 @@ public class SovereignSignoffOverrideController : ControllerBase
             return SovereignFailGate.Gateway("SIGNOFF_BATCH_ALL_FAILED", "All gate signoffs failed", new { results });
         }
 
+        var gapDetails = await _signoffOverride.BuildGapDetailsAsync(subjectId, ct);
+
         return Ok(new
         {
             success = failures == 0,
@@ -190,6 +192,7 @@ public class SovereignSignoffOverrideController : ControllerBase
             correlationId,
             recorded = request.Gates.Count - failures,
             failed = failures,
+            signoffGapDetails = gapDetails,
             results,
             timestamp = DateTime.UtcNow.ToString("O"),
         });
@@ -208,7 +211,7 @@ public class SovereignSignoffOverrideController : ControllerBase
             return header.First()!.Trim();
         }
 
-        return $"SOV-SIGNOFF-{Guid.NewGuid():N[..16].ToUpperInvariant()}";
+        return $"SOV-SIGNOFF-{Guid.NewGuid().ToString("N")[..16].ToUpperInvariant()}";
     }
 
     private IActionResult MapFail(SovereignSignoffOverrideResult result)
