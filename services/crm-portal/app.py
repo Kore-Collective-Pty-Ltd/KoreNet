@@ -548,6 +548,10 @@ DO $$ BEGIN
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS payroll_run_ref TEXT;
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS payroll_employee_id UUID;
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS purpose_code TEXT;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS payslip_template TEXT;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS from_account TEXT;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS to_account TEXT;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS sovereign_registration_number TEXT;
 END $$;
 CREATE INDEX IF NOT EXISTS crm_payments_payroll_run_ref_idx
     ON crm_payments (payroll_run_ref);
@@ -892,16 +896,21 @@ PATCH_PAYROLL_EMPLOYEE_OVERRIDES_SQL = """
 UPDATE crm_payroll_employees
    SET currency = 'USD',
        account_number = '9030028229428',
+       bank_name = 'Stanbic Bank Uganda Limited',
+       swift_bic = 'SBICUGKX',
        updated_at = NOW()
  WHERE employee_id = 'EMP-494692'
    AND (
         currency IS DISTINCT FROM 'USD'
         OR COALESCE(account_number, '') IS DISTINCT FROM '9030028229428'
+        OR COALESCE(swift_bic, '') IS DISTINCT FROM 'SBICUGKX'
    );
 
 UPDATE crm_beneficiaries b
    SET currency = 'USD',
        account_number = '9030028229428',
+       bank_name = 'Stanbic Bank Uganda Limited',
+       bic = 'SBICUGKX',
        updated_at = NOW()
   FROM crm_payroll_employees e
  WHERE e.employee_id = 'EMP-494692'
@@ -909,6 +918,36 @@ UPDATE crm_beneficiaries b
    AND (
         b.currency IS DISTINCT FROM 'USD'
         OR COALESCE(b.account_number, '') IS DISTINCT FROM '9030028229428'
+        OR COALESCE(b.bic, '') IS DISTINCT FROM 'SBICUGKX'
+   );
+
+-- Demote UGX linked accounts; USD 9030028229428 is sole primary payroll beneficiary account
+UPDATE crm_accounts a
+   SET is_primary = FALSE
+  FROM crm_payroll_employees e
+ WHERE e.employee_id = 'EMP-494692'
+   AND a.beneficiary_id = e.beneficiary_id
+   AND upper(coalesce(a.currency, '')) = 'UGX';
+
+UPDATE crm_accounts a
+   SET is_primary = TRUE,
+       currency = 'USD',
+       account_number = '9030028229428',
+       status = 'ACTIVE'
+  FROM crm_payroll_employees e
+ WHERE e.employee_id = 'EMP-494692'
+   AND a.beneficiary_id = e.beneficiary_id
+   AND a.account_number = '9030028229428';
+
+INSERT INTO crm_accounts (beneficiary_id, account_number, account_type, currency, status, is_primary)
+SELECT e.beneficiary_id, '9030028229428', 'CURRENT', 'USD', 'ACTIVE', TRUE
+  FROM crm_payroll_employees e
+ WHERE e.employee_id = 'EMP-494692'
+   AND e.beneficiary_id IS NOT NULL
+   AND NOT EXISTS (
+        SELECT 1 FROM crm_accounts a
+         WHERE a.beneficiary_id = e.beneficiary_id
+           AND a.account_number = '9030028229428'
    );
 """
 
@@ -3486,8 +3525,8 @@ def create_payment():
                 """INSERT INTO crm_payments
                    (payment_ref, beneficiary_id, instrument_id, corridor_id, amount, currency,
                     status, payment_type, value_date, settlement_date, narrative,
-                    uetr, message_type, wrap_mt103)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING *""",
+                    uetr, message_type, wrap_mt103, purpose_code)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING *""",
                 payment_ref,
                 _try_uuid(beneficiary_id),
                 (
@@ -3506,6 +3545,7 @@ def create_payment():
                 body.get("uetr") or None,
                 body.get("message_type") or body.get("payment_type", "EFT"),
                 bool(body.get("wrap_mt103", False)),
+                body.get("purpose_code") or None,
             )
             # Update beneficiary stats
             await conn.execute(
@@ -4095,6 +4135,74 @@ def liquidity_summary():
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Payroll â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
+def _payroll_locked_policy_response() -> dict:
+    """Locked sovereign payroll policy for API/UI (read-only when locked)."""
+    try:
+        from payroll_sovereign_policy import payroll_policy_snapshot
+
+        return payroll_policy_snapshot()
+    except ImportError:
+        return {
+            "payroll_config_locked": True,
+            "payroll_template_locked": True,
+            "sovereign_salary_purpose_code_locked": True,
+            "sovereign_salary_purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
+            "payslip_template": "Kore_Collective_Template.docx",
+            "kore_sovereign_registration_number": os.environ.get(
+                "KORE_SOVEREIGN_REGISTRATION_NUMBER",
+                f"SOV-REG-KC-{KORE_COLLECTIVE_REGISTRATION}",
+            ),
+            "kore_collective_company_registration": KORE_COLLECTIVE_REGISTRATION,
+        }
+
+
+def _reject_locked_payroll_overrides(body: dict) -> None:
+    """Reject client attempts to override locked payroll policy fields."""
+    if body.get("payroll_config_locked") is False:
+        raise ValueError("payroll_config_locked cannot be disabled via API")
+    if "purpose_code" in body and str(body.get("purpose_code") or "").upper() not in (
+        "",
+        SOVEREIGN_SALARY_PURPOSE_CODE,
+    ):
+        raise ValueError(
+            f"purpose_code is locked to {SOVEREIGN_SALARY_PURPOSE_CODE} for sovereign salary"
+        )
+    template = str(body.get("payslip_template") or body.get("template") or "").strip()
+    if template and template != "Kore_Collective_Template.docx":
+        raise ValueError(
+            "payslip_template is locked to Kore_Collective_Template.docx"
+        )
+
+
+@app.route("/api/payroll/config", methods=["GET"])
+def get_payroll_config():
+    """Return locked sovereign payroll policy (purpose code, template, sovereign reg)."""
+    return jsonify(_payroll_locked_policy_response())
+
+
+@app.route("/api/payroll/config", methods=["PUT"])
+@require_role("admin")
+def update_payroll_config():
+    """Payroll policy is locked — reject changes to immutable sovereign salary settings."""
+    body = request.get_json(force=True, silent=True) or {}
+    try:
+        from payroll_sovereign_policy import assert_payroll_config_locked
+
+        assert_payroll_config_locked(body)
+    except ImportError:
+        _reject_locked_payroll_overrides(body)
+    return (
+        jsonify(
+            {
+                "error": "payroll_policy_locked",
+                "message": "Sovereign salary payroll policy is locked and cannot be changed via API",
+                "policy": _payroll_locked_policy_response(),
+            }
+        ),
+        403,
+    )
+
+
 @app.route("/api/payroll", methods=["GET"])
 def list_payroll_employees():
     q = request.args.get("q", "")
@@ -4359,20 +4467,55 @@ def update_payroll_bank(employee_id: str):
                     body.get("currency", "USD"),
                 )
             ben_uuid = ben_row["id"]
+            payroll_ccy = _normalize_payroll_currency(body.get("currency", "USD"))
+            acct_number = str(body.get("account_number", "") or "").strip()
             updated = await conn.fetchrow(
                 """UPDATE crm_payroll_employees
                    SET account_number=$2, bank_name=$3, branch_code=$4,
                        swift_bic=$5, iban=$6, beneficiary_id=$7, currency=$8, updated_at=NOW()
                    WHERE employee_id=$1 RETURNING *""",
                 employee_id,
-                body.get("account_number", ""),
+                acct_number,
                 body.get("bank_name", ""),
                 body.get("branch_code", ""),
                 body.get("swift_bic", ""),
                 body.get("iban", ""),
                 ben_uuid,
-                body.get("currency", "USD"),
+                payroll_ccy,
             )
+            if acct_number and not _payroll_looks_like_ssi_ref(acct_number):
+                await conn.execute(
+                    """UPDATE crm_accounts
+                          SET is_primary=FALSE
+                        WHERE beneficiary_id=$1
+                          AND upper(coalesce(currency,'')) <> $2""",
+                    ben_uuid,
+                    payroll_ccy,
+                )
+                existing = await conn.fetchrow(
+                    """SELECT id FROM crm_accounts
+                        WHERE beneficiary_id=$1 AND account_number=$2
+                        LIMIT 1""",
+                    ben_uuid,
+                    acct_number,
+                )
+                if existing:
+                    await conn.execute(
+                        """UPDATE crm_accounts
+                              SET currency=$2, is_primary=TRUE, status='ACTIVE'
+                            WHERE id=$1""",
+                        existing["id"],
+                        payroll_ccy,
+                    )
+                else:
+                    await conn.execute(
+                        """INSERT INTO crm_accounts
+                               (beneficiary_id, account_number, account_type, currency, status, is_primary)
+                           VALUES ($1,$2,'CURRENT',$3,'ACTIVE',TRUE)""",
+                        ben_uuid,
+                        acct_number,
+                        payroll_ccy,
+                    )
         return dict(updated)
 
     result = run_async(_q())
@@ -4418,9 +4561,19 @@ def run_payroll():
     dry_run = bool(body.get("dry_run", False))
     override_ccy = body.get("currency")
 
+    try:
+        _reject_locked_payroll_overrides(body)
+    except ValueError as exc:
+        return jsonify({"error": "payroll_policy_locked", "message": str(exc)}), 400
+
     # One correlation_id and run_ref span the entire payroll batch
     correlation_id = str(uuid.uuid4())
     run_ref = f"PR-{period_label}-{uuid.uuid4().hex[:6].upper()}"
+    payslip_template_locked = "Kore_Collective_Template.docx"
+    sovereign_reg = os.environ.get(
+        "KORE_SOVEREIGN_REGISTRATION_NUMBER",
+        f"SOV-REG-KC-{KORE_COLLECTIVE_REGISTRATION}",
+    )
 
     async def _q():
         async with _pool.acquire() as conn:
@@ -4437,6 +4590,7 @@ def run_payroll():
 
             for emp in employees:
                 emp = dict(emp)
+                emp = await _apply_payroll_currency_account(conn, emp)
                 ben_uuid = emp.get("beneficiary_id")
 
                 # If no beneficiary linked, try to auto-link by email
@@ -4480,6 +4634,19 @@ def run_payroll():
                 route = _resolve_payroll_route(currency, requested_payment_type)
                 payment_ref = f"PAY-PR-{period_label}-{emp['employee_id']}"
                 receiver_bic = emp.get("swift_bic") or ""
+                dest_account = _payroll_destination_account(emp)
+                if route["payment_type"] == "SWIFT_MX" and not dest_account:
+                    skipped.append(
+                        {
+                            "employee_id": emp["employee_id"],
+                            "full_name": emp["full_name"],
+                            "reason": (
+                                f"No {currency} payroll account on file — "
+                                "use PUT /api/payroll/{id}/bank"
+                            ),
+                        }
+                    )
+                    continue
                 if route["payment_type"] == "SWIFT_MX" and not receiver_bic:
                     skipped.append(
                         {
@@ -4494,9 +4661,13 @@ def run_payroll():
                     _new_payroll_uetr() if route["payment_type"] == "SWIFT_MX" else None
                 )
                 sovereign_stack = _payroll_sovereign_stack(correlation_id)
+                purpose_code = SOVEREIGN_SALARY_PURPOSE_CODE
+                from_account = _payroll_source_account(currency, payroll_vault_dict)
+                to_account = dest_account
                 narrative = (
                     f"Salary {period_label} â€” {emp['full_name']} ({emp['position']}) "
-                    f"| {route['rail']} | {route['message_type']} | "
+                    f"| PURPOSE {purpose_code} | {route['rail']} | {route['message_type']} | "
+                    f"FROM {from_account} TO {_mask_account_number(to_account)} | "
                     f"FULL SOVEREIGN STACK {sovereign_stack['stack_ref']} | "
                     f"SOVEREIGN FUNDS FULLY COMPENSATED | NO STUBS"
                 )
@@ -4520,6 +4691,9 @@ def run_payroll():
                                 correlation_id=correlation_id,
                                 uetr=uetr,
                                 sovereign_stack=sovereign_stack,
+                                beneficiary_account=to_account,
+                                purpose_code=purpose_code,
+                                from_account=from_account,
                             )
                         )
                     else:
@@ -4532,10 +4706,12 @@ def run_payroll():
                             currency=currency,
                             value_date=value_date_iso,
                             period_label=period_label,
-                            account_number=emp.get("account_number") or "",
+                            account_number=to_account,
                             branch_code=emp.get("branch_code") or "",
                             correlation_id=correlation_id,
                             sovereign_stack=sovereign_stack,
+                            purpose_code=purpose_code,
+                            from_account=from_account,
                         )
                         dispatch_status = "EFT_AUDITED"
                         api_response = "Domestic ZAR EFT instruction audit-anchored; no SWIFT dispatch"
@@ -4553,6 +4729,7 @@ def run_payroll():
                         raw_mt199=raw_message,
                         api_status=dispatch_status,
                         api_response=api_response,
+                        purpose_code=purpose_code,
                     )
 
                 # â”€â”€ Step 2: Create payment record after route audit is logged â”€â”€â”€â”€
@@ -4561,8 +4738,10 @@ def run_payroll():
                         """INSERT INTO crm_payments
                            (payment_ref, beneficiary_id, amount, currency, status,
                             payment_type, value_date, narrative, uetr, message_type,
-                            wrap_mt103, payroll_run_ref, payroll_employee_id)
-                           VALUES ($1,$2,$3,$4,'PENDING',$5,$6,$7,$8,$9,$10,$11,$12)
+                            wrap_mt103, payroll_run_ref, payroll_employee_id, purpose_code,
+                            payslip_template, from_account, to_account,
+                            sovereign_registration_number)
+                           VALUES ($1,$2,$3,$4,'PENDING',$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
                            ON CONFLICT DO NOTHING""",
                         payment_ref,
                         ben_uuid,
@@ -4576,6 +4755,11 @@ def run_payroll():
                         False,
                         run_ref,
                         emp["id"],
+                        purpose_code,
+                        payslip_template_locked,
+                        from_account,
+                        to_account,
+                        sovereign_reg,
                     )
 
                 paid.append(
@@ -4593,6 +4777,10 @@ def run_payroll():
                         "uetr": uetr,
                         "dispatch_ref": dispatch_ref,
                         "dispatch_status": dispatch_status,
+                        "purpose_code": purpose_code,
+                        "from_account": from_account,
+                        "to_account": _mask_account_number(to_account),
+                        "sovereign_registration": KORE_COLLECTIVE_REGISTRATION,
                         "sovereign_stack": sovereign_stack,
                         "sovereign_compensated": True,
                         "stubs_emitted": False,
@@ -4655,7 +4843,12 @@ def run_payroll():
             "total_amount_usd": total_paid,
             "totals_by_currency": totals_by_currency,
             "route_counts": route_counts,
-            "routing_policy": "ZAR:EFT;NON_ZAR:SWIFT_MX",
+            "routing_policy": "ZAR:EFT;NON_ZAR:SWIFT_MX;CURRENCY_ACCOUNT_ROUTING",
+            "purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
+            "payslip_template": payslip_template_locked,
+            "payroll_policy": _payroll_locked_policy_response(),
+            "sovereign_registration": sovereign_reg,
+            "kore_collective_registration": KORE_COLLECTIVE_REGISTRATION,
             "sovereign_stack": _payroll_sovereign_stack(correlation_id),
             "sovereign_compensated": True,
             "stubs_emitted": False,
@@ -4975,6 +5168,21 @@ def delete_payroll_run(run_ref: str):
     if deleted is None:
         return jsonify({"error": "not_found", "message": "Payroll run not found"}), 404
     return jsonify({"ok": True, "deleted": deleted["run_ref"]})
+
+
+@app.route("/api/payroll/sovereign-purpose", methods=["GET"])
+def get_payroll_sovereign_purpose():
+    """Return fixed sovereign salary purpose code and Kore Collective registration."""
+    return jsonify(
+        {
+            "purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
+            "purpose_description": "Sovereign salary — Kore Collective payroll settlement",
+            "sovereign_registration": KORE_COLLECTIVE_REGISTRATION,
+            "usd_source_account": KORE_PAYROLL_USD_SOURCE_ACCOUNT,
+            "iso_category_purpose": "SALA",
+            "swift_field_72_template": f"/BNF/SOVEREIGN SALARY/{SOVEREIGN_SALARY_PURPOSE_CODE}",
+        }
+    )
 
 
 @app.route("/api/payroll/funding-account", methods=["GET"])
@@ -6266,6 +6474,7 @@ def _build_employee_profile_data(employee_id: str):
             if not emp:
                 return None, None
             emp_dict = _serialize_row(emp)
+            emp_dict = await _apply_payroll_currency_account(conn, emp_dict)
             ben_rows = await conn.fetch(
                 """SELECT eb.*, bs.name, bs.category, bs.description, bs.value_type,
                           bs.value_usd AS scheme_value_usd, bs.pct_salary, bs.token_amount,
@@ -6292,29 +6501,38 @@ def _build_employee_profile_data(employee_id: str):
                 "SELECT * FROM crm_vaults WHERE name ILIKE $1 ORDER BY created_at DESC LIMIT 10",
                 f"%{emp_name}%",
             )
-        salary = float(emp_dict.get("salary_usd") or 0)
-        benefits = _rows_to_list(ben_rows)
-        total_cash = 0.0
-        for r in benefits:
-            if r.get("value_type") == "PCT_SALARY":
-                r["effective_value_usd"] = round(
-                    salary * float(r.get("pct_salary") or 0) / 100, 2
-                )
-            if r.get("value_type") not in ("SERVICE", "TOKEN_GRANT"):
-                total_cash += float(r.get("effective_value_usd") or 0)
+            payroll_vault = await conn.fetchrow(
+                "SELECT * FROM crm_vaults WHERE vault_type='VAULT_PAYROLL' "
+                "AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1"
+            )
+            salary = float(emp_dict.get("salary_usd") or 0)
+            benefits = _rows_to_list(ben_rows)
+            total_cash = 0.0
+            for r in benefits:
+                if r.get("value_type") == "PCT_SALARY":
+                    r["effective_value_usd"] = round(
+                        salary * float(r.get("pct_salary") or 0) / 100, 2
+                    )
+                if r.get("value_type") not in ("SERVICE", "TOKEN_GRANT"):
+                    total_cash += float(r.get("effective_value_usd") or 0)
 
-        def _ser(rows):
-            return _rows_to_list(rows)
-
-        profile = {
-            "employee": emp_dict,
-            "benefits": benefits,
-            "total_monthly_benefits_usd": round(total_cash, 2),
-            "card_loads": _ser(card_rows),
-            "wallets": _ser(wallet_rows),
-            "vaults": _ser(vault_rows),
-        }
-        return emp_dict, profile
+            payroll_vault_dict = dict(payroll_vault) if payroll_vault else None
+            emp_ccy = (emp_dict.get("currency") or "USD").strip().upper()
+            profile = {
+                "employee": emp_dict,
+                "benefits": benefits,
+                "total_monthly_benefits_usd": round(total_cash, 2),
+                "card_loads": _rows_to_list(card_rows),
+                "wallets": _rows_to_list(wallet_rows),
+                "vaults": _rows_to_list(vault_rows),
+                "payroll_context": {
+                    "purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
+                    "sovereign_registration": KORE_COLLECTIVE_REGISTRATION,
+                    "from_account": _payroll_source_account(emp_ccy, payroll_vault_dict),
+                    "to_account": _payroll_destination_account(emp_dict),
+                },
+            }
+            return emp_dict, profile
 
     return run_async(_q())
 
@@ -6333,6 +6551,18 @@ def _build_welcome_email_html(profile: dict) -> str:
     wallets = profile.get("wallets", [])
     vaults = profile.get("vaults", [])
     _ = float(profile.get("total_monthly_benefits_usd") or 0)
+    payroll_ccy = str(emp.get("currency") or "USD").upper()
+
+    import sys
+    from pathlib import Path as _Path
+
+    _repo = _Path(__file__).resolve().parents[2]
+    if str(_repo) not in sys.path:
+        sys.path.insert(0, str(_repo))
+    from korenet_infrastructure.sovereign.payroll_letter_fx import (
+        fmt_benefit_amount_display,
+        fx_disclosure_for_currency,
+    )
 
     def fmt_usd(v: Any) -> str:
         try:
@@ -6348,11 +6578,18 @@ def _build_welcome_email_html(profile: dict) -> str:
         elif vtype == "TOKEN_GRANT":
             val_str = f"{float(b.get('token_amount') or 0):,.0f} KORE / year"
         elif vtype == "PCT_SALARY":
-            val_str = f"{b.get('pct_salary')}% of salary = {fmt_usd(b.get('effective_value_usd'))} / mo"
+            val_str = (
+                f"{b.get('pct_salary')}% of salary = "
+                f"{fmt_benefit_amount_display(float(b.get('effective_value_usd') or 0), payroll_ccy, period='month')}"
+            )
         elif vtype == "ANNUAL_LUMP":
-            val_str = f"{fmt_usd(b.get('effective_value_usd'))} / year"
+            val_str = fmt_benefit_amount_display(
+                float(b.get("effective_value_usd") or 0), payroll_ccy, period="year"
+            )
         else:
-            val_str = f"{fmt_usd(b.get('effective_value_usd'))} / month"
+            val_str = fmt_benefit_amount_display(
+                float(b.get("effective_value_usd") or 0), payroll_ccy, period="month"
+            )
         is_black = b.get("scheme_code") == "KOREONE-BLACK"
         hl = "background:rgba(201,169,110,.07);" if is_black else ""
         nm_style = "color:#c9a96e;font-weight:700" if is_black else "font-weight:600"
@@ -6610,47 +6847,89 @@ def get_employee_full_profile(employee_id: str):
     return jsonify(profile)
 
 
-def _build_payslip_html(profile: dict) -> str:
+def _fetch_payroll_funding_for_payslip() -> dict:
+    """Payroll funding vault (from account) for payslip routing block."""
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            vault = await conn.fetchrow(
+                "SELECT * FROM crm_vaults WHERE vault_type='VAULT_PAYROLL' "
+                "AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1"
+            )
+        if not vault:
+            return {"exists": False}
+        v = _serialize_row(vault)
+        return {
+            "exists": True,
+            "vault_id": v.get("vault_id"),
+            "name": v.get("name"),
+            "account_number": v.get("account_number") or v.get("vault_id"),
+            "currency": v.get("currency"),
+        }
+
+    return run_async(_q())
+
+
+def _resolve_payslip_sovereign_registration(employee_id: str) -> str:
+    from kore_collective_payslip import KORE_SOVEREIGN_REGISTRATION_NUMBER
+
+    reg = KORE_SOVEREIGN_REGISTRATION_NUMBER
+    try:
+        stack = _payroll_sovereign_stack(employee_id)
+        stack_ref = stack.get("stack_ref")
+        if stack_ref:
+            return f"{reg} | {stack_ref}"
+    except Exception:
+        pass
+    return reg
+
+
+def _build_payslip_html(
+    profile: dict,
+    *,
+    funding: Optional[dict] = None,
+    pay_run: Optional[dict] = None,
+) -> str:
     """Build HTML payslip for an employee, branded as Kore Collective."""
     import datetime as _dt
 
+    from kore_collective_payslip import build_payslip_context
+
+    if funding is None:
+        funding = _fetch_payroll_funding_for_payslip()
     emp = profile["employee"]
+    employee_id = str(emp.get("employee_id") or "")
+    ctx = build_payslip_context(
+        profile,
+        funding=funding,
+        pay_run=pay_run,
+        sovereign_registration_number=_resolve_payslip_sovereign_registration(
+            employee_id
+        ),
+    )
     benefits = profile.get("benefits", [])
 
     ccy = emp.get("currency") or "USD"
-    _ccy_symbols = {
-        "USD": "$",
-        "ZAR": "R\u00a0",
-        "GBP": "\u00a3",
-        "EUR": "\u20ac",
-        "HKD": "HK$",
-        "AUD": "A$",
-        "CAD": "C$",
-        "CHF": "CHF\u00a0",
-        "JPY": "\u00a5",
-        "CNY": "\u00a5",
-        "NGN": "\u20a6",
-        "KES": "KSh\u00a0",
-        "GHS": "GH\u20b5",
-        "ZMW": "ZMW\u00a0",
-        "BWP": "P\u00a0",
-        "MZN": "MT\u00a0",
-        "TZS": "TSh\u00a0",
-        "UGX": "USh\u00a0",
-        "RWF": "RWF\u00a0",
-        "MUR": "\u20a8",
-        "ETB": "Br\u00a0",
-        "XOF": "CFA\u00a0",
-        "XAF": "FCFA\u00a0",
-    }
-    sym = _ccy_symbols.get(ccy, ccy + "\u00a0")
+    payroll_ccy = str(ccy).upper()
 
-    def _fmt(v):
-        return f"{sym}{float(v or 0):,.2f}"
+    import sys
+    from pathlib import Path as _Path
 
-    salary = float(emp.get("salary_usd") or 0)
+    _repo = _Path(__file__).resolve().parents[2]
+    if str(_repo) not in sys.path:
+        sys.path.insert(0, str(_repo))
+    from korenet_infrastructure.sovereign.payroll_letter_fx import (
+        fmt_benefit_amount_display,
+    )
+
     now = _dt.datetime.utcnow()
-    period_label = now.strftime("%B %Y")
+    period_label = ctx.get("period_label") or now.strftime("%B %Y")
+    purpose_code = profile.get("payroll_context", {}).get(
+        "purpose_code", SOVEREIGN_SALARY_PURPOSE_CODE
+    )
+    sovereign_reg = profile.get("payroll_context", {}).get(
+        "sovereign_registration", KORE_COLLECTIVE_REGISTRATION
+    )
 
     cash_benefits = [
         b for b in benefits if b.get("value_type") not in ("SERVICE", "TOKEN_GRANT")
@@ -6658,15 +6937,17 @@ def _build_payslip_html(profile: dict) -> str:
     service_benefits = [b for b in benefits if b.get("value_type") == "SERVICE"]
     token_benefits = [b for b in benefits if b.get("value_type") == "TOKEN_GRANT"]
 
-    total_benefits_cash = sum(
-        float(b.get("effective_value_usd") or 0) for b in cash_benefits
-    )
-    gross = salary + total_benefits_cash
-
     ben_rows_html = ""
     for b in cash_benefits:
-        val = float(b.get("effective_value_usd") or 0)
-        ben_rows_html += f"<tr><td>{b.get('name','')}</td><td style='text-align:right'>{_fmt(val)}</td></tr>"
+        vtype = b.get("value_type") or ""
+        period = "year" if vtype == "ANNUAL_LUMP" else "month"
+        val_display = fmt_benefit_amount_display(
+            float(b.get("effective_value_usd") or 0), payroll_ccy, period=period
+        )
+        ben_rows_html += (
+            f"<tr><td>{b.get('name','')}</td>"
+            f"<td style='text-align:right'>{val_display}</td></tr>"
+        )
     for b in service_benefits:
         ben_rows_html += f"<tr><td>{b.get('name','')} <em style='color:#888;font-size:11px'>(non-cash)</em></td><td style='text-align:right;color:#888'>Included</td></tr>"
     for b in token_benefits:
@@ -6744,30 +7025,55 @@ def _build_payslip_html(profile: dict) -> str:
         <p><span class="badge badge-green">{emp.get('status','ACTIVE')}</span></p>
         <div class="sub">Start: {emp.get('start_date','â€”')}</div>
       </div>
+      <div class="info-block">
+        <h4>Kore Sovereign Registration</h4>
+        <p style="font-size:12px;font-family:monospace">{ctx['kore_sovereign_registration_number']}</p>
+        <div class="sub">Collective reg: {ctx['kore_collective_registration']}</div>
+      </div>
+      <div class="info-block">
+        <h4>Purpose Code</h4>
+        <p style="font-size:12px;font-family:monospace">{SOVEREIGN_SALARY_PURPOSE_CODE}</p>
+        <div class="sub">Template: Kore_Collective_Template.docx</div>
+      </div>
     </div>
+
+    <div class="divider"></div>
+
+    <table>
+      <thead><tr><th>Payment routing</th><th style="text-align:right">Account</th></tr></thead>
+      <tbody>
+        <tr><td>Purpose code (sovereign salary)</td><td style="text-align:right;font-family:monospace">{ctx.get('purpose_code', purpose_code)}</td></tr>
+        <tr><td>From account (payroll source)</td><td style="text-align:right;font-family:monospace">{ctx['from_account']}</td></tr>
+        <tr><td>From bank / vault</td><td style="text-align:right">{ctx['from_bank']}</td></tr>
+        <tr><td>To account (employee)</td><td style="text-align:right;font-family:monospace">{ctx['to_account']}</td></tr>
+        <tr><td>To bank</td><td style="text-align:right">{ctx['to_bank'] or '—'}</td></tr>
+        <tr><td>BIC / SWIFT</td><td style="text-align:right">{ctx['to_bic'] or '—'}</td></tr>
+      </tbody>
+    </table>
 
     <div class="divider"></div>
 
     <table>
       <thead><tr><th>Earnings</th><th style="text-align:right">Amount</th></tr></thead>
       <tbody>
-        <tr><td>Base Salary</td><td style="text-align:right">{_fmt(salary)}</td></tr>
+        <tr><td>Base Salary</td><td style="text-align:right">{ctx['base_salary']}</td></tr>
         {ben_rows_html}
       </tbody>
       <tfoot>
-        <tr class="gross-row"><td>Gross Total</td><td>{_fmt(gross)}</td></tr>
+        <tr class="gross-row"><td>Gross Total</td><td>{ctx['gross_total']}</td></tr>
       </tfoot>
     </table>
 
     <table>
       <thead><tr><th>Net Pay</th><th style="text-align:right">Amount</th></tr></thead>
       <tbody>
-        <tr class="total-row"><td>Total Net Pay (this period)</td><td>{_fmt(salary)}</td></tr>
+        <tr class="total-row"><td>Total Net Pay (this period)</td><td>{ctx['net_pay']}</td></tr>
       </tbody>
     </table>
 
     <p style="font-size:11px;color:#94a3b8;margin-top:8px">
       <i>Benefits are paid separately per benefit schedule. Net pay reflects base salary only. This payslip is generated by Kore Collective on behalf of KoreNet.</i>
+      {"<br/><i>" + ctx["fx_disclosure"] + "</i>" if ctx.get("fx_disclosure") else ""}
     </p>
   </div>
 
@@ -6785,11 +7091,85 @@ def _build_payslip_html(profile: dict) -> str:
 @app.route("/api/payroll/<employee_id>/payslip", methods=["GET"])
 def generate_payslip(employee_id: str):
     """Generate an HTML payslip for an employee, branded as Kore Collective."""
+    template_override = request.args.get("template") or request.args.get("payslip_template")
+    if template_override and template_override != "Kore_Collective_Template.docx":
+        return (
+            jsonify(
+                {
+                    "error": "payroll_policy_locked",
+                    "message": "payslip_template is locked to Kore_Collective_Template.docx",
+                }
+            ),
+            403,
+        )
     emp_dict, profile = _build_employee_profile_data(employee_id)
     if emp_dict is None:
         return jsonify({"error": "Employee not found"}), 404
     html = _build_payslip_html(profile)
     return html, 200, {"Content-Type": "text/html; charset=utf-8"}
+
+
+@app.route("/api/payroll/<employee_id>/payslip.docx", methods=["GET"])
+def generate_payslip_docx(employee_id: str):
+    """Generate Kore Collective payslip DOCX from Kore_Collective_Template.docx."""
+    from kore_collective_payslip import payslip_docx_bytes
+
+    emp_dict, profile = _build_employee_profile_data(employee_id)
+    if emp_dict is None:
+        return jsonify({"error": "Employee not found"}), 404
+    funding = _fetch_payroll_funding_for_payslip()
+    try:
+        data, filename = payslip_docx_bytes(
+            profile,
+            funding=funding,
+            sovereign_registration_number=_resolve_payslip_sovereign_registration(
+                employee_id
+            ),
+        )
+    except FileNotFoundError as exc:
+        return jsonify({"error": "template_missing", "detail": str(exc)}), 503
+    return send_file(
+        io.BytesIO(data),
+        mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        as_attachment=True,
+        download_name=filename,
+    )
+
+
+@app.route("/api/payroll/<employee_id>/payslip.pdf", methods=["GET"])
+def generate_payslip_pdf(employee_id: str):
+    """Generate Kore Collective payslip PDF (ReportLab; template-aligned fields)."""
+    import shutil
+    import tempfile
+    from pathlib import Path
+
+    from kore_collective_payslip import generate_payslip_pdf_reportlab
+
+    emp_dict, profile = _build_employee_profile_data(employee_id)
+    if emp_dict is None:
+        return jsonify({"error": "Employee not found"}), 404
+    funding = _fetch_payroll_funding_for_payslip()
+    tmp = Path(tempfile.mkdtemp(prefix="kc_payslip_pdf_"))
+    out = tmp / f"Payslip_{employee_id}.pdf"
+    try:
+        result = generate_payslip_pdf_reportlab(
+            out,
+            profile,
+            funding=funding,
+            sovereign_registration_number=_resolve_payslip_sovereign_registration(
+                employee_id
+            ),
+        )
+        if not result or not out.is_file():
+            return jsonify({"error": "pdf_generation_unavailable"}), 503
+        return send_file(
+            str(out),
+            mimetype="application/pdf",
+            as_attachment=True,
+            download_name=out.name,
+        )
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 @app.route("/api/payroll/<employee_id>/send-payslip", methods=["POST"])
@@ -10859,6 +11239,76 @@ CREATE INDEX IF NOT EXISTS crm_payroll_mt199_log_employee_idx
 DO $$ BEGIN
     ALTER TABLE crm_payroll_mt199_log ADD COLUMN IF NOT EXISTS purpose_code TEXT;
 END $$;
+
+-- Locked payroll policy (system config)
+CREATE TABLE IF NOT EXISTS crm_payroll_settings (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    config_key      TEXT UNIQUE NOT NULL,
+    config_value    TEXT NOT NULL,
+    locked          BOOLEAN NOT NULL DEFAULT TRUE,
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+INSERT INTO crm_payroll_settings (config_key, config_value, locked)
+VALUES
+    ('payroll_config_locked', 'true', TRUE),
+    ('payroll_template_locked', 'true', TRUE),
+    ('sovereign_salary_purpose_code_locked', 'true', TRUE),
+    ('sovereign_salary_purpose_code', 'SOV-SALARY', TRUE),
+    ('payslip_template', 'Kore_Collective_Template.docx', TRUE),
+    ('kore_sovereign_registration_number', 'SOV-REG-KC-2020/118214/07', TRUE)
+ON CONFLICT (config_key) DO UPDATE SET
+    config_value = EXCLUDED.config_value,
+    locked = EXCLUDED.locked,
+    updated_at = NOW()
+WHERE crm_payroll_settings.locked IS NOT TRUE
+   OR crm_payroll_settings.config_value IS NULL
+   OR crm_payroll_settings.config_value = '';
+
+-- Logical payroll payments view (crm_payments with payroll_run_ref)
+CREATE OR REPLACE VIEW crm_payroll_payments AS
+SELECT
+    id,
+    payment_ref,
+    beneficiary_id,
+    amount,
+    currency,
+    status,
+    payment_type,
+    value_date,
+    narrative,
+    uetr,
+    message_type,
+    payroll_run_ref,
+    payroll_employee_id,
+    COALESCE(purpose_code, 'SOV-SALARY') AS purpose_code,
+    COALESCE(payslip_template, 'Kore_Collective_Template.docx') AS payslip_template,
+    from_account,
+    to_account,
+    sovereign_registration_number,
+    created_at,
+    updated_at
+FROM crm_payments
+WHERE payroll_run_ref IS NOT NULL;
+
+-- Backfill sovereign salary purpose + template on existing payroll payments
+UPDATE crm_payments
+   SET purpose_code = 'SOV-SALARY'
+ WHERE payroll_run_ref IS NOT NULL
+   AND (purpose_code IS NULL OR purpose_code = '');
+
+UPDATE crm_payments
+   SET payslip_template = 'Kore_Collective_Template.docx'
+ WHERE payroll_run_ref IS NOT NULL
+   AND (payslip_template IS NULL OR payslip_template = '');
+
+UPDATE crm_payments p
+   SET sovereign_registration_number = 'SOV-REG-KC-2020/118214/07'
+ WHERE payroll_run_ref IS NOT NULL
+   AND sovereign_registration_number IS NULL;
+
+ALTER TABLE crm_payments
+    ALTER COLUMN purpose_code SET DEFAULT 'SOV-SALARY';
 """
 
 
@@ -12909,8 +13359,9 @@ KORE_COLLECTIVE_REGISTRATION = os.environ.get(
     "KORE_COLLECTIVE_REGISTRATION", "2020/118214/07"
 )
 KORE_PAYROLL_USD_SOURCE_ACCOUNT = os.environ.get(
-    "KORE_PAYROLL_USD_SOURCE_ACCOUNT", "9030028229428"
+    "KORE_PAYROLL_USD_SOURCE_ACCOUNT", "62792142095"
 )
+_PAYROLL_SSI_PREFIXES = ("KORE-", "SSI-", "NOSTRO-", "VAULT-")
 
 
 def _mask_account_number(account: str) -> str:
@@ -12920,19 +13371,82 @@ def _mask_account_number(account: str) -> str:
     return f"{'*' * (len(acct) - 4)}{acct[-4:]}"
 
 
+def _payroll_looks_like_ssi_ref(value: str) -> bool:
+    raw = (value or "").strip().upper()
+    return any(raw.startswith(p) for p in _PAYROLL_SSI_PREFIXES)
+
+
+async def _fetch_payroll_linked_accounts(conn, beneficiary_id) -> list[dict]:
+    if not beneficiary_id:
+        return []
+    rows = await conn.fetch(
+        """SELECT account_number, currency, is_primary, status
+             FROM crm_accounts
+            WHERE beneficiary_id=$1 AND status='ACTIVE'
+            ORDER BY is_primary DESC NULLS LAST, created_at DESC""",
+        beneficiary_id,
+    )
+    return [dict(r) for r in rows]
+
+
+def _payroll_destination_account(emp: dict) -> str:
+    """Employee disbursement account for payroll currency (never SSI/vault refs)."""
+    from payroll_sovereign_policy import (
+        resolve_payroll_destination_account,
+        select_payroll_currency_account,
+    )
+
+    linked = emp.get("linked_accounts")
+    if linked:
+        chosen = select_payroll_currency_account(emp, linked)
+        if chosen:
+            return chosen
+    return resolve_payroll_destination_account(emp)
+
+
+async def _apply_payroll_currency_account(conn, emp: dict) -> dict:
+    """Merge payroll-currency linked account onto employee row for routing/UI."""
+    ben_uuid = emp.get("beneficiary_id")
+    if not ben_uuid:
+        return emp
+    linked = await _fetch_payroll_linked_accounts(conn, ben_uuid)
+    if not linked:
+        return emp
+    merged = dict(emp)
+    merged["linked_accounts"] = linked
+    dest = _payroll_destination_account(merged)
+    if dest:
+        merged["account_number"] = dest
+        merged["currency"] = _normalize_payroll_currency(emp.get("currency"))
+    return merged
+
+
+def _payroll_pacs_creditor_account_xml(account: str) -> str:
+    acct = (account or "").replace(" ", "").strip()
+    if not acct:
+        return ""
+    if len(acct) >= 15 and acct[:2].isalpha() and acct[2:4].isdigit():
+        return f"      <CdtrAcct><Id><IBAN>{_xml_escape(acct)}</IBAN></Id></CdtrAcct>"
+    return (
+        f"      <CdtrAcct><Id><Othr><Id>{_xml_escape(acct)}</Id></Othr></Id></CdtrAcct>"
+    )
+
+
 def _payroll_source_account(currency: str, vault: dict | None = None) -> str:
-    """Treasury account debited for payroll — USD defaults to Smith Philip account."""
+    """Treasury / nostro account debited for payroll (not employee beneficiary accounts)."""
     ccy = (currency or "USD").strip().upper()
     if ccy == "USD":
         return KORE_PAYROLL_USD_SOURCE_ACCOUNT
     if vault:
+        acct_ref = (vault.get("account_ref") or "").strip()
+        if acct_ref and not _payroll_looks_like_ssi_ref(acct_ref):
+            return acct_ref
         vid = (vault.get("vault_id") or "").strip()
         if vid:
             return vid
-        name = (vault.get("name") or "").strip()
-        if name:
-            return name
-    return os.environ.get("KORE_PAYROLL_DEFAULT_SOURCE_ACCOUNT", KORE_PAYROLL_USD_SOURCE_ACCOUNT)
+    return os.environ.get(
+        "KORE_PAYROLL_DEFAULT_SOURCE_ACCOUNT", KORE_PAYROLL_USD_SOURCE_ACCOUNT
+    )
 
 
 def _normalize_payroll_currency(currency: str | None) -> str:
@@ -12995,6 +13509,17 @@ def _xml_escape(value: object) -> str:
     )
 
 
+def _payroll_pacs_creditor_account_xml(account_number: str) -> str:
+    acct = (account_number or "").strip()
+    if not acct:
+        return ""
+    return (
+        "      <CdtrAcct>"
+        f"        <Id><Othr><Id>{_xml_escape(acct)}</Id></Othr></Id>"
+        "      </CdtrAcct>"
+    )
+
+
 def _build_payroll_eft_instruction(
     *,
     run_ref: str,
@@ -13008,6 +13533,8 @@ def _build_payroll_eft_instruction(
     branch_code: str,
     correlation_id: str,
     sovereign_stack: dict,
+    purpose_code: str = SOVEREIGN_SALARY_PURPOSE_CODE,
+    from_account: str = "",
 ) -> str:
     instruction = {
         "message_type": "EFT",
@@ -13020,9 +13547,12 @@ def _build_payroll_eft_instruction(
         "currency": currency,
         "value_date": value_date,
         "period_label": period_label,
+        "purpose_code": purpose_code,
+        "from_account": from_account,
         "beneficiary_account": account_number,
         "branch_code": branch_code,
         "correlation_id": correlation_id,
+        "sovereign_registration": KORE_COLLECTIVE_REGISTRATION,
         "sovereign_stack": sovereign_stack,
         "sovereign_compensated": True,
         "stubs_emitted": False,
@@ -13044,8 +13574,11 @@ def _build_payroll_pacs008(
     period_label: str,
     sender_bic: str,
     receiver_bic: str,
+    beneficiary_account: str,
     correlation_id: str,
     sovereign_stack: dict,
+    purpose_code: str = SOVEREIGN_SALARY_PURPOSE_CODE,
+    from_account: str = "",
 ) -> str:
     created_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     amount_text = f"{amount:.2f}"
@@ -13079,10 +13612,15 @@ def _build_payroll_pacs008(
             f"      <DbtrAgt><FinInstnId><BICFI>{_xml_escape(sender_bic)}</BICFI></FinInstnId></DbtrAgt>",
             f"      <CdtrAgt><FinInstnId><BICFI>{_xml_escape(receiver_bic)}</BICFI></FinInstnId></CdtrAgt>",
             f"      <Cdtr><Nm>{_xml_escape(employee_name)}</Nm></Cdtr>",
+            _payroll_pacs_creditor_account_xml(beneficiary_account),
             f"      <RmtInf><Ustrd>{_xml_escape(remittance)}</Ustrd></RmtInf>",
             "      <SplmtryData>",
             "        <Envlp>",
             f"          <CorrelationId>{_xml_escape(correlation_id)}</CorrelationId>",
+            f"          <PurposeCode>{_xml_escape(purpose_code)}</PurposeCode>",
+            f"          <FromAccount>{_xml_escape(from_account)}</FromAccount>",
+            f"          <ToAccount>{_xml_escape(_mask_account_number(beneficiary_account))}</ToAccount>",
+            f"          <SovereignRegistration>{_xml_escape(KORE_COLLECTIVE_REGISTRATION)}</SovereignRegistration>",
             f"          <SovereignStackRef>{_xml_escape(sovereign_stack['stack_ref'])}</SovereignStackRef>",
             f"          <LickSignature>{_xml_escape(sovereign_stack['lick_signature'])}</LickSignature>",
             "          <UV>ACTIVE</UV><OmniVision>ACTIVE</OmniVision>",
@@ -13110,6 +13648,9 @@ def _build_mt199_payroll_notification(
     period_label: str,
     run_ref: str,
     correlation_id: str,
+    purpose_code: str = SOVEREIGN_SALARY_PURPOSE_CODE,
+    from_account: str = "",
+    to_account: str = "",
 ) -> str:
     """
     Build a SWIFT MT199 free-format salary pre-notification message (ISO 15022).
@@ -13126,6 +13667,10 @@ def _build_mt199_payroll_notification(
         [
             f"SALARY PAYMENT PRE-NOTIFICATION",
             f"PAYMENT TYPE  : PAYROLL/SALARY",
+            f"PURPOSE CODE  : {purpose_code}",
+            f"FROM ACCOUNT  : {from_account}",
+            f"TO ACCOUNT    : {_mask_account_number(to_account)}",
+            f"SOVEREIGN REG : {KORE_COLLECTIVE_REGISTRATION}",
             f"EMPLOYEE REF  : {employee_id}",
             f"EMPLOYEE NAME : {employee_name}",
             f"POSITION      : {position}",
@@ -13306,9 +13851,12 @@ def _send_payroll_mx(
     value_date: str,
     period_label: str,
     receiver_bic: str,
+    beneficiary_account: str,
     correlation_id: str,
     uetr: str,
     sovereign_stack: dict,
+    purpose_code: str = SOVEREIGN_SALARY_PURPOSE_CODE,
+    from_account: str = "",
 ) -> tuple[str, str, str, str]:
     mx_ref = (
         f"MX-PR-{run_ref[-6:]}-{employee_id[:6].upper()}-{uuid.uuid4().hex[:4].upper()}"
@@ -13327,8 +13875,11 @@ def _send_payroll_mx(
         period_label=period_label,
         sender_bic=sender_bic,
         receiver_bic=receiver_bic,
+        beneficiary_account=beneficiary_account,
         correlation_id=correlation_id,
         sovereign_stack=sovereign_stack,
+        purpose_code=purpose_code,
+        from_account=from_account,
     )
 
     api_status = "LOGGED_ONLY"
@@ -13353,6 +13904,11 @@ def _send_payroll_mx(
                     "stubs_emitted": False,
                     "employee_id": employee_id,
                     "run_ref": run_ref,
+                    "purpose_code": purpose_code,
+                    "from_account": from_account,
+                    "to_account": beneficiary_account,
+                    "beneficiary_account": beneficiary_account,
+                    "currency": currency,
                 },
             },
             timeout=8,
