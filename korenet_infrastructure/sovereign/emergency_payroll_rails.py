@@ -9,7 +9,21 @@ from typing import Any, Dict, List, Tuple
 
 RAIL_PASA_199 = "PASA_199"
 RAIL_SWIFT_MX = "SWIFT_MX"
+RAIL_IBAN_AMD = "IBAN_AMD"
 ZA_COUNTRY_CODES = frozenset({"ZA", "ZAF", "SOUTH AFRICA", "SOUTH AFRICA REPUBLIC"})
+
+
+def resolve_employee_iban(emp: Dict[str, Any]) -> str:
+    """Resolve beneficiary IBAN from roster fields."""
+    for key in ("iban", "destinationIban", "beneficiaryIban", "destinationAccountNumber"):
+        raw = str(emp.get(key, "")).replace(" ", "").upper()
+        if len(raw) >= 15 and raw[:2].isalpha() and raw[2:4].isdigit():
+            return raw
+    return ""
+
+
+def employee_has_iban(emp: Dict[str, Any]) -> bool:
+    return bool(resolve_employee_iban(emp))
 
 
 def is_south_african(emp: Dict[str, Any]) -> bool:
@@ -21,9 +35,16 @@ def is_south_african(emp: Dict[str, Any]) -> bool:
 
 
 def resolve_payroll_rail(emp: Dict[str, Any]) -> str:
-    """Resolve execution rail from roster hint or country."""
-    hint = str(emp.get("rail", "")).strip().upper().replace(".", "").replace(" ", "")
-    if hint in {"PACS008", "PACS008", "SWIFTMX", "SWIFT", "INTL", "INTERNATIONAL"}:
+    """Resolve execution rail from roster hint, IBAN, or country."""
+    hint = str(emp.get("rail", "")).strip().upper().replace(".", "").replace(" ", "").replace("_", "")
+    channel = str(emp.get("deliveryChannel", "")).strip().upper().replace("_", "")
+    if hint in {"IBANAMD", "IBAN"} or channel == "IBANAMD":
+        return RAIL_IBAN_AMD
+    if employee_has_iban(emp):
+        return RAIL_IBAN_AMD
+    if str(emp.get("currency", "")).strip().upper() == "AMD":
+        return RAIL_IBAN_AMD
+    if hint in {"PACS008", "SWIFTMX", "SWIFT", "INTL", "INTERNATIONAL"}:
         return RAIL_SWIFT_MX
     if hint in {"PASA199", "PASA", "EFT", "DOMESTIC", "ZA"}:
         return RAIL_PASA_199
@@ -31,14 +52,25 @@ def resolve_payroll_rail(emp: Dict[str, Any]) -> str:
 
 
 def split_roster_by_rail(roster: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    za, intl, _iban = split_roster_by_channel(roster)
+    return za, intl
+
+
+def split_roster_by_channel(
+    roster: Dict[str, Any],
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]]]:
     za: List[Dict[str, Any]] = []
     intl: List[Dict[str, Any]] = []
+    iban_amd: List[Dict[str, Any]] = []
     for emp in roster.get("employees", []):
-        if resolve_payroll_rail(emp) == RAIL_PASA_199:
+        rail = resolve_payroll_rail(emp)
+        if rail == RAIL_IBAN_AMD:
+            iban_amd.append(emp)
+        elif rail == RAIL_PASA_199:
             za.append(emp)
         else:
             intl.append(emp)
-    return za, intl
+    return za, intl, iban_amd
 
 
 def build_pasa_199_payload(
@@ -75,6 +107,46 @@ def build_pasa_199_payload(
         "recipientReference": f"PAYROLL-PASA-{bid}",
         "batchReference": batch_ref,
         "orchestratorWorkflowId": runbook_id,
+    }
+
+
+def build_iban_amd_payload(
+    emp: Dict[str, Any],
+    batch_ref: str,
+    runbook_id: str,
+    *,
+    source_account_number: str,
+    source_holder: str,
+    source_ssi: str,
+    source_bic: str,
+    source_iban: str = "",
+) -> Dict[str, Any]:
+    bid = str(emp.get("beneficiaryId", ""))
+    iban = resolve_employee_iban(emp)
+    uetr = str(emp.get("uetr") or uuid.uuid4())
+    return {
+        "koreId": f"EPR-{runbook_id}-{bid}",
+        "uetr": uetr,
+        "amount": float(emp.get("amount", 0)),
+        "currency": str(emp.get("currency", "AMD")).upper(),
+        "deliveryChannel": "IBAN_AMD",
+        "rail": RAIL_IBAN_AMD,
+        "messageType": "pacs.008.001.08",
+        "format": "IBAN_AMD",
+        "senderBic": source_bic,
+        "senderName": source_holder,
+        "senderAccount": source_ssi,
+        "senderAccountNumber": source_account_number,
+        "senderIban": source_iban or None,
+        "beneficiaryBic": emp.get("bic"),
+        "beneficiaryName": emp.get("destinationAccountHolder") or bid,
+        "beneficiaryAccount": iban or emp.get("destinationAccountNumber") or emp.get("ssiRef"),
+        "beneficiaryIban": iban,
+        "batchReference": batch_ref,
+        "ownReference": runbook_id,
+        "recipientReference": f"PAYROLL-IBAN-AMD-{bid}",
+        "generateMt103": True,
+        "approvedExecution": True,
     }
 
 

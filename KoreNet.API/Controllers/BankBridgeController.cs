@@ -761,25 +761,37 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// Retrieve MT910 Confirmation of Credit document.
+        /// Retrieve MT900 Confirmation of Debit (ordering bank / sender side only).
         /// </summary>
-        [HttpPost("mt910/retrieve")]
+        [HttpPost("mt900/retrieve")]
         [AllowAnonymous]
-        public IActionResult RetrieveMt910([FromBody] BankBridgeDocumentRequest request)
+        public IActionResult RetrieveMt900([FromBody] BankBridgeDocumentRequest request)
         {
-            _logger.LogInformation("Retrieving MT910 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
-            var docId = $"MT910-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            _logger.LogInformation("Retrieving MT900 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
             var ctx = ResolveBankSideContext(request);
+            if (ctx.BankSide != "sender")
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    error = "mt900_not_applicable_on_beneficiary_bank",
+                    redirectEndpoint = "/BankBridge/mt910/retrieve"
+                });
+            }
+
+            var docId = $"MT900-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
             var body = new
             {
                 success = true,
-                documentType = "MT910_CONFIRMATION_OF_CREDIT",
+                documentType = "MT900_CONFIRMATION_OF_DEBIT",
                 documentId = docId,
                 bankSide = ctx.BankSide,
                 uetr = request.Uetr,
                 koreId = request.KoreId,
-                messageType = "MT910",
+                messageType = "MT900",
+                documentRole = "ORDERING_DEBIT",
+                retrievalSource = "BANKBRIDGE_RETRIEVE",
                 issuedBy = ctx.Bank.BankName,
                 bankStamp = ctx.Bank.Stamp,
                 bankConnector = ctx.Bank.Connector,
@@ -787,15 +799,15 @@ namespace KoreNet.API.Controllers
                 accountServicerBic = request.SenderBic ?? ctx.Bic,
                 accountId = ctx.AccountNumber,
                 accountName = ctx.AccountName,
-                entryDirection = ctx.EntryDirection,
-                creditAmount = ctx.EntryDirection == "CREDIT" ? request.Amount : "0.00",
-                debitAmount = ctx.EntryDirection == "DEBIT" ? request.Amount : "0.00",
+                entryDirection = "DEBIT",
+                creditAmount = "0.00",
+                debitAmount = request.Amount,
                 currency,
                 valueDate = request.ValueDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
                 entryDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
                 senderReference = request.TransactionRef,
                 relatedReference = request.Reference,
-                status = ctx.EntryDirection == "CREDIT" ? "CREDIT_CONFIRMED" : "DEBIT_CONFIRMED",
+                status = "DEBIT_CONFIRMED",
                 sovereignMode = true,
                 issuedAt = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
@@ -810,6 +822,95 @@ namespace KoreNet.API.Controllers
                 body.uetr,
                 body.koreId,
                 body.messageType,
+                body.documentRole,
+                body.retrievalSource,
+                body.issuedBy,
+                body.bankStamp,
+                body.bankConnector,
+                body.accountOwnerBic,
+                body.accountServicerBic,
+                body.accountId,
+                body.accountName,
+                body.entryDirection,
+                body.creditAmount,
+                body.debitAmount,
+                body.currency,
+                body.valueDate,
+                body.entryDate,
+                body.senderReference,
+                body.relatedReference,
+                body.status,
+                body.sovereignMode,
+                body.issuedAt,
+                body.service,
+                sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
+            });
+        }
+
+        /// <summary>
+        /// Retrieve MT910 Confirmation of Credit (beneficiary bank / receiver side only).
+        /// </summary>
+        [HttpPost("mt910/retrieve")]
+        [AllowAnonymous]
+        public IActionResult RetrieveMt910([FromBody] BankBridgeDocumentRequest request)
+        {
+            _logger.LogInformation("Retrieving MT910 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
+            var ctx = ResolveBankSideContext(request);
+            if (ctx.BankSide != "receiver")
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    error = "mt910_not_applicable_on_ordering_bank",
+                    redirectEndpoint = "/BankBridge/mt900/retrieve"
+                });
+            }
+
+            var docId = $"MT910-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
+            var body = new
+            {
+                success = true,
+                documentType = "MT910_CONFIRMATION_OF_CREDIT",
+                documentId = docId,
+                bankSide = ctx.BankSide,
+                uetr = request.Uetr,
+                koreId = request.KoreId,
+                messageType = "MT910",
+                documentRole = "BENEFICIARY_CREDIT",
+                retrievalSource = "BANKBRIDGE_RETRIEVE",
+                issuedBy = ctx.Bank.BankName,
+                bankStamp = ctx.Bank.Stamp,
+                bankConnector = ctx.Bank.Connector,
+                accountOwnerBic = ctx.Bic,
+                accountServicerBic = request.SenderBic ?? ctx.Bic,
+                accountId = ctx.AccountNumber,
+                accountName = ctx.AccountName,
+                entryDirection = "CREDIT",
+                creditAmount = request.Amount,
+                debitAmount = "0.00",
+                currency,
+                valueDate = request.ValueDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                entryDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                senderReference = request.TransactionRef,
+                relatedReference = request.Reference,
+                status = "CREDIT_CONFIRMED",
+                sovereignMode = true,
+                issuedAt = DateTime.UtcNow.ToString("O"),
+                service = "BankBridge"
+            };
+            var payloadJson = JsonSerializer.Serialize(body);
+            return Ok(new
+            {
+                body.success,
+                body.documentType,
+                body.documentId,
+                body.bankSide,
+                body.uetr,
+                body.koreId,
+                body.messageType,
+                body.documentRole,
+                body.retrievalSource,
                 body.issuedBy,
                 body.bankStamp,
                 body.bankConnector,
@@ -1093,10 +1194,13 @@ namespace KoreNet.API.Controllers
             var docId = $"SC-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             var ctx = ResolveBankSideContext(request);
             var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
+            var isReceiver = ctx.BankSide == "receiver";
             var body = new
             {
                 success = true,
-                documentType = "SETTLEMENT_CONFIRMATION",
+                documentType = isReceiver
+                    ? "INBOUND_CREDIT_SETTLEMENT_CONFIRMATION"
+                    : "OUTBOUND_PAYMENT_CONFIRMATION",
                 documentId = docId,
                 bankSide = ctx.BankSide,
                 uetr = request.Uetr,
@@ -1104,8 +1208,12 @@ namespace KoreNet.API.Controllers
                 issuedBy = ctx.Bank.BankName,
                 bankStamp = ctx.Bank.Stamp,
                 bankConnector = ctx.Bank.Connector,
-                confirmationType = "FINAL SETTLEMENT CONFIRMATION",
-                settlementMethod = request.SettlementType ?? "DOMESTIC EFT / LEDGER CREDIT",
+                confirmationType = isReceiver
+                    ? "INBOUND CREDIT SETTLEMENT CONFIRMATION"
+                    : "OUTBOUND PAYMENT CONFIRMATION",
+                documentRole = isReceiver ? "BENEFICIARY_CREDIT_SETTLEMENT" : "ORDERING_DEBIT_DISPATCH",
+                retrievalSource = "BANKBRIDGE_RETRIEVE",
+                settlementMethod = request.SettlementType ?? "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
                 perspectiveAccount = ctx.AccountNumber,
                 perspectiveName = ctx.AccountName,
                 entryDirection = ctx.EntryDirection,
@@ -1118,13 +1226,13 @@ namespace KoreNet.API.Controllers
                 amount = request.Amount,
                 currency,
                 valueDate = request.ValueDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
-                settlementDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
-                clearingSystem = ctx.BankSide == "receiver" ? "TARGET2 / SWIFT" : "FNB INTERNATIONAL CLEARING",
+                settlementDate = isReceiver ? DateTime.UtcNow.ToString("yyyy-MM-dd") : "",
+                clearingSystem = isReceiver ? "TARGET2 / SWIFT" : "FNB INTERNATIONAL CLEARING",
                 reference = request.Reference,
                 balanceBefore = request.BalanceBefore,
                 balanceAfter = request.BalanceAfter,
                 bankOfficer = request.BankOfficer ?? "KORENET OPERATIONS",
-                status = "SETTLED",
+                status = isReceiver ? "SETTLED" : "DEBIT_DISPATCHED",
                 sovereignMode = true,
                 issuedAt = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
@@ -1142,6 +1250,8 @@ namespace KoreNet.API.Controllers
                 body.bankStamp,
                 body.bankConnector,
                 body.confirmationType,
+                body.documentRole,
+                body.retrievalSource,
                 body.settlementMethod,
                 body.perspectiveAccount,
                 body.perspectiveName,
@@ -1170,15 +1280,15 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// Unified bilateral retrieval: MT910, MT950, settlement confirmation, statement extract (both sides).
+        /// Unified bilateral retrieval: role-correct docs per ordering vs beneficiary bank.
         /// </summary>
         [HttpPost("unified-bilateral/retrieve")]
         [AllowAnonymous]
         public IActionResult RetrieveUnifiedBilateral([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Unified bilateral retrieve UETR: {Uetr}", request.Uetr);
-            var senderBank = BuildSideDocumentBundle(request, "sender");
-            var receiverBank = BuildSideDocumentBundle(request, "receiver");
+            var senderBank = BuildRoleCorrectSideDocumentBundle(request, "sender");
+            var receiverBank = BuildRoleCorrectSideDocumentBundle(request, "receiver");
 
             var unifiedId = $"UNI-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             var unifiedPayload = JsonSerializer.Serialize(new { senderBank, receiverBank });
@@ -1190,6 +1300,9 @@ namespace KoreNet.API.Controllers
                 uetr = request.Uetr,
                 koreId = request.KoreId,
                 retrievalMode = "LIVE_BANKBRIDGE_API",
+                senderCoreDocumentTypes = SenderCoreDocumentTypes,
+                receiverCoreDocumentTypes = ReceiverCoreDocumentTypes,
+                roleCorrectDocumentTypes = RoleCorrectDocumentTypes,
                 sovereignStack = new
                 {
                     lickVersion = "V6",

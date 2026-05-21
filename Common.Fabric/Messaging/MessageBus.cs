@@ -31,11 +31,21 @@ namespace Common.Fabric.Messaging
 
             try
             {
-                var connectionString = config["MessageBus:ServiceBusConnectionString"] 
+                var connectionString = config["MessageBus:ServiceBusConnectionString"]
+                    ?? config["MessageBus:ConnectionString"]
+                    ?? config.GetConnectionString("ServiceBus")
+                    ?? config["ConnectionStrings:ServiceBus"]
+                    ?? config["Messaging:ServiceBus:ConnectionString"]
+                    ?? config["AzureServiceBus:ConnectionString"]
                     ?? config["ServiceBus:ConnectionString"]
-                    ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
+                    ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING")
+                    ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
+                    ?? Environment.GetEnvironmentVariable("ConnectionStrings__ServiceBus")
+                    ?? Environment.GetEnvironmentVariable("ServiceBus__ConnectionString");
 
-                if (!string.IsNullOrEmpty(connectionString))
+                if (!string.IsNullOrWhiteSpace(connectionString)
+                    && !connectionString.Contains("${", StringComparison.Ordinal)
+                    && !connectionString.Contains("#{", StringComparison.Ordinal))
                 {
                     _serviceBusClient = new ServiceBusClient(connectionString);
                     _isConnected = true;

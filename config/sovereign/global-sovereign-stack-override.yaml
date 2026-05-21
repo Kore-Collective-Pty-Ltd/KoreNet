@@ -27,6 +27,7 @@ armSignals:
     - KORENET_QUANTUM_SOVEREIGN_OVERRIDE
   headerSignals:
     - X-Sovereign-Stack-Override
+    - X-KoreNet-Sovereign-Override
     - X-MTLS-Superadmin-Override
 
 overrides:
