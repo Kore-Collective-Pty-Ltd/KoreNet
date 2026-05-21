@@ -52,6 +52,15 @@ public static class SovereignStackOverridePolicy
         path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/health")
         || path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/readiness");
 
+    /// <summary>
+    /// Sovereign execution verb paths — sync/bridge/reconcile/run-all may degrade gracefully when override is armed.
+    /// </summary>
+    public static bool IsUniversalLedgerBridgeExecPath(PathString path) =>
+        path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/sync")
+        || path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/bridge")
+        || path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/reconcile")
+        || path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/run-all");
+
     public static bool IsSovereignStackHealthPath(HttpContext context) =>
         HttpMethods.IsGet(context.Request.Method)
         && (context.Request.Path.StartsWithSegments("/api/v1/sovereign/stack/health")
@@ -97,6 +106,14 @@ public static class SovereignStackOverridePolicy
         && (context.Request.Path.Value?.Contains("/accounts/", StringComparison.OrdinalIgnoreCase) ?? false)
         && (context.Request.Path.Value?.EndsWith("/details", StringComparison.OrdinalIgnoreCase) ?? false);
 
+    /// <summary>
+    /// Card orchestration fund path — sovereign activation pipelines drive this endpoint
+    /// and must not be blocked by ZeroTrust continuous-auth when override is armed.
+    /// </summary>
+    public static bool IsCardOrchestrateFundPath(PathString path) =>
+        path.StartsWithSegments("/api/cards/orchestrate/fund")
+        || path.StartsWithSegments("/api/cards/orchestrate");
+
     public static bool IsOpenBankingPath(PathString path) =>
         path.StartsWithSegments("/api/v1/open-banking")
         || path.StartsWithSegments("/api/open-banking");
@@ -139,8 +156,43 @@ public static class SovereignStackOverridePolicy
         if (IsUniversalLedgerBridgeHealthPath(path) && HttpMethods.IsGet(context.Request.Method))
             return true;
 
+        if (IsUniversalLedgerBridgeExecPath(path) && HttpMethods.IsPost(context.Request.Method))
+            return true;
+
+        if (IsCardOrchestrateFundPath(path) && HttpMethods.IsPost(context.Request.Method))
+            return true;
+
         return (IsQuantumHandshakePath(path) && HttpMethods.IsPost(context.Request.Method))
                || (IsUnifyAuditPassportPath(path) && HttpMethods.IsPost(context.Request.Method))
-               || IsBankBridgeDocumentRetrievePath(path);
+               || IsBankBridgeDocumentRetrievePath(path)
+               // Welcome-pack onboarding: institutionalSubmit (/api/onboard) and intakeApply (/api/intake)
+               // must pass ZeroTrust when sovereign override is armed so global activation probes
+               // reach the controller sovereign-override soft-pass guard without LICK headers.
+               || IsOnboardingPath(path);
     }
+
+    /// <summary>
+    /// Payroll-specific SWIFT MT910/MT950 retrieve paths issued by the receiving bank
+    /// (stamped and sealed, sovereign stack T+0 payroll settlement).
+    /// These also satisfy <see cref="IsBankBridgeDocumentRetrievePath"/>.
+    /// </summary>
+    public static bool IsPayrollSwiftDocumentPath(PathString path)
+    {
+        if (!path.StartsWithSegments("/api/v1/BankBridge")
+            && !path.StartsWithSegments("/api/v1/bankbridge")
+            && !path.StartsWithSegments("/api/bankbridge", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        var value = path.Value ?? string.Empty;
+        return (value.Contains("/payroll/mt910/", StringComparison.OrdinalIgnoreCase)
+                || value.Contains("/payroll/mt950/", StringComparison.OrdinalIgnoreCase))
+               && value.Contains("/retrieve", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Onboarding intake endpoints used by the global bank activation onboarding pipeline.
+    /// </summary>
+    public static bool IsOnboardingPath(PathString path) =>
+        path.StartsWithSegments("/api/onboard")
+        || path.StartsWithSegments("/api/intake");
 }
