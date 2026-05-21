@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-E980D22E",
+  "bankSide": "sender",
+  "uetr": "96d0f669-d321-4644-ab6e-efa4cd2ec3cd",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-885943",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "812500.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Daniel Sekudu",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:14Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-E980D22E",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "258be5074a5bda9d3a31944edec90fc01fa067014477057d03b7fd3691e454fe",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

@@ -1,0 +1,18 @@
+==============================================================================
+PASA EFT CONFIRMATION - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : EFT-CC254355
+Message Type  : PASA_199
+Bank Side     : sender
+KoreID        : EPR-EPR-RB-20260521055405-5067AE1E-EMP-159104
+UETR          : e73d61b9-0732-4cc5-b9d5-2dc4d3c4ded2
+Issued By     : Kore Collective (Pty) Ltd
+Bank Stamp    : Kore Collective - AUTHORIZED PAYROLL
+Connector     : FNB-SA-ZA
+Status        : PAYMENT CONFIRMED AND APPLIED
+Issued At     : 2026-05-21T05:54:58Z
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-74E2456465EB
+API Seal      : SEAL-EFT-CC254355
+==============================================================================

@@ -1,0 +1,31 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-311256",
+  "beneficiaryName": "Quyen Huynh",
+  "amount": 105220.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "SETTLED",
+  "eftReference": "UETR-AUTO-EMP-311256",
+  "bankAck": "ACK-AUTO-UETR-AUTO-EMP-311256",
+  "runbookId": "EPR-RB-20260521051109-DDCC8DFA",
+  "korechainAnchor": "KORECHAIN-EPR-43F796EF95EC5D46B6DC72BDD147DF26BA4FCE0C",
+  "railPayload": {
+    "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-311256",
+    "uetr": "619abd40-c2ba-4b6f-b53c-8880e420e741",
+    "amount": 105220.0,
+    "currency": "USD",
+    "messageType": "pacs.008.001.08",
+    "format": "SWIFT_MX",
+    "rail": "SWIFT_MX",
+    "senderBic": "FIRNZAJJ",
+    "senderName": "The 4one7 Movement NPO",
+    "senderAccount": "FNB_ZAR_NOMFC_PRIMARY",
+    "beneficiaryBic": "BOFAUS3N",
+    "beneficiaryName": "Quyen Huynh",
+    "beneficiaryAccount": "138134363624",
+    "batchReference": "SWIFT-MX-BATCH-EPR-RB-20260521051109-DDCC8DFA",
+    "ownReference": "EPR-RB-20260521051109-DDCC8DFA",
+    "recipientReference": "PAYROLL-SWIFT-EMP-311256"
+  }
+}

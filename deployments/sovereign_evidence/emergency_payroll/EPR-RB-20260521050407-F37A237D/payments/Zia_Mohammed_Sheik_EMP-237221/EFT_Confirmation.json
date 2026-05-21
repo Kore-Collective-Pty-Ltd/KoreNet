@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-D79913E8",
+  "bankSide": "sender",
+  "uetr": "5e2f3a3c-5410-4144-9dc5-cdb5aab8679a",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-237221",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "20075.00",
+  "currency": "GBP",
+  "beneficiaryName": "Zia  Mohammed Sheik",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:52Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-D79913E8",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "e60f7fdb3ee6903add8144712f9928b02bff54e2f6a2a54a42f3b8fbbaebd3db",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

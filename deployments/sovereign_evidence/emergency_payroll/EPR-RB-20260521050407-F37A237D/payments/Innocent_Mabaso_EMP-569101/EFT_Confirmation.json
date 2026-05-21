@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-F13AF146",
+  "bankSide": "sender",
+  "uetr": "273dc77b-e965-498f-bdf8-8bbeb97ac8e5",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-569101",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "834434.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Innocent Mabaso",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:02Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-F13AF146",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "c1fb9259e991b64f56576c3cbeb9560f417a1c9883e832930e9e5f38ad2ef3cf",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

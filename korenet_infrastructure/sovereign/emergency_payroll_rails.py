@@ -11,6 +11,53 @@ RAIL_PASA_199 = "PASA_199"
 RAIL_SWIFT_MX = "SWIFT_MX"
 RAIL_IBAN_AMD = "IBAN_AMD"
 ZA_COUNTRY_CODES = frozenset({"ZA", "ZAF", "SOUTH AFRICA", "SOUTH AFRICA REPUBLIC"})
+_SSI_REF_PREFIXES = ("KORE-", "SSI-", "NOSTRO-", "VAULT-")
+
+
+def _looks_like_ssi_ref(value: str) -> bool:
+    raw = (value or "").strip().upper()
+    return any(raw.startswith(p) for p in _SSI_REF_PREFIXES)
+
+
+def resolve_payroll_destination_account(emp: Dict[str, Any]) -> str:
+    """
+    Resolve beneficiary account for payroll disbursement.
+
+    Never treat SSI/vault refs as destination accounts — Stanbic Uganda (and peers)
+    otherwise credit the default local-currency (UGX) nostro for the customer.
+    """
+    ccy = str(emp.get("currency", "USD")).strip().upper()
+    iban = resolve_employee_iban(emp)
+    if iban and ccy not in ("ZAR", "UGX"):
+        return iban
+
+    for key in (
+        "localAccountNumber",
+        "local_account_number",
+        "destinationAccountNumber",
+        "account_number",
+    ):
+        raw = str(emp.get(key, "") or "").replace(" ", "").strip()
+        if raw and not _looks_like_ssi_ref(raw):
+            return raw.upper() if ccy != "ZAR" else raw
+
+    return ""
+
+
+def resolve_payroll_source_account(
+    emp: Dict[str, Any],
+    *,
+    source_account_number: str = "",
+    source_ssi: str = "",
+) -> tuple[str, str]:
+    """Return (display_account, ssi_ref) for treasury debit side."""
+    acct = str(source_account_number or "").strip()
+    ssi = str(source_ssi or "").strip()
+    if acct and not _looks_like_ssi_ref(acct):
+        return acct, ssi or acct
+    if ssi:
+        return ssi, ssi
+    return "", ""
 
 
 def resolve_employee_iban(emp: Dict[str, Any]) -> str:
@@ -140,7 +187,7 @@ def build_iban_amd_payload(
         "senderIban": source_iban or None,
         "beneficiaryBic": emp.get("bic"),
         "beneficiaryName": emp.get("destinationAccountHolder") or bid,
-        "beneficiaryAccount": iban or emp.get("destinationAccountNumber") or emp.get("ssiRef"),
+        "beneficiaryAccount": iban or resolve_payroll_destination_account(emp),
         "beneficiaryIban": iban,
         "batchReference": batch_ref,
         "ownReference": runbook_id,
@@ -158,10 +205,15 @@ def build_swift_mx_payload(
     source_holder: str,
     source_ssi: str,
     source_bic: str,
+    source_account_number: str = "",
 ) -> Dict[str, Any]:
     bid = str(emp.get("beneficiaryId", ""))
     uetr = str(emp.get("uetr") or uuid.uuid4())
     kore_id = f"EPR-{runbook_id}-{bid}"
+    from_acct, from_ssi = resolve_payroll_source_account(
+        emp, source_account_number=source_account_number, source_ssi=source_ssi
+    )
+    to_acct = resolve_payroll_destination_account(emp)
     return {
         "koreId": kore_id,
         "uetr": uetr,
@@ -172,10 +224,12 @@ def build_swift_mx_payload(
         "rail": RAIL_SWIFT_MX,
         "senderBic": source_bic,
         "senderName": source_holder,
-        "senderAccount": source_ssi,
+        "senderAccount": from_ssi or from_acct,
+        "senderAccountNumber": from_acct,
         "beneficiaryBic": emp.get("bic"),
         "beneficiaryName": emp.get("destinationAccountHolder") or bid,
-        "beneficiaryAccount": emp.get("destinationAccountNumber") or emp.get("ssiRef"),
+        "beneficiaryAccount": to_acct,
+        "beneficiaryAccountNumber": to_acct,
         "batchReference": batch_ref,
         "ownReference": runbook_id,
         "recipientReference": f"PAYROLL-SWIFT-{bid}",

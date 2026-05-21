@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "documentType": "PACS008_FI_CREDIT_TRANSFER",
+  "documentId": "PACS008-8E8C6D35",
+  "bankSide": "sender",
+  "uetr": "824db065-1573-4f77-8b70-17a2be50259b",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-660774",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "47566.00",
+  "currency": "USD",
+  "beneficiaryName": "Ike Olekaibe",
+  "transactionRef": "UETR-AUTO-EMP-660774",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:48Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-PACS008-8E8C6D35",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "78ebe29bb0dff48882376add01ff5c118e2282005c7e6aac54e9b81e401901e2",
+    "lickVersion": "V6"
+  },
+  "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n\n  <FIToFICstmrCdtTrf>\n\n    <GrpHdr>\n\n      <MsgId>UETR-AUTO-EMP-660774</MsgId>\n\n      <CreDtTm>2026-05-21T05:12:48</CreDtTm>\n\n      <NbOfTxs>1</NbOfTxs>\n\n      <CtrlSum>47566.00</CtrlSum>\n\n    </GrpHdr>\n\n    <CdtTrfTxInf>\n\n      <PmtId>\n\n        <InstrId>UETR-AUTO-EMP-660774</InstrId>\n\n        <EndToEndId>EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-660774</EndToEndId>\n\n        <UETR>824db065-1573-4f77-8b70-17a2be50259b</UETR>\n\n      </PmtId>\n\n      <IntrBkSttlmAmt Ccy=\"USD\">47566.00</IntrBkSttlmAmt>\n\n      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>\n\n      <CdtrAgt><FinInstnId><BICFI>WFBIUS6SXXX</BICFI></FinInstnId></CdtrAgt>\n\n      <Dbtr><Nm>The 4one7 Movement NPO</Nm></Dbtr>\n\n      <Cdtr><Nm>Ike Olekaibe</Nm></Cdtr>\n\n      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260521051109-DDCC8DFA</Ustrd></RmtInf>\n\n    </CdtTrfTxInf>\n\n  </FIToFICstmrCdtTrf>\n\n</Document>",
+  "messageType": "pacs.008.001.08"
+}

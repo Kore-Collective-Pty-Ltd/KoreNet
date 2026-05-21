@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-14C89AE6",
+  "bankSide": "sender",
+  "uetr": "1474094b-5ca6-4922-8adc-c2419d555b69",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-855182",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "1560900.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Dawn Ford",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:12Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-14C89AE6",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "36e12973203ab241214569ec8d4c09bf4dc62ee1b5ee42939333b36607b3f57f",
+    "lickVersion": "V6"
+  }
+}

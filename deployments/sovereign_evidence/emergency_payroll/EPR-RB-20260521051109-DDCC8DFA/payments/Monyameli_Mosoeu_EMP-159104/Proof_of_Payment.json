@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-2CA4030B",
+  "bankSide": "sender",
+  "uetr": "35a71ca2-462e-45de-9926-dc6896cc31e4",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-159104",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "800765.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Monyameli Mosoeu",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-159104",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:26Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-2CA4030B",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "2dcc55436277fcd87b76567a3bda8bb4874a04c46ed4bdc8a254365c19993801",
+    "lickVersion": "V6"
+  }
+}

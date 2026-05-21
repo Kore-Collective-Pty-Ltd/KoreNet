@@ -1,0 +1,31 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-589181",
+  "beneficiaryName": "Donna Riley",
+  "amount": 98775.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "PENDING_DISPATCH",
+  "eftReference": "",
+  "bankAck": "",
+  "runbookId": "EPR-RB-20260521050407-F37A237D",
+  "korechainAnchor": "9c044cb9c6c7f45a6e18edaa414dac5c5633308ec508b44bfb6636b682b31605",
+  "railPayload": {
+    "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-589181",
+    "uetr": "3f5d378b-4496-4dd0-8a51-dbedd2bc7f27",
+    "amount": 98775.0,
+    "currency": "USD",
+    "messageType": "pacs.008.001.08",
+    "format": "SWIFT_MX",
+    "rail": "SWIFT_MX",
+    "senderBic": "FIRNZAJJ",
+    "senderName": "The 4one7 Movement NPO",
+    "senderAccount": "FNB_ZAR_NOMFC_PRIMARY",
+    "beneficiaryBic": "BOFAUS3N",
+    "beneficiaryName": "Donna Riley",
+    "beneficiaryAccount": "325215607672",
+    "batchReference": "SWIFT-MX-BATCH-EPR-RB-20260521050407-F37A237D",
+    "ownReference": "EPR-RB-20260521050407-F37A237D",
+    "recipientReference": "PAYROLL-SWIFT-EMP-589181"
+  }
+}

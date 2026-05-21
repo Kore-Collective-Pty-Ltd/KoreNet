@@ -55,7 +55,12 @@ _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
 from korenet_auth import register_auth
-from ncd_final_pack_pdf import build_final_ncd_pack_pdfs  # noqa: E402  # noqa: E402
+from identifier_registry import (  # noqa: E402
+    IdentifierRegistry,
+    generate_cins_default,
+    populate_anna_fields,
+)
+from ncd_final_pack_pdf import build_final_ncd_pack_pdfs  # noqa: E402
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(message)s",
@@ -72,7 +77,7 @@ register_auth(app, service_name="NCD Portal Â· ncd.korenet.cloud")
 try:
     from korenet_observability import KoreObservability
 
-    _obs = KoreObservability(service_name="ncd-portal", service_version="77.7.41")
+    _obs = KoreObservability(service_name="ncd-portal", service_version="77.7.51")
     _obs.init_app(app)
 except Exception:
     pass
@@ -84,8 +89,18 @@ KORE_COLLECTIVE_REG = "2020/118214/07"
 _PORTAL_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.join(_PORTAL_DIR, "..", "..")
 STAMP_PATH = os.path.join(_REPO_ROOT, "templates", "kore_stamp.png")
-CREST_PATH = os.path.join(_REPO_ROOT, "assets", "korenation_crest.png")
-SEAL_PATH = os.path.join(_REPO_ROOT, "assets", "korenation_seal.png")
+
+
+def _asset_path(filename: str) -> str:
+    for base in (_PORTAL_DIR, _REPO_ROOT):
+        path = os.path.join(base, "assets", filename)
+        if os.path.isfile(path):
+            return path
+    return os.path.join(_PORTAL_DIR, "assets", filename)
+
+
+CREST_PATH = _asset_path("korenation_crest.png")
+SEAL_PATH = _asset_path("korenation_seal.png")
 TEMPLATE_PATH = os.environ.get("NCD_TEMPLATE_PATH")
 
 SIGNATORIES = [
@@ -107,6 +122,9 @@ STANDARD_PACK_VERSION = "Kore Nation Final NCD Pack v2.0 — Locked"
 STANDARD_PACK_DOCS = [
     "Long Form Certificate",
     "Ownership Certificate",
+    "Depository Certificate",
+    "Custodial Certificate",
+    "LICK Certification",
     "PACS008.009 Official Customer Copy",
     "MT950 Statement",
     "Balance Sheet Location Guide",
@@ -466,8 +484,6 @@ def convert_docx_to_pdf(docx_path, output_dir):
 # ---------------------------------------------------------------------------
 _BRAND_DARK_BLUE = rl_colors.Color(0.0, 0.15, 0.35)
 _BRAND_LIGHT_BLUE = rl_colors.Color(0.0, 0.20, 0.45)
-_BRAND_GREEN_BORDER = rl_colors.Color(0.0, 0.55, 0.25)
-_BRAND_GREEN_BG = rl_colors.Color(0.85, 0.95, 0.85)
 _BRAND_GREY = rl_colors.Color(0.4, 0.4, 0.4)
 
 
@@ -530,22 +546,6 @@ def _create_branding_overlay_page(
             preserveAspectRatio=True,
             mask="auto",
         )
-
-    # Green AUTHORISED stamp
-    stamp_w, stamp_h = 2.8 * rl_inch, 0.45 * rl_inch
-    stamp_x = (w - stamp_w) / 2
-    stamp_y = h - bar_h - stamp_h - 0.08 * rl_inch
-    c.setStrokeColor(_BRAND_GREEN_BORDER)
-    c.setFillColor(_BRAND_GREEN_BG)
-    c.setLineWidth(1.5)
-    c.roundRect(stamp_x, stamp_y, stamp_w, stamp_h, 4, fill=1, stroke=1)
-    c.setFillColor(_BRAND_GREEN_BORDER)
-    c.setFont("Helvetica-Bold", 11)
-    c.drawCentredString(w / 2, stamp_y + stamp_h - 0.17 * rl_inch, "AUTHORISED")
-    c.setFont("Helvetica-Bold", 6.5)
-    c.drawCentredString(
-        w / 2, stamp_y + 0.05 * rl_inch, f"Auth: {kore_id_ref} | {issue_date}"
-    )
 
     # Blue footer info bar
     footer_h = 0.22 * rl_inch
@@ -856,22 +856,68 @@ def generate_ncd_pack(params):
     # Amount in words (simplified)
     amount_words = f"{currency} {float(amount):,.2f}"
 
-    # Generate identifiers (locked by default; overrides only when unlocked)
+    # Generate identifiers — search, validate, ANNA checks, resolution pipeline
     _country = (
         bank_jurisdiction[:2].upper() if len(bank_jurisdiction) >= 2 else "FR"
     )
-    isin = _resolve_locked_identifier(
-        params,
-        "isin",
-        "isin_immutable",
-        lambda: generate_isin(_country),
-    )
-    cusip = _resolve_locked_identifier(
-        params,
-        "cusip",
-        "cusip_immutable",
-        lambda: generate_cusip(swift_code[:6] if swift_code else "XXXXXX"),
-    )
+    _exclude_ncd = params.get("existing_ncd_id") or params.get("ncd_id") or ""
+    _id_flow = (params.get("identifier_flow") or "issue").lower()
+    _skip_resolve = bool(_exclude_ncd) and _coerce_bool(
+        params.get("isin_immutable"), True
+    ) and _coerce_bool(params.get("cusip_immutable"), True)
+    _anna_meta: dict = {}
+    _resolved: dict = {}
+    if _skip_resolve:
+        isin = _resolve_locked_identifier(
+            params,
+            "isin",
+            "isin_immutable",
+            lambda: generate_isin(_country),
+        )
+        cusip = _resolve_locked_identifier(
+            params,
+            "cusip",
+            "cusip_immutable",
+            lambda: generate_cusip(swift_code[:6] if swift_code else "XXXXXX"),
+        )
+        if not cins:
+            cins = generate_cins_default(swift_code)
+        _anna_meta = populate_anna_fields(
+            {"isin": isin, "cusip": cusip, "cins": cins},
+            portal_base_url=_PORTAL_BASE_URL,
+        )
+    else:
+        idreg = _identifier_registry()
+        _resolved = idreg.resolve_identifiers(
+            params,
+            _id_flow,
+            country_code=_country,
+            swift_code=swift_code,
+            generate_isin=lambda: generate_isin(_country),
+            generate_cusip=lambda: generate_cusip(
+                swift_code[:6] if swift_code else "XXXXXX"
+            ),
+            generate_cins=lambda: generate_cins_default(swift_code),
+            exclude_ncd_id=_exclude_ncd,
+            exclude_kore_id=instrument_kore_id,
+        )
+        isin = _resolved["isin"]
+        cusip = _resolved["cusip"]
+        cins = _resolved.get("cins") or cins or generate_cins_default(swift_code)
+        _anna_meta = populate_anna_fields(
+            {
+                "isin": isin,
+                "cusip": cusip,
+                "cins": cins,
+                "anna_registration": _resolved.get("anna_registration"),
+                "anna_fallback": _resolved.get("anna_fallback"),
+            },
+            portal_base_url=_PORTAL_BASE_URL,
+        )
+        if _resolved.get("identifiers_locked"):
+            isin_immutable = True
+            cusip_immutable = True
+            cins_immutable = True
 
     # Create output directory (include uuid to prevent race conditions under concurrent requests)
     output_dir = os.path.join(_PACKS_DIR, f"ncd_pack_{ts}_{uuid.uuid4().hex[:8]}")
@@ -888,6 +934,16 @@ def generate_ncd_pack(params):
         "isin_immutable": isin_immutable,
         "cusip_immutable": cusip_immutable,
         "cins_immutable": cins_immutable,
+        "anna_registration": _anna_meta.get("anna_registration", isin),
+        "anna_fallback": _anna_meta.get("anna_fallback", ""),
+        "anna_registered": _anna_meta.get("anna_registered", False),
+        "identifier_resolution_trace": _resolved.get("resolution_trace", []),
+        "registry_published": (
+            _resolved.get("registry_published", False) if not _skip_resolve else False
+        ),
+        "identifiers_locked": (
+            _resolved.get("identifiers_locked", False) if not _skip_resolve else False
+        ),
         "instrument_kore_id": instrument_kore_id,
         "kore_id_ref": kore_id_ref,
         "pack_template_locked": _coerce_bool(params.get("pack_template_locked"), True),
@@ -955,8 +1011,14 @@ def generate_ncd_pack(params):
         "ts": ts,
         "now": now,
         "manifest": manifest,
+        "repo_root": os.environ.get("NCD_REPO_ROOT", _REPO_ROOT),
         "bank_name": bank_name,
+        "issuer_name": (params.get("issuer_name") or bank_name).strip(),
         "swift_code": swift_code,
+        "bank_jurisdiction": bank_jurisdiction,
+        "bank_logo_path": (params.get("bank_logo_path") or "").strip(),
+        "crest_path": CREST_PATH,
+        "seal_path": SEAL_PATH,
         "currency": currency,
         "amount": amount,
         "coupon_rate": coupon_rate,
@@ -1762,6 +1824,9 @@ def generate_ncd_pack(params):
     pdf_merge_order = [
         f"{instrument_short_label}_Long_Form_Certificate_{ts}.pdf",
         f"{instrument_short_label}_Ownership_Certificate_{ts}.pdf",
+        f"{instrument_short_label}_Depository_Certificate_{ts}.pdf",
+        f"{instrument_short_label}_Custodial_Certificate_{ts}.pdf",
+        f"LICK_Certification_{ts}.pdf",
         f"PACS008_Customer_Copy_{ts}.pdf",
         f"MT950_Statement_{ts}.pdf",
         f"Proof_of_Funds_{ts}.pdf",
@@ -1899,7 +1964,39 @@ def generate_ncd_pack(params):
 _DATA_DIR = "/data"
 _PACKS_DIR = "/data/packs"
 _REGISTRY_FILE = "/data/ncd_registry.json"
+_GLOBAL_REGISTRY_PATH = os.environ.get(
+    "NCD_GLOBAL_REGISTRY_PATH",
+    os.path.join(_REPO_ROOT, "registries", "isin_registry.json"),
+)
 _registry_lock = threading.Lock()
+
+
+def _identifier_registry() -> IdentifierRegistry:
+    global_path = (
+        _GLOBAL_REGISTRY_PATH if os.path.exists(_GLOBAL_REGISTRY_PATH) else None
+    )
+    return IdentifierRegistry(
+        ncd_registry_path=_REGISTRY_FILE,
+        global_registry_path=global_path,
+        portal_base_url=_PORTAL_BASE_URL,
+    )
+
+
+def _instrument_deletable(inst: dict) -> tuple[bool, str]:
+    """Draft/cancelled/pending only; block issued, certified, or locked instruments."""
+    status = (inst.get("status") or "ACTIVE").upper()
+    if inst.get("sovereign_certified") or inst.get("identifiers_locked"):
+        return False, "Sovereign-certified or locked instruments cannot be deleted"
+    if status in ("CERTIFIED", "MATURED"):
+        return False, f"Cannot delete instrument in {status} status"
+    if status in ("DRAFT", "PENDING", "CANCELLED"):
+        return True, ""
+    if inst.get("pack_created_at") or inst.get("final_pack_pdf"):
+        return False, (
+            "Issued instruments with generated packs cannot be deleted — "
+            "cancel the instrument first"
+        )
+    return False, f"Cannot delete instrument in {status} status"
 
 # Ensure persistent directories exist on startup
 os.makedirs(_PACKS_DIR, exist_ok=True)
@@ -2087,6 +2184,9 @@ def _migrate_kore_ids_and_identifier_locks() -> None:
                 f"/registry/{inst.get('ncd_id', '')}"
             ):
                 inst["verification_url"] = f"{_PORTAL_BASE_URL}/registry/{kid}"
+                modified = True
+            if not inst.get("anna_fallback"):
+                populate_anna_fields(inst, portal_base_url=_PORTAL_BASE_URL)
                 modified = True
             if modified:
                 changed += 1
@@ -2902,7 +3002,15 @@ function renderRegistry(instruments) {
         + ' <button class="act-btn" style="border-color:#5b5ea6;color:#a8a8f0" title="Post Teams Alert" onclick="ncdTeamsAlert(\\'' + eid + '\\')">&#128172; Teams</button>'
         + ' <button class="act-btn" style="border-color:#36b37e;color:#36b37e" title="Share NCD Pack to OneDrive" onclick="ncdShareDoc(\\'' + eid + '\\')">&#128279; Share</button>'
         + ' <button class="act-btn" style="border-color:#f0b429;color:#f0b429" title="Add Maturity Date to M365 Calendar" onclick="ncdCalendarEvent(\\'' + eid + '\\')">&#128197; Calendar</button>'
-        + ' <button class="act-btn" style="border-color:#f85149;color:#f85149" onclick="deleteInstrument(\\'' + eid + '\\')">&#128465;</button>'
+        + (m.deletable !== false
+          ? ' <button class="act-btn" style="border-color:#f85149;color:#f85149" title="Delete (draft/pending only)" onclick="deleteInstrument(\\'' + eid + '\\')">&#128465; Delete</button>'
+          : '')
+        + (!m.sovereign_certified && m.status !== 'CERTIFIED'
+          ? ' <button class="act-btn" style="border-color:#3fb950;color:#3fb950" title="Sovereign certify + lock identifiers" onclick="certifyInstrument(\\'' + eid + '\\')">&#9989; Certify</button>'
+          : '')
+        + (!m.identifiers_locked
+          ? ' <button class="act-btn" style="border-color:#d29922;color:#d29922" title="Repair identifiers" onclick="repairIdentifiers(\\'' + eid + '\\')">&#128295; Repair</button>'
+          : '')
         + '</div></td></tr>';
     });
     html += '</tbody></table></div>';
@@ -2968,63 +3076,305 @@ async function reissueInstrument(encodedId) {
   }
 }
 var _editingNcdId = null;
+var _editingInstrument = null;
+function _editSafeVal(raw) {
+  if (raw === null || raw === undefined || raw === false || raw === '') return '';
+  var s = String(raw).trim();
+  if (s === 'null' || s === 'undefined' || s === 'false' || s === 'None') return '';
+  return s;
+}
+function _editInp(name, label, type, m, opts) {
+  opts = opts || {};
+  var val = escHtml(_editSafeVal(m[name]));
+  var ro = opts.readonly ? ' readonly' : '';
+  var dis = opts.disabled ? ' disabled' : '';
+  var extra = opts.extra || '';
+  var style = 'width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px;box-sizing:border-box';
+  if (opts.readonly) style += ';opacity:0.85';
+  return '<div' + (opts.full ? ' style="grid-column:1/-1"' : '') + '>'
+    + '<label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">' + label + '</label>'
+    + '<input type="' + (type || 'text') + '" id="edit-' + name + '" value="' + val + '"'
+    + ro + dis + ' style="' + style + '"' + extra + '></div>';
+}
+function _editChk(name, label, m) {
+  var on = !!m[name];
+  return '<label class="checkbox-item"><input type="checkbox" id="edit-' + name + '"' + (on ? ' checked' : '') + '> ' + label + '</label>';
+}
+function _editIdRow(field, label, m, idsLocked) {
+  var immKey = field + '_immutable';
+  var immOn = m[immKey] !== false;
+  var val = escHtml(_editSafeVal(m[field]));
+  var repairBtn = idsLocked
+    ? '<button type="button" class="act-btn" style="margin-top:6px;border-color:#484f58;color:#484f58" disabled title="Identifiers locked">&#128295; Repair</button>'
+    : '<button type="button" class="act-btn" style="margin-top:6px;border-color:#d29922;color:#d29922" onclick="editRepairIdentifiers()">&#128295; Repair</button>';
+  return '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">' + label + '</label>'
+    + '<input type="text" id="edit-' + field + '" value="' + val + '" maxlength="' + (field === 'isin' ? '12' : '9') + '"'
+    + ' style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px;font-family:monospace;box-sizing:border-box"'
+    + ' oninput="this.value=this.value.toUpperCase()">'
+    + '<label class="checkbox-item" style="margin-top:6px"><input type="checkbox" id="edit-' + immKey + '"' + (immOn ? ' checked' : '')
+    + ' onchange="applyEditIdentifierLocks()"> Lock ' + label + ' (immutable)</label>'
+    + repairBtn + '</div>';
+}
+function buildEditFormHtml(m) {
+  var idsLocked = !!(m.identifiers_locked || m.sovereign_certified);
+  var statusLine = (m.status || 'ACTIVE')
+    + (m.sovereign_certified ? ' &middot; Sovereign certified' : '')
+    + (m.identifiers_locked ? ' &middot; Identifiers locked' : '');
+  var html = '<p style="color:#8b949e;font-size:12px;margin:0 0 16px">NCD ID: <span class="mono" style="color:#ffd700">' + escHtml(m.ncd_id || '') + '</span>'
+    + ' &mdash; ' + statusLine + '</p>';
+  html += '<div class="form-section"><h3>&#127968; Issuing Bank Details</h3><div class="form-row">';
+  html += _editInp('bank_name', 'Bank Name *', 'text', m);
+  html += _editInp('swift_code', 'SWIFT / BIC Code *', 'text', m);
+  html += '</div><div class="form-row">';
+  html += _editInp('bank_address', 'Bank Address', 'text', m);
+  html += _editInp('bank_jurisdiction', 'Jurisdiction', 'text', m, { extra: ' oninput="editToggleCINS(this.value)"' });
+  html += '</div><div class="form-row">';
+  html += _editInp('issuer_name', 'Issuer Name (sub-branding)', 'text', m);
+  html += _editInp('bank_logo_path', 'Bank Logo Path', 'text', m);
+  html += '</div></div>';
+  html += '<div class="form-section"><h3>Instrument Identifiers (KoreID Primary Key)</h3><div class="form-row">';
+  html += _editInp('instrument_kore_id', 'Instrument KoreID', 'text', m, { readonly: true });
+  html += _editInp('kore_id_ref', 'Transaction KoreID Ref', 'text', m, { readonly: true });
+  html += '</div><div class="form-row">';
+  html += _editIdRow('isin', 'ISIN', m, idsLocked);
+  html += _editIdRow('cusip', 'CUSIP', m, idsLocked);
+  html += '</div><div class="form-row" id="edit-cinsFieldWrapper">';
+  html += _editIdRow('cins', 'CINS Number', m, idsLocked);
+  html += '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">ANNA Registration</label>'
+    + '<input type="text" id="edit-anna_registration" value="' + escHtml(_editSafeVal(m.anna_registration)) + '" readonly style="width:100%;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#8b949e;padding:8px 10px;font-size:13px;font-family:monospace;box-sizing:border-box"></div>';
+  html += '</div><div class="form-row">';
+  html += '<div style="grid-column:1/-1"><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">ANNA Fallback URL</label>'
+    + '<input type="text" id="edit-anna_fallback" value="' + escHtml(_editSafeVal(m.anna_fallback)) + '" readonly style="width:100%;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#8b949e;padding:8px 10px;font-size:12px;box-sizing:border-box"></div>';
+  html += '</div><div class="checkbox-row" style="margin-top:8px">';
+  html += '<label class="checkbox-item"><input type="checkbox" id="edit-pack_template_locked"' + (m.pack_template_locked !== false ? ' checked' : '') + ' disabled> Pack template locked</label>';
+  if (idsLocked) html += '<span style="color:#d29922;font-size:11px">Use Repair (registry or below) when identifiers are locked.</span>';
+  html += '</div></div>';
+  html += '<div class="form-section"><h3>Exchange &amp; Custody References</h3><div class="form-row">';
+  html += _editInp('pof_euroclear_ref', 'Euroclear Reference', 'text', m);
+  html += _editInp('pof_clearstream_ref', 'Clearstream Reference', 'text', m);
+  html += '</div><div class="form-row">';
+  html += _editInp('pof_account_ref', 'Account Reference', 'text', m);
+  html += _editInp('pof_custody_ref', 'Custody Reference', 'text', m);
+  html += '</div><div class="form-row">';
+  html += _editInp('pof_issuer_lei', 'Issuer LEI', 'text', m);
+  html += '<div></div></div></div>';
+  html += '<div class="form-section"><h3>Instrument Terms</h3><div class="form-row">';
+  html += '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Instrument Type</label>'
+    + '<select id="edit-instrument_type" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">'
+    + ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'].map(function(t) {
+      return '<option value="' + t + '"' + ((m.instrument_type || 'NCD') === t ? ' selected' : '') + '>' + t + '</option>';
+    }).join('') + '</select></div>';
+  html += _editInp('currency', 'Currency', 'text', m);
+  html += '</div><div class="form-row">';
+  html += _editInp('amount', 'Principal Amount', 'number', m);
+  html += _editInp('period_years', 'Period (Years)', 'number', m);
+  html += _editInp('coupon_rate', 'Coupon Rate (% p.a.)', 'text', m);
+  html += '</div><div class="form-row">';
+  html += _editInp('maturity_date', 'Maturity Date', 'text', m);
+  html += '<div></div></div>';
+  html += '<div class="checkbox-row">' + _editChk('callable', 'Immediately Callable by Holder', m)
+    + _editChk('puttable', 'Immediately Puttable by Holder', m)
+    + _editChk('long_form', 'Long Form Certificate', m) + '</div></div>';
+  html += '<div class="form-section"><h3>Delivery &amp; Settlement</h3><div class="form-row">';
+  html += _editInp('delivery_method', 'Delivery Method', 'text', m);
+  html += _editInp('bond_token_wallet', 'Bond Token Wallet Address', 'text', m);
+  html += '</div><div class="checkbox-row">' + _editChk('settle_standard_bank', 'Settle from Standard Bank Balance Sheet', m) + '</div></div>';
+  html += '<div class="form-section"><h3>Registrations &amp; Documents</h3><div class="checkbox-row">'
+    + _editChk('include_isin', 'ISIN Registration (Globally Searchable)', m)
+    + _editChk('include_clearstream', 'Clearstream Registration', m)
+    + _editChk('include_euroclear', 'Euroclear Registration', m)
+    + _editChk('include_binance', 'Binance Registration', m)
+    + _editChk('include_bloomberg', 'Bloomberg Registration', m)
+    + '</div><div class="checkbox-row" style="margin-top:8px">'
+    + _editChk('register_okx', 'Register with OKX', m)
+    + _editChk('transmit_intrabank', 'Transmit via Intrabank Rails', m)
+    + _editChk('immediate_put', 'Immediately Put NCD', m)
+    + _editChk('tokenise_beneficiary', 'Tokenise Beneficiary Account', m)
+    + '</div></div>';
+  html += '<div class="form-section"><h3>Beneficiary / Holder Details</h3><div class="form-row">';
+  html += _editInp('beneficiary_name', 'Beneficiary Name', 'text', m);
+  html += _editInp('beneficiary_bank', 'Beneficiary Bank', 'text', m);
+  html += '</div><div class="form-row">';
+  html += _editInp('beneficiary_account_name', 'Account Name', 'text', m);
+  html += _editInp('beneficiary_account_number', 'Account Number', 'text', m);
+  html += '</div><div class="form-row">';
+  html += _editInp('beneficiary_account_type', 'Account Type', 'text', m);
+  html += _editInp('cis_ref', 'CIS Document Ref', 'text', m);
+  html += '</div><div class="form-row">';
+  html += _editInp('binance_account_id', 'Binance Account ID', 'text', m);
+  html += _editInp('binance_email', 'Binance Email', 'email', m);
+  html += '</div><div class="form-row">';
+  html += _editInp('okx_account_id', 'OKX Account ID', 'text', m);
+  html += _editInp('notes', 'Notes', 'text', m);
+  html += '</div><div class="form-row">';
+  html += _editInp('holder_reg_number', 'Holder Reg Number', 'text', m);
+  html += _editInp('holder_contact_person', 'Contact Person', 'text', m);
+  html += '</div><div class="form-row">';
+  html += _editInp('holder_contact_phone', 'Contact Phone', 'tel', m);
+  html += _editInp('holder_contact_email', 'Contact Email', 'email', m);
+  html += '</div><div class="form-row">';
+  html += _editInp('holder_address', 'Company Address', 'text', m, { full: true });
+  html += '</div></div>';
+  return html;
+}
+function populateEditForm(m) {
+  if (!m) return;
+  var boolFields = ['callable','puttable','long_form','include_isin','include_clearstream','include_euroclear',
+    'include_binance','include_bloomberg','settle_standard_bank','register_okx','transmit_intrabank',
+    'immediate_put','tokenise_beneficiary','isin_immutable','cusip_immutable','cins_immutable'];
+  boolFields.forEach(function(k) {
+    var el = document.getElementById('edit-' + k);
+    if (!el) return;
+    if (k === 'isin_immutable' || k === 'cusip_immutable' || k === 'cins_immutable') {
+      el.checked = m[k] !== false;
+    } else {
+      el.checked = !!m[k];
+    }
+  });
+  var sel = document.getElementById('edit-instrument_type');
+  if (sel && m.instrument_type) sel.value = m.instrument_type;
+  applyEditIdentifierLocks();
+  editToggleCINS(m.bank_jurisdiction || '');
+}
 function openEditModal(encodedId) {
   var ncdId = decodeURIComponent(encodedId);
   _editingNcdId = ncdId;
   var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
   if (!m) { alert('Instrument not found in local cache. Please refresh the registry.'); return; }
-  var fields = [
-    ['bank_name','Bank Name','text'],['swift_code','SWIFT/BIC Code','text'],
-    ['bank_address','Bank Address','text'],['bank_jurisdiction','Jurisdiction','text'],
-    ['amount','Principal Amount','number'],['currency','Currency','text'],
-    ['coupon_rate','Coupon Rate (% p.a.)','text'],['period_years','Period (Years)','number'],
-    ['maturity_date','Maturity Date','text'],['delivery_method','Delivery Method','text'],
-    ['beneficiary_name','Beneficiary Name','text'],['beneficiary_bank','Beneficiary Bank','text'],
-    ['beneficiary_account_name','Account Name','text'],['beneficiary_account_number','Account Number','text'],
-    ['beneficiary_account_type','Account Type','text'],['binance_account_id','Binance Account ID','text'],
-    ['binance_email','Binance Email','email'],['okx_account_id','OKX Account ID','text'],
-    ['notes','Notes','text'],['bond_token_wallet','Bond Token Wallet','text'],
-    ['holder_reg_number','Holder Reg Number','text'],['holder_contact_person','Contact Person','text'],
-    ['holder_contact_phone','Contact Phone','text'],['holder_contact_email','Contact Email','email'],
-    ['holder_address','Company Address','text'],
-  ];
-  // Resolve a safe display value: only show actual strings/numbers, never null/false/undefined
-  function safeVal(raw) {
-    if (raw === null || raw === undefined || raw === false || raw === '') return '';
-    var s = String(raw).trim();
-    // Guard against literal "null", "undefined", "false" stored as strings
-    if (s === 'null' || s === 'undefined' || s === 'false' || s === 'None') return '';
-    return s;
-  }
-  var html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">';
-  fields.forEach(function(f) {
-    var val = escHtml(safeVal(m[f[0]]));
-    html += '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">'
-      + f[1] + '</label><input type="' + f[2] + '" id="edit-' + f[0]
-      + '" value="' + val + '" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px"></div>';
-  });
-  html += '</div>';
-  document.getElementById('edit-form-fields').innerHTML = html;
+  _editingInstrument = m;
+  document.getElementById('edit-form-fields').innerHTML = buildEditFormHtml(m);
+  populateEditForm(m);
   document.getElementById('edit-modal').style.display = 'block';
 }
 function closeEditModal() {
   document.getElementById('edit-modal').style.display = 'none';
   _editingNcdId = null;
+  _editingInstrument = null;
+}
+function editToggleCINS(val) {
+  var wrapper = document.getElementById('edit-cinsFieldWrapper');
+  if (!wrapper) return;
+  var nonus = val && !/(^|\\s)(us|usa|united states|ca|canada)(\\s|$)/i.test(String(val).trim());
+  wrapper.style.opacity = nonus ? '1' : '0.45';
+}
+function applyEditIdentifierLocks() {
+  [['edit-isin_immutable','edit-isin'],['edit-cusip_immutable','edit-cusip'],['edit-cins_immutable','edit-cins']].forEach(function(p) {
+    var chk = document.getElementById(p[0]);
+    var inp = document.getElementById(p[1]);
+    if (!chk || !inp) return;
+    var sovereignLocked = _editingInstrument && (_editingInstrument.identifiers_locked || _editingInstrument.sovereign_certified);
+    var locked = chk.checked || sovereignLocked;
+    inp.readOnly = locked;
+    inp.disabled = locked;
+    inp.style.opacity = locked ? '0.75' : '1';
+    inp.style.background = locked ? '#161b22' : '#0d1117';
+    if (locked && !inp.value) inp.placeholder = 'Auto-generated when locked';
+    if (sovereignLocked) chk.disabled = true;
+  });
+}
+async function editRepairIdentifiers() {
+  if (!_editingNcdId) return;
+  if (_editingInstrument && (_editingInstrument.identifiers_locked || _editingInstrument.sovereign_certified)) {
+    alert('Identifiers are locked — cannot repair.');
+    return;
+  }
+  if (!confirm('Repair identifiers for "' + _editingNcdId + '"?\\n\\nRuns search, ANNA check, and resolution pipeline.')) return;
+  try {
+    var body = collectEditIdentifierPayload();
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(_editingNcdId) + '/repair-identifiers', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+    });
+    var result = await resp.json();
+    if (result.success) {
+      ['isin','cusip','cins','anna_registration','anna_fallback'].forEach(function(k) {
+        var el = document.getElementById('edit-' + k);
+        if (el && result[k]) el.value = result[k];
+      });
+      if (_editingInstrument) {
+        _editingInstrument.isin = result.isin;
+        _editingInstrument.cusip = result.cusip;
+        _editingInstrument.cins = result.cins;
+      }
+      alert('Repaired. ISIN: ' + (result.isin || '') + '  CUSIP: ' + (result.cusip || ''));
+    } else {
+      alert('Repair failed: ' + (result.error || 'Unknown error'));
+    }
+  } catch(err) { alert('Repair failed: ' + err.message); }
+}
+function collectEditIdentifierPayload() {
+  var m = _editingInstrument || {};
+  return {
+    bank_jurisdiction: (document.getElementById('edit-bank_jurisdiction') || {}).value || m.bank_jurisdiction,
+    swift_code: (document.getElementById('edit-swift_code') || {}).value || m.swift_code,
+    instrument_kore_id: m.instrument_kore_id,
+    ncd_id: _editingNcdId,
+    isin: (document.getElementById('edit-isin') || {}).value || '',
+    cusip: (document.getElementById('edit-cusip') || {}).value || '',
+    cins: (document.getElementById('edit-cins') || {}).value || '',
+    isin_immutable: !!(document.getElementById('edit-isin_immutable') || {}).checked,
+    cusip_immutable: !!(document.getElementById('edit-cusip_immutable') || {}).checked,
+    cins_immutable: !!(document.getElementById('edit-cins_immutable') || {}).checked,
+  };
+}
+function _editChecked(id) {
+  var el = document.getElementById(id);
+  return el ? !!el.checked : false;
 }
 async function saveInstrument() {
-  if (!_editingNcdId) return;
-  var fields = ['bank_name','swift_code','bank_address','bank_jurisdiction','amount','currency',
-    'coupon_rate','period_years','maturity_date','delivery_method','beneficiary_name',
-    'beneficiary_bank','beneficiary_account_name','beneficiary_account_number',
-    'beneficiary_account_type','binance_account_id','binance_email','okx_account_id','notes',
-    'bond_token_wallet','holder_reg_number','holder_contact_person','holder_contact_phone',
-    'holder_contact_email','holder_address'];
-  var data = {};
-  fields.forEach(function(f) {
+  if (!_editingNcdId || !_editingInstrument) return;
+  var orig = _editingInstrument;
+  var textFields = ['bank_name','swift_code','bank_address','bank_jurisdiction','issuer_name','bank_logo_path',
+    'amount','currency','coupon_rate','period_years','maturity_date','delivery_method','bond_token_wallet',
+    'beneficiary_name','beneficiary_bank','beneficiary_account_name','beneficiary_account_number',
+    'beneficiary_account_type','binance_account_id','binance_email','okx_account_id','notes','cis_ref',
+    'holder_reg_number','holder_contact_person','holder_contact_phone','holder_contact_email','holder_address',
+    'pof_euroclear_ref','pof_clearstream_ref','pof_account_ref','pof_custody_ref','pof_issuer_lei'];
+  var data = { instrument_type: (document.getElementById('edit-instrument_type') || {}).value || orig.instrument_type };
+  textFields.forEach(function(f) {
     var el = document.getElementById('edit-' + f);
-    if (el && el.value.trim() !== '') data[f] = el.value.trim();
+    if (el) data[f] = el.value.trim();
   });
+  ['callable','puttable','long_form','include_isin','include_clearstream','include_euroclear',
+    'include_binance','include_bloomberg','settle_standard_bank','register_okx','transmit_intrabank',
+    'immediate_put','tokenise_beneficiary','isin_immutable','cusip_immutable','cins_immutable'].forEach(function(cb) {
+    data[cb] = _editChecked('edit-' + cb);
+  });
+  var idsLocked = !!(orig.identifiers_locked || orig.sovereign_certified);
+  var newIsin = (document.getElementById('edit-isin') || {}).value || '').trim().toUpperCase();
+  var newCusip = (document.getElementById('edit-cusip') || {}).value || '').trim().toUpperCase();
+  var newCins = (document.getElementById('edit-cins') || {}).value || '').trim().toUpperCase();
+  var idChanged = (newIsin && newIsin !== (orig.isin || '')) || (newCusip && newCusip !== (orig.cusip || ''))
+    || (newCins && newCins !== (orig.cins || ''));
+  var anyUnlocked = !_editChecked('edit-isin_immutable') || !_editChecked('edit-cusip_immutable') || !_editChecked('edit-cins_immutable');
   try {
+    if (!idsLocked && (idChanged || anyUnlocked)) {
+      var idPayload = collectEditIdentifierPayload();
+      if (newIsin) idPayload.isin = newIsin;
+      if (newCusip) idPayload.cusip = newCusip;
+      if (newCins) idPayload.cins = newCins;
+      idPayload.flow = 'override';
+      var idChecks = [['isin', newIsin], ['cusip', newCusip], ['cins', newCins]];
+      for (var ci = 0; ci < idChecks.length; ci++) {
+        var idType = idChecks[ci][0];
+        var idVal = idChecks[ci][1];
+        if (!idVal) continue;
+        var sResp = await fetch('/api/identifiers/search?q=' + encodeURIComponent(idVal)
+          + '&type=' + idType + '&exclude_ncd_id=' + encodeURIComponent(_editingNcdId));
+        var sResult = await sResp.json();
+        if (sResult.success && sResult.found) {
+          alert('Identifier conflict: ' + idType.toUpperCase() + ' ' + idVal + ' is already registered.');
+          return;
+        }
+      }
+      var oResp = await fetch('/api/instruments/' + encodeURIComponent(_editingNcdId) + '/override-identifiers', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(idPayload)
+      });
+      var oResult = await oResp.json();
+      if (!oResult.success) {
+        alert('Identifier override failed: ' + (oResult.error || 'Unknown error'));
+        return;
+      }
+    }
     var resp = await fetch('/api/instruments/' + encodeURIComponent(_editingNcdId), {
       method: 'PUT',
       headers: {'Content-Type': 'application/json'},
@@ -3057,11 +3407,56 @@ async function regeneratePack(encodedId) {
     alert('Regenerate failed: ' + err.message);
   }
 }
+function instrumentDeletable(m) {
+  if (!m) return false;
+  if (m.deletable === true) return true;
+  if (m.deletable === false) return false;
+  if (m.sovereign_certified || m.identifiers_locked) return false;
+  var st = (m.status || 'ACTIVE').toUpperCase();
+  if (st === 'CERTIFIED' || st === 'MATURED') return false;
+  if (st === 'DRAFT' || st === 'PENDING' || st === 'CANCELLED') return true;
+  return !(m.pack_created_at || m.final_pack_pdf);
+}
+async function certifyInstrument(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  if (!confirm('Run sovereign certification for ' + ncdId + '?\\n\\nLocks ISIN/CUSIP/CINS and publishes to registry.')) return;
+  try {
+    var resp = await fetch('/api/sovereign/certify/' + encodeURIComponent(ncdId), { method: 'POST' });
+    var result = await resp.json();
+    if (result.success) {
+      alert('Certified: ' + (result.cert_id || ''));
+      loadRegistry();
+    } else {
+      alert('Certify failed: ' + (result.error || 'Unknown error'));
+    }
+  } catch(err) { alert('Certify failed: ' + err.message); }
+}
+async function repairIdentifiers(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  if (!confirm('Repair identifiers for ' + ncdId + '?\\n\\nRuns search, ANNA check, and resolution pipeline.')) return;
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/repair-identifiers', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'
+    });
+    var result = await resp.json();
+    if (result.success) {
+      alert('Repaired. ISIN: ' + (result.isin || '') + '  CUSIP: ' + (result.cusip || ''));
+      loadRegistry();
+    } else {
+      alert('Repair failed: ' + (result.error || 'Unknown error'));
+    }
+  } catch(err) { alert('Repair failed: ' + err.message); }
+}
 async function deleteInstrument(encodedId) {
   var ncdId = decodeURIComponent(encodedId);
   var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
+  if (m && !instrumentDeletable(m)) {
+    alert('Cannot delete issued or certified instrument.\\nStatus: ' + (m.status || 'ACTIVE') + (m.sovereign_certified ? ' (sovereign certified)' : ''));
+    return;
+  }
   var label = m ? (m.bank_name ? m.bank_name + ' \u2014 ' + ncdId : ncdId) : ncdId;
-  if (!confirm('Delete "' + label + '" from the registry?\\n\\nThis cannot be undone.')) return;
+  var stLine = m ? '\\nStatus: ' + (m.status || 'ACTIVE') : '';
+  if (!confirm('Delete "' + label + '" from the registry?' + stLine + '\\n\\nThis cannot be undone.')) return;
   try {
     var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId), { method: 'DELETE' });
     var result = await resp.json();
@@ -3474,7 +3869,7 @@ async function loadDraft() {
   Final NCD Template -- Production Grade -- No Simulations or Placeholders
 </footer>
 <div id="edit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;overflow-y:auto">
-  <div style="background:#161b22;border:1px solid #30363d;border-radius:10px;max-width:720px;margin:40px auto;padding:28px">
+  <div style="background:#161b22;border:1px solid #30363d;border-radius:10px;max-width:960px;margin:40px auto;padding:28px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
       <h3 style="color:#ffd700;font-size:16px;letter-spacing:1px">EDIT INSTRUMENT</h3>
       <button onclick="closeEditModal()" style="background:none;border:none;color:#8b949e;font-size:24px;cursor:pointer;line-height:1">&times;</button>
@@ -3910,7 +4305,7 @@ def api_download(filename):
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "healthy", "service": "ncd-portal", "version": "1.0.0"})
+    return jsonify({"status": "healthy", "service": "ncd-portal", "version": "77.7.51"})
 
 
 @app.route("/ready")
@@ -3926,11 +4321,18 @@ def ready():
 def api_instruments():
     with _registry_lock:
         instruments = _load_registry()
+    enriched = []
+    for inst in instruments:
+        row = dict(inst)
+        ok, _reason = _instrument_deletable(inst)
+        row["deletable"] = ok
+        populate_anna_fields(row, portal_base_url=_PORTAL_BASE_URL)
+        enriched.append(row)
     return jsonify(
         {
             "success": True,
-            "count": len(instruments),
-            "instruments": instruments,
+            "count": len(enriched),
+            "instruments": enriched,
         }
     )
 
@@ -4008,12 +4410,18 @@ def api_update_instrument(ncd_id):
         "bank_address",
         "bank_jurisdiction",
         "swift_code",
+        "issuer_name",
+        "bank_logo_path",
         "amount",
         "currency",
         "coupon_rate",
         "period_years",
         "maturity_date",
         "delivery_method",
+        "instrument_type",
+        "callable",
+        "puttable",
+        "long_form",
         "beneficiary_name",
         "beneficiary_bank",
         "beneficiary_account_name",
@@ -4023,11 +4431,24 @@ def api_update_instrument(ncd_id):
         "binance_email",
         "okx_account_id",
         "notes",
+        "cis_ref",
+        "include_isin",
         "include_euroclear",
         "include_clearstream",
         "include_bloomberg",
         "include_binance",
         "register_okx",
+        "transmit_intrabank",
+        "immediate_put",
+        "tokenise_beneficiary",
+        "isin_immutable",
+        "cusip_immutable",
+        "cins_immutable",
+        "pof_issuer_lei",
+        "pof_account_ref",
+        "pof_euroclear_ref",
+        "pof_clearstream_ref",
+        "pof_custody_ref",
         "deposit_status",
         "deposit_ref",
         "deposit_amount",
@@ -4063,16 +4484,29 @@ def api_update_instrument(ncd_id):
 
 @app.route("/api/instruments/<path:ncd_id>", methods=["DELETE"])
 def api_delete_instrument(ncd_id):
-    """Remove an instrument from the registry."""
+    """Remove an instrument from the registry (draft/pending/cancelled only)."""
     with _registry_lock:
         instruments = _load_registry()
-        original_count = len(instruments)
-        instruments = [i for i in instruments if i.get("ncd_id") != ncd_id]
-        if len(instruments) == original_count:
+        target = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+        if not target:
             return jsonify({"success": False, "error": "Instrument not found"}), 404
+        ok, reason = _instrument_deletable(target)
+        if not ok:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": reason,
+                        "status": target.get("status", "ACTIVE"),
+                        "deletable": False,
+                    }
+                ),
+                403,
+            )
+        instruments = [i for i in instruments if i.get("ncd_id") != ncd_id]
         _save_registry(instruments)
     _publish_event("INSTRUMENT_DELETED", {"ncd_id": ncd_id})
-    return jsonify({"success": True})
+    return jsonify({"success": True, "deletable": True})
 
 
 @app.route("/api/instruments/<path:ncd_id>/cancel", methods=["POST"])
@@ -4194,6 +4628,155 @@ def api_search():
         if match:
             results.append(inst)
     return jsonify({"success": True, "count": len(results), "instruments": results})
+
+
+@app.route("/api/identifiers/search")
+def api_identifiers_search():
+    """Search ISIN / CUSIP / CINS across local and global registries."""
+    q = (request.args.get("q") or "").strip()
+    id_type = (request.args.get("type") or "all").lower()
+    exclude = (request.args.get("exclude_ncd_id") or "").strip()
+    if not q:
+        return jsonify({"success": False, "error": "Query parameter 'q' is required"}), 400
+    idreg = _identifier_registry()
+    result = idreg.search(q, id_type, exclude_ncd_id=exclude)
+    if id_type == "isin" or (id_type == "all" and validate_isin(q)):
+        result["anna"] = idreg.check_anna(q)
+    return jsonify({"success": True, **result})
+
+
+@app.route("/api/identifiers/validate", methods=["POST"])
+def api_identifiers_validate():
+    """Validate and optionally resolve identifiers (issue/repair/override/certify)."""
+    data = request.get_json(silent=True) or {}
+    flow = (data.get("flow") or "issue").lower()
+    idreg = _identifier_registry()
+    country = (data.get("bank_jurisdiction") or data.get("country_code") or "FR")[
+        :2
+    ].upper()
+    swift = data.get("swift_code", "")
+    resolved = idreg.resolve_identifiers(
+        data,
+        flow,
+        country_code=country,
+        swift_code=swift,
+        generate_isin=lambda: generate_isin(country),
+        generate_cusip=lambda: generate_cusip((swift or "XXXXXX")[:6]),
+        generate_cins=lambda: generate_cins_default(swift),
+        exclude_ncd_id=data.get("ncd_id") or data.get("existing_ncd_id") or "",
+        exclude_kore_id=data.get("instrument_kore_id") or "",
+    )
+    return jsonify({"success": True, **resolved})
+
+
+@app.route("/api/instruments/<path:ncd_id>/repair-identifiers", methods=["POST"])
+def api_repair_identifiers(ncd_id):
+    """Repair identifier set: search, validate, resolve, save."""
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"success": False, "error": "Instrument not found"}), 404
+    if instrument.get("identifiers_locked"):
+        return (
+            jsonify({"success": False, "error": "Identifiers are locked — cannot repair"}),
+            403,
+        )
+    body = request.get_json(silent=True) or {}
+    merged = dict(instrument)
+    merged.update(body)
+    merged["identifier_flow"] = "repair"
+    country = (merged.get("bank_jurisdiction") or "FR")[:2].upper() or "FR"
+    idreg = _identifier_registry()
+    resolved = idreg.resolve_identifiers(
+        merged,
+        "repair",
+        country_code=country,
+        swift_code=merged.get("swift_code", ""),
+        generate_isin=lambda: generate_isin(country),
+        generate_cusip=lambda: generate_cusip((merged.get("swift_code") or "XXXXXX")[:6]),
+        generate_cins=lambda: generate_cins_default(merged.get("swift_code", "")),
+        exclude_ncd_id=ncd_id,
+        exclude_kore_id=merged.get("instrument_kore_id", ""),
+    )
+    with _registry_lock:
+        instruments = _load_registry()
+        for inst in instruments:
+            if inst.get("ncd_id") == ncd_id:
+                inst.update(
+                    {
+                        "isin": resolved["isin"],
+                        "cusip": resolved["cusip"],
+                        "cins": resolved.get("cins") or inst.get("cins", ""),
+                        "anna_registration": resolved.get("anna_registration"),
+                        "anna_fallback": resolved.get("anna_fallback"),
+                        "anna_registered": resolved.get("anna_registered", True),
+                        "globally_searchable": True,
+                        "registry_published": resolved.get("registry_published", True),
+                        "identifier_resolution_trace": resolved.get("resolution_trace", []),
+                    }
+                )
+                populate_anna_fields(inst, portal_base_url=_PORTAL_BASE_URL)
+                break
+        _save_registry(instruments)
+    _publish_event("INSTRUMENT_IDENTIFIERS_REPAIRED", {"ncd_id": ncd_id, **resolved})
+    return jsonify({"success": True, "ncd_id": ncd_id, **resolved})
+
+
+@app.route("/api/instruments/<path:ncd_id>/override-identifiers", methods=["POST"])
+def api_override_identifiers(ncd_id):
+    """Override identifiers when not locked (unlocks immutability for this operation)."""
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"success": False, "error": "Instrument not found"}), 404
+    if instrument.get("identifiers_locked"):
+        return (
+            jsonify(
+                {"success": False, "error": "Identifiers are locked — cannot override"}
+            ),
+            403,
+        )
+    body = request.get_json(silent=True) or {}
+    merged = dict(instrument)
+    merged.update(body)
+    for flag in ("isin_immutable", "cusip_immutable", "cins_immutable"):
+        merged[flag] = False
+    country = (merged.get("bank_jurisdiction") or "FR")[:2].upper() or "FR"
+    idreg = _identifier_registry()
+    resolved = idreg.resolve_identifiers(
+        merged,
+        "override",
+        country_code=country,
+        swift_code=merged.get("swift_code", ""),
+        generate_isin=lambda: generate_isin(country),
+        generate_cusip=lambda: generate_cusip((merged.get("swift_code") or "XXXXXX")[:6]),
+        generate_cins=lambda: generate_cins_default(merged.get("swift_code", "")),
+        exclude_ncd_id=ncd_id,
+        exclude_kore_id=merged.get("instrument_kore_id", ""),
+    )
+    with _registry_lock:
+        instruments = _load_registry()
+        for inst in instruments:
+            if inst.get("ncd_id") == ncd_id:
+                inst.update(
+                    {
+                        "isin": resolved["isin"],
+                        "cusip": resolved["cusip"],
+                        "cins": resolved.get("cins") or inst.get("cins", ""),
+                        "anna_registration": resolved.get("anna_registration"),
+                        "anna_fallback": resolved.get("anna_fallback"),
+                        "identifier_resolution_trace": resolved.get("resolution_trace", []),
+                        "globally_searchable": True,
+                        "registry_published": resolved.get("registry_published", True),
+                    }
+                )
+                populate_anna_fields(inst, portal_base_url=_PORTAL_BASE_URL)
+                break
+        _save_registry(instruments)
+    _publish_event("INSTRUMENT_IDENTIFIERS_OVERRIDDEN", {"ncd_id": ncd_id, **resolved})
+    return jsonify({"success": True, "ncd_id": ncd_id, **resolved})
 
 
 @app.route("/api/import-from-isin-registry", methods=["POST"])
@@ -4814,12 +5397,49 @@ def _sync_instrument_to_onekore(instrument: dict):
 
 @app.route("/api/sovereign/certify/<path:ncd_id>", methods=["POST"])
 def api_sovereign_certify(ncd_id):
-    """Issue a sovereign certification for an NCD instrument."""
+    """Issue sovereign certification: resolve identifiers, lock, publish, certify."""
     with _registry_lock:
         instruments = _load_registry()
     instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
     if not instrument:
         return jsonify({"success": False, "error": "Instrument not found"}), 404
+
+    _country = (instrument.get("bank_jurisdiction") or "FR")[:2].upper() or "FR"
+    idreg = _identifier_registry()
+    resolved = idreg.resolve_identifiers(
+        dict(instrument, identifier_flow="certify"),
+        "certify",
+        country_code=_country,
+        swift_code=instrument.get("swift_code", ""),
+        generate_isin=lambda: generate_isin(_country),
+        generate_cusip=lambda: generate_cusip(
+            (instrument.get("swift_code") or "XXXXXX")[:6]
+        ),
+        generate_cins=lambda: generate_cins_default(instrument.get("swift_code", "")),
+        exclude_ncd_id=ncd_id,
+        exclude_kore_id=instrument.get("instrument_kore_id", ""),
+    )
+    instrument.update(
+        {
+            "isin": resolved["isin"],
+            "cusip": resolved["cusip"],
+            "cins": resolved.get("cins") or instrument.get("cins", ""),
+            "anna_registration": resolved.get("anna_registration"),
+            "anna_fallback": resolved.get("anna_fallback"),
+            "anna_registered": resolved.get("anna_registered", True),
+            "globally_searchable": True,
+            "registry_published": True,
+            "identifiers_locked": True,
+            "isin_immutable": True,
+            "cusip_immutable": True,
+            "cins_immutable": True,
+            "identifier_resolution_trace": resolved.get("resolution_trace", []),
+            "status": "CERTIFIED",
+            "pack_template_locked": True,
+        }
+    )
+    populate_anna_fields(instrument, portal_base_url=_PORTAL_BASE_URL)
+    idreg.publish_public("isin", instrument["isin"], instrument)
 
     cert_hash = _sovereign_certification_hash(instrument)
     cert_id = (
@@ -4837,6 +5457,7 @@ def api_sovereign_certify(ncd_id):
         instruments = _load_registry()
         for inst in instruments:
             if inst.get("ncd_id") == ncd_id:
+                inst.update(instrument)
                 inst["sovereign_certified"] = True
                 inst["sovereign_cert_id"] = cert_id
                 inst["sovereign_cert_hash"] = cert_hash
@@ -4844,6 +5465,9 @@ def api_sovereign_certify(ncd_id):
                 inst["omega_infinity_ref"] = omega["omega_infinity_ref"]
                 inst["quantum_global_apex"] = omega["quantum_global_apex"]
                 inst["certified_at"] = omega["certified_at"]
+                inst["verification_url"] = (
+                    f"{_PORTAL_BASE_URL}/registry/{inst.get('instrument_kore_id') or ncd_id}"
+                )
                 break
         _save_registry(instruments)
 

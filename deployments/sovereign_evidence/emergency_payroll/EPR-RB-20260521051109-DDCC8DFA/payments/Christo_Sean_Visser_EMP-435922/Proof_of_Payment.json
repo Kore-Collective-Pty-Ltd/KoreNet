@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-60230A76",
+  "bankSide": "sender",
+  "uetr": "a65dfdc0-a7ee-47d3-912f-d4822192bd36",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-435922",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "798500.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Christo Sean Visser",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-435922",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:36Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-60230A76",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "623f025cabaa0ce7c251a7527a74919787efc066668e0ced2ff395cb4f04f0fc",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-A04B7F99",
+  "bankSide": "sender",
+  "uetr": "0137755d-449c-4321-969d-2d02f8a90c04",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-231181",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "866454.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Promise Ncube",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-231181",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:03Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-A04B7F99",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "f84818d9bf6c78ebf5bdae9618c27b1a11439badbfc5b22c3813759b682cef4e",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

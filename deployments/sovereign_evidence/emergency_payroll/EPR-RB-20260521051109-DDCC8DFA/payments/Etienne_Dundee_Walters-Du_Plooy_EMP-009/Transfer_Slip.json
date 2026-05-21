@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-DC7CBD26",
+  "bankSide": "sender",
+  "uetr": "ac28a47f-c8fa-48ae-8b20-199d3ac03b1a",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-009",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "1209300.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Etienne Dundee Walters-Du Plooy",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-009",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:21Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-DC7CBD26",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "44b1a0337382a1f33690ed841cbbe26db6a36750b34852425e177c05f0d303d5",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-99D4DDC1",
+  "uetr": "fa6f516c-8a22-4741-ad79-03684610b4ed",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-311256",
+  "slipNumber": "TRF-20260521-TS-99D4DDC1",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Quyen Huynh",
+  "beneficiaryAccount": "138134363624",
+  "amount": "105220.00",
+  "currency": "USD",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-311256",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:09.1197750Z",
+  "service": "BankBridge"
+}

@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-7F16A4A2",
+  "bankSide": "sender",
+  "uetr": "00076077-d022-4897-ae1e-df0000d81b62",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-866958",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "856400.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Cornelius T Hlatsiwayo",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-866958",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:49Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-7F16A4A2",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "6b78ca25ca35bcdd010156ac9fd91181b94f873bbf43bacfcb31af6427cd17e2",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

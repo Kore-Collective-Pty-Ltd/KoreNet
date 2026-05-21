@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-BB11DEE0",
+  "bankSide": "sender",
+  "uetr": "52c03c26-36a7-4f9e-a1a9-11699f638524",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-268769",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "790409.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Shela FM Moyo",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-268769",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:06Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-BB11DEE0",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "4122969581518c67404a34a4ceacf4a4e326efd6a92f466947f634423027d436",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

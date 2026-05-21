@@ -5,24 +5,52 @@ Reads connection string from FABRIC_DB_CONN environment variable.
 End-to-end orchestration (preflight, apply, verify, optional probe):
   python Scripts/run_migration_orchestration.py
 
-Migrations applied (idempotent):
+Migrations applied (idempotent, dependency order):
   20251226015500_AddIsClientFacingToBankAccountPairing  (history sync)
   20260114045300_FoundationalInvariantsSchema           (history sync)
   20260114063900_AddSentinelShadowModeTables            (history sync)
   20260114064600_AddSentinelLiveFireTables              (history sync)
   20260206223700_SeedJpmUsaFedOfacRestrictions          (history sync)
   20260206231300_ClearAllListedEntityAndAfricanRestrictions (history sync)
+  20260128022000_AddRailSyncSchema                      (history sync if railsync live)
+  20260507000001_VaultReservationV2
   20260507000002_AddBlackscreenAttestations
+  20260508000001_AddAllInMemoryToEFPersistence
+  20260508000002_SeedVzUsdVault
   20260508000003_AddTreasuryReservationAuditColumns     (history sync)
   20260508000010_AddMovementOrchestratorFieldsToTransfers
   20260509000001_AddSettlementStatusToPaymentStatusView
   20260521000001_AddGenesisAnchors
 """
+from __future__ import annotations
+
 import os
 import sys
+from pathlib import Path
+
 import psycopg2
 
+REPO_ROOT = Path(__file__).resolve().parent
+MIGRATIONS_DIR = REPO_ROOT / "Fabric.Data" / "Migrations"
 PRODUCT_VERSION = "10.0.3"
+
+MIGRATION_IDS = [
+    "20251226015500_AddIsClientFacingToBankAccountPairing",
+    "20260114045300_FoundationalInvariantsSchema",
+    "20260114063900_AddSentinelShadowModeTables",
+    "20260114064600_AddSentinelLiveFireTables",
+    "20260206223700_SeedJpmUsaFedOfacRestrictions",
+    "20260206231300_ClearAllListedEntityAndAfricanRestrictions",
+    "20260128022000_AddRailSyncSchema",
+    "20260507000001_VaultReservationV2",
+    "20260507000002_AddBlackscreenAttestations",
+    "20260508000001_AddAllInMemoryToEFPersistence",
+    "20260508000002_SeedVzUsdVault",
+    "20260508000003_AddTreasuryReservationAuditColumns",
+    "20260508000010_AddMovementOrchestratorFieldsToTransfers",
+    "20260509000001_AddSettlementStatusToPaymentStatusView",
+    "20260521000001_AddGenesisAnchors",
+]
 
 
 def parse_conn(raw: str) -> dict:
@@ -43,6 +71,38 @@ def record_migration(cur, migration_id: str) -> None:
     )
 
 
+def table_exists(cur, table: str, schema: str = "public") -> bool:
+    cur.execute(
+        """
+        SELECT EXISTS (
+            SELECT 1 FROM information_schema.tables
+            WHERE table_schema = %s AND table_name = %s
+        )
+        """,
+        (schema, table),
+    )
+    return bool(cur.fetchone()[0])
+
+
+def apply_sql_file(cur, migration_id: str) -> None:
+    path = MIGRATIONS_DIR / f"{migration_id}.sql"
+    if not path.exists():
+        raise FileNotFoundError(f"Missing SQL file for {migration_id}: {path}")
+    sql = path.read_text(encoding="utf-8")
+    cur.execute(sql)
+    print(f"  Executed SQL file: {path.name}")
+
+
+def apply_or_skip(cur, migration_id: str, already_applied: set[str], *, apply_fn) -> None:
+    if migration_id in already_applied:
+        print(f"\n  {migration_id}: already applied, skipping")
+        return
+    print(f"\n=== Applying {migration_id} ===")
+    apply_fn()
+    record_migration(cur, migration_id)
+    print("  Recorded in __EFMigrationsHistory")
+
+
 def main():
     raw = os.environ.get("FABRIC_DB_CONN", "")
     if not raw:
@@ -61,28 +121,13 @@ def main():
     conn.autocommit = False
     cur = conn.cursor()
 
-    # ── Check which migrations are already recorded ───────────────────────────
-    migration_ids = [
-        "20251226015500_AddIsClientFacingToBankAccountPairing",
-        "20260114045300_FoundationalInvariantsSchema",
-        "20260114063900_AddSentinelShadowModeTables",
-        "20260114064600_AddSentinelLiveFireTables",
-        "20260206223700_SeedJpmUsaFedOfacRestrictions",
-        "20260206231300_ClearAllListedEntityAndAfricanRestrictions",
-        "20260507000002_AddBlackscreenAttestations",
-        "20260508000003_AddTreasuryReservationAuditColumns",
-        "20260508000010_AddMovementOrchestratorFieldsToTransfers",
-        "20260509000001_AddSettlementStatusToPaymentStatusView",
-        "20260521000001_AddGenesisAnchors",
-    ]
     cur.execute(
         'SELECT "MigrationId" FROM "__EFMigrationsHistory" WHERE "MigrationId" = ANY(%s)',
-        (migration_ids,),
+        (MIGRATION_IDS,),
     )
     already_applied = {r[0] for r in cur.fetchall()}
     print("Already in history:", already_applied or "(none)")
 
-    # ── History sync: schema already live via hotfix / manual apply ─────────────
     history_only = [
         "20251226015500_AddIsClientFacingToBankAccountPairing",
         "20260114045300_FoundationalInvariantsSchema",
@@ -100,70 +145,54 @@ def main():
         else:
             print(f"\n  {mid}: already applied, skipping")
 
-    # ── Migration: AddBlackscreenAttestations ─────────────────────────────────
+    # ── RailSync: history sync when full schema already live via EF ───────────
+    mid_rail = "20260128022000_AddRailSyncSchema"
+    if mid_rail not in already_applied:
+        if table_exists(cur, "external_event", "railsync"):
+            print(f"\n=== Recording {mid_rail} (railsync schema already present) ===")
+            record_migration(cur, mid_rail)
+            print("  Recorded in __EFMigrationsHistory")
+        else:
+            apply_or_skip(cur, mid_rail, already_applied, apply_fn=lambda: apply_sql_file(cur, mid_rail))
+    else:
+        print(f"\n  {mid_rail}: already applied, skipping")
+
+    # ── VaultReservationV2 ────────────────────────────────────────────────────
+    apply_or_skip(
+        cur,
+        "20260507000001_VaultReservationV2",
+        already_applied,
+        apply_fn=lambda: apply_sql_file(cur, "20260507000001_VaultReservationV2"),
+    )
+
+    # ── AddBlackscreenAttestations ────────────────────────────────────────────
     mid0 = "20260507000002_AddBlackscreenAttestations"
     if mid0 not in already_applied:
         print(f"\n=== Applying {mid0} ===")
-
-        cur.execute(
-            """
-            CREATE TABLE IF NOT EXISTS "BlackscreenAttestations" (
-                "AttestationId"           character varying(100)  NOT NULL,
-                "KoreId"                  character varying(200)  NOT NULL,
-                "Uetr"                    character varying(50)   NOT NULL DEFAULT '',
-                "Trn"                     character varying(100)  NOT NULL DEFAULT '',
-                "SourceModule"            character varying(100)  NOT NULL DEFAULT '',
-                "Environment"             character varying(20)   NOT NULL DEFAULT '',
-                "CanonicalHash"           character varying(200)  NOT NULL,
-                "ArtifactHash"            character varying(200)  NOT NULL DEFAULT '',
-                "Signature"               character varying(1000) NOT NULL DEFAULT '',
-                "SignatureKeyId"          character varying(100)  NOT NULL DEFAULT '',
-                "GeneratedAt"             timestamp with time zone NOT NULL,
-                "RegisteredAt"            timestamp with time zone NOT NULL,
-                "KipAnchorId"             character varying(100),
-                "UllAnchorId"             character varying(100),
-                "KesfContractId"          character varying(100),
-                "EscrowContractId"        character varying(100),
-                "OrchestratorWorkflowId"  character varying(100),
-                "AccountContextJson"      text,
-                "LayoutVersion"           character varying(20)   NOT NULL DEFAULT 'v1',
-                "TrustProfile"            character varying(50)   NOT NULL DEFAULT 'kore',
-                CONSTRAINT "PK_BlackscreenAttestations" PRIMARY KEY ("AttestationId")
-            )
-            """
-        )
-        print("  Table confirmed (IF NOT EXISTS)")
-
-        cur.execute(
-            """
-            CREATE INDEX IF NOT EXISTS "IX_BlackscreenAttestations_KoreId"
-                ON "BlackscreenAttestations" ("KoreId")
-            """
-        )
-        cur.execute(
-            """
-            CREATE INDEX IF NOT EXISTS "IX_BlackscreenAttestations_Uetr"
-                ON "BlackscreenAttestations" ("Uetr")
-            """
-        )
-        cur.execute(
-            """
-            CREATE INDEX IF NOT EXISTS "IX_BlackscreenAttestations_RegisteredAt"
-                ON "BlackscreenAttestations" ("RegisteredAt")
-            """
-        )
-        print("  Indexes confirmed (IF NOT EXISTS)")
-
-        record_migration(cur, mid0)
-        print("  Recorded in __EFMigrationsHistory")
+        apply_sql_file(cur, mid0)
     else:
         print(f"\n  {mid0}: already applied, skipping")
 
-    # ── Migration: AddMovementOrchestratorFieldsToTransfers ───────────────────
+    # ── AddAllInMemoryToEFPersistence ─────────────────────────────────────────
+    apply_or_skip(
+        cur,
+        "20260508000001_AddAllInMemoryToEFPersistence",
+        already_applied,
+        apply_fn=lambda: apply_sql_file(cur, "20260508000001_AddAllInMemoryToEFPersistence"),
+    )
+
+    # ── SeedVzUsdVault ────────────────────────────────────────────────────────
+    apply_or_skip(
+        cur,
+        "20260508000002_SeedVzUsdVault",
+        already_applied,
+        apply_fn=lambda: apply_sql_file(cur, "20260508000002_SeedVzUsdVault"),
+    )
+
+    # ── AddMovementOrchestratorFieldsToTransfers ──────────────────────────────
     mid1 = "20260508000010_AddMovementOrchestratorFieldsToTransfers"
     if mid1 not in already_applied:
         print(f"\n=== Applying {mid1} ===")
-
         cur.execute(
             """
             ALTER TABLE "TreasuryTransfers"
@@ -176,7 +205,6 @@ def main():
             """
         )
         print("  Columns confirmed (IF NOT EXISTS)")
-
         cur.execute(
             """
             UPDATE "TreasuryTransfers"
@@ -187,7 +215,6 @@ def main():
             """
         )
         print(f"  Seeded PENDING rows: {cur.rowcount}")
-
         cur.execute(
             """
             UPDATE "TreasuryTransfers"
@@ -198,17 +225,15 @@ def main():
             """
         )
         print(f"  Seeded DISPATCHED rows: {cur.rowcount}")
-
         record_migration(cur, mid1)
         print("  Recorded in __EFMigrationsHistory")
     else:
         print(f"\n  {mid1}: already applied, skipping")
 
-    # ── Migration: AddSettlementStatusToPaymentStatusView ─────────────────────
+    # ── AddSettlementStatusToPaymentStatusView ────────────────────────────────
     mid2 = "20260509000001_AddSettlementStatusToPaymentStatusView"
     if mid2 not in already_applied:
         print(f"\n=== Applying {mid2} ===")
-
         cur.execute(
             "ALTER TABLE settlement.payment_status_view "
             "    ADD COLUMN IF NOT EXISTS settlement_status character varying(30),"
@@ -218,80 +243,32 @@ def main():
             "    ADD COLUMN IF NOT EXISTS funds_available   boolean NOT NULL DEFAULT FALSE"
         )
         print("  Columns confirmed (IF NOT EXISTS)")
-
         record_migration(cur, mid2)
         print("  Recorded in __EFMigrationsHistory")
     else:
         print(f"\n  {mid2}: already applied, skipping")
 
-    # ── Migration: AddGenesisAnchors ──────────────────────────────────────────
+    # ── AddGenesisAnchors ─────────────────────────────────────────────────────
     mid3 = "20260521000001_AddGenesisAnchors"
     if mid3 not in already_applied:
         print(f"\n=== Applying {mid3} ===")
-
-        cur.execute(
-            """
-            CREATE TABLE IF NOT EXISTS genesis_anchors (
-                id              bigserial PRIMARY KEY,
-                epoch_id        character varying(64)  NOT NULL,
-                state           character varying(32)  NOT NULL,
-                anchored_at_utc timestamp with time zone NOT NULL,
-                anchor_json     text                   NOT NULL
-            )
-            """
-        )
-        cur.execute(
-            """
-            CREATE UNIQUE INDEX IF NOT EXISTS "IX_genesis_anchors_epoch_id"
-                ON genesis_anchors (epoch_id)
-            """
-        )
-        cur.execute(
-            """
-            CREATE INDEX IF NOT EXISTS "IX_genesis_anchors_state_anchored_at"
-                ON genesis_anchors (state, anchored_at_utc DESC)
-            """
-        )
-        cur.execute(
-            """
-            CREATE TABLE IF NOT EXISTS genesis_audit_logs (
-                id            bigserial PRIMARY KEY,
-                epoch_id      character varying(64)  NOT NULL,
-                timestamp_utc timestamp with time zone NOT NULL,
-                entry_json    text                   NOT NULL
-            )
-            """
-        )
-        cur.execute(
-            """
-            CREATE INDEX IF NOT EXISTS "IX_genesis_audit_logs_epoch_id"
-                ON genesis_audit_logs (epoch_id)
-            """
-        )
-        cur.execute(
-            """
-            CREATE INDEX IF NOT EXISTS "IX_genesis_audit_logs_timestamp_utc"
-                ON genesis_audit_logs (timestamp_utc)
-            """
-        )
-        print("  Tables confirmed (IF NOT EXISTS)")
-
-        record_migration(cur, mid3)
-        print("  Recorded in __EFMigrationsHistory")
+        apply_sql_file(cur, mid3)
     else:
         print(f"\n  {mid3}: already applied, skipping")
 
-    # ── Commit ────────────────────────────────────────────────────────────────
     conn.commit()
     print("\n=== All migrations committed ===")
 
-    # ── Verify ────────────────────────────────────────────────────────────────
     cur.execute(
         'SELECT "MigrationId" FROM "__EFMigrationsHistory" WHERE "MigrationId" = ANY(%s) ORDER BY "MigrationId"',
-        (migration_ids,),
+        (MIGRATION_IDS,),
     )
     applied = [r[0] for r in cur.fetchall()]
     print("Verified in history:", applied)
+    missing = [m for m in MIGRATION_IDS if m not in applied]
+    if missing:
+        print("WARNING: still missing from history:", missing, file=sys.stderr)
+        sys.exit(1)
 
     conn.close()
 

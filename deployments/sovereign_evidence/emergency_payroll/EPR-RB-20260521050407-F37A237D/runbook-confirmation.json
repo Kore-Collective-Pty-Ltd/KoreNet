@@ -1,0 +1,9 @@
+{
+  "confirmation_phrase": "CONFIRM RUNBOOK EXECUTION: EPR-RB-20260521050407-F37A237D",
+  "runbook_id": "EPR-RB-20260521050407-F37A237D",
+  "operator_gate": "AGENTS.md Confirmation Gate Protocol",
+  "confirmed_at_utc": "2026-05-21T05:10:51Z",
+  "correlationId": "EPR-EXEC-20260521051051",
+  "completion_runbook_id": "EPR-RB-20260521051109-DDCC8DFA",
+  "sealed_after_confirmed_execution_utc": "2026-05-21T05:10:51Z"
+}

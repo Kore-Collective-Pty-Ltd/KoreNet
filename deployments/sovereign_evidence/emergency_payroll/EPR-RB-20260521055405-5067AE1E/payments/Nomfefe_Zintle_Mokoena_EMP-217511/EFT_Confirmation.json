@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-52098E20",
+  "bankSide": "sender",
+  "uetr": "7d415cbb-e5f7-4832-a1d1-f8a5d7db8b1e",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-217511",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "821025.12",
+  "currency": "ZAR",
+  "beneficiaryName": "Nomfefe Zintle Mokoena",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-217511",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:03Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-52098E20",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "e32a3b930e8e81aeac13ae77e547fb13cb6cf4fc8f14f96d41f182c1c790f743",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

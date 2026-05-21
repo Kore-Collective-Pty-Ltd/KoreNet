@@ -1,0 +1,30 @@
+{
+  "runbook_id": "EPR-RB-20260521051215-6AEC8768",
+  "audit_reference": "e9eaea9b63d7417de4711f95",
+  "execution_status": "BLOCKED",
+  "blocked_reason": "Insufficient payroll funds: need ZAR 97623472.43, available unknown",
+  "vault_pairing_chain": [
+    "FNB_ZAR_NOMFC_PRIMARY",
+    "STANDBANK_ZAR_CORRIDOR",
+    "EMPLOYEE_ACCOUNT"
+  ],
+  "waypoints_completed": [
+    "WP-KIP",
+    "WP-INIT",
+    "WP-COMP"
+  ],
+  "standard_bank_vault_status": "KIP_SYNCED",
+  "kip_session_id": "KIP-STD-20260521-4B058E27",
+  "korechain_anchor": "",
+  "eft_batch_reference": "",
+  "mt199_reference": "",
+  "phases_completed": [
+    "REGISTER",
+    "KIP_ONBOARDING",
+    "INITIATE",
+    "CRM_ROSTER_SYNC",
+    "VALIDATE"
+  ],
+  "employee_payments": [],
+  "human_bank_submission_required": false
+}

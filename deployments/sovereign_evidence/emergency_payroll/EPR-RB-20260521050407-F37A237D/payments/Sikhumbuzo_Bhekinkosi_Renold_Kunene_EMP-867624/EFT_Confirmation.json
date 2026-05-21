@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-6EB94D9C",
+  "bankSide": "sender",
+  "uetr": "001c20a7-496e-4233-80da-cf3e0b7484ee",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-867624",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "799787.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Sikhumbuzo Bhekinkosi Renold Kunene",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:13Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-6EB94D9C",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "bec9baca07bb9cca35078d49f1c6b294fb15492ffe95fd3eda068d2a4b73502e",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

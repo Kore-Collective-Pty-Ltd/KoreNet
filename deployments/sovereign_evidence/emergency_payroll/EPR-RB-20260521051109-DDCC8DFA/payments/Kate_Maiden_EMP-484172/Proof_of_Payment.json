@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-F1777596",
+  "bankSide": "sender",
+  "uetr": "073804f3-da3d-431f-bbc2-81931ff5d168",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-484172",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "25120.00",
+  "currency": "EUR",
+  "beneficiaryName": "Kate Maiden",
+  "transactionRef": "IBAN-AMD-AUTO-EMP-484172",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:39Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-F1777596",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "07f5a34aeff72565dc94990bd655dbeab2958685651df578c7988a5b29c0584c",
+    "lickVersion": "V6"
+  }
+}

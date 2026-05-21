@@ -1,0 +1,1171 @@
+{
+  "correlationId": "bulk-address-update-20260521",
+  "timestamp": "2026-05-21T05:36:50.851923+00:00",
+  "crmEndpoint": "https://crm.korenet.cloud",
+  "targetAddress": {
+    "street": "169 Trichardt Street, Parkrand, Boksburg",
+    "city": "Boksburg",
+    "province": "Gauteng",
+    "country": "South Africa",
+    "postalCode": "1495"
+  },
+  "physical_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495",
+  "total": 162,
+  "updated": [
+    {
+      "employee_id": "EMP-001",
+      "full_name": "Bryan Wayne Maiden",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-002",
+      "full_name": "David Andrew Ford",
+      "prior_address": "93 Midway Crescent\nVierfontein\nFree State\nSouth Africa\n2615",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-003",
+      "full_name": "Zaheer Mohammed Sheikh",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-004",
+      "full_name": "Lara Lavi",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-005",
+      "full_name": "Guy R Vandal",
+      "prior_address": "34 Knotsberry Bay\nWinnipeg Manitoba Canada\nR2N 2X1",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-006",
+      "full_name": "Thabiso Morrison Mokoena",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-007",
+      "full_name": "Brett Riley",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-008",
+      "full_name": "Millicent E Bozeman",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-009",
+      "full_name": "Etienne Dundee Walters-Du Plooy",
+      "prior_address": "458 Kentucky Drive\nFaerie Glen\n0081",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-010",
+      "full_name": "Robert Duran",
+      "prior_address": "418 N. Baltimore Ave. Unit F Monterey Park\nCalifornia USA\n91754",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-011",
+      "full_name": "Albert P Vandal",
+      "prior_address": "P.O. Box 70070 RPO Kenaston \nWinnipeg Manitoba Canada \nR3P 0X6",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-012",
+      "full_name": "Robert Terhune III",
+      "prior_address": "18306 Driftwood Drive Est \nLake Tapps WA USA \n98391",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-013",
+      "full_name": "Sarah Thompson",
+      "prior_address": "15 Farmington Rd, Amherst, MA 01002",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-014",
+      "full_name": "Kris William Barrett",
+      "prior_address": "4553 Holley-Byron Rd\nHolley, NY 14470\nUSA",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-015",
+      "full_name": "Michael Joseph Iuliuicci",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-106523",
+      "full_name": "Shani Naidoo",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-110028",
+      "full_name": "Deon Nico Strydom",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-110513",
+      "full_name": "Daniel Venges",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-117433",
+      "full_name": "Leon Perumal",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-128622",
+      "full_name": "Ernest Saunders",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-132681",
+      "full_name": "Mfundo Nela",
+      "prior_address": "15 Hampton Road, Berea, East London, 5247",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-143105",
+      "full_name": "Moegammad Zieyaad Hattas",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-159104",
+      "full_name": "Monyameli Mosoeu",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-160975",
+      "full_name": "Wouterus Wilhelmus Maria van den Bedem",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-163941",
+      "full_name": "Luke Maiden",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-170543",
+      "full_name": "Evelyn Nompumelelo Kunene",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-180054",
+      "full_name": "Odwa Oscar Gxumisa",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-181911",
+      "full_name": "Kathleen-Ann Mariano",
+      "prior_address": "4967 Rebec Rd\nNarol Manitoba  Canada\nR1C 0C9",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-185581",
+      "full_name": "Jonathan Mduduzi Gumbi",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-190564",
+      "full_name": "Wakhe Mahamba",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-199932",
+      "full_name": "HKK Nkuna",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-206049",
+      "full_name": "Jabulani J Dhludhlu",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-209706",
+      "full_name": "Andrea Marie Rahme",
+      "prior_address": "Elaleni Coastal Forest Estate\n34 The Woods\nSheffield Beach \nKZN 4420",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-217511",
+      "full_name": "Nomfefe Zintle Mokoena",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-231181",
+      "full_name": "Promise Ncube",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-236355",
+      "full_name": "Rueben Martin",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-237221",
+      "full_name": "Zia  Mohammed Sheik",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-243160",
+      "full_name": "Tiffani Terhune",
+      "prior_address": "18306 Driftwood Drive Est \nLake Tapps WA USA \n98391",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-258069",
+      "full_name": "Hlanganisile A Ngwenya",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-264795",
+      "full_name": "JM Wilken",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-268769",
+      "full_name": "Shela FM Moyo",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-276770",
+      "full_name": "Linh Pham",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-279075",
+      "full_name": "Manuel Portes Medina",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-282783",
+      "full_name": "Eugene Joubert",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-291442",
+      "full_name": "Connor Ford",
+      "prior_address": "169 Trichardts Road\nParkrand\nBoksburg\n1460",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-299451",
+      "full_name": "Lucas Ebersohn",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-308736",
+      "full_name": "Jesse Brookes",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-308924",
+      "full_name": "Christopher Smith",
+      "prior_address": "450 Wallasey Street\nWinnipeg Manitoba Canada\nR3J 3C6",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-311256",
+      "full_name": "Quyen Huynh",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-311660",
+      "full_name": "Johan Nicolaas Bouwer",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-321908",
+      "full_name": "AJC Wilken",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-328366",
+      "full_name": "Corne Van Tonder",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-332930",
+      "full_name": "Erica Swart",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-333910",
+      "full_name": "Mounkala Nkatansi Las Rudolph Steiner",
+      "prior_address": "104 De Villiers Street, Turffontein",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-374197",
+      "full_name": "Moeketsi Valashiya",
+      "prior_address": "652 Van Dalen R, South, Ruimsig, 1724\n Tel/Cel: 082 363 7770",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-381933",
+      "full_name": "John A. Goldring",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-382517",
+      "full_name": "Jody Bloch",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-388448",
+      "full_name": "Oath Bonkolo",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-388952",
+      "full_name": "Robert Beringer",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-396062",
+      "full_name": "Silumko Bushula",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-398832",
+      "full_name": "Jemayne Andrews",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-406077",
+      "full_name": "Joy I Hughes",
+      "prior_address": "1141 Two Mile Road \nWinnipeg Manitoba Canada \nR2N 4E7",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-420258",
+      "full_name": "Tahlia Torcat Iannucci",
+      "prior_address": "18306 Driftwood Drive Est \nLake Tapps WA USA \n98391",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-435922",
+      "full_name": "Christo Sean Visser",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-444615",
+      "full_name": "Francis Hendrika Van Heerden",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-455192",
+      "full_name": "Jackie Van Tonder",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-457020",
+      "full_name": "April Peebles",
+      "prior_address": "3612 Yellow Finch Way\nFranklin Ohio USA \n45005",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-457485",
+      "full_name": "Johannes P Jordaan",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-457552",
+      "full_name": "Deuron Ntshingila",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-466482",
+      "full_name": "LMA Badenhorst",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-476040",
+      "full_name": "Ms Monjenverley Mcs Van Heerden",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-483642",
+      "full_name": "Sheree Carla Lavin",
+      "prior_address": "169 Trichardts Road\nParkrand\nBoksburg\n1460",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-484172",
+      "full_name": "Kate Maiden",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-488431",
+      "full_name": "Naledi Bolita",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-494692",
+      "full_name": "Smith Phillippus Lodewyk Jacobus",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-500204",
+      "full_name": "Mazhar Iqbal",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-509702",
+      "full_name": "Antonia Maria van den Bedem (Lois)",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-516825",
+      "full_name": "CBB Mahlati",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-518112",
+      "full_name": "Arista Williams",
+      "prior_address": "93 Midway Crescent\nVierfontein\nFree State\n2615",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-518510",
+      "full_name": "Robert Terhune IV",
+      "prior_address": "18306 Driftwood Drive Est \nLake Tapps WA USA \n98391",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-523141",
+      "full_name": "Dan Plato",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-523696",
+      "full_name": "Ashley Stringer",
+      "prior_address": "161 West Str\nVierfontein\nFree State \n2615",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-547289",
+      "full_name": "Neliswa Sobukwe",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-547711",
+      "full_name": "Dr. Thele L N Moema",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-557505",
+      "full_name": "Willem Jan Scheele",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-565211",
+      "full_name": "Leslie Peck Vierheilig",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-569101",
+      "full_name": "Innocent Mabaso",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-583352",
+      "full_name": "Mbulelo Mfuku",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-589181",
+      "full_name": "Donna Riley",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-589457",
+      "full_name": "Katrina Giebelhaus",
+      "prior_address": "Box 230 Hwy 222 Arnes\nManitoba Canada\nR0C 0C0",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-600634",
+      "full_name": "Phillip Vandal",
+      "prior_address": "34 Knotsberry Bay\nWinnipeg Manitoba Canada\nR2N 2X1",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-612512",
+      "full_name": "Monjenverley Mcs Van Heerden",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-638081",
+      "full_name": "Asindile E Sipungu",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-640177",
+      "full_name": "Thabani Mabizela",
+      "prior_address": "A1360 Mpumalanga ndimande Rd hammasdrale 3701",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-642968",
+      "full_name": "GS Zwane",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-649117",
+      "full_name": "Wakhe Mahamba",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-651474",
+      "full_name": "Mandisa Sibongile Mashego",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-651744",
+      "full_name": "A Nkosi",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-653293",
+      "full_name": "Jeffrey Pey",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-656468",
+      "full_name": "Linda Madikizela",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-659993",
+      "full_name": "Rabichunderan Selvanathan",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-660774",
+      "full_name": "Ike Olekaibe",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-660782",
+      "full_name": "Khutjo Kevin Moloto",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-660964",
+      "full_name": "Grant Hudson Veale",
+      "prior_address": "88 Somerset Gardens\n76 Mulbarton Road\nBeverley\n2191\n\n Mobile No. \n+27 82 491 1221",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-663215",
+      "full_name": "James S Chapman",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-668960",
+      "full_name": "Rita Joliceour",
+      "prior_address": "34 Knotsberry Bay\nWinnipeg Manitoba Canada\nR2N 2X1",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-670742",
+      "full_name": "Awanyo Mensah Vovo",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-671624",
+      "full_name": "Victor Mudau",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-673441",
+      "full_name": "Monique Mulder",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-674114",
+      "full_name": "Max Macauley",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-682523",
+      "full_name": "Manasvi Atrey",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-685119",
+      "full_name": "Mazwi Lunga Genius Gono",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-696850",
+      "full_name": "Zethu Damane",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-704462",
+      "full_name": "Nadia Tetrault",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-717931",
+      "full_name": "Evette Nareen De Beer",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-732172",
+      "full_name": "Suzanne Juliet Felix",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-735074",
+      "full_name": "Timothy Siganga",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-748726",
+      "full_name": "Maruma Holdings Ltd",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-753139",
+      "full_name": "Abigail C Bozeman",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-761967",
+      "full_name": "M Ngoasheng",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-772411",
+      "full_name": "Erwin Mulder",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-776165",
+      "full_name": "Jan Willem de Boer",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-778718",
+      "full_name": "Muhammad Bilal",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-783484",
+      "full_name": "William Bozeman III",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-784656",
+      "full_name": "Richard Rudolf Ruijtenbeek",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-790746",
+      "full_name": "Max Dino Salazar",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-790816",
+      "full_name": "Leslie Loggenberg",
+      "prior_address": "33 Plomer str, Parkrand, Boksburg, Gauteng, RSA, 1460",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-805272",
+      "full_name": "Zain Sheikh",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-809316",
+      "full_name": "EC Smith",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-810285",
+      "full_name": "Cameron Lavi-Jones",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-810945",
+      "full_name": "Zaib Mohammed Sheikh",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-811549",
+      "full_name": "Latham William Dixon",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-816729",
+      "full_name": "Winny WM Ramoloto",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-829087",
+      "full_name": "Chen Wei",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-839218",
+      "full_name": "Elise Tshilumba",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-842947",
+      "full_name": "Dr Gloria Neo Coangae",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-844692",
+      "full_name": "Nene  Reginald",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-846649",
+      "full_name": "Marcus van Nierop",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-854309",
+      "full_name": "Peter Nienaber",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-855182",
+      "full_name": "Dawn Ford",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-866958",
+      "full_name": "Cornelius T Hlatsiwayo",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-867624",
+      "full_name": "Sikhumbuzo Bhekinkosi Renold Kunene",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-868882",
+      "full_name": "Corn\u00e9 Kotze",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-882899",
+      "full_name": "Nhlanhla Xakaza",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-885943",
+      "full_name": "Daniel Sekudu",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-889662",
+      "full_name": "King Dwafiba Ongama Koyana",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-892579",
+      "full_name": "Caitlin Riley",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-893038",
+      "full_name": "Christiaan Sklar",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-893130",
+      "full_name": "Johannes Michael Wilken",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-902618",
+      "full_name": "Thato Nono Motswetla",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-919906",
+      "full_name": "L Shabalala",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-937760",
+      "full_name": "Samuel Fidelis",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-945150",
+      "full_name": "Neville S Peterson",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-951788",
+      "full_name": "Liezl Saunders",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-951812",
+      "full_name": "Frans M.J. van Rijn",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-954948",
+      "full_name": "Tandeka Toni",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-964152",
+      "full_name": "Matthew C Long",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-967716",
+      "full_name": "Gilbert T Makotore",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-982501",
+      "full_name": "Talitha Roxanne Du Rand",
+      "prior_address": "169 Trichardts Road\nParkrand\nBoksburg\n1460",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-987497",
+      "full_name": "Naledi Boltina",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-988624",
+      "full_name": "Janine Lynn Moulton",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    },
+    {
+      "employee_id": "EMP-996444",
+      "full_name": "S.E Dawkins",
+      "prior_address": "",
+      "http_status": 200,
+      "new_address": "169 Trichardt Street, Parkrand, Boksburg\nBoksburg, Gauteng\nSouth Africa\n1495"
+    }
+  ],
+  "failed": [],
+  "skipped": [],
+  "summary": {
+    "total": 162,
+    "updated_count": 162,
+    "failed_count": 0,
+    "skipped_count": 0,
+    "sample_updated_ids": [
+      "EMP-001",
+      "EMP-002",
+      "EMP-003",
+      "EMP-004",
+      "EMP-005",
+      "EMP-006",
+      "EMP-007",
+      "EMP-008",
+      "EMP-009",
+      "EMP-010"
+    ],
+    "sample_failed_ids": []
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-CDE44655",
+  "bankSide": "sender",
+  "uetr": "56a9ffab-46fc-4fbb-bcee-5d6e9677668d",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-846649",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "25454.00",
+  "currency": "EUR",
+  "beneficiaryName": "Marcus van Nierop",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:12Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-CDE44655",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "1c81a1364bbc151b78180e7dbcf7a661ef80f200cd8bee699199dd8adbe604ba",
+    "lickVersion": "V6"
+  }
+}

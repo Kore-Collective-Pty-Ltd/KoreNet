@@ -703,13 +703,14 @@ def _phase_validators_cross_integration_monitors(
         "unifyMonitoringAlerts": _req("GET", "/api/Unify/monitoring/alerts", headers),
         "unifyAuditPassport": _req(
             "POST",
-            "/api/Unify/audit-passport/issue",
+            "/api/v1/sovereign/stack/audit-passport/issue",
             headers,
             {
                 "entityId": entity_id,
                 "accountNumber": account,
                 "swiftCode": swift,
                 "tier": "OMEGA_ULTRA_INFINITY",
+                "correlationId": correlation_id,
             },
         ),
         "unifyOrchestrateIntegrateAll": _req(

@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-BF7FD396",
+  "bankSide": "sender",
+  "uetr": "74446553-3408-4b5d-94be-cc1e646b295a",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-006",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "3573200.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Thabiso Morrison Mokoena",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-006",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:54:49Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-BF7FD396",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "7daac40053f746e15b6073c1b3784d6b93aed93fbee65a1baa6236c435d13865",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

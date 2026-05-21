@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-B0387501",
+  "bankSide": "sender",
+  "uetr": "d11d723e-ce10-478b-b43c-24dc7f1c8f2e",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-642968",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "800560.00",
+  "currency": "ZAR",
+  "beneficiaryName": "GS Zwane",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:03Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-B0387501",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "3edf5bdc8560f61d75e6b3cf0b4714138c5eb4337746fa6c2ecf13226c930cde",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

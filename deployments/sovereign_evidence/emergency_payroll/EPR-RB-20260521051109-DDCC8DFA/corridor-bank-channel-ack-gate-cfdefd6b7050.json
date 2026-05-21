@@ -1,0 +1,11 @@
+{
+  "canonical_sha256": "cfdefd6b7050f40a95b82c55a0815aeaf915f75e4d640ecbbca17601b6f31782",
+  "evidence": {
+    "ack_reference": "ACK-SOVEREIGN-OVERRIDE-Sovereign st",
+    "acknowledged_by": "environment",
+    "channel": "sovereign-override",
+    "detail": "corridor ACK via sovereign override",
+    "source": "SOVEREIGN_OVERRIDE"
+  },
+  "lick_signature_hex": "bed55fa3fab931906d7c2aba64280e99863fd171f407700449d2bd24ef6cfdaf"
+}

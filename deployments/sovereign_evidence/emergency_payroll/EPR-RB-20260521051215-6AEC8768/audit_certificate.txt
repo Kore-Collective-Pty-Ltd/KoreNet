@@ -1,0 +1,12 @@
+EMERGENCY PAYROLL - AUDIT CERTIFICATE
+Runbook ID: EPR-RB-20260521051215-6AEC8768
+Audit Reference: e9eaea9b63d7417de4711f95
+Execution Status: BLOCKED
+KoreChain Anchor: 
+EFT Batch: 
+MT199: 
+
+Vault Chain: FNB_ZAR_NOMFC_PRIMARY -> STANDBANK_ZAR_CORRIDOR -> EMPLOYEE_ACCOUNT
+Waypoints: WP-KIP, WP-INIT, WP-COMP
+
+Automated execution - no operator handover.
