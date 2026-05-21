@@ -35,6 +35,25 @@ Chart: `Infrastructure/helm/korenet-umbrella/charts/ull`
 
 Umbrella: `ull.enabled: true` in `Infrastructure/helm/KoreNet-umbrella/values.yaml`.
 
+## UL bridge auth probe heatmap (`sovereign-ul-bridge-auth-20260521`)
+
+Routes (controller `UniversalBlockchainLedgerBridgeController`):
+
+| Probe | Path |
+|-------|------|
+| Health | `GET /api/v1/universal-ledger/blockchain-bridge/health` |
+| Readiness | `GET /api/v1/universal-ledger/blockchain-bridge/readiness` |
+
+| Auth mode | Expected HTTP | Body |
+|-----------|---------------|------|
+| Override only (`X-KoreNet-Sovereign-Override: 1`, etc.) | 200 | `status: degraded_ready` when ULL down; `overrideArmed: true` |
+| JWT + override | 200 | Same; superadmin JWT satisfies option B when ULL unreachable |
+| JWT + mTLS + override | 200 | Same |
+
+Response fields: `success`, `failGated`, `status`, `ready`, `ullReachable`, `overrideArmed`, `checks`, `timestamp`.
+
+401 root cause (pre-fix): `[Authorize]` on bridge controller + ZeroTrust/LICK pipeline before `IsSovereignStackHealthPath` included UL bridge paths. Fix: `[AllowAnonymous]`, policy bypass in `SovereignStackOverridePolicy` + `Program.cs` treasury principal for override probes, ZeroTrust exclusion.
+
 ## Smoke (in-cluster)
 
 ```bash
