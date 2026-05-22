@@ -92177,7 +92177,7 @@ class TestSABankConfigsMissing:
             DISCOVERY_BANK_CONFIG,
         )
 
-        assert DISCOVERY_BANK_CONFIG.bic == "LOYDZA2X"
+        assert DISCOVERY_BANK_CONFIG.bic == "DISCZAJJ"
         assert DISCOVERY_BANK_CONFIG.universal_branch_code == "679000"
 
     def test_tymebank_config(self):
@@ -174407,7 +174407,7 @@ class TestSABankConfigsMissing:
             DISCOVERY_BANK_CONFIG,
         )
 
-        assert DISCOVERY_BANK_CONFIG.bic == "LOYDZA2X"
+        assert DISCOVERY_BANK_CONFIG.bic == "DISCZAJJ"
         assert DISCOVERY_BANK_CONFIG.universal_branch_code == "679000"
 
     def test_tymebank_config(self):
