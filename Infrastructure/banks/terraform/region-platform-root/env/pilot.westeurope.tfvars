@@ -17,7 +17,7 @@ aks = {
   max_nodes          = 6
   vm_size            = "Standard_D4s_v5"
   os_disk_size_gb    = 128
-  availability_zones = ["1", "2", "3"]
+  availability_zones = ["2", "3"]
 }
 
 key_vault = {
@@ -37,6 +37,8 @@ postgresql = {
   high_availability_mode        = "ZoneRedundant"
   administrator_login           = "korenetadmin"
   public_network_access_enabled = false
+  zone                          = "2"
+  standby_zone                  = "3"
 }
 
 tags = {
