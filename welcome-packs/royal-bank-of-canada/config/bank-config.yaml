@@ -19,6 +19,8 @@ integration:
   multiSigThreshold: 3
 
 paymentRails:
+  - type: "LYNX"
+    enabled: true
   - type: "LVTS"
     enabled: true
   - type: "ACSS"
