@@ -92183,13 +92183,13 @@ class TestSABankConfigsMissing:
     def test_tymebank_config(self):
         from korenet_infrastructure.services.sa_bank_configs import TYMEBANK_CONFIG
 
-        assert TYMEBANK_CONFIG.bic == "TABORAZJ"
+        assert TYMEBANK_CONFIG.bic == "TYMEZAJJ"
         assert "PayShap" in TYMEBANK_CONFIG.supported_rails
 
     def test_african_bank_config(self):
         from korenet_infrastructure.services.sa_bank_configs import AFRICAN_BANK_CONFIG
 
-        assert AFRICAN_BANK_CONFIG.bic == "AABORAZJ"
+        assert AFRICAN_BANK_CONFIG.bic == "AFBOZAJJ"
         assert AFRICAN_BANK_CONFIG.universal_branch_code == "430000"
 
     def test_grindrod_bank_config(self):
@@ -174413,13 +174413,13 @@ class TestSABankConfigsMissing:
     def test_tymebank_config(self):
         from korenet_infrastructure.services.sa_bank_configs import TYMEBANK_CONFIG
 
-        assert TYMEBANK_CONFIG.bic == "TABORAZJ"
+        assert TYMEBANK_CONFIG.bic == "TYMEZAJJ"
         assert "PayShap" in TYMEBANK_CONFIG.supported_rails
 
     def test_african_bank_config(self):
         from korenet_infrastructure.services.sa_bank_configs import AFRICAN_BANK_CONFIG
 
-        assert AFRICAN_BANK_CONFIG.bic == "AABORAZJ"
+        assert AFRICAN_BANK_CONFIG.bic == "AFBOZAJJ"
         assert AFRICAN_BANK_CONFIG.universal_branch_code == "430000"
 
     def test_grindrod_bank_config(self):
