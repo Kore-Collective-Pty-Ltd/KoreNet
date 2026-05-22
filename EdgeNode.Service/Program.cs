@@ -18,6 +18,7 @@ builder.Host.UseSerilog();
 builder.Services.Configure<BankConfiguration>(builder.Configuration.GetSection("Bank"));
 builder.Services.Configure<EdgeNodeConfiguration>(builder.Configuration.GetSection("EdgeNode"));
 builder.Services.Configure<ComplianceConfiguration>(builder.Configuration.GetSection("Compliance"));
+builder.Services.Configure<RoutingConfiguration>(builder.Configuration.GetSection("Routing"));
 
 // Authentication
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -41,6 +42,9 @@ builder.Services.AddSingleton<ITransactionRelay, TransactionRelayService>();
 builder.Services.AddSingleton<IDataSovereigntyGuard, DataSovereigntyGuard>();
 builder.Services.AddSingleton<ICentralClusterClient, CentralClusterClient>();
 builder.Services.AddSingleton<IEdgeNodeHealthMonitor, EdgeNodeHealthMonitor>();
+builder.Services.AddSingleton<IPaymentRailRegistry, PaymentRailRegistry>();
+builder.Services.AddSingleton<ICorridorManager, CorridorManager>();
+builder.Services.AddSingleton<IJurisdictionRouter, JurisdictionRouter>();
 builder.Services.AddHostedService<HeartbeatService>();
 builder.Services.AddHostedService<ComplianceReportingService>();
 

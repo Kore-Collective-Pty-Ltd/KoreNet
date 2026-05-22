@@ -26,6 +26,7 @@ public sealed class TransactionRelayService : ITransactionRelay, IDisposable
     private readonly IComplianceEngine _compliance;
     private readonly ICentralClusterClient _centralCluster;
     private readonly IDataSovereigntyGuard _dataSovereignty;
+    private readonly IJurisdictionRouter _jurisdictionRouter;
     private readonly BankConfiguration _bank;
     private readonly TransactionRelayConfig _config;
     private readonly ILogger<TransactionRelayService> _logger;
@@ -40,6 +41,7 @@ public sealed class TransactionRelayService : ITransactionRelay, IDisposable
         IComplianceEngine compliance,
         ICentralClusterClient centralCluster,
         IDataSovereigntyGuard dataSovereignty,
+        IJurisdictionRouter jurisdictionRouter,
         IOptions<BankConfiguration> bank,
         IOptions<EdgeNodeConfiguration> edgeConfig,
         ILogger<TransactionRelayService> logger)
@@ -47,6 +49,7 @@ public sealed class TransactionRelayService : ITransactionRelay, IDisposable
         _compliance = compliance;
         _centralCluster = centralCluster;
         _dataSovereignty = dataSovereignty;
+        _jurisdictionRouter = jurisdictionRouter;
         _bank = bank.Value;
         _config = edgeConfig.Value.TransactionRelay;
         _logger = logger;
@@ -72,7 +75,18 @@ public sealed class TransactionRelayService : ITransactionRelay, IDisposable
             return CreateErrorResponse(request, "RATE_LIMITED");
         }
 
-        // Step 1: Data sovereignty check
+        // Step 1: Jurisdiction routing — resolve entry/exit nodes for this payment
+        var routingDecision = _jurisdictionRouter.RouteTransaction(request);
+        if (!routingDecision.JurisdictionCompliant)
+        {
+            Interlocked.Increment(ref _totalFailed);
+            _logger.LogWarning(
+                "Transaction {TransactionId} failed jurisdiction routing: {Reason}",
+                request.TransactionId, routingDecision.Reason);
+            return CreateErrorResponse(request, "JURISDICTION_ROUTING_FAILED");
+        }
+
+        // Step 2: Data sovereignty check
         var sovereigntyAllowed = await _dataSovereignty.ValidateDataFlowAsync(
             request.SourceBank, request.DestinationBank, request.Metadata);
 
@@ -85,7 +99,7 @@ public sealed class TransactionRelayService : ITransactionRelay, IDisposable
             return CreateErrorResponse(request, "SOVEREIGNTY_BLOCKED");
         }
 
-        // Step 2: Compliance validation
+        // Step 3: Compliance validation
         var complianceResult = await _compliance.ValidateTransactionAsync(request);
         if (!complianceResult.Passed)
         {
@@ -101,7 +115,7 @@ public sealed class TransactionRelayService : ITransactionRelay, IDisposable
             };
         }
 
-        // Step 3: Relay to central cluster with retry
+        // Step 4: Relay to central cluster with retry
         string? ack = null;
         var attempt = 0;
         while (attempt < _config.RetryAttempts)
