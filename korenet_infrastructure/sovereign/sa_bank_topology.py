@@ -116,7 +116,7 @@ SA_BANKS_18 = [
         "branch": "754800",
     },
     {"key": "STANLIB", "name": "STANLIB", "bic": "SLIBZAJJ", "branch": "051001"},
-    {"key": "RMB", "name": "Rand Merchant Bank", "bic": "FIRNZAJJ", "branch": "250655"},
+    {"key": "RMB", "name": "Rand Merchant Bank", "bic": "RMBKZAJJ", "branch": "250655"},
 ]
 
 
