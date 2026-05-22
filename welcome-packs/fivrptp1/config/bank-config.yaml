@@ -1,0 +1,38 @@
+bank:
+  name: "MONTEPIO VALOR - SOCIEDADE GESTORA DE FUNDOS DE INVESTIMENTO, S.A."
+  swiftCode: "FIVRPTP1"
+  branchCode: "000000000"
+  country: "PT"
+  currency: "EUR"
+  jurisdiction: "BdP"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "TARGET2"
+    enabled: true
+  - type: "SEPA"
+    enabled: true
+  - type: "SICOI"
+    enabled: true
+
+regulators:
+  - "BdP"
+  - "CMVM"
+  - "ECB"
+
+branding:
+  primaryColorHex: "#003B5C"
+  secondaryColorHex: "#E03C31"
