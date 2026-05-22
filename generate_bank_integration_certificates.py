@@ -22,7 +22,7 @@ import os
 import sys
 import uuid
 import zipfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from io import BytesIO
 from typing import Any, Dict, List, Optional
@@ -37,7 +37,6 @@ from reportlab.lib.units import inch, mm
 from reportlab.platypus import (
     Image,
     KeepTogether,
-    PageBreak,
     Paragraph,
     SimpleDocTemplate,
     Spacer,
@@ -518,7 +517,7 @@ def build_certificate_story(
         story.append(Spacer(1, 4))
 
     story.append(Paragraph("KORENET INTEGRATION CERTIFICATE", st["Title"]))
-    story.append(Paragraph(bank.name, st["Subtitle"]))
+    story.append(Paragraph(xml_escape(bank.name), st["Subtitle"]))
     story.append(HRFlowable(width="100%", thickness=3, color=KORE_GOLD, spaceAfter=8))
 
     intro = (
