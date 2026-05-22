@@ -71,8 +71,16 @@ variable "postgresql" {
     high_availability_mode        = optional(string, "ZoneRedundant") # Disabled | SameZone | ZoneRedundant
     administrator_login           = optional(string, "korenetadmin")
     public_network_access_enabled = optional(bool, false)
+    zone                          = optional(string, "1")
+    standby_zone                  = optional(string, "2")
   })
   default = {}
+}
+
+variable "key_vault_deployer_ip_overrides" {
+  description = "Optional explicit list of CIDRs/IPs to whitelist on the regional KV. When empty the module discovers the deployer's egress IP via ifconfig.me."
+  type        = list(string)
+  default     = []
 }
 
 variable "tags" {
