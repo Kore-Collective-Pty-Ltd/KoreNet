@@ -63,13 +63,13 @@ SA_BANKS_18 = [
     {
         "key": "AFRICAN_BANK",
         "name": "African Bank Limited",
-        "bic": "AABORAZJ",
+        "bic": "AFBOZAJJ",
         "branch": "430000",
     },
     {
         "key": "TYMEBANK",
         "name": "TymeBank Limited",
-        "bic": "TABORAZJ",
+        "bic": "TYMEZAJJ",
         "branch": "678910",
     },
     {

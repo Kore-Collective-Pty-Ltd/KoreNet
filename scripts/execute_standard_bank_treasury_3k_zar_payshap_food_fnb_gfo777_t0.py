@@ -490,8 +490,8 @@ SA_BANK_CORRIDORS: Dict[str, Dict[str, Any]] = {
         "treasury": "DISCOVERY-TREASURY-ZAR-001",
         "abf_vault": "KORENET-DISC-ABF-FOUNDATION-VAULT",
     },
-    "ABORAZJ1": {
-        "name": "TymeBank (patched — was TABORAZJ)",
+    "TYMEZAJJ": {
+        "name": "TymeBank Limited",
         "branch": "678910",
         "status": "INTEGRATION_READY",
         "rails": ["PAYSHAP", "PASA_EFT"],
@@ -500,8 +500,8 @@ SA_BANK_CORRIDORS: Dict[str, Dict[str, Any]] = {
         "treasury": "TYME-TREASURY-ZAR-001",
         "abf_vault": "KORENET-TYME-ABF-FOUNDATION-VAULT",
     },
-    "AABORAZJ": {
-        "name": "African Bank Limited (patched — was AABORPPXXX)",
+    "AFBOZAJJ": {
+        "name": "African Bank Limited",
         "branch": "430000",
         "status": "INTEGRATION_READY",
         "rails": ["PASA_EFT"],
@@ -510,7 +510,7 @@ SA_BANK_CORRIDORS: Dict[str, Dict[str, Any]] = {
         "treasury": "AFRICAN-BANK-TREASURY-ZAR-001",
         "abf_vault": "KORENET-AFR-ABF-FOUNDATION-VAULT",
     },
-    "BABORAZJ": {
+    "BIDVZAJJ": {
         "name": "Bidvest Bank Limited",
         "branch": "462005",
         "status": "INTEGRATION_READY",
@@ -550,7 +550,7 @@ SA_BANK_CORRIDORS: Dict[str, Dict[str, Any]] = {
         "treasury": "UBANK-TREASURY-ZAR-001",
         "abf_vault": "KORENET-UBK-ABF-FOUNDATION-VAULT",
     },
-    "SABORAZJ": {
+    "SARBZAJJ": {
         "name": "South African Reserve Bank (SARB)",
         "branch": "000000",
         "status": "SAMOS_CONNECTED",
@@ -560,7 +560,7 @@ SA_BANK_CORRIDORS: Dict[str, Dict[str, Any]] = {
         "treasury": "SARB-SAMOS-MAIN",
         "abf_vault": "KORENET-SARB-SETTLEMENT-VAULT",
     },
-    "PSABORAZJ": {
+    "POSBZAJJ": {
         "name": "Postbank (SA Post Office)",
         "branch": "460005",
         "status": "INTEGRATION_READY",
@@ -570,7 +570,7 @@ SA_BANK_CORRIDORS: Dict[str, Dict[str, Any]] = {
         "treasury": "POSTBANK-TREASURY-ZAR-001",
         "abf_vault": "KORENET-PB-ABF-FOUNDATION-VAULT",
     },
-    "FIABORAZJ": {
+    "FBMBZAJJ": {
         "name": "Finbond Mutual Bank",
         "branch": "589000",
         "status": "INTEGRATION_READY",
@@ -600,7 +600,7 @@ SA_BANK_CORRIDORS: Dict[str, Dict[str, Any]] = {
         "treasury": "OLDMUTUAL-TREASURY-ZAR-001",
         "abf_vault": "KORENET-OM-ABF-FOUNDATION-VAULT",
     },
-    "BABORAZJ_BZ": {
+    "BKZBZAJJ": {
         "name": "Bank Zero",
         "branch": "888000",
         "status": "INTEGRATION_READY",
