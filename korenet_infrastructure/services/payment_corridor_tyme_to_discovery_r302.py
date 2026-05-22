@@ -17,7 +17,7 @@ class CorridorTransaction:
     from_bank: str = "TymeBank Limited"
     to_bank: str = "Discovery Bank Limited"
     from_bic: str = "TYMEZAJJ"
-    to_bic: str = "LOYDZA2X"
+    to_bic: str = "DISCZAJJ"
     amount: float = 0.0
     currency: str = "ZAR"
     rail: str = "EFT"
@@ -44,7 +44,7 @@ class PaymentCorridorTymeToDiscoveryR302:
             "from_bank": "TymeBank Limited",
             "to_bank": "Discovery Bank Limited",
             "from_bic": "TYMEZAJJ",
-            "to_bic": "LOYDZA2X",
+            "to_bic": "DISCZAJJ",
             "total_transactions": len(self._transactions),
             "status": "ACTIVE",
         }
