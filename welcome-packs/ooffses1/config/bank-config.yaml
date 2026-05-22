@@ -1,0 +1,35 @@
+bank:
+  name: "OOF AB"
+  swiftCode: "OOFFSES1"
+  branchCode: "000000000"
+  country: "SE"
+  currency: "SEK"
+  jurisdiction: "FI"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "RIX"
+    enabled: true
+  - type: "BANKGIROT"
+    enabled: true
+
+regulators:
+  - "FI"
+  - "Riksbank"
+
+branding:
+  primaryColorHex: "#EC111A"
+  secondaryColorHex: "#FFFFFF"
