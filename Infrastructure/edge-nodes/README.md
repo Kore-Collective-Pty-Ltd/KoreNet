@@ -45,6 +45,8 @@ Local compliance and transaction relay servers deployed at each South African ba
 - **Immutable Ledger**: SQL Database with ledger enabled for audit trail
 - **Encrypted Tunnel**: WireGuard + quantum-resistant layer to central cluster
 - **Health Monitoring**: Prometheus metrics + heartbeat to central cluster
+- **Jurisdiction Routing**: Payments enter/exit through same-jurisdiction nodes
+- **Payment Rails**: SAMOS, SIRESS, EFT_ZA, RTC_ZA, SWIFT_GPI tied to ZA nodes
 
 ## Deployment
 
