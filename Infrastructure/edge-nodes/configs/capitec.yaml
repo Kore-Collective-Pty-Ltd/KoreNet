@@ -21,6 +21,11 @@ edgeNode:
     maxTpsPerBank: 8000
     iso20022Enabled: true
     swiftEnabled: true
+  routing:
+    enforceJurisdictionRouting: true
+    allowTransitNodes: false
+    maxIntermediaryHops: 2
+    defaultSettlementCurrency: "ZAR"
 
 ingress:
   hosts:
