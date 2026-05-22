@@ -247,6 +247,10 @@ resource "azurerm_kubernetes_cluster" "this" {
   name                = "aks-${local.prefix}"
   location            = azurerm_resource_group.this.location
   resource_group_name = azurerm_resource_group.this.name
+  # Pin the AKS-managed node RG so we don't inherit the auto-generated
+  # MC_<rg>_<aks>_<region> name, which exceeds the 80-char limit for
+  # long region names (e.g. southafricanorth, germanywestcentral).
+  node_resource_group = "rg-${local.prefix}-aks-nodes"
   dns_prefix          = "korenet-${var.azure_region}"
   kubernetes_version  = var.aks.kubernetes_version
   sku_tier            = var.aks.sku_tier
