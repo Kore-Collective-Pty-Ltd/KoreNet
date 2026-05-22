@@ -1191,7 +1191,7 @@ async function renderAccounts(reset) {
     <input type="text" placeholder="&#128269; Search accounts, beneficiary, bank…" value="${esc(_acctQ)}" oninput="_acctQ=this.value;renderAccounts(true)" style="flex:1;min-width:200px"/>
     <select onchange="_acctCcy=this.value;renderAccounts(true)">
       <option value="">All Currencies</option>
-      ${['ZAR','USD','EUR','GBP','CAD','CHF','JPY','CNY'].map(c=>`<option value="${c}" ${_acctCcy===c?'selected':''}>${c}</option>`).join('')}
+      ${['ZAR','USD','EUR','GBP','CAD','CHF','JPY','CNY','MXN'].map(c=>`<option value="${c}" ${_acctCcy===c?'selected':''}>${c}</option>`).join('')}
     </select>
     <select onchange="_acctType=this.value;renderAccounts(true)">
       <option value="">All Types</option>
@@ -2650,7 +2650,7 @@ async function renderPayroll() {
   const fundingName = fundingExists ? (fundingData.name || 'Payroll Account') : null;
   const isFunded = fundingExists && fundingBalance >= totalSalary;
   const fmtUsd = v => '$' + Number(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
-  const _CCY_SYMBOLS = {USD:'$',ZAR:'R\u00a0',GBP:'\u00a3',EUR:'\u20ac',HKD:'HK$',AUD:'A$',CAD:'C$',CHF:'CHF\u00a0',JPY:'\u00a5',CNY:'\u00a5',NGN:'\u20a6',KES:'KSh\u00a0',GHS:'GH\u20b5',ZMW:'ZMW\u00a0',BWP:'P\u00a0',MZN:'MT\u00a0',TZS:'TSh\u00a0',UGX:'USh\u00a0',RWF:'RWF\u00a0',MUR:'\u20a8',ETB:'Br\u00a0',XOF:'CFA\u00a0',XAF:'FCFA\u00a0'};
+  const _CCY_SYMBOLS = {USD:'$',ZAR:'R\u00a0',GBP:'\u00a3',EUR:'\u20ac',HKD:'HK$',AUD:'A$',CAD:'C$',CHF:'CHF\u00a0',JPY:'\u00a5',CNY:'\u00a5',MXN:'Mex$\u00a0',NGN:'\u20a6',KES:'KSh\u00a0',GHS:'GH\u20b5',ZMW:'ZMW\u00a0',BWP:'P\u00a0',MZN:'MT\u00a0',TZS:'TSh\u00a0',UGX:'USh\u00a0',RWF:'RWF\u00a0',MUR:'\u20a8',ETB:'Br\u00a0',XOF:'CFA\u00a0',XAF:'FCFA\u00a0'};
   const fmtCcy = (v, ccy) => (_CCY_SYMBOLS[ccy] || (ccy + '\u00a0')) + Number(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
   const fmtM = v => { const m = Number(v)/1000000; return m >= 1 ? '$' + m.toFixed(1) + 'M' : fmtUsd(v); };
   const statusBadge = s => s === 'ACTIVE'
@@ -2985,7 +2985,7 @@ function issueVisaDirectLoad() {
       <div class="form-group full"><label>Recipient Card Number *</label><input id="vd-card" placeholder="16-digit Visa card number" maxlength="19" oninput="this.value=this.value.replace(/[^0-9 ]/g,'')"/></div>
       <div class="form-group"><label>Amount *</label><input id="vd-amt" type="number" min="0.01" step="0.01" placeholder="0.00"/></div>
       <div class="form-group"><label>Currency</label>
-        <select id="vd-ccy"><option value="USD">USD</option><option value="ZAR">ZAR</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CAD">CAD</option></select>
+        <select id="vd-ccy"><option value="USD">USD</option><option value="ZAR">ZAR</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CAD">CAD</option><option value="MXN">MXN</option></select>
       </div>
       <div class="form-group"><label>Recipient Name</label><input id="vd-name" placeholder="Cardholder name"/></div>
       <div class="form-group"><label>Reference</label><input id="vd-ref" placeholder="e.g. Salary May 2026"/></div>
@@ -3014,7 +3014,7 @@ function issueMastercardSendLoad() {
       <div class="form-group full"><label>Recipient Card Number *</label><input id="mc-card" placeholder="16-digit Mastercard number" maxlength="19" oninput="this.value=this.value.replace(/[^0-9 ]/g,'')"/></div>
       <div class="form-group"><label>Amount *</label><input id="mc-amt" type="number" min="0.01" step="0.01" placeholder="0.00"/></div>
       <div class="form-group"><label>Currency</label>
-        <select id="mc-ccy"><option value="USD">USD</option><option value="ZAR">ZAR</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CAD">CAD</option></select>
+        <select id="mc-ccy"><option value="USD">USD</option><option value="ZAR">ZAR</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CAD">CAD</option><option value="MXN">MXN</option></select>
       </div>
       <div class="form-group"><label>Recipient Name</label><input id="mc-name" placeholder="Cardholder name"/></div>
       <div class="form-group"><label>Reference</label><input id="mc-ref" placeholder="e.g. Salary May 2026"/></div>
