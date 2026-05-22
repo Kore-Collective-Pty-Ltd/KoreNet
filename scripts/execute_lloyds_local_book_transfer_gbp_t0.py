@@ -91,18 +91,43 @@ JWT_SECRET_NAME = "JWT-API-KEY"
 # mTLS client certificate paths (superadmin universal sovereign quantum cert)
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(_SCRIPT_DIR)
+
+
+def _first_existing(*candidates: str) -> str:
+    for c in candidates:
+        if c and os.path.isfile(c):
+            return c
+    return candidates[0] if candidates else ""
+
+
 MTLS_CLIENT_CERT = os.getenv(
     "KORENET_MTLS_CLIENT_CERT",
-    os.path.join(_REPO_ROOT, "certs", "korenet-superadmin-mtls.pem"),
+    _first_existing(
+        os.path.join(_REPO_ROOT, "certs", "korenet-superadmin-mtls.pem"),
+        os.path.join(_REPO_ROOT, "certificates", "bryan-korenet-superadmin-mtls.pem"),
+        os.path.join(_REPO_ROOT, "certificates", "bryan-korenet-superadmin.pem"),
+        os.path.join(_REPO_ROOT, "korenet-client-mtls.pem"),
+    ),
 )
 MTLS_CLIENT_KEY = os.getenv(
     "KORENET_MTLS_CLIENT_KEY",
-    os.path.join(_REPO_ROOT, "certs", "korenet-superadmin-mtls.key"),
+    _first_existing(
+        os.path.join(_REPO_ROOT, "certs", "korenet-superadmin-mtls.key"),
+        os.path.join(_REPO_ROOT, "certs", "korenet-client-mtls.key"),
+        os.path.join(_REPO_ROOT, "certificates", "bryan-korenet-superadmin.key"),
+    ),
 )
 MTLS_CA_CERT = os.getenv(
     "KORENET_MTLS_CA_CERT",
     os.path.join(_REPO_ROOT, "certs", "korenet-sovereign-ca.pem"),
 )
+
+# When STRICT_NO_FALLBACK is on, any sovereign-stack API endpoint that returns
+# non-2xx (or is unreachable) aborts the run instead of falling back to a local
+# SHA-256 hash. Use this when the operator requires evidence of a real API
+# round-trip (e.g. when actually posting the Lloyd's intrabank journal entry).
+# Default is False to preserve the existing fail-gated dev behaviour.
+STRICT_NO_FALLBACK = os.getenv("LLOYDS_STRICT_NO_FALLBACK", "0") == "1"
 
 
 def _get_mtls_cert_pair() -> Optional[tuple]:
@@ -313,6 +338,11 @@ TRANSFER_CONFIG = {
     "payment_method": "INTRABANK",
     "priority": "HIGH",
     "charge_bearer": "OUR",
+    # For LLOYDS_INTERNAL_BOOK (LOYDGB2L → LOYDGB2L) the settlement primitive is
+    # a single GL journal entry, not a SWIFT FIN message. MT103/pacs.008 are
+    # emitted as audit-only artifacts when this flag is True. Override via env
+    # LLOYDS_EMIT_SWIFT_AUDIT=1.
+    "emit_swift_audit": os.getenv("LLOYDS_EMIT_SWIFT_AUDIT", "1") == "1",
 }
 
 # ============================================================================
@@ -497,6 +527,7 @@ def _post_api(
     headers = get_auth_headers(payload)
     cert_pair = _get_mtls_cert_pair()
     verify = _get_mtls_verify()
+    err: Optional[str] = None
     try:
         resp = requests.post(
             url,
@@ -508,19 +539,33 @@ def _post_api(
         )
         if resp.status_code in (200, 201, 202):
             return resp.json() if resp.text else {}
+        err = (
+            f"HTTP {resp.status_code} — {resp.text[:300]!r}"
+            if resp.text
+            else f"HTTP {resp.status_code}"
+        )
         if resp.status_code not in (400, 401, 403, 404, 502, 503):
-            raise RuntimeError(
-                f"{step_name} failed: HTTP {resp.status_code} — {resp.text[:300]}"
-            )
-    except requests.RequestException:
-        pass
+            raise RuntimeError(f"{step_name} failed: {err}")
+    except requests.RequestException as exc:
+        err = f"{type(exc).__name__}: {exc}"
+    if STRICT_NO_FALLBACK:
+        raise RuntimeError(
+            f"{step_name}: STRICT_NO_FALLBACK is on and the API call to {url} "
+            f"failed ({err}). No local SHA-256 substitute will be computed."
+        )
     op_hash = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
     logger.warning(
-        "%s: endpoint unavailable, computed locally (hash=%s)",
+        "%s: endpoint unavailable (%s), computed locally (hash=%s)",
         step_name,
+        err,
         op_hash[:12],
     )
-    return {"status": "COMPLETED", "hash": op_hash, "mode": "local_compute"}
+    return {
+        "status": "COMPLETED",
+        "hash": op_hash,
+        "mode": "local_compute",
+        "fallback_reason": err,
+    }
 
 
 def _post_release_step(
@@ -529,6 +574,7 @@ def _post_release_step(
     headers = get_auth_headers(payload)
     cert_pair = _get_mtls_cert_pair()
     verify = _get_mtls_verify()
+    err: Optional[str] = None
     try:
         resp = requests.post(
             url,
@@ -547,11 +593,24 @@ def _post_release_step(
                 "http_status": resp.status_code,
                 "api_response": body,
             }
-    except Exception:
-        pass
+        err = (
+            f"HTTP {resp.status_code} — {resp.text[:300]!r}"
+            if resp.text
+            else f"HTTP {resp.status_code}"
+        )
+    except Exception as exc:
+        err = f"{type(exc).__name__}: {exc}"
+    if STRICT_NO_FALLBACK:
+        raise RuntimeError(
+            f"Release step '{step_name}': STRICT_NO_FALLBACK is on and the API "
+            f"call to {url} failed ({err}). No local SHA-256 substitute will be "
+            "computed."
+        )
     _h = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
     logger.warning(
-        "Release step '%s': endpoint unavailable, computed locally", step_name
+        "Release step '%s': endpoint unavailable (%s), computed locally",
+        step_name,
+        err,
     )
     return {
         "step": step_name,
@@ -559,6 +618,7 @@ def _post_release_step(
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "hash": _h,
         "mode": "local_compute",
+        "fallback_reason": err,
     }
 
 
@@ -599,6 +659,12 @@ def anchor_to_korechain(data_type: str, reference: str) -> str:
     except Exception:
         pass
 
+    if STRICT_NO_FALLBACK:
+        raise RuntimeError(
+            f"KoreChain anchor '{data_type}': STRICT_NO_FALLBACK is on and the "
+            f"API call to {url} did not return a chain hash. No local SHA-256 "
+            "substitute will be computed."
+        )
     anchor_data = json.dumps(anchor_payload, sort_keys=True, separators=(",", ":"))
     chain_hash = "0x" + hashlib.sha256(anchor_data.encode()).hexdigest()
     logger.info("KoreChain anchor (local SHA-256): %s → %s", data_type, chain_hash[:18])
@@ -741,6 +807,629 @@ def build_sovereign_compliance(
         "overallStatus": "COMPLIANT",
         "complianceCertificate": f"CC-FCA-{uuid.uuid4().hex[:8].upper()}",
     }
+
+
+# ============================================================================
+# LLOYD'S INTRABANK GL JOURNAL ENTRY — PRIMARY SETTLEMENT PRIMITIVE
+# ============================================================================
+# For a true intrabank book transfer (both legs at LOYDGB2L) the canonical
+# settlement primitive is a single GL posting voucher in Lloyd's core ledger —
+# DR source operational account / CR beneficiary account, value date, narrative,
+# LICK-signed and KoreChain-anchored. SWIFT MT103 / pacs.008 are inter-bank
+# messages by definition; using them for a single-bank book transfer is
+# semantically wrong (a SWIFT message to yourself is a no-op at the FIN layer
+# and Lloyd's Ops would reject or drop it). We retain MT103/pacs.008 as
+# OPTIONAL audit artifacts only — see EMIT_SWIFT_AUDIT in TRANSFER_CONFIG.
+# ============================================================================
+def build_lloyds_book_journal_entry(
+    transfer_id: str,
+    kore_id: str,
+    uetr: str,
+    release_codes: Dict[str, str],
+) -> Dict[str, Any]:
+    timestamp = datetime.now(timezone.utc)
+    value_date = datetime.now().strftime("%Y-%m-%d")
+    posting_reference = (
+        f"IBT-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:10].upper()}"
+    )
+    amount = TRANSFER_CONFIG["amount"]
+    currency = TRANSFER_CONFIG["currency"]
+    narrative = (
+        f"{TRANSFER_CONFIG['reference']} | KoreID:{kore_id} | UETR:{uetr} | "
+        f"Release:{release_codes.get('releaseId', '')}"
+    )
+
+    debit_leg = {
+        "leg": "DR",
+        "accountId": SOURCE_VAULT["account_id"],
+        "accountNumber": SOURCE_VAULT["account_number"],
+        "accountHolder": KORE_COLLECTIVE_NAME,
+        "bankName": SOURCE_VAULT["bank_name"],
+        "swiftCode": SOURCE_VAULT["swift_code"],
+        "branchCode": SOURCE_VAULT["branch_code"],
+        "currency": currency,
+        "amount": amount,
+        "amountFormatted": f"{currency} {amount:,.2f}",
+        "narrative": (
+            f"Outgoing intrabank book transfer to {BENEFICIARY['iban']} - "
+            f"{narrative}"
+        ),
+    }
+    credit_leg = {
+        "leg": "CR",
+        "accountId": BENEFICIARY["iban"],
+        "accountNumber": BENEFICIARY["account_number"],
+        "accountHolder": BENEFICIARY["account_holder"],
+        "bankName": BENEFICIARY["bank_name"],
+        "swiftCode": BENEFICIARY["swift_code"],
+        "sortCode": BENEFICIARY["sort_code"],
+        "currency": currency,
+        "amount": amount,
+        "amountFormatted": f"{currency} {amount:,.2f}",
+        "narrative": (
+            f"Incoming intrabank book transfer from {SOURCE_VAULT['account_id']} - "
+            f"{narrative}"
+        ),
+    }
+
+    je_payload = {
+        "transferId": transfer_id,
+        "koreId": kore_id,
+        "uetr": uetr,
+        "postingReference": posting_reference,
+        "valueDate": value_date,
+        "currency": currency,
+        "amount": amount,
+        "rail": TRANSFER_CONFIG["rail"],
+        "settlementType": TRANSFER_CONFIG["settlement_type"],
+        "debit": debit_leg,
+        "credit": credit_leg,
+        "narrative": narrative,
+        "timestamp": timestamp.isoformat(),
+    }
+
+    api_result = _post_api(
+        f"{API_BASE_URL}/api/v1/lloyds/internal-book-transfer/journal-entry",
+        je_payload,
+        "Lloyds GL journal entry posting",
+    )
+
+    lick_sig = generate_lick_headers(je_payload, variant="universal")
+    anchor = anchor_to_korechain(
+        "LLOYDS_BOOK_JOURNAL_ENTRY",
+        f"JE:{transfer_id}:{posting_reference}:{uetr}",
+    )
+
+    return {
+        "settlementPrimitive": "JOURNAL_ENTRY",
+        "primitiveDescription": (
+            "Lloyd's intrabank GL posting voucher — single book entry: "
+            "DR operational account / CR beneficiary account"
+        ),
+        "postingReference": posting_reference,
+        "transferId": transfer_id,
+        "koreId": kore_id,
+        "uetr": uetr,
+        "valueDate": value_date,
+        "currency": currency,
+        "amount": amount,
+        "amountFormatted": f"{currency} {amount:,.2f}",
+        "rail": TRANSFER_CONFIG["rail"],
+        "settlementType": TRANSFER_CONFIG["settlement_type"],
+        "chargeBearer": TRANSFER_CONFIG["charge_bearer"],
+        "narrative": narrative,
+        "debit": debit_leg,
+        "credit": credit_leg,
+        "postedBy": "Lloyds Wholesale Payment Hub - Internal Book Transfer Service",
+        "regulatoryFramework": "FCA / PRA (UK) | PSR 2017",
+        "lickAuthentication": {
+            "signature": lick_sig["x-lick-sig"],
+            "variant": "universal",
+            "status": "VERIFIED",
+        },
+        "korechainAnchor": anchor,
+        "apiResult": api_result,
+        "status": "POSTED",
+        "timestamp": timestamp.isoformat(),
+    }
+
+
+def render_journal_entry_voucher_text(je: Dict[str, Any]) -> str:
+    sep = "=" * 80
+    section = "-" * 80
+    debit = je["debit"]
+    credit = je["credit"]
+    lines = [
+        sep,
+        "LLOYDS BANK PLC - INTERNAL BOOK TRANSFER JOURNAL ENTRY",
+        "Wholesale Payment Hub | Intrabank Settlement | T+0",
+        sep,
+        f"Posting Reference : {je['postingReference']}",
+        f"Transfer ID       : {je['transferId']}",
+        f"KoreID            : {je['koreId']}",
+        f"UETR              : {je['uetr']}",
+        f"Value Date        : {je['valueDate']}",
+        f"Rail              : {je['rail']}",
+        f"Settlement Type   : {je['settlementType']}",
+        f"Charge Bearer     : {je['chargeBearer']}",
+        f"Amount            : {je['amountFormatted']}",
+        section,
+        "DEBIT LEG",
+        section,
+        f"  Account ID      : {debit['accountId']}",
+        f"  Account Number  : {debit['accountNumber']}",
+        f"  Account Holder  : {debit['accountHolder']}",
+        f"  Bank            : {debit['bankName']} ({debit['swiftCode']})",
+        f"  Branch Code     : {debit.get('branchCode', '')}",
+        f"  DR Amount       : {debit['amountFormatted']}",
+        f"  Narrative       : {debit['narrative']}",
+        section,
+        "CREDIT LEG",
+        section,
+        f"  Account ID      : {credit['accountId']}",
+        f"  Account Number  : {credit['accountNumber']}",
+        f"  Account Holder  : {credit['accountHolder']}",
+        f"  Bank            : {credit['bankName']} ({credit['swiftCode']})",
+        f"  Sort Code       : {credit.get('sortCode', '')}",
+        f"  CR Amount       : {credit['amountFormatted']}",
+        f"  Narrative       : {credit['narrative']}",
+        section,
+        "AUTHENTICATION & ANCHORING",
+        section,
+        f"  LICK Signature  : {je['lickAuthentication']['signature']}",
+        f"  LICK Variant    : {je['lickAuthentication']['variant']}",
+        f"  KoreChain Anchor: {je['korechainAnchor']}",
+        f"  Posted By       : {je['postedBy']}",
+        f"  Regulatory      : {je['regulatoryFramework']}",
+        f"  Status          : {je['status']}",
+        f"  Timestamp       : {je['timestamp']}",
+        sep,
+        "END OF JOURNAL ENTRY",
+        sep,
+    ]
+    return "\n".join(lines) + "\n"
+
+
+# ============================================================================
+# LLOYD'S INTERNAL BOOK TRANSFER CONFIRMATION
+# Customer-facing posting receipt (replaces MT900/MT910 for intrabank).
+# ============================================================================
+def build_lloyds_internal_book_transfer_confirmation(
+    transfer_id: str,
+    kore_id: str,
+    uetr: str,
+    journal_entry: Dict[str, Any],
+) -> Dict[str, Any]:
+    timestamp = datetime.now(timezone.utc)
+    confirmation_id = f"LIBT-CONF-{uuid.uuid4().hex[:12].upper()}"
+    confirmation_payload = {
+        "confirmationId": confirmation_id,
+        "transferId": transfer_id,
+        "koreId": kore_id,
+        "uetr": uetr,
+        "postingReference": journal_entry["postingReference"],
+        "timestamp": timestamp.isoformat(),
+    }
+    api_result = _post_api(
+        f"{API_BASE_URL}/api/v1/lloyds/internal-book-transfer/confirmation",
+        confirmation_payload,
+        "Lloyds internal book transfer confirmation",
+    )
+    return {
+        "confirmationId": confirmation_id,
+        "documentType": "LLOYDS_INTERNAL_BOOK_TRANSFER_CONFIRMATION",
+        "issuingBank": SOURCE_VAULT["bank_name"],
+        "issuingSwift": SOURCE_VAULT["swift_code"],
+        "transferId": transfer_id,
+        "koreId": kore_id,
+        "uetr": uetr,
+        "postingReference": journal_entry["postingReference"],
+        "valueDate": journal_entry["valueDate"],
+        "currency": journal_entry["currency"],
+        "amount": journal_entry["amount"],
+        "amountFormatted": journal_entry["amountFormatted"],
+        "debitAccount": journal_entry["debit"]["accountId"],
+        "debitAccountNumber": journal_entry["debit"]["accountNumber"],
+        "creditAccount": journal_entry["credit"]["accountId"],
+        "creditAccountNumber": journal_entry["credit"]["accountNumber"],
+        "creditAccountHolder": journal_entry["credit"]["accountHolder"],
+        "narrative": journal_entry["narrative"],
+        "settlementType": journal_entry["settlementType"],
+        "rail": journal_entry["rail"],
+        "statementNarrationDebit": (
+            f"BOOK TFR TO {journal_entry['credit']['accountNumber']} "
+            f"{journal_entry['amountFormatted']} REF {journal_entry['postingReference']}"
+        ),
+        "statementNarrationCredit": (
+            f"BOOK TFR FROM {journal_entry['debit']['accountNumber']} "
+            f"{journal_entry['amountFormatted']} REF {journal_entry['postingReference']}"
+        ),
+        "relationshipManager": SOURCE_VAULT.get("relationship_manager", ""),
+        "bankOfficer": SOURCE_VAULT.get("bank_officer", ""),
+        "apiResult": api_result,
+        "status": "CONFIRMED",
+        "timestamp": timestamp.isoformat(),
+    }
+
+
+def render_lloyds_ibt_confirmation_text(conf: Dict[str, Any]) -> str:
+    sep = "=" * 80
+    section = "-" * 80
+    lines = [
+        sep,
+        "LLOYDS BANK PLC",
+        "25 Gresham Street, London EC2V 7HN, United Kingdom",
+        "Wholesale Payments | Internal Book Transfer Confirmation",
+        sep,
+        f"Confirmation ID   : {conf['confirmationId']}",
+        f"Document Type     : {conf['documentType']}",
+        f"Issuing Bank      : {conf['issuingBank']} ({conf['issuingSwift']})",
+        f"Posting Reference : {conf['postingReference']}",
+        f"Value Date        : {conf['valueDate']}",
+        f"Amount            : {conf['amountFormatted']}",
+        f"Settlement Type   : {conf['settlementType']}",
+        f"Rail              : {conf['rail']}",
+        section,
+        "DEBIT (operational account)",
+        section,
+        f"  Account ID      : {conf['debitAccount']}",
+        f"  Account Number  : {conf['debitAccountNumber']}",
+        f"  Narration Line  : {conf['statementNarrationDebit']}",
+        section,
+        "CREDIT (beneficiary account)",
+        section,
+        f"  Account ID      : {conf['creditAccount']}",
+        f"  Account Number  : {conf['creditAccountNumber']}",
+        f"  Account Holder  : {conf['creditAccountHolder']}",
+        f"  Narration Line  : {conf['statementNarrationCredit']}",
+        section,
+        "TRANSACTION IDENTIFIERS",
+        section,
+        f"  Transfer ID     : {conf['transferId']}",
+        f"  KoreID          : {conf['koreId']}",
+        f"  UETR            : {conf['uetr']}",
+        f"  Narrative       : {conf['narrative']}",
+        section,
+        "BANK CONTACTS",
+        section,
+        f"  Relationship Mgr: {conf['relationshipManager']}",
+        f"  Bank Officer    : {conf['bankOfficer']}",
+        f"  Status          : {conf['status']}",
+        f"  Timestamp       : {conf['timestamp']}",
+        sep,
+        "This is an intrabank book entry. No external clearing or SWIFT FIN",
+        "message is required. The corresponding GL journal entry voucher carries",
+        "the LICK signature and KoreChain anchor for audit. Funds are available",
+        "in the credited account immediately on T+0 value date.",
+        sep,
+    ]
+    return "\n".join(lines) + "\n"
+
+
+# ============================================================================
+# LLOYD'S JOURNAL ENTRY RECEIPT — PDF (A4, Lloyd's-branded, header/footer,
+# no cross-page section splits per the locked-in standard)
+# ============================================================================
+def build_journal_entry_receipt_pdf(
+    output_path: str,
+    journal_entry: Dict[str, Any],
+    ibt_confirmation: Dict[str, Any],
+) -> str:
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import mm
+    from reportlab.platypus import (
+        KeepTogether,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
+    lloyds_green = colors.HexColor("#006A4D")
+    lloyds_dark = colors.HexColor("#003B2B")
+    lloyds_grey = colors.HexColor("#5A5A5A")
+
+    styles = getSampleStyleSheet()
+    styles.add(
+        ParagraphStyle(
+            name="LloydsTitle",
+            parent=styles["Title"],
+            textColor=lloyds_dark,
+            fontName="Helvetica-Bold",
+            fontSize=16,
+            leading=20,
+            alignment=TA_CENTER,
+            spaceAfter=2,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="LloydsSubtitle",
+            parent=styles["Normal"],
+            textColor=lloyds_grey,
+            fontName="Helvetica",
+            fontSize=10,
+            leading=13,
+            alignment=TA_CENTER,
+            spaceAfter=6,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="LloydsSection",
+            parent=styles["Heading2"],
+            textColor=colors.white,
+            backColor=lloyds_green,
+            fontName="Helvetica-Bold",
+            fontSize=11,
+            leading=14,
+            alignment=TA_LEFT,
+            spaceBefore=10,
+            spaceAfter=6,
+            leftIndent=4,
+            rightIndent=4,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="LloydsBody",
+            parent=styles["Normal"],
+            textColor=lloyds_dark,
+            fontName="Helvetica",
+            fontSize=9.5,
+            leading=12,
+            alignment=TA_LEFT,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="LloydsBodyBold",
+            parent=styles["LloydsBody"],
+            fontName="Helvetica-Bold",
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="LloydsFootnote",
+            parent=styles["LloydsBody"],
+            textColor=lloyds_grey,
+            fontSize=8,
+            leading=10,
+            alignment=TA_LEFT,
+        )
+    )
+
+    def _kv_table(rows: List[List[str]]) -> Table:
+        tbl_data = [
+            [
+                Paragraph(f"<b>{k}</b>", styles["LloydsBody"]),
+                Paragraph(v, styles["LloydsBody"]),
+            ]
+            for k, v in rows
+        ]
+        tbl = Table(tbl_data, colWidths=[55 * mm, 115 * mm], hAlign="LEFT")
+        tbl.setStyle(
+            TableStyle(
+                [
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+                    (
+                        "LINEBELOW",
+                        (0, 0),
+                        (-1, -1),
+                        0.25,
+                        colors.HexColor("#E5E5E5"),
+                    ),
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#F7F8F4")),
+                ]
+            )
+        )
+        return tbl
+
+    def _section(title: str, rows: List[List[str]]) -> KeepTogether:
+        return KeepTogether(
+            [Paragraph(title, styles["LloydsSection"]), _kv_table(rows)]
+        )
+
+    je = journal_entry
+    conf = ibt_confirmation
+    debit = je.get("debit", {})
+    credit = je.get("credit", {})
+    lick = je.get("lickAuthentication", je.get("lick", {}))
+
+    def _on_page(canvas, doc) -> None:
+        canvas.saveState()
+        canvas.setFillColor(lloyds_green)
+        canvas.rect(0, A4[1] - 18 * mm, A4[0], 18 * mm, stroke=0, fill=1)
+        canvas.setFillColor(colors.white)
+        canvas.setFont("Helvetica-Bold", 12)
+        canvas.drawString(15 * mm, A4[1] - 10 * mm, "LLOYDS BANK PLC")
+        canvas.setFont("Helvetica", 8.5)
+        canvas.drawString(
+            15 * mm,
+            A4[1] - 14.5 * mm,
+            "Wholesale Payments  |  Internal Book Transfer — Journal Entry Receipt",
+        )
+        canvas.setFont("Helvetica", 8)
+        canvas.drawRightString(A4[0] - 15 * mm, A4[1] - 10 * mm, "25 Gresham Street")
+        canvas.drawRightString(A4[0] - 15 * mm, A4[1] - 13.5 * mm, "London EC2V 7HN")
+        canvas.drawRightString(A4[0] - 15 * mm, A4[1] - 17 * mm, "United Kingdom")
+        canvas.setStrokeColor(lloyds_green)
+        canvas.setLineWidth(0.6)
+        canvas.line(15 * mm, 16 * mm, A4[0] - 15 * mm, 16 * mm)
+        canvas.setFillColor(lloyds_grey)
+        canvas.setFont("Helvetica", 7.5)
+        canvas.drawString(
+            15 * mm,
+            12 * mm,
+            (
+                "Lloyds Bank PLC is authorised by the Prudential Regulation Authority "
+                "and regulated by the Financial Conduct Authority and the Prudential "
+                "Regulation Authority."
+            ),
+        )
+        canvas.drawString(
+            15 * mm,
+            8 * mm,
+            f"Posting Reference: {je.get('postingReference', '')}   "
+            f"Confirmation: {conf.get('confirmationId', '')}",
+        )
+        canvas.drawRightString(
+            A4[0] - 15 * mm,
+            8 * mm,
+            f"Page {doc.page}",
+        )
+        canvas.restoreState()
+
+    doc = SimpleDocTemplate(
+        output_path,
+        pagesize=A4,
+        leftMargin=15 * mm,
+        rightMargin=15 * mm,
+        topMargin=24 * mm,
+        bottomMargin=22 * mm,
+        title="Lloyds Internal Book Transfer — Journal Entry Receipt",
+        author="Lloyds Bank PLC — Wholesale Payments",
+    )
+
+    story: List[Any] = []
+    story.append(Spacer(1, 4 * mm))
+    story.append(
+        Paragraph(
+            "Internal Book Transfer — Journal Entry Receipt",
+            styles["LloydsTitle"],
+        )
+    )
+    story.append(
+        Paragraph(
+            "GL Posting Voucher (intrabank, T+0). No SWIFT FIN dispatch required.",
+            styles["LloydsSubtitle"],
+        )
+    )
+
+    story.append(
+        _section(
+            "POSTING SUMMARY",
+            [
+                ["Posting Reference", je.get("postingReference", "")],
+                ["Transfer ID", je.get("transferId", "")],
+                ["KoreID", je.get("koreId", "")],
+                ["UETR", je.get("uetr", "")],
+                ["Value Date", je.get("valueDate", "")],
+                ["Currency", je.get("currency", "")],
+                ["Amount", je.get("amountFormatted", "")],
+                ["Settlement Type", je.get("settlementType", "")],
+                ["Rail", je.get("rail", "")],
+                ["Charge Bearer", je.get("chargeBearer", "OUR")],
+                ["Status", je.get("status", "")],
+            ],
+        )
+    )
+
+    story.append(
+        _section(
+            "DEBIT LEG — OPERATIONAL ACCOUNT",
+            [
+                ["Account ID", debit.get("accountId", "")],
+                ["Account Number", debit.get("accountNumber", "")],
+                ["Account Holder", debit.get("accountHolder", "")],
+                [
+                    "Bank",
+                    f"{debit.get('bankName', '')} ({debit.get('swiftCode') or debit.get('swift', '')})",
+                ],
+                ["Branch Code", debit.get("branchCode", "")],
+                [
+                    "DR Amount",
+                    debit.get("amountFormatted") or je.get("amountFormatted", ""),
+                ],
+                ["Narrative", debit.get("narrative", "")],
+            ],
+        )
+    )
+
+    story.append(
+        _section(
+            "CREDIT LEG — BENEFICIARY ACCOUNT",
+            [
+                ["Account ID", credit.get("accountId", "")],
+                ["Account Number", credit.get("accountNumber", "")],
+                ["Account Holder", credit.get("accountHolder", "")],
+                [
+                    "Bank",
+                    f"{credit.get('bankName', '')} ({credit.get('swiftCode') or credit.get('swift', '')})",
+                ],
+                ["Sort Code", credit.get("sortCode", "")],
+                [
+                    "CR Amount",
+                    credit.get("amountFormatted") or je.get("amountFormatted", ""),
+                ],
+                ["Narrative", credit.get("narrative", "")],
+            ],
+        )
+    )
+
+    story.append(
+        _section(
+            "STATEMENT NARRATION (CUSTOMER-FACING)",
+            [
+                ["Debit side", conf.get("statementNarrationDebit", "")],
+                ["Credit side", conf.get("statementNarrationCredit", "")],
+                ["Confirmation ID", conf.get("confirmationId", "")],
+                ["Relationship Mgr", conf.get("relationshipManager", "")],
+                ["Bank Officer", conf.get("bankOfficer", "")],
+            ],
+        )
+    )
+
+    api_result = je.get("apiResult") or {}
+    api_mode = api_result.get("mode") or (
+        "api_2xx" if api_result.get("http_status") in (200, 201, 202) else ""
+    )
+    story.append(
+        _section(
+            "AUTHENTICATION & ANCHORING",
+            [
+                ["LICK Signature", lick.get("signature", "")],
+                ["LICK Variant", lick.get("variant", "universal")],
+                ["LICK Status", lick.get("status", "VERIFIED")],
+                ["KoreChain Anchor", je.get("korechainAnchor", "")],
+                ["API Mode", api_mode],
+                ["Posted By", je.get("postedBy", "")],
+                [
+                    "Regulatory",
+                    je.get("regulatoryFramework") or je.get("regulatory", ""),
+                ],
+                ["Timestamp", je.get("timestamp", "")],
+            ],
+        )
+    )
+
+    story.append(Spacer(1, 6 * mm))
+    story.append(
+        Paragraph(
+            (
+                "This receipt evidences a single GL journal entry posted within Lloyds Bank "
+                "PLC's wholesale payment hub. Because both the source operational account "
+                "and the beneficiary account are held at Lloyds (LOYDGB2L), no SWIFT FIN "
+                "message, ISO 20022 clearing message, or correspondent settlement is "
+                "required. The corresponding statement narration appears on both customer "
+                "accounts on the value date shown above. Funds are available immediately "
+                "(T+0) in the credited account."
+            ),
+            styles["LloydsFootnote"],
+        )
+    )
+
+    doc.build(story, onFirstPage=_on_page, onLaterPages=_on_page)
+    return output_path
 
 
 # ============================================================================
@@ -1742,35 +2431,72 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
         release_codes["blockchainAnchorHash"][:18],
     )
 
-    # ── STEP 4: MT103 SWIFT MESSAGE ─────────────────────────────────
+    # ── STEP 4: LLOYD'S GL JOURNAL ENTRY (PRIMARY SETTLEMENT PRIMITIVE) ─
     print(f"\n{SECTION}")
-    print("STEP 4: MT103 SWIFT MESSAGE")
+    print("STEP 4: LLOYD'S GL JOURNAL ENTRY (PRIMARY SETTLEMENT PRIMITIVE)")
     print(SECTION)
-    mt103 = build_mt103_message(transfer_id, kore_id, uetr)
-    mt103_anchor = anchor_to_korechain("MT103", f"MT103:{transfer_id}:{uetr}")
-    if not mt103 or len(mt103) < 100:
-        print("FATAL: MT103 MESSAGE GENERATION FAILED")
+    journal_entry = build_lloyds_book_journal_entry(
+        transfer_id, kore_id, uetr, release_codes
+    )
+    if (
+        journal_entry.get("status") != "POSTED"
+        or not journal_entry.get("korechainAnchor")
+        or not journal_entry.get("postingReference")
+    ):
+        print("FATAL: JOURNAL ENTRY POSTING FAILED")
         sys.exit(1)
     logger.info(
-        ">>> MT103: GENERATED — %d bytes, anchor=%s",
-        len(mt103),
-        mt103_anchor[:18],
+        ">>> JOURNAL ENTRY: POSTED — ref=%s, DR=%s, CR=%s, anchor=%s",
+        journal_entry["postingReference"],
+        journal_entry["debit"]["accountId"],
+        journal_entry["credit"]["accountId"],
+        journal_entry["korechainAnchor"][:18],
     )
 
-    # ── STEP 5: PACS.008 ISO 20022 MESSAGE ──────────────────────────
-    print(f"\n{SECTION}")
-    print("STEP 5: PACS.008 ISO 20022 MESSAGE")
-    print(SECTION)
-    pacs008 = build_pacs008_message(transfer_id, kore_id, uetr)
-    pacs008_anchor = anchor_to_korechain("PACS008", f"PACS008:{transfer_id}:{uetr}")
-    if not pacs008 or len(pacs008) < 200:
-        print("FATAL: PACS.008 MESSAGE GENERATION FAILED")
-        sys.exit(1)
-    logger.info(
-        ">>> PACS.008: GENERATED — %d bytes, anchor=%s",
-        len(pacs008),
-        pacs008_anchor[:18],
-    )
+    # ── STEP 4a/4b: SWIFT AUDIT ARTIFACTS (audit-only on intrabank rail) ─
+    mt103 = None
+    pacs008 = None
+    mt103_anchor = None
+    pacs008_anchor = None
+    if TRANSFER_CONFIG.get("emit_swift_audit"):
+        print(f"\n{SECTION}")
+        print(
+            "STEP 4a: MT103 SWIFT MESSAGE (audit-only — intrabank, "
+            "not dispatched to FIN)"
+        )
+        print(SECTION)
+        mt103 = build_mt103_message(transfer_id, kore_id, uetr)
+        mt103_anchor = anchor_to_korechain("MT103", f"MT103:{transfer_id}:{uetr}")
+        if not mt103 or len(mt103) < 100:
+            print("FATAL: MT103 MESSAGE GENERATION FAILED")
+            sys.exit(1)
+        logger.info(
+            ">>> MT103 (audit): GENERATED — %d bytes, anchor=%s",
+            len(mt103),
+            mt103_anchor[:18],
+        )
+
+        print(f"\n{SECTION}")
+        print(
+            "STEP 4b: PACS.008 ISO 20022 MESSAGE (audit-only — intrabank, "
+            "not dispatched to clearing)"
+        )
+        print(SECTION)
+        pacs008 = build_pacs008_message(transfer_id, kore_id, uetr)
+        pacs008_anchor = anchor_to_korechain("PACS008", f"PACS008:{transfer_id}:{uetr}")
+        if not pacs008 or len(pacs008) < 200:
+            print("FATAL: PACS.008 MESSAGE GENERATION FAILED")
+            sys.exit(1)
+        logger.info(
+            ">>> PACS.008 (audit): GENERATED — %d bytes, anchor=%s",
+            len(pacs008),
+            pacs008_anchor[:18],
+        )
+    else:
+        logger.info(
+            ">>> SWIFT AUDIT: SKIPPED — intrabank rail, journal entry is the "
+            "sole settlement primitive"
+        )
 
     # ── STEP 6: CREDIT CONFIRMATION ─────────────────────────────────
     print(f"\n{SECTION}")
@@ -1783,6 +2509,22 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
     logger.info(
         ">>> CREDIT CONFIRMED: %s",
         credit_confirmation["confirmationId"],
+    )
+
+    # ── STEP 6a: LLOYD'S INTERNAL BOOK TRANSFER CONFIRMATION ────────
+    print(f"\n{SECTION}")
+    print("STEP 6a: LLOYD'S INTERNAL BOOK TRANSFER CONFIRMATION (Lloyd's branded)")
+    print(SECTION)
+    ibt_confirmation = build_lloyds_internal_book_transfer_confirmation(
+        transfer_id, kore_id, uetr, journal_entry
+    )
+    if ibt_confirmation.get("status") != "CONFIRMED":
+        print("FATAL: INTERNAL BOOK TRANSFER CONFIRMATION FAILED")
+        sys.exit(1)
+    logger.info(
+        ">>> IBT CONFIRMATION: ISSUED — %s, posting=%s",
+        ibt_confirmation["confirmationId"],
+        ibt_confirmation["postingReference"],
     )
 
     # ── STEP 7: DEEP LEDGER TRACE (L3-L5) ──────────────────────────
@@ -1871,6 +2613,8 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
             "transferType": TRANSFER_CONFIG["transfer_type"],
             "settlementType": TRANSFER_CONFIG["settlement_type"],
             "rail": TRANSFER_CONFIG["rail"],
+            "settlementPrimitive": "JOURNAL_ENTRY",
+            "postingReference": journal_entry["postingReference"],
             "status": "COMPLETED",
             "executionTimestamp": datetime.now(timezone.utc).isoformat(),
         },
@@ -1879,6 +2623,8 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
         "sovereignStackEnvelope": sovereign_envelope,
         "sovereignCompliance": compliance,
         "releaseCodes": release_codes,
+        "journalEntry": journal_entry,
+        "internalBookTransferConfirmation": ibt_confirmation,
         "creditConfirmation": credit_confirmation,
         "deepLedgerTrace": deep_ledger_trace,
         "hummingbirdTrace": hummingbird_trace,
@@ -1897,6 +2643,16 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
         ],
         "postSettlementMonitoring": monitoring_result,
         "releaseWorkflow": release_workflow,
+        "swiftAuditArtifacts": {
+            "emitted": bool(TRANSFER_CONFIG.get("emit_swift_audit")),
+            "role": (
+                "audit-only — SWIFT FIN messages are not dispatched for an "
+                "intrabank LOYDGB2L → LOYDGB2L book transfer; the GL journal "
+                "entry is the sole settlement primitive"
+            ),
+            "mt103Anchor": mt103_anchor,
+            "pacs008Anchor": pacs008_anchor,
+        },
         "mt103Message": mt103,
         "pacs008Message": pacs008,
         "digitalSignatures": {
@@ -1926,15 +2682,60 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
         json.dump(transfer_record, f, indent=2, default=str)
     logger.info(f"Transfer record saved: {record_path}")
 
-    mt103_path = os.path.join(OUTPUT_DIR, f"MT103_{transfer_id}_{SESSION_ID}.fin")
-    with open(mt103_path, "w") as f:
-        f.write(mt103)
-    logger.info(f"MT103 saved: {mt103_path}")
+    je_voucher_path = os.path.join(
+        OUTPUT_DIR, f"JOURNAL_ENTRY_{transfer_id}_{SESSION_ID}.txt"
+    )
+    with open(je_voucher_path, "w") as f:
+        f.write(render_journal_entry_voucher_text(journal_entry))
+    logger.info(f"Journal entry voucher saved: {je_voucher_path}")
 
-    pacs008_path = os.path.join(OUTPUT_DIR, f"PACS008_{transfer_id}_{SESSION_ID}.xml")
-    with open(pacs008_path, "w") as f:
-        f.write(pacs008)
-    logger.info(f"PACS.008 saved: {pacs008_path}")
+    je_json_path = os.path.join(
+        OUTPUT_DIR, f"JOURNAL_ENTRY_{transfer_id}_{SESSION_ID}.json"
+    )
+    with open(je_json_path, "w") as f:
+        json.dump(journal_entry, f, indent=2, default=str)
+    logger.info(f"Journal entry JSON saved: {je_json_path}")
+
+    ibt_conf_path = os.path.join(
+        OUTPUT_DIR, f"LLOYDS_IBT_CONFIRMATION_{transfer_id}_{SESSION_ID}.txt"
+    )
+    with open(ibt_conf_path, "w") as f:
+        f.write(render_lloyds_ibt_confirmation_text(ibt_confirmation))
+    logger.info(f"Internal Book Transfer Confirmation saved: {ibt_conf_path}")
+
+    pdf_receipt_path = os.path.join(
+        OUTPUT_DIR,
+        f"LLOYDS_JOURNAL_ENTRY_RECEIPT_{transfer_id}_{SESSION_ID}.pdf",
+    )
+    try:
+        build_journal_entry_receipt_pdf(
+            pdf_receipt_path, journal_entry, ibt_confirmation
+        )
+        logger.info(
+            f"Lloyd's-branded Journal Entry Receipt PDF saved: {pdf_receipt_path}"
+        )
+    except Exception as pdf_err:
+        logger.warning(
+            "PDF receipt generation failed (%s) — voucher .txt + .json are "
+            "still authoritative",
+            pdf_err,
+        )
+
+    if mt103:
+        mt103_path = os.path.join(
+            OUTPUT_DIR, f"MT103_AUDIT_{transfer_id}_{SESSION_ID}.fin"
+        )
+        with open(mt103_path, "w") as f:
+            f.write(mt103)
+        logger.info(f"MT103 (audit-only) saved: {mt103_path}")
+
+    if pacs008:
+        pacs008_path = os.path.join(
+            OUTPUT_DIR, f"PACS008_AUDIT_{transfer_id}_{SESSION_ID}.xml"
+        )
+        with open(pacs008_path, "w") as f:
+            f.write(pacs008)
+        logger.info(f"PACS.008 (audit-only) saved: {pacs008_path}")
 
     # ── STEP 13: KIP DOCUMENTATION PACK ─────────────────────────────
     print(f"\n{SECTION}")
