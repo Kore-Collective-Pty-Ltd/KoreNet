@@ -1,0 +1,35 @@
+bank:
+  name: "VERDIPAPIRFONDET NORDEA PLAN MODERAT"
+  swiftCode: "VEONNOK1"
+  branchCode: "000000000"
+  country: "NO"
+  currency: "NOK"
+  jurisdiction: "Finanstilsynet"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "NBO"
+    enabled: true
+  - type: "NICS"
+    enabled: true
+
+regulators:
+  - "Finanstilsynet"
+  - "Norges-Bank"
+
+branding:
+  primaryColorHex: "#54B948"
+  secondaryColorHex: "#000000"
