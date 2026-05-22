@@ -33,7 +33,7 @@ variable "subnet_prefixes" {
 variable "aks" {
   description = "AKS configuration."
   type = object({
-    kubernetes_version   = optional(string, "1.30")
+    kubernetes_version   = optional(string, "1.34")
     sku_tier             = optional(string, "Standard")
     min_nodes            = optional(number, 2)
     max_nodes            = optional(number, 10)
