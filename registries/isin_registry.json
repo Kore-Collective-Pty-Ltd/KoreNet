@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-05-12T21:22:19.078557+00:00",
-    "total_isins": 308,
+    "last_updated": "2026-05-22T10:40:23.773218+00:00",
+    "total_isins": 312,
     "searchability_backfill": {
       "timestamp": "2026-05-07T23:01:53.934219+00:00",
       "updated_records": 208,
@@ -11523,7 +11523,7 @@
       "registration_id": "ISIN-REG-B18BF87C2978",
       "instrument_type": "NCD",
       "issuer": "JPMorgan Chase Bank, N.A.",
-      "holder": "AMERICAN METALLURGY DE MÉXICO, S.A. DE C.V.",
+      "holder": "AMERICAN METALLURGY DE M\u00c9XICO, S.A. DE C.V.",
       "principal": 26000000000,
       "currency": "USD",
       "issue_date": "2026-03-13",
@@ -12384,7 +12384,7 @@
         "check_digit": "7",
         "country_code": "US",
         "externally_validated": true,
-        "source": "STRATE (Pty) Ltd — South Africa National Numbering Agency"
+        "source": "STRATE (Pty) Ltd \u2014 South Africa National Numbering Agency"
       },
       "blockchain_anchor": "bb2c489a9caabd8fef82c55ba3e07f46590027a95552809dfe3f92d1157a7626",
       "additional_data": {
@@ -17336,6 +17336,180 @@
         "clearstream": "",
         "oin": "",
         "anna_dsb": "ACTIVE"
+      }
+    },
+    "US0456400003": {
+      "isin": "US0456400003",
+      "coreledger_isin": "CLBK2026052232B4C3",
+      "registration_id": "ISIN-REG-45B5E47A5486",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Morgan Stanley and Co., LLC",
+      "principal": 5000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-05-22",
+      "maturity_date": "2031-05-21",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK2026052232B4C3",
+      "deposit_reference": "MS-TBILL-20260522_123911",
+      "registration_timestamp": "2026-05-22T10:39:11.242087+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "3",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "a8980faf5146fb1bb75d489dff3846fbe1788447e696479f943836a27d9960b5",
+      "additional_data": {
+        "holder_bic": "MSNYUS33",
+        "holder_lei": "IGJSJL3JD5P30I6NJZ34",
+        "coupon_rate": 5.0,
+        "term_years": 5,
+        "callable": true,
+        "puttable": true,
+        "instrument_subtype": "COUPON_BEARING_CALLABLE_PUTTABLE"
+      },
+      "searchable_identifiers": {
+        "isin": "US0456400003",
+        "cusip": "MSTB04564",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "US0456400003"
+      }
+    },
+    "US8018500004": {
+      "isin": "US8018500004",
+      "coreledger_isin": "CLBK202605222BB12A",
+      "registration_id": "ISIN-REG-DA14E2C6B1BA",
+      "instrument_type": "SOVEREIGN_SURETY_BOND",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Morgan Stanley and Co., LLC",
+      "principal": 5000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-05-22",
+      "maturity_date": "2036-05-19",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202605222BB12A",
+      "deposit_reference": "MS-SSB-20260522_123911",
+      "registration_timestamp": "2026-05-22T10:39:11.268995+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "4",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "6548cd3896466b80c75cc3068659111ba8cca82f47509b908395c01352fc948c",
+      "additional_data": {
+        "holder_bic": "MSNYUS33",
+        "holder_lei": "IGJSJL3JD5P30I6NJZ34",
+        "callable": true,
+        "callable_mode": "IMMEDIATELY_CALLABLE",
+        "lloyds_wrap_pct": 200,
+        "instrument_subtype": "SOVEREIGN_SURETY_BOND_IMMEDIATELY_CALLABLE"
+      },
+      "searchable_identifiers": {
+        "isin": "US8018500004",
+        "cusip": "MSSB80185",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "US8018500004"
+      }
+    },
+    "US7420000009": {
+      "isin": "US7420000009",
+      "coreledger_isin": "CLBK202605224245F0",
+      "registration_id": "ISIN-REG-7238C255C598",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Morgan Stanley and Co., LLC",
+      "principal": 5000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-05-22",
+      "maturity_date": "2031-05-21",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202605224245F0",
+      "deposit_reference": "MS-TBILL-20260522_124023",
+      "registration_timestamp": "2026-05-22T10:40:23.728481+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "9",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "42e3c8635ac8585b7d29c90580593eba6c4f8f5aa7eddef2dfdad04388acaaae",
+      "additional_data": {
+        "holder_bic": "MSNYUS33",
+        "holder_lei": "IGJSJL3JD5P30I6NJZ34",
+        "coupon_rate": 5.0,
+        "term_years": 5,
+        "callable": true,
+        "puttable": true,
+        "instrument_subtype": "COUPON_BEARING_CALLABLE_PUTTABLE"
+      },
+      "searchable_identifiers": {
+        "isin": "US7420000009",
+        "cusip": "MSTBAA742",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "US7420000009"
+      }
+    },
+    "US9766000007": {
+      "isin": "US9766000007",
+      "coreledger_isin": "CLBK20260522E47F45",
+      "registration_id": "ISIN-REG-0790B340B88C",
+      "instrument_type": "SOVEREIGN_SURETY_BOND",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Morgan Stanley and Co., LLC",
+      "principal": 5000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-05-22",
+      "maturity_date": "2036-05-19",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260522E47F45",
+      "deposit_reference": "MS-SSB-20260522_124023",
+      "registration_timestamp": "2026-05-22T10:40:23.773173+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "7",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "f4d4e709966c5d6bebec5080bfcdb7a5380e2d2274db1cf3aa294a985f5637d6",
+      "additional_data": {
+        "holder_bic": "MSNYUS33",
+        "holder_lei": "IGJSJL3JD5P30I6NJZ34",
+        "callable": true,
+        "callable_mode": "IMMEDIATELY_CALLABLE",
+        "lloyds_wrap_pct": 200,
+        "instrument_subtype": "SOVEREIGN_SURETY_BOND_IMMEDIATELY_CALLABLE"
+      },
+      "searchable_identifiers": {
+        "isin": "US9766000007",
+        "cusip": "MSSB9C766",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "US9766000007"
       }
     }
   },
