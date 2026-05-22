@@ -1,0 +1,32 @@
+bank:
+  name: "CONVERSE BANK CJSC"
+  swiftCode: "COVBAM22"
+  branchCode: "000000000"
+  country: "AM"
+  currency: "AMD"
+  jurisdiction: "CBA-AM"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "RTGS"
+    enabled: true
+
+regulators:
+  - "CBA-AM"
+
+branding:
+  primaryColorHex: "#003F87"
+  secondaryColorHex: "#FFD700"

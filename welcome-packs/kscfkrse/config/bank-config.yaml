@@ -1,0 +1,35 @@
+bank:
+  name: "KOREA FINANCE FOR CONSTRUCTION"
+  swiftCode: "KSCFKRSE"
+  branchCode: "000000000"
+  country: "KR"
+  currency: "KRW"
+  jurisdiction: "FSS"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "BOK-WIRE"
+    enabled: true
+  - type: "KFTC"
+    enabled: true
+
+regulators:
+  - "FSS"
+  - "BoK"
+
+branding:
+  primaryColorHex: "#003B5C"
+  secondaryColorHex: "#E03C31"
