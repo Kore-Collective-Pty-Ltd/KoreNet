@@ -103,6 +103,7 @@ def _first_existing(*candidates: str) -> str:
 MTLS_CLIENT_CERT = os.getenv(
     "KORENET_MTLS_CLIENT_CERT",
     _first_existing(
+        os.path.join(_REPO_ROOT, "certs", "universal-leaf.pem"),
         os.path.join(_REPO_ROOT, "certs", "korenet-superadmin-mtls.pem"),
         os.path.join(_REPO_ROOT, "certificates", "bryan-korenet-superadmin-mtls.pem"),
         os.path.join(_REPO_ROOT, "certificates", "bryan-korenet-superadmin.pem"),
@@ -112,6 +113,7 @@ MTLS_CLIENT_CERT = os.getenv(
 MTLS_CLIENT_KEY = os.getenv(
     "KORENET_MTLS_CLIENT_KEY",
     _first_existing(
+        os.path.join(_REPO_ROOT, "certs", "universal-leaf.key"),
         os.path.join(_REPO_ROOT, "certs", "korenet-superadmin-mtls.key"),
         os.path.join(_REPO_ROOT, "certs", "korenet-client-mtls.key"),
         os.path.join(_REPO_ROOT, "certificates", "bryan-korenet-superadmin.key"),
