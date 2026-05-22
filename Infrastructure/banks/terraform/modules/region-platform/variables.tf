@@ -71,6 +71,9 @@ variable "postgresql" {
     high_availability_mode        = optional(string, "ZoneRedundant") # Disabled | SameZone | ZoneRedundant
     administrator_login           = optional(string, "korenetadmin")
     public_network_access_enabled = optional(bool, false)
+    # Empty string => let Azure pick any available zone. Required workaround for
+    # subscriptions (e.g. Sponsorship) where specific zones are unavailable for
+    # PG Flexible Server even though they are valid Azure AZs.
     zone                          = optional(string, "1")
     standby_zone                  = optional(string, "2")
   })
