@@ -208,19 +208,28 @@ resource "azurerm_postgresql_flexible_server" "this" {
   private_dns_zone_id           = azurerm_private_dns_zone.pg.id
   administrator_login           = var.postgresql.administrator_login
   administrator_password        = random_password.pg_admin.result
-  zone                          = var.postgresql.zone
+  # When var.postgresql.zone is "" we omit the zone entirely and let Azure
+  # place the server in whichever AZ is currently available for the
+  # subscription (works around Sponsorship-sub zone unavailability).
+  zone                          = var.postgresql.zone == "" ? null : var.postgresql.zone
   storage_mb                    = var.postgresql.storage_mb
   storage_tier                  = var.postgresql.storage_tier
   sku_name                      = var.postgresql.sku_name
   backup_retention_days         = var.postgresql.backup_retention_days
   geo_redundant_backup_enabled  = var.postgresql.geo_redundant_backup_enabled
-  public_network_access_enabled = var.postgresql.public_network_access_enabled
+  # PG flex public access must be enabled during bootstrap so the
+  # postgresql provider in bank-tenants-root can reach the server from the
+  # operator's box. Restricted to the deployer's egress IP via the
+  # firewall_rule resource below. Operators can flip
+  # var.postgresql.public_network_access_enabled back once private-link is
+  # operational.
+  public_network_access_enabled = length(local.kv_ip_rules) > 0 ? true : var.postgresql.public_network_access_enabled
 
   dynamic "high_availability" {
     for_each = var.postgresql.high_availability_mode == "Disabled" ? [] : [1]
     content {
       mode                      = var.postgresql.high_availability_mode
-      standby_availability_zone = var.postgresql.standby_zone
+      standby_availability_zone = var.postgresql.standby_zone == "" ? null : var.postgresql.standby_zone
     }
   }
 
@@ -233,6 +242,21 @@ resource "azurerm_postgresql_flexible_server" "this" {
   tags = local.tags
 
   depends_on = [azurerm_private_dns_zone_virtual_network_link.pg]
+}
+
+# Open the PG Flexible Server's public-access path to the deployer's egress
+# IP during the bootstrap apply. The PG provider in bank-tenants-root needs
+# to reach the server to create per-bank roles/databases, and PG flex
+# supports private (VNet-injected) + public + firewall coexisting since
+# Aug 2024. Operators can flip pg.public_network_access_enabled back to
+# false and remove this firewall rule once a private-link / jumpbox flow
+# is in place.
+resource "azurerm_postgresql_flexible_server_firewall_rule" "deployer_ip" {
+  count            = length(local.kv_ip_rules) > 0 ? length(local.kv_ip_rules) : 0
+  name             = "deployer-bootstrap-${count.index}"
+  server_id        = azurerm_postgresql_flexible_server.this.id
+  start_ip_address = element(local.kv_ip_rules, count.index)
+  end_ip_address   = element(local.kv_ip_rules, count.index)
 }
 
 # Persist the PG admin password into Key Vault so operators can rotate or
