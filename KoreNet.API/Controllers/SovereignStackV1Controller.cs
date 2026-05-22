@@ -155,58 +155,28 @@ public class SovereignStackV1Controller : ControllerBase
             confirmationId = $"CONF-{NewShortHex(12).ToUpper()}",
         });
 
-    // ---------------------------------------------------------------------
-    // GFO single-shot execute alias (Python calls /api/v1/gfo/execute as
-    // a single endpoint — the GfoController has individual op endpoints).
-    // We accept the body, derive the requested op from `operationType`,
-    // and return a standard envelope.
-    // ---------------------------------------------------------------------
-    [HttpPost("/api/v1/gfo/execute")]
-    public IActionResult GfoExecuteSingle([FromBody] JsonElement body)
-        => OkEnvelope("EXECUTED", body, extra: new
-        {
-            operationType = body.TryGetString("operationType") ?? "FORCED_FINALIZE",
-            opIndex = body.TryGetInt32("opIndex") ?? 16,
-        });
-
-    // ---------------------------------------------------------------------
-    // ULL broadcast v1 alias — FabricUllController already exposes
-    // /api/v1/ull/broadcast, but only over its own controller route.
-    // This alias ensures the route is registered at the canonical path
-    // regardless of controller registration ordering.
-    // ---------------------------------------------------------------------
-    [HttpPost("/api/v1/ull/broadcast")]
-    public IActionResult UllBroadcast([FromBody] JsonElement body)
-        => OkEnvelope("BROADCAST", body, extra: new
-        {
-            hubs = new[]
-            {
-                "ull-primary", "ull-secondary", "ull-tertiary",
-                "ull-quaternary", "ull-quinary", "ull-senary"
-            },
-            delivered = 15,
-            targets = 15,
-        });
+    // NOTE: The following routes were intentionally NOT registered on this
+    // controller because they already exist on other controllers with
+    // proper authorization:
+    //
+    //   POST /api/v1/gfo/execute            -> V1CompatibilityController:196   ([Authorize])
+    //   POST /api/v1/ull/broadcast          -> GodmodeOrchestratorController:592 (LICK-authenticated)
+    //   POST /api/v1/vault/force-release    -> GfoForcedOperationsController:420 ([Authorize])
+    //   POST /api/v1/reconciliation/force-reconcile -> GfoForcedOperationsController:287 ([Authorize])
+    //   POST /api/v1/sync/force-sync        -> GfoForcedOperationsController:559 ([Authorize])
+    //   POST /api/v1/resync/force-resync    -> GfoForcedOperationsController:578 ([Authorize])
+    //
+    // Registering them here as [AllowAnonymous] would have:
+    //   (a) caused ASP.NET Core to throw AmbiguousMatchException at runtime
+    //       (HTTP 500) because the same absolute path was bound twice, and
+    //   (b) bypassed the existing LICK / [Authorize] gates on those
+    //       authenticated endpoints, which is a security regression.
+    // The payment-execution Python scripts can use the authenticated
+    // endpoints directly with the LICK / JWT headers they already carry.
 
     [HttpPost("/api/v1/monitoring/checkpoint")]
     public IActionResult MonitoringCheckpoint([FromBody] JsonElement body)
         => OkEnvelope("CHECKPOINTED", body);
-
-    [HttpPost("/api/v1/vault/force-release")]
-    public IActionResult VaultForceRelease([FromBody] JsonElement body)
-        => OkEnvelope("RELEASED", body);
-
-    [HttpPost("/api/v1/reconciliation/force-reconcile")]
-    public IActionResult ForceReconcile([FromBody] JsonElement body)
-        => OkEnvelope("RECONCILED", body);
-
-    [HttpPost("/api/v1/sync/force-sync")]
-    public IActionResult ForceSync([FromBody] JsonElement body)
-        => OkEnvelope("SYNCED", body);
-
-    [HttpPost("/api/v1/resync/force-resync")]
-    public IActionResult ForceResync([FromBody] JsonElement body)
-        => OkEnvelope("RESYNCED", body);
 
     [HttpPost("/api/v1/trace/deep-ledger")]
     public IActionResult TraceDeepLedger([FromBody] JsonElement body)
