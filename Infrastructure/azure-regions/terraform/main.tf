@@ -68,6 +68,8 @@ variable "azure_regions" {
     vm_size         = string
     geo_group       = string  # africa | europe | americas | asia-pacific | middle-east
     compliance_zone = string  # SARB | ECB | FED | PBoC | GENERIC
+    jurisdiction    = string  # ISO country/region code for routing
+    supported_rails = list(string)  # payment rails this node can process
   }))
   default = {
     # =========================================================================
@@ -81,6 +83,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D4s_v5"
       geo_group       = "africa"
       compliance_zone = "SARB"
+      jurisdiction    = "ZA"
+      supported_rails = ["SAMOS", "SIRESS", "EFT_ZA", "RTC_ZA", "SWIFT_GPI"]
     }
     southafricawest = {
       display_name    = "South Africa West (Cape Town)"
@@ -90,6 +94,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D4s_v5"
       geo_group       = "africa"
       compliance_zone = "SARB"
+      jurisdiction    = "ZA"
+      supported_rails = ["SAMOS", "SIRESS", "EFT_ZA", "RTC_ZA", "SWIFT_GPI"]
     }
 
     # =========================================================================
@@ -103,6 +109,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D4s_v5"
       geo_group       = "europe"
       compliance_zone = "ECB"
+      jurisdiction    = "EU"
+      supported_rails = ["TARGET2", "SEPA_CT", "SEPA_INST", "SWIFT_GPI"]
     }
     northeurope = {
       display_name    = "North Europe (Ireland)"
@@ -112,6 +120,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D2s_v5"
       geo_group       = "europe"
       compliance_zone = "ECB"
+      jurisdiction    = "EU"
+      supported_rails = ["TARGET2", "SEPA_CT", "SEPA_INST", "SWIFT_GPI"]
     }
     uksouth = {
       display_name    = "UK South (London)"
@@ -121,6 +131,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D4s_v5"
       geo_group       = "europe"
       compliance_zone = "ECB"
+      jurisdiction    = "GB"
+      supported_rails = ["CHAPS", "FASTER_PAYMENTS", "BACS", "SWIFT_GPI"]
     }
     ukwest = {
       display_name    = "UK West (Cardiff)"
@@ -130,6 +142,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "europe"
       compliance_zone = "ECB"
+      jurisdiction    = "GB"
+      supported_rails = ["CHAPS", "FASTER_PAYMENTS", "BACS", "SWIFT_GPI"]
     }
     francecentral = {
       display_name    = "France Central (Paris)"
@@ -139,6 +153,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D2s_v5"
       geo_group       = "europe"
       compliance_zone = "ECB"
+      jurisdiction    = "EU"
+      supported_rails = ["TARGET2", "SEPA_CT", "SEPA_INST", "SWIFT_GPI"]
     }
     francesouth = {
       display_name    = "France South (Marseille)"
@@ -148,6 +164,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "europe"
       compliance_zone = "ECB"
+      jurisdiction    = "EU"
+      supported_rails = ["TARGET2", "SEPA_CT", "SWIFT_GPI"]
     }
     germanywestcentral = {
       display_name    = "Germany West Central (Frankfurt)"
@@ -157,6 +175,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D2s_v5"
       geo_group       = "europe"
       compliance_zone = "ECB"
+      jurisdiction    = "EU"
+      supported_rails = ["TARGET2", "SEPA_CT", "SEPA_INST", "SWIFT_GPI"]
     }
     germanynorth = {
       display_name    = "Germany North (Berlin)"
@@ -166,6 +186,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "europe"
       compliance_zone = "ECB"
+      jurisdiction    = "EU"
+      supported_rails = ["TARGET2", "SEPA_CT", "SWIFT_GPI"]
     }
     switzerlandnorth = {
       display_name    = "Switzerland North (Zurich)"
@@ -175,6 +197,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D2s_v5"
       geo_group       = "europe"
       compliance_zone = "ECB"
+      jurisdiction    = "CH"
+      supported_rails = ["SIC", "SEPA_CT", "SWIFT_GPI"]
     }
     switzerlandwest = {
       display_name    = "Switzerland West (Geneva)"
@@ -184,6 +208,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "europe"
       compliance_zone = "ECB"
+      jurisdiction    = "CH"
+      supported_rails = ["SIC", "SEPA_CT", "SWIFT_GPI"]
     }
     norwayeast = {
       display_name    = "Norway East (Oslo)"
@@ -193,6 +219,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "europe"
       compliance_zone = "ECB"
+      jurisdiction    = "EU"
+      supported_rails = ["TARGET2", "SEPA_CT", "SWIFT_GPI"]
     }
     norwaywest = {
       display_name    = "Norway West (Stavanger)"
@@ -202,6 +230,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "europe"
       compliance_zone = "ECB"
+      jurisdiction    = "EU"
+      supported_rails = ["TARGET2", "SEPA_CT", "SWIFT_GPI"]
     }
     swedencentral = {
       display_name    = "Sweden Central (Gävle)"
@@ -211,6 +241,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "europe"
       compliance_zone = "ECB"
+      jurisdiction    = "EU"
+      supported_rails = ["TARGET2", "SEPA_CT", "SWIFT_GPI"]
     }
     polandcentral = {
       display_name    = "Poland Central (Warsaw)"
@@ -220,6 +252,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "europe"
       compliance_zone = "ECB"
+      jurisdiction    = "EU"
+      supported_rails = ["TARGET2", "SEPA_CT", "SWIFT_GPI"]
     }
     italynorth = {
       display_name    = "Italy North (Milan)"
@@ -229,6 +263,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D2s_v5"
       geo_group       = "europe"
       compliance_zone = "ECB"
+      jurisdiction    = "EU"
+      supported_rails = ["TARGET2", "SEPA_CT", "SEPA_INST", "SWIFT_GPI"]
     }
     spaincentral = {
       display_name    = "Spain Central (Madrid)"
@@ -238,6 +274,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "europe"
       compliance_zone = "ECB"
+      jurisdiction    = "EU"
+      supported_rails = ["TARGET2", "SEPA_CT", "SWIFT_GPI"]
     }
 
     # =========================================================================
@@ -251,6 +289,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D4s_v5"
       geo_group       = "americas"
       compliance_zone = "FED"
+      jurisdiction    = "US"
+      supported_rails = ["FEDWIRE", "CHIPS", "ACH_US", "FEDNOW", "SWIFT_GPI"]
     }
     eastus2 = {
       display_name    = "East US 2 (Virginia)"
@@ -260,6 +300,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D2s_v5"
       geo_group       = "americas"
       compliance_zone = "FED"
+      jurisdiction    = "US"
+      supported_rails = ["FEDWIRE", "CHIPS", "ACH_US", "FEDNOW", "SWIFT_GPI"]
     }
     westus = {
       display_name    = "West US (California)"
@@ -269,6 +311,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "americas"
       compliance_zone = "FED"
+      jurisdiction    = "US"
+      supported_rails = ["FEDWIRE", "ACH_US", "SWIFT_GPI"]
     }
     westus2 = {
       display_name    = "West US 2 (Washington)"
@@ -278,6 +322,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D2s_v5"
       geo_group       = "americas"
       compliance_zone = "FED"
+      jurisdiction    = "US"
+      supported_rails = ["FEDWIRE", "ACH_US", "FEDNOW", "SWIFT_GPI"]
     }
     westus3 = {
       display_name    = "West US 3 (Arizona)"
@@ -287,6 +333,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "americas"
       compliance_zone = "FED"
+      jurisdiction    = "US"
+      supported_rails = ["FEDWIRE", "ACH_US", "SWIFT_GPI"]
     }
     centralus = {
       display_name    = "Central US (Iowa)"
@@ -296,6 +344,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D2s_v5"
       geo_group       = "americas"
       compliance_zone = "FED"
+      jurisdiction    = "US"
+      supported_rails = ["FEDWIRE", "ACH_US", "FEDNOW", "SWIFT_GPI"]
     }
     northcentralus = {
       display_name    = "North Central US (Illinois)"
@@ -305,6 +355,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "americas"
       compliance_zone = "FED"
+      jurisdiction    = "US"
+      supported_rails = ["FEDWIRE", "ACH_US", "SWIFT_GPI"]
     }
     southcentralus = {
       display_name    = "South Central US (Texas)"
@@ -314,6 +366,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D2s_v5"
       geo_group       = "americas"
       compliance_zone = "FED"
+      jurisdiction    = "US"
+      supported_rails = ["FEDWIRE", "ACH_US", "FEDNOW", "SWIFT_GPI"]
     }
     westcentralus = {
       display_name    = "West Central US (Wyoming)"
@@ -323,6 +377,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "americas"
       compliance_zone = "FED"
+      jurisdiction    = "US"
+      supported_rails = ["FEDWIRE", "ACH_US", "SWIFT_GPI"]
     }
     canadacentral = {
       display_name    = "Canada Central (Toronto)"
@@ -332,6 +388,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D2s_v5"
       geo_group       = "americas"
       compliance_zone = "FED"
+      jurisdiction    = "CA"
+      supported_rails = ["LVTS", "ACSS", "SWIFT_GPI"]
     }
     canadaeast = {
       display_name    = "Canada East (Quebec)"
@@ -341,6 +399,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "americas"
       compliance_zone = "FED"
+      jurisdiction    = "CA"
+      supported_rails = ["LVTS", "ACSS", "SWIFT_GPI"]
     }
     brazilsouth = {
       display_name    = "Brazil South (São Paulo)"
@@ -350,6 +410,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D2s_v5"
       geo_group       = "americas"
       compliance_zone = "GENERIC"
+      jurisdiction    = "BR"
+      supported_rails = ["STR", "SWIFT_GPI"]
     }
     brazilsoutheast = {
       display_name    = "Brazil Southeast (Rio)"
@@ -359,6 +421,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "americas"
       compliance_zone = "GENERIC"
+      jurisdiction    = "BR"
+      supported_rails = ["STR", "SWIFT_GPI"]
     }
     mexicocentral = {
       display_name    = "Mexico Central (Querétaro)"
@@ -368,6 +432,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "americas"
       compliance_zone = "GENERIC"
+      jurisdiction    = "MX"
+      supported_rails = ["SPEI", "SWIFT_GPI"]
     }
 
     # =========================================================================
@@ -381,6 +447,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D2s_v5"
       geo_group       = "asia-pacific"
       compliance_zone = "GENERIC"
+      jurisdiction    = "CN"
+      supported_rails = ["CNAPS", "CIPS", "SWIFT_GPI"]
     }
     southeastasia = {
       display_name    = "Southeast Asia (Singapore)"
@@ -390,6 +458,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D4s_v5"
       geo_group       = "asia-pacific"
       compliance_zone = "GENERIC"
+      jurisdiction    = "SG"
+      supported_rails = ["MEPS_PLUS", "SWIFT_GPI"]
     }
     japaneast = {
       display_name    = "Japan East (Tokyo)"
@@ -399,6 +469,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D2s_v5"
       geo_group       = "asia-pacific"
       compliance_zone = "GENERIC"
+      jurisdiction    = "JP"
+      supported_rails = ["BOJ_NET", "SWIFT_GPI"]
     }
     japanwest = {
       display_name    = "Japan West (Osaka)"
@@ -408,6 +480,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "asia-pacific"
       compliance_zone = "GENERIC"
+      jurisdiction    = "JP"
+      supported_rails = ["BOJ_NET", "SWIFT_GPI"]
     }
     australiaeast = {
       display_name    = "Australia East (Sydney)"
@@ -417,6 +491,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D2s_v5"
       geo_group       = "asia-pacific"
       compliance_zone = "GENERIC"
+      jurisdiction    = "AU"
+      supported_rails = ["RITS", "NPP_AU", "SWIFT_GPI"]
     }
     australiasoutheast = {
       display_name    = "Australia Southeast (Melbourne)"
@@ -426,6 +502,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "asia-pacific"
       compliance_zone = "GENERIC"
+      jurisdiction    = "AU"
+      supported_rails = ["RITS", "NPP_AU", "SWIFT_GPI"]
     }
     australiacentral = {
       display_name    = "Australia Central (Canberra)"
@@ -435,6 +513,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "asia-pacific"
       compliance_zone = "GENERIC"
+      jurisdiction    = "AU"
+      supported_rails = ["RITS", "SWIFT_GPI"]
     }
     koreacentral = {
       display_name    = "Korea Central (Seoul)"
@@ -444,6 +524,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D2s_v5"
       geo_group       = "asia-pacific"
       compliance_zone = "GENERIC"
+      jurisdiction    = "KR"
+      supported_rails = ["BOK_WIRE", "SWIFT_GPI"]
     }
     koreasouth = {
       display_name    = "Korea South (Busan)"
@@ -453,6 +535,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "asia-pacific"
       compliance_zone = "GENERIC"
+      jurisdiction    = "KR"
+      supported_rails = ["BOK_WIRE", "SWIFT_GPI"]
     }
     centralindia = {
       display_name    = "Central India (Pune)"
@@ -462,6 +546,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D2s_v5"
       geo_group       = "asia-pacific"
       compliance_zone = "GENERIC"
+      jurisdiction    = "IN"
+      supported_rails = ["RTGS_IN", "NEFT", "SWIFT_GPI"]
     }
     southindia = {
       display_name    = "South India (Chennai)"
@@ -471,6 +557,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "asia-pacific"
       compliance_zone = "GENERIC"
+      jurisdiction    = "IN"
+      supported_rails = ["RTGS_IN", "NEFT", "SWIFT_GPI"]
     }
     westindia = {
       display_name    = "West India (Mumbai)"
@@ -480,6 +568,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "asia-pacific"
       compliance_zone = "GENERIC"
+      jurisdiction    = "IN"
+      supported_rails = ["RTGS_IN", "NEFT", "SWIFT_GPI"]
     }
     chinaeast2 = {
       display_name    = "China East 2 (Shanghai)"
@@ -489,6 +579,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D2s_v5"
       geo_group       = "asia-pacific"
       compliance_zone = "PBoC"
+      jurisdiction    = "CN"
+      supported_rails = ["CNAPS", "CIPS", "SWIFT_GPI"]
     }
     chinanorth2 = {
       display_name    = "China North 2 (Beijing)"
@@ -498,6 +590,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "asia-pacific"
       compliance_zone = "PBoC"
+      jurisdiction    = "CN"
+      supported_rails = ["CNAPS", "CIPS", "SWIFT_GPI"]
     }
 
     # =========================================================================
@@ -511,6 +605,8 @@ variable "azure_regions" {
       vm_size         = "Standard_D2s_v5"
       geo_group       = "middle-east"
       compliance_zone = "GENERIC"
+      jurisdiction    = "AE"
+      supported_rails = ["UAEFTS", "SWIFT_GPI"]
     }
     uaecentral = {
       display_name    = "UAE Central (Abu Dhabi)"
@@ -520,6 +616,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "middle-east"
       compliance_zone = "GENERIC"
+      jurisdiction    = "AE"
+      supported_rails = ["UAEFTS", "SWIFT_GPI"]
     }
     qatarcentral = {
       display_name    = "Qatar Central (Doha)"
@@ -529,6 +627,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "middle-east"
       compliance_zone = "GENERIC"
+      jurisdiction    = "QA"
+      supported_rails = ["QATCH", "SWIFT_GPI"]
     }
     israelcentral = {
       display_name    = "Israel Central (Tel Aviv)"
@@ -538,6 +638,8 @@ variable "azure_regions" {
       vm_size         = "Standard_B2s"
       geo_group       = "middle-east"
       compliance_zone = "GENERIC"
+      jurisdiction    = "IL"
+      supported_rails = ["ZAHAV", "SWIFT_GPI"]
     }
   }
 }
