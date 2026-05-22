@@ -16,12 +16,15 @@ aks = {
   min_nodes          = 2
   max_nodes          = 6
   # westeurope on this Sponsorship sub: DSv5/Dv5 = 0 quota, DSv3 = 8/10 used
-  # (PG D2s_v3 burns 2 of 10) which only leaves 2 free vCPU. Dv3 family has
-  # 8/20 used = 12 vCPU free, comfortably fitting 2 x D4_v3 (8 vCPU).
-  # Note: D4_v3 (Dv3) instead of D4s_v3 (DSv3) since DSv3 quota is gone in
-  # westeurope. Premium SSDs aren't required by AKS node OS disks; standard
-  # managed disks work fine for the system + banks pools.
-  vm_size            = "Standard_D4_v3"
+  # (existing systempool already consumes the entire DSv3 cap). Dv3 family
+  # has 8/20 used (pre-existing prod akskoreneet-westeurope nodepool1 eats
+  # 8 vCPU) leaving 12 vCPU free, comfortably fitting 2 x D4_v3 banks pool.
+  # systempool was created on Standard_D4s_v3 (DSv3) and cannot be rotated
+  # in-place without temporary_name_for_rotation (and not enough headroom
+  # to double up during rotation), so we keep it on DSv3 and split out a
+  # separate banks_vm_size override on Dv3 for the banks workload pool.
+  vm_size            = "Standard_D4s_v3"
+  banks_vm_size      = "Standard_D4_v3"
   os_disk_size_gb    = 128
   # Sponsorship sub westeurope rejects ALL three zones (1/2/3) for AKS too;
   # empty list means "no AZ pinning", letting Azure place workers wherever
