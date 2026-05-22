@@ -1,0 +1,32 @@
+bank:
+  name: "FIRST COMMERCIAL BANK PHNOM PENH BRANCH"
+  swiftCode: "FCBKKHPP"
+  branchCode: "000000000"
+  country: "KH"
+  currency: "KHR"
+  jurisdiction: "NBC"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "FAST"
+    enabled: true
+
+regulators:
+  - "NBC"
+
+branding:
+  primaryColorHex: "#1D3557"
+  secondaryColorHex: "#E63946"
