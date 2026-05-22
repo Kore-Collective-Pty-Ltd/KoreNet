@@ -1,6 +1,6 @@
 bank:
   name: "Barclays Bank PLC"
-  swiftCode: "BABORAZJ"
+  swiftCode: "BARCGB22"
   branchCode: "203301"
   country: "GB"
   currency: "GBP"
@@ -8,7 +8,7 @@ bank:
   riskClass: "MEDIUM"
   slaPostingMaxHours: 24
   earlyEscalationEnabled: false
-  
+
 integration:
   apiEndpoint: "https://api.korenet.cloud"
   vaultType: "INSTITUTIONAL"
@@ -17,7 +17,7 @@ integration:
   dailyLimit: 1500000000.00
   singleTransactionLimit: 500000000.00
   multiSigThreshold: 3
-  
+
 paymentRails:
   - type: "CHAPS"
     enabled: true
