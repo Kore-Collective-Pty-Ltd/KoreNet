@@ -36,6 +36,23 @@ Minimum required KoreNet nodes deployed in every Azure region worldwide.
 - UAE North (Dubai) — **Standard**
 - UAE Central, Qatar Central, Israel Central — **Minimum**
 
+## Jurisdiction Routing
+
+Each region is tagged with its jurisdiction (ISO country code) and supported payment rails.
+Payments from/to a country are routed through nodes in that jurisdiction:
+
+| Jurisdiction | Primary Region | Payment Rails |
+|-------------|---------------|---------------|
+| ZA | South Africa North | SAMOS, SIRESS, EFT_ZA, RTC_ZA, SWIFT_GPI |
+| EU | West Europe | TARGET2, SEPA_CT, SEPA_INST, SWIFT_GPI |
+| GB | UK South | CHAPS, FASTER_PAYMENTS, BACS, SWIFT_GPI |
+| US | East US | FEDWIRE, CHIPS, ACH_US, FEDNOW, SWIFT_GPI |
+| SG | Southeast Asia | MEPS_PLUS, SWIFT_GPI |
+| CN | East Asia | CNAPS, CIPS, SWIFT_GPI |
+| JP | Japan East | BOJ_NET, SWIFT_GPI |
+| AU | Australia East | RITS, NPP_AU, SWIFT_GPI |
+| AE | UAE North | UAEFTS, SWIFT_GPI |
+
 ## Total: 48 Azure regions, 75+ minimum nodes
 
 ## Deployment
