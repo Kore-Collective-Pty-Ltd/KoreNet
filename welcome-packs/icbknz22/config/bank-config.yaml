@@ -1,0 +1,35 @@
+bank:
+  name: "INDUSTRIAL AND COMMERCIAL BANK OF CHINA LIMITED"
+  swiftCode: "ICBKNZ22"
+  branchCode: "000000000"
+  country: "NZ"
+  currency: "NZD"
+  jurisdiction: "RBNZ"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "ESAS"
+    enabled: true
+  - type: "SBI"
+    enabled: true
+
+regulators:
+  - "RBNZ"
+  - "FMA-NZ"
+
+branding:
+  primaryColorHex: "#011627"
+  secondaryColorHex: "#FDFFFC"
