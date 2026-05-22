@@ -57,6 +57,13 @@ edgeNode:
     dataClassification: "confidential"
     crossBorderBlocked: true  # No data leaves ZA without explicit approval
 
+  # Jurisdiction routing
+  routing:
+    enforceJurisdictionRouting: true
+    allowTransitNodes: true
+    maxIntermediaryHops: 3
+    defaultSettlementCurrency: "USD"
+
   # Health monitoring
   health:
     livenessPath: /health/live
