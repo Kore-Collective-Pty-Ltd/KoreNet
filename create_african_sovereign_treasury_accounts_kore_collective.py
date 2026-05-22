@@ -28,37 +28,38 @@ Author: Devin AI
 Date: 2025-12-12
 """
 
-import os
-import sys
-import uuid
+import base64
 import hashlib
 import hmac
-import base64
-import time
 import json
 import logging
-import requests
-from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
+import os
+import sys
+import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, asdict, field
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
+import requests
+from reportlab.lib import colors
+from reportlab.lib.colors import HexColor, black, blue, darkblue, darkgreen, gold, white
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch, mm
 
 # PDF Generation
 from reportlab.pdfgen import canvas
-from reportlab.lib.pagesizes import A4, letter
-from reportlab.lib.units import inch, mm
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.colors import HexColor, black, white, blue, gold, darkblue, darkgreen
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib import colors
 
 # Configure logging
 logging.basicConfig(
@@ -306,12 +307,12 @@ AFRICAN_BANKS: List[AfricanBank] = [
     ),
     AfricanBank(
         "Rand Merchant Bank",
-        "FIRNZAJJ",
+        "RMBKZAJJ",
         "South Africa",
         "ZA",
         "ZAR",
         "commercial",
-        "250655",
+        "261251",
         "SARB",
     ),
     AfricanBank(
@@ -1862,12 +1863,12 @@ class SovereignTreasuryPDFGenerator:
         # Body
         body_text = f"""
         Dear {BANK_OFFICER['name']},
-        
-        This letter serves to formally appoint you as Senior Account Officer and Bank Officer for the 
+
+        This letter serves to formally appoint you as Senior Account Officer and Bank Officer for the
         Sovereign Treasury Accounts of {KORE_COLLECTIVE_NAME} (Registration: {KORE_COLLECTIVE_REGISTRATION}).
-        
+
         By this mandate, you are hereby authorized to:
-        
+
         1. ACTIVATE and ADJUST the following Sovereign Treasury Accounts across 10 African countries
         2. MAKE PAYMENTS on instruction from the authorized signatory (Bryan Wayne Maiden)
         3. VIEW account balances, statements, and transaction histories
@@ -1875,7 +1876,7 @@ class SovereignTreasuryPDFGenerator:
         5. LIAISE with correspondent banks and regulatory authorities
         6. MANAGE internet banking, telephone banking, and mobile banking access
         7. COORDINATE with CoreLedger for account synchronization
-        
+
         This mandate covers the following accounts:
         """
         story.append(Paragraph(body_text, self.styles["Normal"]))
@@ -1895,7 +1896,7 @@ class SovereignTreasuryPDFGenerator:
         # Conditions
         conditions_text = """
         <b>CONDITIONS:</b>
-        
+
         1. All payment instructions must be received from Bryan Wayne Maiden (Only Signatory)
         2. Accounts are locked and immutable - no unauthorized modifications permitted
         3. All actions must be logged and auditable
