@@ -669,6 +669,8 @@ def build_sovereign_compliance(
         "beneficiary_name": BENEFICIARY["account_holder"],
         "source_account": SOURCE_VAULT["account_id"],
         "currency": TRANSFER_CONFIG["currency"],
+        "amount": TRANSFER_CONFIG["amount"],
+        "charge_bearer": TRANSFER_CONFIG["charge_bearer"],
         "transfer_type": TRANSFER_CONFIG["transfer_type"],
         "timestamp": timestamp.isoformat(),
     }
@@ -718,8 +720,15 @@ def build_sovereign_compliance(
             },
             "transactionLimitCheck": {
                 "status": "WITHIN_LIMITS",
-                "singleTransactionLimit": "GBP 500,000,000.00",
-                "dailyLimit": "GBP 1,500,000,000.00",
+                "currency": TRANSFER_CONFIG["currency"],
+                "transactionAmount": (
+                    f"{TRANSFER_CONFIG['currency']} "
+                    f"{TRANSFER_CONFIG['amount']:,.2f}"
+                ),
+                "singleTransactionLimit": (
+                    f"{TRANSFER_CONFIG['currency']} 500,000,000.00"
+                ),
+                "dailyLimit": f"{TRANSFER_CONFIG['currency']} 1,500,000,000.00",
                 "timestamp": timestamp.isoformat(),
             },
             "fcaReportingObligation": {
@@ -801,8 +810,8 @@ def build_pacs008_message(transfer_id: str, kore_id: str, uetr: str) -> str:
       <MsgId>{msg_id}</MsgId>
       <CreDtTm>{creation_datetime}</CreDtTm>
       <NbOfTxs>1</NbOfTxs>
-      <IntrBkSttlmDt>{settlement_date}</IntrBkSttlmDt>
       <TtlIntrBkSttlmAmt Ccy="{TRANSFER_CONFIG['currency']}">{TRANSFER_CONFIG['amount_str_iso']}</TtlIntrBkSttlmAmt>
+      <IntrBkSttlmDt>{settlement_date}</IntrBkSttlmDt>
       <SttlmInf>
         <SttlmMtd>INDA</SttlmMtd>
       </SttlmInf>
@@ -828,7 +837,7 @@ def build_pacs008_message(transfer_id: str, kore_id: str, uetr: str) -> str:
       </PmtTpInf>
       <IntrBkSttlmAmt Ccy="{TRANSFER_CONFIG['currency']}">{TRANSFER_CONFIG['amount_str_iso']}</IntrBkSttlmAmt>
       <InstdAmt Ccy="{TRANSFER_CONFIG['currency']}">{TRANSFER_CONFIG['amount_str_iso']}</InstdAmt>
-      <ChrgBr>SHAR</ChrgBr>
+      <ChrgBr>DEBT</ChrgBr>
       <InstgAgt>
         <FinInstnId>
           <BICFI>LOYDGB2L</BICFI>
