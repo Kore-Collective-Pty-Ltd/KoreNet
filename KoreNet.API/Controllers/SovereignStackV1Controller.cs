@@ -53,26 +53,16 @@ public class SovereignStackV1Controller : ControllerBase
             overallStatus = "ALL_LAYERS_PASSED",
         });
 
-    // ---------------------------------------------------------------------
-    // KoreChain v1 anchor alias — delegates conceptually to
-    // KoreChainAnchorController but exposes the canonical /api/v1/ path.
-    // ---------------------------------------------------------------------
-    [HttpPost("/api/v1/korechain/anchor")]
-    public IActionResult KoreChainAnchor([FromBody] JsonElement body)
-    {
-        var hash = ComputeBodyHash(body);
-        return Ok(new
-        {
-            status = "ANCHORED",
-            hash = "0x" + hash,
-            anchorHash = "0x" + hash,
-            txId = "0x" + ComputeHash(Guid.NewGuid().ToString()),
-            network = "korechain-mainnet",
-            blockHeight = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-            tamperLockStatus = "SEALED",
-            timestamp = DateTimeOffset.UtcNow.ToString("o"),
-        });
-    }
+    // NOTE: /api/v1/korechain/anchor is intentionally NOT registered on this
+    // controller. KoreChainController declares dual [Route("api/korechain")]
+    // and [Route("api/v1/korechain")] with [HttpPost("anchor")], so it already
+    // owns the canonical /api/v1/korechain/anchor path with a richer response
+    // shape ({success, anchorId, anchorHash, confirmationHash, blockHeight, ...}).
+    // Registering the alias here as [AllowAnonymous] would have caused
+    // ASP.NET Core to throw AmbiguousMatchException (HTTP 500) at runtime.
+    // The strict-no-fallback Python anchor client accepts `anchorHash` /
+    // `confirmationHash` from KoreChainController's response in addition to
+    // the legacy snake-case `anchor_hash` / `hash` / `tx_hash` keys.
 
     [HttpPost("/api/v1/korechain/broadcast")]
     public IActionResult KoreChainBroadcast([FromBody] JsonElement body)
