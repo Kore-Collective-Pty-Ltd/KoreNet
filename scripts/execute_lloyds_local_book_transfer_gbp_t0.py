@@ -435,7 +435,7 @@ def _post_api(
         )
         if resp.status_code in (200, 201, 202):
             return resp.json() if resp.text else {}
-        if resp.status_code not in (404, 401, 503):
+        if resp.status_code not in (400, 401, 403, 404, 502, 503):
             raise RuntimeError(
                 f"{step_name} failed: HTTP {resp.status_code} — {resp.text[:300]}"
             )
