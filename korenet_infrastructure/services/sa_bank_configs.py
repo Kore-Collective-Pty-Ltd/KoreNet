@@ -93,7 +93,7 @@ FNB_CONFIG = SABankConfig(
 
 RMB_CONFIG = SABankConfig(
     bank_name="Rand Merchant Bank",
-    bic="FIRNZAJJ",
+    bic="RMBKZAJJ",
     universal_branch_code="250655",
     supported_rails=["EFT", "RTGS", "SWIFT"],
     account_formats={"length": "11", "prefix": ""},
