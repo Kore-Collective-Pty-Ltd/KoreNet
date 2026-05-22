@@ -1,0 +1,38 @@
+bank:
+  name: "Actinver Casa de Bolsa, S.A. de C.V."
+  swiftCode: "ACAOMXM1"
+  branchCode: "014180014"
+  country: "MX"
+  currency: "MXN"
+  jurisdiction: "CNBV"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 12
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_REGIONAL"
+  weeklyLimit: 2000000000.00
+  dailyLimit: 600000000.00
+  singleTransactionLimit: 200000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SPEI"
+    enabled: true
+  - type: "SIAC"
+    enabled: true
+  - type: "CCEN"
+    enabled: true
+  - type: "SWIFT"
+    enabled: true
+
+regulators:
+  - "CNBV"
+  - "BANXICO"
+  - "CONDUSEF"
+
+branding:
+  primaryColorHex: "#003B5C"
+  secondaryColorHex: "#E03C31"
