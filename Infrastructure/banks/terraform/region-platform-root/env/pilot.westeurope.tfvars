@@ -15,13 +15,18 @@ aks = {
   sku_tier           = "Standard"
   min_nodes          = 2
   max_nodes          = 6
-  # Sponsorship-sub quota: standardDSv5Family has 0 vCPU available in westeurope.
-  # Standard_D4s_v3 (DSv3 family) is the closest VM size with available quota.
-  # 2 nodes x 4 vCPU = 8 vCPU, well within the 82 vCPU regional headroom.
-  vm_size            = "Standard_D4s_v3"
+  # westeurope on this Sponsorship sub: DSv5/Dv5 = 0 quota, DSv3 = 8/10 used
+  # (PG D2s_v3 burns 2 of 10) which only leaves 2 free vCPU. Dv3 family has
+  # 8/20 used = 12 vCPU free, comfortably fitting 2 x D4_v3 (8 vCPU).
+  # Note: D4_v3 (Dv3) instead of D4s_v3 (DSv3) since DSv3 quota is gone in
+  # westeurope. Premium SSDs aren't required by AKS node OS disks; standard
+  # managed disks work fine for the system + banks pools.
+  vm_size            = "Standard_D4_v3"
   os_disk_size_gb    = 128
-  # westeurope only has zone 3 available in this Sponsorship sub for AKS workers.
-  availability_zones = ["3"]
+  # Sponsorship sub westeurope rejects ALL three zones (1/2/3) for AKS too;
+  # empty list means "no AZ pinning", letting Azure place workers wherever
+  # capacity exists in the region.
+  availability_zones = []
 }
 
 key_vault = {
@@ -38,15 +43,16 @@ postgresql = {
   storage_tier                  = "P10"
   backup_retention_days         = 35
   geo_redundant_backup_enabled  = true
-  # westeurope: zones 1 and 2 are not available for PG flexible server in this
-  # Sponsorship sub; only zone 3. Single-zone (HA disabled) for the pilot.
-  # When the Sponsorship sub later gets multi-AZ capability we can flip back to
-  # ZoneRedundant with zone=3, standby_zone=2 (or whichever AZ unlocks first).
+  # Sponsorship sub westeurope rejects zones 1, 2 AND 3 for PG Flexible Server
+  # (AvailabilityZoneNotAvailable on each). Setting zone="" tells the module
+  # to omit the zone field so Azure picks any available AZ at create time.
+  # HA disabled for the pilot; flip back to ZoneRedundant once the sub gets
+  # multi-AZ capacity.
   high_availability_mode        = "Disabled"
   administrator_login           = "korenetadmin"
   public_network_access_enabled = false
-  zone                          = "3"
-  standby_zone                  = "3"
+  zone                          = ""
+  standby_zone                  = ""
 }
 
 tags = {
