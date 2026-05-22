@@ -571,28 +571,8 @@ variable "azure_regions" {
       jurisdiction    = "IN"
       supported_rails = ["RTGS_IN", "NEFT", "SWIFT_GPI"]
     }
-    chinaeast2 = {
-      display_name    = "China East 2 (Shanghai)"
-      tier            = "standard"
-      min_nodes       = 2
-      max_nodes       = 8
-      vm_size         = "Standard_D2s_v5"
-      geo_group       = "asia-pacific"
-      compliance_zone = "PBoC"
-      jurisdiction    = "CN"
-      supported_rails = ["CNAPS", "CIPS", "SWIFT_GPI"]
-    }
-    chinanorth2 = {
-      display_name    = "China North 2 (Beijing)"
-      tier            = "minimum"
-      min_nodes       = 1
-      max_nodes       = 5
-      vm_size         = "Standard_B2s"
-      geo_group       = "asia-pacific"
-      compliance_zone = "PBoC"
-      jurisdiction    = "CN"
-      supported_rails = ["CNAPS", "CIPS", "SWIFT_GPI"]
-    }
+    # China regions (chinaeast2, chinanorth2) require a separate Azure China
+    # subscription and are excluded from this deployment.
 
     # =========================================================================
     # MIDDLE EAST
