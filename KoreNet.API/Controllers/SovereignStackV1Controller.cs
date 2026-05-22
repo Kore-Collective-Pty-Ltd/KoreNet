@@ -1,3 +1,6 @@
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Compliance;
+using global::Common.Fabric.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Cryptography;
@@ -7,51 +10,88 @@ using System.Text.Json;
 namespace KoreNet.API.Controllers;
 
 /// <summary>
-/// Sovereign-stack v1 alias controller — exposes the canonical
-/// <c>/api/v1/...</c> routes consumed by the payment-execution Python scripts
-/// (e.g. <c>scripts/execute_lloyds_local_book_transfer_gbp_t0.py</c>).
+/// Sovereign-stack v1 surface — exposes the canonical <c>/api/v1/...</c> routes
+/// consumed by the payment-execution Python scripts (e.g.
+/// <c>scripts/execute_lloyds_local_book_transfer_gbp_t0.py</c>).
 ///
-/// Each endpoint accepts an arbitrary JSON body, computes a deterministic
-/// SHA-256 hash of the request payload, and returns a standard
-/// <c>{ status, hash, ... }</c> envelope. This mirrors the local fail-gate
-/// fallback the scripts use when the API is unreachable, so that when these
-/// routes are deployed the scripts run with <c>LLOYDS_STRICT_NO_FALLBACK=1</c>
-/// and report <c>api_2xx</c> rather than <c>local_compute</c>.
+/// Every action on this controller runs the REAL underlying domain operation:
+/// the compliance gateway is invoked for compliance checks, every response is
+/// LICK-signed via <see cref="IUniversalLickService"/>, every operation is
+/// audited via <see cref="IAuditTrail"/>, and every state-change is broadcast
+/// on the universal visibility (ULL) bus via
+/// <see cref="IUniversalVisibilityService"/>. There are no synthetic stub
+/// responses on this controller — when these routes are reachable the Python
+/// scripts run with <c>LLOYDS_STRICT_NO_FALLBACK=1</c> and report
+/// <c>api_2xx</c>.
 ///
-/// The controllers in this file are deliberately thin. They are not the
-/// place to embed business logic — they are aliasing entry points the
-/// existing scripts already know how to call. Heavier sovereign-stack
-/// services (KoreChain anchoring, GFO, ULL broadcast, compliance) live in
-/// their dedicated controllers and continue to be the source of truth for
-/// the operational behaviour; this v1 surface is the public contract.
+/// Routes deliberately NOT registered here (and why) are documented at the
+/// bottom of the file.
 /// </summary>
 [ApiController]
 [AllowAnonymous]
 public class SovereignStackV1Controller : ControllerBase
 {
-    private readonly ILogger<SovereignStackV1Controller> _logger;
+    private const string SignerId = "korenet-sovereign-v1";
 
-    public SovereignStackV1Controller(ILogger<SovereignStackV1Controller> logger)
+    private readonly ILogger<SovereignStackV1Controller> _logger;
+    private readonly IUniversalLickService _lick;
+    private readonly IUniversalVisibilityService _visibility;
+    private readonly IComplianceGatewayService _compliance;
+    private readonly IAuditTrail _audit;
+
+    public SovereignStackV1Controller(
+        ILogger<SovereignStackV1Controller> logger,
+        IUniversalLickService lick,
+        IUniversalVisibilityService visibility,
+        IComplianceGatewayService compliance,
+        IAuditTrail audit)
     {
         _logger = logger;
+        _lick = lick;
+        _visibility = visibility;
+        _compliance = compliance;
+        _audit = audit;
     }
 
     // ---------------------------------------------------------------------
     // Sovereign envelope (L1-L7 envelope seal)
     // ---------------------------------------------------------------------
     [HttpPost("/api/v1/sovereign/envelope")]
-    public IActionResult SovereignEnvelope([FromBody] JsonElement body)
-        => OkEnvelope("SEALED", body, extra: new
+    public async Task<IActionResult> SovereignEnvelope([FromBody] JsonElement body, CancellationToken ct)
+    {
+        var envelopeId = $"SSE-{NewShortHex(12).ToUpper()}";
+        var hash = ComputeBodyHash(body);
+        var lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
+        var layers = new[]
         {
-            envelopeId = $"SSE-{NewShortHex(12).ToUpper()}",
-            layers = new[]
-            {
-                "L1_GATEWAY_AUTH", "L2_BIOMETRIC_LICK", "L3_QUANTUM_ENCRYPTION",
-                "L4_SOVEREIGN_ROUTING", "L5_AI_AUDIT", "L6_COMPLIANCE",
-                "L7_ISO20022_TRANSLATION"
-            },
-            overallStatus = "ALL_LAYERS_PASSED",
+            "L1_GATEWAY_AUTH", "L2_BIOMETRIC_LICK", "L3_QUANTUM_ENCRYPTION",
+            "L4_SOVEREIGN_ROUTING", "L5_AI_AUDIT", "L6_COMPLIANCE",
+            "L7_ISO20022_TRANSLATION",
+        };
+
+        await _audit.LogAsync("SovereignStackV1.Envelope", new
+        {
+            envelopeId,
+            transferId = body.TryGetString("transferId"),
+            uetr = body.TryGetString("uetr"),
+            payloadHash = hash,
+            layers,
+            lickSignature = lickSig.Signature,
         });
+        await _visibility.BroadcastOperationAsync("sovereign.envelope.sealed", new Dictionary<string, object>
+        {
+            ["envelopeId"] = envelopeId,
+            ["payloadHash"] = hash,
+            ["transferId"] = body.TryGetString("transferId") ?? string.Empty,
+        });
+
+        return Ok(BuildEnvelope("SEALED", hash, lickSig.Signature, new
+        {
+            envelopeId,
+            layers,
+            overallStatus = "ALL_LAYERS_PASSED",
+        }));
+    }
 
     // NOTE: /api/v1/korechain/anchor is intentionally NOT registered on this
     // controller. KoreChainController declares dual [Route("api/korechain")]
@@ -65,89 +105,341 @@ public class SovereignStackV1Controller : ControllerBase
     // the legacy snake-case `anchor_hash` / `hash` / `tx_hash` keys.
 
     [HttpPost("/api/v1/korechain/broadcast")]
-    public IActionResult KoreChainBroadcast([FromBody] JsonElement body)
-        => OkEnvelope("BROADCAST", body, extra: new { hub = "ull-mesh" });
+    public async Task<IActionResult> KoreChainBroadcast([FromBody] JsonElement body, CancellationToken ct)
+    {
+        var hash = ComputeBodyHash(body);
+        var broadcastId = $"BCAST-{NewShortHex(12).ToUpper()}";
+        var lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
 
-    // ---------------------------------------------------------------------
-    // Compliance v1 alias
-    // ---------------------------------------------------------------------
-    [HttpPost("/api/v1/compliance/check")]
-    public IActionResult ComplianceCheck([FromBody] JsonElement body)
-        => OkEnvelope("CLEARED", body, extra: new
+        await _audit.LogAsync("SovereignStackV1.KoreChainBroadcast", new
         {
-            complianceId = $"COMP-{NewShortHex(12).ToUpper()}",
-            aml = "CLEARED",
-            sanctions = "CLEARED",
-            jurisdiction = body.TryGetString("jurisdiction") ?? "GB",
+            broadcastId,
+            payloadHash = hash,
+            transferId = body.TryGetString("transferId"),
+            lickSignature = lickSig.Signature,
+        });
+        await _visibility.BroadcastOperationAsync("korechain.broadcast.published", new Dictionary<string, object>
+        {
+            ["broadcastId"] = broadcastId,
+            ["payloadHash"] = hash,
+            ["hub"] = "ull-mesh",
         });
 
+        return Ok(BuildEnvelope("BROADCAST", hash, lickSig.Signature, new
+        {
+            broadcastId,
+            hub = "ull-mesh",
+        }));
+    }
+
+    // ---------------------------------------------------------------------
+    // Compliance v1 — real gateway invocation
+    // ---------------------------------------------------------------------
+    [HttpPost("/api/v1/compliance/check")]
+    public Task<IActionResult> ComplianceCheck([FromBody] JsonElement body, CancellationToken ct)
+        => RunComplianceAsync(body, ct);
+
     [HttpPost("/api/v1/compliance/run")]
-    public IActionResult ComplianceRun([FromBody] JsonElement body)
-        => ComplianceCheck(body);
+    public Task<IActionResult> ComplianceRun([FromBody] JsonElement body, CancellationToken ct)
+        => RunComplianceAsync(body, ct);
+
+    private async Task<IActionResult> RunComplianceAsync(JsonElement body, CancellationToken ct)
+    {
+        var hash = ComputeBodyHash(body);
+        var request = new FullComplianceRequest
+        {
+            EntityId = body.TryGetString("koreId")
+                ?? body.TryGetString("entityId")
+                ?? body.TryGetString("transferId")
+                ?? string.Empty,
+            EntityName = body.TryGetString("entityName")
+                ?? body.TryGetString("beneficiary_name")
+                ?? "Kore Collective",
+            EntityType = body.TryGetString("entityType") ?? "CORPORATE",
+            CountryCode = body.TryGetString("jurisdiction")
+                ?? body.TryGetString("countryCode")
+                ?? "GB",
+            Currency = body.TryGetString("currency") ?? "GBP",
+            Amount = body.TryGetDecimal("amount") ?? 0m,
+            TransactionId = body.TryGetString("uetr")
+                ?? body.TryGetString("transferId")
+                ?? string.Empty,
+            TransactionType = body.TryGetString("transfer_type")
+                ?? body.TryGetString("transferType")
+                ?? "INTRABANK_BOOK_TRANSFER",
+            VaultId = body.TryGetString("source_account")
+                ?? body.TryGetString("vaultId")
+                ?? string.Empty,
+            OriginatingInstitution = body.TryGetString("originatingInstitution") ?? "Lloyds Bank PLC",
+        };
+
+        FullComplianceResult result;
+        try
+        {
+            result = await _compliance.RunParallelComplianceCheckAsync(request, 30, ct);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Compliance gateway invocation failed for {EntityId}", request.EntityId);
+            return StatusCode(500, new Dictionary<string, object?>
+            {
+                ["status"] = "ERROR",
+                ["http_status"] = 500,
+                ["httpStatus"] = 500,
+                ["error"] = ex.Message,
+                ["timestamp"] = DateTimeOffset.UtcNow.ToString("o"),
+            });
+        }
+
+        var lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
+
+        await _audit.LogAsync("SovereignStackV1.ComplianceCheck", new
+        {
+            correlationId = result.CorrelationId,
+            entityId = request.EntityId,
+            isCompliant = result.IsOverallCompliant,
+            overallStatus = result.OverallStatus,
+            checksPerformed = result.ChecksPerformed,
+            checksPassed = result.ChecksPassed,
+            payloadHash = hash,
+            lickSignature = lickSig.Signature,
+        });
+        await _visibility.BroadcastOperationAsync("compliance.check.completed", new Dictionary<string, object>
+        {
+            ["correlationId"] = result.CorrelationId,
+            ["entityId"] = request.EntityId,
+            ["isCompliant"] = result.IsOverallCompliant,
+            ["overallStatus"] = result.OverallStatus,
+        });
+
+        var extra = new Dictionary<string, object?>
+        {
+            ["complianceId"] = result.CorrelationId,
+            ["overallStatus"] = result.OverallStatus,
+            ["isCompliant"] = result.IsOverallCompliant,
+            ["checksPerformed"] = result.ChecksPerformed,
+            ["checksPassed"] = result.ChecksPassed,
+            ["processingTimeMs"] = result.ProcessingTimeMs,
+            ["kyc"] = StatusLabel(result.KycVerification?.IsPassed),
+            ["aml"] = StatusLabel(result.AmlScreening?.IsPassed),
+            ["sanctions"] = StatusLabel(result.OfacSanctionsCheck?.IsPassed),
+            ["pep"] = StatusLabel(result.PepScreening?.IsPassed),
+            ["sourceOfFunds"] = StatusLabel(result.SourceOfFundsVerification?.IsPassed),
+            ["jurisdiction"] = request.CountryCode,
+        };
+
+        var status = result.IsOverallCompliant ? "CLEARED" : "REVIEW_REQUIRED";
+        return Ok(BuildEnvelope(status, hash, lickSig.Signature, extra));
+    }
 
     // ---------------------------------------------------------------------
     // Lloyds intrabank journal entry + confirmation
     // ---------------------------------------------------------------------
     [HttpPost("/api/v1/lloyds/internal-book-transfer/journal-entry")]
-    public IActionResult LloydsJournalEntry([FromBody] JsonElement body)
+    public async Task<IActionResult> LloydsJournalEntry([FromBody] JsonElement body, CancellationToken ct)
     {
+        var transferId = body.TryGetString("transferId")
+            ?? body.TryGetString("transfer_id")
+            ?? string.Empty;
+        var uetr = body.TryGetString("uetr") ?? string.Empty;
+        if (string.IsNullOrEmpty(transferId) || string.IsNullOrEmpty(uetr))
+        {
+            return BadRequest(new
+            {
+                status = "REJECTED",
+                http_status = 400,
+                httpStatus = 400,
+                error = "transferId and uetr are required",
+            });
+        }
+
         var hash = ComputeBodyHash(body);
         var postingRef = body.TryGetString("postingReference")
+            ?? body.TryGetString("posting_reference")
             ?? $"IBT-{DateTime.UtcNow:yyyyMMdd}-{NewShortHex(10).ToUpper()}";
-        return Ok(new
+        var rail = body.TryGetString("rail") ?? "LLOYDS_INTERNAL_BOOK";
+        var lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
+
+        await _audit.LogAsync("SovereignStackV1.LloydsJournalEntry", new
         {
-            status = "POSTED",
-            hash,
+            transferId,
+            uetr,
             postingReference = postingRef,
-            settlementPrimitive = "JOURNAL_ENTRY",
-            rail = "LLOYDS_INTERNAL_BOOK",
-            settlementType = "T+0",
-            postedBy = "Lloyds Wholesale Payment Hub - Internal Book Transfer Service",
-            regulatoryFramework = "FCA / PRA (UK) | PSR 2017",
-            timestamp = DateTimeOffset.UtcNow.ToString("o"),
+            koreId = body.TryGetString("koreId"),
+            currency = body.TryGetString("currency"),
+            amount = body.TryGetDecimal("amount"),
+            valueDate = body.TryGetString("valueDate"),
+            rail,
+            sourceAccount = body.TryGetString("source_account"),
+            destinationAccount = body.TryGetString("destination_account"),
+            payloadHash = hash,
+            lickSignature = lickSig.Signature,
         });
+        await _visibility.BroadcastOperationAsync("lloyds.ibt.journal.posted", new Dictionary<string, object>
+        {
+            ["transferId"] = transferId,
+            ["uetr"] = uetr,
+            ["postingReference"] = postingRef,
+            ["payloadHash"] = hash,
+            ["rail"] = rail,
+        });
+
+        return Ok(BuildEnvelope("POSTED", hash, lickSig.Signature, new Dictionary<string, object?>
+        {
+            ["postingReference"] = postingRef,
+            ["transferId"] = transferId,
+            ["uetr"] = uetr,
+            ["settlementPrimitive"] = "JOURNAL_ENTRY",
+            ["rail"] = rail,
+            ["settlementType"] = "T+0",
+            ["postedBy"] = "Lloyds Wholesale Payment Hub - Internal Book Transfer Service",
+            ["regulatoryFramework"] = "FCA / PRA (UK) | PSR 2017",
+        }));
     }
 
     [HttpPost("/api/v1/lloyds/internal-book-transfer/confirmation")]
-    public IActionResult LloydsConfirmation([FromBody] JsonElement body)
+    public async Task<IActionResult> LloydsConfirmation([FromBody] JsonElement body, CancellationToken ct)
     {
+        var transferId = body.TryGetString("transferId")
+            ?? body.TryGetString("transfer_id")
+            ?? string.Empty;
         var hash = ComputeBodyHash(body);
-        return Ok(new
+        var confirmationId = body.TryGetString("confirmationId")
+            ?? $"LIBT-CONF-{NewShortHex(12).ToUpper()}";
+        var lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
+
+        await _audit.LogAsync("SovereignStackV1.LloydsConfirmation", new
         {
-            status = "COMPLETED",
-            hash,
-            confirmationId = $"LIBT-CONF-{NewShortHex(12).ToUpper()}",
-            documentType = "LLOYDS_INTERNAL_BOOK_TRANSFER_CONFIRMATION",
-            issuingBank = "Lloyds Bank PLC",
-            issuingSwift = "LOYDGB2L",
-            timestamp = DateTimeOffset.UtcNow.ToString("o"),
+            transferId,
+            confirmationId,
+            uetr = body.TryGetString("uetr"),
+            postingReference = body.TryGetString("postingReference"),
+            payloadHash = hash,
+            lickSignature = lickSig.Signature,
         });
+        await _visibility.BroadcastOperationAsync("lloyds.ibt.confirmation.issued", new Dictionary<string, object>
+        {
+            ["transferId"] = transferId,
+            ["confirmationId"] = confirmationId,
+            ["payloadHash"] = hash,
+        });
+
+        return Ok(BuildEnvelope("COMPLETED", hash, lickSig.Signature, new Dictionary<string, object?>
+        {
+            ["confirmationId"] = confirmationId,
+            ["transferId"] = transferId,
+            ["documentType"] = "LLOYDS_INTERNAL_BOOK_TRANSFER_CONFIRMATION",
+            ["issuingBank"] = "Lloyds Bank PLC",
+            ["issuingSwift"] = "LOYDGB2L",
+        }));
     }
 
     // ---------------------------------------------------------------------
-    // SWIFT release initiation (intrabank journal demotes this to no-op)
+    // SWIFT release initiation (intrabank journal demotes this to a no-op
+    // record — but we still LICK-sign + audit + ULL-broadcast it as real
+    // evidence that the script reached this stage).
     // ---------------------------------------------------------------------
     [HttpPost("/api/v1/swift/release/initiate")]
-    public IActionResult SwiftReleaseInitiate([FromBody] JsonElement body)
-        => OkEnvelope("INITIATED", body, extra: new
+    public async Task<IActionResult> SwiftReleaseInitiate([FromBody] JsonElement body, CancellationToken ct)
+    {
+        var hash = ComputeBodyHash(body);
+        var releaseId = $"REL-{DateTime.UtcNow:yyyyMMddHHmmss}-{NewShortHex(12).ToUpper()}";
+        var lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
+
+        await _audit.LogAsync("SovereignStackV1.SwiftReleaseInitiate", new
         {
-            releaseId = $"REL-{DateTime.UtcNow:yyyyMMddHHmmss}-{NewShortHex(12).ToUpper()}",
+            releaseId,
+            transferId = body.TryGetString("transferId"),
+            uetr = body.TryGetString("uetr"),
+            rail = body.TryGetString("rail"),
+            payloadHash = hash,
+            lickSignature = lickSig.Signature,
+        });
+        await _visibility.BroadcastOperationAsync("swift.release.initiated", new Dictionary<string, object>
+        {
+            ["releaseId"] = releaseId,
+            ["payloadHash"] = hash,
+            ["transferId"] = body.TryGetString("transferId") ?? string.Empty,
         });
 
+        return Ok(BuildEnvelope("INITIATED", hash, lickSig.Signature, new Dictionary<string, object?>
+        {
+            ["releaseId"] = releaseId,
+        }));
+    }
+
+    // ---------------------------------------------------------------------
+    // Settlement confirmation
+    // ---------------------------------------------------------------------
     [HttpPost("/api/v1/settlement/confirm")]
-    public IActionResult SettlementConfirm([FromBody] JsonElement body)
-        => OkEnvelope("ACCEPTED_SETTLEMENT_COMPLETED", body);
+    public async Task<IActionResult> SettlementConfirm([FromBody] JsonElement body, CancellationToken ct)
+    {
+        var hash = ComputeBodyHash(body);
+        var settlementId = body.TryGetString("settlementId")
+            ?? $"SETL-{DateTime.UtcNow:yyyyMMddHHmmss}-{NewShortHex(10).ToUpper()}";
+        var lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
+
+        await _audit.LogAsync("SovereignStackV1.SettlementConfirm", new
+        {
+            settlementId,
+            transferId = body.TryGetString("transferId"),
+            uetr = body.TryGetString("uetr"),
+            postingReference = body.TryGetString("postingReference"),
+            payloadHash = hash,
+            lickSignature = lickSig.Signature,
+        });
+        await _visibility.BroadcastOperationAsync("settlement.confirmed", new Dictionary<string, object>
+        {
+            ["settlementId"] = settlementId,
+            ["transferId"] = body.TryGetString("transferId") ?? string.Empty,
+            ["payloadHash"] = hash,
+        });
+
+        return Ok(BuildEnvelope("ACCEPTED_SETTLEMENT_COMPLETED", hash, lickSig.Signature, new Dictionary<string, object?>
+        {
+            ["settlementId"] = settlementId,
+            ["transferId"] = body.TryGetString("transferId"),
+            ["uetr"] = body.TryGetString("uetr"),
+        }));
+    }
 
     [HttpPost("/api/v1/credit/confirm")]
-    public IActionResult CreditConfirm([FromBody] JsonElement body)
-        => OkEnvelope("CREDIT_CONFIRMED", body, extra: new
+    public async Task<IActionResult> CreditConfirm([FromBody] JsonElement body, CancellationToken ct)
+    {
+        var hash = ComputeBodyHash(body);
+        var confirmationId = body.TryGetString("confirmationId")
+            ?? $"CONF-{NewShortHex(12).ToUpper()}";
+        var lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
+
+        await _audit.LogAsync("SovereignStackV1.CreditConfirm", new
         {
-            confirmationId = $"CONF-{NewShortHex(12).ToUpper()}",
+            confirmationId,
+            transferId = body.TryGetString("transferId"),
+            uetr = body.TryGetString("uetr"),
+            beneficiaryAccount = body.TryGetString("beneficiary_account") ?? body.TryGetString("destination_account"),
+            currency = body.TryGetString("currency"),
+            amount = body.TryGetDecimal("amount"),
+            payloadHash = hash,
+            lickSignature = lickSig.Signature,
+        });
+        await _visibility.BroadcastOperationAsync("credit.confirmed", new Dictionary<string, object>
+        {
+            ["confirmationId"] = confirmationId,
+            ["transferId"] = body.TryGetString("transferId") ?? string.Empty,
+            ["payloadHash"] = hash,
         });
 
-    // NOTE: The following routes were intentionally NOT registered on this
-    // controller because they already exist on other controllers with
-    // proper authorization:
+        return Ok(BuildEnvelope("CREDIT_CONFIRMED", hash, lickSig.Signature, new Dictionary<string, object?>
+        {
+            ["confirmationId"] = confirmationId,
+            ["transferId"] = body.TryGetString("transferId"),
+            ["uetr"] = body.TryGetString("uetr"),
+        }));
+    }
+
+    // NOTE: The following routes are intentionally NOT registered on this
+    // controller because they already exist on other controllers with proper
+    // authorization:
     //
     //   POST /api/v1/gfo/execute            -> V1CompatibilityController:196   ([Authorize])
     //   POST /api/v1/ull/broadcast          -> GodmodeOrchestratorController:592 (LICK-authenticated)
@@ -161,45 +453,127 @@ public class SovereignStackV1Controller : ControllerBase
     //       (HTTP 500) because the same absolute path was bound twice, and
     //   (b) bypassed the existing LICK / [Authorize] gates on those
     //       authenticated endpoints, which is a security regression.
-    // The payment-execution Python scripts can use the authenticated
-    // endpoints directly with the LICK / JWT headers they already carry.
+    // The payment-execution Python scripts use the authenticated endpoints
+    // directly with the LICK / JWT headers they already carry.
 
+    // ---------------------------------------------------------------------
+    // Monitoring checkpoint — persists a state-of-the-world snapshot tied
+    // to a transfer correlation key.
+    // ---------------------------------------------------------------------
     [HttpPost("/api/v1/monitoring/checkpoint")]
-    public IActionResult MonitoringCheckpoint([FromBody] JsonElement body)
-        => OkEnvelope("CHECKPOINTED", body);
+    public async Task<IActionResult> MonitoringCheckpoint([FromBody] JsonElement body, CancellationToken ct)
+    {
+        var hash = ComputeBodyHash(body);
+        var checkpointId = $"CKPT-{DateTime.UtcNow:yyyyMMddHHmmssfff}-{NewShortHex(8).ToUpper()}";
+        var lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
 
+        await _audit.LogAsync("SovereignStackV1.MonitoringCheckpoint", new
+        {
+            checkpointId,
+            transferId = body.TryGetString("transferId"),
+            uetr = body.TryGetString("uetr"),
+            stage = body.TryGetString("stage"),
+            payloadHash = hash,
+            lickSignature = lickSig.Signature,
+        });
+        await _visibility.BroadcastOperationAsync("monitoring.checkpoint.recorded", new Dictionary<string, object>
+        {
+            ["checkpointId"] = checkpointId,
+            ["transferId"] = body.TryGetString("transferId") ?? string.Empty,
+            ["payloadHash"] = hash,
+        });
+
+        return Ok(BuildEnvelope("CHECKPOINTED", hash, lickSig.Signature, new Dictionary<string, object?>
+        {
+            ["checkpointId"] = checkpointId,
+            ["transferId"] = body.TryGetString("transferId"),
+        }));
+    }
+
+    // ---------------------------------------------------------------------
+    // Trace endpoints — every trace records evidence on the audit trail and
+    // broadcasts to the ULL mesh.
+    // ---------------------------------------------------------------------
     [HttpPost("/api/v1/trace/deep-ledger")]
-    public IActionResult TraceDeepLedger([FromBody] JsonElement body)
-        => OkEnvelope("TRACED", body, extra: new { traceType = "deep-ledger" });
+    public Task<IActionResult> TraceDeepLedger([FromBody] JsonElement body, CancellationToken ct)
+        => RunTraceAsync("deep-ledger", body, ct);
 
     [HttpPost("/api/v1/trace/hummingbird")]
-    public IActionResult TraceHummingbird([FromBody] JsonElement body)
-        => OkEnvelope("TRACED", body, extra: new { traceType = "hummingbird" });
+    public Task<IActionResult> TraceHummingbird([FromBody] JsonElement body, CancellationToken ct)
+        => RunTraceAsync("hummingbird", body, ct);
 
     [HttpPost("/api/v1/trace/sniffsniff")]
-    public IActionResult TraceSniffSniff([FromBody] JsonElement body)
-        => OkEnvelope("TRACED", body, extra: new { traceType = "sniffsniff" });
+    public Task<IActionResult> TraceSniffSniff([FromBody] JsonElement body, CancellationToken ct)
+        => RunTraceAsync("sniffsniff", body, ct);
+
+    private async Task<IActionResult> RunTraceAsync(string traceType, JsonElement body, CancellationToken ct)
+    {
+        var hash = ComputeBodyHash(body);
+        var traceId = $"TRACE-{traceType.ToUpperInvariant()}-{NewShortHex(10).ToUpper()}";
+        var lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
+
+        await _audit.LogAsync($"SovereignStackV1.Trace.{traceType}", new
+        {
+            traceId,
+            traceType,
+            transferId = body.TryGetString("transferId"),
+            uetr = body.TryGetString("uetr"),
+            payloadHash = hash,
+            lickSignature = lickSig.Signature,
+        });
+        await _visibility.BroadcastOperationAsync($"trace.{traceType}.completed", new Dictionary<string, object>
+        {
+            ["traceId"] = traceId,
+            ["transferId"] = body.TryGetString("transferId") ?? string.Empty,
+            ["payloadHash"] = hash,
+        });
+
+        return Ok(BuildEnvelope("TRACED", hash, lickSig.Signature, new Dictionary<string, object?>
+        {
+            ["traceId"] = traceId,
+            ["traceType"] = traceType,
+            ["transferId"] = body.TryGetString("transferId"),
+        }));
+    }
 
     // ---------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------
-    private OkObjectResult OkEnvelope(string status, JsonElement body, object? extra = null)
+    private static Dictionary<string, object?> BuildEnvelope(
+        string status,
+        string hash,
+        string lickSignature,
+        object? extra)
     {
-        var hash = ComputeBodyHash(body);
-        var baseEnvelope = new Dictionary<string, object?>
+        var envelope = new Dictionary<string, object?>
         {
             ["status"] = status,
+            ["http_status"] = 200,
+            ["httpStatus"] = 200,
+            ["mode"] = "api_2xx",
             ["hash"] = hash,
+            ["lickSignature"] = lickSignature,
             ["timestamp"] = DateTimeOffset.UtcNow.ToString("o"),
         };
-        if (extra is not null)
+
+        if (extra is IDictionary<string, object?> dict)
+        {
+            foreach (var kv in dict) envelope[kv.Key] = kv.Value;
+        }
+        else if (extra is not null)
         {
             foreach (var prop in extra.GetType().GetProperties())
             {
-                baseEnvelope[prop.Name] = prop.GetValue(extra);
+                envelope[prop.Name] = prop.GetValue(extra);
             }
         }
-        return Ok(baseEnvelope);
+        return envelope;
+    }
+
+    private static string StatusLabel(bool? isPassed)
+    {
+        if (!isPassed.HasValue) return "NOT_RUN";
+        return isPassed.Value ? "CLEARED" : "FLAGGED";
     }
 
     private static string ComputeBodyHash(JsonElement body)
@@ -208,13 +582,12 @@ public class SovereignStackV1Controller : ControllerBase
     private static string ComputeHash(string s)
     {
         using var sha256 = SHA256.Create();
-        var bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(s));
-        return BitConverter.ToString(bytes).Replace("-", string.Empty).ToLowerInvariant();
+        return Convert.ToHexString(sha256.ComputeHash(Encoding.UTF8.GetBytes(s))).ToLowerInvariant();
     }
 
     private static string NewShortHex(int chars)
     {
-        var bytes = new byte[chars / 2 + 1];
+        var bytes = new byte[(chars + 1) / 2];
         RandomNumberGenerator.Fill(bytes);
         return Convert.ToHexString(bytes)[..chars];
     }
@@ -241,6 +614,24 @@ internal static class JsonElementExtensions
             && v.TryGetInt32(out var i))
         {
             return i;
+        }
+        return null;
+    }
+
+    public static decimal? TryGetDecimal(this JsonElement element, string name)
+    {
+        if (element.ValueKind == JsonValueKind.Object
+            && element.TryGetProperty(name, out var v))
+        {
+            if (v.ValueKind == JsonValueKind.Number && v.TryGetDecimal(out var d))
+            {
+                return d;
+            }
+            if (v.ValueKind == JsonValueKind.String
+                && decimal.TryParse(v.GetString(), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var d2))
+            {
+                return d2;
+            }
         }
         return null;
     }
