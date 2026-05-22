@@ -143,13 +143,21 @@ variable "tags" {
 }
 
 # ---------------------------------------------------------------------------
+# Locals — sanitize bank keys for Azure resource naming (no underscores)
+# ---------------------------------------------------------------------------
+
+locals {
+  bank_name = { for k, v in var.sa_banks : k => replace(k, "_", "-") }
+}
+
+# ---------------------------------------------------------------------------
 # Resource Group per Bank
 # ---------------------------------------------------------------------------
 
 resource "azurerm_resource_group" "edge_node" {
   for_each = var.sa_banks
 
-  name     = "rg-korenet-edge-${each.key}-${var.environment}"
+  name     = "rg-korenet-edge-${local.bank_name[each.key]}-${var.environment}"
   location = each.value.location
 
   tags = merge(var.tags, {
@@ -166,7 +174,7 @@ resource "azurerm_resource_group" "edge_node" {
 resource "azurerm_virtual_network" "edge_vnet" {
   for_each = var.sa_banks
 
-  name                = "vnet-korenet-edge-${each.key}"
+  name                = "vnet-korenet-edge-${local.bank_name[each.key]}"
   location            = azurerm_resource_group.edge_node[each.key].location
   resource_group_name = azurerm_resource_group.edge_node[each.key].name
   address_space       = [cidrsubnet("10.100.0.0/16", 4, index(keys(var.sa_banks), each.key))]
@@ -203,7 +211,7 @@ resource "azurerm_subnet" "edge_data" {
 resource "azurerm_network_security_group" "edge_nsg" {
   for_each = var.sa_banks
 
-  name                = "nsg-korenet-edge-${each.key}"
+  name                = "nsg-korenet-edge-${local.bank_name[each.key]}"
   location            = azurerm_resource_group.edge_node[each.key].location
   resource_group_name = azurerm_resource_group.edge_node[each.key].name
 
@@ -271,7 +279,7 @@ data "azurerm_client_config" "current" {}
 resource "azurerm_key_vault" "edge_kv" {
   for_each = var.sa_banks
 
-  name                       = "kv-edge-${each.key}-${var.environment}"
+  name                       = "kv-edge-${local.bank_name[each.key]}"
   location                   = azurerm_resource_group.edge_node[each.key].location
   resource_group_name        = azurerm_resource_group.edge_node[each.key].name
   tenant_id                  = data.azurerm_client_config.current.tenant_id
@@ -295,10 +303,10 @@ resource "azurerm_key_vault" "edge_kv" {
 resource "azurerm_kubernetes_cluster" "edge_aks" {
   for_each = var.sa_banks
 
-  name                = "aks-korenet-edge-${each.key}"
+  name                = "aks-korenet-edge-${local.bank_name[each.key]}"
   location            = azurerm_resource_group.edge_node[each.key].location
   resource_group_name = azurerm_resource_group.edge_node[each.key].name
-  dns_prefix          = "korenet-edge-${each.key}"
+  dns_prefix          = "korenet-edge-${local.bank_name[each.key]}"
   kubernetes_version  = "1.29"
 
   default_node_pool {
@@ -352,7 +360,7 @@ resource "azurerm_kubernetes_cluster" "edge_aks" {
 resource "azurerm_log_analytics_workspace" "edge_monitoring" {
   for_each = var.sa_banks
 
-  name                = "law-korenet-edge-${each.key}"
+  name                = "law-korenet-edge-${local.bank_name[each.key]}"
   location            = azurerm_resource_group.edge_node[each.key].location
   resource_group_name = azurerm_resource_group.edge_node[each.key].name
   sku                 = "PerGB2018"
@@ -368,7 +376,7 @@ resource "azurerm_log_analytics_workspace" "edge_monitoring" {
 resource "azurerm_mssql_server" "edge_sql" {
   for_each = var.sa_banks
 
-  name                         = "sql-korenet-edge-${each.key}"
+  name                         = "sql-korenet-edge-${local.bank_name[each.key]}"
   location                     = azurerm_resource_group.edge_node[each.key].location
   resource_group_name          = azurerm_resource_group.edge_node[each.key].name
   version                      = "12.0"
@@ -389,7 +397,7 @@ resource "azurerm_mssql_server" "edge_sql" {
 resource "azurerm_mssql_database" "edge_ledger" {
   for_each = var.sa_banks
 
-  name                        = "db-edge-ledger-${each.key}"
+  name                        = "db-edge-ledger-${local.bank_name[each.key]}"
   server_id                   = azurerm_mssql_server.edge_sql[each.key].id
   sku_name                    = each.value.tier == "premium" ? "S3" : "S1"
   collation                   = "SQL_Latin1_General_CP1_CI_AS"
@@ -420,7 +428,7 @@ resource "azurerm_subnet" "gateway" {
 resource "azurerm_public_ip" "gateway_pip" {
   for_each = { for k, v in var.sa_banks : k => v if v.connectivity == "express-route" }
 
-  name                = "pip-gw-edge-${each.key}"
+  name                = "pip-gw-edge-${local.bank_name[each.key]}"
   location            = azurerm_resource_group.edge_node[each.key].location
   resource_group_name = azurerm_resource_group.edge_node[each.key].name
   allocation_method   = "Static"
@@ -432,7 +440,7 @@ resource "azurerm_public_ip" "gateway_pip" {
 resource "azurerm_virtual_network_gateway" "express_route" {
   for_each = { for k, v in var.sa_banks : k => v if v.connectivity == "express-route" }
 
-  name                = "gw-edge-${each.key}"
+  name                = "gw-edge-${local.bank_name[each.key]}"
   location            = azurerm_resource_group.edge_node[each.key].location
   resource_group_name = azurerm_resource_group.edge_node[each.key].name
   type                = "ExpressRoute"
