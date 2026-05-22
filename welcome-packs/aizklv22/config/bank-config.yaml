@@ -1,0 +1,37 @@
+bank:
+  name: "ABLV BANK, AS IN LIQUIDATION"
+  swiftCode: "AIZKLV22"
+  branchCode: "000000000"
+  country: "LV"
+  currency: "EUR"
+  jurisdiction: "Latvijas-Banka"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "TARGET2"
+    enabled: true
+  - type: "SEPA"
+    enabled: true
+  - type: "EKS"
+    enabled: true
+
+regulators:
+  - "Latvijas-Banka"
+  - "ECB"
+
+branding:
+  primaryColorHex: "#1D3557"
+  secondaryColorHex: "#E63946"

@@ -1,0 +1,36 @@
+bank:
+  name: "STANDARD CHARTERED BANK GHANA PLC"
+  swiftCode: "SCBLGHAC"
+  branchCode: "000000000"
+  country: "GH"
+  currency: "GHS"
+  jurisdiction: "BoG-GH"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "GIS"
+    enabled: true
+  - type: "ACH"
+    enabled: true
+  - type: "RTGS"
+    enabled: true
+
+regulators:
+  - "BoG-GH"
+
+branding:
+  primaryColorHex: "#2A9D8F"
+  secondaryColorHex: "#F4A261"
