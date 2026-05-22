@@ -129,11 +129,11 @@ subnet_prefixes = {
 }
 
 aks = {
-  kubernetes_version = "1.30"
+  kubernetes_version = "1.34"
   sku_tier           = "Standard"
   min_nodes          = 2
   max_nodes          = 6
-  vm_size            = "Standard_D4s_v5"
+  vm_size            = "Standard_D4s_v3"
   os_disk_size_gb    = 128
   availability_zones = ["1", "2", "3"]
 }
