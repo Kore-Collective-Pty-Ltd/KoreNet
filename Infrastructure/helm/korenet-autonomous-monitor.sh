@@ -137,12 +137,12 @@ restart_failed_pods() {
 
 check_tls_certificates() {
     log_msg "[INFO] Checking TLS certificate status"
-    
+
     if ! kubectl get secret $TLS_SECRET_NAME -n $NAMESPACE >/dev/null 2>&1; then
         log_msg "[WARNING] TLS secret $TLS_SECRET_NAME not found, attempting to create from Azure Key Vault"
         create_tls_from_keyvault
     fi
-    
+
     if ! kubectl get secret $PAYLOCKX_TLS_SECRET -n $NAMESPACE >/dev/null 2>&1; then
         log_msg "[WARNING] TLS secret $PAYLOCKX_TLS_SECRET not found, attempting to create from Azure Key Vault"
         create_tls_from_keyvault
@@ -151,7 +151,7 @@ check_tls_certificates() {
 
 create_tls_from_keyvault() {
     log_msg "[INFO] Creating TLS secrets from Azure Key Vault"
-    
+
     local SCRIPT_PATH="./scripts/create-tls-secrets-from-keyvault.sh"
     if [ -f "$SCRIPT_PATH" ]; then
         bash "$SCRIPT_PATH" "$AZURE_KEYVAULT" "$WILDCARD_CLOUD_CERT" "$WILDCARD_VIP_CERT" "${TLS_PFX_PASSWORD:-}" "$NAMESPACE" "$TLS_SECRET_NAME" "$PAYLOCKX_TLS_SECRET" || {
@@ -163,25 +163,51 @@ create_tls_from_keyvault() {
 }
 
 create_korenet_secrets() {
-    log_msg "[INFO] Creating/updating korenet-secrets"
-    
-    local DATABASE_CONNECTION_STRING="${DATABASE_CONNECTION_STRING:-Host=postgresql;Port=5432;Database=korenet_fabric;Username=korenet;Password=korenet-password}"
-    local JWT_SECRET_KEY="${JWT_SECRET_KEY:-korenet-JWT-Secret-Key-2024-Production-Grade}"
+    log_msg "[INFO] Creating/updating korenet-secrets from Azure Key Vault (managed services only)"
+
+    local KEYVAULT="${AZURE_KEYVAULT:-koreconfigsa}"
+
+    # Resolve every secret from Key Vault. No placeholder fallbacks are
+    # permitted — production must never run with a stub Redis/Postgres/SB key.
+    local kv_postgres kv_redis_conn kv_redis_pw kv_servicebus kv_jwt kv_paylockx kv_cc kv_mon
+    kv_postgres="$(az keyvault secret show --vault-name "$KEYVAULT" --name FabricDb-ConnectionString --query value -o tsv 2>/dev/null || true)"
+    kv_redis_conn="$(az keyvault secret show --vault-name "$KEYVAULT" --name Redis-ConnectionString --query value -o tsv 2>/dev/null || true)"
+    kv_redis_pw="$(az keyvault secret show --vault-name "$KEYVAULT" --name redis-password --query value -o tsv 2>/dev/null || true)"
+    kv_servicebus="$(az keyvault secret show --vault-name "$KEYVAULT" --name ServiceBus-ConnectionString --query value -o tsv 2>/dev/null || true)"
+    kv_jwt="$(az keyvault secret show --vault-name "$KEYVAULT" --name SUPERADMIN-JWT-TOKEN --query value -o tsv 2>/dev/null || true)"
+    kv_paylockx="$(az keyvault secret show --vault-name "$KEYVAULT" --name PAYLOCKX-API-KEY --query value -o tsv 2>/dev/null || true)"
+    kv_cc="$(az keyvault secret show --vault-name "$KEYVAULT" --name CONTROLCENTER-AUTH-TOKEN --query value -o tsv 2>/dev/null || true)"
+    kv_mon="$(az keyvault secret show --vault-name "$KEYVAULT" --name MONITORING-API-KEY --query value -o tsv 2>/dev/null || true)"
+
+    for required in kv_postgres kv_redis_conn kv_redis_pw kv_servicebus; do
+        if [ -z "${!required}" ]; then
+            log_msg "[ERROR] Required Key Vault secret missing for $required — refusing to write placeholder values into korenet-secrets."
+            return 1
+        fi
+    done
+
+    local DATABASE_CONNECTION_STRING="${DATABASE_CONNECTION_STRING:-$kv_postgres}"
+    local JWT_SECRET_KEY="${JWT_SECRET_KEY:-$kv_jwt}"
     local ENCRYPTION_KEY="${ENCRYPTION_KEY:-S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=}"
-    local PAYLOCKX_API_KEY="${PAYLOCKX_API_KEY:-plx_live_sk_production_key}"
-    local RABBITMQ_PASSWORD="${RABBITMQ_PASSWORD:-korenet-rabbitmq-password}"
-    local REDIS_PASSWORD="${REDIS_PASSWORD:-korenet-redis-password}"
-    local POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-korenet-postgres-password}"
-    local CONTROLCENTER_AUTH_TOKEN="${CONTROLCENTER_AUTH_TOKEN:-cc_live_sk_production_token}"
-    local MONITORING_API_KEY="${MONITORING_API_KEY:-mon_live_sk_production_key}"
-    
+    local PAYLOCKX_API_KEY="${PAYLOCKX_API_KEY:-$kv_paylockx}"
+    local REDIS_PASSWORD="${REDIS_PASSWORD:-$kv_redis_pw}"
+    local REDIS_CONNECTION_STRING="${REDIS_CONNECTION_STRING:-$kv_redis_conn}"
+    local SERVICEBUS_CONNECTION_STRING="${SERVICEBUS_CONNECTION_STRING:-$kv_servicebus}"
+    local POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-$(printf '%s' "$kv_postgres" | sed -n 's/.*Password=\([^;]*\).*/\1/p')}"
+    local CONTROLCENTER_AUTH_TOKEN="${CONTROLCENTER_AUTH_TOKEN:-$kv_cc}"
+    local MONITORING_API_KEY="${MONITORING_API_KEY:-$kv_mon}"
+
     kubectl create secret generic korenet-secrets \
         --from-literal=DATABASE_CONNECTION_STRING="$DATABASE_CONNECTION_STRING" \
+        --from-literal=postgres-connection-string="$DATABASE_CONNECTION_STRING" \
         --from-literal=JWT_SECRET_KEY="$JWT_SECRET_KEY" \
+        --from-literal=jwt-secret="$JWT_SECRET_KEY" \
         --from-literal=ENCRYPTION_KEY="$ENCRYPTION_KEY" \
         --from-literal=PAYLOCKX_API_KEY="$PAYLOCKX_API_KEY" \
-        --from-literal=RABBITMQ_PASSWORD="$RABBITMQ_PASSWORD" \
+        --from-literal=ConnectionStrings__ServiceBus="$SERVICEBUS_CONNECTION_STRING" \
+        --from-literal=servicebus-connection-string="$SERVICEBUS_CONNECTION_STRING" \
         --from-literal=REDIS_PASSWORD="$REDIS_PASSWORD" \
+        --from-literal=redis-connection-string="$REDIS_CONNECTION_STRING" \
         --from-literal=POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
         --from-literal=CONTROLCENTER_AUTH_TOKEN="$CONTROLCENTER_AUTH_TOKEN" \
         --from-literal=MONITORING_API_KEY="$MONITORING_API_KEY" \
@@ -191,11 +217,11 @@ create_korenet_secrets() {
 
 deploy_umbrella_chart() {
     log_msg "[INFO] Deploying KoreNet umbrella chart with production configuration"
-    
+
     cd "$HELM_CHART_PATH"
     helm dependency update
     cd - >/dev/null
-    
+
     helm upgrade --install korenet "$HELM_CHART_PATH" \
         -n "$NAMESPACE" \
         --create-namespace \
@@ -211,11 +237,11 @@ deploy_umbrella_chart() {
 
 validate_deployment_health() {
     log_msg "[INFO] Validating deployment health"
-    
+
     kubectl wait --for=condition=available --timeout=300s deployment --all -n "$NAMESPACE" || {
         log_msg "[WARNING] Some deployments not ready within timeout"
     }
-    
+
     local FAILED_PODS=$(kubectl get pods -n "$NAMESPACE" --field-selector=status.phase!=Running -o jsonpath='{.items[*].metadata.name}' 2>/dev/null || echo "")
     if [ -n "$FAILED_PODS" ]; then
         send_alert "Failed pods detected: $FAILED_PODS"
@@ -224,7 +250,7 @@ validate_deployment_health() {
 
 authenticate_azure() {
     log_msg "[INFO] Authenticating with Azure"
-    
+
     if [ -n "${AZURE_CLIENT_ID:-}" ] && [ -n "${AZURE_CLIENT_SECRET:-}" ] && [ -n "${AZURE_TENANT_ID:-}" ]; then
         az login --service-principal -u "$AZURE_CLIENT_ID" -p "$AZURE_CLIENT_SECRET" --tenant "$AZURE_TENANT_ID" || {
             log_msg "[WARNING] Service principal authentication failed, falling back to interactive login"
@@ -234,7 +260,7 @@ authenticate_azure() {
         log_msg "[INFO] Service principal credentials not found, using interactive login"
         az login
     fi
-    
+
     az account set --subscription "$SUBSCRIPTION_ID"
     az aks get-credentials --resource-group "$RESOURCE_GROUP" --name "$AKS_CLUSTER" --overwrite-existing
 }
@@ -242,37 +268,37 @@ authenticate_azure() {
 main_monitoring_loop() {
     while true; do
         log_msg "==================== KoreNet Production Monitoring Cycle Start ===================="
-        
+
         kubectl get namespace "$NAMESPACE" >/dev/null 2>&1 || kubectl create namespace "$NAMESPACE"
-        
+
         check_tls_certificates
-        
+
         create_korenet_secrets
-        
+
         deploy_umbrella_chart
-        
+
         restart_failed_pods
-        
+
         validate_deployment_health
-        
+
         for svc in "${SERVICES[@]}"; do
             retry_until_success "$svc" "curl -k --connect-timeout 10 --max-time 30 https://$svc/health >/dev/null 2>&1"
         done
-        
+
         for rpc in "${BLOCKCHAIN_ENDPOINTS[@]}"; do
             retry_until_success "$rpc" "curl -k --connect-timeout 10 --max-time 30 $rpc >/dev/null 2>&1"
         done
-        
+
         retry_until_success "PayLockX API" "curl -k --connect-timeout 10 --max-time 30 $PAYLOCKX_API >/dev/null 2>&1"
-        
+
         log_msg "[INFO] Validating network connectivity to core services"
         for svc in api.korenet.cloud koretreasury.korenet.cloud vault.korenet.cloud; do
             retry_until_success "$svc DNS" "nslookup $svc >/dev/null 2>&1"
         done
-        
+
         log_msg "[INFO] Current deployment status:"
         kubectl get pods -n "$NAMESPACE" -o wide | tee -a "$LOG_FILE"
-        
+
         log_msg "==================== KoreNet Production Monitoring Cycle Complete ===================="
         log_msg "[INFO] Sleeping $MONITOR_INTERVAL seconds until next cycle..."
         sleep $MONITOR_INTERVAL
@@ -284,24 +310,24 @@ main() {
     log_msg "[INFO] Target: AKS cluster $AKS_CLUSTER in resource group $RESOURCE_GROUP"
     log_msg "[INFO] Namespace: $NAMESPACE"
     log_msg "[INFO] Production mode: ALL modules enabled, real blockchain operations"
-    
+
     if ! command -v kubectl &> /dev/null; then
         log_msg "[ERROR] kubectl is not installed or not in PATH"
         exit 1
     fi
-    
+
     if ! command -v helm &> /dev/null; then
         log_msg "[ERROR] Helm is not installed or not in PATH"
         exit 1
     fi
-    
+
     if ! command -v az &> /dev/null; then
         log_msg "[ERROR] Azure CLI is not installed or not in PATH"
         exit 1
     fi
-    
+
     authenticate_azure
-    
+
     main_monitoring_loop
 }
 
