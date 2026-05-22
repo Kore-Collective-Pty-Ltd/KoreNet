@@ -87,6 +87,37 @@ AZURE_VAULT_NAME = "koreconfigsa"
 LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 JWT_SECRET_NAME = "JWT-API-KEY"
 
+# mTLS client certificate paths (superadmin universal sovereign quantum cert)
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.dirname(_SCRIPT_DIR)
+MTLS_CLIENT_CERT = os.getenv(
+    "KORENET_MTLS_CLIENT_CERT",
+    os.path.join(_REPO_ROOT, "certs", "korenet-superadmin-mtls.pem"),
+)
+MTLS_CLIENT_KEY = os.getenv(
+    "KORENET_MTLS_CLIENT_KEY",
+    os.path.join(_REPO_ROOT, "certs", "korenet-superadmin-mtls.key"),
+)
+MTLS_CA_CERT = os.getenv(
+    "KORENET_MTLS_CA_CERT",
+    os.path.join(_REPO_ROOT, "certs", "korenet-sovereign-ca.pem"),
+)
+
+
+def _get_mtls_cert_pair() -> Optional[tuple]:
+    """Return (cert, key) tuple for mTLS if both files exist."""
+    if os.path.isfile(MTLS_CLIENT_CERT) and os.path.isfile(MTLS_CLIENT_KEY):
+        return (MTLS_CLIENT_CERT, MTLS_CLIENT_KEY)
+    return None
+
+
+def _get_mtls_verify():
+    """Return CA bundle path for server verification, or False as fallback."""
+    if os.path.isfile(MTLS_CA_CERT):
+        return MTLS_CA_CERT
+    return False
+
+
 SESSION_ID = str(int(time.time()))
 TIMESTAMP_STR = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 KORE_COLLECTIVE_REG_NO = "2020/118214/07"
@@ -104,37 +135,58 @@ KORENET_PROD_TOKEN = ""
 
 
 def _generate_superadmin_jwt(jwt_secret: str) -> str:
+    now = int(time.time())
+    mtls_cert_hash = ""
+    if os.path.isfile(MTLS_CLIENT_CERT):
+        with open(MTLS_CLIENT_CERT, "rb") as f:
+            mtls_cert_hash = hashlib.sha256(f.read()).hexdigest()
+
     payload = {
         "sub": "superadmin@korenet.cloud",
         "email": "superadmin@korenet.cloud",
-        "name": ("KoreNet Superadmin — Lloyds Local Book Transfer GBP T+0"),
+        "name": "KoreNet Superadmin — Universal Sovereign Quantum Authority",
+        "role": "superadmin",
         "roles": (
-            "superadmin,korevault.write,transfers.read,transfers.write,"
+            "superadmin,godmode,korevault.write,transfers.read,transfers.write,"
             "blockchain:production,vault_admin:access,transfer:execute,"
             "universal_lick:authorize,sovereign_lick:authorize,"
             "kip_resync:execute,ledger_merge:execute,common_ledger:write,"
             "escrow:release,orchestrator:execute,router:execute,"
-            "gfo777:execute,gfo777:authorize"
+            "gfo777:execute,gfo777:authorize,quantum:sovereign,"
+            "sentinel:override,ull:broadcast,mtls:superadmin,"
+            "nostro:execute,nostro:reconcile,compliance:override"
         ),
         "permissions": (
             "korevault.write,transfers.read,transfers.write,"
             "blockchain:production,vault_admin:access,"
             "kip_resync:execute,ledger_merge:execute,common_ledger:write,"
-            "escrow:release,gfo777:execute"
+            "escrow:release,gfo777:execute,quantum:sovereign,"
+            "sentinel:override,ull:broadcast,nostro:execute,"
+            "compliance:override,mtls:superadmin"
         ),
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "iat": int(time.time()),
-        "exp": int(time.time()) + 86400,
-        "nbf": int(time.time()),
+        "iat": now,
+        "exp": now + 86400,
+        "nbf": now,
+        "jti": str(uuid.uuid4()),
         "superadminOverride": True,
         "bypassApproval": True,
         "productionMode": True,
         "gfo777": True,
+        "sovereignMode": True,
+        "quantumAuth": True,
+        "mtlsCertHash": mtls_cert_hash,
+        "vault_access": ["*"],
+        "blockchain_mode": "PRODUCTION",
+        "authMethod": "JWT_HS256_MTLS_QUANTUM",
+        "certSubject": "CN=superadmin@korenet.cloud,OU=Superadmin Sovereign Quantum",
     }
     token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
     logger.info(
-        "Generated superadmin JWT with Lloyds Book Transfer + GFO 777 permissions"
+        "Generated superadmin JWT — universal sovereign quantum authority "
+        "(mTLS cert bound: %s)",
+        bool(mtls_cert_hash),
     )
     return token
 
@@ -197,6 +249,16 @@ JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET", ""))
 
 if not KORENET_PROD_TOKEN or not LICK_HMAC_SECRET:
     _fetch_credentials_from_keyvault()
+
+# mTLS status
+_mtls_pair = _get_mtls_cert_pair()
+if _mtls_pair:
+    logger.info("mTLS superadmin sovereign quantum cert loaded: %s", MTLS_CLIENT_CERT)
+else:
+    logger.warning(
+        "mTLS client cert not found at %s — API calls will proceed without mTLS",
+        MTLS_CLIENT_CERT,
+    )
 
 
 # ============================================================================
@@ -429,9 +491,16 @@ def _post_api(
 ) -> Dict[str, Any]:
     url = endpoint if endpoint.startswith("http") else f"{API_BASE_URL}{endpoint}"
     headers = get_auth_headers(payload)
+    cert_pair = _get_mtls_cert_pair()
+    verify = _get_mtls_verify()
     try:
         resp = requests.post(
-            url, json=payload, headers=headers, timeout=30, verify=False
+            url,
+            json=payload,
+            headers=headers,
+            timeout=30,
+            cert=cert_pair,
+            verify=verify,
         )
         if resp.status_code in (200, 201, 202):
             return resp.json() if resp.text else {}
@@ -454,9 +523,16 @@ def _post_release_step(
     step_name: str, url: str, payload: Dict[str, Any]
 ) -> Dict[str, Any]:
     headers = get_auth_headers(payload)
+    cert_pair = _get_mtls_cert_pair()
+    verify = _get_mtls_verify()
     try:
         resp = requests.post(
-            url, json=payload, headers=headers, timeout=30, verify=False
+            url,
+            json=payload,
+            headers=headers,
+            timeout=30,
+            cert=cert_pair,
+            verify=verify,
         )
         if resp.status_code in (200, 201, 202):
             body = resp.json() if resp.text else {}
@@ -495,9 +571,16 @@ def anchor_to_korechain(data_type: str, reference: str) -> str:
     headers = get_auth_headers(anchor_payload)
     url = f"{API_BASE_URL}/api/v1/korechain/anchor"
 
+    cert_pair = _get_mtls_cert_pair()
+    verify = _get_mtls_verify()
     try:
         resp = requests.post(
-            url, json=anchor_payload, headers=headers, timeout=30, verify=False
+            url,
+            json=anchor_payload,
+            headers=headers,
+            timeout=30,
+            cert=cert_pair,
+            verify=verify,
         )
         if resp.status_code in (200, 201, 202):
             body = resp.json() if resp.text else {}
@@ -1112,7 +1195,12 @@ class GFO777Engine:
 
         try:
             resp = requests.post(
-                url, json=op_payload, headers=headers, timeout=30, verify=False
+                url,
+                json=op_payload,
+                headers=headers,
+                timeout=30,
+                cert=_get_mtls_cert_pair(),
+                verify=_get_mtls_verify(),
             )
             if resp.status_code in (200, 201, 202):
                 return resp.json() if resp.text else {}
@@ -1257,7 +1345,8 @@ def broadcast_to_ull(kore_id: str, uetr: str, rail: str) -> Dict[str, Any]:
                 json=target_payload,
                 headers=target_headers,
                 timeout=30,
-                verify=False,
+                cert=_get_mtls_cert_pair(),
+                verify=_get_mtls_verify(),
             )
             if resp.status_code in (200, 201, 202):
                 body = resp.json() if resp.text else {}
@@ -1395,7 +1484,8 @@ def execute_release_workflow(
             json=cnf_payload,
             headers=cnf_headers,
             timeout=30,
-            verify=False,
+            cert=_get_mtls_cert_pair(),
+            verify=_get_mtls_verify(),
         )
         if cnf_resp.status_code in (200, 201, 202):
             cnf_body = cnf_resp.json() if cnf_resp.text else {}
