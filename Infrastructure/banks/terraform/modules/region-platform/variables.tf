@@ -38,6 +38,12 @@ variable "aks" {
     min_nodes            = optional(number, 2)
     max_nodes            = optional(number, 10)
     vm_size              = optional(string, "Standard_D4s_v3")
+    # Override the vm_size for the dedicated banks workload nodepool. When
+    # null (default) the banks pool inherits var.aks.vm_size. Required for
+    # regions where the systempool was created on a VM family whose quota is
+    # now exhausted and the banks pool needs to land on a different family
+    # (e.g. westeurope: systempool on DSv3 but banks must land on Dv3).
+    banks_vm_size        = optional(string, null)
     os_disk_size_gb      = optional(number, 128)
     availability_zones   = optional(list(string), ["1", "2", "3"])
     workload_identity    = optional(bool, true)
