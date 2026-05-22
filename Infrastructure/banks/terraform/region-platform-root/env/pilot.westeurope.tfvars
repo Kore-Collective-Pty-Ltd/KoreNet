@@ -26,10 +26,12 @@ aks = {
   vm_size            = "Standard_D4s_v3"
   banks_vm_size      = "Standard_D4_v3"
   os_disk_size_gb    = 128
-  # Sponsorship sub westeurope rejects ALL three zones (1/2/3) for AKS too;
-  # empty list means "no AZ pinning", letting Azure place workers wherever
-  # capacity exists in the region.
-  availability_zones = []
+  # Sponsorship sub westeurope initially rejected zones 1/2 for AKS at create
+  # time; Azure placed the systempool in zone 3 on its own retry. State now
+  # has zones=["3"] and Terraform requires availability_zones to match (any
+  # change requires temporary_name_for_rotation which we can't afford on the
+  # 8/10 DSv3 cap). Pin to zone 3 to keep state aligned.
+  availability_zones = ["3"]
 }
 
 key_vault = {
@@ -46,15 +48,15 @@ postgresql = {
   storage_tier                  = "P10"
   backup_retention_days         = 35
   geo_redundant_backup_enabled  = true
-  # Sponsorship sub westeurope rejects zones 1, 2 AND 3 for PG Flexible Server
-  # (AvailabilityZoneNotAvailable on each). Setting zone="" tells the module
-  # to omit the zone field so Azure picks any available AZ at create time.
-  # HA disabled for the pilot; flip back to ZoneRedundant once the sub gets
-  # multi-AZ capacity.
+  # Sponsorship sub westeurope initially rejected zones 1/2/3 for PG Flex on
+  # explicit pinning; auto-place succeeded in zone 1. Pin to zone 1 to match
+  # state (the only way to change zone is via standby_availability_zone
+  # exchange, which requires HA enabled — we keep HA disabled for the pilot).
+  # Flip back to ZoneRedundant once the sub gets multi-AZ capacity.
   high_availability_mode        = "Disabled"
   administrator_login           = "korenetadmin"
   public_network_access_enabled = false
-  zone                          = ""
+  zone                          = "1"
   standby_zone                  = ""
 }
 
