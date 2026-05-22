@@ -1,0 +1,34 @@
+bank:
+  name: "FIRST CAPITAL BANK PLC., MALAWI"
+  swiftCode: "FRCGMWMW"
+  branchCode: "000000000"
+  country: "MW"
+  currency: "MWK"
+  jurisdiction: "RBM"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "MITASS"
+    enabled: true
+  - type: "RTGS"
+    enabled: true
+
+regulators:
+  - "RBM"
+
+branding:
+  primaryColorHex: "#6A0572"
+  secondaryColorHex: "#FFB400"

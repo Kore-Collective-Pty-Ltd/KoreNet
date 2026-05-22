@@ -1,0 +1,37 @@
+bank:
+  name: "PRIVATBANKA, A.S."
+  swiftCode: "BSLOSK22"
+  branchCode: "000000000"
+  country: "SK"
+  currency: "EUR"
+  jurisdiction: "NBS"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "TARGET2"
+    enabled: true
+  - type: "SEPA"
+    enabled: true
+  - type: "SIPS"
+    enabled: true
+
+regulators:
+  - "NBS"
+  - "ECB"
+
+branding:
+  primaryColorHex: "#EC111A"
+  secondaryColorHex: "#FFFFFF"
