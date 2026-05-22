@@ -138,7 +138,7 @@ resource "azurerm_kubernetes_cluster" "node_aks" {
     vm_size    = var.region_config.vm_size
     os_disk_size_gb = var.region_config.tier == "premium" ? 128 : 64
 
-    auto_scaling_enabled = true
+    enable_auto_scaling = true
     min_count    = var.region_config.min_nodes
     max_count    = var.region_config.max_nodes
 
