@@ -1,0 +1,46 @@
+================================================================================
+LLOYDS BANK PLC
+25 Gresham Street, London EC2V 7HN, United Kingdom
+Wholesale Payments | Internal Book Transfer Confirmation
+================================================================================
+Confirmation ID   : LIBT-CONF-6D8B2E1C30C3
+Document Type     : LLOYDS_INTERNAL_BOOK_TRANSFER_CONFIRMATION
+Issuing Bank      : Lloyds Bank PLC (LOYDGB2L)
+Posting Reference : IBT-20260522-F9AD0CF887
+Value Date        : 2026-05-22
+Amount            : EUR 70,000,000.00
+Settlement Type   : T+0
+Rail              : LLOYDS_INTERNAL_BOOK
+--------------------------------------------------------------------------------
+DEBIT (operational account)
+--------------------------------------------------------------------------------
+  Account ID      : LLOYDS-OPS-ESCROW-001
+  Account Number  : ESC-LLOYDS-001-20260418
+  Narration Line  : BOOK TFR TO 11847201 EUR 70,000,000.00 REF IBT-20260522-F9AD0CF887
+--------------------------------------------------------------------------------
+CREDIT (beneficiary account)
+--------------------------------------------------------------------------------
+  Account ID      : GB63LOYD30801211847201
+  Account Number  : 11847201
+  Account Holder  : Kore Collective Pty Ltd
+  Narration Line  : BOOK TFR FROM ESC-LLOYDS-001-20260418 EUR 70,000,000.00 REF IBT-20260522-F9AD0CF887
+--------------------------------------------------------------------------------
+TRANSACTION IDENTIFIERS
+--------------------------------------------------------------------------------
+  Transfer ID     : LBT-LLOYDS-20260522-732373A8
+  KoreID          : 22052601/ec38d364-5f44-4274-9390-e280ae5e7d25
+  UETR            : 7e0dca1d-8a3a-4626-ace3-2f41a17b31b4
+  Narrative       : Lloyds Internal Book Transfer — Operational to GB63LOYD30801211847201 | KoreID:22052601/ec38d364-5f44-4274-9390-e280ae5e7d25 | UETR:7e0dca1d-8a3a-4626-ace3-2f41a17b31b4 | Release:REL-20260522180959-E7DE19B7
+--------------------------------------------------------------------------------
+BANK CONTACTS
+--------------------------------------------------------------------------------
+  Relationship Mgr: George Palmer
+  Bank Officer    : Victoria Hughes
+  Status          : CONFIRMED
+  Timestamp       : 2026-05-22T18:10:00.914973+00:00
+================================================================================
+This is an intrabank book entry. No external clearing or SWIFT FIN
+message is required. The corresponding GL journal entry voucher carries
+the LICK signature and KoreChain anchor for audit. Funds are available
+in the credited account immediately on T+0 value date.
+================================================================================
