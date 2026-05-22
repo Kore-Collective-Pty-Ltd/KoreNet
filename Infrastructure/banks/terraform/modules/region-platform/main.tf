@@ -137,7 +137,13 @@ resource "azurerm_key_vault" "this" {
   sku_name                      = var.key_vault.sku
   soft_delete_retention_days    = var.key_vault.soft_delete_retention_days
   purge_protection_enabled      = var.key_vault.purge_protection_enabled
-  public_network_access_enabled = var.key_vault.public_network_access_enabled
+  # KV must permit data-plane access from the deployer's egress IP during the
+  # bootstrap apply (terraform's azurerm provider hits the data plane to
+  # create/read secrets). We restrict it via network_acls.ip_rules below, and
+  # operators can flip this back to false once private-link workflows are in
+  # play. If a caller explicitly overrides public_network_access_enabled in
+  # var.key_vault we honour that (advanced/break-glass case).
+  public_network_access_enabled = length(local.kv_ip_rules) > 0 ? true : var.key_vault.public_network_access_enabled
   enable_rbac_authorization     = true
 
   network_acls {

@@ -15,7 +15,10 @@ aks = {
   sku_tier           = "Standard"
   min_nodes          = 2
   max_nodes          = 6
-  vm_size            = "Standard_D4s_v5"
+  # Sponsorship-sub quota: standardDSv5Family has 0 vCPU available in southafricanorth.
+  # Standard_D4s_v3 (DSv3 family) has free quota (22 vCPU at last check) and is
+  # the closest VM size with available quota. 2 nodes x 4 vCPU = 8 vCPU.
+  vm_size            = "Standard_D4s_v3"
   os_disk_size_gb    = 128
   availability_zones = ["1", "2", "3"]
 }
