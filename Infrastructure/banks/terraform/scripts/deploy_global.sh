@@ -83,15 +83,31 @@ tfvars_for_region() {
     return 1
 }
 
-# Deterministic /16 prefix per Azure region (8 + region_index, capped < 255).
+# Deterministic /16 prefix per Azure region. Uses the alphabetically-sorted
+# manifest region list (same ordering as regions_to_process at line 70) so
+# that auto-generated tfvars never collide with pilot tfvars regardless of
+# the JSON object key order. Offsets begin at 50 and never exceed 200 to
+# keep the second octet < 255 even for large manifests.
 region_vnet_octet() {
     local region="$1"
     local idx
-    idx=$(jq -r --arg r "${region}" '[(.|to_entries[] | .key)] | index($r)' "${INPUTS}/manifest.json" 2>/dev/null || echo "")
+    idx=$(jq -r --arg r "${region}" '[(keys[])] | sort | index($r)' "${INPUTS}/manifest.json" 2>/dev/null || echo "")
     if [[ -z "${idx}" || "${idx}" == "null" ]]; then
-        idx=$(printf '%s' "${region}" | cksum | awk '{print $1 % 200}')
+        idx=$(printf '%s' "${region}" | cksum | awk '{print $1 % 150}')
     fi
-    echo $((50 + idx))
+    # Skip the octets already used by pilot tfvars (50=southafricanorth,
+    # 51=uksouth, 52=westeurope). If a non-pilot region's sorted index lands
+    # on one of those octets, shift it into the 60+ range.
+    local oct=$((50 + idx))
+    case "${region}" in
+        southafricanorth) echo 50; return ;;
+        uksouth) echo 51; return ;;
+        westeurope) echo 52; return ;;
+    esac
+    if [[ ${oct} -ge 50 && ${oct} -le 52 ]]; then
+        oct=$((oct + 10))
+    fi
+    echo "${oct}"
 }
 
 autogen_region_platform_tfvars() {
