@@ -651,7 +651,13 @@ def anchor_to_korechain(data_type: str, reference: str) -> str:
         if resp.status_code in (200, 201, 202):
             body = resp.json() if resp.text else {}
             chain_hash = (
-                body.get("anchor_hash") or body.get("hash") or body.get("tx_hash")
+                body.get("anchor_hash")
+                or body.get("anchorHash")
+                or body.get("confirmation_hash")
+                or body.get("confirmationHash")
+                or body.get("hash")
+                or body.get("tx_hash")
+                or body.get("txHash")
             )
             if chain_hash:
                 logger.info(
