@@ -153,7 +153,7 @@ STANDARD_BANK_CONFIG = SABankConfig(
 
 DISCOVERY_BANK_CONFIG = SABankConfig(
     bank_name="Discovery Bank Limited",
-    bic="LOYDZA2X",
+    bic="DISCZAJJ",
     universal_branch_code="679000",
     supported_rails=["EFT", "PayShap", "RTGS"],
     account_formats={"length": "10", "prefix": ""},
