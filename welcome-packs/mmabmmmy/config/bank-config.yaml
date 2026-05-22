@@ -1,0 +1,32 @@
+bank:
+  name: "MYANMA APEX BANK LIMITED"
+  swiftCode: "MMABMMMY"
+  branchCode: "000000000"
+  country: "MM"
+  currency: "MMK"
+  jurisdiction: "CBM"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "CBM-NET"
+    enabled: true
+
+regulators:
+  - "CBM"
+
+branding:
+  primaryColorHex: "#1D3557"
+  secondaryColorHex: "#E63946"

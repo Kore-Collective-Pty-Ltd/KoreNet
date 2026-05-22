@@ -1,0 +1,34 @@
+bank:
+  name: "LLC KHVOYA BANK"
+  swiftCode: "BLICRUMM"
+  branchCode: "000000000"
+  country: "RU"
+  currency: "RUB"
+  jurisdiction: "CBR"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "BESP"
+    enabled: true
+  - type: "MIR"
+    enabled: true
+
+regulators:
+  - "CBR"
+
+branding:
+  primaryColorHex: "#54B948"
+  secondaryColorHex: "#000000"
