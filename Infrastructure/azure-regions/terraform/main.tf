@@ -45,7 +45,7 @@ variable "central_cluster_endpoint" {
 
 variable "edge_node_image" {
   type    = string
-  default = "korecollective.azurecr.io/korenet-region-node:latest"
+  default = "korenetsacr.azurecr.io/korenet-region-node:latest"
 }
 
 variable "tags" {
