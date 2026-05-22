@@ -73,8 +73,8 @@ ALL_ACCOUNTS = {
     "RMB": {
         "account_number": "62500718402",
         "bank_name": "Rand Merchant Bank",
-        "swift_code": "FIRNZAJJ",
-        "branch_code": "250655",
+        "swift_code": "RMBKZAJJ",
+        "branch_code": "261251",
         "branch_name": "RMB Corporate Banking Centre",
         "bank_address": "1 Merchant Place, Corner Fredman Drive and Rivonia Road, Sandton, 2196, South Africa",
         "brand_color": "#003366",
@@ -1536,13 +1536,13 @@ def generate_comprehensive_pdf(
     story.append(Spacer(1, 8))
 
     # Footer
-    footer_text = f"""This document confirms all Kore Collective commercial treasury accounts across {len(accounts_to_use)} South African banks. 
-    All accounts are paired with sovereign vaults, funded, and configured with credit lines. The 350 Billion EUR NCD has been allocated 
+    footer_text = f"""This document confirms all Kore Collective commercial treasury accounts across {len(accounts_to_use)} South African banks.
+    All accounts are paired with sovereign vaults, funded, and configured with credit lines. The 350 Billion EUR NCD has been allocated
     to the ABSA account and secured against a 25-Year Negotiable Certificate of Deposit on ABSA's balance sheet.
-    
+
     Master Linked Code: {linked_code} | API Token: {api_token}
     Single Point of Contact: {SINGLE_POINT_OF_CONTACT['name']} ({SINGLE_POINT_OF_CONTACT['email']})
-    
+
     Generated: {timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')} | Reference: {ref_id}"""
 
     story.append(Paragraph(footer_text, small_style))
@@ -1715,22 +1715,22 @@ def generate_absa_ncd_certificate(ncd_data):
     story.append(Paragraph("TERMS AND CONDITIONS", header_style))
 
     terms_text = f"""
-    ABSA Bank Limited ("the Issuer") hereby acknowledges receipt of the sum of EUR {ncd_data.get('principalAmount', 0):,.2f} 
-    (Three Hundred and Fifty Billion Euro) from Kore Collective Pty Ltd ("the Holder") and undertakes to repay 
+    ABSA Bank Limited ("the Issuer") hereby acknowledges receipt of the sum of EUR {ncd_data.get('principalAmount', 0):,.2f}
+    (Three Hundred and Fifty Billion Euro) from Kore Collective Pty Ltd ("the Holder") and undertakes to repay
     the said sum on the Maturity Date of {ncd_data.get('maturityDate', '')} subject to the following terms:
-    
+
     1. This Negotiable Certificate of Deposit is issued as a zero-coupon instrument with no periodic interest payments.
-    
+
     2. The full principal amount shall be payable at par in EUR on the Maturity Date to the registered Holder.
-    
+
     3. This certificate is negotiable and may be transferred subject to ABSA's consent and applicable regulations.
-    
+
     4. Early redemption is only available by mutual agreement between the Issuer and Holder.
-    
+
     5. This certificate is recorded on ABSA's balance sheet under Liabilities - Deposits - NCD.
-    
+
     6. This certificate is registered with the South African Reserve Bank (SARB) as required by regulation.
-    
+
     7. Governing Law: Republic of South Africa.
     """
     story.append(Paragraph(terms_text, body_style))
@@ -1740,10 +1740,10 @@ def generate_absa_ncd_certificate(ncd_data):
     story.append(Paragraph("LICK AND UV VERIFICATION", header_style))
 
     verification_text = f"""
-    This certificate is registered within the KoreNet Universal Visibility (UV) ledger under Master Linked Code 
-    {MASTER_LINKED_CODE}. Authenticity and status can be verified via the KoreNet LICK Registry using this 
+    This certificate is registered within the KoreNet Universal Visibility (UV) ledger under Master Linked Code
+    {MASTER_LINKED_CODE}. Authenticity and status can be verified via the KoreNet LICK Registry using this
     Master Linked Code together with the NCD Certificate Number.
-    
+
     UV Trace ID: {ncd_data.get('uvTraceId', '')}
     LICK Reference: {ncd_data.get('lickReference', '')}
     LICK Authentication: VERIFIED
@@ -1792,13 +1792,13 @@ def generate_absa_ncd_certificate(ncd_data):
 
     # Footer
     footer_text = f"""
-    This is an official Negotiable Certificate of Deposit issued by ABSA Bank Limited. This document is electronically 
-    generated and verified through the KoreNet LICK authentication system. The certificate may be verified against 
+    This is an official Negotiable Certificate of Deposit issued by ABSA Bank Limited. This document is electronically
+    generated and verified through the KoreNet LICK authentication system. The certificate may be verified against
     the KoreNet Universal Visibility ledger using the Master Linked Code and Certificate Number provided above.
-    
+
     Generated: {timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}
     Document Reference: NCD/ABSA/{timestamp.strftime('%Y%m%d')}/{uuid.uuid4().hex[:8].upper()}
-    
+
     ABSA Bank Limited | 15 Troye Street, Johannesburg, 2001 | Tel: +27 11 350 4000 | www.absa.co.za
     """
     story.append(Paragraph(footer_text, small_style))

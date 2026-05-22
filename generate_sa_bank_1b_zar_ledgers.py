@@ -4,12 +4,12 @@ Generate 1B ZAR Ledger Deposits for Each South African Bank
 With Proof of Reserves Blackscreens and Instructions
 """
 
-import os
+import base64
 import json
+import os
 import zipfile
 from datetime import datetime, timezone
-from typing import Dict, Any, List
-import base64
+from typing import Any, Dict, List
 
 KORE_COLLECTIVE_NAME = "Kore Collective Pty Ltd"
 KORE_COLLECTIVE_REG = "2020/118214/07"
@@ -140,7 +140,7 @@ SA_BANKS = [
     },
     {
         "name": "Rand Merchant Bank",
-        "swift_code": "FIRNZAJJ",
+        "swift_code": "RMBKZAJJ",
         "branch_code": "261251",
         "branch_name": "RMB Corporate Banking",
         "branch_address": "Sandton, Johannesburg, South Africa",
@@ -186,9 +186,9 @@ def generate_ledger_document(bank: Dict[str, Any], account_number: str) -> str:
     timestamp = datetime.now(timezone.utc)
     formatted_date = timestamp.strftime("%d %B %Y")
     formatted_time = timestamp.strftime("%H:%M:%S UTC")
-    
+
     kore_id = f"KORE-LEDGER-{bank['swift_code'][:4]}-{int(timestamp.timestamp())}"
-    
+
     document = f"""
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║                                                                              ║
@@ -395,7 +395,7 @@ def generate_blackscreen(bank: Dict[str, Any], account_number: str) -> str:
     """Generate proof of reserves blackscreen in bank's format"""
     timestamp = datetime.now(timezone.utc)
     formatted_datetime = timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")
-    
+
     blackscreen = f"""
 ████████████████████████████████████████████████████████████████████████████████
 ████████████████████████████████████████████████████████████████████████████████
@@ -572,7 +572,7 @@ def generate_deposit_instructions(bank: Dict[str, Any], account_number: str) -> 
     """Generate deposit instructions for the bank"""
     timestamp = datetime.now(timezone.utc)
     formatted_date = timestamp.strftime("%d %B %Y")
-    
+
     instructions = f"""
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║                                                                              ║
@@ -838,7 +838,7 @@ def generate_collateral_instructions(bank: Dict[str, Any], account_number: str) 
     """Generate collateral usage instructions for the bank"""
     timestamp = datetime.now(timezone.utc)
     formatted_date = timestamp.strftime("%d %B %Y")
-    
+
     instructions = f"""
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║                                                                              ║
@@ -1251,34 +1251,40 @@ def create_zip_package(bank: Dict[str, Any], output_dir: str) -> str:
     """Create ZIP package for a bank with all documents"""
     timestamp = datetime.now(timezone.utc)
     account_number = generate_account_number(bank)
-    
+
     ledger_doc = generate_ledger_document(bank, account_number)
     blackscreen = generate_blackscreen(bank, account_number)
     deposit_instructions = generate_deposit_instructions(bank, account_number)
     collateral_instructions = generate_collateral_instructions(bank, account_number)
-    
-    bank_code = bank['swift_code'][:4]
+
+    bank_code = bank["swift_code"][:4]
     bank_dir = os.path.join(output_dir, f"{bank_code}_1B_ZAR_LEDGER")
     os.makedirs(bank_dir, exist_ok=True)
-    
-    ledger_file = os.path.join(bank_dir, f"{bank_code}_Ledger_Deposit_Certificate_1B_ZAR.txt")
-    blackscreen_file = os.path.join(bank_dir, f"{bank_code}_Proof_of_Reserves_Blackscreen.txt")
+
+    ledger_file = os.path.join(
+        bank_dir, f"{bank_code}_Ledger_Deposit_Certificate_1B_ZAR.txt"
+    )
+    blackscreen_file = os.path.join(
+        bank_dir, f"{bank_code}_Proof_of_Reserves_Blackscreen.txt"
+    )
     deposit_file = os.path.join(bank_dir, f"{bank_code}_Deposit_Instructions.txt")
-    collateral_file = os.path.join(bank_dir, f"{bank_code}_Collateral_Usage_Instructions.txt")
+    collateral_file = os.path.join(
+        bank_dir, f"{bank_code}_Collateral_Usage_Instructions.txt"
+    )
     readme_file = os.path.join(bank_dir, "README.txt")
-    
-    with open(ledger_file, 'w', encoding='utf-8') as f:
+
+    with open(ledger_file, "w", encoding="utf-8") as f:
         f.write(ledger_doc)
-    
-    with open(blackscreen_file, 'w', encoding='utf-8') as f:
+
+    with open(blackscreen_file, "w", encoding="utf-8") as f:
         f.write(blackscreen)
-    
-    with open(deposit_file, 'w', encoding='utf-8') as f:
+
+    with open(deposit_file, "w", encoding="utf-8") as f:
         f.write(deposit_instructions)
-    
-    with open(collateral_file, 'w', encoding='utf-8') as f:
+
+    with open(collateral_file, "w", encoding="utf-8") as f:
         f.write(collateral_instructions)
-    
+
     readme_content = f"""
 {bank['name'].upper()} - 1 BILLION ZAR LEDGER PACKAGE
 {'='*80}
@@ -1367,73 +1373,77 @@ Version:                 1.0.0
 END OF README
 {'='*80}
 """
-    
-    with open(readme_file, 'w', encoding='utf-8') as f:
+
+    with open(readme_file, "w", encoding="utf-8") as f:
         f.write(readme_content)
-    
+
     zip_filename = f"{bank_code}_1B_ZAR_Ledger_Package.zip"
     zip_path = os.path.join(output_dir, zip_filename)
-    
-    with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zipf:
+
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zipf:
         zipf.write(ledger_file, os.path.basename(ledger_file))
         zipf.write(blackscreen_file, os.path.basename(blackscreen_file))
         zipf.write(deposit_file, os.path.basename(deposit_file))
         zipf.write(collateral_file, os.path.basename(collateral_file))
         zipf.write(readme_file, os.path.basename(readme_file))
-    
+
     return zip_path
 
 
 def main():
     """Main execution function"""
-    print("="*80)
+    print("=" * 80)
     print("SA BANK 1B ZAR LEDGER GENERATION")
-    print("="*80)
+    print("=" * 80)
     print(f"Entity: {KORE_COLLECTIVE_NAME}")
     print(f"Registration: {KORE_COLLECTIVE_REG}")
     print(f"Ledger Amount: R {LEDGER_AMOUNT_ZAR:,.2f}")
     print(f"Banks: {len(SA_BANKS)}")
-    print("="*80)
-    
+    print("=" * 80)
+
     output_dir = "/home/ubuntu/repos/KoreNet/sa_bank_ledgers_1b_zar"
     os.makedirs(output_dir, exist_ok=True)
-    
+
     generated_packages = []
-    
+
     for idx, bank in enumerate(SA_BANKS, 1):
         print(f"\n[{idx}/{len(SA_BANKS)}] Processing {bank['name']}...")
         print(f"    SWIFT: {bank['swift_code']}")
-        
+
         try:
             zip_path = create_zip_package(bank, output_dir)
-            generated_packages.append({
-                "bank": bank['name'],
-                "swift": bank['swift_code'],
-                "zip_file": os.path.basename(zip_path),
-                "status": "SUCCESS"
-            })
+            generated_packages.append(
+                {
+                    "bank": bank["name"],
+                    "swift": bank["swift_code"],
+                    "zip_file": os.path.basename(zip_path),
+                    "status": "SUCCESS",
+                }
+            )
             print(f"    ✓ Generated: {os.path.basename(zip_path)}")
         except Exception as e:
             print(f"    ✗ Error: {e}")
-            generated_packages.append({
-                "bank": bank['name'],
-                "swift": bank['swift_code'],
-                "error": str(e),
-                "status": "FAILED"
-            })
-    
-    print("\n" + "="*80)
+            generated_packages.append(
+                {
+                    "bank": bank["name"],
+                    "swift": bank["swift_code"],
+                    "error": str(e),
+                    "status": "FAILED",
+                }
+            )
+
+    print("\n" + "=" * 80)
     print("GENERATION SUMMARY")
-    print("="*80)
-    
-    successful = [p for p in generated_packages if p['status'] == 'SUCCESS']
-    failed = [p for p in generated_packages if p['status'] == 'FAILED']
-    
+    print("=" * 80)
+
+    successful = [p for p in generated_packages if p["status"] == "SUCCESS"]
+    failed = [p for p in generated_packages if p["status"] == "FAILED"]
+
     print(f"Total Banks: {len(SA_BANKS)}")
     print(f"Successful: {len(successful)}")
     print(f"Failed: {len(failed)}")
     print(f"Output Directory: {output_dir}")
-    
+
     summary_file = os.path.join(output_dir, "generation_summary.json")
     summary = {
         "entity": KORE_COLLECTIVE_NAME,
@@ -1444,16 +1454,16 @@ def main():
         "successful": len(successful),
         "failed": len(failed),
         "packages": generated_packages,
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
-    with open(summary_file, 'w', encoding='utf-8') as f:
+
+    with open(summary_file, "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
-    
+
     print(f"\nSummary saved to: {summary_file}")
-    print("="*80)
+    print("=" * 80)
     print("GENERATION COMPLETE")
-    print("="*80)
+    print("=" * 80)
 
 
 if __name__ == "__main__":

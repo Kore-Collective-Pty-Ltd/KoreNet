@@ -39,7 +39,7 @@ class SABankConfig:
         }
 
 
-# ── 10 SA Bank Configurations ──────────────────────────────
+# ── 18 SA Bank Configurations ──────────────────────────────
 
 INVESTEC_CONFIG = SABankConfig(
     bank_name="Investec Bank Limited",
@@ -94,10 +94,10 @@ FNB_CONFIG = SABankConfig(
 RMB_CONFIG = SABankConfig(
     bank_name="Rand Merchant Bank",
     bic="RMBKZAJJ",
-    universal_branch_code="250655",
+    universal_branch_code="261251",
     supported_rails=["EFT", "RTGS", "SWIFT"],
     account_formats={"length": "11", "prefix": ""},
-    clearing_codes={"eft": "250655", "rtgs": "250655"},
+    clearing_codes={"eft": "261251", "rtgs": "261251"},
     api_endpoint="https://api.rmb.co.za/v1",
 )
 
