@@ -10,6 +10,18 @@ locals {
 
 data "azurerm_client_config" "current" {}
 
+# Resolve the Terraform deployer's public egress IP so we can whitelist it on
+# the regional Key Vault's network ACL during bootstrap. Operators can override
+# this by setting key_vault_deployer_ip_overrides.
+data "http" "deployer_ip" {
+  count = length(var.key_vault_deployer_ip_overrides) == 0 ? 1 : 0
+  url   = "https://api.ipify.org"
+}
+
+locals {
+  kv_ip_rules = length(var.key_vault_deployer_ip_overrides) > 0 ? var.key_vault_deployer_ip_overrides : [chomp(data.http.deployer_ip[0].response_body)]
+}
+
 # ---------------------------------------------------------------------------
 # Resource Group
 # ---------------------------------------------------------------------------
@@ -131,6 +143,7 @@ resource "azurerm_key_vault" "this" {
   network_acls {
     default_action = "Deny"
     bypass         = "AzureServices"
+    ip_rules       = local.kv_ip_rules
   }
 
   tags = local.tags
@@ -189,7 +202,7 @@ resource "azurerm_postgresql_flexible_server" "this" {
   private_dns_zone_id           = azurerm_private_dns_zone.pg.id
   administrator_login           = var.postgresql.administrator_login
   administrator_password        = random_password.pg_admin.result
-  zone                          = "1"
+  zone                          = var.postgresql.zone
   storage_mb                    = var.postgresql.storage_mb
   storage_tier                  = var.postgresql.storage_tier
   sku_name                      = var.postgresql.sku_name
@@ -201,7 +214,7 @@ resource "azurerm_postgresql_flexible_server" "this" {
     for_each = var.postgresql.high_availability_mode == "Disabled" ? [] : [1]
     content {
       mode                      = var.postgresql.high_availability_mode
-      standby_availability_zone = "2"
+      standby_availability_zone = var.postgresql.standby_zone
     }
   }
 
@@ -271,6 +284,7 @@ resource "azurerm_kubernetes_cluster" "this" {
   }
 
   azure_active_directory_role_based_access_control {
+    managed            = true
     azure_rbac_enabled = true
     tenant_id          = data.azurerm_client_config.current.tenant_id
   }
