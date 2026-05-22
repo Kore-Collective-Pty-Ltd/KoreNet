@@ -17,7 +17,7 @@ class CorridorTransaction:
     from_bank: str = "African Bank Limited"
     to_bank: str = "Discovery Bank Limited"
     from_bic: str = "AFBOZAJJ"
-    to_bic: str = "LOYDZA2X"
+    to_bic: str = "DISCZAJJ"
     amount: float = 0.0
     currency: str = "ZAR"
     rail: str = "EFT"
@@ -44,7 +44,7 @@ class PaymentCorridorAfricanToDiscoveryR302:
             "from_bank": "African Bank Limited",
             "to_bank": "Discovery Bank Limited",
             "from_bic": "AFBOZAJJ",
-            "to_bic": "LOYDZA2X",
+            "to_bic": "DISCZAJJ",
             "total_transactions": len(self._transactions),
             "status": "ACTIVE",
         }
