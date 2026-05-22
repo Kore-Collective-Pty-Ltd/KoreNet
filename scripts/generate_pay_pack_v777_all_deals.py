@@ -27,6 +27,7 @@ import hmac
 import json
 import logging
 import os
+import re
 import sys
 import time
 import uuid
@@ -464,6 +465,31 @@ def _resolve_bank_info(swift_bic: str) -> Tuple[str, str]:
     return ("#0b3d91", swift_bic)
 
 
+_UETR_HYPHENATED_RE = re.compile(
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+)
+_UETR_HEX32_RE = re.compile(r"^[0-9a-f]{32}$")
+
+
+def _normalize_uetr(raw: str) -> str:
+    """Normalize a UETR to the v7.7.7 32-char no-hyphen uppercase form.
+
+    Accepts either a canonical UUID (36 chars with hyphens) or a 32-char hex.
+    A stripped UUID is 32 hex chars, NOT 36 — historical implementations that
+    zero-padded to 36 produced UETRs that did not round-trip with the
+    underlying SWIFT/ISO 20022 messages or with KoreNet ledger lookups.
+    """
+    s = str(raw or "").strip().lower()
+    if _UETR_HYPHENATED_RE.match(s):
+        return s.replace("-", "").upper()
+    if _UETR_HEX32_RE.match(s):
+        return s.upper()
+    cleaned = s.replace("-", "")
+    if _UETR_HEX32_RE.match(cleaned):
+        return cleaned.upper()
+    return cleaned.upper()[:32].ljust(32, "0")
+
+
 def _parse_value_date(v: Any) -> str:
     if not v:
         return datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -482,13 +508,9 @@ def payment_to_tx_data(p: Dict[str, Any]) -> Dict[str, Any]:
     )
     raw_uetr = _coerce(
         p.get("uetr") or p.get("UETR"),
-        uuid.uuid4().hex.upper(),
+        str(uuid.uuid4()),
     )
-    uetr = raw_uetr.replace("-", "").upper()
-    if len(uetr) < 36:
-        uetr = uetr.ljust(36, "0")
-    elif len(uetr) > 36:
-        uetr = uetr[:36]
+    uetr = _normalize_uetr(raw_uetr)
     trn = _coerce(
         p.get("trn") or p.get("reference") or p.get("txRef"),
         f"PAY-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}",
