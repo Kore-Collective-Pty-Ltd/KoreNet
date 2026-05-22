@@ -750,7 +750,7 @@ def build_sovereign_compliance(
     }
 
     api_result = _post_api(
-        f"{API_BASE_URL}/api/v1/compliance/check",
+        f"{API_BASE_URL}/api/v1/compliance/run",
         compliance_payload,
         "Sovereign compliance check (FCA/PRA)",
     )
