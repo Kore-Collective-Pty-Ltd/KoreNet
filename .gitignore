@@ -202,3 +202,6 @@ bloomberg_notifications_*/
 
 # Global sovereign binder output (generated on demand)
 global_sovereign_binder_output/
+
+# Lloyds local book transfer execution output (generated on demand)
+lloyds_local_book_transfer_*/
