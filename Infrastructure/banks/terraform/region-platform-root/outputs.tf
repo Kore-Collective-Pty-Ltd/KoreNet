@@ -33,3 +33,8 @@ output "postgresql_admin_login" {
 output "vnet_id" {
   value = module.region_platform.vnet_id
 }
+
+output "postgresql_admin_password_secret_id" {
+  value     = module.region_platform.postgresql_admin_password_secret_id
+  sensitive = true
+}

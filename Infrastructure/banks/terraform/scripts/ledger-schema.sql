@@ -69,6 +69,12 @@ AS $$
 DECLARE
     v_prev_hash bytea;
 BEGIN
+    -- Serialize hash-chain reads/writes for this database. Concurrent inserts
+    -- under READ COMMITTED would otherwise see the same predecessor row_hash
+    -- and produce a forked chain that ledger_verify_chain() would flag.
+    -- 0x6b6f72656c6764 = 'korelgd' ASCII -- unique advisory key per database.
+    PERFORM pg_advisory_xact_lock(x'6b6f72656c6764'::bigint);
+
     SELECT row_hash INTO v_prev_hash
     FROM journal
     ORDER BY id DESC
@@ -79,16 +85,17 @@ BEGIN
     END IF;
 
     NEW.prev_hash := v_prev_hash;
+
+    -- NEW.id is already populated by the bigserial DEFAULT (nextval) that fires
+    -- before this trigger. Use it directly so the chain hashes the same id that
+    -- the row will be stored under, and so the sequence does not skip values.
     NEW.row_hash  := ledger_compute_hash(
         v_prev_hash,
-        nextval(pg_get_serial_sequence('journal', 'id')),
+        NEW.id,
         NEW.ts,
         NEW.actor,
         NEW.op,
         NEW.payload);
-
-    -- The nextval above already advanced the sequence; tell PG to reuse it.
-    NEW.id := currval(pg_get_serial_sequence('journal', 'id'));
 
     RETURN NEW;
 END;
