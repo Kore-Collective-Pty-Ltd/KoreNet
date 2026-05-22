@@ -208,7 +208,10 @@ resource "azurerm_postgresql_flexible_server" "this" {
   private_dns_zone_id           = azurerm_private_dns_zone.pg.id
   administrator_login           = var.postgresql.administrator_login
   administrator_password        = random_password.pg_admin.result
-  zone                          = var.postgresql.zone
+  # When var.postgresql.zone is "" we omit the zone entirely and let Azure
+  # place the server in whichever AZ is currently available for the
+  # subscription (works around Sponsorship-sub zone unavailability).
+  zone                          = var.postgresql.zone == "" ? null : var.postgresql.zone
   storage_mb                    = var.postgresql.storage_mb
   storage_tier                  = var.postgresql.storage_tier
   sku_name                      = var.postgresql.sku_name
@@ -226,7 +229,7 @@ resource "azurerm_postgresql_flexible_server" "this" {
     for_each = var.postgresql.high_availability_mode == "Disabled" ? [] : [1]
     content {
       mode                      = var.postgresql.high_availability_mode
-      standby_availability_zone = var.postgresql.standby_zone
+      standby_availability_zone = var.postgresql.standby_zone == "" ? null : var.postgresql.standby_zone
     }
   }
 
