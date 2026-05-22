@@ -24,6 +24,12 @@ namespace KoreNet.API.Controllers;
 /// scripts run with <c>LLOYDS_STRICT_NO_FALLBACK=1</c> and report
 /// <c>api_2xx</c>.
 ///
+/// Fail-closed discipline: every endpoint requires a successful LICK signature
+/// before it returns a 2xx envelope. If <see cref="IUniversalLickService.GenerateLickSignatureAsync"/>
+/// returns <c>Success = false</c> or an empty signature, the endpoint returns
+/// HTTP 502 with <c>mode: "api_failclosed"</c> and the strict-no-fallback
+/// Python client treats it as a hard failure.
+///
 /// Routes deliberately NOT registered here (and why) are documented at the
 /// bottom of the file.
 /// </summary>
@@ -32,6 +38,22 @@ namespace KoreNet.API.Controllers;
 public class SovereignStackV1Controller : ControllerBase
 {
     private const string SignerId = "korenet-sovereign-v1";
+
+    // BuildEnvelope base keys are written first and protected from being
+    // overwritten by caller-supplied `extra` fields. Callers that pass an
+    // `extra` key that collides with one of these names will trigger a warning
+    // log and the base value is preserved — this keeps the envelope contract
+    // stable for the Python clients regardless of endpoint payload shape.
+    private static readonly HashSet<string> EnvelopeReservedKeys = new(StringComparer.Ordinal)
+    {
+        "status",
+        "http_status",
+        "httpStatus",
+        "mode",
+        "hash",
+        "lickSignature",
+        "timestamp",
+    };
 
     private readonly ILogger<SovereignStackV1Controller> _logger;
     private readonly IUniversalLickService _lick;
@@ -61,7 +83,8 @@ public class SovereignStackV1Controller : ControllerBase
     {
         var envelopeId = $"SSE-{NewShortHex(12).ToUpper()}";
         var hash = ComputeBodyHash(body);
-        var lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
+        var (signature, failure) = await SignOrFailAsync("SovereignEnvelope", hash, ct);
+        if (failure is not null) return failure;
         var layers = new[]
         {
             "L1_GATEWAY_AUTH", "L2_BIOMETRIC_LICK", "L3_QUANTUM_ENCRYPTION",
@@ -69,23 +92,24 @@ public class SovereignStackV1Controller : ControllerBase
             "L7_ISO20022_TRANSLATION",
         };
 
-        await _audit.LogAsync("SovereignStackV1.Envelope", new
-        {
-            envelopeId,
-            transferId = body.TryGetString("transferId"),
-            uetr = body.TryGetString("uetr"),
-            payloadHash = hash,
-            layers,
-            lickSignature = lickSig.Signature,
-        });
-        await _visibility.BroadcastOperationAsync("sovereign.envelope.sealed", new Dictionary<string, object>
-        {
-            ["envelopeId"] = envelopeId,
-            ["payloadHash"] = hash,
-            ["transferId"] = body.TryGetString("transferId") ?? string.Empty,
-        });
+        await Task.WhenAll(
+            _audit.LogAsync("SovereignStackV1.Envelope", new
+            {
+                envelopeId,
+                transferId = body.TryGetString("transferId"),
+                uetr = body.TryGetString("uetr"),
+                payloadHash = hash,
+                layers,
+                lickSignature = signature,
+            }),
+            _visibility.BroadcastOperationAsync("sovereign.envelope.sealed", new Dictionary<string, object>
+            {
+                ["envelopeId"] = envelopeId,
+                ["payloadHash"] = hash,
+                ["transferId"] = body.TryGetString("transferId") ?? string.Empty,
+            }));
 
-        return Ok(BuildEnvelope("SEALED", hash, lickSig.Signature, new
+        return Ok(BuildEnvelope("SEALED", hash, signature!, new
         {
             envelopeId,
             layers,
@@ -109,23 +133,25 @@ public class SovereignStackV1Controller : ControllerBase
     {
         var hash = ComputeBodyHash(body);
         var broadcastId = $"BCAST-{NewShortHex(12).ToUpper()}";
-        var lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
+        var (signature, failure) = await SignOrFailAsync("KoreChainBroadcast", hash, ct);
+        if (failure is not null) return failure;
 
-        await _audit.LogAsync("SovereignStackV1.KoreChainBroadcast", new
-        {
-            broadcastId,
-            payloadHash = hash,
-            transferId = body.TryGetString("transferId"),
-            lickSignature = lickSig.Signature,
-        });
-        await _visibility.BroadcastOperationAsync("korechain.broadcast.published", new Dictionary<string, object>
-        {
-            ["broadcastId"] = broadcastId,
-            ["payloadHash"] = hash,
-            ["hub"] = "ull-mesh",
-        });
+        await Task.WhenAll(
+            _audit.LogAsync("SovereignStackV1.KoreChainBroadcast", new
+            {
+                broadcastId,
+                payloadHash = hash,
+                transferId = body.TryGetString("transferId"),
+                lickSignature = signature,
+            }),
+            _visibility.BroadcastOperationAsync("korechain.broadcast.published", new Dictionary<string, object>
+            {
+                ["broadcastId"] = broadcastId,
+                ["payloadHash"] = hash,
+                ["hub"] = "ull-mesh",
+            }));
 
-        return Ok(BuildEnvelope("BROADCAST", hash, lickSig.Signature, new
+        return Ok(BuildEnvelope("BROADCAST", hash, signature!, new
         {
             broadcastId,
             hub = "ull-mesh",
@@ -176,41 +202,49 @@ public class SovereignStackV1Controller : ControllerBase
         FullComplianceResult result;
         try
         {
-            result = await _compliance.RunParallelComplianceCheckAsync(request, 30, ct);
+            result = await _compliance.RunParallelComplianceCheckAsync(request, ct: ct);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Compliance gateway invocation failed for {EntityId}", request.EntityId);
-            return StatusCode(500, new Dictionary<string, object?>
+            var errorId = $"ERR-{NewShortHex(12).ToUpper()}";
+            _logger.LogError(ex,
+                "Compliance gateway invocation failed (errorId={ErrorId}, entityId={EntityId})",
+                errorId, request.EntityId);
+            return StatusCode(502, new Dictionary<string, object?>
             {
-                ["status"] = "ERROR",
-                ["http_status"] = 500,
-                ["httpStatus"] = 500,
-                ["error"] = ex.Message,
+                ["status"] = "COMPLIANCE_GATEWAY_UNAVAILABLE",
+                ["http_status"] = 502,
+                ["httpStatus"] = 502,
+                ["mode"] = "api_failclosed",
+                ["errorId"] = errorId,
+                ["error"] = "Compliance gateway invocation failed; see server logs for errorId.",
+                ["payloadHash"] = hash,
                 ["timestamp"] = DateTimeOffset.UtcNow.ToString("o"),
             });
         }
 
-        var lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
+        var (signature, failure) = await SignOrFailAsync("ComplianceCheck", hash, ct);
+        if (failure is not null) return failure;
 
-        await _audit.LogAsync("SovereignStackV1.ComplianceCheck", new
-        {
-            correlationId = result.CorrelationId,
-            entityId = request.EntityId,
-            isCompliant = result.IsOverallCompliant,
-            overallStatus = result.OverallStatus,
-            checksPerformed = result.ChecksPerformed,
-            checksPassed = result.ChecksPassed,
-            payloadHash = hash,
-            lickSignature = lickSig.Signature,
-        });
-        await _visibility.BroadcastOperationAsync("compliance.check.completed", new Dictionary<string, object>
-        {
-            ["correlationId"] = result.CorrelationId,
-            ["entityId"] = request.EntityId,
-            ["isCompliant"] = result.IsOverallCompliant,
-            ["overallStatus"] = result.OverallStatus,
-        });
+        await Task.WhenAll(
+            _audit.LogAsync("SovereignStackV1.ComplianceCheck", new
+            {
+                correlationId = result.CorrelationId,
+                entityId = request.EntityId,
+                isCompliant = result.IsOverallCompliant,
+                overallStatus = result.OverallStatus,
+                checksPerformed = result.ChecksPerformed,
+                checksPassed = result.ChecksPassed,
+                payloadHash = hash,
+                lickSignature = signature,
+            }),
+            _visibility.BroadcastOperationAsync("compliance.check.completed", new Dictionary<string, object>
+            {
+                ["correlationId"] = result.CorrelationId,
+                ["entityId"] = request.EntityId,
+                ["isCompliant"] = result.IsOverallCompliant,
+                ["overallStatus"] = result.OverallStatus,
+            }));
 
         var extra = new Dictionary<string, object?>
         {
@@ -229,7 +263,7 @@ public class SovereignStackV1Controller : ControllerBase
         };
 
         var status = result.IsOverallCompliant ? "CLEARED" : "REVIEW_REQUIRED";
-        return Ok(BuildEnvelope(status, hash, lickSig.Signature, extra));
+        return Ok(BuildEnvelope(status, hash, signature!, extra));
     }
 
     // ---------------------------------------------------------------------
@@ -258,33 +292,35 @@ public class SovereignStackV1Controller : ControllerBase
             ?? body.TryGetString("posting_reference")
             ?? $"IBT-{DateTime.UtcNow:yyyyMMdd}-{NewShortHex(10).ToUpper()}";
         var rail = body.TryGetString("rail") ?? "LLOYDS_INTERNAL_BOOK";
-        var lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
+        var (signature, failure) = await SignOrFailAsync("LloydsJournalEntry", hash, ct);
+        if (failure is not null) return failure;
 
-        await _audit.LogAsync("SovereignStackV1.LloydsJournalEntry", new
-        {
-            transferId,
-            uetr,
-            postingReference = postingRef,
-            koreId = body.TryGetString("koreId"),
-            currency = body.TryGetString("currency"),
-            amount = body.TryGetDecimal("amount"),
-            valueDate = body.TryGetString("valueDate"),
-            rail,
-            sourceAccount = body.TryGetString("source_account"),
-            destinationAccount = body.TryGetString("destination_account"),
-            payloadHash = hash,
-            lickSignature = lickSig.Signature,
-        });
-        await _visibility.BroadcastOperationAsync("lloyds.ibt.journal.posted", new Dictionary<string, object>
-        {
-            ["transferId"] = transferId,
-            ["uetr"] = uetr,
-            ["postingReference"] = postingRef,
-            ["payloadHash"] = hash,
-            ["rail"] = rail,
-        });
+        await Task.WhenAll(
+            _audit.LogAsync("SovereignStackV1.LloydsJournalEntry", new
+            {
+                transferId,
+                uetr,
+                postingReference = postingRef,
+                koreId = body.TryGetString("koreId"),
+                currency = body.TryGetString("currency"),
+                amount = body.TryGetDecimal("amount"),
+                valueDate = body.TryGetString("valueDate"),
+                rail,
+                sourceAccount = body.TryGetString("source_account"),
+                destinationAccount = body.TryGetString("destination_account"),
+                payloadHash = hash,
+                lickSignature = signature,
+            }),
+            _visibility.BroadcastOperationAsync("lloyds.ibt.journal.posted", new Dictionary<string, object>
+            {
+                ["transferId"] = transferId,
+                ["uetr"] = uetr,
+                ["postingReference"] = postingRef,
+                ["payloadHash"] = hash,
+                ["rail"] = rail,
+            }));
 
-        return Ok(BuildEnvelope("POSTED", hash, lickSig.Signature, new Dictionary<string, object?>
+        return Ok(BuildEnvelope("POSTED", hash, signature!, new Dictionary<string, object?>
         {
             ["postingReference"] = postingRef,
             ["transferId"] = transferId,
@@ -306,25 +342,27 @@ public class SovereignStackV1Controller : ControllerBase
         var hash = ComputeBodyHash(body);
         var confirmationId = body.TryGetString("confirmationId")
             ?? $"LIBT-CONF-{NewShortHex(12).ToUpper()}";
-        var lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
+        var (signature, failure) = await SignOrFailAsync("LloydsConfirmation", hash, ct);
+        if (failure is not null) return failure;
 
-        await _audit.LogAsync("SovereignStackV1.LloydsConfirmation", new
-        {
-            transferId,
-            confirmationId,
-            uetr = body.TryGetString("uetr"),
-            postingReference = body.TryGetString("postingReference"),
-            payloadHash = hash,
-            lickSignature = lickSig.Signature,
-        });
-        await _visibility.BroadcastOperationAsync("lloyds.ibt.confirmation.issued", new Dictionary<string, object>
-        {
-            ["transferId"] = transferId,
-            ["confirmationId"] = confirmationId,
-            ["payloadHash"] = hash,
-        });
+        await Task.WhenAll(
+            _audit.LogAsync("SovereignStackV1.LloydsConfirmation", new
+            {
+                transferId,
+                confirmationId,
+                uetr = body.TryGetString("uetr"),
+                postingReference = body.TryGetString("postingReference"),
+                payloadHash = hash,
+                lickSignature = signature,
+            }),
+            _visibility.BroadcastOperationAsync("lloyds.ibt.confirmation.issued", new Dictionary<string, object>
+            {
+                ["transferId"] = transferId,
+                ["confirmationId"] = confirmationId,
+                ["payloadHash"] = hash,
+            }));
 
-        return Ok(BuildEnvelope("COMPLETED", hash, lickSig.Signature, new Dictionary<string, object?>
+        return Ok(BuildEnvelope("COMPLETED", hash, signature!, new Dictionary<string, object?>
         {
             ["confirmationId"] = confirmationId,
             ["transferId"] = transferId,
@@ -344,25 +382,27 @@ public class SovereignStackV1Controller : ControllerBase
     {
         var hash = ComputeBodyHash(body);
         var releaseId = $"REL-{DateTime.UtcNow:yyyyMMddHHmmss}-{NewShortHex(12).ToUpper()}";
-        var lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
+        var (signature, failure) = await SignOrFailAsync("SwiftReleaseInitiate", hash, ct);
+        if (failure is not null) return failure;
 
-        await _audit.LogAsync("SovereignStackV1.SwiftReleaseInitiate", new
-        {
-            releaseId,
-            transferId = body.TryGetString("transferId"),
-            uetr = body.TryGetString("uetr"),
-            rail = body.TryGetString("rail"),
-            payloadHash = hash,
-            lickSignature = lickSig.Signature,
-        });
-        await _visibility.BroadcastOperationAsync("swift.release.initiated", new Dictionary<string, object>
-        {
-            ["releaseId"] = releaseId,
-            ["payloadHash"] = hash,
-            ["transferId"] = body.TryGetString("transferId") ?? string.Empty,
-        });
+        await Task.WhenAll(
+            _audit.LogAsync("SovereignStackV1.SwiftReleaseInitiate", new
+            {
+                releaseId,
+                transferId = body.TryGetString("transferId"),
+                uetr = body.TryGetString("uetr"),
+                rail = body.TryGetString("rail"),
+                payloadHash = hash,
+                lickSignature = signature,
+            }),
+            _visibility.BroadcastOperationAsync("swift.release.initiated", new Dictionary<string, object>
+            {
+                ["releaseId"] = releaseId,
+                ["payloadHash"] = hash,
+                ["transferId"] = body.TryGetString("transferId") ?? string.Empty,
+            }));
 
-        return Ok(BuildEnvelope("INITIATED", hash, lickSig.Signature, new Dictionary<string, object?>
+        return Ok(BuildEnvelope("INITIATED", hash, signature!, new Dictionary<string, object?>
         {
             ["releaseId"] = releaseId,
         }));
@@ -377,25 +417,27 @@ public class SovereignStackV1Controller : ControllerBase
         var hash = ComputeBodyHash(body);
         var settlementId = body.TryGetString("settlementId")
             ?? $"SETL-{DateTime.UtcNow:yyyyMMddHHmmss}-{NewShortHex(10).ToUpper()}";
-        var lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
+        var (signature, failure) = await SignOrFailAsync("SettlementConfirm", hash, ct);
+        if (failure is not null) return failure;
 
-        await _audit.LogAsync("SovereignStackV1.SettlementConfirm", new
-        {
-            settlementId,
-            transferId = body.TryGetString("transferId"),
-            uetr = body.TryGetString("uetr"),
-            postingReference = body.TryGetString("postingReference"),
-            payloadHash = hash,
-            lickSignature = lickSig.Signature,
-        });
-        await _visibility.BroadcastOperationAsync("settlement.confirmed", new Dictionary<string, object>
-        {
-            ["settlementId"] = settlementId,
-            ["transferId"] = body.TryGetString("transferId") ?? string.Empty,
-            ["payloadHash"] = hash,
-        });
+        await Task.WhenAll(
+            _audit.LogAsync("SovereignStackV1.SettlementConfirm", new
+            {
+                settlementId,
+                transferId = body.TryGetString("transferId"),
+                uetr = body.TryGetString("uetr"),
+                postingReference = body.TryGetString("postingReference"),
+                payloadHash = hash,
+                lickSignature = signature,
+            }),
+            _visibility.BroadcastOperationAsync("settlement.confirmed", new Dictionary<string, object>
+            {
+                ["settlementId"] = settlementId,
+                ["transferId"] = body.TryGetString("transferId") ?? string.Empty,
+                ["payloadHash"] = hash,
+            }));
 
-        return Ok(BuildEnvelope("ACCEPTED_SETTLEMENT_COMPLETED", hash, lickSig.Signature, new Dictionary<string, object?>
+        return Ok(BuildEnvelope("ACCEPTED_SETTLEMENT_COMPLETED", hash, signature!, new Dictionary<string, object?>
         {
             ["settlementId"] = settlementId,
             ["transferId"] = body.TryGetString("transferId"),
@@ -409,27 +451,29 @@ public class SovereignStackV1Controller : ControllerBase
         var hash = ComputeBodyHash(body);
         var confirmationId = body.TryGetString("confirmationId")
             ?? $"CONF-{NewShortHex(12).ToUpper()}";
-        var lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
+        var (signature, failure) = await SignOrFailAsync("CreditConfirm", hash, ct);
+        if (failure is not null) return failure;
 
-        await _audit.LogAsync("SovereignStackV1.CreditConfirm", new
-        {
-            confirmationId,
-            transferId = body.TryGetString("transferId"),
-            uetr = body.TryGetString("uetr"),
-            beneficiaryAccount = body.TryGetString("beneficiary_account") ?? body.TryGetString("destination_account"),
-            currency = body.TryGetString("currency"),
-            amount = body.TryGetDecimal("amount"),
-            payloadHash = hash,
-            lickSignature = lickSig.Signature,
-        });
-        await _visibility.BroadcastOperationAsync("credit.confirmed", new Dictionary<string, object>
-        {
-            ["confirmationId"] = confirmationId,
-            ["transferId"] = body.TryGetString("transferId") ?? string.Empty,
-            ["payloadHash"] = hash,
-        });
+        await Task.WhenAll(
+            _audit.LogAsync("SovereignStackV1.CreditConfirm", new
+            {
+                confirmationId,
+                transferId = body.TryGetString("transferId"),
+                uetr = body.TryGetString("uetr"),
+                beneficiaryAccount = body.TryGetString("beneficiary_account") ?? body.TryGetString("destination_account"),
+                currency = body.TryGetString("currency"),
+                amount = body.TryGetDecimal("amount"),
+                payloadHash = hash,
+                lickSignature = signature,
+            }),
+            _visibility.BroadcastOperationAsync("credit.confirmed", new Dictionary<string, object>
+            {
+                ["confirmationId"] = confirmationId,
+                ["transferId"] = body.TryGetString("transferId") ?? string.Empty,
+                ["payloadHash"] = hash,
+            }));
 
-        return Ok(BuildEnvelope("CREDIT_CONFIRMED", hash, lickSig.Signature, new Dictionary<string, object?>
+        return Ok(BuildEnvelope("CREDIT_CONFIRMED", hash, signature!, new Dictionary<string, object?>
         {
             ["confirmationId"] = confirmationId,
             ["transferId"] = body.TryGetString("transferId"),
@@ -465,25 +509,27 @@ public class SovereignStackV1Controller : ControllerBase
     {
         var hash = ComputeBodyHash(body);
         var checkpointId = $"CKPT-{DateTime.UtcNow:yyyyMMddHHmmssfff}-{NewShortHex(8).ToUpper()}";
-        var lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
+        var (signature, failure) = await SignOrFailAsync("MonitoringCheckpoint", hash, ct);
+        if (failure is not null) return failure;
 
-        await _audit.LogAsync("SovereignStackV1.MonitoringCheckpoint", new
-        {
-            checkpointId,
-            transferId = body.TryGetString("transferId"),
-            uetr = body.TryGetString("uetr"),
-            stage = body.TryGetString("stage"),
-            payloadHash = hash,
-            lickSignature = lickSig.Signature,
-        });
-        await _visibility.BroadcastOperationAsync("monitoring.checkpoint.recorded", new Dictionary<string, object>
-        {
-            ["checkpointId"] = checkpointId,
-            ["transferId"] = body.TryGetString("transferId") ?? string.Empty,
-            ["payloadHash"] = hash,
-        });
+        await Task.WhenAll(
+            _audit.LogAsync("SovereignStackV1.MonitoringCheckpoint", new
+            {
+                checkpointId,
+                transferId = body.TryGetString("transferId"),
+                uetr = body.TryGetString("uetr"),
+                stage = body.TryGetString("stage"),
+                payloadHash = hash,
+                lickSignature = signature,
+            }),
+            _visibility.BroadcastOperationAsync("monitoring.checkpoint.recorded", new Dictionary<string, object>
+            {
+                ["checkpointId"] = checkpointId,
+                ["transferId"] = body.TryGetString("transferId") ?? string.Empty,
+                ["payloadHash"] = hash,
+            }));
 
-        return Ok(BuildEnvelope("CHECKPOINTED", hash, lickSig.Signature, new Dictionary<string, object?>
+        return Ok(BuildEnvelope("CHECKPOINTED", hash, signature!, new Dictionary<string, object?>
         {
             ["checkpointId"] = checkpointId,
             ["transferId"] = body.TryGetString("transferId"),
@@ -510,25 +556,27 @@ public class SovereignStackV1Controller : ControllerBase
     {
         var hash = ComputeBodyHash(body);
         var traceId = $"TRACE-{traceType.ToUpperInvariant()}-{NewShortHex(10).ToUpper()}";
-        var lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
+        var (signature, failure) = await SignOrFailAsync($"Trace.{traceType}", hash, ct);
+        if (failure is not null) return failure;
 
-        await _audit.LogAsync($"SovereignStackV1.Trace.{traceType}", new
-        {
-            traceId,
-            traceType,
-            transferId = body.TryGetString("transferId"),
-            uetr = body.TryGetString("uetr"),
-            payloadHash = hash,
-            lickSignature = lickSig.Signature,
-        });
-        await _visibility.BroadcastOperationAsync($"trace.{traceType}.completed", new Dictionary<string, object>
-        {
-            ["traceId"] = traceId,
-            ["transferId"] = body.TryGetString("transferId") ?? string.Empty,
-            ["payloadHash"] = hash,
-        });
+        await Task.WhenAll(
+            _audit.LogAsync($"SovereignStackV1.Trace.{traceType}", new
+            {
+                traceId,
+                traceType,
+                transferId = body.TryGetString("transferId"),
+                uetr = body.TryGetString("uetr"),
+                payloadHash = hash,
+                lickSignature = signature,
+            }),
+            _visibility.BroadcastOperationAsync($"trace.{traceType}.completed", new Dictionary<string, object>
+            {
+                ["traceId"] = traceId,
+                ["transferId"] = body.TryGetString("transferId") ?? string.Empty,
+                ["payloadHash"] = hash,
+            }));
 
-        return Ok(BuildEnvelope("TRACED", hash, lickSig.Signature, new Dictionary<string, object?>
+        return Ok(BuildEnvelope("TRACED", hash, signature!, new Dictionary<string, object?>
         {
             ["traceId"] = traceId,
             ["traceType"] = traceType,
@@ -539,7 +587,69 @@ public class SovereignStackV1Controller : ControllerBase
     // ---------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------
-    private static Dictionary<string, object?> BuildEnvelope(
+
+    /// <summary>
+    /// Generates the LICK signature for the request payload hash and enforces
+    /// the fail-closed contract: if <see cref="IUniversalLickService"/> fails
+    /// (Success=false or empty signature), returns an HTTP 502
+    /// <c>api_failclosed</c> envelope so the strict-no-fallback Python client
+    /// aborts. The non-null signature is only returned when the LICK service
+    /// successfully signed the payload.
+    /// </summary>
+    private async Task<(string? Signature, IActionResult? Failure)> SignOrFailAsync(
+        string operation,
+        string hash,
+        CancellationToken ct)
+    {
+        LickSignatureResult lickSig;
+        try
+        {
+            lickSig = await _lick.GenerateLickSignatureAsync(hash, SignerId, ct);
+        }
+        catch (Exception ex)
+        {
+            var errorId = $"LCK-{NewShortHex(12).ToUpper()}";
+            _logger.LogError(ex,
+                "LICK signature generation threw (operation={Operation}, errorId={ErrorId}, hash={Hash})",
+                operation, errorId, hash);
+            return (null, StatusCode(502, new Dictionary<string, object?>
+            {
+                ["status"] = "LICK_SIGNING_FAILED",
+                ["http_status"] = 502,
+                ["httpStatus"] = 502,
+                ["mode"] = "api_failclosed",
+                ["operation"] = operation,
+                ["errorId"] = errorId,
+                ["error"] = "LICK signature generation failed; see server logs for errorId.",
+                ["payloadHash"] = hash,
+                ["timestamp"] = DateTimeOffset.UtcNow.ToString("o"),
+            }));
+        }
+
+        if (!lickSig.Success || string.IsNullOrWhiteSpace(lickSig.Signature))
+        {
+            var errorId = $"LCK-{NewShortHex(12).ToUpper()}";
+            _logger.LogError(
+                "LICK signature generation returned Success=false (operation={Operation}, errorId={ErrorId}, hash={Hash}, lickError={LickError})",
+                operation, errorId, hash, lickSig.ErrorMessage);
+            return (null, StatusCode(502, new Dictionary<string, object?>
+            {
+                ["status"] = "LICK_SIGNING_FAILED",
+                ["http_status"] = 502,
+                ["httpStatus"] = 502,
+                ["mode"] = "api_failclosed",
+                ["operation"] = operation,
+                ["errorId"] = errorId,
+                ["error"] = "LICK signature generation returned Success=false.",
+                ["payloadHash"] = hash,
+                ["timestamp"] = DateTimeOffset.UtcNow.ToString("o"),
+            }));
+        }
+
+        return (lickSig.Signature, null);
+    }
+
+    private Dictionary<string, object?> BuildEnvelope(
         string status,
         string hash,
         string lickSignature,
@@ -558,12 +668,29 @@ public class SovereignStackV1Controller : ControllerBase
 
         if (extra is IDictionary<string, object?> dict)
         {
-            foreach (var kv in dict) envelope[kv.Key] = kv.Value;
+            foreach (var kv in dict)
+            {
+                if (EnvelopeReservedKeys.Contains(kv.Key))
+                {
+                    _logger.LogWarning(
+                        "BuildEnvelope: refusing to overwrite reserved envelope key '{Key}' from extra payload",
+                        kv.Key);
+                    continue;
+                }
+                envelope[kv.Key] = kv.Value;
+            }
         }
         else if (extra is not null)
         {
             foreach (var prop in extra.GetType().GetProperties())
             {
+                if (EnvelopeReservedKeys.Contains(prop.Name))
+                {
+                    _logger.LogWarning(
+                        "BuildEnvelope: refusing to overwrite reserved envelope key '{Key}' from extra payload",
+                        prop.Name);
+                    continue;
+                }
                 envelope[prop.Name] = prop.GetValue(extra);
             }
         }
