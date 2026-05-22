@@ -2635,7 +2635,7 @@ async function renderPayroll() {
     api('/payroll?limit=200'),
     api('/payroll/runs').catch(() => ({ runs: [] })),
     api('/payroll/benefits/summary').catch(() => ({ schemes: [], total_monthly_benefits_usd: 0 })),
-    api('/payroll/cards').catch(() => ({ cards: [], total_loaded_usd: 0 })),
+    api('/payroll/cards').catch(() => ({ cards: [], total_loaded_usd: 0, totals_by_currency: {} })),
     api('/payroll/funding-account').catch(() => null),
   ]);
   const rows = data.employees || [];
@@ -2643,6 +2643,8 @@ async function renderPayroll() {
   const schemes = summaryData.schemes || [];
   const cards = cardData.cards || [];
   const totalLoaded = cardData.total_loaded_usd || 0;
+  const totalsByCcy = cardData.totals_by_currency || {};
+  const totalsByCcyKeys = Object.keys(totalsByCcy).filter(k => Number(totalsByCcy[k]) !== 0);
   const totalSalary = data.total_monthly_salary_usd || 0;
   const fundingExists = fundingData && fundingData.exists;
   const fundingBalance = fundingExists ? Number(fundingData.balance || 0) : null;
@@ -2653,6 +2655,19 @@ async function renderPayroll() {
   const _CCY_SYMBOLS = {USD:'$',ZAR:'R\u00a0',GBP:'\u00a3',EUR:'\u20ac',HKD:'HK$',AUD:'A$',CAD:'C$',CHF:'CHF\u00a0',JPY:'\u00a5',CNY:'\u00a5',MXN:'Mex$\u00a0',NGN:'\u20a6',KES:'KSh\u00a0',GHS:'GH\u20b5',ZMW:'ZMW\u00a0',BWP:'P\u00a0',MZN:'MT\u00a0',TZS:'TSh\u00a0',UGX:'USh\u00a0',RWF:'RWF\u00a0',MUR:'\u20a8',ETB:'Br\u00a0',XOF:'CFA\u00a0',XAF:'FCFA\u00a0'};
   const fmtCcy = (v, ccy) => (_CCY_SYMBOLS[ccy] || (ccy + '\u00a0')) + Number(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
   const fmtM = v => { const m = Number(v)/1000000; return m >= 1 ? '$' + m.toFixed(1) + 'M' : fmtUsd(v); };
+  // Currency-aware millions-or-full formatter — keeps the row's currency symbol.
+  const fmtCcyM = (v, ccy) => {
+    const n = Number(v); const m = n/1000000; const sym = _CCY_SYMBOLS[ccy] || (ccy + '\u00a0');
+    return m >= 1 ? sym + m.toFixed(1) + 'M' : fmtCcy(n, ccy);
+  };
+  // Renders totals_by_currency as either a single formatted figure or a
+  // slash-separated breakdown when more than one currency is present.
+  const fmtTotalsByCcy = (map, fallback) => {
+    const keys = Object.keys(map || {}).filter(k => Number(map[k]) !== 0);
+    if (!keys.length) return fmtM(fallback || 0);
+    if (keys.length === 1) return fmtCcyM(map[keys[0]], keys[0]);
+    return keys.sort().map(k => fmtCcyM(map[k], k)).join(' / ');
+  };
   const statusBadge = s => s === 'ACTIVE'
     ? '<span class="badge badge-green">Active</span>'
     : '<span class="badge badge-gray">' + (s||'') + '</span>';
@@ -2692,7 +2707,7 @@ async function renderPayroll() {
     ${kpi('Monthly Payroll', fmtUsd(totalSalary), 'fa-money-check-dollar', 'badge-green')}
     ${kpi('Payable Now', payableCount, 'fa-circle-check', payableCount > 0 ? 'badge-green' : 'badge-gray')}
     ${kpi('Monthly Benefits', fmtUsd(totalBenefits), 'fa-gift', 'badge-yellow')}
-    ${kpi('KoreOne Loaded', fmtM(totalLoaded), 'fa-credit-card', 'badge-blue')}
+    ${kpi('KoreOne Loaded', fmtTotalsByCcy(totalsByCcy, totalLoaded), 'fa-credit-card', 'badge-blue')}
     ${kpi(fundingKpiLabel, fundingKpiValue, 'fa-building-columns', fundingKpiClass)}
   </div>
   ${underfundedBanner}
@@ -2763,7 +2778,7 @@ async function renderPayroll() {
       </div>
       <div style="margin-left:auto;text-align:right;flex-shrink:0">
         <div style="font-size:11px;color:#8899aa">TOTAL FLEET LOADED</div>
-        <div style="font-size:20px;font-weight:700;color:#c9a96e">${fmtM(totalLoaded)}</div>
+        <div style="font-size:20px;font-weight:700;color:#c9a96e">${fmtTotalsByCcy(totalsByCcy, totalLoaded)}</div>
         <div style="font-size:10px;color:#8899aa">across ${cards.length} cards</div>
       </div>
     </div>
@@ -2802,7 +2817,7 @@ async function renderPayroll() {
       &nbsp;·&nbsp; Total Monthly Cost of Employment (salary + benefits):
       <span style="font-family:monospace;font-weight:700"> ${fmtUsd(Number(totalSalary)+Number(totalBenefits))}</span>
       &nbsp;·&nbsp; Total Card Credit Fleet:
-      <span style="font-family:monospace;font-weight:700;color:#c9a96e"> ${fmtM(totalLoaded)}</span>
+      <span style="font-family:monospace;font-weight:700;color:#c9a96e"> ${fmtTotalsByCcy(totalsByCcy, totalLoaded)}</span>
     </div>
   </div>
 
@@ -2811,7 +2826,7 @@ async function renderPayroll() {
     <div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);border-radius:12px;padding:18px 24px;margin-bottom:20px;display:flex;align-items:center;gap:20px;box-shadow:0 4px 20px rgba(0,0,0,.4)">
       <div>
         <div style="font-size:15px;font-weight:700;color:#c9a96e;letter-spacing:1px"><i class="fa-solid fa-credit-card" style="margin-right:8px"></i>BLACK SERIES GLOBAL KOREONE — FLEET BALANCES</div>
-        <div style="font-size:12px;color:#8899aa;margin-top:4px">${cards.length} cards issued &nbsp;·&nbsp; $5,000,000 USD sovereign credit per card &nbsp;·&nbsp; Total fleet: <strong style="color:#c9a96e">${fmtM(totalLoaded)}</strong></div>
+        <div style="font-size:12px;color:#8899aa;margin-top:4px">${cards.length} cards issued &nbsp;·&nbsp; $5,000,000 USD sovereign credit per card &nbsp;·&nbsp; Total fleet: <strong style="color:#c9a96e">${fmtTotalsByCcy(totalsByCcy, totalLoaded)}</strong></div>
       </div>
       <div style="margin-left:auto;display:flex;gap:8px">
         <button class="topbar-btn" style="background:rgba(26,115,232,.15);border-color:#1a73e8;color:#1a73e8" onclick="issueVisaDirectLoad()"><i class="fa-brands fa-cc-visa"></i> Visa Direct</button>
@@ -2823,7 +2838,7 @@ async function renderPayroll() {
       <div style="overflow-x:auto"><table>
         <thead><tr>
           <th>Employee</th><th>Card Number</th><th>Position</th><th>Dept</th>
-          <th style="text-align:right">Card Balance (USD)</th>
+          <th style="text-align:right">Card Balance</th>
           <th>Rail</th><th>Load Ref</th><th>Loaded By</th><th>Loaded At</th>
         </tr></thead>
         <tbody>
@@ -2835,7 +2850,7 @@ async function renderPayroll() {
             <td><code style="font-size:12px;letter-spacing:1px;color:#c9a96e">${cardNum}</code></td>
             <td style="font-size:12px">${c.position||''}</td>
             <td>${c.department ? '<span class="badge badge-blue">'+c.department+'</span>' : ''}</td>
-            <td style="text-align:right;font-family:monospace;font-size:14px;font-weight:700;color:#c9a96e">${fmtM(c.current_balance_usd||c.amount_usd||0)}</td>
+            <td style="text-align:right;font-family:monospace;font-size:14px;font-weight:700;color:#c9a96e">${fmtCcyM(c.current_balance||c.current_balance_usd||c.amount_usd||0, c.currency||'USD')}</td>
             <td>${railBadge}</td>
             <td><code style="font-size:10px">${c.load_ref||''}</code></td>
             <td style="font-size:12px;color:var(--text-muted)">${c.loaded_by||''}</td>
@@ -3077,7 +3092,7 @@ async function viewEmployeeProfile(empId, name) {
     return `<tr>
       <td style="font-family:monospace;font-size:12px;letter-spacing:1px;color:#c9a96e">${masked}</td>
       <td>${railBadge}</td>
-      <td style="text-align:right;font-weight:700;color:#c9a96e">${fmtM(c.amount_usd||0)}</td>
+      <td style="text-align:right;font-weight:700;color:#c9a96e">${fmtCcyM(c.amount_usd||0, c.currency||'USD')}</td>
       <td><code style="font-size:10px">${c.load_ref||''}</code></td>
       <td style="font-size:11px;color:var(--muted)">${fmtDate(c.loaded_at)}</td>
     </tr>`;
