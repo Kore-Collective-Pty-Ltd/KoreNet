@@ -243,6 +243,17 @@ resource "azurerm_postgresql_flexible_server" "this" {
   depends_on = [azurerm_private_dns_zone_virtual_network_link.pg]
 }
 
+# Allow-list the PG extensions the per-bank ledger schema needs. Azure
+# Database for PostgreSQL Flexible Server gates CREATE EXTENSION behind
+# the `azure.extensions` server parameter — without this, applying
+# scripts/ledger-schema.sql fails with "extension is not allow-listed".
+# pgcrypto provides digest() / sha256 for the journal hash chain.
+resource "azurerm_postgresql_flexible_server_configuration" "azure_extensions" {
+  name      = "azure.extensions"
+  server_id = azurerm_postgresql_flexible_server.this.id
+  value     = "PGCRYPTO"
+}
+
 # Persist the PG admin password into Key Vault so operators can rotate or
 # retrieve it without touching Terraform state.
 resource "azurerm_key_vault_secret" "pg_admin_password" {
