@@ -322,7 +322,10 @@ resource "azurerm_kubernetes_cluster" "this" {
 resource "azurerm_kubernetes_cluster_node_pool" "banks" {
   name                  = "banks"
   kubernetes_cluster_id = azurerm_kubernetes_cluster.this.id
-  vm_size               = var.aks.vm_size
+  # Banks pool can land on a different VM family from the systempool — useful
+  # when regional quotas force a split (e.g. systempool stuck on DSv3 family
+  # while DSv3 quota is exhausted; banks pool created on Dv3 with free quota).
+  vm_size               = coalesce(var.aks.banks_vm_size, var.aks.vm_size)
   vnet_subnet_id        = azurerm_subnet.aks.id
   enable_auto_scaling   = true
   min_count             = var.aks.min_nodes
