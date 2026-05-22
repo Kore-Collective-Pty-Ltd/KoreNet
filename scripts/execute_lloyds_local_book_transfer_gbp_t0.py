@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
-Execute GBP Local Book Transfer — Lloyd's Operational Account → GB63LOYD30801211847201
-======================================================================================
+Execute EUR 70,000,000 Local Book Transfer — Lloyd's Operational Account → GB63LOYD30801211847201
+=================================================================================================
 
 Transfer Details:
 - Source: Lloyd's Bank Operational Escrow (LLOYDS-OPS-ESCROW-001)
 - Beneficiary IBAN: GB63LOYD30801211847201
 - Bank: Lloyds Bank PLC (LOYDGB2L)
-- Currency: GBP
+- Currency: EUR
+- Amount: 70,000,000.00
 - Settlement: T+0 Local Book Transfer (Intrabank)
 - Rail: LLOYDS_INTERNAL_BOOK
 - Sovereign Stack: FULL (7-layer)
@@ -290,7 +291,7 @@ SOURCE_VAULT = {
     "bank_name": "Lloyds Bank PLC",
     "swift_code": "LOYDGB2L",
     "branch_code": "309634",
-    "currency": "GBP",
+    "currency": "EUR",
     "relationship_manager": "George Palmer",
     "bank_officer": "Victoria Hughes",
 }
@@ -299,7 +300,10 @@ SOURCE_VAULT = {
 # TRANSFER CONFIGURATION
 # ============================================================================
 TRANSFER_CONFIG = {
-    "currency": "GBP",
+    "currency": "EUR",
+    "amount": 70_000_000.00,
+    "amount_str_swift": "70000000,00",
+    "amount_str_iso": "70000000.00",
     "reference": (
         "Lloyds Internal Book Transfer — Operational to GB63LOYD30801211847201"
     ),
@@ -743,7 +747,10 @@ def build_mt103_message(transfer_id: str, kore_id: str, uetr: str) -> str:
         f"{{4:\n"
         f":20:{transfer_id}\n"
         f":23B:CRED\n"
-        f":32A:{value_date}GBP0,00\n"
+        f":32A:{value_date}{TRANSFER_CONFIG['currency']}"
+        f"{TRANSFER_CONFIG['amount_str_swift']}\n"
+        f":33B:{TRANSFER_CONFIG['currency']}"
+        f"{TRANSFER_CONFIG['amount_str_swift']}\n"
         f":50K:/{SOURCE_VAULT['account_id']}\n"
         f"KoreNet Sovereign Lloyds Vault\n"
         f"{KORE_COLLECTIVE_NAME}\n"
@@ -795,6 +802,7 @@ def build_pacs008_message(transfer_id: str, kore_id: str, uetr: str) -> str:
       <CreDtTm>{creation_datetime}</CreDtTm>
       <NbOfTxs>1</NbOfTxs>
       <IntrBkSttlmDt>{settlement_date}</IntrBkSttlmDt>
+      <TtlIntrBkSttlmAmt Ccy="{TRANSFER_CONFIG['currency']}">{TRANSFER_CONFIG['amount_str_iso']}</TtlIntrBkSttlmAmt>
       <SttlmInf>
         <SttlmMtd>INDA</SttlmMtd>
       </SttlmInf>
@@ -818,6 +826,8 @@ def build_pacs008_message(transfer_id: str, kore_id: str, uetr: str) -> str:
           <Cd>CASH</Cd>
         </CtgyPurp>
       </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="{TRANSFER_CONFIG['currency']}">{TRANSFER_CONFIG['amount_str_iso']}</IntrBkSttlmAmt>
+      <InstdAmt Ccy="{TRANSFER_CONFIG['currency']}">{TRANSFER_CONFIG['amount_str_iso']}</InstdAmt>
       <ChrgBr>SHAR</ChrgBr>
       <InstgAgt>
         <FinInstnId>
@@ -901,6 +911,7 @@ def build_credit_confirmation(
         "uetr": uetr,
         "beneficiary_iban": BENEFICIARY["iban"],
         "currency": TRANSFER_CONFIG["currency"],
+        "amount": TRANSFER_CONFIG["amount"],
         "valueDate": datetime.now().strftime("%Y-%m-%d"),
         "timestamp": timestamp.isoformat(),
     }
@@ -923,6 +934,10 @@ def build_credit_confirmation(
         "apiResult": api_result,
         "creditDetails": {
             "currency": TRANSFER_CONFIG["currency"],
+            "amount": TRANSFER_CONFIG["amount"],
+            "amountFormatted": (
+                f"{TRANSFER_CONFIG['currency']} " f"{TRANSFER_CONFIG['amount']:,.2f}"
+            ),
             "valueDate": datetime.now().strftime("%Y-%m-%d"),
             "creditStatus": "CONFIRMED",
             "creditTimestamp": timestamp.isoformat(),
@@ -989,7 +1004,8 @@ def build_deep_ledger_trace(
             "timestamp": timestamp.isoformat(),
             "details": (
                 f"Debit posted to Lloyds Operational Escrow | "
-                f"{TRANSFER_CONFIG['currency']}"
+                f"{TRANSFER_CONFIG['currency']} "
+                f"{TRANSFER_CONFIG['amount']:,.2f}"
             ),
             "blockchainAnchor": l3_anchor,
         },
@@ -1630,15 +1646,17 @@ def generate_kip_pack(transfer_data: Dict[str, Any], output_dir: str) -> str:
             pid=transfer_data.get("kore_id", "").replace("/", "_"),
             uetr=transfer_data["uetr"],
             trn=transfer_data["transfer_id"],
-            amount=0,
+            amount=TRANSFER_CONFIG["amount"],
             ccy=TRANSFER_CONFIG["currency"],
             value_date=datetime.now(timezone.utc),
             sender_bank_bic=SOURCE_VAULT["swift_code"],
             receiver_bank_bic=BENEFICIARY["swift_code"],
             ordering_customer=KORE_COLLECTIVE_NAME,
             beneficiary_name=BENEFICIARY["account_holder"],
-            beneficiary_account=BENEFICIARY["iban"],
+            beneficiary_account=BENEFICIARY["account_number"],
             kore_id=transfer_data.get("kore_id", ""),
+            mode="swift",
+            beneficiary_country=BENEFICIARY["country"],
         )
 
         kip_path = build_kip_pack(context, output_dir)
@@ -1836,6 +1854,10 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
             "koreId": kore_id,
             "uetr": uetr,
             "currency": TRANSFER_CONFIG["currency"],
+            "amount": TRANSFER_CONFIG["amount"],
+            "amountFormatted": (
+                f"{TRANSFER_CONFIG['currency']} " f"{TRANSFER_CONFIG['amount']:,.2f}"
+            ),
             "reference": TRANSFER_CONFIG["reference"],
             "transferType": TRANSFER_CONFIG["transfer_type"],
             "settlementType": TRANSFER_CONFIG["settlement_type"],
@@ -1927,7 +1949,10 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
     print(f"Transfer ID:      {transfer_id}")
     print(f"KoreID:           {kore_id}")
     print(f"UETR:             {uetr}")
-    print(f"Currency:         {TRANSFER_CONFIG['currency']}")
+    print(
+        f"Amount:           {TRANSFER_CONFIG['currency']} "
+        f"{TRANSFER_CONFIG['amount']:,.2f}"
+    )
     print(f"Source:           {SOURCE_VAULT['account_id']}")
     print(f"Destination:      {BENEFICIARY['iban']}")
     print(f"Rail:             {TRANSFER_CONFIG['rail']}")
