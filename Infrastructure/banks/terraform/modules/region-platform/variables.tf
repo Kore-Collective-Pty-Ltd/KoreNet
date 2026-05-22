@@ -33,11 +33,11 @@ variable "subnet_prefixes" {
 variable "aks" {
   description = "AKS cluster configuration."
   type = object({
-    kubernetes_version   = optional(string, "1.30")
+    kubernetes_version   = optional(string, "1.34")
     sku_tier             = optional(string, "Standard") # Free, Standard, Premium
     min_nodes            = optional(number, 2)
     max_nodes            = optional(number, 10)
-    vm_size              = optional(string, "Standard_D4s_v5")
+    vm_size              = optional(string, "Standard_D4s_v3")
     os_disk_size_gb      = optional(number, 128)
     availability_zones   = optional(list(string), ["1", "2", "3"])
     workload_identity    = optional(bool, true)
@@ -78,7 +78,7 @@ variable "postgresql" {
 }
 
 variable "key_vault_deployer_ip_overrides" {
-  description = "Optional explicit list of CIDRs/IPs to whitelist on the regional KV. When empty the module discovers the deployer's egress IP via ifconfig.me."
+  description = "Optional explicit list of CIDRs/IPs to whitelist on the regional KV. When empty the module discovers the deployer's egress IP via api.ipify.org."
   type        = list(string)
   default     = []
 }
