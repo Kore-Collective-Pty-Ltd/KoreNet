@@ -1,0 +1,33 @@
+bank:
+  name: "ST. JAMES PLAZA DISTRIBUTORS LTD"
+  swiftCode: "STJPJMK2"
+  branchCode: "000000000"
+  country: "JM"
+  currency: "JMD"
+  jurisdiction: "BOJ"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "RTGS"
+    enabled: true
+
+regulators:
+  - "BOJ"
+  - "FSC"
+
+branding:
+  primaryColorHex: "#2A9D8F"
+  secondaryColorHex: "#F4A261"
