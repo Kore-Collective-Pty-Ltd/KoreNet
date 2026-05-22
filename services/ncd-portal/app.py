@@ -54,8 +54,9 @@ from reportlab.pdfgen import canvas as rl_canvas
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
-from korenet_auth import register_auth
 from ncd_final_pack_pdf import build_final_ncd_pack_pdfs  # noqa: E402  # noqa: E402
+
+from korenet_auth import register_auth
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(message)s",
@@ -363,6 +364,33 @@ def add_key_value(doc, key, value):
     vr.font.size = Pt(10)
     p.paragraph_format.space_after = Pt(2)
     return p
+
+
+_UETR_HYPHENATED_RE = re.compile(
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+)
+_UETR_HEX32_RE = re.compile(r"^[0-9a-f]{32}$")
+
+
+def _normalize_uetr(raw):
+    """Normalize a UETR to canonical UUIDv4 (lowercase, hyphenated, 36 chars).
+
+    Accepts either a canonical hyphenated UUID or a 32-char hex string
+    (upper/lower case) and returns the canonical 8-4-4-4-12 lowercase form
+    required by SWIFT GPI / ISO 20022. Returns a fresh uuid4 if the input
+    is empty or unparseable, so the resulting value always round-trips with
+    the underlying SWIFT/ISO 20022 messages and KoreNet ledger lookups.
+    """
+    s = str(raw or "").strip().lower()
+    if _UETR_HYPHENATED_RE.match(s):
+        return s
+    if _UETR_HEX32_RE.match(s):
+        return f"{s[0:8]}-{s[8:12]}-{s[12:16]}-{s[16:20]}-{s[20:32]}"
+    # Try a permissive parse via uuid.UUID (handles braces / urn: prefixes).
+    try:
+        return str(uuid.UUID(s))
+    except (ValueError, AttributeError, TypeError):
+        return str(uuid.uuid4())
 
 
 def add_signatory_table(doc, now):
@@ -752,6 +780,10 @@ def generate_ncd_pack(params):
     beneficiary_account_name = params.get("beneficiary_account_name", "")
     beneficiary_account_number = params.get("beneficiary_account_number", "")
     beneficiary_account_type = params.get("beneficiary_account_type", "")
+    beneficiary_swift_bic = (
+        str(params.get("beneficiary_swift_bic") or "").strip().upper()
+    )
+    beneficiary_branch = params.get("beneficiary_branch", "")
     holder_reg_number = params.get("holder_reg_number", "")
     holder_contact_person = params.get("holder_contact_person", "")
     holder_contact_phone = params.get("holder_contact_phone", "")
@@ -828,7 +860,7 @@ def generate_ncd_pack(params):
         or params.get("existing_ncd_id")
         or f"{swift_code[:4]}-{_instr_prefix}-{currency}-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     )
-    uetr = params.get("uetr") or str(uuid.uuid4())
+    uetr = _normalize_uetr(params.get("uetr"))
     trn = f"{swift_code[:4]}-{now.strftime('%Y%m%d')}"[:16]
     kore_id_ref = (
         params.get("kore_id_ref")
@@ -857,9 +889,7 @@ def generate_ncd_pack(params):
     amount_words = f"{currency} {float(amount):,.2f}"
 
     # Generate identifiers (locked by default; overrides only when unlocked)
-    _country = (
-        bank_jurisdiction[:2].upper() if len(bank_jurisdiction) >= 2 else "FR"
-    )
+    _country = bank_jurisdiction[:2].upper() if len(bank_jurisdiction) >= 2 else "FR"
     isin = _resolve_locked_identifier(
         params,
         "isin",
@@ -910,9 +940,12 @@ def generate_ncd_pack(params):
         "include_mt103": include_mt103,
         "delivery_method": delivery_method,
         "beneficiary_name": beneficiary_name,
+        "beneficiary_bank": beneficiary_bank,
         "beneficiary_account_name": beneficiary_account_name,
         "beneficiary_account_number": beneficiary_account_number,
         "beneficiary_account_type": beneficiary_account_type,
+        "beneficiary_swift_bic": beneficiary_swift_bic,
+        "beneficiary_branch": beneficiary_branch,
         "binance_account_id": binance_account_id,
         "binance_email": binance_email,
         "okx_account_id": okx_account_id,
@@ -989,8 +1022,12 @@ def generate_ncd_pack(params):
 
     # 5. Enhanced hi-res black screens (locked Final NCD Pack v2.0)
     _dest_bank = beneficiary_bank or bank_name
-    _dest_acct = beneficiary_account_number or f"{swift_code}-BENEFICIARY-{currency}-001"
+    _dest_acct = (
+        beneficiary_account_number or f"{swift_code}-BENEFICIARY-{currency}-001"
+    )
     _dest_name = beneficiary_name or "Kore Collective Pty Ltd"
+    _dest_swift = beneficiary_swift_bic or swift_code
+    _dest_branch = beneficiary_branch or ""
     _src_acct = originating_account or f"{swift_code}-TREASURY-{currency}-001"
     _pacs_rail = "ISO 20022 PACS.008.001.09 Official Customer Copy"
     _common_hdr = [
@@ -1079,6 +1116,8 @@ def generate_ncd_pack(params):
             "=" * 72,
             f"{'  DEST BENEFICIARY:':<24}{_dest_name}",
             f"{'  DEST BANK:':<24}{_dest_bank}",
+            f"{'  DEST SWIFT/BIC:':<24}{_dest_swift}",
+            f"{'  DEST BRANCH:':<24}{_dest_branch or '--'}",
             f"{'  DEST ACCOUNT:':<24}{_dest_acct}",
             f"{'  EXPECTED CREDIT:':<24}{currency} {float(amount):,.2f}",
             f"{'  STATUS:':<24}PRE-CREDIT - AWAITING SETTLEMENT",
@@ -1098,6 +1137,8 @@ def generate_ncd_pack(params):
             "=" * 72,
             f"{'  DEST BENEFICIARY:':<24}{_dest_name}",
             f"{'  DEST BANK:':<24}{_dest_bank}",
+            f"{'  DEST SWIFT/BIC:':<24}{_dest_swift}",
+            f"{'  DEST BRANCH:':<24}{_dest_branch or '--'}",
             f"{'  DEST ACCOUNT:':<24}{_dest_acct}",
             f"{'  CREDIT AMOUNT:':<24}{currency} {float(amount):,.2f}",
             f"{'  STATUS:':<24}CREDITED - FUNDS ON BALANCE SHEET",
@@ -1172,6 +1213,20 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Smart Contract Escrow ID", escrow_id)
         add_key_value(doc, "Smart Contract Status", "ACTIVE_ESCROW")
         add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
+        add_section_header(doc, "OWNER / HOLDER")
+        add_key_value(doc, "Holder Name", beneficiary_name or "Kore Collective Pty Ltd")
+        if holder_reg_number:
+            add_key_value(doc, "Registration Number", holder_reg_number)
+        if beneficiary_bank:
+            add_key_value(doc, "Holder Bank", beneficiary_bank)
+        if beneficiary_swift_bic:
+            add_key_value(doc, "Holder SWIFT/BIC", beneficiary_swift_bic)
+        if beneficiary_branch:
+            add_key_value(doc, "Holder Branch", beneficiary_branch)
+        if beneficiary_account_number:
+            add_key_value(doc, "Holder Account", beneficiary_account_number)
+        if holder_address:
+            add_key_value(doc, "Holder Address", holder_address)
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1208,6 +1263,43 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Smart Contract Escrow ID", escrow_id)
         add_key_value(doc, "Smart Contract Status", "ACTIVE_ESCROW")
         add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
+        add_section_header(doc, "OWNER / HOLDER")
+        add_key_value(doc, "Holder Name", beneficiary_name or "Kore Collective Pty Ltd")
+        if holder_reg_number:
+            add_key_value(doc, "Registration Number", holder_reg_number)
+        if beneficiary_bank:
+            add_key_value(doc, "Holder Bank", beneficiary_bank)
+        if beneficiary_swift_bic:
+            add_key_value(doc, "Holder SWIFT/BIC", beneficiary_swift_bic)
+        if beneficiary_branch:
+            add_key_value(doc, "Holder Branch", beneficiary_branch)
+        if beneficiary_account_number:
+            add_key_value(doc, "Holder Account", beneficiary_account_number)
+        if holder_contact_person:
+            add_key_value(doc, "Contact Person", holder_contact_person)
+        if holder_contact_email:
+            add_key_value(doc, "Contact Email", holder_contact_email)
+        if holder_contact_phone:
+            add_key_value(doc, "Contact Phone", holder_contact_phone)
+        if holder_address:
+            add_key_value(doc, "Holder Address", holder_address)
+        add_section_header(doc, "CUSTODIAL / DEPOSITORY")
+        add_key_value(doc, "Custodian / Depository", "Clearstream Banking S.A.")
+        add_key_value(doc, "Custodian SWIFT/BIC", "CEDELULLXXX")
+        add_key_value(doc, "Depository Location", "Luxembourg")
+        add_key_value(
+            doc,
+            "Depository Reference",
+            pof_clearstream_ref or "REGISTERED -- CEDELULLXXX",
+        )
+        add_key_value(doc, "Custody Account Holder", bank_name)
+        add_key_value(
+            doc,
+            "Custody Sub-Account",
+            f"{bank_name} / {beneficiary_name or 'Kore Collective Pty Ltd'} -- {ncd_id}",
+        )
+        add_key_value(doc, "Custody Reference", pof_custody_ref or escrow_id)
+        add_key_value(doc, "Custody Status", "ACTIVE -- ON SAFEKEEPING")
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1244,6 +1336,43 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Smart Contract Escrow ID", escrow_id)
         add_key_value(doc, "Smart Contract Status", "ACTIVE_ESCROW")
         add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
+        add_section_header(doc, "OWNER / HOLDER")
+        add_key_value(doc, "Holder Name", beneficiary_name or "Kore Collective Pty Ltd")
+        if holder_reg_number:
+            add_key_value(doc, "Registration Number", holder_reg_number)
+        if beneficiary_bank:
+            add_key_value(doc, "Holder Bank", beneficiary_bank)
+        if beneficiary_swift_bic:
+            add_key_value(doc, "Holder SWIFT/BIC", beneficiary_swift_bic)
+        if beneficiary_branch:
+            add_key_value(doc, "Holder Branch", beneficiary_branch)
+        if beneficiary_account_number:
+            add_key_value(doc, "Holder Account", beneficiary_account_number)
+        if holder_contact_person:
+            add_key_value(doc, "Contact Person", holder_contact_person)
+        if holder_contact_email:
+            add_key_value(doc, "Contact Email", holder_contact_email)
+        if holder_contact_phone:
+            add_key_value(doc, "Contact Phone", holder_contact_phone)
+        if holder_address:
+            add_key_value(doc, "Holder Address", holder_address)
+        add_section_header(doc, "CUSTODIAL / DEPOSITORY")
+        add_key_value(doc, "Custodian / Depository", "Euroclear Bank SA/NV")
+        add_key_value(doc, "Custodian SWIFT/BIC", "MGTCBEBEECL")
+        add_key_value(doc, "Depository Location", "Brussels, Belgium")
+        add_key_value(
+            doc,
+            "Depository Reference",
+            pof_euroclear_ref or "REGISTERED -- MGTCBEBEECL",
+        )
+        add_key_value(doc, "Custody Account Holder", bank_name)
+        add_key_value(
+            doc,
+            "Custody Sub-Account",
+            f"{bank_name} / {beneficiary_name or 'Kore Collective Pty Ltd'} -- {ncd_id}",
+        )
+        add_key_value(doc, "Custody Reference", pof_custody_ref or escrow_id)
+        add_key_value(doc, "Custody Status", "ACTIVE -- ON SAFEKEEPING")
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1282,6 +1411,45 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Smart Contract Escrow ID", escrow_id)
         add_key_value(doc, "Smart Contract Status", "ACTIVE_ESCROW")
         add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
+        add_section_header(doc, "OWNER / HOLDER")
+        add_key_value(doc, "Holder Name", beneficiary_name or "Kore Collective Pty Ltd")
+        if holder_reg_number:
+            add_key_value(doc, "Registration Number", holder_reg_number)
+        if beneficiary_bank:
+            add_key_value(doc, "Holder Bank", beneficiary_bank)
+        if beneficiary_swift_bic:
+            add_key_value(doc, "Holder SWIFT/BIC", beneficiary_swift_bic)
+        if beneficiary_branch:
+            add_key_value(doc, "Holder Branch", beneficiary_branch)
+        if beneficiary_account_number:
+            add_key_value(doc, "Holder Account", beneficiary_account_number)
+        if holder_contact_person:
+            add_key_value(doc, "Contact Person", holder_contact_person)
+        if holder_contact_email:
+            add_key_value(doc, "Contact Email", holder_contact_email)
+        if holder_contact_phone:
+            add_key_value(doc, "Contact Phone", holder_contact_phone)
+        if holder_address:
+            add_key_value(doc, "Holder Address", holder_address)
+        add_section_header(doc, "CUSTODIAL / DEPOSITORY")
+        add_key_value(doc, "Custodian / Exchange", "Binance Digital Asset Exchange")
+        add_key_value(doc, "Exchange Segment", "Regulated Digital Asset Custody")
+        add_key_value(
+            doc,
+            "Custody Account",
+            binance_account_id or "ON-EXCHANGE TOKENISATION ACCOUNT",
+        )
+        add_key_value(
+            doc, "Settlement Wallet", bond_token_wallet or "BINANCE-CUSTODY-WALLET"
+        )
+        add_key_value(doc, "Custody Account Holder", bank_name)
+        add_key_value(
+            doc,
+            "Custody Sub-Account",
+            f"{bank_name} / {beneficiary_name or 'Kore Collective Pty Ltd'} -- {ncd_id}",
+        )
+        add_key_value(doc, "Custody Reference", pof_custody_ref or escrow_id)
+        add_key_value(doc, "Custody Status", "ACTIVE -- ON SAFEKEEPING")
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1318,6 +1486,44 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Status", "REGISTERED -- BLOOMBERG SEARCHABLE")
         add_key_value(doc, "Registration Date", issue_date)
         add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
+        add_section_header(doc, "OWNER / HOLDER")
+        add_key_value(doc, "Holder Name", beneficiary_name or "Kore Collective Pty Ltd")
+        if holder_reg_number:
+            add_key_value(doc, "Registration Number", holder_reg_number)
+        if beneficiary_bank:
+            add_key_value(doc, "Holder Bank", beneficiary_bank)
+        if beneficiary_swift_bic:
+            add_key_value(doc, "Holder SWIFT/BIC", beneficiary_swift_bic)
+        if beneficiary_branch:
+            add_key_value(doc, "Holder Branch", beneficiary_branch)
+        if beneficiary_account_number:
+            add_key_value(doc, "Holder Account", beneficiary_account_number)
+        if holder_contact_person:
+            add_key_value(doc, "Contact Person", holder_contact_person)
+        if holder_contact_email:
+            add_key_value(doc, "Contact Email", holder_contact_email)
+        if holder_contact_phone:
+            add_key_value(doc, "Contact Phone", holder_contact_phone)
+        if holder_address:
+            add_key_value(doc, "Holder Address", holder_address)
+        add_section_header(doc, "CUSTODIAL / DEPOSITORY")
+        add_key_value(doc, "Terminal / Information Vendor", "Bloomberg Finance L.P.")
+        add_key_value(doc, "Vendor Location", "New York, NY (HQ) -- Global terminals")
+        add_key_value(doc, "Information Code", "Bloomberg Open Symbology (FIGI)")
+        add_key_value(doc, "Primary Listing Exchange", "OTC / Issuer Direct")
+        add_key_value(
+            doc,
+            "Linked Depositories",
+            "Euroclear (MGTCBEBEECL), Clearstream (CEDELULLXXX)",
+        )
+        add_key_value(doc, "Custody Account Holder", bank_name)
+        add_key_value(
+            doc,
+            "Custody Sub-Account",
+            f"{bank_name} / {beneficiary_name or 'Kore Collective Pty Ltd'} -- {ncd_id}",
+        )
+        add_key_value(doc, "Custody Reference", pof_custody_ref or escrow_id)
+        add_key_value(doc, "Custody Status", "ACTIVE -- ON SAFEKEEPING")
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1353,6 +1559,43 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Smart Contract Escrow ID", escrow_id)
         add_key_value(doc, "Smart Contract Status", "ACTIVE_ESCROW")
         add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
+        add_section_header(doc, "OWNER / HOLDER")
+        add_key_value(doc, "Holder Name", beneficiary_name or "Kore Collective Pty Ltd")
+        if holder_reg_number:
+            add_key_value(doc, "Registration Number", holder_reg_number)
+        if beneficiary_bank:
+            add_key_value(doc, "Holder Bank", beneficiary_bank)
+        if beneficiary_swift_bic:
+            add_key_value(doc, "Holder SWIFT/BIC", beneficiary_swift_bic)
+        if beneficiary_branch:
+            add_key_value(doc, "Holder Branch", beneficiary_branch)
+        if beneficiary_account_number:
+            add_key_value(doc, "Holder Account", beneficiary_account_number)
+        if holder_contact_person:
+            add_key_value(doc, "Contact Person", holder_contact_person)
+        if holder_contact_email:
+            add_key_value(doc, "Contact Email", holder_contact_email)
+        if holder_contact_phone:
+            add_key_value(doc, "Contact Phone", holder_contact_phone)
+        if holder_address:
+            add_key_value(doc, "Holder Address", holder_address)
+        add_section_header(doc, "CUSTODIAL / DEPOSITORY")
+        add_key_value(doc, "Custodian / Exchange", "OKX Digital Asset Exchange")
+        add_key_value(doc, "Exchange Segment", "Regulated Digital Asset Custody")
+        add_key_value(
+            doc, "Custody Account", okx_account_id or "ON-EXCHANGE TOKENISATION ACCOUNT"
+        )
+        add_key_value(
+            doc, "Settlement Wallet", bond_token_wallet or "OKX-CUSTODY-WALLET"
+        )
+        add_key_value(doc, "Custody Account Holder", bank_name)
+        add_key_value(
+            doc,
+            "Custody Sub-Account",
+            f"{bank_name} / {beneficiary_name or 'Kore Collective Pty Ltd'} -- {ncd_id}",
+        )
+        add_key_value(doc, "Custody Reference", pof_custody_ref or escrow_id)
+        add_key_value(doc, "Custody Status", "ACTIVE -- ON SAFEKEEPING")
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1383,6 +1626,14 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Delivery Method", delivery_method)
         add_section_header(doc, "BENEFICIARY TOKENISATION ACCOUNT")
         add_key_value(doc, "Beneficiary", beneficiary_name or "Kore Collective Pty Ltd")
+        if beneficiary_bank:
+            add_key_value(doc, "Beneficiary Bank", beneficiary_bank)
+        if beneficiary_swift_bic:
+            add_key_value(doc, "Beneficiary SWIFT/BIC", beneficiary_swift_bic)
+        if beneficiary_branch:
+            add_key_value(doc, "Branch", beneficiary_branch)
+        if beneficiary_account_number:
+            add_key_value(doc, "Beneficiary Account", beneficiary_account_number)
         if binance_account_id:
             add_key_value(doc, "Binance Account ID", binance_account_id)
         if binance_email:
@@ -1471,6 +1722,10 @@ def generate_ncd_pack(params):
             add_key_value(doc, "Beneficiary Account", beneficiary_account_number)
         if beneficiary_bank:
             add_key_value(doc, "Beneficiary Bank", beneficiary_bank)
+        if beneficiary_swift_bic:
+            add_key_value(doc, "Beneficiary SWIFT/BIC", beneficiary_swift_bic)
+        if beneficiary_branch:
+            add_key_value(doc, "Branch", beneficiary_branch)
         if holder_reg_number:
             add_key_value(doc, "Registration Number", holder_reg_number)
         if holder_address:
@@ -1542,6 +1797,10 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Holder Address", holder_address)
     add_key_value(doc, "Holder Account", beneficiary_account_number or "")
     add_key_value(doc, "Holder Bank", beneficiary_bank or "")
+    if beneficiary_swift_bic:
+        add_key_value(doc, "Holder SWIFT/BIC", beneficiary_swift_bic)
+    if beneficiary_branch:
+        add_key_value(doc, "Holder Branch", beneficiary_branch)
     add_section_header(doc, "4. REGISTRATION TRAIL")
     if pof_euroclear_ref:
         add_key_value(doc, "Euroclear Reference", pof_euroclear_ref)
@@ -1665,6 +1924,10 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Address", holder_address)
     add_key_value(doc, "Holder Account", beneficiary_account_number or "")
     add_key_value(doc, "Holder Bank", beneficiary_bank or "")
+    if beneficiary_swift_bic:
+        add_key_value(doc, "Holder SWIFT/BIC", beneficiary_swift_bic)
+    if beneficiary_branch:
+        add_key_value(doc, "Holder Branch", beneficiary_branch)
     add_section_header(doc, "4. WHO TO CONTACT TO LOCATE THE FUNDS")
     p = doc.add_paragraph()
     p.add_run(
@@ -1975,7 +2238,9 @@ def _append_instrument(manifest: dict) -> None:
     """Thread-safe append to the file-backed registry."""
     kid = (manifest.get("instrument_kore_id") or "").strip()
     if not kid:
-        raise ValueError("instrument_kore_id is required — KoreID is the mandatory primary key")
+        raise ValueError(
+            "instrument_kore_id is required — KoreID is the mandatory primary key"
+        )
     with _registry_lock:
         instruments = _load_registry()
         if any((i.get("instrument_kore_id") or "").strip() == kid for i in instruments):
@@ -2343,6 +2608,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
             <option value="CHF">CHF - Swiss Franc</option>
             <option value="JPY">JPY - Japanese Yen</option>
             <option value="AED">AED - UAE Dirham</option>
+            <option value="MXN">MXN - Mexican Peso</option>
           </select>
         </div>
       </div>
@@ -2409,6 +2675,10 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
       <div class="form-row">
         <div><label>Account Name</label><input type="text" name="beneficiary_account_name" placeholder="Account holder name"></div>
         <div><label>Account Number</label><input type="text" name="beneficiary_account_number" placeholder="Account number"></div>
+      </div>
+      <div class="form-row">
+        <div><label>Beneficiary SWIFT / BIC</label><input type="text" name="beneficiary_swift_bic" placeholder="e.g. ABSAZAJJ" maxlength="11" style="font-family:monospace;letter-spacing:1px" oninput="this.value=this.value.toUpperCase()"></div>
+        <div><label>Branch / Branch Code</label><input type="text" name="beneficiary_branch" placeholder="e.g. Sandton, 632005"></div>
       </div>
       <div class="form-row">
         <div><label>Account Type</label>
@@ -3953,7 +4223,9 @@ def api_instrument_by_kore_id(kore_id):
     draft.setdefault("isin_immutable", True)
     draft.setdefault("cusip_immutable", True)
     draft.setdefault("cins_immutable", True)
-    return jsonify({"success": True, "instrument": draft, "instrument_kore_id": kore_id})
+    return jsonify(
+        {"success": True, "instrument": draft, "instrument_kore_id": kore_id}
+    )
 
 
 @app.route("/api/instruments/<path:ncd_id>", methods=["PUT"])
@@ -4019,6 +4291,8 @@ def api_update_instrument(ncd_id):
         "beneficiary_account_name",
         "beneficiary_account_number",
         "beneficiary_account_type",
+        "beneficiary_swift_bic",
+        "beneficiary_branch",
         "binance_account_id",
         "binance_email",
         "okx_account_id",
@@ -5298,7 +5572,9 @@ def api_apex_report_pdf():
     cv.save()
     buf.seek(0)
     fname = f"Apex_Sovereign_Report_{report_id}.pdf"
-    return send_file(buf, as_attachment=True, download_name=fname, mimetype="application/pdf")
+    return send_file(
+        buf, as_attachment=True, download_name=fname, mimetype="application/pdf"
+    )
 
 
 @app.route("/api/crm/beneficiary-lookup")
