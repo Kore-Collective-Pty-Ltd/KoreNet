@@ -14,6 +14,8 @@ variable "region_config" {
     vm_size         = string
     geo_group       = string
     compliance_zone = string
+    jurisdiction    = string
+    supported_rails = list(string)
   })
 }
 
@@ -46,6 +48,8 @@ resource "azurerm_resource_group" "region" {
     Tier           = var.region_config.tier
     GeoGroup       = var.region_config.geo_group
     ComplianceZone = var.region_config.compliance_zone
+    Jurisdiction   = var.region_config.jurisdiction
+    SupportedRails = join(",", var.region_config.supported_rails)
   })
 }
 
@@ -147,6 +151,8 @@ resource "azurerm_kubernetes_cluster" "node_aks" {
       "korenet.cloud/tier"            = var.region_config.tier
       "korenet.cloud/geo-group"       = var.region_config.geo_group
       "korenet.cloud/compliance-zone" = var.region_config.compliance_zone
+      "korenet.cloud/jurisdiction"    = var.region_config.jurisdiction
+      "korenet.cloud/supported-rails" = join("_", var.region_config.supported_rails)
     }
   }
 
