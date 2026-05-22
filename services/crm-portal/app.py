@@ -23,8 +23,8 @@ import io
 import json
 import logging
 import os
-import secrets
 import os as _os
+import secrets
 import sys
 import sys as _sys
 import threading
@@ -4238,12 +4238,16 @@ def update_payroll_employee(employee_id: str):
                 body.get("notes"),
                 body.get("username") or None,
                 body.get("m365_object_id") or None,
-                (body.get("recovery_email") or "").strip() or None
-                if "recovery_email" in body
-                else None,
-                (body.get("physical_address") or "").strip() or None
-                if "physical_address" in body
-                else None,
+                (
+                    (body.get("recovery_email") or "").strip() or None
+                    if "recovery_email" in body
+                    else None
+                ),
+                (
+                    (body.get("physical_address") or "").strip() or None
+                    if "physical_address" in body
+                    else None
+                ),
             )
         return _serialize_row(updated)
 
@@ -4269,7 +4273,13 @@ def delete_payroll_employee(employee_id: str):
     deleted = run_async(_q())
     if deleted is None:
         return jsonify({"error": "not_found", "message": "Employee not found"}), 404
-    return jsonify({"ok": True, "deleted": deleted["employee_id"], "full_name": deleted["full_name"]})
+    return jsonify(
+        {
+            "ok": True,
+            "deleted": deleted["employee_id"],
+            "full_name": deleted["full_name"],
+        }
+    )
 
 
 @app.route("/api/payroll/<employee_id>/bank", methods=["PUT"])
@@ -4702,7 +4712,10 @@ def create_emergency_payroll_case():
         return jsonify({"error": str(exc)}), 400
     except Exception as exc:
         log.exception("emergency payroll case create failed")
-        return jsonify({"error": "emergency_payroll_case_failed", "message": str(exc)}), 500
+        return (
+            jsonify({"error": "emergency_payroll_case_failed", "message": str(exc)}),
+            500,
+        )
 
 
 @app.route("/api/payroll/emergency-case/<case_id>/update", methods=["POST"])
@@ -4720,7 +4733,11 @@ def update_emergency_payroll_case(case_id: str):
                 return None
             merged = dict(row["payload"] or {})
             merged.update(body)
-            status = body.get("executionStatus") or body.get("status") or merged.get("status")
+            status = (
+                body.get("executionStatus")
+                or body.get("status")
+                or merged.get("status")
+            )
             await conn.execute(
                 """UPDATE crm_emergency_payroll_cases
                    SET payload=$2::jsonb, execution_status=$3, updated_at=NOW()
@@ -6184,6 +6201,7 @@ def benefits_summary():
 
 # â”€â”€â”€ Employee Full Profile + Welcome Email + M365 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
+
 def _generate_employee_initial_password() -> str:
     """Unique strong password per provision; optional env override for non-prod test only."""
     override = (os.environ.get("KORENET_EMPLOYEE_INITIAL_PASSWORD") or "").strip()
@@ -6203,7 +6221,10 @@ def _employee_delivery_email(emp: dict) -> str:
 def _send_employee_graph_mail(emp_dict: dict, subject: str, html_body: str) -> dict:
     delivery = _employee_delivery_email(emp_dict)
     if not delivery:
-        return {"error": "no_delivery_email", "message": "No recovery or work email on file"}
+        return {
+            "error": "no_delivery_email",
+            "message": "No recovery or work email on file",
+        }
     token = _get_graph_token()
     if not token:
         return {"error": "no_token", "message": "M365 not configured"}
@@ -6308,6 +6329,33 @@ def _build_welcome_email_html(profile: dict) -> str:
         except Exception:
             return str(v)
 
+    _CCY_PREFIX = {
+        "USD": "$",
+        "ZAR": "R ",
+        "GBP": "\u00a3",
+        "EUR": "\u20ac",
+        "CAD": "C$",
+        "CHF": "CHF ",
+        "JPY": "\u00a5",
+        "CNY": "\u00a5",
+        "MXN": "Mex$ ",
+        "AED": "AED ",
+        "NGN": "\u20a6",
+        "KES": "KSh ",
+        "GHS": "GH\u20b5",
+        "ZMW": "ZMW ",
+        "MWK": "MWK ",
+        "TZS": "TSh ",
+        "UGX": "USh ",
+        "QAR": "QAR ",
+    }
+
+    def fmt_ccy(v: Any, ccy: str = "USD") -> str:
+        try:
+            return f"{_CCY_PREFIX.get(ccy, (ccy or 'USD') + ' ')}{float(v):,.2f}"
+        except Exception:
+            return str(v)
+
     ben_html = ""
     for b in benefits:
         vtype = b.get("value_type", "")
@@ -6345,7 +6393,7 @@ def _build_welcome_email_html(profile: dict) -> str:
             f"<tr>"
             f"<td style='padding:8px;border-bottom:1px solid #1e2d45;font-family:monospace;color:#c9a96e'>{masked}</td>"
             f"<td style='padding:8px;border-bottom:1px solid #1e2d45'>{c.get('card_scheme','')}</td>"
-            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;color:#10b981;font-weight:600'>{fmt_usd(c.get('amount_usd') or 0)}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;color:#10b981;font-weight:600'>{fmt_ccy(c.get('amount_usd') or 0, c.get('currency') or 'USD')}</td>"
             f"<td style='padding:8px;border-bottom:1px solid #1e2d45;font-size:11px'>{c.get('load_ref','')}</td>"
             f"</tr>"
         )
@@ -6382,7 +6430,9 @@ def _build_welcome_email_html(profile: dict) -> str:
     delivery_email = recovery_email or emp_email
     physical_address = (emp.get("physical_address") or "").strip()
     physical_html = (
-        physical_address.replace("&", "&amp;").replace("<", "&lt;").replace("\n", "<br/>")
+        physical_address.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace("\n", "<br/>")
         if physical_address
         else "<span style='color:#64748b'>Not on file — update in CRM</span>"
     )
@@ -6781,7 +6831,15 @@ def send_payslip_email(employee_id: str):
         payslip_html,
     )
     if result.get("error") == "no_token":
-        return jsonify({"warning": "M365 not configured \u2014 email skipped", "email": delivery}), 200
+        return (
+            jsonify(
+                {
+                    "warning": "M365 not configured \u2014 email skipped",
+                    "email": delivery,
+                }
+            ),
+            200,
+        )
     if result.get("error"):
         return jsonify({"error": "Failed to send payslip", "detail": result}), 502
     log.info("Payslip emailed to %s for employee %s", delivery, employee_id)
@@ -7412,10 +7470,12 @@ def list_card_loads():
                           COALESCE(e.department, '') AS department,
                           COALESCE(SUM(cl2.amount_usd) FILTER (WHERE cl2.load_type='CREDIT' AND cl2.status='ACTIVE'), 0)
                           - COALESCE(SUM(cl2.amount_usd) FILTER (WHERE cl2.load_type='DEBIT' AND cl2.status='ACTIVE'), 0)
-                          AS current_balance_usd
+                          AS current_balance
                    FROM crm_card_loads cl
                    LEFT JOIN crm_payroll_employees e ON e.employee_id = cl.employee_id
-                   LEFT JOIN crm_card_loads cl2 ON cl2.employee_id = cl.employee_id AND cl2.card_scheme = cl.card_scheme
+                   LEFT JOIN crm_card_loads cl2 ON cl2.employee_id = cl.employee_id
+                                                AND cl2.card_scheme = cl.card_scheme
+                                                AND cl2.currency = cl.currency
                    WHERE cl.load_type = 'CREDIT' AND cl.status = 'ACTIVE'
                    GROUP BY cl.id, cl.load_ref, cl.employee_id, cl.card_scheme,
                             cl.card_number, cl.rail_type,
@@ -7424,11 +7484,29 @@ def list_card_loads():
                             e.full_name, e.position, e.department
                    ORDER BY e.full_name NULLS LAST"""
             )
-            total = await conn.fetchval(
-                """SELECT COALESCE(SUM(CASE WHEN load_type='CREDIT' THEN amount_usd ELSE -amount_usd END), 0)
-                   FROM crm_card_loads WHERE status='ACTIVE' AND card_scheme='KOREONE-BLACK'"""
+            totals_rows = await conn.fetch(
+                """SELECT currency,
+                          COALESCE(SUM(CASE WHEN load_type='CREDIT' THEN amount_usd ELSE -amount_usd END), 0) AS total
+                     FROM crm_card_loads
+                    WHERE status='ACTIVE' AND card_scheme='KOREONE-BLACK'
+                    GROUP BY currency"""
             )
-        return {"cards": _rows_to_list(rows), "total_loaded_usd": float(total)}
+        cards = _rows_to_list(rows)
+        # Backward-compat alias: keep current_balance_usd populated so any
+        # caller still reading the old field name does not break. The value
+        # is in the row's `currency`, not necessarily USD.
+        for c in cards:
+            c["current_balance_usd"] = c.get("current_balance")
+        totals_by_currency = {r["currency"]: float(r["total"]) for r in totals_rows}
+        # `total_loaded_usd` retained for backward compatibility, but now only
+        # reflects the USD slice — callers that need the full fleet picture
+        # must use `totals_by_currency`.
+        total_loaded_usd = float(totals_by_currency.get("USD", 0.0))
+        return {
+            "cards": cards,
+            "total_loaded_usd": total_loaded_usd,
+            "totals_by_currency": totals_by_currency,
+        }
 
     return jsonify(run_async(_q()))
 
@@ -7496,7 +7574,16 @@ def _generate_card_expiry(employee_id: str) -> dict:
     return {"mmyy": f"{mm}{yy}", "display": f"{mm}/{yy}"}
 
 
-async def _ensure_koreone_card_pair(conn, eid: str, full_name: str, amount_usd: float, card_scheme: str, loaded_by: str, notes: str, ts: str):
+async def _ensure_koreone_card_pair(
+    conn,
+    eid: str,
+    full_name: str,
+    amount_usd: float,
+    card_scheme: str,
+    loaded_by: str,
+    notes: str,
+    ts: str,
+):
     """Idempotently provision physical + virtual KoreOne cards with PAN, CVV, expiry."""
     expiry = _generate_card_expiry(eid)
     physical_ref = f"PROV-PHYS-{eid}"
@@ -7512,7 +7599,9 @@ async def _ensure_koreone_card_pair(conn, eid: str, full_name: str, amount_usd: 
     )
     if physical_row and physical_row["card_number"]:
         physical_pan = physical_row["card_number"]
-        physical_cvv = physical_row["card_cvv"] or _generate_card_cvv(eid, physical_pan, "PHYSICAL")
+        physical_cvv = physical_row["card_cvv"] or _generate_card_cvv(
+            eid, physical_pan, "PHYSICAL"
+        )
         physical_exp = physical_row["card_expiry_mmyy"] or expiry["mmyy"]
         physical_ref = physical_row["load_ref"]
     else:
@@ -7547,10 +7636,14 @@ async def _ensure_koreone_card_pair(conn, eid: str, full_name: str, amount_usd: 
         eid,
     )
     virtual_scheme = "KOREONE-BLACK-VIRTUAL"
-    status = "EXISTING" if physical_row and physical_row["card_number"] else "PROVISIONED"
+    status = (
+        "EXISTING" if physical_row and physical_row["card_number"] else "PROVISIONED"
+    )
     if virtual_row and virtual_row["card_number"]:
         virtual_pan = virtual_row["card_number"]
-        virtual_cvv = virtual_row["card_cvv"] or _generate_card_cvv(eid, virtual_pan, "VIRTUAL")
+        virtual_cvv = virtual_row["card_cvv"] or _generate_card_cvv(
+            eid, virtual_pan, "VIRTUAL"
+        )
         virtual_exp = virtual_row["card_expiry_mmyy"] or expiry["mmyy"]
         virtual_ref = virtual_row["load_ref"]
     else:
