@@ -86,17 +86,7 @@ variable "azure_regions" {
       jurisdiction    = "ZA"
       supported_rails = ["SAMOS", "SIRESS", "EFT_ZA", "RTC_ZA", "SWIFT_GPI"]
     }
-    southafricawest = {
-      display_name    = "South Africa West (Cape Town)"
-      tier            = "premium"
-      min_nodes       = 2
-      max_nodes       = 10
-      vm_size         = "Standard_D4s_v5"
-      geo_group       = "africa"
-      compliance_zone = "SARB"
-      jurisdiction    = "ZA"
-      supported_rails = ["SAMOS", "SIRESS", "EFT_ZA", "RTC_ZA", "SWIFT_GPI"]
-    }
+    # southafricawest — not available in this subscription
 
     # =========================================================================
     # EUROPE (Premium - SEPA/TARGET2/SWIFT Hub)
@@ -156,17 +146,7 @@ variable "azure_regions" {
       jurisdiction    = "EU"
       supported_rails = ["TARGET2", "SEPA_CT", "SEPA_INST", "SWIFT_GPI"]
     }
-    francesouth = {
-      display_name    = "France South (Marseille)"
-      tier            = "minimum"
-      min_nodes       = 1
-      max_nodes       = 3
-      vm_size         = "Standard_B2s"
-      geo_group       = "europe"
-      compliance_zone = "ECB"
-      jurisdiction    = "EU"
-      supported_rails = ["TARGET2", "SEPA_CT", "SWIFT_GPI"]
-    }
+    # francesouth — not available in this subscription
     germanywestcentral = {
       display_name    = "Germany West Central (Frankfurt)"
       tier            = "standard"
@@ -178,17 +158,7 @@ variable "azure_regions" {
       jurisdiction    = "EU"
       supported_rails = ["TARGET2", "SEPA_CT", "SEPA_INST", "SWIFT_GPI"]
     }
-    germanynorth = {
-      display_name    = "Germany North (Berlin)"
-      tier            = "minimum"
-      min_nodes       = 1
-      max_nodes       = 3
-      vm_size         = "Standard_B2s"
-      geo_group       = "europe"
-      compliance_zone = "ECB"
-      jurisdiction    = "EU"
-      supported_rails = ["TARGET2", "SEPA_CT", "SWIFT_GPI"]
-    }
+    # germanynorth — not available in this subscription
     switzerlandnorth = {
       display_name    = "Switzerland North (Zurich)"
       tier            = "standard"
@@ -200,17 +170,7 @@ variable "azure_regions" {
       jurisdiction    = "CH"
       supported_rails = ["SIC", "SEPA_CT", "SWIFT_GPI"]
     }
-    switzerlandwest = {
-      display_name    = "Switzerland West (Geneva)"
-      tier            = "minimum"
-      min_nodes       = 1
-      max_nodes       = 3
-      vm_size         = "Standard_B2s"
-      geo_group       = "europe"
-      compliance_zone = "ECB"
-      jurisdiction    = "CH"
-      supported_rails = ["SIC", "SEPA_CT", "SWIFT_GPI"]
-    }
+    # switzerlandwest — not available in this subscription
     norwayeast = {
       display_name    = "Norway East (Oslo)"
       tier            = "minimum"
@@ -222,17 +182,7 @@ variable "azure_regions" {
       jurisdiction    = "EU"
       supported_rails = ["TARGET2", "SEPA_CT", "SWIFT_GPI"]
     }
-    norwaywest = {
-      display_name    = "Norway West (Stavanger)"
-      tier            = "minimum"
-      min_nodes       = 1
-      max_nodes       = 3
-      vm_size         = "Standard_B2s"
-      geo_group       = "europe"
-      compliance_zone = "ECB"
-      jurisdiction    = "EU"
-      supported_rails = ["TARGET2", "SEPA_CT", "SWIFT_GPI"]
-    }
+    # norwaywest — not available in this subscription
     swedencentral = {
       display_name    = "Sweden Central (Gävle)"
       tier            = "minimum"
@@ -413,17 +363,7 @@ variable "azure_regions" {
       jurisdiction    = "BR"
       supported_rails = ["STR", "SWIFT_GPI"]
     }
-    brazilsoutheast = {
-      display_name    = "Brazil Southeast (Rio)"
-      tier            = "minimum"
-      min_nodes       = 1
-      max_nodes       = 3
-      vm_size         = "Standard_B2s"
-      geo_group       = "americas"
-      compliance_zone = "GENERIC"
-      jurisdiction    = "BR"
-      supported_rails = ["STR", "SWIFT_GPI"]
-    }
+    # brazilsoutheast — not available in this subscription
     mexicocentral = {
       display_name    = "Mexico Central (Querétaro)"
       tier            = "minimum"
@@ -588,17 +528,7 @@ variable "azure_regions" {
       jurisdiction    = "AE"
       supported_rails = ["UAEFTS", "SWIFT_GPI"]
     }
-    uaecentral = {
-      display_name    = "UAE Central (Abu Dhabi)"
-      tier            = "minimum"
-      min_nodes       = 1
-      max_nodes       = 3
-      vm_size         = "Standard_B2s"
-      geo_group       = "middle-east"
-      compliance_zone = "GENERIC"
-      jurisdiction    = "AE"
-      supported_rails = ["UAEFTS", "SWIFT_GPI"]
-    }
+    # uaecentral — not available in this subscription
     qatarcentral = {
       display_name    = "Qatar Central (Doha)"
       tier            = "minimum"
