@@ -11,7 +11,7 @@ subnet_prefixes = {
 }
 
 aks = {
-  kubernetes_version = "1.30"
+  kubernetes_version = "1.34"
   sku_tier           = "Standard"
   min_nodes          = 2
   max_nodes          = 6
