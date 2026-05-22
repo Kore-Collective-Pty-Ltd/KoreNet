@@ -42,6 +42,7 @@ public sealed class EdgeNodeController : ControllerBase
             "RELAYED" => Ok(response),
             "COMPLIANCE_FAILED" => UnprocessableEntity(response),
             "SOVEREIGNTY_BLOCKED" => StatusCode(451, response),
+            "JURISDICTION_ROUTING_FAILED" => StatusCode(451, response),
             "RATE_LIMITED" => StatusCode(429, response),
             _ => StatusCode(502, response)
         };
