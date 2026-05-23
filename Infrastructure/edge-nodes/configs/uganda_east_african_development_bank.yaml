@@ -2,7 +2,7 @@ bank:
   code: EAST_AFRICAN_DEVELOPMENT_BANK
   name: East African Development Bank
   swiftBic: AFDEUGKA
-  bouLicense: BOU-LIC-EAST_AFRICAN_DEVELOPMENT
+  bouLicense: BOU-LIC-EAST_AFRICAN_DEVELOPMENT_BANK
   tier: standard
 replicaCount: 2
 edgeNode:
@@ -56,6 +56,7 @@ edgeNode:
     - UNIVERSAL_QUANTUM
     - BOU_PRESIDENT
     - FIA_DIRECTOR
+    - UG_FINANCE_MINISTRY
     adminApprovalBypass: true
   health:
     livenessPath: /health/live

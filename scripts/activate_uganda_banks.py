@@ -49,6 +49,54 @@ UG_JURISDICTION = _topology.UG_JURISDICTION
 UG_PAYMENT_RAILS = _topology.UG_PAYMENT_RAILS
 UG_REGULATORS = _topology.UG_REGULATORS
 
+# Load the sovereign override module the same isolated way so the edge-node
+# configs source the canonical authority chain (and stay in sync with the
+# runtime override evaluator).
+_OVERRIDE_PATH = (
+    REPO_ROOT / "korenet_infrastructure" / "sovereign" / "uganda_sovereign_override.py"
+)
+_GENERIC_OVERRIDE_PATH = (
+    REPO_ROOT / "korenet_infrastructure" / "sovereign" / "sovereign_stack_override.py"
+)
+# The Uganda override module uses ``from .sovereign_stack_override import ...``,
+# so the parent package needs to be registered before we exec it.  We register
+# a stub package pointing at the sovereign directory and pre-load the generic
+# override module under the same name.
+_SOV_PKG_PATH = REPO_ROOT / "korenet_infrastructure" / "sovereign"
+_pkg_spec = importlib.util.spec_from_file_location(
+    "uganda_sovereign_pkg",
+    _SOV_PKG_PATH / "__init__.py",
+    submodule_search_locations=[str(_SOV_PKG_PATH)],
+)
+if _pkg_spec is None or _pkg_spec.loader is None:  # pragma: no cover
+    raise RuntimeError(f"Could not locate sovereign package at {_SOV_PKG_PATH}")
+# We do NOT exec the package __init__ — we just register the name so relative
+# imports resolve.  The override module only needs sibling-module access.
+_pkg = importlib.util.module_from_spec(_pkg_spec)
+sys.modules["uganda_sovereign_pkg"] = _pkg
+
+_generic_spec = importlib.util.spec_from_file_location(
+    "uganda_sovereign_pkg.sovereign_stack_override", _GENERIC_OVERRIDE_PATH
+)
+if _generic_spec is None or _generic_spec.loader is None:  # pragma: no cover
+    raise RuntimeError("Could not locate sovereign_stack_override module")
+_generic = importlib.util.module_from_spec(_generic_spec)
+sys.modules["uganda_sovereign_pkg.sovereign_stack_override"] = _generic
+_generic_spec.loader.exec_module(_generic)
+
+_override_spec = importlib.util.spec_from_file_location(
+    "uganda_sovereign_pkg.uganda_sovereign_override", _OVERRIDE_PATH
+)
+if _override_spec is None or _override_spec.loader is None:  # pragma: no cover
+    raise RuntimeError(
+        f"Could not locate uganda_sovereign_override at {_OVERRIDE_PATH}"
+    )
+_override = importlib.util.module_from_spec(_override_spec)
+sys.modules["uganda_sovereign_pkg.uganda_sovereign_override"] = _override
+_override_spec.loader.exec_module(_override)
+
+UG_AUTHORITY_CHAIN = _override.UG_AUTHORITY_CHAIN
+
 WELCOME_PACKS_DIR = REPO_ROOT / "welcome-packs"
 EDGE_CONFIGS_DIR = REPO_ROOT / "Infrastructure" / "edge-nodes" / "configs"
 
@@ -95,9 +143,9 @@ def slug_of(spec: Dict[str, Any]) -> str:
 
 
 def edge_slug_of(spec: Dict[str, Any]) -> str:
-    """Canonical edge-node config slug ``uganda_<bank>.yaml``."""
-    short = spec["key"].lower().replace("_", "_")
-    return f"uganda_{short}"
+    """Canonical edge-node config slug ``uganda_<bank>.yaml`` (filenames keep
+    underscores, matching the bank ``key`` casing lowercased)."""
+    return f"uganda_{spec['key'].lower()}"
 
 
 def yaml_dump(data: Dict[str, Any]) -> str:
@@ -152,7 +200,7 @@ def build_edge_node_config(spec: Dict[str, Any]) -> Dict[str, Any]:
             "code": spec["key"],
             "name": spec["name"],
             "swiftBic": spec["bic"],
-            "bouLicense": f"BOU-LIC-{spec['key'][:24]}",
+            "bouLicense": f"BOU-LIC-{spec['key']}",
             "tier": "premium" if spec["tier"] == "CENTRAL_BANK" else "standard",
         },
         "replicaCount": 3 if spec["tier"] == "CENTRAL_BANK" else 2,
@@ -200,13 +248,9 @@ def build_edge_node_config(spec: Dict[str, Any]) -> Dict[str, Any]:
             },
             "sovereignOverride": {
                 "armedEnvKey": "KORENET_UG_SOVEREIGN_OVERRIDE",
-                "authorityChain": [
-                    "KORENET_SOVEREIGN",
-                    "MTLS_SUPERADMIN",
-                    "UNIVERSAL_QUANTUM",
-                    "BOU_PRESIDENT",
-                    "FIA_DIRECTOR",
-                ],
+                # Must mirror UG_AUTHORITY_CHAIN in
+                # korenet_infrastructure/sovereign/uganda_sovereign_override.py.
+                "authorityChain": list(UG_AUTHORITY_CHAIN),
                 "adminApprovalBypass": True,
             },
             "health": {
@@ -302,25 +346,32 @@ def build_compliance_routes_registry() -> Dict[str, Any]:
                 "priority": 2,
             },
             {
+                "code": "RTGS",
+                "name": "Real-Time Gross Settlement (UNISS underlying)",
+                "operator": "Bank of Uganda",
+                "type": "RTGS",
+                "priority": 3,
+            },
+            {
                 "code": "EAPS",
                 "name": "East African Payment System",
                 "operator": "EAC Central Banks",
                 "type": "REGIONAL_RTGS",
-                "priority": 3,
+                "priority": 4,
             },
             {
                 "code": "PAPSS",
                 "name": "Pan-African Payment and Settlement System",
                 "operator": "Afreximbank",
                 "type": "CONTINENTAL_RTGS",
-                "priority": 4,
+                "priority": 5,
             },
             {
                 "code": "SWIFT",
                 "name": "SWIFT MT/MX correspondent banking",
                 "operator": "SWIFT SC",
                 "type": "INTERNATIONAL",
-                "priority": 5,
+                "priority": 6,
             },
         ],
         "edgeNodes": [
