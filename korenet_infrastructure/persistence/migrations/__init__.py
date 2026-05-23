@@ -21,6 +21,7 @@ from typing import Any, Dict, List
 
 from . import v001_bootstrap_history  # noqa: F401
 from . import v002_add_entities_schema  # noqa: F401
+from . import v003_add_citibank_ny_sovereign_backfill  # noqa: F401
 
 MIGRATIONS: List[Dict[str, Any]] = [
     {
@@ -38,6 +39,14 @@ MIGRATIONS: List[Dict[str, Any]] = [
         "target_database": v002_add_entities_schema.TARGET_DATABASE,
         "description": v002_add_entities_schema.DESCRIPTION,
         "module": v002_add_entities_schema,
+    },
+    {
+        "revision": v003_add_citibank_ny_sovereign_backfill.REVISION,
+        "down_revision": v003_add_citibank_ny_sovereign_backfill.DOWN_REVISION,
+        "depends_on": v003_add_citibank_ny_sovereign_backfill.DEPENDS_ON,
+        "target_database": v003_add_citibank_ny_sovereign_backfill.TARGET_DATABASE,
+        "description": v003_add_citibank_ny_sovereign_backfill.DESCRIPTION,
+        "module": v003_add_citibank_ny_sovereign_backfill,
     },
 ]
 
