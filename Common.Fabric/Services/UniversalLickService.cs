@@ -72,7 +72,7 @@ namespace Common.Fabric.Services
                 // Use canonical format: body + newline + timestamp (matches LickHmac/LickSigner)
                 var canonical = LickHmac.Canonicalize(payload);
                 var hmacKey = await _lickKeyService.GetLickKeyAsync(signerId, ct);
-                var keyBytes = Encoding.UTF8.GetBytes(hmacKey);
+                var keyBytes = DecodeLickKeyBytes(hmacKey);
                 var signature = LickHmac.ComputeHexHmac(canonical, timestamp, keyBytes);
 
                 await _auditTrail.LogAsync("UniversalLickSignatureGenerated", new
@@ -97,7 +97,25 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate LICK signature for signer {SignerId}", signerId);
-                throw;
+                return new LickSignatureResult
+                {
+                    Success = false,
+                    SignerId = signerId,
+                    ErrorMessage = ex.Message,
+                    GeneratedAt = DateTime.UtcNow
+                };
+            }
+        }
+
+        private static byte[] DecodeLickKeyBytes(string key)
+        {
+            try
+            {
+                return Convert.FromBase64String(key);
+            }
+            catch
+            {
+                return Encoding.UTF8.GetBytes(key);
             }
         }
 
@@ -122,7 +140,7 @@ namespace Common.Fabric.Services
                 // exact timestamp used during signing is not passed to validation
                 if (!isValid)
                 {
-                    var keyBytes = Encoding.UTF8.GetBytes(hmacKey);
+                    var keyBytes = DecodeLickKeyBytes(hmacKey);
                     var canonical = LickHmac.Canonicalize(payload);
                     var nowEpoch = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 

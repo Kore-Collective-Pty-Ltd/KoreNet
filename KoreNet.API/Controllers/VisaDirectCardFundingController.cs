@@ -156,7 +156,6 @@ namespace KoreNet.API.Controllers
                 ["X-Omega-Ultra-Prime-Enabled"] = "true"
             };
         }
-
         /// <summary>
         /// Initiate Orchestration.
         /// </summary>
@@ -209,7 +208,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Orchestration initiation failed", message = ex.Message });
             }
         }
-
         /// <summary>
         /// Lock Escrow.
         /// </summary>
@@ -302,7 +300,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Escrow lock failed", message = ex.Message });
             }
         }
-
         /// <summary>
         /// Calculate Route.
         /// </summary>
@@ -377,7 +374,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Route calculation failed", message = ex.Message });
             }
         }
-
         /// <summary>
         /// Push Funds.
         /// </summary>
@@ -471,7 +467,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Visa Direct push failed", message = ex.Message });
             }
         }
-
         /// <summary>
         /// Release Escrow.
         /// </summary>
@@ -543,7 +538,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Escrow release failed", message = ex.Message });
             }
         }
-
         /// <summary>
         /// Sync Master Vault.
         /// </summary>
@@ -602,7 +596,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Master vault sync failed", message = ex.Message });
             }
         }
-
         /// <summary>
         /// Broadcast ULL.
         /// </summary>
@@ -676,7 +669,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "ULL broadcast failed", message = ex.Message });
             }
         }
-
         /// <summary>
         /// Sync BALKC Ledger.
         /// </summary>
@@ -760,8 +752,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "BALKC ledger sync failed", message = ex.Message });
             }
         }
-
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -789,7 +779,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -816,7 +805,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -834,7 +822,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "VisaDirectCardFunding", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "VisaDirectCardFunding", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -849,7 +836,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "VisaDirectCardFunding", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -872,7 +858,6 @@ namespace KoreNet.API.Controllers
         // against /api/health. Removed to resolve the collision while keeping every
         // other VisaDirect endpoint at its original /api/* path (no breaking change
         // for existing callers of escrow/release, vault/master-sync, etc.).
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -884,7 +869,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>

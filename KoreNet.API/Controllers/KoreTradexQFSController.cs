@@ -30,7 +30,6 @@ namespace KoreNet.API.Controllers
             _e2eService = e2eService;
             _postmanService = postmanService;
         }
-
         /// <summary>
         /// Process Quantum Transaction.
         /// </summary>
@@ -46,7 +45,6 @@ namespace KoreNet.API.Controllers
             var result = await _qfsService.ProcessQuantumTransactionAsync(request);
             return Ok(result);
         }
-
         /// <summary>
         /// Validate Islamic Compliance.
         /// </summary>
@@ -62,7 +60,6 @@ namespace KoreNet.API.Controllers
             var result = await _qfsService.ValidateIslamicComplianceAsync(request);
             return Ok(result);
         }
-
         /// <summary>
         /// Process CBDC Bridge.
         /// </summary>
@@ -78,7 +75,6 @@ namespace KoreNet.API.Controllers
             var result = await _qfsService.ProcessCBDCBridgeTransactionAsync(request);
             return Ok(result);
         }
-
         /// <summary>
         /// Issue Sukuk.
         /// </summary>
@@ -94,7 +90,6 @@ namespace KoreNet.API.Controllers
             var result = await _qfsService.IssueSukukCertificateAsync(request);
             return Ok(result);
         }
-
         /// <summary>
         /// Calculate Quantum Finality.
         /// </summary>
@@ -110,7 +105,6 @@ namespace KoreNet.API.Controllers
             var result = await _qfsService.CalculateQuantumFinalityAsync(request);
             return Ok(result);
         }
-
         /// <summary>
         /// Get System Metrics.
         /// </summary>
@@ -125,7 +119,6 @@ namespace KoreNet.API.Controllers
             var result = await _qfsService.GetSystemMetricsAsync();
             return Ok(result);
         }
-
         /// <summary>
         /// Process E2E Freedom Transaction.
         /// </summary>
@@ -141,7 +134,6 @@ namespace KoreNet.API.Controllers
             var result = await _e2eService.BeginE2ETransactionAsync(request);
             return Ok(result);
         }
-
         /// <summary>
         /// Process Quantum Postman Layer3.
         /// </summary>
@@ -157,7 +149,6 @@ namespace KoreNet.API.Controllers
             var result = await _postmanService.ProcessLayer3TransferAsync(request);
             return Ok(result);
         }
-
         /// <summary>
         /// Get QFS Status.
         /// </summary>
@@ -204,7 +195,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(qfsStatus);
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -219,7 +209,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -234,7 +223,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -257,8 +245,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -288,8 +274,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
-        
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -317,7 +301,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -344,7 +327,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -362,8 +344,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "KoreTradexQFS", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "KoreTradexQFS", timestamp = DateTime.UtcNow });
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -378,7 +358,6 @@ namespace KoreNet.API.Controllers
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "KoreTradexQFS", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

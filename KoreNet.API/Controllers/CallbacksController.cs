@@ -23,7 +23,6 @@ namespace KoreNet.API.Controllers
             _eventPublisher = eventPublisher;
             _logger = logger;
         }
-
         /// <summary>
         /// Inbound EventHub consumer callback endpoint.
         /// </summary>

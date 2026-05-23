@@ -41,7 +41,6 @@ namespace KoreNet.API.Controllers
             _config            = config;
             _logger            = logger;
         }
-
         /// <summary>
         /// Query Azure Resource Graph.
         /// </summary>
@@ -93,7 +92,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { correlationId, error = "Azure Resource Graph query failed. Error event published." });
             }
         }
-
         /// <summary>
         /// Get AKS cluster and node pool status.
         /// </summary>

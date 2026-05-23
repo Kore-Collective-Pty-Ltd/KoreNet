@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-SENDER-D3CEB9E0",
+  "bankSide": "sender",
+  "uetr": "036334D8-F7AE-4796-B65A-DE1EA521F958",
+  "koreId": "KORE-TXN-190526/45362728-8B8A",
+  "issuedBy": "First National Bank",
+  "branch": "FNB South Africa - International Treasury",
+  "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+  "bankConnector": "FNB-SA-ZA",
+  "beneficiaryName": "Lloyds Beneficiary Corridor",
+  "beneficiaryAccount": "KORE-LLOYDS-NOSTRO-EUR-001",
+  "amount": "70000000.00",
+  "currency": "EUR",
+  "reference": "4ONE7-EUR-CORRIDOR-KORE-TXN-190526/45362728-8B8A",
+  "status": "ISSUED",
+  "issuedAt": "2026-05-19T15:27:22Z",
+  "service": "BankBridge",
+  "sovereignSeal": {
+    "sealId": "SEAL-20260519152722-277ED9B7",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "3e9c572cc034586b8445a486646645442f55a04c8d1aa11eb0af3829e882c4ac",
+    "lickVersion": "V6",
+    "quantumHandshake": "QU.E.S.T-v1.0.0",
+    "sealedAt": "2026-05-19T15:27:22Z"
+  }
+}

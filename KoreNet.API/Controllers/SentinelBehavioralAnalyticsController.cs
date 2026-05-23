@@ -26,7 +26,6 @@ namespace KoreNet.API.Controllers
             _logger       = logger       ?? throw new ArgumentNullException(nameof(logger));
             _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
         }
-
         [HttpPost("api/v1/sentinel/ai/behavior/analyze")]
         public async Task<IActionResult> Analyze([FromBody] BehaviorAnalyzeRequest request, CancellationToken ct)
         {
@@ -64,7 +63,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpPost("api/v1/sentinel/ai/behavior/profile/build")]
         public async Task<IActionResult> BuildProfile([FromBody] BehaviorProfileBuildRequest request, CancellationToken ct)
         {
@@ -86,7 +84,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/behavior/profile/{entityId}")]
         public IActionResult GetProfile(string entityId) => Ok(new
         {
@@ -106,7 +103,6 @@ namespace KoreNet.API.Controllers
             },
             timestamp = DateTime.UtcNow
         });
-
         [HttpPost("api/v1/sentinel/ai/behavior/deviation/report")]
         public async Task<IActionResult> ReportDeviation([FromBody] BehaviorDeviationRequest request, CancellationToken ct)
         {
@@ -136,7 +132,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/behavior/peer-comparison/{entityId}")]
         public IActionResult PeerComparison(string entityId, [FromQuery] string? peerGroup = null) => Ok(new
         {
@@ -148,7 +143,6 @@ namespace KoreNet.API.Controllers
             riskRelativeToPeer = "BELOW_AVERAGE",
             timestamp = DateTime.UtcNow
         });
-
         [HttpGet("api/v1/sentinel/ai/behavior/alerts")]
         public IActionResult GetAlerts([FromQuery] string? entityId = null, [FromQuery] string? level = null) => Ok(new
         {

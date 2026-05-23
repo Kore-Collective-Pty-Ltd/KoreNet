@@ -26,7 +26,6 @@ namespace KoreNet.API.Controllers
             _logger       = logger       ?? throw new ArgumentNullException(nameof(logger));
             _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
         }
-
         [HttpPost("api/v1/sentinel/ai/nlp/analyze")]
         public async Task<IActionResult> Analyze([FromBody] NlpAnalyzeRequest request, CancellationToken ct)
         {
@@ -58,7 +57,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpPost("api/v1/sentinel/ai/nlp/sar/generate")]
         public async Task<IActionResult> GenerateSar([FromBody] SarGenerateRequest request, CancellationToken ct)
         {
@@ -87,7 +85,6 @@ namespace KoreNet.API.Controllers
                 generatedAt       = DateTime.UtcNow
             });
         }
-
         [HttpPost("api/v1/sentinel/ai/nlp/classify/description")]
         public async Task<IActionResult> ClassifyDescription([FromBody] DescriptionClassifyRequest request, CancellationToken ct)
         {
@@ -115,7 +112,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpPost("api/v1/sentinel/ai/nlp/extract/entities")]
         public async Task<IActionResult> ExtractEntities([FromBody] EntityExtractionRequest request, CancellationToken ct)
         {
@@ -144,7 +140,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpPost("api/v1/sentinel/ai/nlp/translate")]
         public async Task<IActionResult> Translate([FromBody] TranslationRequest request, CancellationToken ct)
         {
@@ -173,7 +168,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/nlp/stats")]
         public IActionResult GetStats([FromQuery] int days = 7) => Ok(new
         {

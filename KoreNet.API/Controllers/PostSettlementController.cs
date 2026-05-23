@@ -40,7 +40,6 @@ namespace KoreNet.API.Controllers
             _httpClientFactory = httpClientFactory;
             _lickEndpoint = configuration["Lick:Endpoint"] ?? "https://lick.korenet.cloud";
         }
-
         /// <summary>
         /// Ingest Bank Ack.
         /// </summary>
@@ -91,7 +90,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to ingest bank ACK", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Ingest Settlement Confirmation.
         /// </summary>
@@ -143,7 +141,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to ingest settlement confirmation", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Ingest Posting Visibility.
         /// </summary>
@@ -195,7 +192,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to ingest posting visibility", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Payment Status.
         /// </summary>
@@ -247,7 +243,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to get payment status", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Post Credit Pending Queue.
         /// </summary>
@@ -286,7 +281,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to get post-credit pending queue", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Request Rerun.
         /// </summary>
@@ -387,7 +381,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to process rerun request", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Resolve Trigger.
         /// </summary>
@@ -447,7 +440,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to resolve trigger", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Search Payment By Uetr.
         /// </summary>
@@ -515,7 +507,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to search payment by UETR", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Payment History.
         /// </summary>
@@ -553,7 +544,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to get payment history", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Payment Evidences.
         /// </summary>
@@ -592,7 +582,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to get payment evidences", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Active Escalations.
         /// </summary>
@@ -629,7 +618,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to get active escalations", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Acknowledge Escalation.
         /// </summary>
@@ -766,8 +754,6 @@ namespace KoreNet.API.Controllers
             public string? SignatureId { get; set; }
             public string? ErrorMessage { get; set; }
         }
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -795,7 +781,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -822,7 +807,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -840,7 +824,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "PostSettlement", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "PostSettlement", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -855,7 +838,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "PostSettlement", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -870,7 +852,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "PostSettlement", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -882,7 +863,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -894,7 +874,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>

@@ -32,7 +32,6 @@ namespace KoreNet.API.Controllers
             _configuration = configuration;
             _httpClient = new HttpClient();
         }
-
         /// <summary>
         /// Execute Blockchain Transfer.
         /// </summary>
@@ -412,7 +411,6 @@ namespace KoreNet.API.Controllers
                 return (false, null, null, $"Bitcoin transfer error: {ex.Message}");
             }
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -427,7 +425,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -442,7 +439,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -465,9 +461,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -495,7 +488,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -522,7 +514,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -540,7 +531,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Blockchain", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Blockchain", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -555,7 +545,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Blockchain", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -570,7 +559,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Blockchain", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Validate Address.
         /// </summary>
@@ -589,7 +577,6 @@ namespace KoreNet.API.Controllers
             bool valid = network != "unknown";
             return Ok(new { success = true, address = request.Address, network, valid, asset = request.Asset, timestamp = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// Bridge Transfer.
         /// </summary>
@@ -606,7 +593,6 @@ namespace KoreNet.API.Controllers
             if (request.Amount <= 0) return BadRequest(new { success = false, error = "Amount must be positive" });
             return Ok(new { success = true, bridgeId = $"BRG-{Guid.NewGuid().ToString()[..8].ToUpper()}", sourceChain = request.SourceChain, targetChain = request.TargetChain, amount = request.Amount, asset = request.Asset, status = "BRIDGING", estimatedTime = "5-15 minutes", initiatedAt = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// Atomic Swap.
         /// </summary>
@@ -622,7 +608,6 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation("Atomic swap: {GiveAmount} {GiveAsset} -> {ReceiveAsset}", request.GiveAmount, request.GiveAsset, request.ReceiveAsset);
             return Ok(new { success = true, swapId = $"ASWP-{Guid.NewGuid().ToString()[..8].ToUpper()}", giveAsset = request.GiveAsset, giveAmount = request.GiveAmount, receiveAsset = request.ReceiveAsset, estimatedReceiveAmount = request.GiveAmount, hashLock = $"0x{Guid.NewGuid():N}", status = "INITIATED", expiresAt = DateTime.UtcNow.AddMinutes(30).ToString("O"), initiatedAt = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// Get Validators.
         /// </summary>
@@ -634,7 +619,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("validators")]
         [AllowAnonymous]
         public IActionResult GetValidators() => Ok(new { success = true, validators = new object[] { new { network = "Bitcoin", status = "ACTIVE" }, new { network = "Ethereum", status = "ACTIVE" }, new { network = "Tron", status = "ACTIVE" }, new { network = "Polygon", status = "ACTIVE" }, new { network = "BSC", status = "ACTIVE" }, new { network = "Avalanche", status = "ACTIVE" }, new { network = "Arbitrum", status = "ACTIVE" } }, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Get Supported Networks.
         /// </summary>
@@ -646,7 +630,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("networks")]
         [AllowAnonymous]
         public IActionResult GetSupportedNetworks() => Ok(new { success = true, networks = new object[] { new { name = "Bitcoin", assets = new[] { "BTC" } }, new { name = "Ethereum", assets = new[] { "ETH", "USDT", "USDC" } }, new { name = "Tron", assets = new[] { "TRX", "USDT" } }, new { name = "Polygon", assets = new[] { "MATIC", "USDT", "USDC" } }, new { name = "BSC", assets = new[] { "BNB", "USDT" } }, new { name = "Avalanche", assets = new[] { "AVAX", "USDT" } }, new { name = "Solana", assets = new[] { "SOL", "USDT" } } }, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Get Gas Estimates.
         /// </summary>

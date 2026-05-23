@@ -127,8 +127,8 @@ spec:
                   kubectl patch secret korenet-secrets \
                     -n default \
                     --type merge \
-                    --patch "{\"data\":{\"UNIVERSAL_LICK_HMAC_KEY\":\"${NEW_B64}\"}}"
-                  echo "[lick-key-sync] korenet-secrets patched"
+                    --patch "{\"data\":{\"UNIVERSAL_LICK_HMAC_KEY\":\"${NEW_B64}\",\"KORE_LICK_HMAC_KEY\":\"${NEW_B64}\"}}"
+                  echo "[lick-key-sync] korenet-secrets patched (UNIVERSAL_LICK_HMAC_KEY + KORE_LICK_HMAC_KEY)"
 
                   # ── 6. Roll korenet-api to pick up new key ─────────────────
                   echo "[lick-key-sync] Triggering korenet-api rollout restart"

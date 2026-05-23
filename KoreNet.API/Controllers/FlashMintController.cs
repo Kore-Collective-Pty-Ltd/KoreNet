@@ -1,4 +1,4 @@
-﻿using global::Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using KoreNet.API.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -39,7 +39,6 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
             _visibilityService = visibilityService;
         }
-
         /// <summary>
         /// Execute Flash Mint operation for Kore Coin (KORE).
         /// POST /api/v1/flashmint/kore/mint
@@ -156,7 +155,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get FlashMint operation status.
         /// GET /api/v1/flashmint/{mintId}
@@ -191,7 +189,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get supported tokens for FlashMint.
         /// GET /api/v1/flashmint/tokens
@@ -230,7 +227,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Get FlashMint health status.
         /// GET /api/v1/flashmint/health
@@ -240,8 +236,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -269,7 +263,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -296,7 +289,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -314,7 +306,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "FlashMint", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "FlashMint", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -329,7 +320,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "FlashMint", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -344,9 +334,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "FlashMint", timestamp = DateTime.UtcNow });
         }
-
-    
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -361,8 +348,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -452,6 +437,10 @@ namespace KoreNet.API.Controllers
         public string ErrorCode { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
         public string MintId { get; set; } = string.Empty;
+    
+
+
+
 
     }
 }
