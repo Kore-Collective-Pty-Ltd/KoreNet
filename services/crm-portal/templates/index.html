@@ -377,6 +377,31 @@ let currentPage = 'dashboard';
 let modalSaveFn = null;
 let pageData = {};
 
+// ═══════════════════════ CURRENCY FORMATTERS (shared) ═══════════════════════
+// Hoisted to top-level scope so every page-render function (renderPayroll,
+// viewEmployeeProfile, etc.) can call them. A per-currency symbol map plus
+// three formatters: full-amount, millions-or-full, and totals_by_currency
+// breakdown. Each card-load row stores `amount_usd` (a misnomer — it's the
+// amount in the row's own currency) and `currency`, so anywhere we render
+// a card-load value we MUST pass both arguments.
+const _CCY_SYMBOLS = {USD:'$',ZAR:'R\u00a0',GBP:'\u00a3',EUR:'\u20ac',HKD:'HK$',AUD:'A$',CAD:'C$',CHF:'CHF\u00a0',JPY:'\u00a5',CNY:'\u00a5',MXN:'Mex$\u00a0',NGN:'\u20a6',KES:'KSh\u00a0',GHS:'GH\u20b5',ZMW:'ZMW\u00a0',BWP:'P\u00a0',MZN:'MT\u00a0',TZS:'TSh\u00a0',UGX:'USh\u00a0',RWF:'RWF\u00a0',MUR:'\u20a8',ETB:'Br\u00a0',XOF:'CFA\u00a0',XAF:'FCFA\u00a0'};
+const fmtCcyAmt = (v, ccy) => (_CCY_SYMBOLS[ccy] || ((ccy || 'USD') + '\u00a0')) + Number(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+const fmtCcyM = (v, ccy) => {
+  const n = Number(v); const m = n/1000000; const sym = _CCY_SYMBOLS[ccy] || ((ccy || 'USD') + '\u00a0');
+  return m >= 1 ? sym + m.toFixed(1) + 'M' : fmtCcyAmt(n, ccy);
+};
+// Renders a {ccy: total} map as either a single formatted figure or a
+// slash-separated breakdown when more than one currency is present.
+const fmtTotalsByCcy = (map, fallback) => {
+  const keys = Object.keys(map || {}).filter(k => Number(map[k]) !== 0);
+  if (!keys.length) {
+    const f = Number(fallback || 0); const m = f/1000000;
+    return m >= 1 ? '$' + m.toFixed(1) + 'M' : '$' + f.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+  if (keys.length === 1) return fmtCcyM(map[keys[0]], keys[0]);
+  return keys.sort().map(k => fmtCcyM(map[k], k)).join(' / ');
+};
+
 // ═══════════════════════ NAVIGATION ═══════════════════════
 document.querySelectorAll('.nav-item').forEach(el => {
   el.addEventListener('click', () => {
@@ -2644,7 +2669,6 @@ async function renderPayroll() {
   const cards = cardData.cards || [];
   const totalLoaded = cardData.total_loaded_usd || 0;
   const totalsByCcy = cardData.totals_by_currency || {};
-  const totalsByCcyKeys = Object.keys(totalsByCcy).filter(k => Number(totalsByCcy[k]) !== 0);
   const totalSalary = data.total_monthly_salary_usd || 0;
   const fundingExists = fundingData && fundingData.exists;
   const fundingBalance = fundingExists ? Number(fundingData.balance || 0) : null;
@@ -2652,22 +2676,9 @@ async function renderPayroll() {
   const fundingName = fundingExists ? (fundingData.name || 'Payroll Account') : null;
   const isFunded = fundingExists && fundingBalance >= totalSalary;
   const fmtUsd = v => '$' + Number(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
-  const _CCY_SYMBOLS = {USD:'$',ZAR:'R\u00a0',GBP:'\u00a3',EUR:'\u20ac',HKD:'HK$',AUD:'A$',CAD:'C$',CHF:'CHF\u00a0',JPY:'\u00a5',CNY:'\u00a5',MXN:'Mex$\u00a0',NGN:'\u20a6',KES:'KSh\u00a0',GHS:'GH\u20b5',ZMW:'ZMW\u00a0',BWP:'P\u00a0',MZN:'MT\u00a0',TZS:'TSh\u00a0',UGX:'USh\u00a0',RWF:'RWF\u00a0',MUR:'\u20a8',ETB:'Br\u00a0',XOF:'CFA\u00a0',XAF:'FCFA\u00a0'};
-  const fmtCcy = (v, ccy) => (_CCY_SYMBOLS[ccy] || (ccy + '\u00a0')) + Number(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const fmtCcy = (v, ccy) => fmtCcyAmt(v, ccy);
   const fmtM = v => { const m = Number(v)/1000000; return m >= 1 ? '$' + m.toFixed(1) + 'M' : fmtUsd(v); };
-  // Currency-aware millions-or-full formatter — keeps the row's currency symbol.
-  const fmtCcyM = (v, ccy) => {
-    const n = Number(v); const m = n/1000000; const sym = _CCY_SYMBOLS[ccy] || (ccy + '\u00a0');
-    return m >= 1 ? sym + m.toFixed(1) + 'M' : fmtCcy(n, ccy);
-  };
-  // Renders totals_by_currency as either a single formatted figure or a
-  // slash-separated breakdown when more than one currency is present.
-  const fmtTotalsByCcy = (map, fallback) => {
-    const keys = Object.keys(map || {}).filter(k => Number(map[k]) !== 0);
-    if (!keys.length) return fmtM(fallback || 0);
-    if (keys.length === 1) return fmtCcyM(map[keys[0]], keys[0]);
-    return keys.sort().map(k => fmtCcyM(map[k], k)).join(' / ');
-  };
+  // (_CCY_SYMBOLS / fmtCcyAmt / fmtCcyM / fmtTotalsByCcy hoisted to top-level scope; see top of <script>.)
   const statusBadge = s => s === 'ACTIVE'
     ? '<span class="badge badge-green">Active</span>'
     : '<span class="badge badge-gray">' + (s||'') + '</span>';
