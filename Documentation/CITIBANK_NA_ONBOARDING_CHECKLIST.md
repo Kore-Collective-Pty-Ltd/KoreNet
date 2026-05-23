@@ -189,23 +189,54 @@ is a separate Citi workflow from CitiDirect BE.
 ### Where credentials will live in KoreNet (target state)
 
 Once Citi has issued real credentials, an authorized human (not Devin) must
-load them into **Azure Key Vault `koreconfigsa`** under the following secret
-names. The connector reads via environment variables that are populated from
-Key Vault at deploy time:
+load them into **Azure Key Vault `koreconfigsa`** (application secrets) and
+**`korenet-kv`** (certificate secrets) under the following names. The
+connector reads via environment variables that are populated from Key Vault
+at deploy time.
 
-| Citi-issued artefact | Key Vault secret name | Env var consumed by connector |
-| --- | --- | --- |
-| OAuth2 client_id (prod) | `CITIBANK-CLIENT-ID` | `CITIBANK_CLIENT_ID` |
-| OAuth2 client_secret (prod) | `CITIBANK-CLIENT-SECRET` | `CITIBANK_CLIENT_SECRET` |
-| `x-api-key` (prod) | `CITIBANK-API-KEY` | `CITIBANK_API_KEY` |
-| Operator approval HMAC | `CITIBANK-OPERATOR-APPROVAL-SECRET` | `CITIBANK_OPERATOR_APPROVAL_SECRET` |
-| API base URL | `CITIBANK-API-BASE-URL` | `CITIBANK_API_BASE_URL` |
-| OAuth token URL | `CITIBANK-AUTH-URL` | `CITIBANK_AUTH_URL` |
-| mTLS client certificate (PEM) | `CITIBANK-MTLS-CERT` | (mounted as file by deployment) |
-| mTLS client key (PEM, in HSM) | `CITIBANK-MTLS-KEY` | (referenced by file path) |
+**Naming convention** — `CITIBANK_*` env vars → `CITIBANK-*` Key Vault
+secret names, ALL-CAPS-WITH-DASHES. This follows two established precedents
+in this repo:
 
-UAT credentials should use the parallel `*-UAT-*` naming pattern and a
-non-production Key Vault, never sharing storage with production.
+1. `JPM-ACCOUNT-NUMBER`, `JPM-ROUTING-NUMBER`, `JPM-SWIFT-CODE`, … per
+   [`JPM.Module/Documentation/KeyVault_Harmonization_Map.md`](../JPM.Module/Documentation/KeyVault_Harmonization_Map.md).
+2. `CITIBANK-OPERATOR-APPROVAL-SECRET`, already wired into
+   `korenet_infrastructure/banking_rails/citibank_connector.py`
+   (`OPERATOR_APPROVAL_SECRET_DEFAULT_NAME` at line 60).
+
+Other naming conventions exist in `koreconfigsa` (e.g. `FabricDb-ConnectionString`
+PascalCase-Dashes, `teams-channel-ops` lowercase-dashes) but these are
+service-specific and should not be applied to bank-counterparty secrets — the
+JPM bank-module convention is the right precedent for Citi.
+
+**Application secrets in `koreconfigsa`:**
+
+| Citi-issued artefact | Key Vault secret name | Kubernetes secret | Env var consumed by connector |
+| --- | --- | --- | --- |
+| OAuth2 client_id (prod) | `CITIBANK-CLIENT-ID` | `korenet-secrets` | `CITIBANK_CLIENT_ID` |
+| OAuth2 client_secret (prod) | `CITIBANK-CLIENT-SECRET` | `korenet-secrets` | `CITIBANK_CLIENT_SECRET` |
+| `x-api-key` (prod) | `CITIBANK-API-KEY` | `korenet-secrets` | `CITIBANK_API_KEY` |
+| Operator approval HMAC | `CITIBANK-OPERATOR-APPROVAL-SECRET` | `korenet-secrets` | `CITIBANK_OPERATOR_APPROVAL_SECRET` |
+| API base URL | `CITIBANK-API-BASE-URL` | `korenet-secrets` | `CITIBANK_API_BASE_URL` |
+| OAuth token URL | `CITIBANK-AUTH-URL` | `korenet-secrets` | `CITIBANK_AUTH_URL` |
+| Account number(s) | `CITIBANK-ACCOUNT-NUMBER` | `korenet-secrets` | `CITIBANK_ACCOUNT_NUMBER` |
+| ABA routing | `CITIBANK-ROUTING-NUMBER` | `korenet-secrets` | `CITIBANK_ROUTING_NUMBER` |
+| SWIFT BIC | `CITIBANK-SWIFT-CODE` | `korenet-secrets` | `CITIBANK_SWIFT_CODE` |
+| CHIPS UID | `CITIBANK-CHIPS-UID` | `korenet-secrets` | `CITIBANK_CHIPS_UID` |
+
+**Certificate secrets in `korenet-kv`:**
+
+| Citi-issued artefact | Key Vault secret name | Kubernetes secret | Mount path / use |
+| --- | --- | --- | --- |
+| mTLS client certificate (PEM) | `citibank-mtls-cert` | `korenet-mtls` | mounted as file by deployment |
+| mTLS client key (PEM, in HSM) | `citibank-mtls-key` | `korenet-mtls` | referenced by file path; private key non-exportable |
+| ISO 20022 XML-DSig signing cert | `citibank-xmldsig-cert` | `korenet-signing` | used by connector for envelope signing |
+
+(`korenet-kv` uses lowercase-dashed names per existing entries
+`wildcardcloudcert`, `mtls-client-cert`, `code-signing-cert`.)
+
+UAT credentials should use the parallel `CITIBANK-UAT-*` naming pattern and
+a non-production Key Vault, never sharing storage with production.
 
 ---
 
@@ -290,6 +321,11 @@ involve transmitting anything to Citi.
 ---
 
 ## Section J — Submission package (what to actually send Citi)
+
+A working scaffold of this structure lives at
+[`citi-onboarding/`](./citi-onboarding/README.md) — each subfolder has a
+`README.md` describing the documents that go inside, the responsible owner,
+and what may vs must not be committed to git.
 
 Bundle the artefacts above into a single submission pack for the Citi
 Relationship Manager. Suggested structure:
