@@ -228,9 +228,14 @@ jobs:
           kubectl get pods -n korenet-edge -l korenet.cloud/bank=${{ matrix.bank }}
 
   # --- Uganda compliance routes (runs once after all UG bank deploys) -----------
+  # Uses always() + cancelled-guard so a single failed UG bank deploy does not
+  # skip the configmap apply (the matrix uses fail-fast: false; individual
+  # banks can fail without taking the rest of the deploy down).
   apply-ug-compliance-routes:
     needs: deploy-edge-nodes-ug
     if: |
+      always() &&
+      needs.deploy-edge-nodes-ug.result != 'cancelled' &&
       github.event_name != 'pull_request' &&
       (github.event_name != 'workflow_dispatch' ||
        github.event.inputs.country == 'all' ||
