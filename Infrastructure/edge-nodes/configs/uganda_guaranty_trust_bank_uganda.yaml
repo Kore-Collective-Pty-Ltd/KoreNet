@@ -2,7 +2,7 @@ bank:
   code: GUARANTY_TRUST_BANK_UGANDA
   name: Guaranty Trust Bank (Uganda) Ltd
   swiftBic: GTBIUGKA
-  bouLicense: BOU-LIC-GUARANTY_TRUST_BANK_UGAN
+  bouLicense: BOU-LIC-GUARANTY_TRUST_BANK_UGANDA
   tier: standard
 replicaCount: 2
 edgeNode:
@@ -56,6 +56,7 @@ edgeNode:
     - UNIVERSAL_QUANTUM
     - BOU_PRESIDENT
     - FIA_DIRECTOR
+    - UG_FINANCE_MINISTRY
     adminApprovalBypass: true
   health:
     livenessPath: /health/live
