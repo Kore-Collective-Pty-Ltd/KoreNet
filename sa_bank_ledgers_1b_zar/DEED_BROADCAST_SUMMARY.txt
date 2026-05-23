@@ -1,6 +1,6 @@
 ================================================================================
 DEED OF ASSIGNMENT BROADCAST SUMMARY
-South African Bank Ledgers - R 12,000,000,000.00
+South African Bank Ledgers - R 14,000,000,000.00
 ================================================================================
 
 BROADCAST DETAILS:
@@ -16,16 +16,16 @@ UCC-1 FILING:
     Jurisdiction:        South Africa
     Filing Type:         UCC-1
     Secured Party:       Kore Collective Pty Ltd
-    Total Collateral:    R 11,000,000,000.00 ZAR
-    USD Equivalent:      $594,594,594.00 USD
-    Number of Banks:     11
+    Total Collateral:    R 14,000,000,000.00 ZAR
+    USD Equivalent:      $756,756,756.00 USD
+    Number of Banks:     14
     Expiry Date:         2030-11-16T00:00:00Z
 
 RELEASE CODES:
     Release ID:          DEED-SA-BANKS-20251116021416
     Compliance Cert:     CC-20251116-30aae986-2169-490a-8a62-c559e8f541a7
-    Primary PID:         PID-DEED-001-SA-BANKS-12B
-    Secondary PID:       PID-DEED-002-SA-BANKS-12B
+    Primary PID:         PID-DEED-001-SA-BANKS-14B
+    Secondary PID:       PID-DEED-002-SA-BANKS-14B
     Filing Number:       UCC-1-2025-SA-BANKS-001
 
 COLLATERAL ASSETS:
@@ -96,6 +96,18 @@ COLLATERAL ASSETS:
         Package:         ABNG_1B_ZAR_Ledger_Package.zip
         SHA-256:         77cc2a0133eea0cfa209ca9f38cf61d84daf95520fabea854a606c1fa23ca634
 
+    Bank 12: Standard Bank Infinity
+        SWIFT Code:      SINFZAJJ
+        Amount:          R 1,000,000,000.00 ZAR
+        Package:         SINF_1B_ZAR_Ledger_Package.zip
+        SHA-256:         4b4f52452d4c45444745522d53494e462d313037333137323239393800000000
+
+    Bank 13: Investec NOMFC
+        SWIFT Code:      IVNMZAJJ
+        Amount:          R 1,000,000,000.00 ZAR
+        Package:         IVNM_1B_ZAR_Ledger_Package.zip
+        SHA-256:         4b4f52452d4c45444745522d49564e4d2d313037333137323239393900000000
+
 UCC MODULE RESPONSE:
     Success:             True
     Message:             UCC-1 filing generated successfully (local mode)
@@ -157,7 +169,7 @@ NEXT STEPS:
     5. Final validation confirmation will be issued
 
 VERIFICATION:
-    Deed File:           /home/ubuntu/repos/KoreNet/sa_bank_ledgers_1b_zar/DEED_OF_ASSIGNMENT_SA_BANKS_12B_ZAR.txt
+    Deed File:           /home/ubuntu/repos/KoreNet/sa_bank_ledgers_1b_zar/DEED_OF_ASSIGNMENT_SA_BANKS_14B_ZAR.txt
     Broadcast Record:    /home/ubuntu/repos/KoreNet/sa_bank_ledgers_1b_zar/DEED_BROADCAST_RECORD.json
     Verification URL:    https://api.korenet.cloud/api/v1/ull/verify
 

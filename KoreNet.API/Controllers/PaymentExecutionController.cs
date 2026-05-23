@@ -62,7 +62,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Execute Payment.
         /// </summary>
@@ -78,7 +77,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("payment/execute");
         }
-
         /// <summary>
         /// Refund Payment.
         /// </summary>
@@ -94,7 +92,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("payment/refund");
         }
-
         /// <summary>
         /// Get Payment Status.
         /// </summary>
@@ -111,7 +108,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("payment/status");
         }
-
         /// <summary>
         /// Settle Payment.
         /// </summary>
@@ -127,7 +123,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("payment/settlement");
         }
-
         /// <summary>
         /// Reconcile Payment.
         /// </summary>
@@ -143,7 +138,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("payment/reconciliation");
         }
-
         /// <summary>
         /// Health Check.
         /// </summary>
@@ -155,8 +149,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult HealthCheck() => ProductionEndpointUnavailable("payment/health");
-    
-
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -168,7 +160,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus() => ProductionEndpointUnavailable("payment/cross-integration/status");
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -196,7 +187,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -223,7 +213,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -238,7 +227,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("payment/gfo/execute");
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -250,7 +238,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request) => ProductionEndpointUnavailable("payment/cross-integration/sync");
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -262,8 +249,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => ProductionEndpointUnavailable("payment/orchestrator/execute");
-
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -275,8 +260,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => ProductionEndpointUnavailable("payment/readiness");
-
-
         /// <summary>
         /// Metrics.
         /// </summary>

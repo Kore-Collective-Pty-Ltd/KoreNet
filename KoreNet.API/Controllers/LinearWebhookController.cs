@@ -40,7 +40,6 @@ namespace KoreNet.API.Controllers
             _teamsNotificationService = teamsNotificationService;
             _logger = logger;
         }
-
         /// <summary>
         /// Handle a Linear webhook callback (Issue / Comment events).
         /// </summary>

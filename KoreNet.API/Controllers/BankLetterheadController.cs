@@ -20,7 +20,6 @@ public class BankLetterheadController : ControllerBase
         _lickService = lickService;
         _logger = logger;
     }
-
     /// <summary>
     /// Health.
     /// </summary>
@@ -31,7 +30,6 @@ public class BankLetterheadController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// List Templates.
     /// </summary>
@@ -46,7 +44,6 @@ public class BankLetterheadController : ControllerBase
         banks = new[] { "ABSA", "FNB", "CAPITEC", "NEDBANK", "STANDARD_BANK", "INVESTEC", "HSBC", "JPMORGAN", "CITIBANK", "BARCLAYS", "DEUTSCHE", "ABN_AMRO", "LLOYDS", "BOA", "QNB" },
         kore_collective_reg = "2020/118214/07"
     });
-
     /// <summary>
     /// Get Template.
     /// </summary>
@@ -76,7 +73,6 @@ public class BankLetterheadController : ControllerBase
         "QNB" => new { bank = "QNB", template = "locked-in", has_letterhead = true, has_footer = true, branding = true },
         _ => new { bank = bankCode, template = "kore-collective", has_letterhead = true, has_footer = true, branding = true }
     });
-
     /// <summary>
     /// Generate Letterhead.
     /// </summary>
@@ -99,7 +95,6 @@ public class BankLetterheadController : ControllerBase
         registration = "2020/118214/07",
         timestamp = DateTime.UtcNow
     });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -127,7 +122,6 @@ public class BankLetterheadController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -154,7 +148,6 @@ public class BankLetterheadController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -172,7 +165,6 @@ public class BankLetterheadController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "BankLetterhead", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "BankLetterhead", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -189,7 +181,6 @@ public class BankLetterheadController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "BankLetterhead", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "BankLetterhead", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -199,15 +190,12 @@ public class BankLetterheadController : ControllerBase
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
-
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -231,8 +219,6 @@ public class BankLetterheadController : ControllerBase
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-
         /// <summary>
         /// Validate Global.
         /// </summary>
@@ -270,7 +256,6 @@ public class BankLetterheadController : ControllerBase
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
             return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "BankLetterhead", validatedAt = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// List Supported Banks.
         /// </summary>

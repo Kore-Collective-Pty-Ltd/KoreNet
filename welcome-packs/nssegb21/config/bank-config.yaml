@@ -1,0 +1,40 @@
+bank:
+  name: "SINOPAC SECURITIES (EUROPE) LIMITED"
+  swiftCode: "NSSEGB21"
+  branchCode: "000000000"
+  country: "GB"
+  currency: "GBP"
+  jurisdiction: "PRA"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "CHAPS"
+    enabled: true
+  - type: "BACS"
+    enabled: true
+  - type: "FPS"
+    enabled: true
+  - type: "CASS"
+    enabled: true
+
+regulators:
+  - "PRA"
+  - "FCA"
+  - "BoE"
+
+branding:
+  primaryColorHex: "#011627"
+  secondaryColorHex: "#FDFFFC"

@@ -1,0 +1,1375 @@
+{
+  "runbook_id": "EPR-RB-20260519160231-FE3297FD",
+  "audit_reference": "bb0c594168cb5089617a924d",
+  "execution_status": "READY",
+  "vault_pairing_chain": [
+    "FNB_ZAR_NOMFC_PRIMARY",
+    "STANDBANK_ZAR_CORRIDOR",
+    "EMPLOYEE_ACCOUNT"
+  ],
+  "waypoints_completed": [
+    "WP-KIP",
+    "WP-INIT",
+    "WP-COMP",
+    "WP-LOCK",
+    "WP-AUTH",
+    "WP-TREAS",
+    "WP-VPAIR",
+    "WP-MT199",
+    "WP-DISP",
+    "WP-SETT",
+    "WP-RECON",
+    "WP-AUDIT"
+  ],
+  "standard_bank_vault_status": "KIP_SYNCED",
+  "korechain_anchor": "KORECHAIN-EPR-5154DD1DFF151EBFFA8ADD19DCA1023B5A09C0DD",
+  "eft_batch_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD",
+  "mt199_reference": "MT199-EPR-RB-20260519160231-FE3297FD",
+  "employee_payments": [
+    {
+      "beneficiary_id": "EMP-001",
+      "amount": 9530500.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******6273",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-001",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-001"
+    },
+    {
+      "beneficiary_id": "EMP-002",
+      "amount": 5350770.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******7293",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-002",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-002"
+    },
+    {
+      "beneficiary_id": "EMP-003",
+      "amount": 215500.0,
+      "currency": "GBP",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "****5951",
+      "eft_reference": "UETR-SOVEREIGN-EMP-003",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-003"
+    },
+    {
+      "beneficiary_id": "EMP-004",
+      "amount": 154400.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "*****7931",
+      "eft_reference": "UETR-SOVEREIGN-EMP-004",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-004"
+    },
+    {
+      "beneficiary_id": "EMP-006",
+      "amount": 3573200.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*****5991",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-006",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-006"
+    },
+    {
+      "beneficiary_id": "EMP-007",
+      "amount": 3566734.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******6916",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-007",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-007"
+    },
+    {
+      "beneficiary_id": "EMP-008",
+      "amount": 158787.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "******3438",
+      "eft_reference": "UETR-SOVEREIGN-EMP-008",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-008"
+    },
+    {
+      "beneficiary_id": "EMP-009",
+      "amount": 1209300.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******8509",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-009",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-009"
+    },
+    {
+      "beneficiary_id": "EMP-010",
+      "amount": 68955.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "***********2879",
+      "eft_reference": "UETR-SOVEREIGN-EMP-010",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-010"
+    },
+    {
+      "beneficiary_id": "EMP-011",
+      "amount": 95676.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "***6064",
+      "eft_reference": "UETR-SOVEREIGN-EMP-011",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-011"
+    },
+    {
+      "beneficiary_id": "EMP-012",
+      "amount": 158787.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "********6447",
+      "eft_reference": "UETR-SOVEREIGN-EMP-012",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-012"
+    },
+    {
+      "beneficiary_id": "EMP-013",
+      "amount": 76087.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "******3413",
+      "eft_reference": "UETR-SOVEREIGN-EMP-013",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-013"
+    },
+    {
+      "beneficiary_id": "EMP-014",
+      "amount": 75556.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "******9858",
+      "eft_reference": "UETR-SOVEREIGN-EMP-014",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-014"
+    },
+    {
+      "beneficiary_id": "EMP-015",
+      "amount": 75543.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "***********2943",
+      "eft_reference": "UETR-SOVEREIGN-EMP-015",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-015"
+    },
+    {
+      "beneficiary_id": "EMP-110028",
+      "amount": 756500.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******6286",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-110028",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-110028"
+    },
+    {
+      "beneficiary_id": "EMP-110513",
+      "amount": 1650000.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******3917",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-110513",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-110513"
+    },
+    {
+      "beneficiary_id": "EMP-117433",
+      "amount": 785599.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******9402",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-117433",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-117433"
+    },
+    {
+      "beneficiary_id": "EMP-128622",
+      "amount": 823500.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******2760",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-128622",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-128622"
+    },
+    {
+      "beneficiary_id": "EMP-143105",
+      "amount": 252600.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******3702",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-143105",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-143105"
+    },
+    {
+      "beneficiary_id": "EMP-159104",
+      "amount": 800765.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*****7886",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-159104",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-159104"
+    },
+    {
+      "beneficiary_id": "EMP-170543",
+      "amount": 800590.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******6162",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-170543",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-170543"
+    },
+    {
+      "beneficiary_id": "EMP-180054",
+      "amount": 802155.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******1087",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-180054",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-180054"
+    },
+    {
+      "beneficiary_id": "EMP-181911",
+      "amount": 34275.72,
+      "currency": "CAD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "***0235",
+      "eft_reference": "UETR-SOVEREIGN-EMP-181911",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-181911"
+    },
+    {
+      "beneficiary_id": "EMP-185581",
+      "amount": 765900.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******0902",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-185581",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-185581"
+    },
+    {
+      "beneficiary_id": "EMP-190564",
+      "amount": 825820.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******4830",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-190564",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-190564"
+    },
+    {
+      "beneficiary_id": "EMP-199932",
+      "amount": 832098.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "******5943",
+      "eft_reference": "UETR-SOVEREIGN-EMP-199932",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-199932"
+    },
+    {
+      "beneficiary_id": "EMP-206049",
+      "amount": 833250.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******1088",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-206049",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-206049"
+    },
+    {
+      "beneficiary_id": "EMP-209706",
+      "amount": 45663.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "********0100",
+      "eft_reference": "UETR-SOVEREIGN-EMP-209706",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-209706"
+    },
+    {
+      "beneficiary_id": "EMP-217511",
+      "amount": 821025.12,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******7723",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-217511",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-217511"
+    },
+    {
+      "beneficiary_id": "EMP-231181",
+      "amount": 866454.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******8551",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-231181",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-231181"
+    },
+    {
+      "beneficiary_id": "EMP-236355",
+      "amount": 795454.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******5448",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-236355",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-236355"
+    },
+    {
+      "beneficiary_id": "EMP-237221",
+      "amount": 20075.0,
+      "currency": "GBP",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "******************9569",
+      "eft_reference": "UETR-SOVEREIGN-EMP-237221",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-237221"
+    },
+    {
+      "beneficiary_id": "EMP-243160",
+      "amount": 48997.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "******2188",
+      "eft_reference": "UETR-SOVEREIGN-EMP-243160",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-243160"
+    },
+    {
+      "beneficiary_id": "EMP-258069",
+      "amount": 788650.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******1054",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-258069",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-258069"
+    },
+    {
+      "beneficiary_id": "EMP-264795",
+      "amount": 864300.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******3773",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-264795",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-264795"
+    },
+    {
+      "beneficiary_id": "EMP-268769",
+      "amount": 790409.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******0335",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-268769",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-268769"
+    },
+    {
+      "beneficiary_id": "EMP-276770",
+      "amount": 793002.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "********9931",
+      "eft_reference": "UETR-SOVEREIGN-EMP-276770",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-276770"
+    },
+    {
+      "beneficiary_id": "EMP-279075",
+      "amount": 76800.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "********9888",
+      "eft_reference": "UETR-SOVEREIGN-EMP-279075",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-279075"
+    },
+    {
+      "beneficiary_id": "EMP-282783",
+      "amount": 822200.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******1332",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-282783",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-282783"
+    },
+    {
+      "beneficiary_id": "EMP-291442",
+      "amount": 421150.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******1263",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-291442",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-291442"
+    },
+    {
+      "beneficiary_id": "EMP-299451",
+      "amount": 803450.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*****6819",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-299451",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-299451"
+    },
+    {
+      "beneficiary_id": "EMP-308736",
+      "amount": 152350.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "***********3917",
+      "eft_reference": "UETR-SOVEREIGN-EMP-308736",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-308736"
+    },
+    {
+      "beneficiary_id": "EMP-311256",
+      "amount": 105220.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "********3624",
+      "eft_reference": "UETR-SOVEREIGN-EMP-311256",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-311256"
+    },
+    {
+      "beneficiary_id": "EMP-311660",
+      "amount": 766400.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******1262",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-311660",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-311660"
+    },
+    {
+      "beneficiary_id": "EMP-321908",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******2448",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-321908",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-321908"
+    },
+    {
+      "beneficiary_id": "EMP-328366",
+      "amount": 822350.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******7539",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-328366",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-328366"
+    },
+    {
+      "beneficiary_id": "EMP-381933",
+      "amount": 55980.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "********6973",
+      "eft_reference": "UETR-SOVEREIGN-EMP-381933",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-381933"
+    },
+    {
+      "beneficiary_id": "EMP-382517",
+      "amount": 824400.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******5903",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-382517",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-382517"
+    },
+    {
+      "beneficiary_id": "EMP-388448",
+      "amount": 799800.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******0601",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-388448",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-388448"
+    },
+    {
+      "beneficiary_id": "EMP-388952",
+      "amount": 52700.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "*********6426",
+      "eft_reference": "UETR-SOVEREIGN-EMP-388952",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-388952"
+    },
+    {
+      "beneficiary_id": "EMP-396062",
+      "amount": 798712.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "******2990",
+      "eft_reference": "UETR-SOVEREIGN-EMP-396062",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-396062"
+    },
+    {
+      "beneficiary_id": "EMP-398832",
+      "amount": 829900.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*****6048",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-398832",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-398832"
+    },
+    {
+      "beneficiary_id": "EMP-406077",
+      "amount": 68536.0,
+      "currency": "CAD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "***0597",
+      "eft_reference": "UETR-SOVEREIGN-EMP-406077",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-406077"
+    },
+    {
+      "beneficiary_id": "EMP-420258",
+      "amount": 26455.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "********8105",
+      "eft_reference": "UETR-SOVEREIGN-EMP-420258",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-420258"
+    },
+    {
+      "beneficiary_id": "EMP-435922",
+      "amount": 798500.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******7016",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-435922",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-435922"
+    },
+    {
+      "beneficiary_id": "EMP-444615",
+      "amount": 1665590.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******1469",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-444615",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-444615"
+    },
+    {
+      "beneficiary_id": "EMP-455192",
+      "amount": 745300.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******1145",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-455192",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-455192"
+    },
+    {
+      "beneficiary_id": "EMP-457020",
+      "amount": 46556.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "******8873",
+      "eft_reference": "UETR-SOVEREIGN-EMP-457020",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-457020"
+    },
+    {
+      "beneficiary_id": "EMP-457485",
+      "amount": 765300.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******7503",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-457485",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-457485"
+    },
+    {
+      "beneficiary_id": "EMP-457552",
+      "amount": 803500.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******7462",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-457552",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-457552"
+    },
+    {
+      "beneficiary_id": "EMP-466482",
+      "amount": 822100.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******7567",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-466482",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-466482"
+    },
+    {
+      "beneficiary_id": "EMP-476040",
+      "amount": 821428.51,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******8692",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-476040",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-476040"
+    },
+    {
+      "beneficiary_id": "EMP-483642",
+      "amount": 422670.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******1553",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-483642",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-483642"
+    },
+    {
+      "beneficiary_id": "EMP-488431",
+      "amount": 825820.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******7196",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-488431",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-488431"
+    },
+    {
+      "beneficiary_id": "EMP-494692",
+      "amount": 52300.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "*********9614",
+      "eft_reference": "UETR-SOVEREIGN-EMP-494692",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-494692"
+    },
+    {
+      "beneficiary_id": "EMP-500204",
+      "amount": 810090.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******2818",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-500204",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-500204"
+    },
+    {
+      "beneficiary_id": "EMP-516825",
+      "amount": 832400.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******6758",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-516825",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-516825"
+    },
+    {
+      "beneficiary_id": "EMP-518112",
+      "amount": 424540.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******8043",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-518112",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-518112"
+    },
+    {
+      "beneficiary_id": "EMP-518510",
+      "amount": 25447.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "********8104",
+      "eft_reference": "UETR-SOVEREIGN-EMP-518510",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-518510"
+    },
+    {
+      "beneficiary_id": "EMP-523141",
+      "amount": 822120.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "***8764",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-523141",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-523141"
+    },
+    {
+      "beneficiary_id": "EMP-523696",
+      "amount": 423570.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******7259",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-523696",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-523696"
+    },
+    {
+      "beneficiary_id": "EMP-547289",
+      "amount": 801120.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******1787",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-547289",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-547289"
+    },
+    {
+      "beneficiary_id": "EMP-547711",
+      "amount": 755345.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******1607",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-547711",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-547711"
+    },
+    {
+      "beneficiary_id": "EMP-565211",
+      "amount": 72500.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "******3650",
+      "eft_reference": "UETR-SOVEREIGN-EMP-565211",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-565211"
+    },
+    {
+      "beneficiary_id": "EMP-569101",
+      "amount": 834434.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******6331",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-569101",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-569101"
+    },
+    {
+      "beneficiary_id": "EMP-583352",
+      "amount": 802100.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******0538",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-583352",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-583352"
+    },
+    {
+      "beneficiary_id": "EMP-589181",
+      "amount": 98775.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "********7672",
+      "eft_reference": "UETR-SOVEREIGN-EMP-589181",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-589181"
+    },
+    {
+      "beneficiary_id": "EMP-589457",
+      "amount": 68535.35,
+      "currency": "CAD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "***8244",
+      "eft_reference": "UETR-SOVEREIGN-EMP-589457",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-589457"
+    },
+    {
+      "beneficiary_id": "EMP-600634",
+      "amount": 45116.0,
+      "currency": "CAD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "***9809",
+      "eft_reference": "UETR-SOVEREIGN-EMP-600634",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-600634"
+    },
+    {
+      "beneficiary_id": "EMP-612512",
+      "amount": 825825.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "********692J",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-612512",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-612512"
+    },
+    {
+      "beneficiary_id": "EMP-638081",
+      "amount": 837533.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******4955",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-638081",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-638081"
+    },
+    {
+      "beneficiary_id": "EMP-642968",
+      "amount": 800560.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******7106",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-642968",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-642968"
+    },
+    {
+      "beneficiary_id": "EMP-649117",
+      "amount": 821438.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******4830",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-649117",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-649117"
+    },
+    {
+      "beneficiary_id": "EMP-651474",
+      "amount": 818675.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******7150",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-651474",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-651474"
+    },
+    {
+      "beneficiary_id": "EMP-651744",
+      "amount": 835720.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******2046",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-651744",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-651744"
+    },
+    {
+      "beneficiary_id": "EMP-653293",
+      "amount": 53450.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "***********3429",
+      "eft_reference": "UETR-SOVEREIGN-EMP-653293",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-653293"
+    },
+    {
+      "beneficiary_id": "EMP-659993",
+      "amount": 823400.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******4905",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-659993",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-659993"
+    },
+    {
+      "beneficiary_id": "EMP-660774",
+      "amount": 47566.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "******1405",
+      "eft_reference": "UETR-SOVEREIGN-EMP-660774",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-660774"
+    },
+    {
+      "beneficiary_id": "EMP-660782",
+      "amount": 829900.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******7304",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-660782",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-660782"
+    },
+    {
+      "beneficiary_id": "EMP-668960",
+      "amount": 57000.0,
+      "currency": "CAD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "***8764",
+      "eft_reference": "UETR-SOVEREIGN-EMP-668960",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-668960"
+    },
+    {
+      "beneficiary_id": "EMP-671624",
+      "amount": 822200.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******1503",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-671624",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-671624"
+    },
+    {
+      "beneficiary_id": "EMP-685119",
+      "amount": 801100.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******5146",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-685119",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-685119"
+    },
+    {
+      "beneficiary_id": "EMP-696850",
+      "amount": 801330.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******8511",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-696850",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-696850"
+    },
+    {
+      "beneficiary_id": "EMP-717931",
+      "amount": 444300.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******1492",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-717931",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-717931"
+    },
+    {
+      "beneficiary_id": "EMP-735074",
+      "amount": 803276.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******2528",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-735074",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-735074"
+    },
+    {
+      "beneficiary_id": "EMP-748726",
+      "amount": 46989.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "********0023",
+      "eft_reference": "UETR-SOVEREIGN-EMP-748726",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-748726"
+    },
+    {
+      "beneficiary_id": "EMP-753139",
+      "amount": 65500.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "******4542",
+      "eft_reference": "UETR-SOVEREIGN-EMP-753139",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-753139"
+    },
+    {
+      "beneficiary_id": "EMP-761967",
+      "amount": 744098.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******2869",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-761967",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-761967"
+    },
+    {
+      "beneficiary_id": "EMP-783484",
+      "amount": 65500.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "******8792",
+      "eft_reference": "UETR-SOVEREIGN-EMP-783484",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-783484"
+    },
+    {
+      "beneficiary_id": "EMP-790746",
+      "amount": 123400.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "*********3142",
+      "eft_reference": "UETR-SOVEREIGN-EMP-790746",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-790746"
+    },
+    {
+      "beneficiary_id": "EMP-790816",
+      "amount": 416890.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******8726",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-790816",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-790816"
+    },
+    {
+      "beneficiary_id": "EMP-809316",
+      "amount": 732335.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******2958",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-809316",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-809316"
+    },
+    {
+      "beneficiary_id": "EMP-810285",
+      "amount": 49670.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "*****5982",
+      "eft_reference": "UETR-SOVEREIGN-EMP-810285",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-810285"
+    },
+    {
+      "beneficiary_id": "EMP-810945",
+      "amount": 20540.0,
+      "currency": "GBP",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "******************0385",
+      "eft_reference": "UETR-SOVEREIGN-EMP-810945",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-810945"
+    },
+    {
+      "beneficiary_id": "EMP-811549",
+      "amount": 776900.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******2214",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-811549",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-811549"
+    },
+    {
+      "beneficiary_id": "EMP-816729",
+      "amount": 796890.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "********76 3",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-816729",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-816729"
+    },
+    {
+      "beneficiary_id": "EMP-829087",
+      "amount": 49987.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "**********0776",
+      "eft_reference": "UETR-SOVEREIGN-EMP-829087",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-829087"
+    },
+    {
+      "beneficiary_id": "EMP-839218",
+      "amount": 798056.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******5556",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-839218",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-839218"
+    },
+    {
+      "beneficiary_id": "EMP-842947",
+      "amount": 771900.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******7986",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-842947",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-842947"
+    },
+    {
+      "beneficiary_id": "EMP-844692",
+      "amount": 734344.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******4920",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-844692",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-844692"
+    },
+    {
+      "beneficiary_id": "EMP-854309",
+      "amount": 819880.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******9866",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-854309",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-854309"
+    },
+    {
+      "beneficiary_id": "EMP-855182",
+      "amount": 1560900.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******1114",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-855182",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-855182"
+    },
+    {
+      "beneficiary_id": "EMP-866958",
+      "amount": 856400.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******9750",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-866958",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-866958"
+    },
+    {
+      "beneficiary_id": "EMP-867624",
+      "amount": 799787.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******9816",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-867624",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-867624"
+    },
+    {
+      "beneficiary_id": "EMP-868882",
+      "amount": 1240900.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******9898",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-868882",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-868882"
+    },
+    {
+      "beneficiary_id": "EMP-882899",
+      "amount": 756659.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******1367",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-882899",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-882899"
+    },
+    {
+      "beneficiary_id": "EMP-885943",
+      "amount": 812500.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******5498",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-885943",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-885943"
+    },
+    {
+      "beneficiary_id": "EMP-889662",
+      "amount": 1560080.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******2507",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-889662",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-889662"
+    },
+    {
+      "beneficiary_id": "EMP-892579",
+      "amount": 49869.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "*********2692",
+      "eft_reference": "UETR-SOVEREIGN-EMP-892579",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-892579"
+    },
+    {
+      "beneficiary_id": "EMP-893038",
+      "amount": 481198.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******0133",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-893038",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-893038"
+    },
+    {
+      "beneficiary_id": "EMP-893130",
+      "amount": 843560.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******7845",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-893130",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-893130"
+    },
+    {
+      "beneficiary_id": "EMP-902618",
+      "amount": 51210.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "**********7018",
+      "eft_reference": "UETR-SOVEREIGN-EMP-902618",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-902618"
+    },
+    {
+      "beneficiary_id": "EMP-919906",
+      "amount": 815560.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******3146",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-919906",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-919906"
+    },
+    {
+      "beneficiary_id": "EMP-937760",
+      "amount": 876090.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******2041",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-937760",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-937760"
+    },
+    {
+      "beneficiary_id": "EMP-945150",
+      "amount": 813430.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*****6403",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-945150",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-945150"
+    },
+    {
+      "beneficiary_id": "EMP-951788",
+      "amount": 800090.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*****3861",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-951788",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-951788"
+    },
+    {
+      "beneficiary_id": "EMP-954948",
+      "amount": 798800.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******5676",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-954948",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-954948"
+    },
+    {
+      "beneficiary_id": "EMP-964152",
+      "amount": 96444.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "********9851",
+      "eft_reference": "UETR-SOVEREIGN-EMP-964152",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-964152"
+    },
+    {
+      "beneficiary_id": "EMP-967716",
+      "amount": 798700.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "********8813",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-967716",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-967716"
+    },
+    {
+      "beneficiary_id": "EMP-982501",
+      "amount": 423554.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******6286",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-982501",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-982501"
+    },
+    {
+      "beneficiary_id": "EMP-987497",
+      "amount": 821174.36,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "*******7196",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-987497",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519160231-FE3297FD-EMP-987497"
+    },
+    {
+      "beneficiary_id": "EMP-988624",
+      "amount": 50998.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "********2638",
+      "eft_reference": "UETR-SOVEREIGN-EMP-988624",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-988624"
+    },
+    {
+      "beneficiary_id": "EMP-996444",
+      "amount": 21200.0,
+      "currency": "GBP",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "****1178",
+      "eft_reference": "UETR-SOVEREIGN-EMP-996444",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-996444"
+    }
+  ],
+  "approvals": [
+    {
+      "authority_ref": "Bryan Maiden CEO",
+      "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+      "approved_at_utc": "2026-05-19T16:02:31Z",
+      "justification": ""
+    },
+    {
+      "authority_ref": "Zaheer Sheikh CFO",
+      "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+      "approved_at_utc": "2026-05-19T16:02:31Z",
+      "justification": ""
+    }
+  ],
+  "generated_at": "2026-05-19T16:03:05.075596+00:00"
+}

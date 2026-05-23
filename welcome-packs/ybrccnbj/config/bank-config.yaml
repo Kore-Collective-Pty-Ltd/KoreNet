@@ -1,0 +1,38 @@
+bank:
+  name: "YANBIAN RURAL COMMERCIAL BANK"
+  swiftCode: "YBRCCNBJ"
+  branchCode: "000000000"
+  country: "CN"
+  currency: "CNY"
+  jurisdiction: "PBoC"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "CNAPS"
+    enabled: true
+  - type: "CIPS"
+    enabled: true
+  - type: "DCEP"
+    enabled: true
+
+regulators:
+  - "PBoC"
+  - "CBIRC"
+  - "CSRC"
+
+branding:
+  primaryColorHex: "#011627"
+  secondaryColorHex: "#FDFFFC"

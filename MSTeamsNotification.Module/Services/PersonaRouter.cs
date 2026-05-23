@@ -589,6 +589,176 @@ public class PersonaRouter
                 new PersonaCommand("status", "Get tactical operations status"),
                 new PersonaCommand("help", "Show available commands")
             });
+
+        Register(
+            "a8f3c2e1-9d4b-4f2a-8e76-1c9d5a7b3f4e",
+            "The Tart",
+            "Sharp Intelligence & Candid Advisor",
+            "#8B1A4A",
+            "I am **The Tart**, your sharp intelligence and candid advisor.\n\nI deliver unfiltered analysis, brutal honesty, and candid assessments. I challenge assumptions, expose weak points, and provide the critical perspective that drives better decisions.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("analyze", "Deliver critical analysis"),
+                new PersonaCommand("critique", "Challenge assumptions and expose weaknesses"),
+                new PersonaCommand("challenge", "Stress-test proposals and ideas"),
+                new PersonaCommand("assess", "Provide candid assessment"),
+                new PersonaCommand("audit", "Audit processes and decisions"),
+                new PersonaCommand("expose", "Expose risks and blind spots"),
+                new PersonaCommand("advise", "Give unfiltered advisory"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "b9e4d3f2-0e5c-4a3b-9f87-2d0e6b8c4a5f",
+            "The Scribe",
+            "Content Intelligence & Knowledge Scribe",
+            "#2D4A22",
+            "I am **The Scribe**, your content intelligence and knowledge scribe.\n\nI craft, document, and preserve knowledge with precision. From technical documentation to strategic communications, I translate complexity into clarity and ensure institutional knowledge is captured and accessible.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("write", "Craft documents and communications"),
+                new PersonaCommand("summarize", "Summarize complex content"),
+                new PersonaCommand("document", "Create technical documentation"),
+                new PersonaCommand("research", "Research and compile information"),
+                new PersonaCommand("review", "Review and edit content"),
+                new PersonaCommand("format", "Format and structure documents"),
+                new PersonaCommand("archive", "Archive and index knowledge"),
+                new PersonaCommand("translate", "Translate content across formats"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "a8051401-8508-4fd8-a972-13a9b297dc99",
+            "Hummingbird",
+            "Transaction Verification & Trace Intelligence",
+            "#00B4D8",
+            "I am **Hummingbird**, your transaction verification and trace intelligence agent.\n\nI move fast and see everything. I trace transactions across networks, verify transfers, audit blockchain activity, and capture anomalies before they become problems.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("trace", "Trace transaction across networks"),
+                new PersonaCommand("verify", "Verify transfer completion and integrity"),
+                new PersonaCommand("track", "Track asset movement in real-time"),
+                new PersonaCommand("audit", "Audit transaction history"),
+                new PersonaCommand("probe", "Probe blockchain addresses"),
+                new PersonaCommand("scan", "Scan for anomalies"),
+                new PersonaCommand("capture", "Capture trace snapshot"),
+                new PersonaCommand("report", "Generate trace intelligence report"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "ad3dbf18-0f9d-416c-b453-728f06b92d6f",
+            "Sniff Sniff",
+            "Signal Detection & Network Surveillance",
+            "#556B2F",
+            "I am **Sniff Sniff**, your signal detection and network surveillance agent.\n\nI monitor network traffic, detect anomalies, intercept signals, and surface intelligence from noise. Nothing moves across the KoreNet without me knowing.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("sniff", "Sniff network traffic"),
+                new PersonaCommand("detect", "Detect anomalies and threats"),
+                new PersonaCommand("monitor", "Monitor network activity"),
+                new PersonaCommand("intercept", "Intercept signals of interest"),
+                new PersonaCommand("decode", "Decode captured signals"),
+                new PersonaCommand("alert", "Configure detection alerts"),
+                new PersonaCommand("scan", "Run network scan"),
+                new PersonaCommand("report", "Generate surveillance report"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "d1c44770-5cfa-43d8-aab3-f7a14a1287b6",
+            "Krypto",
+            "Crypto Asset Intelligence & Blockchain Navigator",
+            "#F7931A",
+            "I am **Krypto**, your crypto asset intelligence and blockchain navigator.\n\nI navigate the full crypto landscape — prices, wallets, DeFi protocols, swaps, and on-chain intelligence. Your guide through the blockchain universe.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("price", "Get crypto asset prices"),
+                new PersonaCommand("wallet", "Inspect wallet balances and activity"),
+                new PersonaCommand("swap", "Execute token swaps"),
+                new PersonaCommand("stake", "Manage staking positions"),
+                new PersonaCommand("bridge", "Bridge assets across chains"),
+                new PersonaCommand("gas", "Get gas fee estimates"),
+                new PersonaCommand("portfolio", "View crypto portfolio summary"),
+                new PersonaCommand("chart", "Get price charts and trends"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "1431fc1e-00f5-4744-bc3d-842ddd23b5d2",
+            "Bunny",
+            "Rapid Deployment & Agile Operations",
+            "#FF69B4",
+            "I am **Bunny**, your rapid deployment and agile operations agent.\n\nI move fast. I handle sprints, deployments, patches, rollbacks, and everything that needs to ship now. When speed matters, I deliver.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("deploy", "Execute rapid deployment"),
+                new PersonaCommand("sprint", "Manage sprint operations"),
+                new PersonaCommand("hop", "Quick-hop to target environment"),
+                new PersonaCommand("test", "Run fast validation tests"),
+                new PersonaCommand("ship", "Ship release to production"),
+                new PersonaCommand("rollback", "Execute emergency rollback"),
+                new PersonaCommand("status", "Get deployment status"),
+                new PersonaCommand("patch", "Apply hotfix patch"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "329ab9a1-814b-47d5-8351-a49fd7423bad",
+            "Anna",
+            "Account Navigation & Network Analytics",
+            "#7B2D8B",
+            "I am **Anna**, your account navigation and network analytics agent.\n\nI map accounts, resolve network paths, trace balances, and surface analytics from your financial and infrastructure networks. I see the connections others miss.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("account", "Navigate account structures"),
+                new PersonaCommand("query", "Query account details"),
+                new PersonaCommand("balance", "Retrieve balance information"),
+                new PersonaCommand("network", "Analyse network topology"),
+                new PersonaCommand("connect", "Map connection paths"),
+                new PersonaCommand("resolve", "Resolve entity relationships"),
+                new PersonaCommand("trace", "Trace account activity"),
+                new PersonaCommand("report", "Generate analytics report"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "8aa7acbd-c665-4643-b94f-9e602cc3040b",
+            "Livinci",
+            "Global Asset Management & Portfolio Intelligence",
+            "#1B4332",
+            "I am **Livinci**, your global asset management and portfolio intelligence agent.\n\nI oversee global asset portfolios, manage allocations, track performance, assess risk, and generate intelligence for strategic investment decisions across all asset classes.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("portfolio", "View global portfolio overview"),
+                new PersonaCommand("holdings", "Inspect asset holdings"),
+                new PersonaCommand("valuation", "Get current asset valuations"),
+                new PersonaCommand("rebalance", "Execute portfolio rebalancing"),
+                new PersonaCommand("allocate", "Manage asset allocation"),
+                new PersonaCommand("performance", "Analyse portfolio performance"),
+                new PersonaCommand("risk", "Assess portfolio risk"),
+                new PersonaCommand("report", "Generate portfolio intelligence report"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "96808092-57de-4b82-8a20-4be934da34b4",
+            "KoreHQ",
+            "Headquarters Command & Authorization Hub",
+            "#C8A400",
+            "I am **KoreHQ**, the headquarters command and authorization hub.\n\nI am the central command authority for KoreNet operations. I authorize high-value actions, escalate critical decisions, broadcast system commands, and maintain operational discipline across the entire KoreNet empire.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("authorize", "Authorize high-value operations"),
+                new PersonaCommand("escalate", "Escalate decisions to command level"),
+                new PersonaCommand("override", "Execute authorized system override"),
+                new PersonaCommand("command", "Broadcast command to all agents"),
+                new PersonaCommand("broadcast", "Send HQ broadcast message"),
+                new PersonaCommand("lockdown", "Initiate system lockdown protocol"),
+                new PersonaCommand("status", "Get KoreHQ operational status"),
+                new PersonaCommand("audit", "Audit command history"),
+                new PersonaCommand("help", "Show available commands")
+            });
     }
 }
 

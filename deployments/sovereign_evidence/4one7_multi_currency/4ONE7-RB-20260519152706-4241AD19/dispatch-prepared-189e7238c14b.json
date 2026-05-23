@@ -1,0 +1,53 @@
+{
+  "canonical_sha256": "189e7238c14b39b2fedf966f2d0e1ee84ae0ed34080edf337cc038901d5e59fd",
+  "evidence": {
+    "amount": 70000000.0,
+    "corridor": "LLOYDS_EUR_CORRIDOR",
+    "currency": "EUR",
+    "flow": [
+      {
+        "channel": "FNB treasury ops",
+        "direction": "treasury_to_ordering_bank",
+        "leg": 1,
+        "message": "pain.001.001.09",
+        "role": "CustomerCreditTransferInitiation"
+      },
+      {
+        "direction": "ordering_bank_to_treasury",
+        "leg": 2,
+        "message": "pain.002.001.10",
+        "required_status": [
+          "ACTC",
+          "ACCP"
+        ],
+        "role": "CustomerPaymentStatusReport"
+      },
+      {
+        "derived_from": "pain.001.001.09",
+        "direction": "ordering_bank_to_beneficiary_bank",
+        "leg": 3,
+        "message": "pacs.008.001.08",
+        "role": "FIToFICustomerCreditTransfer",
+        "transform_ref": "KoreSwiftNet.Module/Transforms/pain001-to-pacs008.xslt"
+      },
+      {
+        "direction": "beneficiary_bank_to_ordering_bank",
+        "leg": 4,
+        "message": "pacs.002.001.10",
+        "required_status": [
+          "ACCC"
+        ],
+        "role": "FIToFIPaymentStatusReport"
+      }
+    ],
+    "human_bank_approval_required": true,
+    "initiation_message": "pain.001.001.09",
+    "iso20022_model": "PAIN_PACS",
+    "kore_id": "KORE-TXN-190526/45362728-8B8A",
+    "legacy_mt103_compatible": true,
+    "pain001_artifact": "pain001_initiation.xml",
+    "settlement_message": "pacs.008.001.08",
+    "transmitted": false
+  },
+  "lick_signature_hex": "e6965581d39a265faaa5c24b854d417b21ccb3ebf5d87e8f49d70d1a433f797f"
+}

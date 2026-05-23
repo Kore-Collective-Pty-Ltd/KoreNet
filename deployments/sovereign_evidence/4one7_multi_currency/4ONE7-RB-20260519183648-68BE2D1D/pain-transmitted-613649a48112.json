@@ -1,0 +1,12 @@
+{
+  "canonical_sha256": "613649a48112d6f74b09ca2ba77f704501441db93e7b99de2f9564dddf76f995",
+  "evidence": {
+    "artifact": "pain001_initiation.xml",
+    "channel": "SOVEREIGN_AUTO",
+    "mode": "FOURONE7_AUTO_DISPATCH",
+    "msg_id": "PAIN-4ONE7-68BE2D1D",
+    "transmitted": true,
+    "uetr": "3D19598759DE4957BE6C4F560025F1CB"
+  },
+  "lick_signature_hex": "ccb18c78af0773d51d3d8f71f2b3d5eb21fad676fdac145dffa2e517278b5a64"
+}
