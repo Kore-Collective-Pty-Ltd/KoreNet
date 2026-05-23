@@ -7468,6 +7468,7 @@ def list_card_loads():
                           COALESCE(e.full_name, 'External') AS full_name,
                           COALESCE(e.position, '') AS position,
                           COALESCE(e.department, '') AS department,
+                          COALESCE(e.physical_address, '') AS delivery_address,
                           COALESCE(SUM(cl2.amount_usd) FILTER (WHERE cl2.load_type='CREDIT' AND cl2.status='ACTIVE'), 0)
                           - COALESCE(SUM(cl2.amount_usd) FILTER (WHERE cl2.load_type='DEBIT' AND cl2.status='ACTIVE'), 0)
                           AS current_balance
@@ -7481,7 +7482,7 @@ def list_card_loads():
                             cl.card_number, cl.rail_type,
                             cl.amount_usd, cl.currency, cl.load_type, cl.status,
                             cl.loaded_by, cl.notes, cl.loaded_at,
-                            e.full_name, e.position, e.department
+                            e.full_name, e.position, e.department, e.physical_address
                    ORDER BY e.full_name NULLS LAST"""
             )
             totals_rows = await conn.fetch(
@@ -12086,10 +12087,23 @@ def get_cards():
             i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
+            # Link card delivery address to the employee record:
+            #   * exact match on full_name when the card.holder_name is set;
+            #   * employee.physical_address is exposed as `delivery_address`
+            #     and `employee_id` is exposed on the row so the UI can
+            #     deep-link to the employee profile.
             rows = await conn.fetch(
-                f"""SELECT c.*, b.name AS beneficiary_name, b.beneficiary_id AS beneficiary_ref
+                f"""SELECT c.*,
+                           b.name AS beneficiary_name,
+                           b.beneficiary_id AS beneficiary_ref,
+                           e.employee_id AS employee_id,
+                           e.full_name AS employee_full_name,
+                           e.physical_address AS delivery_address
                     FROM crm_cards c
                     LEFT JOIN crm_beneficiaries b ON b.id::text=c.beneficiary_id
+                    LEFT JOIN crm_payroll_employees e
+                           ON c.holder_name IS NOT NULL
+                          AND e.full_name = c.holder_name
                     WHERE {where}
                     ORDER BY c.created_at DESC LIMIT ${i}""",
                 *params,
