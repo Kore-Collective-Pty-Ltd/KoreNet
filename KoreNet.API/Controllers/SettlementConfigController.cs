@@ -22,7 +22,6 @@ namespace KoreNet.API.Controllers
             _settlementService = settlementService;
             _logger = logger;
         }
-
         /// <summary>
         /// Configure Settlement.
         /// </summary>
@@ -56,7 +55,6 @@ namespace KoreNet.API.Controllers
                 Message = $"Settlement configured for rail {request.RailId}"
             });
         }
-
         /// <summary>
         /// Get Configuration.
         /// </summary>
@@ -73,7 +71,6 @@ namespace KoreNet.API.Controllers
             if (config == null) return NotFound(new { message = $"Configuration {configId} not found" });
             return Ok(config);
         }
-
         /// <summary>
         /// List Configurations.
         /// </summary>
@@ -89,7 +86,6 @@ namespace KoreNet.API.Controllers
             var configs = await _settlementService.ListConfigurationsAsync(tenantId);
             return Ok(new { configurations = configs, totalCount = configs.Length });
         }
-
         /// <summary>
         /// Update Configuration.
         /// </summary>
@@ -121,7 +117,6 @@ namespace KoreNet.API.Controllers
                 Message = "Settlement configuration updated"
             });
         }
-
         /// <summary>
         /// Deploy Routing Table.
         /// Accepts the global nostro settlement routing table and persists it.

@@ -24,7 +24,6 @@ namespace KoreNet.API.Controllers
             _visibilityService = visibilityService;
             _korePayXService = korePayXService;
         }
-
         /// <summary>
         /// Process Cross Border Payment.
         /// </summary>
@@ -40,7 +39,6 @@ namespace KoreNet.API.Controllers
             var result = await _korePayXService.ProcessCrossBorderPaymentAsync(request);
             return Ok(result);
         }
-
         /// <summary>
         /// Get Payment Rail Status.
         /// </summary>
@@ -56,7 +54,6 @@ namespace KoreNet.API.Controllers
             var status = await _korePayXService.GetPaymentRailStatusAsync(railId);
             return Ok(status);
         }
-
         /// <summary>
         /// Get Available Payment Rails.
         /// </summary>
@@ -73,7 +70,6 @@ namespace KoreNet.API.Controllers
             var rails = await _korePayXService.GetAvailablePaymentRailsAsync(sourceCurrency, targetCurrency);
             return Ok(rails);
         }
-
         /// <summary>
         /// Optimize Payment Route.
         /// </summary>
@@ -89,7 +85,6 @@ namespace KoreNet.API.Controllers
             var optimization = await _korePayXService.OptimizePaymentRouteAsync(request);
             return Ok(optimization);
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -104,7 +99,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -119,7 +113,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -142,8 +135,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -173,8 +164,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
-        
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -202,7 +191,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -229,7 +217,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -247,8 +234,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "KorePayX", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "KorePayX", timestamp = DateTime.UtcNow });
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -263,7 +248,6 @@ namespace KoreNet.API.Controllers
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "KorePayX", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

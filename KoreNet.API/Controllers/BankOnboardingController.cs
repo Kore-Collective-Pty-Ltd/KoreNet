@@ -56,7 +56,6 @@ namespace KoreNet.API.Controllers
             _koreIdService = koreIdService;
             _logger = logger;
         }
-
         /// <summary>
         /// Submit Application.
         /// </summary>
@@ -124,7 +123,32 @@ namespace KoreNet.API.Controllers
                     }
                 }
 
-                var applicationId = $"BANK-APP-{Guid.NewGuid():N}".Substring(0, 32);
+                var applicationId = !string.IsNullOrWhiteSpace(request.ApplicationId)
+                    ? request.ApplicationId.Trim()
+                    : $"BANK-APP-{Guid.NewGuid():N}".Substring(0, 32);
+                if (applicationId.Length > 64)
+                {
+                    return BadRequest(new BankOnboardingResponse
+                    {
+                        Success = false,
+                        Message = "ApplicationId exceeds 64 characters"
+                    });
+                }
+
+                var existingById = await _db.BankApplications
+                    .FirstOrDefaultAsync(a => a.ApplicationId == applicationId);
+                if (existingById != null)
+                {
+                    return Ok(new BankOnboardingResponse
+                    {
+                        Success = true,
+                        ApplicationId = existingById.ApplicationId,
+                        TrackingUrl = existingById.TrackingUrl,
+                        Status = existingById.Status,
+                        Message = "Application already exists (idempotent by ApplicationId)"
+                    });
+                }
+
                 var trackingUrl = $"https://bank.korenet.cloud/status/{applicationId}";
 
                 var validationResult = await _validationService.ValidateApplicationAsync(request, clientIp);
@@ -244,7 +268,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Application Status.
         /// </summary>
@@ -284,7 +307,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Upload Document.
         /// </summary>
@@ -374,7 +396,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Verify Application.
         /// </summary>
@@ -413,7 +434,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Metrics.
         /// </summary>
@@ -428,7 +448,6 @@ namespace KoreNet.API.Controllers
             var metrics = await _telemetry.GetMetricsAsync();
             return Ok(metrics);
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -440,7 +459,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -452,7 +470,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -480,7 +497,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -507,7 +523,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -525,7 +540,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "BankOnboarding", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "BankOnboarding", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -542,7 +556,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "BankOnboarding", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "BankOnboarding", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -560,8 +573,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("orchestrator-execute", new System.Collections.Generic.Dictionary<string, object> { ["lickSignature"] = lickResult.Signature, ["service"] = "BankOnboarding", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "BankOnboarding", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Validate Global.
         /// </summary>
@@ -599,7 +610,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
             return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", validatedAt = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// List Supported Banks.
         /// </summary>

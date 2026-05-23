@@ -1,0 +1,38 @@
+bank:
+  name: "BANK FUER TIROL UND VORARLBERG AKTIENGESELLSCHAFT"
+  swiftCode: "BTVAAT22"
+  branchCode: "000000000"
+  country: "AT"
+  currency: "EUR"
+  jurisdiction: "OeNB"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "TARGET2"
+    enabled: true
+  - type: "SEPA"
+    enabled: true
+  - type: "ARTIS"
+    enabled: true
+
+regulators:
+  - "OeNB"
+  - "FMA"
+  - "ECB"
+
+branding:
+  primaryColorHex: "#003F87"
+  secondaryColorHex: "#FFD700"

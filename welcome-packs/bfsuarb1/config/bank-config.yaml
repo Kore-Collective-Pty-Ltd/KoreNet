@@ -1,0 +1,36 @@
+bank:
+  name: "BANCO FINANSUR S.A."
+  swiftCode: "BFSUARB1"
+  branchCode: "000000000"
+  country: "AR"
+  currency: "ARS"
+  jurisdiction: "BCRA"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "MEP"
+    enabled: true
+  - type: "LBTR"
+    enabled: true
+
+regulators:
+  - "BCRA"
+  - "CNV"
+  - "UIF"
+
+branding:
+  primaryColorHex: "#264653"
+  secondaryColorHex: "#E76F51"

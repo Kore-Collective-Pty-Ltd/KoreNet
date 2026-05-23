@@ -50,7 +50,6 @@ namespace KoreNet.API.Controllers
         }
 
         #region Settlement
-
         /// <summary>
         /// Execute settlement for a cleared payment.
         /// Called by orchestrator at: POST api/v1/settlement/execute
@@ -166,7 +165,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region MX / ISO 20022
-
         /// <summary>
         /// Generate a PACS.008 (FIToFICustomerCreditTransfer) ISO 20022 message.
         /// Called by orchestrator at: POST api/v1/mx/pacs008/generate
@@ -267,7 +265,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region UV Broadcast
-
         /// <summary>
         /// Broadcast universal visibility for a payment.
         /// Called by orchestrator at: POST api/v1/uv/broadcast
@@ -461,7 +458,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region OmniFinal
-
         /// <summary>
         /// OmniFinal orchestration — final settlement and visibility orchestration.
         /// Executes all 6 phases by calling real sub-services.
@@ -606,7 +602,6 @@ namespace KoreNet.API.Controllers
         }
 
         #endregion
-
         /// <summary>
         /// Settlement Health.
         /// </summary>
@@ -618,7 +613,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("api/v1/settlement/health")]
         [AllowAnonymous]
         public IActionResult SettlementHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Mx Health.
         /// </summary>
@@ -630,7 +624,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("api/v1/mx/health")]
         [AllowAnonymous]
         public IActionResult MxHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Omni Final Health.
         /// </summary>

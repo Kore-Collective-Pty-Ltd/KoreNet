@@ -1,0 +1,33 @@
+{
+  "success": true,
+  "documentType": "MT910_CONFIRMATION_OF_CREDIT",
+  "documentId": "MT910-SENDER-D3CEB9E0",
+  "bankSide": "sender",
+  "uetr": "036334D8-F7AE-4796-B65A-DE1EA521F958",
+  "koreId": "KORE-TXN-190526/45362728-8B8A",
+  "messageType": "MT910",
+  "issuedBy": "First National Bank",
+  "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+  "bankConnector": "FNB-SA-ZA",
+  "accountOwnerBic": "FIRNZAJJ",
+  "accountId": "KORE-FNB-TREASURY-ZAR-001",
+  "accountName": "Kore Collective Treasury",
+  "entryDirection": "DEBIT",
+  "creditAmount": "0.00",
+  "debitAmount": "70000000.00",
+  "currency": "EUR",
+  "valueDate": "2026-05-19",
+  "status": "DEBIT_CONFIRMED",
+  "sovereignMode": true,
+  "issuedAt": "2026-05-19T15:27:22Z",
+  "service": "BankBridge",
+  "sovereignSeal": {
+    "sealId": "SEAL-20260519152722-01375F4F",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "3534ac9f81345df95e7905862d09a187ff5972bf7fd0f1e2aafbe5ac757f02f8",
+    "lickVersion": "V6",
+    "quantumHandshake": "QU.E.S.T-v1.0.0",
+    "sealedAt": "2026-05-19T15:27:22Z"
+  }
+}

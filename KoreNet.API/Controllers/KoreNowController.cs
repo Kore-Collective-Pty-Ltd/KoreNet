@@ -30,7 +30,6 @@ namespace KoreNet.API.Controllers
             _koreIdService = koreIdService;
             _logger = logger;
         }
-
         /// <summary>
         /// Get Bank Of Commonwealth Config.
         /// </summary>
@@ -54,7 +53,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to retrieve configuration", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Initialize Kore Now Patch7777.
         /// </summary>
@@ -95,7 +93,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Initialization failed", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Correspondent Accounts.
         /// </summary>
@@ -118,7 +115,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to retrieve correspondent accounts", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Correspondent Accounts By Currency.
         /// </summary>
@@ -153,7 +149,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to retrieve correspondent accounts", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Ledger Mapping.
         /// </summary>
@@ -186,7 +181,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to generate ledger mapping", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Validate Correspondent Account.
         /// </summary>
@@ -221,7 +215,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Validation failed", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Activated Systems.
         /// </summary>
@@ -248,7 +241,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to retrieve activated systems", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Process Kore Now Payment.
         /// </summary>
@@ -297,7 +289,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Payment processing failed", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Payment Systems.
         /// </summary>
@@ -324,7 +315,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to retrieve payment systems", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Exchanges.
         /// </summary>
@@ -351,7 +341,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to retrieve exchanges", details = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Kore Id Binding.
         /// </summary>
@@ -374,8 +363,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to retrieve KoreID binding", details = ex.Message });
             }
         }
-    
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -390,7 +377,6 @@ namespace KoreNet.API.Controllers
         {
         return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -405,7 +391,6 @@ namespace KoreNet.API.Controllers
         {
         return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -427,7 +412,6 @@ namespace KoreNet.API.Controllers
         timestamp = DateTime.UtcNow.ToString("O")
         });
         }
-
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -457,7 +441,6 @@ namespace KoreNet.API.Controllers
         timestamp = DateTime.UtcNow
         });
         }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -485,7 +468,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -512,7 +494,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -530,7 +511,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "KoreNow", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "KoreNow", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -545,7 +525,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "KoreNow", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

@@ -36,7 +36,6 @@ namespace KoreNet.API.Controllers
             _omegaEscrowOrchestrator = omegaEscrowOrchestrator;
             _questBridge = questBridge;
         }
-
         /// <summary>
         /// Execute comprehensive Omega KESF escrow with 8-step workflow
         /// Includes pre-validation, escrow generation, treasury reservation, SWIFT dispatch,
@@ -94,7 +93,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, code = "OMEGA_ESCROW_ERROR" });
             }
         }
-
         /// <summary>
         /// Get status of an existing Omega escrow
         /// </summary>
@@ -130,7 +128,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Manually release an Omega escrow with authorized signers
         /// </summary>
@@ -171,7 +168,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Rollback an Omega escrow due to failure or timeout
         /// </summary>
@@ -208,7 +204,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Monitor bank credit confirmation for a UETR
         /// </summary>
@@ -261,7 +256,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Begin two-phase commit for Quest orchestration
         /// </summary>
@@ -297,7 +291,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Commit Quest two-phase transaction
         /// </summary>
@@ -332,7 +325,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Abort Quest two-phase transaction
         /// </summary>
@@ -364,7 +356,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Report quantum ledger proof for Quest transaction
         /// </summary>
@@ -400,7 +391,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Get Quest orchestration status
         /// </summary>
@@ -431,7 +421,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -443,7 +432,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -455,7 +443,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -467,7 +454,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "OmegaEscrow", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -495,7 +481,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -522,7 +507,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -540,7 +524,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "OmegaEscrow", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "OmegaEscrow", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -557,7 +540,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "OmegaEscrow", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "OmegaEscrow", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

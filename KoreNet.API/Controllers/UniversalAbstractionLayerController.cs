@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.Audit;
@@ -786,6 +786,10 @@ namespace KoreNet.API.Controllers
     {
         public string EntityId { get; set; } = string.Empty;
         public UALEntityType EntityType { get; set; }
+    
+
+
+
 
     }
 #endregion

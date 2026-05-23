@@ -1,0 +1,21 @@
+==============================================================================
+STATEMENT_EXTRACT - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : STX-7E4E0403
+Message Type  : 
+Bank Side     : receiver
+KoreID        : KORE-4ONE7-INFINITY-ABSAZAJJ
+UETR          : D8E8DEA7-6D39-C5AA-AFA5-1D15C011C7A1
+Issued By     : Metropolitan Bank & Trust Company
+Bank Stamp    : METROPOLITAN BANK & TRUST COMPANY - MAKATI BRANCH
+Connector     : METROBANK-MANILA-PH
+Status        : STATEMENT_ISSUED
+Issued At     : 2026-05-19T18:54:32.8785758Z
+Entry Dir     : CREDIT
+Stmt Line     : 4ONE7-EUR-CORRIDOR-KORE-4ONE7-INFINITY-ABSAZAJJ
+Statement No  : STM-20260519-RECEIVER
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-CBC603605C1B
+API Seal      : SEAL-20260519185432-C7E5F687
+==============================================================================

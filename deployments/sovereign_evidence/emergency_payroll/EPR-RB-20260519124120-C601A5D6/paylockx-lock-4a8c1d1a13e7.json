@@ -1,0 +1,8 @@
+{
+  "canonical_sha256": "4a8c1d1a13e702a075f9bb3dc27ab80e0e2b6ff334562688304fae3bb6d251ed",
+  "evidence": {
+    "total_locked_zar": 1.0,
+    "vault": "FNB_ZAR_PRIMARY"
+  },
+  "lick_signature_hex": "7c789a0861659e79e45442b7d4eb0ca13e10e8240e3a0bc67916fb6a784a18db"
+}
