@@ -96,15 +96,16 @@ region_vnet_octet() {
         idx=$(printf '%s' "${region}" | cksum | awk '{print $1 % 150}')
     fi
     # Skip the octets already used by pilot tfvars (50=southafricanorth,
-    # 51=uksouth, 52=westeurope). If a non-pilot region's sorted index lands
-    # on one of those octets, shift it into the 60+ range.
+    # 51=uksouth, 52=westeurope, 53=ukwest). If a non-pilot region's sorted
+    # index lands on one of those octets, shift it into the 60+ range.
     local oct=$((50 + idx))
     case "${region}" in
         southafricanorth) echo 50; return ;;
         uksouth) echo 51; return ;;
         westeurope) echo 52; return ;;
+        ukwest) echo 53; return ;;
     esac
-    if [[ ${oct} -ge 50 && ${oct} -le 52 ]]; then
+    if [[ ${oct} -ge 50 && ${oct} -le 53 ]]; then
         oct=$((oct + 10))
     fi
     echo "${oct}"
