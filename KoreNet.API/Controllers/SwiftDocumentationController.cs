@@ -28,7 +28,6 @@ namespace KoreNet.API.Controllers
             _fabricDb = fabricDb;
             _logger = logger;
         }
-
         /// <summary>
         /// Retrieve MT103 confirmation for a payment by UETR.
         /// Fail-gated: returns proper error if service unavailable.
@@ -138,7 +137,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         /// <summary>
         /// Retrieve MT910 credit notification for a payment by UETR.
         /// Fail-gated: returns proper error if service unavailable.
@@ -223,7 +221,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });

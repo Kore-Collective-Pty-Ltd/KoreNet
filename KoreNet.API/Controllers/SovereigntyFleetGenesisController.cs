@@ -66,7 +66,6 @@ namespace KoreNet.API.Controllers
             });
             return Task.FromResult(result);
         }
-
         /// <summary>
         /// Reassert sovereignty — refresh and re-broadcast sovereign state.
         /// Called by orchestrator at: POST api/v1/sovereignty/reassert
@@ -99,7 +98,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Fleet
-
         /// <summary>
         /// Deploy fleet across the network.
         /// Called by orchestrator at: POST api/v1/fleet/deploy
@@ -136,7 +134,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Genesis
-
         /// <summary>
         /// Execute genesis — initialize the KoreNet foundation.
         /// Called by orchestrator at: POST api/v1/genesis/execute
@@ -170,7 +167,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Mesh
-
         /// <summary>
         /// Activate a mesh network system.
         /// Called by orchestrator at: POST api/v1/mesh/activate
@@ -206,7 +202,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Node Authority
-
         /// <summary>
         /// Enforce node authority across the network.
         /// Called by orchestrator at: POST api/v1/node/authority  or  POST api/v1/node/authority/enforce
@@ -241,7 +236,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region LIFE
-
         /// <summary>
         /// Launch LIFE — the Living Intelligent Financial Ecosystem.
         /// Called by orchestrator at: POST api/v1/life/launch
@@ -275,7 +269,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Global Resync
-
         /// <summary>
         /// Execute global resync — convert simulations to production and resync all systems.
         /// Called by orchestrator at: POST api/v1/resync/global
@@ -310,7 +303,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region KORS Go-Live
-
         /// <summary>
         /// Execute KORS Go-Live — bring the system live with Sentinel, GBCC, and KORS armed.
         /// Called by orchestrator at: POST api/v1/kors/golive
@@ -383,7 +375,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Topology Validation
-
         /// <summary>
         /// Validate network topology and broadcast validations.
         /// Called by orchestrator at: POST api/v1/topology/validate
@@ -417,7 +408,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region UETR Repair
-
         /// <summary>
         /// Execute permanent UETR repair and sync.
         /// Called by orchestrator at: POST api/v1/uetr/repair
@@ -450,7 +440,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Rails Sync
-
         /// <summary>
         /// Execute permanent rails sync across all payment rails.
         /// Called by orchestrator at: POST api/v1/rails/sync
@@ -484,7 +473,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Vault Sync
-
         /// <summary>
         /// Execute global master vault sync.
         /// Called by orchestrator at: POST api/v1/vault/sync
@@ -517,7 +505,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region KoreISONSupaPak
-
         /// <summary>
         /// Activate KoreISONSupaPak.
         /// Called by orchestrator at: POST api/v1/koreisonsupapak/activate
@@ -550,7 +537,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Health Endpoints
-
         /// <summary>
         /// Sovereignty Health.
         /// </summary>
@@ -562,7 +548,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("api/v1/sovereignty/health")]
         [AllowAnonymous]
         public IActionResult SovereigntyHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Fleet Health.
         /// </summary>
@@ -593,7 +578,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(payload);
         }
-
         /// <summary>
         /// Genesis Health.
         /// </summary>
@@ -605,7 +589,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("api/v1/genesis/health")]
         [AllowAnonymous]
         public IActionResult GenesisHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Mesh Health.
         /// </summary>
@@ -617,7 +600,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("api/v1/mesh/health")]
         [AllowAnonymous]
         public IActionResult MeshHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Life Health.
         /// </summary>
@@ -629,7 +611,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("api/v1/life/health")]
         [AllowAnonymous]
         public IActionResult LifeHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Kors Health.
         /// </summary>

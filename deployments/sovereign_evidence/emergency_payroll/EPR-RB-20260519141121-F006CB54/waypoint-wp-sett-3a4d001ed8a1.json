@@ -1,0 +1,20 @@
+{
+  "canonical_sha256": "3a4d001ed8a16284ef1ac31ad33c7f9a43d00b84ef6b6c56253d80c5c754574f",
+  "evidence": {
+    "agent": "TreasuryOrchestrator.Agent",
+    "api_response": {},
+    "api_step": "",
+    "channel": "settlement-channel",
+    "payload": {
+      "bank_ack": "CONFIRMED",
+      "mode": "AUTOMATED",
+      "pasa_batch_ref": "PASA-BATCH-EPR-RB-20260519141121-F006CB54",
+      "swift_mx_batch_ref": "SWIFT-MX-BATCH-EPR-RB-20260519141121-F006CB54"
+    },
+    "phase": "SETTLEMENT",
+    "success": true,
+    "timestamp": "2026-05-19T14:11:32.168853+00:00",
+    "waypoint_id": "WP-SETT"
+  },
+  "lick_signature_hex": "be65a72ed7d88c42731a1923e68450bd673b377ce35433689b14055a47c9cf2e"
+}

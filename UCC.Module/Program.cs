@@ -48,6 +48,19 @@ builder.Services.AddSingleton<ILickSigner, LickSigner>();
 builder.Services.AddSingleton<IAuditTrail, AuditTrail>();
 builder.Services.AddSingleton<IStructuredLogger, StructuredLogger>();
 
+// Authorization: KoreNet-internal services only — verified via shared service key header
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("InternalServiceOnly", policy =>
+        policy.RequireAssertion(ctx =>
+        {
+            var http = ctx.Resource as HttpContext;
+            var key = http?.Request.Headers["X-KoreNet-ServiceKey"].ToString();
+            var expected = http?.RequestServices
+                .GetRequiredService<IConfiguration>()["Security:InternalServiceKey"];
+            return !string.IsNullOrWhiteSpace(key) && key == expected;
+        }));
+});
 
 builder.WebHost.ConfigureKestrel(options =>
 {

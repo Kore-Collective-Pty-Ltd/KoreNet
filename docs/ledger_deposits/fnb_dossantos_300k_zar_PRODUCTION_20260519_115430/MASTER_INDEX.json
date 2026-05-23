@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-05-19T11:54:30.841535+00:00",
+  "correlationId": "e88dd19b-79ff-44eb-bd5d-82bda3876046",
+  "amountZAR": "300000.00",
+  "beneficiary": {
+    "account_name": "MR ANTOMIO M F DOS SANTOS",
+    "account_number": "662733286779",
+    "branch_code": "252942",
+    "swift_bic": "FIRNZAJJ",
+    "swift_bic_11": "FIRNZAJJXXX",
+    "bank_name": "First National Bank",
+    "bank_legal": "FirstRand Bank Limited (trading as First National Bank)"
+  },
+  "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+  "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+  "productionMode": true,
+  "failGateEnforced": true,
+  "noSimulation": true,
+  "autoPack": "C:\\Code\\KoreNetFinal\\KoreNet\\docs\\ledger_deposits\\fnb_dossantos_300k_zar_PRODUCTION_20260519_115430\\01_AUTO_DEPOSITED_MERGED",
+  "manualPack": "C:\\Code\\KoreNetFinal\\KoreNet\\docs\\ledger_deposits\\fnb_dossantos_300k_zar_PRODUCTION_20260519_115430\\02_ON_FILE_MANUAL_DEPOSIT",
+  "apiResults": "C:\\Code\\KoreNetFinal\\KoreNet\\docs\\ledger_deposits\\fnb_dossantos_300k_zar_PRODUCTION_20260519_115430\\production_api_results.json",
+  "finalRelease": {
+    "status": "RELEASED_SPENDABLE",
+    "folder": "C:\\Code\\KoreNetFinal\\KoreNet\\docs\\ledger_deposits\\fnb_dossantos_300k_zar_PRODUCTION_20260519_115430\\03_FINAL_RELEASE_SPENDABLE",
+    "correlationId": "881af658-3c87-42f9-9f1b-84ead00c0c73",
+    "releasedAt": "2026-05-19T12:26:39.463701+00:00"
+  },
+  "globalBlanketGfo36FinalRelease": {
+    "status": "RELEASED_SPENDABLE_SOVEREIGN_GFO36",
+    "folder": "C:\\Code\\KoreNetFinal\\KoreNet\\docs\\ledger_deposits\\fnb_dossantos_300k_zar_PRODUCTION_20260519_115430\\05_GLOBAL_BLANKET_GFO36_SOVEREIGN_FINAL_RELEASE",
+    "correlationId": "4e41a4a0-6c74-4068-bc0a-17fca5fb5354",
+    "gfoSession": "GFO36-FNB-300K-20260519125533",
+    "releasedAt": "2026-05-19T13:02:59.765776+00:00"
+  }
+}

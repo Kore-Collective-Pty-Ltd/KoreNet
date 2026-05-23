@@ -1,6 +1,6 @@
 bank:
   name: "Truist Bank"
-  swiftCode: "SABORAZJ"
+  swiftCode: "BRBTUS33"
   branchCode: "061000104"
   country: "US"
   currency: "USD"
@@ -8,7 +8,7 @@ bank:
   riskClass: "MEDIUM"
   slaPostingMaxHours: 12
   earlyEscalationEnabled: false
-  
+
 integration:
   apiEndpoint: "https://api.korenet.cloud"
   vaultType: "INSTITUTIONAL"
@@ -17,7 +17,7 @@ integration:
   dailyLimit: 600000000.00
   singleTransactionLimit: 200000000.00
   multiSigThreshold: 2
-  
+
 paymentRails:
   - type: "FEDWIRE"
     enabled: true

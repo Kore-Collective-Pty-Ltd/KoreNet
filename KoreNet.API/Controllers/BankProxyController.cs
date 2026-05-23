@@ -43,7 +43,6 @@ namespace KoreNet.API.Controllers
             _scopeFactory = scopeFactory;
             _cache = cache;
         }
-
         /// <summary>
         /// Activate overdraft on a bank account via the KoreNet internal bank proxy.
         /// This endpoint is called by BankOverdraftActivationService instead of
@@ -191,7 +190,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         /// <summary>
         /// Refresh bank channels (mobile, online, ATM, branch) after overdraft activation.
         /// </summary>
@@ -213,7 +211,6 @@ namespace KoreNet.API.Controllers
                 refreshed_at = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// OAuth2 token endpoint — issues sovereign authority tokens for bank proxy calls.
         /// </summary>

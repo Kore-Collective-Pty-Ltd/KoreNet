@@ -3,7 +3,7 @@ using System;
 namespace Common.Fabric.Configuration
 {
     /// <summary>
-    /// Enforces Azure Cache for Redis (managed) only — no in-cluster Redis endpoints.
+    /// Enforces Azure Cache for Redis (managed) only — no in-cluster Redis or in-memory cache fallback.
     /// </summary>
     public static class RedisManagedServicePolicy
     {

@@ -1,0 +1,21 @@
+==============================================================================
+MT910_CONFIRMATION_OF_CREDIT - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT910-74B23F29
+Message Type  : MT910
+Bank Side     : sender
+KoreID        : KORE-4ONE7-INFINITY-BKCHCNBJ
+UETR          : E7CEF7A8-F01D-3714-8CA1-8B378EADD044
+Issued By     : First National Bank
+Bank Stamp    : FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED
+Connector     : FNB-SA-ZA
+Status        : DEBIT_CONFIRMED
+Issued At     : 2026-05-19T18:54:43.6446389Z
+Entry Dir     : DEBIT
+Credit        : CNY 0.00
+Debit         : CNY 1000000.00
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-B70F193A8965
+API Seal      : SEAL-20260519185443-0D7C1BC0
+==============================================================================

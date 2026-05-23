@@ -16,7 +16,6 @@ namespace KoreNet.API.Controllers
         {
             _logger = logger;
         }
-
         [HttpPost("v1/anchor")]
         [HttpPost("/api/korechain/anchor")]
         [AllowAnonymous]
@@ -74,7 +73,6 @@ namespace KoreNet.API.Controllers
                 certificateJson
             });
         }
-
         [HttpPost("v1/broadcast")]
         [HttpPost("/api/korechain/broadcast")]
         [AllowAnonymous]
