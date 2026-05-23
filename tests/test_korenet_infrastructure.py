@@ -1929,6 +1929,39 @@ class TestCitibankConnector:
         assert "CITIBANK_TLS_CA_BUNDLE" in error
         assert "does not exist" in error
 
+    def test_validate_mtls_material_rejects_missing_ca_bundle_without_client_cert(
+        self, tmp_path
+    ):
+        # Regression: a bad CA bundle path was previously skipped if the
+        # client cert / key pair was unset, because the validator returned
+        # early. _tls_request_kwargs() consumes _tls_ca_bundle via verify=
+        # unconditionally, so it must be validated independently.
+        connector = CitibankConnector()
+        connector._mtls_client_cert_path = ""
+        connector._mtls_client_key_path = ""
+        connector._tls_ca_bundle = str(tmp_path / "missing-ca.pem")
+        error = connector._validate_mtls_material()
+        assert error is not None
+        assert "CITIBANK_TLS_CA_BUNDLE" in error
+        assert "does not exist" in error
+
+    def test_connect_fails_when_ca_bundle_missing_without_client_cert(
+        self, monkeypatch, tmp_path
+    ):
+        # Regression for the same bug observed end-to-end via connect():
+        # ca-bundle-only configurations must fail-gate as
+        # MTLS_MATERIAL_INVALID rather than slipping through to AUTH_FAILED
+        # at request time.
+        monkeypatch.setenv("CITIBANK_CLIENT_ID", "id")
+        monkeypatch.setenv("CITIBANK_CLIENT_SECRET", "secret")
+        monkeypatch.setenv("CITIBANK_API_KEY", "key")
+        monkeypatch.delenv("CITIBANK_MTLS_CLIENT_CERT_PATH", raising=False)
+        monkeypatch.delenv("CITIBANK_MTLS_CLIENT_KEY_PATH", raising=False)
+        monkeypatch.setenv("CITIBANK_TLS_CA_BUNDLE", str(tmp_path / "missing-ca.pem"))
+        connector = CitibankConnector()
+        assert connector.connect({}) is False
+        assert connector.connectivity_status == "MTLS_MATERIAL_INVALID"
+
     def test_connect_fails_when_mtls_half_configured_via_env(
         self, monkeypatch, tmp_path
     ):

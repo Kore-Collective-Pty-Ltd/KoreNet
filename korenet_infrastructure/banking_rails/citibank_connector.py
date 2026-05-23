@@ -321,24 +321,41 @@ class CitibankConnector(BankingRailConnector):
             self._oauth_token = self._authenticate()
 
     def _validate_mtls_material(self) -> Optional[str]:
-        """Validate optional mTLS material. Returns error string or None."""
+        """Validate optional mTLS material. Returns error string or None.
+
+        Each of the three inputs is independently optional, and each is
+        validated independently:
+
+        - If ``CITIBANK_MTLS_CLIENT_CERT_PATH`` or
+          ``CITIBANK_MTLS_CLIENT_KEY_PATH`` is set, both must be set and
+          both files must exist + be readable.
+        - If ``CITIBANK_TLS_CA_BUNDLE`` is set, the file must exist + be
+          readable, regardless of whether the client cert/key pair is
+          configured. (``_tls_request_kwargs()`` consumes the CA bundle
+          via ``verify=`` whenever it is set, so it must be valid even
+          if the connector is not presenting a client cert.)
+        """
         cert = self._mtls_client_cert_path
         key = self._mtls_client_key_path
-        if not cert and not key:
-            return None
-        if bool(cert) != bool(key):
-            return (
-                "mTLS material is half-configured: "
-                "CITIBANK_MTLS_CLIENT_CERT_PATH and "
-                "CITIBANK_MTLS_CLIENT_KEY_PATH must both be set or both unset"
-            )
-        for label, path in (("client cert", cert), ("client key", key)):
-            if not os.path.isfile(path):
-                return f"mTLS {label} path is set but file does not exist: " f"{path!r}"
-            if not os.access(path, os.R_OK):
+        if cert or key:
+            if bool(cert) != bool(key):
                 return (
-                    f"mTLS {label} path is set but file is not readable: " f"{path!r}"
+                    "mTLS material is half-configured: "
+                    "CITIBANK_MTLS_CLIENT_CERT_PATH and "
+                    "CITIBANK_MTLS_CLIENT_KEY_PATH must both be set or "
+                    "both unset"
                 )
+            for label, path in (("client cert", cert), ("client key", key)):
+                if not os.path.isfile(path):
+                    return (
+                        f"mTLS {label} path is set but file does not exist: "
+                        f"{path!r}"
+                    )
+                if not os.access(path, os.R_OK):
+                    return (
+                        f"mTLS {label} path is set but file is not readable: "
+                        f"{path!r}"
+                    )
         if self._tls_ca_bundle:
             if not os.path.isfile(self._tls_ca_bundle):
                 return (
