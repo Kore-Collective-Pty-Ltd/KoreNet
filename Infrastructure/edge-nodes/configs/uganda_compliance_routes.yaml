@@ -34,21 +34,26 @@ paymentRails:
   operator: Uganda Bankers Association
   type: DEFERRED_NET_SETTLEMENT
   priority: 2
+- code: RTGS
+  name: Real-Time Gross Settlement (UNISS underlying)
+  operator: Bank of Uganda
+  type: RTGS
+  priority: 3
 - code: EAPS
   name: East African Payment System
   operator: EAC Central Banks
   type: REGIONAL_RTGS
-  priority: 3
+  priority: 4
 - code: PAPSS
   name: Pan-African Payment and Settlement System
   operator: Afreximbank
   type: CONTINENTAL_RTGS
-  priority: 4
+  priority: 5
 - code: SWIFT
   name: SWIFT MT/MX correspondent banking
   operator: SWIFT SC
   type: INTERNATIONAL
-  priority: 5
+  priority: 6
 edgeNodes:
 - bankKey: BANK_OF_UGANDA
   bic: UGBAUGKA
