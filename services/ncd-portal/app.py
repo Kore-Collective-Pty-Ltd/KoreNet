@@ -366,6 +366,105 @@ def add_key_value(doc, key, value):
     return p
 
 
+def _parse_beneficial_owners(raw):
+    """Parse the multi-line beneficial-owners textarea into a list of dicts.
+
+    Each non-empty line is split on pipe (``|``) into up to five fields, in
+    order: name, role, ownership_pct, jurisdiction, id_ref. Missing trailing
+    fields are filled with empty strings; surrounding whitespace is stripped.
+    Lines starting with ``#`` are treated as comments. Returns ``[]`` when the
+    input is empty so callers can fall through to the "Schedule B on file"
+    fallback wording.
+    """
+    if not raw:
+        return []
+    out = []
+    for line in str(raw).splitlines():
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        parts = [p.strip() for p in s.split("|")]
+        while len(parts) < 5:
+            parts.append("")
+        name, role, pct, juris, id_ref = parts[:5]
+        if not name:
+            continue
+        out.append(
+            {
+                "name": name,
+                "role": role,
+                "ownership_pct": pct,
+                "jurisdiction": juris,
+                "id_ref": id_ref,
+            }
+        )
+    return out
+
+
+def _compute_next_review_due(issue_date_str, override):
+    """Return the next-KYC-review due date as YYYY-MM-DD.
+
+    Honours an explicit override; otherwise defaults to issue_date + 12 months
+    (standard annual KYC refresh cadence for Euroclear / Clearstream / ICSD
+    participant accounts). Falls back to the literal override or "TBA" if the
+    issue date cannot be parsed.
+    """
+    if override:
+        return str(override).strip()
+    try:
+        d = datetime.strptime(issue_date_str, "%Y-%m-%d")
+        return (d + relativedelta(years=1)).strftime("%Y-%m-%d")
+    except Exception:
+        return issue_date_str or "TBA"
+
+
+def _add_beneficial_owners_section(
+    doc,
+    beneficial_owners,
+    list_effective_date,
+    kyc_last_reviewed,
+    next_review_due,
+    registration_date,
+):
+    """Render the BENEFICIAL OWNERS section + the four registration dates.
+
+    Called from every registration block (ISIN/CUSIP, Clearstream, Euroclear,
+    Binance, Bloomberg, OKX) so the wording stays in lockstep across the pack.
+    """
+    add_section_header(doc, "BENEFICIAL OWNERS")
+    if beneficial_owners:
+        for i, bo in enumerate(beneficial_owners, 1):
+            label = f"#{i} {bo['name']}"
+            parts = []
+            if bo.get("role"):
+                parts.append(bo["role"])
+            if bo.get("ownership_pct"):
+                pct = str(bo["ownership_pct"]).strip()
+                if pct and not pct.endswith("%"):
+                    pct = f"{pct}%"
+                parts.append(pct)
+            if bo.get("jurisdiction"):
+                parts.append(bo["jurisdiction"])
+            add_key_value(doc, label, " / ".join(parts) if parts else "")
+            if bo.get("id_ref"):
+                add_key_value(doc, f"#{i} ID Ref", bo["id_ref"])
+    else:
+        add_key_value(
+            doc,
+            "Beneficial Owners",
+            "See Schedule B (UBO disclosure on file with issuer)",
+        )
+    add_section_header(doc, "REGISTRATION DATES")
+    add_key_value(doc, "Registration Date", registration_date)
+    add_key_value(
+        doc,
+        "Beneficial Owner List Effective",
+        list_effective_date or registration_date,
+    )
+    add_key_value(doc, "KYC Last Reviewed", kyc_last_reviewed or registration_date)
+    add_key_value(doc, "Next Review Due", next_review_due)
+
+
 _UETR_HYPHENATED_RE = re.compile(
     r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
 )
@@ -848,12 +947,20 @@ def generate_ncd_pack(params):
     originating_account = (params.get("originating_account") or "").strip()
     originating_bank = (params.get("originating_bank") or "").strip()
     originating_bank_branch = (params.get("originating_bank_branch") or "").strip()
+    beneficial_owners_raw = params.get("beneficial_owners", "")
+    beneficial_owners = _parse_beneficial_owners(beneficial_owners_raw)
+    beneficial_owner_list_effective_date = (
+        params.get("beneficial_owner_list_effective_date") or ""
+    ).strip()
+    kyc_last_reviewed = (params.get("kyc_last_reviewed") or "").strip()
+    next_review_due_override = (params.get("next_review_due") or "").strip()
 
     # Derived values (allow overrides for regeneration)
     issue_date = params.get("issue_date") or now.strftime("%Y-%m-%d")
     maturity_date = params.get("maturity_date") or (
         now + relativedelta(years=period_years)
     ).strftime("%Y-%m-%d")
+    next_review_due = _compute_next_review_due(issue_date, next_review_due_override)
     _instr_prefix = instrument_type.replace("_", "")[:4].upper()
     ncd_id = (
         params.get("ncd_id")
@@ -973,6 +1080,13 @@ def generate_ncd_pack(params):
         "holder_reg_number": holder_reg_number,
         "holder_address": holder_address,
         "holder_contact_name": holder_contact_name,
+        "beneficial_owners": beneficial_owners,
+        "beneficial_owners_raw": beneficial_owners_raw,
+        "beneficial_owner_list_effective_date": (
+            beneficial_owner_list_effective_date or issue_date
+        ),
+        "kyc_last_reviewed": kyc_last_reviewed or issue_date,
+        "next_review_due": next_review_due,
         "holder_contact_phone": holder_contact_phone,
         "holder_contact_email": holder_contact_email,
         "originating_account": originating_account,
@@ -1227,6 +1341,14 @@ def generate_ncd_pack(params):
             add_key_value(doc, "Holder Account", beneficiary_account_number)
         if holder_address:
             add_key_value(doc, "Holder Address", holder_address)
+        _add_beneficial_owners_section(
+            doc,
+            beneficial_owners,
+            beneficial_owner_list_effective_date,
+            kyc_last_reviewed,
+            next_review_due,
+            issue_date,
+        )
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1300,6 +1422,14 @@ def generate_ncd_pack(params):
         )
         add_key_value(doc, "Custody Reference", pof_custody_ref or escrow_id)
         add_key_value(doc, "Custody Status", "ACTIVE -- ON SAFEKEEPING")
+        _add_beneficial_owners_section(
+            doc,
+            beneficial_owners,
+            beneficial_owner_list_effective_date,
+            kyc_last_reviewed,
+            next_review_due,
+            issue_date,
+        )
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1373,6 +1503,14 @@ def generate_ncd_pack(params):
         )
         add_key_value(doc, "Custody Reference", pof_custody_ref or escrow_id)
         add_key_value(doc, "Custody Status", "ACTIVE -- ON SAFEKEEPING")
+        _add_beneficial_owners_section(
+            doc,
+            beneficial_owners,
+            beneficial_owner_list_effective_date,
+            kyc_last_reviewed,
+            next_review_due,
+            issue_date,
+        )
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1450,6 +1588,14 @@ def generate_ncd_pack(params):
         )
         add_key_value(doc, "Custody Reference", pof_custody_ref or escrow_id)
         add_key_value(doc, "Custody Status", "ACTIVE -- ON SAFEKEEPING")
+        _add_beneficial_owners_section(
+            doc,
+            beneficial_owners,
+            beneficial_owner_list_effective_date,
+            kyc_last_reviewed,
+            next_review_due,
+            issue_date,
+        )
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1524,6 +1670,14 @@ def generate_ncd_pack(params):
         )
         add_key_value(doc, "Custody Reference", pof_custody_ref or escrow_id)
         add_key_value(doc, "Custody Status", "ACTIVE -- ON SAFEKEEPING")
+        _add_beneficial_owners_section(
+            doc,
+            beneficial_owners,
+            beneficial_owner_list_effective_date,
+            kyc_last_reviewed,
+            next_review_due,
+            issue_date,
+        )
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1596,6 +1750,14 @@ def generate_ncd_pack(params):
         )
         add_key_value(doc, "Custody Reference", pof_custody_ref or escrow_id)
         add_key_value(doc, "Custody Status", "ACTIVE -- ON SAFEKEEPING")
+        _add_beneficial_owners_section(
+            doc,
+            beneficial_owners,
+            beneficial_owner_list_effective_date,
+            kyc_last_reviewed,
+            next_review_due,
+            issue_date,
+        )
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -2712,6 +2874,17 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
         </div>
         <div class="form-row">
           <div style="grid-column:1/-1"><label>Company Address</label><textarea name="holder_address" rows="2" placeholder="e.g. 123 Main Street, Sandton, 2196, South Africa" style="resize:vertical"></textarea></div>
+        </div>
+        <div class="form-row">
+          <div style="grid-column:1/-1">
+            <label>Beneficial Owners <span style="color:#8b949e;font-size:10px;text-transform:none;letter-spacing:0">(one UBO per line; fields separated by `|` -- Name | Role | Ownership % | Jurisdiction | ID Ref. Lines starting with # are ignored.)</span></label>
+            <textarea name="beneficial_owners" rows="4" placeholder="Bryan Maiden | Director / UBO | 100 | ZA | ID 8001015009087" style="resize:vertical;font-family:monospace;font-size:11px"></textarea>
+          </div>
+        </div>
+        <div class="form-row">
+          <div><label>BO List Effective Date <span style="color:#8b949e;font-size:10px;text-transform:none;letter-spacing:0">(defaults to issue date)</span></label><input type="date" name="beneficial_owner_list_effective_date"></div>
+          <div><label>KYC Last Reviewed <span style="color:#8b949e;font-size:10px;text-transform:none;letter-spacing:0">(defaults to issue date)</span></label><input type="date" name="kyc_last_reviewed"></div>
+          <div><label>Next Review Due <span style="color:#8b949e;font-size:10px;text-transform:none;letter-spacing:0">(default: issue date + 12 months)</span></label><input type="date" name="next_review_due"></div>
         </div>
         <div class="form-row" style="align-items:flex-end">
           <div>
