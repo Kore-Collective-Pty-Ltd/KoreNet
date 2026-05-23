@@ -19,7 +19,6 @@ public class SwiftPacsRealtimeController : ControllerBase
         _lickService = lickService;
         _logger = logger;
     }
-
     /// <summary>
     /// Health.
     /// </summary>
@@ -30,7 +29,6 @@ public class SwiftPacsRealtimeController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Generate Mt103.
     /// </summary>
@@ -50,7 +48,6 @@ public class SwiftPacsRealtimeController : ControllerBase
         status = "GENERATED",
         timestamp = DateTime.UtcNow
     });
-
     /// <summary>
     /// Generate Pacs008.
     /// </summary>
@@ -69,7 +66,6 @@ public class SwiftPacsRealtimeController : ControllerBase
         status = "GENERATED",
         timestamp = DateTime.UtcNow
     });
-
     /// <summary>
     /// Generate Pacs002.
     /// </summary>
@@ -88,7 +84,6 @@ public class SwiftPacsRealtimeController : ControllerBase
         status = "GENERATED",
         timestamp = DateTime.UtcNow
     });
-
     /// <summary>
     /// Generate Mt910.
     /// </summary>
@@ -107,7 +102,6 @@ public class SwiftPacsRealtimeController : ControllerBase
         status = "GENERATED",
         timestamp = DateTime.UtcNow
     });
-
     /// <summary>
     /// Generate Mt199.
     /// </summary>
@@ -126,7 +120,6 @@ public class SwiftPacsRealtimeController : ControllerBase
         status = "GENERATED",
         timestamp = DateTime.UtcNow
     });
-
     /// <summary>
     /// Block3Uetr Patch.
     /// </summary>
@@ -146,7 +139,6 @@ public class SwiftPacsRealtimeController : ControllerBase
         status = "PATCHED",
         timestamp = DateTime.UtcNow
     });
-
     /// <summary>
     /// Pacs Webhook.
     /// </summary>
@@ -163,7 +155,6 @@ public class SwiftPacsRealtimeController : ControllerBase
         processed = true,
         timestamp = DateTime.UtcNow
     });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -191,7 +182,6 @@ public class SwiftPacsRealtimeController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -218,7 +208,6 @@ public class SwiftPacsRealtimeController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -236,7 +225,6 @@ public class SwiftPacsRealtimeController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "SwiftPacsRealtime", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "SwiftPacsRealtime", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -253,7 +241,6 @@ public class SwiftPacsRealtimeController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "SwiftPacsRealtime", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "SwiftPacsRealtime", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -263,15 +250,12 @@ public class SwiftPacsRealtimeController : ControllerBase
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
-
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>

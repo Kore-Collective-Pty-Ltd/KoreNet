@@ -95,7 +95,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region GODMODE Activation
-
         /// <summary>
         /// Activate GODMODE autonomous orchestration.
         /// POST api/v1/godmode/activate
@@ -150,7 +149,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Sovereignty / Ledger
-
         /// <summary>
         /// Assert sovereignty across KoreNet.
         /// POST api/v1/sovereignty/assert
@@ -192,7 +190,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Sync a ledger (CoreLedger, KoreLedger, etc.).
         /// POST api/v1/ledger/sync
@@ -234,7 +231,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Global Auth Override
-
         /// <summary>
         /// Execute Global Auth ACK Override.
         /// POST api/v1/auth/global-override
@@ -277,7 +273,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Bank Slips
-
         /// <summary>
         /// Request bank-issued deposit slip and payment confirmation.
         /// POST api/v1/banking/slips/request
@@ -325,7 +320,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Governance Seal
-
         /// <summary>
         /// Execute governance seal with all signatories.
         /// POST api/v1/governance/seal
@@ -384,7 +378,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Nostro Hydration
-
         /// <summary>
         /// Hydrate nostro account via autonomous orchestrator.
         /// POST api/v1/nostro/hydrate
@@ -421,7 +414,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Execute via autonomous orchestrator.
         /// POST api/v1/autonomous-orchestrator/execute
@@ -472,7 +464,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region SWIFT / MX
-
         /// <summary>
         /// Generate PACS.008 ISO 20022 message via SWIFT path.
         /// POST api/v1/swift/iso20022/generate/pacs008
@@ -515,7 +506,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Orchestration (resync)
-
         /// <summary>
         /// Resync via orchestration engine.
         /// POST api/v1/orchestration/resync
@@ -557,7 +547,6 @@ namespace KoreNet.API.Controllers
 
         // NOTE: api/v1/workflows/kip-resync is already registered in PaymentOpsController.
         // It is NOT duplicated here to avoid AmbiguousMatchException at runtime.
-
         /// <summary>
         /// KIP resync via direct path.
         /// POST api/v1/kip/resync
@@ -596,7 +585,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region ULL Broadcast
-
         /// <summary>
         /// Broadcast to the Universal Liquidity Ledger.
         /// POST api/v1/ull/broadcast
@@ -632,7 +620,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Broadcast to the Universal Liquidity Ledger — settlement variant.
         /// POST api/v1/ull/broadcast/settlement
@@ -669,7 +656,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Broadcast to the Universal Liquidity Ledger — perpetual variant.
         /// POST api/v1/ull/broadcast/perpetual
@@ -710,7 +696,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Monitoring
-
         /// <summary>
         /// Post-settlement monitoring.
         /// POST api/v1/monitoring/post-settlement
@@ -747,7 +732,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// E2E continuous monitoring.
         /// POST api/v1/monitoring/e2e-continuous
@@ -794,7 +778,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Last-Mile Closing
-
         /// <summary>
         /// Last-mile closing — advance funds to beneficiary ledger.
         /// POST api/v1/closing/last-mile
@@ -831,7 +814,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Complete transfer — final transfer confirmation.
         /// POST api/v1/transfers/complete
@@ -871,7 +853,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Deep Trace
-
         /// <summary>
         /// Deep route trace downstream levels 3-5.
         /// POST api/v1/trace/deep-downstream
@@ -919,7 +900,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Health
-
         /// <summary>
         /// Health check for GodmodeOrchestrator.
         /// </summary>

@@ -1,0 +1,29 @@
+==============================================================================
+MT950_STATEMENT - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-3CF1F408
+Message Type  : MT950
+Bank Side     : receiver
+KoreID        : KORE-4ONE7-INFINITY-SUNTUS33
+UETR          : 771AA356-4523-1320-095F-9078208F4740
+Issued By     : Metropolitan Bank & Trust Company
+Bank Stamp    : METROPOLITAN BANK & TRUST COMPANY - MAKATI BRANCH
+Connector     : METROBANK-MANILA-PH
+Status        : STATEMENT_ISSUED
+Issued At     : 2026-05-19T18:54:25.7263138Z
+Entry Dir     : CREDIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-771AA356-RECEIVER
+:25:KORE-4ONE7-INFINITY-SUNTUS33-001
+:28C:00001/001
+:60F:CUSD0,00
+:61:20260519C70000000,00NTRFNONREF//4ONE7-EUR-CORRIDOR-KORE-4ONE7-INFINITY-SUNTUS33
+:62F:CUSD70000000,00
+
+Statement No  : STM950-20260519-RECEIVER
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-AE77D6C5A6A9
+API Seal      : SEAL-20260519185425-C068C519
+==============================================================================

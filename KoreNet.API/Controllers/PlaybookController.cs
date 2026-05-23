@@ -26,7 +26,6 @@ namespace KoreNet.API.Controllers
             _playbookService = playbookService;
             _logger = logger;
         }
-
         /// <summary>
         /// List Playbooks.
         /// </summary>
@@ -41,7 +40,6 @@ namespace KoreNet.API.Controllers
             var docs = await _playbookService.ListPlaybooksAsync();
             return Ok(new { documents = docs, count = docs.Length });
         }
-
         /// <summary>
         /// Get Playbook.
         /// </summary>
@@ -60,7 +58,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(doc);
         }
-
         /// <summary>
         /// Get Version History.
         /// </summary>
@@ -76,7 +73,6 @@ namespace KoreNet.API.Controllers
             var versions = await _playbookService.GetVersionHistoryAsync(slug);
             return Ok(new { slug, versions, count = versions.Length });
         }
-
         /// <summary>
         /// Search.
         /// </summary>
@@ -95,7 +91,6 @@ namespace KoreNet.API.Controllers
             var results = await _playbookService.SearchAsync(q);
             return Ok(new { query = q, results, count = results.Length });
         }
-
         /// <summary>
         /// Sync From System.
         /// </summary>
@@ -111,7 +106,6 @@ namespace KoreNet.API.Controllers
             var result = await _playbookService.SyncFromSystemAsync();
             return Ok(result);
         }
-
         /// <summary>
         /// Get Audit Log.
         /// </summary>
@@ -127,7 +121,6 @@ namespace KoreNet.API.Controllers
             var entries = await _playbookService.GetAuditLogAsync(slug, limit);
             return Ok(new { slug, entries, count = entries.Length });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -139,7 +132,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -151,7 +143,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -163,7 +154,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "Playbook", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -191,7 +181,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -218,7 +207,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -236,7 +224,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Playbook", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Playbook", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -253,7 +240,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "Playbook", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "Playbook", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

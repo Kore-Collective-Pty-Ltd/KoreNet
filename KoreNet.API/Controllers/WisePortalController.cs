@@ -75,7 +75,6 @@ public class WisePortalController : ControllerBase
     // ───────────────────────────────────────────────────
     // PORTAL INFO
     // ───────────────────────────────────────────────────
-
     /// <summary>Enterprise portal metadata: supported currencies, rails, and all variants.</summary>
     [HttpGet("info")]
     public IActionResult Info() => Ok(new
@@ -97,7 +96,6 @@ public class WisePortalController : ControllerBase
         },
         timestamp = DateTimeOffset.UtcNow
     });
-
     /// <summary>Real-time portal health including Wise API connectivity.</summary>
     [HttpGet("health")]
     public async Task<IActionResult> PortalHealth()
@@ -123,7 +121,6 @@ public class WisePortalController : ControllerBase
     // ───────────────────────────────────────────────────
     // QUOTE
     // ───────────────────────────────────────────────────
-
     /// <summary>Get a transfer quote for any supported currency pair.</summary>
     [HttpPost("quote")]
     public async Task<IActionResult> GetQuote([FromBody] WisePortalQuoteRequest request)
@@ -184,7 +181,6 @@ public class WisePortalController : ControllerBase
     // ───────────────────────────────────────────────────
     // BALANCE
     // ───────────────────────────────────────────────────
-
     /// <summary>Get Wise account balance for a given currency.</summary>
     [HttpGet("balance/{currency}")]
     public async Task<IActionResult> GetBalance(string currency)
@@ -223,7 +219,6 @@ public class WisePortalController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     /// <summary>Get all Wise account balances across all supported currencies.</summary>
     [HttpGet("balances")]
     public async Task<IActionResult> GetAllBalances()
@@ -255,7 +250,6 @@ public class WisePortalController : ControllerBase
     // ───────────────────────────────────────────────────
     // TRANSFER — GBP (Faster Payments / CHAPS)
     // ───────────────────────────────────────────────────
-
     /// <summary>
     /// Execute a GBP transfer to a UK beneficiary via Faster Payments or CHAPS.
     /// Supports IBAN, sort code + account number. Flash settlement enabled by default.
@@ -338,7 +332,6 @@ public class WisePortalController : ControllerBase
     // ───────────────────────────────────────────────────
     // TRANSFER — EUR (SEPA / SEPA Instant / SWIFT)
     // ───────────────────────────────────────────────────
-
     /// <summary>
     /// Execute a EUR vault-to-euro-account or direct SEPA transfer.
     /// Supports SEPA, SEPA Instant, and SWIFT GPI corridors.
@@ -430,7 +423,6 @@ public class WisePortalController : ControllerBase
     // ───────────────────────────────────────────────────
     // TRANSFER — UNIVERSAL (any currency, any rail)
     // ───────────────────────────────────────────────────
-
     /// <summary>
     /// Universal transfer endpoint — supports any supported currency pair and rail.
     /// Routes via LICK-authenticated UniversalWiseService for full variant coverage.
@@ -506,7 +498,6 @@ public class WisePortalController : ControllerBase
     // ───────────────────────────────────────────────────
     // BATCH TRANSFER
     // ───────────────────────────────────────────────────
-
     /// <summary>
     /// Execute a batch of up to 50 transfers in parallel. Each transfer
     /// is independently audited and fail-gated. Results include per-item status.
@@ -600,7 +591,6 @@ public class WisePortalController : ControllerBase
     // ───────────────────────────────────────────────────
     // ALL-VARIANTS PARALLEL TRANSFER
     // ───────────────────────────────────────────────────
-
     /// <summary>
     /// Execute a single transfer across ALL supported protocol variants in parallel.
     /// Each variant processes the same transfer through its own LICK-signed path.
@@ -691,7 +681,6 @@ public class WisePortalController : ControllerBase
     // ───────────────────────────────────────────────────
     // TRANSFER STATUS
     // ───────────────────────────────────────────────────
-
     /// <summary>Get the current status of a Wise transfer by its ID.</summary>
     [HttpGet("status/{transferId}")]
     public async Task<IActionResult> GetStatus(string transferId)
@@ -723,7 +712,6 @@ public class WisePortalController : ControllerBase
     // ───────────────────────────────────────────────────
     // LICK VARIANTS
     // ───────────────────────────────────────────────────
-
     /// <summary>
     /// Execute a LICK-signed transfer using a specific protocol variant.
     /// All 50 variants are enumerated; pass variant name in the request body.
@@ -790,7 +778,6 @@ public class WisePortalController : ControllerBase
     // ───────────────────────────────────────────────────
     // UV VISIBILITY (portal-level, all modes)
     // ───────────────────────────────────────────────────
-
     /// <summary>
     /// Portal-level UV Visibility — returns real-time APO state across all UV modes
     /// by querying live Wise balance and health. Uses actual EUR balance to determine
@@ -838,7 +825,6 @@ public class WisePortalController : ControllerBase
     // ───────────────────────────────────────────────────
     // GFO (GLOBAL FORCE OVERRIDE)
     // ───────────────────────────────────────────────────
-
     /// <summary>
     /// Portal-level GFO — executes all 16 forced pipeline operations, each logged
     /// to audit trail with a unique GFO reference. Requires healthy Wise API connection.

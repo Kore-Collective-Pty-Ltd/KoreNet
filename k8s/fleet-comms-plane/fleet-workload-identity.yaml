@@ -9,6 +9,7 @@ metadata:
     azure.workload.identity/client-id: "a71064f6-2198-4e05-9f28-9b58c29a4834"
     azure.workload.identity/tenant-id: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
   labels:
+    azure.workload.identity/use: "true"
     app.kubernetes.io/part-of: korenet-fleet-comms
 ---
 apiVersion: v1
@@ -20,6 +21,7 @@ metadata:
     azure.workload.identity/client-id: "d887a2c2-7276-41ea-a925-b099512ae2f1"
     azure.workload.identity/tenant-id: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
   labels:
+    azure.workload.identity/use: "true"
     app.kubernetes.io/part-of: korenet-fleet-comms
 ---
 apiVersion: v1
@@ -31,6 +33,7 @@ metadata:
     azure.workload.identity/client-id: "71c4bcf4-51e2-4e26-8880-f6b46372644a"
     azure.workload.identity/tenant-id: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
   labels:
+    azure.workload.identity/use: "true"
     app.kubernetes.io/part-of: korenet-fleet-comms
 ---
 apiVersion: v1
@@ -42,5 +45,6 @@ metadata:
     azure.workload.identity/client-id: "ec240c51-f030-4c33-8691-55d7a9dffb0b"
     azure.workload.identity/tenant-id: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
   labels:
+    azure.workload.identity/use: "true"
     app.kubernetes.io/name: korenet-msteams
     app.kubernetes.io/part-of: korenet-fleet-comms

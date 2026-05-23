@@ -13,7 +13,7 @@ namespace Common.Fabric.SettlementTruth
     /// <summary>
     /// BANK & REGULATOR PROFILE SERVICE (Section 2)
     /// Version: 7.7.7
-    /// 
+    ///
     /// Manages bank-specific profiles including:
     /// - Country and jurisdiction
     /// - Supported payment rails (SAMOS, SWIFT, FEDWIRE, etc.)
@@ -102,7 +102,7 @@ namespace Common.Fabric.SettlementTruth
                 {
                     BankCode = "CAPITEC",
                     BankName = "Capitec Bank",
-                    SwiftCode = "CABORAZJX",
+                    SwiftCode = "CABLZAJJ",
                     Country = "ZA",
                     SupportedRails = new List<ProofSource> { ProofSource.SAMOS },
                     OpenBankingEnabled = true,
@@ -153,7 +153,7 @@ namespace Common.Fabric.SettlementTruth
                 {
                     BankCode = "BARCLAYS",
                     BankName = "Barclays Bank",
-                    SwiftCode = "BABORAZJX",
+                    SwiftCode = "BARCGB22",
                     Country = "UK",
                     SupportedRails = new List<ProofSource> { ProofSource.CHAPS, ProofSource.SEPA, ProofSource.SWIFT },
                     OpenBankingEnabled = true,
@@ -272,7 +272,7 @@ namespace Common.Fabric.SettlementTruth
                 {
                     BankCode = "EMIRATES_NBD",
                     BankName = "Emirates NBD",
-                    SwiftCode = "EABORAZJX",
+                    SwiftCode = "EBILAEAD",
                     Country = "AE",
                     SupportedRails = new List<ProofSource> { ProofSource.SWIFT },
                     OpenBankingEnabled = true,

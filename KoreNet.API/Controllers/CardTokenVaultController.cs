@@ -25,7 +25,6 @@ namespace KoreNet.API.Controllers
         _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
         _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
         }
-
         /// <summary>
         /// Tokenize.
         /// </summary>
@@ -37,7 +36,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("tokenize")]
         public async Task<IActionResult> Tokenize([FromBody] CTVTokenizeRequest request) => Ok(new { success = true, tokenId = $"CTV-{Guid.NewGuid().ToString()[..8].ToUpper()}", cardLastFour = request.CardNumber?.Length >= 4 ? request.CardNumber[^4..] : "****", tokenType = "PCI_DSS_COMPLIANT", status = "TOKENIZED", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Detokenize.
         /// </summary>
@@ -49,7 +47,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("detokenize")]
         public async Task<IActionResult> Detokenize([FromBody] CTVDetokenizeRequest request) => Ok(new { success = true, tokenId = request.TokenId, detokenized = true, masked = true, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Revoke Token.
         /// </summary>
@@ -61,7 +58,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("token/{tokenId}/revoke")]
         public async Task<IActionResult> RevokeToken(string tokenId) => Ok(new { success = true, tokenId, status = "REVOKED", revokedAt = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Get Token.
         /// </summary>
@@ -73,7 +69,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("token/{tokenId}")]
         public async Task<IActionResult> GetToken(string tokenId) => Ok(new { success = true, tokenId, status = "ACTIVE", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// List Tokens.
         /// </summary>
@@ -84,7 +79,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("tokens")]
         public async Task<IActionResult> ListTokens([FromQuery] int limit = 50) => Ok(new { success = true, tokens = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -118,7 +112,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "CardTokenVault", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -146,7 +139,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -173,7 +165,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -191,7 +182,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "CardTokenVault", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "CardTokenVault", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -208,7 +198,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "CardTokenVault", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "CardTokenVault", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

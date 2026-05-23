@@ -26,7 +26,6 @@ namespace KoreNet.API.Controllers
             _logger       = logger       ?? throw new ArgumentNullException(nameof(logger));
             _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
         }
-
         [HttpPost("api/v1/sentinel/ai/classify/transaction")]
         public async Task<IActionResult> Classify([FromBody] ClassifyTransactionRequest request, CancellationToken ct)
         {
@@ -63,7 +62,6 @@ namespace KoreNet.API.Controllers
                 timestamp           = DateTime.UtcNow
             });
         }
-
         [HttpPost("api/v1/sentinel/ai/classify/batch")]
         public async Task<IActionResult> BatchClassify([FromBody] ClassifyBatchRequest request, CancellationToken ct)
         {
@@ -89,7 +87,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/classify/taxonomy")]
         public IActionResult GetTaxonomy() => Ok(new
         {
@@ -102,7 +99,6 @@ namespace KoreNet.API.Controllers
             modelVersion = "sentinel-classifier-v3",
             timestamp = DateTime.UtcNow
         });
-
         [HttpPost("api/v1/sentinel/ai/classify/feedback")]
         public async Task<IActionResult> SubmitFeedback([FromBody] ClassificationFeedbackRequest request, CancellationToken ct)
         {
@@ -128,7 +124,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/classify/stats")]
         public IActionResult GetStats([FromQuery] int days = 7) => Ok(new
         {

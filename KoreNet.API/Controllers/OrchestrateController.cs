@@ -23,7 +23,6 @@ namespace KoreNet.API.Controllers
             _eventPublisher = eventPublisher;
             _logger         = logger;
         }
-
         /// <summary>
         /// Orchestrate a cross-agent operation — dispatches to the correct domain topic.
         /// </summary>

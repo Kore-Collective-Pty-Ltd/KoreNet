@@ -1,0 +1,48 @@
+{
+  "lick": {
+    "authenticated": true,
+    "variants": 35,
+    "signature": "bc89d806a918a5ef28d825b5949729ebdec0bff35075fa6a91f1eccf22a9adef",
+    "signerId": "BankBridge-sovereign",
+    "algorithm": "HMAC-SHA256",
+    "keyRotated": false,
+    "service": "BankBridge",
+    "timestamp": "2026-05-19T18:55:05.5262584Z"
+  },
+  "uv": {
+    "visible": true,
+    "modes": 20,
+    "apoState": "SPENDABLE",
+    "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+    "systemHealth": "HEALTHY",
+    "activeAlerts": 1,
+    "escrowsActive": 12,
+    "service": "BankBridge",
+    "timestamp": "2026-05-19T18:55:05.7876684Z"
+  },
+  "crossIntegration": {
+    "synced": true,
+    "targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "ULL",
+      "MasterVault"
+    ],
+    "service": "BankBridge",
+    "timestamp": "2026-05-19T18:55:05.7878522Z"
+  },
+  "orchestrator": {
+    "executed": true,
+    "workflow": "complete",
+    "escrowContract": true,
+    "koreRouter": true,
+    "lick_signature": "b3d1d0dca16a9515f1c2b9b9110b03a5782012e598d16bd43b2ef5edffecef1f",
+    "signerId": "BankBridge-orchestrator",
+    "service": "BankBridge",
+    "timestamp": "2026-05-19T18:55:05.7881639Z"
+  },
+  "degradedSteps": []
+}

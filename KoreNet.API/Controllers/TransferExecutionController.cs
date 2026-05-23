@@ -28,7 +28,6 @@ namespace KoreNet.API.Controllers
             _dbContext = dbContext;
             _logger = logger;
         }
-
         [HttpPost("execute")]
         public async Task<IActionResult> ExecuteTransfer([FromBody] JsonElement request, CancellationToken ct)
         {
@@ -114,7 +113,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { success = false, error = ex.Message });
             }
         }
-
         [HttpGet("status")]
         public async Task<IActionResult> GetTransferStatus([FromQuery] string? uetr, [FromQuery] string? koreId, [FromQuery] string? trn, CancellationToken ct)
         {
@@ -159,7 +157,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         [HttpPost("post")]
         public async Task<IActionResult> PostTransfer([FromBody] JsonElement request, CancellationToken ct)
         {
@@ -189,7 +186,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         [HttpPost("credit")]
         public async Task<IActionResult> CreditTransfer([FromBody] JsonElement request, CancellationToken ct)
         {
@@ -229,7 +225,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         [HttpGet("track")]
         public async Task<IActionResult> TrackTransfer([FromQuery] string? uetr, [FromQuery] string? trn, CancellationToken ct)
         {

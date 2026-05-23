@@ -47,7 +47,6 @@ public class KrakenController : ControllerBase
     }
 
     // ──────────── Market Data ────────────
-
     /// <summary>Get ticker for a trading pair.</summary>
     [HttpGet("ticker/{pair}")]
     [AllowAnonymous]
@@ -66,7 +65,6 @@ public class KrakenController : ControllerBase
     }
 
     // ──────────── Account ────────────
-
     /// <summary>Get Kraken account balances.</summary>
     [HttpGet("balance")]
     public async Task<IActionResult> GetBalance()
@@ -84,7 +82,6 @@ public class KrakenController : ControllerBase
     }
 
     // ──────────── Trading ────────────
-
     /// <summary>Place an order on Kraken.</summary>
     [HttpPost("order")]
     public async Task<IActionResult> PlaceOrder([FromBody] KrakenOrderRequest request)
@@ -102,7 +99,6 @@ public class KrakenController : ControllerBase
             throw;
         }
     }
-
     /// <summary>Withdraw crypto from Kraken to a pre-approved withdrawal key/address.</summary>
     [HttpPost("withdraw")]
     public async Task<IActionResult> Withdraw([FromBody] KrakenWithdrawalRequest request)
@@ -120,7 +116,6 @@ public class KrakenController : ControllerBase
             throw;
         }
     }
-
     /// <summary>Get status of a Kraken order by transaction ID.</summary>
     [HttpGet("order/{txId}/status")]
     public async Task<IActionResult> GetOrderStatus(string txId)
@@ -138,7 +133,6 @@ public class KrakenController : ControllerBase
     }
 
     // ──────────── Standard KoreNet endpoints ────────────
-
     /// <summary>
     /// Health.
     /// </summary>
@@ -150,7 +144,6 @@ public class KrakenController : ControllerBase
     [HttpGet("health")]
     [AllowAnonymous]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -162,7 +155,6 @@ public class KrakenController : ControllerBase
     [HttpGet("readiness")]
     [AllowAnonymous]
     public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Metrics.
     /// </summary>
@@ -174,7 +166,6 @@ public class KrakenController : ControllerBase
     [HttpGet("metrics")]
     [AllowAnonymous]
     public IActionResult Metrics() => Ok(new { service = "Kraken", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -202,7 +193,6 @@ public class KrakenController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -229,7 +219,6 @@ public class KrakenController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -247,7 +236,6 @@ public class KrakenController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Kraken", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Kraken", timestamp = DateTime.UtcNow });
         }
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -264,7 +252,6 @@ public class KrakenController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "Kraken", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "Kraken", timestamp = DateTime.UtcNow });
         }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

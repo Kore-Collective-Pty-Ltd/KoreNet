@@ -1,0 +1,11 @@
+{
+  "canonical_sha256": "287743ee0fb337a22bba37c3e4f1c506c1d700e733b8b8e9afa2bd31f77c93ab",
+  "evidence": {
+    "amount": 70000000.0,
+    "lock_id": "VLCK-7BB7E1650960",
+    "payment_id": "KORE-TXN-190526/45362728-8B8A",
+    "vault_id": "FNB_EUR_PRIMARY",
+    "version": "7.7.7"
+  },
+  "lick_signature_hex": "a4e66afc626412bf2a31c9ed23b7a6581c2f6193fb2ad5dbeaacbe0486caede9"
+}

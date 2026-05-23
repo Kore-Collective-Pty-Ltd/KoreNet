@@ -48,7 +48,6 @@ public class OvexController : ControllerBase
     }
 
     // ──────────── Market Data ────────────
-
     /// <summary>Get current BTC/ZAR price from OVEX.</summary>
     [HttpGet("price/btczar")]
     [AllowAnonymous]
@@ -67,7 +66,6 @@ public class OvexController : ControllerBase
     }
 
     // ──────────── Account ────────────
-
     /// <summary>Get OVEX account balances (BTC and ZAR).</summary>
     [HttpGet("balance")]
     public async Task<IActionResult> GetBalance()
@@ -85,7 +83,6 @@ public class OvexController : ControllerBase
     }
 
     // ──────────── Trading & Transfers ────────────
-
     /// <summary>Purchase Bitcoin on OVEX and send to a destination address.</summary>
     [HttpPost("purchase/bitcoin")]
     public async Task<IActionResult> PurchaseBitcoin([FromBody] OvexBitcoinPurchaseRequest request)
@@ -106,7 +103,6 @@ public class OvexController : ControllerBase
     }
 
     // ──────────── Standard KoreNet endpoints ────────────
-
     /// <summary>
     /// Health.
     /// </summary>
@@ -118,7 +114,6 @@ public class OvexController : ControllerBase
     [HttpGet("health")]
     [AllowAnonymous]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -130,7 +125,6 @@ public class OvexController : ControllerBase
     [HttpGet("readiness")]
     [AllowAnonymous]
     public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Metrics.
     /// </summary>
@@ -142,7 +136,6 @@ public class OvexController : ControllerBase
     [HttpGet("metrics")]
     [AllowAnonymous]
     public IActionResult Metrics() => Ok(new { service = "OVEX", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -170,7 +163,6 @@ public class OvexController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -197,7 +189,6 @@ public class OvexController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -215,7 +206,6 @@ public class OvexController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "OVEX", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "OVEX", timestamp = DateTime.UtcNow });
         }
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -232,7 +222,6 @@ public class OvexController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "OVEX", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "OVEX", timestamp = DateTime.UtcNow });
         }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>
