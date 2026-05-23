@@ -1,0 +1,16 @@
+{
+  "canonical_sha256": "5167d4ed12871e05718fdfec13e625061d34a7b6d18b00b2f39d990bd317ee70",
+  "evidence": {
+    "channel": "settlement-channel",
+    "mode": "EVIDENCE_ONLY",
+    "payload": {
+      "agent": "KIP.Agent",
+      "detail": "KIP_RECONCILE_OK",
+      "event": "emergency_payroll.reconcile",
+      "runbook_id": "EPR-RB-20260519132954-F5946E45",
+      "success": true,
+      "waypoint_id": "WP-RECON"
+    }
+  },
+  "lick_signature_hex": "94b1f3faf601c954d475dad3c4ac00a45179b5c9f5f4176a259683d685d05dd6"
+}

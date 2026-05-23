@@ -1,0 +1,20 @@
+==============================================================================
+MT910_CONFIRMATION_OF_CREDIT - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT910-3838E289
+Message Type  : MT910
+Bank Side     : receiver
+KoreID        : KORE-4ONE7-INFINITY-MABORPH
+UETR          : 4D4AA589-8920-7989-E680-68180D368204
+Issued By     : Metropolitan Bank & Trust Company
+Bank Stamp    : METROPOLITAN BANK & TRUST COMPANY - MAKATI BRANCH
+Connector     : METROBANK-MANILA-PH
+Status        : CREDIT_CONFIRMED
+Issued At     : 2026-05-19T18:54:47.2058419Z
+Entry Dir     : CREDIT
+Credit        : PHP 1000000.00
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-6C48F0AC5DC4
+API Seal      : SEAL-20260519185447-50D1D408
+==============================================================================

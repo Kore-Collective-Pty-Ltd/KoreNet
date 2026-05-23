@@ -39,7 +39,6 @@ public class GenesisController : ControllerBase
         _genesisAnchorService = genesisAnchorService;
         _logger = logger;
     }
-
     /// <summary>
     /// Seals (creates) a new genesis anchor, creating a new epoch.
     /// Any change to the genesis state requires a new epoch.
@@ -95,7 +94,6 @@ public class GenesisController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Gets a specific epoch by its ID.
     /// </summary>
@@ -147,7 +145,6 @@ public class GenesisController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Gets the current (most recent ANCHORED) epoch.
     /// </summary>
@@ -199,7 +196,6 @@ public class GenesisController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Gets the epoch history (most recent first).
     /// </summary>
@@ -238,7 +234,6 @@ public class GenesisController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Verifies a genesis anchor from JSON content.
     /// </summary>
@@ -276,7 +271,6 @@ public class GenesisController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Gets artifacts for an epoch (JSON and PDF).
     /// </summary>
@@ -316,7 +310,6 @@ public class GenesisController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Downloads the genesis.anchor.json file for an epoch.
     /// </summary>
@@ -334,7 +327,6 @@ public class GenesisController : ControllerBase
             return NotFound(new { success = false, errorMessage = ex.Message });
         }
     }
-
     /// <summary>
     /// Downloads the genesis.anchor.pdf file for an epoch.
     /// </summary>
@@ -352,7 +344,6 @@ public class GenesisController : ControllerBase
             return NotFound(new { success = false, errorMessage = ex.Message });
         }
     }
-
     /// <summary>
     /// Health.
     /// </summary>
@@ -363,7 +354,6 @@ public class GenesisController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -374,7 +364,6 @@ public class GenesisController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Metrics.
     /// </summary>
@@ -385,8 +374,6 @@ public class GenesisController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     public IActionResult Metrics() => Ok(new { service = "Genesis", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
-
-
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -414,7 +401,6 @@ public class GenesisController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -441,7 +427,6 @@ public class GenesisController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -459,8 +444,6 @@ public class GenesisController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Genesis", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Genesis", timestamp = DateTime.UtcNow });
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -475,7 +458,6 @@ public class GenesisController : ControllerBase
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Genesis", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

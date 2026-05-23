@@ -65,7 +65,6 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
             _visibilityService = visibilityService;
         }
-
         /// <summary>
         /// List all supported integration tiers and their privilege sets.
         /// </summary>
@@ -94,7 +93,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Issue API credentials for a treasury account for a specific integration tier.
         /// For existing users, existing credentials are re-confirmed and privileges are
@@ -169,7 +167,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(new { success = true, credential = credentialRecord });
         }
-
         /// <summary>
         /// Ensure sufficient privileges are granted to an existing user for a given tier.
         /// Returns the complete set of privileges that must be applied.
@@ -214,7 +211,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Issue API credentials for ALL integration tiers for a treasury account in one call.
         /// </summary>
@@ -283,7 +279,6 @@ namespace KoreNet.API.Controllers
                 perpetual = true
             });
         }
-
         /// <summary>
         /// Validate that an account has active credentials and sufficient privileges for a tier.
         /// </summary>
@@ -308,21 +303,18 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Health check endpoint.
         /// </summary>
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness check endpoint.
         /// </summary>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics endpoint.
         /// </summary>

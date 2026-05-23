@@ -1,0 +1,14 @@
+{
+  "canonical_sha256": "dbf3480551b11fbbdb0ffff0b3b266fa59a1f390816b1292cd4ae9e2049c1de4",
+  "evidence": {
+    "channel": "compliance-channel",
+    "mode": "EVIDENCE_ONLY",
+    "payload": {
+      "event": "EMERGENCY_PAYROLL_BLOCKED",
+      "reason": "Insufficient payroll funds: need ZAR 90233584.99, available 1000000.0",
+      "runbook_id": "EPR-RB-20260519145906-E25CD591",
+      "tier": "A"
+    }
+  },
+  "lick_signature_hex": "5a22b7d81e672732e36bd47bd5349fb97a25bbdd99c653eb33ccd232ed5203ff"
+}

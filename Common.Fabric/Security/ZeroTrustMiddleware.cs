@@ -20,16 +20,19 @@ namespace Common.Fabric.Security
         private readonly HashSet<string> _superadminFingerprints;
         private readonly bool _enabled;
         private readonly DateTime? _disabledUntil;
+        private readonly IZeroTrustIpAllowlist? _ipAllowlist;
 
         public ZeroTrustMiddleware(
             RequestDelegate next,
             ILogger<ZeroTrustMiddleware> logger,
             IMilitaryGradeSecurity security,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IZeroTrustIpAllowlist? ipAllowlist = null)
         {
             _next = next;
             _logger = logger;
             _security = security;
+            _ipAllowlist = ipAllowlist;
             _trustedCidrs = configuration.GetSection("ZeroTrust:TrustedCIDRs").Get<string[]>()
                 ?? new[] { "10.224.0.0/16", "10.0.0.0/16", "10.244.0.0/16" };
             _universalMtlsEnabled = configuration.GetValue<bool>("ZeroTrust:UniversalMtlsEnabled", true);
@@ -138,22 +141,6 @@ namespace Common.Fabric.Security
             return false;
         }
 
-        private static bool IsTeamsEmbedStaticPath(HttpContext context)
-        {
-            if (!HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method))
-                return false;
-
-            var path = context.Request.Path.Value ?? string.Empty;
-            if (path.Equals("/agent-config.html", StringComparison.OrdinalIgnoreCase))
-                return true;
-
-            if (!path.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
-                return false;
-
-            return path.EndsWith("-dashboard.html", StringComparison.OrdinalIgnoreCase)
-                || path.Equals("/eventbus-dashboard.html", StringComparison.OrdinalIgnoreCase);
-        }
-
         private static bool IsFleetGovernancePath(HttpContext context)
         {
             var path = context.Request.Path;
@@ -173,10 +160,41 @@ namespace Common.Fabric.Security
             return false;
         }
 
+        private static bool IsSovereignOperationsHealthPath(HttpContext context)
+        {
+            if (SovereignStackOverridePolicy.IsSovereignStackHealthPath(context))
+                return true;
+
+            var path = context.Request.Path;
+            if (!HttpMethods.IsGet(context.Request.Method))
+                return false;
+
+            return path.StartsWithSegments("/api/v1/sovereign/emergency-payroll/corridor/status") ||
+                   path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/health") ||
+                   path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/readiness");
+        }
+
+        private static bool IsSovereignFailGateOperationsPath(HttpContext context) =>
+            SovereignStackOverridePolicy.AllowsFailGateOperations(context);
+
         private async Task<bool> ValidateRequestAsync(HttpContext context, string requestId)
         {
-            if (IsTeamsEmbedStaticPath(context) ||
+            if (context.Request.Path.StartsWithSegments("/api/v1/zero-trust/register-ip") &&
+                HttpMethods.IsPost(context.Request.Method))
+            {
+                return true;
+            }
+
+            if (context.Request.Path.StartsWithSegments("/api/v1/zero-trust/validate-ip") &&
+                HttpMethods.IsGet(context.Request.Method))
+            {
+                return true;
+            }
+
+            if (TeamsEmbedStaticPathPolicy.IsAllowed(context) ||
                 IsFleetGovernancePath(context) ||
+                IsSovereignOperationsHealthPath(context) ||
+                IsSovereignFailGateOperationsPath(context) ||
                 context.Request.Path.StartsWithSegments("/health") ||
                 context.Request.Path.StartsWithSegments("/metrics") ||
                 context.Request.Path.StartsWithSegments("/api/LickDissolution") ||
@@ -205,6 +223,16 @@ namespace Common.Fabric.Security
                 await _security.LogSecurityEventAsync(
                     "ZeroTrust_TrustedCIDR",
                     $"RequestId: {requestId}, IP: {clientIp} in trusted CIDR, path: {context.Request.Path}",
+                    SecurityLevel.Info
+                );
+                return true;
+            }
+
+            if (clientIp != null && _ipAllowlist != null && _ipAllowlist.IsAllowed(clientIp))
+            {
+                await _security.LogSecurityEventAsync(
+                    "ZeroTrust_AllowedIP",
+                    $"RequestId: {requestId}, IP: {clientIp} on allowlist, path: {context.Request.Path}",
                     SecurityLevel.Info
                 );
                 return true;
@@ -325,8 +353,10 @@ namespace Common.Fabric.Security
 
         private async Task<bool> ValidateContinuousAuthenticationAsync(HttpContext context, string requestId)
         {
-            if (IsTeamsEmbedStaticPath(context) ||
+            if (TeamsEmbedStaticPathPolicy.IsAllowed(context) ||
                 IsFleetGovernancePath(context) ||
+                IsSovereignOperationsHealthPath(context) ||
+                IsSovereignFailGateOperationsPath(context) ||
                 context.Request.Path.StartsWithSegments("/health") ||
                 context.Request.Path.StartsWithSegments("/metrics") ||
                 context.Request.Path.StartsWithSegments("/api/LickDissolution") ||

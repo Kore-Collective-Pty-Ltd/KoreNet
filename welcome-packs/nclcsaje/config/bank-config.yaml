@@ -1,0 +1,37 @@
+bank:
+  name: "NAHDI CARE COMPANY LTD."
+  swiftCode: "NCLCSAJE"
+  branchCode: "000000000"
+  country: "SA"
+  currency: "SAR"
+  jurisdiction: "SAMA"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "SARIE"
+    enabled: true
+  - type: "MADA"
+    enabled: true
+  - type: "SIPS"
+    enabled: true
+
+regulators:
+  - "SAMA"
+  - "CMA"
+
+branding:
+  primaryColorHex: "#011627"
+  secondaryColorHex: "#FDFFFC"

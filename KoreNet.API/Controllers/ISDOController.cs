@@ -25,7 +25,6 @@ namespace KoreNet.API.Controllers
         _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
         _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
         }
-
         /// <summary>
         /// Register.
         /// </summary>
@@ -40,7 +39,6 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new { success = true, isdoId = $"ISDO-{Guid.NewGuid().ToString()[..8].ToUpper()}", name = request.Name, jurisdiction = request.Jurisdiction ?? "ZA", status = "REGISTERED", timestamp = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// Get.
         /// </summary>
@@ -52,7 +50,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{isdoId}")]
         public async Task<IActionResult> Get(string isdoId) => Ok(new { success = true, isdoId, status = "ACTIVE", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Compliance Check.
         /// </summary>
@@ -67,7 +64,6 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new { success = true, checkId = $"ISDO-CHK-{Guid.NewGuid().ToString()[..8].ToUpper()}", entityId = request.EntityId, compliant = true, timestamp = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// List Standards.
         /// </summary>
@@ -78,7 +74,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("standards")]
         public async Task<IActionResult> ListStandards() => Ok(new { success = true, standards = new[] { new { code = "ISO20022", status = "ACTIVE" }, new { code = "ISO8583", status = "ACTIVE" }, new { code = "ISO27001", status = "ACTIVE" } }, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -90,7 +85,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -102,7 +96,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -114,7 +107,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "ISDO", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -142,7 +134,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -169,7 +160,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -187,7 +177,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "ISDO", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "ISDO", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -204,7 +193,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "ISDO", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "ISDO", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

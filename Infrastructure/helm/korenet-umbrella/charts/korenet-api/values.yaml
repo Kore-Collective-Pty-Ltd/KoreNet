@@ -1,8 +1,10 @@
 replicaCount: 1
+zeroTrust:
+  enabled: false
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 7.7.7-escrow-fix3
+  tag: sovereign-blackscreen-fix-20260521
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -439,6 +441,40 @@ env:
     value: http://lick.korenet.svc:80
   - name: UV_ENDPOINT
     value: http://uv.korenet.svc:80
+  - name: VISIBILITY_API_ENDPOINT
+    value: http://127.0.0.1:8080/visibility-metrics
+  - name: COMPLIANCE_API_ENDPOINT
+    value: http://127.0.0.1:8080/api/v1/compliance
+  - name: FNB_ISO20022_LIVE
+    value: 'true'
+  - name: FnbApi__Iso20022Live
+    value: 'true'
+  - name: FnbApi__BaseUrl
+    value: https://api.fnb.co.za
+  - name: FnbApi__Iso20022Scope
+    value: cross_border_payment iso20022
+  - name: FnbApi__Iso20022InitiatePath
+    value: /v1/payments/cross-border/iso20022/pain001
+  - name: FnbApi__Iso20022StatusPath
+    value: /v1/payments/cross-border/iso20022/status/{uetr}
+  - name: SWIFT_LIVE_TRANSMIT
+    value: 'true'
+  - name: Swift__LiveTransmit
+    value: 'true'
+  - name: KORE_SWIFTNET_ENDPOINT
+    value: http://koreswiftnet.korenet.svc.cluster.local:8080
+  - name: KoreSwiftNet__Endpoint
+    value: http://koreswiftnet.korenet.svc.cluster.local:8080
+  - name: FOURONE7_REQUIRE_SOVEREIGN_STACK
+    value: '1'
+  - name: SovereignStackOverride__Enabled
+    value: 'true'
+  - name: KORENET_SOVEREIGN_STACK_OVERRIDE
+    value: '1'
+  - name: KORENET_QUANTUM_SOVEREIGN_OVERRIDE
+    value: '1'
+  - name: KORENET_MTLS_SUPERADMIN_OVERRIDE
+    value: '1'
   - name: SENTINEL_ENDPOINT
     value: http://sentinel.korenet.svc:80
   - name: SNIFFSNIFF_ENDPOINT
@@ -463,9 +499,17 @@ env:
     value: http://escrow.korenet.svc:80
   - name: ULL_ENDPOINT
     value: http://ull.korenet.svc:80
+  - name: UniversalLedger__Endpoint
+    value: http://ull.korenet.svc:80
+  - name: UniversalLedger__HealthPath
+    value: /health/ready
+  - name: UniversalLedger__AutoSeedShadowLedger
+    value: 'true'
   - name: KORELEDGER_ENDPOINT
     value: http://koreledger.korenet.svc:80
   - name: KORECHAIN_ENDPOINT
+    value: http://korechain-api.korenet.svc:80
+  - name: KoreChain__Endpoint
     value: http://korechain-api.korenet.svc:80
   - name: VALE_ENDPOINT
     value: http://vale.korenet.svc:80

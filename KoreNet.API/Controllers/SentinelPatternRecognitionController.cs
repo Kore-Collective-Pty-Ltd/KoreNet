@@ -26,7 +26,6 @@ namespace KoreNet.API.Controllers
             _logger       = logger       ?? throw new ArgumentNullException(nameof(logger));
             _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
         }
-
         [HttpPost("api/v1/sentinel/ai/patterns/match")]
         public async Task<IActionResult> Match([FromBody] PatternMatchRequest request, CancellationToken ct)
         {
@@ -58,7 +57,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpPost("api/v1/sentinel/ai/patterns/scan/entity")]
         public async Task<IActionResult> ScanEntity([FromBody] PatternEntityScanRequest request, CancellationToken ct)
         {
@@ -86,7 +84,6 @@ namespace KoreNet.API.Controllers
                 timestamp               = DateTime.UtcNow
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/patterns/catalog")]
         public IActionResult GetCatalog([FromQuery] string? category = null) => Ok(new
         {
@@ -104,7 +101,6 @@ namespace KoreNet.API.Controllers
             total = 7,
             timestamp = DateTime.UtcNow
         });
-
         [HttpPost("api/v1/sentinel/ai/patterns/create")]
         public async Task<IActionResult> CreatePattern([FromBody] PatternCreateRequest request, CancellationToken ct)
         {
@@ -130,7 +126,6 @@ namespace KoreNet.API.Controllers
                 createdAt         = DateTime.UtcNow
             });
         }
-
         [HttpPost("api/v1/sentinel/ai/patterns/network")]
         public async Task<IActionResult> NetworkAnalysis([FromBody] NetworkAnalysisRequest request, CancellationToken ct)
         {
@@ -159,7 +154,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/patterns/stats")]
         public IActionResult GetStats([FromQuery] int days = 30) => Ok(new
         {

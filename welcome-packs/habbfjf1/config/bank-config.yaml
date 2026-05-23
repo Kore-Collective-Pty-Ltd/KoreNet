@@ -1,0 +1,32 @@
+bank:
+  name: "BANK OF SOUTH PACIFIC LTD (FORMERLEY HABIB BANK FIJI)"
+  swiftCode: "HABBFJF1"
+  branchCode: "000000000"
+  country: "FJ"
+  currency: "FJD"
+  jurisdiction: "RBF"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "FIJICLEAR"
+    enabled: true
+
+regulators:
+  - "RBF"
+
+branding:
+  primaryColorHex: "#EC111A"
+  secondaryColorHex: "#FFFFFF"

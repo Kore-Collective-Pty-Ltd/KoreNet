@@ -26,7 +26,6 @@ namespace KoreNet.API.Controllers
             _logger       = logger       ?? throw new ArgumentNullException(nameof(logger));
             _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
         }
-
         [HttpPost("api/v1/sentinel/ai/compliance/predict")]
         public async Task<IActionResult> Predict([FromBody] CompliancePredictRequest request, CancellationToken ct)
         {
@@ -63,7 +62,6 @@ namespace KoreNet.API.Controllers
                 timestamp           = DateTime.UtcNow
             });
         }
-
         [HttpPost("api/v1/sentinel/ai/compliance/screen")]
         public async Task<IActionResult> Screen([FromBody] ComplianceScreenRequest request, CancellationToken ct)
         {
@@ -97,7 +95,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpPost("api/v1/sentinel/ai/compliance/jurisdiction")]
         public async Task<IActionResult> JurisdictionCheck([FromBody] JurisdictionCheckRequest request, CancellationToken ct)
         {
@@ -129,7 +126,6 @@ namespace KoreNet.API.Controllers
                 timestamp               = DateTime.UtcNow
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/compliance/rules")]
         public IActionResult GetRules([FromQuery] string? jurisdiction = null) => Ok(new
         {
@@ -145,7 +141,6 @@ namespace KoreNet.API.Controllers
             totalRules = 5,
             timestamp = DateTime.UtcNow
         });
-
         [HttpGet("api/v1/sentinel/ai/compliance/stats")]
         public IActionResult GetStats([FromQuery] int days = 7) => Ok(new
         {
@@ -157,7 +152,6 @@ namespace KoreNet.API.Controllers
             avgScreeningMs = 45,
             timestamp = DateTime.UtcNow
         });
-
         [HttpPost("api/v1/sentinel/ai/compliance/explainability/{predictionId}")]
         public async Task<IActionResult> Explain(string predictionId, CancellationToken ct)
         {

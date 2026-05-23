@@ -1,0 +1,28 @@
+{
+  "success": true,
+  "documentType": "MT950_STATEMENT",
+  "documentId": "MT950-SENDER-D3CEB9E0",
+  "bankSide": "sender",
+  "uetr": "036334D8-F7AE-4796-B65A-DE1EA521F958",
+  "koreId": "KORE-TXN-190526/45362728-8B8A",
+  "messageType": "MT950",
+  "issuedBy": "First National Bank",
+  "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+  "bankConnector": "FNB-SA-ZA",
+  "accountNumber": "KORE-FNB-TREASURY-ZAR-001",
+  "accountName": "Kore Collective Treasury",
+  "currency": "EUR",
+  "swiftFinBlock": ":20:MT950-036334D8-SENDER\r\n:25:KORE-FNB-TREASURY-ZAR-001\r\n:28C:00001/001\r\n:60F:CEUR0,00\r\n:61:20260519D70000000,00NTRFNONREF//4ONE7-EUR-CORRIDOR-KORE-TXN-190526/45362728-8B8A\r\n:62F:CEUR70000000,00",
+  "status": "STATEMENT_ISSUED",
+  "issuedAt": "2026-05-19T15:27:22Z",
+  "service": "BankBridge",
+  "sovereignSeal": {
+    "sealId": "SEAL-20260519152722-8489133F",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "4e62011dc2d20a45b70511141d8f98dcc7c199873a5374f82e3b95aedda17513",
+    "lickVersion": "V6",
+    "quantumHandshake": "QU.E.S.T-v1.0.0",
+    "sealedAt": "2026-05-19T15:27:22Z"
+  }
+}

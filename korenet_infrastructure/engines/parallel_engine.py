@@ -41,6 +41,7 @@ class ParallelTier(str, Enum):
 
     PARALLEL_10 = "PARALLEL_10"
     PARALLEL_20 = "PARALLEL_20"
+    PARALLEL_30 = "PARALLEL_30"
     PARALLEL_40 = "PARALLEL_40"
     PARALLEL_50 = "PARALLEL_50"
 
@@ -48,6 +49,7 @@ class ParallelTier(str, Enum):
 TIER_CONCURRENCY = {
     ParallelTier.PARALLEL_10: 10,
     ParallelTier.PARALLEL_20: 20,
+    ParallelTier.PARALLEL_30: 30,
     ParallelTier.PARALLEL_40: 40,
     ParallelTier.PARALLEL_50: 50,
 }
@@ -133,7 +135,7 @@ class ParallelEngine:
     """Production-grade Parallel 40 execution engine.
 
     Executes tasks concurrently using ThreadPoolExecutor with configurable
-    concurrency tiers (10 / 20 / 40 / 50).  Default tier is Parallel 40.
+    concurrency tiers (10 / 20 / 30 / 40 / 50).  Default tier is Parallel 40.
 
     Supports:
     - Arbitrary callable tasks with result collection
