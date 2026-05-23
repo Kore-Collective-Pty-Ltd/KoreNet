@@ -34,10 +34,11 @@ def test_migration_registry_loads():
     pkg_spec.loader.exec_module(pkg)
 
     migrations = pkg.list_migrations()
-    assert len(migrations) >= 2
+    assert len(migrations) >= 3
     revisions = {m["revision"] for m in migrations}
     assert "20260523000000_BootstrapMigrationHistory" in revisions
     assert "20260523000001_AddEntitiesSchema" in revisions
+    assert "20260523000002_AddCitibankNySovereignOverrideBackfill" in revisions
 
 
 def test_topological_order_respects_dependencies():
@@ -107,6 +108,22 @@ def test_entities_migration_targets_entities_db():
         assert table in stmts, f"entities migration missing table {table}"
 
 
+def test_citibank_backfill_targets_fabric():
+    pkg_dir = REPO_ROOT / "korenet_infrastructure" / "persistence" / "migrations"
+    pkg_spec = importlib.util.spec_from_file_location(
+        "korenet_migrations_test5",
+        pkg_dir / "__init__.py",
+        submodule_search_locations=[str(pkg_dir)],
+    )
+    pkg = importlib.util.module_from_spec(pkg_spec)
+    sys.modules["korenet_migrations_test5"] = pkg
+    pkg_spec.loader.exec_module(pkg)
+    by_rev = {m["revision"]: m for m in pkg.MIGRATIONS}
+    backfill_mig = by_rev["20260523000002_AddCitibankNySovereignOverrideBackfill"]
+    assert backfill_mig["target_database"] == "fabric"
+    assert "20260523000001_AddEntitiesSchema" in (backfill_mig["depends_on"] or [])
+
+
 def test_orchestrator_dry_run_subprocess():
     """Invoke the orchestrator end-to-end in --dry-run mode and verify it
     returns the expected 3 PLANNED revisions across the 3-phase pipeline."""
@@ -131,6 +148,7 @@ def test_orchestrator_dry_run_subprocess():
     revs = {r["revision"] for r in summary["results"]}
     assert "20260523000000_BootstrapMigrationHistory" in revs
     assert "20260523000001_AddEntitiesSchema" in revs
+    assert "20260523000002_AddCitibankNySovereignOverrideBackfill" in revs
     for r in summary["results"]:
         assert r["status"] == "PLANNED"
 
@@ -139,6 +157,7 @@ def test_sql_files_exist_and_align_with_python_migrations():
     sql_dir = REPO_ROOT / "Fabric.Data" / "Migrations"
     expected = {
         "20260523000001_AddEntitiesSchema.sql",
+        "20260523000002_AddCitibankNySovereignOverrideBackfill.sql",
     }
     actual = {p.name for p in sql_dir.glob("20260523*.sql")}
     missing = expected - actual
