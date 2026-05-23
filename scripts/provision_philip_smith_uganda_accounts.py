@@ -255,7 +255,14 @@ def coreledger_deposit(
         "x-lick-sig": sig,
         "x-lick-ts": ts,
         "x-sentinel-trace": str(uuid.uuid4()),
-        "idempotency-key": _seal(reference + ts),
+        # NOTE: idempotency-key intentionally derives ONLY from
+        # (account, deposit_type, amount, currency) — NOT from `ts` or any
+        # `reference` field that embeds a wall-clock timestamp.  Retries of
+        # the same logical deposit must produce the same key so CoreLedger
+        # deduplicates them; otherwise a retry creates a phantom duplicate.
+        "idempotency-key": _seal(
+            f"{bank_spec.bic}:{account_number}:{deposit_type}:{amount}:{bank_spec.currency}"
+        ),
     }
     resp = requests.post(url, data=body, headers=headers, timeout=30)
     resp.raise_for_status()
