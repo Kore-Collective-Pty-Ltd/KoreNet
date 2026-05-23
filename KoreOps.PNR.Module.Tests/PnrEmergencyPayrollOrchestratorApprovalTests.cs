@@ -10,6 +10,35 @@ namespace KoreOps.PNR.Module.Tests;
 public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
 {
     [Fact]
+    public async Task EmergencyPayrollRosterLoader_reads_decimal_amounts_encoded_as_strings()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"pnr-roster-{Guid.NewGuid():N}.json");
+        await File.WriteAllTextAsync(path, """
+        {
+          "employees": [
+            {
+              "beneficiaryId": "EMP001",
+              "amount": "100.25",
+              "currency": "ZAR",
+              "rail": "eft"
+            }
+          ]
+        }
+        """);
+
+        try
+        {
+            var (roster, _) = await new EmergencyPayrollRosterLoader().LoadAndHashAsync(path, CancellationToken.None);
+
+            Assert.Equal(100.25m, roster.Employees.Single().Amount);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public async Task RecordApprovalAsync_requires_both_named_authorities_before_release()
     {
         var (orchestrator, _, eventBus) = CreateOrchestrator();
@@ -18,7 +47,7 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
         var first = await orchestrator.RecordApprovalAsync(init.TicketId!, new EmergencyPayrollApproveRequest
         {
             ApprovedBy = "Zaheer Sheikh CFO",
-            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE"
+            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE - written approval by Zaheer Sheikh"
         }, CancellationToken.None);
 
         Assert.False(first.Halted);
@@ -30,7 +59,7 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
         var second = await orchestrator.RecordApprovalAsync(init.TicketId!, new EmergencyPayrollApproveRequest
         {
             ApprovedBy = "Bryan Maiden CEO",
-            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE"
+            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE - written approval by Bryan Maiden"
         }, CancellationToken.None);
 
         Assert.False(second.Halted);
@@ -38,6 +67,24 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
         Assert.Equal(PnrTopicRegistry.ApprovalApproved, eventBus.Events.Last().EventType);
         Assert.Equal(new[] { "Zaheer Sheikh CFO", "Bryan Maiden CEO" },
             second.Release!.ApprovalAuthorityRefs.Select(a => a.AuthorityRef).ToArray());
+        Assert.All(second.Release!.ApprovalAuthorityRefs,
+            approval => Assert.Contains("APPROVED FOR EMERGENCY PAYROLL RELEASE", approval.ApprovalStatement));
+    }
+
+    [Fact]
+    public async Task RecordApprovalAsync_requires_written_release_approval_statement()
+    {
+        var (orchestrator, _, _) = CreateOrchestrator();
+        var init = await InitiateAsync(orchestrator);
+
+        var rejected = await orchestrator.RecordApprovalAsync(init.TicketId!, new EmergencyPayrollApproveRequest
+        {
+            ApprovedBy = "Zaheer Sheikh CFO",
+            ApprovalStatement = "APPROVED"
+        }, CancellationToken.None);
+
+        Assert.True(rejected.Halted);
+        Assert.Contains("Written approval statement", rejected.Error);
     }
 
     [Fact]
@@ -64,6 +111,30 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
         Assert.False(accepted.Halted);
         Assert.Equal(EmergencyPayrollPhase.AckReceived, accepted.Phase);
         Assert.Equal("Guy Vandal Ops", accepted.Release!.ProcessAcknowledgedBy);
+    }
+
+    [Fact]
+    public async Task ExecutePaymentsAsync_allows_process_ack_without_bank_ack()
+    {
+        var (orchestrator, _, _) = CreateOrchestrator();
+        var release = await FullyApproveAndSendMt199Async(orchestrator);
+
+        var processAck = await orchestrator.RecordMt199AckAsync(release.TicketId, new EmergencyPayrollMt199AckRequest
+        {
+            AcknowledgedBy = "Guy Vandal Ops"
+        }, CancellationToken.None);
+
+        Assert.False(processAck.Halted);
+        Assert.Null(processAck.Release!.Mt199AckReference);
+        Assert.Null(processAck.Release.Mt199AckAtUtc);
+        Assert.Contains("PROCESS ACK RECORDED", processAck.TeamsMessage);
+        Assert.Contains("Bank ACK/NACK captured after rail submission", processAck.TeamsMessage);
+
+        var executed = await orchestrator.ExecutePaymentsAsync(release.TicketId, CancellationToken.None);
+
+        Assert.False(executed.Halted);
+        Assert.Equal(EmergencyPayrollPhase.Executed, executed.Phase);
+        Assert.All(executed.Release!.Payments, payment => Assert.Equal(EmergencyPayrollPaymentStatus.Sent, payment.Status));
     }
 
     [Fact]
@@ -100,12 +171,12 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
         await orchestrator.RecordApprovalAsync(init.TicketId!, new EmergencyPayrollApproveRequest
         {
             ApprovedBy = "Zaheer Sheikh CFO",
-            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE"
+            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE - written approval by Zaheer Sheikh"
         }, CancellationToken.None);
         var approved = await orchestrator.RecordApprovalAsync(init.TicketId!, new EmergencyPayrollApproveRequest
         {
             ApprovedBy = "Bryan Maiden CEO",
-            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE"
+            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE - written approval by Bryan Maiden"
         }, CancellationToken.None);
         var sent = await orchestrator.SendMt199Async(approved.TicketId!, CancellationToken.None);
         return sent.Release!;
@@ -161,7 +232,10 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
     private sealed class NoopCrmClient : IPnrEmergencyPayrollCrmClient
     {
         public bool IsConfigured => false;
-        public Task<string?> CreateTicketAsync(EmergencyPayrollRelease release, CancellationToken ct) => Task.FromResult<string?>(null);
+        public Task<string?> CreateTicketAsync(
+            EmergencyPayrollRelease release,
+            IReadOnlyList<EmergencyPayrollRosterLine>? employees,
+            CancellationToken ct) => Task.FromResult<string?>(null);
         public Task<bool> RecordApprovalAsync(string crmCaseId, EmergencyPayrollApproveRequest approval, CancellationToken ct) => Task.FromResult(true);
     }
 

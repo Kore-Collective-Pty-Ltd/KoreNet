@@ -1,0 +1,16 @@
+
+==============================================================================
+FNB INTERNAL PROOF OF RESERVES - SYSTEM LEDGER BLACKSCREEN
+INTERNAL KORENET LEDGER PACK ONLY. Not a bank deposit slip, POP, or SWIFT confirmation. Bank POP and statement line required before external verification.
+Timestamp: 2026-05-19T13:19:39.444794+00:00
+Account:   63068325498  Daniel Sekudu (****5498)
+Branch:    PENDING_CONFIRMATION  SWIFT: FIRNZAJJ
+Amount:    R 300,000.00 ZAR
+Bank Ref:  Kore Collective for ledger beneficiary
+Status:    ON FILE - PENDING BANK EVIDENCE
+Entry:     INT-LED-20260519-8CC9B932
+KoreID:    KORE-LEDGER-FNB-SEKUDU-20260519-8CC9B932
+UETR:      547cdcb1-255b-4958-9e19-1cecbae6f05a
+MergeRef:  MERGE-FNB-325498-20260519-8CC9B932
+SHA256:    6ddd7fbe1268a0c90e81a3e5c76ccded2bad67042f7e753d4f086c6eeda417b6
+==============================================================================

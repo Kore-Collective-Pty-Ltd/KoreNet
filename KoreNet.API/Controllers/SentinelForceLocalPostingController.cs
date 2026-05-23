@@ -51,7 +51,6 @@ namespace KoreNet.API.Controllers
             _sccService = sccService;
             _cache = cache;
         }
-
         /// <summary>
         /// Execute FORCE_LOCAL_POSTING_EXECUTION action.
         /// Triggers force local posting when funds are globally released but not locally posted.
@@ -112,7 +111,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Validate pre-checks for force local posting without executing.
         /// </summary>
@@ -157,7 +155,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get audit record for a force local posting execution.
         /// </summary>
@@ -202,7 +199,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Register acknowledgment for a posting instruction.
         /// Called by bank systems or internal processes to confirm local posting.
@@ -269,7 +265,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Force ACK all pending posting instructions globally.
         /// Internal endpoint for in-cluster calls (no auth required).
@@ -378,7 +373,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Internal execute endpoint for in-cluster calls (no auth required).
         /// Only accessible from within the cluster network.
@@ -438,7 +432,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get status of a force local posting execution.
         /// </summary>
@@ -492,7 +485,6 @@ namespace KoreNet.API.Controllers
         private static readonly DistributedCacheEntryOptions AsyncResultTtl =
             new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24) };
         private static readonly JsonSerializerOptions _jsonOpts = new() { PropertyNameCaseInsensitive = true };
-
         /// <summary>
         /// Issue GlobalFinalReleaseCertificates for all positions and execute force local posting.
         /// Internal endpoint for in-cluster calls (no auth required).
@@ -726,7 +718,6 @@ namespace KoreNet.API.Controllers
                 new() { PositionId = "POS-ZAR-TREASURY", VaultId = "KV-ZAR-TREASURY", Currency = "ZAR", Amount = 150_000_000_000m }
             };
         }
-
         /// <summary>
         /// Get async execution result by executionId.
         /// </summary>
@@ -901,7 +892,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -913,7 +903,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -925,7 +914,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -937,7 +925,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "SentinelForceLocalPosting", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -965,7 +952,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -992,7 +978,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -1010,7 +995,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "SentinelForceLocalPosting", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "SentinelForceLocalPosting", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -1027,7 +1011,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "SentinelForceLocalPosting", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "SentinelForceLocalPosting", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

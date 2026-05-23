@@ -28,6 +28,14 @@ spec:
         - name: grpc
           containerPort: 50051
           protocol: TCP
+        {{- with .Values.readinessProbe }}
+        readinessProbe:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        {{- with .Values.livenessProbe }}
+        livenessProbe:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
         env:
           {{- toYaml .Values.env | nindent 10 }}
           - name: SERVICEBUS_CONNECTION_STRING
@@ -124,15 +132,16 @@ spec:
           {{- toYaml .Values.resources | nindent 10 }}
         volumeMounts:
           - name: krpt-config
-            mountPath: /config/krpt
+            mountPath: /app/config/krpt
             readOnly: true
           - name: sentinel-config
-            mountPath: /config/sentinel
+            mountPath: /app/config/sentinel
             readOnly: true
       volumes:
         - name: krpt-config
           configMap:
-            name: korenet-krpt-yaml
+            name: krpt-config-files
+            optional: true
         - name: sentinel-config
           configMap:
-            name: korenet-sentinel-yaml
+            name: sentinel-escalation-files

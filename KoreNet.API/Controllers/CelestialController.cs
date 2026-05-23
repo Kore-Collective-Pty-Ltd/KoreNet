@@ -43,7 +43,6 @@ namespace KoreNet.API.Controllers
             _universalVisibilityService = universalVisibilityService;
             _auditTrail = auditTrail;
         }
-
         /// <summary>
         /// CELESTIAL.PRIME.INFINITY+++ - Initialize global authority layer
         /// Anchors: KoreLedger.full, KoreID.global_correlation, VaultRegistry.infinity, NostroMap.full_visibility
@@ -135,7 +134,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// CELESTIAL.SYNC.INFINITY+++ - Rebuild visibility and enforce true balances
         /// Actions: trace_full_credit_path, reconstruct_ledger_chain, enforce_core_posting, enforce_customer_balance_display, purge_shadow_postings
@@ -206,7 +204,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// CELESTIAL.NOSTRO.DOMINUS+++ - Apply across all Nostro/Vostro pairs globally
         /// Scans: nostro_accounts, mirror_ledgers, crossborder_suspense
@@ -286,7 +283,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// CELESTIAL.MOBILISE.DOMINION+++ - Mobilize vault liquidity immediately
         /// Source vaults: Infinity, Sovereign, Reserve
@@ -351,7 +347,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// CELESTIAL.POST.INFINITY++ - Enforce customer ledger posting
         /// Override: internal_bank_holds, manual_review_flags, dormant_visibility_filters
@@ -414,7 +409,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// CELESTIAL.DISSOLVE.INFINITY++ - Execute dissolution and reconstruction
         /// Dissolve: frozen_flows, masked_transactions, non_posted_credits, internal_core_delays
@@ -476,7 +470,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// SENTINEL.GODMODE.INFINITY+++ - Activate autonomous end-to-end correction
         /// Grant: omniview, omniposting, omniunmasking, omnivault_control
@@ -597,7 +590,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// Execute complete CELESTIAL.PRIME.INFINITY+++ deployment across entire KoreNet ecosystem
         /// </summary>
@@ -836,7 +828,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, timestamp = DateTime.UtcNow });
             }
         }
-
         /// <summary>
         /// Get current Celestial alignment status
         /// </summary>
@@ -855,7 +846,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -867,7 +857,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -879,7 +868,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -891,7 +879,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "Celestial", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -919,7 +906,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -946,7 +932,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -964,7 +949,6 @@ namespace KoreNet.API.Controllers
             await _universalVisibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Celestial", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Celestial", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -981,7 +965,6 @@ namespace KoreNet.API.Controllers
             await _universalVisibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "Celestial", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "Celestial", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

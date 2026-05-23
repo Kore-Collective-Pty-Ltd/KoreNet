@@ -44,7 +44,6 @@ namespace KoreNet.API.Controllers
             _reservationService = reservationService;
             _context = context;
         }
-
         /// <summary>
         /// Get Transfers.
         /// </summary>
@@ -89,7 +88,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Create Transfer.
         /// </summary>
@@ -136,7 +134,6 @@ namespace KoreNet.API.Controllers
             // dispatch to SWIFT, and update status + providerReference with a real UETR.
             return Ok(created);
         }
-
         /// <summary>
         /// Get Transfer.
         /// </summary>
@@ -155,7 +152,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(transfer);
         }
-
         /// <summary>
         /// Get Transfer Status.
         /// </summary>
@@ -183,8 +179,6 @@ namespace KoreNet.API.Controllers
                 completed_at = transfer.CompletedAt
             });
         }
-
-
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -214,7 +208,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -229,7 +222,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Movement Orchestrator health — returns DB backlog counts and oldest pending transfer age.
         /// </summary>
@@ -258,7 +250,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { status = "DEGRADED", error = ex.Message });
             }
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -273,7 +264,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -296,8 +286,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -325,7 +313,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -352,7 +339,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -370,7 +356,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "TreasuryTransfers", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "TreasuryTransfers", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -387,7 +372,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "TreasuryTransfers", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "TreasuryTransfers", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

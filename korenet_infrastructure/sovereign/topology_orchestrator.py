@@ -1,7 +1,7 @@
 """
 KoreNet Global Topology Orchestrator
 Deploy + hydrate infrastructure across ALL regions:
-- South Africa (18 banks, SARB/PASA)
+- South Africa (20 banks, SARB/PASA)
 - Africa (54 nations, central banks, PAPSS)
 - Canada (8 banks, Lynx RTGS)
 - USA (30 banks, Fedwire/CHIPS/FedNow)
@@ -64,7 +64,7 @@ class HydrationRecord:
 REGIONS: Dict[str, Dict[str, Any]] = {
     "south_africa": {
         "name": "South Africa",
-        "banks": 18,
+        "banks": 20,
         "rtgs": "SAMOS",
         "currency": "ZAR",
         "vault_per_bank": 1_000_000_000.0,

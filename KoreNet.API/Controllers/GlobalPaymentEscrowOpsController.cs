@@ -30,7 +30,6 @@ namespace KoreNet.API.Controllers
             _visibilityService = visibilityService;
             _logger = logger;
         }
-
         /// <summary>
         /// Verify Payment Escrow (lightweight, no orchestrator dependency).
         /// </summary>
@@ -67,7 +66,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, escrowId });
             }
         }
-
         /// <summary>
         /// Health Check.
         /// </summary>
@@ -80,7 +78,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -105,7 +102,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -129,7 +125,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -144,7 +139,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "GlobalPaymentEscrow", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "GlobalPaymentEscrow", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -156,7 +150,6 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "GlobalPaymentEscrow", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -168,7 +161,6 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "GlobalPaymentEscrow", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -180,7 +172,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>

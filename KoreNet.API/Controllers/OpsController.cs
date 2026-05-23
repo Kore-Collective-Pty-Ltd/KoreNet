@@ -40,7 +40,6 @@ namespace KoreNet.API.Controllers
             _fabricGrpcEndpoint = configuration["FabricGrpc:Endpoint"] 
                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FabricGrpc:Endpoint must be configured."); // Production: operation guard
         }
-
         /// <summary>
         /// Get the current state of a transaction by KoreId.
         /// </summary>
@@ -86,7 +85,6 @@ namespace KoreNet.API.Controllers
                 timestamp            = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Get the full timeline of state transitions for a transaction.
         /// </summary>
@@ -123,7 +121,6 @@ namespace KoreNet.API.Controllers
                 timestamp           = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Get all transactions in exception states (ESCALATED, MISMATCH, FROZEN, KILL_SWITCHED).
         /// </summary>
@@ -162,7 +159,6 @@ namespace KoreNet.API.Controllers
                 timestamp           = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Get SLA status and pending breaches.
         /// </summary>
@@ -200,7 +196,6 @@ namespace KoreNet.API.Controllers
                 timestamp            = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -215,7 +210,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -230,7 +224,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -253,8 +246,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -286,7 +277,6 @@ namespace KoreNet.API.Controllers
                 timestamp          = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -318,7 +308,6 @@ namespace KoreNet.API.Controllers
                 timestamp          = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -357,7 +346,6 @@ namespace KoreNet.API.Controllers
                 timestamp          = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -389,7 +377,6 @@ namespace KoreNet.API.Controllers
                 timestamp          = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

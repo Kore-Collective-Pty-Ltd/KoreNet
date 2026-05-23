@@ -38,7 +38,6 @@ namespace KoreNet.API.Controllers
             _logger = logger;
             _configuration = configuration;
         }
-
         /// <summary>
         /// Login.
         /// </summary>
@@ -101,7 +100,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { success = false, error = "login_init_failed", message = "Unable to initiate SSO login." });
             }
         }
-
         /// <summary>
         /// Callback.
         /// </summary>
@@ -172,7 +170,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { success = false, error = "callback_processing_failed", message = "An unexpected error occurred during authentication" });
             }
         }
-
         /// <summary>
         /// Validate Token.
         /// </summary>
@@ -218,7 +215,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { success = false, error = "token_validation_error", message = "Token validation failed unexpectedly" });
             }
         }
-
         /// <summary>
         /// Get Profile.
         /// </summary>
@@ -278,7 +274,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { success = false, error = "profile_retrieval_failed" });
             }
         }
-
         /// <summary>
         /// Logout.
         /// </summary>
@@ -316,7 +311,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { success = false, error = "logout_failed" });
             }
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -344,7 +338,6 @@ namespace KoreNet.API.Controllers
                 ? StatusCode(503, payload)
                 : Ok(payload);
         }
-
         [HttpPost("lick/authenticate")]
         public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
@@ -371,7 +364,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { success = false, error = "lick_authenticate_failed", message = ex.Message });
             }
         }
-
         [HttpPost("uv/visibility")]
         public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
@@ -397,7 +389,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { success = false, error = "uv_visibility_failed", message = ex.Message });
             }
         }
-
         [HttpPost("gfo/execute")]
         public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
@@ -414,7 +405,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { success = false, error = "gfo_execute_failed", message = ex.Message });
             }
         }
-
         [HttpPost("cross-integration/sync")]
         public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
         {
@@ -430,7 +420,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { success = false, error = "cross_integration_sync_failed", message = ex.Message });
             }
         }
-
         [HttpPost("orchestrator/execute")]
         public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
         {
@@ -447,7 +436,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { success = false, error = "orchestrator_execute_failed", message = ex.Message });
             }
         }
-
         [HttpGet("readiness")]
         [AllowAnonymous]
         public async Task<IActionResult> Readiness(CancellationToken ct = default)
@@ -466,7 +454,6 @@ namespace KoreNet.API.Controllers
             };
             return ready ? Ok(payload) : StatusCode(503, payload);
         }
-
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()

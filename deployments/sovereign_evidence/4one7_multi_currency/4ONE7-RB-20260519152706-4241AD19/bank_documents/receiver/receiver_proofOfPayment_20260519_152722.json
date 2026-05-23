@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-RECEIVER-4E413543",
+  "bankSide": "receiver",
+  "uetr": "036334D8-F7AE-4796-B65A-DE1EA521F958",
+  "koreId": "KORE-TXN-190526/45362728-8B8A",
+  "issuedBy": "Lloyds Banking Group",
+  "branch": "London - International Banking",
+  "bankStamp": "LLOYDS BANKING GROUP PLC - AUTHORIZED",
+  "bankConnector": "LLOYDS-UK-EU",
+  "beneficiaryName": "Lloyds Beneficiary Corridor",
+  "beneficiaryAccount": "KORE-LLOYDS-NOSTRO-EUR-001",
+  "amount": "70000000.00",
+  "currency": "EUR",
+  "reference": "4ONE7-EUR-CORRIDOR-KORE-TXN-190526/45362728-8B8A",
+  "status": "ISSUED",
+  "issuedAt": "2026-05-19T15:27:22Z",
+  "service": "BankBridge",
+  "sovereignSeal": {
+    "sealId": "SEAL-20260519152722-3A4A43BF",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "b506b9fb932cc0823fa2c574097af98b3e9b46a8250a40cb04724c7cfa6053d2",
+    "lickVersion": "V6",
+    "quantumHandshake": "QU.E.S.T-v1.0.0",
+    "sealedAt": "2026-05-19T15:27:22Z"
+  }
+}

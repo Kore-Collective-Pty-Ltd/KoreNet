@@ -22,7 +22,6 @@ namespace KoreNet.API.Controllers
             _dbContext = dbContext;
             _logger = logger;
         }
-
         [HttpGet("status")]
         public async Task<IActionResult> GetStatus([FromQuery] string? uetr, [FromQuery] string? accountNumber, CancellationToken ct)
         {

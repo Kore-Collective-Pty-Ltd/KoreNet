@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "1431fc1e-00f5-4744-bc3d-842ddd23b5d2",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Bunny",
+    "full": "Bunny — Rapid Deployment & Agile Operations"
+  },
+  "description": {
+    "short": "Rapid deployment and agile operations coordination.",
+    "full": "Bunny coordinates rapid deployment tasks, agile sprint operations, and fast-response execution across KoreNet project workflows."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#FF69B4",
+  "bots": [
+    {
+      "botId": "1431fc1e-00f5-4744-bc3d-842ddd23b5d2",
+      "scopes": ["team", "personal", "groupChat"],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": ["team", "personal", "groupChat"],
+          "commands": [
+            {
+              "title": "deploy",
+              "description": "Initiate a rapid deployment task"
+            },
+            {
+              "title": "sprint",
+              "description": "Coordinate agile sprint operations"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

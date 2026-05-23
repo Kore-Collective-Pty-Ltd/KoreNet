@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "ad3dbf18-0f9d-416c-b453-728f06b92d6f",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Sniff Sniff",
+    "full": "Sniff Sniff — Signal Detection & Network Surveillance"
+  },
+  "description": {
+    "short": "Signal detection and network surveillance intelligence.",
+    "full": "Sniff Sniff detects anomalous signals, monitors network patterns, and surfaces surveillance intelligence across KoreNet infrastructure."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#556B2F",
+  "bots": [
+    {
+      "botId": "ad3dbf18-0f9d-416c-b453-728f06b92d6f",
+      "scopes": ["team", "personal", "groupChat"],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": ["team", "personal", "groupChat"],
+          "commands": [
+            {
+              "title": "scan",
+              "description": "Scan network for anomalous signals or activity"
+            },
+            {
+              "title": "detect",
+              "description": "Detect and report suspicious patterns"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

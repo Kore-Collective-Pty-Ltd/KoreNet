@@ -1,0 +1,30 @@
+bank:
+  name: "BANQUE DE LA REPUBLIQUE D'HAITI"
+  swiftCode: "BRHAHTPP"
+  branchCode: "000000000"
+  country: "HT"
+  currency: "HTG"
+  jurisdiction: "BRH"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+
+regulators:
+  - "BRH"
+
+branding:
+  primaryColorHex: "#00754A"
+  secondaryColorHex: "#FFFFFF"
