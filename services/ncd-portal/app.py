@@ -3555,7 +3555,7 @@ async function saveInstrument() {
 }
 async function repairInstrument(encodedId) {
   var ncdId = decodeURIComponent(encodedId);
-  if (!confirm('Run data-hygiene repair on instrument "' + ncdId + '"?\n\nThis rewalks the registry entry, fills in missing IDs / dates, re-parses\nthe beneficial owners string and refreshes the verification URL. The\nPDF pack is left alone — use Regenerate to rebuild the documents.')) return;
+  if (!confirm('Run data-hygiene repair on instrument "' + ncdId + '"?\\n\\nThis rewalks the registry entry, fills in missing IDs / dates, re-parses\\nthe beneficial owners string and refreshes the verification URL. The\\nPDF pack is left alone — use Regenerate to rebuild the documents.')) return;
   try {
     var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/repair', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }
@@ -3575,7 +3575,7 @@ async function repairInstrument(encodedId) {
         lines.push('Warnings:');
         result.warnings.forEach(function(w) { lines.push('  - ' + w); });
       }
-      alert(lines.join('\n'));
+      alert(lines.join('\\n'));
       loadRegistry();
     } else {
       alert('Repair failed: ' + (result.error || 'Unknown error'));
