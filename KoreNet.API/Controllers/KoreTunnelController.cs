@@ -32,7 +32,6 @@ namespace KoreNet.API.Controllers
             _encryption = encryption;
             _koreIdService = koreIdService;
         }
-
         /// <summary>
         /// Process Perpetual Settlement.
         /// </summary>
@@ -66,7 +65,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Process Quantum Atomic Proof Cascade.
         /// </summary>
@@ -100,7 +98,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Process Swift To Erc7689.
         /// </summary>
@@ -137,7 +134,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Process Usdc To Fed Now.
         /// </summary>
@@ -175,7 +171,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Process Visa To Skr X.
         /// </summary>
@@ -212,7 +207,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Process Quantum Atomic Swap.
         /// </summary>
@@ -251,7 +245,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Initialize Web3Vault Network.
         /// </summary>
@@ -287,7 +280,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Execute Two Phase Commit.
         /// </summary>
@@ -322,7 +314,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Synchronize Ledger.
         /// </summary>
@@ -357,7 +348,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Resolve Conflict.
         /// </summary>
@@ -390,7 +380,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Calculate Dynamic Pool.
         /// </summary>
@@ -425,7 +414,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Execute Rebalancing.
         /// </summary>
@@ -459,7 +447,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Run Stress Test.
         /// </summary>
@@ -496,7 +483,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Validate Fatf X Compliance.
         /// </summary>
@@ -535,7 +521,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Validate Basel IV Compliance.
         /// </summary>
@@ -574,7 +559,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Process Multi Jurisdictional Compliance.
         /// </summary>
@@ -613,7 +597,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Validate CBDC Bridge Compliance.
         /// </summary>
@@ -651,7 +634,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Get Payment Channel Status.
         /// </summary>
@@ -685,7 +667,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Get System Status.
         /// </summary>
@@ -782,7 +763,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(status);
         }
-
         /// <summary>
         /// Get Omniversal Manifest.
         /// </summary>
@@ -889,7 +869,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(manifest);
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -904,7 +883,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -919,7 +897,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -942,8 +919,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -973,8 +948,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
-        
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -1002,7 +975,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -1029,7 +1001,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -1047,8 +1018,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "KoreTunnel", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "KoreTunnel", timestamp = DateTime.UtcNow });
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -1063,7 +1032,6 @@ namespace KoreNet.API.Controllers
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "KoreTunnel", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

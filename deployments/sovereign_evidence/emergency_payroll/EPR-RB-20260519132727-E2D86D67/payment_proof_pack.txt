@@ -1,0 +1,10 @@
+EMERGENCY PAYROLL - PAYMENT PROOF PACK
+Runbook ID: EPR-RB-20260519132727-E2D86D67
+Audit Reference: b1202160892cbe94bceeff00
+Source: The 4one7 Movement NPO (FNB) | FNB 62792142095
+Vault Chain: FNB_ZAR_NOMFC_PRIMARY -> STANDBANK_ZAR_CORRIDOR -> EMPLOYEE_ACCOUNT
+Standard Bank Status: KIP_SYNCED
+KoreChain Anchor: 4e76cd3adbff4d89a18db6d4ce42d6a5b89e32d4db580ab0e040df61d1f13c4b
+
+Automated execution - no operator handover.
+  - EMP-ZA-001: ZAR 1.00

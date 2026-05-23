@@ -1,0 +1,32 @@
+bank:
+  name: "FIRST NATIONAL BANK OF LESOTHO"
+  swiftCode: "FIRNLSMX"
+  branchCode: "000000000"
+  country: "LS"
+  currency: "LSL"
+  jurisdiction: "CBL-LS"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "RTGS"
+    enabled: true
+
+regulators:
+  - "CBL-LS"
+
+branding:
+  primaryColorHex: "#2A9D8F"
+  secondaryColorHex: "#F4A261"

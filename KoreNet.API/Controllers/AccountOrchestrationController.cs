@@ -23,7 +23,6 @@ public class AccountOrchestrationController : ControllerBase
         _visibilityService = visibilityService;
         _logger = logger;
     }
-
     /// <summary>
     /// Health.
     /// </summary>
@@ -34,7 +33,6 @@ public class AccountOrchestrationController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -45,7 +43,6 @@ public class AccountOrchestrationController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// List Types.
     /// </summary>
@@ -59,7 +56,6 @@ public class AccountOrchestrationController : ControllerBase
         total = 5,
         types = new[] { "sender", "beneficiary", "pool", "nostro", "vostro" }
     });
-
     /// <summary>
     /// Orchestrate All.
     /// </summary>
@@ -92,7 +88,6 @@ public class AccountOrchestrationController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Reconcile All.
     /// </summary>
@@ -124,7 +119,6 @@ public class AccountOrchestrationController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Get Sender Balance.
     /// </summary>
@@ -136,11 +130,9 @@ public class AccountOrchestrationController : ControllerBase
     [HttpGet("balance/sender")]
     public async Task<IActionResult> GetSenderBalance(CancellationToken ct = default)
         => await GetAccountBalanceAsync("sender", ct);
-
     [HttpPost("orchestrate/sender")]
     public async Task<IActionResult> OrchestrateSender([FromBody] object request, CancellationToken ct = default)
         => await OrchestrateAccountAsync("sender", request, ct);
-
     /// <summary>
     /// Get Beneficiary Balance.
     /// </summary>
@@ -152,11 +144,9 @@ public class AccountOrchestrationController : ControllerBase
     [HttpGet("balance/beneficiary")]
     public async Task<IActionResult> GetBeneficiaryBalance(CancellationToken ct = default)
         => await GetAccountBalanceAsync("beneficiary", ct);
-
     [HttpPost("orchestrate/beneficiary")]
     public async Task<IActionResult> OrchestrateBeneficiary([FromBody] object request, CancellationToken ct = default)
         => await OrchestrateAccountAsync("beneficiary", request, ct);
-
     /// <summary>
     /// Get Pool Balance.
     /// </summary>
@@ -168,11 +158,9 @@ public class AccountOrchestrationController : ControllerBase
     [HttpGet("balance/pool")]
     public async Task<IActionResult> GetPoolBalance(CancellationToken ct = default)
         => await GetAccountBalanceAsync("pool", ct);
-
     [HttpPost("orchestrate/pool")]
     public async Task<IActionResult> OrchestratePool([FromBody] object request, CancellationToken ct = default)
         => await OrchestrateAccountAsync("pool", request, ct);
-
     /// <summary>
     /// Get Nostro Balance.
     /// </summary>
@@ -184,11 +172,9 @@ public class AccountOrchestrationController : ControllerBase
     [HttpGet("balance/nostro")]
     public async Task<IActionResult> GetNostroBalance(CancellationToken ct = default)
         => await GetAccountBalanceAsync("nostro", ct);
-
     [HttpPost("orchestrate/nostro")]
     public async Task<IActionResult> OrchestrateNostro([FromBody] object request, CancellationToken ct = default)
         => await OrchestrateAccountAsync("nostro", request, ct);
-
     /// <summary>
     /// Get Vostro Balance.
     /// </summary>
@@ -200,11 +186,9 @@ public class AccountOrchestrationController : ControllerBase
     [HttpGet("balance/vostro")]
     public async Task<IActionResult> GetVostroBalance(CancellationToken ct = default)
         => await GetAccountBalanceAsync("vostro", ct);
-
     [HttpPost("orchestrate/vostro")]
     public async Task<IActionResult> OrchestrateVostro([FromBody] object request, CancellationToken ct = default)
         => await OrchestrateAccountAsync("vostro", request, ct);
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -232,7 +216,6 @@ public class AccountOrchestrationController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -259,7 +242,6 @@ public class AccountOrchestrationController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -291,7 +273,6 @@ public class AccountOrchestrationController : ControllerBase
             });
             return Ok(new { executed = true, operations = ops.Length, service = "AccountOrchestration", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -313,7 +294,6 @@ public class AccountOrchestrationController : ControllerBase
             });
             return Ok(new { synced = true, targets, service = "AccountOrchestration", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -346,7 +326,6 @@ public class AccountOrchestrationController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>

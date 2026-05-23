@@ -1,0 +1,30 @@
+bank:
+  name: "AFGHAN UNITED BANK"
+  swiftCode: "AFGUAFKA"
+  branchCode: "000000000"
+  country: "AF"
+  currency: "AFN"
+  jurisdiction: "DAB"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+
+regulators:
+  - "DAB"
+
+branding:
+  primaryColorHex: "#264653"
+  secondaryColorHex: "#E76F51"

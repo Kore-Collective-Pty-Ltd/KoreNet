@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">
+  <CstmrCdtTrfInitn>
+    <GrpHdr>
+      <MsgId>PAIN-4ONE7-307C12C0</MsgId>
+      <CreDtTm>2026-05-19T18:16:37</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <CtrlSum>70000000.00</CtrlSum>
+      <InitgPty><Nm>Kore Collective Treasury</Nm></InitgPty>
+    </GrpHdr>
+    <PmtInf>
+      <PmtInfId>PAIN-4ONE7-307C12C0-PMT</PmtInfId>
+      <PmtMtd>TRF</PmtMtd>
+      <NbOfTxs>1</NbOfTxs>
+      <CtrlSum>70000000.00</CtrlSum>
+      <PmtTpInf><SvcLvl><Cd>URGP</Cd></SvcLvl></PmtTpInf>
+      <ReqdExctnDt>2026-05-19</ReqdExctnDt>
+      <Dbtr><Nm>Kore Collective Treasury</Nm></Dbtr>
+      <DbtrAcct><Id><Othr><Id>KORE-FNB-TREASURY-ZAR-001</Id></Othr></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>
+      <ChrgBr>SHAR</ChrgBr>
+      <CdtTrfTxInf>
+        <PmtId>
+          <InstrId>PAIN-4ONE7-307C12C0</InstrId>
+          <EndToEndId>KORE-TXN-190526/45362728-8B8A</EndToEndId>
+          <UETR>9B10B541-FF7F-4D3E-A8A6-FBFE80C28883</UETR>
+        </PmtId>
+        <Amt><InstdAmt Ccy="EUR">70000000.00</InstdAmt></Amt>
+        <CdtrAgt><FinInstnId><BICFI>LOYDGB2L</BICFI></FinInstnId></CdtrAgt>
+        <Cdtr><Nm>Lloyds Beneficiary Corridor</Nm></Cdtr>
+        <RmtInf><Ustrd>4ONE7 EUR corridor - KORE-TXN-190526/45362728-8B8A</Ustrd></RmtInf>
+      </CdtTrfTxInf>
+    </PmtInf>
+  </CstmrCdtTrfInitn>
+</Document>

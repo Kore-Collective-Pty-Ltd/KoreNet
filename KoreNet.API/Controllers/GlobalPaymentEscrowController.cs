@@ -31,7 +31,6 @@ namespace KoreNet.API.Controllers
             _logger = logger;
             _auditTrail = auditTrail;
         }
-
         /// <summary>
         /// Process Payment With Escrow.
         /// </summary>
@@ -76,7 +75,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message, operationId });
             }
         }
-
         /// <summary>
         /// Process Payment With Escrow Auto.
         /// </summary>
@@ -115,7 +113,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Broadcast Payment To ULL.
         /// </summary>
@@ -165,6 +162,10 @@ namespace KoreNet.API.Controllers
         public string PaymentId { get; set; } = string.Empty;
         [Required]
         public string EscrowId { get; set; } = string.Empty;
+    
+
+
+
 
     }
 }

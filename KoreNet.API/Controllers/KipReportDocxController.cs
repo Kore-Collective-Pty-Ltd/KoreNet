@@ -22,7 +22,6 @@ public class KipReportDocxController : ControllerBase
         _visibilityService = visibilityService;
         _logger = logger;
     }
-
     /// <summary>
     /// Health.
     /// </summary>
@@ -33,7 +32,6 @@ public class KipReportDocxController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Generate Pdf.
     /// </summary>
@@ -53,7 +51,6 @@ public class KipReportDocxController : ControllerBase
         status = "GENERATED",
         timestamp = DateTime.UtcNow
     });
-
     /// <summary>
     /// Generate Docx.
     /// </summary>
@@ -72,7 +69,6 @@ public class KipReportDocxController : ControllerBase
         status = "GENERATED",
         timestamp = DateTime.UtcNow
     });
-
     /// <summary>
     /// Generate Final Pack.
     /// </summary>
@@ -107,7 +103,6 @@ public class KipReportDocxController : ControllerBase
         status = "GENERATED",
         timestamp = DateTime.UtcNow
     });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -135,7 +130,6 @@ public class KipReportDocxController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -162,7 +156,6 @@ public class KipReportDocxController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -180,7 +173,6 @@ public class KipReportDocxController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "KipReportDocx", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "KipReportDocx", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -197,7 +189,6 @@ public class KipReportDocxController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "KipReportDocx", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "KipReportDocx", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -207,15 +198,12 @@ public class KipReportDocxController : ControllerBase
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
-
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>

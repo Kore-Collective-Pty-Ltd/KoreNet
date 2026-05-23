@@ -27,7 +27,6 @@ namespace KoreNet.API.Controllers
             _service = service;
             _logger = logger;
         }
-
         /// <summary>
         /// Record Event.
         /// </summary>
@@ -44,7 +43,6 @@ namespace KoreNet.API.Controllers
             var evt = await _service.RecordEventAsync(request.TenantId, request.EventType, request.ServiceName, request.ReplayData, request.CorrelationId, request.IdempotencyKey);
             return Ok(new { success = true, eventId = evt.EventId, status = evt.Status });
         }
-
         /// <summary>
         /// Replay Event.
         /// </summary>
@@ -60,7 +58,6 @@ namespace KoreNet.API.Controllers
             var evt = await _service.ReplayEventAsync(eventId);
             return Ok(new { success = true, eventId = evt.EventId, replayCount = evt.ReplayCount });
         }
-
         /// <summary>
         /// Get Event.
         /// </summary>
@@ -77,7 +74,6 @@ namespace KoreNet.API.Controllers
             if (evt == null) return NotFound(new { message = $"Event {eventId} not found" });
             return Ok(evt);
         }
-
         /// <summary>
         /// Get Events.
         /// </summary>
@@ -94,7 +90,6 @@ namespace KoreNet.API.Controllers
             var events = await _service.GetEventsAsync(tenantId, serviceName, limit);
             return Ok(new { events, totalCount = events.Length });
         }
-
         /// <summary>
         /// Get Dashboard.
         /// </summary>
@@ -110,7 +105,6 @@ namespace KoreNet.API.Controllers
             var dashboard = await _service.GetReliabilityDashboardAsync(tenantId);
             return Ok(dashboard);
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -122,7 +116,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -134,7 +127,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -146,7 +138,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "Reliability", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -174,7 +165,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -201,7 +191,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -219,7 +208,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Reliability", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Reliability", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -236,7 +224,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "Reliability", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "Reliability", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

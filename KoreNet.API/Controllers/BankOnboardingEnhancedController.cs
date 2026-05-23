@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Fabric.Data.Data;
 using KoreNet.API.Models.BankOnboarding;
@@ -48,7 +49,6 @@ namespace KoreNet.API.Controllers
             _universalLickService = universalLickService;
             _universalVisibilityService = universalVisibilityService;
         }
-
         /// <summary>
         /// Generate Lick Signature.
         /// </summary>
@@ -76,7 +76,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Generate All Lick Signatures.
         /// </summary>
@@ -104,7 +103,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Verify Lick Signature.
         /// </summary>
@@ -129,7 +127,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Verify All Lick Signatures.
         /// </summary>
@@ -153,7 +150,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Manage Lick Lifecycle.
         /// </summary>
@@ -178,7 +174,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Lick Signatures.
         /// </summary>
@@ -213,7 +208,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Lick Variants.
         /// </summary>
@@ -231,7 +225,6 @@ namespace KoreNet.API.Controllers
                 count = BankOnboardingLickService.AllLickVariants.Length
             });
         }
-
         /// <summary>
         /// Run All Uv Checks.
         /// </summary>
@@ -263,7 +256,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Run All Uv Checks For App.
         /// </summary>
@@ -306,7 +298,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Uv Results.
         /// </summary>
@@ -340,7 +331,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Uv Compliance Summary.
         /// </summary>
@@ -364,7 +354,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Uv Variants.
         /// </summary>
@@ -382,7 +371,6 @@ namespace KoreNet.API.Controllers
                 count = UvVariants.All.Length
             });
         }
-
         /// <summary>
         /// Run Cross Integration.
         /// </summary>
@@ -410,7 +398,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Cross Integration Events.
         /// </summary>
@@ -443,7 +430,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Initiate Orchestration.
         /// </summary>
@@ -468,11 +454,10 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Orchestration initiation failed");
-                throw;
+                _logger.LogError(ex, "Orchestration initiation failed for app={AppId}", request.ApplicationId);
+                return StatusCode(500, new { error = ex.Message, applicationId = request.ApplicationId });
             }
         }
-
         /// <summary>
         /// Advance Orchestration.
         /// </summary>
@@ -497,7 +482,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Execute Orchestration Step.
         /// </summary>
@@ -522,7 +506,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Orchestration Status.
         /// </summary>
@@ -546,7 +529,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Monitoring Dashboard.
         /// </summary>
@@ -569,7 +551,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Application Monitoring.
         /// </summary>
@@ -593,7 +574,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Active Alerts.
         /// </summary>
@@ -616,7 +596,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Pipeline Health.
         /// </summary>
@@ -639,7 +618,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Run Validation Gate.
         /// </summary>
@@ -668,7 +646,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Enhanced Status.
         /// </summary>
@@ -746,7 +723,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -774,7 +750,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -801,7 +776,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -819,7 +793,6 @@ namespace KoreNet.API.Controllers
             await _universalVisibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "BankOnboardingEnhanced", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "BankOnboardingEnhanced", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -836,7 +809,6 @@ namespace KoreNet.API.Controllers
             await _universalVisibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "BankOnboardingEnhanced", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "BankOnboardingEnhanced", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -854,8 +826,53 @@ namespace KoreNet.API.Controllers
             await _universalVisibilityService.BroadcastOperationAsync("orchestrator-execute", new System.Collections.Generic.Dictionary<string, object> { ["lickSignature"] = lickResult.Signature, ["service"] = "BankOnboardingEnhanced", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "BankOnboardingEnhanced", timestamp = DateTime.UtcNow });
         }
+        /// <summary>
+        /// Orchestrate and integrate all enhanced modules: validation gate, cross-integration, orchestration, monitoring.
+        /// </summary>
+        [HttpPost("orchestrate-integrate-all/{applicationId}")]
+        public async Task<IActionResult> OrchestrateIntegrateAll(string applicationId)
+        {
+            var phases = new System.Collections.Generic.Dictionary<string, object>();
+            try
+            {
+                phases["validationGate"] = await _monitoringService.RunValidationGateAsync(applicationId);
+                phases["crossIntegration"] = await _crossIntegrationService.RunFullCrossIntegrationAsync(applicationId);
+                phases["crossIntegrationSync"] = await CrossIntegrationSync(new { applicationId });
+                phases["orchestratorExecute"] = await OrchestratorExecute(new { applicationId });
+                phases["monitoringDashboard"] = await _monitoringService.GetDashboardMetricsAsync();
+                phases["monitoringApplication"] = await _monitoringService.GetApplicationMetricsAsync(applicationId);
+                phases["monitoringPipeline"] = await _monitoringService.GetPipelineHealthAsync();
+                phases["monitoringAlerts"] = await _monitoringService.GetActiveAlertsAsync();
+                phases["enhancedStatus"] = await GetEnhancedStatus(applicationId);
 
+                var wf = await _orchestrationService.GetWorkflowStatusAsync(applicationId);
+                if (!string.IsNullOrEmpty(wf?.WorkflowId) &&
+                    !string.Equals(wf.OverallStatus, "completed", StringComparison.OrdinalIgnoreCase))
+                {
+                    for (var i = 0; i < 5; i++)
+                    {
+                        var adv = await _orchestrationService.AdvanceWorkflowAsync(applicationId, wf.WorkflowId);
+                        if (string.Equals(adv.OverallStatus, "completed", StringComparison.OrdinalIgnoreCase))
+                            break;
+                    }
+                }
 
+                return Ok(new
+                {
+                    success = true,
+                    applicationId,
+                    phasesCompleted = phases.Count,
+                    phases,
+                    service = "BankOnboardingEnhanced",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "OrchestrateIntegrateAll failed for {ApplicationId}", applicationId);
+                return StatusCode(500, new { success = false, applicationId, error = ex.Message, phases });
+            }
+        }
         /// <summary>
         /// Validate Global.
         /// </summary>
@@ -893,7 +910,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
             return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", validatedAt = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// List Supported Banks.
         /// </summary>
@@ -924,8 +940,6 @@ namespace KoreNet.API.Controllers
                 new { code = "ABNANL2A", name = "ABN AMRO Bank N.V.", country = "NL", routing = "N/A" }
             }, timestamp = DateTime.UtcNow.ToString("O") });
         }
-
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -936,28 +950,61 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health()
+        public async Task<IActionResult> Health(CancellationToken ct = default)
         {
-            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            var checks = new System.Collections.Generic.Dictionary<string, string>();
+            var healthy = true;
+            try
+            {
+                await _db.Database.CanConnectAsync(ct);
+                checks["database"] = "connected";
+            }
+            catch (Exception ex)
+            {
+                checks["database"] = $"error:{ex.Message}";
+                healthy = false;
+            }
+
+            try
+            {
+                var dash = await _universalVisibilityService.GetSystemDashboardAsync(ct);
+                checks["visibility"] = dash.SystemHealth.OverallHealth;
+            }
+            catch (Exception ex)
+            {
+                checks["visibility"] = $"error:{ex.Message}";
+                healthy = false;
+            }
+
+            var body = new { success = healthy, service = "BankOnboardingEnhanced", status = healthy ? "healthy" : "degraded", checks, timestamp = DateTime.UtcNow };
+            return healthy ? Ok(body) : StatusCode(503, new { success = false, failGated = true, failGate = "HEALTH_CHECK_FAILED", checks, timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Readiness.
         /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness()
+        public async Task<IActionResult> Readiness(CancellationToken ct = default)
         {
-            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            var checks = new System.Collections.Generic.Dictionary<string, string>();
+            var ready = true;
+            try
+            {
+                await _db.Database.CanConnectAsync(ct);
+                checks["database"] = "ready";
+            }
+            catch (Exception ex)
+            {
+                checks["database"] = $"error:{ex.Message}";
+                ready = false;
+            }
+
+            checks["orchestration"] = _orchestrationService != null ? "registered" : "missing";
+            if (_orchestrationService == null) ready = false;
+
+            var body = new { success = ready, service = "BankOnboardingEnhanced", ready, checks, timestamp = DateTime.UtcNow };
+            return ready ? Ok(body) : StatusCode(503, new { success = false, failGated = true, failGate = "NOT_READY", checks, timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>

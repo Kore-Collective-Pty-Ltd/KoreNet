@@ -59,7 +59,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // PERSONA MANAGEMENT
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>Create and register a new sovereign persona.</summary>
         [HttpPost]
         public async Task<IActionResult> CreatePersona([FromBody] PersonaCreateRequest request, CancellationToken ct)
@@ -121,7 +120,6 @@ namespace KoreNet.API.Controllers
                 createdAt             = DateTime.UtcNow
             });
         }
-
         /// <summary>Get a persona by ID.</summary>
         [HttpGet("{personaId}")]
         public IActionResult GetPersona(string personaId)
@@ -138,7 +136,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         /// <summary>List all registered personas.</summary>
         [HttpGet]
         public IActionResult ListPersonas([FromQuery] string? personaType, [FromQuery] int limit = 50)
@@ -152,7 +149,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         /// <summary>Upgrade a persona's clearance level.</summary>
         [HttpPost("{personaId}/upgrade")]
         public async Task<IActionResult> UpgradePersona(string personaId, [FromBody] PersonaUpgradeRequest request, CancellationToken ct)
@@ -192,7 +188,6 @@ namespace KoreNet.API.Controllers
                 upgradedAt        = DateTime.UtcNow
             });
         }
-
         /// <summary>Deactivate a persona.</summary>
         [HttpPost("{personaId}/deactivate")]
         public async Task<IActionResult> DeactivatePersona(string personaId, [FromBody] PersonaDeactivateRequest request, CancellationToken ct)
@@ -231,7 +226,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // PERSONA BINDING
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>Bind a persona to an entity (contact, account, agent).</summary>
         [HttpPost("{personaId}/bind")]
         public async Task<IActionResult> BindPersona(string personaId, [FromBody] PersonaBindRequest request, CancellationToken ct)
@@ -273,7 +267,6 @@ namespace KoreNet.API.Controllers
                 boundAt           = DateTime.UtcNow
             });
         }
-
         /// <summary>Get all entities bound to a persona.</summary>
         [HttpGet("{personaId}/bindings")]
         public IActionResult GetPersonaBindings(string personaId, [FromQuery] string? entityType)
@@ -293,7 +286,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // PERSONA PASSPORT
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>Generate a sovereign passport for a persona — full Omega-777 quantum certification.</summary>
         [HttpPost("{personaId}/passport")]
         public async Task<IActionResult> GeneratePersonaPassport(string personaId, CancellationToken ct)
@@ -349,7 +341,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // CROSS-MODULE PERSONA PIPELINE
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>Run a persona through the full sovereign cross-module compliance pipeline.</summary>
         [HttpPost("{personaId}/pipeline")]
         public async Task<IActionResult> RunPersonaPipeline(string personaId, [FromBody] PersonaPipelineRequest request, CancellationToken ct)
@@ -392,10 +383,8 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // HEALTH
         // ════════════════════════════════════════════════════════════════════════
-
         [HttpGet("health")]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         [HttpGet("types")]
         public IActionResult GetTypes() => Ok(new
         {

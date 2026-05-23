@@ -1,0 +1,12 @@
+{
+  "canonical_sha256": "4128718e6a0441c78f9d3094902afc0574854f51c18c0eabc52a96942797f685",
+  "evidence": {
+    "amount": 70000000.0,
+    "currency": "EUR",
+    "destination": "LLOYDS_EUR_CORRIDOR",
+    "kore_id": "KORE-TXN-190526/45362728-8B8A",
+    "settlement_id": "VSET-B41E0D20A243",
+    "source": "FNB_EUR_PRIMARY"
+  },
+  "lick_signature_hex": "8cd092e38c47c215b41b1b839e51d576e8e8baaea21f8d7558522d01a0001024"
+}

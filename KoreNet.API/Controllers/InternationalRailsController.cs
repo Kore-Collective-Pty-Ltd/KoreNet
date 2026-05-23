@@ -22,7 +22,6 @@ namespace KoreNet.API.Controllers
         }
 
         #region Wise (TransferWise)
-
         /// <summary>
         /// Submit an international transfer via Wise (TransferWise) API.
         /// Called by orchestrator at: POST api/v1/wise/transfer/submit
@@ -61,7 +60,6 @@ namespace KoreNet.API.Controllers
             });
             return Task.FromResult(result);
         }
-
         /// <summary>
         /// Get a Wise transfer quote (exchange rate, fees, estimated delivery).
         /// Called by orchestrator at: POST api/v1/wise/quote
@@ -97,7 +95,6 @@ namespace KoreNet.API.Controllers
             });
             return Task.FromResult(result);
         }
-
         /// <summary>
         /// Check Wise transfer status.
         /// Called by orchestrator at: POST api/v1/wise/transfer/status
@@ -128,7 +125,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Revolut Business
-
         /// <summary>
         /// Submit a payment via Revolut Business API.
         /// Called by orchestrator at: POST api/v1/revolut/payment/submit
@@ -166,7 +162,6 @@ namespace KoreNet.API.Controllers
             });
             return Task.FromResult(result);
         }
-
         /// <summary>
         /// Check Revolut payment status.
         /// Called by orchestrator at: POST api/v1/revolut/payment/status
@@ -193,7 +188,6 @@ namespace KoreNet.API.Controllers
             });
             return Task.FromResult(result);
         }
-
         /// <summary>
         /// Get Revolut exchange rate.
         /// Called by orchestrator at: POST api/v1/revolut/exchange/rate
@@ -227,7 +221,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region ABN AMRO
-
         /// <summary>
         /// Submit a payment via ABN AMRO API.
         /// Called by orchestrator at: POST api/v1/abnamro/payment/submit
@@ -266,7 +259,6 @@ namespace KoreNet.API.Controllers
             });
             return Task.FromResult(result);
         }
-
         /// <summary>
         /// Check ABN AMRO payment status.
         /// Called by orchestrator at: POST api/v1/abnamro/payment/status
@@ -294,7 +286,6 @@ namespace KoreNet.API.Controllers
             });
             return Task.FromResult(result);
         }
-
         /// <summary>
         /// Get ABN AMRO account balance.
         /// Called by orchestrator at: POST api/v1/abnamro/account/balance
@@ -322,7 +313,6 @@ namespace KoreNet.API.Controllers
             });
             return Task.FromResult(result);
         }
-
         /// <summary>
         /// Initiate SEPA payment via ABN AMRO.
         /// Called by orchestrator at: POST api/v1/abnamro/sepa/initiate
@@ -363,7 +353,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Health Endpoints
-
         /// <summary>
         /// Wise Health.
         /// </summary>
@@ -375,7 +364,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("api/v1/wise/health")]
         [AllowAnonymous]
         public IActionResult WiseHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Revolut Health.
         /// </summary>
@@ -387,7 +375,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("api/v1/revolut/health")]
         [AllowAnonymous]
         public IActionResult RevolutHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Abn Amro Health.
         /// </summary>
