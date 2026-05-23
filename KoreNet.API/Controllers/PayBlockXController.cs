@@ -25,7 +25,6 @@ namespace KoreNet.API.Controllers
         _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
         _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
         }
-
         /// <summary>
         /// Create Payment.
         /// </summary>
@@ -37,7 +36,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("payment")]
         public async Task<IActionResult> CreatePayment([FromBody] PBXPaymentRequest request) => Ok(new { success = true, paymentId = $"PBX-{Guid.NewGuid().ToString()[..8].ToUpper()}", amount = request.Amount, currency = request.Currency ?? "ZAR", beneficiary = request.Beneficiary, blockchainAnchored = true, status = "INITIATED", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Get Payment.
         /// </summary>
@@ -49,7 +47,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("payment/{paymentId}")]
         public async Task<IActionResult> GetPayment(string paymentId) => Ok(new { success = true, paymentId, status = "PROCESSING", blockchainConfirmations = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Finalize Payment.
         /// </summary>
@@ -61,7 +58,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("payment/{paymentId}/finalize")]
         public async Task<IActionResult> FinalizePayment(string paymentId) => Ok(new { success = true, paymentId, status = "FINALIZED", blockchainHash = $"0x{Guid.NewGuid():N}", finalizedAt = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// List Payments.
         /// </summary>
@@ -72,7 +68,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("payments")]
         public async Task<IActionResult> ListPayments([FromQuery] int limit = 50) => Ok(new { success = true, payments = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Batch Payments.
         /// </summary>
@@ -84,7 +79,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("batch")]
         public async Task<IActionResult> BatchPayments([FromBody] PBXBatchRequest request) => Ok(new { success = true, batchId = $"PBX-B-{Guid.NewGuid().ToString()[..8].ToUpper()}", totalPayments = request.Payments?.Length ?? 0, status = "PROCESSING", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -118,7 +112,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "PayBlockX", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -146,7 +139,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -173,7 +165,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -191,7 +182,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "PayBlockX", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "PayBlockX", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -208,7 +198,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "PayBlockX", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "PayBlockX", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

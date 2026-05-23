@@ -1,0 +1,14 @@
+{
+  "seal_id": "SOV-AUTH-54727FEA1FC6",
+  "authority": "KoreNet Sovereign Authority",
+  "entity": "Kore Collective Pty Ltd",
+  "registration": "2020/118214/07",
+  "authorized_by": "BW Maiden / General Benjii",
+  "multi_signature": true,
+  "threshold": "2-of-2",
+  "seal_hash": "cdecd1f18f43b9c232a2392bfa0056e2fdc7da42da4ffcf8fdae430e83fb7866f5def57f93ec275b915ee5473b476c6a7fc240452cb5fe0eba7c9d392f0c0bce",
+  "timestamp": "2026-05-19T13:22:23.026385+00:00",
+  "status": "STAMPED_AND_SEALED",
+  "lickVersion": "V6",
+  "quantumHandshake": "QU.E.S.T-v1.0.0"
+}

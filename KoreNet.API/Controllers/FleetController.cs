@@ -37,7 +37,6 @@ namespace KoreNet.API.Controllers
             _heartbeatStore = heartbeatStore;
             _logger = logger;
         }
-
         /// <summary>
         /// List all agents in the KoreNet fleet.
         /// </summary>
@@ -80,7 +79,6 @@ namespace KoreNet.API.Controllers
                 timestamp   = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Get live status of a specific fleet agent.
         /// </summary>
@@ -108,7 +106,6 @@ namespace KoreNet.API.Controllers
                 timestamp       = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Route a message or task to a specific fleet agent.
         /// </summary>
@@ -165,7 +162,6 @@ namespace KoreNet.API.Controllers
                 queuedAt = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Validate all KoreNet agent manifest packages.
         /// </summary>

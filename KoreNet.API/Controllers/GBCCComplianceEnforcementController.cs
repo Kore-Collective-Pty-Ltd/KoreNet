@@ -29,7 +29,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
     // ══════════════════════════════════════════════════════════
     // PHASE 1 — DECISION REGISTRY
     // ══════════════════════════════════════════════════════════
-
     /// <summary>Register a LICK-signed GBCC compliance decision.</summary>
     [HttpPost("decisions/register")]
     public async Task<IActionResult> RegisterDecision([FromBody] GBCCDecisionRequest request, CancellationToken ct)
@@ -48,7 +47,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     /// <summary>Get a specific GBCC decision by ID.</summary>
     [HttpGet("decisions/{decisionId}")]
     public async Task<IActionResult> GetDecision(string decisionId, CancellationToken ct)
@@ -56,7 +54,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
         var decision = await _controlPlane.GetDecisionAsync(decisionId, ct);
         return decision == null ? NotFound(new { error = $"Decision {decisionId} not found" }) : Ok(decision);
     }
-
     /// <summary>Get all active GBCC decisions, optionally filtered by scope.</summary>
     [HttpGet("decisions/active")]
     public async Task<IActionResult> GetActiveDecisions([FromQuery] GBCCDecisionScope? scope, CancellationToken ct)
@@ -64,7 +61,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
         var decisions = await _controlPlane.GetActiveDecisionsAsync(scope, ct);
         return Ok(decisions);
     }
-
     /// <summary>Validate the LICK signature on a GBCC decision.</summary>
     [HttpPost("decisions/{decisionId}/validate")]
     public async Task<IActionResult> ValidateDecision(string decisionId, CancellationToken ct)
@@ -77,7 +73,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
     // ══════════════════════════════════════════════════════════
     // PHASE 2 — SENTINEL COMMAND CHANNEL
     // ══════════════════════════════════════════════════════════
-
     /// <summary>Issue a GBCC-authorised Sentinel compliance command.</summary>
     [HttpPost("sentinel/command")]
     public async Task<IActionResult> IssueSentinelCommand([FromBody] GBCCSentinelCommand command, CancellationToken ct)
@@ -96,7 +91,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     /// <summary>Get Sentinel command history for an entity.</summary>
     [HttpGet("sentinel/commands/history")]
     public async Task<IActionResult> GetCommandHistory([FromQuery] string? koreId, [FromQuery] int limit = 100, CancellationToken ct = default)
@@ -108,7 +102,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
     // ══════════════════════════════════════════════════════════
     // PHASE 3 — BANK ACCOUNTABILITY LEDGER
     // ══════════════════════════════════════════════════════════
-
     /// <summary>Get bank accountability record by SWIFT BIC.</summary>
     [HttpGet("accountability/{bankSwift}")]
     public async Task<IActionResult> GetBankAccountability(string bankSwift, CancellationToken ct)
@@ -117,7 +110,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
         var record = await _controlPlane.GetBankAccountabilityAsync(bankSwift, ct);
         return Ok(record);
     }
-
     /// <summary>Record a bank accountability event (SLA breach, non-compliance, escalation).</summary>
     [HttpPost("accountability/event")]
     public async Task<IActionResult> RecordAccountabilityEvent([FromBody] BankAccountabilityEvent evt, CancellationToken ct)
@@ -136,7 +128,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     /// <summary>Compute bank behavior index (compliance score) for a specific bank.</summary>
     [HttpGet("accountability/{bankSwift}/behavior-index")]
     public async Task<IActionResult> GetBankBehaviorIndex(string bankSwift, CancellationToken ct)
@@ -144,7 +135,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
         var index = await _controlPlane.ComputeBankBehaviorIndexAsync(bankSwift, ct);
         return Ok(index);
     }
-
     /// <summary>Get behavior indices for all tracked banks.</summary>
     [HttpGet("accountability/behavior-indices/all")]
     public async Task<IActionResult> GetAllBankBehaviorIndices(CancellationToken ct)
@@ -156,7 +146,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
     // ══════════════════════════════════════════════════════════
     // PHASE 4 — AUTOMATED WITHDRAWAL ORCHESTRATION
     // ══════════════════════════════════════════════════════════
-
     /// <summary>Execute a live GBCC-authorised withdrawal.</summary>
     [HttpPost("withdrawal/execute")]
     public async Task<IActionResult> ExecuteWithdrawal([FromBody] LiveWithdrawalRequest request, CancellationToken ct)
@@ -175,7 +164,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     /// <summary>Get withdrawal template for a bank.</summary>
     [HttpGet("withdrawal/template/{bankSwift}")]
     public async Task<IActionResult> GetWithdrawalTemplate(string bankSwift, CancellationToken ct)
@@ -183,7 +171,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
         var template = await _controlPlane.GetWithdrawalTemplateAsync(bankSwift, ct);
         return Ok(template);
     }
-
     /// <summary>Get all withdrawal templates across all banks.</summary>
     [HttpGet("withdrawal/templates")]
     public async Task<IActionResult> GetAllWithdrawalTemplates(CancellationToken ct)
@@ -195,7 +182,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
     // ══════════════════════════════════════════════════════════
     // PHASE 5 — REGULATOR AUTO-DISPATCH
     // ══════════════════════════════════════════════════════════
-
     /// <summary>Dispatch a compliance report to a regulator.</summary>
     [HttpPost("regulator/dispatch")]
     public async Task<IActionResult> DispatchToRegulator([FromBody] RegulatorDispatchRequest request, CancellationToken ct)
@@ -214,7 +200,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     /// <summary>Check if a bank is eligible for automatic regulator dispatch.</summary>
     [HttpGet("regulator/eligibility/{bankSwift}")]
     public async Task<IActionResult> CheckDispatchEligibility(string bankSwift, CancellationToken ct)
@@ -226,7 +211,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
     // ══════════════════════════════════════════════════════════
     // PHASE 6 — CORRIDOR SELF-HEALING
     // ══════════════════════════════════════════════════════════
-
     /// <summary>Get corridor health status.</summary>
     [HttpGet("corridor/{corridorId}/health")]
     public async Task<IActionResult> GetCorridorHealth(string corridorId, CancellationToken ct)
@@ -234,7 +218,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
         var health = await _controlPlane.GetCorridorHealthAsync(corridorId, ct);
         return Ok(health);
     }
-
     /// <summary>Trigger GBCC corridor self-healing for a degraded corridor.</summary>
     [HttpPost("corridor/{corridorId}/heal")]
     public async Task<IActionResult> HealCorridor(string corridorId, CancellationToken ct)
@@ -251,7 +234,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     /// <summary>Get health status for all corridors.</summary>
     [HttpGet("corridor/health/all")]
     public async Task<IActionResult> GetAllCorridorHealth(CancellationToken ct)
@@ -263,7 +245,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
     // ══════════════════════════════════════════════════════════
     // PHASE 7 — EMERGENCY SAFETY VALVE
     // ══════════════════════════════════════════════════════════
-
     /// <summary>Activate GBCC emergency governance hold (hard stop).</summary>
     [HttpPost("emergency/hold/activate")]
     public async Task<IActionResult> ActivateEmergencyHold([FromBody] EmergencyHoldRequest request, CancellationToken ct)
@@ -282,7 +263,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     /// <summary>Deactivate a GBCC emergency hold.</summary>
     [HttpPost("emergency/hold/{holdId}/deactivate")]
     public async Task<IActionResult> DeactivateEmergencyHold(string holdId, [FromBody] GBCCDeactivateHoldRequest request, CancellationToken ct)
@@ -302,7 +282,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     /// <summary>Get current emergency hold status.</summary>
     [HttpGet("emergency/hold/status")]
     public async Task<IActionResult> GetEmergencyHoldStatus(CancellationToken ct)
@@ -314,7 +293,6 @@ public class GBCCComplianceEnforcementController : ControllerBase
     // ══════════════════════════════════════════════════════════
     // CONTROL PLANE STATUS
     // ══════════════════════════════════════════════════════════
-
     /// <summary>Get full GBCC Authority Control Plane status.</summary>
     [HttpGet("status")]
     public async Task<IActionResult> GetControlPlaneStatus(CancellationToken ct)

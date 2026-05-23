@@ -1,9 +1,9 @@
-# KoreNet Cloud Wildcard Ingress
+# KoreNet Cloud Wildcard Ingress — zero-trust mTLS variant.
 # Catches ALL *.korenet.cloud subdomains and routes to korenet-api as default backend.
+# Zero-trust is enforced via mTLS (fleet CA) + ZeroTrustMiddleware in-process.
 # Apply with: kubectl apply -f k8s/korenet-cloud-wildcard-ingress.yaml
 #
-# For subdomain-specific routing, use the Helm chart (helm/templates/korenet-cloud-ingresses.yaml)
-# which generates a dedicated Ingress resource per service from values.yaml.
+# For subdomain-specific routing, use the Helm chart (helm/templates/korenet-cloud-ingresses.yaml).
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -13,7 +13,25 @@ metadata:
   labels:
     app: korenet
     component: wildcard-ingress
+    korenet.cloud/zero-trust: "enabled"
   annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    # Zero-trust — mTLS (fleet CA). Routes to korenet-api; ZeroTrustMiddleware in-process.
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet/ca-secret"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    # WAF
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/modsecurity-snippet: |
+      SecRuleEngine On
+      SecRequestBodyAccess On
+      SecResponseBodyAccess Off
+      SecAuditEngine RelevantOnly
+    # Rate limiting
+    nginx.ingress.kubernetes.io/limit-rps: "100"
+    nginx.ingress.kubernetes.io/limit-connections: "50"
+    # TLS / backend
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
@@ -21,13 +39,19 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
     nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
+    # Sovereign security headers + correlation ID injection
     nginx.ingress.kubernetes.io/configuration-snippet: |
+      set $corr_id $http_x_correlation_id;
+      if ($corr_id = "") { set $corr_id $request_id; }
+      more_set_headers "X-Correlation-Id: $corr_id";
       more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
       more_set_headers "X-Frame-Options: DENY";
       more_set_headers "X-Content-Type-Options: nosniff";
       more_set_headers "Referrer-Policy: no-referrer";
       more_set_headers "X-XSS-Protection: 1; mode=block";
-    cert-manager.io/cluster-issuer: letsencrypt-prod
+      more_set_headers "Content-Security-Policy: default-src 'self'; frame-ancestors 'none'";
+      more_set_headers "Permissions-Policy: geolocation=(), microphone=(), camera=()";
+      more_set_headers "X-Zero-Trust-Gateway: korenet-nginx";
 spec:
   ingressClassName: nginx
   tls:
@@ -57,8 +81,8 @@ spec:
                 port:
                   number: 80
 ---
-# Key service-specific ingresses (higher priority than wildcard)
-# These override the wildcard for critical services that need dedicated routing.
+# Key service-specific ingresses (higher priority than wildcard) — zero-trust auth-url variant.
+# Each routes to its own backend; zero-trust is enforced via auth-url → korenet-api validate.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -67,7 +91,23 @@ metadata:
   labels:
     app: korenet
     component: koreexchange
+    korenet.cloud/zero-trust: "enabled"
   annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
+    nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
+    nginx.ingress.kubernetes.io/auth-snippet: |
+      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Original-URI $request_uri;
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/modsecurity-snippet: |
+      SecRuleEngine On
+      SecRequestBodyAccess On
+      SecResponseBodyAccess Off
+      SecAuditEngine RelevantOnly
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
@@ -78,13 +118,18 @@ metadata:
     nginx.ingress.kubernetes.io/cors-allow-origin: "*"
     nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, PUT, DELETE, PATCH, OPTIONS"
     nginx.ingress.kubernetes.io/cors-allow-headers: "Authorization, Content-Type, X-KoreNet-Version, X-LICK-Signature, X-UV-Token, X-Correlation-Id"
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/configuration-snippet: |
+      set $corr_id $http_x_correlation_id;
+      if ($corr_id = "") { set $corr_id $request_id; }
+      more_set_headers "X-Correlation-Id: $corr_id";
       more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
-      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Frame-Options: DENY";
       more_set_headers "X-Content-Type-Options: nosniff";
-      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "Referrer-Policy: no-referrer";
       more_set_headers "X-XSS-Protection: 1; mode=block";
+      more_set_headers "Content-Security-Policy: default-src 'self'; frame-ancestors 'none'";
+      more_set_headers "Permissions-Policy: geolocation=(), microphone=(), camera=()";
+      more_set_headers "X-Zero-Trust-Gateway: korenet-nginx";
 spec:
   ingressClassName: nginx
   tls:
@@ -111,7 +156,23 @@ metadata:
   labels:
     app: korenet
     component: koredex
+    korenet.cloud/zero-trust: "enabled"
   annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
+    nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
+    nginx.ingress.kubernetes.io/auth-snippet: |
+      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Original-URI $request_uri;
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/modsecurity-snippet: |
+      SecRuleEngine On
+      SecRequestBodyAccess On
+      SecResponseBodyAccess Off
+      SecAuditEngine RelevantOnly
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
@@ -122,13 +183,18 @@ metadata:
     nginx.ingress.kubernetes.io/cors-allow-origin: "*"
     nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, PUT, DELETE, PATCH, OPTIONS"
     nginx.ingress.kubernetes.io/cors-allow-headers: "Authorization, Content-Type, X-KoreNet-Version, X-LICK-Signature, X-UV-Token, X-Correlation-Id"
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/configuration-snippet: |
+      set $corr_id $http_x_correlation_id;
+      if ($corr_id = "") { set $corr_id $request_id; }
+      more_set_headers "X-Correlation-Id: $corr_id";
       more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
-      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Frame-Options: DENY";
       more_set_headers "X-Content-Type-Options: nosniff";
-      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "Referrer-Policy: no-referrer";
       more_set_headers "X-XSS-Protection: 1; mode=block";
+      more_set_headers "Content-Security-Policy: default-src 'self'; frame-ancestors 'none'";
+      more_set_headers "Permissions-Policy: geolocation=(), microphone=(), camera=()";
+      more_set_headers "X-Zero-Trust-Gateway: korenet-nginx";
 spec:
   ingressClassName: nginx
   tls:
@@ -155,7 +221,23 @@ metadata:
   labels:
     app: korenet
     component: korechain-testnet-rpc
+    korenet.cloud/zero-trust: "enabled"
   annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
+    nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
+    nginx.ingress.kubernetes.io/auth-snippet: |
+      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Original-URI $request_uri;
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/modsecurity-snippet: |
+      SecRuleEngine On
+      SecRequestBodyAccess On
+      SecResponseBodyAccess Off
+      SecAuditEngine RelevantOnly
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
@@ -164,13 +246,18 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
     nginx.ingress.kubernetes.io/enable-cors: "true"
     nginx.ingress.kubernetes.io/cors-allow-origin: "*"
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/configuration-snippet: |
+      set $corr_id $http_x_correlation_id;
+      if ($corr_id = "") { set $corr_id $request_id; }
+      more_set_headers "X-Correlation-Id: $corr_id";
       more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
-      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Frame-Options: DENY";
       more_set_headers "X-Content-Type-Options: nosniff";
-      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "Referrer-Policy: no-referrer";
       more_set_headers "X-XSS-Protection: 1; mode=block";
+      more_set_headers "Content-Security-Policy: default-src 'self'; frame-ancestors 'none'";
+      more_set_headers "Permissions-Policy: geolocation=(), microphone=(), camera=()";
+      more_set_headers "X-Zero-Trust-Gateway: korenet-nginx";
 spec:
   ingressClassName: nginx
   tls:
@@ -197,20 +284,41 @@ metadata:
   labels:
     app: korenet
     component: cryptohost
+    korenet.cloud/zero-trust: "enabled"
   annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
+    nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
+    nginx.ingress.kubernetes.io/auth-snippet: |
+      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Original-URI $request_uri;
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/modsecurity-snippet: |
+      SecRuleEngine On
+      SecRequestBodyAccess On
+      SecResponseBodyAccess Off
+      SecAuditEngine RelevantOnly
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/proxy-body-size: "50m"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/configuration-snippet: |
+      set $corr_id $http_x_correlation_id;
+      if ($corr_id = "") { set $corr_id $request_id; }
+      more_set_headers "X-Correlation-Id: $corr_id";
       more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
-      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Frame-Options: DENY";
       more_set_headers "X-Content-Type-Options: nosniff";
-      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "Referrer-Policy: no-referrer";
       more_set_headers "X-XSS-Protection: 1; mode=block";
+      more_set_headers "Content-Security-Policy: default-src 'self'; frame-ancestors 'none'";
+      more_set_headers "Permissions-Policy: geolocation=(), microphone=(), camera=()";
+      more_set_headers "X-Zero-Trust-Gateway: korenet-nginx";
 spec:
   ingressClassName: nginx
   tls:
@@ -237,17 +345,38 @@ metadata:
   labels:
     app: korenet
     component: korechain-explorer
+    korenet.cloud/zero-trust: "enabled"
   annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
+    nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
+    nginx.ingress.kubernetes.io/auth-snippet: |
+      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Original-URI $request_uri;
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/modsecurity-snippet: |
+      SecRuleEngine On
+      SecRequestBodyAccess On
+      SecResponseBodyAccess Off
+      SecAuditEngine RelevantOnly
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/configuration-snippet: |
+      set $corr_id $http_x_correlation_id;
+      if ($corr_id = "") { set $corr_id $request_id; }
+      more_set_headers "X-Correlation-Id: $corr_id";
       more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
-      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Frame-Options: DENY";
       more_set_headers "X-Content-Type-Options: nosniff";
-      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "Referrer-Policy: no-referrer";
       more_set_headers "X-XSS-Protection: 1; mode=block";
+      more_set_headers "Content-Security-Policy: default-src 'self'; frame-ancestors 'none'";
+      more_set_headers "Permissions-Policy: geolocation=(), microphone=(), camera=()";
+      more_set_headers "X-Zero-Trust-Gateway: korenet-nginx";
 spec:
   ingressClassName: nginx
   tls:
@@ -274,20 +403,41 @@ metadata:
   labels:
     app: korenet
     component: sentinel
+    korenet.cloud/zero-trust: "enabled"
   annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
+    nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
+    nginx.ingress.kubernetes.io/auth-snippet: |
+      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Original-URI $request_uri;
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/modsecurity-snippet: |
+      SecRuleEngine On
+      SecRequestBodyAccess On
+      SecResponseBodyAccess Off
+      SecAuditEngine RelevantOnly
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/proxy-body-size: "50m"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/configuration-snippet: |
+      set $corr_id $http_x_correlation_id;
+      if ($corr_id = "") { set $corr_id $request_id; }
+      more_set_headers "X-Correlation-Id: $corr_id";
       more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
-      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Frame-Options: DENY";
       more_set_headers "X-Content-Type-Options: nosniff";
-      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "Referrer-Policy: no-referrer";
       more_set_headers "X-XSS-Protection: 1; mode=block";
+      more_set_headers "Content-Security-Policy: default-src 'self'; frame-ancestors 'none'";
+      more_set_headers "Permissions-Policy: geolocation=(), microphone=(), camera=()";
+      more_set_headers "X-Zero-Trust-Gateway: korenet-nginx";
 spec:
   ingressClassName: nginx
   tls:
@@ -314,20 +464,41 @@ metadata:
   labels:
     app: korenet
     component: korevault
+    korenet.cloud/zero-trust: "enabled"
   annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
+    nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
+    nginx.ingress.kubernetes.io/auth-snippet: |
+      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Original-URI $request_uri;
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/modsecurity-snippet: |
+      SecRuleEngine On
+      SecRequestBodyAccess On
+      SecResponseBodyAccess Off
+      SecAuditEngine RelevantOnly
+    nginx.ingress.kubernetes.io/limit-rps: "30"
+    nginx.ingress.kubernetes.io/limit-connections: "15"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/proxy-body-size: "50m"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/configuration-snippet: |
+      set $corr_id $http_x_correlation_id;
+      if ($corr_id = "") { set $corr_id $request_id; }
+      more_set_headers "X-Correlation-Id: $corr_id";
       more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
-      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Frame-Options: DENY";
       more_set_headers "X-Content-Type-Options: nosniff";
-      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "Referrer-Policy: no-referrer";
       more_set_headers "X-XSS-Protection: 1; mode=block";
+      more_set_headers "Content-Security-Policy: default-src 'self'; frame-ancestors 'none'";
+      more_set_headers "Permissions-Policy: geolocation=(), microphone=(), camera=()";
+      more_set_headers "X-Zero-Trust-Gateway: korenet-nginx";
 spec:
   ingressClassName: nginx
   tls:
@@ -354,20 +525,41 @@ metadata:
   labels:
     app: korenet
     component: treasury
+    korenet.cloud/zero-trust: "enabled"
   annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
+    nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
+    nginx.ingress.kubernetes.io/auth-snippet: |
+      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Original-URI $request_uri;
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/modsecurity-snippet: |
+      SecRuleEngine On
+      SecRequestBodyAccess On
+      SecResponseBodyAccess Off
+      SecAuditEngine RelevantOnly
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/proxy-body-size: "50m"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/configuration-snippet: |
+      set $corr_id $http_x_correlation_id;
+      if ($corr_id = "") { set $corr_id $request_id; }
+      more_set_headers "X-Correlation-Id: $corr_id";
       more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
-      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Frame-Options: DENY";
       more_set_headers "X-Content-Type-Options: nosniff";
-      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "Referrer-Policy: no-referrer";
       more_set_headers "X-XSS-Protection: 1; mode=block";
+      more_set_headers "Content-Security-Policy: default-src 'self'; frame-ancestors 'none'";
+      more_set_headers "Permissions-Policy: geolocation=(), microphone=(), camera=()";
+      more_set_headers "X-Zero-Trust-Gateway: korenet-nginx";
 spec:
   ingressClassName: nginx
   tls:
@@ -394,7 +586,23 @@ metadata:
   labels:
     app: korenet
     component: fabric-grpc
+    korenet.cloud/zero-trust: "enabled"
   annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
+    nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
+    nginx.ingress.kubernetes.io/auth-snippet: |
+      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Original-URI $request_uri;
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/modsecurity-snippet: |
+      SecRuleEngine On
+      SecRequestBodyAccess On
+      SecResponseBodyAccess Off
+      SecAuditEngine RelevantOnly
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
@@ -402,13 +610,18 @@ metadata:
     nginx.ingress.kubernetes.io/grpc-backend: "true"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/configuration-snippet: |
+      set $corr_id $http_x_correlation_id;
+      if ($corr_id = "") { set $corr_id $request_id; }
+      more_set_headers "X-Correlation-Id: $corr_id";
       more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
-      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Frame-Options: DENY";
       more_set_headers "X-Content-Type-Options: nosniff";
-      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "Referrer-Policy: no-referrer";
       more_set_headers "X-XSS-Protection: 1; mode=block";
+      more_set_headers "Content-Security-Policy: default-src 'self'; frame-ancestors 'none'";
+      more_set_headers "Permissions-Policy: geolocation=(), microphone=(), camera=()";
+      more_set_headers "X-Zero-Trust-Gateway: korenet-nginx";
 spec:
   ingressClassName: nginx
   tls:

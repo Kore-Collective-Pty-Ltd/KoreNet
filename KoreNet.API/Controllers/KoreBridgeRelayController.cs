@@ -60,7 +60,6 @@ public class KoreBridgeRelayController : ControllerBase
         _logger = logger;
         _configuration = configuration;
     }
-
     /// <summary>
     /// Submit payment through KoreBridge relay to FNB SWIFT Gateway
     /// Uses all LICK + UV variants for comprehensive authentication
@@ -167,7 +166,6 @@ public class KoreBridgeRelayController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Get KoreBridge relay status
     /// </summary>
@@ -176,7 +174,6 @@ public class KoreBridgeRelayController : ControllerBase
     {
         return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Get available bridges and their health
     /// </summary>
@@ -601,7 +598,6 @@ public class KoreBridgeRelayController : ControllerBase
         return Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
             ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KORE_LICK_HMAC_KEY environment variable must be configured.");
     }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -613,7 +609,6 @@ public class KoreBridgeRelayController : ControllerBase
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -625,7 +620,6 @@ public class KoreBridgeRelayController : ControllerBase
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -637,7 +631,6 @@ public class KoreBridgeRelayController : ControllerBase
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "KoreBridgeRelay", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -665,7 +658,6 @@ public class KoreBridgeRelayController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -692,7 +684,6 @@ public class KoreBridgeRelayController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -710,7 +701,6 @@ public class KoreBridgeRelayController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "KoreBridgeRelay", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "KoreBridgeRelay", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -727,7 +717,6 @@ public class KoreBridgeRelayController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "KoreBridgeRelay", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "KoreBridgeRelay", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

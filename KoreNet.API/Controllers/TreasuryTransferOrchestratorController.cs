@@ -38,7 +38,6 @@ namespace KoreNet.API.Controllers
             _orchestrator = orchestrator;
             _auditTrail = auditTrail;
         }
-
         /// <summary>
         /// Execute a treasury transfer.
         /// Orchestrates the full S0-S10 workflow including validation, compliance, LICK signing,
@@ -100,7 +99,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Validate a treasury transfer request without executing.
         /// Performs parameter validation, schema validation, rail determination, and duplicate detection.
@@ -148,7 +146,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Get the status of a treasury transfer.
         /// Returns current status, recent events, and any error information.
@@ -186,7 +183,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Process a KRPT trigger for treasury transfer.
         /// Validates LICK signature and executes the transfer.
@@ -245,7 +241,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Generate a Bank Ops Note for manual execution.
         /// Creates a comprehensive operations note with instructions, templates, and compliance requirements.
@@ -328,7 +323,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Get supported execution profiles.
         /// Returns information about STANDARD, OMEGA_ULTRA, and CELESTIAL_QUANTUM profiles.
@@ -384,7 +378,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(profiles);
         }
-
         /// <summary>
         /// Get supported rail types.
         /// Returns information about INTRABANK, DOMESTIC, and SWIFT rails.
@@ -424,7 +417,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(rails);
         }
-
         /// <summary>
         /// Health check endpoint for the treasury transfer orchestrator.
         /// </summary>
@@ -435,7 +427,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -446,7 +437,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Metrics.
     /// </summary>
@@ -457,8 +447,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     public IActionResult Metrics() => Ok(new { service = "TreasuryTransferOrchestrator", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
-
-
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -486,7 +474,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -513,7 +500,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -531,8 +517,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "TreasuryTransferOrchestrator", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "TreasuryTransferOrchestrator", timestamp = DateTime.UtcNow });
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -547,7 +531,6 @@ namespace KoreNet.API.Controllers
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "TreasuryTransferOrchestrator", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

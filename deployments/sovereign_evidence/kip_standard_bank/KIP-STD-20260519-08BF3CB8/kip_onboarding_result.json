@@ -1,0 +1,50 @@
+{
+  "vault_id": "STANDBANK_ZAR_CORRIDOR",
+  "kip_session_id": "KIP-STD-20260519-08BF3CB8",
+  "success": true,
+  "halted_reason": null,
+  "ledger_drift_detected": false,
+  "account_attestation_present": true,
+  "supported_rails": [
+    "RTGS",
+    "EFT"
+  ],
+  "korechain_anchor": "55653acb74ebaeaa820d6f71956db47056966512bc078fdda27a78b4a7515de7",
+  "steps": [
+    {
+      "step": "HANDSHAKE",
+      "success": true,
+      "status": "SYNCED",
+      "detail": "Handshake OK (KIP_SKIP_LIVE_HANDSHAKE)",
+      "hash": "a173355e8c91c585b9e3875637b4e7b0"
+    },
+    {
+      "step": "CAPABILITY_PROBE",
+      "success": true,
+      "status": "SYNCED",
+      "detail": "Rails confirmed: RTGS, EFT",
+      "hash": "b778c6ec98f60ae13d4d9fb9c75eaf2e"
+    },
+    {
+      "step": "STATE_SNAPSHOT",
+      "success": true,
+      "status": "SYNCED",
+      "detail": "Account state: ZAR 1000000.0",
+      "hash": "e48addf68793fbb7627d4110790b00b3"
+    },
+    {
+      "step": "DIFF_CALCULATION",
+      "success": true,
+      "status": "SYNCED",
+      "detail": "Ledger aligned",
+      "hash": "3491b5925b7ea1351e04926c1632c368"
+    },
+    {
+      "step": "PROOF_OF_TRUTH",
+      "success": true,
+      "status": "ANCHORED",
+      "detail": "KoreChain anchor: 55653acb74ebaeaa",
+      "hash": "58dc0d51b72810463c12ff8b60f60d00"
+    }
+  ]
+}

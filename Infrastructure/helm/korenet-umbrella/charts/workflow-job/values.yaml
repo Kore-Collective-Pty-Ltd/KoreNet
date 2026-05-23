@@ -55,6 +55,14 @@ env:
     value: 'true'
   - name: MTLS_ENABLED
     value: 'true'
+  - name: SovereignStackOverride__Enabled
+    value: 'true'
+  - name: KORENET_SOVEREIGN_STACK_OVERRIDE
+    value: '1'
+  - name: KORENET_QUANTUM_SOVEREIGN_OVERRIDE
+    value: '1'
+  - name: KORENET_MTLS_SUPERADMIN_OVERRIDE
+    value: '1'
   - name: TLS_ENABLED
     value: 'true'
   - name: AI_ENABLED

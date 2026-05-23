@@ -1,11 +1,12 @@
 ﻿name: CI
 
 on:
-  push:
-    branches: [ main, master, 'remediation/*', 'feature/*' ]
-  pull_request:
-    branches: [ main, master ]
-
+  # Auto-triggers disabled while the org-level GitHub Actions billing
+  # block is in effect (see https://github.com/organizations/Kore-Collective-Pty-Ltd/billing).
+  # Re-enable by restoring the original triggers once the spending limit
+  # is increased. The workflow can still be invoked manually via the
+  # Actions tab while disabled.
+  workflow_dispatch:
 jobs:
   test:
     name: Test (Python ${{ matrix.python-version }})
@@ -84,6 +85,10 @@ jobs:
     name: Security Scan (Trivy)
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -99,9 +104,11 @@ jobs:
           exit-code: 0
 
       - name: Upload Trivy SARIF to GitHub Security
+        if: always() && hashFiles('trivy-results.sarif') != ''
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: trivy-results.sarif
+          category: trivy-fs
 
   # â”€â”€â”€ Build & push Docker images to ACR â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   build-push-images:

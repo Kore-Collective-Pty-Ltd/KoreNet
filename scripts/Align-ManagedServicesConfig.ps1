@@ -26,14 +26,20 @@ $managed = @{
     'korenet-rabbitmq.korenet-prod.svc.cluster.local' = 'korenet-servicebus.servicebus.windows.net'
 }
 
-$paths = @(
-    (Join-Path $root '*.Module\appsettings.json'),
-    (Join-Path $root 'Infrastructure\k8s\korenation\**\*.yaml'),
-    (Join-Path $root 'helm\templates\*.yaml'),
-    (Join-Path $root 'api\**\*.yaml')
+$scanRoots = @(
+    @{ Path = $root;                              Filter = 'appsettings.json'; Recurse = $true  }
+    @{ Path = (Join-Path $root 'k8s');            Filter = '*.yaml';          Recurse = $true  }
+    @{ Path = (Join-Path $root 'Infrastructure'); Filter = '*.yaml';          Recurse = $true  }
+    @{ Path = (Join-Path $root 'config');         Filter = '*.json';          Recurse = $false }
 )
 
-$files = foreach ($p in $paths) { Get-ChildItem -Path $p -ErrorAction SilentlyContinue }
+$files = foreach ($s in $scanRoots) {
+    if (Test-Path $s.Path) {
+        $params = @{ Path = $s.Path; Filter = $s.Filter; ErrorAction = 'SilentlyContinue' }
+        if ($s.Recurse) { $params.Recurse = $true }
+        Get-ChildItem @params | Where-Object { $_.FullName -notmatch '\\(bin|obj|node_modules)\\' }
+    }
+}
 $updated = 0
 foreach ($file in $files) {
     $content = Get-Content $file.FullName -Raw

@@ -25,7 +25,6 @@ namespace KoreNet.API.Controllers
         _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
         _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
         }
-
         /// <summary>
         /// Transfer.
         /// </summary>
@@ -37,7 +36,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("transfer")]
         public async Task<IActionResult> Transfer([FromBody] CCTransferRequest request) => Ok(new { success = true, transferId = $"CC-{Guid.NewGuid().ToString()[..8].ToUpper()}", sourceChain = request.SourceChain, targetChain = request.TargetChain, amount = request.Amount, asset = request.Asset, status = "INITIATED", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Get Transfer.
         /// </summary>
@@ -49,7 +47,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("transfer/{transferId}")]
         public async Task<IActionResult> GetTransfer(string transferId) => Ok(new { success = true, transferId, status = "PROCESSING", confirmations = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// List Chains.
         /// </summary>
@@ -60,7 +57,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("chains")]
         public async Task<IActionResult> ListChains() => Ok(new { success = true, chains = new[] { new { name = "Ethereum", chainId = 1, status = "ACTIVE" }, new { name = "BSC", chainId = 56, status = "ACTIVE" }, new { name = "Polygon", chainId = 137, status = "ACTIVE" }, new { name = "KoreChain", chainId = 7777, status = "ACTIVE" } }, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Verify Transfer.
         /// </summary>
@@ -72,7 +68,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("verify")]
         public async Task<IActionResult> VerifyTransfer([FromBody] CCVerifyRequest request) => Ok(new { success = true, transferId = request.TransferId, verified = true, sourceConfirmed = true, targetConfirmed = true, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -84,7 +79,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -96,7 +90,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -108,7 +101,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "CrossChain", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -136,7 +128,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -163,7 +154,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -181,7 +171,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "CrossChain", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "CrossChain", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -198,7 +187,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "CrossChain", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "CrossChain", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

@@ -121,6 +121,22 @@ Expected: nonzero exit with `FAIL-GATE: invalid UETR: UETR must be canonical low
 
 ## Focused Runtime Checks
 
+For emergency payroll approval gate PRs, run shell-only focused checks without initiating bank dispatch:
+
+```bash
+source .venv/bin/activate
+python -c "import reportlab; print(reportlab.Version)"
+pytest tests/test_emergency_payroll_run.py -q
+dotnet test KoreOps.PNR.Module.Tests/KoreOps.PNR.Module.Tests.csproj --filter PnrEmergencyPayrollOrchestratorApprovalTests
+```
+
+Expected assertions:
+- Python emergency payroll tests pass and include a fail-closed case where a weak written approval statement such as `APPROVED` produces `WRITTEN_APPROVAL_REQUIRED`.
+- C# PNR approval tests pass and verify approval refs preserve `APPROVED FOR EMERGENCY PAYROLL RELEASE` statements for both required authorities.
+- `PROCESS_ACK` remains an operational acknowledgement and should not require an approval statement unless policy changes.
+- If approval statements are serialized into envelope hashes, treat older envelopes without that field as requiring regeneration/re-approval unless policy explicitly permits legacy verification.
+- Do not record a screen video for these checks because validation is shell-only; collect command outputs as text evidence.
+
 For Citibank connector/helper PRs, run:
 
 ```bash

@@ -25,7 +25,6 @@ namespace KoreNet.API.Controllers
         _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
         _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
         }
-
         /// <summary>
         /// Convert.
         /// </summary>
@@ -37,7 +36,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("convert")]
         public async Task<IActionResult> Convert([FromBody] FXConvertRequest request) => Ok(new { success = true, conversionId = $"FX-{Guid.NewGuid().ToString()[..8].ToUpper()}", fromCurrency = request.FromCurrency, toCurrency = request.ToCurrency, fromAmount = request.Amount, toAmount = request.Amount * 0.055m, rate = 0.055m, fee = request.Amount * 0.001m, status = "COMPLETED", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Get Rates.
         /// </summary>
@@ -49,7 +47,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("rates")]
         public async Task<IActionResult> GetRates([FromQuery] string? baseCurrency) => Ok(new { success = true, baseCurrency = baseCurrency ?? "ZAR", rates = new[] { new { currency = "USD", rate = 0.055m }, new { currency = "EUR", rate = 0.051m }, new { currency = "GBP", rate = 0.044m }, new { currency = "CNY", rate = 0.40m } }, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Get Rate.
         /// </summary>
@@ -62,7 +59,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("rate/{fromCurrency}/{toCurrency}")]
         public async Task<IActionResult> GetRate(string fromCurrency, string toCurrency) => Ok(new { success = true, fromCurrency, toCurrency, rate = 0.055m, spread = 0.001m, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Create Hedge.
         /// </summary>
@@ -74,7 +70,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("hedge")]
         public async Task<IActionResult> CreateHedge([FromBody] FXHedgeRequest request) => Ok(new { success = true, hedgeId = $"FXH-{Guid.NewGuid().ToString()[..8].ToUpper()}", currencyPair = request.CurrencyPair, notional = request.Notional, direction = request.Direction ?? "BUY", maturityDate = DateTime.UtcNow.AddDays(30).ToString("yyyy-MM-dd"), status = "ACTIVE", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// List Hedges.
         /// </summary>
@@ -85,7 +80,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("hedges")]
         public async Task<IActionResult> ListHedges([FromQuery] int limit = 50) => Ok(new { success = true, hedges = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -119,7 +113,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "FX", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -147,7 +140,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -174,7 +166,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -192,7 +183,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "FX", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "FX", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -209,7 +199,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "FX", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "FX", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

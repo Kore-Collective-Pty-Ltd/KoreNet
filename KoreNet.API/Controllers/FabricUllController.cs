@@ -25,7 +25,6 @@ namespace KoreNet.API.Controllers
             _dbContext = dbContext;
             _logger = logger;
         }
-
         [HttpPost("sync-all-accounts")]
         public async Task<IActionResult> SyncAllAccounts([FromBody] JsonElement request, CancellationToken ct)
         {
@@ -88,7 +87,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         [HttpPost("broadcast")]
         public async Task<IActionResult> Broadcast([FromBody] JsonElement request, CancellationToken ct)
         {

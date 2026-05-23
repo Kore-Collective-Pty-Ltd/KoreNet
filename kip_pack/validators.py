@@ -12,7 +12,12 @@ def assert_non_blank_swift(fields: Dict[str, str]) -> None:
 
 
 def assert_koreid_in_remittance(remit: str) -> None:
-    if "KORE-" not in remit and "KOREID" not in remit:
+    # `kip_pack.pack_builder` writes the KoreID as "/KORE/<id>" in the
+    # remittance lines (Field 70 / pacs.008 RmtInf), so the canonical marker
+    # is `/KORE/`. The legacy `KORE-` / `KOREID` markers are still accepted
+    # for back-compat with older callers that pass pre-formatted remittance
+    # strings.
+    if "/KORE/" not in remit and "KORE-" not in remit and "KOREID" not in remit:
         raise ValueError("KoreID missing in Field 70")
 
 

@@ -28,7 +28,6 @@ namespace KoreNet.API.Controllers
             _config         = config;
             _logger         = logger;
         }
-
         /// <summary>
         /// Get AKS/cluster runtime access posture.
         /// </summary>

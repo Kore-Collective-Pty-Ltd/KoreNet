@@ -1,0 +1,22 @@
+{
+  "canonical_sha256": "52c95e31c31600b6c35451cf240232ab6e5cb58b36ba26e729117f8517e2a2d2",
+  "evidence": {
+    "approvals": [
+      {
+        "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+        "approved_at_utc": "2026-05-19T12:41:20Z",
+        "authority_ref": "Bryan Maiden CEO",
+        "justification": ""
+      },
+      {
+        "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+        "approved_at_utc": "2026-05-19T12:41:20Z",
+        "authority_ref": "Zaheer Sheikh CFO",
+        "justification": ""
+      }
+    ],
+    "approved": true,
+    "reason": "Quorum satisfied (CEO + CFO)"
+  },
+  "lick_signature_hex": "d08c23920c32e04e023985cc427b2f3b1973f872171dd822da8318be3dd5b564"
+}

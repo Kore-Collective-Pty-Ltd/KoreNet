@@ -29,7 +29,6 @@ namespace KoreNet.API.Controllers
 
             _logger = logger;
         }
-
         /// <summary>
         /// Anchor Transaction.
         /// </summary>
@@ -81,7 +80,6 @@ namespace KoreNet.API.Controllers
             var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(input));
             return "0x" + Convert.ToHexString(bytes).ToLower();
         }
-
         /// <summary>
         /// Verify anchor on KoreChain.
         /// </summary>
@@ -103,7 +101,6 @@ namespace KoreNet.API.Controllers
                 service = "KoreChain"
             });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -118,7 +115,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -133,7 +129,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -156,9 +151,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -186,7 +178,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -213,7 +204,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -231,7 +221,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "KoreChain", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "KoreChain", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -246,7 +235,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "KoreChain", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -261,7 +249,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "KoreChain", timestamp = DateTime.UtcNow });
         }
-
         [HttpPost("settlement/initiate")]
         public IActionResult SettlementInitiate([FromBody] object request)
         {
@@ -279,7 +266,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpPost("settlement/finalize")]
         public IActionResult SettlementFinalize([FromBody] object request)
         {
@@ -294,7 +280,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpPost("atomicswap/initiate")]
         public IActionResult AtomicSwapInitiate([FromBody] object request)
         {
@@ -311,13 +296,11 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpPost("atomicswap/complete")]
         public IActionResult AtomicSwapComplete([FromBody] object request)
         {
             return Ok(new { success = true, status = "Completed", chain = "KoreChain", timestamp = DateTime.UtcNow.ToString("O") });
         }
-
         [HttpPost("atomicswap/refund")]
         public IActionResult AtomicSwapRefund([FromBody] object request)
         {

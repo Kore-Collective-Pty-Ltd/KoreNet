@@ -35,7 +35,6 @@ namespace KoreNet.API.Controllers
             _orchestrator = orchestrator;
             _logger = logger;
         }
-
         /// <summary>
         /// Execute global last mile closing across all jurisdictions
         /// </summary>
@@ -68,7 +67,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Execute global last mile closing with auto-configuration (AllowAnonymous for scheduled jobs)
         /// </summary>
@@ -108,7 +106,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Get global closing visibility report across all jurisdictions
         /// </summary>
@@ -130,7 +127,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Sync all ledgers globally for closing
         /// </summary>
@@ -163,7 +159,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Execute GFO protocol for global closing finalization
         /// </summary>
@@ -196,7 +191,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Conclude escrow contracts with smart contract finalization
         /// </summary>
@@ -229,7 +223,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Generate individual vault release documentation (PDF)
         /// </summary>
@@ -263,7 +256,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Generate comprehensive global closing report pack
         /// </summary>
@@ -296,7 +288,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Broadcast global closing status to all ULL targets
         /// </summary>
@@ -330,7 +321,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Get global closing metrics across all jurisdictions
         /// </summary>
@@ -352,7 +342,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Execute complete release workflow for all vaults
         /// Sequence: fund release -> dissolve pairings -> master vault sync -> ULL broadcast -> reinstate pairings -> documentation
@@ -386,7 +375,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Generate four-signatory digital notarization for closing documents
         /// Signatories: BW Maiden Governor, Kore Society Sovereign DAO Cooperative, General Benjii, Notary Public
@@ -421,7 +409,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Retrieve Standard Settlement Instructions (SSI) for all jurisdictions
         /// </summary>
@@ -449,7 +436,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Generate comprehensive trace documentation with all trace levels
         /// Includes: Deep ledger traces L3-5, Hummingbird L1-6, SniffSniff L1-6, downstream traces
@@ -484,7 +470,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Generate KIP Report Pack on Kore Collective template
         /// </summary>
@@ -517,7 +502,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Health check endpoint for global last mile closing service
         /// </summary>
@@ -528,7 +512,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-    
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -556,7 +539,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -583,7 +565,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -601,8 +582,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "GlobalLastMileClosing", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "GlobalLastMileClosing", timestamp = DateTime.UtcNow });
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -617,7 +596,6 @@ namespace KoreNet.API.Controllers
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "GlobalLastMileClosing", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>
@@ -632,8 +610,6 @@ namespace KoreNet.API.Controllers
     {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "GlobalLastMileClosing", timestamp = DateTime.UtcNow });
     }
-
-
         /// <summary>
         /// Readiness.
         /// </summary>

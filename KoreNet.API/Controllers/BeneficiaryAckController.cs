@@ -41,7 +41,6 @@ namespace KoreNet.API.Controllers
             _policyEngine = policyEngine;
             _auditService = auditService;
         }
-
         /// <summary>
         /// Creates a new transaction ACK record on KoreChain.
         /// Called by orchestrator when a new payment/transaction is created.
@@ -62,7 +61,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Sets beneficiary ACK for a transaction (normal flow).
         /// Called when beneficiary responds with signed ACK payload via webhook or on-chain signature.
@@ -85,7 +83,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Gets the ACK status for a transaction.
         /// </summary>
@@ -97,7 +94,6 @@ namespace KoreNet.API.Controllers
             var result = await _ackService.GetAckStatusAsync(txId, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Gets the ACK status by KoreID.
         /// </summary>
@@ -109,7 +105,6 @@ namespace KoreNet.API.Controllers
             var result = await _ackService.GetAckStatusByKoreIdAsync(koreId, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Gets the ACK status by UETR.
         /// </summary>
@@ -121,7 +116,6 @@ namespace KoreNet.API.Controllers
             var result = await _ackService.GetAckStatusByUetrAsync(uetr, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Reveals an existing ACK (makes it visible) without changing the ACK itself.
         /// Requires operator authorization.
@@ -150,7 +144,6 @@ namespace KoreNet.API.Controllers
         }
 
         // Force ACK Endpoints
-
         /// <summary>
         /// Starts a force ACK request and initiates approval workflow.
         /// </summary>
@@ -174,7 +167,6 @@ namespace KoreNet.API.Controllers
 
             return Accepted(result);
         }
-
         /// <summary>
         /// Records an approval for a force ACK request.
         /// </summary>
@@ -201,7 +193,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Gets the status of a force ACK request.
         /// </summary>
@@ -219,7 +210,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Gets all pending force ACK requests for an approver.
         /// </summary>
@@ -236,7 +226,6 @@ namespace KoreNet.API.Controllers
             var result = await _policyEngine.GetPendingRequestsForApproverAsync(approverId, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Executes a force ACK after approvals are collected.
         /// </summary>
@@ -275,7 +264,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Rejects a force ACK request.
         /// </summary>
@@ -304,7 +292,6 @@ namespace KoreNet.API.Controllers
         }
 
         // Audit Endpoints
-
         /// <summary>
         /// Gets audit document by audit ID.
         /// </summary>
@@ -322,7 +309,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Gets audit document by transaction ID.
         /// </summary>
@@ -340,7 +326,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Verifies that stored evidence matches the on-chain evidence hash.
         /// </summary>
@@ -353,7 +338,6 @@ namespace KoreNet.API.Controllers
             var result = await _auditService.VerifyEvidenceAsync(auditId, request.OnChainEvidenceHash, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Searches audit documents by criteria.
         /// </summary>
@@ -365,7 +349,6 @@ namespace KoreNet.API.Controllers
             var result = await _auditService.SearchAuditDocumentsAsync(criteria, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Exports an audit bundle (zip) including chain tx, evidence, and approvals.
         /// </summary>
@@ -385,7 +368,6 @@ namespace KoreNet.API.Controllers
         }
 
         // Webhook endpoint for beneficiary gateway
-
         /// <summary>
         /// Webhook endpoint for receiving ACK from beneficiary systems.
         /// </summary>
@@ -424,7 +406,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -436,7 +417,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -448,7 +428,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -460,7 +439,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "BeneficiaryAck", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -488,7 +466,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -515,7 +492,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -533,7 +509,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "BeneficiaryAck", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "BeneficiaryAck", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -550,7 +525,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "BeneficiaryAck", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "BeneficiaryAck", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
