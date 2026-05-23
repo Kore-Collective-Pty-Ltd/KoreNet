@@ -34,11 +34,12 @@ def test_migration_registry_loads():
     pkg_spec.loader.exec_module(pkg)
 
     migrations = pkg.list_migrations()
-    assert len(migrations) >= 3
+    assert len(migrations) >= 4
     revisions = {m["revision"] for m in migrations}
     assert "20260523000000_BootstrapMigrationHistory" in revisions
     assert "20260523000001_AddEntitiesSchema" in revisions
     assert "20260523000002_AddCitibankNySovereignOverrideBackfill" in revisions
+    assert "20260524000000_FixCreditLinesPrecision" in revisions
 
 
 def test_topological_order_respects_dependencies():
