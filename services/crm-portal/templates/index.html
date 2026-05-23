@@ -2850,7 +2850,7 @@ async function renderPayroll() {
         <thead><tr>
           <th>Employee</th><th>Card Number</th><th>Position</th><th>Dept</th>
           <th style="text-align:right">Card Balance</th>
-          <th>Rail</th><th>Load Ref</th><th>Loaded By</th><th>Loaded At</th>
+          <th>Rail</th><th>Load Ref</th><th>Delivery Address</th><th>Loaded By</th><th>Loaded At</th>
         </tr></thead>
         <tbody>
           ${cards.length ? cards.map(c => {
@@ -2864,10 +2864,11 @@ async function renderPayroll() {
             <td style="text-align:right;font-family:monospace;font-size:14px;font-weight:700;color:#c9a96e">${fmtCcyM(c.current_balance||c.current_balance_usd||c.amount_usd||0, c.currency||'USD')}</td>
             <td>${railBadge}</td>
             <td><code style="font-size:10px">${c.load_ref||''}</code></td>
+            <td>${c.delivery_address ? `<span title="${escAttr(c.delivery_address)}" style="display:inline-block;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;font-size:11px;color:#c8d6e5"><i class=\"fa-solid fa-location-dot\" style=\"opacity:.6;margin-right:4px\"></i>${escAttr(c.delivery_address)}</span>` : '<span class="text-muted" style="font-size:11px;opacity:.5">—</span>'}</td>
             <td style="font-size:12px;color:var(--text-muted)">${c.loaded_by||''}</td>
             <td style="font-size:12px;color:var(--text-muted)">${fmtDate(c.loaded_at)}</td>
           </tr>`;
-          }).join('') : `<tr><td colspan="9"><div class="empty"><i class="fa-solid fa-credit-card"></i><p>No card loads found — cards will be loaded on next schema migration</p></div></td></tr>`}
+          }).join('') : `<tr><td colspan="10"><div class="empty"><i class="fa-solid fa-credit-card"></i><p>No card loads found — cards will be loaded on next schema migration</p></div></td></tr>`}
         </tbody>
       </table></div>
     </div>
@@ -3096,15 +3097,23 @@ async function viewEmployeeProfile(empId, name) {
     </tr>`;
   }).join('');
 
+  const empPhysicalAddress = String(emp.physical_address || '');
   const clRows = cardLoads.map(c => {
     const cn = String(c.card_number||'');
     const masked = cn.length>=16 ? cn.replace(/(\d{4})(\d{4})(\d{4})(\d{4})/,'$1 $2 $3 $4') : (cn||'—');
     const railBadge = c.rail_type==='VISA_DIRECT'?'<span class="badge" style="background:rgba(26,115,232,.15);color:#1a73e8">Visa Direct</span>':c.rail_type==='MC_SEND'?'<span class="badge" style="background:rgba(235,0,27,.1);color:#eb001b">MC Send</span>':'<span class="badge badge-yellow">KoreOne Black</span>';
+    // Delivery address: prefer the row's own delivery_address (joined on
+    // employee_id) and fall back to the employee profile's physical_address.
+    const cardDeliveryAddress = String(c.delivery_address || empPhysicalAddress || '');
+    const addressCell = cardDeliveryAddress
+      ? `<span title="${escAttr(cardDeliveryAddress)}" style="display:inline-block;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;font-size:11px;color:#c8d6e5"><i class="fa-solid fa-location-dot" style="opacity:.6;margin-right:4px"></i>${escAttr(cardDeliveryAddress)}</span>`
+      : '<span class="text-muted" style="font-size:11px;opacity:.5">—</span>';
     return `<tr>
       <td style="font-family:monospace;font-size:12px;letter-spacing:1px;color:#c9a96e">${masked}</td>
       <td>${railBadge}</td>
       <td style="text-align:right;font-weight:700;color:#c9a96e">${fmtCcyM(c.amount_usd||0, c.currency||'USD')}</td>
       <td><code style="font-size:10px">${c.load_ref||''}</code></td>
+      <td>${addressCell}</td>
       <td style="font-size:11px;color:var(--muted)">${fmtDate(c.loaded_at)}</td>
     </tr>`;
   }).join('');
@@ -3248,7 +3257,7 @@ async function viewEmployeeProfile(empId, name) {
     </div>
     ${cardLoads.length
       ? `<div style="overflow-x:auto"><table>
-          <thead><tr><th>Card Number</th><th>Rail</th><th style="text-align:right">Amount</th><th>Reference</th><th>Loaded At</th></tr></thead>
+          <thead><tr><th>Card Number</th><th>Rail</th><th style="text-align:right">Amount</th><th>Reference</th><th>Delivery Address</th><th>Loaded At</th></tr></thead>
           <tbody>${clRows}</tbody>
         </table></div>`
       : '<div class="empty" style="padding:32px"><i class="fa-solid fa-credit-card"></i><p>No card loads on record for this employee</p></div>'}
@@ -4709,7 +4718,7 @@ async function renderCards() {
       <option value="">All Networks</option>
       ${networks.map(n=>`<option value="${n}">${n}</option>`).join('')}
     </select>
-    <select onchange="filterTableCol('tbl-cards',9,this.value)">
+    <select onchange="filterTableCol('tbl-cards',10,this.value)">
       <option value="">All Status</option>
       <option value="ACTIVE">Active</option><option value="BLOCKED">Blocked</option><option value="EXPIRED">Expired</option><option value="CANCELLED">Cancelled</option>
     </select>
@@ -4721,18 +4730,23 @@ async function renderCards() {
     </div>
     <div style="overflow-x:auto">
     <table id="tbl-cards">
-      <thead><tr><th>Card Number</th><th>Type</th><th>Network</th><th>Holder</th><th>CCY</th><th>Limit</th><th>Balance</th><th>Utilisation</th><th>Expiry</th><th>Status</th><th></th></tr></thead>
+      <thead><tr><th>Card Number</th><th>Type</th><th>Network</th><th>Holder</th><th>Delivery Address</th><th>CCY</th><th>Limit</th><th>Balance</th><th>Utilisation</th><th>Expiry</th><th>Status</th><th></th></tr></thead>
       <tbody>
         ${rows.length ? rows.map(r => {
           const lim = Number(r.credit_limit||0);
           const bal = Number(r.available_balance||0);
           const cpct = lim > 0 ? ((1 - bal/lim)*100) : 0;
           const cbar = cpct > 80 ? '#f85149' : cpct > 50 ? '#d29922' : '#3fb950';
+          const deliveryAddress = r.delivery_address ? String(r.delivery_address) : '';
+          const addressBadge = deliveryAddress
+            ? `<span title="${escAttr(deliveryAddress)}" style="display:inline-block;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;font-size:11px;color:#c8d6e5"><i class="fa-solid fa-location-dot" style="opacity:.6;margin-right:4px"></i>${escAttr(deliveryAddress)}</span>`
+            : '<span class="text-muted" style="font-size:11px;opacity:.5">—</span>';
           return `<tr>
           <td><code style="font-size:11px">**** **** **** ${r.last_four||'????'}</code></td>
           <td><span class="badge badge-blue">${r.card_type||''}</span></td>
           <td><span class="badge badge-gray">${r.network||''}</span></td>
-          <td>${r.beneficiary_name?`<a class="link-nav" onclick="navToBen('${r.beneficiary_id}')">${r.beneficiary_name}</a>`:(r.holder_name||'')}</td>
+          <td>${r.beneficiary_name?`<a class="link-nav" onclick="navToBen('${r.beneficiary_id}')">${r.beneficiary_name}</a>`:(r.employee_id?`<a class="link-nav" onclick="viewEmployeeProfile('${r.employee_id}','${escAttr(r.employee_full_name||r.holder_name||'')}')">${r.holder_name||r.employee_full_name||''}</a>`:(r.holder_name||''))}</td>
+          <td>${addressBadge}</td>
           <td>${r.currency||''}</td>
           <td>${fmtNum(r.credit_limit)}</td>
           <td>${fmtNum(r.available_balance)}</td>
@@ -4743,7 +4757,7 @@ async function renderCards() {
           <td class="text-muted">${formatCardExpiry(r.expiry_month, r.expiry_year)}</td>
           <td><span class="badge ${r.status==='ACTIVE'?'badge-green':r.status==='BLOCKED'?'badge-red':'badge-gray'}">${r.status||''}</span></td>
           <td><button class="btn-icon btn-primary" title="Edit" onclick="editCard('${r.id}')"><i class="fa-solid fa-pen-to-square"></i></button></td>
-        </tr>`;}).join('') : '<tr><td colspan="11"><div class="empty"><i class="fa-solid fa-credit-card"></i><p>No cards yet</p></div></td></tr>'}
+        </tr>`;}).join('') : '<tr><td colspan="12"><div class="empty"><i class="fa-solid fa-credit-card"></i><p>No cards yet</p></div></td></tr>'}
       </tbody>
     </table></div>
   </div>`;
