@@ -2850,7 +2850,7 @@ async function renderPayroll() {
         <thead><tr>
           <th>Employee</th><th>Card Number</th><th>Position</th><th>Dept</th>
           <th style="text-align:right">Card Balance</th>
-          <th>Rail</th><th>Load Ref</th><th>Loaded By</th><th>Loaded At</th>
+          <th>Rail</th><th>Load Ref</th><th>Delivery Address</th><th>Loaded By</th><th>Loaded At</th>
         </tr></thead>
         <tbody>
           ${cards.length ? cards.map(c => {
@@ -2864,10 +2864,11 @@ async function renderPayroll() {
             <td style="text-align:right;font-family:monospace;font-size:14px;font-weight:700;color:#c9a96e">${fmtCcyM(c.current_balance||c.current_balance_usd||c.amount_usd||0, c.currency||'USD')}</td>
             <td>${railBadge}</td>
             <td><code style="font-size:10px">${c.load_ref||''}</code></td>
+            <td>${c.delivery_address ? `<span title="${escAttr(c.delivery_address)}" style="display:inline-block;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;font-size:11px;color:#c8d6e5"><i class=\"fa-solid fa-location-dot\" style=\"opacity:.6;margin-right:4px\"></i>${escAttr(c.delivery_address)}</span>` : '<span class="text-muted" style="font-size:11px;opacity:.5">—</span>'}</td>
             <td style="font-size:12px;color:var(--text-muted)">${c.loaded_by||''}</td>
             <td style="font-size:12px;color:var(--text-muted)">${fmtDate(c.loaded_at)}</td>
           </tr>`;
-          }).join('') : `<tr><td colspan="9"><div class="empty"><i class="fa-solid fa-credit-card"></i><p>No card loads found — cards will be loaded on next schema migration</p></div></td></tr>`}
+          }).join('') : `<tr><td colspan="10"><div class="empty"><i class="fa-solid fa-credit-card"></i><p>No card loads found — cards will be loaded on next schema migration</p></div></td></tr>`}
         </tbody>
       </table></div>
     </div>
@@ -3256,7 +3257,7 @@ async function viewEmployeeProfile(empId, name) {
     </div>
     ${cardLoads.length
       ? `<div style="overflow-x:auto"><table>
-          <thead><tr><th>Card Number</th><th>Rail</th><th style="text-align:right">Amount</th><th>Reference</th><th>Loaded At</th></tr></thead>
+          <thead><tr><th>Card Number</th><th>Rail</th><th style="text-align:right">Amount</th><th>Reference</th><th>Delivery Address</th><th>Loaded At</th></tr></thead>
           <tbody>${clRows}</tbody>
         </table></div>`
       : '<div class="empty" style="padding:32px"><i class="fa-solid fa-credit-card"></i><p>No card loads on record for this employee</p></div>'}
@@ -4717,7 +4718,7 @@ async function renderCards() {
       <option value="">All Networks</option>
       ${networks.map(n=>`<option value="${n}">${n}</option>`).join('')}
     </select>
-    <select onchange="filterTableCol('tbl-cards',9,this.value)">
+    <select onchange="filterTableCol('tbl-cards',10,this.value)">
       <option value="">All Status</option>
       <option value="ACTIVE">Active</option><option value="BLOCKED">Blocked</option><option value="EXPIRED">Expired</option><option value="CANCELLED">Cancelled</option>
     </select>

@@ -12088,7 +12088,10 @@ def get_cards():
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
             # Link card delivery address to the employee record:
-            #   * exact match on full_name when the card.holder_name is set;
+            #   * match employee on full_name when the card.holder_name is set;
+            #   * LATERAL with LIMIT 1 so that two employees sharing a name
+            #     cannot duplicate the card row (full_name has no UNIQUE
+            #     constraint on crm_payroll_employees);
             #   * employee.physical_address is exposed as `delivery_address`
             #     and `employee_id` is exposed on the row so the UI can
             #     deep-link to the employee profile.
@@ -12101,9 +12104,14 @@ def get_cards():
                            e.physical_address AS delivery_address
                     FROM crm_cards c
                     LEFT JOIN crm_beneficiaries b ON b.id::text=c.beneficiary_id
-                    LEFT JOIN crm_payroll_employees e
-                           ON c.holder_name IS NOT NULL
-                          AND e.full_name = c.holder_name
+                    LEFT JOIN LATERAL (
+                        SELECT e2.employee_id, e2.full_name, e2.physical_address
+                          FROM crm_payroll_employees e2
+                         WHERE c.holder_name IS NOT NULL
+                           AND e2.full_name = c.holder_name
+                         ORDER BY e2.created_at DESC NULLS LAST
+                         LIMIT 1
+                    ) e ON TRUE
                     WHERE {where}
                     ORDER BY c.created_at DESC LIMIT ${i}""",
                 *params,
