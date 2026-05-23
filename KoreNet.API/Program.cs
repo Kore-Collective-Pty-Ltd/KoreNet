@@ -40,6 +40,7 @@ using PaymentFinality.Module;
 
 using KoreNet.Teams.Extensions;
 using KoreNet.Treasury.SA.Infrastructure;
+using KoreNet.API.Security;
 
 using NetEscapades.Configuration.Yaml;
 using global::Common.Fabric.Configuration;
