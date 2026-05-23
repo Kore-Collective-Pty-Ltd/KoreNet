@@ -63,7 +63,11 @@ Kore Collective — Engineering (KoreNet platform) + Treasury.
 
 ## May commit
 
-- The production CSR (`*.csr` / `*.pem` — public portion only).
+- The production CSR — public portion only. **Use the `.csr` extension.**
+  The `.gitignore` in this subtree blocks `*.pem` on purpose, because PEM
+  is just an encoding and a misnamed file can wrap a private key
+  (`-----BEGIN PRIVATE KEY-----`). Save CSRs as e.g.
+  `Production_CSR.csr`, not `Production_CSR.pem`.
 - The egress IP allow-list as a plain text file.
 - The webhook URL list as a plain text file.
 - A `CitiConnect_Test_Plan.md` describing which sandbox API calls will

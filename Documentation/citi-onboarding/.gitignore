@@ -5,6 +5,10 @@
 *.pdf
 *.pfx
 *.p12
+# *.pem is blocked on purpose: PEM is just an encoding and a misnamed file
+# can wrap a private key (-----BEGIN PRIVATE KEY-----). If you need to
+# commit a public CSR, save it with the .csr extension (see
+# 07_CitiConnect/README.md "May commit"). Do not re-include *.pem here.
 *.pem
 *.key
 *.crt
