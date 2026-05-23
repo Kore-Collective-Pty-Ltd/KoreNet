@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
@@ -38,7 +38,6 @@ namespace KoreNet.API.Controllers
         }
 
         #region Core Open Banking Endpoints
-
         /// <summary>
         /// Authenticate with Investec Open Banking API using OAuth2
         /// </summary>
@@ -73,7 +72,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Authentication failed" });
             }
         }
-
         /// <summary>
         /// Get all accounts linked to the authenticated user
         /// </summary>
@@ -106,7 +104,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Failed to fetch accounts" });
             }
         }
-
         /// <summary>
         /// Get account balance
         /// </summary>
@@ -141,7 +138,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Failed to fetch balance" });
             }
         }
-
         /// <summary>
         /// Get account transactions
         /// </summary>
@@ -181,7 +177,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Failed to fetch transactions" });
             }
         }
-
         /// <summary>
         /// Initiate a payment
         /// </summary>
@@ -227,7 +222,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Payment initiation failed" });
             }
         }
-
         /// <summary>
         /// Get payment status
         /// </summary>
@@ -267,7 +261,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Onboarding Endpoints
-
         /// <summary>
         /// Start Investec Open Banking onboarding process
         /// </summary>
@@ -307,7 +300,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Onboarding initiation failed" });
             }
         }
-
         /// <summary>
         /// Submit documents for onboarding
         /// </summary>
@@ -344,7 +336,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Document submission failed" });
             }
         }
-
         /// <summary>
         /// Get onboarding status
         /// </summary>
@@ -372,7 +363,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Failed to get onboarding status" });
             }
         }
-
         /// <summary>
         /// Activate account after successful onboarding
         /// </summary>
@@ -406,14 +396,12 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region LICK Authentication Endpoints
-
         /// <summary>
         /// Authenticate with all LICK variants
         /// Supports: any, uv, omni-view, omega-celestial, omega-ultra-sovereign-universal,
         /// omega-celestial-sovereign-quantum, omega-ultra-prime-infinity+++, primeval-grandmaster,
         /// genesis, celestial-sovereign-quantum, totality-imax-global-audit
         /// </summary>
-
         [HttpPost("lick/validate")]
         [AllowAnonymous]
         public async Task<IActionResult> ValidateLickSignature([FromBody] LickValidationRequest request)
@@ -435,7 +423,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region UV (Universal Visibility) Endpoints
-
         /// <summary>
         /// Get Universal Visibility.
         /// </summary>
@@ -466,7 +453,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Failed to fetch UV data" });
             }
         }
-
         /// <summary>
         /// Broadcast To UV.
         /// </summary>
@@ -503,7 +489,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region OmniVision Endpoints
-
         /// <summary>
         /// Get Omni Vision Report.
         /// </summary>
@@ -534,7 +519,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Failed to fetch OmniVision report" });
             }
         }
-
         /// <summary>
         /// Trace Transaction Omni Vision.
         /// </summary>
@@ -569,7 +553,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Celestial Sovereign Quantum Audit Endpoints
-
         /// <summary>
         /// Execute Celestial Audit.
         /// </summary>
@@ -600,7 +583,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Celestial Audit failed" });
             }
         }
-
         /// <summary>
         /// Execute Quantum Audit.
         /// </summary>
@@ -631,7 +613,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Quantum Audit failed" });
             }
         }
-
         /// <summary>
         /// Execute Sovereign Audit.
         /// </summary>
@@ -666,7 +647,6 @@ namespace KoreNet.API.Controllers
         #endregion
 
         #region Health Check
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -678,7 +658,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -690,7 +669,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -702,7 +680,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "InvestecOpenBanking", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -730,7 +707,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -757,7 +733,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -775,7 +750,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "InvestecOpenBanking", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -792,7 +766,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "InvestecOpenBanking", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -827,8 +800,6 @@ namespace KoreNet.API.Controllers
         }
 
         #endregion
-
-
         /// <summary>
         /// Validate Global.
         /// </summary>
@@ -866,8 +837,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
             return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "InvestecOpenBanking", validatedAt = DateTime.UtcNow.ToString("O") });
         }
-
-
         /// <summary>
         /// List Supported Banks.
         /// </summary>
@@ -913,6 +882,8 @@ namespace KoreNet.API.Controllers
     {
         public string Operation { get; set; } = string.Empty;
         public Dictionary<string, object>? Data { get; set; }
+
+
 
     }
 

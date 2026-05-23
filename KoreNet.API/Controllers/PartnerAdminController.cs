@@ -79,7 +79,6 @@ namespace KoreNet.API.Controllers
             _universalLickService = universalLickService;
             _universalVisibilityService = universalVisibilityService;
         }
-
         /// <summary>
         /// List Applications.
         /// </summary>
@@ -127,7 +126,6 @@ namespace KoreNet.API.Controllers
                 PageSize = pageSize
             });
         }
-
         /// <summary>
         /// Get Application.
         /// </summary>
@@ -176,7 +174,6 @@ namespace KoreNet.API.Controllers
                 auditEvents
             });
         }
-
         /// <summary>
         /// Review Application.
         /// </summary>
@@ -291,7 +288,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Run Verification.
         /// </summary>
@@ -322,7 +318,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Provision Partner.
         /// </summary>
@@ -352,7 +347,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// List Partners.
         /// </summary>
@@ -401,7 +395,6 @@ namespace KoreNet.API.Controllers
                 pageSize
             });
         }
-
         /// <summary>
         /// Get Partner.
         /// </summary>
@@ -427,7 +420,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(new { success = true, partner, integrations, credentials });
         }
-
         /// <summary>
         /// Suspend Partner.
         /// </summary>
@@ -445,7 +437,6 @@ namespace KoreNet.API.Controllers
             await _provisioningService.SuspendPartnerAsync(partnerId, reason);
             return Ok(new { success = true, message = "Partner suspended" });
         }
-
         /// <summary>
         /// Reactivate Partner.
         /// </summary>
@@ -461,7 +452,6 @@ namespace KoreNet.API.Controllers
             await _provisioningService.ReactivatePartnerAsync(partnerId);
             return Ok(new { success = true, message = "Partner reactivated" });
         }
-
         /// <summary>
         /// Get Partner Health.
         /// </summary>
@@ -485,7 +475,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Partner Risk.
         /// </summary>
@@ -512,7 +501,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Partner Maturity.
         /// </summary>
@@ -539,7 +527,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Partner Compliance.
         /// </summary>
@@ -563,7 +550,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Platform Report.
         /// </summary>
@@ -586,7 +572,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Partner Platform Report.
         /// </summary>
@@ -610,7 +595,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Validate Platform Compatibility.
         /// </summary>
@@ -639,7 +623,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Partner Platform Risk.
         /// </summary>
@@ -675,7 +658,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Generate Lick Signature.
         /// </summary>
@@ -708,7 +690,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Verify Lick Signature.
         /// </summary>
@@ -737,7 +718,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Generate Batch Lick Signatures.
         /// </summary>
@@ -767,7 +747,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Lick Signatures.
         /// </summary>
@@ -791,7 +770,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Run All Uv Checks.
         /// </summary>
@@ -816,7 +794,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Run Single Uv Check.
         /// </summary>
@@ -843,7 +820,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Uv Results.
         /// </summary>
@@ -867,7 +843,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Uv Compliance.
         /// </summary>
@@ -891,7 +866,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Run Cross Integration.
         /// </summary>
@@ -917,7 +891,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Cross Integration Events.
         /// </summary>
@@ -941,7 +914,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Initiate Orchestration.
         /// </summary>
@@ -968,7 +940,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Orchestration Status.
         /// </summary>
@@ -992,7 +963,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Advance Orchestration.
         /// </summary>
@@ -1018,7 +988,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Monitoring Dashboard.
         /// </summary>
@@ -1041,7 +1010,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Partner Monitoring Metrics.
         /// </summary>
@@ -1065,7 +1033,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Monitoring Alerts.
         /// </summary>
@@ -1088,7 +1055,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get Monitoring Pipeline.
         /// </summary>
@@ -1111,7 +1077,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Run Validation Gate.
         /// </summary>
@@ -1147,8 +1112,6 @@ namespace KoreNet.API.Controllers
                 return new List<string>();
             }
         }
-
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -1160,7 +1123,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -1188,7 +1150,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -1215,7 +1176,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -1233,7 +1193,6 @@ namespace KoreNet.API.Controllers
             await _universalVisibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "PartnerAdmin", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "PartnerAdmin", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -1250,7 +1209,6 @@ namespace KoreNet.API.Controllers
             await _universalVisibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "PartnerAdmin", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "PartnerAdmin", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -1268,8 +1226,6 @@ namespace KoreNet.API.Controllers
             await _universalVisibilityService.BroadcastOperationAsync("orchestrator-execute", new System.Collections.Generic.Dictionary<string, object> { ["lickSignature"] = lickResult.Signature, ["service"] = "PartnerAdmin", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "PartnerAdmin", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -1284,8 +1240,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>

@@ -1,0 +1,30 @@
+bank:
+  name: "THE BANK OF NOVA SCOTIA"
+  swiftCode: "NOSCGYGE"
+  branchCode: "000000000"
+  country: "GY"
+  currency: "GYD"
+  jurisdiction: "BoG"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+
+regulators:
+  - "BoG"
+
+branding:
+  primaryColorHex: "#2A9D8F"
+  secondaryColorHex: "#F4A261"

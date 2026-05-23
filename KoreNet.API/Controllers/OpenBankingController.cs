@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
@@ -37,7 +37,6 @@ namespace KoreNet.API.Controllers
             _settlementRelay = settlementRelay;
             _logger = logger;
         }
-
         /// <summary>
         /// Get Account Information.
         /// </summary>
@@ -79,7 +78,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Unable to process request" });
             }
         }
-
         /// <summary>
         /// Initiate Payment.
         /// </summary>
@@ -129,7 +127,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Unable to initiate payment" });
             }
         }
-
         /// <summary>
         /// Get Payment Status.
         /// </summary>
@@ -165,7 +162,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Unable to get payment status" });
             }
         }
-
         /// <summary>
         /// Receive Settlement Webhook.
         /// </summary>
@@ -198,7 +194,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Unable to process webhook" });
             }
         }
-
         /// <summary>
         /// Get Regional Compliance.
         /// </summary>
@@ -228,7 +223,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Unable to get compliance info" });
             }
         }
-
         /// <summary>
         /// Authorize Consent.
         /// </summary>
@@ -265,7 +259,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Unable to authorize consent" });
             }
         }
-
         /// <summary>
         /// Consent Callback.
         /// </summary>
@@ -309,7 +302,6 @@ namespace KoreNet.API.Controllers
                 return Redirect($"https://bank.korenet.cloud?error=callback_failed");
             }
         }
-
         /// <summary>
         /// Get User Consents.
         /// </summary>
@@ -350,7 +342,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Unable to get consents" });
             }
         }
-
         /// <summary>
         /// Revoke Consent.
         /// </summary>
@@ -380,7 +371,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Unable to revoke consent" });
             }
         }
-
         /// <summary>
         /// LICK-authenticated endpoint for syncing bank accounts via OpenBanking.
         /// Validates LICK signature from x-lick-sig and x-lick-ts headers.
@@ -423,7 +413,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Unable to process sync request" });
             }
         }
-
         /// <summary>
         /// Get all nostro accounts configured in the system
         /// </summary>
@@ -517,7 +506,6 @@ namespace KoreNet.API.Controllers
 
             return allAccounts.TryGetValue(bankSwift?.ToUpperInvariant() ?? "", out var accounts) ? accounts : Array.Empty<object>();
         }
-
         /// <summary>
         /// ABSA OpenBanking webhook endpoint for bank payment status updates.
         /// Receives callbacks from ABSA when payment status changes (ACK, credit confirmation, etc.)
@@ -580,7 +568,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Unable to process webhook" });
             }
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -592,7 +579,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -604,7 +590,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -616,7 +601,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "OpenBanking", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -644,7 +628,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -671,7 +654,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -689,7 +671,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "OpenBanking", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "OpenBanking", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -706,7 +687,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "OpenBanking", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "OpenBanking", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -724,8 +704,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("orchestrator-execute", new System.Collections.Generic.Dictionary<string, object> { ["lickSignature"] = lickResult.Signature, ["service"] = "OpenBanking", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "OpenBanking", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Validate Global.
         /// </summary>
@@ -763,8 +741,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
             return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "OpenBanking", validatedAt = DateTime.UtcNow.ToString("O") });
         }
-
-
         /// <summary>
         /// List Supported Banks.
         /// </summary>
@@ -803,6 +779,8 @@ namespace KoreNet.API.Controllers
         public string BankSwift { get; set; } = string.Empty;
         public string Region { get; set; } = "global";
         public bool IncludeBalances { get; set; } = false;
+
+
 
     }
 }

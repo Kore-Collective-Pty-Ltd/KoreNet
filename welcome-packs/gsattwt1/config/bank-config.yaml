@@ -1,0 +1,35 @@
+bank:
+  name: "GOLDMAN SACHS (ASIA) L.L.C."
+  swiftCode: "GSATTWT1"
+  branchCode: "000000000"
+  country: "TW"
+  currency: "TWD"
+  jurisdiction: "FSC-TW"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_2_DIRECTORY"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 10000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+  - type: "CBC-RTGS"
+    enabled: true
+  - type: "FISC"
+    enabled: true
+
+regulators:
+  - "FSC-TW"
+  - "CBC"
+
+branding:
+  primaryColorHex: "#2A9D8F"
+  secondaryColorHex: "#F4A261"

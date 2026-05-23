@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "329ab9a1-814b-47d5-8351-a49fd7423bad",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Anna",
+    "full": "Anna — Account Navigation & Network Analytics"
+  },
+  "description": {
+    "short": "Account navigation and network analytics intelligence.",
+    "full": "Anna manages account navigation, network analytics, and client relationship intelligence across KoreNet's financial operations."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#7B2D8B",
+  "bots": [
+    {
+      "botId": "329ab9a1-814b-47d5-8351-a49fd7423bad",
+      "scopes": ["team", "personal", "groupChat"],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": ["team", "personal", "groupChat"],
+          "commands": [
+            {
+              "title": "navigate",
+              "description": "Navigate account records and client data"
+            },
+            {
+              "title": "analyse",
+              "description": "Analyse network and account activity"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

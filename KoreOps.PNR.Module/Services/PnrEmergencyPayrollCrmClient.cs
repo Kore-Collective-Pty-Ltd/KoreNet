@@ -8,7 +8,10 @@ namespace KoreOps.PNR.Module.Services;
 public interface IPnrEmergencyPayrollCrmClient
 {
     bool IsConfigured { get; }
-    Task<string?> CreateTicketAsync(EmergencyPayrollRelease release, CancellationToken ct);
+    Task<string?> CreateTicketAsync(
+        EmergencyPayrollRelease release,
+        IReadOnlyList<EmergencyPayrollRosterLine>? employees,
+        CancellationToken ct);
     Task<bool> RecordApprovalAsync(string crmCaseId, EmergencyPayrollApproveRequest approval, CancellationToken ct);
 }
 
@@ -28,8 +31,10 @@ public sealed class PnrEmergencyPayrollCrmClient : IPnrEmergencyPayrollCrmClient
         _httpClient = httpClient;
         _configuration = configuration;
         _logger = logger;
-        _endpoint = configuration["Escalation:Crm:CrmApiEndpoint"]
-            ?? configuration["PnrEmergencyPayroll:CrmApiEndpoint"];
+        _endpoint = configuration["PnrEmergencyPayroll:CrmPayrollApiBase"]
+            ?? configuration["Escalation:Crm:CrmApiEndpoint"]
+            ?? configuration["PnrEmergencyPayroll:CrmApiEndpoint"]
+            ?? "https://crm.korenet.cloud";
         _apiKey = configuration["Escalation:Crm:CrmApiKey"]
             ?? configuration["CRM:ApiKey"]
             ?? Environment.GetEnvironmentVariable("CRM_API_KEY")
@@ -38,7 +43,10 @@ public sealed class PnrEmergencyPayrollCrmClient : IPnrEmergencyPayrollCrmClient
 
     public bool IsConfigured => !string.IsNullOrWhiteSpace(_endpoint);
 
-    public async Task<string?> CreateTicketAsync(EmergencyPayrollRelease release, CancellationToken ct)
+    public async Task<string?> CreateTicketAsync(
+        EmergencyPayrollRelease release,
+        IReadOnlyList<EmergencyPayrollRosterLine>? employees,
+        CancellationToken ct)
     {
         if (!IsConfigured)
         {
@@ -60,7 +68,24 @@ public sealed class PnrEmergencyPayrollCrmClient : IPnrEmergencyPayrollCrmClient
             release.TotalAmountByCurrency,
             sourceAccount = release.SourceAccountLabel,
             sourceSsiRef = release.SourceSsiRef,
-            executionRails = "ZA=PASA_199;International=SWIFT MX pacs.008",
+            executionRails = "ZA=PASA_199 from FNB;International=SWIFT_MX pacs.008",
+            employees = (employees ?? Array.Empty<EmergencyPayrollRosterLine>()).Select(e => new
+            {
+                beneficiaryId = e.BeneficiaryId,
+                amount = e.Amount,
+                currency = e.Currency,
+                country = e.Country,
+                rail = e.Rail == EmergencyPayrollRail.Pacs008 ? "SWIFT_MX" : "PASA_199",
+                ssiRef = e.SsiRef,
+                bic = e.Bic,
+                bankBranch = e.BankBranch,
+                destinationAccountNumber = e.DestinationAccountNumber,
+                destinationAccountHolder = e.DestinationAccountHolder,
+                destinationBankName = e.DestinationBankName,
+                destinationBranchCode = e.DestinationBranchCode,
+                email = e.Email,
+                beneficiaryType = e.Rail == EmergencyPayrollRail.Pacs008 ? "INTERNATIONAL" : "SA"
+            }).ToList(),
             approvers = _configuration.GetSection("PnrEmergencyPayroll:Authorisers").Get<string[]>()
                 ?? new[] { "Zaheer Sheikh CFO", "Bryan Maiden CEO" },
             processAck = _configuration["PnrEmergencyPayroll:ProcessAckAuthority"] ?? "Guy Vandal Ops",
@@ -68,12 +93,15 @@ public sealed class PnrEmergencyPayrollCrmClient : IPnrEmergencyPayrollCrmClient
             status = release.Phase.ToString()
         };
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"{_endpoint!.TrimEnd('/')}/cases/emergency-payroll")
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"{_endpoint!.TrimEnd('/')}/api/payroll/emergency-case")
         {
             Content = JsonContent.Create(payload)
         };
         if (!string.IsNullOrWhiteSpace(_apiKey))
+        {
             request.Headers.Add("X-API-Key", _apiKey);
+            request.Headers.Add("X-KoreNet-Service-Key", _apiKey);
+        }
 
         var response = await _httpClient.SendAsync(request, ct);
         if (!response.IsSuccessStatusCode)
@@ -91,7 +119,7 @@ public sealed class PnrEmergencyPayrollCrmClient : IPnrEmergencyPayrollCrmClient
     {
         if (!IsConfigured) return false;
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"{_endpoint!.TrimEnd('/')}/cases/{crmCaseId}/approve")
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"{_endpoint!.TrimEnd('/')}/api/payroll/emergency-case/{crmCaseId}/approve")
         {
             Content = JsonContent.Create(new
             {
@@ -101,7 +129,10 @@ public sealed class PnrEmergencyPayrollCrmClient : IPnrEmergencyPayrollCrmClient
             })
         };
         if (!string.IsNullOrWhiteSpace(_apiKey))
+        {
             request.Headers.Add("X-API-Key", _apiKey);
+            request.Headers.Add("X-KoreNet-Service-Key", _apiKey);
+        }
 
         var response = await _httpClient.SendAsync(request, ct);
         return response.IsSuccessStatusCode;

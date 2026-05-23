@@ -2,29 +2,26 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "version": "1.0",
   "views": {
-    "OpsCockpit": {
-      "name": "OpsCockpit",
-      "description": "Operations team daily monitoring view",
-      "columns": ["kore_id", "bank", "channel", "ack_types_seen", "tier", "sla_deadline_at", "last_response_classification", "next_action"],
-      "allowedRoles": ["ops", "admin"],
-      "exportOnly": false,
-      "allowedExportFormats": ["csv", "json"]
-    },
     "BoardView": {
-      "name": "BoardView",
       "description": "High-value cases for board-level visibility",
-      "columns": ["kore_id", "bank", "amount", "currency", "tier", "ack_status", "sla_deadline_at", "risk_flags", "next_action"],
-      "allowedRoles": ["board", "exec", "admin"],
+      "columns": ["kore_id","bank","amount","currency","tier","ack_status","sla_deadline_at","risk_flags","next_action"],
+      "allowedRoles": ["operator","supervisor","admin"],
       "exportOnly": false,
-      "allowedExportFormats": ["csv", "json", "pdf"]
+      "allowedExportFormats": ["csv","xlsx"]
     },
     "RegulatorView": {
-      "name": "RegulatorView",
       "description": "Compliance view for regulatory reporting",
-      "columns": ["kore_id", "bank", "channel", "amount", "currency", "value_date", "posted_at", "tier", "ack_status", "evidence_pack_uris", "audit_hash_manifest_uri"],
-      "allowedRoles": ["compliance", "admin"],
+      "columns": ["kore_id","bank","channel","amount","currency","value_date","posted_at","tier","ack_status","evidence_pack_uris","audit_hash_manifest_uri"],
+      "allowedRoles": ["regulator","admin"],
       "exportOnly": true,
-      "allowedExportFormats": ["pdf"]
+      "allowedExportFormats": ["pdf","csv"]
+    },
+    "OpsCockpit": {
+      "description": "Operations team daily monitoring view",
+      "columns": ["kore_id","bank","channel","ack_types_seen","tier","sla_deadline_at","last_response_classification","next_action"],
+      "allowedRoles": ["operator","supervisor"],
+      "exportOnly": false,
+      "allowedExportFormats": ["csv"]
     }
   }
 }
