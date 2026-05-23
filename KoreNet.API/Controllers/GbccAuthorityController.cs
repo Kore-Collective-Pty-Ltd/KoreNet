@@ -34,7 +34,6 @@ public class GbccAuthorityController : ControllerBase
         _logger            = logger            ?? throw new ArgumentNullException(nameof(logger));
         _orchestrator      = orchestrator      ?? throw new ArgumentNullException(nameof(orchestrator));
     }
-
     /// <summary>
     /// Health.
     /// </summary>
@@ -45,7 +44,6 @@ public class GbccAuthorityController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -56,7 +54,6 @@ public class GbccAuthorityController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Metrics.
     /// </summary>
@@ -67,7 +64,6 @@ public class GbccAuthorityController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     public IActionResult Metrics() => Ok(new { controller = "GbccAuthorityController", uptime_seconds = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds });
-
     /// <summary>
     /// Get Bank Sla.
     /// </summary>
@@ -89,7 +85,6 @@ public class GbccAuthorityController : ControllerBase
         "CITI" => new { bank = "CITIBANK", risk_class = "HIGH", sla_posting_max = "24h", early_escalation = "LEGAL_PREP" },
         _ => new { bank = bankCode, risk_class = "STANDARD", sla_posting_max = "24h", early_escalation = "STANDARD" }
     });
-
     /// <summary>
     /// Enforce Spendability.
     /// </summary>
@@ -124,7 +119,6 @@ public class GbccAuthorityController : ControllerBase
             timestamp           = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Enforce Destination Finality.
     /// </summary>
@@ -157,7 +151,6 @@ public class GbccAuthorityController : ControllerBase
             timestamp           = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Force Withdrawal.
     /// </summary>
@@ -196,7 +189,6 @@ public class GbccAuthorityController : ControllerBase
             timestamp           = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Route Downgrade.
     /// </summary>
@@ -230,7 +222,6 @@ public class GbccAuthorityController : ControllerBase
             timestamp           = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Generate Regulator Pack.
     /// </summary>
@@ -274,7 +265,6 @@ public class GbccAuthorityController : ControllerBase
             timestamp           = DateTime.UtcNow
         });
     }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -306,7 +296,6 @@ public class GbccAuthorityController : ControllerBase
                 timestamp          = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -338,7 +327,6 @@ public class GbccAuthorityController : ControllerBase
                 timestamp          = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -377,7 +365,6 @@ public class GbccAuthorityController : ControllerBase
                 timestamp          = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -408,7 +395,6 @@ public class GbccAuthorityController : ControllerBase
                 timestamp          = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

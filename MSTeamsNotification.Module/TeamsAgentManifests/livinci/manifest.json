@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "8aa7acbd-c665-4643-b94f-9e602cc3040b",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Livinci",
+    "full": "Livinci — Global Asset Management & Portfolio Intelligence"
+  },
+  "description": {
+    "short": "Global asset management and portfolio intelligence.",
+    "full": "Livinci oversees global asset portfolios, manages cross-border holdings, and delivers portfolio intelligence for KoreNet's investment operations."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#1B4332",
+  "bots": [
+    {
+      "botId": "8aa7acbd-c665-4643-b94f-9e602cc3040b",
+      "scopes": ["team", "personal", "groupChat"],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": ["team", "personal", "groupChat"],
+          "commands": [
+            {
+              "title": "portfolio",
+              "description": "View or report on portfolio holdings"
+            },
+            {
+              "title": "manage",
+              "description": "Manage global assets and cross-border positions"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

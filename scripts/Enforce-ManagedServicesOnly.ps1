@@ -24,7 +24,7 @@ Write-Host "  PostgreSQL: korenetprog.postgres.database.azure.com:5432"
 Write-Host "  Messaging:  korenet-servicebus.servicebus.windows.net (Azure Service Bus)`n"
 
 if (-not (Get-Command kubectl -ErrorAction SilentlyContinue)) {
-    Write-Warning "kubectl not found — skipping cluster cleanup"
+    Write-Warning "kubectl not found ï¿½ skipping cluster cleanup"
     exit 1
 }
 

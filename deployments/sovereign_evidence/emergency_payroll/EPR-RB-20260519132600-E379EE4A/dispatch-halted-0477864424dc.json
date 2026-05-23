@@ -1,0 +1,14 @@
+{
+  "canonical_sha256": "0477864424dce204df99efbac86832f9716dfbe7681c94b4620816fcae79a30e",
+  "evidence": {
+    "corridor": "STANDBANK_ZAR_CORRIDOR",
+    "pairing": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "reason": "Human bank channel submission required - EFT/payment file not transmitted. Submit via Standard Bank ops channel and record ACK before settlement.",
+    "ssi_ref": "KORE-STD-SETTLEMENT-ZAR-001"
+  },
+  "lick_signature_hex": "0d408af14c1f68f5ff38ccf067b562b289933fef317f357c5b6f5231834714e0"
+}

@@ -66,6 +66,18 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: KORENET_SIGNING_KEY
+            - name: KORENET_SERVICE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: CRM_PAYROLL_SERVICE_KEY
+                  optional: true
+            - name: CRM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: CRM_PAYROLL_SERVICE_KEY
+                  optional: true
           resources:
             requests:
               cpu: "200m"

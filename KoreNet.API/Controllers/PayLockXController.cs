@@ -25,7 +25,6 @@ namespace KoreNet.API.Controllers
         _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
         _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
         }
-
         /// <summary>
         /// Lock Payment.
         /// </summary>
@@ -37,7 +36,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lock")]
         public async Task<IActionResult> LockPayment([FromBody] PLXLockRequest request) => Ok(new { success = true, lockId = $"PLX-{Guid.NewGuid().ToString()[..8].ToUpper()}", transactionId = request.TransactionId, amount = request.Amount, currency = request.Currency ?? "ZAR", lockType = request.LockType ?? "STANDARD", expiresAt = DateTime.UtcNow.AddHours(24).ToString("O"), status = "LOCKED", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Release Lock.
         /// </summary>
@@ -49,7 +47,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lock/{lockId}/release")]
         public async Task<IActionResult> ReleaseLock(string lockId) => Ok(new { success = true, lockId, status = "RELEASED", releasedAt = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Extend Lock.
         /// </summary>
@@ -62,7 +59,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lock/{lockId}/extend")]
         public async Task<IActionResult> ExtendLock(string lockId, [FromBody] PLXExtendRequest request) => Ok(new { success = true, lockId, newExpiry = DateTime.UtcNow.AddHours(request.ExtendHours > 0 ? request.ExtendHours : 24).ToString("O"), status = "EXTENDED", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Get Lock.
         /// </summary>
@@ -74,7 +70,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("lock/{lockId}")]
         public async Task<IActionResult> GetLock(string lockId) => Ok(new { success = true, lockId, status = "LOCKED", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// List Locks.
         /// </summary>
@@ -85,7 +80,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("locks")]
         public async Task<IActionResult> ListLocks([FromQuery] int limit = 50) => Ok(new { success = true, locks = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Create Escrow Lock.
         /// </summary>
@@ -97,7 +91,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("escrow")]
         public async Task<IActionResult> CreateEscrowLock([FromBody] PLXEscrowRequest request) => Ok(new { success = true, escrowLockId = $"PLX-ESC-{Guid.NewGuid().ToString()[..8].ToUpper()}", amount = request.Amount, conditions = request.Conditions, status = "ESCROWED", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -131,8 +124,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "PayLockX", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -160,7 +151,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -187,7 +177,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -205,7 +194,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "PayLockX", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "PayLockX", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -220,7 +208,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "PayLockX", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

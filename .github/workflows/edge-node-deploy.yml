@@ -1,0 +1,130 @@
+name: Deploy Edge Nodes - SA Banks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'EdgeNode.Service/**'
+      - 'Infrastructure/edge-nodes/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'EdgeNode.Service/**'
+      - 'Infrastructure/edge-nodes/**'
+  workflow_dispatch:
+    inputs:
+      bank:
+        description: 'Bank to deploy (all, absa, fnb, nedbank, capitec, standard_bank, investec)'
+        required: true
+        default: 'all'
+      environment:
+        description: 'Target environment'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - production
+          - staging
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  ACR_NAME: korenetsacr
+  IMAGE_NAME: korenet-edge
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.meta.outputs.version }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+          include-prerelease: true
+
+      - name: Restore dependencies
+        run: dotnet restore EdgeNode.Service/EdgeNode.Service.csproj
+
+      - name: Build
+        run: dotnet build EdgeNode.Service/EdgeNode.Service.csproj -c Release --no-restore
+
+      - name: Login to ACR
+        uses: azure/docker-login@v2
+        with:
+          login-server: ${{ env.ACR_NAME }}.azurecr.io
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: Docker meta
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}
+          tags: |
+            type=sha,prefix=
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: EdgeNode.Service/Dockerfile
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+
+  deploy-edge-nodes:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        bank: [absa, fnb, nedbank, capitec, standard_bank, investec]
+      max-parallel: 2  # Deploy 2 banks at a time for safety
+
+    environment: ${{ github.event.inputs.environment || 'production' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials \
+            --resource-group "rg-korenet-edge-${{ matrix.bank }}-${{ github.event.inputs.environment || 'production' }}" \
+            --name "aks-korenet-edge-${{ matrix.bank }}" \
+            --overwrite-existing
+
+      - name: Deploy edge node via Helm
+        run: |
+          helm upgrade --install \
+            korenet-edge-${{ matrix.bank }} \
+            Infrastructure/edge-nodes/helm/korenet-edge \
+            -f Infrastructure/edge-nodes/configs/${{ matrix.bank }}.yaml \
+            --set image.tag=${{ needs.build.outputs.image_tag }} \
+            --namespace korenet-edge \
+            --create-namespace \
+            --wait \
+            --timeout 10m
+
+      - name: Verify deployment
+        run: |
+          kubectl rollout status deployment/korenet-edge-${{ matrix.bank }} \
+            -n korenet-edge --timeout=300s
+          kubectl get pods -n korenet-edge -l korenet.cloud/bank=${{ matrix.bank }}

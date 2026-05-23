@@ -1,0 +1,39 @@
+{
+  "canonical_sha256": "1ff06e6c88ac895d796572481cde203758841c900a82dffe9abc8905ea62fdd8",
+  "evidence": {
+    "beneficiary_id": "EMP-ZA-001",
+    "dispatch_result": {
+      "api": {
+        "eftReference": "EFT-BATCH-EPR-RB-20260519135559-32E3FD2B-EMP-ZA-001",
+        "mode": "SOVEREIGN_AUTO"
+      },
+      "bank_ack": "ACK-EFT-BATCH-EPR-RB-20260519135559-32E3FD2B-EMP-ZA-001",
+      "beneficiary_id": "EMP-ZA-001",
+      "detail": "",
+      "eft_reference": "EFT-BATCH-EPR-RB-20260519135559-32E3FD2B-EMP-ZA-001",
+      "ok": true
+    },
+    "eft_payload": {
+      "amount": 1.0,
+      "currency": "ZAR",
+      "destinationAccountHolder": "Payroll Beneficiary ZA",
+      "destinationAccountNumber": "0000000000",
+      "destinationBankName": "Standard Bank",
+      "destinationBranchCode": "051001",
+      "destinationSwiftCode": null,
+      "fundingAccountRef": "62792142095",
+      "fundingVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "ownReference": "EPR-RB-20260519135559-32E3FD2B",
+      "recipientReference": "PAYROLL-EMP-ZA-001",
+      "settlementCycle": "T+0",
+      "settlementMethod": "Standard Bank EFT",
+      "sourceAccountHolder": "The 4one7 Movement NPO",
+      "sourceAccountNumber": "KORE-STD-SETTLEMENT-ZAR-001",
+      "sourceBankName": "Standard Bank",
+      "sourceSwiftCode": "SBZAZAJJ",
+      "transferType": "DOMESTIC_EFT"
+    },
+    "parallel_task_id": "PT-872D325192"
+  },
+  "lick_signature_hex": "502dab10093baf8f5da4134f9a6961a37d6545c0500828176c90a77f1cf0b394"
+}

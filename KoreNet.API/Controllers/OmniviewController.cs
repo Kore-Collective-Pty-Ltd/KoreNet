@@ -32,7 +32,6 @@ namespace KoreNet.API.Controllers
             _logger = logger;
             _visibilityService = visibilityService;
         }
-
         /// <summary>
         /// Get the OmniView dashboard - unified visibility across all systems
         /// </summary>
@@ -45,7 +44,6 @@ namespace KoreNet.API.Controllers
             var dashboard = await _omniviewService.GetOmniviewDashboardAsync(ct);
             return Ok(dashboard);
         }
-
         /// <summary>
         /// Get a full OmniView report with optional LICK authentication
         /// </summary>
@@ -84,7 +82,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(report);
         }
-
         /// <summary>
         /// Trace a transaction through the OmniView visibility pipeline
         /// </summary>
@@ -105,7 +102,6 @@ namespace KoreNet.API.Controllers
             var trace = await _omniviewService.TraceTransactionOmniviewAsync(transactionId, ct);
             return Ok(trace);
         }
-
         /// <summary>
         /// Get APO (Available, Pending, Outstanding) visibility for a vault
         /// </summary>
@@ -126,7 +122,6 @@ namespace KoreNet.API.Controllers
             var apoVisibility = await _omniviewService.GetApoVisibilityAsync(vaultId, ct);
             return Ok(apoVisibility);
         }
-
         /// <summary>
         /// Get LICK authentication status across all key domains
         /// </summary>
@@ -139,7 +134,6 @@ namespace KoreNet.API.Controllers
             var lickStatus = await _omniviewService.GetLickStatusAsync(ct);
             return Ok(lickStatus);
         }
-
         /// <summary>
         /// Export OmniView report to JSON or CSV format
         /// </summary>
@@ -176,7 +170,6 @@ namespace KoreNet.API.Controllers
                 GeneratedAt = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Generate LICK signature for OmniView operations
         /// </summary>
@@ -205,7 +198,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-
         /// <summary>
         /// Validate LICK signature for OmniView operations
         /// </summary>
@@ -230,8 +222,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -259,7 +249,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -286,7 +275,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -304,7 +292,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Omniview", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Omniview", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -319,7 +306,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Omniview", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -334,7 +320,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Omniview", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -346,7 +331,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -358,7 +342,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>

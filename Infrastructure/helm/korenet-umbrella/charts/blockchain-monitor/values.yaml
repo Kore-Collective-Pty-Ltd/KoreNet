@@ -58,8 +58,8 @@ resources:
     cpu: 1000m
     memory: 4Gi
   requests:
-    cpu: 500m
-    memory: 1Gi
+    cpu: 100m
+    memory: 256Mi
 env:
   - name: LICK__HmacKey
     valueFrom:
