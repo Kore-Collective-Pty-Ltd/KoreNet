@@ -150,5 +150,9 @@ def test_portal_html_exposes_tab_handlers(ncd_app):
     failure modes.
     """
     body = _script_body(_rendered_html(ncd_app))
-    for fn in ("function showTab(", "async function loadRegistry(", "function showTab"):
+    for fn in (
+        "function showTab(",
+        "async function loadRegistry(",
+        "async function repairInstrument(",
+    ):
         assert fn in body, f"missing JS handler in NCD portal: {fn!r}"
