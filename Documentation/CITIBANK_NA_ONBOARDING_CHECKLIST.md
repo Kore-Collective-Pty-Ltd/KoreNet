@@ -360,7 +360,8 @@ KoreCollective_CitiOnboarding_2026/
 │  └─ CitiDirect_User_Matrix.xlsx
 ├─ 07_CitiConnect/
 │  ├─ Developer_Hub_Org_Registration_Confirmation.pdf
-│  ├─ Production_CSR.pem        # public CSR only — never the private key
+│  ├─ Production_CSR.csr        # public CSR only — never the private key
+│  │                            # (use .csr not .pem; .pem is blocked by .gitignore)
 │  ├─ Egress_IPs.txt
 │  └─ Webhook_URLs.txt
 ├─ 08_SWIFT/
