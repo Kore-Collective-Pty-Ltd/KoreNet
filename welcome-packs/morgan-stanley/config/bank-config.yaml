@@ -1,0 +1,39 @@
+bank:
+  name: "Morgan Stanley Bank, N.A."
+  swiftCode: "MSBKUS5W"
+  branchCode: "124003116"
+  country: "US"
+  currency: "USD"
+  jurisdiction: "OCC"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 6
+  earlyEscalationEnabled: true
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_GLOBAL"
+  weeklyLimit: 5000000000.00
+  dailyLimit: 1500000000.00
+  singleTransactionLimit: 500000000.00
+  multiSigThreshold: 3
+
+paymentRails:
+  - type: "FEDWIRE"
+    enabled: true
+  - type: "ACH"
+    enabled: true
+  - type: "SWIFT"
+    enabled: true
+  - type: "CHIPS"
+    enabled: true
+
+regulators:
+  - "OCC"
+  - "FDIC"
+  - "FED"
+  - "SEC"
+
+branding:
+  primaryColorHex: "#1B365D"
+  secondaryColorHex: "#C8B273"
