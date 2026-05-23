@@ -24,7 +24,6 @@ namespace KoreNet.API.Controllers
             _visibilityService = visibilityService;
             _logger = logger;
         }
-
         /// <summary>
         /// Initiate.
         /// </summary>
@@ -39,7 +38,6 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new { success = true, settlementId = $"KSET-{Guid.NewGuid().ToString()[..8].ToUpper()}", transactionId = request.TransactionId, amount = request.Amount, currency = request.Currency ?? "ZAR", status = "INITIATED", pasaRailValidation = "PENDING", timestamp = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// Get Settlement.
         /// </summary>
@@ -51,7 +49,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{settlementId}")]
         public async Task<IActionResult> GetSettlement(string settlementId) => Ok(new { success = true, settlementId, status = "PROCESSING", pasaRailCrossed = false, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Finalize.
         /// </summary>
@@ -66,7 +63,6 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new { success = true, settlementId, status = "FINALIZED", pasaRailCrossed = true, nodeDeskValidated = true, apoState = "SPENDABLE", finalizedAt = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// Real Time Settle.
         /// </summary>
@@ -81,7 +77,6 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new { success = true, settlementId = $"KSET-RT-{Guid.NewGuid().ToString()[..8].ToUpper()}", transactionId = request.TransactionId, mode = "REAL_TIME", status = "SETTLED", settledAt = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// Multi Party Settle.
         /// </summary>
@@ -96,7 +91,6 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new { success = true, settlementId = $"KSET-MP-{Guid.NewGuid().ToString()[..8].ToUpper()}", parties = request.PartyCount, status = "INITIATED", timestamp = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// List Pending.
         /// </summary>
@@ -107,7 +101,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("pending")]
         public async Task<IActionResult> ListPending([FromQuery] int limit = 50) => Ok(new { success = true, settlements = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Reconcile.
         /// </summary>
@@ -122,7 +115,6 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new { success = true, reconciliationId = $"KSET-REC-{Guid.NewGuid().ToString()[..8].ToUpper()}", matched = true, discrepancies = 0, timestamp = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -134,7 +126,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -146,7 +137,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -158,8 +148,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "KoreSettlement", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, settlementsProcessed = 0, timestamp = DateTime.UtcNow.ToString("O") });
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -187,7 +175,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -214,7 +201,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -232,7 +218,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "KoreSettlement", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "KoreSettlement", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -247,7 +232,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "KoreSettlement", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

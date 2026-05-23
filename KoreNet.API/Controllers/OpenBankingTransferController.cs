@@ -25,7 +25,6 @@ namespace KoreNet.API.Controllers
             _dbContext = dbContext;
             _logger = logger;
         }
-
         [HttpPost("transfer")]
         public async Task<IActionResult> Transfer([FromBody] JsonElement request, CancellationToken ct)
         {
@@ -85,7 +84,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         [HttpGet("accounts")]
         public async Task<IActionResult> GetAccounts([FromQuery] string? accountNumber, CancellationToken ct)
         {
@@ -123,7 +121,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         [HttpPost("payment")]
         public async Task<IActionResult> Payment([FromBody] JsonElement request, CancellationToken ct)
         {

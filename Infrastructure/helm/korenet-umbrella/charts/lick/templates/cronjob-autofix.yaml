@@ -54,13 +54,25 @@ spec:
                   name: {{ .Values.autoRecovery.auditDb.connectionStringSecretName }}
                   key: {{ .Values.autoRecovery.auditDb.connectionStringSecretKey }}
                   optional: true
-            # LICK HMAC Key for signature regeneration
+            # LICK HMAC keys — canonical signing (Common.Fabric.Security.LickHmac)
+            - name: UNIVERSAL_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.autoRecovery.lickHmac.secretName | default "korenet-secrets" }}
+                  key: {{ .Values.autoRecovery.lickHmac.secretKey | default "UNIVERSAL_LICK_HMAC_KEY" }}
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.autoRecovery.lickHmac.secretName | default "korenet-secrets" }}
+                  key: KORE_LICK_HMAC_KEY
+                  optional: true
             - name: LICK_HMAC_KEY
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.autoRecovery.lickHmac.secretName | default "lick-hmac-credentials" }}
-                  key: {{ .Values.autoRecovery.lickHmac.secretKey | default "hmac-key" }}
-                  optional: true
+                  name: {{ .Values.autoRecovery.lickHmac.secretName | default "korenet-secrets" }}
+                  key: {{ .Values.autoRecovery.lickHmac.secretKey | default "UNIVERSAL_LICK_HMAC_KEY" }}
+            - name: LICK_TIMESTAMP_SKEW_SECS
+              value: "120"
             - name: LICK_API_URL
               value: {{ .Values.autoRecovery.lickApi.url | default "http://lick.korenet.svc.cluster.local:8080" | quote }}
             - name: KORENET_API_URL

@@ -1,0 +1,10 @@
+{
+  "seal_id": "SOV-4ONE7-FC310BBCDA0F",
+  "authority": "KoreNet Sovereign Authority",
+  "entity": "Kore Collective Pty Ltd",
+  "status": "STAMPED_AND_SEALED",
+  "seal_hash": "9d22003b04d51a654b5092885c5a3d49f58a166d2f0213528d2500c319d9f561394a557ddc9930a83e508fcf3ac5bc3ff95da7d369da18538c724111c784c6ff",
+  "timestamp": "2026-05-19T16:09:13Z",
+  "lickVersion": "V6",
+  "quantumHandshake": "QU.E.S.T-v1.0.0"
+}

@@ -23,8 +23,8 @@ import io
 import json
 import logging
 import os
-import secrets
 import os as _os
+import secrets
 import sys
 import sys as _sys
 import threading
@@ -701,6 +701,17 @@ DO $$ BEGIN
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS recovery_email TEXT;
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS physical_address TEXT;
 END $$;
+
+-- Emergency payroll sovereign cases (PNR orchestration anchor)
+CREATE TABLE IF NOT EXISTS crm_emergency_payroll_cases (
+    case_id          TEXT PRIMARY KEY,
+    ticket_id        TEXT UNIQUE NOT NULL,
+    correlation_id   TEXT,
+    payload          JSONB NOT NULL,
+    execution_status TEXT,
+    created_at       TIMESTAMPTZ DEFAULT NOW(),
+    updated_at       TIMESTAMPTZ DEFAULT NOW()
+);
 
 -- Payroll runs (one row per payroll execution)
 CREATE TABLE IF NOT EXISTS crm_payroll_runs (
@@ -4227,12 +4238,16 @@ def update_payroll_employee(employee_id: str):
                 body.get("notes"),
                 body.get("username") or None,
                 body.get("m365_object_id") or None,
-                (body.get("recovery_email") or "").strip() or None
-                if "recovery_email" in body
-                else None,
-                (body.get("physical_address") or "").strip() or None
-                if "physical_address" in body
-                else None,
+                (
+                    (body.get("recovery_email") or "").strip() or None
+                    if "recovery_email" in body
+                    else None
+                ),
+                (
+                    (body.get("physical_address") or "").strip() or None
+                    if "physical_address" in body
+                    else None
+                ),
             )
         return _serialize_row(updated)
 
@@ -4258,7 +4273,13 @@ def delete_payroll_employee(employee_id: str):
     deleted = run_async(_q())
     if deleted is None:
         return jsonify({"error": "not_found", "message": "Employee not found"}), 404
-    return jsonify({"ok": True, "deleted": deleted["employee_id"], "full_name": deleted["full_name"]})
+    return jsonify(
+        {
+            "ok": True,
+            "deleted": deleted["employee_id"],
+            "full_name": deleted["full_name"],
+        }
+    )
 
 
 @app.route("/api/payroll/<employee_id>/bank", methods=["PUT"])
@@ -4645,6 +4666,164 @@ def run_payroll():
             ),
             500,
         )
+
+
+def _upsert_emergency_payroll_case(body: dict) -> dict:
+    ticket_id = body.get("ticketId") or body.get("ticket_id")
+    if not ticket_id:
+        raise ValueError("ticketId required")
+    case_id = body.get("caseId") or body.get("case_id") or f"CRM-EPR-{ticket_id}"
+    correlation_id = body.get("correlationId") or body.get("correlation_id")
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            await conn.execute(
+                """INSERT INTO crm_emergency_payroll_cases
+                   (case_id, ticket_id, correlation_id, payload, execution_status)
+                   VALUES ($1, $2, $3, $4::jsonb, $5)
+                   ON CONFLICT (ticket_id) DO UPDATE SET
+                     payload = EXCLUDED.payload,
+                     execution_status = EXCLUDED.execution_status,
+                     correlation_id = EXCLUDED.correlation_id,
+                     updated_at = NOW()""",
+                case_id,
+                ticket_id,
+                correlation_id,
+                json.dumps(body),
+                body.get("status") or body.get("executionStatus") or "INITIATED",
+            )
+        return {
+            "caseId": case_id,
+            "ticketId": ticket_id,
+            "employeeCount": body.get("employeeCount"),
+        }
+
+    return run_async(_q())
+
+
+@app.route("/api/payroll/emergency-case", methods=["POST"])
+@app.route("/api/v1/cases/emergency-payroll", methods=["POST"])
+def create_emergency_payroll_case():
+    """Anchor sovereign emergency payroll run with full employee roster payload."""
+    body = request.get_json(force=True, silent=True) or {}
+    try:
+        return jsonify(_upsert_emergency_payroll_case(body))
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except Exception as exc:
+        log.exception("emergency payroll case create failed")
+        return (
+            jsonify({"error": "emergency_payroll_case_failed", "message": str(exc)}),
+            500,
+        )
+
+
+@app.route("/api/payroll/emergency-case/<case_id>/update", methods=["POST"])
+@app.route("/api/v1/cases/<case_id>/emergency-payroll/update", methods=["POST"])
+def update_emergency_payroll_case(case_id: str):
+    body = request.get_json(force=True, silent=True) or {}
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_emergency_payroll_cases WHERE case_id=$1 OR ticket_id=$1",
+                case_id,
+            )
+            if not row:
+                return None
+            merged = dict(row["payload"] or {})
+            merged.update(body)
+            status = (
+                body.get("executionStatus")
+                or body.get("status")
+                or merged.get("status")
+            )
+            await conn.execute(
+                """UPDATE crm_emergency_payroll_cases
+                   SET payload=$2::jsonb, execution_status=$3, updated_at=NOW()
+                   WHERE case_id=$1""",
+                row["case_id"],
+                json.dumps(merged),
+                status,
+            )
+        return {"caseId": row["case_id"], "updated": True}
+
+    result = run_async(_q())
+    if result is None:
+        return jsonify({"error": "case not found"}), 404
+    return jsonify(result)
+
+
+@app.route("/api/v1/cases/<case_id>/approve", methods=["POST"])
+@app.route("/api/payroll/emergency-case/<case_id>/approve", methods=["POST"])
+def approve_emergency_payroll_case(case_id: str):
+    body = request.get_json(force=True, silent=True) or {}
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_emergency_payroll_cases WHERE case_id=$1 OR ticket_id=$1",
+                case_id,
+            )
+            if not row:
+                return None
+            merged = dict(row["payload"] or {})
+            approvals = list(merged.get("approvals") or [])
+            approvals.append(
+                {
+                    "approvedBy": body.get("approvedBy"),
+                    "statement": body.get("statement"),
+                    "approvedAtUtc": body.get("approvedAtUtc")
+                    or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                }
+            )
+            merged["approvals"] = approvals
+            await conn.execute(
+                """UPDATE crm_emergency_payroll_cases
+                   SET payload=$2::jsonb, execution_status='APPROVED', updated_at=NOW()
+                   WHERE case_id=$1""",
+                row["case_id"],
+                json.dumps(merged),
+            )
+        return {"caseId": row["case_id"], "approved": True}
+
+    result = run_async(_q())
+    if result is None:
+        return jsonify({"error": "case not found"}), 404
+    return jsonify(result)
+
+
+@app.route("/api/payroll/roster/export", methods=["GET"])
+@app.route("/api/v1/payroll/roster/export", methods=["GET"])
+def export_payroll_roster_for_sovereign():
+    """Machine export of ACTIVE payroll employees for sovereign emergency orchestration."""
+    status_filter = request.args.get("status", "ACTIVE")
+    page_size = min(200, int(request.args.get("limit", 200)))
+    page = max(1, int(request.args.get("page", 1)))
+    offset = (page - 1) * page_size
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            total = await conn.fetchval(
+                "SELECT COUNT(*) FROM crm_payroll_employees WHERE status=$1",
+                status_filter.upper(),
+            )
+            rows = await conn.fetch(
+                """SELECT * FROM crm_payroll_employees
+                   WHERE status=$1 ORDER BY employee_id ASC LIMIT $2 OFFSET $3""",
+                status_filter.upper(),
+                page_size,
+                offset,
+            )
+        data = _rows_to_list(rows)
+        return {
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "employees": data,
+        }
+
+    return jsonify(run_async(_q()))
 
 
 @app.route("/api/payroll/runs", methods=["GET"])
@@ -6022,6 +6201,7 @@ def benefits_summary():
 
 # â”€â”€â”€ Employee Full Profile + Welcome Email + M365 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
+
 def _generate_employee_initial_password() -> str:
     """Unique strong password per provision; optional env override for non-prod test only."""
     override = (os.environ.get("KORENET_EMPLOYEE_INITIAL_PASSWORD") or "").strip()
@@ -6041,7 +6221,10 @@ def _employee_delivery_email(emp: dict) -> str:
 def _send_employee_graph_mail(emp_dict: dict, subject: str, html_body: str) -> dict:
     delivery = _employee_delivery_email(emp_dict)
     if not delivery:
-        return {"error": "no_delivery_email", "message": "No recovery or work email on file"}
+        return {
+            "error": "no_delivery_email",
+            "message": "No recovery or work email on file",
+        }
     token = _get_graph_token()
     if not token:
         return {"error": "no_token", "message": "M365 not configured"}
@@ -6146,6 +6329,33 @@ def _build_welcome_email_html(profile: dict) -> str:
         except Exception:
             return str(v)
 
+    _CCY_PREFIX = {
+        "USD": "$",
+        "ZAR": "R ",
+        "GBP": "\u00a3",
+        "EUR": "\u20ac",
+        "CAD": "C$",
+        "CHF": "CHF ",
+        "JPY": "\u00a5",
+        "CNY": "\u00a5",
+        "MXN": "Mex$ ",
+        "AED": "AED ",
+        "NGN": "\u20a6",
+        "KES": "KSh ",
+        "GHS": "GH\u20b5",
+        "ZMW": "ZMW ",
+        "MWK": "MWK ",
+        "TZS": "TSh ",
+        "UGX": "USh ",
+        "QAR": "QAR ",
+    }
+
+    def fmt_ccy(v: Any, ccy: str = "USD") -> str:
+        try:
+            return f"{_CCY_PREFIX.get(ccy, (ccy or 'USD') + ' ')}{float(v):,.2f}"
+        except Exception:
+            return str(v)
+
     ben_html = ""
     for b in benefits:
         vtype = b.get("value_type", "")
@@ -6183,7 +6393,7 @@ def _build_welcome_email_html(profile: dict) -> str:
             f"<tr>"
             f"<td style='padding:8px;border-bottom:1px solid #1e2d45;font-family:monospace;color:#c9a96e'>{masked}</td>"
             f"<td style='padding:8px;border-bottom:1px solid #1e2d45'>{c.get('card_scheme','')}</td>"
-            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;color:#10b981;font-weight:600'>{fmt_usd(c.get('amount_usd') or 0)}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;color:#10b981;font-weight:600'>{fmt_ccy(c.get('amount_usd') or 0, c.get('currency') or 'USD')}</td>"
             f"<td style='padding:8px;border-bottom:1px solid #1e2d45;font-size:11px'>{c.get('load_ref','')}</td>"
             f"</tr>"
         )
@@ -6220,7 +6430,9 @@ def _build_welcome_email_html(profile: dict) -> str:
     delivery_email = recovery_email or emp_email
     physical_address = (emp.get("physical_address") or "").strip()
     physical_html = (
-        physical_address.replace("&", "&amp;").replace("<", "&lt;").replace("\n", "<br/>")
+        physical_address.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace("\n", "<br/>")
         if physical_address
         else "<span style='color:#64748b'>Not on file — update in CRM</span>"
     )
@@ -6619,7 +6831,15 @@ def send_payslip_email(employee_id: str):
         payslip_html,
     )
     if result.get("error") == "no_token":
-        return jsonify({"warning": "M365 not configured \u2014 email skipped", "email": delivery}), 200
+        return (
+            jsonify(
+                {
+                    "warning": "M365 not configured \u2014 email skipped",
+                    "email": delivery,
+                }
+            ),
+            200,
+        )
     if result.get("error"):
         return jsonify({"error": "Failed to send payslip", "detail": result}), 502
     log.info("Payslip emailed to %s for employee %s", delivery, employee_id)
@@ -7250,10 +7470,12 @@ def list_card_loads():
                           COALESCE(e.department, '') AS department,
                           COALESCE(SUM(cl2.amount_usd) FILTER (WHERE cl2.load_type='CREDIT' AND cl2.status='ACTIVE'), 0)
                           - COALESCE(SUM(cl2.amount_usd) FILTER (WHERE cl2.load_type='DEBIT' AND cl2.status='ACTIVE'), 0)
-                          AS current_balance_usd
+                          AS current_balance
                    FROM crm_card_loads cl
                    LEFT JOIN crm_payroll_employees e ON e.employee_id = cl.employee_id
-                   LEFT JOIN crm_card_loads cl2 ON cl2.employee_id = cl.employee_id AND cl2.card_scheme = cl.card_scheme
+                   LEFT JOIN crm_card_loads cl2 ON cl2.employee_id = cl.employee_id
+                                                AND cl2.card_scheme = cl.card_scheme
+                                                AND cl2.currency = cl.currency
                    WHERE cl.load_type = 'CREDIT' AND cl.status = 'ACTIVE'
                    GROUP BY cl.id, cl.load_ref, cl.employee_id, cl.card_scheme,
                             cl.card_number, cl.rail_type,
@@ -7262,13 +7484,263 @@ def list_card_loads():
                             e.full_name, e.position, e.department
                    ORDER BY e.full_name NULLS LAST"""
             )
-            total = await conn.fetchval(
-                """SELECT COALESCE(SUM(CASE WHEN load_type='CREDIT' THEN amount_usd ELSE -amount_usd END), 0)
-                   FROM crm_card_loads WHERE status='ACTIVE' AND card_scheme='KOREONE-BLACK'"""
+            totals_rows = await conn.fetch(
+                """SELECT currency,
+                          COALESCE(SUM(CASE WHEN load_type='CREDIT' THEN amount_usd ELSE -amount_usd END), 0) AS total
+                     FROM crm_card_loads
+                    WHERE status='ACTIVE' AND card_scheme='KOREONE-BLACK'
+                    GROUP BY currency"""
             )
-        return {"cards": _rows_to_list(rows), "total_loaded_usd": float(total)}
+        cards = _rows_to_list(rows)
+        # Backward-compat alias: keep current_balance_usd populated so any
+        # caller still reading the old field name does not break. The value
+        # is in the row's `currency`, not necessarily USD.
+        for c in cards:
+            c["current_balance_usd"] = c.get("current_balance")
+        totals_by_currency = {r["currency"]: float(r["total"]) for r in totals_rows}
+        # `total_loaded_usd` retained for backward compatibility, but now only
+        # reflects the USD slice — callers that need the full fleet picture
+        # must use `totals_by_currency`.
+        total_loaded_usd = float(totals_by_currency.get("USD", 0.0))
+        return {
+            "cards": cards,
+            "total_loaded_usd": total_loaded_usd,
+            "totals_by_currency": totals_by_currency,
+        }
 
     return jsonify(run_async(_q()))
+
+
+def _luhn_check_digit(number: str) -> int:
+    digits = [int(c) for c in number if c.isdigit()]
+    total = 0
+    alternate = True
+    for digit in reversed(digits):
+        if alternate:
+            digit *= 2
+            if digit > 9:
+                digit -= 9
+        total += digit
+        alternate = not alternate
+    return (10 - (total % 10)) % 10
+
+
+def _generate_koreone_card_number(employee_id: str) -> str:
+    """Stable Visa-format PAN (BIN 4916) for KoreOne Black physical card."""
+    import hashlib
+
+    prefix = "4916"
+    seed = hashlib.sha256(f"KOREONE-BLACK:{employee_id}".encode()).digest()
+    body = ""
+    for byte in seed:
+        body += str(byte % 10)
+        if len(prefix) + len(body) >= 15:
+            break
+    partial = (prefix + body)[:15]
+    return partial + str(_luhn_check_digit(partial))
+
+
+def _generate_virtual_koreone_card_number(employee_id: str) -> str:
+    """Virtual card PAN linked to physical KoreOne Black (BIN 4917)."""
+    import hashlib
+
+    prefix = "4917"
+    seed = hashlib.sha256(f"KOREONE-VIRTUAL:{employee_id}".encode()).digest()
+    body = ""
+    for byte in seed:
+        body += str(byte % 10)
+        if len(prefix) + len(body) >= 15:
+            break
+    partial = (prefix + body)[:15]
+    return partial + str(_luhn_check_digit(partial))
+
+
+def _generate_card_cvv(employee_id: str, pan: str, card_form: str) -> str:
+    import hashlib
+
+    seed = hashlib.sha256(f"CVV:{card_form}:{employee_id}:{pan}".encode()).digest()
+    val = int.from_bytes(seed[:2], "big") % 900 + 100
+    return f"{val:03d}"
+
+
+def _generate_card_expiry(employee_id: str) -> dict:
+    import hashlib
+
+    seed = hashlib.sha256(f"EXP:{employee_id}".encode()).digest()
+    month = (seed[0] % 12) + 1
+    year = 2030 + (seed[1] % 6)
+    yy = str(year)[-2:]
+    mm = f"{month:02d}"
+    return {"mmyy": f"{mm}{yy}", "display": f"{mm}/{yy}"}
+
+
+async def _ensure_koreone_card_pair(
+    conn,
+    eid: str,
+    full_name: str,
+    amount_usd: float,
+    card_scheme: str,
+    loaded_by: str,
+    notes: str,
+    ts: str,
+):
+    """Idempotently provision physical + virtual KoreOne cards with PAN, CVV, expiry."""
+    expiry = _generate_card_expiry(eid)
+    physical_ref = f"PROV-PHYS-{eid}"
+    virtual_ref = f"PROV-VIRT-{eid}"
+
+    physical_row = await conn.fetchrow(
+        """SELECT load_ref, card_number, card_cvv, card_expiry_mmyy, amount_usd
+           FROM crm_card_loads
+           WHERE employee_id=$1 AND card_scheme=$2 AND card_form='PHYSICAL' AND status='ACTIVE'
+           ORDER BY loaded_at DESC LIMIT 1""",
+        eid,
+        card_scheme,
+    )
+    if physical_row and physical_row["card_number"]:
+        physical_pan = physical_row["card_number"]
+        physical_cvv = physical_row["card_cvv"] or _generate_card_cvv(
+            eid, physical_pan, "PHYSICAL"
+        )
+        physical_exp = physical_row["card_expiry_mmyy"] or expiry["mmyy"]
+        physical_ref = physical_row["load_ref"]
+    else:
+        physical_pan = _generate_koreone_card_number(eid)
+        physical_cvv = _generate_card_cvv(eid, physical_pan, "PHYSICAL")
+        physical_exp = expiry["mmyy"]
+        await conn.execute(
+            """INSERT INTO crm_card_loads
+               (load_ref, employee_id, card_scheme, card_number, card_cvv, card_expiry_mmyy,
+                card_form, rail_type, amount_usd, currency, load_type, status, loaded_by, notes)
+               VALUES ($1,$2,$3,$4,$5,$6,'PHYSICAL','KOREONE',$7,'USD','CREDIT','ACTIVE',$8,$9)
+               ON CONFLICT (load_ref) DO UPDATE SET
+                 card_number=EXCLUDED.card_number,
+                 card_cvv=EXCLUDED.card_cvv,
+                 card_expiry_mmyy=EXCLUDED.card_expiry_mmyy""",
+            physical_ref,
+            eid,
+            card_scheme,
+            physical_pan,
+            physical_cvv,
+            physical_exp,
+            amount_usd,
+            loaded_by,
+            notes,
+        )
+
+    virtual_row = await conn.fetchrow(
+        """SELECT load_ref, card_number, card_cvv, card_expiry_mmyy, amount_usd
+           FROM crm_card_loads
+           WHERE employee_id=$1 AND card_form='VIRTUAL' AND status='ACTIVE'
+           ORDER BY loaded_at DESC LIMIT 1""",
+        eid,
+    )
+    virtual_scheme = "KOREONE-BLACK-VIRTUAL"
+    status = (
+        "EXISTING" if physical_row and physical_row["card_number"] else "PROVISIONED"
+    )
+    if virtual_row and virtual_row["card_number"]:
+        virtual_pan = virtual_row["card_number"]
+        virtual_cvv = virtual_row["card_cvv"] or _generate_card_cvv(
+            eid, virtual_pan, "VIRTUAL"
+        )
+        virtual_exp = virtual_row["card_expiry_mmyy"] or expiry["mmyy"]
+        virtual_ref = virtual_row["load_ref"]
+    else:
+        virtual_pan = _generate_virtual_koreone_card_number(eid)
+        virtual_cvv = _generate_card_cvv(eid, virtual_pan, "VIRTUAL")
+        virtual_exp = expiry["mmyy"]
+        await conn.execute(
+            """INSERT INTO crm_card_loads
+               (load_ref, employee_id, card_scheme, card_number, card_cvv, card_expiry_mmyy,
+                card_form, parent_load_ref, rail_type, amount_usd, currency, load_type, status, loaded_by, notes)
+               VALUES ($1,$2,$3,$4,$5,$6,'VIRTUAL',$7,'KOREONE',$8,'USD','CREDIT','ACTIVE',$9,$10)
+               ON CONFLICT (load_ref) DO UPDATE SET
+                 card_number=EXCLUDED.card_number,
+                 card_cvv=EXCLUDED.card_cvv,
+                 card_expiry_mmyy=EXCLUDED.card_expiry_mmyy,
+                 parent_load_ref=EXCLUDED.parent_load_ref""",
+            virtual_ref,
+            eid,
+            virtual_scheme,
+            virtual_pan,
+            virtual_cvv,
+            virtual_exp,
+            physical_ref,
+            amount_usd,
+            loaded_by,
+            f"{notes} | virtual card linked to {physical_ref}",
+        )
+        status = "PROVISIONED"
+
+    return {
+        "employee_id": eid,
+        "full_name": full_name,
+        "status": status,
+        "amount_usd": amount_usd,
+        "physical_card": {
+            "load_ref": physical_ref,
+            "card_form": "PHYSICAL",
+            "card_number": physical_pan,
+            "card_cvv": physical_cvv,
+            "card_expiry_mmyy": physical_exp,
+            "card_expiry_display": f"{physical_exp[:2]}/{physical_exp[2:]}",
+            "card_scheme": card_scheme,
+        },
+        "virtual_card": {
+            "load_ref": virtual_ref,
+            "card_form": "VIRTUAL",
+            "card_number": virtual_pan,
+            "card_cvv": virtual_cvv,
+            "card_expiry_mmyy": virtual_exp,
+            "card_expiry_display": f"{virtual_exp[:2]}/{virtual_exp[2:]}",
+            "card_scheme": virtual_scheme,
+            "parent_load_ref": physical_ref,
+        },
+    }
+
+
+@app.route("/api/payroll/cards/provision", methods=["POST"])
+def provision_koreone_cards():
+    """Idempotently issue KoreOne Black physical + virtual cards (PAN, CVV, expiry)."""
+    body = request.get_json(force=True, silent=True) or {}
+    employee_ids = body.get("employee_ids")
+    amount_usd = float(body.get("amount_usd") or 5_000_000.0)
+    card_scheme = body.get("card_scheme", "KOREONE-BLACK").upper()
+    loaded_by = body.get("loaded_by", "KoreNet Treasury")
+    notes = body.get("notes", "KoreOne Black sovereign credit — payroll welcome pack")
+
+    import datetime as _dt
+
+    ts = _dt.datetime.utcnow().strftime("%Y%m%d%H%M%S")
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            if employee_ids:
+                emps = await conn.fetch(
+                    "SELECT employee_id, full_name FROM crm_payroll_employees WHERE employee_id = ANY($1) AND status='ACTIVE'",
+                    employee_ids,
+                )
+            else:
+                emps = await conn.fetch(
+                    "SELECT employee_id, full_name FROM crm_payroll_employees WHERE status='ACTIVE' ORDER BY employee_id"
+                )
+            provisioned = []
+            for emp in emps:
+                row = await _ensure_koreone_card_pair(
+                    conn,
+                    emp["employee_id"],
+                    emp["full_name"],
+                    amount_usd,
+                    card_scheme,
+                    loaded_by,
+                    notes,
+                    ts,
+                )
+                provisioned.append(row)
+        return {"provisioned": provisioned, "count": len(provisioned)}
+
+    return jsonify(run_async(_q())), 201
 
 
 @app.route("/api/payroll/cards/load", methods=["POST"])
@@ -7301,14 +7773,36 @@ def issue_card_load():
                 )
             loaded = []
             for emp in emps:
-                ref = f"LOAD-{ts}-{emp['employee_id']}"
+                if card_scheme == "KOREONE-BLACK":
+                    row = await _ensure_koreone_card_pair(
+                        conn,
+                        emp["employee_id"],
+                        emp["full_name"],
+                        amount_usd,
+                        card_scheme,
+                        loaded_by,
+                        notes or "KoreOne Black card load",
+                        ts,
+                    )
+                    loaded.append(row)
+                    continue
+                eid = emp["employee_id"]
+                card_number = _generate_koreone_card_number(eid)
+                expiry = _generate_card_expiry(eid)
+                cvv = _generate_card_cvv(eid, card_number, "PHYSICAL")
+                ref = f"LOAD-{ts}-{eid}"
                 await conn.execute(
-                    """INSERT INTO crm_card_loads (load_ref, employee_id, card_scheme, amount_usd, currency, load_type, status, loaded_by, notes)
-                       VALUES ($1,$2,$3,$4,'USD',$5,'ACTIVE',$6,$7)
+                    """INSERT INTO crm_card_loads
+                       (load_ref, employee_id, card_scheme, card_number, card_cvv, card_expiry_mmyy,
+                        card_form, rail_type, amount_usd, currency, load_type, status, loaded_by, notes)
+                       VALUES ($1,$2,$3,$4,$5,$6,'PHYSICAL','KOREONE',$7,'USD',$8,'ACTIVE',$9,$10)
                        ON CONFLICT (load_ref) DO NOTHING""",
                     ref,
-                    emp["employee_id"],
+                    eid,
                     card_scheme,
+                    card_number,
+                    cvv,
+                    expiry["mmyy"],
                     amount_usd,
                     load_type,
                     loaded_by,
@@ -7316,9 +7810,12 @@ def issue_card_load():
                 )
                 loaded.append(
                     {
-                        "employee_id": emp["employee_id"],
+                        "employee_id": eid,
                         "full_name": emp["full_name"],
                         "load_ref": ref,
+                        "card_number": card_number,
+                        "card_cvv": cvv,
+                        "card_expiry_mmyy": expiry["mmyy"],
                         "amount_usd": amount_usd,
                     }
                 )
@@ -9907,6 +10404,10 @@ NEW_SCHEMA_EXTENSIONS = """
 -- Add card_number and rail_type columns to crm_card_loads if missing
 ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS card_number TEXT;
 ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS rail_type TEXT DEFAULT 'KOREONE';
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS card_cvv TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS card_expiry_mmyy TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS card_form TEXT DEFAULT 'PHYSICAL';
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS parent_load_ref TEXT;
 
 -- Relax employee_id FK on crm_card_loads to allow EXTERNAL pushes (Visa Direct / MC Send)
 -- We do this by dropping the FK constraint if present and not recreating it with RESTRICT.

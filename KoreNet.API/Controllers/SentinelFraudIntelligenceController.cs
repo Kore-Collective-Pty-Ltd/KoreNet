@@ -26,7 +26,6 @@ namespace KoreNet.API.Controllers
             _logger       = logger       ?? throw new ArgumentNullException(nameof(logger));
             _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
         }
-
         [HttpPost("api/v1/sentinel/ai/fraud/assess")]
         public async Task<IActionResult> Assess([FromBody] FraudAssessRequest request, CancellationToken ct)
         {
@@ -60,7 +59,6 @@ namespace KoreNet.API.Controllers
                 timestamp         = DateTime.UtcNow
             });
         }
-
         [HttpPost("api/v1/sentinel/ai/fraud/report")]
         public async Task<IActionResult> ReportFraud([FromBody] FraudReportRequest request, CancellationToken ct)
         {
@@ -89,7 +87,6 @@ namespace KoreNet.API.Controllers
                 timestamp                = DateTime.UtcNow
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/fraud/patterns")]
         public IActionResult GetPatterns([FromQuery] string? category = null) => Ok(new
         {
@@ -105,7 +102,6 @@ namespace KoreNet.API.Controllers
             totalPatterns = 5,
             timestamp = DateTime.UtcNow
         });
-
         [HttpGet("api/v1/sentinel/ai/fraud/cases")]
         public IActionResult GetCases([FromQuery] string? status = null, [FromQuery] int limit = 50) => Ok(new
         {
@@ -114,7 +110,6 @@ namespace KoreNet.API.Controllers
             status = status ?? "ALL",
             timestamp = DateTime.UtcNow
         });
-
         [HttpGet("api/v1/sentinel/ai/fraud/cases/{caseId}")]
         public IActionResult GetCase(string caseId) => Ok(new
         {
@@ -124,7 +119,6 @@ namespace KoreNet.API.Controllers
             updatedAt = DateTime.UtcNow,
             findings = Array.Empty<string>()
         });
-
         [HttpPost("api/v1/sentinel/ai/fraud/cases/{caseId}/resolve")]
         public async Task<IActionResult> ResolveCase(string caseId, [FromBody] FraudCaseResolutionRequest request, CancellationToken ct)
         {
@@ -149,7 +143,6 @@ namespace KoreNet.API.Controllers
                 sovereignPassport = opResult.Passport
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/fraud/stats")]
         public IActionResult GetStats([FromQuery] int days = 30) => Ok(new
         {

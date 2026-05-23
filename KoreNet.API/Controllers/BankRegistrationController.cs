@@ -43,7 +43,6 @@ namespace KoreNet.API.Controllers
             _bankRegistrationHandler = bankRegistrationHandler;
 
         }
-
         /// <summary>
         /// Create Institutional Vault.
         /// </summary>
@@ -93,7 +92,6 @@ namespace KoreNet.API.Controllers
             }
 
         }
-
         /// <summary>
         /// Create Sovereign Vault.
         /// </summary>
@@ -141,7 +139,6 @@ namespace KoreNet.API.Controllers
             }
 
         }
-
         /// <summary>
         /// Register Bank Account.
         /// </summary>
@@ -192,7 +189,6 @@ namespace KoreNet.API.Controllers
             }
 
         }
-
         /// <summary>
         /// Validate Jurisdiction Compliance.
         /// </summary>
@@ -232,7 +228,6 @@ namespace KoreNet.API.Controllers
             }
 
         }
-
         /// <summary>
         /// Generate Callable Insurance Bond.
         /// </summary>
@@ -272,9 +267,6 @@ namespace KoreNet.API.Controllers
             }
 
         }
-
-    
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -289,7 +281,6 @@ namespace KoreNet.API.Controllers
         {
         return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -304,7 +295,6 @@ namespace KoreNet.API.Controllers
         {
         return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -326,7 +316,6 @@ namespace KoreNet.API.Controllers
         timestamp = DateTime.UtcNow.ToString("O")
         });
         }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -354,7 +343,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -381,7 +369,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -399,7 +386,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "BankRegistration", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "BankRegistration", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -414,7 +400,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "BankRegistration", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -429,7 +414,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "BankRegistration", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Link a bank account to the treasury system.
         /// Route: POST /api/BankRegistration/link-treasury-account
@@ -476,7 +460,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Pair a bank account with a vault.
         /// Route: POST /api/BankRegistration/pair-bank-account
@@ -527,7 +510,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Validate Global.
         /// </summary>
@@ -565,8 +547,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
             return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", validatedAt = DateTime.UtcNow.ToString("O") });
         }
-
-
         /// <summary>
         /// List Supported Banks.
         /// </summary>

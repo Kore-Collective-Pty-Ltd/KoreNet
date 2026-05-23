@@ -55,7 +55,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Get System Status.
         /// </summary>
@@ -71,7 +70,6 @@ namespace KoreNet.API.Controllers
             var status = await _ullService.GetSystemStatusAsync(ct);
             return Ok(status);
         }
-
         /// <summary>
         /// Deploy Global System.
         /// </summary>
@@ -89,7 +87,6 @@ namespace KoreNet.API.Controllers
             var result = await _ullService.DeployGlobalSystemAsync(config, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Get Liquidity Snapshot.
         /// </summary>
@@ -107,7 +104,6 @@ namespace KoreNet.API.Controllers
             var snapshot = await _ullService.ComputeGlobalLiquidityAsync(snapshotTime, ct);
             return Ok(snapshot);
         }
-
         /// <summary>
         /// Validate Compliance.
         /// </summary>
@@ -123,7 +119,6 @@ namespace KoreNet.API.Controllers
             var result = await _ullService.ValidateGlobalComplianceAsync(ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Integrate Banking.
         /// </summary>
@@ -141,7 +136,6 @@ namespace KoreNet.API.Controllers
             var result = await _ullService.IntegrateGlobalBankingAsync(bankIds, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Get Validator Network Status.
         /// </summary>
@@ -157,7 +151,6 @@ namespace KoreNet.API.Controllers
             var status = await _validatorNetwork.GetNetworkStatusAsync(ct);
             return Ok(status);
         }
-
         /// <summary>
         /// Deploy Validator.
         /// </summary>
@@ -176,7 +169,6 @@ namespace KoreNet.API.Controllers
             var result = await _validatorNetwork.DeployValidatorToRegionAsync(region, config, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Connect CBDC.
         /// </summary>
@@ -195,7 +187,6 @@ namespace KoreNet.API.Controllers
             var result = await _cbdcService.ConnectToCentralBankAsync(centralBankId, config, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Issue CBDC.
         /// </summary>
@@ -213,7 +204,6 @@ namespace KoreNet.API.Controllers
             var result = await _cbdcService.IssueCBDCAsync(request, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Transfer CBDC.
         /// </summary>
@@ -231,7 +221,6 @@ namespace KoreNet.API.Controllers
             var result = await _cbdcService.TransferCBDCAsync(request, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Validate Basel Compliance.
         /// </summary>
@@ -248,7 +237,6 @@ namespace KoreNet.API.Controllers
             var result = await _complianceEngine.ValidateBaselIIIComplianceAsync(request, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Validate FATF Compliance.
         /// </summary>
@@ -265,7 +253,6 @@ namespace KoreNet.API.Controllers
             var result = await _complianceEngine.ValidateFATFTravelRuleAsync(request, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Validate OFAC Compliance.
         /// </summary>
@@ -282,7 +269,6 @@ namespace KoreNet.API.Controllers
             var result = await _complianceEngine.ValidateOFACSanctionsAsync(request, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Trigger Emergency Circuit Breaker.
         /// </summary>
@@ -300,7 +286,6 @@ namespace KoreNet.API.Controllers
             var result = await _cbdcService.TriggerEmergencyCircuitBreakerAsync(request, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -315,7 +300,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -330,7 +314,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -353,8 +336,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -384,8 +365,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
-        
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -413,7 +392,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -440,7 +418,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -455,8 +432,6 @@ namespace KoreNet.API.Controllers
         {
             return ProductionEndpointUnavailable("gfo/execute");
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -471,7 +446,6 @@ namespace KoreNet.API.Controllers
     {
         return ProductionEndpointUnavailable("cross-integration/sync");
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

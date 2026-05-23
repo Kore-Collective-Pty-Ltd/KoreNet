@@ -1,0 +1,22 @@
+
+==============================================================================
+                 FNB - LEDGER DEPOSIT AND MERGE INSTRUCTIONS                  
+==============================================================================
+
+KORE ID: KORE-LEDGER-FNB-DOSSANTOS-20260519-6E498AC3  |  MERGE REF: MERGE-FNB-2733286779-20260519-6E498AC3  |  AMOUNT: R 300,000.00
+AUTO: Deposit posted and merged. Retain pack for audit.
+------------------------------------------------------------------------------
+SECTION A - PERFORMING THE LEDGER DEPOSIT
+1. Verify account 2733286779 / branch 252942 / name MR ANTOMIO M F DOS SANTOS.
+2. Present certificate, POR blackscreen (TXT/PNG/PDF), merge ref MERGE-FNB-2733286779-20260519-6E498AC3.
+3. Request SYSTEM LEDGER DEPOSIT R 300,000.00 with post ref LPOST-20260519-6E498AC3.
+4. Merge to customer account using merge ref MERGE-FNB-2733286779-20260519-6E498AC3; confirm available balance.
+5. Obtain deposit confirmation and statement line.
+------------------------------------------------------------------------------
+SECTION B - PROOF OF RESERVES
+- Match amount R 300,000.00, account, UETR 08fa1780d4fd49c0bd529e3e02ede69205a2, hash 548943191bf0ec9573df2705ba215cae...
+------------------------------------------------------------------------------
+SECTION C - DOMESTIC EFT (if bank requires funds movement)
+Beneficiary: MR ANTOMIO M F DOS SANTOS | FNB | Branch 252942 | Acct 2733286779
+Reference: FNB-LEDGER-300K-20260519-6E498AC3
+==============================================================================

@@ -49,7 +49,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // CONTACTS
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>Create a CRM contact with full sovereign-stack passport.</summary>
         [HttpPost("contacts")]
         public async Task<IActionResult> CreateContact([FromBody] CrmContactRequest request, CancellationToken ct)
@@ -94,7 +93,6 @@ namespace KoreNet.API.Controllers
                 createdAt         = DateTime.UtcNow
             });
         }
-
         /// <summary>Get a CRM contact by ID.</summary>
         [HttpGet("contacts/{contactId}")]
         public IActionResult GetContact(string contactId)
@@ -113,7 +111,6 @@ namespace KoreNet.API.Controllers
                 timestamp    = DateTime.UtcNow
             });
         }
-
         /// <summary>List all CRM contacts.</summary>
         [HttpGet("contacts")]
         public IActionResult ListContacts([FromQuery] string? persona, [FromQuery] int limit = 50, [FromQuery] int offset = 0)
@@ -126,7 +123,6 @@ namespace KoreNet.API.Controllers
                 timestamp  = DateTime.UtcNow
             });
         }
-
         /// <summary>Update a CRM contact.</summary>
         [HttpPut("contacts/{contactId}")]
         public async Task<IActionResult> UpdateContact(string contactId, [FromBody] CrmContactRequest request, CancellationToken ct)
@@ -151,7 +147,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // ACCOUNTS (ORGANISATIONS)
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>Create a CRM account (organisation) with sovereign enterprise binding.</summary>
         [HttpPost("accounts")]
         public async Task<IActionResult> CreateAccount([FromBody] CrmAccountRequest request, CancellationToken ct)
@@ -195,7 +190,6 @@ namespace KoreNet.API.Controllers
                 createdAt           = DateTime.UtcNow
             });
         }
-
         /// <summary>Get a CRM account by ID.</summary>
         [HttpGet("accounts/{accountId}")]
         public IActionResult GetAccount(string accountId)
@@ -212,7 +206,6 @@ namespace KoreNet.API.Controllers
                 timestamp    = DateTime.UtcNow
             });
         }
-
         /// <summary>List all CRM accounts.</summary>
         [HttpGet("accounts")]
         public IActionResult ListAccounts([FromQuery] string? tier, [FromQuery] int limit = 50)
@@ -229,7 +222,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // LEADS
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>Create a CRM lead with sovereign qualification pipeline.</summary>
         [HttpPost("leads")]
         public async Task<IActionResult> CreateLead([FromBody] CrmLeadRequest request, CancellationToken ct)
@@ -272,7 +264,6 @@ namespace KoreNet.API.Controllers
                 createdAt         = DateTime.UtcNow
             });
         }
-
         /// <summary>Qualify a CRM lead — run through sovereign compliance + risk pipeline.</summary>
         [HttpPost("leads/{leadId}/qualify")]
         public async Task<IActionResult> QualifyLead(string leadId, [FromBody] CrmLeadQualifyRequest request, CancellationToken ct)
@@ -305,7 +296,6 @@ namespace KoreNet.API.Controllers
                 qualifiedAt         = DateTime.UtcNow
             });
         }
-
         /// <summary>Convert a qualified lead to an opportunity.</summary>
         [HttpPost("leads/{leadId}/convert")]
         public async Task<IActionResult> ConvertLead(string leadId, [FromBody] CrmLeadConvertRequest request, CancellationToken ct)
@@ -334,7 +324,6 @@ namespace KoreNet.API.Controllers
                 convertedAt       = DateTime.UtcNow
             });
         }
-
         /// <summary>List all CRM leads.</summary>
         [HttpGet("leads")]
         public IActionResult ListLeads([FromQuery] string? status, [FromQuery] int limit = 50)
@@ -351,7 +340,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // OPPORTUNITIES
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>Create a CRM opportunity.</summary>
         [HttpPost("opportunities")]
         public async Task<IActionResult> CreateOpportunity([FromBody] CrmOpportunityRequest request, CancellationToken ct)
@@ -401,7 +389,6 @@ namespace KoreNet.API.Controllers
                 createdAt            = DateTime.UtcNow
             });
         }
-
         /// <summary>Update opportunity stage.</summary>
         [HttpPut("opportunities/{opportunityId}/stage")]
         public async Task<IActionResult> UpdateOpportunityStage(string opportunityId, [FromBody] CrmOpportunityStageRequest request, CancellationToken ct)
@@ -425,7 +412,6 @@ namespace KoreNet.API.Controllers
                 sovereignPassport = opResult.Passport
             });
         }
-
         /// <summary>Close opportunity as won — triggers sovereign ledger recording + OneKore broadcast.</summary>
         [HttpPost("opportunities/{opportunityId}/close-won")]
         public async Task<IActionResult> CloseWon(string opportunityId, [FromBody] CrmCloseRequest request, CancellationToken ct)
@@ -467,7 +453,6 @@ namespace KoreNet.API.Controllers
                 closedAt              = DateTime.UtcNow
             });
         }
-
         /// <summary>Close opportunity as lost.</summary>
         [HttpPost("opportunities/{opportunityId}/close-lost")]
         public async Task<IActionResult> CloseLost(string opportunityId, [FromBody] CrmCloseRequest request, CancellationToken ct)
@@ -502,7 +487,6 @@ namespace KoreNet.API.Controllers
                 closedAt          = DateTime.UtcNow
             });
         }
-
         /// <summary>List opportunities.</summary>
         [HttpGet("opportunities")]
         public IActionResult ListOpportunities([FromQuery] string? stage, [FromQuery] string? accountId, [FromQuery] int limit = 50)
@@ -519,7 +503,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // ACTIVITIES
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>Log a CRM activity (call, meeting, email, task) with sovereign audit trail.</summary>
         [HttpPost("activities")]
         public async Task<IActionResult> LogActivity([FromBody] CrmActivityRequest request, CancellationToken ct)
@@ -561,7 +544,6 @@ namespace KoreNet.API.Controllers
                 loggedAt          = DateTime.UtcNow
             });
         }
-
         /// <summary>List CRM activities for a related entity.</summary>
         [HttpGet("activities")]
         public IActionResult ListActivities([FromQuery] string? relatedId, [FromQuery] string? type, [FromQuery] int limit = 50)
@@ -578,7 +560,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // PERSONAS & AGENTS
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>Assign a sovereign persona to a CRM entity.</summary>
         [HttpPost("personas/assign")]
         public async Task<IActionResult> AssignPersona([FromBody] CrmPersonaRequest request, CancellationToken ct)
@@ -616,7 +597,6 @@ namespace KoreNet.API.Controllers
                 assignedAt           = DateTime.UtcNow
             });
         }
-
         /// <summary>List all available sovereign personas.</summary>
         [HttpGet("personas")]
         public IActionResult ListPersonas()
@@ -629,7 +609,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>Activate a CRM agent with full ecosystem integration.</summary>
         [HttpPost("agents/activate")]
         public async Task<IActionResult> ActivateAgent([FromBody] CrmAgentRequest request, CancellationToken ct)
@@ -679,7 +658,6 @@ namespace KoreNet.API.Controllers
                 activatedAt           = DateTime.UtcNow
             });
         }
-
         /// <summary>List all CRM agents.</summary>
         [HttpGet("agents")]
         public IActionResult ListAgents([FromQuery] string? agentType, [FromQuery] string? status)
@@ -696,7 +674,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // ENTERPRISE PASSPORT + SOVEREIGN AUDIT
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>Generate a standalone Enterprise Passport for a CRM entity — full Omega-777 sovereign audit.</summary>
         [HttpPost("passport/generate")]
         public async Task<IActionResult> GenerateEnterprisePassport([FromBody] CrmPassportRequest request, CancellationToken ct)
@@ -752,7 +729,6 @@ namespace KoreNet.API.Controllers
                 issuedAt              = DateTime.UtcNow
             });
         }
-
         /// <summary>Get CRM sovereign audit log.</summary>
         [HttpGet("audit")]
         public IActionResult GetAuditLog([FromQuery] string? entityId, [FromQuery] int limit = 100)
@@ -771,7 +747,6 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // ONEKORE INTEGRATION
         // ════════════════════════════════════════════════════════════════════════
-
         /// <summary>Sync a CRM entity to OneKore — universal sovereign ledger enrollment.</summary>
         [HttpPost("onekore/sync")]
         public async Task<IActionResult> SyncToOneKore([FromBody] CrmOneKoreSyncRequest request, CancellationToken ct)
@@ -811,10 +786,8 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
         // HEALTH + METRICS
         // ════════════════════════════════════════════════════════════════════════
-
         [HttpGet("health")]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         [HttpGet("metrics")]
         public IActionResult Metrics() => Ok(new
         {

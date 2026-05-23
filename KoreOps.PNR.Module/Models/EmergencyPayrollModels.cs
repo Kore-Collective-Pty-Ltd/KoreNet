@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace KoreOps.PNR.Module.Models;
 
 public sealed record EmergencyPayrollApprovalRef(string AuthorityRef, string ApprovalStatement, DateTime ApprovedAtUtc);
@@ -68,6 +70,7 @@ public sealed class EmergencyPayrollPayslipDeliveryRequest
 public sealed class EmergencyPayrollRosterLine
 {
     public required string BeneficiaryId { get; init; }
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
     public decimal Amount { get; init; }
     public required string Currency { get; init; }
     public string Country { get; init; } = "ZA";

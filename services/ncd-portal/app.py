@@ -54,8 +54,9 @@ from reportlab.pdfgen import canvas as rl_canvas
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
-from korenet_auth import register_auth
 from ncd_final_pack_pdf import build_final_ncd_pack_pdfs  # noqa: E402  # noqa: E402
+
+from korenet_auth import register_auth
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(message)s",
@@ -143,7 +144,58 @@ def _apply_locked_pack_policy(params: dict) -> dict:
     locked["include_euroclear"] = True
     locked["include_binance"] = True
     locked["pack_template"] = STANDARD_PACK_VERSION
+    locked["pack_template_locked"] = True
     return locked
+
+
+def _coerce_bool(value, default: bool = True) -> bool:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        return value.strip().lower() in ("1", "true", "yes", "on")
+    return bool(value)
+
+
+def _generate_instrument_kore_id(
+    instrument_type: str = "NCD", swift_code: str = ""
+) -> str:
+    """Canonical instrument primary key — mandatory for all instrument types."""
+    prefix = (instrument_type or "NCD").replace("_", "")[:4].upper() or "NCD"
+    swift4 = (swift_code or "XXXX")[:4].upper()
+    return (
+        f"KORE-{prefix}-{swift4}-"
+        f"{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+    )
+
+
+def _resolve_locked_identifier(
+    params: dict,
+    field: str,
+    immutable_key: str,
+    generator_fn,
+) -> str:
+    """Return existing identifier when locked; otherwise generate or accept override."""
+    immutable = _coerce_bool(params.get(immutable_key), True)
+    existing = (params.get(field) or "").strip()
+    if existing:
+        return existing
+    if immutable:
+        return generator_fn()
+    override = (params.get(field) or "").strip()
+    return override or generator_fn()
+
+
+def _find_instrument_by_kore_id(kore_id: str) -> dict | None:
+    key = (kore_id or "").strip()
+    if not key:
+        return None
+    with _registry_lock:
+        for inst in _load_registry():
+            if (inst.get("instrument_kore_id") or "").strip() == key:
+                return inst
+    return None
 
 
 def _treasury_fonts():
@@ -312,6 +364,33 @@ def add_key_value(doc, key, value):
     vr.font.size = Pt(10)
     p.paragraph_format.space_after = Pt(2)
     return p
+
+
+_UETR_HYPHENATED_RE = re.compile(
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+)
+_UETR_HEX32_RE = re.compile(r"^[0-9a-f]{32}$")
+
+
+def _normalize_uetr(raw):
+    """Normalize a UETR to canonical UUIDv4 (lowercase, hyphenated, 36 chars).
+
+    Accepts either a canonical hyphenated UUID or a 32-char hex string
+    (upper/lower case) and returns the canonical 8-4-4-4-12 lowercase form
+    required by SWIFT GPI / ISO 20022. Returns a fresh uuid4 if the input
+    is empty or unparseable, so the resulting value always round-trips with
+    the underlying SWIFT/ISO 20022 messages and KoreNet ledger lookups.
+    """
+    s = str(raw or "").strip().lower()
+    if _UETR_HYPHENATED_RE.match(s):
+        return s
+    if _UETR_HEX32_RE.match(s):
+        return f"{s[0:8]}-{s[8:12]}-{s[12:16]}-{s[16:20]}-{s[20:32]}"
+    # Try a permissive parse via uuid.UUID (handles braces / urn: prefixes).
+    try:
+        return str(uuid.UUID(s))
+    except (ValueError, AttributeError, TypeError):
+        return str(uuid.uuid4())
 
 
 def add_signatory_table(doc, now):
@@ -701,6 +780,10 @@ def generate_ncd_pack(params):
     beneficiary_account_name = params.get("beneficiary_account_name", "")
     beneficiary_account_number = params.get("beneficiary_account_number", "")
     beneficiary_account_type = params.get("beneficiary_account_type", "")
+    beneficiary_swift_bic = (
+        str(params.get("beneficiary_swift_bic") or "").strip().upper()
+    )
+    beneficiary_branch = params.get("beneficiary_branch", "")
     holder_reg_number = params.get("holder_reg_number", "")
     holder_contact_person = params.get("holder_contact_person", "")
     holder_contact_phone = params.get("holder_contact_phone", "")
@@ -777,16 +860,18 @@ def generate_ncd_pack(params):
         or params.get("existing_ncd_id")
         or f"{swift_code[:4]}-{_instr_prefix}-{currency}-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     )
-    uetr = params.get("uetr") or str(uuid.uuid4())
+    uetr = _normalize_uetr(params.get("uetr"))
     trn = f"{swift_code[:4]}-{now.strftime('%Y%m%d')}"[:16]
     kore_id_ref = (
         params.get("kore_id_ref")
         or f"KORE-TXN-{swift_code[:4]}-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
     )
-    instrument_kore_id = (
-        params.get("instrument_kore_id")
-        or f"KORE-{_instr_prefix}-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
-    )
+    instrument_kore_id = (params.get("instrument_kore_id") or "").strip()
+    if not instrument_kore_id:
+        instrument_kore_id = _generate_instrument_kore_id(instrument_type, swift_code)
+    isin_immutable = _coerce_bool(params.get("isin_immutable"), True)
+    cusip_immutable = _coerce_bool(params.get("cusip_immutable"), True)
+    cins_immutable = _coerce_bool(params.get("cins_immutable"), True)
     escrow_id = (
         params.get("escrow_id")
         or f"KESF-{swift_code[:4]}-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
@@ -803,12 +888,19 @@ def generate_ncd_pack(params):
     # Amount in words (simplified)
     amount_words = f"{currency} {float(amount):,.2f}"
 
-    # Generate identifiers (allow overrides for regeneration)
-    isin = params.get("isin") or generate_isin(
-        bank_jurisdiction[:2].upper() if len(bank_jurisdiction) >= 2 else "FR"
+    # Generate identifiers (locked by default; overrides only when unlocked)
+    _country = bank_jurisdiction[:2].upper() if len(bank_jurisdiction) >= 2 else "FR"
+    isin = _resolve_locked_identifier(
+        params,
+        "isin",
+        "isin_immutable",
+        lambda: generate_isin(_country),
     )
-    cusip = params.get("cusip") or generate_cusip(
-        swift_code[:6] if swift_code else "XXXXXX"
+    cusip = _resolve_locked_identifier(
+        params,
+        "cusip",
+        "cusip_immutable",
+        lambda: generate_cusip(swift_code[:6] if swift_code else "XXXXXX"),
     )
 
     # Create output directory (include uuid to prevent race conditions under concurrent requests)
@@ -823,8 +915,12 @@ def generate_ncd_pack(params):
         "isin": isin,
         "cusip": cusip,
         "cins": cins,
+        "isin_immutable": isin_immutable,
+        "cusip_immutable": cusip_immutable,
+        "cins_immutable": cins_immutable,
         "instrument_kore_id": instrument_kore_id,
         "kore_id_ref": kore_id_ref,
+        "pack_template_locked": _coerce_bool(params.get("pack_template_locked"), True),
         "uetr": uetr,
         "bank_name": bank_name,
         "swift_code": swift_code,
@@ -844,9 +940,12 @@ def generate_ncd_pack(params):
         "include_mt103": include_mt103,
         "delivery_method": delivery_method,
         "beneficiary_name": beneficiary_name,
+        "beneficiary_bank": beneficiary_bank,
         "beneficiary_account_name": beneficiary_account_name,
         "beneficiary_account_number": beneficiary_account_number,
         "beneficiary_account_type": beneficiary_account_type,
+        "beneficiary_swift_bic": beneficiary_swift_bic,
+        "beneficiary_branch": beneficiary_branch,
         "binance_account_id": binance_account_id,
         "binance_email": binance_email,
         "okx_account_id": okx_account_id,
@@ -858,7 +957,7 @@ def generate_ncd_pack(params):
         "transmit_intrabank": transmit_intrabank,
         "escrow_id": escrow_id,
         "pack_created_at": time.time(),
-        "verification_url": f"{_PORTAL_BASE_URL}/registry/{ncd_id}",
+        "verification_url": f"{_PORTAL_BASE_URL}/registry/{instrument_kore_id}",
         "smart_contract_status": "ACTIVE_ESCROW",
         "include_clearstream": include_clearstream,
         "include_euroclear": include_euroclear,
@@ -898,6 +997,7 @@ def generate_ncd_pack(params):
         "ncd_id": ncd_id,
         "isin": isin,
         "cusip": cusip,
+        "cins": cins,
         "uetr": uetr,
         "kore_id_ref": kore_id_ref,
         "instrument_kore_id": instrument_kore_id,
@@ -922,16 +1022,21 @@ def generate_ncd_pack(params):
 
     # 5. Enhanced hi-res black screens (locked Final NCD Pack v2.0)
     _dest_bank = beneficiary_bank or bank_name
-    _dest_acct = beneficiary_account_number or f"{swift_code}-BENEFICIARY-{currency}-001"
+    _dest_acct = (
+        beneficiary_account_number or f"{swift_code}-BENEFICIARY-{currency}-001"
+    )
     _dest_name = beneficiary_name or "Kore Collective Pty Ltd"
+    _dest_swift = beneficiary_swift_bic or swift_code
+    _dest_branch = beneficiary_branch or ""
     _src_acct = originating_account or f"{swift_code}-TREASURY-{currency}-001"
     _pacs_rail = "ISO 20022 PACS.008.001.09 Official Customer Copy"
     _common_hdr = [
+        f"{'Instrument KoreID:':<22}{instrument_kore_id}",
         f"{instrument_id_label + ':':<22}{ncd_id}",
         f"{'ISIN:':<22}{isin}",
         f"{'CUSIP:':<22}{cusip}",
         f"{'UETR:':<22}{uetr}",
-        f"{'KOREID:':<22}{kore_id_ref}",
+        f"{'Txn KoreID:':<22}{kore_id_ref}",
         f"{'AMOUNT:':<22}{currency} {float(amount):,.2f}",
         f"{'DELIVERY:':<22}{delivery_method}",
         "",
@@ -1011,6 +1116,8 @@ def generate_ncd_pack(params):
             "=" * 72,
             f"{'  DEST BENEFICIARY:':<24}{_dest_name}",
             f"{'  DEST BANK:':<24}{_dest_bank}",
+            f"{'  DEST SWIFT/BIC:':<24}{_dest_swift}",
+            f"{'  DEST BRANCH:':<24}{_dest_branch or '--'}",
             f"{'  DEST ACCOUNT:':<24}{_dest_acct}",
             f"{'  EXPECTED CREDIT:':<24}{currency} {float(amount):,.2f}",
             f"{'  STATUS:':<24}PRE-CREDIT - AWAITING SETTLEMENT",
@@ -1030,6 +1137,8 @@ def generate_ncd_pack(params):
             "=" * 72,
             f"{'  DEST BENEFICIARY:':<24}{_dest_name}",
             f"{'  DEST BANK:':<24}{_dest_bank}",
+            f"{'  DEST SWIFT/BIC:':<24}{_dest_swift}",
+            f"{'  DEST BRANCH:':<24}{_dest_branch or '--'}",
             f"{'  DEST ACCOUNT:':<24}{_dest_acct}",
             f"{'  CREDIT AMOUNT:':<24}{currency} {float(amount):,.2f}",
             f"{'  STATUS:':<24}CREDITED - FUNDS ON BALANCE SHEET",
@@ -1104,6 +1213,20 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Smart Contract Escrow ID", escrow_id)
         add_key_value(doc, "Smart Contract Status", "ACTIVE_ESCROW")
         add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
+        add_section_header(doc, "OWNER / HOLDER")
+        add_key_value(doc, "Holder Name", beneficiary_name or "Kore Collective Pty Ltd")
+        if holder_reg_number:
+            add_key_value(doc, "Registration Number", holder_reg_number)
+        if beneficiary_bank:
+            add_key_value(doc, "Holder Bank", beneficiary_bank)
+        if beneficiary_swift_bic:
+            add_key_value(doc, "Holder SWIFT/BIC", beneficiary_swift_bic)
+        if beneficiary_branch:
+            add_key_value(doc, "Holder Branch", beneficiary_branch)
+        if beneficiary_account_number:
+            add_key_value(doc, "Holder Account", beneficiary_account_number)
+        if holder_address:
+            add_key_value(doc, "Holder Address", holder_address)
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1140,6 +1263,43 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Smart Contract Escrow ID", escrow_id)
         add_key_value(doc, "Smart Contract Status", "ACTIVE_ESCROW")
         add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
+        add_section_header(doc, "OWNER / HOLDER")
+        add_key_value(doc, "Holder Name", beneficiary_name or "Kore Collective Pty Ltd")
+        if holder_reg_number:
+            add_key_value(doc, "Registration Number", holder_reg_number)
+        if beneficiary_bank:
+            add_key_value(doc, "Holder Bank", beneficiary_bank)
+        if beneficiary_swift_bic:
+            add_key_value(doc, "Holder SWIFT/BIC", beneficiary_swift_bic)
+        if beneficiary_branch:
+            add_key_value(doc, "Holder Branch", beneficiary_branch)
+        if beneficiary_account_number:
+            add_key_value(doc, "Holder Account", beneficiary_account_number)
+        if holder_contact_person:
+            add_key_value(doc, "Contact Person", holder_contact_person)
+        if holder_contact_email:
+            add_key_value(doc, "Contact Email", holder_contact_email)
+        if holder_contact_phone:
+            add_key_value(doc, "Contact Phone", holder_contact_phone)
+        if holder_address:
+            add_key_value(doc, "Holder Address", holder_address)
+        add_section_header(doc, "CUSTODIAL / DEPOSITORY")
+        add_key_value(doc, "Custodian / Depository", "Clearstream Banking S.A.")
+        add_key_value(doc, "Custodian SWIFT/BIC", "CEDELULLXXX")
+        add_key_value(doc, "Depository Location", "Luxembourg")
+        add_key_value(
+            doc,
+            "Depository Reference",
+            pof_clearstream_ref or "REGISTERED -- CEDELULLXXX",
+        )
+        add_key_value(doc, "Custody Account Holder", bank_name)
+        add_key_value(
+            doc,
+            "Custody Sub-Account",
+            f"{bank_name} / {beneficiary_name or 'Kore Collective Pty Ltd'} -- {ncd_id}",
+        )
+        add_key_value(doc, "Custody Reference", pof_custody_ref or escrow_id)
+        add_key_value(doc, "Custody Status", "ACTIVE -- ON SAFEKEEPING")
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1176,6 +1336,43 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Smart Contract Escrow ID", escrow_id)
         add_key_value(doc, "Smart Contract Status", "ACTIVE_ESCROW")
         add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
+        add_section_header(doc, "OWNER / HOLDER")
+        add_key_value(doc, "Holder Name", beneficiary_name or "Kore Collective Pty Ltd")
+        if holder_reg_number:
+            add_key_value(doc, "Registration Number", holder_reg_number)
+        if beneficiary_bank:
+            add_key_value(doc, "Holder Bank", beneficiary_bank)
+        if beneficiary_swift_bic:
+            add_key_value(doc, "Holder SWIFT/BIC", beneficiary_swift_bic)
+        if beneficiary_branch:
+            add_key_value(doc, "Holder Branch", beneficiary_branch)
+        if beneficiary_account_number:
+            add_key_value(doc, "Holder Account", beneficiary_account_number)
+        if holder_contact_person:
+            add_key_value(doc, "Contact Person", holder_contact_person)
+        if holder_contact_email:
+            add_key_value(doc, "Contact Email", holder_contact_email)
+        if holder_contact_phone:
+            add_key_value(doc, "Contact Phone", holder_contact_phone)
+        if holder_address:
+            add_key_value(doc, "Holder Address", holder_address)
+        add_section_header(doc, "CUSTODIAL / DEPOSITORY")
+        add_key_value(doc, "Custodian / Depository", "Euroclear Bank SA/NV")
+        add_key_value(doc, "Custodian SWIFT/BIC", "MGTCBEBEECL")
+        add_key_value(doc, "Depository Location", "Brussels, Belgium")
+        add_key_value(
+            doc,
+            "Depository Reference",
+            pof_euroclear_ref or "REGISTERED -- MGTCBEBEECL",
+        )
+        add_key_value(doc, "Custody Account Holder", bank_name)
+        add_key_value(
+            doc,
+            "Custody Sub-Account",
+            f"{bank_name} / {beneficiary_name or 'Kore Collective Pty Ltd'} -- {ncd_id}",
+        )
+        add_key_value(doc, "Custody Reference", pof_custody_ref or escrow_id)
+        add_key_value(doc, "Custody Status", "ACTIVE -- ON SAFEKEEPING")
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1214,6 +1411,45 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Smart Contract Escrow ID", escrow_id)
         add_key_value(doc, "Smart Contract Status", "ACTIVE_ESCROW")
         add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
+        add_section_header(doc, "OWNER / HOLDER")
+        add_key_value(doc, "Holder Name", beneficiary_name or "Kore Collective Pty Ltd")
+        if holder_reg_number:
+            add_key_value(doc, "Registration Number", holder_reg_number)
+        if beneficiary_bank:
+            add_key_value(doc, "Holder Bank", beneficiary_bank)
+        if beneficiary_swift_bic:
+            add_key_value(doc, "Holder SWIFT/BIC", beneficiary_swift_bic)
+        if beneficiary_branch:
+            add_key_value(doc, "Holder Branch", beneficiary_branch)
+        if beneficiary_account_number:
+            add_key_value(doc, "Holder Account", beneficiary_account_number)
+        if holder_contact_person:
+            add_key_value(doc, "Contact Person", holder_contact_person)
+        if holder_contact_email:
+            add_key_value(doc, "Contact Email", holder_contact_email)
+        if holder_contact_phone:
+            add_key_value(doc, "Contact Phone", holder_contact_phone)
+        if holder_address:
+            add_key_value(doc, "Holder Address", holder_address)
+        add_section_header(doc, "CUSTODIAL / DEPOSITORY")
+        add_key_value(doc, "Custodian / Exchange", "Binance Digital Asset Exchange")
+        add_key_value(doc, "Exchange Segment", "Regulated Digital Asset Custody")
+        add_key_value(
+            doc,
+            "Custody Account",
+            binance_account_id or "ON-EXCHANGE TOKENISATION ACCOUNT",
+        )
+        add_key_value(
+            doc, "Settlement Wallet", bond_token_wallet or "BINANCE-CUSTODY-WALLET"
+        )
+        add_key_value(doc, "Custody Account Holder", bank_name)
+        add_key_value(
+            doc,
+            "Custody Sub-Account",
+            f"{bank_name} / {beneficiary_name or 'Kore Collective Pty Ltd'} -- {ncd_id}",
+        )
+        add_key_value(doc, "Custody Reference", pof_custody_ref or escrow_id)
+        add_key_value(doc, "Custody Status", "ACTIVE -- ON SAFEKEEPING")
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1250,6 +1486,44 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Status", "REGISTERED -- BLOOMBERG SEARCHABLE")
         add_key_value(doc, "Registration Date", issue_date)
         add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
+        add_section_header(doc, "OWNER / HOLDER")
+        add_key_value(doc, "Holder Name", beneficiary_name or "Kore Collective Pty Ltd")
+        if holder_reg_number:
+            add_key_value(doc, "Registration Number", holder_reg_number)
+        if beneficiary_bank:
+            add_key_value(doc, "Holder Bank", beneficiary_bank)
+        if beneficiary_swift_bic:
+            add_key_value(doc, "Holder SWIFT/BIC", beneficiary_swift_bic)
+        if beneficiary_branch:
+            add_key_value(doc, "Holder Branch", beneficiary_branch)
+        if beneficiary_account_number:
+            add_key_value(doc, "Holder Account", beneficiary_account_number)
+        if holder_contact_person:
+            add_key_value(doc, "Contact Person", holder_contact_person)
+        if holder_contact_email:
+            add_key_value(doc, "Contact Email", holder_contact_email)
+        if holder_contact_phone:
+            add_key_value(doc, "Contact Phone", holder_contact_phone)
+        if holder_address:
+            add_key_value(doc, "Holder Address", holder_address)
+        add_section_header(doc, "CUSTODIAL / DEPOSITORY")
+        add_key_value(doc, "Terminal / Information Vendor", "Bloomberg Finance L.P.")
+        add_key_value(doc, "Vendor Location", "New York, NY (HQ) -- Global terminals")
+        add_key_value(doc, "Information Code", "Bloomberg Open Symbology (FIGI)")
+        add_key_value(doc, "Primary Listing Exchange", "OTC / Issuer Direct")
+        add_key_value(
+            doc,
+            "Linked Depositories",
+            "Euroclear (MGTCBEBEECL), Clearstream (CEDELULLXXX)",
+        )
+        add_key_value(doc, "Custody Account Holder", bank_name)
+        add_key_value(
+            doc,
+            "Custody Sub-Account",
+            f"{bank_name} / {beneficiary_name or 'Kore Collective Pty Ltd'} -- {ncd_id}",
+        )
+        add_key_value(doc, "Custody Reference", pof_custody_ref or escrow_id)
+        add_key_value(doc, "Custody Status", "ACTIVE -- ON SAFEKEEPING")
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1285,6 +1559,43 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Smart Contract Escrow ID", escrow_id)
         add_key_value(doc, "Smart Contract Status", "ACTIVE_ESCROW")
         add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
+        add_section_header(doc, "OWNER / HOLDER")
+        add_key_value(doc, "Holder Name", beneficiary_name or "Kore Collective Pty Ltd")
+        if holder_reg_number:
+            add_key_value(doc, "Registration Number", holder_reg_number)
+        if beneficiary_bank:
+            add_key_value(doc, "Holder Bank", beneficiary_bank)
+        if beneficiary_swift_bic:
+            add_key_value(doc, "Holder SWIFT/BIC", beneficiary_swift_bic)
+        if beneficiary_branch:
+            add_key_value(doc, "Holder Branch", beneficiary_branch)
+        if beneficiary_account_number:
+            add_key_value(doc, "Holder Account", beneficiary_account_number)
+        if holder_contact_person:
+            add_key_value(doc, "Contact Person", holder_contact_person)
+        if holder_contact_email:
+            add_key_value(doc, "Contact Email", holder_contact_email)
+        if holder_contact_phone:
+            add_key_value(doc, "Contact Phone", holder_contact_phone)
+        if holder_address:
+            add_key_value(doc, "Holder Address", holder_address)
+        add_section_header(doc, "CUSTODIAL / DEPOSITORY")
+        add_key_value(doc, "Custodian / Exchange", "OKX Digital Asset Exchange")
+        add_key_value(doc, "Exchange Segment", "Regulated Digital Asset Custody")
+        add_key_value(
+            doc, "Custody Account", okx_account_id or "ON-EXCHANGE TOKENISATION ACCOUNT"
+        )
+        add_key_value(
+            doc, "Settlement Wallet", bond_token_wallet or "OKX-CUSTODY-WALLET"
+        )
+        add_key_value(doc, "Custody Account Holder", bank_name)
+        add_key_value(
+            doc,
+            "Custody Sub-Account",
+            f"{bank_name} / {beneficiary_name or 'Kore Collective Pty Ltd'} -- {ncd_id}",
+        )
+        add_key_value(doc, "Custody Reference", pof_custody_ref or escrow_id)
+        add_key_value(doc, "Custody Status", "ACTIVE -- ON SAFEKEEPING")
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1315,6 +1626,14 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Delivery Method", delivery_method)
         add_section_header(doc, "BENEFICIARY TOKENISATION ACCOUNT")
         add_key_value(doc, "Beneficiary", beneficiary_name or "Kore Collective Pty Ltd")
+        if beneficiary_bank:
+            add_key_value(doc, "Beneficiary Bank", beneficiary_bank)
+        if beneficiary_swift_bic:
+            add_key_value(doc, "Beneficiary SWIFT/BIC", beneficiary_swift_bic)
+        if beneficiary_branch:
+            add_key_value(doc, "Branch", beneficiary_branch)
+        if beneficiary_account_number:
+            add_key_value(doc, "Beneficiary Account", beneficiary_account_number)
         if binance_account_id:
             add_key_value(doc, "Binance Account ID", binance_account_id)
         if binance_email:
@@ -1403,6 +1722,10 @@ def generate_ncd_pack(params):
             add_key_value(doc, "Beneficiary Account", beneficiary_account_number)
         if beneficiary_bank:
             add_key_value(doc, "Beneficiary Bank", beneficiary_bank)
+        if beneficiary_swift_bic:
+            add_key_value(doc, "Beneficiary SWIFT/BIC", beneficiary_swift_bic)
+        if beneficiary_branch:
+            add_key_value(doc, "Branch", beneficiary_branch)
         if holder_reg_number:
             add_key_value(doc, "Registration Number", holder_reg_number)
         if holder_address:
@@ -1474,6 +1797,10 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Holder Address", holder_address)
     add_key_value(doc, "Holder Account", beneficiary_account_number or "")
     add_key_value(doc, "Holder Bank", beneficiary_bank or "")
+    if beneficiary_swift_bic:
+        add_key_value(doc, "Holder SWIFT/BIC", beneficiary_swift_bic)
+    if beneficiary_branch:
+        add_key_value(doc, "Holder Branch", beneficiary_branch)
     add_section_header(doc, "4. REGISTRATION TRAIL")
     if pof_euroclear_ref:
         add_key_value(doc, "Euroclear Reference", pof_euroclear_ref)
@@ -1597,6 +1924,10 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Address", holder_address)
     add_key_value(doc, "Holder Account", beneficiary_account_number or "")
     add_key_value(doc, "Holder Bank", beneficiary_bank or "")
+    if beneficiary_swift_bic:
+        add_key_value(doc, "Holder SWIFT/BIC", beneficiary_swift_bic)
+    if beneficiary_branch:
+        add_key_value(doc, "Holder Branch", beneficiary_branch)
     add_section_header(doc, "4. WHO TO CONTACT TO LOCATE THE FUNDS")
     p = doc.add_paragraph()
     p.add_run(
@@ -1762,9 +2093,10 @@ def generate_ncd_pack(params):
             c.setFont("Helvetica", 11)
             c.drawString(72, 720, f"Issuer: {bank_name}  ({swift_code})")
             c.drawString(72, 700, f"Amount: {currency} {float(amount):,.2f}")
-            c.drawString(72, 680, f"ISIN: {isin}   CUSIP: {cusip}")
+            c.drawString(72, 680, f"Instrument KoreID: {instrument_kore_id}")
+            c.drawString(72, 660, f"ISIN: {isin}   CUSIP: {cusip}")
             c.drawString(
-                72, 660, f"Issue Date: {issue_date}   Maturity: {maturity_date}"
+                72, 640, f"Issue Date: {issue_date}   Maturity: {maturity_date}"
             )
             c.drawString(
                 72,
@@ -1904,8 +2236,15 @@ def _publish_event(event_type: str, instrument: dict) -> None:
 
 def _append_instrument(manifest: dict) -> None:
     """Thread-safe append to the file-backed registry."""
+    kid = (manifest.get("instrument_kore_id") or "").strip()
+    if not kid:
+        raise ValueError(
+            "instrument_kore_id is required — KoreID is the mandatory primary key"
+        )
     with _registry_lock:
         instruments = _load_registry()
+        if any((i.get("instrument_kore_id") or "").strip() == kid for i in instruments):
+            raise ValueError(f"instrument_kore_id already exists: {kid}")
         instruments.append(manifest)
         _save_registry(instruments)
     _publish_event("INSTRUMENT_ISSUED", manifest)
@@ -1975,8 +2314,58 @@ def _migrate_legacy_isins() -> None:
             )
 
 
-# Run migration on startup (no-op if registry is absent or already migrated)
+def _migrate_kore_ids_and_identifier_locks() -> None:
+    """Backfill KoreID primary keys and default ISIN/CUSIP/CINS immutability flags."""
+    with _registry_lock:
+        instruments = _load_registry()
+        changed = 0
+        seen_kids: set[str] = set()
+        for inst in instruments:
+            modified = False
+            kid = (inst.get("instrument_kore_id") or "").strip()
+            if not kid:
+                inst["instrument_kore_id"] = _generate_instrument_kore_id(
+                    inst.get("instrument_type", "NCD"),
+                    inst.get("swift_code", ""),
+                )
+                modified = True
+                kid = inst["instrument_kore_id"]
+            while kid in seen_kids:
+                inst["instrument_kore_id"] = _generate_instrument_kore_id(
+                    inst.get("instrument_type", "NCD"),
+                    inst.get("swift_code", ""),
+                )
+                kid = inst["instrument_kore_id"]
+                modified = True
+            seen_kids.add(kid)
+            for flag in ("isin_immutable", "cusip_immutable", "cins_immutable"):
+                if flag not in inst:
+                    inst[flag] = True
+                    modified = True
+            if not inst.get("pack_template_locked"):
+                inst["pack_template_locked"] = True
+                modified = True
+            if not inst.get("pack_template"):
+                inst["pack_template"] = STANDARD_PACK_VERSION
+                modified = True
+            if kid and inst.get("verification_url", "").endswith(
+                f"/registry/{inst.get('ncd_id', '')}"
+            ):
+                inst["verification_url"] = f"{_PORTAL_BASE_URL}/registry/{kid}"
+                modified = True
+            if modified:
+                changed += 1
+        if changed:
+            _save_registry(instruments)
+            print(
+                f"[Registry] Migrated {changed} instrument(s): KoreID backfill, "
+                "identifier lock defaults, pack template lock"
+            )
+
+
+# Run migrations on startup (idempotent)
 _migrate_legacy_isins()
+_migrate_kore_ids_and_identifier_locks()
 _APP_READY = True
 
 
@@ -2149,6 +2538,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
     <h2 style="margin:0">&#128196; Issue Financial Instrument</h2>
     <div style="display:flex;gap:8px;align-items:center">
       <span style="font-size:11px;color:#8b949e">Fields marked <span style="color:#f85149">*</span> are required</span>
+      <input type="text" id="loadDraftKoreId" placeholder="KoreID to load draft" style="background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:6px 10px;font-size:12px;font-family:monospace;min-width:220px" oninput="this.value=this.value.toUpperCase()">
       <button type="button" class="act-btn" onclick="loadDraft()" style="border-color:#d29922;color:#d29922">&#128190; Load Draft</button>
     </div>
   </div>
@@ -2163,6 +2553,35 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
         <div><label>Bank Address</label><input type="text" name="bank_address" placeholder="e.g. 56 Rue de Lille, 75007 Paris, France"></div>
         <div><label>Jurisdiction</label><input type="text" name="bank_jurisdiction" placeholder="e.g. France" oninput="toggleCINS(this.value)"></div>
       </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Instrument Identifiers (KoreID Primary Key)</h3>
+      <div class="form-row">
+        <div><label>Instrument KoreID <span style="color:#ffd700;font-size:10px;text-transform:none;letter-spacing:0">(auto-assigned on issue)</span></label>
+          <input type="text" name="instrument_kore_id" id="instrumentKoreIdInput" placeholder="Auto-generated on GENERATE unless loading existing draft" style="font-family:monospace;letter-spacing:1px" readonly>
+        </div>
+        <div><label>Transaction KoreID Ref</label>
+          <input type="text" name="kore_id_ref" id="koreIdRefInput" placeholder="Auto-generated on issue" style="font-family:monospace" readonly>
+        </div>
+      </div>
+      <div class="form-row">
+        <div><label>ISIN</label>
+          <input type="text" name="isin" id="isinInput" placeholder="Auto-generated when locked" maxlength="12" style="font-family:monospace;letter-spacing:1px" oninput="this.value=this.value.toUpperCase()">
+          <label class="checkbox-item" style="margin-top:6px"><input type="checkbox" name="isin_immutable" id="isinImmutableChk" checked onchange="applyIdentifierLocks()"> Lock ISIN (immutable)</label>
+        </div>
+        <div><label>CUSIP</label>
+          <input type="text" name="cusip" id="cusipInput" placeholder="Auto-generated when locked" maxlength="9" style="font-family:monospace;letter-spacing:1px" oninput="this.value=this.value.toUpperCase()">
+          <label class="checkbox-item" style="margin-top:6px"><input type="checkbox" name="cusip_immutable" id="cusipImmutableChk" checked onchange="applyIdentifierLocks()"> Lock CUSIP (immutable)</label>
+        </div>
+      </div>
+      <div class="form-row">
+        <div id="cinsFieldWrapper"><label>CINS Number <span style="color:#ffd700;font-size:10px;text-transform:none;letter-spacing:0">(Non-USA/CA instruments)</span></label>
+          <input type="text" name="cins" id="cinsInput" placeholder="e.g. A12345678" maxlength="9" style="font-family:monospace" oninput="this.value=this.value.toUpperCase()">
+          <label class="checkbox-item" style="margin-top:6px"><input type="checkbox" name="cins_immutable" id="cinsImmutableChk" checked onchange="applyIdentifierLocks()"> Lock CINS (immutable)</label>
+        </div>
+      </div>
+      <p style="color:#8b949e;font-size:11px;margin:4px 0 0 0">KoreID is the mandatory primary key for NCDs, Bonds, and Treasury Bills. ISIN, CUSIP, and CINS default to locked (immutable) for new and existing instruments.</p>
     </div>
 
     <div class="form-section">
@@ -2189,6 +2608,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
             <option value="CHF">CHF - Swiss Franc</option>
             <option value="JPY">JPY - Japanese Yen</option>
             <option value="AED">AED - UAE Dirham</option>
+            <option value="MXN">MXN - Mexican Peso</option>
           </select>
         </div>
       </div>
@@ -2217,7 +2637,6 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
             <option value="BLOOMBERG">Bloomberg Terminal</option>
           </select>
         </div>
-        <div id="cinsFieldWrapper"><label>CINS Number <span style="color:#ffd700;font-size:10px;text-transform:none;letter-spacing:0">(Non-USA/CA instruments)</span></label><input type="text" name="cins" id="cinsInput" placeholder="e.g. A12345678" maxlength="9"></div>
       </div>
       <div class="form-row" style="margin-top:8px">
         <div><label>Bond Token Wallet Address</label><input type="text" name="bond_token_wallet" placeholder="e.g. 0x1234...abcd or bc1q..." style="font-family:monospace"></div>
@@ -2256,6 +2675,10 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
       <div class="form-row">
         <div><label>Account Name</label><input type="text" name="beneficiary_account_name" placeholder="Account holder name"></div>
         <div><label>Account Number</label><input type="text" name="beneficiary_account_number" placeholder="Account number"></div>
+      </div>
+      <div class="form-row">
+        <div><label>Beneficiary SWIFT / BIC</label><input type="text" name="beneficiary_swift_bic" placeholder="e.g. ABSAZAJJ" maxlength="11" style="font-family:monospace;letter-spacing:1px" oninput="this.value=this.value.toUpperCase()"></div>
+        <div><label>Branch / Branch Code</label><input type="text" name="beneficiary_branch" placeholder="e.g. Sandton, 632005"></div>
       </div>
       <div class="form-row">
         <div><label>Account Type</label>
@@ -2381,8 +2804,10 @@ async function submitNCD(e) {
   // Handle checkboxes (they only appear in FormData if checked)
   ['callable','puttable','long_form','include_isin','include_clearstream','include_euroclear',
    'include_binance','include_bloomberg','include_pacs','transmit_intrabank',
-   'immediate_put','register_okx','tokenise_beneficiary','retain_isin','change_isin','settle_standard_bank'].forEach(cb => {
-    data[cb] = form.querySelector('[name="'+cb+'"]').checked;
+   'immediate_put','register_okx','tokenise_beneficiary','retain_isin','change_isin','settle_standard_bank',
+   'isin_immutable','cusip_immutable','cins_immutable'].forEach(cb => {
+    var el = form.querySelector('[name="'+cb+'"]');
+    if (el) data[cb] = el.checked;
   });
   data.cis_ref = (form.querySelector('[name="cis_ref"]') || {}).value || '';
   data.amount = parseFloat(data.amount);
@@ -2421,8 +2846,12 @@ async function submitNCD(e) {
         dl.appendChild(li);
       });
       var finalPdf = result.final_pack_pdf || result.files.find(function(f) {
-        return /^Kore_Nation_Final_NCD_Pack_.*_Full_Pack\.pdf$/.test(f);
+        return /^Kore_Nation_Final_NCD_Pack_.*_Full_Pack\\.pdf$/.test(f);
       });
+      if (result.instrument_kore_id) {
+        var kidInp = document.getElementById('instrumentKoreIdInput');
+        if (kidInp) kidInp.value = result.instrument_kore_id;
+      }
       document.getElementById('downloadPdfLink').href = '/api/download/' + encodeURIComponent(finalPdf || result.zip_filename);
       document.getElementById('downloadLink').href = '/api/download/' + encodeURIComponent(result.zip_filename);
       document.getElementById('resultPanel').classList.add('visible');
@@ -2682,7 +3111,7 @@ function renderRegistry(instruments) {
     var label = _instrTypeLabels[type] || type;
     var badge = _instrBadge[type] || '';
     html += '<div class="registry-section"><h3><span class="type-badge ' + badge + '">' + label + '</span> <span class="reg-count">' + items.length + '</span></h3>';
-    html += '<table class="reg-table"><thead><tr><th>ID</th><th>ISIN</th><th>CUSIP</th><th>Issuer</th><th>Amount</th><th>Issued</th><th>Delivery</th><th>Actions</th></tr></thead><tbody>';
+    html += '<table class="reg-table"><thead><tr><th>KoreID</th><th>ID</th><th>ISIN</th><th>CUSIP</th><th>Issuer</th><th>Amount</th><th>Issued</th><th>Delivery</th><th>Actions</th></tr></thead><tbody>';
     items.slice().reverse().forEach(function(m) {
       var del = m.delivery_method || 'SWIFT';
       var cinsStr = m.cins ? '<br><span style="color:#58a6ff;font-size:10px">CINS: ' + m.cins + '</span>' : '';
@@ -2716,7 +3145,11 @@ function renderRegistry(instruments) {
       var walletBadge = m.bond_token_wallet ? '<br><span style="color:#a78bfa;font-size:9px" title="' + escHtml(m.bond_token_wallet) + '">&#128279; ' + escHtml(m.bond_token_wallet.length > 16 ? m.bond_token_wallet.slice(0,8) + '...' + m.bond_token_wallet.slice(-6) : m.bond_token_wallet) + '</span>' : '';
       var settleBadge = m.settle_standard_bank ? '<br><span style="background:#1a2b1a;color:#3fb950;font-size:9px;padding:1px 6px;border-radius:3px;font-weight:700">&#127974; STD BANK</span>' : '';
       var exchStr = exchBadges ? '<br>' + exchBadges : '';
+      var koreStr = m.instrument_kore_id
+        ? '<span class="mono" style="color:#ffd700;font-size:11px">' + escHtml(m.instrument_kore_id) + '</span>'
+        : '<span style="color:#f85149">MISSING</span>';
       html += '<tr>'
+        + '<td class="mono">' + koreStr + '</td>'
         + '<td class="mono gold">' + escHtml(m.ncd_id||'-') + uetStr + '</td>'
         + '<td class="mono">' + escHtml(m.isin||'-') + exchStr + walletBadge + '</td>'
         + '<td class="mono">' + escHtml(m.cusip||'-') + cinsStr + '</td>'
@@ -3223,20 +3656,68 @@ async function updateKPIsOnly() {
     if (kpiVostro) kpiVostro.textContent = crm.reachable ? crm.vostro_accounts : 'â€”';
   } catch(e) { /* CRM unreachable â€” tiles stay as â€” */ }
 }
-window.addEventListener('DOMContentLoaded', function() { updateKPIsOnly(); showTab('registry'); });
+window.addEventListener('DOMContentLoaded', function() {
+  applyIdentifierLocks();
+  updateKPIsOnly();
+  showTab('registry');
+});
 function livePreviewUpdate() { /* real-time preview placeholder â€” no-op */ }
-function loadDraft() {
+function applyIdentifierLocks() {
+  var pairs = [
+    ['isinImmutableChk', 'isinInput'],
+    ['cusipImmutableChk', 'cusipInput'],
+    ['cinsImmutableChk', 'cinsInput']
+  ];
+  pairs.forEach(function(p) {
+    var chk = document.getElementById(p[0]);
+    var inp = document.getElementById(p[1]);
+    if (!chk || !inp) return;
+    var locked = chk.checked;
+    inp.readOnly = locked;
+    inp.disabled = locked;
+    inp.style.opacity = locked ? '0.75' : '1';
+    inp.style.background = locked ? '#161b22' : '#0d1117';
+    if (locked && !inp.value) inp.placeholder = 'Auto-generated when locked';
+  });
+  var kidInp = document.getElementById('instrumentKoreIdInput');
+  if (kidInp) { kidInp.readOnly = true; kidInp.disabled = false; }
+}
+function populateFormFromDraft(d) {
+  var form = document.getElementById('ncdForm');
+  if (!form || !d) return;
+  Object.keys(d).forEach(function(k) {
+    var el = form.querySelector('[name="' + k + '"]');
+    if (!el) return;
+    if (el.type === 'checkbox') el.checked = !!d[k];
+    else if (d[k] !== null && d[k] !== undefined) el.value = d[k];
+  });
+  applyIdentifierLocks();
+}
+async function loadDraft() {
+  var koreInput = document.getElementById('loadDraftKoreId');
+  var koreId = koreInput ? koreInput.value.trim() : '';
+  if (koreId) {
+    try {
+      var resp = await fetch('/api/instruments/by-kore-id/' + encodeURIComponent(koreId));
+      var result = await resp.json();
+      if (!result.success || !result.instrument) {
+        alert('No instrument found for KoreID: ' + koreId);
+        return;
+      }
+      populateFormFromDraft(result.instrument);
+      if (koreInput) koreInput.value = result.instrument.instrument_kore_id || koreId;
+      alert('Draft loaded from registry for KoreID: ' + (result.instrument.instrument_kore_id || koreId));
+      return;
+    } catch(e) {
+      alert('Failed to load draft by KoreID: ' + e.message);
+      return;
+    }
+  }
   try {
     var d = JSON.parse(localStorage.getItem('ncd_draft') || 'null');
-    if (!d) { alert('No saved draft found.'); return; }
-    var form = document.getElementById('ncdForm');
-    Object.keys(d).forEach(function(k) {
-      var el = form ? form.querySelector('[name="' + k + '"]') : null;
-      if (!el) return;
-      if (el.type === 'checkbox') el.checked = !!d[k];
-      else el.value = d[k];
-    });
-    alert('Draft loaded.');
+    if (!d) { alert('Enter a KoreID or save a local draft first.'); return; }
+    populateFormFromDraft(d);
+    alert('Local draft loaded.');
   } catch(e) { alert('Failed to load draft: ' + e.message); }
 }
 </script>
@@ -3247,7 +3728,7 @@ function loadDraft() {
     <button class="btn btn-secondary" onclick="loadRegistry()" style="padding:8px 16px;font-size:12px">&#8635; REFRESH</button>
   </div>
   <div style="margin-bottom:16px">
-    <input type="text" id="registry-search" placeholder="Search by ISIN, CUSIP, NCD ID, bank name, beneficiary, or currency..." oninput="filterRegistry(this.value)" style="width:100%;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:10px 14px;font-size:13px;transition:border-color .2s" onfocus="this.style.borderColor='#ffd700'" onblur="this.style.borderColor='#30363d'">
+    <input type="text" id="registry-search" placeholder="Search by KoreID, ISIN, CUSIP, NCD ID, bank name, beneficiary, or currency..." oninput="filterRegistry(this.value)" style="width:100%;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:10px 14px;font-size:13px;transition:border-color .2s" onfocus="this.style.borderColor='#ffd700'" onblur="this.style.borderColor='#30363d'">
   </div>
   <div id="registry-content"><div class="empty-registry">Switch to this tab to load instruments.</div></div>
 </div>
@@ -3479,13 +3960,12 @@ def api_regenerate_instrument(ncd_id):
         return jsonify({"success": False, "error": "Instrument not found"}), 404
     # Build params from stored manifest â€” re-use all stored fields
     params = dict(instrument)
-    # Preserve the original NCD ID rather than generating a new one
     params["existing_ncd_id"] = ncd_id
+    params["pack_template_locked"] = True
     try:
         result = generate_ncd_pack(params)
         if result.get("success"):
             new_manifest = result.get("manifest", {})
-            # Merge new pack info back into registry, preserving non-generation fields
             with _registry_lock:
                 instruments = _load_registry()
                 for i, inst in enumerate(instruments):
@@ -3500,9 +3980,19 @@ def api_regenerate_instrument(ncd_id):
                             "pack_created_at"
                         )
                         instruments[i]["documents"] = new_manifest.get("documents", [])
+                        instruments[i]["pack_template"] = new_manifest.get(
+                            "pack_template", STANDARD_PACK_VERSION
+                        )
+                        instruments[i]["pack_template_locked"] = True
                         break
                 _save_registry(instruments)
-            _publish_event("INSTRUMENT_REGENERATED", {"ncd_id": ncd_id})
+            _publish_event(
+                "INSTRUMENT_REGENERATED",
+                {
+                    "ncd_id": ncd_id,
+                    "instrument_kore_id": instrument.get("instrument_kore_id"),
+                },
+            )
             return jsonify(
                 {
                     "success": True,
@@ -3542,6 +4032,7 @@ def api_reissue_instrument(ncd_id):
         if k not in PROTECTED:
             params[k] = v
     params["existing_ncd_id"] = ncd_id
+    params["pack_template_locked"] = True
     try:
         result = generate_ncd_pack(params)
         if result.get("success"):
@@ -3560,12 +4051,22 @@ def api_reissue_instrument(ncd_id):
                             "pack_created_at"
                         )
                         instruments[i]["documents"] = new_manifest.get("documents", [])
+                        instruments[i]["pack_template"] = new_manifest.get(
+                            "pack_template", STANDARD_PACK_VERSION
+                        )
+                        instruments[i]["pack_template_locked"] = True
                         for k, v in overrides.items():
                             if k not in PROTECTED:
                                 instruments[i][k] = v
                         break
                 _save_registry(instruments)
-            _publish_event("INSTRUMENT_REISSUED", {"ncd_id": ncd_id})
+            _publish_event(
+                "INSTRUMENT_REISSUED",
+                {
+                    "ncd_id": ncd_id,
+                    "instrument_kore_id": instrument.get("instrument_kore_id"),
+                },
+            )
             return jsonify(
                 {
                     "success": True,
@@ -3704,6 +4205,29 @@ def api_instruments():
     )
 
 
+@app.route("/api/instruments/by-kore-id/<path:kore_id>")
+def api_instrument_by_kore_id(kore_id):
+    """Load instrument draft data by mandatory KoreID primary key."""
+    inst = _find_instrument_by_kore_id(kore_id)
+    if not inst:
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "error": f"No instrument found for KoreID: {kore_id}",
+                }
+            ),
+            404,
+        )
+    draft = {k: v for k, v in inst.items() if k not in ("documents", "zip_filename")}
+    draft.setdefault("isin_immutable", True)
+    draft.setdefault("cusip_immutable", True)
+    draft.setdefault("cins_immutable", True)
+    return jsonify(
+        {"success": True, "instrument": draft, "instrument_kore_id": kore_id}
+    )
+
+
 @app.route("/api/instruments/<path:ncd_id>", methods=["PUT"])
 def api_update_instrument(ncd_id):
     """Update editable fields of a registry instrument."""
@@ -3767,6 +4291,8 @@ def api_update_instrument(ncd_id):
         "beneficiary_account_name",
         "beneficiary_account_number",
         "beneficiary_account_type",
+        "beneficiary_swift_bic",
+        "beneficiary_branch",
         "binance_account_id",
         "binance_email",
         "okx_account_id",
@@ -5046,7 +5572,9 @@ def api_apex_report_pdf():
     cv.save()
     buf.seek(0)
     fname = f"Apex_Sovereign_Report_{report_id}.pdf"
-    return send_file(buf, as_attachment=True, download_name=fname, mimetype="application/pdf")
+    return send_file(
+        buf, as_attachment=True, download_name=fname, mimetype="application/pdf"
+    )
 
 
 @app.route("/api/crm/beneficiary-lookup")

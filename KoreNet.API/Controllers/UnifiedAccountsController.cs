@@ -26,7 +26,6 @@ namespace KoreNet.API.Controllers
         {
             _unified = unified;
         }
-
         /// <summary>
         /// Returns KoreNet balance + linked bank balance + treasury position for a vault.
         /// One call shows everything — use this for dashboard and online banking display.
@@ -86,7 +85,6 @@ namespace KoreNet.API.Controllers
                 }
             });
         }
-
         /// <summary>
         /// Returns all accounts (KoreNet + bank) grouped by role for a KoreId.
         /// Shows treasury, nostro, and beneficiary accounts in one response.
@@ -131,7 +129,6 @@ namespace KoreNet.API.Controllers
                 }
             });
         }
-
         /// <summary>
         /// Returns all linked account balances for a KoreId (flat list).
         /// </summary>
@@ -141,7 +138,6 @@ namespace KoreNet.API.Controllers
             var balances = await _unified.GetAllLinkedAccountBalancesAsync(koreId, ct);
             return Ok(balances);
         }
-
         /// <summary>
         /// Links a bank account to a KoreNet vault.
         /// Supports roles: Treasury, Nostro, TrustedBeneficiary.
@@ -193,7 +189,6 @@ namespace KoreNet.API.Controllers
                 }
             });
         }
-
         /// <summary>
         /// Initiates a payment that is automatically routed to the correct rail:
         ///   - If destination has a linked bank (Nostro/SWIFT account) → routed via ULL/SWIFT

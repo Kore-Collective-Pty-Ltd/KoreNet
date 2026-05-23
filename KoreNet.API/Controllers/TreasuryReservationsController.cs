@@ -34,7 +34,6 @@ namespace KoreNet.API.Controllers
         }
 
         // â”€â”€ NEW TWO-PHASE API â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
         /// <summary>
         /// Phase 1 â€“ Prepare (lock funds).
         /// Idempotent: same IdempotencyKey + payload returns the existing reservation (200).
@@ -140,7 +139,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, ErrorResponse("INTERNAL_ERROR", "An unexpected error occurred.", null, correlationId));
             }
         }
-
         /// <summary>
         /// Phase 2 â€“ Commit (finalise the locked funds).
         /// Idempotent: already-committed reservations return 200.
@@ -184,7 +182,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, ErrorResponse("INTERNAL_ERROR", "An unexpected error occurred.", reservationId, correlationId));
             }
         }
-
         /// <summary>
         /// Release â€“ cancel a RESERVED reservation and restore funds.
         /// Idempotent: already-released/expired reservations return 200.
@@ -225,7 +222,6 @@ namespace KoreNet.API.Controllers
         }
 
         // â”€â”€ READ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
         /// <summary>Get a reservation by ID.</summary>
         [HttpGet("{reservationId}")]
         public async Task<IActionResult> GetReservation(string reservationId, CancellationToken ct = default)
@@ -237,7 +233,6 @@ namespace KoreNet.API.Controllers
         }
 
         // â”€â”€ LEGACY ENDPOINTS (kept for backward compat) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
         /// <summary>Legacy create endpoint. Use /prepare for new integrations.</summary>
         [HttpPost]
         public async Task<IActionResult> CreateReservation([FromBody] CreateReservationRequest request)
@@ -257,7 +252,6 @@ namespace KoreNet.API.Controllers
                     : BadRequest(new { reasonCode = ex.ReasonCode, error = ex.Message });
             }
         }
-
         /// <summary>Legacy rollback endpoint. Use /release for new integrations.</summary>
         [HttpPost("{reservationId}/rollback")]
         public async Task<IActionResult> RollbackReservation(string reservationId)
@@ -276,17 +270,14 @@ namespace KoreNet.API.Controllers
         }
 
         // â”€â”€ HEALTH / OPS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health()
             => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
             => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
@@ -297,12 +288,10 @@ namespace KoreNet.API.Controllers
                 version      = "7.7.7",
                 timestamp    = DateTime.UtcNow.ToString("O"),
             });
-
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()
             => Ok(new { service = "TreasuryReservations", sentinel = true, lick = true, uv = true, timestamp = DateTime.UtcNow });
-
         [HttpPost("lick/authenticate")]
         public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
@@ -321,7 +310,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         [HttpPost("uv/visibility")]
         public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
@@ -339,7 +327,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         [HttpPost("gfo/execute")]
         public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
@@ -348,11 +335,9 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "TreasuryReservations", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "TreasuryReservations", timestamp = DateTime.UtcNow });
         }
-
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
             => Ok(new { synced = true, service = "TreasuryReservations", timestamp = DateTime.UtcNow });
-
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
             => Ok(new { executed = true, workflow = "complete", service = "TreasuryReservations", timestamp = DateTime.UtcNow });
