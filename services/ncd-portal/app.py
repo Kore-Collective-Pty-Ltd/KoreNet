@@ -947,8 +947,35 @@ def generate_ncd_pack(params):
     originating_account = (params.get("originating_account") or "").strip()
     originating_bank = (params.get("originating_bank") or "").strip()
     originating_bank_branch = (params.get("originating_bank_branch") or "").strip()
-    beneficial_owners_raw = params.get("beneficial_owners", "")
-    beneficial_owners = _parse_beneficial_owners(beneficial_owners_raw)
+    # Read beneficial owners in a regenerate-safe way:
+    #   * issuance form posts a multi-line string under "beneficial_owners";
+    #   * regenerate / re-edit hands back a stored manifest where
+    #     "beneficial_owners" is a list[dict] and "beneficial_owners_raw"
+    #     is the original textarea string. Use the string source of truth
+    #     when present so re-parsing always sees the live UBO list.
+    _bo_input = params.get("beneficial_owners")
+    if isinstance(_bo_input, str):
+        beneficial_owners_raw = _bo_input
+        beneficial_owners = _parse_beneficial_owners(beneficial_owners_raw)
+    else:
+        # Prefer the persisted raw string when we have one; else fall back
+        # to the parsed list (and synthesise a raw representation so the
+        # value re-serialises into the manifest).
+        beneficial_owners_raw = params.get("beneficial_owners_raw", "") or ""
+        if beneficial_owners_raw:
+            beneficial_owners = _parse_beneficial_owners(beneficial_owners_raw)
+        elif isinstance(_bo_input, list):
+            beneficial_owners = _bo_input
+            beneficial_owners_raw = "\n".join(
+                " | ".join(
+                    str(bo.get(k, "") or "")
+                    for k in ("name", "role", "ownership_pct", "jurisdiction", "id_ref")
+                )
+                for bo in _bo_input
+                if isinstance(bo, dict)
+            )
+        else:
+            beneficial_owners = []
     beneficial_owner_list_effective_date = (
         params.get("beneficial_owner_list_effective_date") or ""
     ).strip()
@@ -3430,6 +3457,10 @@ function openEditModal(encodedId) {
     ['holder_reg_number','Holder Reg Number','text'],['holder_contact_person','Contact Person','text'],
     ['holder_contact_phone','Contact Phone','text'],['holder_contact_email','Contact Email','email'],
     ['holder_address','Company Address','text'],
+    ['beneficial_owner_list_effective_date','BO List Effective Date','date'],
+    ['kyc_last_reviewed','KYC Last Reviewed','date'],
+    ['next_review_due','Next Review Due','date'],
+    ['beneficial_owners_raw','Beneficial Owners (one per line: Name | Role | Ownership% | Jurisdiction | ID)','textarea'],
   ];
   // Resolve a safe display value: only show actual strings/numbers, never null/false/undefined
   function safeVal(raw) {
@@ -3442,9 +3473,15 @@ function openEditModal(encodedId) {
   var html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">';
   fields.forEach(function(f) {
     var val = escHtml(safeVal(m[f[0]]));
-    html += '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">'
-      + f[1] + '</label><input type="' + f[2] + '" id="edit-' + f[0]
-      + '" value="' + val + '" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px"></div>';
+    var inputStyle = 'width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px';
+    var labelHtml = '<label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">' + f[1] + '</label>';
+    if (f[2] === 'textarea') {
+      html += '<div style="grid-column:1/-1">' + labelHtml
+        + '<textarea id="edit-' + f[0] + '" rows="6" placeholder="Jane Doe | Director | 60% | South Africa | ID:XXXXXXXX" style="' + inputStyle + ';font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical">' + val + '</textarea></div>';
+    } else {
+      html += '<div>' + labelHtml + '<input type="' + f[2] + '" id="edit-' + f[0]
+        + '" value="' + val + '" style="' + inputStyle + '"></div>';
+    }
   });
   html += '</div>';
   document.getElementById('edit-form-fields').innerHTML = html;
@@ -3461,11 +3498,21 @@ async function saveInstrument() {
     'beneficiary_bank','beneficiary_account_name','beneficiary_account_number',
     'beneficiary_account_type','binance_account_id','binance_email','okx_account_id','notes',
     'bond_token_wallet','holder_reg_number','holder_contact_person','holder_contact_phone',
-    'holder_contact_email','holder_address'];
+    'holder_contact_email','holder_address',
+    'beneficial_owner_list_effective_date','kyc_last_reviewed','next_review_due',
+    'beneficial_owners_raw'];
+  var clearableFields = {
+    'beneficial_owners_raw': true,
+    'beneficial_owner_list_effective_date': true,
+    'kyc_last_reviewed': true,
+    'next_review_due': true,
+  };
   var data = {};
   fields.forEach(function(f) {
     var el = document.getElementById('edit-' + f);
-    if (el && el.value.trim() !== '') data[f] = el.value.trim();
+    if (!el) return;
+    var v = (el.value || '').trim();
+    if (v !== '' || clearableFields[f]) data[f] = v;
   });
   try {
     var resp = await fetch('/api/instruments/' + encodeURIComponent(_editingNcdId), {
@@ -4494,6 +4541,10 @@ def api_update_instrument(ncd_id):
         "holder_contact_phone",
         "holder_contact_email",
         "holder_address",
+        "beneficial_owners_raw",
+        "beneficial_owner_list_effective_date",
+        "kyc_last_reviewed",
+        "next_review_due",
     }
     with _registry_lock:
         instruments = _load_registry()
@@ -4502,6 +4553,12 @@ def api_update_instrument(ncd_id):
                 for key, value in data.items():
                     if key in EDITABLE_FIELDS:
                         instrument[key] = value
+                # Re-parse beneficial_owners_raw -> structured list so
+                # subsequent regenerate calls see the latest UBO data.
+                if "beneficial_owners_raw" in data:
+                    instrument["beneficial_owners"] = _parse_beneficial_owners(
+                        instrument.get("beneficial_owners_raw", "")
+                    )
                 _save_registry(instruments)
                 _publish_event("INSTRUMENT_UPDATED", instrument)
                 return jsonify({"success": True, "instrument": instrument})
