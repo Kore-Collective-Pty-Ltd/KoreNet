@@ -618,36 +618,27 @@ def _create_branding_overlay_page(
     c = rl_canvas.Canvas(buf, pagesize=(page_width, page_height))
     w, h = page_width, page_height
 
-    # Dark-blue header bar
-    bar_h = 0.55 * rl_inch
+    # Dark-blue header bar — KoreNation is the primary brand; the issuing
+    # bank appears as a sub-brand on the left side. The previous green
+    # AUTHORISED stamp has been intentionally removed.
+    bar_h = 0.62 * rl_inch
     c.setFillColor(_BRAND_DARK_BLUE)
     c.rect(0, h - bar_h, w, bar_h, fill=1, stroke=0)
 
-    c.setFont("Helvetica-Bold", 14)
-    c.setFillColor(rl_colors.white)
-    c.drawString(0.5 * rl_inch, h - 0.35 * rl_inch, bank_name.upper())
-    c.setFont("Helvetica", 8)
-    c.drawString(
-        0.5 * rl_inch,
-        h - 0.48 * rl_inch,
-        f"{instrument_display_label} ISSUANCE | SWIFT: {swift_code} | {jurisdiction}",
-    )
-
-    c.setFont("Helvetica-Bold", 8)
-    c.setFillColor(rl_colors.white)
-    c.drawRightString(w - 0.5 * rl_inch, h - 0.3 * rl_inch, "KORE COLLECTIVE (PTY) LTD")
-    c.setFont("Helvetica", 7)
-    c.drawRightString(
-        w - 0.5 * rl_inch, h - 0.43 * rl_inch, f"Reg: {KORE_COLLECTIVE_REG}"
-    )
-
-    # KoreNation crest â€” centred in dark-blue header bar
+    # KoreNation crest — vertically centred in the header bar, biased
+    # slightly left of centre so the wordmark sits next to it.
     crest_path = os.path.abspath(CREST_PATH)
+    crest_h = bar_h - 0.10 * rl_inch
+    crest_w = crest_h
+    centre_x = w / 2
+    wordmark = "KORENATION"
+    c.setFont("Helvetica-Bold", 15)
+    wordmark_w = c.stringWidth(wordmark, "Helvetica-Bold", 15)
+    block_w = crest_w + 0.10 * rl_inch + wordmark_w
+    crest_x = centre_x - block_w / 2
+    wordmark_x = crest_x + crest_w + 0.10 * rl_inch
+    crest_y = h - bar_h + (bar_h - crest_h) / 2
     if os.path.exists(crest_path):
-        crest_h = bar_h - 0.08 * rl_inch  # fits inside bar with 4 px padding each side
-        crest_w = crest_h  # square bounding box; preserveAspectRatio handles shape
-        crest_x = (w - crest_w) / 2
-        crest_y = h - bar_h + (bar_h - crest_h) / 2
         c.drawImage(
             crest_path,
             crest_x,
@@ -657,21 +648,51 @@ def _create_branding_overlay_page(
             preserveAspectRatio=True,
             mask="auto",
         )
+    c.setFillColor(rl_colors.white)
+    c.drawString(wordmark_x, h - bar_h / 2 + 0.04 * rl_inch, wordmark)
+    c.setFont("Helvetica", 7)
+    c.drawString(
+        wordmark_x,
+        h - bar_h / 2 - 0.10 * rl_inch,
+        "SOVEREIGN SECURITIES REGISTRY",
+    )
 
-    # Green AUTHORISED stamp
-    stamp_w, stamp_h = 2.8 * rl_inch, 0.45 * rl_inch
-    stamp_x = (w - stamp_w) / 2
-    stamp_y = h - bar_h - stamp_h - 0.08 * rl_inch
-    c.setStrokeColor(_BRAND_GREEN_BORDER)
-    c.setFillColor(_BRAND_GREEN_BG)
-    c.setLineWidth(1.5)
-    c.roundRect(stamp_x, stamp_y, stamp_w, stamp_h, 4, fill=1, stroke=1)
-    c.setFillColor(_BRAND_GREEN_BORDER)
-    c.setFont("Helvetica-Bold", 11)
-    c.drawCentredString(w / 2, stamp_y + stamp_h - 0.17 * rl_inch, "AUTHORISED")
-    c.setFont("Helvetica-Bold", 6.5)
-    c.drawCentredString(
-        w / 2, stamp_y + 0.05 * rl_inch, f"Auth: {kore_id_ref} | {issue_date}"
+    # Bank sub-brand block (left side) — small, secondary to KoreNation.
+    c.setFont("Helvetica-Bold", 8)
+    c.setFillColor(rl_colors.white)
+    c.drawString(
+        0.5 * rl_inch, h - 0.30 * rl_inch, f"ISSUING BANK: {bank_name.upper()}"
+    )
+    c.setFont("Helvetica", 7)
+    c.drawString(
+        0.5 * rl_inch,
+        h - 0.43 * rl_inch,
+        f"SWIFT: {swift_code} | {jurisdiction} | {instrument_display_label}",
+    )
+    c.setFont("Helvetica", 6.5)
+    c.drawString(
+        0.5 * rl_inch,
+        h - 0.54 * rl_inch,
+        f"Auth: {kore_id_ref} | Issued: {issue_date}",
+    )
+
+    # Right-hand Kore Collective issuer block (small).
+    c.setFont("Helvetica-Bold", 8)
+    c.setFillColor(rl_colors.white)
+    c.drawRightString(
+        w - 0.5 * rl_inch, h - 0.30 * rl_inch, "KORE COLLECTIVE (PTY) LTD"
+    )
+    c.setFont("Helvetica", 7)
+    c.drawRightString(
+        w - 0.5 * rl_inch,
+        h - 0.43 * rl_inch,
+        f"Reg: {KORE_COLLECTIVE_REG}",
+    )
+    c.setFont("Helvetica", 6.5)
+    c.drawRightString(
+        w - 0.5 * rl_inch,
+        h - 0.54 * rl_inch,
+        f"KoreID: {kore_id_ref}",
     )
 
     # Blue footer info bar
@@ -3362,6 +3383,7 @@ function renderRegistry(instruments) {
         + verifyBtn
         + ' <button class="act-btn" style="border-color:#a78bfa;color:#a78bfa" onclick="regeneratePack(\\'' + eid + '\\')">&#8635; Regen</button>'
         + ' <button class="act-btn" onclick="openEditModal(\\'' + eid + '\\')">&#9998; Edit</button>'
+        + ' <button class="act-btn" style="border-color:#f0883e;color:#f0883e" title="Run data-hygiene repair on this instrument" onclick="repairInstrument(\\'' + eid + '\\')">&#128295; Repair</button>'
         + ' <button class="act-btn" style="border-color:#58a6ff;color:#58a6ff" onclick="openReissueModal(\\'' + eid + '\\')">&#8634; Exchanges</button>'
         + ' <button class="act-btn" style="border-color:#3fb950;color:#3fb950" onclick="openDepositModal(\\'' + eid + '\\')">&#36; Deposit</button>'
         + ' <button class="act-btn" style="border-color:#58a6ff;color:#58a6ff" onclick="openTransmitModal(\\'' + eid + '\\')">&#9992; Send</button>'
@@ -3529,6 +3551,37 @@ async function saveInstrument() {
     }
   } catch(err) {
     alert('Save failed: ' + err.message);
+  }
+}
+async function repairInstrument(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  if (!confirm('Run data-hygiene repair on instrument "' + ncdId + '"?\n\nThis rewalks the registry entry, fills in missing IDs / dates, re-parses\nthe beneficial owners string and refreshes the verification URL. The\nPDF pack is left alone — use Regenerate to rebuild the documents.')) return;
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/repair', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }
+    });
+    var result = await resp.json();
+    if (resp.ok && result.success) {
+      var lines = ['Instrument repaired.'];
+      if (result.repaired_fields && result.repaired_fields.length) {
+        lines.push('');
+        lines.push('Fields repaired:');
+        result.repaired_fields.forEach(function(f) { lines.push('  - ' + f); });
+      } else {
+        lines.push('No fields needed repair.');
+      }
+      if (result.warnings && result.warnings.length) {
+        lines.push('');
+        lines.push('Warnings:');
+        result.warnings.forEach(function(w) { lines.push('  - ' + w); });
+      }
+      alert(lines.join('\n'));
+      loadRegistry();
+    } else {
+      alert('Repair failed: ' + (result.error || 'Unknown error'));
+    }
+  } catch (err) {
+    alert('Repair failed: ' + err.message);
   }
 }
 async function regeneratePack(encodedId) {
@@ -4167,6 +4220,144 @@ def index():
     return render_template_string(
         PORTAL_HTML,
         timestamp=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+    )
+
+
+@app.route("/api/instruments/<path:ncd_id>/repair", methods=["POST"])
+def api_repair_instrument(ncd_id):
+    """Walk an existing instrument's registry record and patch well-known
+    data-hygiene issues without rebuilding the PDF pack. The PDF is
+    intentionally left alone here — operators run Regenerate afterwards
+    if they want a fresh pack on top of the repaired metadata. Returns a
+    structured report of the fields that were touched and any soft
+    warnings detected during the walk."""
+    repaired_fields = []
+    warnings = []
+    with _registry_lock:
+        instruments = _load_registry()
+        target_index = next(
+            (
+                idx
+                for idx, inst in enumerate(instruments)
+                if inst.get("ncd_id") == ncd_id
+            ),
+            None,
+        )
+        if target_index is None:
+            return (
+                jsonify({"success": False, "error": "Instrument not found"}),
+                404,
+            )
+        inst = instruments[target_index]
+
+        # (1) Instrument KoreID — mint a fresh one if missing.
+        if not inst.get("instrument_kore_id"):
+            new_kid = "KID-" + uuid.uuid4().hex[:12].upper()
+            inst["instrument_kore_id"] = new_kid
+            repaired_fields.append(f"instrument_kore_id (minted {new_kid})")
+
+        # (2) Verification URL — restore from PORTAL_BASE_URL + ncd_id.
+        expected_vurl = f"{_PORTAL_BASE_URL}/registry/{ncd_id}"
+        if inst.get("verification_url") != expected_vurl:
+            inst["verification_url"] = expected_vurl
+            repaired_fields.append("verification_url")
+
+        # (3) Beneficial owners — re-parse the raw textarea string into a
+        # structured list (or synthesise a raw string from the list) so
+        # the two representations stay in sync.
+        raw_str = inst.get("beneficial_owners_raw") or ""
+        if raw_str:
+            reparsed = _parse_beneficial_owners(raw_str)
+            if inst.get("beneficial_owners") != reparsed:
+                inst["beneficial_owners"] = reparsed
+                repaired_fields.append("beneficial_owners (re-parsed from raw)")
+        elif (
+            isinstance(inst.get("beneficial_owners"), list)
+            and inst["beneficial_owners"]
+        ):
+            synthesised = "\n".join(
+                " | ".join(
+                    str(bo.get(k, "") or "")
+                    for k in ("name", "role", "ownership_pct", "jurisdiction", "id_ref")
+                )
+                for bo in inst["beneficial_owners"]
+                if isinstance(bo, dict)
+            )
+            if synthesised:
+                inst["beneficial_owners_raw"] = synthesised
+                repaired_fields.append("beneficial_owners_raw (synthesised from list)")
+
+        # (4) KYC / registration dates — backfill from issue_date so the
+        # certificate renderer always has something to print.
+        issue_date_str = (inst.get("issue_date") or "").strip()
+        if issue_date_str:
+            if not (inst.get("beneficial_owner_list_effective_date") or "").strip():
+                inst["beneficial_owner_list_effective_date"] = issue_date_str
+                repaired_fields.append(
+                    f"beneficial_owner_list_effective_date (defaulted to {issue_date_str})"
+                )
+            if not (inst.get("kyc_last_reviewed") or "").strip():
+                inst["kyc_last_reviewed"] = issue_date_str
+                repaired_fields.append(
+                    f"kyc_last_reviewed (defaulted to {issue_date_str})"
+                )
+            if not (inst.get("next_review_due") or "").strip():
+                computed_due = _compute_next_review_due(issue_date_str, None)
+                if computed_due:
+                    inst["next_review_due"] = computed_due
+                    repaired_fields.append(f"next_review_due (computed {computed_due})")
+        else:
+            warnings.append(
+                "issue_date is empty — KYC / registration dates cannot be backfilled"
+            )
+
+        # (5) Pack file mtime — re-sync pack_created_at with the file on
+        # disk so the registry never lies about a stale pack.
+        pack_pdf = inst.get("final_pack_pdf") or inst.get("zip_filename")
+        if pack_pdf:
+            pack_path = os.path.join(OUTPUT_DIR, pack_pdf)
+            if os.path.exists(pack_path):
+                mtime = int(os.path.getmtime(pack_path))
+                if inst.get("pack_created_at") != mtime:
+                    inst["pack_created_at"] = mtime
+                    repaired_fields.append("pack_created_at (resynced with file mtime)")
+            else:
+                warnings.append(
+                    f"pack file missing on disk: {pack_pdf} — run Regenerate to rebuild"
+                )
+        else:
+            warnings.append("no pack file recorded — run Regenerate to produce one")
+
+        # (6) SWIFT/BIC sanity check — non-fatal.
+        swift_code = (inst.get("swift_code") or "").strip()
+        if swift_code and not _validate_swift_bic(swift_code):
+            warnings.append(
+                f"swift_code '{swift_code}' fails BIC format (8 or 11 uppercase chars)"
+            )
+
+        if repaired_fields:
+            instruments[target_index] = inst
+            _save_registry(instruments)
+
+    if repaired_fields:
+        _publish_event(
+            "INSTRUMENT_REPAIRED",
+            {
+                "ncd_id": ncd_id,
+                "instrument_kore_id": inst.get("instrument_kore_id"),
+                "repaired_fields": repaired_fields,
+                "warnings": warnings,
+            },
+        )
+
+    return jsonify(
+        {
+            "success": True,
+            "ncd_id": ncd_id,
+            "repaired_fields": repaired_fields,
+            "warnings": warnings,
+            "healthy": (not repaired_fields and not warnings),
+        }
     )
 
 
