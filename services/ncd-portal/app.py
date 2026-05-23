@@ -4256,8 +4256,13 @@ def api_repair_instrument(ncd_id):
             inst["instrument_kore_id"] = new_kid
             repaired_fields.append(f"instrument_kore_id (minted {new_kid})")
 
-        # (2) Verification URL — restore from PORTAL_BASE_URL + ncd_id.
-        expected_vurl = f"{_PORTAL_BASE_URL}/registry/{ncd_id}"
+        # (2) Verification URL — restore from PORTAL_BASE_URL + the
+        # canonical instrument_kore_id (matches both issuance at line ~1115
+        # and the startup migration at ~2561 which rewrites legacy
+        # /registry/{ncd_id} URLs onto /registry/{kid}). Fall back to
+        # ncd_id only if kid is somehow still missing after step (1).
+        kid_for_url = (inst.get("instrument_kore_id") or ncd_id).strip()
+        expected_vurl = f"{_PORTAL_BASE_URL}/registry/{kid_for_url}"
         if inst.get("verification_url") != expected_vurl:
             inst["verification_url"] = expected_vurl
             repaired_fields.append("verification_url")
@@ -4317,8 +4322,14 @@ def api_repair_instrument(ncd_id):
         if pack_pdf:
             pack_path = os.path.join(OUTPUT_DIR, pack_pdf)
             if os.path.exists(pack_path):
-                mtime = int(os.path.getmtime(pack_path))
-                if inst.get("pack_created_at") != mtime:
+                # pack_created_at is stored as time.time() (float) at
+                # issuance. Compare at integer-second precision so an
+                # already-in-sync record is not reported as repaired just
+                # because of sub-second float jitter on disk.
+                mtime = float(os.path.getmtime(pack_path))
+                stored = inst.get("pack_created_at")
+                in_sync = isinstance(stored, (int, float)) and int(stored) == int(mtime)
+                if not in_sync:
                     inst["pack_created_at"] = mtime
                     repaired_fields.append("pack_created_at (resynced with file mtime)")
             else:
