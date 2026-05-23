@@ -1,6 +1,8 @@
+using System.Text.Json.Serialization;
+
 namespace KoreOps.PNR.Module.Models;
 
-public sealed record EmergencyPayrollApprovalRef(string AuthorityRef, DateTime ApprovedAtUtc);
+public sealed record EmergencyPayrollApprovalRef(string AuthorityRef, string ApprovalStatement, DateTime ApprovedAtUtc);
 
 public enum EmergencyPayrollPhase
 {
@@ -50,7 +52,7 @@ public sealed class EmergencyPayrollApproveRequest
 
 public sealed class EmergencyPayrollMt199AckRequest
 {
-    public required string AckReference { get; init; }
+    public string? AckReference { get; init; }
     public string? AcknowledgedBy { get; init; }
     public string? CorridorRuleNote { get; init; }
     public bool BypassAckWithCorridorRule { get; init; }
@@ -68,6 +70,7 @@ public sealed class EmergencyPayrollPayslipDeliveryRequest
 public sealed class EmergencyPayrollRosterLine
 {
     public required string BeneficiaryId { get; init; }
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
     public decimal Amount { get; init; }
     public required string Currency { get; init; }
     public string Country { get; init; } = "ZA";

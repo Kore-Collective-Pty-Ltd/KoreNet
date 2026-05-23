@@ -1,31 +1,6 @@
 # Serves Teams manifest static tab HTML on api.korenet.cloud without hitting KoreNet.API zero-trust.
-# Apply: kubectl apply -f k8s/fleet-comms-plane/teams-static-tabs.yaml
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: teams-static-tabs-wwwroot
-  namespace: default
-  labels:
-    app.kubernetes.io/name: teams-static-tabs
-    app.kubernetes.io/part-of: korenet-comms
-data:
-  eventbus-dashboard.html: |
-    <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>EventBus</title>
-    <style>body{font-family:Segoe UI,sans-serif;background:#0a0e27;color:#e2e8f0;padding:16px}h1{color:#00d4ff}</style></head>
-    <body><h1>EventBus</h1><p>Control plane: <code>korenet-bond-servicebus</code></p>
-    <p>Topics: payment / settlement / compliance / infrastructure / vault errors</p></body></html>
-  agent-config.html: |
-    <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Agent config</title>
-    <style>body{font-family:Segoe UI,sans-serif;background:#0a0e27;color:#e2e8f0;padding:16px}</style></head>
-    <body><h1>Agent configuration</h1><p>Teams configurable tab ù no execution from this surface.</p></body></html>
-  cards-dashboard.html: |
-    <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Cards</title>
-    <style>body{font-family:Segoe UI,sans-serif;background:#0a0e27;color:#e2e8f0;padding:16px}</style></head>
-    <body><h1>Cards</h1><p>Read-only embed. Use cards portal for operations.</p></body></html>
-  overdrafts-dashboard.html: |
-    <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Overdrafts</title>
-    <style>body{font-family:Segoe UI,sans-serif;background:#0a0e27;color:#e2e8f0;padding:16px}</style></head>
-    <body><h1>Overdrafts</h1><p>Read-only embed. No funds movement from Teams tab.</p></body></html>
+# ConfigMap teams-static-tabs-wwwroot is synced from KoreNet.API/wwwroot by Apply-FleetCommsRepair.ps1 (source of truth).
+# Apply: .\Apply-FleetCommsRepair.ps1
 ---
 apiVersion: apps/v1
 kind: Deployment

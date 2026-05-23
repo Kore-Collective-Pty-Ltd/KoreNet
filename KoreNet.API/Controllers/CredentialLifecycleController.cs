@@ -27,7 +27,6 @@ namespace KoreNet.API.Controllers
             _service = service;
             _logger = logger;
         }
-
         /// <summary>
         /// Schedule Rotation.
         /// </summary>
@@ -44,7 +43,6 @@ namespace KoreNet.API.Controllers
             var entry = await _service.ScheduleRotationAsync(request.CredentialId, request.TenantId, request.RotationAt, request.InitiatedBy);
             return Ok(new { success = true, entryId = entry.EntryId, status = entry.Status, nextRotation = entry.NextRotationAt });
         }
-
         /// <summary>
         /// Revoke Credential.
         /// </summary>
@@ -61,7 +59,6 @@ namespace KoreNet.API.Controllers
             var entry = await _service.RevokeCredentialAsync(request.CredentialId, request.TenantId, request.Reason, request.InitiatedBy);
             return Ok(new { success = true, entryId = entry.EntryId, status = entry.Status });
         }
-
         /// <summary>
         /// Execute Rotation.
         /// </summary>
@@ -77,7 +74,6 @@ namespace KoreNet.API.Controllers
             var entry = await _service.ExecuteRotationAsync(entryId);
             return Ok(new { success = true, entryId = entry.EntryId, status = entry.Status });
         }
-
         /// <summary>
         /// Get Entries.
         /// </summary>
@@ -94,7 +90,6 @@ namespace KoreNet.API.Controllers
             var entries = await _service.GetLifecycleEntriesAsync(tenantId, credentialId);
             return Ok(new { entries, totalCount = entries.Length });
         }
-
         /// <summary>
         /// Get Pending Rotations.
         /// </summary>
@@ -109,7 +104,6 @@ namespace KoreNet.API.Controllers
             var entries = await _service.GetPendingRotationsAsync();
             return Ok(new { entries, totalCount = entries.Length });
         }
-
         /// <summary>
         /// Get Dashboard.
         /// </summary>
@@ -125,7 +119,6 @@ namespace KoreNet.API.Controllers
             var dashboard = await _service.GetLifecycleDashboardAsync(tenantId);
             return Ok(dashboard);
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -137,7 +130,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -149,7 +141,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -161,7 +152,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "CredentialLifecycle", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -189,7 +179,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -216,7 +205,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -234,7 +222,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "CredentialLifecycle", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "CredentialLifecycle", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -251,7 +238,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "CredentialLifecycle", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "CredentialLifecycle", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

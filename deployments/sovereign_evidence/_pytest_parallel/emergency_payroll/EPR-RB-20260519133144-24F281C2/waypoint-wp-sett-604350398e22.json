@@ -1,0 +1,19 @@
+{
+  "canonical_sha256": "604350398e22648cf98869a5dde19c92e0abd787af2f66271a2fb05e990a3715",
+  "evidence": {
+    "agent": "TreasuryOrchestrator.Agent",
+    "api_response": {},
+    "api_step": "",
+    "channel": "settlement-channel",
+    "payload": {
+      "bank_ack": "CONFIRMED",
+      "batch_ref": "EFT-BATCH-EPR-RB-20260519133144-24F281C2",
+      "mode": "AUTOMATED"
+    },
+    "phase": "SETTLEMENT",
+    "success": true,
+    "timestamp": "2026-05-19T13:31:53.121274+00:00",
+    "waypoint_id": "WP-SETT"
+  },
+  "lick_signature_hex": "58ab1e4acd9c277dd783ffffd5d4b370bf031824f015000f9485849621f72abb"
+}

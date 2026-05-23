@@ -41,7 +41,6 @@ namespace KoreNet.API.Controllers
             _executionTracker = executionTracker;
             _auditTrail = auditTrail;
         }
-
         /// <summary>
         /// Logic App Trigger - Execute post-certificate workflow.
         /// Triggers local bank posting actions for a given certificate.
@@ -104,7 +103,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Validate certificate for posting.
         /// Checks LICK, UV, OmniVision, and Reconciliation status.
@@ -136,7 +134,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Get execution status.
         /// Returns current state, SLA status, and escalation level.
@@ -174,7 +171,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Acknowledge posting instruction.
         /// Called by Treasury Ops to acknowledge receipt of posting instruction.
@@ -221,7 +217,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Confirm posting completion.
         /// Called by Treasury Ops to confirm posting has been executed.
@@ -275,7 +270,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Mark posting as failed.
         /// Called when posting cannot be completed.
@@ -327,7 +321,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Sentinel action - Execute local posting.
         /// Allows authorized Sentinel users to force-execute or re-dispatch posting instructions.
@@ -393,7 +386,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Get pending executions.
         /// Returns all executions awaiting acknowledgement or posting.
@@ -416,7 +408,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Get overdue executions.
         /// Returns all executions that have exceeded their SLA deadline.
@@ -439,7 +430,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Get execution metrics.
         /// Returns statistics on posting executions including SLA compliance rate.
@@ -467,7 +457,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Run SLA monitoring cycle.
         /// Checks for overdue executions and triggers escalations.
@@ -499,7 +488,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         /// <summary>
         /// Health check endpoint for the PCEL service.
         /// </summary>
@@ -522,7 +510,6 @@ namespace KoreNet.API.Controllers
                 .Replace("\t", " ")
                 .Replace("\"", "'");
         }
-
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -533,8 +520,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
-
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -562,7 +547,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -589,7 +573,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -607,8 +590,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "PostCertificateExecution", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "PostCertificateExecution", timestamp = DateTime.UtcNow });
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -623,7 +604,6 @@ namespace KoreNet.API.Controllers
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "PostCertificateExecution", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

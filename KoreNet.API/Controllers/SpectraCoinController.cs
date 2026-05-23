@@ -41,7 +41,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         _spectraCoin = spectraCoin;
         _koreIdService = koreIdService;
     }
-
     /// <summary>List all SpectraCoin accounts/wallets.</summary>
     [HttpGet("accounts")]
     public async Task<IActionResult> GetAccounts(CancellationToken ct)
@@ -53,7 +52,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "SpectraCoin GetAccounts failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>Get exchange rate between two currencies.</summary>
     [HttpGet("rate")]
     [AllowAnonymous]
@@ -66,7 +64,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "SpectraCoin GetRate failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>Create a merchant payment order (invoice) for a customer to pay in crypto.</summary>
     [HttpPost("order")]
     public async Task<IActionResult> CreateOrder([FromBody] SpectraCoinOrderRequest request, CancellationToken ct)
@@ -80,7 +77,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "SpectraCoin CreateOrder failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>Get the status of an existing merchant order.</summary>
     [HttpGet("order/{merchantApiId}/{orderId}")]
     public async Task<IActionResult> GetOrderStatus(string merchantApiId, string orderId, CancellationToken ct)
@@ -92,7 +88,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "SpectraCoin GetOrderStatus failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>Withdraw crypto from a SpectraCoin account to an on-chain address.</summary>
     [HttpPost("withdraw")]
     public async Task<IActionResult> Withdraw([FromBody] SpectraCoinWithdrawRequest request, CancellationToken ct)
@@ -106,7 +101,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "SpectraCoin Withdraw failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     /// <summary>
     /// Endpoint: health.
     /// </summary>

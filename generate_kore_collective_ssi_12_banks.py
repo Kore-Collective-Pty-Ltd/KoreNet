@@ -5,19 +5,20 @@ From 12 South African Banks via Universal Settlement API
 Approved amounts: 8.4 Trillion EUR or 160 Trillion ZAR per bank
 """
 
-import os
-import sys
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
-import requests
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
-from azure.keyvault.secrets import SecretClient
+from typing import Any, Dict, List, Optional
+
+import requests
 from azure.identity import DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
 
 logging.basicConfig(
     level=logging.INFO,
@@ -157,7 +158,7 @@ class KoreCollectiveSSIGenerator:
             },
             {
                 "name": "Rand Merchant Bank",
-                "swift_code": "FIRNZAJJ",
+                "swift_code": "RMBKZAJJ",
                 "branch_code": "261251",
                 "branch_name": "RMB Corporate Banking",
                 "branch_address": "Sandton, Johannesburg, South Africa",

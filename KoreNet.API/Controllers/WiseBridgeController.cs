@@ -42,7 +42,6 @@ public class WiseBridgeController : ControllerBase
         _universalWiseService = universalWiseService;
         _configuration = configuration;
     }
-
     /// <summary>Execute Crypto Transfer via Wise Bridge.</summary>
     [HttpPost("crypto-transfer")]
     public async Task<IActionResult> ExecuteCryptoTransfer([FromBody] WiseCryptoTransferRequest request)
@@ -113,7 +112,6 @@ public class WiseBridgeController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     /// <summary>Execute Fiat-to-Crypto conversion via Wise Bridge.</summary>
     [HttpPost("fiat-to-crypto")]
     public async Task<IActionResult> ExecuteFiatToCrypto([FromBody] WiseFiatToCryptoRequest request)
@@ -185,7 +183,6 @@ public class WiseBridgeController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     /// <summary>Get Wise transfer status by ID.</summary>
     [HttpGet("status/{transferId}")]
     public async Task<IActionResult> GetTransferStatus(string transferId)
@@ -202,7 +199,6 @@ public class WiseBridgeController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     [HttpGet("health")]
     public async Task<IActionResult> Health()
     {
@@ -216,7 +212,6 @@ public class WiseBridgeController : ControllerBase
             version = "7.7.7"
         });
     }
-
     [HttpGet("readiness")]
     public async Task<IActionResult> Readiness()
     {
@@ -229,11 +224,9 @@ public class WiseBridgeController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     [HttpGet("metrics")]
     public IActionResult Metrics() =>
         Ok(new { service = "WiseBridge", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// LICK authentication â€” validates LICK HMAC-SHA256 signature from headers X-LICK-SIG + X-LICK-TS
     /// and returns per-variant authentication status for all supported protocol variants.
@@ -280,7 +273,6 @@ public class WiseBridgeController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// UV Visibility â€” queries real Wise balance and pipeline state to determine
     /// funds visibility across all supported UV modes.
@@ -334,7 +326,6 @@ public class WiseBridgeController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// GFO (Global Force Override) â€” executes all forced operations against the Wise pipeline,
     /// validated by health check and logged to audit trail.
@@ -374,7 +365,6 @@ public class WiseBridgeController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Cross-Integration Sync â€” synchronises Wise state across all connected KoreNet subsystems.
     /// </summary>
@@ -408,7 +398,6 @@ public class WiseBridgeController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-
     /// <summary>
     /// Orchestrator Execute â€” triggers the Wise full-pipeline orchestration workflow,
     /// including escrow contract, KoreRouter, and settlement finalization.

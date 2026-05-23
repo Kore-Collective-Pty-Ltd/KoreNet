@@ -28,7 +28,6 @@ namespace KoreNet.API.Controllers
             _tenantService = tenantService;
             _logger = logger;
         }
-
         /// <summary>
         /// Provision Tenant.
         /// </summary>
@@ -60,7 +59,6 @@ namespace KoreNet.API.Controllers
                 Message = $"Tenant provisioned: {tenant.PrimaryDomain}"
             });
         }
-
         /// <summary>
         /// Get Tenant.
         /// </summary>
@@ -91,7 +89,6 @@ namespace KoreNet.API.Controllers
                 ActivatedAt = tenant.ActivatedAt
             });
         }
-
         /// <summary>
         /// List Tenants.
         /// </summary>
@@ -122,7 +119,6 @@ namespace KoreNet.API.Controllers
                 TotalCount = tenants.Length
             });
         }
-
         /// <summary>
         /// Activate Tenant.
         /// </summary>
@@ -146,7 +142,6 @@ namespace KoreNet.API.Controllers
                 Message = "Tenant activated"
             });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -158,7 +153,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -170,7 +164,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -182,7 +175,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "TenantProvisioning", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -210,7 +202,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -237,7 +228,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -255,7 +245,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "TenantProvisioning", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "TenantProvisioning", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -272,7 +261,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "TenantProvisioning", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "TenantProvisioning", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

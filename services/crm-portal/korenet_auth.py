@@ -304,14 +304,36 @@ def _validate_korenet_jwt(token: str, secret: str) -> Optional[Dict]:
         return None
 
 
-def _validate_service_key(provided: str, expected: str) -> bool:
-    """Constant-time comparison for service pre-shared keys."""
-    if not provided or not expected:
+def _configured_service_keys(primary: str = "") -> list[str]:
+    """All valid service/API keys (env + optional primary from register_auth)."""
+    keys: list[str] = []
+    if primary:
+        keys.append(primary.strip())
+    for env_name in (
+        "KORENET_SERVICE_SECRET",
+        "CRM_API_KEY",
+        "CRM_SERVICE_SECRET",
+        "PAYROLL_CRM_API_KEY",
+    ):
+        value = os.environ.get(env_name, "").strip()
+        if value and value not in keys:
+            keys.append(value)
+    extra = os.environ.get("CRM_SERVICE_API_KEYS", "")
+    for part in extra.split(","):
+        part = part.strip()
+        if part and part not in keys:
+            keys.append(part)
+    return keys
+
+
+def _validate_service_key(provided: str, expected: str = "") -> bool:
+    """Constant-time comparison against any configured service pre-shared key."""
+    if not provided:
         return False
-    return hmac.compare_digest(
-        provided.encode("utf-8"),
-        expected.encode("utf-8"),
-    )
+    for key in _configured_service_keys(expected):
+        if hmac.compare_digest(provided.encode("utf-8"), key.encode("utf-8")):
+            return True
+    return False
 
 
 def _parse_mtls_identity(
@@ -691,9 +713,13 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             g._auth_method = "mtls"
             return None
 
-        # 2. KoreNet service-to-service key
-        provided_key = request.headers.get("X-KoreNet-Service-Key", "")
-        if service_key and _validate_service_key(provided_key, service_key):
+        # 2. KoreNet service-to-service key (header: X-KoreNet-Service-Key or X-API-Key)
+        provided_key = (
+            request.headers.get("X-KoreNet-Service-Key", "")
+            or request.headers.get("X-API-Key", "")
+            or ""
+        ).strip()
+        if _validate_service_key(provided_key, service_key):
             identity = {
                 "sub": "service",
                 "name": "KoreNet Service",

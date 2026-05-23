@@ -64,6 +64,21 @@ namespace KoreNet.API.Services.EntityIntegration
 
         public async Task<EntityProvisionResult> ProvisionEntityAsync(string applicationId)
         {
+            var existingEntity = await _db.Entities
+                .AsNoTracking()
+                .FirstOrDefaultAsync(e => e.ApplicationId == applicationId);
+            if (existingEntity != null)
+            {
+                return new EntityProvisionResult
+                {
+                    Success = true,
+                    EntityId = existingEntity.EntityId,
+                    PrimaryDomain = existingEntity.PrimaryDomain,
+                    AdminDomain = existingEntity.AdminDomain,
+                    Message = "Entity already provisioned"
+                };
+            }
+
             var application = await _db.EntityApplications
                 .FirstOrDefaultAsync(a => a.ApplicationId == applicationId);
             if (application == null)

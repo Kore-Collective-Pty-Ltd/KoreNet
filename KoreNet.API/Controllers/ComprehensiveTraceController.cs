@@ -22,7 +22,6 @@ public class ComprehensiveTraceController : ControllerBase
         _visibilityService = visibilityService;
         _logger = logger;
     }
-
     /// <summary>
     /// Health.
     /// </summary>
@@ -33,7 +32,6 @@ public class ComprehensiveTraceController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Hummingbird Trace.
     /// </summary>
@@ -55,7 +53,6 @@ public class ComprehensiveTraceController : ControllerBase
         status = "COMPLETE",
         timestamp = DateTime.UtcNow
     });
-
     /// <summary>
     /// Sniff Sniff Trace.
     /// </summary>
@@ -77,7 +74,6 @@ public class ComprehensiveTraceController : ControllerBase
         status = "COMPLETE",
         timestamp = DateTime.UtcNow
     });
-
     /// <summary>
     /// Deep Ledger Trace.
     /// </summary>
@@ -99,7 +95,6 @@ public class ComprehensiveTraceController : ControllerBase
         status = "COMPLETE",
         timestamp = DateTime.UtcNow
     });
-
     /// <summary>
     /// Deep Root Trace.
     /// </summary>
@@ -118,7 +113,6 @@ public class ComprehensiveTraceController : ControllerBase
         status = "COMPLETE",
         timestamp = DateTime.UtcNow
     });
-
     /// <summary>
     /// Comprehensive Trace.
     /// </summary>
@@ -144,7 +138,6 @@ public class ComprehensiveTraceController : ControllerBase
         status = "ALL_TRACES_COMPLETE",
         timestamp = DateTime.UtcNow
     });
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -172,7 +165,6 @@ public class ComprehensiveTraceController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -199,7 +191,6 @@ public class ComprehensiveTraceController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -217,7 +208,6 @@ public class ComprehensiveTraceController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "ComprehensiveTrace", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "ComprehensiveTrace", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -234,7 +224,6 @@ public class ComprehensiveTraceController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "ComprehensiveTrace", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "ComprehensiveTrace", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -244,15 +233,12 @@ public class ComprehensiveTraceController : ControllerBase
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
-
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>
