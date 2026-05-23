@@ -2,23 +2,12 @@
 name: Deploy WCF to Azure App Service
 
 on:
-  # Disabled push trigger - no WCF solution files in src/
-  # push:
-  #   branches: [ main, develop ]
-  #   paths:
-  #     - 'src/**'
-  #     - '.github/workflows/deploy-wcf-appservice.yml'
+  # Auto-triggers disabled while the org-level GitHub Actions billing
+  # block is in effect (see https://github.com/organizations/Kore-Collective-Pty-Ltd/billing).
+  # Re-enable by restoring the original triggers once the spending limit
+  # is increased. The workflow can still be invoked manually via the
+  # Actions tab while disabled.
   workflow_dispatch:
-    inputs:
-      environment:
-        description: 'Environment to deploy to'
-        required: true
-        default: 'staging'
-        type: choice
-        options:
-          - staging
-          - production
-
 env:
   AZURE_WEBAPP_NAME: ${{ secrets.AZURE_WEBAPP_NAME }}
   RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
@@ -28,20 +17,20 @@ jobs:
   build:
     runs-on: windows-latest
     name: Build WCF Application
-    
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
-    
+
     - name: Setup MSBuild
       uses: microsoft/setup-msbuild@v1.1
-    
+
     - name: Setup NuGet
       uses: NuGet/setup-nuget@v1
-    
+
     - name: Restore NuGet packages
       run: nuget restore ${{ env.PROJECT_PATH }}\*.sln
-    
+
     - name: Build solution
       run: |
         msbuild ${{ env.PROJECT_PATH }}\*.sln `
@@ -49,11 +38,11 @@ jobs:
           /p:DeployOnBuild=true `
           /p:PublishProfile=FolderProfile `
           /p:PublishUrl="${{ env.PROJECT_PATH }}\publish"
-    
+
     - name: Create deployment package
       run: |
         Compress-Archive -Path ${{ env.PROJECT_PATH }}\publish\* -DestinationPath deployment.zip
-    
+
     - name: Upload artifact
       uses: actions/upload-artifact@v4
       with:
@@ -68,18 +57,18 @@ jobs:
     environment:
       name: staging
       url: https://${{ secrets.AZURE_WEBAPP_NAME }}-staging.azurewebsites.net
-    
+
     steps:
     - name: Download artifact
       uses: actions/download-artifact@v4
       with:
         name: wcf-deployment-package
-    
+
     - name: Azure Login
       uses: azure/login@v2
       with:
         creds: ${{ secrets.AZURE_CREDENTIALS }}
-    
+
     - name: Deploy to staging slot
       run: |
         az webapp deployment source config-zip `
@@ -87,19 +76,19 @@ jobs:
           --name ${{ env.AZURE_WEBAPP_NAME }} `
           --slot staging `
           --src deployment.zip
-    
+
     - name: Wait for deployment
       run: Start-Sleep -Seconds 30
-    
+
     - name: Health check staging slot
       run: |
         $url = "https://${{ secrets.AZURE_WEBAPP_NAME }}-staging.azurewebsites.net"
         Write-Host "Testing staging URL: $url"
-        
+
         $maxRetries = 5
         $retryCount = 0
         $healthy = $false
-        
+
         while ($retryCount -lt $maxRetries -and -not $healthy) {
           try {
             $response = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 30
@@ -113,12 +102,12 @@ jobs:
             Start-Sleep -Seconds 10
           }
         }
-        
+
         if (-not $healthy) {
           Write-Error "Staging health check failed after $maxRetries attempts"
           exit 1
         }
-    
+
     - name: Notify success
       if: success()
       run: |
@@ -133,13 +122,13 @@ jobs:
     environment:
       name: production
       url: https://${{ secrets.AZURE_WEBAPP_NAME }}.azurewebsites.net
-    
+
     steps:
     - name: Azure Login
       uses: azure/login@v2
       with:
         creds: ${{ secrets.AZURE_CREDENTIALS }}
-    
+
     - name: Swap slots
       run: |
         Write-Host "Swapping staging to production..."
@@ -148,15 +137,15 @@ jobs:
           --name ${{ env.AZURE_WEBAPP_NAME }} `
           --slot staging `
           --target-slot production
-    
+
     - name: Wait for swap
       run: Start-Sleep -Seconds 15
-    
+
     - name: Validate production
       run: |
         $url = "https://${{ secrets.AZURE_WEBAPP_NAME }}.azurewebsites.net"
         Write-Host "Testing production URL: $url"
-        
+
         try {
           $response = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 30
           if ($response.StatusCode -eq 200) {
@@ -170,7 +159,7 @@ jobs:
           Write-Host "Consider rolling back by swapping slots again"
           exit 1
         }
-    
+
     - name: Notify success
       if: success()
       run: |
