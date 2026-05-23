@@ -11,6 +11,7 @@ from korenet_infrastructure.sovereign.uganda_bank_topology import (
 )
 from korenet_infrastructure.sovereign.uganda_sovereign_override import (
     UG_AUTH_STACK,
+    UG_AUTHORITY_CHAIN,
     UG_GFO_OPERATIONS,
     admin_approval_decision,
     evaluate_uganda_sovereign_override,
@@ -146,6 +147,55 @@ def test_admin_approval_falls_back_when_unarmed():
     )
     assert d["decision"] == "ADMIN_REVIEW_REQUIRED"
     assert d["active"] is False
+
+
+def test_edge_config_authority_chain_matches_override_module():
+    """Fixes Devin Review BUG_0003 — edge config authorityChain must include
+    every entry in UG_AUTHORITY_CHAIN (including UG_FINANCE_MINISTRY)."""
+    from pathlib import Path
+
+    import yaml as _yaml
+
+    edge_dir = (
+        Path(__file__).resolve().parents[1]
+        / "Infrastructure"
+        / "edge-nodes"
+        / "configs"
+    )
+    sample_files = list(edge_dir.glob("uganda_*.yaml"))
+    sample_files = [
+        p for p in sample_files if p.name != "uganda_compliance_routes.yaml"
+    ]
+    assert len(sample_files) == 28
+    for path in sample_files:
+        cfg = _yaml.safe_load(path.read_text())
+        chain = cfg["edgeNode"]["sovereignOverride"]["authorityChain"]
+        assert chain == list(UG_AUTHORITY_CHAIN), (
+            f"{path.name}: authorityChain {chain!r} != UG_AUTHORITY_CHAIN "
+            f"{list(UG_AUTHORITY_CHAIN)!r}"
+        )
+
+
+def test_compliance_routes_registry_includes_all_rails():
+    """Fixes Devin Review BUG_0001 — compliance routes registry must list
+    every rail in UG_PAYMENT_RAILS (RTGS was missing)."""
+    from pathlib import Path
+
+    import yaml as _yaml
+
+    routes_path = (
+        Path(__file__).resolve().parents[1]
+        / "Infrastructure"
+        / "edge-nodes"
+        / "configs"
+        / "uganda_compliance_routes.yaml"
+    )
+    cfg = _yaml.safe_load(routes_path.read_text())
+    rails = {entry["code"] for entry in cfg["paymentRails"]}
+    assert rails == set(UG_PAYMENT_RAILS), (
+        f"paymentRails {sorted(rails)!r} != UG_PAYMENT_RAILS "
+        f"{sorted(UG_PAYMENT_RAILS)!r}"
+    )
 
 
 def test_gfo_16_ops_and_auth_stack():
