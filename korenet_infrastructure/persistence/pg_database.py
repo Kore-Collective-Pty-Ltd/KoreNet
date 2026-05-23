@@ -717,7 +717,8 @@ class KoreNetPGDatabase:
                     "capacity=EXCLUDED.capacity, company_name=EXCLUDED.company_name, rails=EXCLUDED.rails, "
                     "regulators=EXCLUDED.regulators, tier=EXCLUDED.tier, jurisdiction=EXCLUDED.jurisdiction, "
                     "status=EXCLUDED.status, updated_at=EXCLUDED.updated_at, lick_signature=EXCLUDED.lick_signature, "
-                    "data=EXCLUDED.data",
+                    "data=EXCLUDED.data "
+                    "RETURNING account_id",
                     (
                         account_id,
                         account["kore_id"],
@@ -745,7 +746,31 @@ class KoreNetPGDatabase:
                         json.dumps(account.get("data", {}), default=str),
                     ),
                 )
+                row = cur.fetchone()
+                if row and row[0]:
+                    return row[0]
         else:
+            existing = next(
+                (
+                    a
+                    for a in self._mem.entity_accounts.values()
+                    if a.get("bank_bic") == account["bank_bic"]
+                    and a.get("account_number") == account["account_number"]
+                ),
+                None,
+            )
+            if existing is not None:
+                existing_id = existing["account_id"]
+                self._mem.entity_accounts[existing_id] = {
+                    **existing,
+                    **account,
+                    "account_id": existing_id,
+                    "opened_at": existing.get(
+                        "opened_at", account.get("opened_at", ts)
+                    ),
+                    "updated_at": ts,
+                }
+                return existing_id
             self._mem.entity_accounts[account_id] = {
                 "account_id": account_id,
                 "opened_at": account.get("opened_at", ts),
@@ -800,7 +825,8 @@ class KoreNetPGDatabase:
                     "ON CONFLICT (bank_bic, username) DO UPDATE SET "
                     "kore_id=EXCLUDED.kore_id, profile_type=EXCLUDED.profile_type, display_name=EXCLUDED.display_name, "
                     "portal_url=EXCLUDED.portal_url, mfa_enrolled=EXCLUDED.mfa_enrolled, status=EXCLUDED.status, "
-                    "updated_at=EXCLUDED.updated_at, lick_signature=EXCLUDED.lick_signature, data=EXCLUDED.data",
+                    "updated_at=EXCLUDED.updated_at, lick_signature=EXCLUDED.lick_signature, data=EXCLUDED.data "
+                    "RETURNING profile_id",
                     (
                         profile_id,
                         profile["kore_id"],
@@ -818,7 +844,31 @@ class KoreNetPGDatabase:
                         json.dumps(profile.get("data", {}), default=str),
                     ),
                 )
+                row = cur.fetchone()
+                if row and row[0]:
+                    return row[0]
         else:
+            existing = next(
+                (
+                    p
+                    for p in self._mem.internet_banking_profiles.values()
+                    if p.get("bank_bic") == profile["bank_bic"]
+                    and p.get("username") == profile["username"]
+                ),
+                None,
+            )
+            if existing is not None:
+                existing_id = existing["profile_id"]
+                self._mem.internet_banking_profiles[existing_id] = {
+                    **existing,
+                    **profile,
+                    "profile_id": existing_id,
+                    "created_at": existing.get(
+                        "created_at", profile.get("created_at", ts)
+                    ),
+                    "updated_at": ts,
+                }
+                return existing_id
             self._mem.internet_banking_profiles[profile_id] = {
                 "profile_id": profile_id,
                 "created_at": profile.get("created_at", ts),
@@ -876,7 +926,8 @@ class KoreNetPGDatabase:
                 cur.execute(
                     "INSERT INTO internet_banking_account_bindings (binding_id, profile_id, account_id, kore_id, role, bound_at, lick_signature) "
                     "VALUES (%s, %s, %s, %s, %s, %s, %s) "
-                    "ON CONFLICT (profile_id, account_id) DO UPDATE SET role=EXCLUDED.role, lick_signature=EXCLUDED.lick_signature",
+                    "ON CONFLICT (profile_id, account_id) DO UPDATE SET role=EXCLUDED.role, lick_signature=EXCLUDED.lick_signature "
+                    "RETURNING binding_id",
                     (
                         binding_id,
                         profile_id,
@@ -887,6 +938,9 @@ class KoreNetPGDatabase:
                         lick_signature,
                     ),
                 )
+                row = cur.fetchone()
+                if row and row[0]:
+                    return row[0]
         else:
             for existing in self._mem.internet_banking_bindings:
                 if (
@@ -944,7 +998,8 @@ class KoreNetPGDatabase:
                     "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
                     "ON CONFLICT (vault_id, account_id) DO UPDATE SET "
                     "pairing_type=EXCLUDED.pairing_type, status=EXCLUDED.status, multi_sig_threshold=EXCLUDED.multi_sig_threshold, "
-                    "authorised_signers=EXCLUDED.authorised_signers, lick_signature=EXCLUDED.lick_signature, data=EXCLUDED.data",
+                    "authorised_signers=EXCLUDED.authorised_signers, lick_signature=EXCLUDED.lick_signature, data=EXCLUDED.data "
+                    "RETURNING pairing_id",
                     (
                         pairing_id,
                         pairing["vault_id"],
@@ -960,7 +1015,30 @@ class KoreNetPGDatabase:
                         json.dumps(pairing.get("data", {}), default=str),
                     ),
                 )
+                row = cur.fetchone()
+                if row and row[0]:
+                    return row[0]
         else:
+            existing = next(
+                (
+                    p
+                    for p in self._mem.vault_pairings.values()
+                    if p.get("vault_id") == pairing["vault_id"]
+                    and p.get("account_id") == pairing["account_id"]
+                ),
+                None,
+            )
+            if existing is not None:
+                existing_id = existing["pairing_id"]
+                self._mem.vault_pairings[existing_id] = {
+                    **existing,
+                    **pairing,
+                    "pairing_id": existing_id,
+                    "paired_at": existing.get(
+                        "paired_at", pairing.get("paired_at", ts)
+                    ),
+                }
+                return existing_id
             self._mem.vault_pairings[pairing_id] = {
                 "pairing_id": pairing_id,
                 "paired_at": pairing.get("paired_at", ts),
@@ -1912,9 +1990,9 @@ CREATE TABLE IF NOT EXISTS credit_lines (
     counterparty_kore_id TEXT DEFAULT '',
     counterparty_account_id TEXT DEFAULT '',
     direction TEXT NOT NULL DEFAULT 'OUTBOUND',
-    limit_amount REAL NOT NULL,
+    limit_amount DOUBLE PRECISION NOT NULL,
     currency TEXT NOT NULL DEFAULT 'USD',
-    utilisation REAL NOT NULL DEFAULT 0.0,
+    utilisation DOUBLE PRECISION NOT NULL DEFAULT 0.0,
     status TEXT NOT NULL DEFAULT 'ACTIVE',
     activated_at TEXT NOT NULL,
     expires_at TEXT DEFAULT '',
