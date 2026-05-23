@@ -21,7 +21,6 @@ namespace KoreNet.API.Controllers
         {
             _logger = logger;
         }
-
         /// <summary>
         /// Universal payment initiation endpoint.
         /// Called by the SA rail connector at: POST api/v1/payments/initiate
@@ -70,7 +69,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Submit a PayShap instant payment to the PASA PayShap rail.
         /// Called by the orchestrator at: POST api/v1/payshap/submit
@@ -117,7 +115,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Submit an RTC (Real-Time Clearing) payment to the PASA RTC rail.
         /// Called by the orchestrator at: POST api/v1/rtc/submit
@@ -163,7 +160,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Pay Shap Health.
         /// </summary>
@@ -175,7 +171,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("api/v1/payshap/health")]
         [AllowAnonymous]
         public IActionResult PayShapHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Rtc Health.
         /// </summary>
@@ -187,7 +182,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("api/v1/rtc/health")]
         [AllowAnonymous]
         public IActionResult RtcHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Pay Shap Readiness.
         /// </summary>
@@ -199,7 +193,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("api/v1/payshap/readiness")]
         [AllowAnonymous]
         public IActionResult PayShapReadiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Rtc Readiness.
         /// </summary>

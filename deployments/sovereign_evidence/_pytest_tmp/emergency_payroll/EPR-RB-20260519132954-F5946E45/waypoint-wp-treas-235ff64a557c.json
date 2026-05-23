@@ -1,0 +1,19 @@
+{
+  "canonical_sha256": "235ff64a557c9d6dd4e33c15b0aa0d74d15748c2bf709a73dd506c27ebe479a4",
+  "evidence": {
+    "agent": "TreasuryOrchestrator.Agent",
+    "api_response": {},
+    "api_step": "",
+    "channel": "settlement-channel",
+    "payload": {
+      "drift_detected": false,
+      "snapshot_id": "TSNAP-6BC20AD888",
+      "total_zar_equivalent": 1000000.0
+    },
+    "phase": "ORCHESTRATE",
+    "success": true,
+    "timestamp": "2026-05-19T13:29:54.591403+00:00",
+    "waypoint_id": "WP-TREAS"
+  },
+  "lick_signature_hex": "5474e63b7f6a5036d29ef19dfa2b89ca1bd53f15f20895ec10c7d4ea95745906"
+}

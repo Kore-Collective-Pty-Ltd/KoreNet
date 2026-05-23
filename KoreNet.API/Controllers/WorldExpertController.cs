@@ -18,7 +18,6 @@ namespace KoreNet.API.Controllers
             _worldExpertService = worldExpertService;
             _logger = logger;
         }
-
         /// <summary>
         /// Execute World Expert Workflow.
         /// </summary>
@@ -43,7 +42,6 @@ namespace KoreNet.API.Controllers
                 data = result
             });
         }
-
         /// <summary>
         /// Get World Expert Metrics.
         /// </summary>
@@ -68,7 +66,6 @@ namespace KoreNet.API.Controllers
                 metrics = metrics
             });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -83,7 +80,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -98,7 +94,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -121,8 +116,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -152,8 +145,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
-        
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -178,7 +169,6 @@ namespace KoreNet.API.Controllers
             return StatusCode(503, new { success = false, error = ex.Message, failGate = "SERVICE_UNAVAILABLE", failGated = true, service = "WorldExpert", timestamp = DateTime.UtcNow });
         }
     }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -203,7 +193,6 @@ namespace KoreNet.API.Controllers
             return StatusCode(503, new { success = false, error = ex.Message, failGate = "SERVICE_UNAVAILABLE", failGated = true, service = "WorldExpert", timestamp = DateTime.UtcNow });
         }
     }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -228,8 +217,6 @@ namespace KoreNet.API.Controllers
             return StatusCode(503, new { success = false, error = ex.Message, failGate = "SERVICE_UNAVAILABLE", failGated = true, service = "WorldExpert", timestamp = DateTime.UtcNow });
         }
     }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -254,7 +241,6 @@ namespace KoreNet.API.Controllers
             return StatusCode(503, new { success = false, error = ex.Message, failGate = "SERVICE_UNAVAILABLE", failGated = true, service = "WorldExpert", timestamp = DateTime.UtcNow });
         }
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

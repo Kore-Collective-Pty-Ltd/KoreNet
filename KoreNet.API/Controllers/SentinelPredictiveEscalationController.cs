@@ -26,7 +26,6 @@ namespace KoreNet.API.Controllers
             _logger       = logger       ?? throw new ArgumentNullException(nameof(logger));
             _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
         }
-
         [HttpPost("api/v1/sentinel/ai/escalation/evaluate")]
         public async Task<IActionResult> Evaluate([FromBody] EscalationEvaluateRequest request, CancellationToken ct)
         {
@@ -61,7 +60,6 @@ namespace KoreNet.API.Controllers
                 timestamp                = DateTime.UtcNow
             });
         }
-
         [HttpPost("api/v1/sentinel/ai/escalation/trigger")]
         public async Task<IActionResult> Trigger([FromBody] EscalationTriggerRequest request, CancellationToken ct)
         {
@@ -100,7 +98,6 @@ namespace KoreNet.API.Controllers
                 triggeredAt       = DateTime.UtcNow
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/escalation/queue")]
         public IActionResult GetQueue([FromQuery] string? level = null, [FromQuery] string? team = null) => Ok(new
         {
@@ -112,7 +109,6 @@ namespace KoreNet.API.Controllers
             team = team ?? "ALL",
             timestamp = DateTime.UtcNow
         });
-
         [HttpPost("api/v1/sentinel/ai/escalation/rules")]
         public async Task<IActionResult> CreateRule([FromBody] EscalationRuleRequest request, CancellationToken ct)
         {
@@ -139,7 +135,6 @@ namespace KoreNet.API.Controllers
                 createdAt         = DateTime.UtcNow
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/escalation/rules")]
         public IActionResult GetRules() => Ok(new
         {
@@ -152,7 +147,6 @@ namespace KoreNet.API.Controllers
             total = 3,
             timestamp = DateTime.UtcNow
         });
-
         [HttpPost("api/v1/sentinel/ai/escalation/resolve/{escalationId}")]
         public async Task<IActionResult> Resolve(string escalationId, [FromBody] SentinelEscalationResolveRequest request, CancellationToken ct)
         {
@@ -180,7 +174,6 @@ namespace KoreNet.API.Controllers
                 sovereignPassport = opResult.Passport
             });
         }
-
         [HttpGet("api/v1/sentinel/ai/escalation/stats")]
         public IActionResult GetStats([FromQuery] int days = 30) => Ok(new
         {

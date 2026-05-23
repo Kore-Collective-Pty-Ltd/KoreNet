@@ -1,0 +1,15 @@
+{
+  "canonical_sha256": "5dc3984bd0a10667a14e833a35ac30602a4379a2e02385718ac398369ec4d1c5",
+  "evidence": {
+    "iso20022_model": "PAIN_PACS",
+    "pairing_chain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "FX_LOCK_ZAR_EUR",
+      "FNB_EUR_PRIMARY",
+      "LLOYDS_EUR_CORRIDOR",
+      "BENEFICIARY"
+    ],
+    "reason": "Human bank channel submission required - PAIN/PACS not transmitted. Submit pain.001 via FNB treasury ops; await pain.002 (ACTC/ACCP); bank derives pacs.008 via ISO 20022 transform; record pacs.002 (ACCC) before settlement."
+  },
+  "lick_signature_hex": "4208c71ff7280d63b6ddccc39f783a6ee537f28df3da8368fa63ccf80e0b3d49"
+}

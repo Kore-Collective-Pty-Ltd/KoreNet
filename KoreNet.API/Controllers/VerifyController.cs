@@ -29,7 +29,6 @@ namespace KoreNet.API.Controllers
             _blackscreenValidationService = blackscreenValidationService;
             _logger = logger;
         }
-
         /// <summary>
         /// Validate a blackscreen artifact (PDF/PNG) for authenticity
         /// Supports Kore-generated screens and trusted 800 system screens
@@ -70,7 +69,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Register a new blackscreen artifact for future validation
         /// Used by Kore modules when generating blackscreen visualizations
@@ -114,7 +112,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Get attestation details for a specific KoreId
         /// </summary>
@@ -142,7 +139,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Anchor a blackscreen attestation to KIP for immutable proof
         /// </summary>
@@ -173,7 +169,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Anchor a blackscreen attestation to ULL for universal visibility
         /// </summary>
@@ -204,7 +199,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Validate a blackscreen via file upload (multipart form)
         /// </summary>
@@ -263,7 +257,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Verify All Systems.
         /// </summary>
@@ -288,8 +281,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-    
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -304,7 +295,6 @@ namespace KoreNet.API.Controllers
         {
         return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -319,7 +309,6 @@ namespace KoreNet.API.Controllers
         {
         return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -341,7 +330,6 @@ namespace KoreNet.API.Controllers
         timestamp = DateTime.UtcNow.ToString("O")
         });
         }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -369,7 +357,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -396,7 +383,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -414,7 +400,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Verify", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "Verify", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -429,7 +414,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Verify", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

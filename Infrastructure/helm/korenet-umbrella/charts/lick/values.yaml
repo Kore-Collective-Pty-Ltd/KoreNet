@@ -311,8 +311,8 @@ autoRecovery:
     connectionStringSecretName: audit-db-credentials
     connectionStringSecretKey: connection-string
   lickHmac:
-    secretName: lick-hmac-credentials
-    secretKey: hmac-key
+    secretName: korenet-secrets
+    secretKey: UNIVERSAL_LICK_HMAC_KEY
   lickApi:
     url: http://lick.korenet.svc.cluster.local:8080
   korenetApi:

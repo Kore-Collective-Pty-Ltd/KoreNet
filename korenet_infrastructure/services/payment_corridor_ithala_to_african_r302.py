@@ -1,8 +1,10 @@
 """Payment corridor: Ithala Development Finance Corporation -> African Bank Limited (R302 full mesh)."""
+
 from __future__ import annotations
+
+import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-import uuid
 
 
 def _utcnow() -> str:
@@ -15,7 +17,7 @@ class CorridorTransaction:
     from_bank: str = "Ithala Development Finance Corporation"
     to_bank: str = "African Bank Limited"
     from_bic: str = "ITHLZAJJ"
-    to_bic: str = "AABORAZJ"
+    to_bic: str = "AFBOZAJJ"
     amount: float = 0.0
     currency: str = "ZAR"
     rail: str = "EFT"
@@ -29,7 +31,9 @@ class PaymentCorridorIthalaToAfricanR302:
     def __init__(self) -> None:
         self._transactions: list[CorridorTransaction] = []
 
-    def create(self, amount: float = 0.0, rail: str = "EFT", **kwargs) -> CorridorTransaction:
+    def create(
+        self, amount: float = 0.0, rail: str = "EFT", **kwargs
+    ) -> CorridorTransaction:
         txn = CorridorTransaction(amount=amount, rail=rail)
         self._transactions.append(txn)
         return txn
@@ -40,7 +44,7 @@ class PaymentCorridorIthalaToAfricanR302:
             "from_bank": "Ithala Development Finance Corporation",
             "to_bank": "African Bank Limited",
             "from_bic": "ITHLZAJJ",
-            "to_bic": "AABORAZJ",
+            "to_bic": "AFBOZAJJ",
             "total_transactions": len(self._transactions),
             "status": "ACTIVE",
         }

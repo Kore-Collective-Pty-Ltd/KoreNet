@@ -36,7 +36,6 @@ namespace KoreNet.API.Controllers
             _vaultHandler = vaultHandler;
             _auditTrail = auditTrail;
         }
-
         /// <summary>
         /// Process Dubai Vault Payment.
         /// </summary>
@@ -92,7 +91,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Create Ithala Vault.
         /// </summary>
@@ -149,7 +147,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Create Philippines Central Bank Vault.
         /// </summary>
@@ -207,7 +204,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Create Sohar Bank Vault.
         /// </summary>
@@ -266,7 +262,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Create ABSA Sovereign Vault.
         /// </summary>
@@ -332,8 +327,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
-
         /// <summary>
         /// Create Ecobank Ghana Vault.
         /// </summary>
@@ -381,7 +374,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Execute FNB Bank Transfer.
         /// </summary>
@@ -434,7 +426,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Create FNB Institutional Vault.
         /// </summary>
@@ -504,7 +495,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Create Nedbank Institutional Vault.
         /// </summary>
@@ -570,7 +560,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Create Citibank Institutional Vault.
         /// </summary>
@@ -636,7 +625,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Create Equity Uganda Institutional Vault.
         /// </summary>
@@ -716,7 +704,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         /// <summary>
         /// Create JP Morgan Cologne Institutional Vault.
         /// </summary>
@@ -809,8 +796,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-    
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -825,7 +810,6 @@ namespace KoreNet.API.Controllers
         {
         return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -840,7 +824,6 @@ namespace KoreNet.API.Controllers
         {
         return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -862,7 +845,6 @@ namespace KoreNet.API.Controllers
         timestamp = DateTime.UtcNow.ToString("O")
         });
         }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -890,7 +872,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -917,7 +898,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -935,7 +915,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "InstitutionalVault", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "InstitutionalVault", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -950,7 +929,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "InstitutionalVault", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

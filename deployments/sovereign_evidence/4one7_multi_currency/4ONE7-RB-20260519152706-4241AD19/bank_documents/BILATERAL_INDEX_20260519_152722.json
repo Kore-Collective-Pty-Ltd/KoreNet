@@ -1,0 +1,54 @@
+{
+  "correlationId": "4one7-4ONE7-RB-20260519152706-4241AD19",
+  "sides": {
+    "sender": {
+      "proofOfPayment": {
+        "json": "sender_proofOfPayment_20260519_152722.json",
+        "txt": "sender_proofOfPayment_STAMPED_SEALED_20260519_152722.txt"
+      },
+      "mt910Confirmation": {
+        "json": "sender_mt910_confirm_20260519_152722.json",
+        "txt": "sender_mt910_confirm_STAMPED_SEALED_20260519_152722.txt"
+      },
+      "mt950Statement": {
+        "json": "sender_mt950_stmt_20260519_152722.json",
+        "txt": "sender_mt950_stmt_STAMPED_SEALED_20260519_152722.txt"
+      },
+      "settlementConfirmation": {
+        "json": "sender_settlement_confirm_20260519_152722.json",
+        "txt": "sender_settlement_confirm_STAMPED_SEALED_20260519_152722.txt"
+      },
+      "statementExtract": {
+        "json": "sender_statementExtract_20260519_152722.json",
+        "txt": "sender_statementExtract_STAMPED_SEALED_20260519_152722.txt"
+      }
+    },
+    "receiver": {
+      "proofOfPayment": {
+        "json": "receiver_proofOfPayment_20260519_152722.json",
+        "txt": "receiver_proofOfPayment_STAMPED_SEALED_20260519_152722.txt"
+      },
+      "mt910Confirmation": {
+        "json": "receiver_mt910_confirm_20260519_152722.json",
+        "txt": "receiver_mt910_confirm_STAMPED_SEALED_20260519_152722.txt"
+      },
+      "mt950Statement": {
+        "json": "receiver_mt950_stmt_20260519_152722.json",
+        "txt": "receiver_mt950_stmt_STAMPED_SEALED_20260519_152722.txt"
+      },
+      "settlementConfirmation": {
+        "json": "receiver_settlement_confirm_20260519_152722.json",
+        "txt": "receiver_settlement_confirm_STAMPED_SEALED_20260519_152722.txt"
+      },
+      "statementExtract": {
+        "json": "receiver_statementExtract_20260519_152722.json",
+        "txt": "receiver_statementExtract_STAMPED_SEALED_20260519_152722.txt"
+      }
+    }
+  },
+  "unifiedJson": "UNIFIED_BILATERAL_20260519_152722.json",
+  "localSeal": "SOVEREIGN_LOCAL_SEAL_20260519_152722.json",
+  "unifiedPackId": "UNI-2393BDC8",
+  "retrievalMode": "OFFLINE_SOVEREIGN_STUB",
+  "retrievedAtUtc": "2026-05-19T15:27:22Z"
+}

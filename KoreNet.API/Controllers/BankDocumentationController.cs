@@ -29,7 +29,6 @@ namespace KoreNet.API.Controllers
             _bankDocumentationService = bankDocumentationService;
             _logger = logger;
         }
-
         /// <summary>
         /// Generate Proof Of Payment.
         /// </summary>
@@ -60,7 +59,6 @@ namespace KoreNet.API.Controllers
                 generatedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Generate Deposit Slip.
         /// </summary>
@@ -89,7 +87,6 @@ namespace KoreNet.API.Controllers
                 generatedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Generate Release Notes.
         /// </summary>
@@ -118,7 +115,6 @@ namespace KoreNet.API.Controllers
                 generatedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Generate Mt103Confirmation.
         /// </summary>
@@ -158,7 +154,6 @@ namespace KoreNet.API.Controllers
                 generatedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Generate Pay Pack.
         /// </summary>
@@ -200,7 +195,6 @@ namespace KoreNet.API.Controllers
                 generatedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Generate Final Pack.
         /// </summary>
@@ -233,7 +227,6 @@ namespace KoreNet.API.Controllers
                 generatedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Generate Remittance Advice.
         /// </summary>
@@ -262,7 +255,6 @@ namespace KoreNet.API.Controllers
                 generatedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Generate Ott.
         /// </summary>
@@ -289,7 +281,6 @@ namespace KoreNet.API.Controllers
                 generatedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Generate Compliance Certificate.
         /// </summary>
@@ -317,7 +308,6 @@ namespace KoreNet.API.Controllers
                 generatedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Generate Blackscreen.
         /// </summary>
@@ -342,7 +332,6 @@ namespace KoreNet.API.Controllers
                 generatedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Generate Wire Confirmation.
         /// </summary>
@@ -370,7 +359,6 @@ namespace KoreNet.API.Controllers
                 generatedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -385,7 +373,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -400,7 +387,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -424,9 +410,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -454,7 +437,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -481,7 +463,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -499,7 +480,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "BankDocumentation", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "BankDocumentation", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -514,7 +494,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "BankDocumentation", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -529,7 +508,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "BankDocumentation", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Validate Global.
         /// </summary>
@@ -567,7 +545,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
             return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "BankDocumentation", validatedAt = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// List Supported Banks.
         /// </summary>

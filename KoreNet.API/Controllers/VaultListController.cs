@@ -18,7 +18,6 @@ namespace KoreNet.API.Controllers
             _db = db;
             _logger = logger;
         }
-
         [HttpGet]
         [AllowAnonymous]
         [ProducesResponseType(typeof(VaultListResponse), 200)]

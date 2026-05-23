@@ -26,7 +26,6 @@ namespace KoreNet.API.Controllers
             _visibilityService = visibilityService;
             _logger = logger;
         }
-
         /// <summary>
         /// Scan.
         /// </summary>
@@ -54,7 +53,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Threat Assessment.
         /// </summary>
@@ -79,7 +77,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// List Rules.
         /// </summary>
@@ -107,7 +104,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Create Rule.
         /// </summary>
@@ -131,7 +127,6 @@ namespace KoreNet.API.Controllers
                 createdAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Block Entity.
         /// </summary>
@@ -154,7 +149,6 @@ namespace KoreNet.API.Controllers
                 sentinelNotified = true
             });
         }
-
         /// <summary>
         /// Unblock Entity.
         /// </summary>
@@ -175,7 +169,6 @@ namespace KoreNet.API.Controllers
                 unblockedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// List Blocked Entities.
         /// </summary>
@@ -195,7 +188,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Get Audit Trail.
         /// </summary>
@@ -217,7 +209,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -232,7 +223,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -247,7 +237,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -274,8 +263,6 @@ namespace KoreNet.API.Controllers
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(key));
             return BitConverter.ToString(hmac.ComputeHash(Encoding.UTF8.GetBytes(data))).Replace("-", "");
         }
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -303,7 +290,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -330,7 +316,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -348,7 +333,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "KoreGuard", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "KoreGuard", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -363,7 +347,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "KoreGuard", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>

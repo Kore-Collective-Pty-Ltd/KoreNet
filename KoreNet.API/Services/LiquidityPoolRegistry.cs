@@ -1911,6 +1911,15 @@ namespace KoreNet.API.Services
                 existing.PoolName = pool.PoolName;
                 existing.TotalCapacity = pool.TotalCapacity;
                 existing.AvailableCapacity = pool.AvailableCapacity;
+                existing.ReservedCapacity = pool.ReservedCapacity;
+                if (existing.ReservedCapacity < 0)
+                {
+                    existing.ReservedCapacity = 0;
+                }
+                if (existing.AvailableCapacity + existing.ReservedCapacity > existing.TotalCapacity)
+                {
+                    existing.AvailableCapacity = Math.Max(0, existing.TotalCapacity - existing.ReservedCapacity);
+                }
                 existing.Status = pool.Status;
                 existing.OmniVisionEnabled = pool.OmniVisionEnabled;
                 existing.TreasuryAttached = pool.TreasuryAttached;

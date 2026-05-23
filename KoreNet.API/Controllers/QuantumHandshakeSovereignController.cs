@@ -25,7 +25,6 @@ namespace KoreNet.API.Controllers
             _visibilityService = visibilityService;
             _logger = logger;
         }
-
         [HttpPost("initiate")]
         public IActionResult Initiate([FromBody] JsonElement request)
         {
@@ -73,7 +72,6 @@ namespace KoreNet.API.Controllers
                 establishedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] JsonElement request)
         {
@@ -113,7 +111,6 @@ namespace KoreNet.API.Controllers
                 authenticatedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] JsonElement request)
         {
@@ -183,7 +180,6 @@ namespace KoreNet.API.Controllers
                 finalizedAt = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpGet("status")]
         public IActionResult Status()
         {

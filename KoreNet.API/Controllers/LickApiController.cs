@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
@@ -31,7 +31,6 @@ namespace KoreNet.API.Controllers
             _visibilityService = visibilityService;
             _logger = logger;
         }
-
         /// <summary>
         /// Get Health.
         /// </summary>
@@ -46,7 +45,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Verify Lick.
         /// </summary>
@@ -82,7 +80,6 @@ namespace KoreNet.API.Controllers
                 lick_hash = GenerateLickHash(request.TransactionId)
             });
         }
-
         /// <summary>
         /// Generate Lick.
         /// </summary>
@@ -122,7 +119,6 @@ namespace KoreNet.API.Controllers
                 expires_at = DateTime.UtcNow.AddHours(24)
             });
         }
-
         /// <summary>
         /// Get Variants.
         /// </summary>
@@ -153,7 +149,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Get Status.
         /// </summary>
@@ -204,8 +199,6 @@ namespace KoreNet.API.Controllers
             var bytes = SHA256.HashData(Encoding.UTF8.GetBytes($"LICK:{transactionId}:{DateTime.UtcNow:yyyyMMddHH}"));
             return Convert.ToHexString(bytes).ToUpperInvariant();
         }
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -233,7 +226,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -260,7 +252,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -278,7 +269,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "LickApi", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "LickApi", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -293,7 +283,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "LickApi", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -308,9 +297,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "LickApi", timestamp = DateTime.UtcNow });
         }
-
-    
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -325,8 +311,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -371,6 +355,12 @@ namespace KoreNet.API.Controllers
         public string Variant { get; set; }
         [JsonPropertyName("metadata")]
         public object Metadata { get; set; }
+    
+
+
+
+
+
 
     }
 }

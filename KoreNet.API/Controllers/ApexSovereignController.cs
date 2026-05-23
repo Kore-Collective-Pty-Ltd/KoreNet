@@ -47,7 +47,6 @@ public class ApexSovereignController : ControllerBase
     }
 
     #region Apex Treasury Network Endpoints
-
     /// <summary>
     /// Orchestrate all 20 Apex Treasury Networks with parallel 50 concurrency
     /// Networks include: Federal Reserve, ECB, BOE, BOJ, PBOC, SARB, RBI, BCB, IMF, World Bank, BIS, ADB, AfDB, EBRD, IDB, GPIF, NBIM, ADIA, GIC, CIC
@@ -60,7 +59,6 @@ public class ApexSovereignController : ControllerBase
         var result = await _orchestrator.OrchestrateApexTreasuryNetworksAsync(cancellationToken);
         return Ok(result);
     }
-
     /// <summary>
     /// Get current status of all Apex Treasury Networks
     /// </summary>
@@ -71,7 +69,6 @@ public class ApexSovereignController : ControllerBase
         var result = await _orchestrator.OrchestrateApexTreasuryNetworksAsync(cancellationToken);
         return Ok(result);
     }
-
     /// <summary>
     /// Get Treasury Networks by type (CentralBank, IFI, RDB, SWF)
     /// </summary>
@@ -83,7 +80,6 @@ public class ApexSovereignController : ControllerBase
         result.NetworkStates = result.NetworkStates.Where(n => n.Type.Equals(type, StringComparison.OrdinalIgnoreCase)).ToList();
         return Ok(result);
     }
-
     /// <summary>
     /// Get Treasury Networks by region
     /// </summary>
@@ -95,7 +91,6 @@ public class ApexSovereignController : ControllerBase
         result.NetworkStates = result.NetworkStates.Where(n => n.Region.Equals(region, StringComparison.OrdinalIgnoreCase)).ToList();
         return Ok(result);
     }
-
     /// <summary>
     /// Get Tier 1 and Apex Treasury Networks
     /// </summary>
@@ -111,7 +106,6 @@ public class ApexSovereignController : ControllerBase
     #endregion
 
     #region Sovereign Payment Rail Endpoints
-
     /// <summary>
     /// Orchestrate all 15 Sovereign Payment Rails with parallel 50 concurrency
     /// Rails include: SWIFT gpi, TARGET2, CHAPS, Fedwire, CHIPS, SARB RTGS, CIPS, SPFS, TIPS, RTP, FedNow, UPI, PIX, NPP, FPS
@@ -124,7 +118,6 @@ public class ApexSovereignController : ControllerBase
         var result = await _orchestrator.OrchestrateSovereignPaymentRailsAsync(cancellationToken);
         return Ok(result);
     }
-
     /// <summary>
     /// Get current status of all Sovereign Payment Rails
     /// </summary>
@@ -135,7 +128,6 @@ public class ApexSovereignController : ControllerBase
         var result = await _orchestrator.OrchestrateSovereignPaymentRailsAsync(cancellationToken);
         return Ok(result);
     }
-
     /// <summary>
     /// Get Payment Rails by type (RTGS, InstantPayment, CrossBorder, LVPS, Messaging)
     /// </summary>
@@ -147,7 +139,6 @@ public class ApexSovereignController : ControllerBase
         result.RailStates = result.RailStates.Where(r => r.Type.Equals(type, StringComparison.OrdinalIgnoreCase)).ToList();
         return Ok(result);
     }
-
     /// <summary>
     /// Get Instant Payment Rails (24x7 availability)
     /// </summary>
@@ -163,7 +154,6 @@ public class ApexSovereignController : ControllerBase
     #endregion
 
     #region Apex Blockchain Protocol Endpoints
-
     /// <summary>
     /// Orchestrate all 18 Apex Blockchain Protocols with parallel 50 concurrency
     /// Protocols include: Ethereum 2.0, Bitcoin Lightning, Polkadot, Cosmos, Avalanche, Solana, Arbitrum, Optimism, zkSync Era, StarkNet, Polygon zkEVM, Base, Linea, Scroll, LayerZero, Axelar, Wormhole, Chainlink CCIP
@@ -176,7 +166,6 @@ public class ApexSovereignController : ControllerBase
         var result = await _orchestrator.OrchestrateApexBlockchainProtocolsAsync(cancellationToken);
         return Ok(result);
     }
-
     /// <summary>
     /// Get current status of all Apex Blockchain Protocols
     /// </summary>
@@ -187,7 +176,6 @@ public class ApexSovereignController : ControllerBase
         var result = await _orchestrator.OrchestrateApexBlockchainProtocolsAsync(cancellationToken);
         return Ok(result);
     }
-
     /// <summary>
     /// Get Blockchain Protocols by layer (Layer0, Layer1, Layer2, Interop)
     /// </summary>
@@ -199,7 +187,6 @@ public class ApexSovereignController : ControllerBase
         result.ProtocolStates = result.ProtocolStates.Where(p => p.Layer.Equals(layer, StringComparison.OrdinalIgnoreCase)).ToList();
         return Ok(result);
     }
-
     /// <summary>
     /// Get High-TPS Blockchain Protocols (>10000 TPS)
     /// </summary>
@@ -211,7 +198,6 @@ public class ApexSovereignController : ControllerBase
         result.ProtocolStates = result.ProtocolStates.Where(p => p.TPS > 10000).ToList();
         return Ok(result);
     }
-
     /// <summary>
     /// Get Interoperability Protocols
     /// </summary>
@@ -227,7 +213,6 @@ public class ApexSovereignController : ControllerBase
     #endregion
 
     #region Sovereign Compliance Engine Endpoints
-
     /// <summary>
     /// Orchestrate all 12 Sovereign Compliance Engines with parallel 50 concurrency
     /// Engines include: Basel IV, FATF 2025, MiCA 2.0, DORA, PSD3, AML6, GDPR 2.0, SOX, Dodd-Frank, EMIR, MiFID III, SFDR
@@ -240,7 +225,6 @@ public class ApexSovereignController : ControllerBase
         var result = await _orchestrator.OrchestrateSovereignComplianceEnginesAsync(cancellationToken);
         return Ok(result);
     }
-
     /// <summary>
     /// Get current status of all Sovereign Compliance Engines
     /// </summary>
@@ -251,7 +235,6 @@ public class ApexSovereignController : ControllerBase
         var result = await _orchestrator.OrchestrateSovereignComplianceEnginesAsync(cancellationToken);
         return Ok(result);
     }
-
     /// <summary>
     /// Get Compliance Engines by category (Capital, AML, Crypto, Resilience, Payments, Privacy, Governance, Financial, Derivatives, Markets, ESG)
     /// </summary>
@@ -263,7 +246,6 @@ public class ApexSovereignController : ControllerBase
         result.EngineStates = result.EngineStates.Where(e => e.Category.Equals(category, StringComparison.OrdinalIgnoreCase)).ToList();
         return Ok(result);
     }
-
     /// <summary>
     /// Get Compliance Engines by jurisdiction (Global, EU, USA)
     /// </summary>
@@ -279,7 +261,6 @@ public class ApexSovereignController : ControllerBase
     #endregion
 
     #region Apex AI/ML Model Endpoints
-
     /// <summary>
     /// Orchestrate all 10 Apex AI/ML Models with parallel 50 concurrency
     /// Models include: Fraud Detection v3, Risk Assessment v2, Liquidity Optimizer, Settlement Predictor, Compliance Automation, AML Screening, Credit Scoring, Market Sentiment, Anomaly Detection, Portfolio Optimizer
@@ -292,7 +273,6 @@ public class ApexSovereignController : ControllerBase
         var result = await _orchestrator.OrchestrateApexAIMLModelsAsync(cancellationToken);
         return Ok(result);
     }
-
     /// <summary>
     /// Get current status of all Apex AI/ML Models
     /// </summary>
@@ -303,7 +283,6 @@ public class ApexSovereignController : ControllerBase
         var result = await _orchestrator.OrchestrateApexAIMLModelsAsync(cancellationToken);
         return Ok(result);
     }
-
     /// <summary>
     /// Get AI/ML Models by type (Classification, Regression, Optimization, TimeSeries, NLP, Ensemble, Unsupervised)
     /// </summary>
@@ -315,7 +294,6 @@ public class ApexSovereignController : ControllerBase
         result.ModelStates = result.ModelStates.Where(m => m.Type.Equals(type, StringComparison.OrdinalIgnoreCase)).ToList();
         return Ok(result);
     }
-
     /// <summary>
     /// Get High-Accuracy AI/ML Models (>98% accuracy)
     /// </summary>
@@ -331,7 +309,6 @@ public class ApexSovereignController : ControllerBase
     #endregion
 
     #region Sovereign Security Layer Endpoints
-
     /// <summary>
     /// Orchestrate all 8 Sovereign Security Layers with parallel 50 concurrency
     /// Layers include: Zero Trust, HSM Cluster, MPC Signing, Quantum-Safe, Biometric Auth, Hardware Keys, Secure Enclave, Confidential Computing
@@ -344,7 +321,6 @@ public class ApexSovereignController : ControllerBase
         var result = await _orchestrator.OrchestrateSovereignSecurityLayersAsync(cancellationToken);
         return Ok(result);
     }
-
     /// <summary>
     /// Get current status of all Sovereign Security Layers
     /// </summary>
@@ -355,7 +331,6 @@ public class ApexSovereignController : ControllerBase
         var result = await _orchestrator.OrchestrateSovereignSecurityLayersAsync(cancellationToken);
         return Ok(result);
     }
-
     /// <summary>
     /// Get Security Layers by level (Network, Cryptographic, Identity, Compute)
     /// </summary>
@@ -367,7 +342,6 @@ public class ApexSovereignController : ControllerBase
         result.LayerStates = result.LayerStates.Where(l => l.Level.Equals(level, StringComparison.OrdinalIgnoreCase)).ToList();
         return Ok(result);
     }
-
     /// <summary>
     /// Get Cryptographic Security Layers
     /// </summary>
@@ -383,7 +357,6 @@ public class ApexSovereignController : ControllerBase
     #endregion
 
     #region Genesis Phase 10 Endpoints
-
     /// <summary>
     /// Execute Genesis Phase 10 with 15-step orchestration workflow
     /// Steps: Initialize Infrastructure, Activate Treasury, Configure Rails, Deploy Blockchain, Initialize Compliance, Load AI/ML, Activate Security, Sync Ledgers, Validate Connectivity, Enable Settlement, Activate Instant Payments, Initialize Quantum-Safe, Deploy Confidential Computing, Activate Zero Trust, Complete Genesis
@@ -396,7 +369,6 @@ public class ApexSovereignController : ControllerBase
         var result = await _orchestrator.ExecuteGenesisPhase10Async(cancellationToken);
         return Ok(result);
     }
-
     /// <summary>
     /// Get Genesis Phase 10 execution status
     /// </summary>
@@ -412,7 +384,6 @@ public class ApexSovereignController : ControllerBase
     #endregion
 
     #region System Status Endpoints
-
     /// <summary>
     /// Get comprehensive Apex Sovereign system status
     /// </summary>
@@ -446,7 +417,6 @@ public class ApexSovereignController : ControllerBase
             Status = "Operational"
         });
     }
-
     /// <summary>
     /// Health check endpoint for Apex Sovereign orchestration
     /// </summary>
@@ -456,8 +426,6 @@ public class ApexSovereignController : ControllerBase
     {
         return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
     }
-
-    
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -485,7 +453,6 @@ public class ApexSovereignController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -512,7 +479,6 @@ public class ApexSovereignController : ControllerBase
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -530,8 +496,6 @@ public class ApexSovereignController : ControllerBase
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "ApexSovereign", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "ApexSovereign", timestamp = DateTime.UtcNow });
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -546,7 +510,6 @@ public class ApexSovereignController : ControllerBase
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "ApexSovereign", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>
@@ -561,7 +524,6 @@ public class ApexSovereignController : ControllerBase
     {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "ApexSovereign", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -576,7 +538,6 @@ public class ApexSovereignController : ControllerBase
     {
         return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Metrics.
     /// </summary>

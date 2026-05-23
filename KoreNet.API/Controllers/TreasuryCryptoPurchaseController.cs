@@ -29,7 +29,6 @@ namespace KoreNet.API.Controllers
             _logger = logger;
             _orchestrator = orchestrator;
         }
-
         /// <summary>
         /// Create a new Treasury Crypto Purchase Intent
         /// Workflow: Citi NY Treasury USD -> KoreNet -> Market Buy USDT -> Withdraw ERC20
@@ -85,7 +84,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(response);
         }
-
         /// <summary>
         /// Approve a Treasury Crypto Purchase Intent
         /// </summary>
@@ -180,7 +178,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(response);
         }
-
         /// <summary>
         /// Execute a fully approved Treasury Crypto Purchase Intent
         /// </summary>
@@ -255,7 +252,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(response);
         }
-
         /// <summary>
         /// Get the status of a Treasury Crypto Purchase Intent
         /// </summary>
@@ -317,7 +313,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(response);
         }
-
         /// <summary>
         /// Internal auto-execute endpoint for server-side execution
         /// </summary>
@@ -401,7 +396,6 @@ namespace KoreNet.API.Controllers
 
             return Ok(executeResponse);
         }
-
         /// <summary>
         /// Get the audit trail for a Treasury Crypto Purchase Intent
         /// </summary>
@@ -455,7 +449,6 @@ namespace KoreNet.API.Controllers
                 completedAt = response.CompletedAt
             });
         }
-    
     /// <summary>
     /// Health.
     /// </summary>
@@ -466,7 +459,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -477,7 +469,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
     /// <summary>
     /// Metrics.
     /// </summary>
@@ -488,8 +479,6 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     public IActionResult Metrics() => Ok(new { service = "TreasuryCryptoPurchase", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
-
-
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -517,7 +506,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -544,7 +532,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -562,8 +549,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "TreasuryCryptoPurchase", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "TreasuryCryptoPurchase", timestamp = DateTime.UtcNow });
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -578,7 +563,6 @@ namespace KoreNet.API.Controllers
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "TreasuryCryptoPurchase", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>
