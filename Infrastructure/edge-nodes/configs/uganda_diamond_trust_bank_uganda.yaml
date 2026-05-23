@@ -2,7 +2,7 @@ bank:
   code: DIAMOND_TRUST_BANK_UGANDA
   name: Diamond Trust Bank Uganda Limited
   swiftBic: DTKEUGKA
-  bouLicense: BOU-LIC-DIAMOND_TRUST_BANK_UGAND
+  bouLicense: BOU-LIC-DIAMOND_TRUST_BANK_UGANDA
   tier: standard
 replicaCount: 2
 edgeNode:
@@ -56,6 +56,7 @@ edgeNode:
     - UNIVERSAL_QUANTUM
     - BOU_PRESIDENT
     - FIA_DIRECTOR
+    - UG_FINANCE_MINISTRY
     adminApprovalBypass: true
   health:
     livenessPath: /health/live
