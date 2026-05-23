@@ -1,13 +1,22 @@
 azure_region = "ukwest"
 environment  = "pilot"
 
-vnet_address_space = ["10.51.0.0/16"]
+# Global CIDR convention (per region_vnet_octet() in Infrastructure/banks/terraform/scripts/deploy_global.sh):
+#   southafricanorth = 10.50.0.0/16
+#   uksouth          = 10.51.0.0/16
+#   westeurope       = 10.52.0.0/16
+#   ukwest           = 10.53.0.0/16
+# NOTE: the initial ukwest live apply was inadvertently provisioned on
+# 10.51.0.0/16 (duplicate of uksouth). Live resources stay on 10.51 until
+# a future greenfield re-apply; this IaC reflects the canonical 10.53
+# placement so any fresh apply uses the non-colliding CIDR.
+vnet_address_space = ["10.53.0.0/16"]
 
 subnet_prefixes = {
-  aks          = ["10.51.0.0/22"]
-  pg_delegated = ["10.51.4.0/26"]
-  kv_pe        = ["10.51.5.0/28"]
-  acr_pe       = ["10.51.5.16/28"]
+  aks          = ["10.53.0.0/22"]
+  pg_delegated = ["10.53.4.0/26"]
+  kv_pe        = ["10.53.5.0/28"]
+  acr_pe       = ["10.53.5.16/28"]
 }
 
 aks = {
