@@ -14,3 +14,6 @@ inputs/banks-by-region/
 plan.*.bin
 crash.log
 crash.*.log
+
+# Terraform local_file output (namespace YAMLs) — regenerated on each apply
+generated/
