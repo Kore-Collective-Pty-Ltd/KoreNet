@@ -1,0 +1,29 @@
+==============================================================================
+MT950_STATEMENT - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-AA5BBFAE
+Message Type  : MT950
+Bank Side     : receiver
+KoreID        : KORE-TXN-190526/45362728-8B8A
+UETR          : B38DDD71-6FA1-4341-976C-7669F6198FAC
+Issued By     : Lloyds Banking Group
+Bank Stamp    : LLOYDS BANKING GROUP PLC - AUTHORIZED
+Connector     : LLOYDS-UK-EU
+Status        : STATEMENT_ISSUED
+Issued At     : 2026-05-19T18:37:18.8922814Z
+Entry Dir     : CREDIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-B38DDD71-RECEIVER
+:25:KORE-LLOYDS-NOSTRO-EUR-001
+:28C:00001/001
+:60F:CEUR0,00
+:61:20260519C70000000,00NTRFNONREF//4ONE7-EUR-CORRIDOR-KORE-TXN-190526/45362728-8B8A
+:62F:CEUR70000000,00
+
+Statement No  : STM950-20260519-RECEIVER
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-0458CC9CB750
+API Seal      : SEAL-20260519183718-EADB0552
+==============================================================================

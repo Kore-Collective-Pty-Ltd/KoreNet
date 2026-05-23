@@ -18,10 +18,10 @@ namespace Common.Fabric.GBCC
     /// <summary>
     /// GBCC AUTHORITY CONTROL PLANE SERVICE
     /// Version: 7.7.7
-    /// 
+    ///
     /// GBCC is not advisory. GBCC is the control plane.
     /// The system must execute governance, not discuss it.
-    /// 
+    ///
     /// Phases:
     /// 1. GBCC Decision Registry with LICK-signed decisions
     /// 2. GBCC -> Sentinel Command Channel
@@ -242,8 +242,8 @@ namespace Common.Fabric.GBCC
         private static readonly Dictionary<string, TreasuryDestination> _validatedTreasuries = new()
         {
             ["FNBSZAJJ"] = new TreasuryDestination { BankSwift = "FNBSZAJJ", BankName = "First National Bank", Country = "ZA", TreasuryAccount = "62000000001", Currency = "ZAR", IsValidated = true },
-            ["ABORAZJX"] = new TreasuryDestination { BankSwift = "ABSAZAJJ", BankName = "ABSA Bank", Country = "ZA", TreasuryAccount = "4000000001", Currency = "ZAR", IsValidated = true },
-            ["CABORAZJX"] = new TreasuryDestination { BankSwift = "CABORAZJX", BankName = "Capitec Bank", Country = "ZA", TreasuryAccount = "1000000001", Currency = "ZAR", IsValidated = true },
+            ["ABSAZAJJ"] = new TreasuryDestination { BankSwift = "ABSAZAJJ", BankName = "ABSA Bank", Country = "ZA", TreasuryAccount = "4000000001", Currency = "ZAR", IsValidated = true },
+            ["CABLZAJJ"] = new TreasuryDestination { BankSwift = "CABLZAJJ", BankName = "Capitec Bank", Country = "ZA", TreasuryAccount = "1000000001", Currency = "ZAR", IsValidated = true },
             ["DEUTDEFF"] = new TreasuryDestination { BankSwift = "DEUTDEFF", BankName = "Deutsche Bank", Country = "DE", TreasuryAccount = "DE89370400440532013000", Currency = "EUR", IsValidated = true },
             ["ABNANL2A"] = new TreasuryDestination { BankSwift = "ABNANL2A", BankName = "ABN AMRO", Country = "NL", TreasuryAccount = "NL91ABNA0417164300", Currency = "EUR", IsValidated = true },
             ["CHASUS33"] = new TreasuryDestination { BankSwift = "CHASUS33", BankName = "JPMorgan Chase", Country = "US", TreasuryAccount = "000000012345678", Currency = "USD", IsValidated = true },
@@ -318,7 +318,7 @@ namespace Common.Fabric.GBCC
                 },
                 new WithdrawalTemplate
                 {
-                    BankSwift = "CABORAZJX",
+                    BankSwift = "CABLZAJJ",
                     BankName = "Capitec Bank",
                     ExitRoute = "RTGS",
                     PreferredDestinations = new[] { "FNBSZAJJ", "ABSAZAJJ", "SBZAZAJJ" },
@@ -332,7 +332,7 @@ namespace Common.Fabric.GBCC
                     BankSwift = "DEUTDEFF",
                     BankName = "Deutsche Bank",
                     ExitRoute = "TARGET2",
-                    PreferredDestinations = new[] { "ABNANL2A", "ABORAZJX" },
+                    PreferredDestinations = new[] { "ABNANL2A", "ABSAZAJJ" },
                     CooldownMinutes = 60,
                     MaxAmountPerWithdrawal = 50000000m,
                     Currency = "EUR",
@@ -343,7 +343,7 @@ namespace Common.Fabric.GBCC
                     BankSwift = "ABNANL2A",
                     BankName = "ABN AMRO",
                     ExitRoute = "TARGET2",
-                    PreferredDestinations = new[] { "DEUTDEFF", "ABORAZJX" },
+                    PreferredDestinations = new[] { "DEUTDEFF", "ABSAZAJJ" },
                     CooldownMinutes = 60,
                     MaxAmountPerWithdrawal = 50000000m,
                     Currency = "EUR",
@@ -354,7 +354,7 @@ namespace Common.Fabric.GBCC
                     BankSwift = "CHASUS33",
                     BankName = "JPMorgan Chase",
                     ExitRoute = "FEDWIRE",
-                    PreferredDestinations = new[] { "CITIUS33", "BABORAZJX" },
+                    PreferredDestinations = new[] { "CITIUS33", "BARCGB22" },
                     CooldownMinutes = 45,
                     MaxAmountPerWithdrawal = 100000000m,
                     Currency = "USD",

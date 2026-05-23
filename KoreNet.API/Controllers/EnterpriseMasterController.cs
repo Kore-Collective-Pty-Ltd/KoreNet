@@ -37,7 +37,6 @@ namespace KoreNet.API.Controllers
             _lickOrchestrationService = lickOrchestrationService;
             _logger = logger;
         }
-
         /// <summary>
         /// Get Enterprise Status.
         /// </summary>
@@ -57,7 +56,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Execute Enterprise Workflow.
         /// </summary>
@@ -85,7 +83,6 @@ namespace KoreNet.API.Controllers
                 data = result
             });
         }
-
         /// <summary>
         /// Execute Master Orchestration.
         /// </summary>
@@ -127,7 +124,6 @@ namespace KoreNet.API.Controllers
                 details = result
             });
         }
-
         /// <summary>
         /// Execute Expert Integration.
         /// </summary>
@@ -167,7 +163,6 @@ namespace KoreNet.API.Controllers
                 details = result
             });
         }
-
         /// <summary>
         /// Deploy Enhanced Config.
         /// </summary>
@@ -193,7 +188,6 @@ namespace KoreNet.API.Controllers
                 timestamp = analysisResult.Timestamp
             });
         }
-
         /// <summary>
         /// Execute World Expert Monitoring.
         /// </summary>
@@ -221,7 +215,6 @@ namespace KoreNet.API.Controllers
                 timestamp = analysisResult.Timestamp
             });
         }
-
         /// <summary>
         /// Execute Advanced Validation.
         /// </summary>
@@ -249,7 +242,6 @@ namespace KoreNet.API.Controllers
                 timestamp = quantumResult.Timestamp
             });
         }
-
         /// <summary>
         /// Get Comprehensive Metrics.
         /// </summary>
@@ -300,7 +292,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -315,7 +306,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -330,7 +320,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -353,8 +342,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -384,8 +371,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
-        
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -413,7 +398,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Uv Visibility.
     /// </summary>
@@ -440,7 +424,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
     /// <summary>
     /// Gfo Execute.
     /// </summary>
@@ -458,8 +441,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "EnterpriseMaster", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "EnterpriseMaster", timestamp = DateTime.UtcNow });
         }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -474,7 +455,6 @@ namespace KoreNet.API.Controllers
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "EnterpriseMaster", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

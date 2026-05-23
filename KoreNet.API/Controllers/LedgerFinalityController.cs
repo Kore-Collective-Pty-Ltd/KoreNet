@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Sentinel.LedgerFinality.Services;
 using Sentinel.LedgerFinality.Enums;
@@ -57,7 +57,6 @@ public class LedgerFinalityController : ControllerBase
     }
 
     #region Status & Health
-
     /// <summary>
     /// Get Ledger Finality system status and capabilities
     /// </summary>
@@ -105,7 +104,6 @@ public class LedgerFinalityController : ControllerBase
     #endregion
 
     #region State Machine Operations
-
     /// <summary>
     /// Create a new transaction in the ledger finality system
     /// </summary>
@@ -148,7 +146,6 @@ public class LedgerFinalityController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Get transaction by ID
     /// </summary>
@@ -189,7 +186,6 @@ public class LedgerFinalityController : ControllerBase
             }
         });
     }
-
     /// <summary>
     /// Get transaction by KoreId
     /// </summary>
@@ -215,7 +211,6 @@ public class LedgerFinalityController : ControllerBase
             }
         });
     }
-
     /// <summary>
     /// Transition transaction to next state
     /// </summary>
@@ -256,7 +251,6 @@ public class LedgerFinalityController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Get transactions in a specific state
     /// </summary>
@@ -283,7 +277,6 @@ public class LedgerFinalityController : ControllerBase
             })
         });
     }
-
     /// <summary>
     /// Get transactions in violation
     /// </summary>
@@ -311,7 +304,6 @@ public class LedgerFinalityController : ControllerBase
     #endregion
 
     #region Posting Attestation
-
     /// <summary>
     /// Request posting attestation from bank
     /// </summary>
@@ -342,7 +334,6 @@ public class LedgerFinalityController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Record attestation response from bank
     /// </summary>
@@ -379,7 +370,6 @@ public class LedgerFinalityController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Get pending attestations
     /// </summary>
@@ -404,7 +394,6 @@ public class LedgerFinalityController : ControllerBase
             })
         });
     }
-
     /// <summary>
     /// Get overdue attestations
     /// </summary>
@@ -431,7 +420,6 @@ public class LedgerFinalityController : ControllerBase
     #endregion
 
     #region SLA Clock
-
     /// <summary>
     /// Create SLA entries for a transaction
     /// </summary>
@@ -464,7 +452,6 @@ public class LedgerFinalityController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Get active SLA entries
     /// </summary>
@@ -490,7 +477,6 @@ public class LedgerFinalityController : ControllerBase
             })
         });
     }
-
     /// <summary>
     /// Get breached SLA entries
     /// </summary>
@@ -515,7 +501,6 @@ public class LedgerFinalityController : ControllerBase
             })
         });
     }
-
     /// <summary>
     /// Process breached SLA entries (trigger auto-actions)
     /// </summary>
@@ -537,7 +522,6 @@ public class LedgerFinalityController : ControllerBase
     #endregion
 
     #region Regulator Bundle
-
     /// <summary>
     /// Generate regulator evidence bundle for a transaction
     /// </summary>
@@ -565,7 +549,6 @@ public class LedgerFinalityController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Get regulator bundle by ID
     /// </summary>
@@ -594,7 +577,6 @@ public class LedgerFinalityController : ControllerBase
             }
         });
     }
-
     /// <summary>
     /// Download regulator bundle PDF
     /// </summary>
@@ -615,7 +597,6 @@ public class LedgerFinalityController : ControllerBase
     #endregion
 
     #region Narrative Lock
-
     /// <summary>
     /// Record a bank narrative for a transaction
     /// </summary>
@@ -649,7 +630,6 @@ public class LedgerFinalityController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Get narrative history for a transaction
     /// </summary>
@@ -681,7 +661,6 @@ public class LedgerFinalityController : ControllerBase
     #endregion
 
     #region Spendability Assertion
-
     /// <summary>
     /// Run spendability tests for a transaction
     /// </summary>
@@ -718,7 +697,6 @@ public class LedgerFinalityController : ControllerBase
     #endregion
 
     #region Pattern Correlation
-
     /// <summary>
     /// Analyze transaction for patterns
     /// </summary>
@@ -736,7 +714,6 @@ public class LedgerFinalityController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Get active patterns
     /// </summary>
@@ -763,7 +740,6 @@ public class LedgerFinalityController : ControllerBase
             })
         });
     }
-
     /// <summary>
     /// Get patterns for a specific bank
     /// </summary>
@@ -788,7 +764,6 @@ public class LedgerFinalityController : ControllerBase
             })
         });
     }
-
     /// <summary>
     /// Generate pattern exposure report
     /// </summary>
@@ -826,7 +801,6 @@ public class LedgerFinalityController : ControllerBase
     #endregion
 
     #region Replay Settlement
-
     /// <summary>
     /// Initiate replay settlement for a transaction
     /// </summary>
@@ -868,7 +842,6 @@ public class LedgerFinalityController : ControllerBase
     #endregion
 
     #region Auto Execution
-
     /// <summary>
     /// Execute a Sentinel auto-action
     /// </summary>
@@ -901,7 +874,6 @@ public class LedgerFinalityController : ControllerBase
             throw;
         }
     }
-
     /// <summary>
     /// Get auto-action logs for a transaction
     /// </summary>
@@ -929,7 +901,6 @@ public class LedgerFinalityController : ControllerBase
             })
         });
     }
-
     /// <summary>
     /// Process all pending violations
     /// </summary>
@@ -1019,115 +990,6 @@ public class ExecuteAutoActionApiRequest
     public required string ActionType { get; set; }
     public required string TriggerType { get; set; } = string.Empty;
 }
-
-    /// <summary>
-    /// Health.
-    /// </summary>
-    /// <returns>An IActionResult with the operation result.</returns>
-    /// <response code="200">Success</response>
-    /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
-    [HttpGet("health")]
-    public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
-    /// <summary>
-    /// Readiness.
-    /// </summary>
-    /// <returns>An IActionResult with the operation result.</returns>
-    /// <response code="200">Success</response>
-    /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
-    [HttpGet("readiness")]
-    public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
-    /// <summary>
-    /// Metrics.
-    /// </summary>
-    /// <returns>An IActionResult with the operation result.</returns>
-    /// <response code="200">Success</response>
-    /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
-    [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { service = "LedgerFinality", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
-
-
-    /// <summary>
-    /// Lick Authenticate.
-    /// </summary>
-    /// <param name="request">The request payload.</param>
-    /// <returns>An IActionResult with the operation result.</returns>
-    /// <response code="200">Success</response>
-    /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
-    [HttpPost("lick/authenticate")]
-        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
-        {
-            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
-            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "LedgerFinality-sovereign", ct);
-            var keyRotation = await _lickService.RotateLickKeysAsync("LedgerFinality", ct);
-            return Ok(new
-            {
-                authenticated = true,
-                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
-                signature = lickResult.Signature,
-                signerId = lickResult.SignerId,
-                algorithm = lickResult.SignatureAlgorithm,
-                keyRotated = keyRotation.Success,
-                service = "LedgerFinality",
-                timestamp = DateTime.UtcNow
-            });
-        }
-
-    /// <summary>
-    /// Uv Visibility.
-    /// </summary>
-    /// <param name="request">The request payload.</param>
-    /// <returns>An IActionResult with the operation result.</returns>
-    /// <response code="200">Success</response>
-    /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
-    [HttpPost("uv/visibility")]
-        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
-        {
-            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
-            return Ok(new
-            {
-                visible = true,
-                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-                systemHealth = dashboard.SystemHealth.OverallHealth,
-                activeAlerts = dashboard.ActiveAlerts.Count,
-                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
-                service = "LedgerFinality",
-                timestamp = DateTime.UtcNow
-            });
-        }
-
-    /// <summary>
-    /// Gfo Execute.
-    /// </summary>
-    /// <param name="request">The request payload.</param>
-    /// <returns>An IActionResult with the operation result.</returns>
-    /// <response code="200">Success</response>
-    /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
-    [HttpPost("gfo/execute")]
-        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
-        {
-            _logger.LogInformation("[{Service}] GFO Execute", "LedgerFinality");
-            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "LedgerFinality", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
-            return Ok(new { executed = true, operations = ops.Length, service = "LedgerFinality", timestamp = DateTime.UtcNow });
-        }
-
-
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -1142,7 +1004,6 @@ public class ExecuteAutoActionApiRequest
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "LedgerFinality", timestamp = DateTime.UtcNow });
     }
-
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>

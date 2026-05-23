@@ -1,0 +1,21 @@
+==============================================================================
+SETTLEMENT_CONFIRMATION - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : SC-6A7C9731
+Message Type  : 
+Bank Side     : receiver
+KoreID        : KORE-4ONE7-INFINITY-BRINIDJA
+UETR          : 9E1938EB-491F-3A7F-804D-5D122BB80F4A
+Issued By     : Metropolitan Bank & Trust Company
+Bank Stamp    : METROPOLITAN BANK & TRUST COMPANY - MAKATI BRANCH
+Connector     : METROBANK-MANILA-PH
+Status        : SETTLED
+Issued At     : 2026-05-19T16:07:38.6815193Z
+Entry Dir     : CREDIT
+Confirmation  : FINAL SETTLEMENT CONFIRMATION
+Settlement    : SWIFT TARGET2 / ISO 20022 PAIN-PACS
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-C3E9473036D0
+API Seal      : SEAL-20260519160738-1D7DD805
+==============================================================================

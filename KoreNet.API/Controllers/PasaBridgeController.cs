@@ -29,7 +29,6 @@ namespace KoreNet.API.Controllers
             _pasaBridgeService = pasaBridgeService;
             _logger = logger;
         }
-
         /// <summary>
         /// Submit.
         /// </summary>
@@ -49,7 +48,6 @@ namespace KoreNet.API.Controllers
             var result = await _pasaBridgeService.SubmitToRailAsync(request, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Submit To Rail.
         /// </summary>
@@ -72,7 +70,6 @@ namespace KoreNet.API.Controllers
             var result = await _pasaBridgeService.SubmitToRailAsync(request, ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Get Status.
         /// </summary>
@@ -91,7 +88,6 @@ namespace KoreNet.API.Controllers
                 return NotFound(new { error = $"Submission {submissionId} not found" });
             return Ok(result);
         }
-
         /// <summary>
         /// Get Health.
         /// </summary>
@@ -107,7 +103,6 @@ namespace KoreNet.API.Controllers
             var result = await _pasaBridgeService.GetBridgeHealthAsync(ct);
             return Ok(result);
         }
-
         /// <summary>
         /// Get State.
         /// </summary>
@@ -122,7 +117,6 @@ namespace KoreNet.API.Controllers
             var state = _pasaBridgeService.GetBridgeState();
             return Ok(state);
         }
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -150,7 +144,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -177,7 +170,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -195,7 +187,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "PasaBridge", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "PasaBridge", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -212,7 +203,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "PasaBridge", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { synced = true, targets, service = "PasaBridge", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -230,8 +220,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("orchestrator-execute", new System.Collections.Generic.Dictionary<string, object> { ["lickSignature"] = lickResult.Signature, ["service"] = "PasaBridge", ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "PasaBridge", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -246,8 +234,6 @@ namespace KoreNet.API.Controllers
         {
             return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
-
-
         /// <summary>
         /// Metrics.
         /// </summary>

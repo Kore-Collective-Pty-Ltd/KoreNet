@@ -25,7 +25,6 @@ namespace KoreNet.API.Controllers
         _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
         _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
         }
-
         /// <summary>
         /// Create Entry.
         /// </summary>
@@ -40,7 +39,6 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new { success = true, entryId = $"KL-{Guid.NewGuid().ToString()[..8].ToUpper()}", accountId = request.AccountId, entryType = request.EntryType ?? "DEBIT", amount = request.Amount, currency = request.Currency ?? "ZAR", coreStatus = "POSTED", koreStatus = "SYNCED", timestamp = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// Get Entry.
         /// </summary>
@@ -52,7 +50,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("entry/{entryId}")]
         public async Task<IActionResult> GetEntry(string entryId) => Ok(new { success = true, entryId, coreStatus = "POSTED", koreStatus = "SYNCED", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Get Account Entries.
         /// </summary>
@@ -64,7 +61,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("account/{accountId}/entries")]
         public async Task<IActionResult> GetAccountEntries(string accountId, [FromQuery] int limit = 100) => Ok(new { success = true, accountId, entries = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Reconcile.
         /// </summary>
@@ -79,7 +75,6 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new { success = true, reconciliationId = $"KL-REC-{Guid.NewGuid().ToString()[..8].ToUpper()}", matched = true, discrepancies = 0, coreStatus = "SETTLED", koreStatus = "VERIFIED", timestamp = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// Anchor Entry.
         /// </summary>
@@ -94,7 +89,6 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new { success = true, anchorId = $"KL-ANC-{Guid.NewGuid().ToString()[..8].ToUpper()}", entryId = request.EntryId, anchorHash = $"0x{Guid.NewGuid():N}", koreStatus = "ANCHORED", timestamp = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// Verify Entry.
         /// </summary>
@@ -109,7 +103,6 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new { success = true, entryId = request.EntryId, verified = true, koreStatus = "VERIFIED", integrityHash = $"0x{Guid.NewGuid():N}", timestamp = DateTime.UtcNow.ToString("O") });
         }
-
         /// <summary>
         /// Get Ledger Status.
         /// </summary>
@@ -120,7 +113,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("status")]
         public async Task<IActionResult> GetLedgerStatus() => Ok(new { success = true, totalEntries = 0, pendingEntries = 0, settledEntries = 0, anchoredEntries = 0, verifiedEntries = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -132,7 +124,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -144,7 +135,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -156,8 +146,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "KoreLedger", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-    
-
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -185,7 +173,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -212,7 +199,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -230,7 +216,6 @@ namespace KoreNet.API.Controllers
             await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "KoreLedger", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "KoreLedger", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -245,7 +230,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "KoreLedger", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -260,7 +244,6 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "KoreLedger", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
         /// Get Sync Status.
         /// </summary>
@@ -271,7 +254,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("sync-status")]
         public async Task<IActionResult> GetSyncStatus() => Ok(new { success = true, syncedEntries = 0, pendingSyncEntries = 0, lastSyncAt = DateTime.UtcNow.ToString("O"), targets = new[] { "CoreLedger", "ULL", "KoreChain", "MasterVault" }, status = "IN_SYNC", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Bulk Anchor.
         /// </summary>
@@ -283,7 +265,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("bulk-anchor")]
         public async Task<IActionResult> BulkAnchor([FromBody] BulkAnchorRequest request) => Ok(new { success = true, batchId = $"BANC-{Guid.NewGuid().ToString()[..8].ToUpper()}", entriesAnchored = request.EntryIds?.Length ?? 0, anchorHash = $"0x{Guid.NewGuid():N}", koreStatus = "ANCHORED", timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
         /// Get Progression Report.
         /// </summary>

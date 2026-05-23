@@ -83,18 +83,15 @@ namespace KoreNet.API.Controllers
         // ══════════════════════════════════════════════════
         // WATCHDOG SERVICE WEAPONS — full proxy, fail-gated
         // ══════════════════════════════════════════════════
-
         /// <summary>Get Watchdog Status.</summary>
         [HttpGet("status")]
         [AllowAnonymous]
         public Task<IActionResult> GetStatus() =>
             ProxyGetAsync("/api/v1/watchdog/status");
-
         /// <summary>Get All Monitored Services.</summary>
         [HttpGet("services")]
         public Task<IActionResult> GetMonitoredServices() =>
             ProxyGetAsync("/api/v1/watchdog/services");
-
         /// <summary>Register Service for Monitoring.</summary>
         [HttpPost("services/register")]
         public async Task<IActionResult> RegisterService([FromBody] object registration)
@@ -103,22 +100,18 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = "registration payload is required" });
             return await ProxyPostAsync("/api/v1/watchdog/services/register", registration);
         }
-
         /// <summary>Deregister Service from Monitoring.</summary>
         [HttpDelete("services/{serviceId}")]
         public Task<IActionResult> DeregisterService(string serviceId) =>
             ProxyDeleteAsync($"/api/v1/watchdog/services/{serviceId}");
-
         /// <summary>Check Health of a Specific Service.</summary>
         [HttpGet("services/{serviceId}/health")]
         public Task<IActionResult> CheckServiceHealth(string serviceId) =>
             ProxyGetAsync($"/api/v1/watchdog/services/{serviceId}/health");
-
         /// <summary>Check Health of All Monitored Services.</summary>
         [HttpGet("services/health")]
         public Task<IActionResult> CheckAllServicesHealth() =>
             ProxyGetAsync("/api/v1/watchdog/services/health");
-
         /// <summary>Configure Health Check for a Service.</summary>
         [HttpPut("services/{serviceId}/config")]
         public async Task<IActionResult> ConfigureHealthCheck(string serviceId, [FromBody] object config)
@@ -138,17 +131,14 @@ namespace KoreNet.API.Controllers
                 return StatusCode(502, new { error = $"Watchdog unavailable: {ex.Message}" });
             }
         }
-
         /// <summary>Get All Active Alerts.</summary>
         [HttpGet("alerts/active")]
         public Task<IActionResult> GetActiveAlerts() =>
             ProxyGetAsync("/api/v1/watchdog/alerts/active");
-
         /// <summary>Get Alerts (with optional severity filter).</summary>
         [HttpGet("alerts")]
         public Task<IActionResult> GetAlerts([FromQuery] string? severity, [FromQuery] int limit = 50) =>
             ProxyGetAsync($"/api/v1/watchdog/alerts/active?severity={severity}&limit={limit}");
-
         /// <summary>Acknowledge an Alert.</summary>
         [HttpPost("alerts/{alertId}/acknowledge")]
         public async Task<IActionResult> AcknowledgeAlert(string alertId, [FromBody] object request)
@@ -157,7 +147,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = "acknowledgedBy is required in body" });
             return await ProxyPostAsync($"/api/v1/watchdog/alerts/{alertId}/acknowledge", request);
         }
-
         /// <summary>Resolve an Alert.</summary>
         [HttpPost("alerts/{alertId}/resolve")]
         public async Task<IActionResult> ResolveAlert(string alertId, [FromBody] object request)
@@ -166,28 +155,23 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = "resolution is required in body" });
             return await ProxyPostAsync($"/api/v1/watchdog/alerts/{alertId}/resolve", request);
         }
-
         /// <summary>Get Incident History.</summary>
         [HttpGet("incidents")]
         public Task<IActionResult> GetIncidentHistory([FromQuery] DateTime? from, [FromQuery] DateTime? to) =>
             ProxyGetAsync($"/api/v1/watchdog/incidents?from={from:O}&to={to:O}");
-
         /// <summary>Get Watchdog Metrics for a Time Range.</summary>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public Task<IActionResult> GetMetrics([FromQuery] DateTime? from, [FromQuery] DateTime? to) =>
             ProxyGetAsync($"/api/v1/watchdog/metrics?from={from:O}&to={to:O}");
-
         /// <summary>Trigger Manual Health Check for a Service.</summary>
         [HttpPost("services/{serviceId}/healthcheck")]
         public Task<IActionResult> TriggerManualHealthCheck(string serviceId) =>
             ProxyPostAsync($"/api/v1/watchdog/services/{serviceId}/healthcheck");
-
         /// <summary>Get Available Recovery Actions for a Service.</summary>
         [HttpGet("services/{serviceId}/recovery-actions")]
         public Task<IActionResult> GetRecoveryActions(string serviceId) =>
             ProxyGetAsync($"/api/v1/watchdog/services/{serviceId}/recovery-actions");
-
         /// <summary>Execute a Recovery Action on a Service.</summary>
         [HttpPost("services/{serviceId}/recovery-actions/{actionId}/execute")]
         public Task<IActionResult> ExecuteRecoveryAction(string serviceId, string actionId) =>
@@ -196,23 +180,19 @@ namespace KoreNet.API.Controllers
         // ══════════════════════════════════════════════════
         // MONITORING WEAPONS
         // ══════════════════════════════════════════════════
-
         /// <summary>Get Full System Health Report.</summary>
         [HttpGet("system/health")]
         [AllowAnonymous]
         public Task<IActionResult> GetSystemHealth() =>
             ProxyGetAsync("/api/v1/monitoring/health");
-
         /// <summary>Get All Services Status.</summary>
         [HttpGet("system/services")]
         public Task<IActionResult> GetAllServicesStatus() =>
             ProxyGetAsync("/api/v1/monitoring/services");
-
         /// <summary>Get Current Metrics Snapshot.</summary>
         [HttpGet("system/metrics/snapshot")]
         public Task<IActionResult> GetMetricsSnapshot() =>
             ProxyGetAsync("/api/v1/monitoring/metrics/snapshot");
-
         /// <summary>Trigger Health Check for a Specific Service by Monitoring Engine.</summary>
         [HttpPost("system/services/{serviceId}/healthcheck")]
         public Task<IActionResult> TriggerMonitoringHealthCheck(string serviceId) =>
@@ -221,7 +201,6 @@ namespace KoreNet.API.Controllers
         // ══════════════════════════════════════════════════
         // CIRCUIT BREAKER WEAPONS
         // ══════════════════════════════════════════════════
-
         /// <summary>Trip Circuit Breaker for a Service.</summary>
         [HttpPost("circuit-breaker")]
         public async Task<IActionResult> TripCircuitBreaker([FromBody] CircuitBreakerRequest request)
@@ -230,7 +209,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = "Service is required" });
             return await ProxyPostAsync("/api/v1/watchdog/circuit-breaker", request);
         }
-
         /// <summary>Reset Circuit Breaker for a Service.</summary>
         [HttpPost("circuit-breaker/reset")]
         public async Task<IActionResult> ResetCircuitBreaker([FromBody] CircuitBreakerResetRequest request)
@@ -243,7 +221,6 @@ namespace KoreNet.API.Controllers
         // ══════════════════════════════════════════════════
         // LICK / UV / GFO / CROSS-INTEGRATION WEAPONS
         // ══════════════════════════════════════════════════
-
         /// <summary>LICK Authenticate via Watchdog.</summary>
         [HttpPost("lick/authenticate")]
         public async Task<IActionResult> LickAuthenticate([FromBody] object request)
@@ -252,7 +229,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = "LICK authentication payload is required" });
             return await ProxyPostAsync("/api/v1/watchdog/lick/authenticate", request);
         }
-
         /// <summary>UV Visibility Check via Watchdog.</summary>
         [HttpPost("uv/visibility")]
         public async Task<IActionResult> UvVisibility([FromBody] object request)
@@ -261,7 +237,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = "UV visibility payload is required" });
             return await ProxyPostAsync("/api/v1/watchdog/uv/visibility", request);
         }
-
         /// <summary>GFO Execute via Watchdog.</summary>
         [HttpPost("gfo/execute")]
         public async Task<IActionResult> GfoExecute([FromBody] object request)
@@ -270,7 +245,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = "GFO execution payload is required" });
             return await ProxyPostAsync("/api/v1/watchdog/gfo/execute", request);
         }
-
         /// <summary>Cross-Integration Sync via Watchdog.</summary>
         [HttpPost("cross-integration/sync")]
         public async Task<IActionResult> CrossIntegrationSync([FromBody] object request)
@@ -279,7 +253,6 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = "Sync payload is required" });
             return await ProxyPostAsync("/api/v1/watchdog/cross-integration/sync", request);
         }
-
         /// <summary>Orchestrator Execute via Watchdog.</summary>
         [HttpPost("orchestrator/execute")]
         public async Task<IActionResult> OrchestratorExecute([FromBody] object request)
@@ -292,7 +265,6 @@ namespace KoreNet.API.Controllers
         // ══════════════════════════════════════════════════
         // WATCH WEAPONS
         // ══════════════════════════════════════════════════
-
         /// <summary>Start a Watch on a Target.</summary>
         [HttpPost("watch")]
         public async Task<IActionResult> StartWatch([FromBody] WatchRequest request)
@@ -301,12 +273,10 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = "Target is required" });
             return await ProxyPostAsync("/api/v1/watchdog/watch", request);
         }
-
         /// <summary>Stop a Watch.</summary>
         [HttpPost("stop/{watchId}")]
         public Task<IActionResult> StopWatch(string watchId) =>
             ProxyPostAsync($"/api/v1/watchdog/stop/{watchId}");
-
         /// <summary>List All Active Watches.</summary>
         [HttpGet("active")]
         public Task<IActionResult> ListActiveWatches() =>
@@ -315,19 +285,16 @@ namespace KoreNet.API.Controllers
         // ══════════════════════════════════════════════════
         // HEALTH + OBSERVABILITY
         // ══════════════════════════════════════════════════
-
         /// <summary>Watchdog Health.</summary>
         [HttpGet("health")]
         [AllowAnonymous]
         public Task<IActionResult> Health() =>
             ProxyGetAsync("/health");
-
         /// <summary>Watchdog Readiness.</summary>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public Task<IActionResult> Readiness() =>
             ProxyGetAsync("/health/ready");
-
         /// <summary>Watchdog Liveness.</summary>
         [HttpGet("live")]
         [AllowAnonymous]

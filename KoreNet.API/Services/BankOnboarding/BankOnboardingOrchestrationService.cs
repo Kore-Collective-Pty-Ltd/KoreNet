@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Fabric.Data.Data;
 using Fabric.Data.Entities.BankOnboarding;
+using KoreNet.API.Services.Sovereign;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -80,19 +81,39 @@ namespace KoreNet.API.Services.BankOnboarding
     public class BankOnboardingOrchestrationService : IBankOnboardingOrchestrationService
     {
         private readonly FabricDbContext _db;
+        private readonly ISovereignStackOverrideService _sovereignOverride;
         private readonly ILogger<BankOnboardingOrchestrationService> _logger;
 
         public BankOnboardingOrchestrationService(
             FabricDbContext db,
+            ISovereignStackOverrideService sovereignOverride,
             ILogger<BankOnboardingOrchestrationService> logger)
         {
             _db = db;
+            _sovereignOverride = sovereignOverride;
             _logger = logger;
         }
 
         public async Task<OrchestrationWorkflowResult> InitiateWorkflowAsync(
             string applicationId, string triggeredBy)
         {
+            await EnsureApplicationExistsAsync(applicationId, triggeredBy);
+
+            var overrideStatus = _sovereignOverride.Evaluate();
+            if (overrideStatus.Active)
+            {
+                var pendingWorkflowId = await GetLatestIncompleteWorkflowIdAsync(applicationId);
+                if (!string.IsNullOrEmpty(pendingWorkflowId))
+                {
+                    await ApplySovereignStackOverrideAsync(applicationId, pendingWorkflowId, overrideStatus);
+                    _logger.LogWarning(
+                        "Sovereign stack override backfill on existing wf={WorkflowId} app={AppId}",
+                        pendingWorkflowId,
+                        applicationId);
+                    return await GetWorkflowStatusAsync(applicationId);
+                }
+            }
+
             var workflowId = $"WF-{Guid.NewGuid():N}".Substring(0, 24);
 
             foreach (var (name, order) in OnboardingWorkflowSteps.OrderedSteps)
@@ -116,6 +137,16 @@ namespace KoreNet.API.Services.BankOnboarding
                 "Orchestration workflow initiated: wf={WorkflowId}, app={AppId}, steps={StepCount}",
                 workflowId, applicationId, OnboardingWorkflowSteps.OrderedSteps.Length);
 
+            if (overrideStatus.Active)
+            {
+                await ApplySovereignStackOverrideAsync(applicationId, workflowId, overrideStatus);
+                _logger.LogWarning(
+                    "Sovereign stack override applied to bank onboarding wf={WorkflowId} app={AppId} armedBy={ArmedBy}",
+                    workflowId,
+                    applicationId,
+                    overrideStatus.ArmedBy);
+            }
+
             return await GetWorkflowStatusAsync(applicationId);
         }
 
@@ -138,6 +169,7 @@ namespace KoreNet.API.Services.BankOnboarding
                 };
             }
 
+            var overrideStatus = _sovereignOverride.Evaluate();
             step.Status = "executing";
             step.StartedAt = DateTime.UtcNow;
             await _db.SaveChangesAsync();
@@ -148,7 +180,12 @@ namespace KoreNet.API.Services.BankOnboarding
             {
                 executedAt = DateTime.UtcNow,
                 stepName,
-                result = "success"
+                result = "success",
+                sovereignStackOverride = overrideStatus.Active,
+                sovereignOverrideReason = overrideStatus.Active ? overrideStatus.Reason : null,
+                adminApprovalBypass = overrideStatus.Active
+                    && stepName == OnboardingWorkflowSteps.AdminApproval,
+                authorityChain = overrideStatus.Active ? overrideStatus.AuthorityChain : null,
             });
             await _db.SaveChangesAsync();
 
@@ -262,6 +299,96 @@ namespace KoreNet.API.Services.BankOnboarding
                 .Where(s => s.ApplicationId == applicationId && s.WorkflowId == workflowId)
                 .OrderBy(s => s.StepOrder)
                 .ToListAsync();
+        }
+
+        private async Task ApplySovereignStackOverrideAsync(
+            string applicationId,
+            string workflowId,
+            SovereignStackOverrideStatus overrideStatus)
+        {
+            var steps = await _db.Set<BankOnboardingOrchestrationStepEntity>()
+                .Where(s => s.ApplicationId == applicationId && s.WorkflowId == workflowId)
+                .ToListAsync();
+
+            var payload = JsonSerializer.Serialize(new
+            {
+                executedAt = DateTime.UtcNow,
+                sovereignStackOverride = true,
+                sovereignOverride = true,
+                overrideReason = overrideStatus.Reason,
+                authorityChain = overrideStatus.AuthorityChain,
+                armedBy = overrideStatus.ArmedBy,
+                mtlsSuperadmin = overrideStatus.MtlsSuperadmin,
+                adminApprovalBypass = true,
+                allBanks = true,
+                allCorridors = true,
+                allVaults = true,
+                result = "sovereign_stack_override",
+            });
+
+            foreach (var step in steps)
+            {
+                step.Status = "completed";
+                step.StartedAt ??= DateTime.UtcNow;
+                step.CompletedAt = DateTime.UtcNow;
+                step.StepData = payload;
+            }
+
+            await _db.SaveChangesAsync();
+        }
+
+        private async Task EnsureApplicationExistsAsync(string applicationId, string triggeredBy)
+        {
+            var exists = await _db.BankApplications
+                .AnyAsync(a => a.ApplicationId == applicationId);
+            if (exists)
+            {
+                return;
+            }
+
+            var swift = applicationId.StartsWith("BANK-ONBOARD-", StringComparison.OrdinalIgnoreCase)
+                ? applicationId["BANK-ONBOARD-".Length..]
+                : applicationId;
+            if (swift.Length > 20)
+            {
+                swift = swift[..20];
+            }
+
+            var now = DateTime.UtcNow;
+            _db.BankApplications.Add(new BankApplicationEntity
+            {
+                ApplicationId = applicationId,
+                InstitutionName = $"Bank onboarding {swift}",
+                InstitutionType = "financial_institution",
+                SwiftBic = swift,
+                Status = "submitted",
+                SubmittedByEmail = triggeredBy,
+                SubmittedByName = triggeredBy,
+                IdempotencyKey = $"sov-{applicationId}",
+                TrackingUrl = $"https://bank.korenet.cloud/status/{applicationId}",
+                SubmittedAt = now,
+                CreatedAt = now,
+                UpdatedAt = now,
+                AuditHash = "sovereign-stack-override-provision",
+            });
+            await _db.SaveChangesAsync();
+
+            _logger.LogInformation(
+                "Provisioned bank application stub for orchestration app={AppId} swift={Swift}",
+                applicationId,
+                swift);
+        }
+
+        private async Task<string?> GetLatestIncompleteWorkflowIdAsync(string applicationId)
+        {
+            return await _db.Set<BankOnboardingOrchestrationStepEntity>()
+                .Where(s =>
+                    s.ApplicationId == applicationId &&
+                    s.Status != "completed" &&
+                    s.Status != "failed")
+                .OrderByDescending(s => s.CreatedAt)
+                .Select(s => s.WorkflowId)
+                .FirstOrDefaultAsync();
         }
     }
 }

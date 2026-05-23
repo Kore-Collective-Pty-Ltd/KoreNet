@@ -133,7 +133,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         /// <summary>
         /// Retrieve account unified view (5 days standard).
         /// Fail-gated: returns proper error if service unavailable.

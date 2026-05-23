@@ -21,7 +21,6 @@ namespace KoreNet.API.Controllers
             _fleetRegistry = fleetRegistry;
             _heartbeatStore = heartbeatStore;
         }
-
         [HttpPost("{agentId}/heartbeat")]
         public IActionResult RecordHeartbeat(string agentId, CancellationToken ct = default)
         {
