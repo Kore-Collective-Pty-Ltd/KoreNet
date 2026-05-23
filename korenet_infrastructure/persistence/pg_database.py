@@ -761,21 +761,41 @@ class KoreNetPGDatabase:
             )
             if existing is not None:
                 existing_id = existing["account_id"]
-                self._mem.entity_accounts[existing_id] = {
-                    **existing,
-                    **account,
-                    "account_id": existing_id,
-                    "opened_at": existing.get(
-                        "opened_at", account.get("opened_at", ts)
-                    ),
-                    "updated_at": ts,
-                }
+                # Mirror the PG ON CONFLICT DO UPDATE clause: only the mutable
+                # fields are overwritten on conflict.  Immutable identity
+                # fields (kore_id, bank_bic, bank_name, account_number,
+                # country, branch_code, iban, routing_number, swift_address)
+                # remain bound to the original row.
+                _mutable_fields = (
+                    "account_holder",
+                    "account_type",
+                    "currency",
+                    "capacity",
+                    "company_name",
+                    "rails",
+                    "regulators",
+                    "tier",
+                    "jurisdiction",
+                    "status",
+                    "lick_signature",
+                    "data",
+                )
+                updated = dict(existing)
+                for _field in _mutable_fields:
+                    if _field in account:
+                        updated[_field] = account[_field]
+                updated["account_id"] = existing_id
+                updated["opened_at"] = existing.get(
+                    "opened_at", account.get("opened_at", ts)
+                )
+                updated["updated_at"] = ts
+                self._mem.entity_accounts[existing_id] = updated
                 return existing_id
             self._mem.entity_accounts[account_id] = {
+                **account,
                 "account_id": account_id,
                 "opened_at": account.get("opened_at", ts),
                 "updated_at": ts,
-                **account,
             }
         return account_id
 
@@ -859,21 +879,35 @@ class KoreNetPGDatabase:
             )
             if existing is not None:
                 existing_id = existing["profile_id"]
-                self._mem.internet_banking_profiles[existing_id] = {
-                    **existing,
-                    **profile,
-                    "profile_id": existing_id,
-                    "created_at": existing.get(
-                        "created_at", profile.get("created_at", ts)
-                    ),
-                    "updated_at": ts,
-                }
+                # Mirror the PG ON CONFLICT DO UPDATE clause.  Immutable
+                # identity fields (bank_bic, bank_name, username,
+                # created_at) remain bound to the original row.
+                _mutable_fields = (
+                    "kore_id",
+                    "profile_type",
+                    "display_name",
+                    "portal_url",
+                    "mfa_enrolled",
+                    "status",
+                    "lick_signature",
+                    "data",
+                )
+                updated = dict(existing)
+                for _field in _mutable_fields:
+                    if _field in profile:
+                        updated[_field] = profile[_field]
+                updated["profile_id"] = existing_id
+                updated["created_at"] = existing.get(
+                    "created_at", profile.get("created_at", ts)
+                )
+                updated["updated_at"] = ts
+                self._mem.internet_banking_profiles[existing_id] = updated
                 return existing_id
             self._mem.internet_banking_profiles[profile_id] = {
+                **profile,
                 "profile_id": profile_id,
                 "created_at": profile.get("created_at", ts),
                 "updated_at": ts,
-                **profile,
             }
         return profile_id
 
@@ -1030,19 +1064,31 @@ class KoreNetPGDatabase:
             )
             if existing is not None:
                 existing_id = existing["pairing_id"]
-                self._mem.vault_pairings[existing_id] = {
-                    **existing,
-                    **pairing,
-                    "pairing_id": existing_id,
-                    "paired_at": existing.get(
-                        "paired_at", pairing.get("paired_at", ts)
-                    ),
-                }
+                # Mirror the PG ON CONFLICT DO UPDATE clause.  Immutable
+                # identity fields (vault_id, account_id, kore_id, bank_bic,
+                # paired_at) remain bound to the original row.
+                _mutable_fields = (
+                    "pairing_type",
+                    "status",
+                    "multi_sig_threshold",
+                    "authorised_signers",
+                    "lick_signature",
+                    "data",
+                )
+                updated = dict(existing)
+                for _field in _mutable_fields:
+                    if _field in pairing:
+                        updated[_field] = pairing[_field]
+                updated["pairing_id"] = existing_id
+                updated["paired_at"] = existing.get(
+                    "paired_at", pairing.get("paired_at", ts)
+                )
+                self._mem.vault_pairings[existing_id] = updated
                 return existing_id
             self._mem.vault_pairings[pairing_id] = {
+                **pairing,
                 "pairing_id": pairing_id,
                 "paired_at": pairing.get("paired_at", ts),
-                **pairing,
             }
         return pairing_id
 
