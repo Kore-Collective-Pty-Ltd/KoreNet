@@ -25,7 +25,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcard-korenet-cloud-tls
+  - secretName: wildcardcloudcert
     hosts:
     - banking.korenet.cloud
 resources:
