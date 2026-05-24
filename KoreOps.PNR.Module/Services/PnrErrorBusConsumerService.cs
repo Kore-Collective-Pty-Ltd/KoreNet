@@ -32,7 +32,6 @@ public sealed class PnrErrorBusConsumerService : BackgroundService
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly PnrErrorBusConsumerOptions _options;
-    private readonly IAuditTrail _auditTrail;
     private readonly ILogger<PnrErrorBusConsumerService> _logger;
 
     private readonly object _criticalLock = new();
@@ -44,13 +43,32 @@ public sealed class PnrErrorBusConsumerService : BackgroundService
     public PnrErrorBusConsumerService(
         IServiceProvider serviceProvider,
         PnrErrorBusConsumerOptions options,
-        IAuditTrail auditTrail,
         ILogger<PnrErrorBusConsumerService> logger)
     {
         _serviceProvider = serviceProvider;
         _options = options;
-        _auditTrail = auditTrail;
         _logger = logger;
+    }
+
+    /// <summary>
+    /// Resolves <see cref="IAuditTrail"/> from a fresh scope and writes a single
+    /// entry.  <c>IAuditTrail</c> is registered as scoped in
+    /// <c>Common.Fabric/DependencyInjection.cs</c>, so this BackgroundService
+    /// (a singleton) must never hold a captured reference.
+    /// </summary>
+    private async Task LogAuditAsync(string eventType, object payload)
+    {
+        try
+        {
+            using var scope = _serviceProvider.CreateScope();
+            var auditTrail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
+            await auditTrail.LogAsync(eventType, payload);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex,
+                "PnrErrorBusConsumerService: audit-trail write failed for {EventType}", eventType);
+        }
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -73,7 +91,7 @@ public sealed class PnrErrorBusConsumerService : BackgroundService
             // sees that the consumer never came up.
             _logger.LogError(ex,
                 "PnrErrorBusConsumerService could not initialize ServiceBusClient — consumer is OFFLINE");
-            await _auditTrail.LogAsync("PnrErrorBusConsumerOffline", new
+            await LogAuditAsync("PnrErrorBusConsumerOffline", new
             {
                 reason = ex.Message,
                 _options.PaymentErrorsTopic,
@@ -109,7 +127,7 @@ public sealed class PnrErrorBusConsumerService : BackgroundService
                 _logger.LogError(ex,
                     "PnrErrorBusConsumerService failed to start processor for {Topic}/{Subscription}",
                     topic, _options.SubscriptionName);
-                await _auditTrail.LogAsync("PnrErrorBusConsumerProcessorStartFailed", new
+                await LogAuditAsync("PnrErrorBusConsumerProcessorStartFailed", new
                 {
                     topic,
                     _options.SubscriptionName,
@@ -173,10 +191,13 @@ public sealed class PnrErrorBusConsumerService : BackgroundService
         }
 
         // Republish as a canonical pnr.policy.violation envelope. Resolve the
-        // publisher / kill-switch through a scope because they are registered
-        // scoped (per-request) services.
+        // publisher / kill-switch / audit-trail through a scope because they
+        // are registered as scoped (per-request) services and this hosted
+        // service is a singleton — capturing them in the constructor would be
+        // a captive-dependency bug.
         using var scope = _serviceProvider.CreateScope();
         var publisher = scope.ServiceProvider.GetRequiredService<IPnrEventBusPublisher>();
+        var auditTrail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
         var tenantId = scope.ServiceProvider
             .GetRequiredService<IConfiguration>()["PnrControlPlane:TenantId"]
             ?? "korenet-production";
@@ -210,17 +231,26 @@ public sealed class PnrErrorBusConsumerService : BackgroundService
             _logger.LogError(ex,
                 "PnrErrorBusConsumerService: failed to republish pnr.policy.violation for {Topic}",
                 topic);
-            await _auditTrail.LogAsync("PnrErrorBusConsumerRepublishFailed", new
+            try
             {
-                topic,
-                classification.Severity,
-                reason = ex.Message,
-            });
+                await auditTrail.LogAsync("PnrErrorBusConsumerRepublishFailed", new
+                {
+                    topic,
+                    classification.Severity,
+                    reason = ex.Message,
+                });
+            }
+            catch (Exception auditEx)
+            {
+                _logger.LogWarning(auditEx,
+                    "PnrErrorBusConsumerService: audit-trail write failed after republish failure on {Topic}",
+                    topic);
+            }
         }
 
         if (floodTripped && _options.AutoArmKillSwitchOnFlood)
         {
-            await TryAutoArmKillSwitchAsync(scope.ServiceProvider, classification, args.CancellationToken);
+            await TryAutoArmKillSwitchAsync(scope.ServiceProvider, auditTrail, classification, args.CancellationToken);
         }
 
         try
@@ -237,6 +267,7 @@ public sealed class PnrErrorBusConsumerService : BackgroundService
 
     private async Task TryAutoArmKillSwitchAsync(
         IServiceProvider scopedProvider,
+        IAuditTrail auditTrail,
         PnrErrorClassification classification,
         CancellationToken ct)
     {
@@ -262,7 +293,7 @@ public sealed class PnrErrorBusConsumerService : BackgroundService
         try
         {
             var result = await killSwitch.ArmAsync(request, ct);
-            await _auditTrail.LogAsync("PnrErrorBusConsumerAutoArm", new
+            await auditTrail.LogAsync("PnrErrorBusConsumerAutoArm", new
             {
                 request.ArmedBy,
                 request.Reason,
@@ -288,11 +319,19 @@ public sealed class PnrErrorBusConsumerService : BackgroundService
         {
             _logger.LogError(ex,
                 "PnrErrorBusConsumerService: unhandled exception while auto-arming kill-switch");
-            await _auditTrail.LogAsync("PnrErrorBusConsumerAutoArmException", new
+            try
             {
-                reason = ex.Message,
-                topic = classification.SourceTopic,
-            });
+                await auditTrail.LogAsync("PnrErrorBusConsumerAutoArmException", new
+                {
+                    reason = ex.Message,
+                    topic = classification.SourceTopic,
+                });
+            }
+            catch (Exception auditEx)
+            {
+                _logger.LogWarning(auditEx,
+                    "PnrErrorBusConsumerService: audit-trail write failed inside auto-arm exception handler");
+            }
         }
     }
 
@@ -327,21 +366,26 @@ public sealed class PnrErrorBusConsumerService : BackgroundService
 
     private ServiceBusClient BuildClient()
     {
-        var connectionString = _options.ServiceBusConnectionString;
-        if (!string.IsNullOrWhiteSpace(connectionString))
-        {
-            return new ServiceBusClient(connectionString);
-        }
-
+        // Workload Identity / OIDC is the documented-preferred credential path
+        // for PnrErrorBusConsumerOptions; the connection-string slot is a
+        // fallback for environments where Workload Identity is not yet
+        // available.  Check FQDN first so a co-configured connection string
+        // (e.g. shared with MessageBus:ServiceBusConnectionString) does not
+        // silently demote a Workload-Identity-enabled deployment.
         if (!string.IsNullOrWhiteSpace(_options.ServiceBusNamespaceFqdn))
         {
             return new ServiceBusClient(_options.ServiceBusNamespaceFqdn, new DefaultAzureCredential());
         }
 
+        if (!string.IsNullOrWhiteSpace(_options.ServiceBusConnectionString))
+        {
+            return new ServiceBusClient(_options.ServiceBusConnectionString);
+        }
+
         throw new InvalidOperationException(
-            "PnrErrorBusConsumerService requires either a Service Bus connection string " +
-            "(PnrControlPlane:ErrorConsumer:ServiceBusConnectionString) or a namespace FQDN " +
-            "(PnrControlPlane:ErrorConsumer:ServiceBusNamespaceFqdn).");
+            "PnrErrorBusConsumerService requires either a Service Bus namespace FQDN " +
+            "(PnrControlPlane:ErrorConsumer:ServiceBusNamespaceFqdn — preferred, used with Workload Identity) " +
+            "or a connection string (PnrControlPlane:ErrorConsumer:ServiceBusConnectionString — fallback).");
     }
 
     private static Guid? TryParseGuid(string? value)
