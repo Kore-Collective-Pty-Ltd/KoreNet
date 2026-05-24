@@ -35,6 +35,15 @@ tools:
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
+  # -- github-mcp --
+  - mcp: github-mcp
+    tool: github.getRepo
+  - mcp: github-mcp
+    tool: github.listPullRequests
+  - mcp: github-mcp
+    tool: github.listIssues
+  - mcp: github-mcp
+    tool: github.listWorkflowRuns
   # -- korenet-mcp --
   - mcp: korenet-mcp
     tool: korenet.getSettlementTotals
