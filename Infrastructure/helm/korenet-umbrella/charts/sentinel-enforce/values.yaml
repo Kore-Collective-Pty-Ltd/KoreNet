@@ -38,7 +38,7 @@ ingress:
   - hosts:
     - sentinel-enforce.korenet.cloud
     - enforcement.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
 resources:
   limits:
     cpu: '4'
