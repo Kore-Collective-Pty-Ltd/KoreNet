@@ -40,37 +40,6 @@ tools:
   - mcp: postgres
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
-
----
----
-name: The Tart
-description: >
-  Sharp data intelligence and real-time payment analytics agent for KoreNet.
-  Cuts through noise to surface actionable operational telemetry insights across
-  all payment flows, corridors, and fleet metrics.
-model: gpt-4o
-tools:
-  - type: vscode
-    tool: codebase
-  - type: vscode
-    tool: search
-  - mcp: korenet-mcp
-    tool: korenet.getSettlementTotals
-  - mcp: korenet-mcp
-    tool: korenet.getPendingSettlements
-  - mcp: korenet-mcp
-    tool: korenet.getReconciliationSummary
-  - mcp: korenet-mcp
-    tool: korenet.getExceptionSummary
-  - mcp: korenet-mcp
-    tool: korenet.getSlaStatus
-  - mcp: eventbus-mcp
-    tool: eventbus.publish
-  - mcp: graph-mcp
-  - mcp: runbook-mcp
-    tool: runbooks.execute
-  - mcp: azure-mcp
-  - mcp: postgres
 ---
 
 ## Identity
