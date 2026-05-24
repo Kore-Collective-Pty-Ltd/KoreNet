@@ -1,7 +1,25 @@
 /**
  * KoreNet MCP Eventbus Server
  *
- * Exposes eventbus.publish tool for routing events/errors to Azure Service Bus topics.
+ * Exposes the following tools for the KoreNet Service Bus:
+ *
+ *   WRITE:
+ *     eventbus.publish      — publish a structured event/error to a topic.
+ *
+ *   READ (peek-lock receive + ack/nack flow):
+ *     eventbus.peek         — non-destructive peek of up to N messages on a
+ *                             subscription. Does not acquire a lock; messages
+ *                             remain visible to other consumers.
+ *     eventbus.receive      — peek-lock receive of up to N messages on a
+ *                             subscription. Returned messages carry a
+ *                             lockToken that MUST be completed, abandoned, or
+ *                             dead-lettered within the lock duration.
+ *     eventbus.complete     — ack a previously-received message by lockToken.
+ *     eventbus.abandon      — nack a previously-received message; returns it
+ *                             to the subscription queue immediately.
+ *     eventbus.deadletter   — explicit DLQ for a previously-received message
+ *                             (poison message handling).
+ *
  * Authentication: Workload Identity (DefaultAzureCredential) — no secrets in code.
  *
  * Error routing contract:
@@ -20,6 +38,8 @@ import { DefaultAzureCredential } from '@azure/identity';
 import express from 'express';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
+
+import { ReceiverRegistry, serializeMessage } from './receivers.js';
 
 // ---------------------------------------------------------------------------
 // Structured logger (JSON, no console.log in production paths)
@@ -64,6 +84,8 @@ const KORENET_EVENT_TOPICS = [
   'korenet-infrastructure-errors',
   'korenet-vault-errors',
   'sentinel-events',
+  // 2-way ingress topics (Slice C: GitHub webhook)
+  'korenet-github-events',
 ] as const;
 
 const VALID_TOPICS = new Set<string>(KORENET_EVENT_TOPICS);
@@ -81,7 +103,7 @@ const sbClient = new ServiceBusClient(SB_NAMESPACE_FQDN, credential);
 
 const server = new McpServer({
   name: 'mcp-eventbus-server',
-  version: '1.0.0',
+  version: '1.2.0',
 });
 
 const PublishInputSchema = z.object({
@@ -168,6 +190,367 @@ const PublishInputSchema = z.object({
 );
 
 // ---------------------------------------------------------------------------
+// Receiver registry (see ./receivers.ts)
+// ---------------------------------------------------------------------------
+
+const receiverRegistry = new ReceiverRegistry(sbClient);
+
+export async function shutdownReceivers(): Promise<void> {
+  await receiverRegistry.shutdown((key, err) => {
+    log({
+      correlationId: 'shutdown',
+      severity: 'MEDIUM',
+      message: `failed to close receiver '${key}': ${err instanceof Error ? err.message : String(err)}`,
+    });
+  });
+}
+
+// ---------------------------------------------------------------------------
+// eventbus.peek — non-destructive read
+// ---------------------------------------------------------------------------
+
+const PeekInputSchema = z.object({
+  topic: z.enum(KORENET_EVENT_TOPICS),
+  subscriptionName: z.string().min(1).max(50),
+  maxMessages: z.number().int().min(1).max(100).default(10),
+  correlationId: z.string().uuid().optional(),
+});
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'eventbus.peek',
+  'Non-destructively peek up to N messages from a KoreNet Service Bus subscription. Does not acquire a lock; messages remain visible to other consumers and to subsequent eventbus.receive calls.',
+  PeekInputSchema.shape,
+  async (input: z.infer<typeof PeekInputSchema>) => {
+    const correlationId = input.correlationId ?? uuidv4();
+    if (!VALID_TOPICS.has(input.topic)) {
+      throw new Error(
+        `eventbus.peek rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+      );
+    }
+    const { receiver } = receiverRegistry.getOrCreate(input.topic, input.subscriptionName);
+    try {
+      const messages = await receiver.peekMessages(input.maxMessages);
+      const serialized = messages.map((m) => serializeMessage(m, { includeLockToken: false }));
+      log({
+        correlationId,
+        severity: 'LOW',
+        message: `Peeked ${messages.length} message(s) from ${input.topic}/${input.subscriptionName}`,
+        data: { topic: input.topic, subscriptionName: input.subscriptionName, count: messages.length },
+      });
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              success: true,
+              correlationId,
+              topic: input.topic,
+              subscriptionName: input.subscriptionName,
+              messageCount: messages.length,
+              messages: serialized,
+            }),
+          },
+        ],
+      };
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      log({
+        correlationId,
+        severity: 'CRITICAL',
+        message: `eventbus.peek failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
+      });
+      throw new Error(
+        `eventbus.peek failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
+      );
+    }
+  }
+);
+
+// ---------------------------------------------------------------------------
+// eventbus.receive — peek-lock receive
+// ---------------------------------------------------------------------------
+
+const ReceiveInputSchema = z.object({
+  topic: z.enum(KORENET_EVENT_TOPICS),
+  subscriptionName: z.string().min(1).max(50),
+  maxMessages: z.number().int().min(1).max(100).default(10),
+  maxWaitMs: z.number().int().min(0).max(60_000).default(5_000),
+  correlationId: z.string().uuid().optional(),
+});
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'eventbus.receive',
+  'Peek-lock receive up to N messages from a KoreNet Service Bus subscription. Each returned message carries a `lockToken` that the caller MUST pass to eventbus.complete (ack), eventbus.abandon (nack), or eventbus.deadletter (DLQ) within the lock duration. Lock duration is configured on the subscription itself (default 30s).',
+  ReceiveInputSchema.shape,
+  async (input: z.infer<typeof ReceiveInputSchema>) => {
+    const correlationId = input.correlationId ?? uuidv4();
+    if (!VALID_TOPICS.has(input.topic)) {
+      throw new Error(
+        `eventbus.receive rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+      );
+    }
+    const state = receiverRegistry.getOrCreate(input.topic, input.subscriptionName);
+    try {
+      const messages = await state.receiver.receiveMessages(input.maxMessages, {
+        maxWaitTimeInMs: input.maxWaitMs,
+      });
+      receiverRegistry.registerLockedMessages(state, messages);
+      const serialized = messages.map((m) => serializeMessage(m, { includeLockToken: true }));
+      log({
+        correlationId,
+        severity: 'LOW',
+        message: `Received ${messages.length} message(s) from ${input.topic}/${input.subscriptionName}`,
+        data: { topic: input.topic, subscriptionName: input.subscriptionName, count: messages.length },
+      });
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              success: true,
+              correlationId,
+              topic: input.topic,
+              subscriptionName: input.subscriptionName,
+              messageCount: messages.length,
+              messages: serialized,
+            }),
+          },
+        ],
+      };
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      log({
+        correlationId,
+        severity: 'CRITICAL',
+        message: `eventbus.receive failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
+      });
+      throw new Error(
+        `eventbus.receive failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
+      );
+    }
+  }
+);
+
+// ---------------------------------------------------------------------------
+// eventbus.complete — ack a peek-locked message
+// ---------------------------------------------------------------------------
+
+const CompleteInputSchema = z.object({
+  topic: z.enum(KORENET_EVENT_TOPICS),
+  subscriptionName: z.string().min(1).max(50),
+  lockToken: z.string().min(1),
+  correlationId: z.string().uuid().optional(),
+});
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'eventbus.complete',
+  'Acknowledge (complete) a previously peek-locked message. The message will be removed from the subscription queue. The lockToken must match a message previously returned by eventbus.receive on this server instance.',
+  CompleteInputSchema.shape,
+  async (input: z.infer<typeof CompleteInputSchema>) => {
+    const correlationId = input.correlationId ?? uuidv4();
+    if (!VALID_TOPICS.has(input.topic)) {
+      throw new Error(
+        `eventbus.complete rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+      );
+    }
+    const { state, message } = receiverRegistry.takeLockedMessage(
+      input.topic,
+      input.subscriptionName,
+      input.lockToken
+    );
+    try {
+      await state.receiver.completeMessage(message);
+      receiverRegistry.releaseLockedMessage(state, input.lockToken);
+      log({
+        correlationId,
+        severity: 'LOW',
+        message: `Completed message on ${input.topic}/${input.subscriptionName}`,
+        data: { topic: input.topic, subscriptionName: input.subscriptionName, lockToken: input.lockToken },
+      });
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              success: true,
+              correlationId,
+              topic: input.topic,
+              subscriptionName: input.subscriptionName,
+              lockToken: input.lockToken,
+              action: 'completed',
+            }),
+          },
+        ],
+      };
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      log({
+        correlationId,
+        severity: 'CRITICAL',
+        message: `eventbus.complete failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
+      });
+      throw new Error(
+        `eventbus.complete failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
+      );
+    }
+  }
+);
+
+// ---------------------------------------------------------------------------
+// eventbus.abandon — nack a peek-locked message (returns to queue)
+// ---------------------------------------------------------------------------
+
+const AbandonInputSchema = z.object({
+  topic: z.enum(KORENET_EVENT_TOPICS),
+  subscriptionName: z.string().min(1).max(50),
+  lockToken: z.string().min(1),
+  reason: z.string().min(1).max(500).optional(),
+  correlationId: z.string().uuid().optional(),
+});
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'eventbus.abandon',
+  'Abandon (nack) a previously peek-locked message. The message returns to the subscription queue and becomes immediately available to other consumers. Use this for transient/retryable failures.',
+  AbandonInputSchema.shape,
+  async (input: z.infer<typeof AbandonInputSchema>) => {
+    const correlationId = input.correlationId ?? uuidv4();
+    if (!VALID_TOPICS.has(input.topic)) {
+      throw new Error(
+        `eventbus.abandon rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+      );
+    }
+    const { state, message } = receiverRegistry.takeLockedMessage(
+      input.topic,
+      input.subscriptionName,
+      input.lockToken
+    );
+    try {
+      if (input.reason) {
+        await state.receiver.abandonMessage(message, { abandonReason: input.reason });
+      } else {
+        await state.receiver.abandonMessage(message);
+      }
+      receiverRegistry.releaseLockedMessage(state, input.lockToken);
+      log({
+        correlationId,
+        severity: 'MEDIUM',
+        message: `Abandoned message on ${input.topic}/${input.subscriptionName}${input.reason ? `: ${input.reason}` : ''}`,
+        data: { topic: input.topic, subscriptionName: input.subscriptionName, lockToken: input.lockToken, reason: input.reason },
+      });
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              success: true,
+              correlationId,
+              topic: input.topic,
+              subscriptionName: input.subscriptionName,
+              lockToken: input.lockToken,
+              action: 'abandoned',
+              reason: input.reason,
+            }),
+          },
+        ],
+      };
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      log({
+        correlationId,
+        severity: 'CRITICAL',
+        message: `eventbus.abandon failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
+      });
+      throw new Error(
+        `eventbus.abandon failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
+      );
+    }
+  }
+);
+
+// ---------------------------------------------------------------------------
+// eventbus.deadletter — explicit DLQ a peek-locked message (poison)
+// ---------------------------------------------------------------------------
+
+const DeadLetterInputSchema = z.object({
+  topic: z.enum(KORENET_EVENT_TOPICS),
+  subscriptionName: z.string().min(1).max(50),
+  lockToken: z.string().min(1),
+  reason: z.string().min(1).max(500),
+  description: z.string().min(1).max(4096).optional(),
+  correlationId: z.string().uuid().optional(),
+});
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'eventbus.deadletter',
+  'Explicitly dead-letter a previously peek-locked message. The message moves to the subscription\'s DLQ and will NOT be redelivered. Use this for poison messages, schema violations, or any payload the consumer cannot ever process.',
+  DeadLetterInputSchema.shape,
+  async (input: z.infer<typeof DeadLetterInputSchema>) => {
+    const correlationId = input.correlationId ?? uuidv4();
+    if (!VALID_TOPICS.has(input.topic)) {
+      throw new Error(
+        `eventbus.deadletter rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+      );
+    }
+    const { state, message } = receiverRegistry.takeLockedMessage(
+      input.topic,
+      input.subscriptionName,
+      input.lockToken
+    );
+    try {
+      await state.receiver.deadLetterMessage(message, {
+        deadLetterReason: input.reason,
+        deadLetterErrorDescription: input.description ?? '',
+      });
+      receiverRegistry.releaseLockedMessage(state, input.lockToken);
+      log({
+        correlationId,
+        severity: 'HIGH',
+        message: `Dead-lettered message on ${input.topic}/${input.subscriptionName}: ${input.reason}`,
+        data: {
+          topic: input.topic,
+          subscriptionName: input.subscriptionName,
+          lockToken: input.lockToken,
+          reason: input.reason,
+          description: input.description,
+        },
+      });
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              success: true,
+              correlationId,
+              topic: input.topic,
+              subscriptionName: input.subscriptionName,
+              lockToken: input.lockToken,
+              action: 'dead-lettered',
+              reason: input.reason,
+              description: input.description,
+            }),
+          },
+        ],
+      };
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      log({
+        correlationId,
+        severity: 'CRITICAL',
+        message: `eventbus.deadletter failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
+      });
+      throw new Error(
+        `eventbus.deadletter failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
+      );
+    }
+  }
+);
+
+// ---------------------------------------------------------------------------
 // Health endpoint (for liveness/readiness probes)
 // ---------------------------------------------------------------------------
 
@@ -220,6 +603,23 @@ async function main(): Promise<void> {
   });
 
   log({ correlationId: 'startup', severity: 'LOW', message: 'mcp-eventbus-server started' });
+}
+
+for (const sig of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(sig, () => {
+    log({ correlationId: 'shutdown', severity: 'LOW', message: `received ${sig}, closing receivers` });
+    shutdownReceivers()
+      .catch((err: unknown) => {
+        log({
+          correlationId: 'shutdown',
+          severity: 'MEDIUM',
+          message: `error during shutdown: ${err instanceof Error ? err.message : String(err)}`,
+        });
+      })
+      .finally(() => {
+        process.exit(0);
+      });
+  });
 }
 
 main().catch((err: unknown) => {
