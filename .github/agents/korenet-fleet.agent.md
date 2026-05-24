@@ -44,34 +44,6 @@ tools:
     tool: runbooks.listRunbooks
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
-
----
----
-name: KoreNet Fleet Intel
-description: >
-  Operational intelligence agent for KoreNet Layer 3/4 fleet.
-  Reads settlement totals, pending queues, reconciliation state,
-  SLA status, and exceptions. Routes errors to Service Bus. Posts
-  Teams alerts. Cannot trigger payments or settlements.
-model: gpt-5.4
-tools:
-  - mcp: korenet-mcp
-    tool: korenet.getSettlementTotals
-  - mcp: korenet-mcp
-    tool: korenet.getPendingSettlements
-  - mcp: korenet-mcp
-    tool: korenet.getReconciliationSummary
-  - mcp: korenet-mcp
-    tool: korenet.getExceptionSummary
-  - mcp: korenet-mcp
-    tool: korenet.getSlaStatus
-  - mcp: eventbus-mcp
-    tool: eventbus.publish
-  - mcp: graph-mcp
-  - mcp: runbook-mcp
-    tool: runbooks.execute
-  - mcp: azure-mcp
-  - mcp: postgres
 ---
 
 ## Role
