@@ -3170,7 +3170,7 @@ tlsSync:
       domains:
         - "*.korenet.cloud"
     - keyVaultCertName: "wildcardvipcert"
-      secretName: wildcardcloudcert-fullchain
+      secretName: wildcardvipcert
       domains:
         - "*.korenet.vip"
   csiDriver:
@@ -3378,4 +3378,3 @@ kore-veritas:
     limits:
       cpu: "1"
       memory: 1Gi
-

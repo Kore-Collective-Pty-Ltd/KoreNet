@@ -394,7 +394,7 @@ azureKeyVault:
   - certName: wildcardcloudcert
     secretName: wildcardcloudcert-fullchain
   - certName: wildcardvipcert
-    secretName: wildcardcloudcert-fullchain
+    secretName: wildcardvipcert
 azureServiceBus:
   enabled: true
   namespace: korenet-servicebus.servicebus.windows.net
