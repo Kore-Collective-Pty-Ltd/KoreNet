@@ -1,4 +1,6 @@
 ﻿using Azure.Messaging.ServiceBus;
+using KoreNet.API.Services.Messaging;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Text.Json;
@@ -21,42 +23,26 @@ namespace KoreNet.API.Services
     {
         private readonly ILogger<EventPublishingService> _logger;
         private readonly ServiceBusClient? _client;
-        private readonly string _connectionString;
 
-        public EventPublishingService(ILogger<EventPublishingService> logger)
+        public EventPublishingService(IConfiguration configuration, ILogger<EventPublishingService> logger)
         {
             _logger = logger;
 
-            _connectionString = Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING")
-                ?? Environment.GetEnvironmentVariable("MessageBus__ServiceBusConnectionString")
-                ?? string.Empty;
+            // (Slice G) Workload-Identity-first via ServiceBusClientFactory.  The factory
+            // resolves "Events:ServiceBus:NamespaceFqdn" / env SERVICE_BUS_NAMESPACE_FQDN /
+            // AZURE_SERVICEBUS_FQDN before falling back to any managed connection string.
+            // It returns null when neither is configured (fail-closed).
+            _client = ServiceBusClientFactory.Create(
+                configuration,
+                logger,
+                configurationSection: "Events:ServiceBus",
+                clientLabel: "event-publishing");
 
-            if (!string.IsNullOrEmpty(_connectionString))
+            if (_client is null)
             {
-                try
-                {
-                    _client = new ServiceBusClient(_connectionString, new ServiceBusClientOptions
-                    {
-                        TransportType = ServiceBusTransportType.AmqpTcp,
-                        RetryOptions = new ServiceBusRetryOptions
-                        {
-                            Mode = ServiceBusRetryMode.Exponential,
-                            MaxRetries = 5,
-                            Delay = TimeSpan.FromSeconds(1),
-                            MaxDelay = TimeSpan.FromSeconds(30)
-                        }
-                    });
-                    _logger.LogInformation("EventPublishingService: Connected to Azure Service Bus");
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "EventPublishingService: Failed to connect to Azure Service Bus");
-                    _client = null;
-                }
-            }
-            else
-            {
-                _logger.LogWarning("EventPublishingService: SERVICEBUS_CONNECTION_STRING not configured. Event publishing disabled.");
+                _logger.LogWarning(
+                    "EventPublishingService: No Workload-Identity FQDN and no managed connection string configured; " +
+                    "event publishing disabled (fail-closed).");
             }
         }
 
@@ -74,7 +60,7 @@ namespace KoreNet.API.Services
                 {
                     Success = false,
                     Tier = "AzureServiceBus",
-                    ErrorMessage = "Service Bus connection not available",
+                    ErrorMessage = "Service Bus connection not available (Workload Identity / managed connection string not configured)",
                     Timestamp = DateTime.UtcNow
                 };
             }
