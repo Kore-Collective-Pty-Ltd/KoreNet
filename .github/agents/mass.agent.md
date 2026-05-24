@@ -38,38 +38,6 @@ tools:
   - mcp: memory
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
-
----
----
-name: MASS
-description: >
-  Multi-Agent Surveillance System for KoreNet. Aggregates analytics across the fleet,
-  correlates intelligence from all 27 agents, and produces predictive insights and
-  unified fleet situational awareness.
-model: claude-opus-4-7
-tools:
-  - type: vscode
-    tool: codebase
-  - type: vscode
-    tool: search
-  - mcp: korenet-mcp
-    tool: korenet.getSettlementTotals
-  - mcp: korenet-mcp
-    tool: korenet.getPendingSettlements
-  - mcp: korenet-mcp
-    tool: korenet.getReconciliationSummary
-  - mcp: korenet-mcp
-    tool: korenet.getExceptionSummary
-  - mcp: korenet-mcp
-    tool: korenet.getSlaStatus
-  - mcp: eventbus-mcp
-    tool: eventbus.publish
-  - mcp: graph-mcp
-  - mcp: runbook-mcp
-    tool: runbooks.execute
-  - mcp: azure-mcp
-  - mcp: postgres
-  - mcp: sequential-thinking
 ---
 
 ## Identity
