@@ -20,6 +20,16 @@ tools:
   # -- eventbus-mcp --
   - mcp: eventbus-mcp
     tool: eventbus.publish
+  - mcp: eventbus-mcp
+    tool: eventbus.peek
+  - mcp: eventbus-mcp
+    tool: eventbus.receive
+  - mcp: eventbus-mcp
+    tool: eventbus.complete
+  - mcp: eventbus-mcp
+    tool: eventbus.abandon
+  - mcp: eventbus-mcp
+    tool: eventbus.deadletter
   # -- filesystem (all tools) --
   - mcp: filesystem
   # -- github (all tools) --
@@ -27,6 +37,17 @@ tools:
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
+  # -- github-mcp --
+  - mcp: github-mcp
+    tool: github.getRepo
+  - mcp: github-mcp
+    tool: github.listPullRequests
+  - mcp: github-mcp
+    tool: github.listIssues
+  - mcp: github-mcp
+    tool: github.listWorkflowRuns
+  - mcp: github-mcp
+    tool: github.commentOnIssue
   # -- korenet-mcp --
   - mcp: korenet-mcp
     tool: korenet.getSettlementTotals
@@ -42,37 +63,6 @@ tools:
   - mcp: memory
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
-
----
----
-name: The Scribe
-description: >
-  Keeper of records for KoreNet. Maintains immutable audit trails, compliance
-  documentation, and evidence packs for all regulated operations. Every transaction
-  leaves a provable paper trail.
-model: gpt-4o
-tools:
-  - type: vscode
-    tool: codebase
-  - type: vscode
-    tool: search
-  - mcp: korenet-mcp
-    tool: korenet.getSettlementTotals
-  - mcp: korenet-mcp
-    tool: korenet.getPendingSettlements
-  - mcp: korenet-mcp
-    tool: korenet.getReconciliationSummary
-  - mcp: korenet-mcp
-    tool: korenet.getExceptionSummary
-  - mcp: korenet-mcp
-    tool: korenet.getSlaStatus
-  - mcp: eventbus-mcp
-    tool: eventbus.publish
-  - mcp: graph-mcp
-  - mcp: runbook-mcp
-    tool: runbooks.execute
-  - mcp: azure-mcp
-  - mcp: postgres
 ---
 
 ## Identity
