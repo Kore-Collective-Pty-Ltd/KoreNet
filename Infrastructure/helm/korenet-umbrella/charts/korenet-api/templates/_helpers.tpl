@@ -64,8 +64,17 @@ Zero-trust mTLS ingress annotations for korenet-api.
 Uses client-cert verification (fleet CA) instead of auth-url to avoid circular
 self-validation. ZeroTrustMiddleware enforces all runtime checks in-process.
 */}}
+{{- define "korenet-api.clientAuthAnnotations" -}}
+{{- if .Values.ingress.clientAuth.enabled }}
+nginx.ingress.kubernetes.io/auth-tls-secret: "{{ .Release.Namespace }}/{{ .Values.ingress.clientAuth.secretName }}"
+nginx.ingress.kubernetes.io/auth-tls-verify-client: {{ .Values.ingress.clientAuth.verifyClient | default "optional" | quote }}
+nginx.ingress.kubernetes.io/auth-tls-verify-depth: {{ .Values.ingress.clientAuth.verifyDepth | default 1 | quote }}
+nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: {{ .Values.ingress.clientAuth.passCertToUpstream | default true | quote }}
+{{- end }}
+{{- end }}
+
 {{- define "korenet-api.zeroTrustMtlsAnnotations" -}}
-nginx.ingress.kubernetes.io/auth-tls-secret: "{{ .Release.Namespace }}/ca-secret"
+nginx.ingress.kubernetes.io/auth-tls-secret: "{{ .Release.Namespace }}/{{ .Values.ingress.clientAuth.secretName | default "ca-secret" }}"
 nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
 nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
 nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
@@ -91,4 +100,26 @@ nginx.ingress.kubernetes.io/configuration-snippet: |
   more_set_headers "Content-Security-Policy: default-src 'self'; frame-ancestors 'none'";
   more_set_headers "Permissions-Policy: geolocation=(), microphone=(), camera=()";
   more_set_headers "X-Zero-Trust-Gateway: korenet-nginx";
+{{- end }}
+
+{{/*
+Sovereign external-runner ingress: optional mTLS at nginx edge so CI/scripts without
+fleet client certs are not rejected (403) before ZeroTrustMiddleware + LICK in the API.
+*/}}
+{{- define "korenet-api.sovereignExternalIngressAnnotations" -}}
+nginx.ingress.kubernetes.io/auth-tls-secret: "{{ .Release.Namespace }}/{{ .Values.ingress.clientAuth.secretName | default "korenet-client-mtls" }}"
+nginx.ingress.kubernetes.io/auth-tls-verify-client: "optional"
+nginx.ingress.kubernetes.io/auth-tls-verify-depth: {{ .Values.ingress.clientAuth.verifyDepth | default 1 | quote }}
+nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: {{ .Values.ingress.clientAuth.passCertToUpstream | default true | quote }}
+nginx.ingress.kubernetes.io/ssl-redirect: "true"
+nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+nginx.ingress.kubernetes.io/proxy-connect-timeout: "30"
+nginx.ingress.kubernetes.io/configuration-snippet: |
+  set $corr_id $http_x_correlation_id;
+  if ($corr_id = "") { set $corr_id $request_id; }
+  more_set_headers "X-Correlation-Id: $corr_id";
+  more_set_headers "X-Sovereign-External-Ingress: korenet-nginx-optional-mtls";
 {{- end }}
