@@ -43,44 +43,6 @@ tools:
     tool: runbooks.listRunbooks
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
-
----
----
-name: General Benjii
-description: >
-  Sovereign commander of the Q.U.E.S.T. operator quorum and strategic authority for
-  Kore Nation campaigns. In-theatre command identity distinct from the broader Benjii
-  orchestrator.
-model: claude-opus-4-7
-tools:
-  - type: vscode
-    tool: codebase
-  - type: vscode
-    tool: editFiles
-  - type: vscode
-    tool: runInTerminal
-  - type: vscode
-    tool: problems
-  - type: vscode
-    tool: search
-  - mcp: korenet-mcp
-    tool: korenet.getSettlementTotals
-  - mcp: korenet-mcp
-    tool: korenet.getPendingSettlements
-  - mcp: korenet-mcp
-    tool: korenet.getReconciliationSummary
-  - mcp: korenet-mcp
-    tool: korenet.getExceptionSummary
-  - mcp: korenet-mcp
-    tool: korenet.getSlaStatus
-  - mcp: eventbus-mcp
-    tool: eventbus.publish
-  - mcp: graph-mcp
-  - mcp: runbook-mcp
-    tool: runbooks.execute
-  - mcp: azure-mcp
-  - mcp: postgres
-  - mcp: sequential-thinking
 ---
 
 ## Identity
