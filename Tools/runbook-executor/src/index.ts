@@ -21,6 +21,7 @@ import { DefaultAzureCredential } from '@azure/identity';
 import express from 'express';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
+import { checkPnrPreflight, loadPreflightConfigFromEnv } from './pnrPreflight';
 
 // ---------------------------------------------------------------------------
 // Structured logger
@@ -187,6 +188,36 @@ const server = new McpServer({
   },
   async ({ runbookId, parameters, confirmationPhrase, correlationId, severity }: { runbookId: string; parameters: Record<string, unknown>; confirmationPhrase: string; correlationId?: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' }) => {
     const corrId = correlationId ?? uuidv4();
+
+    // ------------------------------------------------------------------
+    // GATE 0 (Slice E): PNR preflight
+    //
+    // Before any other check, ask KoreOps.PNR.Module whether GO-LIVE is
+    // armed and the kill-switch is clear. If the bus has flooded with
+    // CRITICAL payment/settlement errors and PNR auto-armed the kill-
+    // switch, every runbook execution is refused here even if the
+    // operator's confirmation phrase is perfect.
+    // ------------------------------------------------------------------
+    const preflight = await checkPnrPreflight(loadPreflightConfigFromEnv());
+    if (!preflight.allowed) {
+      const rejectionMsg = `Runbook execution REJECTED: PNR preflight gate closed (${preflight.reason})`;
+      log(corrId, 'CRITICAL', rejectionMsg, { runbookId, preflight });
+
+      await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+        event: 'RUNBOOK_EXECUTION_REJECTED',
+        runbookId,
+        reason: preflight.reason,
+        detail: preflight.detail,
+        rawStatus: preflight.rawStatus,
+        message: rejectionMsg,
+      }).catch((pubErr: unknown) => {
+        log(corrId, 'CRITICAL', `Failed to publish PNR-gate audit event: ${pubErr instanceof Error ? pubErr.message : String(pubErr)}`);
+      });
+
+      throw new Error(
+        `[PNR-GATE] Runbook execution refused. Reason: ${preflight.reason}. Detail: ${preflight.detail}`
+      );
+    }
 
     // ------------------------------------------------------------------
     // GATE: Validate confirmation phrase (constant-time)
