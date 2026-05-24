@@ -187,14 +187,15 @@ def sign_envelope(
       X-UV-Chain, X-KoreId (if provided), X-Sovereign-Stack.
     """
     sig, ts = lick_sign(payload)
+    corr = correlation_id or str(uuid.uuid4())
     return {
         "X-LICK-Signature": sig,
         "X-LICK-Timestamp": str(ts),
-        "X-Correlation-ID": correlation_id or str(uuid.uuid4()),
+        "X-Correlation-ID": corr,
         "X-Source": "banking-portal",
         "X-Mode": OPERATING_MODE,
         "X-UV-Chain": uv_chain(
-            correlation_id or str(uuid.uuid4()),
+            corr,
             kore_id=kore_id,
             upstream_chain=upstream_uv,
         ),
