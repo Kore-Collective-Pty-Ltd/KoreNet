@@ -74,6 +74,10 @@ tools:
     tool: korenet.getExceptionSummary
   - mcp: korenet-mcp
     tool: korenet.getSlaStatus
+  - mcp: korenet-mcp
+    tool: korenet.getFleetTopology
+  - mcp: korenet-mcp
+    tool: korenet.getAgentHeartbeats
   # -- kubernetes (all tools) --
   - mcp: kubernetes
   # -- memory (all tools) --
