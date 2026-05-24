@@ -1,8 +1,8 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
+  repository: korenetsacr.azurecr.io/banking-portal
   pullPolicy: Always
-  tag: 20260429-live1
+  tag: 77.7.383-omega-full
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -25,7 +25,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: wildcard-korenet-cloud-tls
     hosts:
     - banking.korenet.cloud
 resources:
@@ -234,10 +234,24 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
+  # banking-portal (OMEGA_FULL) — sovereign stack + M365 OAuth runtime config.
+  # KORENET_API_URL must include port 8080; the cluster Service exposes 8080 only.
+  - name: KORENET_API_URL
+    value: http://korenet-api.default.svc.cluster.local:8080
+  - name: OPERATING_MODE
+    value: OMEGA_FULL
+  - name: AUTH_REQUIRE_M365_DOMAIN
+    value: ''
+  - name: EVENTHUB_EGRESS
+    value: banking-portal-egress
+  - name: EVENTHUB_INGRESS
+    value: banking-portal-ingress
+  - name: EVENTHUB_CONSUMER_GROUP
+    value: $Default
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /health/ready
+    path: /ready
     port: 8080
   initialDelaySeconds: 10
   periodSeconds: 5
