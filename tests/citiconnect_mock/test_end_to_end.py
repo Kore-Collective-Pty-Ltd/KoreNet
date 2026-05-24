@@ -27,15 +27,19 @@ from korenet_infrastructure.banking_rails.citibank_connector import (
 
 @pytest.fixture
 def citibank_connector_against_mock(
-    patched_requests_for_mock,
     configured_citibank_env,
 ) -> CitibankConnector:
-    """Build a connector wired to the mock and return it pre-connected."""
+    """Build a connector wired to the mock and return it pre-connected.
+
+    The ``configured_citibank_env`` fixture sets
+    ``CITIBANK_MTLS_CLIENT_CERT_PATH`` / ``CITIBANK_MTLS_CLIENT_KEY_PATH``
+    / ``CITIBANK_TLS_CA_BUNDLE`` so the connector negotiates mTLS
+    natively through its own ``_tls_request_kwargs()`` path — no shim on
+    ``requests``.
+    """
     base = configured_citibank_env.base_url
+    bundle = configured_citibank_env.bundle
     connector = CitibankConnector()
-    # The module-level CITI_API_BASE / CITI_AUTH_URL are captured at
-    # import time, so set the per-instance fields explicitly to point at
-    # the mock. ``connect()`` will use these.
     connector._api_base_url = f"{base}/api/v2"
     connector._auth_url = f"{base}/oauth2/token"
     assert connector.connect(
@@ -46,6 +50,9 @@ def citibank_connector_against_mock(
             "operator_approval_secret": "mock-approval-secret",
             "api_base_url": f"{base}/api/v2",
             "auth_url": f"{base}/oauth2/token",
+            "citibank_mtls_client_cert_path": str(bundle.client_cert),
+            "citibank_mtls_client_key_path": str(bundle.client_key),
+            "citibank_tls_ca_bundle": str(bundle.ca_cert),
         }
     ), "connect() should succeed against the mock"
     return connector

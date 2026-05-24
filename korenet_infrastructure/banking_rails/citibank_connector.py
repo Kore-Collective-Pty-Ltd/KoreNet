@@ -116,6 +116,9 @@ class CitibankConnector(BankingRailConnector):
         self._client_id: str = ""
         self._client_secret: str = ""
         self._api_key: str = ""
+        self._mtls_client_cert_path: str = ""
+        self._mtls_client_key_path: str = ""
+        self._tls_ca_bundle: str = ""
         self._payment_history: Dict[str, PaymentResponse] = {}
         self._slip_archive: Dict[str, SlipCapture] = {}
         self._lick_variants: List[str] = []
@@ -207,6 +210,21 @@ class CitibankConnector(BankingRailConnector):
         if "auth_url" in credentials:
             self._auth_url = credentials["auth_url"]
 
+        # Optional mTLS material. Citi's CitiConnect production endpoint
+        # terminates mTLS; the client cert + key must be provisioned
+        # outside this code (the cert is signed by Citi off a CSR that
+        # was generated from a HSM-backed private key). All this code
+        # does is point ``requests`` at the files on disk.
+        self._mtls_client_cert_path = credentials.get(
+            "citibank_mtls_client_cert_path", ""
+        ) or os.environ.get("CITIBANK_MTLS_CLIENT_CERT_PATH", "")
+        self._mtls_client_key_path = credentials.get(
+            "citibank_mtls_client_key_path", ""
+        ) or os.environ.get("CITIBANK_MTLS_CLIENT_KEY_PATH", "")
+        self._tls_ca_bundle = credentials.get(
+            "citibank_tls_ca_bundle", ""
+        ) or os.environ.get("CITIBANK_TLS_CA_BUNDLE", "")
+
         # FAIL-GATE: require real credentials — no sovereign override
         if not self._client_id or not self._client_secret or not self._api_key:
             logger.critical(
@@ -216,6 +234,17 @@ class CitibankConnector(BankingRailConnector):
             )
             self._connected = False
             self._connectivity_status = "AUTH_CREDENTIALS_MISSING"
+            return False
+
+        # FAIL-GATE: if mTLS material is configured, both halves must be
+        # set and the files must be readable. Half a client-cert pair is
+        # never useful and silent failure at request time is worse than
+        # a hard reject here.
+        mtls_error = self._validate_mtls_material()
+        if mtls_error is not None:
+            logger.critical("FAIL-GATE [CitibankConnector.connect]: %s", mtls_error)
+            self._connected = False
+            self._connectivity_status = "MTLS_MATERIAL_INVALID"
             return False
 
         try:
@@ -291,6 +320,75 @@ class CitibankConnector(BankingRailConnector):
         if self._token_expiry and datetime.now(timezone.utc) >= self._token_expiry:
             self._oauth_token = self._authenticate()
 
+    def _validate_mtls_material(self) -> Optional[str]:
+        """Validate optional mTLS material. Returns error string or None.
+
+        Each of the three inputs is independently optional, and each is
+        validated independently:
+
+        - If ``CITIBANK_MTLS_CLIENT_CERT_PATH`` or
+          ``CITIBANK_MTLS_CLIENT_KEY_PATH`` is set, both must be set and
+          both files must exist + be readable.
+        - If ``CITIBANK_TLS_CA_BUNDLE`` is set, the file must exist + be
+          readable, regardless of whether the client cert/key pair is
+          configured. (``_tls_request_kwargs()`` consumes the CA bundle
+          via ``verify=`` whenever it is set, so it must be valid even
+          if the connector is not presenting a client cert.)
+        """
+        cert = self._mtls_client_cert_path
+        key = self._mtls_client_key_path
+        if cert or key:
+            if bool(cert) != bool(key):
+                return (
+                    "mTLS material is half-configured: "
+                    "CITIBANK_MTLS_CLIENT_CERT_PATH and "
+                    "CITIBANK_MTLS_CLIENT_KEY_PATH must both be set or "
+                    "both unset"
+                )
+            for label, path in (("client cert", cert), ("client key", key)):
+                if not os.path.isfile(path):
+                    return (
+                        f"mTLS {label} path is set but file does not exist: "
+                        f"{path!r}"
+                    )
+                if not os.access(path, os.R_OK):
+                    return (
+                        f"mTLS {label} path is set but file is not readable: "
+                        f"{path!r}"
+                    )
+        if self._tls_ca_bundle:
+            if not os.path.isfile(self._tls_ca_bundle):
+                return (
+                    "CITIBANK_TLS_CA_BUNDLE is set but file does not exist: "
+                    f"{self._tls_ca_bundle!r}"
+                )
+            if not os.access(self._tls_ca_bundle, os.R_OK):
+                return (
+                    "CITIBANK_TLS_CA_BUNDLE is set but file is not readable: "
+                    f"{self._tls_ca_bundle!r}"
+                )
+        return None
+
+    def _tls_request_kwargs(self) -> Dict[str, Any]:
+        """Build ``cert=`` / ``verify=`` kwargs for the underlying request.
+
+        Returns kwargs ready to splat into ``requests.post`` /
+        ``requests.get``. If no mTLS material has been configured, the
+        only kwarg returned is ``verify=True`` (or a custom CA bundle
+        if ``CITIBANK_TLS_CA_BUNDLE`` is set). This preserves the
+        previous behaviour for any deployment that handles client-cert
+        presentation outside the connector (e.g. a sidecar proxy).
+        """
+        kwargs: Dict[str, Any] = {
+            "verify": self._tls_ca_bundle if self._tls_ca_bundle else True,
+        }
+        if self._mtls_client_cert_path and self._mtls_client_key_path:
+            kwargs["cert"] = (
+                self._mtls_client_cert_path,
+                self._mtls_client_key_path,
+            )
+        return kwargs
+
     def _http_post_form(self, url: str, form_data: dict, timeout: int = 10) -> dict:
         """HTTP POST with form-encoded body. No fallback."""
         headers = {
@@ -307,7 +405,7 @@ class CitibankConnector(BankingRailConnector):
                 data=form_data,
                 headers=headers,
                 timeout=timeout,
-                verify=True,
+                **self._tls_request_kwargs(),
             )
             try:
                 body = resp.json()
@@ -345,7 +443,7 @@ class CitibankConnector(BankingRailConnector):
                 json=payload,
                 headers=headers,
                 timeout=timeout,
-                verify=True,
+                **self._tls_request_kwargs(),
             )
             try:
                 body = resp.json()
@@ -984,7 +1082,12 @@ class CitibankConnector(BankingRailConnector):
         try:
             import requests as _requests
 
-            resp = _requests.get(url, headers=headers, timeout=timeout, verify=True)
+            resp = _requests.get(
+                url,
+                headers=headers,
+                timeout=timeout,
+                **self._tls_request_kwargs(),
+            )
             try:
                 body = resp.json()
             except Exception:
