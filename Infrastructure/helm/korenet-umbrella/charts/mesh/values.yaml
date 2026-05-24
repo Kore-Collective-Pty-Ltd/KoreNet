@@ -38,7 +38,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - mesh.korenet.cloud
   backend:
