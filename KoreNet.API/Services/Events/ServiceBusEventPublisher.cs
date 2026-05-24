@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Azure.Messaging.ServiceBus;
+using KoreNet.API.Services.Messaging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -36,65 +37,60 @@ namespace KoreNet.API.Messaging
             _logger = logger;
             _defaultQueueName = config["Events:ServiceBus:DefaultQueue"] ?? "korenet.events";
 
-            var signalConnectionString = config["Events:ServiceBus:ConnectionString"]
-                ?? config["ServiceBus:ConnectionString"]
-                ?? config["MessageBus:ServiceBusConnectionString"]
-                ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
+            // (Slice G) Workload-Identity-first construction.
+            //
+            // Both the signal and bond clients are produced by ServiceBusClientFactory,
+            // which prefers FQDN + DefaultAzureCredential over a connection string
+            // and rejects connection strings that do not point at a managed Azure
+            // Service Bus endpoint (see AzureServiceBusManagedPolicy).
+            //
+            // Configuration surface, in resolution order:
+            //   signal bus:  Events:ServiceBus:NamespaceFqdn      (preferred)
+            //                Events:ServiceBus:ConnectionString    (legacy)
+            //                env SERVICE_BUS_NAMESPACE_FQDN / AZURE_SERVICEBUS_FQDN
+            //                env AZURE_SERVICEBUS_CONNECTION_STRING / SERVICEBUS_CONNECTION_STRING
+            //   bond   bus:  Events:ServiceBus:Bond:NamespaceFqdn  (preferred)
+            //                Events:ServiceBus:Bond:ConnectionString (legacy)
+            //                env AZURE_SERVICEBUS_BOND_CONNECTION_STRING
+            var signalClient = ServiceBusClientFactory.Create(
+                config,
+                logger,
+                configurationSection: "Events:ServiceBus",
+                clientLabel: "signal");
 
-            var bondConnectionString = config["Events:ServiceBus:BondConnectionString"]
-                ?? config["AzureServiceBus:BondConnectionString"]
-                ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_BOND_CONNECTION_STRING");
+            var bondClient = ServiceBusClientFactory.Create(
+                config,
+                logger,
+                configurationSection: "Events:ServiceBus:Bond",
+                clientLabel: "bond");
 
-            ServiceBusClient? signalClient = null;
-            ServiceBusClient? bondClient = null;
-
-            if (!string.IsNullOrEmpty(signalConnectionString))
+            if (bondClient is null)
             {
-                try
+                // Legacy env-var fallback for the bond client.  Goes through the factory
+                // (explicit form) so the managed-endpoint validation still runs.
+                var bondLegacy = Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_BOND_CONNECTION_STRING");
+                if (!string.IsNullOrWhiteSpace(bondLegacy))
                 {
-                    signalClient = new ServiceBusClient(signalConnectionString);
-                    _logger.LogInformation("ServiceBusEventPublisher: Signal bus client ready (korenet-servicebus)");
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "ServiceBusEventPublisher: Failed to create signal bus client");
-                }
-            }
-
-            var bondConnectionStringConfigured = !string.IsNullOrEmpty(bondConnectionString);
-            if (bondConnectionStringConfigured)
-            {
-                try
-                {
-                    bondClient = new ServiceBusClient(bondConnectionString);
-                    _logger.LogInformation("ServiceBusEventPublisher: Bond bus client ready (korenet-bond-servicebus)");
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "ServiceBusEventPublisher: Failed to create bond bus client");
+                    bondClient = ServiceBusClientFactory.CreateFromExplicit(
+                        namespaceFqdn: null,
+                        connectionString: bondLegacy,
+                        logger: logger,
+                        clientLabel: "bond-legacy");
                 }
             }
 
             if (bondClient == null && signalClient != null)
             {
                 bondClient = signalClient;
-                if (bondConnectionStringConfigured)
-                {
-                    _logger.LogWarning(
-                        "ServiceBusEventPublisher: Bond bus unavailable; control-plane topics will use signal bus (may fail for quest-/korenet-*-errors topics)");
-                }
-                else
-                {
-                    _logger.LogWarning(
-                        "ServiceBusEventPublisher: Bond connection string missing; control-plane topics will use signal bus (may fail for quest-/korenet-*-errors topics)");
-                }
+                _logger.LogWarning(
+                    "ServiceBusEventPublisher: Bond bus unavailable; control-plane topics will use signal bus (may fail for quest-/korenet-*-errors topics)");
             }
 
             _signalClient = signalClient;
             _bondClient = bondClient;
             _isConnected = signalClient != null || bondClient != null;
             if (!_isConnected)
-                _logger.LogWarning("ServiceBusEventPublisher: No Azure Service Bus connection strings found");
+                _logger.LogWarning("ServiceBusEventPublisher: No Workload-Identity FQDN and no managed connection string found; publisher disabled (fail-closed)");
         }
 
         public async Task PublishAsync(string topic, object payload, CancellationToken ct = default)
