@@ -178,7 +178,8 @@ namespace KoreNet.API.Services.Fleet
                 return;
             }
 
-            if (!IsKnownAgent(envelope.AgentId))
+            var canonicalAgentId = TryResolveCanonicalAgentId(envelope.AgentId);
+            if (canonicalAgentId is null)
             {
                 _logger.LogInformation(
                     "Fleet heartbeat bus consumer: unknown agentId={AgentId} (MessageId={MessageId})",
@@ -204,15 +205,19 @@ namespace KoreNet.API.Services.Fleet
 
             try
             {
+                // Always record under the canonical registry AgentId (UUID) so the heartbeat
+                // is reachable from FleetController.QueryFleet and FleetHeartbeatController.GetHeartbeats,
+                // both of which key their store lookups by registry AgentId.  Heartbeats arriving with
+                // a ShortName as the envelope agentId would otherwise be silently invisible to readers.
                 _store.Record(
-                    agentId:    envelope.AgentId,
+                    agentId:    canonicalAgentId,
                     source:     envelope.Source ?? "bus",
                     errorCount: envelope.ErrorCount,
                     load:       envelope.CurrentLoad);
 
                 _logger.LogDebug(
-                    "Fleet heartbeat bus consumer: recorded heartbeat agentId={AgentId} source={Source} errorCount={ErrorCount}",
-                    envelope.AgentId, envelope.Source ?? "bus", envelope.ErrorCount);
+                    "Fleet heartbeat bus consumer: recorded heartbeat agentId={AgentId} (raw={Raw}) source={Source} errorCount={ErrorCount}",
+                    canonicalAgentId, envelope.AgentId, envelope.Source ?? "bus", envelope.ErrorCount);
 
                 await args.CompleteMessageAsync(args.Message, args.CancellationToken);
             }
@@ -220,20 +225,27 @@ namespace KoreNet.API.Services.Fleet
             {
                 _logger.LogWarning(ex,
                     "Fleet heartbeat bus consumer: failed to record heartbeat for {AgentId}; abandoning for redelivery",
-                    envelope.AgentId);
+                    canonicalAgentId);
                 await args.AbandonMessageAsync(args.Message, cancellationToken: args.CancellationToken);
             }
         }
 
-        private bool IsKnownAgent(string agentId)
+        /// <summary>
+        /// Returns the canonical <see cref="FleetAgent.AgentId"/> (UUID) for the supplied envelope
+        /// agentId — which may itself be a UUID or a registry <c>ShortName</c> — or <c>null</c> if
+        /// the agent is not present in the registry.
+        /// </summary>
+        private string? TryResolveCanonicalAgentId(string envelopeAgentId)
         {
             foreach (var agent in _registry.Agents)
             {
-                if (string.Equals(agent.AgentId, agentId, StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(agent.ShortName, agentId, StringComparison.OrdinalIgnoreCase))
-                    return true;
+                if (string.Equals(agent.AgentId, envelopeAgentId, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(agent.ShortName, envelopeAgentId, StringComparison.OrdinalIgnoreCase))
+                {
+                    return agent.AgentId;
+                }
             }
-            return false;
+            return null;
         }
 
         private async Task DeadLetterAsync(ProcessMessageEventArgs args, string reason, string description)
