@@ -120,17 +120,22 @@ READ  : korenet.getPendingSettlements
 READ  : korenet.getReconciliationSummary
 READ  : korenet.getExceptionSummary
 READ  : korenet.getSlaStatus
+READ  : github.getRepo                  (App-installation token; only authorized agents)
+READ  : github.listPullRequests         (App-installation token; only authorized agents)
+READ  : github.listIssues               (App-installation token; only authorized agents)
+READ  : github.listWorkflowRuns         (App-installation token; only authorized agents)
 
 # Service Bus (Azure) — gated subset, see "Authorized Consumer Agents" below.
-READ  : eventbus.peek             (non-destructive peek of a subscription)
-READ  : eventbus.receive          (peek-lock receive; lockToken MUST be acked)
-WRITE : eventbus.complete         (ack a previously-received message)
-WRITE : eventbus.abandon          (nack — returns to queue immediately)
-WRITE : eventbus.deadletter       (explicit DLQ — poison message handling)
-WRITE : eventbus.publish          (audit/alert events only)
+READ  : eventbus.peek                   (non-destructive peek of a subscription)
+READ  : eventbus.receive                (peek-lock receive; lockToken MUST be acked)
+WRITE : eventbus.complete               (ack a previously-received message)
+WRITE : eventbus.abandon                (nack — returns to queue immediately)
+WRITE : eventbus.deadletter             (explicit DLQ — poison message handling)
+WRITE : eventbus.publish                (audit/alert events only)
 
-WRITE : msgraph.postTeamsMessage  (operational alerts only)
-WRITE : runbooks.execute          (gated — requires confirmation phrase)
+WRITE : msgraph.postTeamsMessage        (operational alerts only)
+WRITE : github.commentOnIssue           (gated — scribe / runbook agents only)
+WRITE : runbooks.execute                (gated — requires confirmation phrase)
 ```
 
 ### Authorized Consumer Agents (eventbus.receive / complete / abandon / deadletter)
@@ -165,6 +170,41 @@ If processing fails transiently → `abandon` (will be redelivered).
 If processing fails permanently → `deadletter` with a `reason` (e.g.
 `schema-violation`, `unauthorized-payload`). Never `complete` a message you
 could not process.
+
+---
+
+## GitHub Webhook + Tools (Slice C)
+
+The `mcp-github-server` exposes the inbound side of GitHub on `POST /api/github/webhook`.
+Every delivery is verified against `GITHUB_WEBHOOK_SECRET` (HMAC-SHA256 over the raw
+request body) before any business logic runs. Accepted events on the allow-list
+(see `Tools/mcp-github-server/src/webhook.ts`) are republished verbatim to the
+Service Bus topic `korenet-github-events` for downstream consumer agents.
+
+### Authorized GitHub Read Agents
+
+The `github.getRepo / listPullRequests / listIssues / listWorkflowRuns` READ tools
+are available to operational-intelligence agents that need GitHub context to
+compose SITREP, audit, and CI-failure reports:
+
+- Sovereign Cloud
+- Copilot Prime
+- The Commander
+- KoreNet Fleet Intel
+- Inspector Gadget
+- The Scribe
+
+### Authorized GitHub Write Agents
+
+The `github.commentOnIssue` WRITE tool is gated — it can post comments under the
+GitHub App identity, which a viewer cannot distinguish from a human owner of the
+App. It is restricted to:
+
+- The Scribe          (audit-trail comments on PRs)
+- Inspector Gadget    (compliance evidence comments)
+
+Comments must include `correlationId` in the body so they can be reconciled with
+the bus event that triggered them.
 
 ---
 
