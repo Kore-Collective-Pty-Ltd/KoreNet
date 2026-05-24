@@ -28,7 +28,7 @@ spec:
   tls:
     - hosts:
         - swiftnet.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: swiftnet.korenet.cloud
       http:
@@ -67,7 +67,7 @@ spec:
   tls:
     - hosts:
         - swiftnet-grpc.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: swiftnet-grpc.korenet.cloud
       http:
