@@ -21,9 +21,28 @@ tools:
   # -- eventbus-mcp --
   - mcp: eventbus-mcp
     tool: eventbus.publish
+  - mcp: eventbus-mcp
+    tool: eventbus.peek
+  - mcp: eventbus-mcp
+    tool: eventbus.receive
+  - mcp: eventbus-mcp
+    tool: eventbus.complete
+  - mcp: eventbus-mcp
+    tool: eventbus.abandon
+  - mcp: eventbus-mcp
+    tool: eventbus.deadletter
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
+  # -- github-mcp --
+  - mcp: github-mcp
+    tool: github.getRepo
+  - mcp: github-mcp
+    tool: github.listPullRequests
+  - mcp: github-mcp
+    tool: github.listIssues
+  - mcp: github-mcp
+    tool: github.listWorkflowRuns
   # -- korenet-mcp --
   - mcp: korenet-mcp
     tool: korenet.getSettlementTotals
@@ -44,34 +63,6 @@ tools:
     tool: runbooks.listRunbooks
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
-
----
----
-name: KoreNet Fleet Intel
-description: >
-  Operational intelligence agent for KoreNet Layer 3/4 fleet.
-  Reads settlement totals, pending queues, reconciliation state,
-  SLA status, and exceptions. Routes errors to Service Bus. Posts
-  Teams alerts. Cannot trigger payments or settlements.
-model: gpt-5.4
-tools:
-  - mcp: korenet-mcp
-    tool: korenet.getSettlementTotals
-  - mcp: korenet-mcp
-    tool: korenet.getPendingSettlements
-  - mcp: korenet-mcp
-    tool: korenet.getReconciliationSummary
-  - mcp: korenet-mcp
-    tool: korenet.getExceptionSummary
-  - mcp: korenet-mcp
-    tool: korenet.getSlaStatus
-  - mcp: eventbus-mcp
-    tool: eventbus.publish
-  - mcp: graph-mcp
-  - mcp: runbook-mcp
-    tool: runbooks.execute
-  - mcp: azure-mcp
-  - mcp: postgres
 ---
 
 ## Role

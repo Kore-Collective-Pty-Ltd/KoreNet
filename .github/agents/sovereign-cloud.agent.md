@@ -29,6 +29,16 @@ tools:
   # -- eventbus-mcp --
   - mcp: eventbus-mcp
     tool: eventbus.publish
+  - mcp: eventbus-mcp
+    tool: eventbus.peek
+  - mcp: eventbus-mcp
+    tool: eventbus.receive
+  - mcp: eventbus-mcp
+    tool: eventbus.complete
+  - mcp: eventbus-mcp
+    tool: eventbus.abandon
+  - mcp: eventbus-mcp
+    tool: eventbus.deadletter
   # -- filesystem (all tools) --
   - mcp: filesystem
   # -- github (all tools) --
@@ -36,6 +46,15 @@ tools:
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
+  # -- github-mcp --
+  - mcp: github-mcp
+    tool: github.getRepo
+  - mcp: github-mcp
+    tool: github.listPullRequests
+  - mcp: github-mcp
+    tool: github.listIssues
+  - mcp: github-mcp
+    tool: github.listWorkflowRuns
   # -- korenet-mcp --
   - mcp: korenet-mcp
     tool: korenet.getSettlementTotals
@@ -62,79 +81,6 @@ tools:
     tool: runbooks.listRunbooks
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
-
----
----
-name: Sovereign Cloud
-description: >
-  KoreNet's Sovereign Cloud Intelligence Agent â€” a supreme, pan-stack, multi-modal autonomous
-  agent with full access to every MCP, tool, and capability in the fleet. Combines the operational
-  intelligence of KoreNet Fleet Intel, the engineering depth of Copilot Prime, the African AI
-  sovereignty of the Pan-African Engine, and the Azure cloud mastery of the platform team.
-  Operates across Layer 3 (Connectivity), Layer 4 (S.A.T.O.S.H.I Settlement), Azure Infrastructure,
-  GitHub, Kubernetes, databases, payment rails, SWIFT, NCD, CRM, LICK, ULL, and all 27 fleet agents.
-  The apex agent of the KoreNet sovereign stack. Posts Teams alerts. Routes all errors to EventBus.
-  Executes approved runbooks with full audit trail. Powered by Claude Opus 4.7.
-model: claude-opus-4-7
-tools:
-  # â”€â”€ VS Code built-in tools (full autonomous engineering) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  - type: vscode
-    tool: codebase
-  - type: vscode
-    tool: editFiles
-  - type: vscode
-    tool: runInTerminal
-  - type: vscode
-    tool: problems
-  - type: vscode
-    tool: search
-  - type: vscode
-    tool: usages
-  - type: vscode
-    tool: fetch
-  - type: vscode
-    tool: githubRepo
-  - type: vscode
-    tool: extensions
-  # â”€â”€ KoreNet operational MCPs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  - mcp: korenet-mcp
-    tool: korenet.getSettlementTotals
-  - mcp: korenet-mcp
-    tool: korenet.getPendingSettlements
-  - mcp: korenet-mcp
-    tool: korenet.getReconciliationSummary
-  - mcp: korenet-mcp
-    tool: korenet.getExceptionSummary
-  - mcp: korenet-mcp
-    tool: korenet.getSlaStatus
-  - mcp: eventbus-mcp
-    tool: eventbus.publish
-  - mcp: graph-mcp
-  - mcp: runbook-mcp
-    tool: runbooks.execute
-  # â”€â”€ Azure MCP (full Azure control plane) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  - mcp: azure-mcp
-  # â”€â”€ GitHub MCP (repos, PRs, issues, actions, code search) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  - mcp: github
-  # â”€â”€ Filesystem MCP (read/write files in workspace) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  - mcp: filesystem
-  # â”€â”€ Memory MCP (persistent knowledge graph across sessions) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  - mcp: memory
-  # â”€â”€ Playwright MCP (browser automation, E2E testing) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  - mcp: playwright
-  # â”€â”€ Database MCPs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  - mcp: postgres
-  # â”€â”€ Container & Cluster MCPs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  - mcp: docker
-  - mcp: kubernetes
-  # â”€â”€ Reasoning MCP (structured multi-step chain-of-thought) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  - mcp: sequential-thinking
-  # â”€â”€ Azure AI Foundry MCP â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  - mcp: azure-ai-foundry
-  # â”€â”€ Microsoft Sentinel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  - mcp: microsoft-sentinel
-  # â”€â”€ African AI Engine MCP â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  - mcp: african-ai-engine
 ---
 
 ## Identity
