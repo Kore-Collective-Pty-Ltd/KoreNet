@@ -5,7 +5,7 @@ metadata:
   namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-eventbus
-    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/version: "1.2.0"
     app.kubernetes.io/part-of: korenet-mcp
 spec:
   replicas: 2
@@ -32,7 +32,7 @@ spec:
       containers:
         - name: mcp-eventbus
           # IMAGE: Set by deploy workflow â€” e.g. acrkorenet.azurecr.io/mcp/eventbus:latest
-          image: "korenetsacr.azurecr.io/mcp/eventbus:1.1.0"
+          image: "korenetsacr.azurecr.io/mcp/eventbus:1.2.0"
           imagePullPolicy: Always
 
           ports:
