@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Collections.Concurrent;
 using Azure.Messaging.ServiceBus;
 using KoreNet.API.Messaging;
+using KoreNet.API.Services.Messaging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -44,20 +45,26 @@ namespace KoreNet.API.Services
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            var connectionString = _configuration["Events:ServiceBus:ConnectionString"]
-                ?? _configuration["ServiceBus:ConnectionString"]
-                ?? _configuration["MessageBus:ServiceBusConnectionString"]
-                ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
+            // (Slice G) Workload-Identity-first.  The factory prefers FQDN +
+            // DefaultAzureCredential, falls back to a managed connection string,
+            // and returns null when neither is configured (fail-closed).
+            _client = ServiceBusClientFactory.Create(
+                _configuration,
+                _logger,
+                configurationSection: "Events:ServiceBus",
+                clientLabel: "transaction-event-listener");
 
-            if (string.IsNullOrEmpty(connectionString))
+            if (_client is null)
             {
-                _logger.LogWarning("Azure Service Bus connection string not configured, skipping transaction event listener");
+                _logger.LogWarning(
+                    "ServiceBusTransactionEventListenerService: No Workload-Identity FQDN and no managed " +
+                    "connection string configured; transaction event listener disabled.");
                 return;
             }
 
             try
             {
-                await InitializeServiceBusAsync(connectionString, stoppingToken);
+                await InitializeServiceBusAsync(stoppingToken);
                 await StartListeningAsync(stoppingToken);
             }
             catch (Exception ex)
@@ -66,9 +73,10 @@ namespace KoreNet.API.Services
             }
         }
 
-        private async Task InitializeServiceBusAsync(string connectionString, CancellationToken stoppingToken)
+        private async Task InitializeServiceBusAsync(CancellationToken stoppingToken)
         {
-            _client = new ServiceBusClient(connectionString);
+            if (_client is null)
+                return;
 
             foreach (var queueName in QueueNames)
             {
@@ -91,7 +99,7 @@ namespace KoreNet.API.Services
 
                     processor.ProcessErrorAsync += args =>
                     {
-                        _logger.LogError(args.Exception, "Error processing message from queue {Queue}: {Error}", 
+                        _logger.LogError(args.Exception, "Error processing message from queue {Queue}: {Error}",
                             queueName, args.Exception.Message);
                         return Task.CompletedTask;
                     };
@@ -131,7 +139,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to process message from {Queue}: {RoutingKey}", 
+                _logger.LogError(ex, "Failed to process message from {Queue}: {RoutingKey}",
                     queueName, args.Message.Subject);
 
                 // Abandon the message to allow retry
