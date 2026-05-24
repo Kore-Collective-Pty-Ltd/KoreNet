@@ -124,11 +124,52 @@ READ  : github.getRepo                  (App-installation token; only authorized
 READ  : github.listPullRequests         (App-installation token; only authorized agents)
 READ  : github.listIssues               (App-installation token; only authorized agents)
 READ  : github.listWorkflowRuns         (App-installation token; only authorized agents)
+
+# Service Bus (Azure) — gated subset, see "Authorized Consumer Agents" below.
+READ  : eventbus.peek                   (non-destructive peek of a subscription)
+READ  : eventbus.receive                (peek-lock receive; lockToken MUST be acked)
+WRITE : eventbus.complete               (ack a previously-received message)
+WRITE : eventbus.abandon                (nack — returns to queue immediately)
+WRITE : eventbus.deadletter             (explicit DLQ — poison message handling)
 WRITE : eventbus.publish                (audit/alert events only)
+
 WRITE : msgraph.postTeamsMessage        (operational alerts only)
 WRITE : github.commentOnIssue           (gated — scribe / runbook agents only)
 WRITE : runbooks.execute                (gated — requires confirmation phrase)
 ```
+
+### Authorized Consumer Agents (eventbus.receive / complete / abandon / deadletter)
+
+The read/ack side of the bus is granted to agents whose role requires consuming
+events to do their job. Today these are:
+
+- Sovereign Cloud, Copilot Prime — apex agents.
+- Sentinel — security event monitoring.
+- The Scribe — immutable audit trail.
+- The Commander — sovereign ops tactical orchestration.
+- Admiral Togo — fleet commander.
+- Hachiko — service uptime watchdog.
+- MASS — multi-agent surveillance correlation.
+- Inspector Gadget — audit and compliance evidence packs.
+- KoreNet Fleet Intel — operational SITREP.
+
+Any other agent that needs the read side must add the relevant `eventbus.*`
+tools to its own `.agent.md` in a separate PR, with reviewer sign-off on the
+new bus surface area.
+
+### Peek-Lock Receive Discipline
+
+`eventbus.receive` operates in peek-lock mode. Every message returned by a
+`receive` call carries a `lockToken` and the consumer **must** call exactly one
+of `eventbus.complete` / `eventbus.abandon` / `eventbus.deadletter` within the
+subscription's lock duration (default 30s). Not doing so causes the broker to
+return the message to the queue on lock expiry, which counts as silent error
+suppression and violates "do not silently suppress errors" above.
+
+If processing fails transiently → `abandon` (will be redelivered).
+If processing fails permanently → `deadletter` with a `reason` (e.g.
+`schema-violation`, `unauthorized-payload`). Never `complete` a message you
+could not process.
 
 ---
 
