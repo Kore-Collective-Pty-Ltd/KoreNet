@@ -3379,3 +3379,12 @@ kore-veritas:
       cpu: "1"
       memory: 1Gi
 
+# Legacy umbrella subcharts pruned per commit ae3e13d138 ("chore: align emergency
+# payroll orchestration and prune legacy helm charts"). The dependency entries
+# remain in Chart.yaml with `condition: <name>.enabled`, so set enabled=false here
+# to keep the umbrella chart renderable (helm template / kube-linter / deploy).
+verify:
+  enabled: false
+
+settlement:
+  enabled: false
