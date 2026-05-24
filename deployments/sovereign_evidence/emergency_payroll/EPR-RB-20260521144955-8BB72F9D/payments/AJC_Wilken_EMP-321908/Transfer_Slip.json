@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-F8CD5110",
+  "bankSide": "sender",
+  "uetr": "34aee10d-cc82-4a0b-84b5-cf6cc17bf03f",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-321908",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "53830012448",
+  "beneficiaryAccountNumber": "53830012448",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "798600.00",
+  "currency": "ZAR",
+  "beneficiaryName": "AJC Wilken",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-321908",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:38Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-F8CD5110",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "33ce9bc976b0d513e7fb9a6664b2c40933b06a21e46067567caea2d62ba44ee2",
+    "lickVersion": "V6"
+  }
+}

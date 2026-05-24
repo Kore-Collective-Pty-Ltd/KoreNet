@@ -20,15 +20,18 @@ public sealed class ChronicleService : IChronicleService
 {
     private readonly EternalDragonDbContext _db;
     private readonly ServiceBusSender _sender;
+    private readonly ICustodianSigningService _custodianSigning;
     private readonly ILogger<ChronicleService> _logger;
 
     public ChronicleService(
         EternalDragonDbContext db,
         ServiceBusSender sender,
+        ICustodianSigningService custodianSigning,
         ILogger<ChronicleService> logger)
     {
         _db = db;
         _sender = sender;
+        _custodianSigning = custodianSigning;
         _logger = logger;
     }
 
@@ -47,10 +50,8 @@ public sealed class ChronicleService : IChronicleService
         var correlationId = Guid.NewGuid();
         var payloadJson = JsonSerializer.Serialize(payload);
         var hmac = ComputeHmac(payloadJson, correlationId);
-
-        // NOTE: In production, custodian signature is obtained from Azure Managed HSM via LICK.
-        // Placeholder until HSM integration is wired per LICK.Module pattern.
-        var custodianSig = $"PENDING-HSM:{custodianId}:{DateTime.UtcNow:yyyyMMdd}";
+        var custodianSig = await _custodianSigning.SignCustodianPayloadAsync(
+            $"{correlationId}:{payloadJson}", custodianId, ct);
 
         var entry = new ChronicleEntry
         {

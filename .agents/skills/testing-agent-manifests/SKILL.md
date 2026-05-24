@@ -7,7 +7,7 @@ description: Test KoreNet agent manifest publishability for M365/Teams/Copilot/A
 
 ## Overview
 
-Validates that all 23 KoreNet agent manifest packages are schema-valid, publishable to Microsoft Teams/M365 Copilot/Agents 365, and correctly registered in the tenant catalog.
+Validates that all 30 KoreNet agent manifest packages are schema-valid, publishable to Microsoft Teams/M365 Copilot/Agents 365, and correctly registered in the tenant catalog.
 
 ## Devin Secrets Needed
 
@@ -26,13 +26,13 @@ Validates that all 23 KoreNet agent manifest packages are schema-valid, publisha
 
 ### Test 1: Source Manifest Schema-Safety
 Parse all `*/manifest.json` and `*/declarative-agent-manifest.json` under the manifests root. Assert:
-- Exactly 23 agent directories (exclude `production_zips/`)
+- Exactly 30 agent directories (exclude `production_zips/`)
 - Zero non-schema custom fields (`korenetAccessPosture`, `korenetTraining`)
 - All `manifestVersion` = `1.19`, all DA `version` = `v1.6`
 
 ### Test 2: ZIP Package Publishability
 Parse all `*-80.0.0.zip` (or current version) under `production_zips/`. Assert:
-- Exactly 23 ZIPs
+- Exactly 30 ZIPs
 - Each ZIP contains: `manifest.json`, `declarative-agent-manifest.json`, `korenet-tools-plugin.json`, `korenet-tools-openapi.json`, `color.png`, `outline.png`, `README.md`
 - Zero non-schema custom fields inside ZIP JSONs
 
@@ -50,12 +50,12 @@ Run a PowerShell test with 3 input cases (no training block, single-newline bloc
 
 ### Test 5: API Manifest Health
 Import `_agent_manifest_registry()` from `korenet_infrastructure.api.app`. Assert:
-- `agentCount` = 23, `healthyCount` = 23, `unhealthyCount` = 0, `allHealthy` = True
+- `agentCount` = 30, `healthyCount` = 30, `unhealthyCount` = 0, `allHealthy` = True
 - Note: External bank rail auth warnings and Service Bus config warnings are expected in local-only context
 
 ### Test 6: Tenant M365/Agents 365 Publication (via Microsoft Graph)
 Query Microsoft Graph with delegated admin token. Assert:
-- All 23 expected agent display names (derived from source `manifest.json` `name.short` fields) exist in tenant catalog
+- All 30 expected agent display names (derived from source `manifest.json` `name.short` fields) exist in tenant catalog
 - Each has at least one app definition with `version` = current version, `publishingState` = `published`, `distributionMethod` = `organization`
 - Report stale duplicate tenant entries as warnings (not failures)
 

@@ -5,7 +5,7 @@
     Generated: 2026-05-05
 
 .DESCRIPTION
-    Patches all 23 agent manifests with:
+    Patches all 30 agent manifests with:
     - copilotAgents section (Copilot compatibility)
     - Enhanced Graph API + RSC permissions
     - ApiPlugin action referencing KoreNet standard tool contracts
@@ -29,7 +29,7 @@
 
 [CmdletBinding()]
 param(
-    [string]$Agent = "",           # Build single agent by folder name; empty = all 23
+    [string]$Agent = "",           # Build single agent by folder name; empty = all 30
     [switch]$DryRun,               # Validate + patch but do not write ZIPs
     [string]$NewVersion = "80.0.0"
 )
@@ -75,6 +75,8 @@ $Fleet = @(
     [pscustomobject]@{ Folder="the-commander";          BotId="f8b2d47c-39e1-4a6b-8c0f-5e92ad163b87"; Short="The Commander";          Accent="#1A2E1A"; ErrorTopics=@("korenet-infrastructure-errors","korenet-settlement-errors"); DomainTopics=@("tactical.command.issued","sovereign.operation.executed"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/the-commander"; GtCode="GT-L0-THE-COMMANDER-20260509-1F4D7E8A"; LickHmacKeyRef="agents/kore_agent_the_commander/lick-hmac-key"; AzureClientIdRef="agents/kore_agent_the_commander/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
     [pscustomobject]@{ Folder="livinci-codex";          BotId="d5e29a3f-7c14-4b8e-a9f1-623d08b47e5c"; Short="LiVinci Codex";         Accent="#2D1B69"; ErrorTopics=@("korenet-infrastructure-errors"); DomainTopics=@("ml.model.trained","inference.fleet.scaled"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/livinci-codex"; GtCode="GT-L0-LIVINCI-CODEX-20260509-C2D3E4F5"; LickHmacKeyRef="agents/kore_agent_livinci/lick-hmac-key"; AzureClientIdRef="agents/kore_agent_livinci/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
     [pscustomobject]@{ Folder="copilot-prime";          BotId="e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b"; Short="Copilot Prime";          Accent="#6B21A8"; ErrorTopics=@("korenet-infrastructure-errors","korenet-vault-errors"); DomainTopics=@("code.architecture.reviewed","deployment.pipeline.validated"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/copilot-prime"; GtCode="GT-L0-COPILOT-PRIME-20260512-E3A7F2C1"; LickHmacKeyRef="agents/copilot-prime/lick-hmac-key"; AzureClientIdRef="agents/copilot-prime/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
+    [pscustomobject]@{ Folder="sovereign-cloud";        BotId="b1a2c3d4-e5f6-4789-a012-3456789abcde"; Short="Sovereign Cloud";        Accent="#0B1F3A"; ErrorTopics=@("korenet-infrastructure-errors","korenet-vault-errors","korenet-settlement-errors"); DomainTopics=@("agent-fleet-events","code.architecture.reviewed"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/sovereign-cloud"; GtCode="GT-L0-SOVEREIGN-CLOUD-20260524-A1B2C3D4"; LickHmacKeyRef="agents/sovereign-cloud/lick-hmac-key"; AzureClientIdRef="agents/sovereign-cloud/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
+    [pscustomobject]@{ Folder="korenet-fleet";          BotId="d4e5f6a7-b8c9-4012-d345-6789abcdef01"; Short="KoreNet Fleet Intel";    Accent="#1E3A5F"; ErrorTopics=@("korenet-infrastructure-errors","korenet-settlement-errors","korenet-payment-errors"); DomainTopics=@("korenet-fleet-events"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/korenet-fleet"; GtCode="GT-L0-KORENET-FLEET-20260524-D4E5F6A7"; LickHmacKeyRef="agents/korenet-fleet/lick-hmac-key"; AzureClientIdRef="agents/korenet-fleet/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
 )
 
 # ── Helpers ─────────────────────────────────────────────────────────────────────
@@ -92,6 +94,224 @@ function Get-SafeJson([string]$path) {
 function Set-SafeJson([object]$obj, [string]$path) {
     $json = $obj | ConvertTo-Json -Depth 20 -Compress:$false
     [System.IO.File]::WriteAllText($path, $json, [System.Text.Encoding]::UTF8)
+}
+
+function Get-FleetDomainTopics([object]$entry) {
+    if ($entry.DomainTopics -and $entry.DomainTopics.Count -gt 0) { return @($entry.DomainTopics) }
+    return @("korenet-infrastructure-events")
+}
+
+function Ensure-AgentManifestScaffold([object]$entry) {
+    $folder   = $entry.Folder
+    $agentDir = Join-Path $ManifestDir $folder
+    if (-not (Test-Path $agentDir)) { New-Item -ItemType Directory -Path $agentDir | Out-Null }
+
+    $manifestF   = Join-Path $agentDir "manifest.json"
+    $daManifestF = Join-Path $agentDir "declarative-agent-manifest.json"
+    $templateDir = Join-Path $ManifestDir "sentinel"
+
+    foreach ($icon in @("color.png", "outline.png")) {
+        $dest = Join-Path $agentDir $icon
+        if (-not (Test-Path $dest)) {
+            Copy-Item (Join-Path $templateDir $icon) $dest -Force
+        }
+    }
+
+    if (-not (Test-Path (Join-Path $agentDir "korenet-tools-openapi.json"))) {
+        Copy-Item $OpenApiSrc (Join-Path $agentDir "korenet-tools-openapi.json") -Force
+    }
+
+    if (-not (Test-Path $manifestF)) {
+        $commands = switch ($folder) {
+            "sovereign-cloud" {
+                @(
+                    [pscustomobject]@{ title = "orchestrate"; description = "Orchestrate full-stack sovereign operations" }
+                    [pscustomobject]@{ title = "deploy"; description = "Plan or validate AKS/ACR deployment" }
+                    [pscustomobject]@{ title = "fleet"; description = "Query and route across the full agent fleet" }
+                    [pscustomobject]@{ title = "status"; description = "Get sovereign stack status" }
+                    [pscustomobject]@{ title = "help"; description = "Show available commands" }
+                )
+            }
+            "korenet-fleet" {
+                @(
+                    [pscustomobject]@{ title = "sitrep"; description = "Fleet settlement SITREP" }
+                    [pscustomobject]@{ title = "settlements"; description = "Read settlement totals and pending queue" }
+                    [pscustomobject]@{ title = "exceptions"; description = "Read exception and SLA summary" }
+                    [pscustomobject]@{ title = "route"; description = "Route task to specialist agent" }
+                    [pscustomobject]@{ title = "help"; description = "Show available commands" }
+                )
+            }
+            default {
+                @(
+                    [pscustomobject]@{ title = "status"; description = "Get agent status" }
+                    [pscustomobject]@{ title = "help"; description = "Show available commands" }
+                )
+            }
+        }
+
+        $manifest = [pscustomobject]@{
+            "`$schema"       = "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json"
+            manifestVersion  = "1.19"
+            version          = $NewVersion
+            id               = $entry.BotId
+            developer        = [pscustomobject]@{
+                name         = "Kore Collective Pty Ltd"
+                websiteUrl   = "https://korenet.cloud"
+                privacyUrl   = "https://korenet.cloud/privacy"
+                termsOfUseUrl = "https://korenet.cloud/terms"
+            }
+            name             = [pscustomobject]@{ short = $entry.Short; full = "$($entry.Short) - KoreNet Sovereign Fleet" }
+            description      = [pscustomobject]@{
+                short = "KoreNet sovereign fleet agent — $($entry.Short)"
+                full  = "KoreNet sovereign fleet agent $($entry.Short). Integrated with EventBus, Microsoft Graph, Fabric gateway, and the full KoreNet agent fleet."
+            }
+            icons            = [pscustomobject]@{ color = "color.png"; outline = "outline.png" }
+            accentColor      = $entry.Accent
+            bots             = @(
+                [pscustomobject]@{
+                    botId              = $entry.BotId
+                    scopes             = @("team", "personal", "groupChat")
+                    supportsFiles      = $true
+                    isNotificationOnly = $false
+                    commandLists       = @(
+                        [pscustomobject]@{
+                            scopes   = @("team", "personal", "groupChat")
+                            commands = $commands
+                        }
+                    )
+                }
+            )
+            webApplicationInfo = [pscustomobject]@{
+                id       = $entry.BotId
+                resource = "api://teams-bot.korenet.cloud/$($entry.BotId)"
+            }
+            permissions      = @("identity", "messageTeamMembers")
+            validDomains     = @(
+                "teams-bot.korenet.cloud", "api.korenet.cloud", "admin.korenet.cloud",
+                "korenet.cloud", "portal.korenet.cloud", "crm.korenet.cloud"
+            )
+        }
+        Set-SafeJson $manifest $manifestF
+        Write-Ok "Scaffolded manifest.json for $folder"
+    }
+
+    if (-not (Test-Path $daManifestF)) {
+        $starters = switch ($folder) {
+            "sovereign-cloud" {
+                @(
+                    [pscustomobject]@{ title = "Full Stack Ops"; text = "Orchestrate a sovereign stack operation across the fleet" }
+                    [pscustomobject]@{ title = "Fleet Route"; text = "Route a task to the best specialist agent" }
+                    [pscustomobject]@{ title = "Fabric Execute"; text = "Execute a Fabric-gated write operation" }
+                    [pscustomobject]@{ title = "Fleet Status"; text = "Show health of all 30 KoreNet fleet agents" }
+                )
+            }
+            "korenet-fleet" {
+                @(
+                    [pscustomobject]@{ title = "Settlement SITREP"; text = "Show fleet settlement SITREP for the last 24 hours" }
+                    [pscustomobject]@{ title = "Pending Queue"; text = "Show pending settlement queue and exceptions" }
+                    [pscustomobject]@{ title = "Route Agent"; text = "Route an operational task to a specialist agent" }
+                    [pscustomobject]@{ title = "EventBus Status"; text = "Show EventBus integration status" }
+                )
+            }
+            default {
+                @(
+                    [pscustomobject]@{ title = "Status"; text = "Show agent status" }
+                    [pscustomobject]@{ title = "Help"; text = "Show available commands" }
+                )
+            }
+        }
+
+        $da = [pscustomobject]@{
+            "`$schema"     = "https://developer.microsoft.com/json-schemas/copilot/declarative-agent/v1.6/schema.json"
+            version       = "v1.6"
+            name          = $entry.Short
+            description   = "KoreNet sovereign fleet agent $($entry.Short). Routes writes through Fabric gateway; reads settlement, Graph, and EventBus observability."
+            instructions  = "You are $($entry.Short), a KoreNet sovereign fleet agent. Route all database writes and execute operations through fabric-proxy-mcp (Fabric gateway). Use queryFleet and routeToAgent for inter-agent collaboration. Include correlationId on every tool call. Never silently swallow errors — publish to EventBus."
+            conversation_starters = $starters
+            actions       = @([pscustomobject]@{ id = "korenet-orchestration-tools"; file = "korenet-tools-plugin.json" })
+            capabilities  = @(
+                [pscustomobject]@{ name = "WebSearch" }
+                [pscustomobject]@{ name = "OneDriveAndSharePoint" }
+                [pscustomobject]@{ name = "TeamsMessages" }
+                [pscustomobject]@{ name = "Email" }
+                [pscustomobject]@{ name = "Meetings" }
+            )
+        }
+        Set-SafeJson $da $daManifestF
+        Write-Ok "Scaffolded declarative-agent-manifest.json for $folder"
+    }
+}
+
+function Export-FleetRegistryCs([array]$FleetEntries) {
+    $repoRoot = Split-Path $ScriptDir -Parent
+    $csPath   = Join-Path $repoRoot "KoreNet.API\Services\Fleet\FleetRegistry.cs"
+    $jsonPath = Join-Path $ScriptDir "fleet-registry.json"
+
+    $sorted = @($FleetEntries | Sort-Object { $_.Folder })
+    $lines  = New-Object System.Collections.Generic.List[string]
+    foreach ($entry in $sorted) {
+        $errs = ($entry.ErrorTopics | ForEach-Object { "`"$_`"" }) -join ","
+        $doms = (Get-FleetDomainTopics $entry | ForEach-Object { "`"$_`"" }) -join ","
+        $lines.Add("            new(`"$($entry.BotId)`", `"$($entry.Folder)`", `"$($entry.Short)`", new[]{$errs}, new[]{$doms}),")
+    }
+
+    $agentBlock = ($lines -join "`n")
+    $cs = @"
+using System.Collections.Generic;
+
+namespace KoreNet.API.Services.Fleet
+{
+    public interface IFleetRegistry
+    {
+        IReadOnlyList<FleetAgentEntry> Agents { get; }
+    }
+
+    public sealed record FleetAgentEntry(
+        string AgentId,
+        string ShortName,
+        string DisplayName,
+        string[] ErrorTopics,
+        string[] DomainTopics)
+    {
+        public string Status { get; init; } = "active";
+    }
+
+    /// <summary>
+    /// Canonical fleet agent registry — auto-generated from Build-AgentManifests.ps1 `$Fleet`.
+    /// Do not edit manually; run Build-AgentManifests.ps1 to regenerate.
+    /// </summary>
+    public sealed class FleetRegistry : IFleetRegistry
+    {
+        public IReadOnlyList<FleetAgentEntry> Agents { get; } = new List<FleetAgentEntry>
+        {
+$agentBlock
+        };
+    }
+}
+"@
+
+    [System.IO.File]::WriteAllText($csPath, $cs, [System.Text.Encoding]::UTF8)
+
+    $registryJson = [pscustomobject]@{
+        generatedAt = (Get-Date -Format "yyyy-MM-ddTHH:mm:ssZ")
+        version     = $NewVersion
+        agentCount  = $sorted.Count
+        agents      = @($sorted | ForEach-Object {
+            [pscustomobject]@{
+                folder       = $_.Folder
+                botId        = $_.BotId
+                shortName    = $_.Short
+                accentColor  = $_.Accent
+                errorTopics  = @($_.ErrorTopics)
+                domainTopics = @(Get-FleetDomainTopics $_)
+                gtCode       = $_.GtCode
+                lickHmacKeyRef = $_.LickHmacKeyRef
+            }
+        })
+    }
+    Set-SafeJson $registryJson $jsonPath
+    Write-Ok "FleetRegistry.cs regenerated ($($sorted.Count) agents)"
+    Write-Ok "fleet-registry.json written"
 }
 
 # ── Standard RSC + Graph permissions block ──────────────────────────────────────
@@ -208,6 +428,8 @@ foreach ($entry in $TargetFleet) {
     Write-Host "`n── $($entry.Short) ($folder)" -ForegroundColor Magenta
 
     try {
+        Ensure-AgentManifestScaffold $entry
+
         # ── 1. Validate source files ─────────────────────────────────────────
         if (-not (Test-Path $manifestF)) {
             throw "manifest.json not found in $agentDir"
@@ -620,6 +842,12 @@ $domainLines
         ErrorTopics  = ($entry.ErrorTopics -join ", ")
         DomainTopics = ($entry.DomainTopics -join ", ")
     })
+}
+
+# ── Codegen: unified fleet registry ───────────────────────────────────────────
+if (-not $DryRun) {
+    Write-Step "Regenerating FleetRegistry.cs from fleet registry"
+    Export-FleetRegistryCs -FleetEntries $Fleet
 }
 
 # ── Build Registry JSON ──────────────────────────────────────────────────────────

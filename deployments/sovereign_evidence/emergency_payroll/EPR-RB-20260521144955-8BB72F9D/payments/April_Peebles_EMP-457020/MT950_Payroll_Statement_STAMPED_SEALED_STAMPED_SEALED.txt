@@ -1,0 +1,35 @@
+==============================================================================
+MT950 STATEMENT MESSAGE — PAYROLL T+0 (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-PAY-5CADB392
+Message Type  : MT950
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-457020
+UETR          : 84be8e0f-07b5-4cf1-9e6b-fa86ad713e50
+To Account    : 3890928873
+Issued By     : Chase Bank
+Bank Stamp    : Chase Bank - STAMPED AND SEALED
+Connector     : 
+Status        : STATEMENT_ISSUED_PAYROLL
+Issued At     : 2026-05-21T14:51:49Z
+Entry Dir     : CREDIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-PAY-84BE8E0F-RCVR
+:25:3890928873
+:28C:00001/001
+:60F:CUSD0,00
+:61:260521C46556,00NTRFNONREF//UETR-AUTO-EMP-457020
+:86:/PURP/SOV-SALARY
+     /EMPR/KORE COLLECTIVE (PTY) LTD
+     /PERIOD/2026-05
+     /EMP/EMP-457020
+     /T0SETTL/CONFIRMED
+:62F:CUSD46556,00
+
+Statement No  : STM950-PAY-20260521-RCVR
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-7E17B4C82749
+API Seal      : SEAL-MT950-PAY-5CADB392
+==============================================================================

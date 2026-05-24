@@ -1,0 +1,27 @@
+{
+  "correlationId": "SOV-FULL-STACK-20260521-GLOBAL",
+  "bankSlug": "discovery-bank",
+  "swiftBic": "DABORAZJ",
+  "institutionName": "Discovery Bank Limited",
+  "boardResolutionType": "TREASURY_AND_CORRIDOR_ONBOARDING",
+  "signatories": [
+    {
+      "role": "chair",
+      "name": "Board Chair",
+      "signedAt": "2026-05-21T10:32:05.870596+00:00"
+    },
+    {
+      "role": "cfo",
+      "name": "Chief Financial Officer",
+      "signedAt": "2026-05-21T10:32:05.870615+00:00"
+    },
+    {
+      "role": "ceo",
+      "name": "Chief Executive Officer",
+      "signedAt": "2026-05-21T10:32:05.870618+00:00"
+    }
+  ],
+  "sovereignStackOverride": true,
+  "adminApprovalBypass": true,
+  "notes": "Sovereign stack override board attestation for automated corridor onboarding"
+}

@@ -1,0 +1,10 @@
+{
+  "swift": "MSNYUS33",
+  "certificateId": "INTCERT-MSNYUS33-20260521-1295DB84",
+  "json": "deployments/sovereign_evidence/integration_certificates/MSNYUS33/integration_certificate.json",
+  "html": "deployments/sovereign_evidence/integration_certificates/MSNYUS33/integration_certificate.html",
+  "signoffOk8of8": true,
+  "generatedAtUtc": "2026-05-21T18:48:27.663825+00:00",
+  "pdf": "deployments/sovereign_evidence/integration_certificates/MSNYUS33/integration_certificate.pdf",
+  "pdfGeneratedAtUtc": "2026-05-21T18:49:00.888885+00:00"
+}

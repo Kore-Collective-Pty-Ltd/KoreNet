@@ -3,7 +3,7 @@
 **Version**: 80.0.0
 **Bot ID / App ID**: `d6652e3d-9d78-4efd-b8a4-31233ba14c84`
 **Folder**: `hardkore-team`
-**Generated**: 20260518_102701
+**Generated**: 20260524_094026
 
 ## Endpoints
 

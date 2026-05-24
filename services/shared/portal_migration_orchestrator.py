@@ -329,9 +329,14 @@ class PortalMigrationOrchestrator:
                     }
                 )
                 continue
-            force_rerun = self.registry_instrument_count() == 0 and step.step_id in (
+            force_rerun = step.step_id in (
                 "sync_registry_from_leader",
                 "seed_registry_from_isin_backup",
+            ) and (
+                self.registry_instrument_count() == 0
+                or (
+                    step.step_id == "sync_registry_from_leader" and not self.is_leader
+                )
             )
             if step.step_id in state.applied_steps and not force_rerun:
                 report["steps"].append(

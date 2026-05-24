@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+
+  <FIToFICstmrCdtTrf>
+
+    <GrpHdr>
+
+      <MsgId>UETR-AUTO-EMP-988624</MsgId>
+
+      <CreDtTm>2026-05-21T14:52:28</CreDtTm>
+
+      <NbOfTxs>1</NbOfTxs>
+
+      <CtrlSum>50998.00</CtrlSum>
+
+    </GrpHdr>
+
+    <CdtTrfTxInf>
+
+      <PmtId>
+
+        <InstrId>UETR-AUTO-EMP-988624</InstrId>
+
+        <EndToEndId>EPR-EPR-RB-20260521144955-8BB72F9D-EMP-988624</EndToEndId>
+
+        <UETR>b2a1c7bc-66d9-4ccc-a32f-49d2754d7e6d</UETR>
+
+      </PmtId>
+
+      <IntrBkSttlmAmt Ccy="USD">50998.00</IntrBkSttlmAmt>
+
+      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>
+
+      <CdtrAgt><FinInstnId><BICFI>LEADUS42</BICFI></FinInstnId></CdtrAgt>
+
+      <Dbtr><Nm>The 4one7 Movement NPO</Nm></Dbtr>
+
+      <DbtrAcct><Id><Othr><Id>62792142095</Id></Othr></Id></DbtrAcct>
+      <Cdtr><Nm>Janine Lynn Moulton</Nm></Cdtr>
+
+      <CdtrAcct><Id><Othr><Id>217131012638</Id></Othr></Id></CdtrAcct>
+      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260521144955-8BB72F9D</Ustrd></RmtInf>
+
+    </CdtTrfTxInf>
+
+  </FIToFICstmrCdtTrf>
+
+</Document>

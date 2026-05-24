@@ -33,12 +33,13 @@ from korenet_infrastructure.sovereign.emergency_payroll_config import (
 from korenet_infrastructure.sovereign.emergency_payroll_crm import EmergencyPayrollCrmClient
 from korenet_infrastructure.sovereign.emergency_payroll_rails import (
     RAIL_IBAN_AMD,
-    RAIL_PASA_199,
+    RAIL_SAMOS_RTGS,
     RAIL_SWIFT_MX,
     batch_manifest,
     build_iban_amd_payload,
-    build_pasa_199_payload,
+    build_samos_rtgs_payload,
     build_swift_mx_payload,
+    is_za_domestic_rail,
     resolve_employee_iban,
     resolve_payroll_rail,
     split_roster_by_channel,
@@ -465,7 +466,7 @@ class EmergencyPayrollOrchestrator:
         total_zar: float,
     ) -> EmergencyPayrollOrchestrationResult:
         za_employees, intl_employees, iban_amd_employees = split_roster_by_channel(roster)
-        result.pasa_batch_reference = f"PASA-BATCH-{result.runbook_id}"
+        result.pasa_batch_reference = f"RTGS-SAMOS-BATCH-{result.runbook_id}"
         result.swift_mx_batch_reference = f"SWIFT-MX-BATCH-{result.runbook_id}"
         result.iban_amd_batch_reference = f"IBAN-AMD-BATCH-{result.runbook_id}"
         result.eft_batch_reference = result.pasa_batch_reference
@@ -607,10 +608,10 @@ class EmergencyPayrollOrchestrator:
             seal_phase(
                 self._hmac_key,
                 pack_dir,
-                "pasa-batch-manifest",
+                "rtgs-samos-batch-manifest",
                 batch_manifest(
                     result.pasa_batch_reference,
-                    RAIL_PASA_199,
+                    RAIL_SAMOS_RTGS,
                     za_employees,
                     result.runbook_id,
                 ),
@@ -785,7 +786,7 @@ class EmergencyPayrollOrchestrator:
                 result,
                 pay_by_id,
                 pack_dir,
-                RAIL_PASA_199,
+                RAIL_SAMOS_RTGS,
             )
             all_records.extend(recs)
             if batch:
@@ -841,7 +842,7 @@ class EmergencyPayrollOrchestrator:
                 result,
                 pay_by_id,
                 pack_dir,
-                RAIL_PASA_199,
+                RAIL_SAMOS_RTGS,
             )
             all_records.extend(recs)
             if batch:
@@ -1029,7 +1030,7 @@ class EmergencyPayrollOrchestrator:
                 source_ssi=self._primary.ssi_ref,
                 source_bic=self._primary.bic or "FIRNZAJJ",
             )
-        return build_pasa_199_payload(
+        return build_samos_rtgs_payload(
             emp,
             batch_ref,
             result.runbook_id,
@@ -1067,15 +1068,18 @@ class EmergencyPayrollOrchestrator:
             )
             ref_key = "transactionId"
         else:
-            ok, data, detail = self._waypoints._api_pasa_199(
-                {"batch_ref": batch_ref, "beneficiary_id": bid, "eft_payload": payload},
+            ok, data, detail = self._waypoints._api_samos_rtgs(
+                {"batch_ref": batch_ref, "beneficiary_id": bid, "rtgs_payload": payload},
                 require_api=require_api,
             )
-            ref_key = "eftReference"
+            ref_key = "rtgsReference"
 
         if ok:
             ref = str(
                 data.get(ref_key)
+                or data.get("eftReference")
+                or data.get("paymentId")
+                or data.get("uetr")
                 or data.get("transactionId")
                 or data.get("messageId")
                 or pay_ref
@@ -1110,9 +1114,9 @@ class EmergencyPayrollOrchestrator:
         return (
             f"NON-VALUE PAYROLL PRE-ADVICE - EMERGENCY BATCH {result.runbook_id}\n"
             f"Payments: {count} | Total ZAR: {total_zar:.2f}\n"
-            f"ZA PASA_199 from FNB: {len(za_employees)} | SWIFT MX intl: {len(intl_employees)}\n"
+            f"ZA RTGS over SAMOS from FNB: {len(za_employees)} | SWIFT MX intl: {len(intl_employees)}\n"
             f"Source: {self._primary.entity} FNB {self._primary.account_ref} ({self._primary.ssi_ref})\n"
-            f"PASA batch: {result.pasa_batch_reference} | SWIFT batch: {result.swift_mx_batch_reference}\n"
+            f"RTGS-SAMOS batch: {result.pasa_batch_reference} | SWIFT batch: {result.swift_mx_batch_reference}\n"
             f"Value date: T+0"
         )
 
@@ -1183,7 +1187,7 @@ class EmergencyPayrollOrchestrator:
                 failures.append(f"Missing SSI for {bid}")
             rail = resolve_payroll_rail(emp)
             acct = emp.get("destinationAccountNumber", "")
-            if rail == RAIL_PASA_199 and not acct:
+            if is_za_domestic_rail(rail) and not acct:
                 failures.append(f"ZA account required for {bid}")
             if rail == RAIL_SWIFT_MX and not emp.get("bic"):
                 failures.append(f"BIC required for international payment {bid}")
@@ -1553,6 +1557,22 @@ class EmergencyPayrollOrchestrator:
             "mt199_reference": result.mt199_reference,
             "employee_payments": [asdict(p) for p in result.employee_payments],
             "approvals": [asdict(a) for a in approvals],
+            "payrollSwiftDocuments": {
+                "mt910PayrollConfirmation": {
+                    "documentType": "MT910_CONFIRMATION_OF_CREDIT_PAYROLL",
+                    "bankBridgePayrollRoute": "/api/v1/BankBridge/payroll/mt910/retrieve",
+                    "bankBridgeGenericRoute": "/api/v1/BankBridge/mt910/retrieve",
+                    "role": "receiving_bank_stamped_sealed",
+                },
+                "mt950PayrollStatement": {
+                    "documentType": "MT950_STATEMENT_PAYROLL",
+                    "bankBridgePayrollRoute": "/api/v1/BankBridge/payroll/mt950/retrieve",
+                    "bankBridgeGenericRoute": "/api/v1/BankBridge/mt950/retrieve",
+                    "role": "receiving_bank_stamped_sealed",
+                },
+                "attachedPerPayment": True,
+                "payPackRoot": "payments/",
+            },
             "generated_at": utcnow(),
         }
         (pack / "evidence_pack.json").write_text(json.dumps(evidence, indent=2), encoding="utf-8")

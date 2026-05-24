@@ -1,0 +1,219 @@
+{
+  "title": "Morgan Stanley MSNYUS33 FULL SOVEREIGN",
+  "generatedAt": "2026-05-21T19:34:25.557807+00:00",
+  "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
+  "apiBase": "https://api.korenet.cloud",
+  "swift": "MSNYUS33",
+  "deploymentConfigId": "sov-morgan-stanley",
+  "fullSovereign": false,
+  "blockers": [
+    "deployConfig: sov-morgan-stanley not registered",
+    "tenantActivate/profileActivation pending",
+    "signoff status unknown",
+    "onboarding reported blockers"
+  ],
+  "phases": {
+    "aksDeploy": {
+      "skipped": true
+    },
+    "deployConfig": {
+      "iacManifest": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_configs\\sov-morgan-stanley.json",
+      "k8sManifest": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\k8s\\sov-morgan-stanley\\configmap-deployment-config.yaml",
+      "deploymentConfigId": "sov-morgan-stanley",
+      "getBefore": {
+        "path": "/api/DeploymentConfig/sov-morgan-stanley",
+        "method": "GET",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "store": {
+        "path": "/api/vault/store-deployment-config",
+        "method": "POST",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "validate": {
+        "path": "/api/DeploymentConfig/validate",
+        "method": "POST",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "getAfter": {
+        "path": "/api/DeploymentConfig/sov-morgan-stanley",
+        "method": "GET",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "ok": false
+    },
+    "sovereignOverride": {
+      "path": "/api/v1/orchestrator/global/sovereign-override/status",
+      "method": "GET",
+      "status_code": 403,
+      "ok": false,
+      "body": {
+        "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      }
+    },
+    "onboarding": {
+      "script": "run_morgan_stanley_onboarding.py",
+      "exitCode": 2,
+      "ok": false,
+      "summary": {},
+      "stderrTail": "e-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\n"
+    },
+    "worker5": {
+      "script": "run_worker5_wise_revolut_morgan_stanley.py",
+      "exitCode": 2,
+      "ok": false,
+      "summary": {},
+      "stderrTail": "cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\n\nMaster: C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\worker5_activation\\worker5_activation_20260521193411.json\n"
+    },
+    "worker2": {
+      "script": "run_global_bic_worker2_activation.py",
+      "exitCode": 2,
+      "ok": false,
+      "summary": {},
+      "stderrTail": "\nMaster: C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\worker2_activation_20260521193425.json\n"
+    },
+    "tenantProfile": {
+      "tenantProvision": {
+        "path": "/api/tenants/provision",
+        "method": "POST",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "tenantActivate": {
+        "ok": false,
+        "skipped": true,
+        "reason": "no tenantId from provision"
+      },
+      "profileActivation": {
+        "profile_status": "PENDING",
+        "tenantActivateOk": false
+      },
+      "ebankingFlags": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "method": "POST",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "ok": false
+    },
+    "vaultPairing": {
+      "pairingConfigPath": "config/vaults/morgan-stanley-treasury-vault-pairing.yaml",
+      "vaultSetup": {
+        "path": "/api/vault/setup-with-deployment-config",
+        "method": "POST",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "vaultPairInit": {
+        "path": "/api/VaultPairing/pair-and-initialize",
+        "method": "POST",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "kipVaultPairingVerify": {
+        "path": "/api/v1/kip/vault-pairing-verify",
+        "method": "POST",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "ok": false
+    },
+    "signoffStatus": {
+      "path": "/api/v1/sovereign/signoff/MSNYUS33",
+      "method": "GET",
+      "status_code": 403,
+      "ok": false,
+      "body": {
+        "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      }
+    },
+    "instruments": {
+      "skipped": true
+    }
+  },
+  "phaseTable": [
+    {
+      "phase": "deployConfig (sov-morgan-stanley)",
+      "status": "blocked",
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\morgan_stanley_full_sovereign_SOV-MS-FULL-SOVEREIGN-20260521\\phase_deploy_config.json"
+    },
+    {
+      "phase": "sovereignOverride",
+      "status": "blocked",
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\morgan_stanley_full_sovereign_SOV-MS-FULL-SOVEREIGN-20260521\\phase_sovereign_override.json"
+    },
+    {
+      "phase": "onboarding",
+      "status": "blocked",
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\morgan_stanley_onboarding"
+    },
+    {
+      "phase": "worker5 MSNYUS33",
+      "status": "blocked",
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\worker5_activation\\MSNYUS33"
+    },
+    {
+      "phase": "worker2 MSNYUS33",
+      "status": "blocked",
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\MSNYUS33"
+    },
+    {
+      "phase": "tenantProfile",
+      "status": "blocked",
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\morgan_stanley_full_sovereign_SOV-MS-FULL-SOVEREIGN-20260521\\phase_tenant_profile.json"
+    },
+    {
+      "phase": "vaultPairing",
+      "status": "blocked",
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\morgan_stanley_full_sovereign_SOV-MS-FULL-SOVEREIGN-20260521\\phase_vault_pairing.json"
+    },
+    {
+      "phase": "signoff 8/8",
+      "status": "blocked",
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\signoff_overrides\\MSNYUS33"
+    },
+    {
+      "phase": "instruments",
+      "status": "skipped",
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\morgan_stanley_instruments"
+    }
+  ],
+  "operatorNextSteps": [
+    "Store sov-morgan-stanley via POST /api/vault/store-deployment-config if deployConfig blocked",
+    "Grant admin RBAC for /api/bank-onboarding-admin/* if 403 persists",
+    "Provision tenant: fix /api/tenants/provision 500 (KV/DB)",
+    "Apply profile activation: POST /api/tenants/{tenantId}/activate after provision succeeds",
+    "Treasury seed runbooks require: CONFIRM RUNBOOK EXECUTION: <runbookId>"
+  ]
+}

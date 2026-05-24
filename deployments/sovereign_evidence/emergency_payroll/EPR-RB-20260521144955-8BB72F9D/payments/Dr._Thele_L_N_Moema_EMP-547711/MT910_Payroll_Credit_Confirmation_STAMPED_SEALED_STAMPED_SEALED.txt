@@ -1,0 +1,21 @@
+==============================================================================
+MT910 CONFIRMATION OF CREDIT — PAYROLL (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT910-PAY-B8302BDD
+Message Type  : MT910
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-547711
+UETR          : bf3f4e88-9c6c-422b-8d6d-5b99c71fa6c0
+To Account    : 62040991607
+Issued By     : FNB
+Bank Stamp    : FNB - STAMPED AND SEALED
+Connector     : 
+Status        : CREDIT_CONFIRMED_PAYROLL
+Issued At     : 2026-05-21T14:51:54Z
+Entry Dir     : CREDIT
+Credit        : ZAR 755345.00
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-DAC6C13AE8A3
+API Seal      : SEAL-MT910-PAY-B8302BDD
+==============================================================================

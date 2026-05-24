@@ -128,6 +128,20 @@ WHITELISTED_IPS: list[str] = [
 if not AUTHORIZED_EMAILS:
     raise RuntimeError("BANKING_AUTHORIZED_EMAILS must contain at least one email address.")
 
+
+def email_authorized(email: str) -> bool:
+    """Allow exact emails or domain suffix entries like @korenet.cloud."""
+    normalized = email.strip().lower()
+    if not normalized:
+        return False
+    for entry in AUTHORIZED_EMAILS:
+        if entry.startswith("@"):
+            if normalized.endswith(entry):
+                return True
+        elif normalized == entry:
+            return True
+    return False
+
 slog("info", "config_loaded",
      api_base=API_BASE_URL,
      authorized_email_count=len(AUTHORIZED_EMAILS),
@@ -189,10 +203,13 @@ class KoreNetClient:
 
     def _build_headers(self, body: str = "", correlation_id: str = "") -> dict[str, str]:
         ts = int(time.time())
+        sig = self._sign(body, ts)
         return {
             "Authorization":    f"Bearer {INTERNAL_API_TOKEN}",
-            "X-LICK-Signature": self._sign(body, ts),
+            "X-LICK-Signature": sig,
             "X-LICK-Timestamp": str(ts),
+            "x-lick-sig":       sig,
+            "x-lick-ts":        str(ts),
             "X-Correlation-ID": correlation_id or str(uuid.uuid4()),
             "X-Source":         "banking-portal",
             "Accept":           "application/json",
@@ -245,6 +262,17 @@ _api = KoreNetClient()
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Flask Application
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+from api_routes import (
+    CURRENCIES,
+    FX_CONVERT,
+    FX_RATES,
+    PAYMENT_RAILS,
+    TRANSFERS,
+    accounts as _accounts_path,
+    cards as _cards_path,
+    transactions as _transactions_path,
+)
 
 import sys as _sys
 import os as _os
@@ -355,7 +383,7 @@ def check_mtls_cert() -> str | None:
             part = part.strip()
             if part.lower().startswith("emailaddress=") or part.startswith("CN="):
                 email = part.split("=", 1)[1].strip().lower()
-                if "@" in email and email in AUTHORIZED_EMAILS:
+                if "@" in email and email_authorized(email):
                     return email
         if "korenet" in dn.lower():
             return AUTHORIZED_EMAILS[0]
@@ -404,7 +432,7 @@ def require_auth(f):  # type: ignore[no-untyped-def]
             payload = validate_token(token)
             if payload:
                 email = payload.get("email", payload.get("sub", "")).lower()
-                if email in AUTHORIZED_EMAILS:
+                if email_authorized(email):
                     request.user_email  = email  # type: ignore[attr-defined]
                     request.auth_method = "jwt"   # type: ignore[attr-defined]
                     return f(*args, **kwargs)
@@ -1112,7 +1140,7 @@ def login_submit():
     email = (request.form.get("email") or "").strip().lower()
     if not email:
         return redirect("/login?error=invalid")
-    if email not in AUTHORIZED_EMAILS:
+    if not email_authorized(email):
         slog("warn", "login_denied", email=email, correlation_id=correlation_id)
         return redirect("/login?error=unauthorized")
     token    = generate_token(email)
@@ -1142,11 +1170,11 @@ def dashboard():
     correlation_id = g.get("correlation_id", "")
     email = request.user_email  # type: ignore[attr-defined]
     try:
-        acct_data  = _api.get(f"/banking/accounts/{email}",    correlation_id=correlation_id)
-        rails_data = _api.get("/payment-rails",                 correlation_id=correlation_id)
-        txn_data   = _api.get(f"/banking/transactions/{email}", correlation_id=correlation_id,
+        acct_data  = _api.get(_accounts_path(email), correlation_id=correlation_id)
+        rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
+        txn_data   = _api.get(_transactions_path(email), correlation_id=correlation_id,
                                params={"limit": 5})
-        fx_data    = _api.get("/fx/rates",                      correlation_id=correlation_id,
+        fx_data    = _api.get(FX_RATES, correlation_id=correlation_id,
                                params={"limit": 6})
     except KoreNetAPIError as exc:
         return _api_error(exc)
@@ -1168,7 +1196,7 @@ def transactions():
     correlation_id = g.get("correlation_id", "")
     email = request.user_email  # type: ignore[attr-defined]
     try:
-        data = _api.get(f"/banking/transactions/{email}", correlation_id=correlation_id)
+        data = _api.get(_transactions_path(email), correlation_id=correlation_id)
     except KoreNetAPIError as exc:
         return _api_error(exc)
     return render_template_string(
@@ -1185,8 +1213,8 @@ def transactions():
 def transfer_page():
     correlation_id = g.get("correlation_id", "")
     try:
-        rails_data = _api.get("/payment-rails", correlation_id=correlation_id)
-        curr_data  = _api.get("/currencies",     correlation_id=correlation_id)
+        rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
+        curr_data  = _api.get(CURRENCIES, correlation_id=correlation_id)
     except KoreNetAPIError as exc:
         return _api_error(exc)
     return render_template_string(
@@ -1222,8 +1250,8 @@ def transfer_submit():
             raise ValueError("Amount must be positive")
     except (ValueError, TypeError):
         try:
-            rails_data = _api.get("/payment-rails", correlation_id=correlation_id)
-            curr_data  = _api.get("/currencies",     correlation_id=correlation_id)
+            rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
+            curr_data  = _api.get(CURRENCIES, correlation_id=correlation_id)
         except KoreNetAPIError:
             rails_data = {"rails": []}
             curr_data  = {"currencies": []}
@@ -1251,15 +1279,15 @@ def transfer_submit():
         payload["swift_bic"] = swift_bic
 
     try:
-        result     = _api.post("/banking/transfers", payload=payload,
+        result     = _api.post(TRANSFERS, payload=payload,
                                 correlation_id=correlation_id)
         ref        = result.get("reference", result.get("id", correlation_id))
-        rails_data = _api.get("/payment-rails", correlation_id=correlation_id)
-        curr_data  = _api.get("/currencies",     correlation_id=correlation_id)
+        rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
+        curr_data  = _api.get(CURRENCIES, correlation_id=correlation_id)
     except KoreNetAPIError as exc:
         try:
-            rails_data = _api.get("/payment-rails", correlation_id=correlation_id)
-            curr_data  = _api.get("/currencies",     correlation_id=correlation_id)
+            rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
+            curr_data  = _api.get(CURRENCIES, correlation_id=correlation_id)
         except KoreNetAPIError:
             rails_data = {"rails": []}
             curr_data  = {"currencies": []}
@@ -1294,8 +1322,8 @@ def transfer_submit():
 def fx_desk():
     correlation_id = g.get("correlation_id", "")
     try:
-        fx_data   = _api.get("/fx/rates",   correlation_id=correlation_id)
-        curr_data = _api.get("/currencies", correlation_id=correlation_id)
+        fx_data   = _api.get(FX_RATES, correlation_id=correlation_id)
+        curr_data = _api.get(CURRENCIES, correlation_id=correlation_id)
     except KoreNetAPIError as exc:
         return _api_error(exc)
     return render_template_string(
@@ -1314,7 +1342,7 @@ def cards():
     correlation_id = g.get("correlation_id", "")
     email = request.user_email  # type: ignore[attr-defined]
     try:
-        data = _api.get(f"/banking/cards/{email}", correlation_id=correlation_id)
+        data = _api.get(_cards_path(email), correlation_id=correlation_id)
     except KoreNetAPIError as exc:
         return _api_error(exc)
     card_list = data.get("cards", data.get("items", []))
@@ -1349,7 +1377,7 @@ def api_fx_convert():
 
     try:
         result = _api.get(
-            "/fx/convert",
+            FX_CONVERT,
             params={"from": from_ccy, "to": to_ccy, "amount": amount},
             correlation_id=correlation_id,
         )

@@ -1,6 +1,6 @@
 # Deploy KoreNet API with sovereign global stack tag to production AKS (default/korenet-api).
 param(
-    [string]$Tag = "sovereign-global-20260521-v6",
+    [string]$Tag = "sovereign-openbanking-all-20260521",
     [string]$Registry = "korenetsacr.azurecr.io",
     [string]$ImageName = "korenet-api",
     [string]$Namespace = "default",
@@ -16,6 +16,8 @@ Set-Location $RepoRoot
 # before build, or the image will miss live-handshake/proof-of-truth routes.
 $required = @(
     "KoreNet.API/Controllers/SovereignGlobalStackController.cs",
+    "KoreNet.API/Controllers/KipLiveSequenceController.cs",
+    "KoreNet.API/Services/KipLiveSequenceRunner.cs",
     "KoreNet.API/Infrastructure/SovereignStackExceptionMiddleware.cs"
 )
 foreach ($f in $required) {

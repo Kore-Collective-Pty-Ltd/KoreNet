@@ -97,7 +97,7 @@ spec:
   tls:
   - hosts:
     - activation.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: activation.korenet.cloud
     http:

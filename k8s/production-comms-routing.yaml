@@ -30,54 +30,6 @@ spec:
       port: 80
       protocol: TCP
 ---
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: teams-korenet-cloud-tls
-  namespace: default
-  labels:
-    app.kubernetes.io/name: korenet-comms-teams
-    app.kubernetes.io/part-of: korenet
-spec:
-  secretName: teams-korenet-cloud-tls
-  issuerRef:
-    kind: ClusterIssuer
-    name: letsencrypt-prod
-  dnsNames:
-    - teams.korenet.cloud
----
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: teams-bot-korenet-cloud-tls
-  namespace: default
-  labels:
-    app.kubernetes.io/name: korenet-comms-teams
-    app.kubernetes.io/part-of: korenet
-spec:
-  secretName: teams-bot-korenet-cloud-tls
-  issuerRef:
-    kind: ClusterIssuer
-    name: letsencrypt-prod
-  dnsNames:
-    - teams-bot.korenet.cloud
----
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: koreops-korenet-cloud-tls
-  namespace: default
-  labels:
-    app.kubernetes.io/name: korenet-comms-koreops
-    app.kubernetes.io/part-of: korenet
-spec:
-  secretName: koreops-korenet-cloud-tls
-  issuerRef:
-    kind: ClusterIssuer
-    name: letsencrypt-prod
-  dnsNames:
-    - koreops.korenet.cloud
----
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -96,7 +48,7 @@ spec:
   tls:
     - hosts:
         - teams.korenet.cloud
-      secretName: teams-korenet-cloud-tls
+      secretName: wildcardcloudcert
   rules:
     - host: teams.korenet.cloud
       http:
@@ -127,7 +79,7 @@ spec:
   tls:
     - hosts:
         - teams-bot.korenet.cloud
-      secretName: teams-bot-korenet-cloud-tls
+      secretName: wildcardcloudcert
   rules:
     - host: teams-bot.korenet.cloud
       http:
@@ -158,7 +110,7 @@ spec:
   tls:
     - hosts:
         - koreops.korenet.cloud
-      secretName: koreops-korenet-cloud-tls
+      secretName: wildcardcloudcert
   rules:
     - host: koreops.korenet.cloud
       http:

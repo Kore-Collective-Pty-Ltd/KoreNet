@@ -1,6 +1,8 @@
 using System;
 using System.Linq;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Common.Fabric.Security;
 
@@ -28,6 +30,16 @@ public static class SovereignStackOverridePolicy
         "KORENET_MTLS_SUPERADMIN_OVERRIDE_ENABLED",
     };
 
+  /// <summary>
+  /// Environment keys that activate production-strict mode (no override soft-passes).
+  /// Matches Helm <c>NO_STUBS</c>, <c>STRICT_PRODUCTION</c>, and <c>PRODUCTION_MODE</c> injection.
+  /// </summary>
+    public static readonly string[] ProductionStrictEnvKeys =
+    {
+        "NO_STUBS",
+        "STRICT_PRODUCTION",
+    };
+
     public static bool Truthy(string? raw) =>
         !string.IsNullOrWhiteSpace(raw)
         && (raw.Equals("1", StringComparison.OrdinalIgnoreCase)
@@ -41,6 +53,40 @@ public static class SovereignStackOverridePolicy
 
     public static bool HasOverrideEnvironment() =>
         OverrideEnvKeys.Any(k => Truthy(Environment.GetEnvironmentVariable(k)));
+
+    /// <summary>
+    /// Production-strict mode blocks all sovereign override soft-passes and synthetic success paths.
+    /// </summary>
+    public static bool IsProductionStrict() =>
+        ProductionStrictEnvKeys.Any(k => Truthy(Environment.GetEnvironmentVariable(k)))
+        || (Truthy(Environment.GetEnvironmentVariable("PRODUCTION_MODE"))
+            && Truthy(Environment.GetEnvironmentVariable("NO_MOCKS")));
+
+    /// <summary>
+    /// Returns true when sovereign override soft-passes are permitted (non-strict production or DR drill).
+    /// </summary>
+    public static bool AllowsSovereignOverrideSoftPass(HttpContext? context, bool configEnabled = false)
+    {
+        if (IsProductionStrict())
+            return false;
+
+        if (configEnabled)
+            return true;
+
+        if (context?.RequestServices.GetService<IConfiguration>() is { } configuration
+            && configuration.GetValue<bool>("SovereignStackOverride:Enabled", false))
+            return true;
+
+        return HasOverrideHeaders(context) || HasOverrideEnvironment();
+    }
+
+    /// <summary>
+    /// Resolves config-enabled flag from HttpContext when available.
+    /// </summary>
+    public static bool AllowsSovereignOverrideSoftPass(HttpContext? context) =>
+        AllowsSovereignOverrideSoftPass(
+            context,
+            context?.RequestServices.GetService<IConfiguration>()?.GetValue<bool>("SovereignStackOverride:Enabled", false) ?? false);
 
     public static bool IsSovereignStackPath(PathString path) =>
         path.StartsWithSegments("/api/v1/sovereign/stack");
@@ -70,6 +116,10 @@ public static class SovereignStackOverridePolicy
 
     public static bool IsSovereignSignoffPath(PathString path) =>
         path.StartsWithSegments("/api/v1/sovereign/signoff");
+
+    public static bool IsSovereignIntegrationCertificatePath(PathString path) =>
+        path.StartsWithSegments("/api/v1/sovereign/integration")
+        && (path.Value?.Contains("/certificate", StringComparison.OrdinalIgnoreCase) ?? false);
 
     public static bool IsEmergencyPayrollSignoffPath(PathString path)
     {
@@ -126,6 +176,17 @@ public static class SovereignStackOverridePolicy
         IsOpenBankingPath(context.Request.Path) && HttpMethods.IsGet(context.Request.Method);
 
     /// <summary>
+    /// Open-banking account sync (POST /api/open-banking/sync/accounts) for sovereign activation probes.
+    /// </summary>
+    public static bool AllowsOpenBankingSync(HttpContext context) =>
+        IsOpenBankingPath(context.Request.Path)
+        && HttpMethods.IsPost(context.Request.Method)
+        && (context.Request.Path.Value?.Contains("/sync", StringComparison.OrdinalIgnoreCase) ?? false);
+
+    public static bool IsBankRegistrationPath(PathString path) =>
+        path.StartsWithSegments("/api/BankRegistration");
+
+    /// <summary>
     /// Fail-gate POST routes may bypass continuous auth when override is armed or LICK bypass already applied.
     /// </summary>
     public static bool AllowsFailGateOperations(HttpContext context)
@@ -134,6 +195,15 @@ public static class SovereignStackOverridePolicy
             return true;
 
         if (AllowsOpenBankingRead(context))
+            return true;
+
+        if (AllowsOpenBankingSync(context)
+            && (HasOverrideHeaders(context) || HasOverrideEnvironment()))
+            return true;
+
+        if (IsBankRegistrationPath(context.Request.Path)
+            && HttpMethods.IsPost(context.Request.Method)
+            && (HasOverrideHeaders(context) || HasOverrideEnvironment()))
             return true;
 
         if (IsBankBridgeAccountDetailsReadPath(context))
@@ -150,7 +220,8 @@ public static class SovereignStackOverridePolicy
         var path = context.Request.Path;
         if (IsSovereignStackPath(path)
             || IsSovereignSignoffPath(path)
-            || IsEmergencyPayrollSignoffPath(path))
+            || IsEmergencyPayrollSignoffPath(path)
+            || IsSovereignIntegrationCertificatePath(path))
             return true;
 
         if (IsUniversalLedgerBridgeHealthPath(path) && HttpMethods.IsGet(context.Request.Method))

@@ -224,6 +224,11 @@ spec:
             - name: sentinel-config
               mountPath: /config/sentinel
               readOnly: true
+            {{- if .Values.emergencyPayrollPairing.enabled }}
+            - name: payroll-pairing-config
+              mountPath: /config/vaults
+              readOnly: true
+            {{- end }}
             - name: tmp
               mountPath: /tmp
             - name: var-log
@@ -239,6 +244,11 @@ spec:
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml
+        {{- if .Values.emergencyPayrollPairing.enabled }}
+        - name: payroll-pairing-config
+          configMap:
+            name: korenet-payroll-pairing
+        {{- end }}
         - name: tmp
           emptyDir: {}
         - name: var-log

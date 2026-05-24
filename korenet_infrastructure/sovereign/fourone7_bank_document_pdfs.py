@@ -39,7 +39,9 @@ except ImportError:
 CORE_DOC_LABELS = {
     "mt900Confirmation": "MT900 Confirmation of Debit",
     "mt910Confirmation": "MT910 Confirmation of Credit",
+    "mt910PayrollConfirmation": "MT910 Confirmation of Credit — Payroll (Stamped & Sealed, Receiving Bank)",
     "mt950Statement": "MT950 Statement Message",
+    "mt950PayrollStatement": "MT950 Statement Message — Payroll T+0 (Stamped & Sealed, Receiving Bank)",
     "outboundPaymentConfirmation": "Outbound Payment Confirmation",
     "inboundSettlementConfirmation": "Inbound Credit Settlement Confirmation",
     "settlementConfirmation": "Settlement Confirmation",
