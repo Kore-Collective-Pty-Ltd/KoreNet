@@ -198,7 +198,10 @@ def eh_publish():
 @bp.route("/recent", methods=["GET"])
 @enforce_omega_full("LICK")
 def eh_recent():
-    limit = min(int(request.args.get("limit", 50)), 200)
+    try:
+        limit = min(max(int(request.args.get("limit", 50)), 1), 200)
+    except (ValueError, TypeError):
+        limit = 50
     items: List[Dict[str, Any]] = list(_RECENT_BUFFER)[-limit:]
     return jsonify({"count": len(items), "items": items})
 
