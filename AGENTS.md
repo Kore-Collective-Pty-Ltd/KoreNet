@@ -141,6 +141,8 @@ READ  : korenet.getPendingSettlements
 READ  : korenet.getReconciliationSummary
 READ  : korenet.getExceptionSummary
 READ  : korenet.getSlaStatus
+READ  : korenet.getFleetTopology        (fleet registry + Service Bus topic routing)
+READ  : korenet.getAgentHeartbeats      (heartbeat snapshot; HTTP + bus paths)
 READ  : github.getRepo                  (App-installation token; only authorized agents)
 READ  : github.listPullRequests         (App-installation token; only authorized agents)
 READ  : github.listIssues               (App-installation token; only authorized agents)
@@ -226,6 +228,50 @@ App. It is restricted to:
 
 Comments must include `correlationId` in the body so they can be reconciled with
 the bus event that triggered them.
+
+---
+
+## Fleet Topology + Heartbeat (Slice F)
+
+The fleet emits and consumes heartbeats on the `sentinel-events` Service Bus
+topic with subject `agent.heartbeat`.  This is the bus-side complement to the
+pre-existing HTTP `POST /api/v1/fleet/agents/{agentId}/heartbeat` path:
+
+- **Producer**: `MSTeamsNotification.Module/Services/FleetHeartbeatReporterService`
+  publishes a JSON envelope to `sentinel-events` for every configured bot
+  persona on the same interval it sends the HTTP heartbeat.  Bus publication
+  is best-effort; an outage on the bus does not disable the HTTP path.
+- **Consumer**: `KoreNet.API/Services/Fleet/FleetHeartbeatBusConsumerService`
+  subscribes to `sentinel-events` (subscription
+  `korenet-fleet-heartbeat-consumer`) in peek-lock mode and feeds heartbeats
+  into the in-memory `IFleetHeartbeatStore`.  Malformed envelopes are
+  dead-lettered with reason `malformed-heartbeat`; heartbeats for agents not
+  in the fleet registry are dead-lettered with `agent-not-in-registry`;
+  heartbeats older than the configured threshold are dead-lettered with
+  `heartbeat-too-old`.
+
+### Fleet Topology / Heartbeat Read Tools
+
+`korenet.getFleetTopology` and `korenet.getAgentHeartbeats` are available to
+the same operational-intelligence agents that already hold the bus / GitHub
+READ tools — they expose the fleet registry + per-agent heartbeat snapshot
+without giving the caller any state-changing capability.
+
+Authorized agents:
+
+- Sovereign Cloud
+- Copilot Prime
+- Sentinel
+- The Commander
+- The Scribe
+- Admiral Togo
+- Hachiko
+- MASS
+- Inspector Gadget
+- KoreNet Fleet Intel
+
+Any other agent that needs these tools must add them to its own `.agent.md`
+in a separate PR.
 
 ---
 

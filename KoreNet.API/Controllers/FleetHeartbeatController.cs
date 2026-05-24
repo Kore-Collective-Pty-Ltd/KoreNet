@@ -43,5 +43,42 @@ namespace KoreNet.API.Controllers
                 source
             });
         }
+
+        /// <summary>
+        /// (Slice F) Snapshot of the in-memory heartbeat store for every registered agent.
+        /// Read-only.  Returns one entry per agent in the fleet registry; agents that
+        /// have not yet reported a heartbeat are returned with <c>lastHeartbeat=null</c>
+        /// so consumers can distinguish "never seen" from "stale".
+        /// </summary>
+        [HttpGet("heartbeats")]
+        public IActionResult GetHeartbeats(CancellationToken ct = default)
+        {
+            var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
+
+            var entries = _fleetRegistry.Agents.Select(agent =>
+            {
+                var hasHb = _heartbeatStore.TryGet(agent.AgentId, out var hb);
+                return new
+                {
+                    agentId         = agent.AgentId,
+                    shortName       = agent.ShortName,
+                    displayName     = agent.DisplayName,
+                    lastHeartbeat   = hasHb ? hb!.LastHeartbeat : (DateTime?)null,
+                    eventsProcessed = hasHb ? hb!.EventsProcessed : 0,
+                    errorCount      = hasHb ? hb!.ErrorCount : 0,
+                    currentLoad     = hasHb ? hb!.CurrentLoad : 0f,
+                    source          = hasHb ? hb!.Source : null,
+                };
+            }).ToList();
+
+            return Ok(new
+            {
+                correlationId,
+                agents     = entries,
+                totalCount = entries.Count,
+                seenCount  = entries.Count(e => e.lastHeartbeat is not null),
+                timestamp  = DateTime.UtcNow
+            });
+        }
     }
 }
