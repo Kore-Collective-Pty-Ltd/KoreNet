@@ -27,7 +27,7 @@ spec:
         {{- range .hosts }}
         - {{ . | quote }}
         {{- end }}
-      secretName: {{ .secretName | default "wildcard-korenet-cloud-tls" }}
+      secretName: {{ .secretName | default "wildcardcloudcert" }}
     {{- end }}
   {{- end }}
   rules:
