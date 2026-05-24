@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Emergency payroll rail routing: PASA_199 (ZA via FNB) and SWIFT_MX (international)."""
+"""Emergency payroll rail routing: SAMOS_RTGS (ZA local T+0) and SWIFT_MX (international)."""
 
 from __future__ import annotations
 
@@ -7,11 +7,19 @@ import json
 import uuid
 from typing import Any, Dict, List, Tuple
 
-RAIL_PASA_199 = "PASA_199"
+# SA local ZAR payroll: RTGS settlement over SAMOS clearing network, T+0.
+RAIL_SAMOS_RTGS = "SAMOS_RTGS"
+# Legacy alias — same rail; retained for roster hints and backward-compatible imports.
+RAIL_PASA_199 = RAIL_SAMOS_RTGS
 RAIL_SWIFT_MX = "SWIFT_MX"
 RAIL_IBAN_AMD = "IBAN_AMD"
 ZA_COUNTRY_CODES = frozenset({"ZA", "ZAF", "SOUTH AFRICA", "SOUTH AFRICA REPUBLIC"})
 _SSI_REF_PREFIXES = ("KORE-", "SSI-", "NOSTRO-", "VAULT-")
+
+
+def is_za_domestic_rail(rail: str) -> bool:
+    """True when rail is the South African local payroll execution path."""
+    return str(rail or "").strip().upper() in {RAIL_SAMOS_RTGS, "PASA_199", "RTGS", "RTGS_SAMOS"}
 
 
 def _looks_like_ssi_ref(value: str) -> bool:
@@ -93,9 +101,19 @@ def resolve_payroll_rail(emp: Dict[str, Any]) -> str:
         return RAIL_IBAN_AMD
     if hint in {"PACS008", "SWIFTMX", "SWIFT", "INTL", "INTERNATIONAL"}:
         return RAIL_SWIFT_MX
-    if hint in {"PASA199", "PASA", "EFT", "DOMESTIC", "ZA"}:
-        return RAIL_PASA_199
-    return RAIL_PASA_199 if is_south_african(emp) else RAIL_SWIFT_MX
+    if hint in {
+        "SAMOSRTGS",
+        "SAMOS",
+        "RTGS",
+        "RTGSSAMOS",
+        "PASA199",
+        "PASA",
+        "EFT",
+        "DOMESTIC",
+        "ZA",
+    }:
+        return RAIL_SAMOS_RTGS
+    return RAIL_SAMOS_RTGS if is_south_african(emp) else RAIL_SWIFT_MX
 
 
 def split_roster_by_rail(roster: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
@@ -113,11 +131,56 @@ def split_roster_by_channel(
         rail = resolve_payroll_rail(emp)
         if rail == RAIL_IBAN_AMD:
             iban_amd.append(emp)
-        elif rail == RAIL_PASA_199:
+        elif is_za_domestic_rail(rail):
             za.append(emp)
         else:
             intl.append(emp)
     return za, intl, iban_amd
+
+
+def build_samos_rtgs_payload(
+    emp: Dict[str, Any],
+    batch_ref: str,
+    runbook_id: str,
+    *,
+    source_account: str,
+    source_holder: str,
+    source_ssi: str,
+    source_bic: str,
+    source_branch: str = "250655",
+) -> Dict[str, Any]:
+    """Build RTGS-over-SAMOS T+0 payload for local ZAR payroll disbursement."""
+    bid = str(emp.get("beneficiaryId", ""))
+    dest_bic = str(emp.get("bic") or "").strip()
+    return {
+        "amount": float(emp.get("amount", 0)),
+        "currency": "ZAR",
+        "transferType": "RTGS",
+        "paymentType": "RTGS",
+        "settlementCycle": "T+0",
+        "settlementMethod": "RTGS",
+        "clearingSystem": "SAMOS",
+        "network": "SAMOS",
+        "rail": RAIL_SAMOS_RTGS,
+        "sourceBankBic": source_bic,
+        "sourceAccountNumber": source_account,
+        "sourceAccountHolder": source_holder,
+        "sourceBankName": "First National Bank",
+        "sourceSwiftCode": source_bic,
+        "sourceBranchCode": source_branch,
+        "sourceSsiRef": source_ssi,
+        "destinationAccountNumber": emp.get("destinationAccountNumber"),
+        "destinationAccountHolder": emp.get("destinationAccountHolder") or bid,
+        "destinationBankName": emp.get("destinationBankName") or "Beneficiary Bank",
+        "destinationSwiftCode": dest_bic,
+        "destinationBankBic": dest_bic,
+        "destinationBranchCode": emp.get("destinationBranchCode") or emp.get("bankBranch"),
+        "ownReference": runbook_id,
+        "recipientReference": f"PAYROLL-RTGS-{bid}",
+        "batchReference": batch_ref,
+        "orchestratorWorkflowId": runbook_id,
+        "valueDate": "T+0",
+    }
 
 
 def build_pasa_199_payload(
@@ -131,30 +194,17 @@ def build_pasa_199_payload(
     source_bic: str,
     source_branch: str = "250655",
 ) -> Dict[str, Any]:
-    bid = str(emp.get("beneficiaryId", ""))
-    return {
-        "amount": float(emp.get("amount", 0)),
-        "currency": "ZAR",
-        "transferType": "PASA_199",
-        "settlementCycle": "T+0",
-        "settlementMethod": "PASA",
-        "rail": RAIL_PASA_199,
-        "sourceAccountNumber": source_account,
-        "sourceAccountHolder": source_holder,
-        "sourceBankName": "First National Bank",
-        "sourceSwiftCode": source_bic,
-        "sourceBranchCode": source_branch,
-        "sourceSsiRef": source_ssi,
-        "destinationAccountNumber": emp.get("destinationAccountNumber"),
-        "destinationAccountHolder": emp.get("destinationAccountHolder") or bid,
-        "destinationBankName": emp.get("destinationBankName") or "Beneficiary Bank",
-        "destinationSwiftCode": emp.get("bic"),
-        "destinationBranchCode": emp.get("destinationBranchCode") or emp.get("bankBranch"),
-        "ownReference": runbook_id,
-        "recipientReference": f"PAYROLL-PASA-{bid}",
-        "batchReference": batch_ref,
-        "orchestratorWorkflowId": runbook_id,
-    }
+    """Backward-compatible alias for build_samos_rtgs_payload."""
+    return build_samos_rtgs_payload(
+        emp,
+        batch_ref,
+        runbook_id,
+        source_account=source_account,
+        source_holder=source_holder,
+        source_ssi=source_ssi,
+        source_bic=source_bic,
+        source_branch=source_branch,
+    )
 
 
 def build_iban_amd_payload(

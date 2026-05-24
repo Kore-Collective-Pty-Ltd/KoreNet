@@ -25,11 +25,15 @@ const APPROVED_RUNBOOKS = [
   { id:'RB-HEALTH-RESTART-001', name:'Service Health Restart', description:'Rolling restart of a named KoreNet service', risk:'MEDIUM', requiresConfirmation: true },
   { id:'RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001', name:'Deutsche USDT 10K ULL to Kraken', description:'10,000 USDT from KORE-USDT-VAULT-20B-DEUTSCHE via ULL bridge to KRAKEN-INST-WALLET (full sovereign stack)', risk:'CRITICAL', requiresConfirmation: true },
   { id:'RB-KRAKEN-FIAT50K-VAULT-WALLET-001', name:'Kraken Fiat 50K Vault to Wallet', description:'50,000 USD fiat KRAKEN-TREASURY-VAULT-20B to VAULT-EXCH / KRAKEN-INST-WALLET (single vault-to-vault, idempotent)', risk:'CRITICAL', requiresConfirmation: true, correlationIdAlias:'SOV-FIAT-KRAKEN-GRANT-20260521' },
+  { id:'RB-MS-TREASURY-SEED-50B-USD-001', name:'Morgan Stanley 50B NCD Treasury Seed (NAM)', description:'Issue 50B USD 5Y 5% NCD on MS balance sheet NAM corridor; CSD/exchange registration; central-bank escrow tokenisation', risk:'CRITICAL', requiresConfirmation: true, correlationIdAlias:'SOV-MS-INSTRUMENTS-20260521' },
+  { id:'RB-MS-PROMISSORY-BOND-1B-USD-001', name:'Morgan Stanley 1B Callable Promissory Bond (Lloyds 200%)', description:'Issue 1B USD immediately callable promissory bond; 200% Lloyds wrap; Clearstream/Euroclear/Bloomberg/Binance/OKX; escrow tokenisation', risk:'CRITICAL', requiresConfirmation: true, correlationIdAlias:'SOV-MS-INSTRUMENTS-20260521' },
 ];
 
 /** Operator may confirm with runbookId or registered correlationId alias */
 const CONFIRMATION_ALIASES = {
   'RB-KRAKEN-FIAT50K-VAULT-WALLET-001': ['SOV-FIAT-KRAKEN-GRANT-20260521'],
+  'RB-MS-TREASURY-SEED-50B-USD-001': ['SOV-MS-INSTRUMENTS-20260521'],
+  'RB-MS-PROMISSORY-BOND-1B-USD-001': ['SOV-MS-INSTRUMENTS-20260521'],
 };
 
 const TOOLS = [

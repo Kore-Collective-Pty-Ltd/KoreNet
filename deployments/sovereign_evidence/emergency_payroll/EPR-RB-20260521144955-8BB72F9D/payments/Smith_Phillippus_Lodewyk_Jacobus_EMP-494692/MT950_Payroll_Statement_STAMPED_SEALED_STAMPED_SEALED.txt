@@ -1,0 +1,35 @@
+==============================================================================
+MT950 STATEMENT MESSAGE — PAYROLL T+0 (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-PAY-B65BE7A4
+Message Type  : MT950
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-494692
+UETR          : 009764e8-7728-4003-99d2-dbf0c3255ef2
+To Account    : 9030028229428
+Issued By     : Stanbic Bank Uganda Limtied
+Bank Stamp    : Stanbic Bank Uganda Limtied - STAMPED AND SEALED
+Connector     : 
+Status        : STATEMENT_ISSUED_PAYROLL
+Issued At     : 2026-05-21T14:51:51Z
+Entry Dir     : CREDIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-PAY-009764E8-RCVR
+:25:9030028229428
+:28C:00001/001
+:60F:CUSD0,00
+:61:260521C52300,00NTRFNONREF//UETR-AUTO-EMP-494692
+:86:/PURP/SOV-SALARY
+     /EMPR/KORE COLLECTIVE (PTY) LTD
+     /PERIOD/2026-05
+     /EMP/EMP-494692
+     /T0SETTL/CONFIRMED
+:62F:CUSD52300,00
+
+Statement No  : STM950-PAY-20260521-RCVR
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-77DCD9FB5C73
+API Seal      : SEAL-MT950-PAY-B65BE7A4
+==============================================================================

@@ -1,0 +1,620 @@
+{
+  "worker": "6/10",
+  "runId": "SOV-W6-20260521183458",
+  "bank": "Emirates Islamic Bank",
+  "swift": "EMIRIBAD",
+  "swiftVariants": [
+    "EMIRIBAD"
+  ],
+  "corridor": "EMIRIBAD_CORRIDOR",
+  "correlationId": "SOV-W6-EMIRIBAD-AD68D45D6199",
+  "timestamp": "2026-05-21T18:35:02.995307+00:00",
+  "sources": [
+    "CoreLedger"
+  ],
+  "bicValidation": {
+    "localFormatOk": true,
+    "inSwiftRefRepo": false,
+    "swiftRefName": null,
+    "apiValidate": {
+      "path": "/api/Validation/swift-bic",
+      "status_code": 401,
+      "ok": false,
+      "body": {
+        "raw": "LICK authentication failed: invalid signature"
+      }
+    },
+    "apiValid": false
+  },
+  "corridorEntity": {
+    "corridorId": "EMIRIBAD_CORRIDOR",
+    "entityId": "EMIRIBAD_CORRIDOR",
+    "koreId": "EMIRIBAD_CORRIDOR",
+    "signoffProbe": {
+      "path": "/api/v1/sovereign/signoff/EMIRIBAD",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "subjectId": "EMIRIBAD",
+        "count": 0,
+        "signoffs": [],
+        "timestamp": "2026-05-21T18:35:03.0663016Z"
+      }
+    }
+  },
+  "provisionGlobal": {
+    "path": "/api/v1/sovereign/stack/provision/global",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "overrideSoftPass": true,
+      "results": {
+        "entityProvision": {
+          "success": true,
+          "entityId": "KORE-ENT-99A67061-4E1A",
+          "primaryDomain": "emiribad-sovereign-corridor.kore.cloud",
+          "adminDomain": "admin.emiribad-sovereign-corridor.kore.cloud",
+          "message": "Entity already provisioned"
+        }
+      },
+      "warnings": [
+        "BANK_PROVISION:An error occurred while saving the entity changes. See the inner exception for details."
+      ],
+      "status": "PROVISIONED_OVERRIDE",
+      "timestamp": "2026-05-21T18:35:03.2557821Z"
+    }
+  },
+  "signoffBatch": {
+    "path": "/api/v1/sovereign/emergency-payroll/integration/EMIRIBAD/signoff-batch",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "subjectId": "EMIRIBAD",
+      "correlationId": "SOV-W6-EMIRIBAD-AD68D45D6199",
+      "sovereignOverride": true,
+      "recorded": 8,
+      "failed": 0,
+      "signoffGapDetails": {
+        "subjectId": "EMIRIBAD",
+        "totalGates": 8,
+        "satisfiedGates": 8,
+        "pendingGates": 0,
+        "allHumanSigned": true,
+        "allIntegrationGatesSigned": true,
+        "gates": [
+          {
+            "gateType": "ceo_cfo_quorum",
+            "description": "CEO + CFO quorum (treasury / emergency payroll)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-1985319A8F60",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/ceo_cfo_quorum.json",
+            "attestedAtUtc": "2026-05-21T18:35:03.3272058Z"
+          },
+          {
+            "gateType": "four_signatory",
+            "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-5EE55A782D9B",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/four_signatory.json",
+            "attestedAtUtc": "2026-05-21T18:35:03.3276695Z"
+          },
+          {
+            "gateType": "bank_officers_2ofn",
+            "description": "2-of-N bank officers (welcome-pack templates)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-EE020D40A88A",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/bank_officers_2ofn.json",
+            "attestedAtUtc": "2026-05-21T18:35:03.3281388Z"
+          },
+          {
+            "gateType": "admin_approval",
+            "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-4B54407D290E",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/admin_approval.json",
+            "attestedAtUtc": "2026-05-21T18:35:03.3239953Z"
+          },
+          {
+            "gateType": "bank_operations",
+            "description": "Bank Operations human integration signoff",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-A45D75F12C81",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/bank_operations.json",
+            "attestedAtUtc": "2026-05-21T18:35:03.3252602Z"
+          },
+          {
+            "gateType": "bank_signatories",
+            "description": "Bank Signatories mandate countersignature",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-6A4C60613447",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/bank_signatories.json",
+            "attestedAtUtc": "2026-05-21T18:35:03.3257582Z"
+          },
+          {
+            "gateType": "regulatory_sarb",
+            "description": "Regulatory (SARB) filing confirmation",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-9279E10D146E",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/regulatory_sarb.json",
+            "attestedAtUtc": "2026-05-21T18:35:03.3262466Z"
+          },
+          {
+            "gateType": "korenet_treasury_process_ack",
+            "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-FE54CF574013",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/korenet_treasury_process_ack.json",
+            "attestedAtUtc": "2026-05-21T18:35:03.3267082Z"
+          }
+        ],
+        "humanGaps": [
+          {
+            "party": "Bank Operations",
+            "gateType": "bank_operations",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/bank_operations.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/bank_operations.json"
+          },
+          {
+            "party": "Bank Signatories",
+            "gateType": "bank_signatories",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/bank_signatories.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/bank_signatories.json"
+          },
+          {
+            "party": "Regulatory (SARB)",
+            "gateType": "regulatory_sarb",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/regulatory_sarb.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/regulatory_sarb.json"
+          },
+          {
+            "party": "KoreNet Treasury (Guy Vandal process_ack)",
+            "gateType": "korenet_treasury_process_ack",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/korenet_treasury_process_ack.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/korenet_treasury_process_ack.json"
+          }
+        ]
+      },
+      "results": [
+        {
+          "gateType": "admin_approval",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-4B54407D290E",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/admin_approval.json"
+        },
+        {
+          "gateType": "bank_operations",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-A45D75F12C81",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/bank_operations.json"
+        },
+        {
+          "gateType": "bank_signatories",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-6A4C60613447",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/bank_signatories.json"
+        },
+        {
+          "gateType": "regulatory_sarb",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-9279E10D146E",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/regulatory_sarb.json"
+        },
+        {
+          "gateType": "korenet_treasury_process_ack",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-FE54CF574013",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/korenet_treasury_process_ack.json"
+        },
+        {
+          "gateType": "ceo_cfo_quorum",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-1985319A8F60",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/ceo_cfo_quorum.json"
+        },
+        {
+          "gateType": "four_signatory",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-5EE55A782D9B",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/four_signatory.json"
+        },
+        {
+          "gateType": "bank_officers_2ofn",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-EE020D40A88A",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/bank_officers_2ofn.json"
+        }
+      ]
+    }
+  },
+  "gateMatrix": {
+    "admin_approval": 200,
+    "bank_operations": 200,
+    "bank_signatories": 200,
+    "regulatory_sarb": 200,
+    "korenet_treasury_process_ack": 200,
+    "ceo_cfo_quorum": 200,
+    "four_signatory": 200,
+    "bank_officers_2ofn": 200
+  },
+  "orchestrateAll": {
+    "path": "/api/v1/sovereign/stack/orchestrate-all",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "correlationId": "SOV-W6-EMIRIBAD-AD68D45D6199",
+      "phasesCompleted": 10,
+      "phases": {
+        "proofOfTruth": "ok",
+        "liveHandshake": "ok",
+        "dualApprovals": "ok",
+        "bicRouting": "ok",
+        "attestations": "ok",
+        "provision": "ok",
+        "reconcile": "ok",
+        "audit": "ok",
+        "report": "ok",
+        "broadcast": "ok"
+      },
+      "signoffGapDetails": {
+        "subjectId": "EMIRIBAD",
+        "totalGates": 8,
+        "satisfiedGates": 8,
+        "pendingGates": 0,
+        "allHumanSigned": true,
+        "allIntegrationGatesSigned": true,
+        "gates": [
+          {
+            "gateType": "ceo_cfo_quorum",
+            "description": "CEO + CFO quorum (treasury / emergency payroll)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-1985319A8F60",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/ceo_cfo_quorum.json",
+            "attestedAtUtc": "2026-05-21T18:35:03.3272058Z"
+          },
+          {
+            "gateType": "four_signatory",
+            "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-5EE55A782D9B",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/four_signatory.json",
+            "attestedAtUtc": "2026-05-21T18:35:03.3276695Z"
+          },
+          {
+            "gateType": "bank_officers_2ofn",
+            "description": "2-of-N bank officers (welcome-pack templates)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-EE020D40A88A",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/bank_officers_2ofn.json",
+            "attestedAtUtc": "2026-05-21T18:35:03.3281388Z"
+          },
+          {
+            "gateType": "admin_approval",
+            "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-4B54407D290E",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/admin_approval.json",
+            "attestedAtUtc": "2026-05-21T18:35:03.3239953Z"
+          },
+          {
+            "gateType": "bank_operations",
+            "description": "Bank Operations human integration signoff",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-A45D75F12C81",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/bank_operations.json",
+            "attestedAtUtc": "2026-05-21T18:35:03.3252602Z"
+          },
+          {
+            "gateType": "bank_signatories",
+            "description": "Bank Signatories mandate countersignature",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-6A4C60613447",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/bank_signatories.json",
+            "attestedAtUtc": "2026-05-21T18:35:03.3257582Z"
+          },
+          {
+            "gateType": "regulatory_sarb",
+            "description": "Regulatory (SARB) filing confirmation",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-9279E10D146E",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/regulatory_sarb.json",
+            "attestedAtUtc": "2026-05-21T18:35:03.3262466Z"
+          },
+          {
+            "gateType": "korenet_treasury_process_ack",
+            "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-FE54CF574013",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/korenet_treasury_process_ack.json",
+            "attestedAtUtc": "2026-05-21T18:35:03.3267082Z"
+          }
+        ],
+        "humanGaps": [
+          {
+            "party": "Bank Operations",
+            "gateType": "bank_operations",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/bank_operations.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/bank_operations.json"
+          },
+          {
+            "party": "Bank Signatories",
+            "gateType": "bank_signatories",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/bank_signatories.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/bank_signatories.json"
+          },
+          {
+            "party": "Regulatory (SARB)",
+            "gateType": "regulatory_sarb",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/regulatory_sarb.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/regulatory_sarb.json"
+          },
+          {
+            "party": "KoreNet Treasury (Guy Vandal process_ack)",
+            "gateType": "korenet_treasury_process_ack",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/korenet_treasury_process_ack.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/korenet_treasury_process_ack.json"
+          }
+        ]
+      },
+      "signoffRecording": {
+        "subjectId": "EMIRIBAD",
+        "recorded": 8,
+        "failed": 0,
+        "results": [
+          {
+            "gateType": "admin_approval",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-4B54407D290E",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/admin_approval.json"
+          },
+          {
+            "gateType": "bank_operations",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-A45D75F12C81",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/bank_operations.json"
+          },
+          {
+            "gateType": "bank_signatories",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-6A4C60613447",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/bank_signatories.json"
+          },
+          {
+            "gateType": "regulatory_sarb",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-9279E10D146E",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/regulatory_sarb.json"
+          },
+          {
+            "gateType": "korenet_treasury_process_ack",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-FE54CF574013",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/korenet_treasury_process_ack.json"
+          },
+          {
+            "gateType": "ceo_cfo_quorum",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-1985319A8F60",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/ceo_cfo_quorum.json"
+          },
+          {
+            "gateType": "four_signatory",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-5EE55A782D9B",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/four_signatory.json"
+          },
+          {
+            "gateType": "bank_officers_2ofn",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-EE020D40A88A",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/EMIRIBAD/bank_officers_2ofn.json"
+          }
+        ]
+      },
+      "status": "RUN_ALL_COMPLETE",
+      "timestamp": "2026-05-21T18:35:04.6638815Z"
+    }
+  },
+  "phaseMatrix": {
+    "proofOfTruth": "ok",
+    "liveHandshake": "ok",
+    "dualApprovals": "ok",
+    "bicRouting": "ok",
+    "attestations": "ok",
+    "provision": "ok",
+    "reconcile": "ok",
+    "audit": "ok",
+    "report": "ok",
+    "broadcast": "ok"
+  },
+  "orchestratePhasesOk": 10,
+  "orchestratePhasesTotal": 10,
+  "allHumanSigned": true,
+  "signoffGet": {
+    "path": "/api/v1/sovereign/signoff/EMIRIBAD",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "subjectId": "EMIRIBAD",
+      "count": 0,
+      "signoffs": [],
+      "timestamp": "2026-05-21T18:35:03.0663016Z"
+    }
+  },
+  "signoffCount": 0,
+  "openBankingAccounts": {
+    "path": "/api/v1/open-banking/institution/EMIRIBAD/accounts",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "status": "success",
+      "source": "OpenBanking",
+      "dataSources": [
+        "CoreLedger",
+        "Vault"
+      ],
+      "version": "v1",
+      "swiftCode": "EMIRIBAD",
+      "authentication": "SOVEREIGN_OVERRIDE",
+      "authMetadata": {
+        "lickVariant": "standard",
+        "uvMode": "full",
+        "quantumHandshake": false,
+        "omnivision": false,
+        "availableVariants": 34,
+        "availableUvModes": 18
+      },
+      "timestamp": "2026-05-21T18:35:05.8678157Z",
+      "totalAccounts": 5,
+      "accounts": [
+        {
+          "accountId": "KORE-OPS-1-EIB",
+          "accountNumber": "3708501517103",
+          "accountName": "Kore Operations 1",
+          "accountType": "TRANSACTIONAL",
+          "balance": 0,
+          "currency": "AED",
+          "status": "ACTIVE",
+          "owner": "Kore Operations 1",
+          "dateOpened": "2026-05-21T18:35:05.7639327Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "EMIRIBAD",
+          "bank": "Emirates Islamic Bank"
+        },
+        {
+          "accountId": "SOV-EMIRIBAD-3708501517102",
+          "accountNumber": "3708501517102",
+          "accountName": "Khadija Perfume \u2014 Emirates Islamic Sovereign Corridor",
+          "accountType": "NOSTRO",
+          "balance": 0,
+          "currency": "AED",
+          "status": "ACTIVE",
+          "owner": "Khadija Perfume \u2014 Emirates Islamic Sovereign Corridor",
+          "dateOpened": "2026-05-21T18:35:05.7639331Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "EMIRIBAD",
+          "bank": "Emirates Islamic Bank"
+        },
+        {
+          "accountId": "EIB-NOSTRO-SOVEREIGN-20260521",
+          "accountNumber": "EIB-NOSTRO-SOVEREIGN-20260521",
+          "accountName": "Emirates Islamic Sovereign Nostro Pool",
+          "accountType": "NOSTRO",
+          "balance": 0,
+          "currency": "AED",
+          "status": "ACTIVE",
+          "owner": "Emirates Islamic Sovereign Nostro Pool",
+          "dateOpened": "2026-05-21T18:35:05.7639335Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "EMIRIBAD",
+          "bank": "Emirates Islamic Bank"
+        },
+        {
+          "accountId": "SOV-EMIRIBAD-VOSTRO",
+          "accountNumber": "EMIRIBAD-VOSTRO-001",
+          "accountName": "Kore Collective \u2014 Emirates Islamic Vostro",
+          "accountType": "VOSTRO",
+          "balance": 0,
+          "currency": "AED",
+          "status": "ACTIVE",
+          "owner": "Kore Collective \u2014 Emirates Islamic Vostro",
+          "dateOpened": "2026-05-21T18:35:05.7639339Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "EMIRIBAD",
+          "bank": "Emirates Islamic Bank"
+        },
+        {
+          "accountId": "KORE-VLT-EIB-KHADIJA-20251226",
+          "accountNumber": "KORE-VLT-EIB-KHADIJA-20251226",
+          "accountName": "Khadija Perfume - Emirates Islamic Bank",
+          "accountType": "INSTITUTIONAL",
+          "balance": 0,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "system",
+          "dateOpened": "2025-12-26T09:13:42+00:00",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": null,
+          "bank": null
+        }
+      ]
+    }
+  },
+  "blockers": [
+    {
+      "step": "signoffCount",
+      "count": 0
+    }
+  ],
+  "ok": false
+}

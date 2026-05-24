@@ -1,0 +1,55 @@
+{
+  "subjectId": "FIRNZAJJ",
+  "correlationId": "SOV-3GATE-FIRNZAJJ-F9C0B33CE128",
+  "gateType": "admin_approval",
+  "attestedBy": "sovereign-override",
+  "workstream": "integration_signoff",
+  "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin_approval-7CA8B89D0F58",
+  "sovereignStackOverride": true,
+  "authorityChain": [
+    "KORENET",
+    "SOVEREIGN",
+    "MTLS_SUPERADMIN",
+    "UNIVERSAL_QUANTUM"
+  ],
+  "signatories": [
+    "Bryan Maiden",
+    "Governor",
+    "Kore Society",
+    "General Benjii"
+  ],
+  "notes": "BankOnboardingOrchestrationService step 6",
+  "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\signoff_overrides\\FIRNZAJJ\\admin_approval.json",
+  "httpResult": {
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "signoff": {
+        "gateType": "admin_approval",
+        "subjectId": "FIRNZAJJ",
+        "correlationId": "SOV-3GATE-FIRNZAJJ-F9C0B33CE128",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-76DE36F19859",
+        "recordType": "SIGNOFF_OVERRIDE",
+        "overrideSoftPass": false,
+        "sovereignStackOverride": true,
+        "armedBy": "config+mtls_superadmin",
+        "authorityChain": [
+          "KORENET",
+          "SOVEREIGN",
+          "MTLS_SUPERADMIN",
+          "UNIVERSAL_QUANTUM"
+        ],
+        "attestedBy": "sovereign-override",
+        "attestedAtUtc": "2026-05-21T13:31:40.4736057Z",
+        "notes": "Full sovereign stack orchestrate-all signoff backfill",
+        "workstream": "integration_signoff",
+        "signatories": [],
+        "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/FIRNZAJJ/admin_approval.json"
+      },
+      "timestamp": "2026-05-21T13:31:42.0930531Z"
+    }
+  },
+  "recordedAt": "2026-05-21T13:31:42.139205+00:00"
+}

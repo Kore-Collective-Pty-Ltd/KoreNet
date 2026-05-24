@@ -1,8 +1,12 @@
 replicaCount: 1
+bankingPortal:
+  authorizedEmails: "@korenet.cloud,bryan@korenet.cloud"
+  whitelistedIps: "127.0.0.1"
+  apiUrl: "http://korenet-api.default.svc.cluster.local:8080"
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
+  repository: korenetsacr.azurecr.io/banking-portal
   pullPolicy: Always
-  tag: 20260429-live1
+  tag: 20260524-tls
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''

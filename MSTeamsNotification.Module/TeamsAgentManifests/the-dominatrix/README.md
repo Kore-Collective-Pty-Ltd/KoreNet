@@ -3,7 +3,7 @@
 **Version**: 80.0.0
 **Bot ID / App ID**: `09f910fc-1190-45da-854f-573fd9894c8d`
 **Folder**: `the-dominatrix`
-**Generated**: 20260518_102701
+**Generated**: 20260524_094026
 
 ## Endpoints
 

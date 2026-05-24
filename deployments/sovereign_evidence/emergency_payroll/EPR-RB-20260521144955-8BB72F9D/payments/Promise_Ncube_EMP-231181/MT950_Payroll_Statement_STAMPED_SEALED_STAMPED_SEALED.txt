@@ -1,0 +1,35 @@
+==============================================================================
+MT950 STATEMENT MESSAGE — PAYROLL T+0 (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-PAY-478276FE
+Message Type  : MT950
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-231181
+UETR          : ff0c213c-7f78-4ace-9334-1f1283293937
+To Account    : 1282758551
+Issued By     : Nedbank Limited
+Bank Stamp    : Nedbank Limited - STAMPED AND SEALED
+Connector     : 
+Status        : STATEMENT_ISSUED_PAYROLL
+Issued At     : 2026-05-21T14:51:36Z
+Entry Dir     : CREDIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-PAY-FF0C213C-RCVR
+:25:1282758551
+:28C:00001/001
+:60F:CZAR0,00
+:61:260521C866454,00NTRFNONREF//RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-231181
+:86:/PURP/SOV-SALARY
+     /EMPR/KORE COLLECTIVE (PTY) LTD
+     /PERIOD/2026-05
+     /EMP/EMP-231181
+     /T0SETTL/CONFIRMED
+:62F:CZAR866454,00
+
+Statement No  : STM950-PAY-20260521-RCVR
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-947C84F20F12
+API Seal      : SEAL-MT950-PAY-478276FE
+==============================================================================

@@ -136,7 +136,7 @@ spec:
   tls:
   - hosts:
     - mt910.korenet.cloud
-    secretName: wildcard-korenet-cloud-tls
+    secretName: wildcardcloudcert
   rules:
   - host: mt910.korenet.cloud
     http:

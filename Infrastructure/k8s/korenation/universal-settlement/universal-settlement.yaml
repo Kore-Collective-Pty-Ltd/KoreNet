@@ -272,7 +272,7 @@ spec:
           name: universal-settlement-config
       - name: tls-certs
         secret:
-          secretName: korenetcloud
+          secretName: wildcardcloudcert
 ---
 apiVersion: v1
 kind: Service
@@ -321,7 +321,7 @@ spec:
   tls:
   - hosts:
     - settlement.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: settlement.korenet.cloud
     http:

@@ -17,15 +17,18 @@ public sealed class DoctrineService : IDoctrineService
 {
     private readonly EternalDragonDbContext _db;
     private readonly IChronicleService _chronicle;
+    private readonly ICustodianSigningService _custodianSigning;
     private readonly ILogger<DoctrineService> _logger;
 
     public DoctrineService(
         EternalDragonDbContext db,
         IChronicleService chronicle,
+        ICustodianSigningService custodianSigning,
         ILogger<DoctrineService> logger)
     {
         _db = db;
         _chronicle = chronicle;
+        _custodianSigning = custodianSigning;
         _logger = logger;
     }
 
@@ -50,8 +53,7 @@ public sealed class DoctrineService : IDoctrineService
             System.Security.Cryptography.SHA256.HashData(
                 System.Text.Encoding.UTF8.GetBytes(canonicalJson)));
 
-        // Custodian RSA-PSS signature deferred to HSM integration (LICK.Module pattern)
-        var sig = $"PENDING-HSM:{custodianId}:{DateTime.UtcNow:yyyyMMdd}";
+        var sig = await _custodianSigning.SignCustodianPayloadAsync(hash, custodianId, ct);
 
         var doctrine = new DoctrineDocument
         {
@@ -121,7 +123,7 @@ public sealed class DoctrineService : IDoctrineService
             System.Security.Cryptography.SHA256.HashData(
                 System.Text.Encoding.UTF8.GetBytes(newCanonicalJson)));
 
-        var sig = $"PENDING-HSM:{custodianId}:{DateTime.UtcNow:yyyyMMdd}";
+        var sig = await _custodianSigning.SignCustodianPayloadAsync(hash, custodianId, ct);
 
         var successor = new DoctrineDocument
         {

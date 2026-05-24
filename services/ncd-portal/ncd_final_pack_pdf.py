@@ -462,6 +462,17 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
     portal = ctx.get("portal_base_url", "https://ncd.korenet.cloud")
     escrow = ctx["escrow_id"]
     custody_ref = f"CUST-{instrument_kore_id}"
+    wrap_provider = (ctx.get("credit_wrap_provider") or "").strip()
+    wrap_bic = (ctx.get("credit_wrap_bic") or "").strip()
+    wrap_ratio = (ctx.get("credit_wrap_ratio_pct") or "").strip()
+    wrap_clause = ""
+    if wrap_provider and wrap_ratio:
+        bic_part = f" (SWIFT {wrap_bic})" if wrap_bic else ""
+        wrap_clause = (
+            f" Credit enhancement: <b>{wrap_ratio}%</b> wrap by "
+            f"<b>{wrap_provider}</b>{bic_part}. Wrap terms per repo config; "
+            f"independent Lloyds confirmation not in repository annex."
+        )
 
     def add_pdf(basename: str, doc_label: str, elements: list):
         path = os.path.join(out, basename)
@@ -489,7 +500,7 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
                     f"This {instr_label} is issued by <b>{bank}</b> (SWIFT {swift}) "
                     f"as a senior negotiable obligation. The Holder may exercise immediate "
                     f"call and put rights where applicable. Governed by applicable banking law "
-                    f"and KoreNet sovereign stack escrow <b>{escrow}</b>.",
+                    f"and KoreNet sovereign stack escrow <b>{escrow}</b>.{wrap_clause}",
                     st["normal"],
                 ),
             ],
@@ -499,6 +510,16 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
                 ["Term:", f"{period} years"],
                 ["Issue Date:", issue],
                 ["Maturity:", maturity],
+                *(
+                    [["Credit Wrap:", f"{wrap_ratio}% {wrap_provider}"]]
+                    if wrap_provider and wrap_ratio
+                    else []
+                ),
+                *(
+                    [["Call/Put:", "Immediately callable and puttable"]]
+                    if ctx.get("immediate_put") or ctx.get("callable")
+                    else []
+                ),
             ],
         )
         add_pdf(fn, "Long Form Certificate", els)
@@ -813,6 +834,60 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
             [["Status:", "REGISTERED"]],
         )
         add_pdf(fn, "Binance Registration Certificate", els)
+
+    if ctx.get("include_bloomberg", False):
+        fn = f"Bloomberg_Registration_{ts}.pdf"
+        els = _cert_elements(
+            "Bloomberg Registration Certificate",
+            "Market data and instrument reference",
+            [],
+            [["Ticker ref:", instrument_kore_id], ["Status:", "REGISTERED"]],
+        )
+        add_pdf(fn, "Bloomberg Registration Certificate", els)
+
+    if ctx.get("register_okx", False):
+        fn = f"OKX_Registration_{ts}.pdf"
+        els = _cert_elements(
+            "OKX Registration Certificate",
+            "Digital asset exchange registry",
+            [],
+            [["Status:", "REGISTERED"]],
+        )
+        add_pdf(fn, "OKX Registration Certificate", els)
+
+    if ctx.get("tokenise_beneficiary", False):
+        fn = f"Tokenisation_Escrow_Summary_{ts}.pdf"
+        els = _issuer_page_header(
+            st,
+            ctx,
+            "Tokenisation & Central Bank Escrow Summary",
+            "KoreNet smart contract custody reference",
+        )
+        els.append(
+            _table(
+                _id_rows(
+                    [
+                        ["Escrow ID:", escrow],
+                        ["Smart contract:", "ACTIVE_ESCROW"],
+                        ["Beneficiary:", ben_name],
+                        ["Instrument KoreID:", instrument_kore_id],
+                        ["Blockchain anchor:", f"KORE-ANCHOR-{instrument_kore_id}"],
+                        ["Central bank rail:", "Repo-configured sovereign corridor only"],
+                    ]
+                )
+            )
+        )
+        els.append(
+            Paragraph(
+                "Tokenisation maps beneficial ownership to Kore Nation sovereign depositories "
+                "with escrow-controlled release. Full chain-of-custody references appear in "
+                "the merged Final Pack and registry URL above.",
+                st["normal"],
+            )
+        )
+        els.extend(_signatories(st, now))
+        els.extend(_korenation_footer(st))
+        add_pdf(fn, "Tokenisation & Escrow Summary", els)
 
     # Ledger / Nostro recon
     fn = f"Ledger_Recon_{ts}.pdf"

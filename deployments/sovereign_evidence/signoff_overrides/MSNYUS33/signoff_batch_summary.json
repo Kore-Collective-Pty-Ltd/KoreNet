@@ -1,0 +1,155 @@
+{
+  "worker": "5/10",
+  "bank": "Morgan Stanley Bank, N.A.",
+  "swift": "MSNYUS33",
+  "bic": "MSNYUS33",
+  "bicAliases": [
+    "MSNYUS33XXX"
+  ],
+  "corridor": "MSNYUS33_CORRIDOR",
+  "account": "9401238847",
+  "correlationId": "SOV-MS-ONBOARD-20260521",
+  "timestamp": "2026-05-21T19:34:09.900668+00:00",
+  "httpMatrix": {
+    "open_banking_before": 403,
+    "provision_global": 403,
+    "seed_shadow": 403,
+    "open_banking_sync": 403,
+    "bank_reg": 403,
+    "bank_pair": 403,
+    "signoff_batch": 403,
+    "orchestrate_all": 403,
+    "open_banking_after": 403,
+    "bank_bridge": 403
+  },
+  "gateMatrix": {
+    "bank_operations": 403,
+    "bank_signatories": 403,
+    "regulatory_sarb": 403,
+    "korenet_treasury_process_ack": 403,
+    "admin_approval": 403,
+    "ceo_cfo_quorum": 403,
+    "four_signatory": 403,
+    "bank_officers_2ofn": 403
+  },
+  "blockers": [
+    {
+      "step": "signoff-batch",
+      "http": 403,
+      "detail": {
+        "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      }
+    },
+    {
+      "step": "orchestrate-all",
+      "phasesOk": 0,
+      "phasesTotal": 10
+    },
+    {
+      "step": "signoff-verify",
+      "count": 0
+    }
+  ],
+  "accountsCountBefore": 0,
+  "provisionGlobal": {
+    "path": "/api/v1/sovereign/stack/provision/global",
+    "method": "POST",
+    "status_code": 403,
+    "ok": false,
+    "body": {
+      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    }
+  },
+  "seedShadow": {
+    "path": "/api/v1/universal-ledger/blockchain-bridge/seed-shadow",
+    "method": "POST",
+    "status_code": 403,
+    "ok": false,
+    "body": {
+      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    }
+  },
+  "openBankingSync": {
+    "path": "/api/open-banking/sync/accounts",
+    "method": "POST",
+    "status_code": 403,
+    "ok": false,
+    "body": {
+      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    }
+  },
+  "bankReg": {
+    "path": "/api/BankRegistration/register-bank-account",
+    "method": "POST",
+    "status_code": 403,
+    "ok": false,
+    "body": {
+      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    }
+  },
+  "bankPair": {
+    "path": "/api/BankRegistration/pair-bank-account",
+    "method": "POST",
+    "status_code": 403,
+    "ok": false,
+    "body": {
+      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    }
+  },
+  "signoffBatch": {
+    "path": "/api/v1/sovereign/emergency-payroll/integration/MSNYUS33/signoff-batch",
+    "method": "POST",
+    "status_code": 403,
+    "ok": false,
+    "body": {
+      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    }
+  },
+  "gatesSigned": 0,
+  "msOnboardCache": {
+    "ok": true,
+    "gates": [],
+    "signoffSatisfiedCount": 0
+  },
+  "orchestrateAll": {
+    "path": "/api/v1/sovereign/stack/orchestrate-all",
+    "method": "POST",
+    "status_code": 403,
+    "ok": false,
+    "body": {
+      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    }
+  },
+  "orchestratePhasesOk": 0,
+  "orchestratePhasesTotal": 10,
+  "allHumanSigned": null,
+  "signoffGet": {
+    "path": "/api/v1/sovereign/signoff/MSNYUS33",
+    "method": "GET",
+    "status_code": 403,
+    "ok": false,
+    "body": {
+      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    }
+  },
+  "signoffCount": 0,
+  "accountsCountAfter": 0,
+  "vaultNemPositions": {
+    "path": "/api/accounts/entity/VAULT-NEM-MSNYUS33-TREASURY/positions",
+    "method": "GET",
+    "status_code": 403,
+    "ok": false,
+    "body": {
+      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    }
+  },
+  "vaultPersonalPositions": {
+    "path": "/api/accounts/entity/VAULT-BRYAN-MAIDEN-MSNYUS33-PERSONAL/positions",
+    "method": "GET",
+    "status_code": 403,
+    "ok": false,
+    "body": {
+      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    }
+  }
+}

@@ -81,7 +81,7 @@ register_auth(app, service_name="NCD Portal Â· ncd.korenet.cloud")
 try:
     from korenet_observability import KoreObservability
 
-    _obs = KoreObservability(service_name="ncd-portal", service_version="77.7.55")
+    _obs = KoreObservability(service_name="ncd-portal", service_version="77.7.60")
     _obs.init_app(app)
 except Exception:
     pass
@@ -1050,6 +1050,15 @@ def generate_ncd_pack(params):
         "include_clearstream": include_clearstream,
         "include_euroclear": include_euroclear,
         "include_binance": include_binance,
+        "include_bloomberg": include_bloomberg,
+        "register_okx": register_okx,
+        "tokenise_beneficiary": tokenise_beneficiary,
+        "immediate_put": immediate_put,
+        "callable": callable_by_holder,
+        "instrument_type": instrument_type,
+        "credit_wrap_provider": (params.get("credit_wrap_provider") or "").strip(),
+        "credit_wrap_bic": (params.get("credit_wrap_bic") or "").strip(),
+        "credit_wrap_ratio_pct": (params.get("credit_wrap_ratio_pct") or "").strip(),
         "portal_base_url": _PORTAL_BASE_URL,
     }
     generated_files.extend(build_final_ncd_pack_pdfs(_pack_ctx))
@@ -2947,7 +2956,8 @@ var _instrBadge = {
   'PROMISSORY_BOND': 'bond', 'TREASURY_BILL': 'tbill'
 };
 var _registryData = [];
-var _registryRenderLimit = 60;
+// Registry renders all rows (no client paging). Prior 60-row "Show more" batches avoided
+// multi-MB DOM freezes with 366+ instruments; full table is acceptable at current scale.
 var _registryFiltered = [];
 function packAgeSeconds(m) {
   var ts = m.pack_created_at;
@@ -2969,7 +2979,6 @@ async function loadRegistry() {
       throw new Error(data.error + (data.detail ? ': ' + data.detail : ''));
     }
     _registryData = data.instruments || [];
-    _registryRenderLimit = 60;
     // Update header KPIs
     var kpiTotal = document.getElementById('kpi-total');
     var kpiNotional = document.getElementById('kpi-notional');
@@ -2986,10 +2995,6 @@ async function loadRegistry() {
   } catch(err) {
     wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load registry: ' + escHtml(err.message) + '. Try Refresh or sign in again.</div>';
   }
-}
-function showMoreRegistry() {
-  _registryRenderLimit += 60;
-  renderRegistry(_registryFiltered.length ? _registryFiltered : _registryData);
 }
 async function loadAnalytics() {
   var wrap = document.getElementById('analytics-content');
@@ -3152,6 +3157,9 @@ function filterRegistry(query) {
 function escHtml(str) {
   return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
+function _regOnclick(fn, eid) {
+  return " onclick=\\"" + fn + "('" + eid + "')\\"";
+}
 function renderRegistry(instruments) {
   var wrap = document.getElementById('registry-content');
   if (!instruments || instruments.length === 0) {
@@ -3159,16 +3167,15 @@ function renderRegistry(instruments) {
     return;
   }
   var order = ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'];
-  var visible = instruments.slice(0, _registryRenderLimit);
   var visibleGrouped = {};
-  visible.forEach(function(m) {
+  instruments.forEach(function(m) {
     var t = m.instrument_type || 'NCD';
     if (!visibleGrouped[t]) visibleGrouped[t] = [];
     visibleGrouped[t].push(m);
   });
   var types = order.filter(function(t){ return visibleGrouped[t]; })
     .concat(Object.keys(visibleGrouped).filter(function(t){ return order.indexOf(t) < 0; }));
-  var html = '<p style="color:#8b949e;font-size:12px;margin:0 0 12px 0">Showing ' + visible.length + ' of ' + instruments.length + ' instruments</p>';
+  var html = '<p style="color:#8b949e;font-size:12px;margin:0 0 12px 0">' + instruments.length + ' instrument' + (instruments.length === 1 ? '' : 's') + '</p>';
   types.forEach(function(type) {
     var items = visibleGrouped[type];
     var label = _instrTypeLabels[type] || type;
@@ -3223,35 +3230,31 @@ function renderRegistry(instruments) {
         + '<td style="white-space:nowrap"><div style="display:flex;gap:6px;flex-wrap:wrap">'
         + dlBtn
         + verifyBtn
-        + ' <button class="act-btn" style="border-color:#a78bfa;color:#a78bfa" onclick="regeneratePack(\\'' + eid + '\\')">&#8635; Regen</button>'
-        + ' <button class="act-btn" onclick="openEditModal(\\'' + eid + '\\')">&#9998; Edit</button>'
-        + ' <button class="act-btn" style="border-color:#58a6ff;color:#58a6ff" onclick="openReissueModal(\\'' + eid + '\\')">&#8634; Exchanges</button>'
-        + ' <button class="act-btn" style="border-color:#3fb950;color:#3fb950" onclick="openDepositModal(\\'' + eid + '\\')">&#36; Deposit</button>'
-        + ' <button class="act-btn" style="border-color:#58a6ff;color:#58a6ff" onclick="openTransmitModal(\\'' + eid + '\\')">&#9992; Send</button>'
-        + ' <button class="act-btn" style="border-color:#ffd700;color:#ffd700" onclick="reprintNcd(\\'' + eid + '\\')">&#128438; Reprint</button>'
-        + ' <button class="act-btn" style="border-color:#a78bfa;color:#a78bfa" onclick="regenerateNcd(\\'' + eid + '\\')">&#8635; Regenerate</button>'
-        + ' <button class="act-btn" style="border-color:#22d3ee;color:#22d3ee" onclick="reissueInstrument(\\'' + eid + '\\')">&#8634; Reissue</button>'
-        + ' <button class="act-btn" style="border-color:#0078d4;color:#0078d4" title="Send M365 Email Notification" onclick="ncdSendEmail(\\'' + eid + '\\')">&#9993; M365 Mail</button>'
-        + ' <button class="act-btn" style="border-color:#5b5ea6;color:#a8a8f0" title="Post Teams Alert" onclick="ncdTeamsAlert(\\'' + eid + '\\')">&#128172; Teams</button>'
-        + ' <button class="act-btn" style="border-color:#36b37e;color:#36b37e" title="Share NCD Pack to OneDrive" onclick="ncdShareDoc(\\'' + eid + '\\')">&#128279; Share</button>'
-        + ' <button class="act-btn" style="border-color:#f0b429;color:#f0b429" title="Add Maturity Date to M365 Calendar" onclick="ncdCalendarEvent(\\'' + eid + '\\')">&#128197; Calendar</button>'
+        + '<button class="act-btn" style="border-color:#a78bfa;color:#a78bfa"' + _regOnclick('regeneratePack', eid) + '>&#8635; Regen</button>'
+        + '<button class="act-btn"' + _regOnclick('openEditModal', eid) + '>&#9998; Edit</button>'
+        + '<button class="act-btn" style="border-color:#58a6ff;color:#58a6ff"' + _regOnclick('openReissueModal', eid) + '>&#8634; Exchanges</button>'
+        + '<button class="act-btn" style="border-color:#3fb950;color:#3fb950"' + _regOnclick('openDepositModal', eid) + '>&#36; Deposit</button>'
+        + '<button class="act-btn" style="border-color:#58a6ff;color:#58a6ff"' + _regOnclick('openTransmitModal', eid) + '>&#9992; Send</button>'
+        + '<button class="act-btn" style="border-color:#ffd700;color:#ffd700"' + _regOnclick('reprintNcd', eid) + '>&#128438; Reprint</button>'
+        + '<button class="act-btn" style="border-color:#a78bfa;color:#a78bfa"' + _regOnclick('regenerateNcd', eid) + '>&#8635; Regenerate</button>'
+        + '<button class="act-btn" style="border-color:#22d3ee;color:#22d3ee"' + _regOnclick('reissueInstrument', eid) + '>&#8634; Reissue</button>'
+        + '<button class="act-btn" style="border-color:#0078d4;color:#0078d4" title="Send M365 Email Notification"' + _regOnclick('ncdSendEmail', eid) + '>&#9993; M365 Mail</button>'
+        + '<button class="act-btn" style="border-color:#5b5ea6;color:#a8a8f0" title="Post Teams Alert"' + _regOnclick('ncdTeamsAlert', eid) + '>&#128172; Teams</button>'
+        + '<button class="act-btn" style="border-color:#36b37e;color:#36b37e" title="Share NCD Pack to OneDrive"' + _regOnclick('ncdShareDoc', eid) + '>&#128279; Share</button>'
+        + '<button class="act-btn" style="border-color:#f0b429;color:#f0b429" title="Add Maturity Date to M365 Calendar"' + _regOnclick('ncdCalendarEvent', eid) + '>&#128197; Calendar</button>'
         + (m.deletable !== false
-          ? ' <button class="act-btn" style="border-color:#f85149;color:#f85149" title="Delete (draft/pending only)" onclick="deleteInstrument(\\'' + eid + '\\')">&#128465; Delete</button>'
+          ? '<button class="act-btn" style="border-color:#f85149;color:#f85149" title="Delete (draft/pending only)"' + _regOnclick('deleteInstrument', eid) + '>&#128465; Delete</button>'
           : '')
         + (!m.sovereign_certified && m.status !== 'CERTIFIED'
-          ? ' <button class="act-btn" style="border-color:#3fb950;color:#3fb950" title="Sovereign certify + lock identifiers" onclick="certifyInstrument(\\'' + eid + '\\')">&#9989; Certify</button>'
+          ? '<button class="act-btn" style="border-color:#3fb950;color:#3fb950" title="Sovereign certify + lock identifiers"' + _regOnclick('certifyInstrument', eid) + '>&#9989; Certify</button>'
           : '')
         + (!m.identifiers_locked
-          ? ' <button class="act-btn" style="border-color:#d29922;color:#d29922" title="Repair identifiers" onclick="repairIdentifiers(\\'' + eid + '\\')">&#128295; Repair</button>'
+          ? '<button class="act-btn" style="border-color:#d29922;color:#d29922" title="Repair identifiers"' + _regOnclick('repairIdentifiers', eid) + '>&#128295; Repair</button>'
           : '')
         + '</div></td></tr>';
     });
     html += '</tbody></table></div>';
   });
-  if (instruments.length > _registryRenderLimit) {
-    var remaining = instruments.length - _registryRenderLimit;
-    html += '<div style="text-align:center;margin:20px 0"><button class="btn btn-secondary" onclick="showMoreRegistry()" style="padding:10px 24px">Show more (' + remaining + ' remaining)</button></div>';
-  }
   wrap.innerHTML = html;
 }
 async function reprintNcd(encodedId) {
@@ -3577,9 +3580,9 @@ async function saveInstrument() {
     data[cb] = _editChecked('edit-' + cb);
   });
   var idsLocked = !!(orig.identifiers_locked || orig.sovereign_certified);
-  var newIsin = (document.getElementById('edit-isin') || {}).value || '').trim().toUpperCase();
-  var newCusip = (document.getElementById('edit-cusip') || {}).value || '').trim().toUpperCase();
-  var newCins = (document.getElementById('edit-cins') || {}).value || '').trim().toUpperCase();
+  var newIsin = ((document.getElementById('edit-isin') || {}).value || '').trim().toUpperCase();
+  var newCusip = ((document.getElementById('edit-cusip') || {}).value || '').trim().toUpperCase();
+  var newCins = ((document.getElementById('edit-cins') || {}).value || '').trim().toUpperCase();
   var idChanged = (newIsin && newIsin !== (orig.isin || '')) || (newCusip && newCusip !== (orig.cusip || ''))
     || (newCins && newCins !== (orig.cins || ''));
   var anyUnlocked = !_editChecked('edit-isin_immutable') || !_editChecked('edit-cusip_immutable') || !_editChecked('edit-cins_immutable');
@@ -4553,7 +4556,7 @@ def _internal_migration_authorized() -> bool:
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "healthy", "service": "ncd-portal", "version": "77.7.55"})
+    return jsonify({"status": "healthy", "service": "ncd-portal", "version": "77.7.60"})
 
 
 @app.route("/ready")

@@ -55,6 +55,11 @@ JWT_TOKEN = os.environ.get("VECTOR_ZULU_JWT", "")
 CERT_PATH = os.environ.get("VECTOR_ZULU_CERT", "certificates/vector-zulu-client.crt")
 KEY_PATH = os.environ.get("VECTOR_ZULU_KEY", "certificates/vector-zulu-client.key")
 CA_PATH = os.environ.get("VECTOR_ZULU_CA", "certificates/korenet-issuing-ca.crt")
+# Server TLS trust: KoreNet *.korenet.cloud wildcard chain (not the mTLS issuing CA).
+SERVER_CA_PATH = os.environ.get(
+    "VECTOR_ZULU_SERVER_CA",
+    "certificates/korenet-cloud-server-ca.pem",
+)
 PFX_PATH = os.environ.get("VECTOR_ZULU_PFX", "certificates/vector-zulu-client.pfx")
 PFX_PASS = os.environ.get("VECTOR_ZULU_PFX_PASS", "")
 
@@ -158,7 +163,6 @@ def _build_session() -> requests.Session:
 
     cert = os.path.expanduser(CERT_PATH)
     key = os.path.expanduser(KEY_PATH)
-    ca = os.path.expanduser(CA_PATH)
 
     if os.path.isfile(cert) and os.path.isfile(key):
         s.cert = (cert, key)
@@ -169,8 +173,9 @@ def _build_session() -> requests.Session:
             file=sys.stderr,
         )
 
-    if os.path.isfile(ca):
-        s.verify = ca
+    server_ca = os.path.expanduser(SERVER_CA_PATH) if SERVER_CA_PATH else ""
+    if server_ca and os.path.isfile(server_ca):
+        s.verify = server_ca
     else:
         s.verify = True
 

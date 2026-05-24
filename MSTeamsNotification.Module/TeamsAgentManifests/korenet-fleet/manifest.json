@@ -1,0 +1,150 @@
+﻿{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.19",
+  "version": "80.0.0",
+  "id": "d4e5f6a7-b8c9-4012-d345-6789abcdef01",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "KoreNet Fleet Intel",
+    "full": "KoreNet Fleet Intel - KoreNet Sovereign Fleet"
+  },
+  "description": {
+    "short": "KoreNet sovereign fleet agent — KoreNet Fleet Intel",
+    "full": "KoreNet sovereign fleet agent KoreNet Fleet Intel. Integrated with EventBus, Microsoft Graph, Fabric gateway, and the full KoreNet agent fleet."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#1E3A5F",
+  "bots": [
+    {
+      "botId": "d4e5f6a7-b8c9-4012-d345-6789abcdef01",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": true,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "sitrep",
+              "description": "Fleet settlement SITREP"
+            },
+            {
+              "title": "settlements",
+              "description": "Read settlement totals and pending queue"
+            },
+            {
+              "title": "exceptions",
+              "description": "Read exception and SLA summary"
+            },
+            {
+              "title": "route",
+              "description": "Route task to specialist agent"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "webApplicationInfo": {
+    "id": "d4e5f6a7-b8c9-4012-d345-6789abcdef01",
+    "resource": "api://teams-bot.korenet.cloud/d4e5f6a7-b8c9-4012-d345-6789abcdef01"
+  },
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "korenet.cloud",
+    "portal.korenet.cloud",
+    "crm.korenet.cloud"
+  ],
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "da-d4e5f6a7-b8c9-4012-d345-6789abcdef01",
+        "file": "declarative-agent-manifest.json"
+      }
+    ]
+  },
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "ChannelMessage.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChannelMessage.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamsActivity.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamMember.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChatMessage.Read.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "ChatMessage.Send.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "OnlineMeeting.ReadWrite.Chat",
+          "type": "Delegated"
+        }
+      ]
+    }
+  },
+  "activities": {
+    "activityTypes": [
+      {
+        "type": "agentResponse",
+        "description": "KoreNet agent response with EventBus routing",
+        "templateText": "{actor} agent responded to {trigger}"
+      },
+      {
+        "type": "errorEvent",
+        "description": "Error routed to KoreNet EventBus",
+        "templateText": "{component} error: {errorCode} - {message}"
+      },
+      {
+        "type": "runtimeAccessPosture",
+        "description": "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed",
+        "templateText": "{agent} access posture: {status}"
+      },
+      {
+        "type": "trainingComplete",
+        "description": "Agent persona training contract and tool readiness are complete",
+        "templateText": "{agent} training complete for {capabilitySet}"
+      }
+    ]
+  }
+}

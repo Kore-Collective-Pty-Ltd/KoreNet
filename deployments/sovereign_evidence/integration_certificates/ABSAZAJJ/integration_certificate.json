@@ -1,0 +1,117 @@
+{
+  "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
+  "certificateId": "INTCERT-ABSAZAJJ-20260521-303926E6",
+  "recordType": "INTEGRATION_CERTIFICATE",
+  "swift": "ABSAZAJJ",
+  "bankName": "ABSA Bank Limited",
+  "bankSlug": "absa",
+  "corridor": "ABSAZAJJ_CORRIDOR",
+  "country": "ZA",
+  "currency": "ZAR",
+  "issuedAtUtc": "2026-05-21T18:47:40.956480+00:00",
+  "expiresAtUtc": "2027-05-21T18:47:40.956480+00:00",
+  "correlationId": "SOV-4BANK-ABSAZAJJ-A8D51B70170C",
+  "certificateHash": "sha256:720fefa46d511d8f38d99d571d095bb1d573d0f1beeadd41c3d9d041859c0a5f",
+  "signoffStatus": {
+    "totalGates": 8,
+    "satisfiedGates": 8,
+    "pendingGates": 0,
+    "allHumanSigned": true,
+    "allIntegrationGatesSigned": true,
+    "ok8of8": true,
+    "gates": [
+      {
+        "gateType": "ceo_cfo_quorum",
+        "description": "CEO + CFO quorum (treasury / emergency payroll)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-8BF7F127C526",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/ABSAZAJJ/ceo_cfo_quorum.json",
+        "attestedAtUtc": "2026-05-21T14:13:48.6998713Z"
+      },
+      {
+        "gateType": "four_signatory",
+        "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-7DEDAB090B16",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/ABSAZAJJ/four_signatory.json",
+        "attestedAtUtc": "2026-05-21T14:13:48.7005364Z"
+      },
+      {
+        "gateType": "bank_officers_2ofn",
+        "description": "2-of-N bank officers (welcome-pack templates)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-08CBD4D682FB",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_officers_2ofn.json",
+        "attestedAtUtc": "2026-05-21T14:13:48.7011500Z"
+      },
+      {
+        "gateType": "admin_approval",
+        "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-93B6E9E7AB14",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/ABSAZAJJ/admin_approval.json",
+        "attestedAtUtc": "2026-05-21T14:13:48.6936246Z"
+      },
+      {
+        "gateType": "bank_operations",
+        "description": "Bank Operations human integration signoff",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-2C2CD998F640",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_operations.json",
+        "attestedAtUtc": "2026-05-21T14:13:48.6974434Z"
+      },
+      {
+        "gateType": "bank_signatories",
+        "description": "Bank Signatories mandate countersignature",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-DF2A097D92EE",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_signatories.json",
+        "attestedAtUtc": "2026-05-21T14:13:48.6980284Z"
+      },
+      {
+        "gateType": "regulatory_sarb",
+        "description": "Regulatory (SARB) filing confirmation",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-2D6410A86176",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/ABSAZAJJ/regulatory_sarb.json",
+        "attestedAtUtc": "2026-05-21T14:13:48.6986730Z"
+      },
+      {
+        "gateType": "korenet_treasury_process_ack",
+        "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-ACAED3195D0D",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/ABSAZAJJ/korenet_treasury_process_ack.json",
+        "attestedAtUtc": "2026-05-21T14:13:48.6992793Z"
+      }
+    ]
+  },
+  "orchestrateAll": {
+    "status": 200,
+    "phasesOk": 10,
+    "phasesTotal": 10,
+    "allHumanSigned": true,
+    "correlationId": "SOV-4BANK-ABSAZAJJ-A8D51B70170C"
+  },
+  "auditPassportRef": null,
+  "evidencePaths": {
+    "signoffOverrides": "deployments/sovereign_evidence/signoff_overrides/ABSAZAJJ",
+    "integrationCertificate": "deployments/sovereign_evidence/integration_certificates/ABSAZAJJ/integration_certificate.json"
+  },
+  "authorityChain": [
+    "KORENET",
+    "SOVEREIGN",
+    "INTEGRATION_SIGNOFF",
+    "AUDIT_PASSPORT"
+  ],
+  "apiRoutes": {
+    "issue": "/api/v1/sovereign/integration/ABSAZAJJ/certificate/issue",
+    "get": "/api/v1/sovereign/integration/ABSAZAJJ/certificate",
+    "signoffGates": "/api/v1/sovereign/signoff/ABSAZAJJ",
+    "signoffBatch": "/api/v1/sovereign/emergency-payroll/integration/ABSAZAJJ/signoff-batch",
+    "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
+    "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
+  },
+  "generatedAtUtc": "2026-05-21T18:47:42.503033+00:00",
+  "generator": "Scripts/generate_integration_certificates.py"
+}

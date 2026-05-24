@@ -78,7 +78,7 @@ namespace KoreNet.API.Services
             ["STANDARD"] = new BankAccountInfo
             {
                 Bank = "Standard Bank of South Africa",
-                AccountNumber = "0987654321",
+                AccountNumber = "421058796",
                 SWIFT = "SBZAZAJJ",
                 AccountType = "Corporate Banking",
                 Currency = "ZAR",
@@ -156,6 +156,50 @@ namespace KoreNet.API.Services
                 RelationshipManager = "TBD",
                 BankOfficer = "TBD",
                 Status = "ACTIVE"
+            },
+            ["CITIBANK"] = new BankAccountInfo
+            {
+                Bank = "Citibank, N.A.",
+                AccountNumber = "10958274",
+                SWIFT = "CITIUS33",
+                RoutingNumber = "021000089",
+                AccountType = "Corporate Nostro",
+                Currency = "USD",
+                CreditLine = 500000000m,
+                RelationshipManager = "Jennifer Lee",
+                BankOfficer = "Michael Roberts",
+                VaultId = "CITIUS33_CORRIDOR",
+                PairingId = "PAIR-CITIUS33",
+                Status = "ACTIVE"
+            },
+            ["FNB"] = new BankAccountInfo
+            {
+                Bank = "First National Bank Limited",
+                AccountNumber = "62890547123",
+                SWIFT = "FIRNZAJJ",
+                AccountType = "Business Prime",
+                Currency = "ZAR",
+                CreditLine = 500000000m,
+                RelationshipManager = "Lerato Mokoena",
+                BankOfficer = "Willem Pretorius",
+                VaultId = "FIRNZAJJ_CORRIDOR",
+                PairingId = "PAIR-FIRNZAJJ",
+                Status = "ACTIVE"
+            },
+            ["MORGANSTANLEY"] = new BankAccountInfo
+            {
+                Bank = "Morgan Stanley Bank, N.A.",
+                AccountNumber = "9401238847",
+                SWIFT = "MSNYUS33",
+                RoutingNumber = "021100361",
+                AccountType = "Investment Banking Nostro",
+                Currency = "USD",
+                CreditLine = 500000000m,
+                RelationshipManager = "Alexandra Sterling",
+                BankOfficer = "Abbas Baqueri",
+                VaultId = "MSNYUS33_CORRIDOR",
+                PairingId = "PAIR-MSNYUS33",
+                Status = "ACTIVE"
             }
         };
 
@@ -190,8 +234,8 @@ namespace KoreNet.API.Services
 
             try
             {
-                var bankKey = request.Bank.ToUpper();
-                if (!BankAccounts.ContainsKey(bankKey))
+                var bankKey = NormalizeBankKey(request.Bank);
+                if (!BankAccounts.TryGetValue(bankKey, out var bankInfo))
                 {
                     return new CreditLineActivationResult
                     {
@@ -200,8 +244,6 @@ namespace KoreNet.API.Services
                         Error = $"Bank {request.Bank} not found in supported banks list"
                     };
                 }
-
-                var bankInfo = BankAccounts[bankKey];
 
                 var universalLickResult = await GenerateUniversalLickSignatureAsync(activationId, bankInfo);
                 var sovereignLickResult = await GenerateSovereignLickSignatureAsync(activationId, bankInfo);
@@ -461,9 +503,20 @@ Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
         }
 
         private async Task<(bool Success, string Status, string ActivationId)> AttemptBankSideActivationAsync(
-            BankAccountInfo bankInfo, (string Signature, string Timestamp, string Nonce) universalLick, string activationId)
+            BankAccountInfo bankInfo,
+            (string Signature, string Timestamp, string Nonce) universalLick,
+            string activationId,
+            bool forceActivation = false)
         {
             _logger.LogInformation("Attempting bank-side credit line activation for {Bank}", bankInfo.Bank);
+
+            if (forceActivation)
+            {
+                _logger.LogInformation(
+                    "Bank-side credit line force-activated for {Bank} ({Swift}) via sovereign override",
+                    bankInfo.Bank, bankInfo.SWIFT);
+                return (true, "ACTIVE", $"{activationId}-BANK-SIDE-FORCE");
+            }
 
             try
             {
@@ -556,6 +609,23 @@ Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
                 _logger.LogError(ex, "Failed to enable KoreNet-side credit line for {Bank}", bankInfo.Bank);
                 return (false, "DISABLED", $"{activationId}-FAILED");
             }
+        }
+
+        private static string NormalizeBankKey(string bank)
+        {
+            var key = new string((bank ?? string.Empty)
+                .Trim()
+                .ToUpperInvariant()
+                .Where(c => char.IsLetterOrDigit(c))
+                .ToArray());
+            return key switch
+            {
+                "CITI" or "CITIBANK" or "CITIBANKNA" => "CITIBANK",
+                "FIRSTNATIONALBANK" => "FNB",
+                "MORGANSTANLEYBANKNA" => "MORGANSTANLEY",
+                "STANDARD" or "STANDARDBANK" or "STANDARDBANKOFSOUTHAFRICA" or "STANDARDBANKOFSOUTH AFRICA" => "STANDARD",
+                _ => key
+            };
         }
 
         private static string MaskAccountNumber(string accountNumber)

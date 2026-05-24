@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-D6D36808",
+  "bankSide": "sender",
+  "uetr": "025ffad8-538b-4e18-a930-cfd65a4741fa",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-106523",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "011471603",
+  "beneficiaryAccountNumber": "011471603",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "789050.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Shani Naidoo",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-106523",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:22Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-D6D36808",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "2b66cd912c159b76d8953ce6c2c174a215eed340e2f8e4ab644a2539d99c2240",
+    "lickVersion": "V6"
+  }
+}

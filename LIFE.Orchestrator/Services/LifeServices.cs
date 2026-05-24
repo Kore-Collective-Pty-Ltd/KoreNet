@@ -50,15 +50,18 @@ internal static class LaneSteps
 public sealed class LaneRouter : ILaneRouter
 {
     private readonly ILogger<LaneRouter> _logger;
+    private readonly ILaneStepInvoker _stepInvoker;
     private readonly ConcurrentDictionary<string, LaneRoutingResult> _results;
     private readonly ConcurrentDictionary<string, long[]> _laneCounters; // [total, routed, blocked, failed]
 
     public LaneRouter(
         ILogger<LaneRouter> logger,
+        ILaneStepInvoker stepInvoker,
         ConcurrentDictionary<string, LaneRoutingResult> resultStore,
         ConcurrentDictionary<string, long[]> laneCounters)
     {
         _logger = logger;
+        _stepInvoker = stepInvoker;
         _results = resultStore;
         _laneCounters = laneCounters;
     }
@@ -97,22 +100,28 @@ public sealed class LaneRouter : ILaneRouter
             return blockResult;
         }
 
-        // Execute steps — async simulation; in production each step calls its downstream service.
+        // Execute steps — invoke downstream services via HTTP.
         var stepResults = new List<LaneStepResult>();
         foreach (var step in steps)
         {
             ct.ThrowIfCancellationRequested();
-            await Task.Yield(); // yield to allow cancellation check
 
-            var (module, op) = ParseStep(step);
-            stepResults.Add(new LaneStepResult
+            var stepResult = await _stepInvoker.InvokeAsync(step, enriched, ct);
+            stepResults.Add(stepResult);
+
+            if (stepResult.Status is "ERROR" or "BLOCKED")
             {
-                StepName = step,
-                Module = module,
-                Status = "OK",
-                Detail = $"Routed to {module}: {op}",
-                ExecutedAt = DateTimeOffset.UtcNow,
-            });
+                var failResult = BuildResult(
+                    enriched.RequestId,
+                    enriched.Lane,
+                    correlationId,
+                    stepResult.Status == "BLOCKED" ? "BLOCKED" : "FAILED",
+                    stepResults,
+                    stepResult.Detail);
+                _results[enriched.RequestId] = failResult;
+                System.Threading.Interlocked.Increment(ref counters[3]);
+                return failResult;
+            }
 
             _logger.LogInformation("life.lane.step.ok correlationId={CorrelationId} step={Step} timestamp={Timestamp}",
                 correlationId, step, DateTimeOffset.UtcNow);
