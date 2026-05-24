@@ -38,7 +38,7 @@ ingress:
     - path: /api/bank-onboarding-admin
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - bank-onboarding.korenet.cloud
 waf:
