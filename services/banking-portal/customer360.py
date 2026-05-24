@@ -31,11 +31,6 @@ log = logging.getLogger("banking-portal.360")
 bp = Blueprint("customer360", __name__, url_prefix="/api/360")
 
 
-def _section(name: str, fn) -> Future:
-    """Wrap a single section call in a Future for parallel fan-out."""
-    return _executor.submit(fn)
-
-
 _executor = ThreadPoolExecutor(max_workers=12, thread_name_prefix="c360")
 
 
@@ -47,6 +42,130 @@ def _collect(name: str, fut: Future) -> Dict[str, Any]:
         return {"status": "error", "section": name, "error": str(exc)[:200]}
 
 
+def _section_callables(kore_id: str, args: Dict[str, Any]) -> Dict[str, Any]:
+    """Return the static section name → fetch-callable map for ``kore_id``.
+
+    Pulled out so single-section refresh can reuse the same definitions
+    without fanning out to every other service.
+    """
+    return {
+        "accounts": lambda: integration.get(
+            "korenet-api", f"/banking/accounts/{kore_id}", **args
+        ),
+        "transactions": lambda: integration.get(
+            "korenet-api", f"/banking/transactions/{kore_id}", **args
+        ),
+        "cards": lambda: integration.get(
+            "korenet-api", f"/banking/cards/{kore_id}", **args
+        ),
+        "fx": lambda: integration.get("korenet-api", "/fx/rates", **args),
+        "currencies": lambda: integration.get("korenet-api", "/currencies", **args),
+        "rails": lambda: integration.get("korenet-api", "/payment-rails", **args),
+        "ncd": lambda: integration.get(
+            "ncd-portal", f"/api/instruments?owner={kore_id}", **args
+        ),
+        "ledger_balkc": lambda: integration.get(
+            "korenet-api", f"/ledger/balkc/{kore_id}", **args
+        ),
+        "ledger_kore": lambda: integration.get(
+            "kore-ledger", f"/ledger/{kore_id}", **args
+        ),
+        "oracle": lambda: integration.get("kore-oracle", f"/jpm/{kore_id}", **args),
+        "vault": lambda: integration.get(
+            "korenet-api", f"/vault/links/{kore_id}", **args
+        ),
+        "courtesy_deposits": lambda: integration.get(
+            "korenet-api", f"/courtesy-deposits/{kore_id}", **args
+        ),
+        "kyc": lambda: integration.get("kore-id", f"/kyc/{kore_id}", **args),
+        "crm": lambda: integration.get(
+            "crm-portal", f"/api/customer/{kore_id}", **args
+        ),
+        "tickets": lambda: integration.get(
+            "crm-portal", f"/api/tickets?kore_id={kore_id}", **args
+        ),
+        "uetr": lambda: integration.get(
+            "kore-mesh", f"/uetr/by-kore-id/{kore_id}", **args
+        ),
+        "uv": lambda: integration.get("sentinel", f"/uv/state/{kore_id}", **args),
+        "mass": lambda: integration.get("mass", f"/overlay/{kore_id}", **args),
+        "sentinel_events": lambda: integration.get(
+            "sentinel", f"/events?kore_id={kore_id}&limit=25", **args
+        ),
+        "gbcc": lambda: integration.get("gbcc", f"/risk/{kore_id}", **args),
+        "treasury": lambda: integration.get(
+            "kore-treasury", f"/position/{kore_id}", **args
+        ),
+        "compliance": lambda: integration.get(
+            "kore-compliance", f"/status/{kore_id}", **args
+        ),
+        "router": lambda: integration.get(
+            "kore-router", f"/corridors/{kore_id}", **args
+        ),
+        "bridge": lambda: integration.get(
+            "kore-bridge", f"/positions/{kore_id}", **args
+        ),
+        "settlement": lambda: integration.get(
+            "kore-settlement", f"/state/{kore_id}", **args
+        ),
+        "card_token_vault": lambda: integration.get(
+            "card-token-vault", f"/tokens/{kore_id}", **args
+        ),
+        "exchange": lambda: integration.get(
+            "exchange", f"/positions/{kore_id}", **args
+        ),
+        "dex": lambda: integration.get("dex", f"/positions/{kore_id}", **args),
+        "cryptohost": lambda: integration.get(
+            "cryptohost", f"/wallets/{kore_id}", **args
+        ),
+        "bonds": lambda: integration.get("bonds", f"/holdings/{kore_id}", **args),
+        "stablecoins": lambda: integration.get(
+            "stablecoins", f"/holdings/{kore_id}", **args
+        ),
+        "loans": lambda: integration.get("loans", f"/positions/{kore_id}", **args),
+        "smart_contracts": lambda: integration.get(
+            "smart-contracts", f"/active/{kore_id}", **args
+        ),
+    }
+
+
+SECTION_NAMES = (
+    "accounts",
+    "transactions",
+    "cards",
+    "fx",
+    "currencies",
+    "rails",
+    "ncd",
+    "ledger_balkc",
+    "ledger_kore",
+    "oracle",
+    "vault",
+    "courtesy_deposits",
+    "kyc",
+    "crm",
+    "tickets",
+    "uetr",
+    "uv",
+    "mass",
+    "sentinel_events",
+    "gbcc",
+    "treasury",
+    "compliance",
+    "router",
+    "bridge",
+    "settlement",
+    "card_token_vault",
+    "exchange",
+    "dex",
+    "cryptohost",
+    "bonds",
+    "stablecoins",
+    "loans",
+    "smart_contracts",
+)
+
+
 def aggregate(kore_id: str, *, correlation_id: str = "") -> Dict[str, Any]:
     """Build the full 360 payload for ``kore_id``.
 
@@ -56,143 +175,8 @@ def aggregate(kore_id: str, *, correlation_id: str = "") -> Dict[str, Any]:
     """
     corr = correlation_id or str(uuid.uuid4())
     args = {"correlation_id": corr, "kore_id": kore_id}
-
-    futures = {
-        "accounts": _section(
-            "accounts",
-            lambda: integration.get(
-                "korenet-api", f"/banking/accounts/{kore_id}", **args
-            ),
-        ),
-        "transactions": _section(
-            "transactions",
-            lambda: integration.get(
-                "korenet-api", f"/banking/transactions/{kore_id}", **args
-            ),
-        ),
-        "cards": _section(
-            "cards",
-            lambda: integration.get("korenet-api", f"/banking/cards/{kore_id}", **args),
-        ),
-        "fx": _section(
-            "fx", lambda: integration.get("korenet-api", "/fx/rates", **args)
-        ),
-        "currencies": _section(
-            "currencies", lambda: integration.get("korenet-api", "/currencies", **args)
-        ),
-        "rails": _section(
-            "rails", lambda: integration.get("korenet-api", "/payment-rails", **args)
-        ),
-        "ncd": _section(
-            "ncd",
-            lambda: integration.get(
-                "ncd-portal", f"/api/instruments?owner={kore_id}", **args
-            ),
-        ),
-        "ledger_balkc": _section(
-            "ledger_balkc",
-            lambda: integration.get("korenet-api", f"/ledger/balkc/{kore_id}", **args),
-        ),
-        "ledger_kore": _section(
-            "ledger_kore",
-            lambda: integration.get("kore-ledger", f"/ledger/{kore_id}", **args),
-        ),
-        "oracle": _section(
-            "oracle", lambda: integration.get("kore-oracle", f"/jpm/{kore_id}", **args)
-        ),
-        "vault": _section(
-            "vault",
-            lambda: integration.get("korenet-api", f"/vault/links/{kore_id}", **args),
-        ),
-        "courtesy_deposits": _section(
-            "courtesy_deposits",
-            lambda: integration.get(
-                "korenet-api", f"/courtesy-deposits/{kore_id}", **args
-            ),
-        ),
-        "kyc": _section(
-            "kyc", lambda: integration.get("kore-id", f"/kyc/{kore_id}", **args)
-        ),
-        "crm": _section(
-            "crm",
-            lambda: integration.get("crm-portal", f"/api/customer/{kore_id}", **args),
-        ),
-        "tickets": _section(
-            "tickets",
-            lambda: integration.get(
-                "crm-portal", f"/api/tickets?kore_id={kore_id}", **args
-            ),
-        ),
-        "uetr": _section(
-            "uetr",
-            lambda: integration.get("kore-mesh", f"/uetr/by-kore-id/{kore_id}", **args),
-        ),
-        "uv": _section(
-            "uv", lambda: integration.get("sentinel", f"/uv/state/{kore_id}", **args)
-        ),
-        "mass": _section(
-            "mass", lambda: integration.get("mass", f"/overlay/{kore_id}", **args)
-        ),
-        "sentinel_events": _section(
-            "sentinel_events",
-            lambda: integration.get(
-                "sentinel", f"/events?kore_id={kore_id}&limit=25", **args
-            ),
-        ),
-        "gbcc": _section(
-            "gbcc", lambda: integration.get("gbcc", f"/risk/{kore_id}", **args)
-        ),
-        "treasury": _section(
-            "treasury",
-            lambda: integration.get("kore-treasury", f"/position/{kore_id}", **args),
-        ),
-        "compliance": _section(
-            "compliance",
-            lambda: integration.get("kore-compliance", f"/status/{kore_id}", **args),
-        ),
-        "router": _section(
-            "router",
-            lambda: integration.get("kore-router", f"/corridors/{kore_id}", **args),
-        ),
-        "bridge": _section(
-            "bridge",
-            lambda: integration.get("kore-bridge", f"/positions/{kore_id}", **args),
-        ),
-        "settlement": _section(
-            "settlement",
-            lambda: integration.get("kore-settlement", f"/state/{kore_id}", **args),
-        ),
-        "card_token_vault": _section(
-            "card_token_vault",
-            lambda: integration.get("card-token-vault", f"/tokens/{kore_id}", **args),
-        ),
-        "exchange": _section(
-            "exchange",
-            lambda: integration.get("exchange", f"/positions/{kore_id}", **args),
-        ),
-        "dex": _section(
-            "dex", lambda: integration.get("dex", f"/positions/{kore_id}", **args)
-        ),
-        "cryptohost": _section(
-            "cryptohost",
-            lambda: integration.get("cryptohost", f"/wallets/{kore_id}", **args),
-        ),
-        "bonds": _section(
-            "bonds", lambda: integration.get("bonds", f"/holdings/{kore_id}", **args)
-        ),
-        "stablecoins": _section(
-            "stablecoins",
-            lambda: integration.get("stablecoins", f"/holdings/{kore_id}", **args),
-        ),
-        "loans": _section(
-            "loans", lambda: integration.get("loans", f"/positions/{kore_id}", **args)
-        ),
-        "smart_contracts": _section(
-            "smart_contracts",
-            lambda: integration.get("smart-contracts", f"/active/{kore_id}", **args),
-        ),
-    }
-
+    callables = _section_callables(kore_id, args)
+    futures = {name: _executor.submit(fn) for name, fn in callables.items()}
     sections = {name: _collect(name, fut) for name, fut in futures.items()}
     payload = {
         "kore_id": kore_id,
@@ -209,7 +193,26 @@ def aggregate(kore_id: str, *, correlation_id: str = "") -> Dict[str, Any]:
     return payload
 
 
+def fetch_section(
+    kore_id: str, name: str, *, correlation_id: str = ""
+) -> Dict[str, Any]:
+    """Fetch a single section without fanning out to every other service."""
+    corr = correlation_id or str(uuid.uuid4())
+    args = {"correlation_id": corr, "kore_id": kore_id}
+    callables = _section_callables(kore_id, args)
+    if name not in callables:
+        return {
+            "status": "error",
+            "section": name,
+            "error": "unknown section",
+            "available": list(callables.keys()),
+        }
+    fut = _executor.submit(callables[name])
+    return _collect(name, fut)
+
+
 @bp.route("/<kore_id>", methods=["GET"])
+@enforce_omega_full("LICK")
 def get_360(kore_id: str):
     """Return the full 360 payload as JSON."""
     corr = request.headers.get("X-Correlation-ID", "") or str(uuid.uuid4())
@@ -217,20 +220,18 @@ def get_360(kore_id: str):
 
 
 @bp.route("/<kore_id>/section/<name>", methods=["GET"])
+@enforce_omega_full("LICK")
 def get_360_section(kore_id: str, name: str):
     """Re-fetch a single section — used for live tile refresh."""
     corr = request.headers.get("X-Correlation-ID", "") or str(uuid.uuid4())
-    full = aggregate(kore_id, correlation_id=corr)
-    section = full["sections"].get(name)
-    if section is None:
+    if name not in SECTION_NAMES:
         return (
-            jsonify(
-                {"error": "unknown section", "available": list(full["sections"].keys())}
-            ),
+            jsonify({"error": "unknown section", "available": list(SECTION_NAMES)}),
             404,
         )
+    data = fetch_section(kore_id, name, correlation_id=corr)
     return jsonify(
-        {"kore_id": kore_id, "section": name, "data": section, "correlation_id": corr}
+        {"kore_id": kore_id, "section": name, "data": data, "correlation_id": corr}
     )
 
 
