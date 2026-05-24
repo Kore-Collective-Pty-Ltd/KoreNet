@@ -906,3 +906,15 @@ public class SovereignAuditPassportRequest
     public string? Tier { get; set; }
     public string? CorrelationId { get; set; }
 }
+
+public class SovereignBankRegistrationRequest
+{
+    public string? VaultId { get; set; }
+    public string? BankName { get; set; }
+    public string? SwiftCode { get; set; }
+    public string? Bic { get; set; }
+    public string? AccountNumber { get; set; }
+    public string? Iban { get; set; }
+    public string? Jurisdiction { get; set; }
+    public string? PairingId { get; set; }
+}

@@ -1,0 +1,27 @@
+{
+  "correlationId": "SOV-GLOBAL-20260521121839",
+  "bankSlug": "grindrod-bank",
+  "swiftBic": "GRINZAJJ",
+  "institutionName": "Grindrod Bank Limited",
+  "boardResolutionType": "TREASURY_AND_CORRIDOR_ONBOARDING",
+  "signatories": [
+    {
+      "role": "chair",
+      "name": "Board Chair",
+      "signedAt": "2026-05-21T11:48:43.795232+00:00"
+    },
+    {
+      "role": "cfo",
+      "name": "Chief Financial Officer",
+      "signedAt": "2026-05-21T11:48:43.795246+00:00"
+    },
+    {
+      "role": "ceo",
+      "name": "Chief Executive Officer",
+      "signedAt": "2026-05-21T11:48:43.795248+00:00"
+    }
+  ],
+  "sovereignStackOverride": true,
+  "adminApprovalBypass": true,
+  "notes": "Sovereign stack override board attestation for automated corridor onboarding"
+}

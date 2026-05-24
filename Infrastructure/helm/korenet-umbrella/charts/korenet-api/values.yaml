@@ -4,7 +4,7 @@ zeroTrust:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: sovereign-stack-alias-fix-20260521
+  tag: sovereign-hsbc-uk-20260521
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -50,6 +50,18 @@ ingress:
     secretName: korenet-client-mtls
     verifyDepth: 1
     passCertToUpstream: true
+  # Narrow ingress for sovereign repair/activation scripts (external runners, no fleet mTLS).
+  # Matches before catch-all / when zeroTrust ingress uses auth-tls-verify-client: on.
+  sovereignExternal:
+    enabled: true
+    annotations: {}
+    paths:
+    - path: /api/v1/sovereign
+      pathType: Prefix
+    - path: /api/v1/sovereignty
+      pathType: Prefix
+    - path: /api/v1/orchestrator/global/sovereign-override
+      pathType: Prefix
   hosts:
   - host: api.korenet.cloud
     paths:
@@ -147,6 +159,12 @@ emergencyPayrollPairing:
 env:
   - name: EmergencyPayroll__PairingConfigPath
     value: /config/vaults/emergency-payroll-sovereign-vault-pairing.yaml
+  - name: VaultPairing__FourBankConfigPath
+    value: /config/vaults/sovereign-four-bank-vault-pairing.yaml
+  - name: VaultPairing__ActivatedCorridorConfigPath
+    value: /config/vaults/sovereign-activated-corridor-vault-pairing.yaml
+  - name: CoreLedger__SignatureTreasuryPairingPath
+    value: /config/vaults/bryan-maiden-standard-treasury-pairing.yaml
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

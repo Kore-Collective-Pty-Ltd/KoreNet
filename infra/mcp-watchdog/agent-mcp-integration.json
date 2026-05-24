@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "version": "1.0.0",
-  "description": "MCP tool integration manifest for all 27 KoreNet fleet agents",
+  "description": "MCP tool integration manifest for all 30 KoreNet fleet agents",
   "mcpServers": {
     "korenet-mcp": {
       "url": "http://localhost:9091/mcp",
@@ -103,7 +103,8 @@
         "the-oracle",
         "the-tart",
         "king-kong"
-      ]
+      ],
+      "note": "READ-ONLY direct access; all writes must use fabric-proxy-mcp fabric.postgresExecute"
     },
     "kubernetes": {
       "type": "stdio",
@@ -135,6 +136,22 @@
       "command": "npx",
       "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"],
       "applyToAgents": "all"
+    },
+    "fabric-proxy-mcp": {
+      "url": "http://localhost:9101/mcp",
+      "tools": [
+        "fabric.query",
+        "fabric.execute",
+        "fabric.confirmRoute",
+        "fabric.postgresExecute"
+      ],
+      "healthEndpoint": "http://localhost:9101/health",
+      "policy": {
+        "writes": "fabric-only",
+        "reads": "direct-or-fabric",
+        "audit": "eventbus-mandatory"
+      },
+      "applyToAgents": "all"
     }
   },
   "agentProfiles": {
@@ -154,7 +171,8 @@
         "eventbus-mcp",
         "graph-mcp",
         "memory",
-        "sequential-thinking"
+        "sequential-thinking",
+        "fabric-proxy-mcp"
       ]
     },
     "engineering": {
@@ -183,7 +201,8 @@
         "graph-mcp",
         "filesystem",
         "memory",
-        "sequential-thinking"
+        "sequential-thinking",
+        "fabric-proxy-mcp"
       ]
     },
     "chaos": {
@@ -195,7 +214,8 @@
         "eventbus-mcp",
         "graph-mcp",
         "memory",
-        "sequential-thinking"
+        "sequential-thinking",
+        "fabric-proxy-mcp"
       ]
     },
     "command": {
@@ -214,7 +234,8 @@
         "graph-mcp",
         "runbook-mcp",
         "memory",
-        "sequential-thinking"
+        "sequential-thinking",
+        "fabric-proxy-mcp"
       ]
     }
   },

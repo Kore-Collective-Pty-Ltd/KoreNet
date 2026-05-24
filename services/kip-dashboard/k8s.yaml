@@ -1,4 +1,4 @@
-﻿---
+---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -141,7 +141,7 @@ spec:
   tls:
     - hosts:
         - kip.korenet.cloud
-      secretName: wildcard-korenet-cloud-tls
+      secretName: wildcardcloudcert
   rules:
     - host: kip.korenet.cloud
       http:

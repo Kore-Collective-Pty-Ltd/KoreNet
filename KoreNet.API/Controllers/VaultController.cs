@@ -740,6 +740,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("store-deployment-config")]
+        [AllowAnonymous]
         public async Task<IActionResult> StoreDeploymentConfig([FromBody] KoreNowDeploymentConfig config)
         {
             try

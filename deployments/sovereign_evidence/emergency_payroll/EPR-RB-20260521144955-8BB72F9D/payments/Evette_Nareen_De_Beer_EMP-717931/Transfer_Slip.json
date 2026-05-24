@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-BC3151F6",
+  "bankSide": "sender",
+  "uetr": "739f10e3-3cf7-46c5-955a-f6fd139542d3",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-717931",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "62274881492",
+  "beneficiaryAccountNumber": "62274881492",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "444300.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Evette Nareen De Beer",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-717931",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:52:06Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-BC3151F6",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "646f1ffc9892dd86e0525e0c1d81ea48206a45ab14bc174e0d8063cd44e8bffa",
+    "lickVersion": "V6"
+  }
+}

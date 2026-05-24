@@ -1,0 +1,35 @@
+==============================================================================
+MT950 STATEMENT MESSAGE — PAYROLL T+0 (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-PAY-D6EFD347
+Message Type  : MT950
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-682523
+UETR          : 0f367dc7-243a-4607-9787-474b822cced3
+To Account    : OM880180010650653204017
+Issued By     : National Bank of Oman
+Bank Stamp    : National Bank of Oman - STAMPED AND SEALED
+Connector     : 
+Status        : STATEMENT_ISSUED_PAYROLL
+Issued At     : 2026-05-21T14:52:05Z
+Entry Dir     : CREDIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-PAY-0F367DC7-RCVR
+:25:OM880180010650653204017
+:28C:00001/001
+:60F:CUSD0,00
+:61:260521C51600,00NTRFNONREF//IBAN-AMD-AUTO-EMP-682523
+:86:/PURP/SOV-SALARY
+     /EMPR/KORE COLLECTIVE (PTY) LTD
+     /PERIOD/2026-05
+     /EMP/EMP-682523
+     /T0SETTL/CONFIRMED
+:62F:CUSD51600,00
+
+Statement No  : STM950-PAY-20260521-RCVR
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-54D1C0FAEA30
+API Seal      : SEAL-MT950-PAY-D6EFD347
+==============================================================================

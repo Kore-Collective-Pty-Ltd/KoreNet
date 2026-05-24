@@ -3,7 +3,7 @@
 **Version**: 80.0.0
 **Bot ID / App ID**: `9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8`
 **Folder**: `the-jurist`
-**Generated**: 20260518_102701
+**Generated**: 20260524_094026
 
 ## Endpoints
 

@@ -13,9 +13,15 @@ public sealed class BankBridgeAccountDetailsService
     public static readonly HashSet<string> SovereignProbeKeys = new(StringComparer.OrdinalIgnoreCase)
     {
         "421058796",
+        "4110296083",
+        "62890547123",
         "SOVEREIGN_GLOBAL",
         "STANDBANK_ZAR_CORRIDOR",
-        "POOL-SBZAZAJJ"
+        "ABSAZAJJ_CORRIDOR",
+        "FIRNZAJJ_CORRIDOR",
+        "POOL-SBZAZAJJ",
+        "POOL-ABSAZAJJ",
+        "POOL-FIRNZAJJ"
     };
 
     private readonly FabricGatewayAccountCatalog _catalog;
@@ -98,8 +104,10 @@ public sealed class BankBridgeAccountDetailsService
         {
             sources.Add("SovereignProbe");
             primary = FabricGatewayAccountCatalog.BuildSovereignProbeAccount(key);
+            var probeSwift = primary.SwiftCode;
             linked = _catalog.GetAccounts()
-                .Where(a => string.Equals(a.SwiftCode, "SBZAZAJJ", StringComparison.OrdinalIgnoreCase))
+                .Where(a => string.IsNullOrWhiteSpace(probeSwift)
+                    || string.Equals(a.SwiftCode, probeSwift, StringComparison.OrdinalIgnoreCase))
                 .Take(8)
                 .ToList();
         }
@@ -123,7 +131,9 @@ public sealed class BankBridgeAccountDetailsService
             AccountType = primary.AccountType,
             Currency = primary.Currency,
             BankName = primary.Bank,
-            SwiftCode = string.IsNullOrWhiteSpace(primary.SwiftCode) ? "SBZAZAJJ" : primary.SwiftCode,
+            SwiftCode = string.IsNullOrWhiteSpace(primary.SwiftCode)
+                ? FabricGatewayAccountCatalog.DefaultProbeSwift(key)
+                : primary.SwiftCode,
             BranchCode = primary.LocalBankId ?? "051001",
             RoutingNumber = primary.RoutingNumber,
             Jurisdiction = primary.Jurisdiction ?? "ZA",
@@ -132,9 +142,9 @@ public sealed class BankBridgeAccountDetailsService
             Positions = positions,
             LinkedAccountIds = linked.Select(a => a.AccountId).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
             DataSources = sources.Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
-            PoolId = string.Equals(primary.SwiftCode, "SBZAZAJJ", StringComparison.OrdinalIgnoreCase)
-                ? "POOL-SBZAZAJJ"
-                : null
+            PoolId = string.IsNullOrWhiteSpace(primary.SwiftCode)
+                ? null
+                : $"POOL-{primary.SwiftCode.ToUpperInvariant()}"
         };
     }
 

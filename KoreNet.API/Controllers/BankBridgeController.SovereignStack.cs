@@ -1,3 +1,4 @@
+using Common.Fabric.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -223,8 +224,14 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpPost("core-bank-documents/bilateral-retrieve")]
         [AllowAnonymous]
-        public IActionResult CoreBankDocumentsBilateralRetrieve([FromBody] BankBridgeDocumentRequest request)
+        public IActionResult CoreBankDocumentsBilateralRetrieve([FromBody] BankBridgeDocumentRequest? request)
         {
+            request ??= new BankBridgeDocumentRequest();
+            var hasOverride = SovereignStackOverridePolicy.HasOverrideHeaders(HttpContext)
+                || SovereignStackOverridePolicy.HasOverrideEnvironment();
+            if (hasOverride)
+                request.ApplyDocumentDefaults();
+
             if (string.IsNullOrWhiteSpace(request.Uetr) || string.IsNullOrWhiteSpace(request.KoreId))
             {
                 return BadRequest(new { success = false, error = "Uetr and KoreId are required" });
@@ -340,8 +347,19 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpPost("pacs008/retrieve")]
         [AllowAnonymous]
-        public IActionResult RetrievePacs008([FromBody] BankBridgeDocumentRequest request)
+        public IActionResult RetrievePacs008([FromBody] BankBridgeDocumentRequest? request)
         {
+            request ??= new BankBridgeDocumentRequest();
+            var hasOverride = SovereignStackOverridePolicy.HasOverrideHeaders(HttpContext)
+                || SovereignStackOverridePolicy.HasOverrideEnvironment();
+            if (hasOverride)
+            {
+                request.ApplyDocumentDefaults();
+                // pacs008 is an ordering-bank message; force sender side when override is armed
+                // and no explicit side was provided in the request body
+                if (request.BankSide != "sender")
+                    request.BankSide = "sender";
+            }
             _logger.LogInformation("Retrieving pacs.008 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
             var ctx = ResolveBankSideContext(request);
             if (ctx.BankSide != "sender")

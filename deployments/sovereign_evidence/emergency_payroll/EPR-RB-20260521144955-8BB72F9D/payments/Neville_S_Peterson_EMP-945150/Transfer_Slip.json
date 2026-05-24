@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-EEA8A265",
+  "bankSide": "sender",
+  "uetr": "c0987f92-bad2-4e3f-9111-83c91a9ddeac",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-945150",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "635056403",
+  "beneficiaryAccountNumber": "635056403",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "813430.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Neville S Peterson",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-945150",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:52:24Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-EEA8A265",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "194bf7b4d882eaa73e7a9fe3d930dc3d3a8ab4bb0256f16a73d43ce27943eb2f",
+    "lickVersion": "V6"
+  }
+}

@@ -95,6 +95,10 @@
 				"@modelcontextprotocol/server-sequential-thinking"
 			]
 		},
+		"fabric-proxy-mcp": {
+			"type": "http",
+			"url": "http://localhost:9101/mcp"
+		},
 		"azure-ai-foundry": {
 			"type": "stdio",
 			"command": "C:\\Users\\BryanMaiden\\AppData\\Local\\Programs\\Python\\Python312\\Scripts\\uvx.exe",
