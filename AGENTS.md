@@ -89,6 +89,27 @@ Steps:
 
 If phrase does not match → reject, log, publish to `korenet-infrastructure-errors`.
 
+### PNR Preflight Gate (Slice E)
+
+Before the confirmation-phrase check, `runbooks.execute` performs a PNR
+preflight call to `KoreOps.PNR.Module` (HTTP GET `${PNR_PREFLIGHT_URL}/api/v1/pnr/go-live/status`).
+The runbook executor refuses execution — even with a valid confirmation
+phrase — if **any** of the following is true:
+
+- `state != "Armed"` (GO-LIVE has not been armed by the sovereign signer).
+- `killSwitchArmed == true` (kill-switch is armed, including by the PNR error
+  bus consumer auto-arming on a CRITICAL flood of `korenet-payment-errors` /
+  `korenet-settlement-errors`).
+- The PNR module is unreachable, returns non-2xx, or returns a malformed body.
+- `PNR_PREFLIGHT_URL` is unset and `PNR_PREFLIGHT_DISABLED` is not the literal
+  string `"true"` (fail-CLOSED — silently letting runbooks through with no
+  preflight wiring is the failure mode being prevented).
+
+Every refused execution publishes a `RUNBOOK_EXECUTION_REJECTED` event to
+`korenet-infrastructure-errors` with the preflight reason and detail. The
+PNR module separately publishes a LICK-signed `pnr.policy.violation` event
+for the bus condition that closed the gate.
+
 ---
 
 ## Error Routing Reference
