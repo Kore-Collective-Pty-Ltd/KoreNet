@@ -267,6 +267,24 @@ const ListIssuesInputSchema = z.object({
         state: input.state,
         per_page: input.perPage,
       });
+      // pull_request is set when Octokit emits a PR as an issue; filter
+      // those out so this tool returns true issues only. `count` must
+      // reflect the filtered length so consuming agents (SITREP, audit)
+      // see a number that matches `issues.length` — otherwise they would
+      // overcount any repo that has open PRs.
+      const issues = data
+        .filter((i) => !i.pull_request)
+        .map((i) => ({
+          number: i.number,
+          title: i.title,
+          state: i.state,
+          user: i.user?.login,
+          labels: Array.isArray(i.labels)
+            ? i.labels.map((l) => (typeof l === 'string' ? l : l.name)).filter(Boolean)
+            : [],
+          createdAt: i.created_at,
+          updatedAt: i.updated_at,
+        }));
       return {
         content: [
           {
@@ -274,22 +292,8 @@ const ListIssuesInputSchema = z.object({
             text: JSON.stringify({
               success: true,
               correlationId: corrId,
-              count: data.length,
-              // pull_request is set when Octokit emits a PR as an issue;
-              // filter those out so this tool returns true issues only.
-              issues: data
-                .filter((i) => !i.pull_request)
-                .map((i) => ({
-                  number: i.number,
-                  title: i.title,
-                  state: i.state,
-                  user: i.user?.login,
-                  labels: Array.isArray(i.labels)
-                    ? i.labels.map((l) => (typeof l === 'string' ? l : l.name)).filter(Boolean)
-                    : [],
-                  createdAt: i.created_at,
-                  updatedAt: i.updated_at,
-                })),
+              count: issues.length,
+              issues,
             }),
           },
         ],
