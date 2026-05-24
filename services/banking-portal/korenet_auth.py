@@ -74,6 +74,8 @@ _DEFAULT_BYPASS = {
     "/favicon.ico",
     "/static",
     "/auth",
+    "/login",
+    "/login/",
 }
 
 # ──────────────────────────── Login Page HTML ────────────────────────────────

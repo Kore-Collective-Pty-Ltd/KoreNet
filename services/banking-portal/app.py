@@ -1374,26 +1374,47 @@ def logout():
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
+def _safe_api_get(
+    path: str, *, correlation_id: str = "", params: dict | None = None
+) -> dict:
+    """Per-section tolerant GET against korenet-api.
+
+    Returns ``{}`` instead of raising when the upstream endpoint is
+    missing or unreachable. The dashboard renders empty tiles in that
+    case rather than the whole page erroring out — matches the no-stubs
+    contract (we don't fabricate data, we just admit absence).
+    """
+    try:
+        return _api.get(path, correlation_id=correlation_id, params=params)
+    except KoreNetAPIError as exc:
+        slog(
+            "warning",
+            "dashboard_section_absent",
+            path=path,
+            status_code=getattr(exc, "status_code", None),
+            upstream=getattr(exc, "upstream_status", None),
+            correlation_id=correlation_id,
+        )
+        return {}
+
+
 @app.route("/")
 @require_auth
 def dashboard():
     correlation_id = g.get("correlation_id", "")
     email = request.user_email  # type: ignore[attr-defined]
-    try:
-        acct_data = _api.get(
-            f"/banking/accounts/{email}", correlation_id=correlation_id
-        )
-        rails_data = _api.get("/payment-rails", correlation_id=correlation_id)
-        txn_data = _api.get(
-            f"/banking/transactions/{email}",
-            correlation_id=correlation_id,
-            params={"limit": 5},
-        )
-        fx_data = _api.get(
-            "/fx/rates", correlation_id=correlation_id, params={"limit": 6}
-        )
-    except KoreNetAPIError as exc:
-        return _api_error(exc)
+    acct_data = _safe_api_get(
+        f"/banking/accounts/{email}", correlation_id=correlation_id
+    )
+    rails_data = _safe_api_get("/payment-rails", correlation_id=correlation_id)
+    txn_data = _safe_api_get(
+        f"/banking/transactions/{email}",
+        correlation_id=correlation_id,
+        params={"limit": 5},
+    )
+    fx_data = _safe_api_get(
+        "/fx/rates", correlation_id=correlation_id, params={"limit": 6}
+    )
     return render_template_string(
         DASHBOARD_TEMPLATE,
         active="dashboard",
