@@ -256,11 +256,29 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: KORE_LICK_HMAC_KEY
+  # JWT_SECRET_KEY is consumed by services/banking-portal/app.py startup
+  # validation + LICK envelope signing. KORENET_JWT_SECRET is consumed by
+  # services/banking-portal/korenet_auth.py (`jwt_secret = os.environ.get(
+  # "KORENET_JWT_SECRET", "")`) for KoreNet HS256 JWT validation. Both share
+  # the same upstream secret value so the same JWT can be issued + validated
+  # by both code paths.
   - name: JWT_SECRET_KEY
     valueFrom:
       secretKeyRef:
         name: korenet-portal-auth
         key: KORENET_JWT_SECRET
+  - name: KORENET_JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-portal-auth
+        key: KORENET_JWT_SECRET
+  # BANKING_INTERNAL_TOKEN is the bearer token the banking-portal uses to
+  # authenticate inbound mTLS-less service-to-service traffic from sister
+  # portals. Currently sourced from korenet-secrets/KORENET_SERVICE_SECRET
+  # because no dedicated secret key exists for it yet — this couples token
+  # rotation with the service-key rotation, which is acceptable in OMEGA_FULL
+  # but should ideally be split into a dedicated key (tracked as a follow-up
+  # — see Devin Review on PR #4867 ANALYSIS_0002).
   - name: BANKING_INTERNAL_TOKEN
     valueFrom:
       secretKeyRef:
