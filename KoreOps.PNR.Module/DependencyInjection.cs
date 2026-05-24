@@ -1,4 +1,5 @@
 using KoreOps.PNR.Module.Services;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -22,6 +23,13 @@ public static class DependencyInjection
         services.AddScoped<IPnrEmergencyPayrollOrchestrator, PnrEmergencyPayrollOrchestrator>();
         services.AddHttpClient<IPnrEmergencyPayrollCrmClient, PnrEmergencyPayrollCrmClient>();
         services.AddHttpClient<IPnrEmergencyPayrollPaymentRailExecutor, PnrEmergencyPayrollPaymentRailExecutor>();
+
+        // Slice E: PNR preflight gate on the bus — subscribe to payment/settlement
+        // error topics, republish as LICK-signed pnr.policy.violation, optionally
+        // auto-arm kill-switch on CRITICAL floods.
+        services.AddSingleton(sp => PnrErrorBusConsumerOptions.FromConfiguration(
+            sp.GetRequiredService<IConfiguration>()));
+        services.AddHostedService<PnrErrorBusConsumerService>();
         return services;
     }
 }
