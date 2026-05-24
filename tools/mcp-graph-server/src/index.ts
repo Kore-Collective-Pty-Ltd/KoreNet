@@ -1,14 +1,41 @@
 /**
  * KoreNet MCP Graph Server
  *
- * Exposes msgraph.postTeamsMessage tool for posting operational alerts
- * to Microsoft Teams channels via Microsoft Graph API.
+ * Exposes Microsoft Graph tools for KoreNet:
  *
- * Authentication: Workload Identity (DefaultAzureCredential) using
- * application permissions: ChannelMessage.Send (requires admin consent).
+ *   WRITE:
+ *     msgraph.postTeamsMessage         — post an operational alert to Teams.
+ *     msgraph.subscribeToChannel       — create a Graph change-notification
+ *                                        subscription for a Teams channel's
+ *                                        messages, with the inbound webhook
+ *                                        pointed at this server's
+ *                                        /api/graph/notifications endpoint.
+ *     msgraph.renewSubscription        — PATCH an existing subscription with
+ *                                        a new expirationDateTime so it
+ *                                        survives the 60-minute cap.
+ *     msgraph.deleteSubscription       — DELETE a subscription.
  *
- * INVARIANT: This server only POSTS messages. It cannot read messages,
- * access mail, or perform any other Graph operation.
+ *   READ:
+ *     msgraph.listSubscriptions        — list the subscriptions currently
+ *                                        owned by this app registration.
+ *
+ *   INBOUND HTTP (not an MCP tool):
+ *     POST /api/graph/notifications    — Graph webhook target. Handles both
+ *                                        the validationToken challenge and
+ *                                        ChangeNotification batches; each
+ *                                        accepted notification is published
+ *                                        to the Service Bus topic
+ *                                        `korenet-graph-events`.
+ *
+ * Authentication: Workload Identity (DefaultAzureCredential). Graph requires
+ * application permissions: ChannelMessage.Send + Subscription.ReadWrite.All
+ * (admin consent). Service Bus requires Azure Service Bus Data Sender on the
+ * `korenet-graph-events` topic.
+ *
+ * INVARIANT: This server only sends Teams messages and manages its own Graph
+ * subscriptions. It never reads message content directly; the only message
+ * data it sees is what Graph delivers in the ChangeNotification webhook, and
+ * it forwards that data verbatim to Service Bus for other agents to consume.
  */
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -17,9 +44,21 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { DefaultAzureCredential, TokenCredential } from '@azure/identity';
 import { Client as GraphClient } from '@microsoft/microsoft-graph-client';
 import { TokenCredentialAuthenticationProvider } from '@microsoft/microsoft-graph-client/authProviders/azureTokenCredentials/index.js';
+import { ServiceBusClient } from '@azure/service-bus';
 import express from 'express';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
+
+import {
+  buildBusEnvelope,
+  buildCreateChannelSubscriptionRequest,
+  buildRenewSubscriptionRequest,
+  CHANNEL_SUBSCRIPTION_LIFETIME_MINUTES,
+  CHANNEL_SUBSCRIPTION_MAX_LIFETIME_MINUTES,
+  classifyBatch,
+  extractValidationToken,
+  type ChangeNotificationBatch,
+} from './subscriptions.js';
 
 // ---------------------------------------------------------------------------
 // Structured logger
@@ -46,9 +85,37 @@ function log(correlationId: string, severity: Severity, message: string, data?: 
 
 const TEAMS_TEAM_ID = process.env['TEAMS_TEAM_ID'];
 const TEAMS_CHANNEL_ID = process.env['TEAMS_CHANNEL_ID'];
+const SB_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
+const GRAPH_NOTIFICATION_URL = process.env['GRAPH_NOTIFICATION_URL'];
+const GRAPH_CLIENT_STATE_SECRET = process.env['GRAPH_CLIENT_STATE_SECRET'];
+const GRAPH_EVENTS_TOPIC = 'korenet-graph-events';
 
 if (!TEAMS_TEAM_ID || !TEAMS_CHANNEL_ID) {
   log('startup', 'CRITICAL', 'TEAMS_TEAM_ID and TEAMS_CHANNEL_ID env vars are required');
+  process.exit(1);
+}
+if (!SB_NAMESPACE_FQDN) {
+  log(
+    'startup',
+    'CRITICAL',
+    'SERVICE_BUS_NAMESPACE_FQDN env var is required (used to publish Graph webhook notifications to the korenet-graph-events topic)'
+  );
+  process.exit(1);
+}
+if (!GRAPH_NOTIFICATION_URL) {
+  log(
+    'startup',
+    'CRITICAL',
+    'GRAPH_NOTIFICATION_URL env var is required (used as notificationUrl when creating Graph subscriptions; must be the externally-routable HTTPS URL of this server\u2019s /api/graph/notifications endpoint)'
+  );
+  process.exit(1);
+}
+if (!GRAPH_CLIENT_STATE_SECRET || GRAPH_CLIENT_STATE_SECRET.length < 16) {
+  log(
+    'startup',
+    'CRITICAL',
+    'GRAPH_CLIENT_STATE_SECRET env var is required and must be \u226516 chars (pre-shared secret echoed back to us in every Graph webhook payload \u2014 used to authenticate the inbound webhook). Source from Azure Key Vault, never from a plaintext default.'
+  );
   process.exit(1);
 }
 
@@ -64,13 +131,19 @@ const authProvider = new TokenCredentialAuthenticationProvider(credential, {
 
 const graphClient = GraphClient.initWithMiddleware({ authProvider });
 
+// Service Bus client — used by the webhook endpoint to fan ChangeNotifications
+// onto the `korenet-graph-events` topic, where they're consumed by agents via
+// the eventbus MCP server's peek-lock receive tools (see Slice D).
+const sbClient = new ServiceBusClient(SB_NAMESPACE_FQDN, credential);
+const graphEventsSender = sbClient.createSender(GRAPH_EVENTS_TOPIC);
+
 // ---------------------------------------------------------------------------
 // MCP Server
 // ---------------------------------------------------------------------------
 
 const server = new McpServer({
   name: 'mcp-graph-server',
-  version: '1.0.0',
+  version: '1.1.1',
 });
 
 const SeverityColors: Record<string, string> = {
@@ -174,6 +247,208 @@ const SeverityColors: Record<string, string> = {
 );
 
 // ---------------------------------------------------------------------------
+// MCP tools: Graph subscription management
+// ---------------------------------------------------------------------------
+//
+// All four tools delegate the request-body construction to subscriptions.ts so
+// the validation logic (https-only, lifetime cap, clientState length, etc.) is
+// exercised by unit tests without needing a live Graph client.
+
+const SubscribeInputSchema = z.object({
+  teamId: z.string().min(1).describe('Microsoft Teams team ID (GUID).'),
+  channelId: z.string().min(1).describe('Channel ID within the team (e.g. 19:...@thread.tacv2).'),
+  changeType: z
+    .enum(['created', 'updated', 'deleted', 'created,updated', 'created,updated,deleted'])
+    .default('created,updated')
+    .describe('Graph changeType to subscribe to.'),
+  expirationMinutes: z
+    .number()
+    .int()
+    .min(1)
+    .max(CHANNEL_SUBSCRIPTION_MAX_LIFETIME_MINUTES)
+    .optional()
+    .describe(`Subscription lifetime in minutes (max ${CHANNEL_SUBSCRIPTION_MAX_LIFETIME_MINUTES}; default ${CHANNEL_SUBSCRIPTION_LIFETIME_MINUTES}).`),
+  correlationId: z.string().uuid().optional(),
+});
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'msgraph.subscribeToChannel',
+  'Create a Microsoft Graph change-notification subscription for a Teams channel\u2019s messages. Notifications are delivered to this server\u2019s /api/graph/notifications endpoint and re-published to the korenet-graph-events Service Bus topic.',
+  SubscribeInputSchema.shape,
+  async (input: z.infer<typeof SubscribeInputSchema>) => {
+    const corrId = input.correlationId ?? uuidv4();
+    try {
+      const body = buildCreateChannelSubscriptionRequest({
+        teamId: input.teamId,
+        channelId: input.channelId,
+        notificationUrl: GRAPH_NOTIFICATION_URL!,
+        clientState: GRAPH_CLIENT_STATE_SECRET!,
+        expirationMinutes: input.expirationMinutes,
+        changeType: input.changeType,
+      });
+      const created = await graphClient.api('/subscriptions').post(body);
+      log(corrId, 'LOW', 'Graph subscription created', {
+        subscriptionId: created.id,
+        resource: body.resource,
+        expirationDateTime: created.expirationDateTime,
+      });
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              success: true,
+              correlationId: corrId,
+              subscriptionId: created.id,
+              expirationDateTime: created.expirationDateTime,
+              resource: body.resource,
+              changeType: body.changeType,
+              notificationUrl: body.notificationUrl,
+            }),
+          },
+        ],
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      log(corrId, 'CRITICAL', `msgraph.subscribeToChannel failed: ${msg}`);
+      throw new Error(`msgraph.subscribeToChannel [correlationId=${corrId}]: ${msg}`);
+    }
+  }
+);
+
+// Graph subscription IDs are GUIDs. Enforce a UUID shape so the value can be
+// safely interpolated into the `/subscriptions/{id}` Graph URL without
+// path-traversal risk — mirrors the regex validation applied to teamId /
+// channelId in subscriptions.ts.
+const GraphSubscriptionIdSchema = z
+  .string()
+  .uuid('subscriptionId must be a GUID');
+
+const RenewInputSchema = z.object({
+  subscriptionId: GraphSubscriptionIdSchema,
+  expirationMinutes: z
+    .number()
+    .int()
+    .min(1)
+    .max(CHANNEL_SUBSCRIPTION_MAX_LIFETIME_MINUTES)
+    .optional(),
+  correlationId: z.string().uuid().optional(),
+});
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'msgraph.renewSubscription',
+  'Extend an existing Graph subscription\u2019s expirationDateTime. Channel/chat subscriptions cap at 60 minutes, so a renewal cadence below that is required for continuous delivery.',
+  RenewInputSchema.shape,
+  async (input: z.infer<typeof RenewInputSchema>) => {
+    const corrId = input.correlationId ?? uuidv4();
+    try {
+      const body = buildRenewSubscriptionRequest({
+        expirationMinutes: input.expirationMinutes,
+      });
+      const renewed = await graphClient.api(`/subscriptions/${input.subscriptionId}`).patch(body);
+      log(corrId, 'LOW', 'Graph subscription renewed', {
+        subscriptionId: input.subscriptionId,
+        expirationDateTime: renewed.expirationDateTime,
+      });
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              success: true,
+              correlationId: corrId,
+              subscriptionId: input.subscriptionId,
+              expirationDateTime: renewed.expirationDateTime,
+            }),
+          },
+        ],
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      log(corrId, 'CRITICAL', `msgraph.renewSubscription failed: ${msg}`);
+      throw new Error(`msgraph.renewSubscription [correlationId=${corrId}]: ${msg}`);
+    }
+  }
+);
+
+const ListInputSchema = z.object({
+  correlationId: z.string().uuid().optional(),
+});
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'msgraph.listSubscriptions',
+  'List the Graph subscriptions currently owned by this app registration. Useful for reconciling subscription state with what KoreNet expects to be active.',
+  ListInputSchema.shape,
+  async (input: z.infer<typeof ListInputSchema>) => {
+    const corrId = input.correlationId ?? uuidv4();
+    try {
+      const list = await graphClient.api('/subscriptions').get();
+      const subs = Array.isArray(list?.value) ? list.value : [];
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              success: true,
+              correlationId: corrId,
+              count: subs.length,
+              // Strip clientState before returning — the secret never leaves the
+              // server, even on the read side.
+              subscriptions: subs.map((s: Record<string, unknown>) => {
+                const { clientState: _omit, ...rest } = s;
+                return rest;
+              }),
+            }),
+          },
+        ],
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      log(corrId, 'CRITICAL', `msgraph.listSubscriptions failed: ${msg}`);
+      throw new Error(`msgraph.listSubscriptions [correlationId=${corrId}]: ${msg}`);
+    }
+  }
+);
+
+const DeleteInputSchema = z.object({
+  subscriptionId: GraphSubscriptionIdSchema,
+  correlationId: z.string().uuid().optional(),
+});
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'msgraph.deleteSubscription',
+  'Delete a Graph subscription by id. Use this to cleanly tear down a channel webhook when the corresponding KoreNet consumer is no longer active.',
+  DeleteInputSchema.shape,
+  async (input: z.infer<typeof DeleteInputSchema>) => {
+    const corrId = input.correlationId ?? uuidv4();
+    try {
+      await graphClient.api(`/subscriptions/${input.subscriptionId}`).delete();
+      log(corrId, 'LOW', 'Graph subscription deleted', { subscriptionId: input.subscriptionId });
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              success: true,
+              correlationId: corrId,
+              subscriptionId: input.subscriptionId,
+            }),
+          },
+        ],
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      log(corrId, 'CRITICAL', `msgraph.deleteSubscription failed: ${msg}`);
+      throw new Error(`msgraph.deleteSubscription [correlationId=${corrId}]: ${msg}`);
+    }
+  }
+);
+
+// ---------------------------------------------------------------------------
 // Health endpoints
 // ---------------------------------------------------------------------------
 
@@ -188,8 +463,111 @@ app.get('/readyz', (_req, res) => {
   if (!TEAMS_TEAM_ID || !TEAMS_CHANNEL_ID) {
     return res.status(503).json({ status: 'not ready', reason: 'Teams env vars not set' });
   }
+  if (!SB_NAMESPACE_FQDN || !GRAPH_NOTIFICATION_URL || !GRAPH_CLIENT_STATE_SECRET) {
+    return res
+      .status(503)
+      .json({ status: 'not ready', reason: 'Service Bus / webhook env vars not set' });
+  }
   return res.status(200).json({ status: 'ready', service: 'mcp-graph-server' });
 });
+
+// ---------------------------------------------------------------------------
+// Inbound webhook endpoint: POST /api/graph/notifications
+// ---------------------------------------------------------------------------
+//
+// Microsoft Graph delivers ChangeNotifications here. Two cases:
+//   1. URL-validation challenge: Graph posts with ?validationToken=<token> and
+//      expects a 200 OK with text/plain body containing the URL-decoded token
+//      within 10 seconds. We respond synchronously.
+//   2. Real notification batch: body is `{ value: ChangeNotification[] }`.
+//      Each notification carries the `clientState` we set at subscription
+//      time; mismatches are rejected (per-item) and logged at HIGH severity.
+//      Accepted items are published to the `korenet-graph-events` Service
+//      Bus topic verbatim (minus clientState).
+//
+// We always respond 202 Accepted after at-most-one publish attempt per item
+// so Graph doesn't retry-storm us; downstream consumer agents handle event
+// processing via the eventbus.receive / complete / abandon flow (Slice D).
+
+app.post(
+  '/api/graph/notifications',
+  // Graph uses application/json; allow up to 1 MB just in case batches are large.
+  express.json({ limit: '1mb' }),
+  async (req, res) => {
+    const corrId = uuidv4();
+
+    // 1) URL-validation challenge.
+    const validationToken = extractValidationToken(req.query);
+    if (validationToken !== null) {
+      log(corrId, 'LOW', 'Graph webhook validation challenge received');
+      res.status(200).type('text/plain').send(validationToken);
+      return;
+    }
+
+    // 2) Notification batch.
+    const batch = req.body as ChangeNotificationBatch | undefined;
+    if (!batch || !Array.isArray(batch.value)) {
+      log(corrId, 'HIGH', 'Graph webhook batch missing value[]');
+      res.status(400).json({ error: 'missing value[]' });
+      return;
+    }
+
+    const { accepted, rejected } = classifyBatch(batch, GRAPH_CLIENT_STATE_SECRET!);
+
+    if (rejected.length > 0) {
+      log(corrId, 'HIGH', `Graph webhook rejected ${rejected.length}/${batch.value.length} notification(s)`, {
+        rejected,
+      });
+    }
+
+    let published = 0;
+    const publishErrors: Array<{ subscriptionId: string; error: string }> = [];
+    for (const notification of accepted) {
+      const envelope = buildBusEnvelope(notification, uuidv4());
+      try {
+        await graphEventsSender.sendMessages({
+          body: envelope,
+          contentType: 'application/json',
+          correlationId: envelope.correlationId,
+          subject: `graph.${envelope.changeType}`,
+          applicationProperties: {
+            correlationId: envelope.correlationId,
+            source: envelope.source,
+            topic: envelope.topic,
+            changeType: envelope.changeType,
+            subscriptionId: envelope.subscriptionId,
+          },
+        });
+        published += 1;
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(corrId, 'CRITICAL', `Failed to publish Graph notification to ${GRAPH_EVENTS_TOPIC}: ${msg}`, {
+          subscriptionId: notification.subscriptionId,
+          resource: notification.resource,
+        });
+        publishErrors.push({ subscriptionId: notification.subscriptionId, error: msg });
+      }
+    }
+
+    log(corrId, 'LOW', `Graph webhook batch processed`, {
+      accepted: accepted.length,
+      rejected: rejected.length,
+      published,
+      publishErrors: publishErrors.length,
+    });
+
+    // 202 — we've accepted the batch even if some publishes failed; Graph
+    // shouldn’t retry the whole batch over our backend issues. The per-item
+    // errors are logged at CRITICAL above for downstream alerting.
+    res.status(202).json({
+      correlationId: corrId,
+      accepted: accepted.length,
+      rejected: rejected.length,
+      published,
+      publishErrors: publishErrors.length,
+    });
+  }
+);
 
 // ---------------------------------------------------------------------------
 // Start
@@ -221,8 +599,21 @@ async function main(): Promise<void> {
   }
 
   app.listen(PORT, () => {
-    log('startup', 'LOW', `Health server listening on :${PORT}${MCP_HTTP_ENABLED ? ' (MCP HTTP at /mcp)' : ''}`);
+    log('startup', 'LOW', `Health server listening on :${PORT}${MCP_HTTP_ENABLED ? ' (MCP HTTP at /mcp)' : ''}; Graph webhook at POST /api/graph/notifications`);
   });
+
+  const shutdown = async (signal: string): Promise<void> => {
+    log('shutdown', 'LOW', `received ${signal}, closing Service Bus sender`);
+    try {
+      await graphEventsSender.close();
+      await sbClient.close();
+    } catch (err: unknown) {
+      log('shutdown', 'MEDIUM', `error closing Service Bus client: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    process.exit(0);
+  };
+  process.on('SIGINT', () => void shutdown('SIGINT'));
+  process.on('SIGTERM', () => void shutdown('SIGTERM'));
 
   log('startup', 'LOW', 'mcp-graph-server started');
 }

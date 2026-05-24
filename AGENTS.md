@@ -159,7 +159,30 @@ WRITE : eventbus.publish                (audit/alert events only)
 WRITE : msgraph.postTeamsMessage        (operational alerts only)
 WRITE : github.commentOnIssue           (gated — scribe / runbook agents only)
 WRITE : runbooks.execute                (gated — requires confirmation phrase)
+
+# Microsoft Graph 2-way (Slice B). Gated to subscription-manager agents; see
+# `Authorized Graph Subscription Managers` below. Inbound notifications land
+# on the `korenet-graph-events` Service Bus topic and are consumed via the
+# eventbus.peek / receive / complete / abandon flow (Slice D).
+WRITE : msgraph.subscribeToChannel      (create a Graph webhook for a Teams channel)
+WRITE : msgraph.renewSubscription       (extend expirationDateTime before the 60-min cap)
+READ  : msgraph.listSubscriptions       (reconcile what we expect with what Graph has)
+WRITE : msgraph.deleteSubscription      (tear down a webhook cleanly)
 ```
+
+### Authorized Graph Subscription Managers
+
+Subscription create / renew / delete is a privileged operation (anyone with
+this tool can subscribe Microsoft Graph to fire webhooks at our endpoint).
+Today granted to:
+
+- Sovereign Cloud, Copilot Prime — apex agents.
+- The Commander — sovereign ops orchestration.
+- Sentinel — security event monitoring (subscribes to high-risk channels).
+- KoreMesh — service discovery (subscribes to operational channels).
+
+Any agent can call `msgraph.postTeamsMessage` (preexisting); only the listed
+agents can manage subscriptions.
 
 ### Authorized Consumer Agents (eventbus.receive / complete / abandon / deadletter)
 
@@ -229,6 +252,7 @@ App. It is restricted to:
 Comments must include `correlationId` in the body so they can be reconciled with
 the bus event that triggered them.
 
+>>>>>>> origin/main
 ---
 
 ## Fleet Topology + Heartbeat (Slice F)

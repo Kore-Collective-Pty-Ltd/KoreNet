@@ -35,6 +35,14 @@ tools:
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
+  - mcp: graph-mcp
+    tool: msgraph.subscribeToChannel
+  - mcp: graph-mcp
+    tool: msgraph.renewSubscription
+  - mcp: graph-mcp
+    tool: msgraph.listSubscriptions
+  - mcp: graph-mcp
+    tool: msgraph.deleteSubscription
   # -- github-mcp --
   - mcp: github-mcp
     tool: github.getRepo
