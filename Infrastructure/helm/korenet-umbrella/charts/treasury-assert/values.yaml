@@ -38,7 +38,7 @@ ingress:
   - hosts:
     - treasury-assert.korenet.cloud
     - treasury-override.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
 resources:
   limits:
     cpu: '2'

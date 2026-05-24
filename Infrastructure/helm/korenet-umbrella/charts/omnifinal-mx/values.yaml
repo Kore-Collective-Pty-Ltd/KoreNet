@@ -34,7 +34,7 @@ ingress:
   tls:
   - hosts:
     - omnifinal.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
 resources:
   limits:
     cpu: 1000m
