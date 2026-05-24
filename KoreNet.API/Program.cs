@@ -28,6 +28,7 @@ using KoreNet.Ledger.Core.Extensions;
 using KoreNet.Messaging.Extensions;
 using KORS.GoLive.Module;
 using KoreOps.PNR.Module;
+using Genesys.Module;
 using KoreOrchestrator.Module;
 using KoreNet.GenesisFinalization.Application;
 using Common.Fabric.Genesis;
@@ -734,6 +735,7 @@ builder.Services.AddTopologyDiscovery(koreNetDbCs!);
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddKorsGoLive();
 builder.Services.AddKoreOpsPnrControlPlane();
+builder.Services.AddGenesysControlPlane();
 
 // ═══════════════════════════════════════════════════════════════════════════
 // GENESIS SERVICES — Phase 1-5 lifecycle:
@@ -980,7 +982,9 @@ builder.Services.AddControllers()
     // Expose GAPA ops + SCC/SIR controllers from Common.Fabric assembly
     .AddApplicationPart(typeof(Common.Fabric.GAPA.GapaOperationsController).Assembly)
     // KoreOps PNR control plane: PnrGoLive, Campaigns, KillSwitch, Day1, EmergencyPayroll
-    .AddApplicationPart(typeof(KoreOps.PNR.Module.Controllers.PnrGoLiveController).Assembly);
+    .AddApplicationPart(typeof(KoreOps.PNR.Module.Controllers.PnrGoLiveController).Assembly)
+    // KoreOps Genuine Genesys omnichannel orchestration
+    .AddApplicationPart(typeof(Genesys.Module.Controllers.GenesysController).Assembly);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // AZURE SERVICE BUS — PRODUCTION MESSAGING INFRASTRUCTURE
