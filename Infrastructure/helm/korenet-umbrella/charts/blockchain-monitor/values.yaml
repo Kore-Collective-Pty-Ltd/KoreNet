@@ -28,7 +28,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - blockchain-monitor.korenet.cloud
   backend:
@@ -50,7 +50,7 @@ ingressGrpc:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - blockchain-monitor-grpc.korenet.cloud
 resources:
