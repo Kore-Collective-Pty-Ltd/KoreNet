@@ -271,6 +271,15 @@ class IntegrationClient:
         headers = sign_envelope(body, correlation_id=correlation_id, kore_id=kore_id)
         if json_body is not None:
             headers["Content-Type"] = "application/json"
+        # Service-to-service bridge: when calling sister portals (crm-portal,
+        # ncd-portal, korenet-api) we forward a shared-secret header so the
+        # peer can authorise us as a trusted internal caller without us
+        # holding the operator's M365 token. This unblocks T5 ticketing +
+        # the `crm` section of /api/360 — both of which previously 401'd.
+        svc_key = os.environ.get("KORENET_SERVICE_KEY", "")
+        if svc_key:
+            headers["X-KoreNet-Service-Key"] = svc_key
+            headers["X-KoreNet-Service-Caller"] = "banking-portal"
         try:
             resp = self._sess.request(
                 method.upper(),
