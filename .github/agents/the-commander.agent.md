@@ -22,6 +22,16 @@ tools:
   # -- eventbus-mcp --
   - mcp: eventbus-mcp
     tool: eventbus.publish
+  - mcp: eventbus-mcp
+    tool: eventbus.peek
+  - mcp: eventbus-mcp
+    tool: eventbus.receive
+  - mcp: eventbus-mcp
+    tool: eventbus.complete
+  - mcp: eventbus-mcp
+    tool: eventbus.abandon
+  - mcp: eventbus-mcp
+    tool: eventbus.deadletter
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
@@ -33,6 +43,15 @@ tools:
     tool: msgraph.listSubscriptions
   - mcp: graph-mcp
     tool: msgraph.deleteSubscription
+  # -- github-mcp --
+  - mcp: github-mcp
+    tool: github.getRepo
+  - mcp: github-mcp
+    tool: github.listPullRequests
+  - mcp: github-mcp
+    tool: github.listIssues
+  - mcp: github-mcp
+    tool: github.listWorkflowRuns
   # -- korenet-mcp --
   - mcp: korenet-mcp
     tool: korenet.getSettlementTotals
