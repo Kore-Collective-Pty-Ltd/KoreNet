@@ -5,6 +5,7 @@
  */
 
 import {
+  assertValidGraphSubscriptionId,
   buildBusEnvelope,
   buildCreateChannelSubscriptionRequest,
   buildRenewSubscriptionRequest,
@@ -13,6 +14,7 @@ import {
   classifyBatch,
   clientStateMatches,
   extractValidationToken,
+  isValidGraphSubscriptionId,
   type ChangeNotificationBatch,
 } from './subscriptions';
 
@@ -280,5 +282,50 @@ describe('buildRenewSubscriptionRequest', () => {
         expirationMinutes: CHANNEL_SUBSCRIPTION_MAX_LIFETIME_MINUTES + 1,
       })
     ).toThrow(/expirationMinutes must be in/);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Graph subscriptionId validation (path-injection guard).
+// ---------------------------------------------------------------------------
+
+describe('isValidGraphSubscriptionId / assertValidGraphSubscriptionId', () => {
+  it('accepts canonical GUIDs', () => {
+    expect(isValidGraphSubscriptionId('b8d3b6fb-aa92-4ee4-9c0e-78aaeec0debf')).toBe(true);
+    expect(isValidGraphSubscriptionId('00000000-0000-0000-0000-000000000000')).toBe(true);
+    expect(isValidGraphSubscriptionId('FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF')).toBe(true);
+  });
+
+  it('rejects empty / non-string inputs', () => {
+    expect(isValidGraphSubscriptionId('')).toBe(false);
+    expect(isValidGraphSubscriptionId(undefined)).toBe(false);
+    expect(isValidGraphSubscriptionId(null)).toBe(false);
+    expect(isValidGraphSubscriptionId(123)).toBe(false);
+    expect(isValidGraphSubscriptionId({})).toBe(false);
+  });
+
+  it('rejects path-injection-shaped values', () => {
+    expect(isValidGraphSubscriptionId('foo/../../me/messages')).toBe(false);
+    expect(isValidGraphSubscriptionId('b8d3b6fb-aa92-4ee4-9c0e-78aaeec0debf/me')).toBe(false);
+    expect(
+      isValidGraphSubscriptionId('b8d3b6fb-aa92-4ee4-9c0e-78aaeec0debf?$expand=foo')
+    ).toBe(false);
+    expect(isValidGraphSubscriptionId('../etc/passwd')).toBe(false);
+    expect(isValidGraphSubscriptionId('b8d3b6fb aa92 4ee4 9c0e 78aaeec0debf')).toBe(false);
+  });
+
+  it('rejects truncated or malformed GUIDs', () => {
+    expect(isValidGraphSubscriptionId('b8d3b6fb-aa92-4ee4-9c0e-78aaeec0deb')).toBe(false);
+    expect(isValidGraphSubscriptionId('b8d3b6fb-aa92-4ee4-9c0e78aaeec0debf')).toBe(false);
+    expect(isValidGraphSubscriptionId('zzzzzzzz-aa92-4ee4-9c0e-78aaeec0debf')).toBe(false);
+  });
+
+  it('assertValidGraphSubscriptionId throws on invalid, passes on valid', () => {
+    expect(() => assertValidGraphSubscriptionId('foo/../../me')).toThrow(
+      /must be a Graph GUID/
+    );
+    expect(() =>
+      assertValidGraphSubscriptionId('b8d3b6fb-aa92-4ee4-9c0e-78aaeec0debf')
+    ).not.toThrow();
   });
 });

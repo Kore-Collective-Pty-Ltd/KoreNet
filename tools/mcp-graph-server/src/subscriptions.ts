@@ -193,6 +193,27 @@ export interface CreateChannelSubscriptionRequest {
   clientState: string;
 }
 
+/**
+ * Validate a Microsoft Graph subscription ID. Graph returns these as GUIDs
+ * (RFC 4122). Reject anything that would be unsafe to interpolate into the
+ * `/subscriptions/{id}` Graph URL \u2014 in particular path separators, `..`,
+ * whitespace.
+ */
+const GRAPH_SUBSCRIPTION_ID_REGEX =
+  /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+
+export function isValidGraphSubscriptionId(id: unknown): id is string {
+  return typeof id === 'string' && GRAPH_SUBSCRIPTION_ID_REGEX.test(id);
+}
+
+export function assertValidGraphSubscriptionId(id: unknown): void {
+  if (!isValidGraphSubscriptionId(id)) {
+    throw new Error(
+      `subscriptionId must be a Graph GUID (RFC 4122) \u2014 path-traversal-shaped values are rejected`
+    );
+  }
+}
+
 export function buildCreateChannelSubscriptionRequest(
   input: CreateChannelSubscriptionInput
 ): CreateChannelSubscriptionRequest {
