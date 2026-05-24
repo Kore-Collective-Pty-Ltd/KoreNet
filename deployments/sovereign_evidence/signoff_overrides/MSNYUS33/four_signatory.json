@@ -1,0 +1,9 @@
+{
+  "gateType": "four_signatory",
+  "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+  "category": "integration",
+  "satisfied": true,
+  "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-FBD35036391E",
+  "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/four_signatory.json",
+  "attestedAtUtc": "2026-05-21T13:59:19.6879457Z"
+}

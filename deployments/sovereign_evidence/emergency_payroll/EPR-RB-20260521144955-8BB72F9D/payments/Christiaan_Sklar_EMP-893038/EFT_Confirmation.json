@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-8AFA6CAD",
+  "bankSide": "sender",
+  "uetr": "ed7865d8-7f94-495f-9b0b-ce18ac1ab575",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-893038",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1875220133",
+  "beneficiaryAccountNumber": "1875220133",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "481198.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Christiaan Sklar",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-893038",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:52:23Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-8AFA6CAD",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "a06d290068dd6624d659fc75da234096abfe34e401a9d337fdef21ffd858557c",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

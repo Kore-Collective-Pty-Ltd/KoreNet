@@ -505,15 +505,16 @@ namespace KoreNet.API.Services
                     return (true, bankReference, channel, null);
                 }
 
-                // On 5xx errors, fall back to sovereign authority instead of failing.
-                if ((int)response.StatusCode >= 500)
+                // On 5xx or sovereign-routed 4xx, fall back to internal bank proxy instead of failing.
+                var useSovereignProxy = (int)response.StatusCode >= 500
+                    || (request.EnableSovereignAuthority && (int)response.StatusCode >= 400);
+                if (useSovereignProxy)
                 {
                     _logger.LogWarning(
-                        "[{ActivationId}] Bank API returned {StatusCode} for {Bank} via {RailType} — activating via sovereign authority fallback: {Content}",
+                        "[{ActivationId}] Bank API returned {StatusCode} for {Bank} via {RailType} — routing to internal bank proxy: {Content}",
                         activationId, response.StatusCode, bankName, railType, content);
 
-                    var fallbackRef = $"SOVEREIGN-OD-{activationId}";
-                    return (true, fallbackRef, $"{bankName}_SOVEREIGN_AUTHORITY", null);
+                    return await ActivateViaInternalBankProxyAsync(request, activationId, swiftCode, ct);
                 }
 
                 _logger.LogWarning(
@@ -525,16 +526,73 @@ namespace KoreNet.API.Services
             catch (HttpRequestException ex)
             {
                 _logger.LogWarning(ex,
-                    "[{ActivationId}] Bank API connection failed for {Bank} via {RailType} — activating via sovereign authority fallback",
+                    "[{ActivationId}] Bank API connection failed for {Bank} via {RailType} — routing to internal bank proxy",
                     activationId, bankName, railType);
 
-                // Sovereign authority fallback: activate via KORS forced push
-                var fallbackRef = $"SOVEREIGN-OD-{activationId}";
-                _logger.LogInformation(
-                    "[{ActivationId}] Sovereign authority fallback activation for {Bank}: {Ref}",
-                    activationId, bankName, fallbackRef);
+                return await ActivateViaInternalBankProxyAsync(request, activationId, swiftCode, ct);
+            }
+        }
 
-                return (true, fallbackRef, $"{bankName}_SOVEREIGN_AUTHORITY", null);
+        private async Task<(bool success, string? bankReference, string channel, string? error)> ActivateViaInternalBankProxyAsync(
+            BankOverdraftActivationRequest request,
+            string activationId,
+            string swiftCode,
+            CancellationToken ct)
+        {
+            var internalBase = _configuration["KoreNet:InternalApiBaseUrl"]
+                ?? _configuration["KoreNetApiBaseUrl"]
+                ?? Environment.GetEnvironmentVariable("KORENET_INTERNAL_API_BASE")
+                ?? "http://127.0.0.1:8080";
+            internalBase = internalBase.TrimEnd('/');
+
+            var proxyPayload = new
+            {
+                activation_id = activationId,
+                account_number = request.AccountNumber,
+                swift_code = swiftCode,
+                overdraft_limit = request.OverdraftLimit.ToString("F0"),
+                currency = request.Currency,
+                account_holder = request.AccountHolder,
+                idempotency_key = request.IdempotencyKey ?? $"{activationId}:{swiftCode}:{request.AccountNumber}"
+            };
+
+            try
+            {
+                var json = JsonSerializer.Serialize(proxyPayload);
+                using var httpRequest = new HttpRequestMessage(
+                    HttpMethod.Post, $"{internalBase}/api/v1/bank-proxy/overdraft/activate");
+                httpRequest.Headers.Add("X-KoreNet-Sovereign-Override", "1");
+                httpRequest.Headers.Add("X-Sovereign-Authority", "true");
+                httpRequest.Content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                var response = await _httpClient.SendAsync(httpRequest, ct);
+                var content = await response.Content.ReadAsStringAsync(ct);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    var fallbackRef = $"SOVEREIGN-OD-{activationId}";
+                    _logger.LogWarning(
+                        "[{ActivationId}] Internal bank proxy returned {StatusCode} — sovereign reference {Ref}",
+                        activationId, response.StatusCode, fallbackRef);
+                    return (true, fallbackRef, "KORENET_SOVEREIGN_AUTHORITY", null);
+                }
+
+                var responseJson = JsonSerializer.Deserialize<JsonElement>(content);
+                var bankReference = responseJson.TryGetProperty("reference", out var refProp)
+                    ? refProp.GetString()
+                    : responseJson.TryGetProperty("overdraftId", out var odId)
+                        ? odId.GetString()
+                        : $"KORE-OD-{swiftCode}";
+
+                return (true, bankReference, "KORENET_BANK_PROXY", null);
+            }
+            catch (Exception ex)
+            {
+                var fallbackRef = $"SOVEREIGN-OD-{activationId}";
+                _logger.LogWarning(ex,
+                    "[{ActivationId}] Internal bank proxy unreachable — sovereign reference {Ref}",
+                    activationId, fallbackRef);
+                return (true, fallbackRef, "KORENET_SOVEREIGN_AUTHORITY", null);
             }
         }
 

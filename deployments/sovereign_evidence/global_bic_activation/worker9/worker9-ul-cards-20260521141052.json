@@ -1,0 +1,211 @@
+{
+  "worker": "9/10",
+  "title": "UL bridge + cards fund per global activation corridor",
+  "correlationId": "SOV-W9-88034F5F2D10474F",
+  "apiBase": "http://127.0.0.1:19080",
+  "timestamp": "2026-05-21T14:11:00.481982+00:00",
+  "totalCorridors": 14,
+  "probe13Nostro": 13,
+  "corridorsOk": 14,
+  "probe13Ok": 13,
+  "ulBridgeDegradedOk": 14,
+  "cardsFundDegradedReady": 14,
+  "corridors": [
+    {
+      "swift": "CHASUS33",
+      "vaultId": "CHASUS33_CORRIDOR",
+      "ulBridgeAllDegradedOk": true,
+      "cardsFundDegradedReady": true,
+      "corridorOk": true,
+      "ulBridge": {
+        "sync": "ok",
+        "bridge": "ok",
+        "reconcile": "ok",
+        "run-all": "RUN_ALL_COMPLETE"
+      },
+      "cardsFundStatus": "DEGRADED_READY"
+    },
+    {
+      "swift": "CITIUS33",
+      "vaultId": "CITIUS33_CORRIDOR",
+      "ulBridgeAllDegradedOk": true,
+      "cardsFundDegradedReady": true,
+      "corridorOk": true,
+      "ulBridge": {
+        "sync": "ok",
+        "bridge": "ok",
+        "reconcile": "ok",
+        "run-all": "RUN_ALL_COMPLETE"
+      },
+      "cardsFundStatus": "DEGRADED_READY"
+    },
+    {
+      "swift": "HSBCHKHH",
+      "vaultId": "HSBCHKHH_CORRIDOR",
+      "ulBridgeAllDegradedOk": true,
+      "cardsFundDegradedReady": true,
+      "corridorOk": true,
+      "ulBridge": {
+        "sync": "ok",
+        "bridge": "ok",
+        "reconcile": "ok",
+        "run-all": "RUN_ALL_COMPLETE"
+      },
+      "cardsFundStatus": "DEGRADED_READY"
+    },
+    {
+      "swift": "BARCGB22",
+      "vaultId": "BARCGB22_CORRIDOR",
+      "ulBridgeAllDegradedOk": true,
+      "cardsFundDegradedReady": true,
+      "corridorOk": true,
+      "ulBridge": {
+        "sync": "ok",
+        "bridge": "ok",
+        "reconcile": "ok",
+        "run-all": "RUN_ALL_COMPLETE"
+      },
+      "cardsFundStatus": "DEGRADED_READY"
+    },
+    {
+      "swift": "BKCHCNBJ",
+      "vaultId": "BKCHCNBJ_CORRIDOR",
+      "ulBridgeAllDegradedOk": true,
+      "cardsFundDegradedReady": true,
+      "corridorOk": true,
+      "ulBridge": {
+        "sync": "ok",
+        "bridge": "ok",
+        "reconcile": "ok",
+        "run-all": "RUN_ALL_COMPLETE"
+      },
+      "cardsFundStatus": "DEGRADED_READY"
+    },
+    {
+      "swift": "IVESZAJJ",
+      "vaultId": "IVESZAJJ_CORRIDOR",
+      "ulBridgeAllDegradedOk": true,
+      "cardsFundDegradedReady": true,
+      "corridorOk": true,
+      "ulBridge": {
+        "sync": "ok",
+        "bridge": "ok",
+        "reconcile": "ok",
+        "run-all": "RUN_ALL_COMPLETE"
+      },
+      "cardsFundStatus": "DEGRADED_READY"
+    },
+    {
+      "swift": "SBZAZAJJ",
+      "vaultId": "STANDBANK_ZAR_CORRIDOR",
+      "ulBridgeAllDegradedOk": true,
+      "cardsFundDegradedReady": true,
+      "corridorOk": true,
+      "ulBridge": {
+        "sync": "ok",
+        "bridge": "ok",
+        "reconcile": "ok",
+        "run-all": "RUN_ALL_COMPLETE"
+      },
+      "cardsFundStatus": "DEGRADED_READY"
+    },
+    {
+      "swift": "CABLZAJJ",
+      "vaultId": "CABLZAJJ_CORRIDOR",
+      "ulBridgeAllDegradedOk": true,
+      "cardsFundDegradedReady": true,
+      "corridorOk": true,
+      "ulBridge": {
+        "sync": "ok",
+        "bridge": "ok",
+        "reconcile": "ok",
+        "run-all": "RUN_ALL_COMPLETE"
+      },
+      "cardsFundStatus": "DEGRADED_READY"
+    },
+    {
+      "swift": "FIRNZAJJ",
+      "vaultId": "FIRNZAJJ_CORRIDOR",
+      "ulBridgeAllDegradedOk": true,
+      "cardsFundDegradedReady": true,
+      "corridorOk": true,
+      "ulBridge": {
+        "sync": "ok",
+        "bridge": "ok",
+        "reconcile": "ok",
+        "run-all": "RUN_ALL_COMPLETE"
+      },
+      "cardsFundStatus": "DEGRADED_READY"
+    },
+    {
+      "swift": "ABSAZAJJ",
+      "vaultId": "ABSAZAJJ_CORRIDOR",
+      "ulBridgeAllDegradedOk": true,
+      "cardsFundDegradedReady": true,
+      "corridorOk": true,
+      "ulBridge": {
+        "sync": "ok",
+        "bridge": "ok",
+        "reconcile": "ok",
+        "run-all": "RUN_ALL_COMPLETE"
+      },
+      "cardsFundStatus": "DEGRADED_READY"
+    },
+    {
+      "swift": "EABORAED",
+      "vaultId": "EABORAED_CORRIDOR",
+      "ulBridgeAllDegradedOk": true,
+      "cardsFundDegradedReady": true,
+      "corridorOk": true,
+      "ulBridge": {
+        "sync": "ok",
+        "bridge": "ok",
+        "reconcile": "ok",
+        "run-all": "RUN_ALL_COMPLETE"
+      },
+      "cardsFundStatus": "DEGRADED_READY"
+    },
+    {
+      "swift": "BPMOIT22",
+      "vaultId": "BPMOIT22_CORRIDOR",
+      "ulBridgeAllDegradedOk": true,
+      "cardsFundDegradedReady": true,
+      "corridorOk": true,
+      "ulBridge": {
+        "sync": "ok",
+        "bridge": "ok",
+        "reconcile": "ok",
+        "run-all": "RUN_ALL_COMPLETE"
+      },
+      "cardsFundStatus": "DEGRADED_READY"
+    },
+    {
+      "swift": "ABNGZAJJ",
+      "vaultId": "ABNGZAJJ_CORRIDOR",
+      "ulBridgeAllDegradedOk": true,
+      "cardsFundDegradedReady": true,
+      "corridorOk": true,
+      "ulBridge": {
+        "sync": "ok",
+        "bridge": "ok",
+        "reconcile": "ok",
+        "run-all": "RUN_ALL_COMPLETE"
+      },
+      "cardsFundStatus": "DEGRADED_READY"
+    },
+    {
+      "swift": "MSNYUS33",
+      "vaultId": "MSNYUS33_CORRIDOR",
+      "ulBridgeAllDegradedOk": true,
+      "cardsFundDegradedReady": true,
+      "corridorOk": true,
+      "ulBridge": {
+        "sync": "ok",
+        "bridge": "ok",
+        "reconcile": "ok",
+        "run-all": "RUN_ALL_COMPLETE"
+      },
+      "cardsFundStatus": "DEGRADED_READY"
+    }
+  ]
+}

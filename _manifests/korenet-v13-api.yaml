@@ -114,7 +114,7 @@ spec:
   tls:
     - hosts:
         - "v13api.korenet.cloud"
-      secretName: korenet-v13-api-tls
+      secretName: wildcardcloudcert
   rules:
     - host: "v13api.korenet.cloud"
       http:

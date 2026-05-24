@@ -243,6 +243,26 @@ nostroAccounts:
       - "BW Maiden Governor"
       - "settlement.executor@korenet.vip"
 
+  - nostroId: "NOSTRO-MS-USD-001"
+    bankCode: "MS"
+    bankName: "Morgan Stanley Bank, N.A."
+    swiftCode: "MSNYUS33"
+    currency: "USD"
+    country: "US"
+    region: "AMERICAS"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "FEDWIRE"
+    limits:
+      minimumBalance: 10000000
+      maximumBalance: 999999999999
+      dailyTransactionLimit: 500000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "Abbas Baqueri"
+      - "settlement.executor@korenet.vip"
+
   - nostroId: "NOSTRO-BOA-USD-001"
     bankCode: "BOA"
     bankName: "Bank of America"

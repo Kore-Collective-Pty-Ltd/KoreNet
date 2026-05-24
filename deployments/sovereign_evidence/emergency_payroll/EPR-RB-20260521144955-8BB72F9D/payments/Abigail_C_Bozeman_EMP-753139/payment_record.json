@@ -1,0 +1,37 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-753139",
+  "beneficiaryName": "Abigail C Bozeman",
+  "amount": 65500.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "SETTLED",
+  "eftReference": "UETR-AUTO-EMP-753139",
+  "bankAck": "ACK-AUTO-UETR-AUTO-EMP-753139",
+  "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+  "korechainAnchor": "KORECHAIN-EPR-07321B36848DCD8C3409D2812BBB62EACB77A80A",
+  "railPayload": {
+    "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-753139",
+    "uetr": "d7820fc1-1f2e-4bfc-9e82-95acba4ca483",
+    "amount": 65500.0,
+    "currency": "USD",
+    "messageType": "pacs.008.001.08",
+    "format": "SWIFT_MX",
+    "rail": "SWIFT_MX",
+    "senderBic": "FIRNZAJJ",
+    "senderName": "The 4one7 Movement NPO",
+    "senderAccount": "FNB_ZAR_NOMFC_PRIMARY",
+    "senderAccountNumber": "62792142095",
+    "beneficiaryBic": "NFCUUS33XXX",
+    "beneficiaryName": "Abigail C Bozeman",
+    "beneficiaryAccount": "7054564542",
+    "beneficiaryAccountNumber": "7054564542",
+    "batchReference": "SWIFT-MX-BATCH-EPR-RB-20260521144955-8BB72F9D",
+    "ownReference": "EPR-RB-20260521144955-8BB72F9D",
+    "recipientReference": "PAYROLL-SWIFT-EMP-753139"
+  },
+  "payrollSwiftDocuments": {
+    "mt910PayrollConfirmation": true,
+    "mt950PayrollStatement": true
+  }
+}

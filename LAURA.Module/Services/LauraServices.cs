@@ -32,10 +32,17 @@ public interface INotificationService
 public sealed class WorkflowEngineService : IWorkflowEngineService
 {
     private readonly ILogger<WorkflowEngineService> _logger;
+    private readonly IInterfaceAdapterService _adapter;
     private readonly ConcurrentDictionary<string, WorkflowDefinition> _workflows = new();
     private readonly ConcurrentDictionary<string, WorkflowExecutionResult> _executions = new();
 
-    public WorkflowEngineService(ILogger<WorkflowEngineService> logger) => _logger = logger;
+    public WorkflowEngineService(
+        ILogger<WorkflowEngineService> logger,
+        IInterfaceAdapterService adapter)
+    {
+        _logger = logger;
+        _adapter = adapter;
+    }
 
     public Task<WorkflowDefinition> RegisterWorkflowAsync(WorkflowDefinition definition, CancellationToken ct)
     {
@@ -63,13 +70,26 @@ public sealed class WorkflowEngineService : IWorkflowEngineService
         {
             try
             {
-                // Simulate step execution — in production this calls the target service
+                string output;
+                if (!string.IsNullOrWhiteSpace(step.TargetService) && !string.IsNullOrWhiteSpace(step.TargetEndpoint))
+                {
+                    var parameters = new Dictionary<string, string>(step.Parameters);
+                    foreach (var kv in request.InputData)
+                        parameters.TryAdd(kv.Key, kv.Value);
+                    output = await _adapter.InvokeServiceAsync(
+                        step.TargetService, step.TargetEndpoint, parameters, ct);
+                }
+                else
+                {
+                    output = $"Step {step.StepId} completed via {step.ActionType}";
+                }
+
                 var stepResult = new StepResult
                 {
                     StepId = step.StepId,
                     StepOrder = step.StepOrder,
                     Status = "COMPLETED",
-                    Output = $"Step {step.StepId} completed via {step.ActionType}",
+                    Output = output,
                     ExecutedAt = DateTimeOffset.UtcNow
                 };
                 stepResults.Add(stepResult);
@@ -152,21 +172,6 @@ public sealed class AutomationService : IAutomationService
 
     public Task<IReadOnlyList<AutomationRule>> GetActiveRulesAsync(CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<AutomationRule>>(_rules.Where(r => r.IsActive).ToList());
-}
-
-public sealed class InterfaceAdapterService : IInterfaceAdapterService
-{
-    private readonly ILogger<InterfaceAdapterService> _logger;
-
-    public InterfaceAdapterService(ILogger<InterfaceAdapterService> logger) => _logger = logger;
-
-    public Task<string> InvokeServiceAsync(string targetService, string endpoint, IDictionary<string, string> parameters, CancellationToken ct)
-    {
-        _logger.LogInformation("laura.interface.invoke targetService={Service} endpoint={Endpoint} timestamp={Timestamp}",
-            targetService, endpoint, DateTimeOffset.UtcNow);
-        // HTTP call to target service — implemented via HttpClientFactory in production
-        return Task.FromResult($"ADAPTER_INVOKED:{targetService}:{endpoint}");
-    }
 }
 
 public sealed class NotificationService : INotificationService

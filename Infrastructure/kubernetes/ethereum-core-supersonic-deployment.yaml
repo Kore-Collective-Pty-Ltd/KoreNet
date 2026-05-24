@@ -221,7 +221,7 @@ spec:
   tls:
   - hosts:
     - eth-supersonic.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: eth-supersonic.korenet.cloud
     http:

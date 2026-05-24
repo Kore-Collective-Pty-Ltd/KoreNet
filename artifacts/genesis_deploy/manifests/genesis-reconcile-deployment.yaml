@@ -176,7 +176,7 @@ spec:
   tls:
     - hosts:
         - genesis-reconcile.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   rules:
     - host: genesis-reconcile.korenet.cloud
       http:

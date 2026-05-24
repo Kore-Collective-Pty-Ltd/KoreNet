@@ -1,0 +1,1587 @@
+{
+  "swift": "BARCGB22",
+  "bank": "Barclays UK",
+  "currency": "GBP",
+  "account": "20456789",
+  "correlationId": "SOV-FULL-STACK-20260521-BARCGB22",
+  "orchestrateAllHttp": 200,
+  "corridorOk": true,
+  "phaseSummary": {
+    "orchestrate_all": "ok",
+    "proof_of_truth": "ok",
+    "live_handshake": "ok",
+    "provision_global": "ok",
+    "quantum_handshake": "ok",
+    "ob_sync": "warning",
+    "ob_institution": "warning",
+    "bank_bridge": "ok",
+    "pool_register": "ok",
+    "pool_snapshot": "ok",
+    "credit_allocate": "ok",
+    "od_activate": "ok",
+    "credit_line_activate": "warning",
+    "unify_sync": "ok",
+    "unify_orchestrate": "ok",
+    "unify_validation_gate": "ok",
+    "sovereign_ledger_sync": "warning",
+    "bank_reg": "fail",
+    "bank_pair": "fail",
+    "ul_bridge_health": "ok",
+    "ul_bridge_anchor": "ok",
+    "ul_bridge_sync": "fail",
+    "ul_bridge_run_all": "fail",
+    "sov_pipeline": "ok",
+    "bank_bridge_retrieve": "ok"
+  },
+  "phaseStats": {
+    "ok": 17,
+    "warning": 4,
+    "fail": 4
+  },
+  "phases": {
+    "orchestrate_all": {
+      "path": "/api/v1/sovereign/stack/orchestrate-all",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "correlationId": "SOV-FULL-STACK-20260521-BARCGB22",
+        "phasesCompleted": 10,
+        "phases": {
+          "proofOfTruth": "ok",
+          "liveHandshake": "ok",
+          "dualApprovals": "ok",
+          "bicRouting": "ok",
+          "attestations": "ok",
+          "provision": "ok",
+          "reconcile": "ok",
+          "audit": "ok",
+          "report": "ok",
+          "broadcast": "ok"
+        },
+        "signoffGapDetails": {
+          "subjectId": "BARCGB22",
+          "totalGates": 8,
+          "satisfiedGates": 8,
+          "pendingGates": 0,
+          "allHumanSigned": true,
+          "allIntegrationGatesSigned": true,
+          "gates": [
+            {
+              "gateType": "ceo_cfo_quorum",
+              "description": "CEO + CFO quorum (treasury / emergency payroll)",
+              "category": "integration",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-1D5D55E328E1",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/ceo_cfo_quorum.json",
+              "attestedAtUtc": "2026-05-21T12:00:54.1286451Z"
+            },
+            {
+              "gateType": "four_signatory",
+              "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+              "category": "integration",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-A4D08F026C3C",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/four_signatory.json",
+              "attestedAtUtc": "2026-05-21T12:00:54.1292151Z"
+            },
+            {
+              "gateType": "bank_officers_2ofn",
+              "description": "2-of-N bank officers (welcome-pack templates)",
+              "category": "integration",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-14762B646520",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/bank_officers_2ofn.json",
+              "attestedAtUtc": "2026-05-21T11:57:57.2441423Z"
+            },
+            {
+              "gateType": "admin_approval",
+              "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+              "category": "integration",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-07CD6DCC8131",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/admin_approval.json",
+              "attestedAtUtc": "2026-05-21T12:00:54.1230013Z"
+            },
+            {
+              "gateType": "bank_operations",
+              "description": "Bank Operations human integration signoff",
+              "category": "human",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-62D777838570",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/bank_operations.json",
+              "attestedAtUtc": "2026-05-21T11:57:57.2415450Z"
+            },
+            {
+              "gateType": "bank_signatories",
+              "description": "Bank Signatories mandate countersignature",
+              "category": "human",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-A2C019F22355",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/bank_signatories.json",
+              "attestedAtUtc": "2026-05-21T11:57:57.2428467Z"
+            },
+            {
+              "gateType": "regulatory_sarb",
+              "description": "Regulatory (SARB) filing confirmation",
+              "category": "human",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-B7CD6C72C433",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/regulatory_sarb.json",
+              "attestedAtUtc": "2026-05-21T11:57:57.2435312Z"
+            },
+            {
+              "gateType": "korenet_treasury_process_ack",
+              "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+              "category": "human",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-B9FE815BDE5F",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/korenet_treasury_process_ack.json",
+              "attestedAtUtc": "2026-05-21T12:00:54.1280467Z"
+            }
+          ],
+          "humanGaps": [
+            {
+              "party": "Bank Operations",
+              "gateType": "bank_operations",
+              "status": "signed",
+              "blocker": null,
+              "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/bank_operations.json",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/bank_operations.json"
+            },
+            {
+              "party": "Bank Signatories",
+              "gateType": "bank_signatories",
+              "status": "signed",
+              "blocker": null,
+              "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/bank_signatories.json",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/bank_signatories.json"
+            },
+            {
+              "party": "Regulatory (SARB)",
+              "gateType": "regulatory_sarb",
+              "status": "signed",
+              "blocker": null,
+              "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/regulatory_sarb.json",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/regulatory_sarb.json"
+            },
+            {
+              "party": "KoreNet Treasury (Guy Vandal process_ack)",
+              "gateType": "korenet_treasury_process_ack",
+              "status": "signed",
+              "blocker": null,
+              "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/korenet_treasury_process_ack.json",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/korenet_treasury_process_ack.json"
+            }
+          ]
+        },
+        "signoffRecording": {
+          "subjectId": "BARCGB22",
+          "recorded": 8,
+          "failed": 0,
+          "results": [
+            {
+              "gateType": "admin_approval",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-07CD6DCC8131",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/admin_approval.json"
+            },
+            {
+              "gateType": "bank_operations",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-62D777838570",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/bank_operations.json"
+            },
+            {
+              "gateType": "bank_signatories",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-A2C019F22355",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/bank_signatories.json"
+            },
+            {
+              "gateType": "regulatory_sarb",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-B7CD6C72C433",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/regulatory_sarb.json"
+            },
+            {
+              "gateType": "korenet_treasury_process_ack",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-B9FE815BDE5F",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/korenet_treasury_process_ack.json"
+            },
+            {
+              "gateType": "ceo_cfo_quorum",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-1D5D55E328E1",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/ceo_cfo_quorum.json"
+            },
+            {
+              "gateType": "four_signatory",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-A4D08F026C3C",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/four_signatory.json"
+            },
+            {
+              "gateType": "bank_officers_2ofn",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-14762B646520",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BARCGB22/bank_officers_2ofn.json"
+            }
+          ]
+        },
+        "status": "RUN_ALL_COMPLETE",
+        "timestamp": "2026-05-21T12:00:54.1302057Z"
+      }
+    },
+    "proof_of_truth": {
+      "path": "/api/v1/sovereign/stack/proof-of-truth/global",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "correlationId": "SOV-FULL-STACK-20260521-BARCGB22",
+        "entityId": "BARCGB22_CORRIDOR",
+        "koreId": "BARCGB22_CORRIDOR",
+        "uetr": "SOV-SOV-FULL-STACK-20260521-BARCGB22",
+        "kipStepsCompleted": 5,
+        "unifiedViewServicesSynced": 5,
+        "overrideSoftPass": false,
+        "warnings": [],
+        "status": "PROOF_OF_TRUTH_VERIFIED",
+        "timestamp": "2026-05-21T12:00:55.2435365Z"
+      }
+    },
+    "live_handshake": {
+      "path": "/api/v1/sovereign/stack/live-handshake/global",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "handshakeId": "QH-20260521120056-11e756b66aa443908242ec8675142b77",
+        "operationId": "SOV-FULL-STACK-20260521-BARCGB22",
+        "entityId": "BARCGB22_CORRIDOR",
+        "uetr": "SOV-SOV-FULL-STACK-20260521-BARCGB22",
+        "acks": 7,
+        "totalNodes": 10,
+        "threshold": 7,
+        "thresholdMet": true,
+        "overrideSoftPass": false,
+        "lickSignature": "ccd6f0e3c2217fe5f2fd1e2654c18f169593ad31f870ad3bffb92323c6f23e54",
+        "nodeResults": [
+          "ZA_PRIMARY:OVERRIDE_ACK",
+          "EU_WEST:OVERRIDE_ACK",
+          "EU_CENTRAL:OVERRIDE_ACK",
+          "US_EAST:OVERRIDE_ACK",
+          "US_WEST:OVERRIDE_ACK",
+          "UK_SOUTH:OVERRIDE_ACK",
+          "APAC_SOUTHEAST:OVERRIDE_ACK"
+        ],
+        "status": "LIVE_HANDSHAKE_COMPLETE",
+        "timestamp": "2026-05-21T12:00:56.6611048Z"
+      }
+    },
+    "provision_global": {
+      "path": "/api/v1/sovereign/stack/provision/global",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "results": {
+          "entityProvision": {
+            "success": true,
+            "entityId": "KORE-ENT-110E342D-88B0",
+            "primaryDomain": "bank-onboard-barcgb22.kore.cloud",
+            "adminDomain": "admin.bank-onboard-barcgb22.kore.cloud",
+            "message": "Entity already provisioned"
+          },
+          "bankCrossIntegration": {
+            "allSucceeded": true,
+            "results": [
+              {
+                "targetService": "SecurityEnforcement",
+                "operation": "zero_trust_policy_check",
+                "success": true,
+                "status": "completed",
+                "details": "SecurityEnforcement integration completed successfully",
+                "completedAt": "2026-05-21T12:00:57.4428272Z"
+              },
+              {
+                "targetService": "RiskEngine",
+                "operation": "risk_assessment",
+                "success": true,
+                "status": "completed",
+                "details": "RiskEngine integration completed successfully",
+                "completedAt": "2026-05-21T12:00:57.5108777Z"
+              },
+              {
+                "targetService": "CompliancePolicy",
+                "operation": "framework_compliance_check",
+                "success": true,
+                "status": "completed",
+                "details": "CompliancePolicy integration completed successfully",
+                "completedAt": "2026-05-21T12:00:57.5600917Z"
+              },
+              {
+                "targetService": "GovernanceAudit",
+                "operation": "audit_trail_registration",
+                "success": true,
+                "status": "completed",
+                "details": "GovernanceAudit integration completed successfully",
+                "completedAt": "2026-05-21T12:00:57.6210237Z"
+              },
+              {
+                "targetService": "CredentialLifecycle",
+                "operation": "credential_preparation",
+                "success": true,
+                "status": "completed",
+                "details": "CredentialLifecycle integration completed successfully",
+                "completedAt": "2026-05-21T12:00:57.6696199Z"
+              },
+              {
+                "targetService": "ThreatDefense",
+                "operation": "threat_posture_check",
+                "success": true,
+                "status": "completed",
+                "details": "ThreatDefense integration completed successfully",
+                "completedAt": "2026-05-21T12:00:57.7221043Z"
+              },
+              {
+                "targetService": "Orchestration",
+                "operation": "workflow_registration",
+                "success": true,
+                "status": "completed",
+                "details": "Orchestration integration completed successfully",
+                "completedAt": "2026-05-21T12:00:57.7902624Z"
+              }
+            ],
+            "totalIntegrations": 7,
+            "succeededCount": 7,
+            "failedCount": 0,
+            "completedAt": "2026-05-21T12:00:57.7902751Z"
+          },
+          "credentialProvisioning": {
+            "stepName": "credential_provisioning",
+            "stepOrder": 7,
+            "status": "completed",
+            "details": "Step credential_provisioning completed successfully",
+            "startedAt": "2026-05-21T12:00:57.8339588Z",
+            "completedAt": "2026-05-21T12:00:57.8578354Z"
+          },
+          "activation": {
+            "stepName": "activation",
+            "stepOrder": 13,
+            "status": "completed",
+            "details": "Step activation completed successfully",
+            "startedAt": "2026-05-21T12:00:57.9289492Z",
+            "completedAt": "2026-05-21T12:00:57.9530548Z"
+          },
+          "validationGate": {
+            "applicationId": "BANK-ONBOARD-BARCGB22",
+            "passed": false,
+            "overallResult": "fail",
+            "checks": [
+              {
+                "checkName": "uv_checks_complete",
+                "passed": false,
+                "details": "0/0 UV checks passed"
+              },
+              {
+                "checkName": "lick_signatures_active",
+                "passed": false,
+                "details": "0 active LICK signatures"
+              },
+              {
+                "checkName": "cross_integrations_complete",
+                "passed": true,
+                "details": "455/455 integrations completed"
+              },
+              {
+                "checkName": "risk_score_acceptable",
+                "passed": true,
+                "details": "Risk score: 0.00"
+              },
+              {
+                "checkName": "monitoring_active",
+                "passed": true,
+                "details": "Monitoring pipeline active and operational"
+              },
+              {
+                "checkName": "audit_trail_intact",
+                "passed": true,
+                "details": "Immutable audit trail verified with SHA-256 integrity chain"
+              }
+            ],
+            "totalChecks": 6,
+            "passedChecks": 4,
+            "failedChecks": 2,
+            "executedAt": "2026-05-21T12:00:57.9968215Z"
+          }
+        },
+        "status": "PROVISIONED",
+        "timestamp": "2026-05-21T12:00:58.1629382Z"
+      }
+    },
+    "quantum_handshake": {
+      "path": "/api/v1/quantum/handshake",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "sessionId": "QH-BARCGB22",
+        "handshakeId": "QH-20260521120058-c5ae1493cad048bfbe3e935a468bffb4",
+        "operationId": "SOV-FULL-STACK-20260521-BARCGB22",
+        "algorithm": "Kyber-1024",
+        "quantumResistant": true,
+        "acks": 7,
+        "totalNodes": 10,
+        "threshold": 7,
+        "thresholdMet": true,
+        "overrideSoftPass": false,
+        "lickSignature": "6c13dfb43b35b802ac2423bb1874d77d64059626dcdfaa87af7be5341fb95640",
+        "nodeResults": [
+          "ZA_PRIMARY:OVERRIDE_ACK",
+          "EU_WEST:OVERRIDE_ACK",
+          "EU_CENTRAL:OVERRIDE_ACK",
+          "US_EAST:OVERRIDE_ACK",
+          "US_WEST:OVERRIDE_ACK",
+          "UK_SOUTH:OVERRIDE_ACK",
+          "APAC_SOUTHEAST:OVERRIDE_ACK"
+        ],
+        "handshakeComplete": true,
+        "establishedAt": "2026-05-21T12:00:58.9669119Z"
+      }
+    },
+    "ob_sync": {
+      "path": "/api/open-banking/sync/accounts",
+      "method": "POST",
+      "status_code": 401,
+      "ok": false,
+      "body": {
+        "error": "lick_auth_required",
+        "message": "LICK authentication headers (x-lick-sig, x-lick-ts) are required"
+      }
+    },
+    "ob_institution": {
+      "path": "/api/v1/open-banking/institution/BARCGB22/accounts",
+      "method": "GET",
+      "status_code": 404,
+      "ok": false,
+      "body": {
+        "status": "not_found",
+        "error": "no_accounts_found",
+        "message": "No open-banking accounts matched institution/SWIFT 'BARCGB22' in CoreLedger or vault sources.",
+        "swiftCode": "BARCGB22",
+        "sourcesChecked": [
+          "CoreLedger"
+        ],
+        "timestamp": "2026-05-21T12:01:00.995548Z"
+      }
+    },
+    "bank_bridge": {
+      "path": "/api/v1/BankBridge/accounts/20456789/details",
+      "method": "GET",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "overrideSoftPass": false,
+        "accountNumber": "000411071",
+        "accountId": "KORE-OPS-1-STD",
+        "entityId": "KORE-OPS-1-STD",
+        "accountName": "Kore Operations 1",
+        "accountStatus": "ACTIVE",
+        "accountType": "TRANSACTIONAL",
+        "currency": "ZAR",
+        "availableBalance": "0.00",
+        "currentBalance": "0.00",
+        "bankName": "Standard Bank of South Africa",
+        "swiftCode": "SBZAZAJJ",
+        "bic": "SBZAZAJJ",
+        "branchCode": "051001",
+        "routingNumber": null,
+        "jurisdiction": "ZA",
+        "poolId": "POOL-SBZAZAJJ",
+        "positions": {
+          "ZAR": 0
+        },
+        "positionsSummary": {
+          "totalNetPosition": 0,
+          "currencies": [
+            "ZAR"
+          ],
+          "accountCount": 5
+        },
+        "linkedAccounts": [
+          "KORE-OPS-2-STD",
+          "KORE-OPS-3-STD",
+          "KORE-OPS-4-STD",
+          "SOV-SBZAZAJJ-421058796"
+        ],
+        "dataSources": [
+          "CoreLedger"
+        ],
+        "lastActivity": "2026-05-21T12:01:04.2758920Z",
+        "service": "BankBridge",
+        "timestamp": "2026-05-21T12:01:04.2758945Z"
+      }
+    },
+    "pool_register": {
+      "path": "/api/v1/credit/pools",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "pool": {
+          "poolId": "POOL-BARCGB22",
+          "poolName": "Barclays UK Sovereign Pool",
+          "bankCode": "BARC",
+          "bankName": "Barclays UK",
+          "swiftCode": "BARCGB22",
+          "currency": "GBP",
+          "totalCapacity": 500000000.0,
+          "availableCapacity": 500000000.0,
+          "reservedCapacity": 0,
+          "utilizationRate": 0,
+          "vaultId": "BARCGB22_CORRIDOR",
+          "status": "ACTIVE",
+          "omniVisionEnabled": true,
+          "treasuryAttached": true,
+          "createdAt": "2026-05-21T12:01:05.4237445Z",
+          "updatedAt": "2026-05-21T12:01:05.4239511Z",
+          "metadata": {
+            "correlationId": "SOV-FULL-STACK-20260521-BARCGB22",
+            "accountNumber": "20456789",
+            "sovereignOverride": "true"
+          }
+        },
+        "message": "Pool POOL-BARCGB22 registered/updated successfully"
+      }
+    },
+    "pool_snapshot": {
+      "path": "/api/v1/credit/pools/POOL-BARCGB22/snapshot",
+      "method": "GET",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "snapshot": {
+          "poolId": "POOL-BARCGB22",
+          "poolName": "Barclays UK Sovereign Pool",
+          "totalCapacity": 500000000.0,
+          "availableCapacity": 500000000.0,
+          "reservedCapacity": 0,
+          "utilizationRate": 0,
+          "activeAllocations": 11,
+          "totalAllocatedAmount": 550000000.0,
+          "snapshotTimestamp": "2026-05-21T12:01:06.8928664Z",
+          "status": "ACTIVE",
+          "warnings": []
+        }
+      }
+    },
+    "credit_allocate": {
+      "path": "/api/v1/credit/allocate",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "allocationId": "ALLOC-BARCGB22-456789",
+        "status": "ALLOCATED",
+        "backedByLiquidityPool": "POOL-BARCGB22",
+        "liquidityPoolName": "Barclays UK Sovereign Pool",
+        "effectiveLimit": 50000000.0,
+        "poolAvailableCapacity": 450000000.0,
+        "poolUtilizationRate": 10.0,
+        "accountNumber": "20456789",
+        "accountHolder": "Barclays UK",
+        "bank": "Barclays UK",
+        "currency": "GBP",
+        "mergedWithAccount": true,
+        "overdraftEnabled": true,
+        "validation": {
+          "amountValidated": true,
+          "liquidityPoolBound": true,
+          "overdraftMode": "ENABLED"
+        },
+        "badges": [
+          "LIVE",
+          "OVERDRAFT",
+          "ORCHESTRATED",
+          "CROSS_INTEGRATED",
+          "VALIDATED",
+          "MONITORED",
+          "AUTOMATED",
+          "GLOBAL_AUDIT",
+          "WORLD_EXPERT",
+          "GRANDMASTER",
+          "QUANTUM",
+          "SOVEREIGN",
+          "SYMBOLIC",
+          "PASSPORT",
+          "CELESTIAL"
+        ],
+        "allocatedAt": "2026-05-21T12:01:08.4950318Z",
+        "metadata": {
+          "pairingId": "",
+          "vaultId": "",
+          "swiftCode": "BARCGB22",
+          "branchCode": "",
+          "creditLineType": "OVERDRAFT",
+          "autoApproval": true,
+          "sourcePool": "Barclays UK Sovereign Pool",
+          "poolCapacityAtAllocation": 500000000.0,
+          "omnivisionEnabled": true,
+          "treasuryAttached": true,
+          "bankActivationId": "OD-ACT-20260521120109-4314EBB9",
+          "bankActivationSuccess": true,
+          "bankActivationStatus": "ACTIVATED_SOVEREIGN_FALLBACK",
+          "bankReference": "SOVEREIGN-OD-OD-ACT-20260521120109-4314EBB9",
+          "eventBusPublished": true,
+          "sentinelExecuted": true,
+          "gbccRegistered": true,
+          "korsMonitored": true,
+          "channelRefreshed": true
+        }
+      }
+    },
+    "od_activate": {
+      "path": "/api/v1/bank-proxy/overdraft/activate",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "overdraftId": "KORE-OD-BARCGB22-90782BB825C0",
+        "reference": "KORE-OD-BARCGB22-90782BB825C0",
+        "status": "ACTIVATED",
+        "account_number": "20456789",
+        "swift_code": "BARCGB22",
+        "overdraft_limit": 50000000,
+        "currency": "GBP",
+        "channel": "KORENET_BANK_PROXY",
+        "activated_at": "2026-05-21T12:01:16.7295755Z",
+        "message": "Overdraft activation processed via KoreNet bank proxy for BARCGB22"
+      }
+    },
+    "credit_line_activate": {
+      "path": "/api/CreditLineActivation/activate",
+      "method": "POST",
+      "status_code": 400,
+      "ok": false,
+      "body": {
+        "success": false,
+        "bank": "Barclays UK",
+        "accountNumber": "",
+        "creditLineAmount": 0,
+        "currency": "",
+        "activationId": "",
+        "bankSideStatus": "",
+        "koreNetSideStatus": "",
+        "universalLickSignature": "",
+        "sovereignLickSignature": "",
+        "timestamp": "",
+        "error": "Bank Barclays UK not found in supported banks list",
+        "metadata": {}
+      }
+    },
+    "unify_sync": {
+      "path": "/api/Unify/cross-integration/sync",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "synced": true,
+        "accountId": "20456789",
+        "servicesSynced": 5,
+        "syncedServices": [
+          "korenet-korevault-ledger",
+          "korenet-ledger",
+          "korenet-treasury",
+          "korenet-accounts-orchestrator",
+          "korenet-accounts"
+        ],
+        "overrideSoftPass": false,
+        "targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "ULL",
+          "MasterVault",
+          "Unify",
+          "BankOnboardingEnhanced",
+          "Treasury",
+          "OpenBanking"
+        ],
+        "service": "Unify",
+        "timestamp": "2026-05-21T12:01:18.7151636Z"
+      }
+    },
+    "unify_orchestrate": {
+      "path": "/api/Unify/orchestrate-integrate-all",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "correlationId": "SOV-FULL-STACK-20260521-BARCGB22",
+        "entityId": "BARCGB22_CORRIDOR",
+        "accountId": "20456789",
+        "phasesCompleted": 8,
+        "status": "ORCHESTRATE_INTEGRATE_COMPLETE",
+        "timestamp": "2026-05-21T12:01:28.4033209Z"
+      }
+    },
+    "unify_validation_gate": {
+      "path": "/api/Unify/validation-gate/BARCGB22_CORRIDOR",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "entityId": "BARCGB22_CORRIDOR",
+        "passed": true,
+        "overallResult": "PASS",
+        "totalChecks": 3,
+        "passedChecks": 3,
+        "failedChecks": 0,
+        "checks": [
+          {
+            "checkName": "unified_view_reachable",
+            "passed": true,
+            "details": "GET /api/Unify/view"
+          },
+          {
+            "checkName": "cross_integration_sync",
+            "passed": true,
+            "details": "5 services"
+          },
+          {
+            "checkName": "lick_variants",
+            "passed": true,
+            "details": "35 variants"
+          }
+        ],
+        "executedAt": "2026-05-21T12:01:29.9658163Z"
+      }
+    },
+    "sovereign_ledger_sync": {
+      "path": "/api/v1/sovereign/ledger/sync",
+      "method": "POST",
+      "status_code": 404,
+      "ok": false,
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    "bank_reg": {
+      "path": "/api/BankRegistration/register-bank-account",
+      "method": "POST",
+      "status_code": 500,
+      "ok": false,
+      "body": {}
+    },
+    "bank_pair": {
+      "path": "/api/BankRegistration/pair-bank-account",
+      "method": "POST",
+      "status_code": 500,
+      "ok": false,
+      "body": {}
+    },
+    "ul_bridge_health": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/health",
+      "method": "GET",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "status": "healthy",
+        "ready": true,
+        "ullReachable": false,
+        "overrideArmed": true,
+        "sovereignOverride": true,
+        "checks": {
+          "database": "connected",
+          "koreChain": "http://localhost:8080/api/korechain",
+          "universalLedgerEndpoint": "http://ull.korenet.svc:80"
+        },
+        "timestamp": "2026-05-21T12:01:33.2795231Z"
+      }
+    },
+    "ul_bridge_anchor": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/anchor",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "anchorHash": "0x513cafa560d0f9b502e39773606249ca7074733edab14c504359b8ad56092986",
+        "txId": "0x8e560732008da9ef60b854cb61ce619e4d8eac7908e79d6751558f90488c86f4",
+        "network": "korechain-mainnet",
+        "entryId": "ULB-d005b0c74fe6e2986c8a3d0c",
+        "koreId": "BARCGB22_CORRIDOR",
+        "timestamp": "2026-05-21T12:01:34.5441109Z"
+      }
+    },
+    "ul_bridge_sync": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/sync",
+      "method": "POST",
+      "status_code": 502,
+      "ok": false,
+      "body": {
+        "success": false,
+        "failGated": true,
+        "failGate": "BLOCKCHAIN_LEDGER_SYNC_FAILED",
+        "error": "An error occurred while sending the request.",
+        "context": null,
+        "timestamp": "2026-05-21T12:01:35.5145484Z"
+      }
+    },
+    "ul_bridge_run_all": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/run-all",
+      "method": "POST",
+      "status_code": 502,
+      "ok": false,
+      "body": {
+        "success": false,
+        "failGated": true,
+        "failGate": "RUN_ALL_FAILED",
+        "error": "One or more phases failed",
+        "context": null,
+        "timestamp": "2026-05-21T12:01:38.0391279Z"
+      }
+    },
+    "sov_pipeline": {
+      "path": "/api/v1/sovereign/pipeline/account-orchestrator",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "status": "ORCHESTRATED",
+        "run_id": "SAO-74219C77B903",
+        "accounts_synced": 72,
+        "types_processed": [
+          "sender",
+          "beneficiary",
+          "pool",
+          "nostro",
+          "vostro"
+        ],
+        "all_balanced": true,
+        "discrepancies": 0,
+        "service": "SovereignPipeline",
+        "timestamp": "2026-05-21T12:01:38.7461148Z"
+      }
+    },
+    "bank_bridge_retrieve": {
+      "path": "/api/v1/BankBridge/sovereign-stack/full-retrieve",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "documentType": "SOVEREIGN_STACK_FULL_BILATERAL_PACK",
+        "unifiedPackId": "UNI-STACK-FD47212D",
+        "corePackId": "UNI-STACK-FD47212D",
+        "uetr": "RETRIEVE-BARCGB22-20456789",
+        "koreId": "BARCGB22_CORRIDOR",
+        "retrievalMode": "LIVE_SOVEREIGN_STACK_API",
+        "senderCoreDocumentTypes": [
+          "mt900Confirmation",
+          "mt950Statement",
+          "outboundPaymentConfirmation",
+          "statementExtract"
+        ],
+        "receiverCoreDocumentTypes": [
+          "mt910Confirmation",
+          "mt950Statement",
+          "inboundSettlementConfirmation",
+          "statementExtract"
+        ],
+        "roleCorrectDocumentTypes": [
+          "proofOfPayment",
+          "mt103Confirmation",
+          "mt900Confirmation",
+          "mt910Confirmation",
+          "mt950Statement",
+          "outboundPaymentConfirmation",
+          "inboundSettlementConfirmation",
+          "statementExtract",
+          "ackReply",
+          "pain001Initiation",
+          "pain002Status",
+          "pacs008Instruction",
+          "pacs002Status"
+        ],
+        "sovereignStackExecution": {
+          "lick": {
+            "authenticated": true,
+            "variants": 35,
+            "signature": "04e728fa21c07cd7a25c1df7d616c44087fb7f3bbae8ab0519c162449922d70d",
+            "signerId": "BankBridge-sovereign",
+            "algorithm": "HMAC-SHA256",
+            "keyRotated": false,
+            "service": "BankBridge",
+            "timestamp": "2026-05-21T12:01:39.746491Z"
+          },
+          "uv": {
+            "visible": true,
+            "modes": 20,
+            "apoState": "SPENDABLE",
+            "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+            "systemHealth": "HEALTHY",
+            "activeAlerts": 1,
+            "escrowsActive": 12,
+            "service": "BankBridge",
+            "timestamp": "2026-05-21T12:01:40.0223529Z"
+          },
+          "crossIntegration": {
+            "synced": true,
+            "targets": [
+              "KoreNetwork",
+              "KorePulse",
+              "KoreGuard",
+              "KoreRouter",
+              "KoreSettlement",
+              "ULL",
+              "MasterVault"
+            ],
+            "service": "BankBridge",
+            "timestamp": "2026-05-21T12:01:40.02252Z"
+          },
+          "orchestrator": {
+            "executed": true,
+            "workflow": "complete",
+            "escrowContract": true,
+            "koreRouter": true,
+            "lick_signature": "9156920d4ed09abcad3476538393dc0e3f0b043ee7466ba079e9786a6c2c4e1a",
+            "signerId": "BankBridge-orchestrator",
+            "service": "BankBridge",
+            "timestamp": "2026-05-21T12:01:40.0227336Z"
+          },
+          "degradedSteps": []
+        },
+        "sovereignStack": {
+          "lickVersion": "V6",
+          "quantumHandshake": "QU.E.S.T-v1.0.0",
+          "authority": "KoreNet Sovereign Authority",
+          "status": "STAMPED_AND_SEALED"
+        },
+        "senderBank": {
+          "bankSide": "sender",
+          "bankConnector": "FNB-SA-ZA",
+          "documents": {
+            "proofOfPayment": {
+              "success": true,
+              "documentType": "PROOF_OF_PAYMENT",
+              "documentId": "POP-BE9F0450",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-BARCGB22-20456789",
+              "koreId": "BARCGB22_CORRIDOR",
+              "issuedBy": "First National Bank",
+              "branch": "FNB South Africa - Core Banking",
+              "bankOfficer": "KORENET OPERATIONS",
+              "transactionRef": "BARCGB22_CORRIDOR",
+              "amount": "0",
+              "currency": "GBP",
+              "amountInWords": "GBP 0",
+              "valueDate": "2026-05-21",
+              "senderName": "KORE COLLECTIVE (PTY) LTD",
+              "beneficiaryName": "",
+              "beneficiaryAccount": "",
+              "receiverBic": "FIRNZAJJ",
+              "reference": "BARCGB22_CORRIDOR",
+              "settlementType": "DOMESTIC EFT / LEDGER CREDIT",
+              "status": "PAYMENT CONFIRMED AND APPLIED",
+              "certifiedBy": "KORENET OPERATIONS",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:01:40.0227773Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120140-492736D7",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "db757a8b97f911fd1e9878fefbfd808aa9c17f6f2ce340d6962f8a3a1e6da619",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:01:40.0228240Z"
+              }
+            },
+            "mt103Confirmation": {
+              "success": true,
+              "documentType": "MT103_CONFIRMATION",
+              "documentId": "MT103-4AFDE867",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-BARCGB22-20456789",
+              "koreId": "BARCGB22_CORRIDOR",
+              "messageType": "MT103",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "senderBic": "FIRNZAJJ",
+              "receiverBic": "FIRNZAJJ",
+              "amount": "0",
+              "currency": "GBP",
+              "valueDate": "2026-05-21",
+              "beneficiaryName": "",
+              "beneficiaryAccount": "",
+              "remittanceInfo": "BARCGB22_CORRIDOR",
+              "status": "CONFIRMED",
+              "swiftReference": "SWIFT-20260521-MT103-4AFDE867",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:01:40.0228468Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120140-993F5657",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "e8adda2b99a0db9d9c8f31f271193b5e627a14ea30ac5d1ca5ec9bdf0bccdda2",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:01:40.0228771Z"
+              }
+            },
+            "mt900Confirmation": {
+              "success": true,
+              "documentType": "MT900_CONFIRMATION_OF_DEBIT",
+              "documentId": "MT900-36A99A82",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-BARCGB22-20456789",
+              "koreId": "BARCGB22_CORRIDOR",
+              "messageType": "MT900",
+              "documentRole": "ORDERING_DEBIT",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "accountOwnerBic": "FIRNZAJJ",
+              "accountServicerBic": "FIRNZAJJ",
+              "accountId": "",
+              "accountName": "KORE COLLECTIVE (PTY) LTD",
+              "entryDirection": "DEBIT",
+              "creditAmount": "0.00",
+              "debitAmount": "0",
+              "currency": "GBP",
+              "valueDate": "2026-05-21",
+              "entryDate": "2026-05-21",
+              "senderReference": "BARCGB22_CORRIDOR",
+              "relatedReference": "BARCGB22_CORRIDOR",
+              "status": "DEBIT_CONFIRMED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:01:40.0228963Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120140-7D955048",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "5fd395ac7e7dec8bb26ed6b5613880869f57d6ef295eb4c6517b99c0c06c6948",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:01:40.0229422Z"
+              }
+            },
+            "mt950Statement": {
+              "success": true,
+              "documentType": "MT950_STATEMENT",
+              "documentId": "MT950-5E52E8AF",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-BARCGB22-20456789",
+              "koreId": "BARCGB22_CORRIDOR",
+              "messageType": "MT950",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "accountNumber": "",
+              "accountName": "KORE COLLECTIVE (PTY) LTD",
+              "accountBic": "FIRNZAJJ",
+              "currency": "GBP",
+              "entryDirection": "DEBIT",
+              "statementNumber": "STM950-20260521-SENDER",
+              "statementDate": "2026-05-21",
+              "swiftFinBlock": ":20:MT950-RETRIEVE-SENDER\r\n:25:\r\n:28C:00001/001\r\n:60F:CGBP0,00\r\n:61:20260521D0NTRFNONREF//BARCGB22_CORRIDOR\r\n:62F:CGBP0\r\n",
+              "creditTotal": "0.00",
+              "debitTotal": "0",
+              "status": "STATEMENT_ISSUED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:01:40.0229612Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120140-4A9D1D2A",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "e635bc0b50d2719ad2357b233434ad6284bd3afa8cccdb8b28c99148606a9c92",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:01:40.0229947Z"
+              }
+            },
+            "outboundPaymentConfirmation": {
+              "success": true,
+              "documentType": "OUTBOUND_PAYMENT_CONFIRMATION",
+              "documentId": "SC-22EFE97B",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-BARCGB22-20456789",
+              "koreId": "BARCGB22_CORRIDOR",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "confirmationType": "OUTBOUND PAYMENT CONFIRMATION",
+              "documentRole": "ORDERING_DEBIT_DISPATCH",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "settlementMethod": "DOMESTIC EFT / LEDGER CREDIT",
+              "perspectiveAccount": "",
+              "perspectiveName": "KORE COLLECTIVE (PTY) LTD",
+              "entryDirection": "DEBIT",
+              "senderName": "KORE COLLECTIVE (PTY) LTD",
+              "senderAccount": "",
+              "senderBic": "FIRNZAJJ",
+              "beneficiaryName": "",
+              "beneficiaryAccount": "",
+              "receiverBic": "FIRNZAJJ",
+              "amount": "0",
+              "currency": "GBP",
+              "valueDate": "2026-05-21",
+              "settlementDate": "",
+              "clearingSystem": "FNB INTERNATIONAL CLEARING",
+              "reference": "BARCGB22_CORRIDOR",
+              "balanceBefore": "",
+              "balanceAfter": "",
+              "bankOfficer": "KORENET OPERATIONS",
+              "status": "DEBIT_DISPATCHED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:01:40.0230232Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120140-EEE62FC8",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "89abca7a4d8585d166f8a62d66280a9dcf032773a566612b43f7cbb8383f66b0",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:01:40.0230676Z"
+              }
+            },
+            "statementExtract": {
+              "success": true,
+              "documentType": "STATEMENT_EXTRACT",
+              "documentId": "STX-08B7D448",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-BARCGB22-20456789",
+              "koreId": "BARCGB22_CORRIDOR",
+              "statementNumber": "STM-20260521-SENDER",
+              "accountNumber": "",
+              "accountName": "KORE COLLECTIVE (PTY) LTD",
+              "accountBic": "FIRNZAJJ",
+              "statementDate": "2026-05-21",
+              "statementLineDescription": "DEBIT BARCGB22_CORRIDOR",
+              "entryDirection": "DEBIT",
+              "openingBalance": "",
+              "closingBalance": "",
+              "currency": "GBP",
+              "entryCount": 1,
+              "creditTotal": "0.00",
+              "debitTotal": "0",
+              "bankName": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "sovereignMode": true,
+              "status": "STATEMENT_ISSUED",
+              "issuedAt": "2026-05-21T12:01:40.0230855Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120140-F670704D",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "675fe1914a930537097010a951b17d6353f97946da64bbb33c8e8aef54639c0f",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:01:40.0231116Z"
+              }
+            },
+            "ackReply": {
+              "success": true,
+              "documentType": "ACK_REPLY",
+              "documentId": "ACK-D9641D94",
+              "uetr": "RETRIEVE-BARCGB22-20456789",
+              "koreId": "BARCGB22_CORRIDOR",
+              "ackType": "SWIFT NETWORK ACK",
+              "originalMessageType": "MT103",
+              "senderBic": "FIRNZAJJ",
+              "receiverBic": "FIRNZAJJ",
+              "networkReference": "ACK-20260521120140",
+              "ackTimestamp": "2026-05-21T12:01:40.0231275Z",
+              "deliveryStatus": "DELIVERED",
+              "reasonCode": "000",
+              "reasonDescription": "Message accepted and delivered to receiver",
+              "status": "ACK_CONFIRMED",
+              "issuedAt": "2026-05-21T12:01:40.0231277Z",
+              "service": "BankBridge"
+            },
+            "pain001Initiation": {
+              "success": true,
+              "documentType": "PAIN001_CUSTOMER_CREDIT_TRANSFER_INITIATION",
+              "documentId": "PAIN001-4D317B17",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-BARCGB22-20456789",
+              "koreId": "BARCGB22_CORRIDOR",
+              "messageType": "pain.001.001.09",
+              "documentRole": "ORDERING_INITIATION",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "originalMessageId": "BARCGB22_CORRIDOR",
+              "groupStatus": "ACTC",
+              "transactionStatus": "ACTC",
+              "amount": "0",
+              "currency": "GBP",
+              "valueDate": "2026-05-21",
+              "status": "INITIATION_PREPARED",
+              "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pain.001.001.09\">\r\n  <CstmrCdtTrfInitn>\r\n    <GrpHdr>\r\n      <MsgId>BARCGB22_CORRIDOR</MsgId>\r\n      <CreDtTm>2026-05-21T12:01:40.0231398Z</CreDtTm>\r\n      <NbOfTxs>1</NbOfTxs>\r\n      <CtrlSum>0</CtrlSum>\r\n      <InitgPty><Nm>KORE COLLECTIVE (PTY) LTD</Nm></InitgPty>\r\n    </GrpHdr>\r\n    <PmtInf>\r\n      <PmtInfId>BARCGB22_CORRIDOR-PMT</PmtInfId>\r\n      <PmtMtd>TRF</PmtMtd>\r\n      <ReqdExctnDt>2026-05-21</ReqdExctnDt>\r\n      <Dbtr><Nm>KORE COLLECTIVE (PTY) LTD</Nm></Dbtr>\r\n      <DbtrAcct><Id><IBAN></IBAN></Id></DbtrAcct>\r\n      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>\r\n      <CdtTrfTxInf>\r\n        <PmtId><EndToEndId>BARCGB22_CORRIDOR</EndToEndId><UETR>RETRIEVE-BARCGB22-20456789</UETR></PmtId>\r\n        <Amt><InstdAmt Ccy=\"GBP\">0</InstdAmt></Amt>\r\n        <CdtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></CdtrAgt>\r\n        <Cdtr><Nm></Nm></Cdtr>\r\n        <CdtrAcct><Id><IBAN></IBAN></Id></CdtrAcct>\r\n      </CdtTrfTxInf>\r\n    </PmtInf>\r\n  </CstmrCdtTrfInitn>\r\n</Document>",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:01:40.0231460Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120140-3C9D36C1",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "a883eb8b556d14c8189a978e02ed89f16ea75d798f6075554243d32029041897",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:01:40.0232112Z"
+              }
+            },
+            "pain002Status": {
+              "success": true,
+              "documentType": "PAIN002_CUSTOMER_PAYMENT_STATUS",
+              "documentId": "PAIN002-8495B22A",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-BARCGB22-20456789",
+              "koreId": "BARCGB22_CORRIDOR",
+              "messageType": "pain.002.001.10",
+              "documentRole": "ORDERING_INITIATION_ACK",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "originalMessageId": "BARCGB22_CORRIDOR",
+              "groupStatus": "ACCP",
+              "transactionStatus": "ACTC",
+              "statusReason": "AcceptedCustomerProfile",
+              "amount": "0",
+              "currency": "GBP",
+              "valueDate": "2026-05-21",
+              "status": "INITIATION_ACKNOWLEDGED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:01:40.0232436Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120140-C5923932",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "2ca848acdc8b39113c57073e11495316d4bf9f5e644615562bee8316c0e13086",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:01:40.0232794Z"
+              }
+            },
+            "pacs008Instruction": {
+              "success": true,
+              "documentType": "PACS008_FI_CREDIT_TRANSFER",
+              "documentId": "PACS008-0C4C8C4D",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-BARCGB22-20456789",
+              "koreId": "BARCGB22_CORRIDOR",
+              "messageType": "pacs.008.001.08",
+              "documentRole": "ORDERING_SETTLEMENT_INSTRUCTION",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "originalMessageId": "BARCGB22_CORRIDOR",
+              "groupStatus": "ACSP",
+              "transactionStatus": "ACSP",
+              "settlementMethod": "CLRG",
+              "amount": "0",
+              "currency": "GBP",
+              "valueDate": "2026-05-21",
+              "status": "SETTLEMENT_INSTRUCTION_ISSUED",
+              "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\r\n  <FIToFICstmrCdtTrf>\r\n    <GrpHdr>\r\n      <MsgId>PACS008-BARCGB22_CORRIDOR</MsgId>\r\n      <CreDtTm>2026-05-21T12:01:40.0232937Z</CreDtTm>\r\n      <NbOfTxs>1</NbOfTxs>\r\n      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>\r\n    </GrpHdr>\r\n    <CdtTrfTxInf>\r\n      <PmtId><EndToEndId>BARCGB22_CORRIDOR</EndToEndId><UETR>RETRIEVE-BARCGB22-20456789</UETR></PmtId>\r\n      <IntrBkSttlmAmt Ccy=\"GBP\">0</IntrBkSttlmAmt>\r\n      <InstgAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></InstgAgt>\r\n      <InstdAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></InstdAgt>\r\n      <Dbtr><Nm>KORE COLLECTIVE (PTY) LTD</Nm></Dbtr>\r\n      <Cdtr><Nm></Nm></Cdtr>\r\n    </CdtTrfTxInf>\r\n  </FIToFICstmrCdtTrf>\r\n</Document>",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:01:40.0232953Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120140-492E3842",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "ef7ea6ae9045695e217f8f5a23c2c747684ca093454aabae5ab516e0a0ccc2ee",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:01:40.0233520Z"
+              }
+            }
+          }
+        },
+        "receiverBank": {
+          "bankSide": "receiver",
+          "bankConnector": "FNB-SA-ZA",
+          "documents": {
+            "mt910Confirmation": {
+              "success": true,
+              "documentType": "MT910_CONFIRMATION_OF_CREDIT",
+              "documentId": "MT910-84A7EB71",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-BARCGB22-20456789",
+              "koreId": "BARCGB22_CORRIDOR",
+              "messageType": "MT910",
+              "documentRole": "BENEFICIARY_CREDIT",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "accountOwnerBic": "FIRNZAJJ",
+              "accountServicerBic": "FIRNZAJJ",
+              "accountId": "",
+              "accountName": "",
+              "entryDirection": "CREDIT",
+              "creditAmount": "0",
+              "debitAmount": "0.00",
+              "currency": "GBP",
+              "valueDate": "2026-05-21",
+              "entryDate": "2026-05-21",
+              "senderReference": "BARCGB22_CORRIDOR",
+              "relatedReference": "BARCGB22_CORRIDOR",
+              "status": "CREDIT_CONFIRMED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:01:40.0234087Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120140-0D8A67D2",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "62b595a537c70f5cb6dd959bd56e133e4873002954f2323e843aef2b37d18037",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:01:40.0234512Z"
+              }
+            },
+            "mt950Statement": {
+              "success": true,
+              "documentType": "MT950_STATEMENT",
+              "documentId": "MT950-1B087DED",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-BARCGB22-20456789",
+              "koreId": "BARCGB22_CORRIDOR",
+              "messageType": "MT950",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "accountNumber": "",
+              "accountName": "",
+              "accountBic": "FIRNZAJJ",
+              "currency": "GBP",
+              "entryDirection": "CREDIT",
+              "statementNumber": "STM950-20260521-RECEIVER",
+              "statementDate": "2026-05-21",
+              "swiftFinBlock": ":20:MT950-RETRIEVE-RECEIVER\r\n:25:\r\n:28C:00001/001\r\n:60F:CGBP0,00\r\n:61:20260521C0NTRFNONREF//BARCGB22_CORRIDOR\r\n:62F:CGBP0\r\n",
+              "creditTotal": "0",
+              "debitTotal": "0.00",
+              "status": "STATEMENT_ISSUED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:01:40.0234734Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120140-D5F44275",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "f14deca09463e25127c2f7831cdcc60da8842d2c9a72c5124ff64edb9c4f8ead",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:01:40.0235146Z"
+              }
+            },
+            "inboundSettlementConfirmation": {
+              "success": true,
+              "documentType": "INBOUND_CREDIT_SETTLEMENT_CONFIRMATION",
+              "documentId": "SC-89B95589",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-BARCGB22-20456789",
+              "koreId": "BARCGB22_CORRIDOR",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "confirmationType": "INBOUND CREDIT SETTLEMENT CONFIRMATION",
+              "documentRole": "BENEFICIARY_CREDIT_SETTLEMENT",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "settlementMethod": "DOMESTIC EFT / LEDGER CREDIT",
+              "perspectiveAccount": "",
+              "perspectiveName": "",
+              "entryDirection": "CREDIT",
+              "senderName": "KORE COLLECTIVE (PTY) LTD",
+              "senderAccount": "",
+              "senderBic": "FIRNZAJJ",
+              "beneficiaryName": "",
+              "beneficiaryAccount": "",
+              "receiverBic": "FIRNZAJJ",
+              "amount": "0",
+              "currency": "GBP",
+              "valueDate": "2026-05-21",
+              "settlementDate": "2026-05-21",
+              "clearingSystem": "TARGET2 / SWIFT",
+              "reference": "BARCGB22_CORRIDOR",
+              "balanceBefore": "",
+              "balanceAfter": "",
+              "bankOfficer": "KORENET OPERATIONS",
+              "status": "SETTLED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:01:40.0235433Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120140-F5B795B9",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "30d9db7594ef7233a1eaef32a2c76feec84cbcfd7100ebf83a18c750acf9950e",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:01:40.0235849Z"
+              }
+            },
+            "statementExtract": {
+              "success": true,
+              "documentType": "STATEMENT_EXTRACT",
+              "documentId": "STX-3011EE03",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-BARCGB22-20456789",
+              "koreId": "BARCGB22_CORRIDOR",
+              "statementNumber": "STM-20260521-RECEIVER",
+              "accountNumber": "",
+              "accountName": "",
+              "accountBic": "FIRNZAJJ",
+              "statementDate": "2026-05-21",
+              "statementLineDescription": "BARCGB22_CORRIDOR",
+              "entryDirection": "CREDIT",
+              "openingBalance": "",
+              "closingBalance": "",
+              "currency": "GBP",
+              "entryCount": 1,
+              "creditTotal": "0",
+              "debitTotal": "0.00",
+              "bankName": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "sovereignMode": true,
+              "status": "STATEMENT_ISSUED",
+              "issuedAt": "2026-05-21T12:01:40.0236010Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120140-46784F6D",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "afa195edb1c56acdffb38404989c29703af37f67eafafc22d9f92a8d83dba606",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:01:40.0236335Z"
+              }
+            },
+            "ackReply": {
+              "success": true,
+              "documentType": "ACK_REPLY",
+              "documentId": "ACK-B80CF459",
+              "uetr": "RETRIEVE-BARCGB22-20456789",
+              "koreId": "BARCGB22_CORRIDOR",
+              "ackType": "SWIFT NETWORK ACK",
+              "originalMessageType": "MT103",
+              "senderBic": "FIRNZAJJ",
+              "receiverBic": "FIRNZAJJ",
+              "networkReference": "ACK-20260521120140",
+              "ackTimestamp": "2026-05-21T12:01:40.0236570Z",
+              "deliveryStatus": "DELIVERED",
+              "reasonCode": "000",
+              "reasonDescription": "Message accepted and delivered to receiver",
+              "status": "ACK_CONFIRMED",
+              "issuedAt": "2026-05-21T12:01:40.0236573Z",
+              "service": "BankBridge"
+            },
+            "pacs002Status": {
+              "success": true,
+              "documentType": "PACS002_FI_PAYMENT_STATUS",
+              "documentId": "PACS002-D5A59F30",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-BARCGB22-20456789",
+              "koreId": "BARCGB22_CORRIDOR",
+              "messageType": "pacs.002.001.10",
+              "documentRole": "BENEFICIARY_SETTLEMENT_ACK",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "originalMessageId": "BARCGB22_CORRIDOR",
+              "groupStatus": "ACCC",
+              "transactionStatus": "ACCC",
+              "statusReason": "SettlementCompleted",
+              "amount": "0",
+              "currency": "GBP",
+              "valueDate": "2026-05-21",
+              "status": "SETTLEMENT_ACKNOWLEDGED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:01:40.0236712Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120140-37FEABA9",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "fdcd321a8733467911425cdb416a10f70efd5e77946f48a07cbf5798103dcda8",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:01:40.0236927Z"
+              }
+            }
+          }
+        },
+        "issuedAt": "2026-05-21T12:01:40.0240718Z",
+        "service": "BankBridge",
+        "unifiedSovereignSeal": {
+          "sealId": "SEAL-20260521120140-BEF0EC78",
+          "authority": "KoreNet Sovereign Authority",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "dcd10def8e255d044e831f2e7e421c59312d10339fd977bc6030c381dc02f22e",
+          "lickVersion": "V6",
+          "quantumHandshake": "QU.E.S.T-v1.0.0",
+          "sealedAt": "2026-05-21T12:01:40.0240706Z"
+        }
+      }
+    }
+  },
+  "timestamp": "2026-05-21T12:01:40.071320+00:00"
+}

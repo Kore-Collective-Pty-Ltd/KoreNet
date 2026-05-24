@@ -350,35 +350,10 @@ def run_execute(
     if not v2v.get("ok"):
         summary["failGate"] = "VAULT_TO_VAULT_FAILED"
         summary["infrastructureBlocker"] = (
-            "Vault Fabric/gRPC subchannel unavailable from API (Connection refused). "
-            "Vault-to-vault cannot complete until vault data plane is healthy."
+            "Vault-to-vault transfer failed; pool allocate fallback is disabled for "
+            "this runbook (ledger debit/credit required)."
         )
-        allocate_body = {
-            "accountHolder": "Kraken Institutional",
-            "bank": "KRAKEN",
-            "currency": "USD",
-            "creditLineAmount": amount,
-            "accountNumber": DEST_WALLET,
-            "enableOverdraft": True,
-            "correlationId": correlation_id,
-            "liquidityPoolId": "KRAKEN-20B-USD-POOL",
-            "vaultId": DEST_VAULT,
-            "runbookId": RUNBOOK_ID,
-        }
-        summary["steps"]["liquidityPoolAllocateFallback"] = _api(
-            "POST",
-            "/api/v1/credit/allocate",
-            correlation_id,
-            token,
-            body=allocate_body,
-        )
-        alloc = summary["steps"]["liquidityPoolAllocateFallback"]
-        if alloc.get("ok") and isinstance(alloc.get("body"), dict):
-            summary["allocationId"] = alloc["body"].get("allocationId")
-            summary["liquidityPoolAllocateNote"] = (
-                "Pool credit line allocated; NOT a substitute for vault ledger "
-                "debit/credit or Kraken exchange fiat deposit."
-            )
+        summary["liquidityPoolAllocateFallback"] = "disabled"
         summary["success"] = False
         with (evidence / "execution_summary.json").open("w", encoding="utf-8") as f:
             json.dump(summary, f, indent=2)

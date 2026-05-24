@@ -1,0 +1,49 @@
+{
+  "correlationId": "SOV-MS-INSTRUMENTS-20260521",
+  "runbookId": "RB-MS-PROMISSORY-BOND-1B-USD-001",
+  "status": "READY",
+  "liveExecution": "BLOCKED",
+  "documentPipeline": "READY",
+  "dependsOn": "RB-MS-TREASURY-SEED-50B-USD-001",
+  "phases": {
+    "ISIN_REGISTRATION": "COMPLETED",
+    "LLOYDS_200_WRAP": "READY",
+    "PROMISSORY_ISSUANCE": "COMPLETED",
+    "CLEARSTREAM": "READY",
+    "EUROCLEAR": "READY",
+    "BLOOMBERG": "READY",
+    "BINANCE": "READY",
+    "OKX": "READY",
+    "ESCROW_TOKENISATION": "BLOCKED",
+    "CALLABLE_ENABLE": "BLOCKED",
+    "LICK_UV_EVIDENCE": "BLOCKED",
+    "EVIDENCE_SEAL": "COMPLETED"
+  },
+  "instrument": {
+    "ncd_id": "MSNY-PROM-USD-20260521-70ABB937",
+    "isin": "NA4312561833",
+    "cusip": "MSNYUS218",
+    "principalUsd": 1000000000,
+    "lloydsWrapCoverageUsd": 2000000000
+  },
+  "apiBondCapNote": "PromissoryBondRequest.BondAmount max 100M in API models; 1B issued via NCD portal PROMISSORY_BOND path",
+  "pdfArtifacts": {
+    "fullPack": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\morgan_stanley_instruments\\SOV-MS-INSTRUMENTS-20260521\\promissory_1b\\pack\\Kore_Nation_Final_NCD_Pack_MSNY-PROM-USD-20260521-70ABB937_Full_Pack.pdf",
+    "packDir": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\morgan_stanley_instruments\\SOV-MS-INSTRUMENTS-20260521\\promissory_1b\\pack"
+  },
+  "runbookGate": {
+    "liveBlockedReason": "AGENTS.md confirmation phrase not in operator message",
+    "wrongPhraseTest": "REJECTED (RUNBOOK_CONFIRMATION_MISMATCH)",
+    "dryRunMcpReceipt": "SUBMITTED execId A24706F93293474B when phrase supplied in test only"
+  },
+  "treasuryValidate": {
+    "status": "BLOCKED",
+    "reason": "api.korenet.cloud SSL hostname mismatch; no KORENET_PROD_TOKEN in environment"
+  },
+  "blockers": [
+    "Type exact phrase: CONFIRM RUNBOOK EXECUTION: RB-MS-PROMISSORY-BOND-1B-USD-001",
+    "Complete Runbook 1 live treasury seed first",
+    "Set notify env vars for live CSD/exchange dispatch"
+  ],
+  "generatedAtUtc": "2026-05-21T14:57:30.000000+00:00"
+}

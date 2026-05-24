@@ -1,0 +1,21 @@
+==============================================================================
+MT910 CONFIRMATION OF CREDIT — PAYROLL (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT910-PAY-EB5BA348
+Message Type  : MT910
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-790746
+UETR          : 7da81af7-2657-41a0-b4e3-a9eca1a03318
+To Account    : 1340037743142
+Issued By     : Truist
+Bank Stamp    : Truist - STAMPED AND SEALED
+Connector     : 
+Status        : CREDIT_CONFIRMED_PAYROLL
+Issued At     : 2026-05-21T14:52:15Z
+Entry Dir     : CREDIT
+Credit        : USD 123400.00
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-900A1F49D01E
+API Seal      : SEAL-MT910-PAY-EB5BA348
+==============================================================================

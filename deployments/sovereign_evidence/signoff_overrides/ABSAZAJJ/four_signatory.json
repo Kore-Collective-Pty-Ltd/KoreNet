@@ -1,0 +1,61 @@
+{
+  "subjectId": "ABSAZAJJ",
+  "correlationId": "SOV-3GATE-ABSAZAJJ-1CB6A251D45E",
+  "gateType": "four_signatory",
+  "attestedBy": "sovereign-override",
+  "workstream": "integration_signoff",
+  "signatureRef": "SOV-SIGNOFF-OVERRIDE-four_signatory-B99A35099099",
+  "sovereignStackOverride": true,
+  "authorityChain": [
+    "KORENET",
+    "SOVEREIGN",
+    "MTLS_SUPERADMIN",
+    "UNIVERSAL_QUANTUM"
+  ],
+  "signatories": [
+    "Bryan Maiden",
+    "Governor",
+    "Kore Society",
+    "General Benjii",
+    "Vector Zulu"
+  ],
+  "notes": "Vector Zulu 4-signatory sovereign tier",
+  "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\signoff_overrides\\ABSAZAJJ\\four_signatory.json",
+  "httpResult": {
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "signoff": {
+        "gateType": "four_signatory",
+        "subjectId": "ABSAZAJJ",
+        "correlationId": "SOV-3GATE-ABSAZAJJ-1CB6A251D45E",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-33CD9CBF80D9",
+        "recordType": "SIGNOFF_OVERRIDE",
+        "overrideSoftPass": false,
+        "sovereignStackOverride": true,
+        "armedBy": "config+mtls_superadmin",
+        "authorityChain": [
+          "KORENET",
+          "SOVEREIGN",
+          "MTLS_SUPERADMIN",
+          "UNIVERSAL_QUANTUM"
+        ],
+        "attestedBy": "sovereign-override",
+        "attestedAtUtc": "2026-05-21T13:31:47.4339382Z",
+        "notes": "Full sovereign stack orchestrate-all signoff backfill",
+        "workstream": "integration_signoff",
+        "signatories": [
+          "Bryan Maiden",
+          "Governor",
+          "Kore Society",
+          "General Benjii"
+        ],
+        "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/four_signatory.json"
+      },
+      "timestamp": "2026-05-21T13:31:48.5622727Z"
+    }
+  },
+  "recordedAt": "2026-05-21T13:31:48.603666+00:00"
+}

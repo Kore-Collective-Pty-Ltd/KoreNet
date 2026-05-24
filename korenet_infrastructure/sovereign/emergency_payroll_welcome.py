@@ -91,7 +91,12 @@ def _card_block_html(card: KoreOneCard, *, title: str, accent: str = "#c9a96e") 
   </div>"""
 
 
-def build_welcome_letter_text(profile: dict, *, employee_id: str = "") -> str:
+def build_welcome_letter_text(
+    profile: dict,
+    *,
+    employee_id: str = "",
+    swift_refs: Optional[Dict[str, str]] = None,
+) -> str:
     emp = profile.get("employee") or {}
     bid = employee_id or str(emp.get("employee_id") or "")
     name = str(emp.get("full_name") or emp.get("destinationAccountHolder") or bid)
@@ -156,6 +161,35 @@ def build_welcome_letter_text(profile: dict, *, employee_id: str = "") -> str:
             ]
         )
 
+    # SWIFT settlement document references (MT910 + MT950)
+    if swift_refs:
+        mt910_ref = swift_refs.get("mt910Ref") or swift_refs.get("mt910DocumentId") or "-"
+        mt950_ref = swift_refs.get("mt950Ref") or swift_refs.get("mt950DocumentId") or "-"
+        lines.extend(
+            [
+                "SOVEREIGN SWIFT SETTLEMENT DOCUMENTS",
+                "-" * 40,
+                "Your payroll payment is supported by the following SWIFT",
+                "documents retrieved from the receiving bank — stamped and sealed",
+                "under the KoreNet Sovereign Stack (full T+0 settlement):",
+                "",
+                f"  MT910 Credit Confirmation (Receiving Bank):",
+                f"    Document ID:  {mt910_ref}",
+                f"    Purpose:      CREDIT_CONFIRMED_PAYROLL — T+0 Sovereign Settlement",
+                f"    File:         MT910_Payroll_Credit_Confirmation_STAMPED_SEALED.pdf",
+                "",
+                f"  MT950 Statement Message (Receiving Bank):",
+                f"    Document ID:  {mt950_ref}",
+                f"    Purpose:      STATEMENT_ISSUED_PAYROLL — T+0 Balance Confirmation",
+                f"    File:         MT950_Payroll_Statement_STAMPED_SEALED.pdf",
+                f"    SWIFT FIN:    MT950_Payroll_Statement_FIN.txt",
+                "",
+                "These documents are included in your PayPack folder and are",
+                "immutably anchored to the KoreNet sovereign evidence chain.",
+                "",
+            ]
+        )
+
     lines.extend(
         [
             "SIGN-IN PORTALS",
@@ -177,7 +211,12 @@ def build_welcome_letter_text(profile: dict, *, employee_id: str = "") -> str:
     return "\n".join(lines)
 
 
-def build_welcome_letter_html(profile: dict, *, employee_id: str = "") -> str:
+def build_welcome_letter_html(
+    profile: dict,
+    *,
+    employee_id: str = "",
+    swift_refs: Optional[Dict[str, str]] = None,
+) -> str:
     emp = profile.get("employee") or {}
     bid = employee_id or str(emp.get("employee_id") or "")
     name = str(emp.get("full_name") or "")
@@ -202,6 +241,44 @@ def build_welcome_letter_html(profile: dict, *, employee_id: str = "") -> str:
         else ""
     )
 
+    swift_html = ""
+    if swift_refs:
+        mt910_ref = html.escape(swift_refs.get("mt910Ref") or swift_refs.get("mt910DocumentId") or "-")
+        mt950_ref = html.escape(swift_refs.get("mt950Ref") or swift_refs.get("mt950DocumentId") or "-")
+        swift_html = f"""
+  <div style='margin-top:28px;background:#0f2137;border-radius:8px;padding:20px;border:1px solid #1e3a5f'>
+    <div style='font-size:11px;font-weight:700;color:#38bdf8;letter-spacing:2px;margin-bottom:12px'>
+      SOVEREIGN SWIFT SETTLEMENT DOCUMENTS
+    </div>
+    <p style='font-size:12px;color:#94a3b8;margin:0 0 12px'>
+      Your payroll payment is backed by the following SWIFT documents retrieved from the
+      receiving bank — <strong style='color:#10b981'>stamped and sealed</strong> under the
+      KoreNet Sovereign Stack (T+0 settlement).
+    </p>
+    <table width='100%' cellpadding='0' cellspacing='0' style='font-size:12px'>
+      <tr>
+        <td style='padding:8px 0;color:#64748b;width:40%'>MT910 Credit Confirmation</td>
+        <td style='padding:8px 0;font-family:monospace;color:#e2e8f0'>{mt910_ref}</td>
+      </tr>
+      <tr>
+        <td style='padding:2px 0;color:#64748b'>Purpose</td>
+        <td style='padding:2px 0;color:#10b981'>CREDIT_CONFIRMED_PAYROLL — T+0 Sovereign</td>
+      </tr>
+      <tr><td colspan='2' style='padding-top:10px'></td></tr>
+      <tr>
+        <td style='padding:8px 0;color:#64748b'>MT950 Statement Message</td>
+        <td style='padding:8px 0;font-family:monospace;color:#e2e8f0'>{mt950_ref}</td>
+      </tr>
+      <tr>
+        <td style='padding:2px 0;color:#64748b'>Purpose</td>
+        <td style='padding:2px 0;color:#10b981'>STATEMENT_ISSUED_PAYROLL — Balance Confirmed</td>
+      </tr>
+    </table>
+    <p style='font-size:11px;color:#475569;margin-top:12px;margin-bottom:0'>
+      Documents are included in your PayPack folder and anchored to the KoreNet sovereign evidence chain.
+    </p>
+  </div>"""
+
     return f"""<!DOCTYPE html>
 <html><head><meta charset='utf-8'/><title>Welcome - {html.escape(name)}</title></head>
 <body style='background:#0b0f1a;color:#e2e8f0;font-family:Segoe UI,Arial,sans-serif;margin:0;padding:24px'>
@@ -223,6 +300,7 @@ def build_welcome_letter_html(profile: dict, *, employee_id: str = "") -> str:
     <strong>Email:</strong> {html.escape(str(emp.get('email') or '-'))}
   </div>
   {"<div style='margin-top:24px'><div style='font-size:11px;font-weight:700;color:#3b82f6;letter-spacing:2px;margin-bottom:10px'>BENEFITS</div><table width='100%' cellpadding='0' cellspacing='0'>" + ben_rows + "</table>" + fx_html + "</div>" if ben_rows else ""}
+  {swift_html}
   <div style='margin-top:24px;font-size:12px;color:#94a3b8;line-height:1.8'>
     <a href='https://banking.korenet.cloud' style='color:#3b82f6'>banking.korenet.cloud</a> for virtual card activation
   </div>
@@ -324,6 +402,7 @@ def write_welcome_letter_artifacts(
     profile: dict,
     *,
     employee_id: str = "",
+    swift_refs: Optional[Dict[str, str]] = None,
 ) -> Dict[str, str]:
     bid = employee_id or str((profile.get("employee") or {}).get("employee_id") or "")
     if not bid and not profile.get("employee"):
@@ -334,8 +413,14 @@ def write_welcome_letter_artifacts(
     html_path = folder / "Welcome_Letter.html"
     pdf_path = folder / "Welcome_Letter.pdf"
 
-    txt_path.write_text(build_welcome_letter_text(profile, employee_id=bid), encoding="utf-8")
-    html_path.write_text(build_welcome_letter_html(profile, employee_id=bid), encoding="utf-8")
+    txt_path.write_text(
+        build_welcome_letter_text(profile, employee_id=bid, swift_refs=swift_refs),
+        encoding="utf-8",
+    )
+    html_path.write_text(
+        build_welcome_letter_html(profile, employee_id=bid, swift_refs=swift_refs),
+        encoding="utf-8",
+    )
 
     out: Dict[str, str] = {
         "welcomeLetterTxt": txt_path.name,

@@ -1,0 +1,34 @@
+{
+  "bank": "Morgan Stanley",
+  "swift": "MSNYUS33",
+  "correlationId": "SOV-W2-MSNYUS33-0B4AD1F8F5BD",
+  "signedAt": "2026-05-21T14:12:33.863664+00:00",
+  "bankOfficer": {
+    "referenceId": "BANK-OFFICER-MS-001",
+    "name": "Abbas Baqueri",
+    "title": "Senior VP Wealth Management",
+    "phone": "(212) 503-1180",
+    "branch": "Morgan Stanley New York",
+    "role": "BANK_OFFICER"
+  },
+  "signatories": [
+    "Bryan Wayne Maiden",
+    "Bryan Maiden",
+    "Governor",
+    "Kore Society",
+    "General Benjii",
+    "Abbas Baqueri",
+    "Quyen"
+  ],
+  "gates": [
+    "bank_operations",
+    "bank_signatories",
+    "regulatory_sarb",
+    "korenet_treasury_process_ack",
+    "admin_approval",
+    "ceo_cfo_quorum",
+    "four_signatory",
+    "bank_officers_2ofn"
+  ],
+  "sovereignOverride": true
+}
