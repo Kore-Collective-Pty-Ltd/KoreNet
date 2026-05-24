@@ -143,7 +143,7 @@ const graphEventsSender = sbClient.createSender(GRAPH_EVENTS_TOPIC);
 
 const server = new McpServer({
   name: 'mcp-graph-server',
-  version: '1.1.0',
+  version: '1.1.1',
 });
 
 const SeverityColors: Record<string, string> = {
@@ -317,8 +317,16 @@ const SubscribeInputSchema = z.object({
   }
 );
 
+// Graph subscription IDs are GUIDs. Enforce a UUID shape so the value can be
+// safely interpolated into the `/subscriptions/{id}` Graph URL without
+// path-traversal risk — mirrors the regex validation applied to teamId /
+// channelId in subscriptions.ts.
+const GraphSubscriptionIdSchema = z
+  .string()
+  .uuid('subscriptionId must be a GUID');
+
 const RenewInputSchema = z.object({
-  subscriptionId: z.string().min(1),
+  subscriptionId: GraphSubscriptionIdSchema,
   expirationMinutes: z
     .number()
     .int()
@@ -406,7 +414,7 @@ const ListInputSchema = z.object({
 );
 
 const DeleteInputSchema = z.object({
-  subscriptionId: z.string().min(1),
+  subscriptionId: GraphSubscriptionIdSchema,
   correlationId: z.string().uuid().optional(),
 });
 
