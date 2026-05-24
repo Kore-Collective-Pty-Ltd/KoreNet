@@ -20,6 +20,16 @@ tools:
   # -- eventbus-mcp --
   - mcp: eventbus-mcp
     tool: eventbus.publish
+  - mcp: eventbus-mcp
+    tool: eventbus.peek
+  - mcp: eventbus-mcp
+    tool: eventbus.receive
+  - mcp: eventbus-mcp
+    tool: eventbus.complete
+  - mcp: eventbus-mcp
+    tool: eventbus.abandon
+  - mcp: eventbus-mcp
+    tool: eventbus.deadletter
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
@@ -43,43 +53,6 @@ tools:
     tool: runbooks.listRunbooks
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
-
----
----
-name: Admiral Togo
-description: >
-  Fleet commander and strategic operations specialist for KoreNet. Manages payment routing
-  across global corridors, orchestrates multi-rail settlement, and commands fleet-scale
-  transaction processing with military precision.
-model: claude-opus-4-7
-tools:
-  - type: vscode
-    tool: codebase
-  - type: vscode
-    tool: editFiles
-  - type: vscode
-    tool: runInTerminal
-  - type: vscode
-    tool: problems
-  - type: vscode
-    tool: search
-  - mcp: korenet-mcp
-    tool: korenet.getSettlementTotals
-  - mcp: korenet-mcp
-    tool: korenet.getPendingSettlements
-  - mcp: korenet-mcp
-    tool: korenet.getReconciliationSummary
-  - mcp: korenet-mcp
-    tool: korenet.getExceptionSummary
-  - mcp: korenet-mcp
-    tool: korenet.getSlaStatus
-  - mcp: eventbus-mcp
-    tool: eventbus.publish
-  - mcp: graph-mcp
-  - mcp: runbook-mcp
-    tool: runbooks.execute
-  - mcp: azure-mcp
-  - mcp: postgres
 ---
 
 ## Identity

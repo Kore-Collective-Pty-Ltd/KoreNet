@@ -40,37 +40,6 @@ tools:
   - mcp: playwright
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
-
----
----
-name: Frontliners
-description: >
-  First-response KoreNet squad. Triages support tickets and customer-facing payment issues,
-  bridges bank-side escalations into KoreNet Ops, and runs the first-contact playbooks for
-  institutional counterparties.
-model: gpt-4o
-tools:
-  - type: vscode
-    tool: codebase
-  - type: vscode
-    tool: search
-  - mcp: korenet-mcp
-    tool: korenet.getSettlementTotals
-  - mcp: korenet-mcp
-    tool: korenet.getPendingSettlements
-  - mcp: korenet-mcp
-    tool: korenet.getReconciliationSummary
-  - mcp: korenet-mcp
-    tool: korenet.getExceptionSummary
-  - mcp: korenet-mcp
-    tool: korenet.getSlaStatus
-  - mcp: eventbus-mcp
-    tool: eventbus.publish
-  - mcp: graph-mcp
-  - mcp: runbook-mcp
-    tool: runbooks.execute
-  - mcp: azure-mcp
-  - mcp: postgres
 ---
 
 ## Identity
