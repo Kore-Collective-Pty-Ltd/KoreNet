@@ -226,14 +226,26 @@ JPM bank-module convention is the right precedent for Citi.
 
 **Certificate secrets in `korenet-kv`:**
 
-| Citi-issued artefact | Key Vault secret name | Kubernetes secret | Mount path / use |
-| --- | --- | --- | --- |
-| mTLS client certificate (PEM) | `citibank-mtls-cert` | `korenet-mtls` | mounted as file by deployment |
-| mTLS client key (PEM, in HSM) | `citibank-mtls-key` | `korenet-mtls` | referenced by file path; private key non-exportable |
-| ISO 20022 XML-DSig signing cert | `citibank-xmldsig-cert` | `korenet-signing` | used by connector for envelope signing |
+| Citi-issued artefact | Key Vault secret name | Kubernetes secret | Mount path / use | Env var consumed by connector |
+| --- | --- | --- | --- | --- |
+| mTLS client certificate (PEM) | `citibank-mtls-cert` | `korenet-mtls` | mounted as file by deployment | `CITIBANK_MTLS_CLIENT_CERT_PATH` |
+| mTLS client key (PEM, in HSM) | `citibank-mtls-key` | `korenet-mtls` | referenced by file path; private key non-exportable | `CITIBANK_MTLS_CLIENT_KEY_PATH` |
+| Citi-issued CA bundle (optional) | `citibank-tls-ca-bundle` | `korenet-mtls` | trust roots for CitiConnect TLS server cert | `CITIBANK_TLS_CA_BUNDLE` |
+| ISO 20022 XML-DSig signing cert | `citibank-xmldsig-cert` | `korenet-signing` | used by connector for envelope signing | n/a (signing module, not TLS) |
 
 (`korenet-kv` uses lowercase-dashed names per existing entries
 `wildcardcloudcert`, `mtls-client-cert`, `code-signing-cert`.)
+
+The connector reads `CITIBANK_MTLS_CLIENT_CERT_PATH` /
+`CITIBANK_MTLS_CLIENT_KEY_PATH` at `connect()` time and passes them
+through `requests` as `cert=(cert_path, key_path)` on every CitiConnect
+call. If only one of the two is set, or if either file is missing /
+unreadable, `connect()` fail-gates with `MTLS_MATERIAL_INVALID`.
+`CITIBANK_TLS_CA_BUNDLE` is optional — when set it replaces the system
+trust store via `verify=<path>`; when unset, `verify=True` (system trust
+store) is used. None of these env vars enables mTLS *by themselves*;
+they only point `requests` at the cert files Kore Collective has been
+issued by Citi.
 
 UAT credentials should use the parallel `CITIBANK-UAT-*` naming pattern and
 a non-production Key Vault, never sharing storage with production.
