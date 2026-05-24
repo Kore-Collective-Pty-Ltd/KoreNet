@@ -84,6 +84,8 @@ const KORENET_EVENT_TOPICS = [
   'korenet-infrastructure-errors',
   'korenet-vault-errors',
   'sentinel-events',
+  // 2-way ingress topics (Slice C: GitHub webhook)
+  'korenet-github-events',
 ] as const;
 
 const VALID_TOPICS = new Set<string>(KORENET_EVENT_TOPICS);
