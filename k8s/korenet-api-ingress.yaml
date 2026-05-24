@@ -58,6 +58,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-akskoreneet-korenet-api
                 port:
-                  number: 80
+                  number: 8080
