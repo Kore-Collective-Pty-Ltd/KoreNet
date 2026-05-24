@@ -2,8 +2,8 @@ enabled: true
 replicaCount: 1
 fullnameOverride: ull
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
-  tag: sovereign-global-20260521-v6
+  repository: korenetsacr.azurecr.io/ull-module
+  tag: 7.7.7
   pullPolicy: Always
 readinessProbe:
   httpGet:

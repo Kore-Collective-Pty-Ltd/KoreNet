@@ -472,7 +472,7 @@ spec:
           name: orchestration-config
       - name: tls-certs
         secret:
-          secretName: korenetcloud
+          secretName: wildcardcloudcert
 ---
 apiVersion: v1
 kind: Service
@@ -521,7 +521,7 @@ spec:
   tls:
   - hosts:
     - orchestrator.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: orchestrator.korenet.cloud
     http:

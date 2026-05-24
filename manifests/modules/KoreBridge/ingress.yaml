@@ -20,7 +20,7 @@ metadata:
 spec:
   ingressClassName: nginx
   tls:
-    - secretName: korenet-api-tls
+    - secretName: wildcardcloudcert
       hosts:
         - bridge.korenet.cloud
   rules:

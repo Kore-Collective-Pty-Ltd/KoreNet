@@ -1,0 +1,140 @@
+{
+  "bank": "Wise Payments Limited",
+  "swift": "TRWIGB22",
+  "corridor": "TRWIGB22_CORRIDOR",
+  "account": "WISE-SPV-5B-GBP-001",
+  "correlationId": "SOV-WR-TRWIGB22-671780AADD87",
+  "timestamp": "2026-05-21T13:55:13.614823+00:00",
+  "blockers": [
+    {
+      "step": "institutionalSubmit",
+      "http": null
+    },
+    {
+      "step": "provisionGlobal",
+      "http": null
+    },
+    {
+      "step": "seedShadow",
+      "http": null
+    },
+    {
+      "step": "signoffCount",
+      "count": 0
+    },
+    {
+      "step": "gateMatrix",
+      "gatesOk": 0,
+      "gatesTotal": 8
+    },
+    {
+      "step": "orchestrate-all",
+      "phasesOk": 0,
+      "phasesTotal": 10
+    },
+    {
+      "step": "coreLedgerSeed",
+      "seeded": false
+    }
+  ],
+  "institutionalSubmit": {
+    "path": "/api/onboard",
+    "ok": false,
+    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/onboard (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+  },
+  "intakeApply": {
+    "path": "/api/intake/banks/apply",
+    "ok": false,
+    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/intake/banks/apply (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+  },
+  "coreLedgerBefore": {
+    "path": "/api/CoreLedger/accounts",
+    "ok": false,
+    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/CoreLedger/accounts (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+  },
+  "coreLedgerSeededBefore": false,
+  "accountsBefore": {
+    "path": "/api/v1/open-banking/institution/TRWIGB22/accounts",
+    "ok": false,
+    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/open-banking/institution/TRWIGB22/accounts (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+  },
+  "openBankingSync": {
+    "path": "/api/open-banking/sync/accounts",
+    "ok": false,
+    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/open-banking/sync/accounts (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+  },
+  "accountsAfter": {
+    "path": "/api/v1/open-banking/institution/TRWIGB22/accounts",
+    "ok": false,
+    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/open-banking/institution/TRWIGB22/accounts (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+  },
+  "accountCountBefore": 0,
+  "accountCountAfter": 0,
+  "provisionGlobal": {
+    "path": "/api/v1/sovereign/stack/provision/global",
+    "ok": false,
+    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/stack/provision/global (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+  },
+  "seedShadow": {
+    "path": "/api/v1/universal-ledger/blockchain-bridge/seed-shadow",
+    "ok": false,
+    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/universal-ledger/blockchain-bridge/seed-shadow (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+  },
+  "bankReg": {
+    "path": "/api/v1/sovereign/stack/bank-registration/register",
+    "ok": false,
+    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/stack/bank-registration/register (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+  },
+  "bankPair": {
+    "path": "/api/v1/sovereign/stack/bank-registration/pair",
+    "ok": false,
+    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/stack/bank-registration/pair (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+  },
+  "signoffBatch": {
+    "path": "/api/v1/sovereign/emergency-payroll/integration/TRWIGB22/signoff-batch",
+    "ok": false,
+    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/emergency-payroll/integration/TRWIGB22/signoff-batch (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+  },
+  "gateMatrix": {
+    "bank_operations": 0,
+    "bank_signatories": 0,
+    "regulatory_sarb": 0,
+    "korenet_treasury_process_ack": 0,
+    "admin_approval": 0,
+    "ceo_cfo_quorum": 0,
+    "four_signatory": 0,
+    "bank_officers_2ofn": 0
+  },
+  "orchestrateAll": {
+    "path": "/api/v1/sovereign/stack/orchestrate-all",
+    "ok": false,
+    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/stack/orchestrate-all (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+  },
+  "phaseMatrix": {},
+  "orchestratePhasesOk": 0,
+  "orchestratePhasesTotal": 10,
+  "allHumanSigned": null,
+  "runAll": {
+    "path": "/api/v1/sovereign/stack/run-all",
+    "ok": false,
+    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/stack/run-all (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+  },
+  "signoffGet": {
+    "path": "/api/v1/sovereign/signoff/TRWIGB22",
+    "ok": false,
+    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/signoff/TRWIGB22 (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+  },
+  "signoffCount": 0,
+  "coreLedgerAfter": {
+    "path": "/api/CoreLedger/accounts",
+    "ok": false,
+    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/CoreLedger/accounts (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+  },
+  "coreLedgerSeededAfter": false,
+  "bankBridgeDetails": {
+    "path": "/api/v1/BankBridge/accounts/WISE-SPV-5B-GBP-001/details",
+    "ok": false,
+    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/BankBridge/accounts/WISE-SPV-5B-GBP-001/details (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+  },
+  "gatesSigned": 0
+}

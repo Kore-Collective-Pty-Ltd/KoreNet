@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-C1107414",
+  "bankSide": "sender",
+  "uetr": "9a4d68b6-3ece-4d88-9ad1-ac7824d2b2de",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-937760",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "31000642041",
+  "beneficiaryAccountNumber": "31000642041",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "876090.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Samuel Fidelis",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-937760",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:52:24Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-C1107414",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "83309b089e0aabab512a6ce67d65710d376f44ef4708185b5ebe562dfdd76a82",
+    "lickVersion": "V6"
+  }
+}

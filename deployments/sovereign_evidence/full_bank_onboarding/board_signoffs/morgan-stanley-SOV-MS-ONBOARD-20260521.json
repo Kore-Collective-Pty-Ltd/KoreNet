@@ -1,0 +1,41 @@
+{
+  "bank": "Morgan Stanley",
+  "swift": "MSNYUS33",
+  "corridor": "MSNYUS33_CORRIDOR",
+  "correlationId": "SOV-MS-ONBOARD-20260521",
+  "signedAt": "2026-05-21T19:32:04.061754+00:00",
+  "bankOfficer": {
+    "referenceId": "BANK-OFFICER-MS-001",
+    "name": "Abbas Baqueri",
+    "title": "Senior VP Wealth Management, Financial Advisor, Senior Portfolio Manager",
+    "phone": "(212) 503-1180",
+    "tollFree": "(800) 323-7788",
+    "branch": "Morgan Stanley New York",
+    "role": "BANK_OFFICER"
+  },
+  "signatories": [
+    "Bryan Wayne Maiden",
+    "Bryan Maiden",
+    "Governor",
+    "Kore Society",
+    "General Benjii",
+    "Abbas Baqueri",
+    "Quyen"
+  ],
+  "gates": [
+    "bank_operations",
+    "bank_signatories",
+    "regulatory_sarb",
+    "korenet_treasury_process_ack",
+    "admin_approval",
+    "ceo_cfo_quorum",
+    "four_signatory",
+    "bank_officers_2ofn"
+  ],
+  "sovereignOverride": true,
+  "documentPaths": {
+    "cis": "welcome-packs/citibank/config/bank-config.yaml",
+    "kyc": "welcome-packs/citibank/config/bank-config.yaml",
+    "welcomePack": "welcome-packs/morgan-stanley/config/bank-config.yaml"
+  }
+}

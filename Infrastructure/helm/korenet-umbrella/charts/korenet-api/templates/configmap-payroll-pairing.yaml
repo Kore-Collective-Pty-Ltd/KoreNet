@@ -1,0 +1,237 @@
+{{- if .Values.emergencyPayrollPairing.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-payroll-pairing
+  labels: {{ include "korenet-api.labels" . | nindent 4 }}
+  annotations:
+    korenet.cloud/config-type: sovereign-vault-pairing
+    korenet.cloud/corridor: emergency-payroll
+data:
+  emergency-payroll-sovereign-vault-pairing.yaml: |
+    # Emergency Payroll - Hub-and-Corridor Sovereign Vault Pairing
+    # Pairing rule: PRIMARY -> CORRIDOR -> EMPLOYEE (no vault-to-vault loops)
+    version: "1.0.0"
+    pairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+    mode: FAIL_CLOSED
+    tag: EMERGENCY
+
+    vaults:
+      - vault_id: FNB_ZAR_NOMFC_PRIMARY
+        currency: ZAR
+        role: payroll_origin
+        state: ACTIVE
+        entity: The 4one7 Movement NPO
+        trading_as: NOMFC
+        ssi_ref: KORE-FNB-TREASURY-ZAR-001
+        bank_name: First National Bank
+        bic: FIRNZAJJ
+        account_ref: "62792142095"
+
+      - vault_id: STANDBANK_ZAR_CORRIDOR
+        currency: ZAR
+        role: payroll_execution_corridor
+        state: ACTIVE
+        ssi_ref: KORE-STD-SETTLEMENT-ZAR-001
+        swift_bic: SBZAZAJJ
+        bank_name: Standard Bank
+        account_ref: "421058796"
+        treasury_account_id: SOV-SBZAZAJJ-421058796
+        rails:
+          - RTGS
+          - EFT
+        kip_onboarding_required: true
+        bankProvision:
+          status: BANK_CHANNEL_PROVISIONED
+          nostro_ref: NOSTRO-STD-ZAR-001
+          liquidity_pool_id: POOL-SBZAZAJJ
+          open_banking_sync: true
+          overdraft_limit_zar: 50000000
+          provisioned_at_utc: "2026-05-20T12:00:00Z"
+          evidence_ref: deployments/sovereign_evidence/kip_standard_bank/KIP-STD-20260520-FDD9E4B3
+          bank_channel_ack_required: true
+
+      - vault_id: ABSAZAJJ_CORRIDOR
+        currency: ZAR
+        role: payroll_execution_corridor
+        state: ACTIVE
+        ssi_ref: KORE-ABSA-SETTLEMENT-ZAR-001
+        swift_bic: ABSAZAJJ
+        bank_name: Absa Bank
+        account_ref: "4110296083"
+        rails:
+          - RTGS
+          - EFT
+        kip_onboarding_required: true
+        bankProvision:
+          status: BANK_CHANNEL_PROVISIONED
+          nostro_ref: NOSTRO-ABSA-ZAR-001
+          liquidity_pool_id: POOL-ABSAZAJJ
+          open_banking_sync: true
+          overdraft_limit_zar: 50000000
+          provisioned_at_utc: "2026-05-21T13:08:00Z"
+          evidence_ref: deployments/sovereign_evidence/fnb_absa_provision/provision-backfill-SOV-ABSA-SIGNOFF-20260521.json
+          bank_channel_ack_required: true
+
+      - vault_id: CITIUS33_CORRIDOR
+        currency: USD
+        role: international_corridor
+        state: ACTIVE
+        ssi_ref: KORE-CITI-TREASURY-USD-001
+        swift_bic: CITIUS33
+        bank_name: Citibank
+        account_ref: "10958274"
+        treasury_account_id: SOV-CITIUS33-10958274
+        rails:
+          - FEDWIRE
+          - SWIFT_GPI
+        liquidity_pool_id: POOL-CITIUS33
+        overdraft_limit_usd: 100000000
+
+    hubToCorridor:
+      pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+      from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+      to_vault_id: STANDBANK_ZAR_CORRIDOR
+      direction: HUB_TO_CORRIDOR
+      settlement_mode: T+0
+      sender_bic: FIRNZAJJ
+      receiver_bic: SBZAZAJJ
+      sender_ssi_ref: KORE-FNB-TREASURY-ZAR-001
+      receiver_ssi_ref: KORE-STD-SETTLEMENT-ZAR-001
+      prefund_mode: PAYROLL_TOTAL
+      require_hub_active: true
+      require_corridor_provisioned: true
+
+    pairingChain:
+      - step: 1
+        from: FNB_ZAR_NOMFC_PRIMARY
+        to: STANDBANK_ZAR_CORRIDOR
+        direction: HUB_TO_CORRIDOR
+        settlement_mode: T+0
+      - step: 2
+        from: STANDBANK_ZAR_CORRIDOR
+        to: EMPLOYEE_ACCOUNT
+        direction: CORRIDOR_TO_BENEFICIARY
+        settlement_mode: T+0
+        require_bank_ack: true
+
+    channels:
+      payroll: payroll-channel
+      vault: vault-channel
+      settlement: settlement-channel
+      compliance: compliance-channel
+      notification: notification-channel
+      iban_amd: iban-amd-delivery-channel
+
+    execution:
+      mode: AUTOMATED
+      operatorHandoverRequired: false
+      parallelTier: PARALLEL_30
+      parallelConcurrency: 30
+      parallelFailFast: true
+
+    waypoints:
+      - waypoint_id: WP-KIP
+        phase: KIP_ONBOARDING
+        agent: KIP.Agent
+        channel: vault-channel
+        api_step: kip-onboarding
+      - waypoint_id: WP-HUB
+        phase: HUB_TO_CORRIDOR
+        agent: VaultOrchestrator.Agent
+        channel: vault-channel
+        api_step: hub-to-corridor-settle
+      - waypoint_id: WP-INIT
+        phase: INITIATE
+        agent: PayrollOrchestrator.Agent
+        channel: payroll-channel
+      - waypoint_id: WP-COMP
+        phase: VALIDATE
+        agent: Compliance.Agent
+        channel: compliance-channel
+      - waypoint_id: WP-LOCK
+        phase: LOCK
+        agent: PayLockX.Agent
+        channel: vault-channel
+      - waypoint_id: WP-AUTH
+        phase: AUTHORISE
+        agent: PayrollOrchestrator.Agent
+        channel: payroll-channel
+      - waypoint_id: WP-TREAS
+        phase: ORCHESTRATE
+        agent: TreasuryOrchestrator.Agent
+        channel: settlement-channel
+      - waypoint_id: WP-VPAIR
+        phase: VAULT_PAIRING
+        agent: VaultOrchestrator.Agent
+        channel: vault-channel
+        api_step: vault-pairing-verify
+      - waypoint_id: WP-MT199
+        phase: MT199_ADVICE
+        agent: PayrollOrchestrator.Agent
+        channel: settlement-channel
+        api_step: mt199
+      - waypoint_id: WP-BANK-ACK
+        phase: BANK_CHANNEL_ACK
+        agent: KIP.Agent
+        channel: settlement-channel
+        api_step: ack-chain-validate
+      - waypoint_id: WP-DISP
+        phase: DISPATCH
+        agent: PayrollOrchestrator.Agent
+        channel: settlement-channel
+        api_step: rtgs-samos
+      - waypoint_id: WP-SETT
+        phase: SETTLEMENT
+        agent: TreasuryOrchestrator.Agent
+        channel: settlement-channel
+      - waypoint_id: WP-RECON
+        phase: RECONCILE
+        agent: KIP.Agent
+        channel: settlement-channel
+        api_step: kip-reconcile
+      - waypoint_id: WP-AUDIT
+        phase: AUDIT
+        agent: Audit.Agent
+        channel: compliance-channel
+        api_step: korechain-anchor
+
+    failClosed:
+      - insufficient_payroll_funds
+      - employee_account_mismatch
+      - missing_quorum_approval
+      - standard_bank_not_reconciled
+      - missing_bank_ack
+      - kip_handshake_failed
+      - ledger_drift_detected
+      - missing_account_attestation
+      - corridor_not_provisioned
+      - hub_not_active
+
+    rails:
+      za_local:
+        country: ZA
+        currency: ZAR
+        rail: SAMOS_RTGS
+        settlementMethod: RTGS
+        clearingSystem: SAMOS
+        settlementCycle: T+0
+
+    authorisers:
+      ceo: Bryan Maiden
+      cfo_primary: Zaheer Sheikh
+      cfo_alternate: Buddy Ford
+      process_ack: Guy Vandal Ops
+  sovereign-four-bank-vault-pairing.yaml: |
+{{ .Files.Get "files/sovereign-four-bank-vault-pairing.yaml" | nindent 4 }}
+  sovereign-activated-corridor-vault-pairing.yaml: |
+{{ .Files.Get "files/sovereign-activated-corridor-vault-pairing.yaml" | nindent 4 }}
+  investec-vault-pairing.yaml: |
+{{ .Files.Get "files/investec-vault-pairing.yaml" | nindent 4 }}
+  wise-revolut-vault-pairing.yaml: |
+{{ .Files.Get "files/wise-revolut-vault-pairing.yaml" | nindent 4 }}
+  morgan-stanley-treasury-vault-pairing.yaml: |
+{{ .Files.Get "files/morgan-stanley-treasury-vault-pairing.yaml" | nindent 4 }}
+  bryan-maiden-standard-treasury-pairing.yaml: |
+{{ .Files.Get "files/bryan-maiden-standard-treasury-pairing.yaml" | nindent 4 }}
+{{- end }}

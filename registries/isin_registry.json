@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-05-12T21:22:19.078557+00:00",
-    "total_isins": 308,
+    "last_updated": "2026-05-21T18:20:46.576967+00:00",
+    "total_isins": 320,
     "searchability_backfill": {
       "timestamp": "2026-05-07T23:01:53.934219+00:00",
       "updated_records": 208,
@@ -11523,7 +11523,7 @@
       "registration_id": "ISIN-REG-B18BF87C2978",
       "instrument_type": "NCD",
       "issuer": "JPMorgan Chase Bank, N.A.",
-      "holder": "AMERICAN METALLURGY DE MÉXICO, S.A. DE C.V.",
+      "holder": "AMERICAN METALLURGY DE M\u00c3\u2030XICO, S.A. DE C.V.",
       "principal": 26000000000,
       "currency": "USD",
       "issue_date": "2026-03-13",
@@ -12384,7 +12384,7 @@
         "check_digit": "7",
         "country_code": "US",
         "externally_validated": true,
-        "source": "STRATE (Pty) Ltd — South Africa National Numbering Agency"
+        "source": "STRATE (Pty) Ltd \u00e2\u20ac\u201d South Africa National Numbering Agency"
       },
       "blockchain_anchor": "bb2c489a9caabd8fef82c55ba3e07f46590027a95552809dfe3f92d1157a7626",
       "additional_data": {
@@ -17336,6 +17336,510 @@
         "clearstream": "",
         "oin": "",
         "anna_dsb": "ACTIVE"
+      }
+    },
+    "NA6039225105": {
+      "isin": "NA6039225105",
+      "coreledger_isin": "CLBK202605214381D7",
+      "registration_id": "ISIN-REG-02612938833A",
+      "instrument_type": "NCD",
+      "issuer": "Morgan Stanley Bank, N.A.",
+      "holder": "Kore Collective (Pty) Ltd",
+      "principal": 50000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-05-21",
+      "maturity_date": "2026-05-21",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202605214381D7",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-21T14:39:48.047270+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "5",
+        "country_code": "NA"
+      },
+      "blockchain_anchor": "efa9f00109f2d5d16e849925ad0e5ea8ad026a6d33b630834d43fc38019cabdd",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb": "NA6039225105",
+        "cusip": null,
+        "cins": null,
+        "verification_url": "https://ncd.korenet.cloud/registry/NA6039225105"
+      },
+      "searchable_identifiers": {
+        "isin": "NA6039225105",
+        "cusip": "603922510",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "NA6039225105"
+      }
+    },
+    "NA5397899501": {
+      "isin": "NA5397899501",
+      "coreledger_isin": "CLBK202605214FF933",
+      "registration_id": "ISIN-REG-3887B82D376B",
+      "instrument_type": "PROMISSORY_BOND",
+      "issuer": "Morgan Stanley Bank, N.A.",
+      "holder": "Kore Collective (Pty) Ltd",
+      "principal": 1000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-05-21",
+      "maturity_date": "2026-05-21",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202605214FF933",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-21T14:40:09.494906+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "1",
+        "country_code": "NA"
+      },
+      "blockchain_anchor": "5902c1e67dfbf56dce7c8f528fa5b2fa28be3edf73924abc6d75d8ae7e10166f",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb": "NA5397899501",
+        "cusip": null,
+        "cins": null,
+        "verification_url": "https://ncd.korenet.cloud/registry/NA5397899501"
+      },
+      "searchable_identifiers": {
+        "isin": "NA5397899501",
+        "cusip": "539789950",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "NA5397899501"
+      }
+    },
+    "NA7295841825": {
+      "isin": "NA7295841825",
+      "coreledger_isin": "CLBK20260521BF1EBC",
+      "registration_id": "ISIN-REG-A8906328E724",
+      "instrument_type": "NCD",
+      "issuer": "Morgan Stanley Bank, N.A.",
+      "holder": "Kore Collective (Pty) Ltd",
+      "principal": 50000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-05-21",
+      "maturity_date": "2026-05-21",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260521BF1EBC",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-21T14:53:45.805544+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "5",
+        "country_code": "NA"
+      },
+      "blockchain_anchor": "1f2406f59511e4c571d758f585b214b3c1ab7b7dabe62b3f8b806d37e3aa1fd1",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb": "NA7295841825",
+        "cusip": null,
+        "cins": null,
+        "verification_url": "https://ncd.korenet.cloud/registry/NA7295841825"
+      },
+      "searchable_identifiers": {
+        "isin": "NA7295841825",
+        "cusip": "729584182",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "NA7295841825"
+      }
+    },
+    "NA5583710371": {
+      "isin": "NA5583710371",
+      "coreledger_isin": "CLBK20260521B3DF7B",
+      "registration_id": "ISIN-REG-2A1C0B77FFD5",
+      "instrument_type": "PROMISSORY_BOND",
+      "issuer": "Morgan Stanley Bank, N.A.",
+      "holder": "Kore Collective (Pty) Ltd",
+      "principal": 1000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-05-21",
+      "maturity_date": "2026-05-21",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260521B3DF7B",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-21T14:54:13.602432+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "1",
+        "country_code": "NA"
+      },
+      "blockchain_anchor": "98c8d6d7ca85a6022c2fed0acb7706a50857907279be3253d92246b1ee7c08e8",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb": "NA5583710371",
+        "cusip": null,
+        "cins": null,
+        "verification_url": "https://ncd.korenet.cloud/registry/NA5583710371"
+      },
+      "searchable_identifiers": {
+        "isin": "NA5583710371",
+        "cusip": "558371037",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "NA5583710371"
+      }
+    },
+    "NA0150059161": {
+      "isin": "NA0150059161",
+      "coreledger_isin": "CLBK202605210E730E",
+      "registration_id": "ISIN-REG-6C7945ADA00E",
+      "instrument_type": "NCD",
+      "issuer": "Morgan Stanley Bank, N.A.",
+      "holder": "Kore Collective (Pty) Ltd",
+      "principal": 50000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-05-21",
+      "maturity_date": "2026-05-21",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202605210E730E",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-21T14:55:31.245638+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "1",
+        "country_code": "NA"
+      },
+      "blockchain_anchor": "c83bbada09ad414116725eb14fd5233ae577c1f63658791b4742dd2c8a379979",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb": "NA0150059161",
+        "cusip": null,
+        "cins": null,
+        "verification_url": "https://ncd.korenet.cloud/registry/NA0150059161"
+      },
+      "searchable_identifiers": {
+        "isin": "NA0150059161",
+        "cusip": "015005916",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "NA0150059161"
+      }
+    },
+    "NA4312561833": {
+      "isin": "NA4312561833",
+      "coreledger_isin": "CLBK20260521FAF76B",
+      "registration_id": "ISIN-REG-866D872AD417",
+      "instrument_type": "PROMISSORY_BOND",
+      "issuer": "Morgan Stanley Bank, N.A.",
+      "holder": "Kore Collective (Pty) Ltd",
+      "principal": 1000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-05-21",
+      "maturity_date": "2026-05-21",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260521FAF76B",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-21T14:55:53.560097+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "3",
+        "country_code": "NA"
+      },
+      "blockchain_anchor": "7b1561abad35bd5ed9f34d3a604b956831667b6257a929faba041f7bbd03a6b7",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb": "NA4312561833",
+        "cusip": null,
+        "cins": null,
+        "verification_url": "https://ncd.korenet.cloud/registry/NA4312561833"
+      },
+      "searchable_identifiers": {
+        "isin": "NA4312561833",
+        "cusip": "431256183",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "NA4312561833"
+      }
+    },
+    "NA0354612542": {
+      "isin": "NA0354612542",
+      "coreledger_isin": "CLBK2026052138D277",
+      "registration_id": "ISIN-REG-0964862308C2",
+      "instrument_type": "NCD",
+      "issuer": "Morgan Stanley Bank, N.A.",
+      "holder": "Kore Collective (Pty) Ltd",
+      "principal": 50000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-05-21",
+      "maturity_date": "2026-05-21",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK2026052138D277",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-21T15:01:51.825432+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "2",
+        "country_code": "NA"
+      },
+      "blockchain_anchor": "0ce1698020b564ba80aa0e5220c371a2417c06d87bf9989ac23b2f48c3385263",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb": "NA0354612542",
+        "cusip": null,
+        "cins": null,
+        "verification_url": "https://ncd.korenet.cloud/registry/NA0354612542"
+      },
+      "searchable_identifiers": {
+        "isin": "NA0354612542",
+        "cusip": "035461254",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "NA0354612542"
+      }
+    },
+    "NA4058842348": {
+      "isin": "NA4058842348",
+      "coreledger_isin": "CLBK202605217B2C80",
+      "registration_id": "ISIN-REG-D477B9142F98",
+      "instrument_type": "PROMISSORY_BOND",
+      "issuer": "Morgan Stanley Bank, N.A.",
+      "holder": "Kore Collective (Pty) Ltd",
+      "principal": 1000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-05-21",
+      "maturity_date": "2026-05-21",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202605217B2C80",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-21T15:02:13.313948+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "8",
+        "country_code": "NA"
+      },
+      "blockchain_anchor": "fd6e9f6aa85c057f522e2fb935c4abc267cf0d7ffe3001854ea45b2efdb26cf6",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb": "NA4058842348",
+        "cusip": null,
+        "cins": null,
+        "verification_url": "https://ncd.korenet.cloud/registry/NA4058842348"
+      },
+      "searchable_identifiers": {
+        "isin": "NA4058842348",
+        "cusip": "405884234",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "NA4058842348"
+      }
+    },
+    "NA9020561140": {
+      "isin": "NA9020561140",
+      "coreledger_isin": "CLBK20260521DC3E6D",
+      "registration_id": "ISIN-REG-FDCA25B8B03D",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Morgan Stanley Bank, N.A.",
+      "holder": "Kore Collective (Pty) Ltd",
+      "principal": 10000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-05-21",
+      "maturity_date": "2026-05-21",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260521DC3E6D",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-21T18:19:22.850506+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "0",
+        "country_code": "NA"
+      },
+      "blockchain_anchor": "515180a1b22ee0338f01385a4a040a2c7c4b56fcab14a4d6388c80aa149e932b",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb": "NA9020561140",
+        "cusip": null,
+        "cins": null,
+        "verification_url": "https://ncd.korenet.cloud/registry/NA9020561140"
+      },
+      "searchable_identifiers": {
+        "isin": "NA9020561140",
+        "cusip": "902056114",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "NA9020561140"
+      }
+    },
+    "NA9109446486": {
+      "isin": "NA9109446486",
+      "coreledger_isin": "CLBK2026052131A904",
+      "registration_id": "ISIN-REG-6D675AE212A7",
+      "instrument_type": "SOVEREIGN_SURETY",
+      "issuer": "Morgan Stanley Bank, N.A.",
+      "holder": "Kore Collective (Pty) Ltd",
+      "principal": 2000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-05-21",
+      "maturity_date": "2026-05-21",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK2026052131A904",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-21T18:19:45.578594+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "6",
+        "country_code": "NA"
+      },
+      "blockchain_anchor": "e4caf74bdb6c3c898ccf4cf972aad4ffe9a670632ec595f1f236839193f89dba",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb": "NA9109446486",
+        "cusip": null,
+        "cins": null,
+        "verification_url": "https://ncd.korenet.cloud/registry/NA9109446486"
+      },
+      "searchable_identifiers": {
+        "isin": "NA9109446486",
+        "cusip": "910944648",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "NA9109446486"
+      }
+    },
+    "NA1165692046": {
+      "isin": "NA1165692046",
+      "coreledger_isin": "CLBK20260521A990AB",
+      "registration_id": "ISIN-REG-B42960C434A9",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Morgan Stanley Bank, N.A.",
+      "holder": "Kore Collective (Pty) Ltd",
+      "principal": 10000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-05-21",
+      "maturity_date": "2026-05-21",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260521A990AB",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-21T18:20:23.904213+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "6",
+        "country_code": "NA"
+      },
+      "blockchain_anchor": "470bbb9fcbe2a895313adaa88ea3fa43e35e6cc8cafa4171ab6551585d79e9dd",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb": "NA1165692046",
+        "cusip": null,
+        "cins": null,
+        "verification_url": "https://ncd.korenet.cloud/registry/NA1165692046"
+      },
+      "searchable_identifiers": {
+        "isin": "NA1165692046",
+        "cusip": "116569204",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "NA1165692046"
+      }
+    },
+    "NA7700688407": {
+      "isin": "NA7700688407",
+      "coreledger_isin": "CLBK202605219A6582",
+      "registration_id": "ISIN-REG-FB1D87F3B3EE",
+      "instrument_type": "SOVEREIGN_SURETY",
+      "issuer": "Morgan Stanley Bank, N.A.",
+      "holder": "Kore Collective (Pty) Ltd",
+      "principal": 2000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-05-21",
+      "maturity_date": "2026-05-21",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202605219A6582",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-21T18:20:46.576897+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "7",
+        "country_code": "NA"
+      },
+      "blockchain_anchor": "3c2e52b8361d721eef859c204315365f68d418ac01359c97fd32ccacb4934c9b",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb": "NA7700688407",
+        "cusip": null,
+        "cins": null,
+        "verification_url": "https://ncd.korenet.cloud/registry/NA7700688407"
+      },
+      "searchable_identifiers": {
+        "isin": "NA7700688407",
+        "cusip": "770068840",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "NA7700688407"
       }
     }
   },

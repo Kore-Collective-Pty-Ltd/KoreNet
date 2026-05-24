@@ -52,7 +52,7 @@ korenet-api:
       nginx.ingress.kubernetes.io/enable-http2: "true"
       nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - api.korenet.cloud
           - hooks.korenet.cloud
@@ -140,7 +140,7 @@ customer-portal:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - portal.korenet.cloud
 
@@ -395,7 +395,7 @@ treasury:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - koretreasury.korenet.cloud
 
@@ -430,7 +430,7 @@ licksovereign:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - sovereign.korenet.cloud
   env:
@@ -686,7 +686,7 @@ bitcoin-service:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - bitcoin.korenet.cloud
 
@@ -715,7 +715,7 @@ cryptohost-service:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - btc.korenet.cloud
   resources:
@@ -765,7 +765,7 @@ kores2siban:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - s2siban.korenet.cloud
   env:
@@ -831,7 +831,7 @@ korecard:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - korecard.korenet.cloud
   env:
@@ -894,7 +894,7 @@ korecardgateway:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - cardgateway.korenet.cloud
   resources:
@@ -1076,7 +1076,7 @@ cardportal:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - cards.korenet.cloud
   resources:

@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-5C0BEF93",
+  "bankSide": "sender",
+  "uetr": "19d36270-298c-47b6-9386-e37802c4b565",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-720997",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "JO21ABCJ0092000101506382010840",
+  "beneficiaryAccountNumber": "JO21ABCJ0092000101506382010840",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "49998.00",
+  "currency": "USD",
+  "beneficiaryName": "Basmah Rakad Abdelhadi Aldairiah",
+  "transactionRef": "IBAN-AMD-AUTO-EMP-720997",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:52:06Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-5C0BEF93",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "6d1248c81642dbbeb74a8795cfd744e6121c59160a079e1d2d7845f0b8568cc8",
+    "lickVersion": "V6"
+  }
+}

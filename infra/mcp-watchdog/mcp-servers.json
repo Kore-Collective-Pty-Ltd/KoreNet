@@ -181,6 +181,21 @@
       "workingDirectory": "C:\\Code\\KoreNet\\KoreNet",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_CONTROL_PLANE"
+    },
+    {
+      "name": "fabric-proxy-mcp",
+      "description": "KoreNet Fabric Proxy MCP — mandatory write/execute gate routing all mutations through Fabric internal API",
+      "port": 9101,
+      "healthUrl": "http://localhost:9101/health",
+      "mcpUrl": "http://localhost:9101/mcp",
+      "transport": "http",
+      "severity": "CRITICAL",
+      "restartStrategy": "node",
+      "restartCommand": "node",
+      "restartArgs": ["infra/mcp-watchdog/servers/fabric-proxy-mcp.js"],
+      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_FABRIC_PROXY"
     }
   ]
 }

@@ -1,0 +1,243 @@
+{
+  "bank": "AL- BUSAIRI BANK FOR MICROFINANCE COMPANY",
+  "swift": "ABIIYESA",
+  "slug": "",
+  "corridor": "ABIIYESA_CORRIDOR",
+  "sources": [
+    "correspondents/middle_east-1.json",
+    "bic_directory_raw"
+  ],
+  "correlationId": "SOV-BICDIR-ABIIYESA-8FE94582CF0B",
+  "timestamp": "2026-05-21T19:51:34.244948+00:00",
+  "skipped": false,
+  "skipReason": null,
+  "coreLedgerSeedPlan": [
+    "KORE-OPS-1-ABIIYESA",
+    "SOV-ABIIYESA-NOSTRO",
+    "SOV-ABIIYESA-TREASURY",
+    "SOV-ABIIYESA-SETTLEMENT",
+    "SOV-ABIIYESA-POSTING",
+    "SOV-ABIIYESA-QUEUE",
+    "SOV-ABIIYESA-SUSPENSE",
+    "SOV-ABIIYESA-CORRESPONDING",
+    "SOV-ABIIYESA-CORPORATE"
+  ],
+  "accountTemplate": {
+    "ops": "KORE-OPS-1-ABIIYESA",
+    "nostro": "SOV-ABIIYESA-NOSTRO",
+    "roles": [
+      "SOV-ABIIYESA-TREASURY",
+      "SOV-ABIIYESA-SETTLEMENT",
+      "SOV-ABIIYESA-POSTING",
+      "SOV-ABIIYESA-QUEUE",
+      "SOV-ABIIYESA-SUSPENSE",
+      "SOV-ABIIYESA-CORRESPONDING",
+      "SOV-ABIIYESA-CORPORATE"
+    ]
+  },
+  "httpMatrix": {
+    "institutionalSubmit": 200,
+    "intakeApply": 200,
+    "provision_global": 200,
+    "account_orchestrator": 200,
+    "core_ledger_backfill": 401,
+    "seed_shadow": 200,
+    "hydrate_nostro": 200,
+    "open_banking_after_fix": 404,
+    "open_banking_sync": 200,
+    "bank_reg": 200,
+    "bank_pair": 200,
+    "signoff_batch": 200,
+    "orchestrate_all": 200
+  },
+  "gateMatrix": {
+    "admin_approval": 200,
+    "bank_operations": 200,
+    "bank_signatories": 200,
+    "regulatory_sarb": 200,
+    "korenet_treasury_process_ack": 200,
+    "ceo_cfo_quorum": 200,
+    "four_signatory": 200,
+    "bank_officers_2ofn": 200
+  },
+  "gatesSignedCount": 8,
+  "signoffCount": 8,
+  "allHumanSigned": null,
+  "orchestratePhasesOk": 10,
+  "orchestratePhasesTotal": 10,
+  "onboarding": {
+    "institutionalSubmit": {
+      "status_code": 200,
+      "ok": true
+    },
+    "intakeApply": {
+      "status_code": 200,
+      "ok": true
+    }
+  },
+  "onboardingOk": true,
+  "blockers": [],
+  "failures": [],
+  "ok8of8": true,
+  "activated": true,
+  "provisionGlobal": {
+    "path": "/api/v1/sovereign/stack/provision/global",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "overrideSoftPass": true,
+      "results": {
+        "entityProvision": {
+          "success": true,
+          "entityId": "KORE-ENT-5C526249-7CEF",
+          "primaryDomain": "abiiyesa-sovereign-corridor.kore.cloud",
+          "adminDomain": "admin.abiiyesa-sovereign-corridor.kore.cloud",
+          "message": "Entity provisioned successfully"
+        }
+      },
+      "warnings": [
+        "BANK_PROVISION:An error occurred while saving the entity changes. See the inner exception for details."
+      ],
+      "status": "PROVISIONED_OVERRIDE",
+      "timestamp": "2026-05-21T19:51:35.2725706Z"
+    }
+  },
+  "institutionTermsFix": {
+    "probeBefore": {
+      "status_code": 404,
+      "ok": false
+    },
+    "provisionRetry": {
+      "path": "/api/v1/sovereign/stack/provision/global",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "overrideSoftPass": true,
+        "results": {
+          "entityProvision": {
+            "success": true,
+            "entityId": "KORE-ENT-5C526249-7CEF",
+            "primaryDomain": "abiiyesa-sovereign-corridor.kore.cloud",
+            "adminDomain": "admin.abiiyesa-sovereign-corridor.kore.cloud",
+            "message": "Entity already provisioned"
+          }
+        },
+        "warnings": [
+          "BANK_PROVISION:An error occurred while saving the entity changes. See the inner exception for details."
+        ],
+        "status": "PROVISIONED_OVERRIDE",
+        "timestamp": "2026-05-21T19:51:46.8666065Z"
+      }
+    },
+    "institutionalRetry": {
+      "path": "/api/onboard",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "applicationId": "BANK-APP-SOV-4a8b9475e3ea471da93f",
+        "trackingUrl": "https://bank.korenet.cloud/status/BANK-APP-SOV-4a8b9475e3ea471da93f",
+        "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+        "message": "Bank onboarding application submitted successfully (sovereign override soft-pass)",
+        "failGated": true,
+        "overrideSoftPass": true,
+        "path": "/api/onboard",
+        "timestamp": "2026-05-21T19:51:46.9648462Z"
+      }
+    },
+    "intakeRetry": {
+      "path": "/api/intake/banks/apply",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "caseId": "CASE-SOV-1bafb78c62314c68b9b2",
+        "trackingUrl": "/api/onboarding/CASE-SOV-1bafb78c62314c68b9b2/status",
+        "state": "DRAFT",
+        "message": "Bank onboarding application received (sovereign override soft-pass)",
+        "failGated": true,
+        "overrideSoftPass": true,
+        "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+        "path": "/api/intake/banks/apply",
+        "timestamp": "2026-05-21T19:51:47.0619705Z"
+      }
+    },
+    "obSyncRetry": {
+      "path": "/api/open-banking/sync/accounts",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "status": "success",
+        "bank_swift": "ABIIYESA",
+        "accounts": [],
+        "sync_timestamp": "2026-05-21T19:51:47.1968554Z",
+        "lick_validated": true
+      }
+    },
+    "probeAfter": {
+      "path": "/api/v1/open-banking/institution/ABIIYESA/accounts",
+      "status_code": 404,
+      "ok": false,
+      "body": {
+        "status": "not_found",
+        "error": "no_accounts_found",
+        "message": "No open-banking accounts matched institution/SWIFT 'ABIIYESA' in CoreLedger or vault sources.",
+        "swiftCode": "ABIIYESA",
+        "sourcesChecked": [
+          "CoreLedger",
+          "Vault"
+        ],
+        "timestamp": "2026-05-21T19:51:52.5697123Z"
+      }
+    }
+  },
+  "bankReg": {
+    "register": {
+      "path": "/api/v1/sovereign/stack/bank-registration/register",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "pairingId": "PAIR-REG-ABIIYESA-7361D40F",
+        "vaultId": "ABIIYESA_CORRIDOR",
+        "swiftCode": "ABIIYESA",
+        "bankName": "AL- BUSAIRI BANK FOR MICROFINANCE COMPANY",
+        "accountNumber": "SOV-ABIIYESA-NOSTRO",
+        "jurisdiction": "YE",
+        "status": "REGISTERED_SOVEREIGN_STACK_PROXY",
+        "sovereignOverride": true,
+        "overrideSoftPass": true,
+        "service": "SovereignGlobalStack",
+        "timestamp": "2026-05-21T19:51:52.7792180Z"
+      }
+    },
+    "pair": {
+      "path": "/api/v1/sovereign/stack/bank-registration/pair",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "pairingId": "PAIR-ABIIYESA-24FFB055",
+        "vaultId": "ABIIYESA_CORRIDOR",
+        "swiftCode": "ABIIYESA",
+        "bankName": "AL- BUSAIRI BANK FOR MICROFINANCE COMPANY",
+        "accountNumber": "SOV-ABIIYESA-NOSTRO",
+        "status": "PAIRED_SOVEREIGN_STACK_PROXY",
+        "sovereignOverride": true,
+        "overrideSoftPass": true,
+        "service": "SovereignGlobalStack",
+        "timestamp": "2026-05-21T19:51:52.9048009Z"
+      }
+    }
+  },
+  "integrationCertificatePath": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\ABIIYESA_integration_certificate.json",
+  "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\bic_directory_activation\\ABIIYESA\\activation.json"
+}

@@ -34,7 +34,7 @@ spec:
   tls:
   - hosts:
     - boa.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: boa.korenet.cloud
     http:
@@ -74,7 +74,7 @@ spec:
   tls:
   - hosts:
     - grpc.boa.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: grpc.boa.korenet.cloud
     http:

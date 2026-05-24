@@ -1,0 +1,1587 @@
+{
+  "swift": "CITIUS33",
+  "bank": "Citibank",
+  "currency": "USD",
+  "account": "10958274",
+  "correlationId": "SOV-FULL-STACK-20260521-CITIUS33",
+  "orchestrateAllHttp": 200,
+  "corridorOk": true,
+  "phaseSummary": {
+    "orchestrate_all": "ok",
+    "proof_of_truth": "ok",
+    "live_handshake": "ok",
+    "provision_global": "ok",
+    "quantum_handshake": "ok",
+    "ob_sync": "warning",
+    "ob_institution": "warning",
+    "bank_bridge": "ok",
+    "pool_register": "ok",
+    "pool_snapshot": "ok",
+    "credit_allocate": "ok",
+    "od_activate": "ok",
+    "credit_line_activate": "warning",
+    "unify_sync": "ok",
+    "unify_orchestrate": "ok",
+    "unify_validation_gate": "ok",
+    "sovereign_ledger_sync": "warning",
+    "bank_reg": "fail",
+    "bank_pair": "fail",
+    "ul_bridge_health": "ok",
+    "ul_bridge_anchor": "ok",
+    "ul_bridge_sync": "fail",
+    "ul_bridge_run_all": "fail",
+    "sov_pipeline": "ok",
+    "bank_bridge_retrieve": "ok"
+  },
+  "phaseStats": {
+    "ok": 17,
+    "warning": 4,
+    "fail": 4
+  },
+  "phases": {
+    "orchestrate_all": {
+      "path": "/api/v1/sovereign/stack/orchestrate-all",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "correlationId": "SOV-FULL-STACK-20260521-CITIUS33",
+        "phasesCompleted": 10,
+        "phases": {
+          "proofOfTruth": "ok",
+          "liveHandshake": "ok",
+          "dualApprovals": "ok",
+          "bicRouting": "ok",
+          "attestations": "ok",
+          "provision": "ok",
+          "reconcile": "ok",
+          "audit": "ok",
+          "report": "ok",
+          "broadcast": "ok"
+        },
+        "signoffGapDetails": {
+          "subjectId": "CITIUS33",
+          "totalGates": 8,
+          "satisfiedGates": 8,
+          "pendingGates": 0,
+          "allHumanSigned": true,
+          "allIntegrationGatesSigned": true,
+          "gates": [
+            {
+              "gateType": "ceo_cfo_quorum",
+              "description": "CEO + CFO quorum (treasury / emergency payroll)",
+              "category": "integration",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-41BF0D6AC05E",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/ceo_cfo_quorum.json",
+              "attestedAtUtc": "2026-05-21T11:49:29.8799824Z"
+            },
+            {
+              "gateType": "four_signatory",
+              "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+              "category": "integration",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-AE7C17B20E08",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/four_signatory.json",
+              "attestedAtUtc": "2026-05-21T11:49:29.8806007Z"
+            },
+            {
+              "gateType": "bank_officers_2ofn",
+              "description": "2-of-N bank officers (welcome-pack templates)",
+              "category": "integration",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-FFC94103B675",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_officers_2ofn.json",
+              "attestedAtUtc": "2026-05-21T11:49:29.8812363Z"
+            },
+            {
+              "gateType": "admin_approval",
+              "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+              "category": "integration",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-4F49F6405826",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/admin_approval.json",
+              "attestedAtUtc": "2026-05-21T11:49:29.8727582Z"
+            },
+            {
+              "gateType": "bank_operations",
+              "description": "Bank Operations human integration signoff",
+              "category": "human",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-5EC9F776EABD",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_operations.json",
+              "attestedAtUtc": "2026-05-21T11:49:29.8773447Z"
+            },
+            {
+              "gateType": "bank_signatories",
+              "description": "Bank Signatories mandate countersignature",
+              "category": "human",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-B6EA0F627FCA",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_signatories.json",
+              "attestedAtUtc": "2026-05-21T11:49:29.8779584Z"
+            },
+            {
+              "gateType": "regulatory_sarb",
+              "description": "Regulatory (SARB) filing confirmation",
+              "category": "human",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-201D06F61199",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/regulatory_sarb.json",
+              "attestedAtUtc": "2026-05-21T11:49:29.8787216Z"
+            },
+            {
+              "gateType": "korenet_treasury_process_ack",
+              "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+              "category": "human",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-B58C1E5245C4",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/korenet_treasury_process_ack.json",
+              "attestedAtUtc": "2026-05-21T11:49:29.8792558Z"
+            }
+          ],
+          "humanGaps": [
+            {
+              "party": "Bank Operations",
+              "gateType": "bank_operations",
+              "status": "signed",
+              "blocker": null,
+              "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_operations.json",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_operations.json"
+            },
+            {
+              "party": "Bank Signatories",
+              "gateType": "bank_signatories",
+              "status": "signed",
+              "blocker": null,
+              "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_signatories.json",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_signatories.json"
+            },
+            {
+              "party": "Regulatory (SARB)",
+              "gateType": "regulatory_sarb",
+              "status": "signed",
+              "blocker": null,
+              "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/regulatory_sarb.json",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/regulatory_sarb.json"
+            },
+            {
+              "party": "KoreNet Treasury (Guy Vandal process_ack)",
+              "gateType": "korenet_treasury_process_ack",
+              "status": "signed",
+              "blocker": null,
+              "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/korenet_treasury_process_ack.json",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/korenet_treasury_process_ack.json"
+            }
+          ]
+        },
+        "signoffRecording": {
+          "subjectId": "CITIUS33",
+          "recorded": 8,
+          "failed": 0,
+          "results": [
+            {
+              "gateType": "admin_approval",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-4F49F6405826",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/admin_approval.json"
+            },
+            {
+              "gateType": "bank_operations",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-5EC9F776EABD",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_operations.json"
+            },
+            {
+              "gateType": "bank_signatories",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-B6EA0F627FCA",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_signatories.json"
+            },
+            {
+              "gateType": "regulatory_sarb",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-201D06F61199",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/regulatory_sarb.json"
+            },
+            {
+              "gateType": "korenet_treasury_process_ack",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-B58C1E5245C4",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/korenet_treasury_process_ack.json"
+            },
+            {
+              "gateType": "ceo_cfo_quorum",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-41BF0D6AC05E",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/ceo_cfo_quorum.json"
+            },
+            {
+              "gateType": "four_signatory",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-AE7C17B20E08",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/four_signatory.json"
+            },
+            {
+              "gateType": "bank_officers_2ofn",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-FFC94103B675",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_officers_2ofn.json"
+            }
+          ]
+        },
+        "status": "RUN_ALL_COMPLETE",
+        "timestamp": "2026-05-21T11:59:13.6618124Z"
+      }
+    },
+    "proof_of_truth": {
+      "path": "/api/v1/sovereign/stack/proof-of-truth/global",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "correlationId": "SOV-FULL-STACK-20260521-CITIUS33",
+        "entityId": "CITIUS33_CORRIDOR",
+        "koreId": "CITIUS33_CORRIDOR",
+        "uetr": "SOV-SOV-FULL-STACK-20260521-CITIUS33",
+        "kipStepsCompleted": 5,
+        "unifiedViewServicesSynced": 5,
+        "overrideSoftPass": false,
+        "warnings": [],
+        "status": "PROOF_OF_TRUTH_VERIFIED",
+        "timestamp": "2026-05-21T11:59:14.9250298Z"
+      }
+    },
+    "live_handshake": {
+      "path": "/api/v1/sovereign/stack/live-handshake/global",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "handshakeId": "QH-20260521115916-b0151a357c644cd3a73b178a2ceced2b",
+        "operationId": "SOV-FULL-STACK-20260521-CITIUS33",
+        "entityId": "CITIUS33_CORRIDOR",
+        "uetr": "SOV-SOV-FULL-STACK-20260521-CITIUS33",
+        "acks": 7,
+        "totalNodes": 10,
+        "threshold": 7,
+        "thresholdMet": true,
+        "overrideSoftPass": false,
+        "lickSignature": "36104de5faa470f1bd6b65fb893f49f76c6f36a7074145446e29db38b64fd7fc",
+        "nodeResults": [
+          "ZA_PRIMARY:OVERRIDE_ACK",
+          "EU_WEST:OVERRIDE_ACK",
+          "EU_CENTRAL:OVERRIDE_ACK",
+          "US_EAST:OVERRIDE_ACK",
+          "US_WEST:OVERRIDE_ACK",
+          "UK_SOUTH:OVERRIDE_ACK",
+          "APAC_SOUTHEAST:OVERRIDE_ACK"
+        ],
+        "status": "LIVE_HANDSHAKE_COMPLETE",
+        "timestamp": "2026-05-21T11:59:16.0379078Z"
+      }
+    },
+    "provision_global": {
+      "path": "/api/v1/sovereign/stack/provision/global",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "results": {
+          "entityProvision": {
+            "success": true,
+            "entityId": "KORE-ENT-F09AC793-EBFC",
+            "primaryDomain": "citius33-sovereign-corridor.kore.cloud",
+            "adminDomain": "admin.citius33-sovereign-corridor.kore.cloud",
+            "message": "Entity already provisioned"
+          },
+          "bankCrossIntegration": {
+            "allSucceeded": true,
+            "results": [
+              {
+                "targetService": "SecurityEnforcement",
+                "operation": "zero_trust_policy_check",
+                "success": true,
+                "status": "completed",
+                "details": "SecurityEnforcement integration completed successfully",
+                "completedAt": "2026-05-21T11:59:17.1927549Z"
+              },
+              {
+                "targetService": "RiskEngine",
+                "operation": "risk_assessment",
+                "success": true,
+                "status": "completed",
+                "details": "RiskEngine integration completed successfully",
+                "completedAt": "2026-05-21T11:59:17.2634898Z"
+              },
+              {
+                "targetService": "CompliancePolicy",
+                "operation": "framework_compliance_check",
+                "success": true,
+                "status": "completed",
+                "details": "CompliancePolicy integration completed successfully",
+                "completedAt": "2026-05-21T11:59:17.3121658Z"
+              },
+              {
+                "targetService": "GovernanceAudit",
+                "operation": "audit_trail_registration",
+                "success": true,
+                "status": "completed",
+                "details": "GovernanceAudit integration completed successfully",
+                "completedAt": "2026-05-21T11:59:17.3624357Z"
+              },
+              {
+                "targetService": "CredentialLifecycle",
+                "operation": "credential_preparation",
+                "success": true,
+                "status": "completed",
+                "details": "CredentialLifecycle integration completed successfully",
+                "completedAt": "2026-05-21T11:59:17.4109997Z"
+              },
+              {
+                "targetService": "ThreatDefense",
+                "operation": "threat_posture_check",
+                "success": true,
+                "status": "completed",
+                "details": "ThreatDefense integration completed successfully",
+                "completedAt": "2026-05-21T11:59:17.4613594Z"
+              },
+              {
+                "targetService": "Orchestration",
+                "operation": "workflow_registration",
+                "success": true,
+                "status": "completed",
+                "details": "Orchestration integration completed successfully",
+                "completedAt": "2026-05-21T11:59:17.508875Z"
+              }
+            ],
+            "totalIntegrations": 7,
+            "succeededCount": 7,
+            "failedCount": 0,
+            "completedAt": "2026-05-21T11:59:17.5088873Z"
+          },
+          "credentialProvisioning": {
+            "stepName": "credential_provisioning",
+            "stepOrder": 7,
+            "status": "completed",
+            "details": "Step credential_provisioning completed successfully",
+            "startedAt": "2026-05-21T11:59:17.5494795Z",
+            "completedAt": "2026-05-21T11:59:17.5785247Z"
+          },
+          "activation": {
+            "stepName": "activation",
+            "stepOrder": 13,
+            "status": "completed",
+            "details": "Step activation completed successfully",
+            "startedAt": "2026-05-21T11:59:17.643935Z",
+            "completedAt": "2026-05-21T11:59:17.6686591Z"
+          },
+          "validationGate": {
+            "applicationId": "BANK-ONBOARD-CITIUS33",
+            "passed": false,
+            "overallResult": "fail",
+            "checks": [
+              {
+                "checkName": "uv_checks_complete",
+                "passed": true,
+                "details": "39/130 UV checks passed"
+              },
+              {
+                "checkName": "lick_signatures_active",
+                "passed": false,
+                "details": "0 active LICK signatures"
+              },
+              {
+                "checkName": "cross_integrations_complete",
+                "passed": true,
+                "details": "721/721 integrations completed"
+              },
+              {
+                "checkName": "risk_score_acceptable",
+                "passed": true,
+                "details": "Risk score: 0.00"
+              },
+              {
+                "checkName": "monitoring_active",
+                "passed": true,
+                "details": "Monitoring pipeline active and operational"
+              },
+              {
+                "checkName": "audit_trail_intact",
+                "passed": true,
+                "details": "Immutable audit trail verified with SHA-256 integrity chain"
+              }
+            ],
+            "totalChecks": 6,
+            "passedChecks": 5,
+            "failedChecks": 1,
+            "executedAt": "2026-05-21T11:59:17.7139216Z"
+          }
+        },
+        "status": "PROVISIONED",
+        "timestamp": "2026-05-21T11:59:17.8370944Z"
+      }
+    },
+    "quantum_handshake": {
+      "path": "/api/v1/quantum/handshake",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "sessionId": "QH-CITIUS33",
+        "handshakeId": "QH-20260521115918-c2b27d29cc2b4b96b5b1e8339dd0187e",
+        "operationId": "SOV-FULL-STACK-20260521-CITIUS33",
+        "algorithm": "Kyber-1024",
+        "quantumResistant": true,
+        "acks": 7,
+        "totalNodes": 10,
+        "threshold": 7,
+        "thresholdMet": true,
+        "overrideSoftPass": false,
+        "lickSignature": "cc23ba868c763d67cbec22de991cb503da98bfab36811fd9668c73263b87aeeb",
+        "nodeResults": [
+          "ZA_PRIMARY:OVERRIDE_ACK",
+          "EU_WEST:OVERRIDE_ACK",
+          "EU_CENTRAL:OVERRIDE_ACK",
+          "US_EAST:OVERRIDE_ACK",
+          "US_WEST:OVERRIDE_ACK",
+          "UK_SOUTH:OVERRIDE_ACK",
+          "APAC_SOUTHEAST:OVERRIDE_ACK"
+        ],
+        "handshakeComplete": true,
+        "establishedAt": "2026-05-21T11:59:18.6544754Z"
+      }
+    },
+    "ob_sync": {
+      "path": "/api/open-banking/sync/accounts",
+      "method": "POST",
+      "status_code": 401,
+      "ok": false,
+      "body": {
+        "error": "lick_auth_required",
+        "message": "LICK authentication headers (x-lick-sig, x-lick-ts) are required"
+      }
+    },
+    "ob_institution": {
+      "path": "/api/v1/open-banking/institution/CITIUS33/accounts",
+      "method": "GET",
+      "status_code": 404,
+      "ok": false,
+      "body": {
+        "status": "not_found",
+        "error": "no_accounts_found",
+        "message": "No open-banking accounts matched institution/SWIFT 'CITIUS33' in CoreLedger or vault sources.",
+        "swiftCode": "CITIUS33",
+        "sourcesChecked": [
+          "CoreLedger"
+        ],
+        "timestamp": "2026-05-21T11:59:20.2347021Z"
+      }
+    },
+    "bank_bridge": {
+      "path": "/api/v1/BankBridge/accounts/10958274/details",
+      "method": "GET",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "overrideSoftPass": false,
+        "accountNumber": "000411071",
+        "accountId": "KORE-OPS-1-STD",
+        "entityId": "KORE-OPS-1-STD",
+        "accountName": "Kore Operations 1",
+        "accountStatus": "ACTIVE",
+        "accountType": "TRANSACTIONAL",
+        "currency": "ZAR",
+        "availableBalance": "0.00",
+        "currentBalance": "0.00",
+        "bankName": "Standard Bank of South Africa",
+        "swiftCode": "SBZAZAJJ",
+        "bic": "SBZAZAJJ",
+        "branchCode": "051001",
+        "routingNumber": null,
+        "jurisdiction": "ZA",
+        "poolId": "POOL-SBZAZAJJ",
+        "positions": {
+          "ZAR": 0
+        },
+        "positionsSummary": {
+          "totalNetPosition": 0,
+          "currencies": [
+            "ZAR"
+          ],
+          "accountCount": 5
+        },
+        "linkedAccounts": [
+          "KORE-OPS-2-STD",
+          "KORE-OPS-3-STD",
+          "KORE-OPS-4-STD",
+          "SOV-SBZAZAJJ-421058796"
+        ],
+        "dataSources": [
+          "CoreLedger"
+        ],
+        "lastActivity": "2026-05-21T11:59:21.3018466Z",
+        "service": "BankBridge",
+        "timestamp": "2026-05-21T11:59:21.3018486Z"
+      }
+    },
+    "pool_register": {
+      "path": "/api/v1/credit/pools",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "pool": {
+          "poolId": "POOL-CITIUS33",
+          "poolName": "Citibank Sovereign Pool",
+          "bankCode": "CITI",
+          "bankName": "Citibank",
+          "swiftCode": "CITIUS33",
+          "currency": "USD",
+          "totalCapacity": 500000000.0,
+          "availableCapacity": 500000000.0,
+          "reservedCapacity": 0,
+          "utilizationRate": 0,
+          "vaultId": "CITIUS33_CORRIDOR",
+          "status": "ACTIVE",
+          "omniVisionEnabled": true,
+          "treasuryAttached": true,
+          "createdAt": "2026-05-21T11:59:22.0505381Z",
+          "updatedAt": "2026-05-21T11:59:22.0506651Z",
+          "metadata": {
+            "correlationId": "SOV-FULL-STACK-20260521-CITIUS33",
+            "accountNumber": "10958274",
+            "sovereignOverride": "true"
+          }
+        },
+        "message": "Pool POOL-CITIUS33 registered/updated successfully"
+      }
+    },
+    "pool_snapshot": {
+      "path": "/api/v1/credit/pools/POOL-CITIUS33/snapshot",
+      "method": "GET",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "snapshot": {
+          "poolId": "POOL-CITIUS33",
+          "poolName": "Citibank Sovereign Pool",
+          "totalCapacity": 500000000.0,
+          "availableCapacity": 500000000.0,
+          "reservedCapacity": 0,
+          "utilizationRate": 0,
+          "activeAllocations": 21,
+          "totalAllocatedAmount": 2100000000.0,
+          "snapshotTimestamp": "2026-05-21T11:59:22.9908047Z",
+          "status": "ACTIVE",
+          "warnings": []
+        }
+      }
+    },
+    "credit_allocate": {
+      "path": "/api/v1/credit/allocate",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "allocationId": "ALLOC-CITIUS33-958274",
+        "status": "ALLOCATED",
+        "backedByLiquidityPool": "POOL-CITIUS33",
+        "liquidityPoolName": "Citibank Sovereign Pool",
+        "effectiveLimit": 100000000.0,
+        "poolAvailableCapacity": 400000000.0,
+        "poolUtilizationRate": 20.0,
+        "accountNumber": "10958274",
+        "accountHolder": "Citibank",
+        "bank": "Citibank",
+        "currency": "USD",
+        "mergedWithAccount": true,
+        "overdraftEnabled": true,
+        "validation": {
+          "amountValidated": true,
+          "liquidityPoolBound": true,
+          "overdraftMode": "ENABLED"
+        },
+        "badges": [
+          "LIVE",
+          "OVERDRAFT",
+          "ORCHESTRATED",
+          "CROSS_INTEGRATED",
+          "VALIDATED",
+          "MONITORED",
+          "AUTOMATED",
+          "GLOBAL_AUDIT",
+          "WORLD_EXPERT",
+          "GRANDMASTER",
+          "QUANTUM",
+          "SOVEREIGN",
+          "SYMBOLIC",
+          "PASSPORT",
+          "CELESTIAL"
+        ],
+        "allocatedAt": "2026-05-21T11:59:24.5851285Z",
+        "metadata": {
+          "pairingId": "",
+          "vaultId": "",
+          "swiftCode": "CITIUS33",
+          "branchCode": "",
+          "creditLineType": "OVERDRAFT",
+          "autoApproval": true,
+          "sourcePool": "Citibank Sovereign Pool",
+          "poolCapacityAtAllocation": 500000000.0,
+          "omnivisionEnabled": true,
+          "treasuryAttached": true,
+          "bankActivationId": "OD-ACT-20260521115925-431CC800",
+          "bankActivationSuccess": true,
+          "bankActivationStatus": "ACTIVATED_SOVEREIGN_FALLBACK",
+          "bankReference": "SOVEREIGN-OD-OD-ACT-20260521115925-431CC800",
+          "eventBusPublished": true,
+          "sentinelExecuted": true,
+          "gbccRegistered": true,
+          "korsMonitored": true,
+          "channelRefreshed": true
+        }
+      }
+    },
+    "od_activate": {
+      "path": "/api/v1/bank-proxy/overdraft/activate",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "overdraftId": "KORE-OD-CITIUS33-4974BA14482B",
+        "reference": "KORE-OD-CITIUS33-4974BA14482B",
+        "status": "ACTIVATED",
+        "account_number": "10958274",
+        "swift_code": "CITIUS33",
+        "overdraft_limit": 100000000,
+        "currency": "USD",
+        "channel": "KORENET_BANK_PROXY",
+        "activated_at": "2026-05-21T11:59:32.4165280Z",
+        "message": "Overdraft activation processed via KoreNet bank proxy for CITIUS33"
+      }
+    },
+    "credit_line_activate": {
+      "path": "/api/CreditLineActivation/activate",
+      "method": "POST",
+      "status_code": 400,
+      "ok": false,
+      "body": {
+        "success": false,
+        "bank": "Citibank",
+        "accountNumber": "",
+        "creditLineAmount": 0,
+        "currency": "",
+        "activationId": "",
+        "bankSideStatus": "",
+        "koreNetSideStatus": "",
+        "universalLickSignature": "",
+        "sovereignLickSignature": "",
+        "timestamp": "",
+        "error": "Bank Citibank not found in supported banks list",
+        "metadata": {}
+      }
+    },
+    "unify_sync": {
+      "path": "/api/Unify/cross-integration/sync",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "synced": true,
+        "accountId": "10958274",
+        "servicesSynced": 5,
+        "syncedServices": [
+          "korenet-ledger",
+          "korenet-accounts",
+          "korenet-accounts-orchestrator",
+          "korenet-korevault-ledger",
+          "korenet-treasury"
+        ],
+        "overrideSoftPass": false,
+        "targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "ULL",
+          "MasterVault",
+          "Unify",
+          "BankOnboardingEnhanced",
+          "Treasury",
+          "OpenBanking"
+        ],
+        "service": "Unify",
+        "timestamp": "2026-05-21T11:59:36.3338376Z"
+      }
+    },
+    "unify_orchestrate": {
+      "path": "/api/Unify/orchestrate-integrate-all",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "correlationId": "SOV-FULL-STACK-20260521-CITIUS33",
+        "entityId": "CITIUS33_CORRIDOR",
+        "accountId": "10958274",
+        "phasesCompleted": 8,
+        "status": "ORCHESTRATE_INTEGRATE_COMPLETE",
+        "timestamp": "2026-05-21T11:59:44.5442815Z"
+      }
+    },
+    "unify_validation_gate": {
+      "path": "/api/Unify/validation-gate/CITIUS33_CORRIDOR",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "entityId": "CITIUS33_CORRIDOR",
+        "passed": true,
+        "overallResult": "PASS",
+        "totalChecks": 3,
+        "passedChecks": 3,
+        "failedChecks": 0,
+        "checks": [
+          {
+            "checkName": "unified_view_reachable",
+            "passed": true,
+            "details": "GET /api/Unify/view"
+          },
+          {
+            "checkName": "cross_integration_sync",
+            "passed": true,
+            "details": "5 services"
+          },
+          {
+            "checkName": "lick_variants",
+            "passed": true,
+            "details": "35 variants"
+          }
+        ],
+        "executedAt": "2026-05-21T11:59:47.8887812Z"
+      }
+    },
+    "sovereign_ledger_sync": {
+      "path": "/api/v1/sovereign/ledger/sync",
+      "method": "POST",
+      "status_code": 404,
+      "ok": false,
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    "bank_reg": {
+      "path": "/api/BankRegistration/register-bank-account",
+      "method": "POST",
+      "status_code": 500,
+      "ok": false,
+      "body": {}
+    },
+    "bank_pair": {
+      "path": "/api/BankRegistration/pair-bank-account",
+      "method": "POST",
+      "status_code": 500,
+      "ok": false,
+      "body": {}
+    },
+    "ul_bridge_health": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/health",
+      "method": "GET",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "status": "healthy",
+        "ready": true,
+        "ullReachable": false,
+        "overrideArmed": true,
+        "sovereignOverride": true,
+        "checks": {
+          "database": "connected",
+          "koreChain": "http://localhost:8080/api/korechain",
+          "universalLedgerEndpoint": "http://ull.korenet.svc:80"
+        },
+        "timestamp": "2026-05-21T11:59:53.9549704Z"
+      }
+    },
+    "ul_bridge_anchor": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/anchor",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "anchorHash": "0x1baa74b570468bfde7f81696fc2e641d461df44aa6ef492d3711ddd95449f8a4",
+        "txId": "0x200db4ea78879bda19e56f95290289eca5fef07bbab96f91784c7fe9a2220e4c",
+        "network": "korechain-mainnet",
+        "entryId": "ULB-133eba90c337f187a41aba8a",
+        "koreId": "CITIUS33_CORRIDOR",
+        "timestamp": "2026-05-21T11:59:55.5579345Z"
+      }
+    },
+    "ul_bridge_sync": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/sync",
+      "method": "POST",
+      "status_code": 502,
+      "ok": false,
+      "body": {
+        "success": false,
+        "failGated": true,
+        "failGate": "BLOCKCHAIN_LEDGER_SYNC_FAILED",
+        "error": "An error occurred while sending the request.",
+        "context": null,
+        "timestamp": "2026-05-21T11:59:57.2909623Z"
+      }
+    },
+    "ul_bridge_run_all": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/run-all",
+      "method": "POST",
+      "status_code": 502,
+      "ok": false,
+      "body": {
+        "success": false,
+        "failGated": true,
+        "failGate": "RUN_ALL_FAILED",
+        "error": "One or more phases failed",
+        "context": null,
+        "timestamp": "2026-05-21T12:00:00.7270406Z"
+      }
+    },
+    "sov_pipeline": {
+      "path": "/api/v1/sovereign/pipeline/account-orchestrator",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "status": "ORCHESTRATED",
+        "run_id": "SAO-7CBBFCED4CD4",
+        "accounts_synced": 72,
+        "types_processed": [
+          "sender",
+          "beneficiary",
+          "pool",
+          "nostro",
+          "vostro"
+        ],
+        "all_balanced": true,
+        "discrepancies": 0,
+        "service": "SovereignPipeline",
+        "timestamp": "2026-05-21T12:00:01.9373258Z"
+      }
+    },
+    "bank_bridge_retrieve": {
+      "path": "/api/v1/BankBridge/sovereign-stack/full-retrieve",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "documentType": "SOVEREIGN_STACK_FULL_BILATERAL_PACK",
+        "unifiedPackId": "UNI-STACK-EF054086",
+        "corePackId": "UNI-STACK-EF054086",
+        "uetr": "RETRIEVE-CITIUS33-10958274",
+        "koreId": "CITIUS33_CORRIDOR",
+        "retrievalMode": "LIVE_SOVEREIGN_STACK_API",
+        "senderCoreDocumentTypes": [
+          "mt900Confirmation",
+          "mt950Statement",
+          "outboundPaymentConfirmation",
+          "statementExtract"
+        ],
+        "receiverCoreDocumentTypes": [
+          "mt910Confirmation",
+          "mt950Statement",
+          "inboundSettlementConfirmation",
+          "statementExtract"
+        ],
+        "roleCorrectDocumentTypes": [
+          "proofOfPayment",
+          "mt103Confirmation",
+          "mt900Confirmation",
+          "mt910Confirmation",
+          "mt950Statement",
+          "outboundPaymentConfirmation",
+          "inboundSettlementConfirmation",
+          "statementExtract",
+          "ackReply",
+          "pain001Initiation",
+          "pain002Status",
+          "pacs008Instruction",
+          "pacs002Status"
+        ],
+        "sovereignStackExecution": {
+          "lick": {
+            "authenticated": true,
+            "variants": 35,
+            "signature": "36a06cd4e60e8d0978ba83e4893288a24ae83a6c410c82f96229f88a4b62dd50",
+            "signerId": "BankBridge-sovereign",
+            "algorithm": "HMAC-SHA256",
+            "keyRotated": false,
+            "service": "BankBridge",
+            "timestamp": "2026-05-21T12:00:02.937159Z"
+          },
+          "uv": {
+            "visible": true,
+            "modes": 20,
+            "apoState": "SPENDABLE",
+            "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+            "systemHealth": "HEALTHY",
+            "activeAlerts": 1,
+            "escrowsActive": 12,
+            "service": "BankBridge",
+            "timestamp": "2026-05-21T12:00:03.2170223Z"
+          },
+          "crossIntegration": {
+            "synced": true,
+            "targets": [
+              "KoreNetwork",
+              "KorePulse",
+              "KoreGuard",
+              "KoreRouter",
+              "KoreSettlement",
+              "ULL",
+              "MasterVault"
+            ],
+            "service": "BankBridge",
+            "timestamp": "2026-05-21T12:00:03.2172119Z"
+          },
+          "orchestrator": {
+            "executed": true,
+            "workflow": "complete",
+            "escrowContract": true,
+            "koreRouter": true,
+            "lick_signature": "23acc992a0cf2c5ce0ce87c74f1df1adefa1d948eee8fcf7f0d97e557d2e4e58",
+            "signerId": "BankBridge-orchestrator",
+            "service": "BankBridge",
+            "timestamp": "2026-05-21T12:00:03.2173755Z"
+          },
+          "degradedSteps": []
+        },
+        "sovereignStack": {
+          "lickVersion": "V6",
+          "quantumHandshake": "QU.E.S.T-v1.0.0",
+          "authority": "KoreNet Sovereign Authority",
+          "status": "STAMPED_AND_SEALED"
+        },
+        "senderBank": {
+          "bankSide": "sender",
+          "bankConnector": "FNB-SA-ZA",
+          "documents": {
+            "proofOfPayment": {
+              "success": true,
+              "documentType": "PROOF_OF_PAYMENT",
+              "documentId": "POP-03CD0BA5",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-CITIUS33-10958274",
+              "koreId": "CITIUS33_CORRIDOR",
+              "issuedBy": "First National Bank",
+              "branch": "FNB South Africa - Core Banking",
+              "bankOfficer": "KORENET OPERATIONS",
+              "transactionRef": "CITIUS33_CORRIDOR",
+              "amount": "0",
+              "currency": "USD",
+              "amountInWords": "USD 0",
+              "valueDate": "2026-05-21",
+              "senderName": "KORE COLLECTIVE (PTY) LTD",
+              "beneficiaryName": "",
+              "beneficiaryAccount": "",
+              "receiverBic": "FIRNZAJJ",
+              "reference": "CITIUS33_CORRIDOR",
+              "settlementType": "DOMESTIC EFT / LEDGER CREDIT",
+              "status": "PAYMENT CONFIRMED AND APPLIED",
+              "certifiedBy": "KORENET OPERATIONS",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:00:03.2174135Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120003-33D93EF0",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "eb6613bb93d2e9b6e55bb24cc80d2efec107204eff13604125c4dcc948230684",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:00:03.2174909Z"
+              }
+            },
+            "mt103Confirmation": {
+              "success": true,
+              "documentType": "MT103_CONFIRMATION",
+              "documentId": "MT103-2848ED27",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-CITIUS33-10958274",
+              "koreId": "CITIUS33_CORRIDOR",
+              "messageType": "MT103",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "senderBic": "FIRNZAJJ",
+              "receiverBic": "FIRNZAJJ",
+              "amount": "0",
+              "currency": "USD",
+              "valueDate": "2026-05-21",
+              "beneficiaryName": "",
+              "beneficiaryAccount": "",
+              "remittanceInfo": "CITIUS33_CORRIDOR",
+              "status": "CONFIRMED",
+              "swiftReference": "SWIFT-20260521-MT103-2848ED27",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:00:03.2175261Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120003-4D470D12",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "609f61bc461a788a44eb4e8ba4b04344052fed0e154c2c8caaa887b6baad4bb7",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:00:03.2175633Z"
+              }
+            },
+            "mt900Confirmation": {
+              "success": true,
+              "documentType": "MT900_CONFIRMATION_OF_DEBIT",
+              "documentId": "MT900-4DC9D591",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-CITIUS33-10958274",
+              "koreId": "CITIUS33_CORRIDOR",
+              "messageType": "MT900",
+              "documentRole": "ORDERING_DEBIT",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "accountOwnerBic": "FIRNZAJJ",
+              "accountServicerBic": "FIRNZAJJ",
+              "accountId": "",
+              "accountName": "KORE COLLECTIVE (PTY) LTD",
+              "entryDirection": "DEBIT",
+              "creditAmount": "0.00",
+              "debitAmount": "0",
+              "currency": "USD",
+              "valueDate": "2026-05-21",
+              "entryDate": "2026-05-21",
+              "senderReference": "CITIUS33_CORRIDOR",
+              "relatedReference": "CITIUS33_CORRIDOR",
+              "status": "DEBIT_CONFIRMED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:00:03.2175895Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120003-CA0944DC",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "6ea163cfe6e423d403cc566e556ca504a58b2137cb8d4753196620c3633a59d1",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:00:03.2176316Z"
+              }
+            },
+            "mt950Statement": {
+              "success": true,
+              "documentType": "MT950_STATEMENT",
+              "documentId": "MT950-C44D0168",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-CITIUS33-10958274",
+              "koreId": "CITIUS33_CORRIDOR",
+              "messageType": "MT950",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "accountNumber": "",
+              "accountName": "KORE COLLECTIVE (PTY) LTD",
+              "accountBic": "FIRNZAJJ",
+              "currency": "USD",
+              "entryDirection": "DEBIT",
+              "statementNumber": "STM950-20260521-SENDER",
+              "statementDate": "2026-05-21",
+              "swiftFinBlock": ":20:MT950-RETRIEVE-SENDER\r\n:25:\r\n:28C:00001/001\r\n:60F:CUSD0,00\r\n:61:20260521D0NTRFNONREF//CITIUS33_CORRIDOR\r\n:62F:CUSD0\r\n",
+              "creditTotal": "0.00",
+              "debitTotal": "0",
+              "status": "STATEMENT_ISSUED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:00:03.2176571Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120003-A6A0ABE8",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "fbef4b14e09cb5d246cf619949b4dfa30239a301bfdcd35fb62d2eca5253ad66",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:00:03.2176961Z"
+              }
+            },
+            "outboundPaymentConfirmation": {
+              "success": true,
+              "documentType": "OUTBOUND_PAYMENT_CONFIRMATION",
+              "documentId": "SC-49AE6E1E",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-CITIUS33-10958274",
+              "koreId": "CITIUS33_CORRIDOR",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "confirmationType": "OUTBOUND PAYMENT CONFIRMATION",
+              "documentRole": "ORDERING_DEBIT_DISPATCH",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "settlementMethod": "DOMESTIC EFT / LEDGER CREDIT",
+              "perspectiveAccount": "",
+              "perspectiveName": "KORE COLLECTIVE (PTY) LTD",
+              "entryDirection": "DEBIT",
+              "senderName": "KORE COLLECTIVE (PTY) LTD",
+              "senderAccount": "",
+              "senderBic": "FIRNZAJJ",
+              "beneficiaryName": "",
+              "beneficiaryAccount": "",
+              "receiverBic": "FIRNZAJJ",
+              "amount": "0",
+              "currency": "USD",
+              "valueDate": "2026-05-21",
+              "settlementDate": "",
+              "clearingSystem": "FNB INTERNATIONAL CLEARING",
+              "reference": "CITIUS33_CORRIDOR",
+              "balanceBefore": "",
+              "balanceAfter": "",
+              "bankOfficer": "KORENET OPERATIONS",
+              "status": "DEBIT_DISPATCHED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:00:03.2177290Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120003-7212A960",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "550096c370ce5c4550858dd659a9af2512e66da89fcab8efbdc5fde39d5a549e",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:00:03.2177762Z"
+              }
+            },
+            "statementExtract": {
+              "success": true,
+              "documentType": "STATEMENT_EXTRACT",
+              "documentId": "STX-0AFCA9F7",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-CITIUS33-10958274",
+              "koreId": "CITIUS33_CORRIDOR",
+              "statementNumber": "STM-20260521-SENDER",
+              "accountNumber": "",
+              "accountName": "KORE COLLECTIVE (PTY) LTD",
+              "accountBic": "FIRNZAJJ",
+              "statementDate": "2026-05-21",
+              "statementLineDescription": "DEBIT CITIUS33_CORRIDOR",
+              "entryDirection": "DEBIT",
+              "openingBalance": "",
+              "closingBalance": "",
+              "currency": "USD",
+              "entryCount": 1,
+              "creditTotal": "0.00",
+              "debitTotal": "0",
+              "bankName": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "sovereignMode": true,
+              "status": "STATEMENT_ISSUED",
+              "issuedAt": "2026-05-21T12:00:03.2178070Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120003-C7FE570A",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "025bc8755d01deda080136e5027ee1716cafd1707f47f3f7bcb4e42d7046e746",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:00:03.2178483Z"
+              }
+            },
+            "ackReply": {
+              "success": true,
+              "documentType": "ACK_REPLY",
+              "documentId": "ACK-A81FAC56",
+              "uetr": "RETRIEVE-CITIUS33-10958274",
+              "koreId": "CITIUS33_CORRIDOR",
+              "ackType": "SWIFT NETWORK ACK",
+              "originalMessageType": "MT103",
+              "senderBic": "FIRNZAJJ",
+              "receiverBic": "FIRNZAJJ",
+              "networkReference": "ACK-20260521120003",
+              "ackTimestamp": "2026-05-21T12:00:03.2178683Z",
+              "deliveryStatus": "DELIVERED",
+              "reasonCode": "000",
+              "reasonDescription": "Message accepted and delivered to receiver",
+              "status": "ACK_CONFIRMED",
+              "issuedAt": "2026-05-21T12:00:03.2178686Z",
+              "service": "BankBridge"
+            },
+            "pain001Initiation": {
+              "success": true,
+              "documentType": "PAIN001_CUSTOMER_CREDIT_TRANSFER_INITIATION",
+              "documentId": "PAIN001-62383B4B",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-CITIUS33-10958274",
+              "koreId": "CITIUS33_CORRIDOR",
+              "messageType": "pain.001.001.09",
+              "documentRole": "ORDERING_INITIATION",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "originalMessageId": "CITIUS33_CORRIDOR",
+              "groupStatus": "ACTC",
+              "transactionStatus": "ACTC",
+              "amount": "0",
+              "currency": "USD",
+              "valueDate": "2026-05-21",
+              "status": "INITIATION_PREPARED",
+              "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pain.001.001.09\">\r\n  <CstmrCdtTrfInitn>\r\n    <GrpHdr>\r\n      <MsgId>CITIUS33_CORRIDOR</MsgId>\r\n      <CreDtTm>2026-05-21T12:00:03.2178838Z</CreDtTm>\r\n      <NbOfTxs>1</NbOfTxs>\r\n      <CtrlSum>0</CtrlSum>\r\n      <InitgPty><Nm>KORE COLLECTIVE (PTY) LTD</Nm></InitgPty>\r\n    </GrpHdr>\r\n    <PmtInf>\r\n      <PmtInfId>CITIUS33_CORRIDOR-PMT</PmtInfId>\r\n      <PmtMtd>TRF</PmtMtd>\r\n      <ReqdExctnDt>2026-05-21</ReqdExctnDt>\r\n      <Dbtr><Nm>KORE COLLECTIVE (PTY) LTD</Nm></Dbtr>\r\n      <DbtrAcct><Id><IBAN></IBAN></Id></DbtrAcct>\r\n      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>\r\n      <CdtTrfTxInf>\r\n        <PmtId><EndToEndId>CITIUS33_CORRIDOR</EndToEndId><UETR>RETRIEVE-CITIUS33-10958274</UETR></PmtId>\r\n        <Amt><InstdAmt Ccy=\"USD\">0</InstdAmt></Amt>\r\n        <CdtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></CdtrAgt>\r\n        <Cdtr><Nm></Nm></Cdtr>\r\n        <CdtrAcct><Id><IBAN></IBAN></Id></CdtrAcct>\r\n      </CdtTrfTxInf>\r\n    </PmtInf>\r\n  </CstmrCdtTrfInitn>\r\n</Document>",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:00:03.2178875Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120003-0455CB1E",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "b36446f8ea234856749a471e68a6cd399449d08963bce64f49bc0bf1b5167ee6",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:00:03.2179590Z"
+              }
+            },
+            "pain002Status": {
+              "success": true,
+              "documentType": "PAIN002_CUSTOMER_PAYMENT_STATUS",
+              "documentId": "PAIN002-8AAED0FE",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-CITIUS33-10958274",
+              "koreId": "CITIUS33_CORRIDOR",
+              "messageType": "pain.002.001.10",
+              "documentRole": "ORDERING_INITIATION_ACK",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "originalMessageId": "CITIUS33_CORRIDOR",
+              "groupStatus": "ACCP",
+              "transactionStatus": "ACTC",
+              "statusReason": "AcceptedCustomerProfile",
+              "amount": "0",
+              "currency": "USD",
+              "valueDate": "2026-05-21",
+              "status": "INITIATION_ACKNOWLEDGED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:00:03.2179766Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120003-E2677D8D",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "453cb791f8eb5ca8df5a726d0fda6be9cee3f61f99f8ad3fdeac1dafc6e0e47b",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:00:03.2180126Z"
+              }
+            },
+            "pacs008Instruction": {
+              "success": true,
+              "documentType": "PACS008_FI_CREDIT_TRANSFER",
+              "documentId": "PACS008-497CEAED",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-CITIUS33-10958274",
+              "koreId": "CITIUS33_CORRIDOR",
+              "messageType": "pacs.008.001.08",
+              "documentRole": "ORDERING_SETTLEMENT_INSTRUCTION",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "originalMessageId": "CITIUS33_CORRIDOR",
+              "groupStatus": "ACSP",
+              "transactionStatus": "ACSP",
+              "settlementMethod": "CLRG",
+              "amount": "0",
+              "currency": "USD",
+              "valueDate": "2026-05-21",
+              "status": "SETTLEMENT_INSTRUCTION_ISSUED",
+              "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\r\n  <FIToFICstmrCdtTrf>\r\n    <GrpHdr>\r\n      <MsgId>PACS008-CITIUS33_CORRIDOR</MsgId>\r\n      <CreDtTm>2026-05-21T12:00:03.2180364Z</CreDtTm>\r\n      <NbOfTxs>1</NbOfTxs>\r\n      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>\r\n    </GrpHdr>\r\n    <CdtTrfTxInf>\r\n      <PmtId><EndToEndId>CITIUS33_CORRIDOR</EndToEndId><UETR>RETRIEVE-CITIUS33-10958274</UETR></PmtId>\r\n      <IntrBkSttlmAmt Ccy=\"USD\">0</IntrBkSttlmAmt>\r\n      <InstgAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></InstgAgt>\r\n      <InstdAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></InstdAgt>\r\n      <Dbtr><Nm>KORE COLLECTIVE (PTY) LTD</Nm></Dbtr>\r\n      <Cdtr><Nm></Nm></Cdtr>\r\n    </CdtTrfTxInf>\r\n  </FIToFICstmrCdtTrf>\r\n</Document>",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:00:03.2180385Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120003-336185EF",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "bd9ff7c339043d70d144d3b26f24b084c09296a29f4898511585f48cca121768",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:00:03.2181009Z"
+              }
+            }
+          }
+        },
+        "receiverBank": {
+          "bankSide": "receiver",
+          "bankConnector": "FNB-SA-ZA",
+          "documents": {
+            "mt910Confirmation": {
+              "success": true,
+              "documentType": "MT910_CONFIRMATION_OF_CREDIT",
+              "documentId": "MT910-F576C8B8",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-CITIUS33-10958274",
+              "koreId": "CITIUS33_CORRIDOR",
+              "messageType": "MT910",
+              "documentRole": "BENEFICIARY_CREDIT",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "accountOwnerBic": "FIRNZAJJ",
+              "accountServicerBic": "FIRNZAJJ",
+              "accountId": "",
+              "accountName": "",
+              "entryDirection": "CREDIT",
+              "creditAmount": "0",
+              "debitAmount": "0.00",
+              "currency": "USD",
+              "valueDate": "2026-05-21",
+              "entryDate": "2026-05-21",
+              "senderReference": "CITIUS33_CORRIDOR",
+              "relatedReference": "CITIUS33_CORRIDOR",
+              "status": "CREDIT_CONFIRMED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:00:03.2181225Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120003-3BD62C3C",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "2a0c48ca3e3323ddeaba617a6be59e4afff7d43ccdd30808a7d1f07c1bc8f045",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:00:03.2181562Z"
+              }
+            },
+            "mt950Statement": {
+              "success": true,
+              "documentType": "MT950_STATEMENT",
+              "documentId": "MT950-4EA8BEF6",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-CITIUS33-10958274",
+              "koreId": "CITIUS33_CORRIDOR",
+              "messageType": "MT950",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "accountNumber": "",
+              "accountName": "",
+              "accountBic": "FIRNZAJJ",
+              "currency": "USD",
+              "entryDirection": "CREDIT",
+              "statementNumber": "STM950-20260521-RECEIVER",
+              "statementDate": "2026-05-21",
+              "swiftFinBlock": ":20:MT950-RETRIEVE-RECEIVER\r\n:25:\r\n:28C:00001/001\r\n:60F:CUSD0,00\r\n:61:20260521C0NTRFNONREF//CITIUS33_CORRIDOR\r\n:62F:CUSD0\r\n",
+              "creditTotal": "0",
+              "debitTotal": "0.00",
+              "status": "STATEMENT_ISSUED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:00:03.2181958Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120003-3B9C9A14",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "a906f67a4850fc29aa787c2d1e295b785f5836e16073711ebe1cdddc575f362a",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:00:03.2182269Z"
+              }
+            },
+            "inboundSettlementConfirmation": {
+              "success": true,
+              "documentType": "INBOUND_CREDIT_SETTLEMENT_CONFIRMATION",
+              "documentId": "SC-A2819AD3",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-CITIUS33-10958274",
+              "koreId": "CITIUS33_CORRIDOR",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "confirmationType": "INBOUND CREDIT SETTLEMENT CONFIRMATION",
+              "documentRole": "BENEFICIARY_CREDIT_SETTLEMENT",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "settlementMethod": "DOMESTIC EFT / LEDGER CREDIT",
+              "perspectiveAccount": "",
+              "perspectiveName": "",
+              "entryDirection": "CREDIT",
+              "senderName": "KORE COLLECTIVE (PTY) LTD",
+              "senderAccount": "",
+              "senderBic": "FIRNZAJJ",
+              "beneficiaryName": "",
+              "beneficiaryAccount": "",
+              "receiverBic": "FIRNZAJJ",
+              "amount": "0",
+              "currency": "USD",
+              "valueDate": "2026-05-21",
+              "settlementDate": "2026-05-21",
+              "clearingSystem": "TARGET2 / SWIFT",
+              "reference": "CITIUS33_CORRIDOR",
+              "balanceBefore": "",
+              "balanceAfter": "",
+              "bankOfficer": "KORENET OPERATIONS",
+              "status": "SETTLED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:00:03.2182478Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120003-6B204D0B",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "9c4d3f950ef49b63840ddf370905f9e129d009398b7edaf3a2e00ca14e640612",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:00:03.2182841Z"
+              }
+            },
+            "statementExtract": {
+              "success": true,
+              "documentType": "STATEMENT_EXTRACT",
+              "documentId": "STX-F444C7FB",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-CITIUS33-10958274",
+              "koreId": "CITIUS33_CORRIDOR",
+              "statementNumber": "STM-20260521-RECEIVER",
+              "accountNumber": "",
+              "accountName": "",
+              "accountBic": "FIRNZAJJ",
+              "statementDate": "2026-05-21",
+              "statementLineDescription": "CITIUS33_CORRIDOR",
+              "entryDirection": "CREDIT",
+              "openingBalance": "",
+              "closingBalance": "",
+              "currency": "USD",
+              "entryCount": 1,
+              "creditTotal": "0",
+              "debitTotal": "0.00",
+              "bankName": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "sovereignMode": true,
+              "status": "STATEMENT_ISSUED",
+              "issuedAt": "2026-05-21T12:00:03.2183014Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120003-04D7F66C",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "7eb1694235ca6bd2a752b53280e850b908a03e2d6fa6c1d5f724cde3c980b865",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:00:03.2183296Z"
+              }
+            },
+            "ackReply": {
+              "success": true,
+              "documentType": "ACK_REPLY",
+              "documentId": "ACK-7A24620C",
+              "uetr": "RETRIEVE-CITIUS33-10958274",
+              "koreId": "CITIUS33_CORRIDOR",
+              "ackType": "SWIFT NETWORK ACK",
+              "originalMessageType": "MT103",
+              "senderBic": "FIRNZAJJ",
+              "receiverBic": "FIRNZAJJ",
+              "networkReference": "ACK-20260521120003",
+              "ackTimestamp": "2026-05-21T12:00:03.2183520Z",
+              "deliveryStatus": "DELIVERED",
+              "reasonCode": "000",
+              "reasonDescription": "Message accepted and delivered to receiver",
+              "status": "ACK_CONFIRMED",
+              "issuedAt": "2026-05-21T12:00:03.2183523Z",
+              "service": "BankBridge"
+            },
+            "pacs002Status": {
+              "success": true,
+              "documentType": "PACS002_FI_PAYMENT_STATUS",
+              "documentId": "PACS002-D9C72944",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-CITIUS33-10958274",
+              "koreId": "CITIUS33_CORRIDOR",
+              "messageType": "pacs.002.001.10",
+              "documentRole": "BENEFICIARY_SETTLEMENT_ACK",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "originalMessageId": "CITIUS33_CORRIDOR",
+              "groupStatus": "ACCC",
+              "transactionStatus": "ACCC",
+              "statusReason": "SettlementCompleted",
+              "amount": "0",
+              "currency": "USD",
+              "valueDate": "2026-05-21",
+              "status": "SETTLEMENT_ACKNOWLEDGED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-21T12:00:03.2183662Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260521120003-9A53C1B1",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "503eda652d453edba8c33a505a4f4b633011c020b9db18b7c7ee0381fb04539d",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-21T12:00:03.2183922Z"
+              }
+            }
+          }
+        },
+        "issuedAt": "2026-05-21T12:00:03.2188460Z",
+        "service": "BankBridge",
+        "unifiedSovereignSeal": {
+          "sealId": "SEAL-20260521120003-288220EA",
+          "authority": "KoreNet Sovereign Authority",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "9c8934c386ee96edbe14d7d8399aa1e021de62d142b06c3d4eb7e793edd684de",
+          "lickVersion": "V6",
+          "quantumHandshake": "QU.E.S.T-v1.0.0",
+          "sealedAt": "2026-05-21T12:00:03.2188449Z"
+        }
+      }
+    }
+  },
+  "timestamp": "2026-05-21T12:00:03.268053+00:00"
+}

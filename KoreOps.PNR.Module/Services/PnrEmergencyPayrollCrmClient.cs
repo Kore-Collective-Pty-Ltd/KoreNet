@@ -68,14 +68,14 @@ public sealed class PnrEmergencyPayrollCrmClient : IPnrEmergencyPayrollCrmClient
             release.TotalAmountByCurrency,
             sourceAccount = release.SourceAccountLabel,
             sourceSsiRef = release.SourceSsiRef,
-            executionRails = "ZA=PASA_199 from FNB;International=SWIFT_MX pacs.008",
+            executionRails = "ZA=RTGS over SAMOS T+0 from FNB;International=SWIFT_MX pacs.008",
             employees = (employees ?? Array.Empty<EmergencyPayrollRosterLine>()).Select(e => new
             {
                 beneficiaryId = e.BeneficiaryId,
                 amount = e.Amount,
                 currency = e.Currency,
                 country = e.Country,
-                rail = e.Rail == EmergencyPayrollRail.Pacs008 ? "SWIFT_MX" : "PASA_199",
+                rail = e.Rail == EmergencyPayrollRail.Pacs008 ? "SWIFT_MX" : "SAMOS_RTGS",
                 ssiRef = e.SsiRef,
                 bic = e.Bic,
                 bankBranch = e.BankBranch,

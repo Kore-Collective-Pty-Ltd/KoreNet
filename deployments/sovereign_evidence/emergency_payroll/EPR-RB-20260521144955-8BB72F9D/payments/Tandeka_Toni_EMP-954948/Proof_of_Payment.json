@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-E2805FCA",
+  "bankSide": "sender",
+  "uetr": "67ea3f85-4248-477a-8921-e5d02b54cbaa",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-954948",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "2465065676",
+  "beneficiaryAccountNumber": "2465065676",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "798800.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Tandeka Toni",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-954948",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:52:25Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-E2805FCA",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "b9e49b3a3bc0054fcc35f00a64daaf6bcd27b4e66e4e4bcb2ce766b036aa5838",
+    "lickVersion": "V6"
+  }
+}

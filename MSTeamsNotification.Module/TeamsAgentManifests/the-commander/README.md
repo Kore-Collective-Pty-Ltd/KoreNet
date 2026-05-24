@@ -3,7 +3,7 @@
 **Version**: 80.0.0
 **Bot ID / App ID**: `f8b2d47c-39e1-4a6b-8c0f-5e92ad163b87`
 **Folder**: `the-commander`
-**Generated**: 20260518_102701
+**Generated**: 20260524_094026
 
 ## Endpoints
 

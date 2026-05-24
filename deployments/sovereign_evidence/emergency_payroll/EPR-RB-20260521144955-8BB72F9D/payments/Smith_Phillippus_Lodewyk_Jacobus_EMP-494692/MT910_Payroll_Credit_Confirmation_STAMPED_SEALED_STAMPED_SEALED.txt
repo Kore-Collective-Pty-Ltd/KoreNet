@@ -1,0 +1,21 @@
+==============================================================================
+MT910 CONFIRMATION OF CREDIT — PAYROLL (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT910-PAY-76919ABE
+Message Type  : MT910
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-494692
+UETR          : 009764e8-7728-4003-99d2-dbf0c3255ef2
+To Account    : 9030028229428
+Issued By     : Stanbic Bank Uganda Limtied
+Bank Stamp    : Stanbic Bank Uganda Limtied - STAMPED AND SEALED
+Connector     : 
+Status        : CREDIT_CONFIRMED_PAYROLL
+Issued At     : 2026-05-21T14:51:50Z
+Entry Dir     : CREDIT
+Credit        : USD 52300.00
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-77DCD9FB5C73
+API Seal      : SEAL-MT910-PAY-76919ABE
+==============================================================================

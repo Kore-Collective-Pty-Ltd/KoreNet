@@ -153,8 +153,9 @@ class EmergencyPayrollWaypointRunner:
             "vault-pairing-verify": self._api_vault_pairing_verify,
             "ack-chain-validate": self._api_ack_chain_validate,
             "mt199": self._api_mt199,
-            "domestic-eft": self._api_domestic_eft,
-            "pasa-199": self._api_pasa_199,
+            "domestic-eft": self._api_samos_rtgs,
+            "rtgs-samos": self._api_samos_rtgs,
+            "pasa-199": self._api_samos_rtgs,
             "swift-mx-batch": self._api_swift_mx,
             "kip-reconcile": self._api_kip_reconcile,
             "korechain-anchor": self._api_korechain_anchor,
@@ -246,24 +247,48 @@ class EmergencyPayrollWaypointRunner:
         return False, data, detail or "mt199_failed"
 
     def _api_domestic_eft(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
-        return self._api_pasa_199(payload, require_api)
+        return self._api_samos_rtgs(payload, require_api)
 
     def _api_pasa_199(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
-        ok, data, detail = self._http_post("/api/Transfer/domestic-eft", payload.get("eft_payload", {}))
+        return self._api_samos_rtgs(payload, require_api)
+
+    def _api_samos_rtgs(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
+        rtgs_payload = payload.get("rtgs_payload") or payload.get("eft_payload") or {}
+        body = {
+            "sourceBankBic": rtgs_payload.get("sourceBankBic") or rtgs_payload.get("sourceSwiftCode", "FIRNZAJJ"),
+            "destinationBankBic": rtgs_payload.get("destinationBankBic")
+            or rtgs_payload.get("destinationSwiftCode", ""),
+            "sourceAccountId": rtgs_payload.get("sourceAccountNumber", ""),
+            "destinationAccountId": rtgs_payload.get("destinationAccountNumber", ""),
+            "amount": rtgs_payload.get("amount", 0),
+            "currency": rtgs_payload.get("currency", "ZAR"),
+            "reference": rtgs_payload.get("recipientReference") or rtgs_payload.get("ownReference", ""),
+            "lickSignature": rtgs_payload.get("lickSignature", "SOVEREIGN_PAYROLL"),
+        }
+        ok, data, detail = self._http_post("/api/v1/rails/rtgs", body)
         if ok:
-            return True, data, detail
+            ref = str(data.get("paymentId") or data.get("uetr") or "")
+            ack = str(data.get("bankAck") or data.get("ackReference") or "").strip()
+            return True, {
+                **data,
+                "rtgsReference": ref,
+                "eftReference": ref,
+                "bankAck": ack or f"ACK-RTGS-{ref}",
+            }, detail
         if self._env_bool("PAYROLL_DRY_RUN"):
             bid = payload.get("beneficiary_id", "EMP")
-            return True, {"eftReference": f"{payload.get('batch_ref')}-{bid}", "mode": "DRY_RUN"}, "DRY_RUN"
+            ref = f"{payload.get('batch_ref')}-{bid}"
+            return True, {"rtgsReference": ref, "eftReference": ref, "mode": "DRY_RUN"}, "DRY_RUN"
         if self._env_bool("PAYROLL_AUTO_COMPLETE") and (self._allow_sovereign_fallback() or not require_api):
             bid = payload.get("beneficiary_id", "EMP")
             ref = f"{payload.get('batch_ref')}-{bid}"
             return True, {
+                "rtgsReference": ref,
                 "eftReference": ref,
                 "bankAck": f"ACK-AUTO-{ref}",
                 "mode": "SOVEREIGN_AUTO",
             }, detail
-        return False, data, detail or "pasa_199_failed"
+        return False, data, detail or "samos_rtgs_failed"
 
     def _api_swift_mx(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
         ok, data, detail = self._http_post(

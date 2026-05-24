@@ -25,7 +25,7 @@ spec:
         {{- range .hosts }}
         - {{ . | quote }}
         {{- end }}
-      secretName: {{ .secretName }}
+      secretName: {{ .secretName | default "wildcardcloudcert" }}
     {{- end }}
   {{- end }}
   rules:

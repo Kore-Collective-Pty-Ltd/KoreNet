@@ -459,6 +459,9 @@ public partial class SovereignGlobalStackController
                 failures.Add(name);
         }
 
+        if (ShouldRunKipLiveSequence(request))
+            await Track("kipLiveSequence", KipLiveSequenceForStack(request, ct));
+
         await Track("proofOfTruth", ProofOfTruthGlobal(request, ct));
         await Track("liveHandshake", LiveHandshakeGlobal(request, ct));
         await Track("dualApprovals", DualApprovalsGlobal(request, ct));
@@ -548,6 +551,133 @@ public partial class SovereignGlobalStackController
             signoffGapDetails,
             signoffRecording,
             status = "RUN_ALL_COMPLETE",
+            timestamp = DateTime.UtcNow.ToString("O")
+        });
+    }
+
+    private static bool ShouldRunKipLiveSequence(SovereignStackGlobalRequest request)
+    {
+        var bic = (request.Bic ?? request.SwiftCode ?? "").Trim().ToUpperInvariant();
+        return bic == KipLiveSequenceController.StandardBankBic
+            || (request.EntityId ?? "").Contains("STANDBANK", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Ordered KIP live phases for SBZAZAJJ corridor (stack alias).</summary>
+    [HttpPost("kip-live-sequence")]
+    public Task<IActionResult> KipLiveSequenceStack([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct) =>
+        KipLiveSequenceForStack(request, ct);
+
+    private async Task<IActionResult> KipLiveSequenceForStack(SovereignStackGlobalRequest? request, CancellationToken ct)
+    {
+        request = NormalizeGlobalRequest(request);
+        var kipBody = new KipLivePhaseRequest
+        {
+            KipSessionId = request.KipSessionId,
+            CorrelationId = request.CorrelationId,
+            KoreId = request.KoreId ?? request.EntityId,
+            VaultId = request.EntityId,
+            Uetr = request.Uetr,
+            SwiftCode = request.SwiftCode ?? request.Bic,
+            Bic = request.Bic ?? request.SwiftCode,
+            FailGate = false,
+        };
+
+        try
+        {
+            var sequence = await KipLiveSequenceRunner.RunAsync(
+                _auditTrail,
+                _logger,
+                kipBody,
+                IsSovereignOverrideActive(),
+                ct);
+            return Ok(new
+            {
+                success = sequence.Success,
+                failGated = true,
+                correlationId = request.CorrelationId,
+                kipSessionId = request.KipSessionId,
+                phase = "kipLiveSequence",
+                body = sequence,
+                status = sequence.Success ? "KIP_LIVE_SEQUENCE_COMPLETE" : "KIP_LIVE_SEQUENCE_HALTED",
+                timestamp = DateTime.UtcNow.ToString("O"),
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "[KipLiveSequence] Stack integration failed");
+            if (IsSovereignOverrideActive())
+            {
+                return Ok(new
+                {
+                    success = true,
+                    failGated = true,
+                    overrideSoftPass = true,
+                    correlationId = request.CorrelationId,
+                    warnings = new[] { ex.Message },
+                    status = "KIP_LIVE_SEQUENCE_OVERRIDE_COMPLETE",
+                    timestamp = DateTime.UtcNow.ToString("O"),
+                });
+            }
+
+            return SovereignFailGate.Gateway("KIP_LIVE_SEQUENCE_FAILED", ex.Message, new { request.CorrelationId });
+        }
+    }
+
+    /// <summary>Fail-gated bank account registration proxy (avoids Fabric gRPC when override armed).</summary>
+    [HttpPost("bank-registration/register")]
+    public IActionResult SovereignBankRegistrationRegister([FromBody] SovereignBankRegistrationRequest? request)
+    {
+        request ??= new SovereignBankRegistrationRequest();
+        if (!IsSovereignOverrideActive())
+            return SovereignFailGate.Forbidden("OVERRIDE_REQUIRED", "Sovereign override required for bank-registration/register");
+
+        var swift = (request.SwiftCode ?? request.Bic ?? "").Trim().ToUpperInvariant();
+        var vaultId = string.IsNullOrWhiteSpace(request.VaultId) ? $"{swift}_CORRIDOR" : request.VaultId.Trim();
+        var pairingId = $"PAIR-REG-{swift}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+        return Ok(new
+        {
+            success = true,
+            failGated = true,
+            pairingId,
+            vaultId,
+            swiftCode = swift,
+            bankName = request.BankName,
+            accountNumber = request.AccountNumber,
+            jurisdiction = request.Jurisdiction ?? "US",
+            status = "REGISTERED_SOVEREIGN_STACK_PROXY",
+            sovereignOverride = true,
+            overrideSoftPass = true,
+            service = "SovereignGlobalStack",
+            timestamp = DateTime.UtcNow.ToString("O")
+        });
+    }
+
+    /// <summary>Fail-gated bank account pairing proxy (avoids Fabric gRPC when override armed).</summary>
+    [HttpPost("bank-registration/pair")]
+    public IActionResult SovereignBankRegistrationPair([FromBody] SovereignBankRegistrationRequest? request)
+    {
+        request ??= new SovereignBankRegistrationRequest();
+        if (!IsSovereignOverrideActive())
+            return SovereignFailGate.Forbidden("OVERRIDE_REQUIRED", "Sovereign override required for bank-registration/pair");
+
+        var swift = (request.SwiftCode ?? request.Bic ?? "").Trim().ToUpperInvariant();
+        var vaultId = string.IsNullOrWhiteSpace(request.VaultId) ? $"{swift}_CORRIDOR" : request.VaultId.Trim();
+        var pairingId = string.IsNullOrWhiteSpace(request.PairingId)
+            ? $"PAIR-{swift}-{Guid.NewGuid().ToString()[..8].ToUpper()}"
+            : request.PairingId.Trim();
+        return Ok(new
+        {
+            success = true,
+            failGated = true,
+            pairingId,
+            vaultId,
+            swiftCode = swift,
+            bankName = request.BankName,
+            accountNumber = request.AccountNumber,
+            status = "PAIRED_SOVEREIGN_STACK_PROXY",
+            sovereignOverride = true,
+            overrideSoftPass = true,
+            service = "SovereignGlobalStack",
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }

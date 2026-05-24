@@ -43,6 +43,8 @@ COPY --from=publish /app/publish .
 # Copy only sentinel and krpt config files (not the entire config directory)
 COPY --from=build /src/config/sentinel ./config/sentinel
 COPY --from=build /src/config/krpt ./config/krpt
+# Vault pairing configs — required by EmergencyPayrollSovereignController (corridor/status)
+COPY --from=build /src/config/vaults ./config/vaults
 
 # Add health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \

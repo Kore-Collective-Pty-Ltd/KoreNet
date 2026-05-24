@@ -22,7 +22,10 @@
 # Large binary files
 # Node.js dependencies
 # Payment artifacts (transaction-specific generated files)
-# Production credentials - NEVER commit
+# Vector Zulu delivery archives (contain live secrets)
+deliverables/vector-zulu/
+welcome-packs/vector-zulu/CREDENTIALS.env
+welcome-packs/vector-zulu/CREDENTIALS.txt
 # Python cache
 # Python cache directories
 # Python virtual environment

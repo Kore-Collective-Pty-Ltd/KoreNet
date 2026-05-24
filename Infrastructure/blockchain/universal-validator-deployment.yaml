@@ -278,7 +278,7 @@ spec:
   tls:
   - hosts:
     - validators.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: validators.korenet.cloud
     http:

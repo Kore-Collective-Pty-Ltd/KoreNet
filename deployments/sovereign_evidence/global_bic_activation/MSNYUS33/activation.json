@@ -1,0 +1,59 @@
+{
+  "worker": "2/10",
+  "correlationId": "SOV-W2-MSNYUS33-A97559E013B3",
+  "orchestrateAll": {
+    "status": null,
+    "phasesOk": 0,
+    "phasesTotal": 10
+  },
+  "allHumanSigned": null,
+  "signoffCount": 0,
+  "gateMatrix": {
+    "bank_operations": 0,
+    "bank_signatories": 0,
+    "regulatory_sarb": 0,
+    "korenet_treasury_process_ack": 0,
+    "admin_approval": 0,
+    "ceo_cfo_quorum": 0,
+    "four_signatory": 0,
+    "bank_officers_2ofn": 0
+  },
+  "httpMatrix": {
+    "institutional_submit": 0,
+    "intake_apply": 0,
+    "core_ledger_before": 0,
+    "open_banking_before": 0,
+    "provision_global": 0,
+    "core_ledger_pipeline": 0,
+    "core_ledger_backfill": 0,
+    "seed_shadow": 0,
+    "hydrate_nostro": 0,
+    "hydrate_unify_aggregate": 0,
+    "bic_corresponding": 0,
+    "ledger_sync": 0,
+    "open_banking_sync": 0,
+    "bank_reg": 0,
+    "bank_pair": 0,
+    "signoff_batch": 0,
+    "run_all": 0,
+    "open_banking_after": 0,
+    "bank_bridge": 0,
+    "core_ledger_after": 0
+  },
+  "blockers": [
+    {
+      "step": "signoff-batch",
+      "http": null,
+      "detail": null
+    },
+    {
+      "step": "orchestrate-all",
+      "phasesOk": 0,
+      "phasesTotal": 10
+    },
+    {
+      "step": "signoff-verify",
+      "count": 0
+    }
+  ]
+}

@@ -15,7 +15,6 @@ metadata:
     component: wildcard-ingress
     korenet.cloud/zero-trust: "enabled"
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     # Zero-trust — mTLS (fleet CA). Routes to korenet-api; ZeroTrustMiddleware in-process.
     nginx.ingress.kubernetes.io/auth-tls-secret: "korenet/ca-secret"
     nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
@@ -93,7 +92,6 @@ metadata:
     component: koreexchange
     korenet.cloud/zero-trust: "enabled"
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
     nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
     nginx.ingress.kubernetes.io/auth-snippet: |
@@ -158,7 +156,6 @@ metadata:
     component: koredex
     korenet.cloud/zero-trust: "enabled"
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
     nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
     nginx.ingress.kubernetes.io/auth-snippet: |
@@ -223,7 +220,6 @@ metadata:
     component: korechain-testnet-rpc
     korenet.cloud/zero-trust: "enabled"
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
     nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
     nginx.ingress.kubernetes.io/auth-snippet: |
@@ -286,7 +282,6 @@ metadata:
     component: cryptohost
     korenet.cloud/zero-trust: "enabled"
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
     nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
     nginx.ingress.kubernetes.io/auth-snippet: |
@@ -347,7 +342,6 @@ metadata:
     component: korechain-explorer
     korenet.cloud/zero-trust: "enabled"
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
     nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
     nginx.ingress.kubernetes.io/auth-snippet: |
@@ -405,7 +399,6 @@ metadata:
     component: sentinel
     korenet.cloud/zero-trust: "enabled"
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
     nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
     nginx.ingress.kubernetes.io/auth-snippet: |
@@ -466,7 +459,6 @@ metadata:
     component: korevault
     korenet.cloud/zero-trust: "enabled"
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
     nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
     nginx.ingress.kubernetes.io/auth-snippet: |
@@ -527,7 +519,6 @@ metadata:
     component: treasury
     korenet.cloud/zero-trust: "enabled"
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
     nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
     nginx.ingress.kubernetes.io/auth-snippet: |
@@ -588,7 +579,6 @@ metadata:
     component: fabric-grpc
     korenet.cloud/zero-trust: "enabled"
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
     nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
     nginx.ingress.kubernetes.io/auth-snippet: |
