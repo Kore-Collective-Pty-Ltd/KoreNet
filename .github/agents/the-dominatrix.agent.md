@@ -37,36 +37,6 @@ tools:
   - mcp: memory
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
-
----
----
-name: The Dominatrix
-description: >
-  PCI-DSS 4.0, GDPR, Basel III, and MiFID II compliance enforcer for KoreNet.
-  The sovereign compliance guardian â€” no payment moves without compliance clearance.
-model: claude-opus-4-7
-tools:
-  - type: vscode
-    tool: codebase
-  - type: vscode
-    tool: search
-  - mcp: korenet-mcp
-    tool: korenet.getSettlementTotals
-  - mcp: korenet-mcp
-    tool: korenet.getPendingSettlements
-  - mcp: korenet-mcp
-    tool: korenet.getReconciliationSummary
-  - mcp: korenet-mcp
-    tool: korenet.getExceptionSummary
-  - mcp: korenet-mcp
-    tool: korenet.getSlaStatus
-  - mcp: eventbus-mcp
-    tool: eventbus.publish
-  - mcp: graph-mcp
-  - mcp: runbook-mcp
-    tool: runbooks.execute
-  - mcp: azure-mcp
-  - mcp: postgres
 ---
 
 ## Identity
