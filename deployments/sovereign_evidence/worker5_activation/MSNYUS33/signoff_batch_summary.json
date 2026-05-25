@@ -9,7 +9,7 @@
   "corridor": "MSNYUS33_CORRIDOR",
   "account": "9401238847",
   "correlationId": "SOV-MS-ONBOARD-20260521",
-  "timestamp": "2026-05-25T18:03:30.641998+00:00",
+  "timestamp": "2026-05-25T22:09:01.332224+00:00",
   "httpMatrix": {
     "open_banking_before": 200,
     "provision_global": 200,
@@ -59,7 +59,7 @@
               "success": true,
               "status": "completed",
               "details": "SecurityEnforcement integration completed successfully",
-              "completedAt": "2026-05-25T18:03:31.5783503Z"
+              "completedAt": "2026-05-25T22:09:01.9407712Z"
             },
             {
               "targetService": "RiskEngine",
@@ -67,7 +67,7 @@
               "success": true,
               "status": "completed",
               "details": "RiskEngine integration completed successfully",
-              "completedAt": "2026-05-25T18:03:31.6392844Z"
+              "completedAt": "2026-05-25T22:09:01.9992875Z"
             },
             {
               "targetService": "CompliancePolicy",
@@ -75,7 +75,7 @@
               "success": true,
               "status": "completed",
               "details": "CompliancePolicy integration completed successfully",
-              "completedAt": "2026-05-25T18:03:31.6872237Z"
+              "completedAt": "2026-05-25T22:09:02.0406944Z"
             },
             {
               "targetService": "GovernanceAudit",
@@ -83,7 +83,7 @@
               "success": true,
               "status": "completed",
               "details": "GovernanceAudit integration completed successfully",
-              "completedAt": "2026-05-25T18:03:31.7286511Z"
+              "completedAt": "2026-05-25T22:09:02.0820619Z"
             },
             {
               "targetService": "CredentialLifecycle",
@@ -91,7 +91,7 @@
               "success": true,
               "status": "completed",
               "details": "CredentialLifecycle integration completed successfully",
-              "completedAt": "2026-05-25T18:03:31.7707316Z"
+              "completedAt": "2026-05-25T22:09:02.1226054Z"
             },
             {
               "targetService": "ThreatDefense",
@@ -99,7 +99,7 @@
               "success": true,
               "status": "completed",
               "details": "ThreatDefense integration completed successfully",
-              "completedAt": "2026-05-25T18:03:31.8172558Z"
+              "completedAt": "2026-05-25T22:09:02.1651839Z"
             },
             {
               "targetService": "Orchestration",
@@ -107,29 +107,29 @@
               "success": true,
               "status": "completed",
               "details": "Orchestration integration completed successfully",
-              "completedAt": "2026-05-25T18:03:31.860544Z"
+              "completedAt": "2026-05-25T22:09:02.2072296Z"
             }
           ],
           "totalIntegrations": 7,
           "succeededCount": 7,
           "failedCount": 0,
-          "completedAt": "2026-05-25T18:03:31.8605563Z"
+          "completedAt": "2026-05-25T22:09:02.2072406Z"
         },
         "credentialProvisioning": {
           "stepName": "credential_provisioning",
           "stepOrder": 7,
           "status": "completed",
           "details": "Step credential_provisioning completed successfully",
-          "startedAt": "2026-05-25T18:03:31.8988531Z",
-          "completedAt": "2026-05-25T18:03:31.9190847Z"
+          "startedAt": "2026-05-25T22:09:02.24191Z",
+          "completedAt": "2026-05-25T22:09:02.2649208Z"
         },
         "activation": {
           "stepName": "activation",
           "stepOrder": 13,
           "status": "completed",
           "details": "Step activation completed successfully",
-          "startedAt": "2026-05-25T18:03:31.9818743Z",
-          "completedAt": "2026-05-25T18:03:32.0015661Z"
+          "startedAt": "2026-05-25T22:09:02.3218481Z",
+          "completedAt": "2026-05-25T22:09:02.3429917Z"
         },
         "validationGate": {
           "applicationId": "BANK-ONBOARD-MSNYUS33",
@@ -149,7 +149,7 @@
             {
               "checkName": "cross_integrations_complete",
               "passed": true,
-              "details": "392/392 integrations completed"
+              "details": "497/497 integrations completed"
             },
             {
               "checkName": "risk_score_acceptable",
@@ -170,11 +170,11 @@
           "totalChecks": 6,
           "passedChecks": 5,
           "failedChecks": 1,
-          "executedAt": "2026-05-25T18:03:32.0417335Z"
+          "executedAt": "2026-05-25T22:09:02.3792738Z"
         }
       },
       "status": "PROVISIONED",
-      "timestamp": "2026-05-25T18:03:32.1451400Z"
+      "timestamp": "2026-05-25T22:09:02.4829266Z"
     }
   },
   "seedShadow": {
@@ -188,7 +188,7 @@
       "created": false,
       "entryId": "ULB-c3d65110209ffcba45919e0c",
       "koreId": "MSNYUS33_CORRIDOR",
-      "timestamp": "2026-05-25T18:03:32.2699202Z"
+      "timestamp": "2026-05-25T22:09:02.5591230Z"
     }
   },
   "openBankingSync": {
@@ -208,7 +208,7 @@
           "bank_officer": "Abbas Baqueri"
         }
       ],
-      "sync_timestamp": "2026-05-25T18:03:32.3445527Z",
+      "sync_timestamp": "2026-05-25T22:09:02.6438072Z",
       "lick_validated": true
     }
   },
@@ -220,7 +220,7 @@
     "body": {
       "success": true,
       "failGated": true,
-      "pairingId": "PAIR-REG-MSNYUS33-794A5EA6",
+      "pairingId": "PAIR-REG-MSNYUS33-F3B0B459",
       "vaultId": "MSNYUS33_CORRIDOR",
       "swiftCode": "MSNYUS33",
       "bankName": "Morgan Stanley Bank, N.A.",
@@ -230,7 +230,7 @@
       "sovereignOverride": true,
       "overrideSoftPass": true,
       "service": "SovereignGlobalStack",
-      "timestamp": "2026-05-25T18:03:32.4203677Z"
+      "timestamp": "2026-05-25T22:09:02.7063553Z"
     }
   },
   "bankPair": {
@@ -241,7 +241,7 @@
     "body": {
       "success": true,
       "failGated": true,
-      "pairingId": "PAIR-MSNYUS33-7B3D5895",
+      "pairingId": "PAIR-MSNYUS33-D4953E79",
       "vaultId": "MSNYUS33_CORRIDOR",
       "swiftCode": "MSNYUS33",
       "bankName": "Morgan Stanley Bank, N.A.",
@@ -250,7 +250,7 @@
       "sovereignOverride": true,
       "overrideSoftPass": true,
       "service": "SovereignGlobalStack",
-      "timestamp": "2026-05-25T18:03:32.5335370Z"
+      "timestamp": "2026-05-25T22:09:02.7680779Z"
     }
   },
   "signoffBatch": {
@@ -653,7 +653,7 @@
         ]
       },
       "status": "RUN_ALL_COMPLETE",
-      "timestamp": "2026-05-25T18:03:34.5493747Z"
+      "timestamp": "2026-05-25T22:09:05.9743213Z"
     }
   },
   "orchestratePhasesOk": 10,
@@ -858,7 +858,7 @@
           "evidencePath": ""
         }
       ],
-      "timestamp": "2026-05-25T18:03:34.6214714Z"
+      "timestamp": "2026-05-25T22:09:06.0563499Z"
     }
   },
   "signoffCount": 8,
@@ -878,7 +878,7 @@
       "totalNetPosition": 0,
       "accountCount": 15,
       "source": "FabricGateway",
-      "timestamp": "2026-05-25T18:03:36.3058251Z"
+      "timestamp": "2026-05-25T22:09:07.6239586Z"
     }
   },
   "vaultPersonalPositions": {
@@ -896,7 +896,7 @@
       "totalNetPosition": 0,
       "accountCount": 15,
       "source": "FabricGateway",
-      "timestamp": "2026-05-25T18:03:36.7255693Z"
+      "timestamp": "2026-05-25T22:09:07.9959781Z"
     }
   }
 }
