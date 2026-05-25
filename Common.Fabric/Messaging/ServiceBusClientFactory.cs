@@ -6,7 +6,7 @@ using Common.Fabric.Configuration;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
-namespace KoreNet.API.Services.Messaging
+namespace Common.Fabric.Messaging
 {
     /// <summary>
     /// (Slice G) Centralised <see cref="ServiceBusClient"/> factory that prefers Workload Identity
