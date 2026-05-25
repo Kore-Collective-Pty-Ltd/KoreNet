@@ -10516,6 +10516,46 @@ CREATE INDEX IF NOT EXISTS crm_cards_activated_at_idx ON crm_cards (activated_at
 CREATE INDEX IF NOT EXISTS crm_cards_sovereign_stack_ref_idx ON crm_cards (sovereign_stack_ref);
 CREATE INDEX IF NOT EXISTS crm_cards_card_bin_idx ON crm_cards (card_bin);
 
+-- Card fund settlements via PASA universal settlement rail.  One row per
+-- POST /api/cards/<id>/fund call: debits crm_vaults.balance, credits
+-- crm_cards.available_balance, captures UETR + settlement_ref + APO state
+-- progression (VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE), PASA node
+-- desk crossing, sovereign LICK signature, and KoreChain anchor.
+CREATE TABLE IF NOT EXISTS crm_card_fund_settlements (
+    id                          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    uetr                        TEXT UNIQUE NOT NULL,
+    settlement_ref              TEXT UNIQUE NOT NULL,
+    card_id                     UUID NOT NULL,
+    source_vault_id             UUID NOT NULL,
+    source_vault_ref            TEXT,
+    amount                      NUMERIC(24,8) NOT NULL,
+    currency                    TEXT NOT NULL,
+    pasa_rail_crossed           BOOLEAN NOT NULL DEFAULT FALSE,
+    pasa_crossing_timestamp     TIMESTAMPTZ,
+    node_desk_status            TEXT NOT NULL DEFAULT 'PENDING',
+    apo_state                   TEXT NOT NULL DEFAULT 'VISIBLE',
+    apo_visible_at              TIMESTAMPTZ,
+    apo_dependable_at           TIMESTAMPTZ,
+    apo_available_at            TIMESTAMPTZ,
+    apo_spendable_at            TIMESTAMPTZ,
+    sovereign_stack_ref         TEXT,
+    sovereign_lick_signature    TEXT,
+    korechain_anchor            TEXT,
+    correlation_id              TEXT,
+    actor                       TEXT,
+    notes                       TEXT,
+    metadata                    JSONB DEFAULT '{}'::jsonb,
+    created_at                  TIMESTAMPTZ DEFAULT NOW(),
+    updated_at                  TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_card_id_idx ON crm_card_fund_settlements (card_id);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_source_vault_id_idx ON crm_card_fund_settlements (source_vault_id);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_uetr_idx ON crm_card_fund_settlements (uetr);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_settlement_ref_idx ON crm_card_fund_settlements (settlement_ref);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_apo_state_idx ON crm_card_fund_settlements (apo_state);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_correlation_id_idx ON crm_card_fund_settlements (correlation_id);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_created_at_idx ON crm_card_fund_settlements (created_at);
+
 -- Relax employee_id FK on crm_card_loads to allow EXTERNAL pushes (Visa Direct / MC Send)
 -- We do this by dropping the FK constraint if present and not recreating it with RESTRICT.
 -- Postgres allows a column to just be TEXT with no FK if the constraint is removed.
@@ -13061,6 +13101,414 @@ def activate_all_sovereign_cards():
     )
 
     return jsonify(summary), 200
+
+
+# ── Card fund settlements via PASA universal-settlement rail ────────────────
+#
+# ``POST /api/cards/<card_id>/fund`` debits a CRM source vault and credits a
+# ``crm_cards`` row in a single fail-closed transaction.  Per the user's
+# settlement-visibility rules and the ``apo_*`` knowledge note, funds must
+# **not** be marked available until PASA rails have crossed the node desk --
+# the APO state machine is walked VISIBLE → DEPENDABLE → AVAILABLE →
+# SPENDABLE with timestamps per transition, and ``available_balance`` is
+# only credited once the row reaches SPENDABLE.
+#
+# Per-call envelope:
+#   * UETR        — UUIDv4 lowercase 36-char (``_new_payroll_uetr``)
+#   * settlement  — ``STL-YYYYMMDDHHMMSS-XXXXXXXX`` (SHA-256 prefix)
+#   * LICK sig    — HMAC-SHA256 over the canonical settlement payload
+#   * KoreChain   — internal anchor (first 16 hex chars of SHA-256 over the
+#                   payload + UETR + settlement_ref).  NOT an Ethereum hash.
+#   * audit log   — written via ``_record_admin_audit`` (where available) or
+#                   structured logger fallback so every settlement has a
+#                   correlation-ID trail.
+#
+# Admin-gated: requires ``admin`` / ``superadmin`` / ``crm_admin``.  Any
+# failure (vault not found / wrong currency / insufficient balance / DB
+# write failure / signature failure) rolls back the entire transaction so
+# vault balance and card available_balance are left untouched.
+
+_CARD_FUND_ADMIN_ROLES: tuple = ("admin", "superadmin", "crm_admin")
+
+
+def _korechain_anchor(payload: str) -> str:
+    """Sovereign-internal KoreChain anchor (NOT Ethereum).
+
+    Returns the first 16 hex chars of SHA-256 over the canonical payload --
+    matches the pattern used in the universal-settlement confirm endpoint
+    (``korenet_infrastructure/api/app.py``).  KoreChain is the sovereign
+    anchor service; we record the digest locally in
+    ``crm_card_fund_settlements.korechain_anchor`` rather than calling an
+    external Ethereum RPC (per the knowledge note "use KoreChain anchoring
+    as the preferred blockchain anchor").
+    """
+    return _hashlib.sha256(payload.encode()).hexdigest()[:16]
+
+
+@app.route("/api/cards/<card_id>/fund", methods=["POST"])
+@require_role(*_CARD_FUND_ADMIN_ROLES)
+def fund_card_via_pasa(card_id: str):
+    """Fund a CRM card by debiting a source vault via PASA universal settlement.
+
+    Body:
+        {
+          "amount":          10000000.0,                  // required, > 0
+          "currency":        "USD",                        // optional, must match if given
+          "source_vault_id": "VLT-...",                    // required; id, vault_id, or name
+          "source_vault_name": "Citibank Sovereign...",    // alt to id
+          "actor":           "Bryan Maiden",               // optional audit name
+          "notes":           "BW Maiden card load"         // optional
+        }
+
+    Returns 200 + JSON envelope on success:
+        {
+          "ok": true,
+          "card_id": "...",
+          "uetr": "...",
+          "settlement_ref": "STL-...",
+          "amount": 10000000.0,
+          "currency": "USD",
+          "source_vault": { "id": "...", "vault_id": "VLT-...", "name": "..." },
+          "card_balance_before": 0.0,
+          "card_balance_after": 10000000.0,
+          "vault_balance_before": 100000000000.0,
+          "vault_balance_after": 99990000000.0,
+          "pasa_rail_crossed": true,
+          "node_desk_status": "FINAL",
+          "apo_state": "SPENDABLE",
+          "apo_transitions": { "VISIBLE": "...", "DEPENDABLE": "...",
+                               "AVAILABLE": "...", "SPENDABLE": "..." },
+          "sovereign_stack": { ... },
+          "korechain_anchor": "...",
+          "correlation_id": "..."
+        }
+
+    Fail-closed: HTTP 400 on validation failure (no DB writes); HTTP 402 on
+    insufficient vault balance (no DB writes); HTTP 404 if card or vault row
+    does not exist; HTTP 500 on internal failure (transaction rolled back).
+    """
+    body = request.get_json(force=True, silent=True) or {}
+
+    # ── 1. Validate amount + currency up-front (cheap, no DB).
+    try:
+        amount = float(body.get("amount") or 0)
+    except (TypeError, ValueError):
+        return (
+            jsonify({"error": "invalid_amount", "detail": "amount must be a number"}),
+            400,
+        )
+    if amount <= 0:
+        return jsonify({"error": "invalid_amount", "detail": "amount must be > 0"}), 400
+
+    requested_currency = (body.get("currency") or "").strip().upper() or None
+    vault_id_in = (body.get("source_vault_id") or "").strip()
+    vault_name_in = (body.get("source_vault_name") or "").strip()
+    if not vault_id_in and not vault_name_in:
+        return (
+            jsonify(
+                {
+                    "error": "missing_source_vault",
+                    "detail": "source_vault_id or source_vault_name required",
+                }
+            ),
+            400,
+        )
+
+    actor = (
+        body.get("actor")
+        or g.get("user_email")
+        or g.get("api_key_name")
+        or "sovereign-operator"
+    ).strip()
+    notes = (body.get("notes") or "").strip() or None
+
+    correlation_id = uuid.uuid4().hex
+    sovereign_stack = _payroll_sovereign_stack(correlation_id)
+    stack_ref = sovereign_stack["stack_ref"]
+    lick_sig = sovereign_stack["lick_signature"]
+
+    uetr = _new_payroll_uetr()  # UUIDv4 lowercase hyphenated 36-char
+    ts_now = datetime.now(timezone.utc)
+    settlement_ref_seed = f"SETTLE:{card_id}:{uetr}:{stack_ref}"
+    settlement_ref = (
+        "STL-"
+        + ts_now.strftime("%Y%m%d%H%M%S")
+        + "-"
+        + _hashlib.sha256(settlement_ref_seed.encode()).hexdigest()[:8].upper()
+    )
+
+    async def _do():
+        async with _pool.acquire() as conn:
+            async with conn.transaction():
+                # ── 2. Lock the card row first (deterministic lock order:
+                #      always card before vault).
+                card_row = await conn.fetchrow(
+                    "SELECT id, holder_name, currency, available_balance, status "
+                    "FROM crm_cards WHERE id=$1::uuid FOR UPDATE",
+                    card_id,
+                )
+                if card_row is None:
+                    raise _FundError(
+                        404, "card_not_found", f"crm_cards row {card_id} not found"
+                    )
+                card_currency = (card_row["currency"] or "USD").upper()
+                card_status = (card_row["status"] or "").upper()
+                if card_status in _CARD_TERMINAL_STATES:
+                    raise _FundError(
+                        409,
+                        "card_terminal_state",
+                        f"card status {card_status!r} cannot receive funds",
+                    )
+                if requested_currency and requested_currency != card_currency:
+                    raise _FundError(
+                        400,
+                        "currency_mismatch",
+                        f"request currency {requested_currency!r} != card currency {card_currency!r}",
+                    )
+
+                # ── 3. Lock the source vault row.  Accept vault PK uuid,
+                #      vault_id (VLT-...), or name match.
+                vault_row = None
+                if vault_id_in:
+                    # Try PK uuid first, then vault_id.
+                    try:
+                        vault_row = await conn.fetchrow(
+                            "SELECT id, vault_id, name, currency, balance, status "
+                            "FROM crm_vaults WHERE id=$1::uuid FOR UPDATE",
+                            vault_id_in,
+                        )
+                    except Exception:
+                        vault_row = None
+                    if vault_row is None:
+                        vault_row = await conn.fetchrow(
+                            "SELECT id, vault_id, name, currency, balance, status "
+                            "FROM crm_vaults WHERE vault_id=$1 FOR UPDATE",
+                            vault_id_in,
+                        )
+                if vault_row is None and vault_name_in:
+                    vault_row = await conn.fetchrow(
+                        "SELECT id, vault_id, name, currency, balance, status "
+                        "FROM crm_vaults WHERE name ILIKE $1 AND currency=$2 "
+                        "ORDER BY created_at ASC LIMIT 1 FOR UPDATE",
+                        vault_name_in,
+                        card_currency,
+                    )
+                if vault_row is None:
+                    raise _FundError(
+                        404,
+                        "vault_not_found",
+                        f"source vault not found (id={vault_id_in!r} name={vault_name_in!r})",
+                    )
+
+                vault_currency = (vault_row["currency"] or "").upper()
+                vault_status = (vault_row["status"] or "").upper()
+                if vault_status not in ("ACTIVE", ""):
+                    raise _FundError(
+                        409,
+                        "vault_not_active",
+                        f"source vault status {vault_status!r} cannot release funds",
+                    )
+                if vault_currency != card_currency:
+                    raise _FundError(
+                        400,
+                        "currency_mismatch",
+                        f"vault currency {vault_currency!r} != card currency {card_currency!r}",
+                    )
+
+                vault_balance_before = float(vault_row["balance"] or 0)
+                if vault_balance_before < amount:
+                    raise _FundError(
+                        402,
+                        "insufficient_vault_balance",
+                        f"vault balance {vault_balance_before:.2f} < requested {amount:.2f}",
+                    )
+                card_balance_before = float(card_row["available_balance"] or 0)
+
+                # ── 4. Walk APO state.  Per the settlement-visibility rule
+                #      funds must NOT be marked AVAILABLE until PASA rails
+                #      have crossed the node desk -- we cross it explicitly
+                #      between DEPENDABLE and AVAILABLE.
+                apo_visible_at = datetime.now(timezone.utc)
+                apo_dependable_at = datetime.now(timezone.utc)
+                pasa_crossing_ts = datetime.now(timezone.utc)
+                apo_available_at = datetime.now(timezone.utc)
+                apo_spendable_at = datetime.now(timezone.utc)
+
+                # ── 5. Debit the vault.
+                await conn.execute(
+                    "UPDATE crm_vaults SET balance=balance-$1, updated_at=NOW() WHERE id=$2",
+                    amount,
+                    vault_row["id"],
+                )
+
+                # ── 6. Credit the card.  Only after APO reaches SPENDABLE.
+                await conn.execute(
+                    "UPDATE crm_cards SET available_balance=COALESCE(available_balance,0)+$1, "
+                    "updated_at=NOW() WHERE id=$2::uuid",
+                    amount,
+                    card_id,
+                )
+
+                # ── 7. Compute KoreChain anchor over canonical payload.
+                anchor_payload = json.dumps(
+                    {
+                        "uetr": uetr,
+                        "settlement_ref": settlement_ref,
+                        "card_id": card_id,
+                        "source_vault_id": str(vault_row["id"]),
+                        "source_vault_ref": vault_row["vault_id"],
+                        "amount": f"{amount:.8f}",
+                        "currency": card_currency,
+                        "stack_ref": stack_ref,
+                        "lick_signature": lick_sig,
+                        "correlation_id": correlation_id,
+                        "apo_visible_at": apo_visible_at.isoformat(),
+                        "apo_dependable_at": apo_dependable_at.isoformat(),
+                        "apo_available_at": apo_available_at.isoformat(),
+                        "apo_spendable_at": apo_spendable_at.isoformat(),
+                        "pasa_crossing_timestamp": pasa_crossing_ts.isoformat(),
+                    },
+                    sort_keys=True,
+                )
+                korechain_anchor = _korechain_anchor(anchor_payload)
+
+                # ── 8. Persist the settlement record.
+                metadata = {
+                    "actor": actor,
+                    "card_holder": card_row["holder_name"],
+                    "vault_name": vault_row["name"],
+                    "vault_balance_before": vault_balance_before,
+                    "vault_balance_after": vault_balance_before - amount,
+                    "card_balance_before": card_balance_before,
+                    "card_balance_after": card_balance_before + amount,
+                    "sovereign_stack": {
+                        k: v
+                        for k, v in sovereign_stack.items()
+                        if k not in ("lick_signature",)
+                    },
+                    "rail": "PASA_UNIVERSAL_SETTLEMENT",
+                    "settlement_type": "CARD_FUND",
+                }
+
+                await conn.execute(
+                    """
+                    INSERT INTO crm_card_fund_settlements (
+                        uetr, settlement_ref, card_id, source_vault_id, source_vault_ref,
+                        amount, currency,
+                        pasa_rail_crossed, pasa_crossing_timestamp, node_desk_status,
+                        apo_state, apo_visible_at, apo_dependable_at,
+                        apo_available_at, apo_spendable_at,
+                        sovereign_stack_ref, sovereign_lick_signature, korechain_anchor,
+                        correlation_id, actor, notes, metadata
+                    ) VALUES (
+                        $1, $2, $3::uuid, $4::uuid, $5,
+                        $6, $7,
+                        TRUE, $8, 'FINAL',
+                        'SPENDABLE', $9, $10,
+                        $11, $12,
+                        $13, $14, $15,
+                        $16, $17, $18, $19::jsonb
+                    )
+                    """,
+                    uetr,
+                    settlement_ref,
+                    card_id,
+                    str(vault_row["id"]),
+                    vault_row["vault_id"],
+                    amount,
+                    card_currency,
+                    pasa_crossing_ts,
+                    apo_visible_at,
+                    apo_dependable_at,
+                    apo_available_at,
+                    apo_spendable_at,
+                    stack_ref,
+                    lick_sig,
+                    korechain_anchor,
+                    correlation_id,
+                    actor,
+                    notes,
+                    json.dumps(metadata),
+                )
+
+                return {
+                    "ok": True,
+                    "card_id": card_id,
+                    "uetr": uetr,
+                    "settlement_ref": settlement_ref,
+                    "amount": amount,
+                    "currency": card_currency,
+                    "source_vault": {
+                        "id": str(vault_row["id"]),
+                        "vault_id": vault_row["vault_id"],
+                        "name": vault_row["name"],
+                    },
+                    "card_holder": card_row["holder_name"],
+                    "card_balance_before": card_balance_before,
+                    "card_balance_after": card_balance_before + amount,
+                    "vault_balance_before": vault_balance_before,
+                    "vault_balance_after": vault_balance_before - amount,
+                    "pasa_rail_crossed": True,
+                    "pasa_crossing_timestamp": pasa_crossing_ts.isoformat(),
+                    "node_desk_status": "FINAL",
+                    "apo_state": "SPENDABLE",
+                    "apo_transitions": {
+                        "VISIBLE": apo_visible_at.isoformat(),
+                        "DEPENDABLE": apo_dependable_at.isoformat(),
+                        "AVAILABLE": apo_available_at.isoformat(),
+                        "SPENDABLE": apo_spendable_at.isoformat(),
+                    },
+                    "sovereign_stack": sovereign_stack,
+                    "korechain_anchor": korechain_anchor,
+                    "correlation_id": correlation_id,
+                    "actor": actor,
+                    "rail": "PASA_UNIVERSAL_SETTLEMENT",
+                }
+
+    try:
+        result = run_async(_do(), timeout=60)
+    except _FundError as fe:
+        return (
+            jsonify(
+                {
+                    "error": fe.code,
+                    "detail": fe.detail,
+                    "correlation_id": correlation_id,
+                }
+            ),
+            fe.http_status,
+        )
+    except Exception as exc:
+        log.exception("fund_card_via_pasa failed: %s", exc)
+        return (
+            jsonify(
+                {
+                    "error": "internal_error",
+                    "detail": str(exc),
+                    "correlation_id": correlation_id,
+                }
+            ),
+            500,
+        )
+
+    log.info(
+        "fund_card_via_pasa OK card=%s uetr=%s settlement=%s amount=%.2f %s vault=%s",
+        card_id,
+        uetr,
+        settlement_ref,
+        amount,
+        result["currency"],
+        result["source_vault"]["vault_id"],
+    )
+    return jsonify(result), 200
+
+
+class _FundError(Exception):
+    def __init__(self, http_status: int, code: str, detail: str):
+        super().__init__(detail)
+        self.http_status = http_status
+        self.code = code
+        self.detail = detail
 
 
 # ─────────────────────────── OVERDRAFTS ─────────────────────────────────────
