@@ -1,8 +1,8 @@
 using System.Text;
 using System.Text.Json;
-using Azure.Identity;
 using Azure.Messaging.ServiceBus;
 using Common.Fabric.Audit;
+using Common.Fabric.Messaging;
 using KoreOps.PNR.Module.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -366,26 +366,27 @@ public sealed class PnrErrorBusConsumerService : BackgroundService
 
     private ServiceBusClient BuildClient()
     {
-        // Workload Identity / OIDC is the documented-preferred credential path
-        // for PnrErrorBusConsumerOptions; the connection-string slot is a
-        // fallback for environments where Workload Identity is not yet
-        // available.  Check FQDN first so a co-configured connection string
-        // (e.g. shared with MessageBus:ServiceBusConnectionString) does not
-        // silently demote a Workload-Identity-enabled deployment.
-        if (!string.IsNullOrWhiteSpace(_options.ServiceBusNamespaceFqdn))
+        // Delegate to the centralised Workload-Identity-first factory.  The
+        // factory checks FQDN first (constructs with DefaultAzureCredential),
+        // falls back to the connection string only after running it through
+        // AzureServiceBusManagedPolicy (rejects RabbitMQ / in-cluster brokers),
+        // and wraps construction in a try/catch that logs the failure.
+        var client = ServiceBusClientFactory.CreateFromExplicit(
+            _options.ServiceBusNamespaceFqdn,
+            _options.ServiceBusConnectionString,
+            _logger,
+            clientLabel: "pnr-error-bus-consumer");
+
+        if (client is null)
         {
-            return new ServiceBusClient(_options.ServiceBusNamespaceFqdn, new DefaultAzureCredential());
+            throw new InvalidOperationException(
+                "PnrErrorBusConsumerService requires either a Service Bus namespace FQDN " +
+                "(PnrControlPlane:ErrorConsumer:ServiceBusNamespaceFqdn — preferred, used with Workload Identity) " +
+                "or a managed Azure Service Bus connection string " +
+                "(PnrControlPlane:ErrorConsumer:ServiceBusConnectionString — fallback).");
         }
 
-        if (!string.IsNullOrWhiteSpace(_options.ServiceBusConnectionString))
-        {
-            return new ServiceBusClient(_options.ServiceBusConnectionString);
-        }
-
-        throw new InvalidOperationException(
-            "PnrErrorBusConsumerService requires either a Service Bus namespace FQDN " +
-            "(PnrControlPlane:ErrorConsumer:ServiceBusNamespaceFqdn — preferred, used with Workload Identity) " +
-            "or a connection string (PnrControlPlane:ErrorConsumer:ServiceBusConnectionString — fallback).");
+        return client;
     }
 
     private static Guid? TryParseGuid(string? value)
