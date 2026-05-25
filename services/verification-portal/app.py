@@ -1,16 +1,17 @@
-﻿from flask import Flask, render_template_string, request, jsonify, redirect, url_for
-import hashlib
+﻿import hashlib
 import hmac
-import time
 import json
-import requests
+import time
 from datetime import datetime, timezone
+
+import requests
+from flask import Flask, jsonify, redirect, render_template_string, request, url_for
 
 try:
     from orchestrator import (
+        PersonaType,
         orchestrate_portal_transaction,
         validate_portal_transaction,
-        PersonaType,
     )
 
     ORCHESTRATOR_ENABLED = True
@@ -22,22 +23,30 @@ import logging
 import uuid
 
 logging.basicConfig(
-    format='%(asctime)s %(levelname)s %(message)s',
+    format="%(asctime)s %(levelname)s %(message)s",
     level=logging.INFO,
 )
 
-import sys as _sys
 import os as _os
+import sys as _sys
+
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
+
 from korenet_auth import register_auth  # noqa: E402
+
 app = Flask(__name__)
+register_ai_chat_popout(app, brand="Verification", service="verification-portal")
 
 # ──────────── Sovereign Observability ────────────────────────────────────────
 try:
     from korenet_observability import KoreObservability
-    _obs = KoreObservability(service_name="verification-portal", service_version="77.7.41")
+
+    _obs = KoreObservability(
+        service_name="verification-portal", service_version="77.7.41"
+    )
     _obs.init_app(app)
 except Exception:
     pass
@@ -51,7 +60,7 @@ HTML_TEMPLATE = """
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { 
+        body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: #050810;
             color: #e6edf3;
@@ -170,7 +179,7 @@ HTML_TEMPLATE = """
         .chat-toggle:hover {
             background: rgba(0,212,255,0.25);
         }
-        
+
         /* Chat Sidebar */
         .chat-sidebar {
             position: fixed;
@@ -269,7 +278,7 @@ HTML_TEMPLATE = """
         .status-online { background: #3fb950; }
         .status-busy { background: #ffd700; }
         .status-offline { background: #6c757d; }
-        
+
         .chat-area {
             flex: 1;
             display: flex;
@@ -341,7 +350,7 @@ HTML_TEMPLATE = """
             font-weight: 700;
         }
         .chat-send:hover { opacity: 0.85; }
-        
+
         .verification-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
@@ -705,7 +714,7 @@ HTML_TEMPLATE = """
             <h3>ðŸ¤– AI Assistants</h3>
             <button class="chat-close" onclick="toggleChat()">Ã—</button>
         </div>
-        
+
         <div class="personas-section">
             <h3>Available Personas</h3>
             <div class="persona-item active" data-persona="settlement-expert">
@@ -757,7 +766,7 @@ HTML_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
         </div>
-        
+
         <div class="chat-area">
             <div class="chat-messages" id="chatMessages">
                 <div class="message ai">
@@ -775,26 +784,26 @@ HTML_TEMPLATE = """
     <script>
         let currentPersona = 'settlement-expert';
         let transactionContext = null;
-        
+
         function toggleChat() {
             const sidebar = document.getElementById('chatSidebar');
             const mainContent = document.getElementById('mainContent');
-            
+
             sidebar.classList.toggle('open');
             mainContent.classList.toggle('chat-open');
         }
-        
+
         function selectPersona(persona) {
             currentPersona = persona;
             document.querySelectorAll('.persona-item').forEach(item => {
                 item.classList.remove('active');
             });
             document.querySelector(`[data-persona="${persona}"]`).classList.add('active');
-            
+
             // Load persona context
             loadPersonaContext(persona);
         }
-        
+
         function loadPersonaContext(persona) {
             const personas = {
                 'settlement-expert': {
@@ -802,7 +811,7 @@ HTML_TEMPLATE = """
                     greeting: 'I specialize in payment processing, settlement verification, and escrow management. How can I help with your transaction?'
                 },
                 'compliance-officer': {
-                    name: 'Compliance Officer', 
+                    name: 'Compliance Officer',
                     greeting: 'I handle AML/KYC compliance, regulatory requirements, and sanctions screening. What compliance matter can I assist with?'
                 },
                 'blockchain-analyst': {
@@ -822,47 +831,47 @@ HTML_TEMPLATE = """
                     greeting: 'I investigate suspicious activities, fraud patterns, and security threats. What transaction needs investigation?'
                 }
             };
-            
+
             const personaData = personas[persona];
             addMessage(personaData.greeting, 'ai', personaData.name);
         }
-        
+
         function addMessage(content, type, sender = null, id = null) {
             const messagesDiv = document.getElementById('chatMessages');
             const messageDiv = document.createElement('div');
             messageDiv.className = `message ${type}`;
             if (id) messageDiv.id = id;
-            
+
             const headerDiv = document.createElement('div');
             headerDiv.className = 'message-header';
             headerDiv.textContent = sender || (type === 'user' ? 'You' : 'AI Assistant');
-            
+
             const contentDiv = document.createElement('div');
             contentDiv.className = 'message-content';
             contentDiv.textContent = content;
-            
+
             messageDiv.appendChild(headerDiv);
             messageDiv.appendChild(contentDiv);
             messagesDiv.appendChild(messageDiv);
             messagesDiv.scrollTop = messagesDiv.scrollHeight;
         }
-        
+
         async function sendMessage() {
             const input = document.getElementById('chatInput');
             const message = input.value.trim();
             if (!message) return;
-            
+
             addMessage(message, 'user');
             input.value = '';
-            
+
             // Call real AI API endpoint with orchestrator integration
             try {
                 const personaName = document.querySelector(`[data-persona="${currentPersona}"] .persona-name`).textContent;
-                
+
                 // Show typing indicator
                 const typingId = 'typing-' + Date.now();
                 addMessage('Analyzing with AI...', 'ai', personaName, typingId);
-                
+
                 const response = await fetch(`/api/ai/persona/${currentPersona}`, {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
@@ -877,34 +886,34 @@ HTML_TEMPLATE = """
                         escrow_contract: transactionContext?.escrow_contract || null
                     })
                 });
-                
+
                 // Remove typing indicator
                 const typingMsg = document.getElementById(typingId);
                 if (typingMsg) typingMsg.remove();
-                
+
                 const data = await response.json();
-                
+
                 if (data.success) {
                     // Add main AI response
                     addMessage(data.message, 'ai', personaName);
-                    
+
                     // Add predictions if available
                     if (data.predictions && data.predictions.length > 0) {
                         addMessage('ðŸ“Š Predictions: ' + data.predictions.join(', '), 'ai', personaName);
                     }
-                    
+
                     // Add recommendations if available
                     if (data.recommendations && data.recommendations.length > 0) {
                         addMessage('ðŸ’¡ Recommendations: ' + data.recommendations.join(', '), 'ai', personaName);
                     }
-                    
+
                     // Add risk score if available
                     if (data.risk_score !== undefined) {
                         const riskLevel = data.risk_score < 0.3 ? 'LOW' : data.risk_score < 0.7 ? 'MEDIUM' : 'HIGH';
                         const riskEmoji = data.risk_score < 0.3 ? 'âœ…' : data.risk_score < 0.7 ? 'âš ï¸' : 'ðŸš¨';
                         addMessage(`${riskEmoji} Risk Score: ${(data.risk_score * 100).toFixed(1)}% (${riskLevel})`, 'ai', personaName);
                     }
-                    
+
                     // Add confidence score
                     if (data.confidence !== undefined) {
                         addMessage(`ðŸŽ¯ Confidence: ${(data.confidence * 100).toFixed(1)}%`, 'ai', personaName);
@@ -917,7 +926,7 @@ HTML_TEMPLATE = """
                 addMessage('Sorry, the AI service is temporarily unavailable. Please try again later.', 'ai', 'System');
             }
         }
-        
+
         // Add event listeners for persona selection
         document.addEventListener('DOMContentLoaded', function() {
             document.querySelectorAll('.persona-item').forEach(item => {
@@ -926,7 +935,7 @@ HTML_TEMPLATE = """
                     selectPersona(persona);
                 });
             });
-            
+
             // Enter key to send message
             document.getElementById('chatInput').addEventListener('keypress', function(e) {
                 if (e.key === 'Enter') {
@@ -934,14 +943,14 @@ HTML_TEMPLATE = """
                 }
             });
         });
-        
+
         // LICK Verification
         document.getElementById('lick-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const payload = document.getElementById('lick-payload').value;
             const signature = document.getElementById('lick-signature').value;
             const timestamp = document.getElementById('lick-timestamp').value || Math.floor(Date.now() / 1000);
-            
+
             // Set transaction context for AI
             transactionContext = {
                 type: 'lick_verification',
@@ -949,12 +958,12 @@ HTML_TEMPLATE = """
                 signature: signature,
                 timestamp: timestamp
             };
-            
+
             const result = document.getElementById('lick-result');
             result.style.display = 'block';
             result.className = 'result info';
             result.innerHTML = '<div class="result-title">Verifying LICK signature...</div>';
-            
+
             try {
                 const response = await fetch('/api/verify/lick', {
                     method: 'POST',
@@ -962,7 +971,7 @@ HTML_TEMPLATE = """
                     body: JSON.stringify({payload, signature, timestamp})
                 });
                 const data = await response.json();
-                
+
                 if (data.valid) {
                     result.className = 'result success';
                     result.innerHTML = `
@@ -974,7 +983,7 @@ Payload Hash: ${data.payload_hash}
 Signature Match: ${data.signature_match}
                         </div>
                     `;
-                    
+
                     // Notify AI about successful verification
                     if (document.getElementById('chatSidebar').classList.contains('open')) {
                         setTimeout(() => {
@@ -1001,7 +1010,7 @@ Signature Match: ${data.signature_match}
             const hash = document.getElementById('blockchain-hash').value;
             const network = document.getElementById('blockchain-network').value;
             const anchor = document.getElementById('blockchain-anchor').value;
-            
+
             // Set transaction context for AI
             transactionContext = {
                 type: 'blockchain_verification',
@@ -1009,12 +1018,12 @@ Signature Match: ${data.signature_match}
                 network: network,
                 anchor: anchor
             };
-            
+
             const result = document.getElementById('blockchain-result');
             result.style.display = 'block';
             result.className = 'result info';
             result.innerHTML = '<div class="result-title">Verifying blockchain transaction...</div>';
-            
+
             try {
                 const response = await fetch('/api/verify/blockchain', {
                     method: 'POST',
@@ -1022,7 +1031,7 @@ Signature Match: ${data.signature_match}
                     body: JSON.stringify({hash, network, anchor})
                 });
                 const data = await response.json();
-                
+
                 if (data.valid) {
                     result.className = 'result success';
                     result.innerHTML = `
@@ -1036,7 +1045,7 @@ Anchor Match: ${data.anchor_match}
 Status: ${data.status}
                         </div>
                     `;
-                    
+
                     // Notify AI about successful verification
                     if (document.getElementById('chatSidebar').classList.contains('open')) {
                         setTimeout(() => {
@@ -1063,7 +1072,7 @@ Status: ${data.status}
             const cert_id = document.getElementById('cert-id').value;
             const cert_type = document.getElementById('cert-type').value;
             const signature = document.getElementById('cert-signature').value;
-            
+
             // Set transaction context for AI
             transactionContext = {
                 type: 'certificate_verification',
@@ -1071,12 +1080,12 @@ Status: ${data.status}
                 cert_type: cert_type,
                 signature: signature
             };
-            
+
             const result = document.getElementById('cert-result');
             result.style.display = 'block';
             result.className = 'result info';
             result.innerHTML = '<div class="result-title">Verifying certificate...</div>';
-            
+
             try {
                 const response = await fetch('/api/verify/certificate', {
                     method: 'POST',
@@ -1084,7 +1093,7 @@ Status: ${data.status}
                     body: JSON.stringify({cert_id, cert_type, signature})
                 });
                 const data = await response.json();
-                
+
                 if (data.valid) {
                     result.className = 'result success';
                     result.innerHTML = `
@@ -1098,7 +1107,7 @@ Issuer: ${data.issuer}
 Status: ${data.status}
                         </div>
                     `;
-                    
+
                     // Notify AI about successful verification
                     if (document.getElementById('chatSidebar').classList.contains('open')) {
                         setTimeout(() => {
@@ -1125,7 +1134,7 @@ Status: ${data.status}
             const reference = document.getElementById('settlement-ref').value;
             const confirmation = document.getElementById('settlement-conf').value;
             const anchor = document.getElementById('settlement-anchor').value;
-            
+
             // Set transaction context for AI
             transactionContext = {
                 type: 'settlement_verification',
@@ -1133,12 +1142,12 @@ Status: ${data.status}
                 confirmation: confirmation,
                 anchor: anchor
             };
-            
+
             const result = document.getElementById('settlement-result');
             result.style.display = 'block';
             result.className = 'result info';
             result.innerHTML = '<div class="result-title">Verifying settlement...</div>';
-            
+
             try {
                 const response = await fetch('/api/verify/settlement', {
                     method: 'POST',
@@ -1146,7 +1155,7 @@ Status: ${data.status}
                     body: JSON.stringify({reference, confirmation, anchor})
                 });
                 const data = await response.json();
-                
+
                 if (data.valid) {
                     result.className = 'result success';
                     result.innerHTML = `
@@ -1162,7 +1171,7 @@ Escrow Contract: ${data.escrow_contract}
                         </div>
                         <a href="/details/${data.reference}" class="view-details-link">View Details & Actions</a>
                     `;
-                    
+
                     // Notify AI about successful verification and load transaction context
                     if (document.getElementById('chatSidebar').classList.contains('open')) {
                         setTimeout(() => {
@@ -1183,6 +1192,7 @@ Escrow Contract: ${data.escrow_contract}
             }
         });
     </script>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>
 """
@@ -1196,7 +1206,7 @@ DETAILS_TEMPLATE = """
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { 
+        body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: #050810;
             color: #e6edf3;
@@ -1264,7 +1274,7 @@ DETAILS_TEMPLATE = """
         .status-pending { background: rgba(255,215,0,.1); color: #ffd700; border: 1px solid rgba(255,215,0,.3); }
         .status-in_progress { background: rgba(0,212,255,.1); color: #00d4ff; border: 1px solid rgba(0,212,255,.3); }
         .status-failed { background: rgba(248,81,73,.1); color: #f85149; border: 1px solid rgba(248,81,73,.3); }
-        
+
         .details-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -1290,7 +1300,7 @@ DETAILS_TEMPLATE = """
             font-weight: 700;
             word-break: break-all;
         }
-        
+
         .actions-section {
             background: #0d1117;
             border: 1px solid #21262d;
@@ -1330,7 +1340,7 @@ DETAILS_TEMPLATE = """
         .btn-danger { background: linear-gradient(135deg, #f85149, #da3633); color: #fff; }
         .btn-info { background: linear-gradient(135deg, #a78bfa, #7c3aed); color: #fff; }
         .btn-secondary { background: #21262d; border: 1px solid #30363d; color: #8b949e; }
-        
+
         .toolkit-section {
             background: #0d1117;
             border: 1px solid #21262d;
@@ -1345,7 +1355,7 @@ DETAILS_TEMPLATE = """
             text-transform: uppercase;
             letter-spacing: 0.8px;
         }
-        
+
         .field-mapping {
             background: #0d1117;
             border: 1px solid #21262d;
@@ -1379,7 +1389,7 @@ DETAILS_TEMPLATE = """
             font-family: monospace;
             font-size: 12px;
         }
-        
+
         .result-box {
             margin-top: 16px;
             padding: 12px 14px;
@@ -1402,7 +1412,7 @@ DETAILS_TEMPLATE = """
             border: 1px solid rgba(0,212,255,.25);
             color: #00d4ff;
         }
-        
+
         .back-link {
             display: inline-block;
             margin-bottom: 16px;
@@ -1418,7 +1428,7 @@ DETAILS_TEMPLATE = """
         .back-link:hover {
             background: rgba(0,212,255,0.2);
         }
-        
+
         /* Chat Sidebar - Same styles as main page */
         .chat-sidebar {
             position: fixed;
@@ -1516,7 +1526,7 @@ DETAILS_TEMPLATE = """
         .status-online { background: #3fb950; }
         .status-busy { background: #ffd700; }
         .status-offline { background: #6c757d; }
-        
+
         .chat-area {
             flex: 1;
             display: flex;
@@ -1595,14 +1605,14 @@ DETAILS_TEMPLATE = """
         <div class="container">
             <div class="gradient-strip"></div>
             <a href="/" class="back-link">â† Back to Portal</a>
-            
+
             <div class="header">
                 <button class="chat-toggle" onclick="toggleChat()">ðŸ’¬ AI Chat</button>
                 <h1>Deal Details</h1>
                 <p style="color: #8b949e; margin: 8px 0; font-size: 13px;">{{ deal.reference }}</p>
                 <span class="status-badge status-{{ deal.status.lower() }}">{{ deal.status }}</span>
             </div>
-            
+
             <div class="details-grid">
                 <div class="detail-card">
                     <div class="detail-label">Reference</div>
@@ -1629,7 +1639,7 @@ DETAILS_TEMPLATE = """
                     <div class="detail-value">{{ deal.escrow_contract }}</div>
                 </div>
             </div>
-            
+
             <div class="actions-section">
                 <h2>ðŸŽ¯ Common Actions</h2>
                 <div class="button-grid">
@@ -1641,7 +1651,7 @@ DETAILS_TEMPLATE = """
                     <button class="action-button btn-info" onclick="viewAuditTrail()">ðŸ” Audit Trail</button>
                 </div>
             </div>
-            
+
             <div class="toolkit-section">
                 <h2>ðŸ› ï¸ Diagnostic Toolkit</h2>
                 <div class="button-grid">
@@ -1653,7 +1663,7 @@ DETAILS_TEMPLATE = """
                     <button class="action-button btn-warning" onclick="checkCompliance()">ðŸ“œ Check Compliance</button>
                 </div>
             </div>
-            
+
             <div class="actions-section">
                 <h2>ðŸ’° Deal Management (In Progress)</h2>
                 <div class="button-grid">
@@ -1667,7 +1677,7 @@ DETAILS_TEMPLATE = """
                     <button class="action-button btn-primary" onclick="retrySettlement()">ðŸ” Retry Settlement</button>
                 </div>
             </div>
-            
+
             <div class="field-mapping">
                 <h2>ðŸ“‹ Field Mapping</h2>
                 <div class="field-row">
@@ -1711,18 +1721,18 @@ DETAILS_TEMPLATE = """
                     <div class="field-value">{{ deal.swift_ref }}</div>
                 </div>
             </div>
-            
+
             <div id="result" class="result-box"></div>
         </div>
     </div>
-    
+
     <!-- Chat Sidebar -->
     <div class="chat-sidebar" id="chatSidebar">
         <div class="chat-header">
             <h3>ðŸ¤– AI Assistants</h3>
             <button class="chat-close" onclick="toggleChat()">Ã—</button>
         </div>
-        
+
         <div class="personas-section">
             <h3>Transaction Experts</h3>
             <div class="persona-item active" data-persona="settlement-expert">
@@ -1774,7 +1784,7 @@ DETAILS_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
         </div>
-        
+
         <div class="chat-area">
             <div class="chat-messages" id="chatMessages">
                 <div class="message ai">
@@ -1788,7 +1798,7 @@ DETAILS_TEMPLATE = """
             </div>
         </div>
     </div>
-    
+
     <script>
         let currentPersona = 'settlement-expert';
         const dealRef = '{{ deal.reference }}';
@@ -1801,26 +1811,26 @@ DETAILS_TEMPLATE = """
             blockchain_anchor: '{{ deal.blockchain_anchor }}',
             koreid: '{{ deal.koreid }}'
         };
-        
+
         function toggleChat() {
             const sidebar = document.getElementById('chatSidebar');
             const mainContent = document.getElementById('mainContent');
-            
+
             sidebar.classList.toggle('open');
             mainContent.classList.toggle('chat-open');
         }
-        
+
         function selectPersona(persona) {
             currentPersona = persona;
             document.querySelectorAll('.persona-item').forEach(item => {
                 item.classList.remove('active');
             });
             document.querySelector(`[data-persona="${persona}"]`).classList.add('active');
-            
+
             // Load persona context with deal data
             loadPersonaContext(persona);
         }
-        
+
         function loadPersonaContext(persona) {
             const personas = {
                 'settlement-expert': {
@@ -1828,7 +1838,7 @@ DETAILS_TEMPLATE = """
                     greeting: `I have full context of transaction ${dealData.reference}. Amount: ${dealData.amount} ${dealData.currency}, Status: ${dealData.status}. I can help with settlement processing, escrow management, and payment routing.`
                 },
                 'compliance-officer': {
-                    name: 'Compliance Officer', 
+                    name: 'Compliance Officer',
                     greeting: `Reviewing transaction ${dealData.reference} for compliance. I can verify AML/KYC status, check sanctions screening, and ensure regulatory compliance.`
                 },
                 'blockchain-analyst': {
@@ -1848,47 +1858,47 @@ DETAILS_TEMPLATE = """
                     greeting: `Investigating transaction ${dealData.reference} for suspicious patterns. Amount: ${dealData.amount} ${dealData.currency}. No red flags detected so far.`
                 }
             };
-            
+
             const personaData = personas[persona];
             addMessage(personaData.greeting, 'ai', personaData.name);
         }
-        
+
         function addMessage(content, type, sender = null, id = null) {
             const messagesDiv = document.getElementById('chatMessages');
             const messageDiv = document.createElement('div');
             messageDiv.className = `message ${type}`;
             if (id) messageDiv.id = id;
-            
+
             const headerDiv = document.createElement('div');
             headerDiv.className = 'message-header';
             headerDiv.textContent = sender || (type === 'user' ? 'You' : 'AI Assistant');
-            
+
             const contentDiv = document.createElement('div');
             contentDiv.className = 'message-content';
             contentDiv.textContent = content;
-            
+
             messageDiv.appendChild(headerDiv);
             messageDiv.appendChild(contentDiv);
             messagesDiv.appendChild(messageDiv);
             messagesDiv.scrollTop = messagesDiv.scrollHeight;
         }
-        
+
         async function sendMessage() {
             const input = document.getElementById('chatInput');
             const message = input.value.trim();
             if (!message) return;
-            
+
             addMessage(message, 'user');
             input.value = '';
-            
+
             // Call real AI API endpoint with deal context
             try {
                 const personaName = document.querySelector(`[data-persona="${currentPersona}"] .persona-name`).textContent;
-                
+
                 // Show typing indicator
                 const typingId = 'typing-' + Date.now();
                 addMessage('Analyzing with AI...', 'ai', personaName, typingId);
-                
+
                 const response = await fetch(`/api/ai/persona/${currentPersona}`, {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
@@ -1903,30 +1913,30 @@ DETAILS_TEMPLATE = """
                         escrow_contract: dealData.escrow_contract
                     })
                 });
-                
+
                 // Remove typing indicator
                 const typingMsg = document.getElementById(typingId);
                 if (typingMsg) typingMsg.remove();
-                
+
                 const data = await response.json();
-                
+
                 if (data.success) {
                     addMessage(data.message, 'ai', personaName);
-                    
+
                     if (data.predictions && data.predictions.length > 0) {
                         addMessage('ðŸ“Š Predictions: ' + data.predictions.join(', '), 'ai', personaName);
                     }
-                    
+
                     if (data.recommendations && data.recommendations.length > 0) {
                         addMessage('ðŸ’¡ Recommendations: ' + data.recommendations.join(', '), 'ai', personaName);
                     }
-                    
+
                     if (data.risk_score !== undefined) {
                         const riskLevel = data.risk_score < 0.3 ? 'LOW' : data.risk_score < 0.7 ? 'MEDIUM' : 'HIGH';
                         const riskEmoji = data.risk_score < 0.3 ? 'âœ…' : data.risk_score < 0.7 ? 'âš ï¸' : 'ðŸš¨';
                         addMessage(`${riskEmoji} Risk Score: ${(data.risk_score * 100).toFixed(1)}% (${riskLevel})`, 'ai', personaName);
                     }
-                    
+
                     if (data.confidence !== undefined) {
                         addMessage(`ðŸŽ¯ Confidence: ${(data.confidence * 100).toFixed(1)}%`, 'ai', personaName);
                     }
@@ -1938,7 +1948,7 @@ DETAILS_TEMPLATE = """
                 addMessage('Sorry, the AI service is temporarily unavailable. Please try again later.', 'ai', 'System');
             }
         }
-        
+
         function generateAIResponse(message, persona, dealContext) {
             const contextualResponses = {
                 'settlement-expert': [
@@ -1978,18 +1988,18 @@ DETAILS_TEMPLATE = """
                     `Security scan passed. No threats identified for this ${dealContext.amount} ${dealContext.currency} transfer.`
                 ]
             };
-            
+
             const responses = contextualResponses[persona] || contextualResponses['settlement-expert'];
             return responses[Math.floor(Math.random() * responses.length)];
         }
-        
+
         function showResult(message, type = 'info') {
             const result = document.getElementById('result');
             result.className = `result-box ${type}`;
             result.innerHTML = message;
             result.style.display = 'block';
             setTimeout(() => { result.style.display = 'none'; }, 5000);
-            
+
             // Notify AI about action
             if (document.getElementById('chatSidebar').classList.contains('open')) {
                 setTimeout(() => {
@@ -1998,7 +2008,7 @@ DETAILS_TEMPLATE = """
                 }, 1500);
             }
         }
-        
+
         async function callAction(action, data = {}) {
             try {
                 const response = await fetch(`/api/action/${action}`, {
@@ -2017,119 +2027,119 @@ DETAILS_TEMPLATE = """
                 showResult(`âŒ Error: ${error.message}`, 'error');
             }
         }
-        
+
         // Action functions (same as before)
         async function refreshStatus() {
             showResult('ðŸ”„ Refreshing status...', 'info');
             await callAction('refresh_status');
             setTimeout(() => location.reload(), 1000);
         }
-        
+
         async function validateDeal() {
             showResult('âœ… Validating deal...', 'info');
             await callAction('validate_deal');
         }
-        
+
         async function viewLogs() {
             showResult('ðŸ“‹ Opening logs viewer...', 'info');
             await callAction('view_logs');
         }
-        
+
         async function overrideAuth() {
             if (confirm('âš ï¸ Override authentication? This requires admin privileges.')) {
                 await callAction('override_auth');
             }
         }
-        
+
         async function exportData() {
             showResult('ðŸ“¥ Exporting data...', 'info');
             await callAction('export_data');
         }
-        
+
         async function viewAuditTrail() {
             showResult('ðŸ” Loading audit trail...', 'info');
             await callAction('view_audit_trail');
         }
-        
+
         async function diagnoseIssues() {
             showResult('ðŸ”¬ Running diagnostics...', 'info');
             await callAction('diagnose_issues');
         }
-        
+
         async function escalateDeal() {
             if (confirm('âš ï¸ Escalate this deal to operations team?')) {
                 await callAction('escalate_deal');
             }
         }
-        
+
         async function runHealthCheck() {
             showResult('ðŸ’Š Running health check...', 'info');
             await callAction('health_check');
         }
-        
+
         async function viewMetrics() {
             showResult('ðŸ“Š Loading metrics...', 'info');
             await callAction('view_metrics');
         }
-        
+
         async function testConnectivity() {
             showResult('ðŸŒ Testing connectivity...', 'info');
             await callAction('test_connectivity');
         }
-        
+
         async function checkCompliance() {
             showResult('ðŸ“œ Checking compliance...', 'info');
             await callAction('check_compliance');
         }
-        
+
         async function escrowNudge() {
             showResult('ðŸ‘‰ Sending escrow nudge...', 'info');
             await callAction('escrow_nudge');
         }
-        
+
         async function forceSettle() {
             if (confirm('âš¡ Force settle this deal? This action cannot be undone.')) {
                 await callAction('force_settle');
             }
         }
-        
+
         async function updateStatus() {
             const newStatus = prompt('Enter new status:', '{{ deal.status }}');
             if (newStatus) {
                 await callAction('update_status', {status: newStatus});
             }
         }
-        
+
         async function releaseEscrow() {
             if (confirm('ðŸ”“ Release escrow funds? This action cannot be undone.')) {
                 await callAction('release_escrow');
             }
         }
-        
+
         async function pauseDeal() {
             if (confirm('â¸ï¸ Pause this deal?')) {
                 await callAction('pause_deal');
             }
         }
-        
+
         async function resumeDeal() {
             if (confirm('â–¶ï¸ Resume this deal?')) {
                 await callAction('resume_deal');
             }
         }
-        
+
         async function cancelDeal() {
             if (confirm('âŒ Cancel this deal? This action cannot be undone.')) {
                 await callAction('cancel_deal');
             }
         }
-        
+
         async function retrySettlement() {
             if (confirm('ðŸ” Retry settlement for this deal?')) {
                 await callAction('retry_settlement');
             }
         }
-        
+
         // Add event listeners
         document.addEventListener('DOMContentLoaded', function() {
             document.querySelectorAll('.persona-item').forEach(item => {
@@ -2138,7 +2148,7 @@ DETAILS_TEMPLATE = """
                     selectPersona(persona);
                 });
             });
-            
+
             document.getElementById('chatInput').addEventListener('keypress', function(e) {
                 if (e.key === 'Enter') {
                     sendMessage();
@@ -2146,6 +2156,7 @@ DETAILS_TEMPLATE = """
             });
         });
     </script>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>
 """
@@ -3008,8 +3019,8 @@ def transaction_history():
 def clone_transaction():
     """Clone transaction with KoreID validation and escrow integration"""
     try:
-        from datetime import datetime
         import uuid
+        from datetime import datetime
 
         data = request.json
         source_reference = data.get("source_reference")
@@ -3078,8 +3089,8 @@ def clone_transaction():
 def payment_transfer():
     """Execute payment transfer with full orchestration and escrow"""
     try:
-        from datetime import datetime
         import uuid
+        from datetime import datetime
 
         data = request.json
         amount = data.get("amount")
@@ -3088,9 +3099,7 @@ def payment_transfer():
         bank = data.get("bank")
         account_number = data.get("account_number")
 
-        txn_id = (
-            f"PAY-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-        )
+        txn_id = f"PAY-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
         validation_result = {
             "security_clearance": "LEVEL_4_APPROVED",
@@ -3173,8 +3182,8 @@ def payment_transfer():
 def crypto_transfer():
     """Execute cryptocurrency transfer with blockchain integration"""
     try:
-        from datetime import datetime
         import uuid
+        from datetime import datetime
 
         data = request.json
         amount = data.get("amount")
@@ -3266,8 +3275,8 @@ def crypto_transfer():
 def cross_level_orchestration():
     """Military-grade cross-level transaction orchestration"""
     try:
-        from datetime import datetime
         import uuid
+        from datetime import datetime
 
         data = request.json
         operation_type = data.get("operation_type")
@@ -3359,21 +3368,25 @@ def cross_level_orchestration():
         return jsonify({"success": False, "error": str(e)}), 500
 
 
-
 @app.before_request
 def _before_req():
-    from flask import g, request as _req
+    from flask import g
+    from flask import request as _req
+
     g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
     if not _req.path.startswith("/health"):
         app.logger.info(
             "request method=%s path=%s rid=%s",
-            _req.method, _req.path, g.request_id,
+            _req.method,
+            _req.path,
+            g.request_id,
         )
 
 
 @app.after_request
 def add_security_headers(response):
     from flask import g
+
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-XSS-Protection"] = "1; mode=block"
@@ -3394,7 +3407,6 @@ def add_security_headers(response):
     if response.content_type and "text/html" in response.content_type:
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
-
 
 
 if __name__ == "__main__":
@@ -3451,7 +3463,7 @@ def proof_of_reserves():
             <h1>ðŸ¦ KoreNet Proof of Reserves</h1>
             <p>Comprehensive Vault Holdings & Cryptocurrency Reserves</p>
         </div>
-        
+
         <div class="summary-cards">
             <div class="summary-card">
                 <h3>Total Vaults</h3>
@@ -3469,7 +3481,7 @@ def proof_of_reserves():
                 <div class="summary-label">Total Cryptocurrency</div>
             </div>
         </div>
-        
+
         <div class="vaults-section">
             <h2>Vault Holdings</h2>
             {% if por.vaults %}
@@ -3486,12 +3498,13 @@ def proof_of_reserves():
                 <p style="text-align: center; color: #666;">Vault data loading...</p>
             {% endif %}
         </div>
-        
+
         <div class="footer">
             <p>KoreNet Proof of Reserves | Updated: {{ now }}</p>
             <p>Â© 2025 Kore Collective Pty Ltd | All Rights Reserved</p>
         </div>
     </div>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>
 """
