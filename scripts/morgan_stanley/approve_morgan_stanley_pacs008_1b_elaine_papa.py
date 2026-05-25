@@ -25,11 +25,11 @@ for _path in (str(REPO_ROOT), str(_MORGAN_STANLEY_DIR)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from korenet_infrastructure.banking_rails.MORGAN_STANLEY_connector import (  # noqa: E402
+from korenet_infrastructure.banking_rails.morgan_stanley_connector import (  # noqa: E402
     OPERATOR_APPROVAL_SECRET_DEFAULT_NAME,
-    morgan_stanleyConnector,
+    MorganStanleyConnector,
 )
-from execute_MORGAN_STANLEY_pacs008_1b_elaine_papa import (  # noqa: E402
+from execute_morgan_stanley_pacs008_1b_elaine_papa import (  # noqa: E402
     AMOUNT_USD,
     BENEFICIARY_ACCOUNT_ENV,
     CURRENCY,
@@ -272,7 +272,7 @@ def main() -> None:
 
     secret = load_operator_approval_secret()
     beneficiary_account = require_env(BENEFICIARY_ACCOUNT_ENV)
-    payload = morgan_stanleyConnector.build_operator_approval_payload(
+    payload = MorganStanleyConnector.build_operator_approval_payload(
         kore_id=kore_id,
         uetr=uetr,
         amount=AMOUNT_USD,
@@ -288,7 +288,7 @@ def main() -> None:
 
     print("# Review this approval payload before exporting.")
     print(
-        "# Then run: python scripts/morgan_stanley/execute_MORGAN_STANLEY_pacs008_1b_elaine_papa.py"
+        "# Then run: python Scripts/morgan_stanley/execute_morgan_stanley_pacs008_1b_elaine_papa.py"
     )
     print(f"# {payload}")
     print(f"export MORGAN_STANLEY_APPROVAL_KORE_ID={shlex.quote(kore_id)}")

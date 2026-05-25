@@ -33,9 +33,13 @@ def _run(cmd: list[str], env: dict[str, str]) -> subprocess.CompletedProcess[str
 
 def _parse_approve_exports(text: str, env: dict[str, str]) -> None:
     for line in text.splitlines():
-        m = re.match(r"^export\s+([A-Z0-9_]+)='([^']*)'", line.strip())
+        stripped = line.strip()
+        m = re.match(
+            r"^export\s+(MORGAN_STANLEY_[A-Z0-9_]+)=(?:'([^']*)'|\"([^\"]*)\"|(\S+))",
+            stripped,
+        )
         if m:
-            env[m.group(1)] = m.group(2)
+            env[m.group(1)] = m.group(2) or m.group(3) or m.group(4) or ""
 
 
 def main() -> int:
@@ -66,7 +70,7 @@ def main() -> int:
     sovereign = _run(
         [
             sys.executable,
-            str(REPO_ROOT / "Scripts" / "run_MORGAN_STANLEY_full_sovereign.py"),
+            str(REPO_ROOT / "Scripts" / "run_morgan_stanley_full_sovereign.py"),
             "--correlation-id",
             "SOV-MS-FULL-SOVEREIGN-20260521",
             "--skip-deploy",
@@ -93,7 +97,7 @@ def main() -> int:
     )
     if seed.returncode != 0:
         fallback = _run(
-            [sys.executable, str(MORGAN_STANLEY_DIR / "seed_MORGAN_STANLEY_pacs008_sync_gates.py")],
+            [sys.executable, str(MORGAN_STANLEY_DIR / "seed_morgan_stanley_pacs008_sync_gates.py")],
             env,
         )
         (EXEC_EVIDENCE / "sync_seed.json").write_text(
@@ -115,7 +119,7 @@ def main() -> int:
     approve = _run(
         [
             sys.executable,
-            str(MORGAN_STANLEY_DIR / "approve_MORGAN_STANLEY_pacs008_1b_elaine_papa.py"),
+            str(MORGAN_STANLEY_DIR / "approve_morgan_stanley_pacs008_1b_elaine_papa.py"),
             "--actor",
             "bryan@korenet.cloud",
             "--approval-scope",
@@ -138,7 +142,7 @@ def main() -> int:
         uetr_seed = _run(
             [
                 sys.executable,
-                str(MORGAN_STANLEY_DIR / "seed_MORGAN_STANLEY_pacs008_sync_gates.py"),
+                str(MORGAN_STANLEY_DIR / "seed_morgan_stanley_pacs008_sync_gates.py"),
                 "--uetr",
                 uetr,
                 "--correlation-id",
@@ -154,7 +158,7 @@ def main() -> int:
             return uetr_seed.returncode
 
     execute = _run(
-        [sys.executable, str(MORGAN_STANLEY_DIR / "execute_MORGAN_STANLEY_pacs008_1b_elaine_papa.py")],
+        [sys.executable, str(MORGAN_STANLEY_DIR / "execute_morgan_stanley_pacs008_1b_elaine_papa.py")],
         env,
     )
     result = {
