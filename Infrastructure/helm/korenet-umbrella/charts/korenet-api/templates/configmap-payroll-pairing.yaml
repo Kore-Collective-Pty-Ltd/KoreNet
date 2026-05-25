@@ -22,4 +22,8 @@ data:
 {{ .Files.Get "files/morgan-stanley-treasury-vault-pairing.yaml" | nindent 4 }}
   bryan-maiden-standard-treasury-pairing.yaml: |
 {{ .Files.Get "files/bryan-maiden-standard-treasury-pairing.yaml" | nindent 4 }}
+  citibank-ny-multi-currency-corridors.yaml: |
+{{ .Files.Get "files/citibank-ny-multi-currency-corridors.yaml" | nindent 4 }}
+  citibank-ny-vault-pairing.yaml: |
+{{ .Files.Get "files/citibank-ny-vault-pairing.yaml" | nindent 4 }}
 {{- end }}

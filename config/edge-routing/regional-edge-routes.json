@@ -59,7 +59,13 @@
       "bic": "CITIUS33",
       "branchCode": "",
       "koreNetBankSlug": "citibank-ny",
-      "bankKey": "CITIBANK_NY"
+      "bankKey": "CITIBANK_NY",
+      "currencies": [
+        "USD"
+      ],
+      "vaultIds": [
+        "CITIUS33_CORRIDOR"
+      ]
     },
     {
       "edgeId": "edge-standardbank-southafricanorth",
@@ -890,7 +896,7 @@
       "to": "edge-usa-eastus",
       "corridor": "US-NY",
       "rail": "Fedwire",
-      "vaultId": "CITIUS33_USD_CORRIDOR",
+      "vaultId": "CITIUS33_CORRIDOR",
       "currency": "USD",
       "latencyTargetMs": 200
     },
@@ -899,68 +905,8 @@
       "to": "edge-citibank-ny-eastus",
       "corridor": "NY-US",
       "rail": "Fedwire",
-      "vaultId": "CITIUS33_USD_CORRIDOR",
+      "vaultId": "CITIUS33_CORRIDOR",
       "currency": "USD",
-      "latencyTargetMs": 200
-    },
-    {
-      "from": "edge-fnb-southafricanorth",
-      "to": "edge-citibank-ny-eastus",
-      "corridor": "ZA-US",
-      "rail": "SWIFT",
-      "vaultId": "CITIUS33_ZAR_CORRIDOR",
-      "currency": "ZAR",
-      "latencyTargetMs": 200
-    },
-    {
-      "from": "edge-citibank-ny-eastus",
-      "to": "edge-fnb-southafricanorth",
-      "corridor": "US-ZA",
-      "rail": "SWIFT",
-      "vaultId": "CITIUS33_ZAR_CORRIDOR",
-      "currency": "ZAR",
-      "latencyTargetMs": 200
-    },
-    {
-      "from": "edge-citibank-ny-eastus",
-      "to": "edge-usa-eastus",
-      "corridor": "US-EU",
-      "rail": "SWIFT",
-      "vaultId": "CITIUS33_EUR_CORRIDOR",
-      "currency": "EUR",
-      "via": "edge-usa-eastus",
-      "counterpartyVaultId": "BPMOIT22_CORRIDOR",
-      "latencyTargetMs": 200
-    },
-    {
-      "from": "edge-usa-eastus",
-      "to": "edge-citibank-ny-eastus",
-      "corridor": "EU-US",
-      "rail": "SWIFT",
-      "vaultId": "CITIUS33_EUR_CORRIDOR",
-      "currency": "EUR",
-      "counterpartyVaultId": "BPMOIT22_CORRIDOR",
-      "latencyTargetMs": 200
-    },
-    {
-      "from": "edge-citibank-ny-eastus",
-      "to": "edge-usa-eastus",
-      "corridor": "US-GB",
-      "rail": "SWIFT",
-      "vaultId": "CITIUS33_GBP_CORRIDOR",
-      "currency": "GBP",
-      "via": "edge-usa-eastus",
-      "counterpartyVaultId": "BARCGB22_CORRIDOR",
-      "latencyTargetMs": 200
-    },
-    {
-      "from": "edge-usa-eastus",
-      "to": "edge-citibank-ny-eastus",
-      "corridor": "GB-US",
-      "rail": "SWIFT",
-      "vaultId": "CITIUS33_GBP_CORRIDOR",
-      "currency": "GBP",
-      "counterpartyVaultId": "BARCGB22_CORRIDOR",
       "latencyTargetMs": 200
     }
   ]

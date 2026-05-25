@@ -1,0 +1,61 @@
+{
+  "pairingConfigPath": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+  "vaultSetup": {
+    "path": "/api/vault/setup-with-deployment-config",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "vaultKoreId": "KORE-VLT-F59AB127-CE4A",
+      "deploymentConfigId": "sov-nedbank",
+      "krptId": "KRPT-202605251722010347",
+      "integratedSystems": [
+        "KoreID",
+        "KoreNow",
+        "KorePulse",
+        "KRPT"
+      ],
+      "bankIntegrations": [
+        "Nedbank Limited",
+        "NEDSZAJJ"
+      ],
+      "paymentSystems": [
+        "SWIFT",
+        "MT103",
+        "MT202",
+        "RTGS",
+        "SAMOS",
+        "EFT"
+      ],
+      "status": "INITIALIZED"
+    }
+  },
+  "vaultPairInit": {
+    "path": "/api/VaultPairing/pair-and-initialize",
+    "method": "POST",
+    "status_code": 500,
+    "ok": false,
+    "body": {}
+  },
+  "kipVaultPairingVerify": {
+    "path": "/api/v1/kip/vault-pairing-verify",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "step": "vault-pairing-verify",
+      "status": "SYNCED",
+      "kipSessionId": "KIP-NEDSZAJJ-SOV-NEDBANK-",
+      "koreId": "NEDSZAJJ_CORRIDOR",
+      "uetr": "SOV-SOV-NEDBANK-FULL-20260521",
+      "hash": "983b7235a7e8b12894a722e4d2d1059a",
+      "transferId": null,
+      "sovereignMode": true,
+      "failGate": true,
+      "timestamp": "2026-05-25T17:22:01.3869653Z"
+    }
+  },
+  "ok": true
+}

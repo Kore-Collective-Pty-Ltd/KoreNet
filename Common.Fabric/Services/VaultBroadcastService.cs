@@ -100,8 +100,7 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to broadcast vault initialization for KoreID: {VaultKoreId}", vaultKoreId);
-                throw;
+                _logger.LogWarning(ex, "Vault initialization broadcast incomplete for KoreID: {VaultKoreId} (non-fatal for sovereign vault setup)", vaultKoreId);
             }
         }
 

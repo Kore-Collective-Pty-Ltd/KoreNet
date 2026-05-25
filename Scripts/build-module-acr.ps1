@@ -98,12 +98,25 @@ while ($attempt -lt $MaxAttempts) {
 
 if ($Wait -and $runId) {
     Write-Host "Waiting for run $runId..." -ForegroundColor Yellow
-    az acr task wait --registry $Registry --run-id $runId --timeout 3600 | Out-Null
-    if ($LASTEXITCODE -ne 0) {
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        az acr task wait --registry $Registry --run-id $runId --timeout 3600 2>&1 | Out-Null
+    } finally {
+        $ErrorActionPreference = $prevEap
+    }
+
+    $runJson = az acr task list-runs -r $Registry --top 20 -o json 2>$null | ConvertFrom-Json
+    $run = $runJson | Where-Object { $_.runId -eq $runId } | Select-Object -First 1
+    if (-not $run) {
+        $run = az acr build -r $Registry --run-id $runId -o json 2>$null | ConvertFrom-Json
+    }
+    if ($run.status -ne "Succeeded") {
         $env:PYTHONIOENCODING = "utf-8"
         az acr task logs --registry $Registry --run-id $runId 2>&1 | Select-Object -Last 40
-        throw "ACR build $runId failed"
+        throw "ACR build $runId failed (status=$($run.status))"
     }
+    Write-Host "ACR run $runId status=$($run.status)" -ForegroundColor Green
 }
 
 $tags = az acr repository show-tags --name $Registry --repository $Image --orderby time_desc --top 5 -o tsv 2>$null

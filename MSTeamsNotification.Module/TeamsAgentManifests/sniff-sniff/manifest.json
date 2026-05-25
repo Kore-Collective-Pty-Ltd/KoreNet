@@ -1,4 +1,4 @@
-﻿{
+{
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
   "manifestVersion": "1.19",
   "version": "80.0.1",
@@ -14,8 +14,8 @@
     "full": "Sniff Sniff - Anomaly Detection and Forensic Triage"
   },
   "description": {
-    "short": "Anomaly sniffing, pattern detection, and forensic triage.",
-    "full": "Sniff Sniff detects anomalies in payment and settlement streams, sniffs forensic signals, and routes compliance-adjacent triage without offensive tooling."
+    "short": "Anomaly sniffing, pattern detection, and forensic review.",
+    "full": "Sniff Sniff detects anomalies in payment and settlement streams, sniffs forensic signals, and routes compliance-adjacent review without proactive defensive tooling."
   },
   "icons": {
     "color": "color.png",

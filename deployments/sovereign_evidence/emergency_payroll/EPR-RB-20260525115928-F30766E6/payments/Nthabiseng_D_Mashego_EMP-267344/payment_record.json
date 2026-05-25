@@ -42,5 +42,16 @@
   "payrollSwiftDocuments": {
     "mt910PayrollConfirmation": true,
     "mt950PayrollStatement": true
-  }
+  },
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-267344",
+    "amount": 818437.0,
+    "currency": "ZAR",
+    "holder": "Nthabiseng D Mashego",
+    "account": "1151854091",
+    "bic": "CABLZAJJXXX",
+    "payable": true,
+    "email": "nthabiseng.d.mashego@korenet.cloud"
+  },
+  "refreshReason": "new"
 }

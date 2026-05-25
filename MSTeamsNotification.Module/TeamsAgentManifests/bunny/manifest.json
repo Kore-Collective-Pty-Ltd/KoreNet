@@ -1,7 +1,7 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
   "manifestVersion": "1.19",
-  "version": "80.0.1",
+  "version": "80.0.3",
   "id": "7432b262-e0b0-4e5e-9116-f932e20dbb62",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -11,11 +11,11 @@
   },
   "name": {
     "short": "Bunny",
-    "full": "Bunny - Rapid Support and Playbook Escalation"
+    "full": "Bunny - Rapid Support and Service Playbooks"
   },
   "description": {
-    "short": "Rapid support triage and friendly escalation playbooks.",
-    "full": "Bunny provides rapid support triage, customer-facing escalation playbooks, and first-line operational cheer for KoreNet frontline teams."
+    "short": "Rapid support review and friendly service playbooks.",
+    "full": "Bunny provides rapid support review, customer-facing service playbooks, and first-line operational guidance for KoreNet frontline teams."
   },
   "icons": {
     "color": "color.png",
@@ -41,12 +41,12 @@
           ],
           "commands": [
             {
-              "title": "triage",
-              "description": "Triage a support incident"
+              "title": "review",
+              "description": "Review a support request"
             },
             {
-              "title": "escalate",
-              "description": "Escalate to specialist fleet agent"
+              "title": "route",
+              "description": "Route to specialist fleet agent"
             },
             {
               "title": "playbook",

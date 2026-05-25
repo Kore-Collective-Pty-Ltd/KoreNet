@@ -298,7 +298,7 @@ def main() -> int:
     parser.add_argument("--skip-worker2", action="store_true")
     parser.add_argument("--skip-worker5", action="store_true")
     parser.add_argument("--skip-instruments", action="store_true")
-    parser.add_argument("--deploy-tag", default="sovereign-morgan-stanley-full-20260521")
+    parser.add_argument("--deploy-tag", default="sov-full-remediation-20260525")
     args = parser.parse_args()
 
     load_dotenv(REPO_ROOT)

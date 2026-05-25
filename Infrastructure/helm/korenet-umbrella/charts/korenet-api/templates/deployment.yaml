@@ -290,6 +290,11 @@ spec:
               mountPath: /config/vaults
               readOnly: true
             {{- end }}
+            {{- if .Values.regionalEdgeRouting.enabled }}
+            - name: regional-edge-routing-config
+              mountPath: {{ .Values.regionalEdgeRouting.mountPath }}
+              readOnly: true
+            {{- end }}
             - name: tmp
               mountPath: /tmp
             - name: var-log
@@ -314,6 +319,11 @@ spec:
         - name: payroll-pairing-config
           configMap:
             name: korenet-payroll-pairing
+        {{- end }}
+        {{- if .Values.regionalEdgeRouting.enabled }}
+        - name: regional-edge-routing-config
+          configMap:
+            name: {{ include "korenet-api.fullname" . }}-regional-edge-routing
         {{- end }}
         - name: tmp
           emptyDir: {}

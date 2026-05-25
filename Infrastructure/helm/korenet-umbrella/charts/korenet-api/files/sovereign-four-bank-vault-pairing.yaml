@@ -51,20 +51,67 @@ vaults:
     liquidity_pool_id: POOL-ABSAZAJJ
     overdraft_limit_zar: 50000000
 
-  - vault_id: CITIUS33_CORRIDOR
+  - vault_id: CITIUS33_USD_CORRIDOR
     currency: USD
     role: international_corridor
     state: ACTIVE
-    ssi_ref: KORE-CITI-TREASURY-USD-001
+    ssi_ref: KORE-CITI-SETTLEMENT-USD-001
+    settlement_ref: KORE-CITI-SETTLEMENT-USD-001
+    treasury_ref: KORE-CITI-TREASURY-USD-001
+    nostro_ref: NOSTRO-CITI-USD-001
+    vostro_ref: KORE-CITI-VOSTRO-USD-001
     swift_bic: CITIUS33
-    bank_name: Citibank
+    bank_name: Citibank, N.A.
     account_ref: "10958274"
-    treasury_account_id: SOV-CITIUS33-10958274
+    treasury_account_id: SOV-CITIUS33-USD-TREASURY
+    settlement_account_id: SOV-CITIUS33-USD-SETTLEMENT
+    nostro_account_id: SOV-CITIUS33-10958274
+    vostro_account_id: SOV-CITIUS33-USD-VOSTRO
+    edge_node_id: edge-citibank-ny-eastus
     rails:
       - FEDWIRE
       - SWIFT_GPI
-    liquidity_pool_id: POOL-CITIUS33
+    liquidity_pool_id: POOL-CITIUS33-USD
     overdraft_limit_usd: 100000000
+
+  - vault_id: CITIUS33_ZAR_CORRIDOR
+    currency: ZAR
+    role: international_corridor
+    state: ACTIVE
+    ssi_ref: KORE-CITI-SETTLEMENT-ZAR-001
+    swift_bic: CITIUS33
+    bank_name: Citibank, N.A.
+    account_ref: "1095827501"
+    treasury_account_id: SOV-CITIUS33-ZAR-TREASURY
+    settlement_account_id: SOV-CITIUS33-ZAR-SETTLEMENT
+    nostro_account_id: SOV-CITIUS33-ZAR-1095827501
+    liquidity_pool_id: POOL-CITIUS33-ZAR
+
+  - vault_id: CITIUS33_EUR_CORRIDOR
+    currency: EUR
+    role: international_corridor
+    state: ACTIVE
+    ssi_ref: KORE-CITI-SETTLEMENT-EUR-001
+    swift_bic: CITIUS33
+    bank_name: Citibank, N.A.
+    account_ref: "1095827502"
+    treasury_account_id: SOV-CITIUS33-EUR-TREASURY
+    settlement_account_id: SOV-CITIUS33-EUR-SETTLEMENT
+    nostro_account_id: SOV-CITIUS33-EUR-1095827502
+    liquidity_pool_id: POOL-CITIUS33-EUR
+
+  - vault_id: CITIUS33_GBP_CORRIDOR
+    currency: GBP
+    role: international_corridor
+    state: ACTIVE
+    ssi_ref: KORE-CITI-SETTLEMENT-GBP-001
+    swift_bic: CITIUS33
+    bank_name: Citibank, N.A.
+    account_ref: "1095827503"
+    treasury_account_id: SOV-CITIUS33-GBP-TREASURY
+    settlement_account_id: SOV-CITIUS33-GBP-SETTLEMENT
+    nostro_account_id: SOV-CITIUS33-GBP-1095827503
+    liquidity_pool_id: POOL-CITIUS33-GBP
 
   - vault_id: FIRNZAJJ_CORRIDOR
     currency: ZAR
