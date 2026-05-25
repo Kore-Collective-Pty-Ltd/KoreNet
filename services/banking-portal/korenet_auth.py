@@ -373,10 +373,31 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     jwt_secret = os.environ.get("KORENET_JWT_SECRET", "")
     service_key = os.environ.get("KORENET_SERVICE_SECRET", "")
     required_domain = os.environ.get("AUTH_REQUIRE_M365_DOMAIN", "")
-    session_secret = os.environ.get(
-        "AUTH_SESSION_SECRET",
-        secrets.token_hex(32),  # regenerated on restart if not set
-    )
+    # AUTH_SESSION_SECRET MUST be shared across all replicas. Falling back to a
+    # per-pod random value silently breaks OAuth state validation under
+    # round-robin load balancing: pod A signs the session cookie carrying
+    # `auth_state`, pod B receives the callback, fails to verify the cookie,
+    # reads `session.get("auth_state","")` as empty, and rejects the login
+    # with "State mismatch — possible CSRF". Fail closed on missing config.
+    session_secret = os.environ.get("AUTH_SESSION_SECRET", "")
+    if not session_secret:
+        if os.environ.get("AUTH_SESSION_SECRET_ALLOW_EPHEMERAL") == "true":
+            session_secret = secrets.token_hex(32)
+            log.warning(
+                "AUTH_SESSION_SECRET unset and AUTH_SESSION_SECRET_ALLOW_EPHEMERAL=true "
+                "— signing Flask sessions with a per-process random key. OAuth state "
+                "validation WILL break under multi-replica deployments.",
+            )
+        else:
+            raise RuntimeError(
+                "AUTH_SESSION_SECRET is not set. Refusing to start with a per-pod "
+                "random session key: this silently breaks OAuth state validation "
+                "under round-robin load balancing (manifests as 'State mismatch — "
+                "possible CSRF' on /auth/callback). Inject the shared portal "
+                "session secret (e.g. korenet-portal-auth:AUTH_SESSION_SECRET) "
+                "or set AUTH_SESSION_SECRET_ALLOW_EPHEMERAL=true for single-replica "
+                "dev environments.",
+            )
 
     extra_bypass_raw = os.environ.get("AUTH_BYPASS_PATHS", "")
     extra_bypass = {p.strip() for p in extra_bypass_raw.split(",") if p.strip()}
