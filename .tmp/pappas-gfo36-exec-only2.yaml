@@ -1,0 +1,101 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pappas-gfo36-1b-exec-only2
+  namespace: default
+  labels:
+    app: pappas-gfo36-exec
+    correlationId: SOV-GFO36-KORE-COLLECTIVE-20260521
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 7200
+  activeDeadlineSeconds: 7200
+  template:
+    metadata:
+      labels:
+        app: pappas-gfo36-exec
+    spec:
+      serviceAccountName: korenet-deploy
+      restartPolicy: Never
+      containers:
+      - name: pappas-gfo36
+        image: korenetsacr.azurecr.io/korenet/gfo36-pappas-job:gfo36-pappas-1b-v3-20260525
+        imagePullPolicy: Always
+        command: ["/bin/bash","-lc"]
+        args:
+        - |
+          set -euo pipefail
+          cd /app
+          export PYTHONPATH=/app:/app/Scripts/citibank
+          mkdir -p deployments/sovereign_evidence/payment_execution_GFO36_20260521/pappas_1b
+          python - <<'PY'
+          import json, os, re, subprocess, sys
+          from pathlib import Path
+          from datetime import datetime, timezone
+          REPO_ROOT = Path('/app')
+          CITIBANK_DIR = REPO_ROOT / 'Scripts/citibank'
+          EVID = REPO_ROOT / 'deployments/sovereign_evidence/payment_execution_GFO36_20260521/pappas_1b'
+          sys.path.insert(0, str(CITIBANK_DIR))
+          from bootstrap_pappas_gfo36_env import apply_bootstrap
+          loaded = apply_bootstrap()
+          EVID.mkdir(parents=True, exist_ok=True)
+          (EVID / 'bootstrap.json').write_text(json.dumps({'loaded': loaded}, indent=2))
+          missing = [k for k, ok in loaded.items() if not ok]
+          if missing:
+              print('FAIL-GATE bootstrap missing:', missing, file=sys.stderr)
+              sys.exit(1)
+          env = os.environ.copy()
+          env['PYTHONPATH'] = '/app:/app/Scripts/citibank'
+          approve = subprocess.run([
+              sys.executable, str(CITIBANK_DIR / 'approve_citibank_pacs008_1b_elaine_papa.py'),
+              '--actor', 'bryan@korenet.cloud',
+              '--approval-scope', 'CITIBANK_PACS008_USD_1B_ELAINE_PAPA_T0',
+              '--valid-for-minutes', '30',
+          ], env=env, capture_output=True, text=True)
+          (EVID / 'approve_output.txt').write_text((approve.stdout or '') + (approve.stderr or ''))
+          if approve.returncode != 0:
+              print(approve.stderr or approve.stdout, file=sys.stderr)
+              sys.exit(approve.returncode)
+          for line in (approve.stdout or '').splitlines():
+              m = re.match(r"^export\s+([A-Z0-9_]+)='([^']*)'", line.strip())
+              if m:
+                  env[m.group(1)] = m.group(2)
+          execute = subprocess.run([
+              sys.executable, str(CITIBANK_DIR / 'execute_citibank_pacs008_1b_elaine_papa.py'),
+          ], env=env, capture_output=True, text=True)
+          result = {
+              'correlationId': os.environ.get('CORRELATION_ID', 'SOV-GFO36-KORE-COLLECTIVE-20260521'),
+              'timestamp': datetime.now(timezone.utc).isoformat(),
+              'exitCode': execute.returncode,
+              'stdoutTail': (execute.stdout or '')[-8000:],
+              'stderrTail': (execute.stderr or '')[-8000:],
+          }
+          (EVID / 'execution_complete.json').write_text(json.dumps(result, indent=2))
+          print(json.dumps(result, indent=2))
+          sys.exit(execute.returncode)
+          PY
+        env:
+        - name: KORENET_VERIFY_SSL
+          value: "0"
+        - name: AZ_CLI
+          value: az
+        - name: KORENET_KEYVAULT_NAME
+          value: koreconfigsa
+        - name: CITIBANK_API_BASE_URL
+          value: https://api.citi.com/citiconnect/v1
+        - name: CITIBANK_AUTH_URL
+          value: https://api.citi.com/oauth2/token
+        - name: CORRELATION_ID
+          value: SOV-GFO36-KORE-COLLECTIVE-20260521
+        envFrom:
+        - secretRef:
+            name: korenet-secrets
+        - secretRef:
+            name: gfo36-pappas-exec-env
+        resources:
+          requests:
+            cpu: 500m
+            memory: 1Gi
+          limits:
+            cpu: "2"
+            memory: 3Gi

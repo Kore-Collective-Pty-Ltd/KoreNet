@@ -1,6 +1,6 @@
 {
   "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
-  "certificateId": "INTCERT-BOFAUS3N-20260521-716A7E6E",
+  "certificateId": "INTCERT-BOFAUS3N-20260525-30414530",
   "recordType": "INTEGRATION_CERTIFICATE",
   "swift": "BOFAUS3N",
   "bankName": "Bank of America, N.A.",
@@ -8,8 +8,8 @@
   "corridor": "BOFAUS3N_CORRIDOR",
   "country": "US",
   "currency": "USD",
-  "issuedAtUtc": "2026-05-21T18:47:53.074659+00:00",
-  "expiresAtUtc": "2027-05-21T18:47:53.074659+00:00",
+  "issuedAtUtc": "2026-05-25T20:06:39.670296+00:00",
+  "expiresAtUtc": "2027-05-25T20:06:39.670296+00:00",
   "correlationId": "SOV-FLEET-BOFAUS3N-58DA436E4F58",
   "certificateHash": "sha256:e2adeab303d6106a39fc2558bbc5f5ab728bf610836af209ec29ac7e70c47907",
   "signoffStatus": {
@@ -112,6 +112,46 @@
     "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
     "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
   },
-  "generatedAtUtc": "2026-05-21T18:47:54.787326+00:00",
-  "generator": "Scripts/generate_integration_certificates.py"
+  "generatedAtUtc": "2026-05-25T20:06:41.777854+00:00",
+  "generator": "Scripts/generate_integration_certificates.py",
+  "topology": {
+    "edgeNodeId": "edge-bank-of-america-eastus",
+    "vaultId": "BOFAUS3N_CORRIDOR",
+    "pairingId": "PAIR-BOFAUS3N",
+    "poolId": "POOL-BOFAUS3N",
+    "treasuryAccountNumber": "138135116634",
+    "branchCode": "",
+    "accounts": [
+      {
+        "accountNumber": "138135116634",
+        "accountId": "SOV-BOFAUS3N-138135116634",
+        "role": "sovereign_treasury",
+        "accountClass": "TREASURY",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "13813511663401",
+        "accountId": "SOV-BOFAUS3N-SETTLEMENT-USD",
+        "role": "settlement",
+        "accountClass": "SETTLEMENT",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "13813511663402",
+        "accountId": "SOV-BOFAUS3N-POSTING-USD",
+        "role": "posting",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      }
+    ],
+    "topologyPngPath": "deployments/sovereign_evidence/integration_certificates/BOFAUS3N/topology_bofaus3n.png",
+    "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json",
+    "fullSovereignCorrelationId": "SOV-BANKOFAMERICA-FULL-20260521",
+    "referenceDetails": {
+      "accountTopologyYaml": "config/accounts/_bank_accounts_bank-of-america.yaml",
+      "fleetTopologyBankKey": "bank-of-america",
+      "fleetTopologyDisplayName": "Bank of America",
+      "topologyDiagramRendered": true
+    }
+  }
 }

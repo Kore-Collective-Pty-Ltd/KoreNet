@@ -1,6 +1,6 @@
 {
   "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
-  "certificateId": "INTCERT-WFBIUS6S-20260521-8D11380E",
+  "certificateId": "INTCERT-WFBIUS6S-20260525-8138E485",
   "recordType": "INTEGRATION_CERTIFICATE",
   "swift": "WFBIUS6S",
   "bankName": "Wells Fargo Bank, N.A.",
@@ -8,8 +8,8 @@
   "corridor": "WFBIUS6S_CORRIDOR",
   "country": "US",
   "currency": "USD",
-  "issuedAtUtc": "2026-05-21T18:48:47.953535+00:00",
-  "expiresAtUtc": "2027-05-21T18:48:47.953535+00:00",
+  "issuedAtUtc": "2026-05-25T20:07:01.090112+00:00",
+  "expiresAtUtc": "2027-05-25T20:07:01.090112+00:00",
   "correlationId": "SOV-FLEET-WFBIUS6S-107C68DD6A8C",
   "certificateHash": "sha256:10f901a356fa4939aec40836a504657a16c981cbb5ca7c608070f3e1832037a9",
   "signoffStatus": {
@@ -112,6 +112,46 @@
     "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
     "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
   },
-  "generatedAtUtc": "2026-05-21T18:48:49.704335+00:00",
-  "generator": "Scripts/generate_integration_certificates.py"
+  "generatedAtUtc": "2026-05-25T20:07:03.488988+00:00",
+  "generator": "Scripts/generate_integration_certificates.py",
+  "topology": {
+    "edgeNodeId": "edge-wells-fargo-eastus",
+    "vaultId": "WFBIUS6S_CORRIDOR",
+    "pairingId": "PAIR-WFBIUS6S",
+    "poolId": "POOL-WFBIUS6S",
+    "treasuryAccountNumber": "4942680135",
+    "branchCode": "",
+    "accounts": [
+      {
+        "accountNumber": "4942680135",
+        "accountId": "SOV-WFBIUS6S-4942680135",
+        "role": "sovereign_treasury",
+        "accountClass": "TREASURY",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "494268013501",
+        "accountId": "SOV-WFBIUS6S-SETTLEMENT-USD",
+        "role": "settlement",
+        "accountClass": "SETTLEMENT",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "494268013502",
+        "accountId": "SOV-WFBIUS6S-POSTING-USD",
+        "role": "posting",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      }
+    ],
+    "topologyPngPath": "deployments/sovereign_evidence/integration_certificates/WFBIUS6S/topology_wfbius6s.png",
+    "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json",
+    "fullSovereignCorrelationId": "SOV-WELLSFARGO-FULL-20260521",
+    "referenceDetails": {
+      "accountTopologyYaml": "config/accounts/_bank_accounts_wells-fargo.yaml",
+      "fleetTopologyBankKey": "wells-fargo",
+      "fleetTopologyDisplayName": "Wells Fargo",
+      "topologyDiagramRendered": true
+    }
+  }
 }

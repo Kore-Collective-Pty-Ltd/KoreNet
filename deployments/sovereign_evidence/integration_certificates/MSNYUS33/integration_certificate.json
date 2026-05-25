@@ -1,6 +1,6 @@
 {
   "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
-  "certificateId": "INTCERT-MSNYUS33-20260521-1295DB84",
+  "certificateId": "INTCERT-MSNYUS33-20260525-4494E9A0",
   "recordType": "INTEGRATION_CERTIFICATE",
   "swift": "MSNYUS33",
   "bankName": "Morgan Stanley Bank N.A.",
@@ -8,10 +8,10 @@
   "corridor": "MSNYUS33_CORRIDOR",
   "country": "US",
   "currency": "USD",
-  "issuedAtUtc": "2026-05-21T18:48:26.249995+00:00",
-  "expiresAtUtc": "2027-05-21T18:48:26.249995+00:00",
-  "correlationId": "SOV-FLEET-MSNYUS33-4A2B5CE6D468",
-  "certificateHash": "sha256:a4af41c78ca652c4d16ac2f10e82ccd082a687f326aaaf02f76be824c270dbc4",
+  "issuedAtUtc": "2026-05-25T20:06:30.752151+00:00",
+  "expiresAtUtc": "2027-05-25T20:06:30.752151+00:00",
+  "correlationId": "SOV-MS-ONBOARD-20260521",
+  "certificateHash": "sha256:4c62251f695715d1f17a3664e61bae1396ed5f5e27c38c45645d0020a21ebec8",
   "signoffStatus": {
     "totalGates": 8,
     "satisfiedGates": 8,
@@ -21,68 +21,52 @@
     "ok8of8": true,
     "gates": [
       {
-        "gateType": "ceo_cfo_quorum",
-        "description": "CEO + CFO quorum (treasury / emergency payroll)",
-        "category": "integration",
-        "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-F6480CA7D2CE",
-        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/MSNYUS33/ceo_cfo_quorum.json",
-        "attestedAtUtc": "2026-05-21T14:20:09.9191461Z"
-      },
-      {
-        "gateType": "four_signatory",
-        "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
-        "category": "integration",
-        "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-FBD35036391E",
-        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/MSNYUS33/four_signatory.json",
-        "attestedAtUtc": "2026-05-21T14:20:09.9196055Z"
+        "gateType": "admin_approval",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9001B251D540",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/MSNYUS33/admin_approval.json",
+        "attestedAtUtc": "2026-05-25T18:02:25.2292134Z"
       },
       {
         "gateType": "bank_officers_2ofn",
-        "description": "2-of-N bank officers (welcome-pack templates)",
-        "category": "integration",
-        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-975DEA592019",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-700C0D5BFDA5",
         "evidencePath": "deployments/sovereign_evidence/signoff_overrides/MSNYUS33/bank_officers_2ofn.json",
-        "attestedAtUtc": "2026-05-21T14:20:09.9200643Z"
-      },
-      {
-        "gateType": "admin_approval",
-        "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
-        "category": "integration",
-        "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-29D190C923C6",
-        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/MSNYUS33/admin_approval.json",
-        "attestedAtUtc": "2026-05-21T14:20:09.9132989Z"
+        "attestedAtUtc": "2026-05-25T18:02:25.2478783Z"
       },
       {
         "gateType": "bank_operations",
-        "description": "Bank Operations human integration signoff",
-        "category": "human",
-        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-848AF5FD4E61",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-EB7743B3F448",
         "evidencePath": "deployments/sovereign_evidence/signoff_overrides/MSNYUS33/bank_operations.json",
-        "attestedAtUtc": "2026-05-21T14:20:09.9171236Z"
+        "attestedAtUtc": "2026-05-25T18:02:25.2403622Z"
       },
       {
         "gateType": "bank_signatories",
-        "description": "Bank Signatories mandate countersignature",
-        "category": "human",
-        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-B92E7072B052",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-77084A5344FF",
         "evidencePath": "deployments/sovereign_evidence/signoff_overrides/MSNYUS33/bank_signatories.json",
-        "attestedAtUtc": "2026-05-21T14:20:09.9176702Z"
+        "attestedAtUtc": "2026-05-25T18:02:25.2420936Z"
       },
       {
-        "gateType": "regulatory_sarb",
-        "description": "Regulatory (SARB) filing confirmation",
-        "category": "human",
-        "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-AF6D133A62A0",
-        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/MSNYUS33/regulatory_sarb.json",
-        "attestedAtUtc": "2026-05-21T14:20:09.9181313Z"
+        "gateType": "ceo_cfo_quorum",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-AD8C24CA431E",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/MSNYUS33/ceo_cfo_quorum.json",
+        "attestedAtUtc": "2026-05-25T18:02:25.2459135Z"
+      },
+      {
+        "gateType": "four_signatory",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-8C8A0842EE2D",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/MSNYUS33/four_signatory.json",
+        "attestedAtUtc": "2026-05-25T18:02:25.2469650Z"
       },
       {
         "gateType": "korenet_treasury_process_ack",
-        "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
-        "category": "human",
-        "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-D0329BA2D60B",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-7FB66C3C15FD",
         "evidencePath": "deployments/sovereign_evidence/signoff_overrides/MSNYUS33/korenet_treasury_process_ack.json",
-        "attestedAtUtc": "2026-05-21T14:20:09.9186344Z"
+        "attestedAtUtc": "2026-05-25T18:02:25.2446682Z"
+      },
+      {
+        "gateType": "regulatory_sarb",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-49DEC8C7AB43",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/MSNYUS33/regulatory_sarb.json",
+        "attestedAtUtc": "2026-05-25T18:02:25.2432628Z"
       }
     ]
   },
@@ -91,7 +75,7 @@
     "phasesOk": 10,
     "phasesTotal": 10,
     "allHumanSigned": true,
-    "correlationId": "SOV-FLEET-MSNYUS33-4A2B5CE6D468"
+    "correlationId": "SOV-MS-ONBOARD-20260521"
   },
   "auditPassportRef": null,
   "evidencePaths": {
@@ -112,6 +96,53 @@
     "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
     "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
   },
-  "generatedAtUtc": "2026-05-21T18:48:27.663825+00:00",
-  "generator": "Scripts/generate_integration_certificates.py"
+  "generatedAtUtc": "2026-05-25T20:06:32.832675+00:00",
+  "generator": "Scripts/generate_integration_certificates.py",
+  "topology": {
+    "edgeNodeId": "edge-usa-eastus",
+    "vaultId": "MSNYUS33_CORRIDOR",
+    "pairingId": "PAIR-MSNYUS33",
+    "poolId": "POOL-MSNYUS33",
+    "treasuryAccountNumber": "9401238847",
+    "branchCode": "",
+    "accounts": [
+      {
+        "accountNumber": "9401238847",
+        "accountId": "SOV-MSNYUS33-9401238847",
+        "role": "sovereign_treasury",
+        "accountClass": "",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "9401238850",
+        "accountId": "SOV-NEM-MSNYUS33-CORPORATE",
+        "role": "nem_corporate_treasury",
+        "accountClass": "",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "9401238851",
+        "accountId": "SOV-BRYAN-MAIDEN-MSNYUS33-PERSONAL",
+        "role": "personal_treasury",
+        "accountClass": "",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "9401238801",
+        "accountId": "KORE-OPS-1-MS",
+        "role": "signature_ops",
+        "accountClass": "",
+        "unifiedBalance": null
+      }
+    ],
+    "topologyPngPath": "deployments/sovereign_evidence/integration_certificates/MSNYUS33/topology_msnyus33.png",
+    "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json",
+    "fullSovereignCorrelationId": "SOV-MS-FULL-SOVEREIGN-20260521-OP",
+    "referenceDetails": {
+      "accountTopologyYaml": "config/accounts/_bank_accounts_morgan_stanley.yaml",
+      "fleetTopologyBankKey": "morgan-stanley",
+      "fleetTopologyDisplayName": "Morgan Stanley",
+      "topologyDiagramRendered": true
+    }
+  }
 }

@@ -1,6 +1,6 @@
 {
   "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
-  "certificateId": "INTCERT-SBZAZAJJ-20260521-008B1643",
+  "certificateId": "INTCERT-SBZAZAJJ-20260525-C71C4662",
   "recordType": "INTEGRATION_CERTIFICATE",
   "swift": "SBZAZAJJ",
   "bankName": "Standard Bank of South Africa Limited",
@@ -8,8 +8,8 @@
   "corridor": "STANDBANK_ZAR_CORRIDOR",
   "country": "ZA",
   "currency": "ZAR",
-  "issuedAtUtc": "2026-05-21T18:48:38.377059+00:00",
-  "expiresAtUtc": "2027-05-21T18:48:38.377059+00:00",
+  "issuedAtUtc": "2026-05-25T20:06:25.945911+00:00",
+  "expiresAtUtc": "2027-05-25T20:06:25.945911+00:00",
   "correlationId": "SOV-SBZ-PARALLEL-4075422C0BD4",
   "certificateHash": "sha256:5a9a3225fe33e34a295a47ef127af7285d3a71cb279954ca5022e48d2c9b2a9e",
   "signoffStatus": {
@@ -112,6 +112,81 @@
     "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
     "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
   },
-  "generatedAtUtc": "2026-05-21T18:48:40.180562+00:00",
-  "generator": "Scripts/generate_integration_certificates.py"
+  "generatedAtUtc": "2026-05-25T20:06:28.419617+00:00",
+  "generator": "Scripts/generate_integration_certificates.py",
+  "topology": {
+    "edgeNodeId": "edge-standardbank-southafricanorth",
+    "vaultId": "STANDBANK_ZAR_CORRIDOR",
+    "pairingId": "PAIR-SBZAZAJJ",
+    "poolId": "POOL-SBZAZAJJ",
+    "treasuryAccountNumber": "421058796",
+    "branchCode": "051001",
+    "accounts": [
+      {
+        "accountNumber": "421058796",
+        "accountId": "SOV-SBZAZAJJ-421058796",
+        "role": "sovereign_treasury",
+        "accountClass": "TREASURY",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "42105879601",
+        "accountId": "SOV-SBZAZAJJ-SETTLEMENT-ZAR",
+        "role": "settlement",
+        "accountClass": "SETTLEMENT",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "42105879602",
+        "accountId": "SOV-SBZAZAJJ-POSTING-ZAR",
+        "role": "posting",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "42105879603",
+        "accountId": "SOV-SBZAZAJJ-QUEUE-ZAR",
+        "role": "queue",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "421058796",
+        "accountId": "SOV-SBZAZAJJ-NOSTRO-ZAR",
+        "role": "nostro",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "421058796",
+        "accountId": "SOV-SBZAZAJJ-VOSTRO-ZAR",
+        "role": "vostro",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "421058796",
+        "accountId": "SOV-SBZAZAJJ-SUSPENSE-ZAR",
+        "role": "suspense",
+        "accountClass": "SUSPENSE",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "421058796",
+        "accountId": "SOV-SBZAZAJJ-CORRESPONDING-ZAR",
+        "role": "corresponding",
+        "accountClass": "CUSTODY",
+        "unifiedBalance": null
+      }
+    ],
+    "topologyPngPath": "deployments/sovereign_evidence/integration_certificates/SBZAZAJJ/topology_sbzazajj.png",
+    "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json",
+    "fullSovereignCorrelationId": "SOV-STANDARDBANK-FULL-20260521",
+    "referenceDetails": {
+      "accountTopologyYaml": "config/accounts/_bank_accounts_standard-bank.yaml",
+      "fleetTopologyBankKey": "standard-bank",
+      "fleetTopologyDisplayName": "Standard Bank",
+      "topologyDiagramRendered": true
+    }
+  }
 }
