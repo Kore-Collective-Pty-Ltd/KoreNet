@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "korenet-api.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "korenet-api.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*
@@ -107,7 +107,7 @@ Sovereign external-runner ingress: optional mTLS at nginx edge so CI/scripts wit
 fleet client certs are not rejected (403) before ZeroTrustMiddleware + LICK in the API.
 */}}
 {{- define "korenet-api.sovereignExternalIngressAnnotations" -}}
-nginx.ingress.kubernetes.io/auth-tls-secret: "{{ .Release.Namespace }}/{{ .Values.ingress.clientAuth.secretName | default "korenet-client-mtls" }}"
+nginx.ingress.kubernetes.io/auth-tls-secret: "{{ .Release.Namespace }}/{{ .Values.ingress.clientAuth.secretName | default "korenetcloud" }}"
 nginx.ingress.kubernetes.io/auth-tls-verify-client: "optional"
 nginx.ingress.kubernetes.io/auth-tls-verify-depth: {{ .Values.ingress.clientAuth.verifyDepth | default 1 | quote }}
 nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: {{ .Values.ingress.clientAuth.passCertToUpstream | default true | quote }}
