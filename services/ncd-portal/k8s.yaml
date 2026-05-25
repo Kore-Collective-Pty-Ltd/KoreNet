@@ -70,7 +70,7 @@ spec:
             - name: ncd-data
               mountPath: /data
         - name: ncd-portal
-          image: korenetsacr.azurecr.io/korenet/ncd-portal:77.7.60
+          image: korenetsacr.azurecr.io/korenet/ncd-portal:77.7.61
           imagePullPolicy: Always
           ports:
             - name: http
@@ -102,6 +102,12 @@ spec:
               value: "0"
             - name: NCD_REGISTRY_BACKUP_MIN
               value: "1"
+            - name: DATA_DIR
+              value: "/data"
+            - name: NCD_GLOBAL_REGISTRY_PATH
+              value: "/data/global_isin_registry.json"
+            - name: NCD_REPO_ROOT
+              value: "/app/repo"
             - name: KORENET_API_URL
               value: "http://korenet-api.default.svc.cluster.local:8080"
             - name: AUTH_BYPASS_PATHS

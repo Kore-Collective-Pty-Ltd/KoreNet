@@ -1,6 +1,6 @@
 {
   "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
-  "certificateId": "INTCERT-CHASUS33-20260521-D71DCAB4",
+  "certificateId": "INTCERT-CHASUS33-20260525-E8B9EF44",
   "recordType": "INTEGRATION_CERTIFICATE",
   "swift": "CHASUS33",
   "bankName": "JPMorgan Chase Bank, N.A.",
@@ -8,8 +8,8 @@
   "corridor": "CHASUS33_CORRIDOR",
   "country": "US",
   "currency": "USD",
-  "issuedAtUtc": "2026-05-21T18:48:00.369547+00:00",
-  "expiresAtUtc": "2027-05-21T18:48:00.369547+00:00",
+  "issuedAtUtc": "2026-05-25T20:06:44.412991+00:00",
+  "expiresAtUtc": "2027-05-25T20:06:44.412991+00:00",
   "correlationId": "SOV-FLEET-CHASUS33-CD552C754934",
   "certificateHash": "sha256:e4c8e05da7c60ad61349e8f0568fdef3c088a7a8d4cceef61331340663dc6aae",
   "signoffStatus": {
@@ -112,6 +112,46 @@
     "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
     "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
   },
-  "generatedAtUtc": "2026-05-21T18:48:01.841267+00:00",
-  "generator": "Scripts/generate_integration_certificates.py"
+  "generatedAtUtc": "2026-05-25T20:06:46.227436+00:00",
+  "generator": "Scripts/generate_integration_certificates.py",
+  "topology": {
+    "edgeNodeId": "edge-jpmorgan-eastus",
+    "vaultId": "CHASUS33_CORRIDOR",
+    "pairingId": "PAIR-CHASUS33",
+    "poolId": "POOL-CHASUS33",
+    "treasuryAccountNumber": "595097828",
+    "branchCode": "",
+    "accounts": [
+      {
+        "accountNumber": "595097828",
+        "accountId": "SOV-CHASUS33-595097828",
+        "role": "sovereign_treasury",
+        "accountClass": "TREASURY",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "59509782801",
+        "accountId": "SOV-CHASUS33-SETTLEMENT-USD",
+        "role": "settlement",
+        "accountClass": "SETTLEMENT",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "59509782802",
+        "accountId": "SOV-CHASUS33-POSTING-USD",
+        "role": "posting",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      }
+    ],
+    "topologyPngPath": "deployments/sovereign_evidence/integration_certificates/CHASUS33/topology_chasus33.png",
+    "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json",
+    "fullSovereignCorrelationId": "SOV-JPMORGAN-FULL-20260521",
+    "referenceDetails": {
+      "accountTopologyYaml": "config/accounts/_bank_accounts_jpmorgan.yaml",
+      "fleetTopologyBankKey": "jpmorgan",
+      "fleetTopologyDisplayName": "JPMorgan Chase",
+      "topologyDiagramRendered": true
+    }
+  }
 }

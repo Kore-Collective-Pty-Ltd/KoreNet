@@ -1,6 +1,6 @@
 {
   "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
-  "certificateId": "INTCERT-INGBNL2A-20260521-353A8246",
+  "certificateId": "INTCERT-INGBNL2A-20260525-6886A761",
   "recordType": "INTEGRATION_CERTIFICATE",
   "swift": "INGBNL2A",
   "bankName": "ING Bank N.V.",
@@ -8,8 +8,8 @@
   "corridor": "INGBNL2A_CORRIDOR",
   "country": "NL",
   "currency": "EUR",
-  "issuedAtUtc": "2026-05-21T18:48:18.096740+00:00",
-  "expiresAtUtc": "2027-05-21T18:48:18.096740+00:00",
+  "issuedAtUtc": "2026-05-25T20:06:51.625210+00:00",
+  "expiresAtUtc": "2027-05-25T20:06:51.625210+00:00",
   "correlationId": "SOV-FLEET-INGBNL2A-55B98157E1EF",
   "certificateHash": "sha256:ff831b117481d589a3241d87d11e1b813a4fe328857b5cc128f173672e041bd7",
   "signoffStatus": {
@@ -112,6 +112,46 @@
     "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
     "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
   },
-  "generatedAtUtc": "2026-05-21T18:48:19.527967+00:00",
-  "generator": "Scripts/generate_integration_certificates.py"
+  "generatedAtUtc": "2026-05-25T20:06:53.568917+00:00",
+  "generator": "Scripts/generate_integration_certificates.py",
+  "topology": {
+    "edgeNodeId": "edge-ing-westeurope",
+    "vaultId": "INGBNL2A_CORRIDOR",
+    "pairingId": "PAIR-INGBNL2A",
+    "poolId": "POOL-INGBNL2A",
+    "treasuryAccountNumber": "876543210987",
+    "branchCode": "",
+    "accounts": [
+      {
+        "accountNumber": "876543210987",
+        "accountId": "SOV-INGBNL2A-876543210987",
+        "role": "sovereign_treasury",
+        "accountClass": "TREASURY",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "87654321098701",
+        "accountId": "SOV-INGBNL2A-SETTLEMENT-EUR",
+        "role": "settlement",
+        "accountClass": "SETTLEMENT",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "87654321098702",
+        "accountId": "SOV-INGBNL2A-POSTING-EUR",
+        "role": "posting",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      }
+    ],
+    "topologyPngPath": "deployments/sovereign_evidence/integration_certificates/INGBNL2A/topology_ingbnl2a.png",
+    "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json",
+    "fullSovereignCorrelationId": null,
+    "referenceDetails": {
+      "accountTopologyYaml": "config/accounts/_bank_accounts_ing.yaml",
+      "fleetTopologyBankKey": "ing",
+      "fleetTopologyDisplayName": "ING",
+      "topologyDiagramRendered": true
+    }
+  }
 }

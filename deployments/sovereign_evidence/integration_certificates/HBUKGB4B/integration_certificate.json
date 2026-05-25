@@ -1,6 +1,6 @@
 {
   "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
-  "certificateId": "INTCERT-HBUKGB4B-20260521-6D58FFBE",
+  "certificateId": "INTCERT-HBUKGB4B-20260525-748791F0",
   "recordType": "INTEGRATION_CERTIFICATE",
   "swift": "HBUKGB4B",
   "bankName": "HSBC Bank plc",
@@ -8,8 +8,8 @@
   "corridor": "HBUKGB4B_CORRIDOR",
   "country": "GB",
   "currency": "GBP",
-  "issuedAtUtc": "2026-05-21T18:48:15.011629+00:00",
-  "expiresAtUtc": "2027-05-21T18:48:15.011629+00:00",
+  "issuedAtUtc": "2026-05-25T20:06:49.106171+00:00",
+  "expiresAtUtc": "2027-05-25T20:06:49.106171+00:00",
   "correlationId": "SOV-HSBC-EIB-HBUKGB4B-6E2D2E72217A",
   "certificateHash": "sha256:08dff0c65cf379b249b0aca9090803f9ec098e02f4651f7adfd4f35f3a157162",
   "signoffStatus": {
@@ -96,6 +96,46 @@
     "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
     "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
   },
-  "generatedAtUtc": "2026-05-21T18:48:16.432317+00:00",
-  "generator": "Scripts/generate_integration_certificates.py"
+  "generatedAtUtc": "2026-05-25T20:06:51.351371+00:00",
+  "generator": "Scripts/generate_integration_certificates.py",
+  "topology": {
+    "edgeNodeId": "edge-hsbc-uk-westeurope",
+    "vaultId": "HBUKGB4B_CORRIDOR",
+    "pairingId": "PAIR-HBUKGB4B",
+    "poolId": "POOL-HBUKGB4B",
+    "treasuryAccountNumber": "403516823456",
+    "branchCode": "",
+    "accounts": [
+      {
+        "accountNumber": "403516823456",
+        "accountId": "SOV-HBUKGB4B-403516823456",
+        "role": "sovereign_treasury",
+        "accountClass": "TREASURY",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "40351682345601",
+        "accountId": "SOV-HBUKGB4B-SETTLEMENT-GBP",
+        "role": "settlement",
+        "accountClass": "SETTLEMENT",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "40351682345602",
+        "accountId": "SOV-HBUKGB4B-POSTING-GBP",
+        "role": "posting",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      }
+    ],
+    "topologyPngPath": "deployments/sovereign_evidence/integration_certificates/HBUKGB4B/topology_hbukgb4b.png",
+    "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json",
+    "fullSovereignCorrelationId": null,
+    "referenceDetails": {
+      "accountTopologyYaml": "config/accounts/_bank_accounts_hsbc-uk.yaml",
+      "fleetTopologyBankKey": "hsbc-uk",
+      "fleetTopologyDisplayName": "HSBC UK",
+      "topologyDiagramRendered": true
+    }
+  }
 }
