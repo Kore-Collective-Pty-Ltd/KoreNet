@@ -252,7 +252,6 @@ App. It is restricted to:
 Comments must include `correlationId` in the body so they can be reconciled with
 the bus event that triggered them.
 
->>>>>>> origin/main
 ---
 
 ## Fleet Topology + Heartbeat (Slice F)
