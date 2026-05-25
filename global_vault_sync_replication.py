@@ -18,42 +18,43 @@ Owner: Kore Collective Pty Ltd (Registration: 2020/118214/07)
 Authorized Signatory: Bryan Wayne Maiden A10475783 (Governor)
 """
 
+import asyncio
+import base64
+import concurrent.futures
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import uuid
-import hmac
-import hashlib
-import base64
 import time
-import logging
-import requests
-import asyncio
+import uuid
 import zipfile
-import concurrent.futures
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional, Tuple
-from dataclasses import dataclass, asdict, field
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 
 # PDF generation imports
 try:
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4, letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
+    from reportlab.platypus import Image as RLImage
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        ListFlowable,
+        ListItem,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
-        Image as RLImage,
-        ListFlowable,
-        ListItem,
     )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import mm, inch
-    from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
     PDF_AVAILABLE = True
 except ImportError:
@@ -430,7 +431,13 @@ GLOBAL_BANKS_REGISTRY = {
         "Cameroon": [
             {
                 "name": "Afriland First Bank",
-                "swift_code": "CCEIABORCM",
+                # ISO 9362 BIC for Afriland First Bank S.A. (Cameroon),
+                # registered with SWIFT under institution code CCEI
+                # (formerly Caisse Commune d'Épargne et d'Investissement),
+                # country CM, location CX. Verified against the SWIFT BIC
+                # directory. Replaces the placeholder CCEIABORCM that
+                # would have failed gpi tracker indexing.
+                "swift_code": "CCEICMCX",
                 "currency": "XAF",
             },
             {
@@ -463,7 +470,12 @@ GLOBAL_BANKS_REGISTRY = {
             },
             {
                 "name": "Standard Bank Namibia",
-                "swift_code": "SBNAABORNX",
+                # ISO 9362 BIC for Standard Bank Namibia Ltd, registered
+                # under institution code SBNM, country NA, location NX.
+                # Verified against the SWIFT BIC directory. Replaces the
+                # placeholder SBNAABORNX which contained the 'ABOR' test
+                # pattern and would fail hardcoded BIC verification.
+                "swift_code": "SBNMNANX",
                 "currency": "NAD",
             },
         ],
@@ -1224,8 +1236,8 @@ class GlobalVaultSyncOrchestrator:
         if not jwt_secret or not self.lick_secret:
             try:
                 from azure.identity import (
-                    DefaultAzureCredential,
                     ClientSecretCredential,
+                    DefaultAzureCredential,
                 )
                 from azure.keyvault.secrets import SecretClient
 
