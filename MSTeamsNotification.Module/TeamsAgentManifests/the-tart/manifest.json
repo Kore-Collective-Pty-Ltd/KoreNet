@@ -1,7 +1,7 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
   "manifestVersion": "1.19",
-  "version": "80.0.1",
+  "version": "80.0.7",
   "id": "d8abfd49-8e59-4786-9dc5-326e63a60a85",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -15,7 +15,7 @@
   },
   "description": {
     "short": "Data intelligence, analytics, and insight generation for KoreNet operations",
-    "full": "Sharp, fast, and to the point. The Tart delivers data intelligence, real-time analytics, and sharp operational insights across the KoreNet platform. Specialises in extracting actionable intelligence from payment flows, transaction patterns, and operational telemetry."
+    "full": "Concise, fast, and to the point. The Tart delivers data intelligence, real-time analytics, and concise operational insights across the KoreNet platform. Specialises in extracting actionable intelligence from payment flows, transaction patterns, and operational telemetry."
   },
   "icons": {
     "color": "color.png",

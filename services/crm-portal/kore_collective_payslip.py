@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import sys
 import tempfile
 import zipfile
 from datetime import datetime, timezone
@@ -134,11 +135,15 @@ def convert_payslip_docx_to_pdf(docx_path: Path, pdf_path: Path) -> bool:
             timeout=90,
         )
         produced = pdf_path.parent / f"{docx_path.stem}.pdf"
-        if proc.returncode == 0 and produced.is_file():
+        if produced.is_file():
             if produced.resolve() != pdf_path.resolve():
                 pdf_path.unlink(missing_ok=True)
                 produced.replace(pdf_path)
             return pdf_path.is_file()
+        if proc.returncode != 0:
+            err = (proc.stderr or proc.stdout or "").strip()
+            if err:
+                print(f"  WARN LibreOffice: {docx_path.name}: {err[:160]}", file=sys.stderr)
     use_word = os.environ.get("KORENET_PAYSLIP_PDF_USE_WORD", "").strip().lower() in (
         "1",
         "true",
@@ -521,20 +526,66 @@ def render_payslip_html(ctx: Dict[str, Any], funding: Optional[Dict[str, Any]] =
 
 
 def _patch_template_header_dates(docx_path: Path, pay_date_display: str) -> None:
-    """Update Date field in Payslip_Template header text boxes."""
+    """Update header dates, compact page margins, and collapse empty header whitespace."""
+    from lxml import etree
+
+    compact_pgmar = (
+        '<w:pgMar w:top="0" w:right="720" w:bottom="144" w:left="720" '
+        'w:header="1000" w:footer="288" w:gutter="0"/>'
+    )
+    w_ns = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+    ns = {"w": w_ns}
     tmp = docx_path.with_suffix(".patched.docx")
+
+    def _para_has_content(para: etree._Element) -> bool:
+        for node in para.iter():
+            if node.tag == f"{{{w_ns}}}t" and (node.text or "").strip():
+                return True
+            if node.tag in {
+                f"{{{w_ns}}}drawing",
+                f"{{{w_ns}}}pict",
+                f"{{{w_ns}}}txbxContent",
+            }:
+                return True
+        return False
+
+    def _collapse_empty_top_level_paragraphs(header_xml: str) -> str:
+        root = etree.fromstring(header_xml.encode("utf-8"))
+        for para in root.findall("w:p", ns):
+            if _para_has_content(para):
+                continue
+            p_pr = para.find("w:pPr", ns)
+            if p_pr is None:
+                p_pr = etree.SubElement(para, f"{{{w_ns}}}pPr")
+                para.insert(0, p_pr)
+            spacing = p_pr.find("w:spacing", ns)
+            if spacing is None:
+                spacing = etree.SubElement(p_pr, f"{{{w_ns}}}spacing")
+            spacing.set(f"{{{w_ns}}}before", "0")
+            spacing.set(f"{{{w_ns}}}after", "0")
+            spacing.set(f"{{{w_ns}}}line", "20")
+            spacing.set(f"{{{w_ns}}}lineRule", "exact")
+        body = etree.tostring(root, encoding="utf-8", xml_declaration=True)
+        return body.decode("utf-8")
+
     with zipfile.ZipFile(docx_path, "r") as zin:
         with zipfile.ZipFile(tmp, "w") as zout:
             for item in zin.infolist():
                 data = zin.read(item.filename)
-                if item.filename.startswith("word/header") and item.filename.endswith(".xml"):
+                if item.filename == "word/document.xml":
+                    xml = data.decode("utf-8", errors="replace")
+                    xml = re.sub(r"<w:pgMar[^/]+/>", compact_pgmar, xml)
+                    data = xml.encode("utf-8")
+                elif item.filename.startswith("word/header") and item.filename.endswith(
+                    ".xml"
+                ):
                     xml = data.decode("utf-8", errors="replace")
                     xml = re.sub(
                         r"(<w:t[^>]*>)\d{1,2}\s+\w+\s+\d{4}(</w:t>)",
                         rf"\g<1>{pay_date_display}\g<2>",
                         xml,
                     )
-                    data = xml.encode("utf-8")
+                    data = _collapse_empty_top_level_paragraphs(xml).encode("utf-8")
                 zout.writestr(item, data)
     try:
         tmp.replace(docx_path)
@@ -585,7 +636,7 @@ def _docx_set_cell_text(
 
 def _docx_prepare_template_body(doc: Any) -> None:
     """Remove empty body content and tighten margins so content fits one page."""
-    from docx.shared import Inches, Pt
+    from docx.shared import Inches
 
     body = doc.element.body
     sect_pr = body[-1]
@@ -594,18 +645,20 @@ def _docx_prepare_template_body(doc: Any) -> None:
             continue
         body.remove(child)
     for section in doc.sections:
-        section.top_margin = Inches(0.05)
-        section.bottom_margin = Inches(0.2)
-        section.left_margin = Inches(0.55)
-        section.right_margin = Inches(0.55)
+        section.top_margin = Inches(0)
+        section.bottom_margin = Inches(0.15)
+        section.left_margin = Inches(0.5)
+        section.right_margin = Inches(0.5)
+        section.header_distance = Inches(0)
+        section.footer_distance = Inches(0.15)
 
 
 def _docx_add_section_heading(doc: Any, title: str) -> None:
     from docx.shared import Pt, RGBColor
 
     para = doc.add_paragraph()
-    para.paragraph_format.space_before = Pt(3)
-    para.paragraph_format.space_after = Pt(1)
+    para.paragraph_format.space_before = Pt(1)
+    para.paragraph_format.space_after = Pt(0)
     run = para.add_run(title.upper())
     run.bold = True
     run.font.size = Pt(9)

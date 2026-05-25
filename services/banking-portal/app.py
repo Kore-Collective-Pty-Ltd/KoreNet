@@ -1417,12 +1417,19 @@ def cards():
     except KoreNetAPIError as exc:
         return _api_error(exc)
     card_list = data.get("cards", data.get("items", []))
+    selected = None
+    for c in card_list:
+        if (c.get("card_type") or "").lower() == "virtual_card":
+            selected = c
+            break
+    if selected is None and card_list:
+        selected = card_list[0]
     return render_template_string(
         CARDS_TEMPLATE,
         active="cards",
         user_email=email,
         auth_method=request.auth_method,  # type: ignore[attr-defined]
-        card=card_list[0] if card_list else None,
+        card=selected,
     )
 
 

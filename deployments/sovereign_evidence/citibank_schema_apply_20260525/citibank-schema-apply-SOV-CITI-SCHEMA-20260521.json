@@ -2,7 +2,7 @@
   "correlationId": "SOV-CITI-SCHEMA-20260521",
   "swift": "CITIUS33",
   "deploymentConfigId": "sov-citibank",
-  "timestamp": "2026-05-25T16:52:07.450871+00:00",
+  "timestamp": "2026-05-25T18:11:53.483960+00:00",
   "inventory": [
     {
       "artifact": "Account profile",
@@ -72,11 +72,11 @@
     "correlationId": "SOV-CITI-SCHEMA-20260521",
     "steps": [
       {
-        "generateEdgeArtifacts": true
+        "generateEdgeArtifacts": false
       },
       {
-        "activateCitibankNyCorridor": "skipped",
-        "reason": "--skip-edge-deploy"
+        "activateCitibankNyCorridor": false,
+        "stdout": ""
       }
     ],
     "inventory": [
@@ -144,7 +144,7 @@
         "status": "present"
       }
     ],
-    "ok": true
+    "ok": false
   },
   "deployConfig": {
     "iacManifest": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_configs\\sov-citibank.json",
@@ -347,15 +347,18 @@
         "kipSessionId": "KIP-CITIUS33-SOV-CITI-SCH",
         "koreId": "CITIUS33_USD_CORRIDOR",
         "uetr": "SOV-SOV-CITI-SCHEMA-20260521",
-        "hash": "ca94e0bde3c0a744fb28b3d157fb128d",
+        "hash": "2444d883875b35c9dbb7f5506b746215",
         "transferId": null,
         "sovereignMode": true,
         "failGate": true,
-        "timestamp": "2026-05-25T16:52:13.1462614Z"
+        "timestamp": "2026-05-25T18:12:10.1289134Z"
       }
     },
     "ok": true
   },
-  "blockers": [],
-  "overallOk": true
+  "blockers": [
+    "localAlignment: edge artifact or inventory incomplete"
+  ],
+  "overallOk": false,
+  "fullSovereign": false
 }

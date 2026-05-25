@@ -1,4 +1,4 @@
-"""LiVinci Codex orchestrator — ML/AI model registry and fleet orchestration runtime."""
+"""LiVinci Codex orchestrator - ML/AI model registry and fleet orchestration runtime."""
 
 from __future__ import annotations
 
@@ -59,6 +59,11 @@ async def health() -> dict[str, Any]:
 @app.get("/health/ready")
 async def readiness() -> dict[str, Any]:
     return {"ready": True, "service": "livinci-orchestrator"}
+
+
+@app.get("/health/live")
+async def liveness() -> dict[str, Any]:
+    return {"status": "live", "service": "livinci-orchestrator"}
 
 
 @app.get("/api/v1/models")

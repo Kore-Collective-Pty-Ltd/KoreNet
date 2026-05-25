@@ -3,7 +3,7 @@
   "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
   "category": "integration",
   "satisfied": true,
-  "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9EFCEAA374C7",
+  "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9001B251D540",
   "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/admin_approval.json",
-  "attestedAtUtc": "2026-05-25T12:38:51.6419459Z"
+  "attestedAtUtc": "2026-05-25T18:02:25.2292134Z"
 }
