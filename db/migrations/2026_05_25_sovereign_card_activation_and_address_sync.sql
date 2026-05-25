@@ -59,9 +59,21 @@ ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS activated_by TEXT;
 ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS sovereign_stack_ref TEXT;
 ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS sovereign_lick_signature TEXT;
 
+-- Sovereign-rail card credentials (NOT real scheme PAN/CVV -- internal
+-- KoreNet rail only).  Allows crm_cards to carry an issued card_number,
+-- card_cvv, card_expiry_mmyy tuple alongside the existing last_four /
+-- expiry_month / expiry_year surface fields.
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_number TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_cvv TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_expiry_mmyy TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_bin TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_issued_at TIMESTAMPTZ;
+
 CREATE INDEX IF NOT EXISTS crm_cards_activated_at_idx
     ON crm_cards (activated_at);
 CREATE INDEX IF NOT EXISTS crm_cards_sovereign_stack_ref_idx
     ON crm_cards (sovereign_stack_ref);
+CREATE INDEX IF NOT EXISTS crm_cards_card_bin_idx
+    ON crm_cards (card_bin);
 
 COMMIT;
