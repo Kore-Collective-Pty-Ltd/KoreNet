@@ -21,6 +21,7 @@ Intent & Invariants:
 """
 
 import base64
+import binascii
 import hashlib
 import hmac
 import json
@@ -98,19 +99,26 @@ def slog(level: str, msg: str, **ctx: object) -> None:
 # authoritative gate. Required env covers infra/signing keys only.
 _REQUIRED_ENV = [
     "KORENET_API_URL",
-    "LICK_HMAC_KEY",
     "JWT_SECRET_KEY",
     "BANKING_INTERNAL_TOKEN",
 ]
 
+# Any one of these is acceptable as the LICK HMAC secret. We prefer the
+# .NET-style name (`LICK__HmacKey`) so banking-portal and korenet-api can
+# read the *same* env var, but accept the legacy `LICK_HMAC_KEY` /
+# `HMAC_KEY` names for backward chart compatibility.
+_LICK_KEY_ENV_NAMES = ("LICK__HmacKey", "HMAC_KEY", "LICK_HMAC_KEY")
+
 
 def _validate_startup_config() -> None:
     missing = [k for k in _REQUIRED_ENV if not os.getenv(k)]
+    if not any(os.getenv(k) for k in _LICK_KEY_ENV_NAMES):
+        missing.append(" / ".join(_LICK_KEY_ENV_NAMES))
     if missing:
         raise RuntimeError(
             f"[banking-portal] Refusing to start. Missing required env vars: {', '.join(missing)}"
         )
-    slog("info", "startup_config_ok", vars_validated=_REQUIRED_ENV)
+    slog("info", "startup_config_ok", vars_validated=_REQUIRED_ENV + list(_LICK_KEY_ENV_NAMES))
 
 
 _validate_startup_config()
@@ -121,7 +129,25 @@ _validate_startup_config()
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 API_BASE_URL = os.environ["KORENET_API_URL"].rstrip("/")
-LICK_HMAC_KEY = os.environ["LICK_HMAC_KEY"]
+
+# LICK HMAC key. The .NET korenet-api LickSigner reads `LICK__HmacKey` and
+# tries `Convert.FromBase64String(secret)` first, falling back to UTF-8 raw
+# bytes (Common.Fabric/Security/LickSigner.cs). To match HMACs across
+# Python/.NET, we prefer the same env var (`LICK__HmacKey`) and apply the
+# same base64-then-utf8 decode. `LICK_HMAC_KEY` is kept as a fallback so
+# pre-existing chart wiring keeps working.
+_LICK_RAW_SECRET = (
+    os.environ.get("LICK__HmacKey")
+    or os.environ.get("HMAC_KEY")
+    or os.environ.get("LICK_HMAC_KEY")
+    or ""
+)
+try:
+    LICK_HMAC_KEY_BYTES = base64.b64decode(_LICK_RAW_SECRET, validate=True)
+except (binascii.Error, ValueError):
+    LICK_HMAC_KEY_BYTES = _LICK_RAW_SECRET.encode("utf-8")
+# Back-compat alias for tests / external callers that import the symbol.
+LICK_HMAC_KEY = _LICK_RAW_SECRET
 JWT_SECRET = os.environ["JWT_SECRET_KEY"]
 INTERNAL_API_TOKEN = os.environ["BANKING_INTERNAL_TOKEN"]
 JWT_ISSUER = os.getenv("JWT_ISSUER", "korenet.cloud")
@@ -154,6 +180,36 @@ slog(
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # KoreNet Sovereign API Client
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+
+def _canonicalise_for_lick(body: str) -> str:
+    """Match Common.Fabric.Security.LickHmac.Canonicalize.
+
+    When the body parses as JSON, re-serialize compactly with camelCase
+    property names (matches .NET ``JsonNamingPolicy.CamelCase`` +
+    ``WriteIndented=false``). Otherwise return a trimmed copy. Empty
+    bodies (typical GET requests) canonicalise to ``""``.
+    """
+    if not body:
+        return ""
+    try:
+        parsed = json.loads(body)
+    except (ValueError, TypeError):
+        return body.strip()
+
+    def _camel(name: str) -> str:
+        if not name or not name[0].isalpha():
+            return name
+        return name[0].lower() + name[1:]
+
+    def _walk(node):  # type: ignore[no-untyped-def]
+        if isinstance(node, dict):
+            return {_camel(k): _walk(v) for k, v in node.items()}
+        if isinstance(node, list):
+            return [_walk(v) for v in node]
+        return node
+
+    return json.dumps(_walk(parsed), separators=(",", ":"), ensure_ascii=False)
 
 
 class KoreNetAPIError(Exception):
@@ -200,9 +256,14 @@ class KoreNetClient:
         self._session.mount("http://", adapter)
 
     def _sign(self, body: str, timestamp: int) -> str:
-        message = body + "\n" + str(timestamp)
+        # Mirror Common.Fabric/Security/LickHmac.Canonicalize: when the body
+        # parses as JSON re-serialize compactly with camelCase prop names;
+        # otherwise fall back to a trimmed copy. For empty GET bodies this
+        # is just "".
+        canonical = _canonicalise_for_lick(body)
+        message = canonical + "\n" + str(timestamp)
         return hmac.new(
-            LICK_HMAC_KEY.encode("utf-8"),
+            LICK_HMAC_KEY_BYTES,
             message.encode("utf-8"),
             hashlib.sha256,
         ).hexdigest()
@@ -211,10 +272,16 @@ class KoreNetClient:
         self, body: str = "", correlation_id: str = ""
     ) -> dict[str, str]:
         ts = int(time.time())
+        sig = self._sign(body, ts)
         return {
             "Authorization": f"Bearer {INTERNAL_API_TOKEN}",
-            "X-LICK-Signature": self._sign(body, ts),
-            "X-LICK-Timestamp": str(ts),
+            # Canonical LICK header names accepted by korenet-api
+            # (Common.Fabric/Security/LickSigner.cs reads x-lick-sig /
+            # x-lick-ts / x-lick-signer). HTTP header names are
+            # case-insensitive on the wire so requests will normalise.
+            "x-lick-sig": sig,
+            "x-lick-ts": str(ts),
+            "x-lick-signer": "banking-portal",
             "X-Correlation-ID": correlation_id or str(uuid.uuid4()),
             "X-Source": "banking-portal",
             "Accept": "application/json",
@@ -1404,16 +1471,18 @@ def dashboard():
     correlation_id = g.get("correlation_id", "")
     email = request.user_email  # type: ignore[attr-defined]
     acct_data = _safe_api_get(
-        f"/banking/accounts/{email}", correlation_id=correlation_id
-    )
-    rails_data = _safe_api_get("/payment-rails", correlation_id=correlation_id)
-    txn_data = _safe_api_get(
-        f"/banking/transactions/{email}",
+        "/api/banking/accounts",
         correlation_id=correlation_id,
-        params={"limit": 5},
+        params={"email": email},
+    )
+    rails_data = _safe_api_get("/api/payment-rails", correlation_id=correlation_id)
+    txn_data = _safe_api_get(
+        "/api/banking/transactions",
+        correlation_id=correlation_id,
+        params={"email": email, "limit": 5},
     )
     fx_data = _safe_api_get(
-        "/fx/rates", correlation_id=correlation_id, params={"limit": 6}
+        "/api/fx/rates", correlation_id=correlation_id, params={"limit": 6}
     )
     return render_template_string(
         DASHBOARD_TEMPLATE,
@@ -1433,7 +1502,11 @@ def transactions():
     correlation_id = g.get("correlation_id", "")
     email = request.user_email  # type: ignore[attr-defined]
     try:
-        data = _api.get(f"/banking/transactions/{email}", correlation_id=correlation_id)
+        data = _api.get(
+            "/api/banking/transactions",
+            correlation_id=correlation_id,
+            params={"email": email},
+        )
     except KoreNetAPIError as exc:
         return _api_error(exc)
     return render_template_string(
@@ -1450,8 +1523,8 @@ def transactions():
 def transfer_page():
     correlation_id = g.get("correlation_id", "")
     try:
-        rails_data = _api.get("/payment-rails", correlation_id=correlation_id)
-        curr_data = _api.get("/currencies", correlation_id=correlation_id)
+        rails_data = _api.get("/api/payment-rails", correlation_id=correlation_id)
+        curr_data = _api.get("/api/currencies", correlation_id=correlation_id)
     except KoreNetAPIError as exc:
         return _api_error(exc)
     return render_template_string(
@@ -1587,7 +1660,11 @@ def cards():
     correlation_id = g.get("correlation_id", "")
     email = request.user_email  # type: ignore[attr-defined]
     try:
-        data = _api.get(f"/banking/cards/{email}", correlation_id=correlation_id)
+        data = _api.get(
+            "/api/banking/cards",
+            correlation_id=correlation_id,
+            params={"email": email},
+        )
     except KoreNetAPIError as exc:
         return _api_error(exc)
     card_list = data.get("cards", data.get("items", []))
