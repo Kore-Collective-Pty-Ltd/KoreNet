@@ -292,7 +292,7 @@ ingress:
   host: common-fabric.korenet.cloud
   tls:
     enabled: true
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   backend:
     service:
       name: '{{ include "common-fabric.fullname" . }}'
