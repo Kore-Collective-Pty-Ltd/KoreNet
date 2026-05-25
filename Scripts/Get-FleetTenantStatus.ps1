@@ -1,6 +1,17 @@
 #Requires -Version 7.0
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$manifestRoot = Join-Path $root 'MSTeamsNotification.Module\TeamsAgentManifests'
+$sampleManifest = Get-ChildItem $manifestRoot -Directory |
+    Where-Object { $_.Name -ne 'production_zips' -and (Test-Path (Join-Path $_.FullName 'manifest.json')) } |
+    Select-Object -First 1
+$currentVersion = '80.0.4'
+if ($sampleManifest) {
+    try {
+        $currentVersion = (Get-Content (Join-Path $sampleManifest.FullName 'manifest.json') -Raw | ConvertFrom-Json).version
+    } catch { }
+}
+
 Import-Module Microsoft.Graph.Authentication -ErrorAction Stop
 if (-not (Get-MgContext)) {
     Connect-MgGraph -Scopes AppCatalog.ReadWrite.All -UseDeviceAuthentication -NoWelcome
@@ -27,7 +38,6 @@ Get-ChildItem (Join-Path $root 'MSTeamsNotification.Module/TeamsAgentManifests')
         }
     }
 
-$currentVersion = '80.0.1'
 $current = [System.Collections.Generic.List[string]]::new()
 $old = [System.Collections.Generic.List[object]]::new()
 $absent = [System.Collections.Generic.List[string]]::new()
