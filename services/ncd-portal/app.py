@@ -18,6 +18,7 @@ import mimetypes
 import os
 import os as _os
 import re
+import secrets
 import shutil
 import subprocess
 import sys as _sys
@@ -54,6 +55,7 @@ from reportlab.pdfgen import canvas as rl_canvas
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from ncd_final_pack_pdf import build_final_ncd_pack_pdfs  # noqa: E402  # noqa: E402
 
 from korenet_auth import register_auth
@@ -68,6 +70,7 @@ CORS(app)
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Authentication â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 register_auth(app, service_name="NCD Portal Â· ncd.korenet.cloud")
+register_ai_chat_popout(app, brand="NCD", service="ncd-portal")
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 try:
@@ -777,12 +780,17 @@ def apply_branding_overlay_portal(
         writer.write(f)
 
 
-def generate_cusip(issuer_prefix):
-    base = issuer_prefix.upper()[:6].ljust(6, "0")
-    issue_num = uuid.uuid4().hex[:2].upper()
-    cusip8 = base + issue_num
+def _cusip_check_digit(eight_chars: str) -> int:
+    """Compute the CUSIP/CINS check digit (modified Luhn over 8-char prefix).
+
+    Used for both CUSIP (9 chars, North-American securities) and CINS
+    (9 chars, non-North-American securities issued through CUSIP Global
+    Services). The 9th character is the check digit; positions 1-8 carry
+    the issuer + issue. CINS reserves position 1 as a country letter
+    (never 0-9), CUSIP uses an alphanumeric issuer prefix.
+    """
     values = []
-    for i, ch in enumerate(cusip8):
+    for i, ch in enumerate(eight_chars):
         if ch.isdigit():
             v = int(ch)
         elif ch == "*":
@@ -796,8 +804,197 @@ def generate_cusip(issuer_prefix):
         if i % 2 == 1:
             v *= 2
         values.append(v // 10 + v % 10)
-    check = (10 - (sum(values) % 10)) % 10
-    return cusip8 + str(check)
+    return (10 - (sum(values) % 10)) % 10
+
+
+def generate_cusip(issuer_prefix):
+    base = issuer_prefix.upper()[:6].ljust(6, "0")
+    issue_num = uuid.uuid4().hex[:2].upper()
+    cusip8 = base + issue_num
+    return cusip8 + str(_cusip_check_digit(cusip8))
+
+
+def validate_cusip(cusip: str) -> bool:
+    """Validate a CUSIP: 9 chars, alphanumeric issuer + valid check digit.
+
+    Position 1 may be alphanumeric for domestic CUSIPs. For non-NA
+    (CINS) instruments use ``validate_cins`` which requires an alpha
+    country letter in position 1.
+    """
+    if not cusip or len(cusip) != 9:
+        return False
+    upper = cusip.upper()
+    if not re.match(r"^[A-Z0-9]{8}[0-9]$", upper):
+        return False
+    try:
+        return int(upper[8]) == _cusip_check_digit(upper[:8])
+    except ValueError:
+        return False
+
+
+# CINS (CUSIP International Numbering System) reserves position 1 for a
+# country letter. Mapping ISO 3166-1 alpha-2 → CINS letter, per CUSIP
+# Global Services' published country-code table. Letters 0-9 are NEVER
+# used in position 1 of a CINS (that's how a CINS is distinguished from
+# a domestic CUSIP). North-American originations (US, CA) do NOT use
+# CINS — they use CUSIP directly.
+_CINS_COUNTRY_LETTER = {
+    "AT": "A",  # Austria
+    "BE": "B",  # Belgium
+    "DE": "D",  # Germany
+    "ES": "E",  # Spain
+    "FR": "F",  # France
+    "GB": "G",  # United Kingdom
+    "UK": "G",  # United Kingdom alias
+    "CH": "H",  # Switzerland
+    "LI": "H",  # Liechtenstein (shares Swiss letter per CGS)
+    "JP": "J",  # Japan
+    "DK": "K",  # Denmark
+    "GL": "K",  # Greenland (Danish realm)
+    "LU": "L",  # Luxembourg
+    "AE": "M",  # United Arab Emirates (Mid-East)
+    "SA": "M",  # Saudi Arabia
+    "BH": "M",
+    "QA": "M",
+    "KW": "M",
+    "OM": "M",
+    "IL": "M",
+    "JO": "M",
+    "LB": "M",
+    "NL": "N",  # Netherlands
+    "BR": "P",  # South America (CGS groups SA)
+    "AR": "P",
+    "CL": "P",
+    "CO": "P",
+    "PE": "P",
+    "UY": "P",
+    "VE": "P",
+    "AU": "Q",  # Australia
+    "NZ": "Q",  # New Zealand
+    "NO": "R",  # Norway
+    "ZA": "S",  # South Africa
+    "IT": "T",  # Italy
+    "VA": "T",  # Vatican
+    "SM": "T",  # San Marino
+    "SE": "W",  # Sweden
+    "FI": "W",  # Finland
+    "IS": "W",  # Iceland
+    "IE": "X",  # Europe other
+    "PT": "X",
+    "GR": "X",
+    "PL": "X",
+    "CZ": "X",
+    "HU": "X",
+    "RO": "X",
+    "BG": "X",
+    "TR": "X",
+    "RU": "X",
+    "UA": "X",
+    "RS": "X",
+    "HR": "X",
+    "SI": "X",
+    "SK": "X",
+    "EE": "X",
+    "LV": "X",
+    "LT": "X",
+    "CN": "Y",  # Asia
+    "HK": "Y",
+    "TW": "Y",
+    "KR": "Y",
+    "SG": "Y",
+    "MY": "Y",
+    "TH": "Y",
+    "ID": "Y",
+    "PH": "Y",
+    "VN": "Y",
+    "IN": "Y",
+    "PK": "Y",
+    "BD": "Y",
+    "LK": "Y",
+    # Africa-other (non-ZA) — CGS uses 'V' for African non-South-Africa.
+    "EG": "V",
+    "NG": "V",
+    "KE": "V",
+    "UG": "V",
+    "TZ": "V",
+    "GH": "V",
+    "MA": "V",
+    "DZ": "V",
+    "TN": "V",
+    "ET": "V",
+    "RW": "V",
+    "MZ": "V",
+    "ZW": "V",
+    "ZM": "V",
+    "BW": "V",
+    "NA": "V",
+    "MU": "V",
+    "SN": "V",
+    "CI": "V",
+    "CM": "V",
+    "AO": "V",
+}
+
+# ISO 3166-1 alpha-2 codes considered "North-American origination" — these
+# DO NOT require a CINS (a CUSIP is sufficient). All others MUST carry
+# a CINS in addition to CUSIP/ISIN per the user's mandatory-identifier
+# policy on non-NA-originated instruments.
+_NORTH_AMERICA_ISO = frozenset({"US", "CA"})
+
+
+def _cins_is_unique(cins: str) -> bool:
+    """Check that *cins* is not already used by any instrument in the registry."""
+    instruments = _load_registry()
+    for inst in instruments:
+        if inst.get("cins") == cins and inst.get("status") != "CANCELLED":
+            return False
+    return True
+
+
+def generate_cins(country_letter_or_iso: str) -> str:
+    """Generate a valid, unique 9-character CINS.
+
+    Position 1 is the CINS country letter (A-Z, never 0-9). Pass either
+    the single CINS letter directly (``"S"`` for South Africa) or an
+    ISO 3166-1 alpha-2 code (``"ZA"``) which is mapped via
+    ``_CINS_COUNTRY_LETTER``. Raises ``ValueError`` on unknown country.
+    """
+    code = (country_letter_or_iso or "").strip().upper()
+    if len(code) == 1 and code.isalpha():
+        country_letter = code
+    elif len(code) == 2 and code in _CINS_COUNTRY_LETTER:
+        country_letter = _CINS_COUNTRY_LETTER[code]
+    else:
+        raise ValueError(
+            f"CINS country letter unknown for '{country_letter_or_iso}'. "
+            f"Pass an ISO 3166-1 alpha-2 code listed in _CINS_COUNTRY_LETTER "
+            f"or a single A-Z letter."
+        )
+    # CINS positions 2-8 use the full CUSIP/CINS alphanumeric set [A-Z0-9].
+    # Drawing from uuid4().hex would silently restrict to [0-9A-F] and shrink
+    # the namespace from 36^7 (~78B) to 16^7 (~268M); use a CSPRNG against the
+    # full alphabet so the registry can grow without collision pressure.
+    _CINS_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+    for _attempt in range(50):
+        body = "".join(secrets.choice(_CINS_ALPHABET) for _ in range(7))
+        cins8 = country_letter + body
+        candidate = cins8 + str(_cusip_check_digit(cins8))
+        if _cins_is_unique(candidate):
+            return candidate
+    return candidate
+
+
+def validate_cins(cins: str) -> bool:
+    """Validate a CINS: 9 chars, alpha letter in position 1, valid check digit."""
+    if not cins or len(cins) != 9:
+        return False
+    upper = cins.upper()
+    if not re.match(r"^[A-Z][A-Z0-9]{7}[0-9]$", upper):
+        return False
+    try:
+        return int(upper[8]) == _cusip_check_digit(upper[:8])
+    except ValueError:
+        return False
 
 
 def _isin_check_digit(country_and_nsin: str) -> int:
@@ -1057,6 +1254,57 @@ def generate_ncd_pack(params):
         "cusip_immutable",
         lambda: generate_cusip(swift_code[:6] if swift_code else "XXXXXX"),
     )
+
+    # CINS auto-issuance for non-North-America origination.
+    # Per the user's mandatory-identifier policy, instruments originated
+    # OUTSIDE North America (US/CA) MUST carry a CINS in addition to the
+    # CUSIP/ISIN — with the same enforcement weight. If origination is
+    # NA, the supplied CINS (if any) is kept untouched but not required.
+    _is_na_origination = _country in _NORTH_AMERICA_ISO
+    if not _is_na_origination:
+        if cins:
+            # Operator-supplied CINS — must be valid; never silently overwrite.
+            if not validate_cins(cins):
+                raise ValueError(
+                    f"Supplied CINS '{cins}' is invalid (must be 9 chars, "
+                    f"alpha country letter in position 1, valid check digit). "
+                    f"CINS is mandatory for non-North-America origination "
+                    f"({_country}); supply a valid CINS or leave blank for "
+                    f"auto-issuance."
+                )
+        else:
+            try:
+                cins = generate_cins(_country)
+            except ValueError as exc:
+                raise ValueError(
+                    f"CINS auto-issuance failed for jurisdiction "
+                    f"'{bank_jurisdiction}' (ISO {_country}): {exc}. "
+                    f"Add the country to _CINS_COUNTRY_LETTER or supply a "
+                    f"valid CINS in the issuance form."
+                )
+
+    # Fail-closed mandatory-identifier gate. Every instrument must carry
+    # a valid ISIN, a valid CUSIP, and — if non-NA-originated — a valid
+    # CINS. Surface as a ValueError naming the failing field so the
+    # caller can return a 400 with the field name.
+    if not validate_isin(isin):
+        raise ValueError(
+            f"Instrument refused: invalid ISIN '{isin}'. ISIN is mandatory "
+            f"on every instrument (ISO 6166: 12 chars, country code + NSIN "
+            f"+ Luhn check digit)."
+        )
+    if not validate_cusip(cusip):
+        raise ValueError(
+            f"Instrument refused: invalid CUSIP '{cusip}'. CUSIP is "
+            f"mandatory on every instrument (9 chars, alphanumeric issuer "
+            f"+ check digit)."
+        )
+    if not _is_na_origination and not validate_cins(cins):
+        raise ValueError(
+            f"Instrument refused: invalid CINS '{cins}' for non-NA "
+            f"origination ({_country}). CINS is mandatory for instruments "
+            f"originated outside the United States and Canada."
+        )
 
     # Create output directory (include uuid to prevent race conditions under concurrent requests)
     output_dir = os.path.join(_PACKS_DIR, f"ncd_pack_{ts}_{uuid.uuid4().hex[:8]}")
@@ -2369,9 +2617,12 @@ def generate_ncd_pack(params):
 # ---------------------------------------------------------------------------
 # File-backed instrument registry (PVC-backed, persistent across restarts)
 # ---------------------------------------------------------------------------
-_DATA_DIR = "/data"
-_PACKS_DIR = "/data/packs"
-_REGISTRY_FILE = "/data/ncd_registry.json"
+# Override roots via env vars for test/dev environments without /data PVC.
+_DATA_DIR = os.environ.get("NCD_DATA_DIR", "/data")
+_PACKS_DIR = os.environ.get("NCD_PACKS_DIR", os.path.join(_DATA_DIR, "packs"))
+_REGISTRY_FILE = os.environ.get(
+    "NCD_REGISTRY_FILE", os.path.join(_DATA_DIR, "ncd_registry.json")
+)
 _registry_lock = threading.Lock()
 
 # Ensure persistent directories exist on startup
@@ -4208,6 +4459,7 @@ async function loadDraft() {
     </div>
   </div>
 </div>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
 
@@ -4560,7 +4812,13 @@ def api_generate():
         if not params.get("amount") or float(params["amount"]) <= 0:
             return jsonify({"success": False, "error": "Valid amount is required"}), 400
 
-        result = generate_ncd_pack(params)
+        try:
+            result = generate_ncd_pack(params)
+        except ValueError as ve:
+            # Fail-closed mandatory-identifier gate (ISIN/CUSIP/CINS) or
+            # other input-validation failures — surface as 400 with the
+            # field-specific reason so the issuance form can highlight it.
+            return jsonify({"success": False, "error": str(ve)}), 400
         if result.get("success"):
             _append_instrument(result.get("manifest", {}))
         return jsonify(result)

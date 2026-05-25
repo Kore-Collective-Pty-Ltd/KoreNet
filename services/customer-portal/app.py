@@ -44,23 +44,29 @@ import logging
 import uuid
 
 logging.basicConfig(
-    format='%(asctime)s %(levelname)s %(message)s',
+    format="%(asctime)s %(levelname)s %(message)s",
     level=logging.INFO,
 )
 
-import sys as _sys
 import os as _os
+import sys as _sys
+
 _here = _os.path.abspath(_os.path.dirname(__file__) or _os.getcwd())
 _shared = _os.path.abspath(_os.path.join(_here, "..", "shared"))
 for _p in (_here, _shared):
     if _p not in _sys.path:
         _sys.path.insert(0, _p)
+from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
+
 from korenet_auth import register_auth  # noqa: E402
+
 app = Flask(__name__)
+register_ai_chat_popout(app, brand="Customer", service="customer-portal")
 
 # ──────────── Sovereign Observability ────────────────────────────────────────
 try:
     from korenet_observability import KoreObservability
+
     _obs = KoreObservability(service_name="customer-portal", service_version="77.7.41")
     _obs.init_app(app)
 except Exception:
@@ -868,6 +874,7 @@ HOME_TEMPLATE = """
             });
         });
     </script>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>
 """
@@ -1175,6 +1182,7 @@ PAYMENTS_TEMPLATE = """
             }
         }
     </script>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>
 """
@@ -1224,6 +1232,7 @@ LOGIN_TEMPLATE = """
         </form>
         <div class="security-note">Secured with JWT &bull; TLS &bull; LICK HMAC</div>
     </div>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>
 """
@@ -1418,21 +1427,25 @@ def ready():
     return jsonify({"status": "ready"})
 
 
-
 @app.before_request
 def _before_req():
-    from flask import g, request as _req
+    from flask import g
+    from flask import request as _req
+
     g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
     if not _req.path.startswith("/health"):
         app.logger.info(
             "request method=%s path=%s rid=%s",
-            _req.method, _req.path, g.request_id,
+            _req.method,
+            _req.path,
+            g.request_id,
         )
 
 
 @app.after_request
 def add_security_headers(response):
     from flask import g
+
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-XSS-Protection"] = "1; mode=block"
@@ -1453,7 +1466,6 @@ def add_security_headers(response):
     if response.content_type and "text/html" in response.content_type:
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
-
 
 
 if __name__ == "__main__":

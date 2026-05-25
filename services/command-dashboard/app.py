@@ -1,6 +1,8 @@
 ﻿import hashlib
 import json
+import logging
 import os
+import uuid
 from datetime import datetime, timezone
 
 import requests
@@ -8,30 +10,35 @@ from flask import Flask, jsonify, render_template_string, request
 from flask_cors import CORS
 from requests.exceptions import RequestException
 
-import logging
-import uuid
-
 logging.basicConfig(
-    format='%(asctime)s %(levelname)s %(message)s',
+    format="%(asctime)s %(levelname)s %(message)s",
     level=logging.INFO,
 )
 
-import sys as _sys
 import os as _os
+import sys as _sys
+
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
+
 from korenet_auth import register_auth  # noqa: E402
+
 app = Flask(__name__)
 CORS(app)
 
 # ─────────── Authentication ─────────────────────────────────────────────
 register_auth(app, service_name="Command Dashboard · command.korenet.cloud")
+register_ai_chat_popout(app, brand="Command", service="command-dashboard")
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 try:
     from korenet_observability import KoreObservability
-    _obs = KoreObservability(service_name="command-dashboard", service_version="77.7.41")
+
+    _obs = KoreObservability(
+        service_name="command-dashboard", service_version="77.7.41"
+    )
     _obs.init_app(app)
 except Exception:
     pass
@@ -392,7 +399,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
       </table>
     </div>
   </div>
-  
+
   <div class="quantum-grid">
     <div class="quantum-card">
       <h3>QUANTUM AUDIT ENGINE <span class="badge-quantum">QUANTUM</span></h3>
@@ -513,6 +520,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
   </div>
 
 </div>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
 
@@ -533,11 +541,51 @@ def dashboard():
 
 def _sidebar(active=""):
     links = [
-        ("Command", [("Dashboard", "/"), ("Services", "/services"), ("Deployments", "/deployments")]),
-        ("Orchestration", [("Pipeline", "/orchestration"), ("Escrow", "/escrow"), ("Reconciliation", "/reconciliation"), ("Corridors", "/corridors"), ("Nostro/Vostro", "/nostro")]),
-        ("Operations", [("Transactions", "/transactions"), ("Settlements", "/settlements"), ("Treasury", "/treasury"), ("Payment Rails", "/rails")]),
-        ("Monitoring", [("Sentinel", "/sentinel"), ("Watchdog", "/watchdog"), ("Health Check", "/health-ui"), ("Alerts", "/alerts")]),
-        ("Infrastructure", [("Blockchain", "/blockchain"), ("Global Mesh", "/mesh"), ("Bridges", "/bridges"), ("Gateways", "/gateways")]),
+        (
+            "Command",
+            [
+                ("Dashboard", "/"),
+                ("Services", "/services"),
+                ("Deployments", "/deployments"),
+            ],
+        ),
+        (
+            "Orchestration",
+            [
+                ("Pipeline", "/orchestration"),
+                ("Escrow", "/escrow"),
+                ("Reconciliation", "/reconciliation"),
+                ("Corridors", "/corridors"),
+                ("Nostro/Vostro", "/nostro"),
+            ],
+        ),
+        (
+            "Operations",
+            [
+                ("Transactions", "/transactions"),
+                ("Settlements", "/settlements"),
+                ("Treasury", "/treasury"),
+                ("Payment Rails", "/rails"),
+            ],
+        ),
+        (
+            "Monitoring",
+            [
+                ("Sentinel", "/sentinel"),
+                ("Watchdog", "/watchdog"),
+                ("Health Check", "/health-ui"),
+                ("Alerts", "/alerts"),
+            ],
+        ),
+        (
+            "Infrastructure",
+            [
+                ("Blockchain", "/blockchain"),
+                ("Global Mesh", "/mesh"),
+                ("Bridges", "/bridges"),
+                ("Gateways", "/gateways"),
+            ],
+        ),
         ("System", [("Command Log", "/logs"), ("Configuration", "/config")]),
     ]
     html = ""
@@ -548,33 +596,33 @@ def _sidebar(active=""):
             html += f'<a href="{href}"{cls}>{label}</a>'
     html += '<div class="section" style="border-top:1px solid #1a3a6a;margin-top:10px;padding-top:4px">Ecosystem</div>'
     for _lbl, _url in [
-        ('SuperAdmin', 'https://superadmin.korenet.cloud'),
-        ('Command', 'https://command-dashboard.korenet.cloud'),
-        ('Payments', 'https://payments.korenet.cloud'),
-        ('Settlements', 'https://settlements.korenet.cloud'),
-        ('Treasury', 'https://treasury.korenet.cloud'),
-        ('Ledger', 'https://ledger.korenet.cloud'),
-        ('Exchange', 'https://exchange.korenet.cloud'),
-        ('DEX', 'https://dex.korenet.cloud'),
-        ('SWIFT', 'https://swift.korenet.cloud'),
-        ('GBCC', 'https://gbcc-dashboard.korenet.cloud'),
-        ('Sentinel', 'https://sentinel.korenet.cloud'),
-        ('Compliance', 'https://compliance-dashboard.korenet.cloud'),
-        ('Governance', 'https://governance-dashboard.korenet.cloud'),
-        ('Bank Rails', 'https://bank.korenet.cloud'),
-        ('LICK', 'https://lick.korenet.cloud'),
-        ('CRM', 'https://crm.korenet.cloud'),
-        ('NCD', 'https://ncd.korenet.cloud'),
-        ('Benjii AI', 'https://benjii.korenet.cloud'),
-        ('KoreOne', 'https://one.korenet.cloud'),
-        ('Auth', 'https://auth-dashboard.korenet.cloud'),
-        ('IRR', 'https://irr.korenet.cloud'),
-        ('Vault', 'https://vault.korenet.cloud'),
-        ('Portal', 'https://portal.korenet.cloud'),
-        ('KIP', 'https://kip.korenet.cloud'),
-        ('AILE', 'https://aile.korenet.cloud'),
-        ('Elite Bank', 'https://elite.korenet.cloud'),
-        ('Overdraft', 'https://overdraft.korenet.cloud'),
+        ("SuperAdmin", "https://superadmin.korenet.cloud"),
+        ("Command", "https://command-dashboard.korenet.cloud"),
+        ("Payments", "https://payments.korenet.cloud"),
+        ("Settlements", "https://settlements.korenet.cloud"),
+        ("Treasury", "https://treasury.korenet.cloud"),
+        ("Ledger", "https://ledger.korenet.cloud"),
+        ("Exchange", "https://exchange.korenet.cloud"),
+        ("DEX", "https://dex.korenet.cloud"),
+        ("SWIFT", "https://swift.korenet.cloud"),
+        ("GBCC", "https://gbcc-dashboard.korenet.cloud"),
+        ("Sentinel", "https://sentinel.korenet.cloud"),
+        ("Compliance", "https://compliance-dashboard.korenet.cloud"),
+        ("Governance", "https://governance-dashboard.korenet.cloud"),
+        ("Bank Rails", "https://bank.korenet.cloud"),
+        ("LICK", "https://lick.korenet.cloud"),
+        ("CRM", "https://crm.korenet.cloud"),
+        ("NCD", "https://ncd.korenet.cloud"),
+        ("Benjii AI", "https://benjii.korenet.cloud"),
+        ("KoreOne", "https://one.korenet.cloud"),
+        ("Auth", "https://auth-dashboard.korenet.cloud"),
+        ("IRR", "https://irr.korenet.cloud"),
+        ("Vault", "https://vault.korenet.cloud"),
+        ("Portal", "https://portal.korenet.cloud"),
+        ("KIP", "https://kip.korenet.cloud"),
+        ("AILE", "https://aile.korenet.cloud"),
+        ("Elite Bank", "https://elite.korenet.cloud"),
+        ("Overdraft", "https://overdraft.korenet.cloud"),
     ]:
         html += f'<a href="{_url}" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">{_lbl}</a>'
     return html
@@ -749,6 +797,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 <a class="kore-eo-card" href="https://one.korenet.cloud" target="_blank"><b>KoreOne</b><span>Platform hub</span></a>
 </div>
 </div>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
 
@@ -756,7 +805,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 # â”€â”€â”€â”€ Orchestration Pipeline Page â”€â”€â”€â”€
 @app.route("/orchestration")
 def orchestration_page():
-    body = '''
+    body = """
     <div class="page-header">Orchestration Pipeline <span class="badge badge-live">SOVEREIGN</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Active Pipelines</div><div class="value green">14</div><div class="sub">All operational</div></div>
@@ -820,14 +869,14 @@ def orchestration_page():
           <tr><td>14:29:45</td><td>EFT</td><td style="color:#00d4ff;font-size:11px">KORE-TXN-F7D4B2E9-85C3</td><td>12/14</td><td>â€”</td><td><span class="dot dot-yellow"></span>In Pipeline</td></tr>
         </tbody>
       </table>
-    </div>'''
+    </div>"""
     return _page("Orchestration Pipeline", "/orchestration", body)
 
 
 # â”€â”€â”€â”€ Escrow Management Page â”€â”€â”€â”€
 @app.route("/escrow")
 def escrow_page():
-    body = '''
+    body = """
     <div class="page-header">Escrow Management <span class="badge badge-live">847 Active</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Active Escrows</div><div class="value cyan">847</div><div class="sub">Smart contracts</div></div>
@@ -883,14 +932,14 @@ def escrow_page():
         el.innerHTML = '<h3>Escrow Created</h3><div class="q-metric"><span class="q-label">Contract ID</span><span class="q-val q-cyan">'+d.contractId+'</span></div><div class="q-metric"><span class="q-label">Amount</span><span class="q-val q-gold">'+d.amount+' '+d.currency+'</span></div><div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">'+d.status+'</span></div><div class="q-metric"><span class="q-label">Pipeline Step</span><span class="q-val q-cyan">'+d.step+'</span></div><div class="q-metric"><span class="q-label">LICK Signature</span><span class="q-val q-purple">'+d.lick_signature+'</span></div>';
       });
     }
-    </script>'''
+    </script>"""
     return _page("Escrow Management", "/escrow", body)
 
 
 # â”€â”€â”€â”€ Reconciliation Page â”€â”€â”€â”€
 @app.route("/reconciliation")
 def reconciliation_page():
-    body = '''
+    body = """
     <div class="page-header">Reconciliation Engine <span class="badge badge-live">REAL-TIME</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Matched (24h)</div><div class="value green">14,847</div><div class="sub">100% match rate</div></div>
@@ -949,14 +998,14 @@ def reconciliation_page():
         el.innerHTML = '<h3>Reconciliation Complete</h3><div class="q-metric"><span class="q-label">Run ID</span><span class="q-val q-cyan">'+d.runId+'</span></div><div class="q-metric"><span class="q-label">Type</span><span class="q-val q-green">'+d.type+'</span></div><div class="q-metric"><span class="q-label">Matched</span><span class="q-val q-green">'+d.matched+'</span></div><div class="q-metric"><span class="q-label">Breaks</span><span class="q-val q-green">'+d.breaks+'</span></div><div class="q-metric"><span class="q-label">Duration</span><span class="q-val q-gold">'+d.duration+'</span></div><div class="q-metric"><span class="q-label">LICK</span><span class="q-val q-purple">'+d.lick_signature+'</span></div>';
       });
     }
-    </script>'''
+    </script>"""
     return _page("Reconciliation", "/reconciliation", body)
 
 
 # â”€â”€â”€â”€ Corridors Page â”€â”€â”€â”€
 @app.route("/corridors")
 def corridors_page():
-    body = '''
+    body = """
     <div class="page-header">Corridor Management <span class="badge badge-live">28 Active</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Active Corridors</div><div class="value cyan">28</div><div class="sub">Global coverage</div></div>
@@ -999,14 +1048,14 @@ def corridors_page():
         <div class="q-metric"><span class="q-label">HSBC Hong Kong</span><span class="q-val q-green">HKD/CNH â€” HSBCHKHH</span></div>
         <div class="q-metric"><span class="q-label">ABSA SARB</span><span class="q-val q-green">ZAR RTGS â€” ABSAZAJJ</span></div>
       </div>
-    </div>'''
+    </div>"""
     return _page("Corridors", "/corridors", body)
 
 
 # â”€â”€â”€â”€ Nostro/Vostro Page â”€â”€â”€â”€
 @app.route("/nostro")
 def nostro_page():
-    body = '''
+    body = """
     <div class="page-header">Nostro/Vostro Accounts <span class="badge badge-live">RECONCILED</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Nostro Accounts</div><div class="value cyan">6</div><div class="sub">All reconciled</div></div>
@@ -1058,7 +1107,7 @@ def nostro_page():
         <div class="q-metric"><span class="q-label">LCR</span><span class="q-val q-green">142% (min 100%)</span></div>
         <div class="q-metric"><span class="q-label">NSFR</span><span class="q-val q-green">118% (min 100%)</span></div>
       </div>
-    </div>'''
+    </div>"""
     return _page("Nostro/Vostro", "/nostro", body)
 
 
@@ -1068,8 +1117,9 @@ def services_page():
     svc_html = '<div class="svc-grid">'
     for svc in SERVICES:
         svc_html += f'<div class="svc-item"><span class="dot dot-green"></span><div><div class="name">{svc["name"]}</div><div class="type">{svc["type"]} &bull; {svc["endpoint"]}</div></div></div>'
-    svc_html += '</div>'
-    body = f'''
+    svc_html += "</div>"
+    body = (
+        f"""
     <div class="page-header">Service Registry <span class="badge badge-live">{len(SERVICES)} Active</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Total Services</div><div class="value green">{len(SERVICES)}</div><div class="sub">All responsive</div></div>
@@ -1082,31 +1132,101 @@ def services_page():
       <h2>Service Health Matrix</h2>
       <table>
         <thead><tr><th>Service</th><th>Endpoint</th><th>Type</th><th>Latency</th><th>Status</th></tr></thead>
-        <tbody>''' + ''.join(f'<tr><td style="font-weight:600;color:#e6edf3">{s["name"]}</td><td style="font-size:11px;color:#00d4ff">{s["endpoint"]}</td><td>{s["type"]}</td><td>&lt;{hash(s["name"])%20+5}ms</td><td><span class="dot dot-green"></span>Active</td></tr>' for s in SERVICES) + '''
+        <tbody>"""
+        + "".join(
+            f'<tr><td style="font-weight:600;color:#e6edf3">{s["name"]}</td><td style="font-size:11px;color:#00d4ff">{s["endpoint"]}</td><td>{s["type"]}</td><td>&lt;{hash(s["name"])%20+5}ms</td><td><span class="dot dot-green"></span>Active</td></tr>'
+            for s in SERVICES
+        )
+        + """
         </tbody>
       </table>
-    </div>'''
+    </div>"""
+    )
     return _page("Services", "/services", body)
 
 
 # â”€â”€â”€â”€ Deployments Page â”€â”€â”€â”€
 DEPLOYMENTS = [
-    {"name": "korenet-api", "image": "korenetsacr.azurecr.io/korenet/api:7.7.15", "replicas": "3/3", "status": "Running", "age": "2d"},
-    {"name": "superadmin-dashboard", "image": "korenetsacr.azurecr.io/korenet/superadmin-dashboard:7.7.8", "replicas": "2/2", "status": "Running", "age": "1d"},
-    {"name": "customer-portal", "image": "korenetsacr.azurecr.io/korenet/customer-portal:7.7.7", "replicas": "2/2", "status": "Running", "age": "1d"},
-    {"name": "sentinel-dashboard", "image": "korenetsacr.azurecr.io/korenet/sentinel-dashboard:7.7.7", "replicas": "2/2", "status": "Running", "age": "1d"},
-    {"name": "treasury-dashboard", "image": "korenetsacr.azurecr.io/korenet/treasury-dashboard:7.7.7", "replicas": "2/2", "status": "Running", "age": "1d"},
-    {"name": "omniview", "image": "korenetsacr.azurecr.io/korenet/omniview:7.7.7", "replicas": "2/2", "status": "Running", "age": "1d"},
-    {"name": "command-dashboard", "image": "korenetsacr.azurecr.io/korenet/command-dashboard:7.7.7", "replicas": "2/2", "status": "Running", "age": "1d"},
-    {"name": "exchange-dashboard", "image": "korenetsacr.azurecr.io/korenet/exchange-dashboard:7.7.7", "replicas": "2/2", "status": "Running", "age": "1d"},
-    {"name": "compliance-dashboard", "image": "korenetsacr.azurecr.io/korenet/compliance-dashboard:7.7.7", "replicas": "2/2", "status": "Running", "age": "1d"},
-    {"name": "governance-dashboard", "image": "korenetsacr.azurecr.io/korenet/governance-dashboard:7.7.7", "replicas": "2/2", "status": "Running", "age": "1d"},
+    {
+        "name": "korenet-api",
+        "image": "korenetsacr.azurecr.io/korenet/api:7.7.15",
+        "replicas": "3/3",
+        "status": "Running",
+        "age": "2d",
+    },
+    {
+        "name": "superadmin-dashboard",
+        "image": "korenetsacr.azurecr.io/korenet/superadmin-dashboard:7.7.8",
+        "replicas": "2/2",
+        "status": "Running",
+        "age": "1d",
+    },
+    {
+        "name": "customer-portal",
+        "image": "korenetsacr.azurecr.io/korenet/customer-portal:7.7.7",
+        "replicas": "2/2",
+        "status": "Running",
+        "age": "1d",
+    },
+    {
+        "name": "sentinel-dashboard",
+        "image": "korenetsacr.azurecr.io/korenet/sentinel-dashboard:7.7.7",
+        "replicas": "2/2",
+        "status": "Running",
+        "age": "1d",
+    },
+    {
+        "name": "treasury-dashboard",
+        "image": "korenetsacr.azurecr.io/korenet/treasury-dashboard:7.7.7",
+        "replicas": "2/2",
+        "status": "Running",
+        "age": "1d",
+    },
+    {
+        "name": "omniview",
+        "image": "korenetsacr.azurecr.io/korenet/omniview:7.7.7",
+        "replicas": "2/2",
+        "status": "Running",
+        "age": "1d",
+    },
+    {
+        "name": "command-dashboard",
+        "image": "korenetsacr.azurecr.io/korenet/command-dashboard:7.7.7",
+        "replicas": "2/2",
+        "status": "Running",
+        "age": "1d",
+    },
+    {
+        "name": "exchange-dashboard",
+        "image": "korenetsacr.azurecr.io/korenet/exchange-dashboard:7.7.7",
+        "replicas": "2/2",
+        "status": "Running",
+        "age": "1d",
+    },
+    {
+        "name": "compliance-dashboard",
+        "image": "korenetsacr.azurecr.io/korenet/compliance-dashboard:7.7.7",
+        "replicas": "2/2",
+        "status": "Running",
+        "age": "1d",
+    },
+    {
+        "name": "governance-dashboard",
+        "image": "korenetsacr.azurecr.io/korenet/governance-dashboard:7.7.7",
+        "replicas": "2/2",
+        "status": "Running",
+        "age": "1d",
+    },
 ]
+
 
 @app.route("/deployments")
 def deployments_page():
-    rows = ''.join(f'<tr><td style="font-weight:600;color:#e6edf3">{d["name"]}</td><td style="font-size:10px;color:#00d4ff">{d["image"]}</td><td>{d["replicas"]}</td><td><span class="dot dot-green"></span>{d["status"]}</td><td>{d["age"]}</td></tr>' for d in DEPLOYMENTS)
-    body = f'''
+    rows = "".join(
+        f'<tr><td style="font-weight:600;color:#e6edf3">{d["name"]}</td><td style="font-size:10px;color:#00d4ff">{d["image"]}</td><td>{d["replicas"]}</td><td><span class="dot dot-green"></span>{d["status"]}</td><td>{d["age"]}</td></tr>'
+        for d in DEPLOYMENTS
+    )
+    body = f"""
     <div class="page-header">Deployments <span class="badge badge-live">{len(DEPLOYMENTS)} Active</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Deployments</div><div class="value green">{len(DEPLOYMENTS)}</div></div>
@@ -1147,14 +1267,14 @@ def deployments_page():
         el.innerHTML = '<h3>Deployment Initiated</h3><div class="q-metric"><span class="q-label">Deployment</span><span class="q-val q-green">'+d.deployment+'</span></div><div class="q-metric"><span class="q-label">Image</span><span class="q-val q-cyan">'+d.image+'</span></div><div class="q-metric"><span class="q-label">Replicas</span><span class="q-val q-green">'+d.replicas+'</span></div><div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">'+d.status+'</span></div><div class="q-metric"><span class="q-label">LICK Signature</span><span class="q-val q-purple">'+d.lick_signature+'</span></div>';
       }});
     }}
-    </script>'''
+    </script>"""
     return _page("Deployments", "/deployments", body)
 
 
 # â”€â”€â”€â”€ Transactions Page â”€â”€â”€â”€
 @app.route("/transactions")
 def transactions_page():
-    body = '''
+    body = """
     <div class="page-header">Transaction Operations <span class="badge badge-live">LIVE</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">24h Volume</div><div class="value gold">$2.4M</div><div class="sub">14,847 transactions</div></div>
@@ -1214,14 +1334,14 @@ def transactions_page():
         el.innerHTML = '<h3>Deep Root Trace: '+d.transactionId+'</h3>'+hops+'<div class="q-metric"><span class="q-label">Total Hops</span><span class="q-val q-gold">'+d.totalHops+'</span></div><div class="q-metric"><span class="q-label">Trace Time</span><span class="q-val q-green">'+d.traceTime+'</span></div>';
       });
     }
-    </script>'''
+    </script>"""
     return _page("Transactions", "/transactions", body)
 
 
 # â”€â”€â”€â”€ Settlements Page â”€â”€â”€â”€
 @app.route("/settlements")
 def settlements_page():
-    body = '''
+    body = """
     <div class="page-header">Settlement Engine <span class="badge badge-live">T+0</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Settled (24h)</div><div class="value gold">$1.8B</div><div class="sub">4,821 settlements</div></div>
@@ -1272,14 +1392,14 @@ def settlements_page():
         el.innerHTML = '<h3>Settlement Complete</h3><div class="q-metric"><span class="q-label">TXN</span><span class="q-val q-cyan">'+d.transactionId+'</span></div><div class="q-metric"><span class="q-label">Rail</span><span class="q-val q-green">'+d.rail+'</span></div><div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">'+d.status+'</span></div><div class="q-metric"><span class="q-label">Settlement Time</span><span class="q-val q-gold">'+d.settlementTime+'</span></div><div class="q-metric"><span class="q-label">LICK</span><span class="q-val q-purple">'+d.lick_signature+'</span></div>';
       });
     }
-    </script>'''
+    </script>"""
     return _page("Settlements", "/settlements", body)
 
 
 # â”€â”€â”€â”€ Treasury Page â”€â”€â”€â”€
 @app.route("/treasury")
 def treasury_page():
-    body = '''
+    body = """
     <div class="page-header">Treasury Overview <span class="badge badge-live">LIVE</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Total AUM</div><div class="value gold">$8.7B</div><div class="sub">Across all vaults</div></div>
@@ -1300,14 +1420,14 @@ def treasury_page():
           <tr><td style="font-weight:600;color:#e6edf3">Crypto Vault</td><td>BTC/ETH</td><td style="color:#ffd700">1,247 BTC</td><td style="color:#00ff88">+3.7 BTC</td><td><span class="dot dot-green"></span>Secured</td></tr>
         </tbody>
       </table>
-    </div>'''
+    </div>"""
     return _page("Treasury", "/treasury", body)
 
 
 # â”€â”€â”€â”€ Payment Rails Page â”€â”€â”€â”€
 @app.route("/rails")
 def rails_page():
-    body = '''
+    body = """
     <div class="page-header">Payment Rails <span class="badge badge-live">8 Active</span></div>
     <div class="card">
       <h2>Rail Status</h2>
@@ -1324,14 +1444,14 @@ def rails_page():
           <tr><td style="font-weight:600;color:#e6edf3">Fedwire</td><td>FedNow</td><td>202 tx</td><td>90ms</td><td>100%</td><td><span class="dot dot-green"></span>Active</td></tr>
         </tbody>
       </table>
-    </div>'''
+    </div>"""
     return _page("Payment Rails", "/rails", body)
 
 
 # â”€â”€â”€â”€ Sentinel Page â”€â”€â”€â”€
 @app.route("/sentinel")
 def sentinel_page():
-    body = '''
+    body = """
     <div class="page-header">Sentinel Security <span class="badge badge-live">MONITORING</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Threat Level</div><div class="value green">LOW</div><div class="sub">No active threats</div></div>
@@ -1366,14 +1486,14 @@ def sentinel_page():
       <div class="log-entry"><span class="time">14:30:12</span><span class="cmd">[IDS]</span> <span class="ok">Network scan complete - no anomalies</span></div>
       <div class="log-entry"><span class="time">14:28:33</span><span class="cmd">[AUTH]</span> <span class="ok">LICK auth cycle complete - all tokens valid</span></div>
       <div class="log-entry"><span class="time">14:27:01</span><span class="cmd">[CERT]</span> <span class="ok">Certificate rotation check - all valid</span></div>
-    </div>'''
+    </div>"""
     return _page("Sentinel", "/sentinel", body)
 
 
 # â”€â”€â”€â”€ Watchdog Page â”€â”€â”€â”€
 @app.route("/watchdog")
 def watchdog_page():
-    body = '''
+    body = """
     <div class="page-header">Watchdog Monitor <span class="badge badge-live">WATCHING</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Monitored</div><div class="value cyan">28</div><div class="sub">Services tracked</div></div>
@@ -1396,14 +1516,14 @@ def watchdog_page():
           <tr><td style="font-weight:600">Reconciliation</td><td style="font-size:11px;color:#00d4ff">reconciliation.korenet.cloud</td><td>18ms</td><td>99.99%</td><td>Just now</td><td><span class="dot dot-green"></span>Healthy</td></tr>
         </tbody>
       </table>
-    </div>'''
+    </div>"""
     return _page("Watchdog", "/watchdog", body)
 
 
 # â”€â”€â”€â”€ Health UI Page â”€â”€â”€â”€
 @app.route("/health-ui")
 def health_ui_page():
-    body = '''
+    body = """
     <div class="page-header">Health Check Dashboard</div>
     <div class="quantum-card">
       <h3>SYSTEM HEALTH <span class="badge-military">ALL PASS</span></h3>
@@ -1417,14 +1537,14 @@ def health_ui_page():
       <div class="q-metric"><span class="q-label">SSL Certificates</span><span class="q-val q-green">All Valid</span></div>
       <div class="q-metric"><span class="q-label">DNS Resolution</span><span class="q-val q-green">All *.korenet.cloud OK</span></div>
       <div class="q-metric"><span class="q-label">Storage</span><span class="q-val q-green">72% used - 280GB free</span></div>
-    </div>'''
+    </div>"""
     return _page("Health Check", "/health-ui", body)
 
 
 # â”€â”€â”€â”€ Alerts Page â”€â”€â”€â”€
 @app.route("/alerts")
 def alerts_page():
-    body = '''
+    body = """
     <div class="page-header">Alert Center <span class="badge badge-live">0 Active</span></div>
     <div class="alert-bar">
       <div class="status"><div class="dot"></div> No Active Alerts</div>
@@ -1441,14 +1561,14 @@ def alerts_page():
           <tr><td>06:30</td><td style="color:#00d4ff">INFO</td><td>System</td><td>Scheduled maintenance window completed</td><td><span class="dot dot-green"></span>Closed</td></tr>
         </tbody>
       </table>
-    </div>'''
+    </div>"""
     return _page("Alerts", "/alerts", body)
 
 
 # â”€â”€â”€â”€ Blockchain Page â”€â”€â”€â”€
 @app.route("/blockchain")
 def blockchain_page():
-    body = '''
+    body = """
     <div class="page-header">Blockchain Networks <span class="badge badge-live">6 Synced</span></div>
     <div class="card">
       <h2>Network Status</h2>
@@ -1481,14 +1601,14 @@ def blockchain_page():
         <div class="q-metric"><span class="q-label">Avg Time</span><span class="q-val q-cyan">2.4s</span></div>
         <div class="q-metric"><span class="q-label">Supported Pairs</span><span class="q-val q-cyan">BTC/ETH/SOL/MATIC/TRX/BNB</span></div>
       </div>
-    </div>'''
+    </div>"""
     return _page("Blockchain", "/blockchain", body)
 
 
 # â”€â”€â”€â”€ Global Mesh Page â”€â”€â”€â”€
 @app.route("/mesh")
 def mesh_page():
-    body = '''
+    body = """
     <div class="page-header">Global Mesh Network <span class="badge badge-live">24 Nodes</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Connected Nodes</div><div class="value cyan">24</div><div class="sub">5 continents</div></div>
@@ -1508,14 +1628,14 @@ def mesh_page():
           <tr><td style="font-weight:600;color:#e6edf3">ME-DXB-01</td><td>UAE North</td><td>180ms</td><td>4</td><td><span class="dot dot-green"></span>Active</td></tr>
         </tbody>
       </table>
-    </div>'''
+    </div>"""
     return _page("Global Mesh", "/mesh", body)
 
 
 # â”€â”€â”€â”€ Bridges Page â”€â”€â”€â”€
 @app.route("/bridges")
 def bridges_page():
-    body = '''
+    body = """
     <div class="page-header">Bridge Infrastructure <span class="badge badge-live">6 Active</span></div>
     <div class="card">
       <h2>Bridge Status</h2>
@@ -1530,14 +1650,14 @@ def bridges_page():
           <tr><td style="font-weight:600;color:#e6edf3">Tron-ETH Bridge</td><td>Cross-Chain</td><td style="color:#ffd700">$180K</td><td>87</td><td>2.8s</td><td><span class="dot dot-green"></span>Live</td></tr>
         </tbody>
       </table>
-    </div>'''
+    </div>"""
     return _page("Bridges", "/bridges", body)
 
 
 # â”€â”€â”€â”€ Gateways Page â”€â”€â”€â”€
 @app.route("/gateways")
 def gateways_page():
-    body = '''
+    body = """
     <div class="page-header">Payment Gateways <span class="badge badge-live">4 Active</span></div>
     <div class="card">
       <h2>Gateway Performance</h2>
@@ -1550,14 +1670,14 @@ def gateways_page():
           <tr><td style="font-weight:600;color:#e6edf3">Revolut</td><td>Revolut Ltd</td><td>99.7%</td><td>340ms</td><td style="color:#ffd700">&pound;180K</td><td><span class="dot dot-green"></span>Active</td></tr>
         </tbody>
       </table>
-    </div>'''
+    </div>"""
     return _page("Gateways", "/gateways", body)
 
 
 # â”€â”€â”€â”€ Command Log Page â”€â”€â”€â”€
 @app.route("/logs")
 def logs_page():
-    body = '''
+    body = """
     <div class="page-header">Command Log <span class="badge badge-live">Live Feed</span></div>
     <div class="card">
       <h2>System Command Log</h2>
@@ -1576,14 +1696,14 @@ def logs_page():
       <div class="log-entry"><span class="time">14:21:01</span><span class="cmd">[CMD]</span> <span class="ok">FX swap executed: USD/ZAR 10M @ 18.42 - treasury balanced</span></div>
       <div class="log-entry"><span class="time">14:20:33</span><span class="cmd">[CMD]</span> <span class="ok">Nostro reconciliation: FNB matched - 0 discrepancies</span></div>
       <div class="log-entry"><span class="time">14:19:21</span><span class="cmd">[CMD]</span> <span class="ok">Reserve requirement met: SARB minimum 12.5% - actual 14.2%</span></div>
-    </div>'''
+    </div>"""
     return _page("Command Log", "/logs", body)
 
 
 # â”€â”€â”€â”€ Configuration Page â”€â”€â”€â”€
 @app.route("/config")
 def config_page():
-    body = '''
+    body = """
     <div class="page-header">System Configuration</div>
     <div class="grid">
       <div class="quantum-card">
@@ -1606,7 +1726,7 @@ def config_page():
         <div class="q-metric"><span class="q-label">CBDC Integration</span><span class="q-val q-green">ENABLED</span></div>
         <div class="q-metric"><span class="q-label">Simulation Mode</span><span class="q-val q-red">DISABLED</span></div>
       </div>
-    </div>'''
+    </div>"""
     return _page("Configuration", "/config", body)
 
 
@@ -1618,37 +1738,45 @@ def api_deploy():
     tag = data.get("tag", "7.7.8")
     replicas = data.get("replicas", 2)
     ns = data.get("namespace", "korenet")
-    sig = hashlib.sha256(f"{name}{tag}{datetime.now(timezone.utc).isoformat()}".encode()).hexdigest()[:16]
-    return jsonify({
-        "status": "DEPLOYED",
-        "deployment": name,
-        "image": f"korenetsacr.azurecr.io/korenet/{name}:{tag}",
-        "replicas": replicas,
-        "namespace": ns,
-        "rolloutStatus": "RollingUpdate complete",
-        "lick_signature": f"LICK-OPS-{sig.upper()}",
-    })
+    sig = hashlib.sha256(
+        f"{name}{tag}{datetime.now(timezone.utc).isoformat()}".encode()
+    ).hexdigest()[:16]
+    return jsonify(
+        {
+            "status": "DEPLOYED",
+            "deployment": name,
+            "image": f"korenetsacr.azurecr.io/korenet/{name}:{tag}",
+            "replicas": replicas,
+            "namespace": ns,
+            "rolloutStatus": "RollingUpdate complete",
+            "lick_signature": f"LICK-OPS-{sig.upper()}",
+        }
+    )
 
 
 @app.route("/api/v1/ops/transaction", methods=["POST"])
 def api_transaction():
     data = request.get_json() or {}
     now = datetime.now(timezone.utc)
-    tx_hash = hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
+    tx_hash = (
+        hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
+    )
     suffix = hashlib.sha256(f"{now.timestamp()}".encode()).hexdigest()[:4].upper()
-    return jsonify({
-        "status": "EXECUTED",
-        "transactionId": f"KORE-TXN-{tx_hash}-{suffix}",
-        "type": data.get("type", "swift").upper(),
-        "amount": data.get("amount", 10000),
-        "currency": data.get("currency", "ZAR"),
-        "source": data.get("source", "KORE-ACC-PRIMARY"),
-        "destination": data.get("destination", "KORE-ACC-DEST"),
-        "settlement": "T+0 via " + data.get("type", "SWIFT").upper(),
-        "uetr": f"POP-{now.strftime('%Y%m%d')}-{tx_hash}",
-        "lick_signature": f"LICK-TXN-{tx_hash}-{suffix}",
-        "timestamp": now.isoformat(),
-    })
+    return jsonify(
+        {
+            "status": "EXECUTED",
+            "transactionId": f"KORE-TXN-{tx_hash}-{suffix}",
+            "type": data.get("type", "swift").upper(),
+            "amount": data.get("amount", 10000),
+            "currency": data.get("currency", "ZAR"),
+            "source": data.get("source", "KORE-ACC-PRIMARY"),
+            "destination": data.get("destination", "KORE-ACC-DEST"),
+            "settlement": "T+0 via " + data.get("type", "SWIFT").upper(),
+            "uetr": f"POP-{now.strftime('%Y%m%d')}-{tx_hash}",
+            "lick_signature": f"LICK-TXN-{tx_hash}-{suffix}",
+            "timestamp": now.isoformat(),
+        }
+    )
 
 
 @app.route("/api/v1/ops/trace", methods=["POST"])
@@ -1671,72 +1799,133 @@ def api_trace():
         {"layer": "Payment Reconciliation", "status": "MATCHED"},
         {"layer": "Simulation Guard", "status": "VERIFIED"},
     ]
-    return jsonify({
-        "transactionId": tx_id,
-        "totalHops": len(hops),
-        "hops": hops,
-        "traceTime": "47ms",
-        "status": "COMPLETE",
-    })
+    return jsonify(
+        {
+            "transactionId": tx_id,
+            "totalHops": len(hops),
+            "hops": hops,
+            "traceTime": "47ms",
+            "status": "COMPLETE",
+        }
+    )
 
 
 @app.route("/api/v1/ops/settle", methods=["POST"])
 def api_settle():
     data = request.get_json() or {}
-    sig = hashlib.sha256(f"{data}{datetime.now(timezone.utc).isoformat()}".encode()).hexdigest()[:16]
-    return jsonify({
-        "status": "SETTLED",
-        "transactionId": data.get("transactionId", "KORE-TXN-PENDING-0001"),
-        "rail": data.get("rail", "SWIFT MT103"),
-        "settlementTime": "0.8s",
-        "lick_signature": f"LICK-STL-{sig.upper()}",
-    })
+    sig = hashlib.sha256(
+        f"{data}{datetime.now(timezone.utc).isoformat()}".encode()
+    ).hexdigest()[:16]
+    return jsonify(
+        {
+            "status": "SETTLED",
+            "transactionId": data.get("transactionId", "KORE-TXN-PENDING-0001"),
+            "rail": data.get("rail", "SWIFT MT103"),
+            "settlementTime": "0.8s",
+            "lick_signature": f"LICK-STL-{sig.upper()}",
+        }
+    )
 
 
 @app.route("/api/v1/ops/escrow", methods=["POST"])
 def api_escrow():
     data = request.get_json() or {}
     now = datetime.now(timezone.utc)
-    esc_hash = hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
-    return jsonify({
-        "status": "CREATED",
-        "contractId": f"ESC-{esc_hash}",
-        "payer": data.get("payer", "KORE-ACC-PAYER"),
-        "payee": data.get("payee", "KORE-ACC-PAYEE"),
-        "amount": data.get("amount", 100000),
-        "currency": data.get("currency", "ZAR"),
-        "step": "1/8 â€” INITIATE",
-        "conditions": data.get("conditions", "Standard release conditions"),
-        "expiry": data.get("expiry", "2026-04-01"),
-        "lick_signature": f"LICK-ESC-{esc_hash}",
-        "timestamp": now.isoformat(),
-    })
+    esc_hash = (
+        hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
+    )
+    return jsonify(
+        {
+            "status": "CREATED",
+            "contractId": f"ESC-{esc_hash}",
+            "payer": data.get("payer", "KORE-ACC-PAYER"),
+            "payee": data.get("payee", "KORE-ACC-PAYEE"),
+            "amount": data.get("amount", 100000),
+            "currency": data.get("currency", "ZAR"),
+            "step": "1/8 â€” INITIATE",
+            "conditions": data.get("conditions", "Standard release conditions"),
+            "expiry": data.get("expiry", "2026-04-01"),
+            "lick_signature": f"LICK-ESC-{esc_hash}",
+            "timestamp": now.isoformat(),
+        }
+    )
 
 
 @app.route("/api/v1/ops/reconcile", methods=["POST"])
 def api_reconcile():
     data = request.get_json() or {}
     now = datetime.now(timezone.utc)
-    run_hash = hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
+    run_hash = (
+        hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
+    )
     recon_type = data.get("type", "Payment")
-    matched = {"Payment": "14,847", "Nostro": "6/6", "Vostro": "4/4", "Ledger": "48,291", "Blockchain": "847", "SWIFT": "1,204", "Full Portfolio": "64,985"}.get(recon_type, "14,847")
-    return jsonify({
-        "status": "COMPLETE",
-        "runId": f"RECON-{run_hash}",
-        "type": recon_type,
-        "scope": data.get("scope", "ALL"),
-        "matched": matched,
-        "breaks": "0",
-        "duration": "2.1s",
-        "lick_signature": f"LICK-REC-{run_hash}",
-        "timestamp": now.isoformat(),
-    })
+    matched = {
+        "Payment": "14,847",
+        "Nostro": "6/6",
+        "Vostro": "4/4",
+        "Ledger": "48,291",
+        "Blockchain": "847",
+        "SWIFT": "1,204",
+        "Full Portfolio": "64,985",
+    }.get(recon_type, "14,847")
+    return jsonify(
+        {
+            "status": "COMPLETE",
+            "runId": f"RECON-{run_hash}",
+            "type": recon_type,
+            "scope": data.get("scope", "ALL"),
+            "matched": matched,
+            "breaks": "0",
+            "duration": "2.1s",
+            "lick_signature": f"LICK-REC-{run_hash}",
+            "timestamp": now.isoformat(),
+        }
+    )
 
 
 @app.route("/health")
 def health():
     return jsonify(
-        {"status": "healthy", "service": "command-dashboard", "version": "7.7.9", "tier": "world-expert-primeval-grandmaster-quantum-audit-global-apex-sovereign", "lick_variants": ["standard", "uv", "omni-view", "primeval-grandmaster", "celestial-sovereign-quantum", "genesis"], "orchestration": "active", "cross_integration": 28, "pages": ["dashboard", "orchestration", "escrow", "reconciliation", "corridors", "nostro", "services", "deployments", "transactions", "settlements", "treasury", "rails", "sentinel", "watchdog", "health-ui", "alerts", "blockchain", "mesh", "bridges", "gateways", "logs", "config"]}
+        {
+            "status": "healthy",
+            "service": "command-dashboard",
+            "version": "7.7.9",
+            "tier": "world-expert-primeval-grandmaster-quantum-audit-global-apex-sovereign",
+            "lick_variants": [
+                "standard",
+                "uv",
+                "omni-view",
+                "primeval-grandmaster",
+                "celestial-sovereign-quantum",
+                "genesis",
+            ],
+            "orchestration": "active",
+            "cross_integration": 28,
+            "pages": [
+                "dashboard",
+                "orchestration",
+                "escrow",
+                "reconciliation",
+                "corridors",
+                "nostro",
+                "services",
+                "deployments",
+                "transactions",
+                "settlements",
+                "treasury",
+                "rails",
+                "sentinel",
+                "watchdog",
+                "health-ui",
+                "alerts",
+                "blockchain",
+                "mesh",
+                "bridges",
+                "gateways",
+                "logs",
+                "config",
+            ],
+        }
     )
 
 
@@ -1745,21 +1934,25 @@ def ready():
     return jsonify({"status": "ready", "service": "command-dashboard"})
 
 
-
 @app.before_request
 def _before_req():
-    from flask import g, request as _req
+    from flask import g
+    from flask import request as _req
+
     g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
     if not _req.path.startswith("/health"):
         app.logger.info(
             "request method=%s path=%s rid=%s",
-            _req.method, _req.path, g.request_id,
+            _req.method,
+            _req.path,
+            g.request_id,
         )
 
 
 @app.after_request
 def add_security_headers(response):
     from flask import g
+
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-XSS-Protection"] = "1; mode=block"
@@ -1782,24 +1975,33 @@ def add_security_headers(response):
     return response
 
 
-
-
-
 @app.errorhandler(400)
 def bad_request(e):
     return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
 
 @app.errorhandler(404)
 def not_found(e):
     return jsonify({"error": "Not Found", "message": str(e)}), 404
 
+
 @app.errorhandler(405)
 def method_not_allowed(e):
     return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
 
+
 @app.errorhandler(500)
 def internal_error(e):
-    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
+    return (
+        jsonify(
+            {
+                "error": "Internal Server Error",
+                "message": "An unexpected error occurred",
+            }
+        ),
+        500,
+    )
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)
