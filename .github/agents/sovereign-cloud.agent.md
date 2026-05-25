@@ -53,8 +53,8 @@ tools:
   - mcp: memory
   # -- playwright (all tools) --
   - mcp: playwright
-  # -- postgres (all tools) --
-  - mcp: postgres
+  # -- fabric-proxy-mcp (database reads/writes via Fabric gateway) --
+  - mcp: fabric-proxy-mcp
   # -- runbook-mcp --
   - mcp: runbook-mcp
     tool: runbooks.execute
@@ -122,8 +122,8 @@ tools:
   - mcp: memory
   # â”€â”€ Playwright MCP (browser automation, E2E testing) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   - mcp: playwright
-  # â”€â”€ Database MCPs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  - mcp: postgres
+  # Database access via Fabric gateway (no direct Postgres MCP)
+  - mcp: fabric-proxy-mcp
   # â”€â”€ Container & Cluster MCPs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   - mcp: docker
   - mcp: kubernetes

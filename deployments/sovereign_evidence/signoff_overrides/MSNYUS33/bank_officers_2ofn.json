@@ -3,7 +3,7 @@
   "description": "2-of-N bank officers (welcome-pack templates)",
   "category": "integration",
   "satisfied": true,
-  "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-975DEA592019",
+  "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-19548E269701",
   "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_officers_2ofn.json",
-  "attestedAtUtc": "2026-05-21T13:59:19.6884742Z"
+  "attestedAtUtc": "2026-05-25T12:38:51.6548799Z"
 }

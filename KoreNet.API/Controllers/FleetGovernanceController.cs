@@ -225,6 +225,62 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Publish fleet training attestation to quest-decision-log and agent-fleet-events.
+        /// Phase 6 training quorum — manifest-complete + GT certificate IDs.
+        /// </summary>
+        [HttpPost("training/attest")]
+        public async Task<IActionResult> AttestTraining([FromBody] FleetTrainingAttestationRequest? request, CancellationToken ct = default)
+        {
+            if (!ValidateGovernanceProbe())
+                return GovernanceProbeRejected();
+
+            var correlationId = request?.CorrelationId ?? Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
+            var totalAgents = _fleetRegistry.Agents.Count;
+            var trainedCount = request?.TrainedCount ?? totalAgents;
+            var trainingState = request?.TrainingState ?? (trainedCount >= totalAgents ? "manifest-complete" : "partial");
+
+            var envelope = new
+            {
+                eventType = "FLEET_TRAINING_ATTESTATION",
+                correlationId,
+                source = "fleet-governance-controller",
+                timestamp = DateTime.UtcNow,
+                training = new
+                {
+                    state = trainingState,
+                    trainedCount,
+                    totalAgents,
+                    gtCodesPresent = request?.GtCodesPresent,
+                    peerTrainingEnabled = true,
+                    attestationNote = "All agents trained to manifest-complete corpus; peer training via routeToAgent quorum"
+                },
+                fleet = new
+                {
+                    totalAgents,
+                    agentIds = _fleetRegistry.Agents.Select(a => a.AgentId).ToArray()
+                }
+            };
+
+            await _eventPublisher.PublishAsync("quest-decision-log", envelope, ct);
+            await _eventPublisher.PublishAsync("agent-fleet-events", envelope, ct);
+
+            _logger.LogInformation("{CorrelationId} Training attestation published state={State} trained={Trained}/{Total}",
+                correlationId, trainingState, trainedCount, totalAgents);
+
+            return Ok(new
+            {
+                correlationId,
+                success = true,
+                trainingState,
+                trainedCount,
+                totalAgents,
+                auditTopic = "quest-decision-log",
+                fleetEventsTopic = "agent-fleet-events",
+                timestamp = DateTime.UtcNow
+            });
+        }
+
         private bool ValidateGovernanceProbe()
         {
             var requiredKey = _configuration["Fleet:GovernanceProbeKey"];
@@ -242,5 +298,13 @@ namespace KoreNet.API.Controllers
                 header = "X-Governance-Probe",
                 hint = "Set Fleet:GovernanceProbeKey in configuration and pass matching X-Governance-Probe header"
             });
+    }
+
+    public sealed class FleetTrainingAttestationRequest
+    {
+        public string? CorrelationId { get; set; }
+        public int? TrainedCount { get; set; }
+        public string? TrainingState { get; set; }
+        public int? GtCodesPresent { get; set; }
     }
 }

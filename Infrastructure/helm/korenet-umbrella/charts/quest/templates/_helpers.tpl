@@ -30,7 +30,7 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 
 {{- define "quest.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "quest.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{- define "quest.serviceAccountName" -}}

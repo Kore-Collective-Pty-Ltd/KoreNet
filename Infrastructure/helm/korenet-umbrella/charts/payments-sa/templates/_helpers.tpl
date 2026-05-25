@@ -45,5 +45,5 @@ Selector labels
 */}}
 {{- define "payments-sa.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "payments-sa.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}

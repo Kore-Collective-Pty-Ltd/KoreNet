@@ -3,29 +3,38 @@
   "vaultSetup": {
     "path": "/api/vault/setup-with-deployment-config",
     "method": "POST",
-    "status_code": 403,
+    "status_code": 400,
     "ok": false,
     "body": {
-      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      "error": "The SSL connection could not be established, see inner exception."
     }
   },
   "vaultPairInit": {
     "path": "/api/VaultPairing/pair-and-initialize",
     "method": "POST",
-    "status_code": 403,
+    "status_code": 500,
     "ok": false,
-    "body": {
-      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
-    }
+    "body": {}
   },
   "kipVaultPairingVerify": {
     "path": "/api/v1/kip/vault-pairing-verify",
     "method": "POST",
-    "status_code": 403,
-    "ok": false,
+    "status_code": 200,
+    "ok": true,
     "body": {
-      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      "success": true,
+      "failGated": true,
+      "step": "vault-pairing-verify",
+      "status": "SYNCED",
+      "kipSessionId": "KIP-MSNYUS33-SOV-MS-F",
+      "koreId": "MSNYUS33_CORRIDOR",
+      "uetr": "SOV-SOV-MS-FULL-SOVEREIGN-20260521",
+      "hash": "c9634d3caa637ee26b0115ab1e1c01e8",
+      "transferId": null,
+      "sovereignMode": true,
+      "failGate": true,
+      "timestamp": "2026-05-25T15:12:56.9881623Z"
     }
   },
-  "ok": false
+  "ok": true
 }

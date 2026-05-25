@@ -4147,7 +4147,7 @@ def _payroll_locked_policy_response() -> dict:
             "payroll_template_locked": True,
             "sovereign_salary_purpose_code_locked": True,
             "sovereign_salary_purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
-            "payslip_template": "Kore_Collective_Template.docx",
+            "payslip_template": "Payslip_Template.docx",
             "kore_sovereign_registration_number": os.environ.get(
                 "KORE_SOVEREIGN_REGISTRATION_NUMBER",
                 f"SOV-REG-KC-{KORE_COLLECTIVE_REGISTRATION}",
@@ -4168,9 +4168,9 @@ def _reject_locked_payroll_overrides(body: dict) -> None:
             f"purpose_code is locked to {SOVEREIGN_SALARY_PURPOSE_CODE} for sovereign salary"
         )
     template = str(body.get("payslip_template") or body.get("template") or "").strip()
-    if template and template != "Kore_Collective_Template.docx":
+    if template and template != "Payslip_Template.docx":
         raise ValueError(
-            "payslip_template is locked to Kore_Collective_Template.docx"
+            "payslip_template is locked to Payslip_Template.docx"
         )
 
 
@@ -4178,6 +4178,78 @@ def _reject_locked_payroll_overrides(body: dict) -> None:
 def get_payroll_config():
     """Return locked sovereign payroll policy (purpose code, template, sovereign reg)."""
     return jsonify(_payroll_locked_policy_response())
+
+
+@app.route("/api/payroll/compliance-settlement", methods=["POST"])
+def preview_payroll_compliance_settlement():
+    """
+    Build compliance-grade settlement (net employee pay + authority remittance) for a roster.
+
+    Body: period_label, employees[], emp201_prn (required for ZA when remittance > 0),
+    optional funding_vault { jurisdiction, employer_of_record, ... }.
+    """
+    body = request.get_json(force=True, silent=True) or {}
+    period_label = body.get("period_label") or date.today().isoformat()[:7]
+    run_ref = body.get("run_ref") or f"PR-{period_label}-{uuid.uuid4().hex[:6].upper()}"
+    correlation_id = body.get("correlation_id") or str(uuid.uuid4())
+    employees = body.get("employees") or []
+    if not employees:
+
+        async def _load():
+            async with _pool.acquire() as conn:
+                rows = await conn.fetch(
+                    "SELECT * FROM crm_payroll_employees WHERE status='ACTIVE' ORDER BY employee_id"
+                )
+                return [dict(r) for r in rows]
+
+        employees = run_async(_load())
+
+    funding = body.get("funding_vault")
+    if funding is None:
+
+        async def _vault():
+            async with _pool.acquire() as conn:
+                v = await conn.fetchrow(
+                    "SELECT * FROM crm_vaults WHERE vault_type='VAULT_PAYROLL' "
+                    "AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1"
+                )
+                return dict(v) if v else None
+
+        funding = run_async(_vault())
+
+    try:
+        from payroll_sovereign_policy import build_compliance_settlement_for_run
+
+        settlement = build_compliance_settlement_for_run(
+            employees,
+            funding_vault=funding,
+            period_label=period_label,
+            run_ref=run_ref,
+            correlation_id=correlation_id,
+            emp201_prn=body.get("emp201_prn") or body.get("prn"),
+            authority_reference=body.get("authority_reference"),
+        )
+        return jsonify(
+            {
+                "run_ref": run_ref,
+                "correlation_id": correlation_id,
+                "period_label": period_label,
+                "compliance_settlement": settlement,
+            }
+        )
+    except Exception as exc:
+        code = getattr(exc, "code", "payroll_compliance_failed")
+        return (
+            jsonify(
+                {
+                    "error": code,
+                    "message": str(exc),
+                    "details": getattr(exc, "details", {}),
+                    "correlation_id": correlation_id,
+                }
+            ),
+            400,
+        )
 
 
 @app.route("/api/payroll/config", methods=["PUT"])
@@ -4569,7 +4641,7 @@ def run_payroll():
     # One correlation_id and run_ref span the entire payroll batch
     correlation_id = str(uuid.uuid4())
     run_ref = f"PR-{period_label}-{uuid.uuid4().hex[:6].upper()}"
-    payslip_template_locked = "Kore_Collective_Template.docx"
+    payslip_template_locked = "Payslip_Template.docx"
     sovereign_reg = os.environ.get(
         "KORE_SOVEREIGN_REGISTRATION_NUMBER",
         f"SOV-REG-KC-{KORE_COLLECTIVE_REGISTRATION}",
@@ -6865,6 +6937,11 @@ def _fetch_payroll_funding_for_payslip() -> dict:
             "name": v.get("name"),
             "account_number": v.get("account_number") or v.get("vault_id"),
             "currency": v.get("currency"),
+            "jurisdiction": v.get("jurisdiction")
+            or os.environ.get("KORENET_PAYROLL_JURISDICTION", "ZA"),
+            "employer_of_record": os.environ.get(
+                "KORENET_PAYROLL_EMPLOYER_OF_RECORD", "KORE COLLECTIVE (PTY) LTD"
+            ),
         }
 
     return run_async(_q())
@@ -6899,6 +6976,22 @@ def _build_payslip_html(
         funding = _fetch_payroll_funding_for_payslip()
     emp = profile["employee"]
     employee_id = str(emp.get("employee_id") or "")
+    pay_run = dict(pay_run or {})
+    try:
+        from payroll_sovereign_policy import compute_payslip_statutory_deductions
+
+        statutory_rows, pay_summary = compute_payslip_statutory_deductions(
+            profile, funding_vault=funding
+        )
+        pay_run["statutory_deductions"] = statutory_rows
+        pay_run["compliance_summary"] = pay_summary
+    except Exception as exc:
+        log.warning(
+            '{"event":"payslip_statutory_skipped","employee_id":"%s","error":"%s"}',
+            employee_id,
+            str(exc),
+        )
+
     ctx = build_payslip_context(
         profile,
         funding=funding,
@@ -6906,6 +6999,7 @@ def _build_payslip_html(
         sovereign_registration_number=_resolve_payslip_sovereign_registration(
             employee_id
         ),
+        statutory_deductions=pay_run.get("statutory_deductions"),
     )
     benefits = profile.get("benefits", [])
 
@@ -6953,6 +7047,18 @@ def _build_payslip_html(
     for b in token_benefits:
         amt = b.get("token_amount") or 0
         ben_rows_html += f"<tr><td>{b.get('name','')} <em style='color:#888;font-size:11px'>(token)</em></td><td style='text-align:right;color:#888'>{int(amt):,} KORE / yr</td></tr>"
+
+    ded_rows_html = ""
+    for row in ctx.get("deduction_rows") or []:
+        ded_rows_html += (
+            f"<tr><td>{row.get('label','')}</td>"
+            f"<td style='text-align:right'>{row.get('amount','')}</td></tr>"
+        )
+    if not ded_rows_html:
+        ded_rows_html = (
+            "<tr><td colspan='2' style='color:#94a3b8'>"
+            "No statutory withholdings this period</td></tr>"
+        )
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -7033,7 +7139,7 @@ def _build_payslip_html(
       <div class="info-block">
         <h4>Purpose Code</h4>
         <p style="font-size:12px;font-family:monospace">{SOVEREIGN_SALARY_PURPOSE_CODE}</p>
-        <div class="sub">Template: Kore_Collective_Template.docx</div>
+        <div class="sub">Template: Payslip_Template.docx</div>
       </div>
     </div>
 
@@ -7065,6 +7171,14 @@ def _build_payslip_html(
     </table>
 
     <table>
+      <thead><tr><th>Deductions (statutory withholding)</th><th style="text-align:right">Amount</th></tr></thead>
+      <tbody>
+        {ded_rows_html}
+        <tr class="gross-row"><td>Total deductions</td><td>{ctx['total_deductions']}</td></tr>
+      </tbody>
+    </table>
+
+    <table>
       <thead><tr><th>Net Pay</th><th style="text-align:right">Amount</th></tr></thead>
       <tbody>
         <tr class="total-row"><td>Total Net Pay (this period)</td><td>{ctx['net_pay']}</td></tr>
@@ -7072,7 +7186,7 @@ def _build_payslip_html(
     </table>
 
     <p style="font-size:11px;color:#94a3b8;margin-top:8px">
-      <i>Benefits are paid separately per benefit schedule. Net pay reflects base salary only. This payslip is generated by Kore Collective on behalf of KoreNet.</i>
+      <i>Net pay = gross earnings minus statutory withholdings. Tax jurisdiction follows the employer-of-record paying account only. This payslip is generated by Kore Collective on behalf of KoreNet.</i>
       {"<br/><i>" + ctx["fx_disclosure"] + "</i>" if ctx.get("fx_disclosure") else ""}
     </p>
   </div>
@@ -7092,12 +7206,12 @@ def _build_payslip_html(
 def generate_payslip(employee_id: str):
     """Generate an HTML payslip for an employee, branded as Kore Collective."""
     template_override = request.args.get("template") or request.args.get("payslip_template")
-    if template_override and template_override != "Kore_Collective_Template.docx":
+    if template_override and template_override != "Payslip_Template.docx":
         return (
             jsonify(
                 {
                     "error": "payroll_policy_locked",
-                    "message": "payslip_template is locked to Kore_Collective_Template.docx",
+                    "message": "payslip_template is locked to Payslip_Template.docx",
                 }
             ),
             403,
@@ -7111,7 +7225,7 @@ def generate_payslip(employee_id: str):
 
 @app.route("/api/payroll/<employee_id>/payslip.docx", methods=["GET"])
 def generate_payslip_docx(employee_id: str):
-    """Generate Kore Collective payslip DOCX from Kore_Collective_Template.docx."""
+    """Generate Kore Collective payslip DOCX from Payslip_Template.docx."""
     from kore_collective_payslip import payslip_docx_bytes
 
     emp_dict, profile = _build_employee_profile_data(employee_id)
@@ -7170,6 +7284,147 @@ def generate_payslip_pdf(employee_id: str):
         )
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _generate_payslip_files_for_profile(
+    profile: dict,
+    *,
+    output_dir: Path,
+    funding: dict | None = None,
+    formats: tuple[str, ...] = ("html", "docx", "pdf"),
+) -> dict[str, str]:
+    """Write payslip artifacts for one employee; returns paths keyed by format."""
+    from kore_collective_payslip import generate_payslip_docx, generate_payslip_pdf_reportlab
+
+    emp = profile.get("employee") or {}
+    employee_id = str(emp.get("employee_id") or "unknown")
+    safe_name = _re.sub(r"[^\w\-]", "_", employee_id)
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    if funding is None:
+        funding = _fetch_payroll_funding_for_payslip()
+    paths: dict[str, str] = {}
+    if "html" in formats:
+        html_path = output_dir / f"Payslip_{safe_name}.html"
+        html_path.write_text(_build_payslip_html(profile, funding=funding), encoding="utf-8")
+        paths["html"] = str(html_path)
+    if "docx" in formats:
+        docx_path = output_dir / f"Payslip_{safe_name}.docx"
+        try:
+            generate_payslip_docx(
+                docx_path,
+                profile,
+                funding=funding,
+                sovereign_registration_number=_resolve_payslip_sovereign_registration(
+                    employee_id
+                ),
+            )
+            paths["docx"] = str(docx_path)
+        except Exception as exc:
+            paths["docx_error"] = str(exc)
+    if "pdf" in formats:
+        pdf_path = output_dir / f"Payslip_{safe_name}.pdf"
+        try:
+            result = generate_payslip_pdf_reportlab(
+                pdf_path,
+                profile,
+                funding=funding,
+                sovereign_registration_number=_resolve_payslip_sovereign_registration(
+                    employee_id
+                ),
+            )
+            if result and pdf_path.is_file():
+                paths["pdf"] = str(pdf_path)
+        except Exception as exc:
+            paths["pdf_error"] = str(exc)
+    return paths
+
+
+@app.route("/api/payroll/payslips/generate-all", methods=["POST"])
+def generate_all_payslips():
+    """
+    Generate compliance-correct payslips (gross, statutory deductions, net) for all ACTIVE employees.
+
+    Body (optional):
+      formats: ["html","docx","pdf"]
+      period_label: YYYY-MM
+      output_dir: relative path under repo artifacts (default artifacts/payroll_payslips/<period>)
+      employee_ids: limit to subset
+      status: ACTIVE (default)
+    """
+    body = request.get_json(force=True, silent=True) or {}
+    period_label = body.get("period_label") or date.today().isoformat()[:7]
+    formats = tuple(
+        str(f).lower()
+        for f in (body.get("formats") or ["html", "docx", "pdf"])
+        if str(f).lower() in {"html", "docx", "pdf"}
+    ) or ("html", "docx", "pdf")
+    repo = Path(__file__).resolve().parents[2]
+    out_rel = body.get("output_dir") or f"artifacts/payroll_payslips/{period_label}"
+    output_dir = Path(out_rel)
+    if not output_dir.is_absolute():
+        output_dir = repo / output_dir
+    filter_ids = body.get("employee_ids") or body.get("employeeIds")
+    status = str(body.get("status") or "ACTIVE").upper()
+
+    async def _employees():
+        async with _pool.acquire() as conn:
+            if filter_ids:
+                rows = await conn.fetch(
+                    f"""SELECT * FROM crm_payroll_employees
+                        WHERE status=$1 AND employee_id = ANY($2::text[])
+                        ORDER BY employee_id""",
+                    status,
+                    list(filter_ids),
+                )
+            else:
+                rows = await conn.fetch(
+                    f"SELECT * FROM crm_payroll_employees WHERE status=$1 ORDER BY employee_id",
+                    status,
+                )
+            return [dict(r) for r in rows]
+
+    try:
+        employees = run_async(_employees())
+    except Exception as exc:
+        return jsonify({"error": "payroll_db_unavailable", "message": str(exc)}), 503
+
+    funding = _fetch_payroll_funding_for_payslip()
+    generated = []
+    errors = []
+
+    for emp_row in employees:
+        employee_id = emp_row.get("employee_id")
+        try:
+            emp_dict, profile = _build_employee_profile_data(employee_id)
+            if profile is None:
+                errors.append({"employee_id": employee_id, "error": "profile_not_found"})
+                continue
+            paths = _generate_payslip_files_for_profile(
+                profile,
+                output_dir=output_dir,
+                funding=funding,
+                formats=formats,
+            )
+            generated.append({"employee_id": employee_id, "full_name": emp_row.get("full_name"), "files": paths})
+        except Exception as exc:
+            log.exception("Payslip generation failed for %s", employee_id)
+            errors.append({"employee_id": employee_id, "error": str(exc)})
+
+    return jsonify(
+        {
+            "period_label": period_label,
+            "output_dir": str(output_dir),
+            "total_employees": len(employees),
+            "generated_count": len(generated),
+            "error_count": len(errors),
+            "jurisdiction": funding.get("jurisdiction"),
+            "employer_of_record": funding.get("employer_of_record"),
+            "paye_rate_hint": os.environ.get("KORENET_PAYROLL_ZA_PAYE_RATE", ""),
+            "generated": generated,
+            "errors": errors,
+        }
+    )
 
 
 @app.route("/api/payroll/<employee_id>/send-payslip", methods=["POST"])
@@ -11255,7 +11510,7 @@ VALUES
     ('payroll_template_locked', 'true', TRUE),
     ('sovereign_salary_purpose_code_locked', 'true', TRUE),
     ('sovereign_salary_purpose_code', 'SOV-SALARY', TRUE),
-    ('payslip_template', 'Kore_Collective_Template.docx', TRUE),
+    ('payslip_template', 'Payslip_Template.docx', TRUE),
     ('kore_sovereign_registration_number', 'SOV-REG-KC-2020/118214/07', TRUE)
 ON CONFLICT (config_key) DO UPDATE SET
     config_value = EXCLUDED.config_value,
@@ -11282,7 +11537,7 @@ SELECT
     payroll_run_ref,
     payroll_employee_id,
     COALESCE(purpose_code, 'SOV-SALARY') AS purpose_code,
-    COALESCE(payslip_template, 'Kore_Collective_Template.docx') AS payslip_template,
+    COALESCE(payslip_template, 'Payslip_Template.docx') AS payslip_template,
     from_account,
     to_account,
     sovereign_registration_number,
@@ -11298,7 +11553,7 @@ UPDATE crm_payments
    AND (purpose_code IS NULL OR purpose_code = '');
 
 UPDATE crm_payments
-   SET payslip_template = 'Kore_Collective_Template.docx'
+   SET payslip_template = 'Payslip_Template.docx'
  WHERE payroll_run_ref IS NOT NULL
    AND (payslip_template IS NULL OR payslip_template = '');
 

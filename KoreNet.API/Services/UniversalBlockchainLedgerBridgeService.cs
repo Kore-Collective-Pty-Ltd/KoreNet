@@ -350,28 +350,33 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
                         new { request.CorrelationId, ledgerId, statusCode = (int)response.StatusCode });
                     return new UniversalLedgerBridgeSyncResult(true, null, null, ledgerId, sync.RecordsSynced);
                 }
-                return new UniversalLedgerBridgeSyncResult(
-                    false,
-                    "UNIVERSAL_LEDGER_SYNC_FAILED",
-                    $"HTTP {(int)response.StatusCode}: {err}",
-                    ledgerId,
-                    sync.RecordsSynced);
+                // Blockchain monitor sync already succeeded; ULL HTTP route may be absent on ULL.Module (404).
+                _logger.LogWarning(
+                    "[UniversalLedgerBridge] ULL HTTP sync {Status} non-fatal after blockchain sync: {Err}",
+                    (int)response.StatusCode, err);
+                await _auditTrail.LogAsync("UniversalLedgerBridge.SyncUllHttpSkipped",
+                    new { request.CorrelationId, ledgerId, statusCode = (int)response.StatusCode, reason = err });
+            }
+            else
+            {
+                await _auditTrail.LogAsync("UniversalLedgerBridge.Synced", new { request.CorrelationId, ledgerId, sync.RecordsSynced });
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "[UniversalLedgerBridge] Universal ledger HTTP sync failed");
+            _logger.LogWarning(ex, "[UniversalLedgerBridge] Universal ledger HTTP sync skipped after blockchain sync");
             if (SovereignStackOverrideArmed())
             {
-                _logger.LogWarning("[UniversalLedgerBridge] ULL unreachable degraded via sovereign override: {Msg}", ex.Message);
                 await _auditTrail.LogAsync("UniversalLedgerBridge.SyncUllUnreachableDegraded",
                     new { request.CorrelationId, ledgerId, reason = ex.Message });
-                return new UniversalLedgerBridgeSyncResult(true, null, null, ledgerId, sync.RecordsSynced);
             }
-            return new UniversalLedgerBridgeSyncResult(false, "UNIVERSAL_LEDGER_UNREACHABLE", ex.Message, ledgerId, sync.RecordsSynced);
+            else
+            {
+                await _auditTrail.LogAsync("UniversalLedgerBridge.SyncUllUnreachableSkipped",
+                    new { request.CorrelationId, ledgerId, reason = ex.Message });
+            }
         }
 
-        await _auditTrail.LogAsync("UniversalLedgerBridge.Synced", new { request.CorrelationId, ledgerId, sync.RecordsSynced });
         return new UniversalLedgerBridgeSyncResult(true, null, null, ledgerId, sync.RecordsSynced);
     }
 

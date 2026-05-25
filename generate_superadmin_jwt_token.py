@@ -25,26 +25,50 @@ def _get_secret() -> str:
 
 
 def generate_superadmin_jwt_token(expiration_hours: int = 24) -> str:
+    return generate_agent_jwt_token(
+        agent_slug="superadmin",
+        bot_id="bryan@korenet.cloud",
+        display_name="bryan@korenet.cloud",
+        expiration_hours=expiration_hours,
+    )
+
+
+def generate_agent_jwt_token(
+    agent_slug: str,
+    bot_id: str,
+    display_name: str | None = None,
+    expiration_hours: int = 24,
+    fleet_role: str | None = None,
+    jwt_audience: str | None = None,
+) -> str:
+    """Generate a scoped superadmin JWT for a fleet agent identity bundle."""
     secret = _get_secret()
     now = datetime.datetime.now(datetime.timezone.utc)
+    subject = f"agent:{agent_slug}@{JWT_ISSUER}"
+    name = display_name or agent_slug
+    role = fleet_role or agent_slug
     payload = {
         "iss": JWT_ISSUER,
-        "aud": JWT_AUDIENCE,
+        "aud": jwt_audience or JWT_AUDIENCE,
         "exp": now + datetime.timedelta(hours=expiration_hours),
         "iat": now,
-        "sub": "bryan@korenet.cloud",
-        "name": "bryan@korenet.cloud",
-        "username": "bryan@korenet.cloud",
-        "email": "bryan@korenet.cloud",
+        "sub": subject,
+        "name": name,
+        "username": subject,
+        "email": f"{agent_slug}@agents.korenet.cloud",
         "role": "superadmin",
+        "agentId": bot_id,
+        "agentSlug": agent_slug,
+        "fleetRole": role,
         "roles": "korevault.write,transfers.read,transfers.write,pdf.view,korevault.read,blockchain:production,vault_admin:access",
         "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access",
         "vault_access": ["*"],
         "blockchain_mode": "PRODUCTION",
         "bridge_access": True,
         "wise_integration": True,
-        "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": "bryan@korenet.cloud",
-        "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
+        "lick_capability": "universalLick",
+        "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": name,
+        "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": subject,
     }
     return jwt.encode(payload, secret, algorithm="HS256")
 

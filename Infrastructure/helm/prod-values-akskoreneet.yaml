@@ -52,7 +52,7 @@ korenet-api:
       nginx.ingress.kubernetes.io/enable-http2: "true"
       nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: korenetcloud
         hosts:
           - api.korenet.cloud
           - hooks.korenet.cloud

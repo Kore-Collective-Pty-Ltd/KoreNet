@@ -211,8 +211,7 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to broadcast to KoreNetwork");
-                throw;
+                _logger.LogWarning(ex, "KoreNetwork broadcast failed (non-fatal for vault setup)");
             }
         }
 
@@ -241,8 +240,7 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to broadcast to KorePulse");
-                throw;
+                _logger.LogWarning(ex, "KorePulse broadcast failed (non-fatal for vault setup)");
             }
         }
 
@@ -271,8 +269,7 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to broadcast to KoreGuard");
-                throw;
+                _logger.LogWarning(ex, "KoreGuard broadcast failed (non-fatal for vault setup)");
             }
         }
 
@@ -301,8 +298,7 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to broadcast to KoreRouter");
-                throw;
+                _logger.LogWarning(ex, "KoreRouter broadcast failed (non-fatal for vault setup)");
             }
         }
 
@@ -331,8 +327,7 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to broadcast to KoreSettlement");
-                throw;
+                _logger.LogWarning(ex, "KoreSettlement broadcast failed (non-fatal for vault setup)");
             }
         }
 

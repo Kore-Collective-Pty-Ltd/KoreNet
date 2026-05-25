@@ -2004,6 +2004,12 @@
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
       },
+      "genesys.module": {
+        "type": "Project",
+        "dependencies": {
+          "Common.Fabric": "[1.0.0, )"
+        }
+      },
       "koreaegis.module": {
         "type": "Project",
         "dependencies": {

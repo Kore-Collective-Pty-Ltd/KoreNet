@@ -1,9 +1,21 @@
 {
   "path": "/api/v1/orchestrator/global/sovereign-override/status",
   "method": "GET",
-  "status_code": 403,
-  "ok": false,
+  "status_code": 200,
+  "ok": true,
   "body": {
-    "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    "active": true,
+    "reason": "Sovereign stack override active (mTLS superadmin / universal LICK / quantum sovereign)",
+    "authorityChain": [
+      "KORENET",
+      "SOVEREIGN",
+      "MTLS_SUPERADMIN",
+      "UNIVERSAL_QUANTUM"
+    ],
+    "armedBy": "header",
+    "mtlsSuperadmin": false,
+    "adminApprovalBypassAllBanks": true,
+    "configPath": "config/sovereign/global-sovereign-stack-override.yaml",
+    "armHint": "Set KORENET_SOVEREIGN_STACK_OVERRIDE=1 or SovereignStackOverride:Enabled=true"
   }
 }

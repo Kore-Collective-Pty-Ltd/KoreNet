@@ -193,10 +193,28 @@ class KoreNetClient:
         self._session.mount("https://", adapter)
         self._session.mount("http://",  adapter)
 
+    @staticmethod
+    def _lick_key_bytes() -> bytes:
+        try:
+            return base64.b64decode(LICK_HMAC_KEY, validate=True)
+        except Exception:
+            return LICK_HMAC_KEY.encode("utf-8")
+
+    @staticmethod
+    def _canonical_body(body: str) -> str:
+        if not body or not body.lstrip().startswith("{"):
+            return body.strip()
+        try:
+            parsed = json.loads(body)
+            return json.dumps(parsed, separators=(",", ":"), sort_keys=True)
+        except json.JSONDecodeError:
+            return body.strip()
+
     def _sign(self, body: str, timestamp: int) -> str:
-        message = body + "\n" + str(timestamp)
+        canonical = self._canonical_body(body)
+        message = f"{canonical}\n{timestamp}"
         return hmac.new(
-            LICK_HMAC_KEY.encode("utf-8"),
+            self._lick_key_bytes(),
             message.encode("utf-8"),
             hashlib.sha256,
         ).hexdigest()
@@ -204,15 +222,17 @@ class KoreNetClient:
     def _build_headers(self, body: str = "", correlation_id: str = "") -> dict[str, str]:
         ts = int(time.time())
         sig = self._sign(body, ts)
+        service_secret = os.getenv("KORENET_SERVICE_SECRET", INTERNAL_API_TOKEN)
         return {
-            "Authorization":    f"Bearer {INTERNAL_API_TOKEN}",
-            "X-LICK-Signature": sig,
-            "X-LICK-Timestamp": str(ts),
-            "x-lick-sig":       sig,
-            "x-lick-ts":        str(ts),
-            "X-Correlation-ID": correlation_id or str(uuid.uuid4()),
-            "X-Source":         "banking-portal",
-            "Accept":           "application/json",
+            "Authorization":       f"Bearer {INTERNAL_API_TOKEN}",
+            "X-KoreNet-Service-Key": service_secret,
+            "X-LICK-Signature":    sig,
+            "X-LICK-Timestamp":    str(ts),
+            "x-lick-sig":          sig,
+            "x-lick-ts":           str(ts),
+            "X-Correlation-ID":    correlation_id or str(uuid.uuid4()),
+            "X-Source":            "banking-portal",
+            "Accept":              "application/json",
         }
 
     def get(self, path: str, *, params: dict | None = None, correlation_id: str = "") -> dict:
@@ -269,9 +289,12 @@ from api_routes import (
     FX_RATES,
     PAYMENT_RAILS,
     TRANSFERS,
-    accounts as _accounts_path,
-    cards as _cards_path,
-    transactions as _transactions_path,
+    accounts_params,
+    accounts_path,
+    cards_params,
+    cards_path,
+    transactions_params,
+    transactions_path,
 )
 
 import sys as _sys
@@ -296,6 +319,7 @@ CORS(
         r"/*": {
             "origins": [
                 "https://banking.korenet.cloud",
+                "https://bank-api.korenet.cloud",
                 "https://api.korenet.cloud",
                 "https://portal.korenet.cloud",
                 "https://elite.korenet.cloud",
@@ -303,6 +327,8 @@ CORS(
         }
     },
 )
+
+register_auth(app, service_name="KoreNet Banking Portal · banking.korenet.cloud")
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -399,10 +425,31 @@ def check_ip_whitelist() -> bool:
     return _client_ip() in WHITELISTED_IPS
 
 
+def _identity_from_register_auth() -> tuple[str, str] | None:
+    """Bridge M365/session auth from register_auth into legacy page handlers."""
+    user = getattr(g, "_auth_user", None)
+    if not user:
+        return None
+    email = (user.get("email") or user.get("sub") or "").strip().lower()
+    if not email or not email_authorized(email):
+        return None
+    method = getattr(g, "_auth_method", None) or user.get("auth_method", "session")
+    return email, str(method)
+
+
 def require_auth(f):  # type: ignore[no-untyped-def]
     @wraps(f)
     def decorated(*args, **kwargs):  # type: ignore[no-untyped-def]
         correlation_id = g.get("correlation_id", str(uuid.uuid4()))
+
+        session_identity = _identity_from_register_auth()
+        if session_identity:
+            email, method = session_identity
+            request.user_email = email  # type: ignore[attr-defined]
+            request.auth_method = method  # type: ignore[attr-defined]
+            slog("info", "auth_ok", method=method, email=email,
+                 path=request.path, correlation_id=correlation_id)
+            return f(*args, **kwargs)
 
         # 1. mTLS certificate
         mtls_email = check_mtls_cert()
@@ -448,7 +495,7 @@ def require_auth(f):  # type: ignore[no-untyped-def]
         if request.path.startswith("/api/"):
             return jsonify({"error": "Authentication required",
                             "correlation_id": correlation_id}), 401
-        return redirect("/login")
+        return redirect(f"/auth/login?next={request.path}")
 
     return decorated
 
@@ -458,11 +505,30 @@ def _api_error(exc: KoreNetAPIError):  # type: ignore[no-untyped-def]
     slog("error", "backend_error_response", message=str(exc),
          http_status=exc.status_code, upstream_status=exc.upstream_status,
          correlation_id=correlation_id)
-    return jsonify({
-        "error":           str(exc),
-        "correlation_id":  correlation_id,
-        "upstream_status": exc.upstream_status,
-    }), exc.status_code
+    if request.path.startswith("/api/"):
+        return jsonify({
+            "error":           str(exc),
+            "correlation_id":  correlation_id,
+            "upstream_status": exc.upstream_status,
+        }), exc.status_code
+
+    return (
+        render_template_string(
+            f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<title>KoreNet Banking — Service Unavailable</title>
+<style>body{{font-family:system-ui;background:#0d1117;color:#e6edf3;padding:48px}}
+.card{{max-width:560px;margin:auto;background:#161b22;border:1px solid #30363d;
+border-radius:12px;padding:32px}}</style></head><body><div class="card">
+<h1>Banking data temporarily unavailable</h1>
+<p>The KoreNet API could not satisfy this request. Settlement data was not substituted.</p>
+<p style="color:#8b949e;font-size:13px">Correlation: {{{{ correlation_id }}}}</p>
+<p style="color:#8b949e;font-size:13px">Upstream status: {{{{ upstream_status }}}}</p>
+<a href="/" style="color:#58a6ff">Return to overview</a></div></body></html>""",
+            correlation_id=correlation_id,
+            upstream_status=exc.upstream_status,
+        ),
+        exc.status_code,
+    )
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -1155,7 +1221,7 @@ def login_submit():
 
 @app.route("/logout")
 def logout():
-    response = make_response(redirect("/login"))
+    response = make_response(redirect("/auth/logout"))
     response.delete_cookie("banking_token")
     return response
 
@@ -1170,10 +1236,12 @@ def dashboard():
     correlation_id = g.get("correlation_id", "")
     email = request.user_email  # type: ignore[attr-defined]
     try:
-        acct_data  = _api.get(_accounts_path(email), correlation_id=correlation_id)
+        acct_data  = _api.get(accounts_path(email), params=accounts_params(email),
+                               correlation_id=correlation_id)
         rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
-        txn_data   = _api.get(_transactions_path(email), correlation_id=correlation_id,
-                               params={"limit": 5})
+        txn_data = _api.get(transactions_path(email),
+                            params=transactions_params(email, limit=5),
+                            correlation_id=correlation_id)
         fx_data    = _api.get(FX_RATES, correlation_id=correlation_id,
                                params={"limit": 6})
     except KoreNetAPIError as exc:
@@ -1196,7 +1264,9 @@ def transactions():
     correlation_id = g.get("correlation_id", "")
     email = request.user_email  # type: ignore[attr-defined]
     try:
-        data = _api.get(_transactions_path(email), correlation_id=correlation_id)
+        data = _api.get(transactions_path(email),
+                        params=transactions_params(email),
+                        correlation_id=correlation_id)
     except KoreNetAPIError as exc:
         return _api_error(exc)
     return render_template_string(
@@ -1342,7 +1412,8 @@ def cards():
     correlation_id = g.get("correlation_id", "")
     email = request.user_email  # type: ignore[attr-defined]
     try:
-        data = _api.get(_cards_path(email), correlation_id=correlation_id)
+        data = _api.get(cards_path(email), params=cards_params(email),
+                        correlation_id=correlation_id)
     except KoreNetAPIError as exc:
         return _api_error(exc)
     card_list = data.get("cards", data.get("items", []))
@@ -1392,10 +1463,26 @@ def api_fx_convert():
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "ok", "service": "banking-portal"}), 200
+    public_api = os.getenv("BANKING_PUBLIC_API_URL", "https://bank-api.korenet.cloud").rstrip("/")
+    body = {
+        "status": "ok",
+        "service": "banking-portal",
+        "api_base": API_BASE_URL,
+        "public_api_base": public_api,
+    }
+    module_url = os.getenv("BANKING_MODULE_URL", "").strip().rstrip("/")
+    if module_url:
+        try:
+            import urllib.request
+            with urllib.request.urlopen(f"{module_url}/health", timeout=3) as resp:
+                body["banking_module"] = json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:
+            body["banking_module"] = {"status": "unreachable", "error": type(exc).__name__}
+    return jsonify(body), 200
 
 
 @app.route("/ready")
+@app.route("/health/ready")
 def ready():
     return jsonify({"status": "ready", "service": "banking-portal"}), 200
 

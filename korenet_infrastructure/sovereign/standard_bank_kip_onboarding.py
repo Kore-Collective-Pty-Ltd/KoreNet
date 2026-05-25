@@ -2,6 +2,9 @@
 """
 Standard Bank corridor vault - KIP onboarding.
 
+STANDBANK_ZAR_CORRIDOR is the vault id (not branch 051001). SB host payloads use
+account number only; do not send vault_id on bank API requests.
+
 Steps: HANDSHAKE, CAPABILITY_PROBE, STATE_SNAPSHOT, DIFF_CALCULATION, PROOF_OF_TRUTH
 Fail-closed on handshake failure, ledger drift, or missing account attestation.
 """

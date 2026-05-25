@@ -1,9 +1,9 @@
-﻿# KoreNet Fleet Intel — KoreNet Foundry Agent Manifest
+﻿# KoreNet Fleet Intel  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.0
-**Bot ID / App ID**: `d4e5f6a7-b8c9-4012-d345-6789abcdef01`
+**Version**: 80.0.1
+**Bot ID / App ID**: `22db0c7d-6204-4c83-b06f-c972cc12dbf2`
 **Folder**: `korenet-fleet`
-**Generated**: 20260524_094026
+**Generated**: 20260525_142646
 
 ## Endpoints
 
@@ -47,22 +47,23 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
+- GT training certificate: `GT-L0-KORENET-FLEET-20260524-D4E5F6A7` (100% manifest-complete attestation)
 
 ## EventBus Topics
 
-### Error Routing (outbound — all failures)
+### Error Routing (outbound  -  all failures)
 - `korenet-infrastructure-errors`
 - `korenet-settlement-errors`
 - `korenet-payment-errors`
 
-### Domain Events (outbound — normal operations)
+### Domain Events (outbound  -  normal operations)
 - `korenet-fleet-events`
 
 ## Governance
 
 - Any change to this manifest requires regenerating the ZIP via `Build-AgentManifests.ps1`
 - All tool errors MUST call `publishError` before returning
-- EventHub is a downstream telemetry/event bus — NOT an agent discovery mechanism
+- EventHub is a downstream telemetry/event bus  -  NOT an agent discovery mechanism
 - Copilot <-> Agent binding is via published Foundry agent + this manifest only
 - Admin consent, Agents 365 assignment, GitHub credentials, and cluster RBAC are runtime gates and must never be hard-coded into the ZIP
 

@@ -26,7 +26,7 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 {{- define "uma.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "uma.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 {{- define "uma.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}

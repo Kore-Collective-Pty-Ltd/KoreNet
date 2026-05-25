@@ -16,7 +16,7 @@ SOVEREIGN_SALARY_PURPOSE_CODE = os.environ.get(
     "KORENET_SOVEREIGN_SALARY_PURPOSE_CODE", "SOV-SALARY"
 ).strip().upper()
 
-PAYSLIP_TEMPLATE_FILENAME = "Kore_Collective_Template.docx"
+PAYSLIP_TEMPLATE_FILENAME = "Payslip_Template.docx"
 PAYSLIP_TEMPLATE_LOCKED = True
 SOVEREIGN_SALARY_PURPOSE_CODE_LOCKED = True
 PAYROLL_CONFIG_LOCKED = True
@@ -185,7 +185,13 @@ def validate_payslip_template(template: str | None) -> str:
     """Reject template override when payslip template is locked."""
     name = (template or "").strip() or PAYSLIP_TEMPLATE_FILENAME
     if PAYSLIP_TEMPLATE_LOCKED:
-        allowed = {PAYSLIP_TEMPLATE_FILENAME, PAYSLIP_TEMPLATE_FILENAME.lower()}
+        legacy = "Kore_Collective_Template.docx"
+        allowed = {
+            PAYSLIP_TEMPLATE_FILENAME,
+            PAYSLIP_TEMPLATE_FILENAME.lower(),
+            legacy,
+            legacy.lower(),
+        }
         if name not in allowed and not name.endswith(PAYSLIP_TEMPLATE_FILENAME):
             raise ValueError(
                 f"payslip_template is locked to {PAYSLIP_TEMPLATE_FILENAME} (got {name})"
@@ -218,6 +224,212 @@ def assert_payroll_config_locked(body: dict[str, Any]) -> None:
             raise ValueError(
                 f"Payroll policy is locked; cannot change {key} via API"
             )
+
+
+def _parse_employee_tax_overrides(emp: dict[str, Any]) -> dict[str, float]:
+    """Per-employee statutory overrides from tax_overrides field or JSON in notes."""
+    raw = emp.get("tax_overrides") or emp.get("statutory_overrides")
+    if isinstance(raw, dict):
+        return {str(k).upper(): float(v) for k, v in raw.items()}
+    notes = str(emp.get("notes") or "").strip()
+    if notes.startswith("{"):
+        try:
+            import json
+
+            parsed = json.loads(notes)
+            if isinstance(parsed, dict):
+                nested = parsed.get("tax_overrides") or parsed.get("statutory_overrides")
+                if isinstance(nested, dict):
+                    return {str(k).upper(): float(v) for k, v in nested.items()}
+        except (json.JSONDecodeError, TypeError, ValueError):
+            pass
+    return {}
+
+
+def _payslip_gross_payroll(emp: dict[str, Any], benefits: list[dict[str, Any]] | None) -> float:
+    salary = float(emp.get("salary_usd") or 0)
+    cash_benefits = 0.0
+    for b in benefits or []:
+        if b.get("value_type") in ("SERVICE", "TOKEN_GRANT"):
+            continue
+        if b.get("value_type") == "PCT_SALARY":
+            cash_benefits += round(
+                salary * float(b.get("pct_salary") or 0) / 100, 2
+            )
+        else:
+            cash_benefits += float(
+                b.get("effective_value_usd") or b.get("value_usd") or 0
+            )
+    return salary + cash_benefits
+
+
+def compute_payslip_statutory_deductions(
+    profile: dict[str, Any],
+    *,
+    funding_vault: dict[str, Any] | None = None,
+) -> tuple[list[dict[str, str]], dict[str, Any]]:
+    """
+    Statutory withholding lines for payslip (jurisdiction from paying account only).
+
+    Returns (deduction_rows for display, summary with gross/net in local currency).
+    """
+    import sys
+    from decimal import Decimal
+    from pathlib import Path
+
+    repo = Path(__file__).resolve().parents[2]
+    if str(repo) not in sys.path:
+        sys.path.insert(0, str(repo))
+    from korenet_infrastructure.sovereign.payroll_compliance_settlement import (
+        EmployeePayrollLine,
+        PayingAccount,
+        apply_jurisdiction_withholding_overrides,
+        calculate_employee_statutory,
+        resolve_paying_account,
+        resolve_payslip_tax_jurisdiction,
+    )
+    from korenet_infrastructure.sovereign.payroll_letter_fx import amount_to_payroll_currency
+
+    emp = profile.get("employee") or {}
+    benefits = profile.get("benefits") or []
+    ccy = str(emp.get("currency") or "USD").strip().upper()
+    gross_payroll = _payslip_gross_payroll(emp, benefits)
+    gross_local, _ = amount_to_payroll_currency(gross_payroll, ccy)
+
+    funding = dict(funding_vault or {})
+    if not funding.get("jurisdiction"):
+        funding["jurisdiction"] = os.environ.get("KORENET_PAYROLL_JURISDICTION", "ZA")
+    if not funding.get("employer_of_record"):
+        funding["employer_of_record"] = os.environ.get(
+            "KORENET_PAYROLL_EMPLOYER_OF_RECORD", "KORE COLLECTIVE (PTY) LTD"
+        )
+    paying = resolve_paying_account(funding)
+    tax_jurisdiction = resolve_payslip_tax_jurisdiction(ccy, paying)
+    tax_paying = PayingAccount(
+        account_id=paying.account_id,
+        employer_of_record=paying.employer_of_record,
+        jurisdiction=tax_jurisdiction,
+        currency=ccy,
+        account_number=paying.account_number,
+    )
+
+    overrides, applied_rates = apply_jurisdiction_withholding_overrides(
+        tax_jurisdiction,
+        gross_local,
+        _parse_employee_tax_overrides(emp),
+    )
+
+    line = EmployeePayrollLine(
+        employee_id=str(emp.get("employee_id") or ""),
+        full_name=str(emp.get("full_name") or ""),
+        gross_earnings=Decimal(str(gross_local)),
+        currency=ccy,
+        tax_overrides=overrides,
+    )
+    deductions = calculate_employee_statutory(line, tax_paying)
+    rows: list[dict[str, str]] = []
+    withheld = Decimal("0")
+    for d in deductions:
+        if d.reduces_net_pay and d.amount > 0:
+            withheld += d.amount
+            rows.append(
+                {
+                    "tax_type": d.tax_type,
+                    "label": d.tax_type.replace("_", " "),
+                    "amount": str(d.amount),
+                }
+            )
+    # Enrich labels
+    try:
+        from korenet_infrastructure.sovereign.payroll_compliance_settlement import (
+            _deduction_label,
+        )
+
+        for row in rows:
+            row["label"] = _deduction_label(row["tax_type"])
+            rate = applied_rates.get(row["tax_type"])
+            if rate is not None and rate > 0:
+                pct = float(rate) * 100
+                pct_str = f"{pct:.1f}".rstrip("0").rstrip(".")
+                row["label"] = f"{row['label']} ({pct_str}%)"
+    except Exception:
+        pass
+
+    net_local = float(Decimal(str(gross_local)) - withheld)
+    summary = {
+        "gross_local": gross_local,
+        "net_local": max(0.0, net_local),
+        "total_withheld_local": float(withheld),
+        "tax_jurisdiction": tax_jurisdiction,
+        "applied_withholding_rates": {k: float(v) for k, v in applied_rates.items()},
+        "jurisdiction": paying.jurisdiction,
+        "employer_of_record": paying.employer_of_record,
+    }
+    return rows, summary
+
+
+def build_compliance_settlement_for_run(
+    employees: list[dict[str, Any]],
+    *,
+    funding_vault: dict[str, Any] | None,
+    period_label: str,
+    run_ref: str,
+    correlation_id: str,
+    emp201_prn: str | None = None,
+    authority_reference: str | None = None,
+) -> dict[str, Any]:
+    """
+    Compliance-grade settlement from paying-account jurisdiction (fail-closed).
+
+    Returns settlement dict with employee net payment instructions and authority remittances.
+    """
+    import sys
+    from pathlib import Path
+
+    repo = Path(__file__).resolve().parents[2]
+    if str(repo) not in sys.path:
+        sys.path.insert(0, str(repo))
+    from korenet_infrastructure.sovereign.payroll_compliance_settlement import (
+        Emp201Reference,
+        build_payroll_settlement,
+        resolve_paying_account,
+    )
+
+    funding = dict(funding_vault or {})
+    if not funding.get("jurisdiction"):
+        funding["jurisdiction"] = os.environ.get("KORENET_PAYROLL_JURISDICTION", "ZA")
+    if not funding.get("employer_of_record"):
+        funding["employer_of_record"] = os.environ.get(
+            "KORENET_PAYROLL_EMPLOYER_OF_RECORD", "KORE COLLECTIVE (PTY) LTD"
+        )
+    paying = resolve_paying_account(funding)
+    emp201 = None
+    if emp201_prn:
+        emp201 = Emp201Reference(prn=emp201_prn.strip(), period=period_label)
+    lines = []
+    for emp in employees:
+        gross = float(emp.get("salary_usd") or emp.get("gross_earnings") or 0)
+        overrides = emp.get("tax_overrides") or emp.get("statutory_overrides") or {}
+        lines.append(
+            {
+                "employee_id": emp.get("employee_id"),
+                "full_name": emp.get("full_name"),
+                "gross_earnings": gross,
+                "currency": emp.get("currency") or paying.currency,
+                "destination_account": emp.get("account_number") or emp.get("iban"),
+                "tax_overrides": overrides,
+            }
+        )
+    result = build_payroll_settlement(
+        lines,
+        paying,
+        period=period_label,
+        run_id=run_ref,
+        correlation_id=correlation_id,
+        emp201=emp201,
+        authority_reference=authority_reference,
+    )
+    return result.to_dict()
 
 
 def enforce_payroll_currency_account(emp: dict[str, Any]) -> None:

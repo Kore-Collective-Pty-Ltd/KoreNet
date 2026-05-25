@@ -14,6 +14,7 @@
 !README.md
 !CredentialLifecycle.Host/
 !KoreNet.API/
+!KoreNet.API/**
 !Common.Fabric/
 !Fabric.Data/
 !Common.Fabric/**
@@ -210,6 +211,10 @@
 !EternalGateway.Module/**
 !FastPass.Module/
 !FastPass.Module/**
+!Banking.Module/
+!Banking.Module/**
+!services/livinci-orchestrator/
+!services/livinci-orchestrator/**
 !GRU.Module/
 !GRU.Module/**
 !Healthcare.Module/
@@ -422,6 +427,8 @@
 !KoreOps.Module/**
 !KoreOps.PNR.Module/
 !KoreOps.PNR.Module/**
+!Genesys.Module/
+!Genesys.Module/**
 !KoreRecognition.Module/
 !KoreRecognition.Module/**
 !KoreSentinel.Module/
