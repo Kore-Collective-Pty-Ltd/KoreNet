@@ -51,6 +51,20 @@ spec:
         env:
         - name: KORENET_API_URL
           value: "http://korenet-api.default.svc.cluster.local:8080"
+        # Shared Flask portal session secret. All replicas MUST sign the
+        # session cookie with the same key so the OAuth `auth_state`
+        # round-trip survives load-balanced delivery. korenet_auth.py
+        # now fails closed if this is unset (PR #4892).
+        - name: AUTH_SESSION_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-portal-auth
+              key: AUTH_SESSION_SECRET
+        - name: KORENET_JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-portal-auth
+              key: KORENET_JWT_SECRET
         - name: OPERATING_MODE
           value: "OMEGA_FULL"
         - name: AUTH_REQUIRE_M365_DOMAIN
