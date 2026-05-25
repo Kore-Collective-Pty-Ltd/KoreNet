@@ -1,10 +1,10 @@
 {
   "swift": "ABNANL2A",
-  "certificateId": "INTCERT-ABNANL2A-20260521-0A0FD993",
+  "certificateId": "INTCERT-ABNANL2A-20260525-CE65E01F",
   "json": "deployments/sovereign_evidence/integration_certificates/ABNANL2A/integration_certificate.json",
   "html": "deployments/sovereign_evidence/integration_certificates/ABNANL2A/integration_certificate.html",
   "signoffOk8of8": true,
-  "generatedAtUtc": "2026-05-21T18:47:39.127592+00:00",
-  "pdf": "deployments/sovereign_evidence/integration_certificates/ABNANL2A/integration_certificate.pdf",
-  "pdfGeneratedAtUtc": "2026-05-21T18:48:59.789334+00:00"
+  "generatedAtUtc": "2026-05-25T20:06:35.100001+00:00",
+  "topologyPng": "deployments/sovereign_evidence/integration_certificates/ABNANL2A/topology_abnanl2a.png",
+  "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json"
 }

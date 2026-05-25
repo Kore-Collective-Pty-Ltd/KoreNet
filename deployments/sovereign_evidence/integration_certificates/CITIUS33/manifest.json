@@ -1,10 +1,10 @@
 {
   "swift": "CITIUS33",
-  "certificateId": "INTCERT-CITIUS33-20260521-0F40C4F3",
+  "certificateId": "INTCERT-CITIUS33-20260525-E9D531DA",
   "json": "deployments/sovereign_evidence/integration_certificates/CITIUS33/integration_certificate.json",
   "html": "deployments/sovereign_evidence/integration_certificates/CITIUS33/integration_certificate.html",
   "signoffOk8of8": true,
-  "generatedAtUtc": "2026-05-21T18:48:03.272973+00:00",
-  "pdf": "deployments/sovereign_evidence/integration_certificates/CITIUS33/integration_certificate.pdf",
-  "pdfGeneratedAtUtc": "2026-05-21T18:49:00.320416+00:00"
+  "generatedAtUtc": "2026-05-25T20:06:30.635119+00:00",
+  "topologyPng": "deployments/sovereign_evidence/integration_certificates/CITIUS33/topology_citius33.png",
+  "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json"
 }

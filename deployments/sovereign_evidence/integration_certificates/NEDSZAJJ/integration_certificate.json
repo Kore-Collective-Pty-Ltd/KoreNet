@@ -1,6 +1,6 @@
 {
   "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
-  "certificateId": "INTCERT-NEDSZAJJ-20260521-27346FE7",
+  "certificateId": "INTCERT-NEDSZAJJ-20260525-96857EF6",
   "recordType": "INTEGRATION_CERTIFICATE",
   "swift": "NEDSZAJJ",
   "bankName": "Nedbank Limited",
@@ -8,8 +8,8 @@
   "corridor": "NEDSZAJJ_CORRIDOR",
   "country": "ZA",
   "currency": "ZAR",
-  "issuedAtUtc": "2026-05-21T18:48:27.668628+00:00",
-  "expiresAtUtc": "2027-05-21T18:48:27.668628+00:00",
+  "issuedAtUtc": "2026-05-25T20:06:55.932169+00:00",
+  "expiresAtUtc": "2027-05-25T20:06:55.932169+00:00",
   "correlationId": "SOV-NEDS-NEDSZAJJ-1794B0177F9B",
   "certificateHash": "sha256:b19f6b1f99cb83411a0e68a91b103cbdebc702df375a07cf932936bdfaaf585a",
   "signoffStatus": {
@@ -112,6 +112,81 @@
     "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
     "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
   },
-  "generatedAtUtc": "2026-05-21T18:48:29.219513+00:00",
-  "generator": "Scripts/generate_integration_certificates.py"
+  "generatedAtUtc": "2026-05-25T20:06:57.937809+00:00",
+  "generator": "Scripts/generate_integration_certificates.py",
+  "topology": {
+    "edgeNodeId": "edge-nedbank-southafricanorth",
+    "vaultId": "NEDSZAJJ_CORRIDOR",
+    "pairingId": "PAIR-NEDSZAJJ",
+    "poolId": "POOL-NEDSZAJJ",
+    "treasuryAccountNumber": "19870727451",
+    "branchCode": "198765",
+    "accounts": [
+      {
+        "accountNumber": "19870727451",
+        "accountId": "SOV-NEDSZAJJ-19870727451",
+        "role": "sovereign_treasury",
+        "accountClass": "TREASURY",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "1987072745101",
+        "accountId": "SOV-NEDSZAJJ-SETTLEMENT-ZAR",
+        "role": "settlement",
+        "accountClass": "SETTLEMENT",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "1987072745102",
+        "accountId": "SOV-NEDSZAJJ-POSTING-ZAR",
+        "role": "posting",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "1987072745103",
+        "accountId": "SOV-NEDSZAJJ-QUEUE-ZAR",
+        "role": "queue",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "19870727451",
+        "accountId": "SOV-NEDSZAJJ-NOSTRO-ZAR",
+        "role": "nostro",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "19870727451",
+        "accountId": "SOV-NEDSZAJJ-VOSTRO-ZAR",
+        "role": "vostro",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "19870727451",
+        "accountId": "SOV-NEDSZAJJ-SUSPENSE-ZAR",
+        "role": "suspense",
+        "accountClass": "SUSPENSE",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "19870727451",
+        "accountId": "SOV-NEDSZAJJ-CORRESPONDING-ZAR",
+        "role": "corresponding",
+        "accountClass": "CUSTODY",
+        "unifiedBalance": null
+      }
+    ],
+    "topologyPngPath": "deployments/sovereign_evidence/integration_certificates/NEDSZAJJ/topology_nedszajj.png",
+    "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json",
+    "fullSovereignCorrelationId": "SOV-NEDBANK-FULL-20260521",
+    "referenceDetails": {
+      "accountTopologyYaml": "config/accounts/_bank_accounts_nedbank.yaml",
+      "fleetTopologyBankKey": "nedbank",
+      "fleetTopologyDisplayName": "Nedbank",
+      "topologyDiagramRendered": true
+    }
+  }
 }

@@ -262,6 +262,74 @@ def render_integration_certificate_pdf(cert: Dict[str, Any], out_path: Path) -> 
     )
     elements.append(Spacer(1, 4 * mm))
 
+    topology = cert.get("topology") or {}
+    if topology:
+        elements.append(Paragraph("Corridor topology", st["section"]))
+        topo_rows = [
+            ("Edge node", topology.get("edgeNodeId") or " - "),
+            ("Vault", topology.get("vaultId") or " - "),
+            ("Pairing", topology.get("pairingId") or " - "),
+            ("Pool", topology.get("poolId") or " - "),
+            ("Treasury account", topology.get("treasuryAccountNumber") or " - "),
+            ("Branch code", topology.get("branchCode") or " - "),
+        ]
+        if topology.get("unifiedTotal") is not None:
+            ccy = topology.get("currency") or cert.get("currency") or ""
+            topo_rows.append(("Unified total", f"{topology.get('unifiedTotal')} {ccy}"))
+        if topology.get("poolCapacity") is not None:
+            ccy = topology.get("currency") or cert.get("currency") or ""
+            topo_rows.append(("Pool capacity", f"{topology.get('poolCapacity')} {ccy}"))
+        if topology.get("fullSovereignCorrelationId"):
+            topo_rows.append(("Full sovereign", topology.get("fullSovereignCorrelationId")))
+        if topology.get("topologyManifestRef"):
+            topo_rows.append(("Topology manifest", topology.get("topologyManifestRef")))
+        elements.append(_meta_table(topo_rows))
+        elements.append(Spacer(1, 3 * mm))
+
+        acct_rows = [["Account number", "Account ID", "Role", "Class", "Unified balance"]]
+        for a in topology.get("accounts") or []:
+            bal = a.get("unifiedBalance")
+            bal_txt = f"{bal}" if bal is not None else " - "
+            acct_rows.append(
+                [
+                    a.get("accountNumber", ""),
+                    (a.get("accountId", "") or "")[:32],
+                    a.get("role", ""),
+                    a.get("accountClass", ""),
+                    bal_txt,
+                ]
+            )
+        at = Table(acct_rows, colWidths=[32 * mm, 48 * mm, 28 * mm, 28 * mm, 28 * mm], repeatRows=1)
+        at.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(KORE_NAVY)),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.35, colors.lightgrey),
+                    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F8FAFC")]),
+                ]
+            )
+        )
+        elements.append(at)
+        elements.append(Spacer(1, 3 * mm))
+
+        png_rel = topology.get("topologyPngPath")
+        if png_rel:
+            png_path = REPO_ROOT / str(png_rel).replace("\\", "/")
+            if png_path.is_file():
+                img = RLImage(str(png_path))
+                max_w = 175 * mm
+                max_h = 120 * mm
+                iw, ih = img.imageWidth, img.imageHeight
+                if iw and ih:
+                    scale = min(max_w / iw, max_h / ih, 1.0)
+                    img.drawWidth = iw * scale
+                    img.drawHeight = ih * scale
+                elements.append(img)
+                elements.append(Spacer(1, 4 * mm))
+
     elements.append(Paragraph("Integration gate attestations", st["section"]))
     gate_rows = [["Gate", "Category", "Signature ref", "Attested UTC"]]
     for g in signoff.get("gates") or []:
@@ -390,6 +458,11 @@ def generate_pdf_for_swift(
     manifest = _load_json(manifest_path) or {"swift": swift}
     manifest["pdf"] = _rel_repo(pdf_path)
     manifest["pdfGeneratedAtUtc"] = _utc_now()
+    topo = cert.get("topology") or {}
+    if topo.get("topologyPngPath"):
+        manifest["topologyPng"] = topo["topologyPngPath"]
+    if topo.get("topologyManifestRef"):
+        manifest["topologyManifestRef"] = topo["topologyManifestRef"]
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
     return {
@@ -420,6 +493,11 @@ def main() -> int:
         help="Build JSON/HTML from signoff when missing (recommended with --fleet)",
     )
     parser.add_argument("--fleet-index", action="store_true", help="Emit fleet PDF index at CERT_ROOT")
+    parser.add_argument(
+        "--all-with-topology",
+        action="store_true",
+        help="PDFs for BICs with integration cert dir and account topology YAML",
+    )
     args = parser.parse_args()
 
     if not REPORTLAB_AVAILABLE:
@@ -428,12 +506,15 @@ def main() -> int:
 
     if args.swift:
         bics = [s.upper()[:8] for s in args.swift]
+    elif args.all_with_topology:
+        mod = _load_cert_module()
+        bics = mod.discover_bics_with_topology()
     elif args.priority_only:
         bics = discover_bics(priority_only=True, fleet=False)
     else:
         bics = discover_bics(priority_only=False, fleet=args.fleet or True)
 
-    ensure_json = args.ensure_json or args.fleet
+    ensure_json = args.ensure_json or args.fleet or args.all_with_topology
     results: List[Dict[str, Any]] = []
     failures: List[Dict[str, str]] = []
 

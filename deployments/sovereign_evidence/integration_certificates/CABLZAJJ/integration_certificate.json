@@ -1,6 +1,6 @@
 {
   "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
-  "certificateId": "INTCERT-CABLZAJJ-20260521-98D27B54",
+  "certificateId": "INTCERT-CABLZAJJ-20260525-AC933BB4",
   "recordType": "INTEGRATION_CERTIFICATE",
   "swift": "CABLZAJJ",
   "bankName": "Capitec Bank Limited",
@@ -8,8 +8,8 @@
   "corridor": "CABLZAJJ_CORRIDOR",
   "country": "ZA",
   "currency": "ZAR",
-  "issuedAtUtc": "2026-05-21T18:47:56.930578+00:00",
-  "expiresAtUtc": "2027-05-21T18:47:56.930578+00:00",
+  "issuedAtUtc": "2026-05-25T20:06:41.998934+00:00",
+  "expiresAtUtc": "2027-05-25T20:06:41.998934+00:00",
   "correlationId": "SOV-FLEET-CABLZAJJ-67206DC21A87",
   "certificateHash": "sha256:c177ab326a5894f26aba0dce1f91c9edf216c694cb6e15481b80e3ac9e45c5e4",
   "signoffStatus": {
@@ -112,6 +112,81 @@
     "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
     "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
   },
-  "generatedAtUtc": "2026-05-21T18:47:58.583415+00:00",
-  "generator": "Scripts/generate_integration_certificates.py"
+  "generatedAtUtc": "2026-05-25T20:06:44.067325+00:00",
+  "generator": "Scripts/generate_integration_certificates.py",
+  "topology": {
+    "edgeNodeId": "edge-capitec-southafricanorth",
+    "vaultId": "CAPITEC_RETAIL_CORRIDOR",
+    "pairingId": "PAIR-CAPITEC-RETAIL",
+    "poolId": "POOL-CAPITEC-RETAIL",
+    "treasuryAccountNumber": "1560706447",
+    "branchCode": "470010",
+    "accounts": [
+      {
+        "accountNumber": "1560706447",
+        "accountId": "SOV-CAPITEC-RETAIL-1560706447",
+        "role": "sovereign_treasury",
+        "accountClass": "TREASURY",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "156070644701",
+        "accountId": "SOV-CABLZAJJ-SETTLEMENT-ZAR",
+        "role": "settlement",
+        "accountClass": "SETTLEMENT",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "156070644702",
+        "accountId": "SOV-CABLZAJJ-POSTING-ZAR",
+        "role": "posting",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "156070644703",
+        "accountId": "SOV-CABLZAJJ-QUEUE-ZAR",
+        "role": "queue",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "1560706447",
+        "accountId": "SOV-CABLZAJJ-NOSTRO-ZAR",
+        "role": "nostro",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "1560706447",
+        "accountId": "SOV-CABLZAJJ-VOSTRO-ZAR",
+        "role": "vostro",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "1560706447",
+        "accountId": "SOV-CABLZAJJ-SUSPENSE-ZAR",
+        "role": "suspense",
+        "accountClass": "SUSPENSE",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "1560706447",
+        "accountId": "SOV-CABLZAJJ-CORRESPONDING-ZAR",
+        "role": "corresponding",
+        "accountClass": "CUSTODY",
+        "unifiedBalance": null
+      }
+    ],
+    "topologyPngPath": "deployments/sovereign_evidence/integration_certificates/CABLZAJJ/topology_cablzajj.png",
+    "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json",
+    "fullSovereignCorrelationId": "SOV-CAPITECBUSINESS-FULL-20260521",
+    "referenceDetails": {
+      "accountTopologyYaml": "config/accounts/_bank_accounts_capitec.yaml",
+      "fleetTopologyBankKey": "capitec-business",
+      "fleetTopologyDisplayName": "Capitec Business",
+      "topologyDiagramRendered": true
+    }
+  }
 }

@@ -1,6 +1,6 @@
 {
   "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
-  "certificateId": "INTCERT-DEUTDEFF-20260521-39ADABDB",
+  "certificateId": "INTCERT-DEUTDEFF-20260525-51649A56",
   "recordType": "INTEGRATION_CERTIFICATE",
   "swift": "DEUTDEFF",
   "bankName": "Deutsche Bank AG",
@@ -8,8 +8,8 @@
   "corridor": "DEUTDEFF_CORRIDOR",
   "country": "DE",
   "currency": "EUR",
-  "issuedAtUtc": "2026-05-21T18:48:05.176548+00:00",
-  "expiresAtUtc": "2027-05-21T18:48:05.176548+00:00",
+  "issuedAtUtc": "2026-05-25T20:06:46.627457+00:00",
+  "expiresAtUtc": "2027-05-25T20:06:46.627457+00:00",
   "correlationId": "SOV-FLEET-DEUTDEFF-F9E00796E6CE",
   "certificateHash": "sha256:471330d83e785110c33a98a80ab29f01a29054ffc03bf4ccddcbd17d09f081bd",
   "signoffStatus": {
@@ -112,6 +112,46 @@
     "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
     "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
   },
-  "generatedAtUtc": "2026-05-21T18:48:06.696493+00:00",
-  "generator": "Scripts/generate_integration_certificates.py"
+  "generatedAtUtc": "2026-05-25T20:06:48.880726+00:00",
+  "generator": "Scripts/generate_integration_certificates.py",
+  "topology": {
+    "edgeNodeId": "edge-deutsche-bank-westeurope",
+    "vaultId": "DEUTDEFF_CORRIDOR",
+    "pairingId": "PAIR-DEUTDEFF",
+    "poolId": "POOL-DEUTDEFF",
+    "treasuryAccountNumber": "1002050012345678",
+    "branchCode": "",
+    "accounts": [
+      {
+        "accountNumber": "1002050012345678",
+        "accountId": "SOV-DEUTDEFF-1002050012345678",
+        "role": "sovereign_treasury",
+        "accountClass": "TREASURY",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "100205001234567801",
+        "accountId": "SOV-DEUTDEFF-SETTLEMENT-EUR",
+        "role": "settlement",
+        "accountClass": "SETTLEMENT",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "100205001234567802",
+        "accountId": "SOV-DEUTDEFF-POSTING-EUR",
+        "role": "posting",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      }
+    ],
+    "topologyPngPath": "deployments/sovereign_evidence/integration_certificates/DEUTDEFF/topology_deutdeff.png",
+    "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json",
+    "fullSovereignCorrelationId": null,
+    "referenceDetails": {
+      "accountTopologyYaml": "config/accounts/_bank_accounts_deutsche-bank.yaml",
+      "fleetTopologyBankKey": "deutsche-bank",
+      "fleetTopologyDisplayName": "Deutsche Bank",
+      "topologyDiagramRendered": true
+    }
+  }
 }
