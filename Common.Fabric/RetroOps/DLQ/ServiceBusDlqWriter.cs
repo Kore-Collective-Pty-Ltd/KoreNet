@@ -21,17 +21,14 @@ namespace Common.Fabric.RetroOps.DLQ
         private readonly object _bufferLock = new();
 
         public ServiceBusDlqWriter(
-            string connectionString,
+            ServiceBusClient client,
             string queueName,
             ILogger<ServiceBusDlqWriter> logger)
         {
-            if (string.IsNullOrEmpty(connectionString))
-                throw new ArgumentNullException(nameof(connectionString)); // Production: null guard
-            
+            _client = client ?? throw new ArgumentNullException(nameof(client)); // Production: null guard
             _queueName = queueName ?? "ops-retro-dlq";
             _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
-            
-            _client = new ServiceBusClient(connectionString);
+
             _sender = _client.CreateSender(_queueName);
         }
 
@@ -56,7 +53,7 @@ namespace Common.Fabric.RetroOps.DLQ
                 };
 
                 await _sender.SendMessageAsync(serviceBusMessage, cancellationToken);
-                
+
                 lock (_bufferLock)
                 {
                     _inMemoryBuffer.Add(message);
@@ -69,12 +66,12 @@ namespace Common.Fabric.RetroOps.DLQ
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to write DLQ message for tx {TxId}", message.TxId);
-                
+
                 lock (_bufferLock)
                 {
                     _inMemoryBuffer.Add(message);
                 }
-                
+
                 throw;
             }
         }
@@ -87,7 +84,7 @@ namespace Common.Fabric.RetroOps.DLQ
             try
             {
                 using var batch = await _sender.CreateMessageBatchAsync(cancellationToken);
-                
+
                 foreach (var message in messageList)
                 {
                     var serviceBusMessage = new ServiceBusMessage(JsonSerializer.Serialize(message))
@@ -120,12 +117,12 @@ namespace Common.Fabric.RetroOps.DLQ
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to write DLQ batch of {Count} messages", messageList.Count);
-                
+
                 lock (_bufferLock)
                 {
                     _inMemoryBuffer.AddRange(messageList);
                 }
-                
+
                 throw;
             }
         }
