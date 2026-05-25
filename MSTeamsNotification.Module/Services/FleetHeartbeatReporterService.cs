@@ -5,8 +5,8 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Azure.Identity;
 using Azure.Messaging.ServiceBus;
+using Common.Fabric.Messaging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -174,28 +174,27 @@ namespace MSTeamsNotification.Module.Services
                 ?? Environment.GetEnvironmentVariable("AZURE_SERVICE_BUS_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
 
+            // Delegate construction to the centralised factory: Workload-Identity
+            // first, connection-string fallback runs through
+            // AzureServiceBusManagedPolicy, and any exception during construction
+            // is logged + swallowed (factory returns null) so the HTTP heartbeat
+            // path always stays available.
+            _busClient = ServiceBusClientFactory.CreateFromExplicit(
+                fqdn,
+                conn,
+                _logger,
+                clientLabel: "fleet-heartbeat-reporter");
+
+            if (_busClient is null)
+            {
+                _logger.LogInformation(
+                    "Fleet heartbeat reporter: bus client could not be constructed; " +
+                    "bus heartbeats disabled (HTTP path still active)");
+                return null;
+            }
+
             try
             {
-                if (!string.IsNullOrWhiteSpace(fqdn))
-                {
-                    _logger.LogInformation(
-                        "Fleet heartbeat reporter: connecting to bus namespace {Fqdn} via Workload Identity",
-                        fqdn);
-                    _busClient = new ServiceBusClient(fqdn, new DefaultAzureCredential());
-                }
-                else if (!string.IsNullOrWhiteSpace(conn))
-                {
-                    _logger.LogInformation("Fleet heartbeat reporter: connecting to bus via connection string fallback");
-                    _busClient = new ServiceBusClient(conn);
-                }
-                else
-                {
-                    _logger.LogInformation(
-                        "Fleet heartbeat reporter: no Service Bus FQDN or connection string configured; " +
-                        "bus heartbeats disabled (HTTP path still active)");
-                    return null;
-                }
-
                 _busSender = _busClient.CreateSender(topic);
                 await Task.Yield();
                 return _busSender;
@@ -203,14 +202,11 @@ namespace MSTeamsNotification.Module.Services
             catch (Exception ex)
             {
                 _logger.LogWarning(ex,
-                    "Fleet heartbeat reporter: failed to initialise Service Bus sender for topic={Topic}; " +
+                    "Fleet heartbeat reporter: failed to create sender for topic={Topic}; " +
                     "bus heartbeats disabled (HTTP path still active)", topic);
                 _busSender = null;
-                if (_busClient is not null)
-                {
-                    try { await _busClient.DisposeAsync(); } catch { /* ignore */ }
-                    _busClient = null;
-                }
+                try { await _busClient.DisposeAsync(); } catch { /* ignore */ }
+                _busClient = null;
                 return null;
             }
         }
