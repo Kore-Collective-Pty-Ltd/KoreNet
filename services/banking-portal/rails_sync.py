@@ -5,28 +5,33 @@ KoreNet Banking Portal — Rails Sync, UETR Sync, APO Heal
 POST /api/sync/rails  — fan out to every payment rail adapter (SARB RTGS,
                        PASA, SWIFT, FEDWIRE, CHAPS, RTP) and return a
                        digest of rail health + last-settled UETR per rail.
-POST /api/sync/uetr   — given a UETR (36 chars, no hyphens per spec),
-                       fetch the full hub-node visibility chain. Validates
-                       the credit landing at the beneficiary bank (e.g.
-                       Capitec) before reporting ``credited=true``.
+POST /api/sync/uetr   — given a UETR (canonical SWIFT gpi form: UUID v4
+                       lowercase hyphenated, 36 chars), fetch the full
+                       hub-node visibility chain. Validates the credit
+                       landing at the beneficiary bank (e.g. Capitec)
+                       before reporting ``credited=true``.
+GET  /api/uetr/<uetr> — receiver-side UETR search. Anyone holding the
+                       UETR (sender or receiver bank) can look up the
+                       full transaction record + gpi tracker state.
 POST /api/heal        — APO heal: walks every account in VISIBLE state
                        and advances it through DEPENDABLE → AVAILABLE →
                        SPENDABLE only after PASA node-desk crossing is
                        confirmed for the originating rail.
 
-All three are LICK-signed, OPERATING_MODE-gated, and audit-anchored.
+All routes are LICK-signed, OPERATING_MODE-gated, and audit-anchored.
 """
 
 from __future__ import annotations
 
 import logging
-import re
 import uuid
 from typing import Any, Dict, List
 
 from flask import Blueprint, jsonify, request
 from integration_registry import integration
 from sovereign_stack import audit_anchor, enforce_omega_full
+
+from korenet_infrastructure.uetr import canonical_uetr
 
 log = logging.getLogger("banking-portal.sync")
 
@@ -72,18 +77,28 @@ RAILS = (
 )
 
 
-# UETR format per spec: 36-char alphanumeric, no hyphens.
-# Standard UUIDs with hyphens stripped also accepted on input.
-_UETR_NORMALIZE = re.compile(r"-", flags=re.ASCII)
-_UETR_VALIDATE = re.compile(r"^[0-9a-zA-Z]{36}$")
+# UETR canonical form per SWIFT gpi: UUID v4 lowercase hyphenated, 36 chars.
+# Accepts canonical (with hyphens) or 32-char hex (no hyphens) on input;
+# always returns the canonical hyphenated form. Receiver-side searches
+# (this service + the SWIFT GPI Tracker) only match on the canonical form,
+# so normalizing to anything else makes the credit unfindable.
 
 
 def normalize_uetr(value: str) -> str:
-    """Strip hyphens and lower-case. Return empty string if invalid."""
+    """Return canonical SWIFT gpi UETR (lowercase hyphenated UUID v4).
+
+    Returns the empty string if *value* is empty or not a valid UUID v4.
+    Use this for input normalization at API boundaries; production code
+    paths that dispatch a payment MUST instead use
+    ``korenet_infrastructure.uetr.canonical_uetr`` so the failure is
+    surfaced rather than silently dropped.
+    """
     if not value:
         return ""
-    cleaned = _UETR_NORMALIZE.sub("", value).strip()
-    return cleaned if _UETR_VALIDATE.match(cleaned) else ""
+    try:
+        return canonical_uetr(value)
+    except ValueError:
+        return ""
 
 
 # ── /api/sync/rails ───────────────────────────────────────────────────────
@@ -142,7 +157,10 @@ def sync_uetr():
         return (
             jsonify(
                 {
-                    "error": "invalid UETR — must be 36 alphanumeric chars (hyphens stripped)"
+                    "error": (
+                        "invalid UETR — must be canonical UUID v4 "
+                        "(lowercase hyphenated, 36 chars) per SWIFT gpi"
+                    )
                 }
             ),
             400,
@@ -188,6 +206,80 @@ def sync_uetr():
     audit_anchor.write(
         "uetr_sync",
         {"uetr": uetr, "credited": credited, "bic": expected_bic},
+        correlation_id=corr,
+    )
+    return jsonify(payload)
+
+
+# ── /api/uetr/<uetr> ──────────────────────────────────────────────────────
+
+
+@bp.route("/uetr/<path:raw_uetr>", methods=["GET"])
+def receiver_uetr_search(raw_uetr: str):
+    """Receiver-side UETR search.
+
+    Mandatory: any party holding the UETR (sender bank, receiver bank,
+    correspondent, regulator) can resolve the full transaction record by
+    UETR alone. This is what makes a payment claimable by the beneficiary
+    via the SWIFT gpi Tracker.
+
+    The route accepts canonical UUID v4 *or* 32-char hex (compat with
+    legacy callers), normalizes to canonical form, and proxies to:
+      * settlement record  (`kore-settlement /uetr/{uetr}`)
+      * gpi tracker        (`kore-oracle      /uetr/{uetr}`)
+      * hub-node visibility (`kore-mesh       /uetr/{uetr}/chain`)
+    """
+    uetr = normalize_uetr(raw_uetr)
+    if not uetr:
+        return (
+            jsonify(
+                {
+                    "error": (
+                        "invalid UETR — must be canonical UUID v4 "
+                        "(lowercase hyphenated, 36 chars) per SWIFT gpi"
+                    ),
+                    "received": raw_uetr,
+                }
+            ),
+            400,
+        )
+    corr = request.headers.get("X-Correlation-ID", "") or str(uuid.uuid4())
+    expected_bic = (request.args.get("expected_bic") or "").upper()
+
+    settlement_res = integration.get(
+        "kore-settlement", f"/uetr/{uetr}", correlation_id=corr
+    )
+    oracle_res = integration.get("kore-oracle", f"/uetr/{uetr}", correlation_id=corr)
+    chain_res = integration.get(
+        "kore-mesh",
+        f"/uetr/{uetr}/chain",
+        params={"expected_bic": expected_bic} if expected_bic else None,
+        correlation_id=corr,
+    )
+
+    credited = False
+    if chain_res.get("status") == "ok":
+        for hop in (chain_res.get("data") or {}).get("hops", []):
+            if hop.get("bic") == expected_bic and hop.get("posting_state") in {
+                "POSTED",
+                "SETTLED",
+                "CREDITED",
+            }:
+                credited = True
+                break
+
+    payload = {
+        "uetr": uetr,
+        "expected_bic": expected_bic,
+        "credited": credited,
+        "settlement": settlement_res,
+        "oracle": oracle_res,
+        "hub_chain": chain_res,
+        "correlation_id": corr,
+    }
+    audit_anchor.write(
+        "uetr_receiver_search",
+        {"uetr": uetr, "credited": credited, "expected_bic": expected_bic},
         correlation_id=corr,
     )
     return jsonify(payload)
