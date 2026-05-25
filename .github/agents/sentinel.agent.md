@@ -33,6 +33,14 @@ tools:
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
+  - mcp: graph-mcp
+    tool: msgraph.subscribeToChannel
+  - mcp: graph-mcp
+    tool: msgraph.renewSubscription
+  - mcp: graph-mcp
+    tool: msgraph.listSubscriptions
+  - mcp: graph-mcp
+    tool: msgraph.deleteSubscription
   # -- korenet-mcp --
   - mcp: korenet-mcp
     tool: korenet.getSettlementTotals
@@ -44,6 +52,10 @@ tools:
     tool: korenet.getExceptionSummary
   - mcp: korenet-mcp
     tool: korenet.getSlaStatus
+  - mcp: korenet-mcp
+    tool: korenet.getFleetTopology
+  - mcp: korenet-mcp
+    tool: korenet.getAgentHeartbeats
   # -- memory (all tools) --
   - mcp: memory
   # -- sequential-thinking (all tools) --
