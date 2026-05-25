@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "cryptohost.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "cryptohost.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 app: cryptohost
 {{- end }}
 

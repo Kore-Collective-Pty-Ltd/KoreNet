@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "ufg.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "ufg.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*

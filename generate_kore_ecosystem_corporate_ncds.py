@@ -35,6 +35,7 @@ NO simulations, stubs, or placeholders — production-grade only.
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import textwrap
@@ -501,14 +502,36 @@ def generate_barcode_image(data: str, output_path: str):
 
 # Threading lock for LibreOffice soffice — only one instance can run at a time
 _SOFFICE_LOCK = threading.Lock()
+_SOFFICE_CANDIDATES = (
+    "soffice",
+    "libreoffice",
+    r"C:\Program Files\LibreOffice\program\soffice.exe",
+    r"C:\Program Files (x86)\LibreOffice\program\soffice.exe",
+)
+
+
+def _resolve_soffice() -> str:
+    """Return path to LibreOffice soffice (Windows default install or PATH)."""
+    for candidate in _SOFFICE_CANDIDATES:
+        if os.path.sep in candidate or candidate.endswith(".exe"):
+            if os.path.isfile(candidate):
+                return candidate
+            continue
+        resolved = shutil.which(candidate)
+        if resolved:
+            return resolved
+    raise FileNotFoundError(
+        "LibreOffice soffice not found. Install LibreOffice or add its program folder to PATH."
+    )
 
 
 def convert_docx_to_pdf(docx_path, output_dir):
     with _SOFFICE_LOCK:
         try:
+            soffice = _resolve_soffice()
             subprocess.run(
                 [
-                    "soffice",
+                    soffice,
                     "--headless",
                     "--convert-to",
                     "pdf",

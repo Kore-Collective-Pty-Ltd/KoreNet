@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
@@ -70,13 +73,60 @@ namespace KoreNet.API.Services
             {
                 _logger.LogInformation("Fetching Kraken account balance");
                 await _auditTrail.LogAsync("Kraken.GetBalance", new { timestamp = DateTime.UtcNow });
-                return new KrakenBalanceResult { Balances = new Dictionary<string, decimal>(), RetrievedAt = DateTime.UtcNow };
+
+                if (string.IsNullOrWhiteSpace(_apiKey) || string.IsNullOrWhiteSpace(_apiSecret))
+                {
+                    _logger.LogWarning("Kraken API credentials not configured");
+                    return new KrakenBalanceResult { Balances = new Dictionary<string, decimal>(), RetrievedAt = DateTime.UtcNow };
+                }
+
+                var nonce = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                var postData = $"nonce={nonce}";
+                var path = "/0/private/Balance";
+                var signature = ComputeKrakenSignature(path, postData, nonce, _apiSecret);
+
+                using var request = new HttpRequestMessage(HttpMethod.Post, $"{_baseUrl}{path}");
+                request.Headers.Add("API-Key", _apiKey);
+                request.Headers.Add("API-Sign", signature);
+                request.Content = new StringContent(postData, Encoding.UTF8, "application/x-www-form-urlencoded");
+
+                var response = await _httpClient.SendAsync(request);
+                var responseBody = await response.Content.ReadAsStringAsync();
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("Kraken balance API returned {StatusCode}", response.StatusCode);
+                    return new KrakenBalanceResult { Balances = new Dictionary<string, decimal>(), RetrievedAt = DateTime.UtcNow };
+                }
+
+                using var doc = JsonDocument.Parse(responseBody);
+                var balances = new Dictionary<string, decimal>();
+                if (doc.RootElement.TryGetProperty("result", out var result))
+                {
+                    foreach (var prop in result.EnumerateObject())
+                    {
+                        if (decimal.TryParse(prop.Value.GetString(), out var amount))
+                            balances[prop.Name] = amount;
+                    }
+                }
+
+                return new KrakenBalanceResult { Balances = balances, RetrievedAt = DateTime.UtcNow };
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error fetching Kraken balance");
                 throw;
             }
+        }
+
+        private static string ComputeKrakenSignature(string path, string postData, long nonce, string secret)
+        {
+            var noncePostData = nonce + postData;
+            var sha256Hash = SHA256.HashData(Encoding.UTF8.GetBytes(noncePostData));
+            var message = Encoding.UTF8.GetBytes(path).Concat(sha256Hash).ToArray();
+            var secretBytes = Convert.FromBase64String(secret);
+            var hmac = HMACSHA512.HashData(secretBytes, message);
+            return Convert.ToBase64String(hmac);
         }
 
         public async Task<KrakenOrderResult> PlaceOrderAsync(string pair, string type, string orderType, decimal volume, decimal? price)

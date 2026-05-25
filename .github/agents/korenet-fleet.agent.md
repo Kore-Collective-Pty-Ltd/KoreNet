@@ -71,7 +71,7 @@ tools:
   - mcp: runbook-mcp
     tool: runbooks.execute
   - mcp: azure-mcp
-  - mcp: postgres
+  - mcp: fabric-proxy-mcp
 ---
 
 ## Role

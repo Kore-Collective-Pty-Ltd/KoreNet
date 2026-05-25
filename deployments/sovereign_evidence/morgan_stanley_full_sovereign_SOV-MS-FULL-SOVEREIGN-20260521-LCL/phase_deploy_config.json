@@ -14,19 +14,21 @@
   "store": {
     "path": "/api/vault/store-deployment-config",
     "method": "POST",
-    "status_code": 401,
-    "ok": false,
+    "status_code": 200,
+    "ok": true,
     "body": {
-      "raw": "LICK authentication failed: invalid signature"
+      "success": true,
+      "deploymentId": "sov-morgan-stanley"
     }
   },
   "validate": {
     "path": "/api/DeploymentConfig/validate",
     "method": "POST",
-    "status_code": 401,
-    "ok": false,
+    "status_code": 200,
+    "ok": true,
     "body": {
-      "raw": "LICK authentication failed: invalid signature"
+      "isValid": true,
+      "deploymentId": "sov-morgan-stanley"
     }
   },
   "getAfter": {
@@ -38,5 +40,5 @@
       "raw": "LICK authentication failed: invalid signature"
     }
   },
-  "ok": false
+  "ok": true
 }

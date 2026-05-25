@@ -1,0 +1,22 @@
+{
+  "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
+  "repairedAt": "2026-05-25T12:35:00Z",
+  "azureRedis": {
+    "name": "korenet-redis",
+    "resourceGroup": "korenetprod",
+    "host": "korenet-redis.redis.cache.windows.net:6380"
+  },
+  "actions": [
+    "az redis list-keys primaryKey synced to koreconfigsa/Redis-ConnectionString",
+    "kubectl apply koreconfigsa + korenet-secrets REDIS_CONNECTION_STRING",
+    "korenet-api deployment patched: secretKeyRef koreconfigsa/REDIS_CONNECTION_STRING (fixed literal REDIS_CONNECTION_STRING crash)",
+    "rollout restart korenet-api + korenet-korenet-api"
+  ],
+  "verification": {
+    "podPasswordMatchesAzure": true,
+    "orchestrateAllStatus": 200,
+    "orchestratePhasesCompleted": 10,
+    "wrongpassObserved": false
+  },
+  "notes": "Initial kubectl set env --from=secret set literal env values; corrected via JSON patch to valueFrom.secretKeyRef."
+}

@@ -49,7 +49,7 @@ Selector labels
 */}}
 {{- define "koreone-card-issuance.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "koreone-card-issuance.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

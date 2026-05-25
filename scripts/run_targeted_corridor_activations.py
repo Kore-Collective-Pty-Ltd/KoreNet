@@ -29,7 +29,7 @@ sys.path.insert(0, str(REPO_ROOT / "Scripts"))
 
 from korenet_lick_client import apply_lick_headers, lick_headers_for_method  # noqa: E402
 from korenet_lick_client import load_dotenv as _load_dotenv  # noqa: E402
-from korenet_lick_client import try_load_production_lick_key  # noqa: E402
+from korenet_lick_client import try_load_production_lick_key, tls_verify  # noqa: E402
 
 API_BASE = os.getenv("KORENET_API_BASE", "https://api.korenet.cloud").rstrip("/")
 EVIDENCE_ROOT = REPO_ROOT / "deployments" / "sovereign_evidence" / "global_activations"
@@ -37,7 +37,10 @@ TIMESTAMP = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
 
 TARGET_CORRIDORS: List[Dict[str, str]] = [
     {"bank": "JPMorgan Chase",         "swift": "CHASUS33", "currency": "USD", "account": "595097828",                   "bank_officer": "Sarah Chen"},
-    {"bank": "Citibank",               "swift": "CITIUS33", "currency": "USD", "account": "10958274",                    "bank_officer": "Jennifer Lee"},
+    {"bank": "Citibank NY",            "swift": "CITIUS33", "currency": "USD", "account": "10958274",                    "bank_officer": "Jennifer Lee"},
+    {"bank": "Citibank NY",            "swift": "CITIUS33", "currency": "ZAR", "account": "1095827501",                  "bank_officer": "Jennifer Lee"},
+    {"bank": "Citibank NY",            "swift": "CITIUS33", "currency": "EUR", "account": "1095827502",                  "bank_officer": "Jennifer Lee"},
+    {"bank": "Citibank NY",            "swift": "CITIUS33", "currency": "GBP", "account": "1095827503",                  "bank_officer": "Jennifer Lee"},
     {"bank": "Morgan Stanley",         "swift": "MSNYUS33", "currency": "USD", "account": "9401238847",                  "bank_officer": "Alexandra Sterling"},
     {"bank": "FNB",                    "swift": "FIRNZAJJ", "currency": "ZAR", "account": "62890547123",               "bank_officer": "Lerato Mokoena"},
     {"bank": "HSBC Hong Kong",         "swift": "HSBCHKHH", "currency": "HKD", "account": "124410986388",                "bank_officer": "Emily Tan"},
@@ -45,7 +48,7 @@ TARGET_CORRIDORS: List[Dict[str, str]] = [
     {"bank": "Bank of China",          "swift": "BKCHCNBJ", "currency": "CNY", "account": "1560706447",                  "bank_officer": "Li Ming"},
     {"bank": "Investec Bank",          "swift": "IVESZAJJ", "currency": "ZAR", "account": "50023258486",                 "bank_officer": "Thabo Molefe"},
     {"bank": "Capitec Bank",           "swift": "CABLZAJJ", "currency": "ZAR", "account": "1234567890",                  "bank_officer": "Sipho Nkosi"},
-    {"bank": "Emirates NBD",           "swift": "EABORAED", "currency": "AED", "account": "1017889456",                  "bank_officer": "Fatima Hassan"},
+    {"bank": "Emirates NBD",           "swift": "EBILAEAD", "currency": "AED", "account": "1017889456",                  "bank_officer": "Fatima Hassan"},
     {"bank": "BPER Banca",             "swift": "BPMOIT22", "currency": "EUR", "account": "IT60X0538712900000000123456", "bank_officer": "Giulia Bianchi"},
     {"bank": "Access Bank South Africa","swift": "ABNGZAJJ", "currency": "ZAR", "account": "4105060001",                 "bank_officer": "Lindiwe Ndlovu"},
 ]
@@ -80,10 +83,27 @@ def _headers(correlation_id: str, token: Optional[str]) -> Dict[str, str]:
     return h
 
 
-def _vault_id(swift: str) -> str:
+def _vault_id(swift: str, currency: str = "") -> str:
     if swift.upper() == "SBZAZAJJ":
         return "STANDBANK_ZAR_CORRIDOR"
+    if swift.upper() == "CITIUS33" and currency:
+        ccy = currency.upper()
+        if ccy == "USD":
+            return "CITIUS33_USD_CORRIDOR"
+        return f"CITIUS33_{ccy}_CORRIDOR"
     return f"{swift}_CORRIDOR"
+
+
+def _pool_id(swift: str, currency: str = "") -> str:
+    if swift.upper() == "CITIUS33" and currency:
+        return f"POOL-CITIUS33-{currency.upper()}"
+    return f"POOL-{swift.upper()}"
+
+
+def _pairing_id(swift: str, currency: str = "") -> str:
+    if swift.upper() == "CITIUS33" and currency:
+        return f"PAIR-CITIUS33-{currency.upper()}"
+    return f"PAIR-{swift}"
 
 
 def _req(
@@ -101,16 +121,19 @@ def _req(
             signed = apply_lick_headers(signed, body_str)
         else:
             signed = apply_lick_headers(signed, "{}")
+    verify = tls_verify()
     try:
         if method == "GET":
-            resp = requests.get(url, headers=signed, timeout=timeout)
+            resp = requests.get(url, headers=signed, timeout=timeout, verify=verify)
         else:
             payload = body or {}
             if not headers.get("Authorization"):
                 body_str = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
-                resp = requests.post(url, headers=signed, data=body_str.encode("utf-8"), timeout=timeout)
+                resp = requests.post(
+                    url, headers=signed, data=body_str.encode("utf-8"), timeout=timeout, verify=verify
+                )
             else:
-                resp = requests.post(url, headers=signed, json=payload, timeout=timeout)
+                resp = requests.post(url, headers=signed, json=payload, timeout=timeout, verify=verify)
         try:
             data: Any = resp.json() if resp.text.strip() else {}
         except Exception:
@@ -167,12 +190,14 @@ def activate_corridor(
     account = acct["account"]
     currency = acct["currency"]
     bank_name = acct["bank"]
-    vault_id = _vault_id(swift)
+    vault_id = _vault_id(swift, currency)
     app_id = f"BANK-ONBOARD-{swift}"
+    if swift.upper() == "CITIUS33":
+        app_id = f"BANK-ONBOARD-{swift}-{currency.upper()}"
     entity_id = vault_id
-    uetr = f"SOV-{correlation_id}-{swift}"
+    uetr = f"SOV-{correlation_id}-{swift}-{currency.upper()}"
 
-    corridor_cid = f"{correlation_id}-{swift}"
+    corridor_cid = f"{correlation_id}-{swift}-{currency.upper()}"
     h = {**base_headers, "X-Correlation-Id": corridor_cid}
 
     orchestrate_body = {
@@ -223,7 +248,7 @@ def activate_corridor(
     bank_bridge      = _req("GET",  f"/api/v1/BankBridge/accounts/{account}/details", h)
 
     # ?? liquidity pool registration ???????????????????????????????????????
-    pool_id = f"POOL-{swift.upper()}"
+    pool_id = _pool_id(swift, currency)
     pool_capacity_map = {"ZAR": 500_000_000, "USD": 500_000_000, "EUR": 500_000_000,
                          "GBP": 500_000_000, "HKD": 250_000_000, "CNY": 250_000_000,
                          "AED": 250_000_000}
@@ -293,7 +318,7 @@ def activate_corridor(
             "creditLineAmount": od_limit,
             "currency": currency,
             "vaultId": vault_id,
-            "pairingId": f"PAIR-{swift}",
+            "pairingId": _pairing_id(swift, currency),
             "forceActivation": True,
         },
     )
@@ -495,12 +520,15 @@ def main() -> int:
 
     for idx, acct in enumerate(corridors, 1):
         swift = acct["swift"]
-        print(f"\n[{idx}/{len(corridors)}] Activating {swift} ({acct['bank']}) ...", flush=True)
+        currency = acct["currency"]
+        label = f"{swift} {currency}" if swift.upper() == "CITIUS33" else swift
+        print(f"\n[{idx}/{len(corridors)}] Activating {label} ({acct['bank']}) ...", flush=True)
         result = activate_corridor(acct, base_headers, master_correlation_id)
         results.append(result)
 
         # write per-corridor evidence
-        evidence_path = EVIDENCE_ROOT / f"{swift}-SOV-FULL-STACK-{TIMESTAMP}-GLOBAL.json"
+        evidence_suffix = f"{swift}-{currency.upper()}" if swift.upper() == "CITIUS33" else swift
+        evidence_path = EVIDENCE_ROOT / f"{evidence_suffix}-SOV-FULL-STACK-{TIMESTAMP}-GLOBAL.json"
         evidence_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
         result["evidencePath"] = str(evidence_path)
 

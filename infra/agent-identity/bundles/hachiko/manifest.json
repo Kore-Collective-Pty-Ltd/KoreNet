@@ -1,0 +1,24 @@
+{
+  "agentSlug": "hachiko",
+  "botId": "d1a90a20-592f-4c7b-887c-48c8b7cc8ebc",
+  "displayName": "Hachiko",
+  "correlationId": "923d0448-5055-48ba-ae61-822c3eb5ed0d",
+  "provisionedAt": "2026-05-24T18:01:15.995785+00:00",
+  "lickSignerId": "hachiko",
+  "lickHmacKeyRef": "agents/hachiko/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-hachiko",
+  "mtlsFingerprintSha256": "D04FAF69AADE126E9BD8A589EA630DCF19497557AF238160DBB25C604B1E4157",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors"
+  ],
+  "domainTopics": [
+    "korenet-infrastructure-events"
+  ]
+}

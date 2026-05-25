@@ -49,6 +49,13 @@ Agents in this repository assist the KoreNet operations and engineering team wit
 | The Oracle | `.github/agents/the-oracle.agent.md` | Predictive analytics — ML risk forecasting, settlement outcome prediction, routing optimisation |
 | The Scribe | `.github/agents/the-scribe.agent.md` | Keeper of records — immutable audit trails, compliance documentation, evidence packs |
 | The Tart | `.github/agents/the-tart.agent.md` | Sharp data intelligence — real-time payment analytics, operational telemetry insights |
+| Anna | `.github/agents/anna.agent.md` | Account navigation and network analytics across KoreNet client and corridor relationships. |
+| Bunny | `.github/agents/bunny.agent.md` | Rapid support triage and escalation playbooks for bank-side and client-facing incidents. |
+| Hummingbird | `.github/agents/hummingbird.agent.md` | Real-time alert routing and operational pulse monitoring. |
+| KoreHQ | `.github/agents/korehq.agent.md` | Executive command HQ - cross-fleet orchestration and operational summaries. |
+| Krypto | `.github/agents/krypto.agent.md` | Digital asset and crypto rail intelligence - bridges, vaults, and treasury. |
+| Livinci | `.github/agents/livinci.agent.md` | Creative intelligence and ML pipeline observability (Foundry, AML, GPU). |
+| Sniff Sniff | `.github/agents/sniff-sniff.agent.md` | Defensive anomaly detection and forensic triage across payment streams. |
 
 ---
 

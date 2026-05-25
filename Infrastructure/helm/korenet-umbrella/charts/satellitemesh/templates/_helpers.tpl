@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "satellitemesh.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "satellitemesh.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

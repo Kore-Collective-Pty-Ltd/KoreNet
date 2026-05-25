@@ -71,6 +71,7 @@ Sealed run evidence: `deployments/sovereign_evidence/morgan_stanley_full_activat
 | `SOVEREIGN-SOV-MSNYUS33-9401238847-CLIENT-SECRET` | OAuth client secret |
 | `MSNYUS33-PORTAL-LOGIN-SOV-MSNYUS33-9401238847` | Portal login credential bundle |
 | `MSNYUS33-TREASURY-API-SOV-MSNYUS33-9401238847` | Treasury integration API |
+| `Redis-ConnectionString` | **Azure Cache for Redis** (`korenet-redis.redis.cache.windows.net`) — not MS banking |
 
 Retrieve LICK key (exports env var name only):
 
@@ -363,6 +364,31 @@ Do not execute live treasury runbooks without human confirmation. Dry-run prep: 
 
 ## Troubleshooting
 
+### Redis `WRONGPASS` / `orchestrate-all` 502 (Azure Cache for Redis)
+
+This is **not** Morgan Stanley API or portal credentials. It is the **Azure Cache for Redis** access key for `korenet-redis.redis.cache.windows.net` used by `korenet-api` for session/cache/idempotency during onboarding (`orchestrate-all`).
+
+**Symptoms:** `WRONGPASS invalid username-password pair`, `AuthenticationFailure` on port 6380, client name `korenet-korenet-api-*` in stack traces. Evidence: `deployments/sovereign_evidence/morgan_stanley_onboarding/full-onboard-SOV-MS-FULL-SOVEREIGN-20260521.json`.
+
+**Secret map:**
+
+| Store | Name |
+|-------|------|
+| Key Vault `koreconfigsa` | `Redis-ConnectionString` |
+| K8s `default` / `korenet` | Secret `koreconfigsa`, key `REDIS_CONNECTION_STRING` |
+| K8s (chart legacy) | Secret `korenet-secrets`, key `REDIS_CONNECTION_STRING` |
+| Pod env (priority) | `ConnectionStrings__Redis` → `Redis__ConnectionString` → `REDIS_CONNECTION_STRING` |
+
+**Repair (PowerShell, do not log keys):** sync Azure primary key → Key Vault → K8s secrets → `kubectl set env deployment/korenet-api --from=secret/koreconfigsa` → `kubectl rollout restart`. Full commands: `deployments/sovereign_evidence/morgan_stanley_full_sovereign_SOV-MS-FULL-SOVEREIGN-20260521/REDIS_CREDENTIAL_REPAIR.md`.
+
+**After fix, re-run:**
+
+```powershell
+python Scripts/run_morgan_stanley_full_sovereign.py --correlation-id SOV-MS-FULL-SOVEREIGN-20260521
+```
+
+**correlationId:** `SOV-MS-FULL-SOVEREIGN-20260521`
+
 ### nginx 403 Forbidden on all `/api/*` routes
 
 - Confirm JWT is valid and not expired (`generate_superadmin_jwt_token.py`).
@@ -415,4 +441,4 @@ Do not execute live treasury runbooks without human confirmation. Dry-run prep: 
 
 ---
 
-*Last updated: 2026-05-21. Correlation scope for sealed evidence: `SOV-MS-FULL-SOVEREIGN-20260521-OP`.*
+*Last updated: 2026-05-25. Correlation scope for sealed evidence: `SOV-MS-FULL-SOVEREIGN-20260521` / `SOV-MS-FULL-SOVEREIGN-20260521-OP`.*

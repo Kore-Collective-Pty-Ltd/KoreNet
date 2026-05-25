@@ -22,6 +22,8 @@ configRefs:
   morganStanley: config/vaults/morgan-stanley-treasury-vault-pairing.yaml
   investec: config/vaults/investec-vault-pairing.yaml
   wiseRevolut: config/vaults/wise-revolut-vault-pairing.yaml
+  citibankNy: config/vaults/citibank-ny-vault-pairing.yaml
+  citibankNyMultiCurrency: config/vaults/citibank-ny-multi-currency-corridors.yaml
   bryanMaidenTreasury: config/coreledger/bryan-maiden-standard-treasury-pairing.yaml
   nostroRegistry: config/nostro/nostro-accounts-global.yaml
 
@@ -73,14 +75,21 @@ primaryCorridors:
     legacy_vault_id: CITIUS33_CORRIDOR
     currency: USD
     account_ref: "10958274"
-    treasury_account_id: SOV-CITIUS33-10958274
-    ssi_ref: KORE-CITI-TREASURY-USD-001
+    treasury_account_id: SOV-CITIUS33-USD-TREASURY
+    settlement_account_id: SOV-CITIUS33-USD-SETTLEMENT
+    nostro_account_id: SOV-CITIUS33-10958274
+    vostro_account_id: SOV-CITIUS33-USD-VOSTRO
+    treasury_ref: KORE-CITI-TREASURY-USD-001
+    settlement_ref: KORE-CITI-SETTLEMENT-USD-001
+    ssi_ref: KORE-CITI-SETTLEMENT-USD-001
     nostro_ref: NOSTRO-CITI-USD-001
+    vostro_ref: KORE-CITI-VOSTRO-USD-001
     liquidity_pool_id: POOL-CITIUS33-USD
     bank_pairing_id: PAIR-CITIUS33-USD
     state: ACTIVE
     edge_node_id: edge-citibank-ny-eastus
     multi_currency_config: config/vaults/citibank-ny-multi-currency-corridors.yaml
+    vault_pairing_config: config/vaults/citibank-ny-vault-pairing.yaml
     bank_provision:
       status: ACTIVE
       open_banking_sync: true
@@ -92,9 +101,15 @@ primaryCorridors:
     vault_id: CITIUS33_ZAR_CORRIDOR
     currency: ZAR
     account_ref: "1095827501"
-    treasury_account_id: SOV-CITIUS33-ZAR-1095827501
-    ssi_ref: KORE-CITI-NOSTRO-ZAR-001
+    treasury_account_id: SOV-CITIUS33-ZAR-TREASURY
+    settlement_account_id: SOV-CITIUS33-ZAR-SETTLEMENT
+    nostro_account_id: SOV-CITIUS33-ZAR-1095827501
+    vostro_account_id: SOV-CITIUS33-ZAR-VOSTRO
+    treasury_ref: KORE-CITI-TREASURY-ZAR-001
+    settlement_ref: KORE-CITI-SETTLEMENT-ZAR-001
+    ssi_ref: KORE-CITI-SETTLEMENT-ZAR-001
     nostro_ref: NOSTRO-CITI-ZAR-001
+    vostro_ref: KORE-CITI-VOSTRO-ZAR-001
     liquidity_pool_id: POOL-CITIUS33-ZAR
     bank_pairing_id: PAIR-CITIUS33-ZAR
     state: ACTIVE
@@ -111,9 +126,15 @@ primaryCorridors:
     vault_id: CITIUS33_EUR_CORRIDOR
     currency: EUR
     account_ref: "1095827502"
-    treasury_account_id: SOV-CITIUS33-EUR-1095827502
-    ssi_ref: KORE-CITI-NOSTRO-EUR-001
+    treasury_account_id: SOV-CITIUS33-EUR-TREASURY
+    settlement_account_id: SOV-CITIUS33-EUR-SETTLEMENT
+    nostro_account_id: SOV-CITIUS33-EUR-1095827502
+    vostro_account_id: SOV-CITIUS33-EUR-VOSTRO
+    treasury_ref: KORE-CITI-TREASURY-EUR-001
+    settlement_ref: KORE-CITI-SETTLEMENT-EUR-001
+    ssi_ref: KORE-CITI-SETTLEMENT-EUR-001
     nostro_ref: NOSTRO-CITI-EUR-001
+    vostro_ref: KORE-CITI-VOSTRO-EUR-001
     liquidity_pool_id: POOL-CITIUS33-EUR
     bank_pairing_id: PAIR-CITIUS33-EUR
     state: ACTIVE
@@ -130,9 +151,15 @@ primaryCorridors:
     vault_id: CITIUS33_GBP_CORRIDOR
     currency: GBP
     account_ref: "1095827503"
-    treasury_account_id: SOV-CITIUS33-GBP-1095827503
-    ssi_ref: KORE-CITI-NOSTRO-GBP-001
+    treasury_account_id: SOV-CITIUS33-GBP-TREASURY
+    settlement_account_id: SOV-CITIUS33-GBP-SETTLEMENT
+    nostro_account_id: SOV-CITIUS33-GBP-1095827503
+    vostro_account_id: SOV-CITIUS33-GBP-VOSTRO
+    treasury_ref: KORE-CITI-TREASURY-GBP-001
+    settlement_ref: KORE-CITI-SETTLEMENT-GBP-001
+    ssi_ref: KORE-CITI-SETTLEMENT-GBP-001
     nostro_ref: NOSTRO-CITI-GBP-001
+    vostro_ref: KORE-CITI-VOSTRO-GBP-001
     liquidity_pool_id: POOL-CITIUS33-GBP
     bank_pairing_id: PAIR-CITIUS33-GBP
     state: ACTIVE

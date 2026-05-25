@@ -5,38 +5,184 @@
   "getBefore": {
     "path": "/api/DeploymentConfig/sov-morgan-stanley",
     "method": "GET",
-    "status_code": 403,
-    "ok": false,
+    "status_code": 200,
+    "ok": true,
     "body": {
-      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      "deploymentId": "sov-morgan-stanley",
+      "status": "ACTIVE",
+      "globalBanks": [
+        "Morgan Stanley Bank, N.A.",
+        "MSNYUS33"
+      ],
+      "paymentSystems": [
+        "SWIFT",
+        "MT103",
+        "MT202",
+        "FedWire",
+        "FedACH",
+        "RTGS",
+        "CHAPS",
+        "SEPA"
+      ],
+      "exchanges": [],
+      "layers": {
+        "koreID": {
+          "active": true,
+          "sovereignId": true,
+          "biometricAuth": true,
+          "ledgerCreditDebit": false,
+          "autoReconciliation": false,
+          "tokenizedAssets": false,
+          "realTimePayments": false,
+          "crossChainFx": false,
+          "smartRouting": false
+        },
+        "koreVault": {
+          "active": true,
+          "sovereignId": false,
+          "biometricAuth": false,
+          "ledgerCreditDebit": true,
+          "autoReconciliation": true,
+          "tokenizedAssets": true,
+          "realTimePayments": false,
+          "crossChainFx": false,
+          "smartRouting": false
+        },
+        "koreNowCore": {
+          "active": true,
+          "sovereignId": false,
+          "biometricAuth": false,
+          "ledgerCreditDebit": false,
+          "autoReconciliation": false,
+          "tokenizedAssets": false,
+          "realTimePayments": true,
+          "crossChainFx": true,
+          "smartRouting": true
+        }
+      },
+      "integration": {
+        "api": "https://api.korenet.cloud/v1",
+        "postmanAutomation": "",
+        "security": [
+          "PCI-DSS",
+          "SOC 2",
+          "KYC/AML",
+          "Sovereign Validation",
+          "ISO 20022",
+          "GDPR",
+          "Basel III"
+        ],
+        "audit": [
+          "KoreAudit",
+          "Real-time monitoring",
+          "Audit trail"
+        ]
+      },
+      "compliance": "Fully Enforced - US OCC Tier-1",
+      "activatedAt": "2026-05-21T00:00:00Z",
+      "notes": "Morgan Stanley MSNYUS33 sovereign corridor vault deployment. Pairing: config/vaults/morgan-stanley-treasury-vault-pairing.yaml"
     }
   },
   "store": {
     "path": "/api/vault/store-deployment-config",
     "method": "POST",
-    "status_code": 403,
-    "ok": false,
+    "status_code": 200,
+    "ok": true,
     "body": {
-      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      "success": true,
+      "deploymentId": "sov-morgan-stanley"
     }
   },
   "validate": {
     "path": "/api/DeploymentConfig/validate",
     "method": "POST",
-    "status_code": 403,
-    "ok": false,
+    "status_code": 200,
+    "ok": true,
     "body": {
-      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      "isValid": true,
+      "deploymentId": "sov-morgan-stanley"
     }
   },
   "getAfter": {
     "path": "/api/DeploymentConfig/sov-morgan-stanley",
     "method": "GET",
-    "status_code": 403,
-    "ok": false,
+    "status_code": 200,
+    "ok": true,
     "body": {
-      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      "deploymentId": "sov-morgan-stanley",
+      "status": "ACTIVE",
+      "globalBanks": [
+        "Morgan Stanley Bank, N.A.",
+        "MSNYUS33"
+      ],
+      "paymentSystems": [
+        "SWIFT",
+        "MT103",
+        "MT202",
+        "FedWire",
+        "FedACH",
+        "RTGS",
+        "CHAPS",
+        "SEPA"
+      ],
+      "exchanges": [],
+      "layers": {
+        "koreID": {
+          "active": true,
+          "sovereignId": true,
+          "biometricAuth": true,
+          "ledgerCreditDebit": false,
+          "autoReconciliation": false,
+          "tokenizedAssets": false,
+          "realTimePayments": false,
+          "crossChainFx": false,
+          "smartRouting": false
+        },
+        "koreVault": {
+          "active": true,
+          "sovereignId": false,
+          "biometricAuth": false,
+          "ledgerCreditDebit": true,
+          "autoReconciliation": true,
+          "tokenizedAssets": true,
+          "realTimePayments": false,
+          "crossChainFx": false,
+          "smartRouting": false
+        },
+        "koreNowCore": {
+          "active": true,
+          "sovereignId": false,
+          "biometricAuth": false,
+          "ledgerCreditDebit": false,
+          "autoReconciliation": false,
+          "tokenizedAssets": false,
+          "realTimePayments": true,
+          "crossChainFx": true,
+          "smartRouting": true
+        }
+      },
+      "integration": {
+        "api": "https://api.korenet.cloud/v1",
+        "postmanAutomation": "",
+        "security": [
+          "PCI-DSS",
+          "SOC 2",
+          "KYC/AML",
+          "Sovereign Validation",
+          "ISO 20022",
+          "GDPR",
+          "Basel III"
+        ],
+        "audit": [
+          "KoreAudit",
+          "Real-time monitoring",
+          "Audit trail"
+        ]
+      },
+      "compliance": "Fully Enforced - US OCC Tier-1",
+      "activatedAt": "2026-05-21T00:00:00Z",
+      "notes": "Morgan Stanley MSNYUS33 sovereign corridor vault deployment. Pairing: config/vaults/morgan-stanley-treasury-vault-pairing.yaml"
     }
   },
-  "ok": false
+  "ok": true
 }

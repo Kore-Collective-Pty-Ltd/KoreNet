@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "acquisition-bond.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "acquisition-bond.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

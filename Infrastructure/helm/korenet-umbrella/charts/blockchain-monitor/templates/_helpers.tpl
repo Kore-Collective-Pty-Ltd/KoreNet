@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "blockchain-monitor.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "blockchain-monitor.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*

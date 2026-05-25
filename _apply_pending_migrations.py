@@ -21,6 +21,9 @@ Migrations applied (idempotent, dependency order):
   20260508000010_AddMovementOrchestratorFieldsToTransfers
   20260509000001_AddSettlementStatusToPaymentStatusView
   20260521000001_AddGenesisAnchors
+  20260521000001_SeedKrakenVaultDataPlane
+  20260521000002_SeedDeutscheVaultDataPlane
+  20260524000001_SeedBankingPortalLinkedAccounts
 """
 from __future__ import annotations
 
@@ -50,6 +53,9 @@ MIGRATION_IDS = [
     "20260508000010_AddMovementOrchestratorFieldsToTransfers",
     "20260509000001_AddSettlementStatusToPaymentStatusView",
     "20260521000001_AddGenesisAnchors",
+    "20260521000001_SeedKrakenVaultDataPlane",
+    "20260521000002_SeedDeutscheVaultDataPlane",
+    "20260524000001_SeedBankingPortalLinkedAccounts",
 ]
 
 
@@ -84,13 +90,27 @@ def table_exists(cur, table: str, schema: str = "public") -> bool:
     return bool(cur.fetchone()[0])
 
 
+def _execute_sql_script(cur, sql: str) -> int:
+    """Execute a multi-statement SQL script (psycopg2 runs one statement per execute)."""
+    lines = []
+    for line in sql.splitlines():
+        if line.strip().startswith("--"):
+            continue
+        lines.append(line)
+    body = "\n".join(lines)
+    statements = [s.strip() for s in body.split(";") if s.strip()]
+    for stmt in statements:
+        cur.execute(stmt)
+    return len(statements)
+
+
 def apply_sql_file(cur, migration_id: str) -> None:
     path = MIGRATIONS_DIR / f"{migration_id}.sql"
     if not path.exists():
         raise FileNotFoundError(f"Missing SQL file for {migration_id}: {path}")
     sql = path.read_text(encoding="utf-8")
-    cur.execute(sql)
-    print(f"  Executed SQL file: {path.name}")
+    count = _execute_sql_script(cur, sql)
+    print(f"  Executed SQL file: {path.name} ({count} statements)")
 
 
 def apply_or_skip(cur, migration_id: str, already_applied: set[str], *, apply_fn) -> None:
@@ -253,8 +273,23 @@ def main():
     if mid3 not in already_applied:
         print(f"\n=== Applying {mid3} ===")
         apply_sql_file(cur, mid3)
+        record_migration(cur, mid3)
+        print("  Recorded in __EFMigrationsHistory")
     else:
         print(f"\n  {mid3}: already applied, skipping")
+
+    # ── Vault / banking portal data-plane seeds (SQL, idempotent) ─────────────
+    for seed_id in (
+        "20260521000001_SeedKrakenVaultDataPlane",
+        "20260521000002_SeedDeutscheVaultDataPlane",
+        "20260524000001_SeedBankingPortalLinkedAccounts",
+    ):
+        apply_or_skip(
+            cur,
+            seed_id,
+            already_applied,
+            apply_fn=lambda sid=seed_id: apply_sql_file(cur, sid),
+        )
 
     conn.commit()
     print("\n=== All migrations committed ===")

@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "cardcorrespondence.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "cardcorrespondence.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

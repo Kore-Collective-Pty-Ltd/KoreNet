@@ -3,7 +3,7 @@
   "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
   "category": "integration",
   "satisfied": true,
-  "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-FBD35036391E",
+  "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-7FA8CE7C4F5A",
   "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/four_signatory.json",
-  "attestedAtUtc": "2026-05-21T13:59:19.6879457Z"
+  "attestedAtUtc": "2026-05-25T12:38:51.6538831Z"
 }

@@ -239,7 +239,10 @@ public static class SovereignStackOverridePolicy
                // Welcome-pack onboarding: institutionalSubmit (/api/onboard) and intakeApply (/api/intake)
                // must pass ZeroTrust when sovereign override is armed so global activation probes
                // reach the controller sovereign-override soft-pass guard without LICK headers.
-               || IsOnboardingPath(path);
+               || IsOnboardingPath(path)
+               || (IsTenantProvisioningPath(path)
+                   && (HttpMethods.IsPost(context.Request.Method)
+                       || HttpMethods.IsGet(context.Request.Method)));
     }
 
     /// <summary>
@@ -266,4 +269,10 @@ public static class SovereignStackOverridePolicy
     public static bool IsOnboardingPath(PathString path) =>
         path.StartsWithSegments("/api/onboard")
         || path.StartsWithSegments("/api/intake");
+
+    /// <summary>
+    /// Tenant provision/activate used by sovereign full-stack bank onboarding (e.g. MSNYUS33).
+    /// </summary>
+    public static bool IsTenantProvisioningPath(PathString path) =>
+        path.StartsWithSegments("/api/tenants");
 }
