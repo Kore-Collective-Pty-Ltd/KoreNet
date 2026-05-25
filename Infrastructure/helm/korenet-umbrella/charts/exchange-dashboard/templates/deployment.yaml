@@ -22,9 +22,10 @@ spec:
           ports:
             - containerPort: 8080
               protocol: TCP
-          {{- if .Values.env }}
           env:
+            {{- if .Values.env }}
             {{- toYaml .Values.env | nindent 12 }}
+            {{- end }}
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -125,7 +126,6 @@ spec:
                 secretKeyRef:
                   name: korenet-portal-auth
                   key: KORENET_JWT_SECRET
-          {{- end }}
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt
