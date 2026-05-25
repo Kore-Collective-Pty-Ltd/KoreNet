@@ -12313,32 +12313,33 @@ _CARD_PUT_ADMIN_ROLES: tuple = ("admin", "superadmin", "crm_admin")
 
 
 def _request_actor_roles() -> List[str]:
-    """Best-effort extract of the caller's role set from the JWT/session.
+    """Extract the caller's role set from the active auth identity.
 
-    Returns an empty list when no identity is attached -- callers should
-    treat that as "no admin roles".
+    Mirrors the lookup pattern in ``korenet_auth.require_role`` -- the
+    auth middleware in ``korenet_auth.py`` stores the authenticated
+    identity in ``flask.g._auth_user`` (mTLS / service-key / JWT paths)
+    or in ``flask.session["user"]`` (M365 cookie session).  Returns an
+    empty list when no identity is attached -- callers should treat
+    that as "no admin roles".
     """
-    roles: List[str] = []
     try:
-        from flask import g as _g  # local import keeps top-level imports lean
-
-        for attr in ("user_roles", "roles"):
-            v = getattr(_g, attr, None)
-            if isinstance(v, (list, tuple, set)):
-                roles.extend(str(x) for x in v)
-            elif isinstance(v, str):
-                roles.append(v)
-        user = getattr(_g, "user", None) or getattr(_g, "current_user", None)
-        if isinstance(user, dict):
-            for key in ("roles", "role"):
-                v = user.get(key)
-                if isinstance(v, (list, tuple, set)):
-                    roles.extend(str(x) for x in v)
-                elif isinstance(v, str):
-                    roles.append(v)
-    except Exception:
-        pass
-    return roles
+        from flask import g, session  # local import keeps top-level lean
+    except Exception as exc:
+        log.debug("_request_actor_roles: flask context unavailable: %s", exc)
+        return []
+    try:
+        user = getattr(g, "_auth_user", None) or session.get("user")
+    except Exception as exc:
+        log.debug("_request_actor_roles: identity lookup failed: %s", exc)
+        return []
+    if not isinstance(user, dict):
+        return []
+    raw_roles = user.get("roles", [])
+    if isinstance(raw_roles, str):
+        return [raw_roles]
+    if isinstance(raw_roles, (list, tuple, set)):
+        return [str(r) for r in raw_roles]
+    return []
 
 
 @app.route("/api/cards/<card_id>", methods=["PUT"])
@@ -12736,14 +12737,17 @@ def activate_all_sovereign_cards():
                 # a card whose `holder_name` is e.g. "BW Maiden" resolve to
                 # the payroll row for "Bryan Wayne Maiden" -- the exact-name
                 # SQL JOIN in the prior implementation missed this case.
-                # ORDER BY created_at DESC NULLS LAST keeps employee
+                # ORDER BY created_at ASC NULLS LAST keeps employee
                 # resolution deterministic when two payroll rows share the
-                # same full_name -- the most recently created record wins,
-                # matching the prior LATERAL JOIN's behaviour.
+                # same full_name: rows arrive oldest-first, so the newest
+                # row is processed LAST and wins the last-writer-wins dict
+                # assignment in ``_build_employee_name_index``.  This
+                # matches the prior LATERAL JOIN's ``ORDER BY created_at
+                # DESC NULLS LAST LIMIT 1`` (newest wins) semantics.
                 emp_rows = await conn.fetch(
                     "SELECT employee_id, full_name, physical_address "
                     "FROM crm_payroll_employees "
-                    "ORDER BY created_at DESC NULLS LAST"
+                    "ORDER BY created_at ASC NULLS LAST"
                 )
                 emp_index = _build_employee_name_index(list(emp_rows))
 
