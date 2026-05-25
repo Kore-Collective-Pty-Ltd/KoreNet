@@ -89,6 +89,27 @@ Steps:
 
 If phrase does not match → reject, log, publish to `korenet-infrastructure-errors`.
 
+### PNR Preflight Gate (Slice E)
+
+Before the confirmation-phrase check, `runbooks.execute` performs a PNR
+preflight call to `KoreOps.PNR.Module` (HTTP GET `${PNR_PREFLIGHT_URL}/api/v1/pnr/go-live/status`).
+The runbook executor refuses execution — even with a valid confirmation
+phrase — if **any** of the following is true:
+
+- `state != "Armed"` (GO-LIVE has not been armed by the sovereign signer).
+- `killSwitchArmed == true` (kill-switch is armed, including by the PNR error
+  bus consumer auto-arming on a CRITICAL flood of `korenet-payment-errors` /
+  `korenet-settlement-errors`).
+- The PNR module is unreachable, returns non-2xx, or returns a malformed body.
+- `PNR_PREFLIGHT_URL` is unset and `PNR_PREFLIGHT_DISABLED` is not the literal
+  string `"true"` (fail-CLOSED — silently letting runbooks through with no
+  preflight wiring is the failure mode being prevented).
+
+Every refused execution publishes a `RUNBOOK_EXECUTION_REJECTED` event to
+`korenet-infrastructure-errors` with the preflight reason and detail. The
+PNR module separately publishes a LICK-signed `pnr.policy.violation` event
+for the bus condition that closed the gate.
+
 ---
 
 ## Error Routing Reference
@@ -120,6 +141,8 @@ READ  : korenet.getPendingSettlements
 READ  : korenet.getReconciliationSummary
 READ  : korenet.getExceptionSummary
 READ  : korenet.getSlaStatus
+READ  : korenet.getFleetTopology        (fleet registry + Service Bus topic routing)
+READ  : korenet.getAgentHeartbeats      (heartbeat snapshot; HTTP + bus paths)
 READ  : github.getRepo                  (App-installation token; only authorized agents)
 READ  : github.listPullRequests         (App-installation token; only authorized agents)
 READ  : github.listIssues               (App-installation token; only authorized agents)
@@ -136,7 +159,30 @@ WRITE : eventbus.publish                (audit/alert events only)
 WRITE : msgraph.postTeamsMessage        (operational alerts only)
 WRITE : github.commentOnIssue           (gated — scribe / runbook agents only)
 WRITE : runbooks.execute                (gated — requires confirmation phrase)
+
+# Microsoft Graph 2-way (Slice B). Gated to subscription-manager agents; see
+# `Authorized Graph Subscription Managers` below. Inbound notifications land
+# on the `korenet-graph-events` Service Bus topic and are consumed via the
+# eventbus.peek / receive / complete / abandon flow (Slice D).
+WRITE : msgraph.subscribeToChannel      (create a Graph webhook for a Teams channel)
+WRITE : msgraph.renewSubscription       (extend expirationDateTime before the 60-min cap)
+READ  : msgraph.listSubscriptions       (reconcile what we expect with what Graph has)
+WRITE : msgraph.deleteSubscription      (tear down a webhook cleanly)
 ```
+
+### Authorized Graph Subscription Managers
+
+Subscription create / renew / delete is a privileged operation (anyone with
+this tool can subscribe Microsoft Graph to fire webhooks at our endpoint).
+Today granted to:
+
+- Sovereign Cloud, Copilot Prime — apex agents.
+- The Commander — sovereign ops orchestration.
+- Sentinel — security event monitoring (subscribes to high-risk channels).
+- KoreMesh — service discovery (subscribes to operational channels).
+
+Any agent can call `msgraph.postTeamsMessage` (preexisting); only the listed
+agents can manage subscriptions.
 
 ### Authorized Consumer Agents (eventbus.receive / complete / abandon / deadletter)
 
@@ -206,6 +252,51 @@ App. It is restricted to:
 Comments must include `correlationId` in the body so they can be reconciled with
 the bus event that triggered them.
 
+>>>>>>> origin/main
+---
+
+## Fleet Topology + Heartbeat (Slice F)
+
+The fleet emits and consumes heartbeats on the `sentinel-events` Service Bus
+topic with subject `agent.heartbeat`.  This is the bus-side complement to the
+pre-existing HTTP `POST /api/v1/fleet/agents/{agentId}/heartbeat` path:
+
+- **Producer**: `MSTeamsNotification.Module/Services/FleetHeartbeatReporterService`
+  publishes a JSON envelope to `sentinel-events` for every configured bot
+  persona on the same interval it sends the HTTP heartbeat.  Bus publication
+  is best-effort; an outage on the bus does not disable the HTTP path.
+- **Consumer**: `KoreNet.API/Services/Fleet/FleetHeartbeatBusConsumerService`
+  subscribes to `sentinel-events` (subscription
+  `korenet-fleet-heartbeat-consumer`) in peek-lock mode and feeds heartbeats
+  into the in-memory `IFleetHeartbeatStore`.  Malformed envelopes are
+  dead-lettered with reason `malformed-heartbeat`; heartbeats for agents not
+  in the fleet registry are dead-lettered with `agent-not-in-registry`;
+  heartbeats older than the configured threshold are dead-lettered with
+  `heartbeat-too-old`.
+
+### Fleet Topology / Heartbeat Read Tools
+
+`korenet.getFleetTopology` and `korenet.getAgentHeartbeats` are available to
+the same operational-intelligence agents that already hold the bus / GitHub
+READ tools — they expose the fleet registry + per-agent heartbeat snapshot
+without giving the caller any state-changing capability.
+
+Authorized agents:
+
+- Sovereign Cloud
+- Copilot Prime
+- Sentinel
+- The Commander
+- The Scribe
+- Admiral Togo
+- Hachiko
+- MASS
+- Inspector Gadget
+- KoreNet Fleet Intel
+
+Any other agent that needs these tools must add them to its own `.agent.md`
+in a separate PR.
+
 ---
 
 ## Security Posture
@@ -214,3 +305,50 @@ the bus event that triggered them.
 - Least privilege: each managed identity scoped to minimum required permissions.
 - No direct secret access; Key Vault via OIDC token exchange only.
 - All tool errors logged and published; no silent failures.
+
+---
+
+## Cursor Cloud specific instructions
+
+### Python FastAPI (primary dev service)
+
+The main developable service is the **Python FastAPI API** at `korenet_infrastructure/api/app.py`. Start it with:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+export KORENET_ADMIN_PASSWORD=admin
+export KORENET_JWT_SECRET=dev-jwt-secret
+export KORENET_SIGNING_KEY=dev-signing-key-0123456789abcdef
+export KORENET_CORS_ORIGINS=http://localhost:3000
+# Do NOT set KORENET_PG_CONNECTION_STRING — the app falls back to a volatile in-memory store
+uvicorn korenet_infrastructure.api.app:app --host 0.0.0.0 --port 8000 --log-level info
+```
+
+The in-memory mode is sufficient for development and testing without PostgreSQL.
+
+### Authentication
+
+Login endpoint: `POST /api/v1/auth/login` with `{"username": "admin", "password": "admin"}`. Use the returned `access_token` as `Authorization: Bearer <token>` for authenticated endpoints.
+
+### Tests
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+pytest tests/test_generate_kip_reports.py -v   # Core KIP report generation tests (fast, reliable)
+pytest -q                                       # Full suite (includes optional-dep tests; some may fail without blockchain nodes)
+```
+
+### Lint
+
+```bash
+black --check <files>
+isort --check-only --profile black <files>
+```
+
+Note: the CI workflow runs lint checks with `continue-on-error: true`; some pre-existing isort issues exist in the repo.
+
+### Key caveats
+
+- `$HOME/.local/bin` must be on `PATH` for `uvicorn`, `pytest`, `black`, `isort` to resolve (pip installs there in user mode).
+- The full test suite (`pytest -q`) takes ~2.5 minutes and some tests fail due to missing external services (blockchain nodes, Clearstream auth). This is expected in local dev.
+- The `.NET 10` side (`KoreNet.Solution.sln`) requires .NET SDK 10.0.100 which is not installed in the default Cloud Agent image. Focus Python API work unless .NET setup is explicitly requested.
