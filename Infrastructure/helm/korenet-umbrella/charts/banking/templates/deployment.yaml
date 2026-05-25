@@ -122,6 +122,20 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
+            # banking-portal fail-closed startup check (services/banking-portal/app.py)
+            # — refuses to boot if any of these three are missing.
+            - name: KORENET_API_URL
+              value: {{ (.Values.bankingPortal).korenetApiUrl | default "http://korenet-api.default.svc.cluster.local:8080" | quote }}
+            - name: JWT_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret-key
+            - name: BANKING_INTERNAL_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_SERVICE_SECRET
           volumeMounts:
             - name: sentinel-config
               mountPath: /app/config/sentinel
