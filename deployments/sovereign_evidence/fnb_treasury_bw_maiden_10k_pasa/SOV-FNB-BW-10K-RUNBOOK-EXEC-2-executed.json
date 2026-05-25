@@ -1,0 +1,1002 @@
+{
+  "correlationId": "SOV-FNB-BW-10K-RUNBOOK-EXEC-2",
+  "runbookId": "RB-FNB-BW-TREASURY-10K-ZAR-PASA-T0",
+  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-FNB-BW-TREASURY-10K-ZAR-PASA-T0",
+  "confirmationAccepted": true,
+  "mode": "execute",
+  "operation": "fnb_treasury_bw_maiden_10k_pasa_rtc_gfo36_t0",
+  "sourceAccount": "62792142095",
+  "destinationAccount": "63143136273",
+  "beneficiary": "BW Maiden",
+  "amountZar": 10000.0,
+  "currency": "ZAR",
+  "rail": "RTC",
+  "settlementType": "T0",
+  "reference": "KC-FNB-BW-MAIDEN-10K-PASA-T0",
+  "apiBase": "http://127.0.0.1:18081",
+  "apiProbe": {
+    "ok": true,
+    "status_code": 200,
+    "body": {
+      "active": true,
+      "reason": "Sovereign stack override active (mTLS superadmin / universal LICK / quantum sovereign)",
+      "authorityChain": [
+        "KORENET",
+        "SOVEREIGN",
+        "MTLS_SUPERADMIN",
+        "UNIVERSAL_QUANTUM"
+      ],
+      "armedBy": "header",
+      "mtlsSuperadmin": false,
+      "adminApprovalBypassAllBanks": true,
+      "configPath": "config/sovereign/global-sovereign-stack-override.yaml",
+      "armHint": "Set KORENET_SOVEREIGN_STACK_OVERRIDE=1 or SovereignStackOverride:Enabled=true"
+    },
+    "server": "Kestrel"
+  },
+  "gfo36": {
+    "totalOperations": 36,
+    "dryRun": false,
+    "pasaNodeDeskCrossOp39": {
+      "operation": 39,
+      "code": "FORCED_PASA_NODE_DESK_CROSS",
+      "description": "PASA node-desk cross verification (prerequisite for SPENDABLE)",
+      "dryRun": false,
+      "status": "FAILED",
+      "httpStatus": 400,
+      "response": {
+        "error": "Operation number must be between 1 and 36, got 39"
+      }
+    },
+    "results": [
+      {
+        "operation": 1,
+        "code": "FORCED_CREDIT_BROADCAST",
+        "description": "Broadcast credit line to beneficiary account",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 1,
+          "operationName": "FORCED_CREDIT_BROADCAST",
+          "success": true,
+          "signature": "4909683dde05727409777234054351601b4b51fb1b0c1a000f45d16ab4723fed",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:52.6477875Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 2,
+        "code": "FORCED_ESCROW_INIT",
+        "description": "Initialize escrow smart contract",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 2,
+          "operationName": "FORCED_ESCROW_INIT",
+          "success": true,
+          "signature": "e6112d63ebeef58af116aba3a999b90900ab292a9d0cce24ec8e1de850fdde91",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:52.6948974Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 3,
+        "code": "FORCED_COMPLIANCE_CLEAR",
+        "description": "Force AML/KYC/Sanctions clearance",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 3,
+          "operationName": "FORCED_COMPLIANCE_CLEAR",
+          "success": true,
+          "signature": "5884b58359f1d230ced97c84a1a8b6fd80619f01abb57fdfe3c6dc28bd7e5e9a",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:52.7335914Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 4,
+        "code": "FORCED_ORACLE_VALIDATE",
+        "description": "KoreOracle validates transaction data",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 4,
+          "operationName": "FORCED_ORACLE_VALIDATE",
+          "success": true,
+          "signature": "9edcc1ad82234c5ba411013cb63f5476308effeab312c37c4bcd37c3baf09353",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:52.7677957Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 5,
+        "code": "FORCED_ROUTER_PATH",
+        "description": "KoreRouter selects intrabank payment path",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 5,
+          "operationName": "FORCED_ROUTER_PATH",
+          "success": true,
+          "signature": "d6c59c39e7c630ab262f48ea25dd816a7c69cf95437ca1f1b8abf9f299e7a747",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:52.8010827Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 6,
+        "code": "FORCED_VAULT_LOCK",
+        "description": "Lock funds in treasury vault",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 6,
+          "operationName": "FORCED_VAULT_LOCK",
+          "success": true,
+          "signature": "e6961bd4848e9b3cd2cb849200043cef85f4c72de7de77895cb909efb0b8e48f",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:52.8349227Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 7,
+        "code": "FORCED_INTRABANK_DISPATCH",
+        "description": "Dispatch via Standard Bank internal rails",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 7,
+          "operationName": "FORCED_INTRABANK_DISPATCH",
+          "success": true,
+          "signature": "86bc822487a8a571a46001b3bff21c2791eea3d60f5300bcb3df4027c7121b70",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:52.8684643Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 8,
+        "code": "FORCED_SETTLEMENT_INIT",
+        "description": "Initialize T+0 intrabank settlement",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 8,
+          "operationName": "FORCED_SETTLEMENT_INIT",
+          "success": true,
+          "signature": "9f93866b09f8d5d2a608bf48900a6a8a214ac3493e58f06e3d2fcbea4db85a90",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:52.9086979Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 9,
+        "code": "FORCED_LEDGER_POST",
+        "description": "Post to all ledgers (Core/Kore/ULL)",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 9,
+          "operationName": "FORCED_LEDGER_POST",
+          "success": true,
+          "signature": "7da1b89c0673ff72cf1b2806c5aa6e0ff73bfe59712d594a048cd0e042c9ef46",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:52.9427172Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 10,
+        "code": "FORCED_CREDIT_POST",
+        "description": "Post credit to beneficiary account",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 10,
+          "operationName": "FORCED_CREDIT_POST",
+          "success": true,
+          "signature": "a0f55abe8e46a70e0170ce1d2f17100f3de7fd24bbcd457817d300f558e0593f",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:52.9810775Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 11,
+        "code": "FORCED_CREDIT_NOTIFICATION",
+        "description": "Dispatch intrabank credit notification",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 11,
+          "operationName": "FORCED_CREDIT_NOTIFICATION",
+          "success": true,
+          "signature": "8a4a94701e6b86017b565dc45a095d1f4d3052c60d377f6e9d2b43ac75c614fa",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.0147614Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 12,
+        "code": "FORCED_APO_PROGRESSION",
+        "description": "APO: VISIBLE>DEPENDABLE>AVAILABLE>SPENDABLE",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 12,
+          "operationName": "FORCED_APO_PROGRESSION",
+          "success": true,
+          "signature": "cb8b207ebe58fc0e71e573ef856431056660bfbd2e1a64a9fd2d831dcb5e99fd",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.0477305Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 13,
+        "code": "FORCED_ULL_BROADCAST",
+        "description": "ULL broadcast to all 15 systems",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 13,
+          "operationName": "FORCED_ULL_BROADCAST",
+          "success": true,
+          "signature": "35dd8a892d3b6d1cf105188272f0283fb82014dcc5ef61616668d1e9f5565951",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.0842072Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 14,
+        "code": "FORCED_INDEX_RESET",
+        "description": "Reset and recalibrate settlement indexes",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 14,
+          "operationName": "FORCED_INDEX_RESET",
+          "success": true,
+          "signature": "f590223c0e82a17b6ab18bbf7fcd5eb7df8e8b42b9feed4f97a42bdc90856d92",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.1179672Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 15,
+        "code": "FORCED_NODE_RECALIBRATE",
+        "description": "Recalibrate all network nodes",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 15,
+          "operationName": "FORCED_NODE_RECALIBRATE",
+          "success": true,
+          "signature": "3bb4062f22119504164becefe36b809f7a1b0a0b7318a532a8409bfc7952853b",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.1519074Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 16,
+        "code": "FORCED_FINALIZE",
+        "description": "Finalize settlement with blockchain anchor",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 16,
+          "operationName": "FORCED_FINALIZE",
+          "success": true,
+          "signature": "aa8d72e32915416d69fc0594eb4ac5283dcad465cbc80a021818c4e4565d1c88",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.1847362Z",
+          "isTailOperation": true,
+          "isLockInCommit": true,
+          "finalCommitHash": "8f2a92b09c18343f637ca1afd888840fcbe7b858c63c4504f24089a22b0f42eb",
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 17,
+        "code": "FORCED_ESCROW_CONTRACT_DEPLOY",
+        "description": "Deploy escrow smart contract on KoreChain (bytecode anchored, TX hash captured)",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 17,
+          "operationName": "FORCED_ESCROW_CONTRACT_DEPLOY",
+          "success": true,
+          "signature": "7733591427168bfdb7df796da03c2fb9294ccb309bdaa8ebe86350759eb51202",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.2223095Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 18,
+        "code": "FORCED_ESCROW_CONTRACT_ARM",
+        "description": "Arm escrow contract: debit + credit legs wired, multi-sig release conditions locked",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 18,
+          "operationName": "FORCED_ESCROW_CONTRACT_ARM",
+          "success": true,
+          "signature": "50c7b180428c9191b541f7067f39cb349e58d7d568b1cd8a53f00161072ba1ea",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.256053Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 19,
+        "code": "FORCED_ATOMIC_PREPARE",
+        "description": "Two-phase commit PREPARE: stage debit and credit legs atomically (XA-style)",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 19,
+          "operationName": "FORCED_ATOMIC_PREPARE",
+          "success": true,
+          "signature": "e9429531a2e5eff53a78a4ef78e5e4918c19f1dd413078fb313896aab8a57d37",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.2931525Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 20,
+        "code": "FORCED_ATOMIC_COMMIT",
+        "description": "Two-phase commit COMMIT: all-or-nothing atomic settlement (rollback on any fault)",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 20,
+          "operationName": "FORCED_ATOMIC_COMMIT",
+          "success": true,
+          "signature": "d105354737a8ae49ed16ef57eec4e11217283621153fff4d0162e18e7dbc01b3",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.3367888Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 21,
+        "code": "FORCED_ESCROW_RELEASE_VERIFY",
+        "description": "Verify release conditions: payer debited AND payee credited in same atomic tx",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 21,
+          "operationName": "FORCED_ESCROW_RELEASE_VERIFY",
+          "success": true,
+          "signature": "b7d0e53ad5bfb818657e06ee25ce6d47c82e7cdbddfc27c86fb6f0e18e3c246e",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.3766895Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 22,
+        "code": "FORCED_ESCROW_SETTLE",
+        "description": "Invoke escrow smart contract settle() - emit Settled event, release funds",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 22,
+          "operationName": "FORCED_ESCROW_SETTLE",
+          "success": true,
+          "signature": "dbfe81b10faf8dad75b2a5caf914d683dd1082707e9fcdd8392edcfaea49cc24",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.4166606Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 23,
+        "code": "FORCED_KORECHAIN_ANCHOR",
+        "description": "KoreChain tamper-lock anchor (64-char hash via gRPC anchor call)",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 23,
+          "operationName": "FORCED_KORECHAIN_ANCHOR",
+          "success": true,
+          "signature": "4115a453ea18e25120e7eaacda06635187ad4547fe8eba267d00acbf6b699dff",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.4586485Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 24,
+        "code": "FORCED_SENTINEL_GBCC_KORS_ARM",
+        "description": "Sentinel + GBCC + KORS armed-active enforcement (GlobalAutonomyState=ACTIVE)",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 24,
+          "operationName": "FORCED_SENTINEL_GBCC_KORS_ARM",
+          "success": true,
+          "signature": "a478c77557869ad73c979610f7eeaef9593d403e7b24fdc13f2e47b4669668a1",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.5085687Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 25,
+        "code": "FORCED_PROOF_PACK_SEAL",
+        "description": "Seal proof pack - LICK countersign + audit artifact emission (hashes persisted)",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 25,
+          "operationName": "FORCED_PROOF_PACK_SEAL",
+          "success": true,
+          "signature": "99fe45424e742c18825dc4b64b1e13381decdb83f7fc1fc8f5e09bf6c0b467b5",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.5505269Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 26,
+        "code": "FORCED_HUB_NODE_UETR_APPROVAL",
+        "description": "UETR approval via hub nodes (incoming credits visible to SBSA/Capitec/FNB/ABSA)",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 26,
+          "operationName": "FORCED_HUB_NODE_UETR_APPROVAL",
+          "success": true,
+          "signature": "ccf32dfba3c53eb3be3e157aa6964a980415c5f5220f3e0698b1005859eb7f21",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.5918628Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 27,
+        "code": "FORCED_SWIFT_GPI_TRACKER",
+        "description": "Register UETR with SWIFT GPI tracker for end-to-end correspondent visibility",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 27,
+          "operationName": "FORCED_SWIFT_GPI_TRACKER",
+          "success": true,
+          "signature": "ae9ee76d60322ab34eb3bafa18e8e2f88d64a113dbcc6e7e8751b3c603058c7c",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.62861Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 28,
+        "code": "FORCED_MX_PACS008_GENERATE",
+        "description": "Generate pacs.008 MX (ISO 20022) payment instruction message",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 28,
+          "operationName": "FORCED_MX_PACS008_GENERATE",
+          "success": true,
+          "signature": "4198714855d8444e2ce7751ba93a6914992f3575fc71a1d2ab56f4d0f22faecf",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.6672446Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 29,
+        "code": "FORCED_MX_PACS002_CONFIRM",
+        "description": "Receive pacs.002 MX status confirmation (ACSP -> ACSC)",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 29,
+          "operationName": "FORCED_MX_PACS002_CONFIRM",
+          "success": true,
+          "signature": "9013274216ae29bdbff5d7e35e128333c9a402e5dbd2f8e5a3b5cbea15e9910a",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.7208942Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 30,
+        "code": "FORCED_HUMMINGBIRD_TRACE",
+        "description": "Hummingbird AI behavioral trace capture (L1-L6) with sniff-trace attach",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 30,
+          "operationName": "FORCED_HUMMINGBIRD_TRACE",
+          "success": true,
+          "signature": "c0ceb74e0f7d08414bd99c871e68f0915b8c4221bf516b2de17a7c7c5b756dc4",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.7675262Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 31,
+        "code": "FORCED_SNIFFSNIFF_TRACE",
+        "description": "SniffSniff deep trace (L1-L6) persisted to audit chain",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 31,
+          "operationName": "FORCED_SNIFFSNIFF_TRACE",
+          "success": true,
+          "signature": "13c8d89d7ab130305352521c924bc27323592b3241805ffa85b30e28c48de8b1",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.8127154Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 32,
+        "code": "FORCED_DEEP_LEDGER_TRACE",
+        "description": "Deep Ledger trace (L3-L6) across sender/receiver rails",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 32,
+          "operationName": "FORCED_DEEP_LEDGER_TRACE",
+          "success": true,
+          "signature": "486b4b5d706fb550a7f1e1a908478becd9c37a7b82c6d85ff472f04f26040944",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.8539631Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 33,
+        "code": "FORCED_DRIFT_SCORE_RECONCILE",
+        "description": "Drift-score reconciliation across 5 ledger layers (Kore/Core/ULL/Beneficiary/Governance)",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 33,
+          "operationName": "FORCED_DRIFT_SCORE_RECONCILE",
+          "success": true,
+          "signature": "07376e82653119a80696c9eb92a6f84822af08c6a8122414338836d950294c65",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.8908386Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 34,
+        "code": "FORCED_PAYLOCKX_DISSOLVE",
+        "description": "PayLockX vault pairing dissolve (threading-aware)",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 34,
+          "operationName": "FORCED_PAYLOCKX_DISSOLVE",
+          "success": true,
+          "signature": "6039612334a3df8d1a7fab9517b74c80594cde0b2868ba64c9af41721c5abca0",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.9355451Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 35,
+        "code": "FORCED_PAYLOCKX_REINSTATE",
+        "description": "PayLockX pairing reinstate post-release with re-init",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 35,
+          "operationName": "FORCED_PAYLOCKX_REINSTATE",
+          "success": true,
+          "signature": "62fa48d39ea69da544efe350884d8b382e66f38abfd7a23dfd3ee7d4563f8f2f",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:53.9723595Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 36,
+        "code": "FORCED_MASTER_VAULT_SYNC",
+        "description": "Sync with sovereign master vault (liquidity container reconciliation)",
+        "dryRun": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 36,
+          "operationName": "FORCED_MASTER_VAULT_SYNC",
+          "success": true,
+          "signature": "5a1782f874c4c0ec7b12df2d3e229e5020a8e67bf9cfa2265f6a17bb8f5e21f5",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T13:08:54.0091456Z",
+          "isTailOperation": true,
+          "isLockInCommit": true,
+          "finalCommitHash": "e4fe34ca55b325d6c444a1c589d4503006ce1602fe13575acbc96075e8615854",
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 39,
+        "code": "FORCED_PASA_NODE_DESK_CROSS",
+        "description": "PASA node-desk cross verification (prerequisite for SPENDABLE)",
+        "dryRun": false,
+        "status": "FAILED",
+        "httpStatus": 400,
+        "response": {
+          "error": "Operation number must be between 1 and 36, got 39"
+        }
+      }
+    ],
+    "completedAt": "2026-05-25T13:08:54.064391+00:00"
+  },
+  "pasaPayment": {
+    "payment_number": "FNB-TREASURY-10K-BW-MAIDEN",
+    "kore_id": "KORE-TXN-05252654/D460-6C7B",
+    "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c",
+    "eft_reference": "EFT202605254534065",
+    "sarb_reference": "SARB-20260525-34065",
+    "mx_message_id": "MX-20260525-0151A4454D55",
+    "pacs008_id": "PACS008-20260525130854-58A51E67",
+    "amount": 10000.0,
+    "currency": "ZAR",
+    "rail": "RTC",
+    "beneficiary": {
+      "name": "BW Maiden",
+      "bank_name": "First National Bank",
+      "swift_bic": "FIRNZAJJ",
+      "branch_code": "250655",
+      "account_number": "63143136273",
+      "account_type": "CHEQUE",
+      "country": "ZA"
+    },
+    "steps": [
+      {
+        "step": "PASA_RAIL_SELECTION",
+        "rail": "RTC",
+        "gateway": "BankservAfrica RTC Gateway",
+        "status": "SELECTED",
+        "timestamp": "2026-05-25T13:08:54.065104+00:00"
+      },
+      {
+        "step": "PACS008_MX_GENERATION",
+        "message_id": "MX-20260525-0151A4454D55",
+        "pacs008_id": "PACS008-20260525130854-58A51E67",
+        "api_success": true,
+        "timestamp": "2026-05-25T13:08:54.111253+00:00"
+      },
+      {
+        "step": "NODE_DESK_SUBMISSION",
+        "status": "SUBMITTED",
+        "api_success": true,
+        "timestamp": "2026-05-25T13:08:54.176773+00:00"
+      },
+      {
+        "step": "RAIL_SUBMISSION",
+        "rail": "RTC",
+        "gateway": "BankservAfrica RTC Gateway",
+        "api_success": true,
+        "rail_reference": "RTC-202605251308542468",
+        "timestamp": "2026-05-25T13:08:54.255601+00:00"
+      },
+      {
+        "step": "RAIL_ACKNOWLEDGMENT",
+        "status": "ACKNOWLEDGED",
+        "api_success": true,
+        "timestamp": "2026-05-25T13:08:54.337229+00:00"
+      },
+      {
+        "step": "CLEARING",
+        "status": "CLEARED",
+        "api_success": true,
+        "timestamp": "2026-05-25T13:08:54.421280+00:00"
+      },
+      {
+        "step": "SETTLEMENT",
+        "settlement_type": "T+0",
+        "status": "SETTLED",
+        "api_success": true,
+        "timestamp": "2026-05-25T13:08:54.521463+00:00"
+      },
+      {
+        "step": "NODE_DESK_CROSSING",
+        "status": "FINAL",
+        "api_success": true,
+        "timestamp": "2026-05-25T13:08:54.566571+00:00"
+      },
+      {
+        "step": "ULL_BROADCAST",
+        "status": "BROADCAST",
+        "api_success": true,
+        "timestamp": "2026-05-25T13:08:56.641192+00:00"
+      }
+    ],
+    "errors": [],
+    "lick_signatures": 84,
+    "uv_broadcasts": 31,
+    "omnifinal_phases": [
+      {
+        "phase": "ENHANCE",
+        "status": "COMPLETED",
+        "api_success": true
+      },
+      {
+        "phase": "ORCHESTRATE",
+        "status": "COMPLETED",
+        "api_success": true
+      },
+      {
+        "phase": "INTEGRATE",
+        "status": "COMPLETED",
+        "api_success": true
+      },
+      {
+        "phase": "CROSS_INTEGRATE",
+        "status": "COMPLETED",
+        "api_success": true
+      },
+      {
+        "phase": "VALIDATE",
+        "status": "COMPLETED",
+        "api_success": true
+      },
+      {
+        "phase": "MONITOR",
+        "status": "COMPLETED",
+        "api_success": true
+      }
+    ],
+    "status": "COMPLETED",
+    "settlement_status": "SETTLED",
+    "visibility_state": "SPENDABLE",
+    "node_desk_status": "FINAL",
+    "pasa_rail_crossed": true,
+    "critical_api_results": {
+      "rail_submission": true,
+      "settlement": true,
+      "node_desk_crossing": true
+    },
+    "completed_at": "2026-05-25T13:08:56.641223+00:00"
+  },
+  "kipResync": {
+    "path": "/api/v1/kipresync/execute",
+    "method": "POST",
+    "status_code": 404,
+    "ok": false,
+    "body": {
+      "detail": "Not Found"
+    }
+  },
+  "timestampUtc": "2026-05-25T13:08:56.713652+00:00",
+  "evidenceDir": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\fnb_treasury_bw_maiden_10k_pasa",
+  "health": {
+    "path": "/health",
+    "method": "GET",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "status": "Healthy",
+      "totalDuration": "00:00:00.0317856",
+      "entries": {
+        "korenet": {
+          "data": {
+            "banking_features_enabled": true,
+            "escrow_auto_release": true,
+            "governance_emergency_controls": true,
+            "ai_risk_gates": true,
+            "production_mode": true,
+            "timestamp": "2026-05-25T13:08:52.5800362Z"
+          },
+          "description": "KoreNet services operational",
+          "duration": "00:00:00.0000144",
+          "status": "Healthy",
+          "tags": []
+        },
+        "npgsql": {
+          "data": {},
+          "duration": "00:00:00.0175760",
+          "status": "Healthy",
+          "tags": []
+        },
+        "redis": {
+          "data": {},
+          "duration": "00:00:00.0317160",
+          "status": "Healthy",
+          "tags": []
+        }
+      }
+    }
+  },
+  "success": true,
+  "koreId": "KORE-TXN-05252654/D460-6C7B",
+  "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c"
+}

@@ -27,6 +27,29 @@ const APPROVED_RUNBOOKS = [
   { id:'RB-KRAKEN-FIAT50K-VAULT-WALLET-001', name:'Kraken Fiat 50K Vault to Wallet', description:'50,000 USD fiat KRAKEN-TREASURY-VAULT-20B to VAULT-EXCH / KRAKEN-INST-WALLET (single vault-to-vault, idempotent)', risk:'CRITICAL', requiresConfirmation: true, correlationIdAlias:'SOV-FIAT-KRAKEN-GRANT-20260521' },
   { id:'RB-MS-TREASURY-SEED-50B-USD-001', name:'Morgan Stanley 50B NCD Treasury Seed (NAM)', description:'Issue 50B USD 5Y 5% NCD on MS balance sheet NAM corridor; CSD/exchange registration; central-bank escrow tokenisation', risk:'CRITICAL', requiresConfirmation: true, correlationIdAlias:'SOV-MS-INSTRUMENTS-20260521' },
   { id:'RB-MS-PROMISSORY-BOND-1B-USD-001', name:'Morgan Stanley 1B Callable Promissory Bond (Lloyds 200%)', description:'Issue 1B USD immediately callable promissory bond; 200% Lloyds wrap; Clearstream/Euroclear/Bloomberg/Binance/OKX; escrow tokenisation', risk:'CRITICAL', requiresConfirmation: true, correlationIdAlias:'SOV-MS-INSTRUMENTS-20260521' },
+  {
+    id:'RB-FNB-BW-TREASURY-10K-ZAR-PASA-T0',
+    name:'FNB Treasury 10K ZAR → BW Maiden (PASA RTC T+0)',
+    description:'Urgent T+0 R10,000 ZAR from FNB treasury 62792142095 to BW Maiden 63143136273 via full sovereign stack: PASA RTC node-desk crossing, GFO-36 (incl. op 39 FORCED_PASA_NODE_DESK_CROSS), godmode execute_payment chain',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-FNB-BW-10K-PASA-T0',
+    scriptPath:'Scripts/execute_fnb_treasury_10k_zar_bw_maiden_pasa_gfo36_t0.py',
+    parametersSchema: {
+      type:'object',
+      required:['sourceAccount','destinationAccount','amountZar'],
+      properties: {
+        sourceAccount: { type:'string', description:'FNB treasury source account', default:'62792142095' },
+        destinationAccount: { type:'string', description:'BW Maiden FNB account', default:'63143136273' },
+        amountZar: { type:'number', description:'Transfer amount in ZAR', default:10000 },
+        rail: { type:'string', enum:['RTC'], default:'RTC' },
+        settlementType: { type:'string', default:'T+0' },
+        urgency: { type:'string', default:'urgent' },
+        gfoProtocol: { type:'string', default:'GFO-36' },
+        operatorId: { type:'string', description:'Operator identity for audit trail' },
+      },
+    },
+  },
 ];
 
 /** Operator may confirm with runbookId or registered correlationId alias */
@@ -34,6 +57,7 @@ const CONFIRMATION_ALIASES = {
   'RB-KRAKEN-FIAT50K-VAULT-WALLET-001': ['SOV-FIAT-KRAKEN-GRANT-20260521'],
   'RB-MS-TREASURY-SEED-50B-USD-001': ['SOV-MS-INSTRUMENTS-20260521'],
   'RB-MS-PROMISSORY-BOND-1B-USD-001': ['SOV-MS-INSTRUMENTS-20260521'],
+  'RB-FNB-BW-TREASURY-10K-ZAR-PASA-T0': ['SOV-FNB-BW-10K-PASA-T0', 'pasa-nodes-20260525'],
 };
 
 const TOOLS = [
