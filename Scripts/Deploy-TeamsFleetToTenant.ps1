@@ -260,6 +260,18 @@ if ($CopilotProduction) {
             $agentZips | Group-Object {
                 if ($_.Name -match '^(.+)-copilot-manifest-v') { $Matches[1] } else { $_.BaseName }
             } | ForEach-Object {
+                $slug = $_.Name
+                $manifestPath = Join-Path $moduleDir "TeamsAgentManifests\$slug\manifest.json"
+                $preferredVersion = $null
+                if (Test-Path $manifestPath) {
+                    try {
+                        $preferredVersion = (Get-Content -Raw -Path $manifestPath | ConvertFrom-Json).version
+                    } catch { }
+                }
+                if ($preferredVersion) {
+                    $preferred = @($_.Group | Where-Object { $_.Name -like "$slug-copilot-manifest-v$preferredVersion.zip" })
+                    if ($preferred) { return $preferred[0] }
+                }
                 $_.Group | Sort-Object Name -Descending | Select-Object -First 1
             } | Sort-Object Name
         )
