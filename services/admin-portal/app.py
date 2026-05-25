@@ -1,31 +1,37 @@
-﻿import os
-import uuid
 import logging
+import os
+import uuid
 from datetime import datetime, timezone
 
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 
 logging.basicConfig(
-    format='%(asctime)s %(levelname)s %(message)s',
+    format="%(asctime)s %(levelname)s %(message)s",
     level=logging.INFO,
 )
 
-import sys as _sys
 import os as _os
+import sys as _sys
+
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
+
 from korenet_auth import register_auth  # noqa: E402
+
 app = Flask(__name__)
 CORS(app)
 
 # ─────────── Authentication ─────────────────────────────────────────────
 register_auth(app, service_name="Admin Portal · admin.korenet.cloud")
+register_ai_chat_popout(app, brand="Admin", service="admin-portal")
 
 # ─────────── Sovereign Observability ─────────────────────────────────────────
 try:
     from korenet_observability import KoreObservability
+
     _obs = KoreObservability(service_name="admin-portal", service_version="77.7.41")
     _obs.init_app(app)
 except Exception:
@@ -237,6 +243,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 </div>
 </div>
 __PAGE_CONTENT__
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>
 """
@@ -585,12 +592,12 @@ _SETTINGS_CONTENT = """
 </div>"""
 
 _PAGE_CONTENTS = {
-    "/":         "",   # dashboard uses existing TEMPLATE body
-    "/users":    _USERS_CONTENT,
-    "/tenants":  _TENANTS_CONTENT,
+    "/": "",  # dashboard uses existing TEMPLATE body
+    "/users": _USERS_CONTENT,
+    "/tenants": _TENANTS_CONTENT,
     "/payments": _PAYMENTS_CONTENT,
     "/compliance": _COMPLIANCE_CONTENT,
-    "/reports":  _REPORTS_CONTENT,
+    "/reports": _REPORTS_CONTENT,
     "/settings": _SETTINGS_CONTENT,
 }
 
@@ -610,15 +617,22 @@ def _render(slug, extra_content=""):
     # For non-dashboard pages, replace the main dashboard body with per-page content
     if extra_content:
         # Strip the dashboard stats/grid content from the template and inject page content
-        base = TEMPLATE.replace("__TIMESTAMP__", now).replace("__BLOCKCHAIN_MODE__", BLOCKCHAIN_MODE)
+        base = TEMPLATE.replace("__TIMESTAMP__", now).replace(
+            "__BLOCKCHAIN_MODE__", BLOCKCHAIN_MODE
+        )
         # Insert page content before the closing body tag (replacing the __PAGE_CONTENT__ marker)
-        base = base.replace("__PAGE_CONTENT__", extra_content.replace("__BLOCKCHAIN_MODE__", BLOCKCHAIN_MODE))
+        base = base.replace(
+            "__PAGE_CONTENT__",
+            extra_content.replace("__BLOCKCHAIN_MODE__", BLOCKCHAIN_MODE),
+        )
         # Inject tab-active script
         tab_script = _ACTIVE_TAB_SCRIPT.replace("__ACTIVE_SLUG__", slug)
         base = base.replace("</body>", tab_script + "\n</body>")
         return base
     else:
-        base = TEMPLATE.replace("__TIMESTAMP__", now).replace("__BLOCKCHAIN_MODE__", BLOCKCHAIN_MODE)
+        base = TEMPLATE.replace("__TIMESTAMP__", now).replace(
+            "__BLOCKCHAIN_MODE__", BLOCKCHAIN_MODE
+        )
         base = base.replace("__PAGE_CONTENT__", "")
         tab_script = _ACTIVE_TAB_SCRIPT.replace("__ACTIVE_SLUG__", slug)
         base = base.replace("</body>", tab_script + "\n</body>")
@@ -662,20 +676,57 @@ def settings():
 
 # â”€â”€ API endpoints â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
+
 @app.route("/api/admin/users", methods=["GET"])
 def api_users():
-    return jsonify({"users": [
-        {"id": "USR-001", "name": "Bryan Wayne Maiden", "role": "Super Admin", "tenant": "KoreNet HQ", "email": "bryan@korenet.cloud", "status": "ACTIVE"},
-        {"id": "USR-002", "name": "David Ford", "role": "Bank Admin", "tenant": "FNB", "email": "david.ford@korenet.cloud", "status": "ACTIVE"},
-    ], "total": 48291})
+    return jsonify(
+        {
+            "users": [
+                {
+                    "id": "USR-001",
+                    "name": "Bryan Wayne Maiden",
+                    "role": "Super Admin",
+                    "tenant": "KoreNet HQ",
+                    "email": "bryan@korenet.cloud",
+                    "status": "ACTIVE",
+                },
+                {
+                    "id": "USR-002",
+                    "name": "David Ford",
+                    "role": "Bank Admin",
+                    "tenant": "FNB",
+                    "email": "david.ford@korenet.cloud",
+                    "status": "ACTIVE",
+                },
+            ],
+            "total": 48291,
+        }
+    )
 
 
 @app.route("/api/admin/tenants", methods=["GET"])
 def api_tenants():
-    return jsonify({"tenants": [
-        {"id": "TEN-001", "name": "FNB", "country": "ZA", "users": 14821, "status": "ACTIVE"},
-        {"id": "TEN-002", "name": "Standard Bank", "country": "ZA", "users": 8421, "status": "ACTIVE"},
-    ], "total": 284})
+    return jsonify(
+        {
+            "tenants": [
+                {
+                    "id": "TEN-001",
+                    "name": "FNB",
+                    "country": "ZA",
+                    "users": 14821,
+                    "status": "ACTIVE",
+                },
+                {
+                    "id": "TEN-002",
+                    "name": "Standard Bank",
+                    "country": "ZA",
+                    "users": 8421,
+                    "status": "ACTIVE",
+                },
+            ],
+            "total": 284,
+        }
+    )
 
 
 @app.route("/api/admin/payments/queue", methods=["GET"])
@@ -698,40 +749,53 @@ def ready():
     return jsonify({"status": "ready"})
 
 
-
-
 @app.errorhandler(400)
 def bad_request(e):
     return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
 
 @app.errorhandler(404)
 def not_found(e):
     return jsonify({"error": "Not Found", "message": str(e)}), 404
 
+
 @app.errorhandler(405)
 def method_not_allowed(e):
     return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
 
+
 @app.errorhandler(500)
 def internal_error(e):
-    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
-
+    return (
+        jsonify(
+            {
+                "error": "Internal Server Error",
+                "message": "An unexpected error occurred",
+            }
+        ),
+        500,
+    )
 
 
 @app.before_request
 def _before_req():
-    from flask import g, request as _req
+    from flask import g
+    from flask import request as _req
+
     g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
     if not _req.path.startswith("/health"):
         app.logger.info(
             "request method=%s path=%s rid=%s",
-            _req.method, _req.path, g.request_id,
+            _req.method,
+            _req.path,
+            g.request_id,
         )
 
 
 @app.after_request
 def add_security_headers(response):
     from flask import g
+
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-XSS-Protection"] = "1; mode=block"
@@ -752,7 +816,6 @@ def add_security_headers(response):
     if response.content_type and "text/html" in response.content_type:
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
-
 
 
 if __name__ == "__main__":
