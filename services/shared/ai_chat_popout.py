@@ -49,7 +49,7 @@ import uuid
 from typing import Any, Dict, List, Optional
 
 import requests
-from flask import Blueprint, Response, jsonify, request
+from flask import Blueprint, Response, current_app, jsonify, request
 
 log = logging.getLogger("korenet.ai-chat-popout")
 
@@ -429,17 +429,46 @@ _WIDGET_CSS = """
 """
 
 
+def _current_brand_service() -> tuple[str, str]:
+    """Resolve the brand + service for the active Flask app.
+
+    Each portal calls :func:`register` with its own brand/service. That
+    function stores them on ``app.config`` so that this widget JS endpoint
+    can resolve them per-request, even when the same shared blueprint is
+    mounted on multiple apps in the same process. Falls back to the
+    module-level globals (which are themselves env-driven) when no Flask
+    app context is available.
+    """
+    try:
+        cfg = current_app.config
+        brand = cfg.get("PORTAL_BRAND") or PORTAL_BRAND
+        service = cfg.get("PORTAL_SERVICE") or PORTAL_SERVICE
+    except RuntimeError:
+        brand, service = PORTAL_BRAND, PORTAL_SERVICE
+    return brand, service
+
+
 def _widget_js() -> str:
     personas_json = json.dumps(PERSONAS)
-    brand = PORTAL_BRAND.replace('"', "'")
-    service = PORTAL_SERVICE.replace('"', "'")
+    brand, service = _current_brand_service()
+    # json.dumps gives a safely-escaped JS string literal (handles quotes,
+    # backslashes, control chars). Belt-and-braces against env-injected
+    # HTML or quote characters.
+    brand_js = json.dumps(brand)
+    service_js = json.dumps(service)
     return f"""
 (function(){{
   if(window.__KORENET_AI_CHAT_LOADED__) return;
   window.__KORENET_AI_CHAT_LOADED__ = true;
   var PERSONAS = {personas_json};
-  var BRAND = "{brand}";
-  var SERVICE = "{service}";
+  var BRAND = {brand_js};
+  var SERVICE = {service_js};
+  function escHtml(s){{
+    return String(s).replace(/[&<>"']/g, function(c){{
+      return {{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c];
+    }});
+  }}
+  var BRAND_HTML = escHtml(BRAND);
   var history = [];
   var current = PERSONAS[0];
 
@@ -529,7 +558,7 @@ def _widget_js() -> str:
     panel.innerHTML = ''
       + '<div class="korenet-ai-header">'
       +   '<div>'
-      +     '<h3>' + BRAND.toUpperCase() + ' · SOVEREIGN AI</h3>'
+      +     '<h3>' + escHtml(BRAND.toUpperCase()) + ' · SOVEREIGN AI</h3>'
       +     '<div class="sub">' + PERSONAS.length + ' personas · fleet-wide</div>'
       +   '</div>'
       +   '<button id="korenet-ai-close" aria-label="Close">×</button>'
@@ -541,7 +570,7 @@ def _widget_js() -> str:
       + '<div class="korenet-ai-messages" id="korenet-ai-messages"></div>'
       + '<div class="korenet-ai-typing" id="korenet-ai-typing">…thinking</div>'
       + '<div class="korenet-ai-input">'
-      +   '<input id="korenet-ai-input" placeholder="Ask ' + BRAND + '…" autocomplete="off" />'
+      +   '<input id="korenet-ai-input" placeholder="Ask ' + BRAND_HTML + '…" autocomplete="off" />'
       +   '<button id="korenet-ai-send">Send</button>'
       + '</div>';
     document.body.appendChild(panel);
@@ -604,17 +633,36 @@ def register(app, brand: Optional[str] = None, service: Optional[str] = None) ->
 
         from ai_chat_popout import register as register_ai_chat
         register_ai_chat(app, brand="Banking", service="banking-portal")
+
+    Brand + service are stored on ``app.config`` (read per-request by the
+    widget JS endpoint) and ALSO mutated on the module globals + os.environ
+    as a belt-and-braces fallback for code paths that read those.
+
+    Idempotent — calling twice on the same app is safe.
     """
+    global PORTAL_BRAND, PORTAL_SERVICE
     if brand:
         os.environ["PORTAL_BRAND"] = brand
+        PORTAL_BRAND = brand
+        app.config["PORTAL_BRAND"] = brand
+    else:
+        app.config.setdefault("PORTAL_BRAND", PORTAL_BRAND)
     if service:
         os.environ["PORTAL_SERVICE"] = service
-    app.register_blueprint(bp)
+        PORTAL_SERVICE = service
+        app.config["PORTAL_SERVICE"] = service
+    else:
+        app.config.setdefault("PORTAL_SERVICE", PORTAL_SERVICE)
+    # Flask refuses to register the same blueprint twice on one app — make
+    # this call idempotent so portals that import bp directly AND call
+    # register() don't crash on the second call.
+    if "ai_chat_popout" not in app.blueprints:
+        app.register_blueprint(bp)
     log.info(
         "ai_chat_popout_registered",
         extra={
-            "brand": brand or PORTAL_BRAND,
-            "service": service or PORTAL_SERVICE,
+            "brand": app.config.get("PORTAL_BRAND"),
+            "service": app.config.get("PORTAL_SERVICE"),
             "personas": len(PERSONAS),
         },
     )
