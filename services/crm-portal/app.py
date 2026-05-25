@@ -12946,7 +12946,11 @@ def activate_all_sovereign_cards():
 
         return activated_crm_cards, activated_card_loads, skipped
 
-    activated_crm, activated_loads, skipped = run_async(_do())
+    # Activation walks every card row -- crm_cards (201) + crm_card_loads (548)
+    # plus the per-row UPDATE.  At ~100 rows/s the inner transaction needs
+    # ~10s of headroom; allow up to 5min so a one-time live run cannot exhaust
+    # the worker timeout even under load.
+    activated_crm, activated_loads, skipped = run_async(_do(), timeout=300.0)
 
     summary = {
         "correlation_id": correlation_id,
