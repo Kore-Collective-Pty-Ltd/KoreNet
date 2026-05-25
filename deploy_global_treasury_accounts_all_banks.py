@@ -865,7 +865,9 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
         # Cameroon
         GlobalBank(
             "Afriland First Bank",
-            "CCEIABORCM",
+            # ISO 9362 BIC verified against SWIFT directory.
+            # Replaces placeholder CCEIABORCM (rejected by bic.verify_bic).
+            "CCEICMCX",
             "Cameroon",
             "CM",
             "Africa",

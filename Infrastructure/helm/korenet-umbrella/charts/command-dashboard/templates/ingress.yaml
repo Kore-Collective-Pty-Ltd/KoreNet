@@ -19,7 +19,7 @@ spec:
   ingressClassName: nginx
   tls:
     {{- range .Values.ingress.tls }}
-    - secretName: wildcardcloudcert
+    - secretName: wildcardcloudcert-fullchain
       hosts:
         {{- range .hosts }}
         - {{ . }}
