@@ -121,8 +121,8 @@ def _load_prep_defaults() -> None:
     hint = params.get("beneficiary", {}).get("readmeAccountHint", "6877035346")
     if hint:
         os.environ.setdefault("ELAINE_D_PAPA_ATTORNEY_ACCOUNT", str(hint))
-    os.environ.setdefault("ELAINE_D_PAPA_ATTORNEY_BIC", "MSNYUS33")
-    os.environ.setdefault("ELAINE_D_PAPA_ATTORNEY_ABA", "021100361")
+    os.environ.setdefault("ELAINE_D_PAPA_ATTORNEY_BIC", "CITIUS33")
+    os.environ.setdefault("ELAINE_D_PAPA_ATTORNEY_ABA", "021000089")
     if os.environ.get("KUBERNETES_SERVICE_HOST", "").strip():
         os.environ.setdefault(
             "MORGAN_STANLEY_API_BASE_URL",
