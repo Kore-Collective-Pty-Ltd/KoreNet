@@ -118,7 +118,11 @@ def _validate_startup_config() -> None:
         raise RuntimeError(
             f"[banking-portal] Refusing to start. Missing required env vars: {', '.join(missing)}"
         )
-    slog("info", "startup_config_ok", vars_validated=_REQUIRED_ENV + list(_LICK_KEY_ENV_NAMES))
+    slog(
+        "info",
+        "startup_config_ok",
+        vars_validated=_REQUIRED_ENV + list(_LICK_KEY_ENV_NAMES),
+    )
 
 
 _validate_startup_config()
@@ -383,6 +387,7 @@ app = Flask(__name__)
 # tenant user is admitted — no allow-list.
 register_auth(app, service_name="KoreNet Banking Portal")
 
+from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from ai_flyout import bp as ai_flyout_bp  # noqa: E402
 from control_plane import bp as control_plane_bp  # noqa: E402
 
@@ -417,6 +422,11 @@ for _bp in (
     ai_flyout_bp,
 ):
     app.register_blueprint(_bp)
+
+# Register the shared sovereign-AI floating panel. register_ai_chat_popout
+# stores brand + service on app.config so the widget JS resolves them
+# per-request, and it registers the blueprint idempotently.
+register_ai_chat_popout(app, brand="Banking", service="banking-portal")
 
 # Start Azure Event Hub consumer thread (no-op when SDK / conn string absent).
 _eh_bridge.start_consumer()
@@ -825,6 +835,7 @@ body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
   <div class="footer-note">Secured with JWT &bull; mTLS &bull; LICK HMAC-SHA256</div>
   <div class="mtls-note">mTLS certificate holders are authenticated automatically</div>
 </div>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
 
@@ -922,6 +933,7 @@ DASHBOARD_TEMPLATE = (
     </div>
   </div>
 </div>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
 )
@@ -982,6 +994,7 @@ TRANSACTIONS_TEMPLATE = (
     {% endif %}
   </div>
 </div>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
 )
@@ -1090,6 +1103,7 @@ TRANSFER_TEMPLATE = (
     </div>
   </div>
 </div>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
 )
@@ -1199,6 +1213,7 @@ function calcFx(e) {
   return false;
 }
 </script>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
 )
@@ -1321,6 +1336,7 @@ CARDS_TEMPLATE = (
     </div>
   </div>
 </div>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
 )
