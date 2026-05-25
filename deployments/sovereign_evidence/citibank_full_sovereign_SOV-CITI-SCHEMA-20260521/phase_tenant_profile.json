@@ -9,7 +9,7 @@
       "tenantId": "TNT-b05aa33f87e7434fa11cb2fdfd5f",
       "primaryDomain": "citibank.korenet.cloud",
       "adminDomain": "citibankadmin.korenet.cloud",
-      "status": "provisioning",
+      "status": "active",
       "message": "Tenant provisioned: citibank.korenet.cloud"
     }
   },
@@ -38,7 +38,7 @@
               "success": true,
               "status": "completed",
               "details": "SecurityEnforcement integration completed successfully",
-              "completedAt": "2026-05-25T18:12:10.8866949Z"
+              "completedAt": "2026-05-25T21:53:50.8510721Z"
             },
             {
               "targetService": "RiskEngine",
@@ -46,7 +46,7 @@
               "success": true,
               "status": "completed",
               "details": "RiskEngine integration completed successfully",
-              "completedAt": "2026-05-25T18:12:10.9529384Z"
+              "completedAt": "2026-05-25T21:53:50.923564Z"
             },
             {
               "targetService": "CompliancePolicy",
@@ -54,7 +54,7 @@
               "success": true,
               "status": "completed",
               "details": "CompliancePolicy integration completed successfully",
-              "completedAt": "2026-05-25T18:12:10.9995618Z"
+              "completedAt": "2026-05-25T21:53:50.9721715Z"
             },
             {
               "targetService": "GovernanceAudit",
@@ -62,7 +62,7 @@
               "success": true,
               "status": "completed",
               "details": "GovernanceAudit integration completed successfully",
-              "completedAt": "2026-05-25T18:12:11.0419695Z"
+              "completedAt": "2026-05-25T21:53:51.018103Z"
             },
             {
               "targetService": "CredentialLifecycle",
@@ -70,7 +70,7 @@
               "success": true,
               "status": "completed",
               "details": "CredentialLifecycle integration completed successfully",
-              "completedAt": "2026-05-25T18:12:11.0861046Z"
+              "completedAt": "2026-05-25T21:53:51.0602774Z"
             },
             {
               "targetService": "ThreatDefense",
@@ -78,7 +78,7 @@
               "success": true,
               "status": "completed",
               "details": "ThreatDefense integration completed successfully",
-              "completedAt": "2026-05-25T18:12:11.1335566Z"
+              "completedAt": "2026-05-25T21:53:51.1080361Z"
             },
             {
               "targetService": "Orchestration",
@@ -86,29 +86,29 @@
               "success": true,
               "status": "completed",
               "details": "Orchestration integration completed successfully",
-              "completedAt": "2026-05-25T18:12:11.1762925Z"
+              "completedAt": "2026-05-25T21:53:51.1517952Z"
             }
           ],
           "totalIntegrations": 7,
           "succeededCount": 7,
           "failedCount": 0,
-          "completedAt": "2026-05-25T18:12:11.1763073Z"
+          "completedAt": "2026-05-25T21:53:51.1518051Z"
         },
         "credentialProvisioning": {
           "stepName": "credential_provisioning",
           "stepOrder": 7,
           "status": "completed",
           "details": "Step credential_provisioning completed successfully",
-          "startedAt": "2026-05-25T18:12:11.2266744Z",
-          "completedAt": "2026-05-25T18:12:11.2493929Z"
+          "startedAt": "2026-05-25T21:53:51.1879315Z",
+          "completedAt": "2026-05-25T21:53:51.2120992Z"
         },
         "activation": {
           "stepName": "activation",
           "stepOrder": 13,
           "status": "completed",
           "details": "Step activation completed successfully",
-          "startedAt": "2026-05-25T18:12:11.308935Z",
-          "completedAt": "2026-05-25T18:12:11.3335453Z"
+          "startedAt": "2026-05-25T21:53:51.2712741Z",
+          "completedAt": "2026-05-25T21:53:51.2933845Z"
         },
         "validationGate": {
           "applicationId": "BANK-ONBOARD-CITIUS33",
@@ -128,7 +128,7 @@
             {
               "checkName": "cross_integrations_complete",
               "passed": true,
-              "details": "1001/1001 integrations completed"
+              "details": "1036/1036 integrations completed"
             },
             {
               "checkName": "risk_score_acceptable",
@@ -149,11 +149,11 @@
           "totalChecks": 6,
           "passedChecks": 5,
           "failedChecks": 1,
-          "executedAt": "2026-05-25T18:12:11.3721078Z"
+          "executedAt": "2026-05-25T21:53:51.3353347Z"
         }
       },
       "status": "PROVISIONED",
-      "timestamp": "2026-05-25T18:12:11.5548150Z"
+      "timestamp": "2026-05-25T21:53:51.4570568Z"
     }
   },
   "tenantActivate": {
