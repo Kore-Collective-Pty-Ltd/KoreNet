@@ -42,5 +42,16 @@
   "payrollSwiftDocuments": {
     "mt910PayrollConfirmation": true,
     "mt950PayrollStatement": true
-  }
+  },
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-725504",
+    "amount": 818437.0,
+    "currency": "ZAR",
+    "holder": "Anton P Vidima",
+    "account": "1381442771",
+    "bic": "CABLZAJJXXX",
+    "payable": true,
+    "email": "anton.p.vidima@korenet.cloud"
+  },
+  "refreshReason": "new"
 }

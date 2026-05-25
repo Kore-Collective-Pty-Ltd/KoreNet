@@ -17,11 +17,11 @@ data:
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: regional-edge-nginx-sa
+  name: regional-edge-nginx-us
   namespace: korenet
   labels:
     app.kubernetes.io/part-of: regional-edge-mesh
-    region: south_africa
+    region: usa
 data:
   citibank-ny.conf: |
     worker_processes 1;
@@ -31,7 +31,7 @@ data:
         listen 8080;
         location /health {
           default_type application/json;
-          return 200 '{"edgeId":"edge-citibank-ny-eastus","region":"usa","bank":"Citibank, N.A.","bic":"CITIUS33","bankSlug":"citibank-ny","status":"LIVE"}';
+          return 200 '{"edgeId":"edge-citibank-ny-eastus","region":"usa","bank":"Citibank, N.A.","bic":"CITIUS33","bankSlug":"citibank-ny","status":"LIVE","currencies":["USD"],"vaultIds":["CITIUS33_CORRIDOR"]}';
         }
         location / {
           proxy_pass https://api.korenet.cloud;
@@ -47,6 +47,40 @@ data:
       }
     }
 ---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: regional-edge-routes-us-correspondents
+  namespace: korenet
+  labels:
+    app.kubernetes.io/part-of: regional-edge-mesh
+    region: usa
+    layer: control-plane-routing
+data:
+  hubEdgeId: edge-usa-eastus
+  meshId: regional-edge-mesh
+  citibankNyRoutes.json: |
+    [
+      {
+        "from": "edge-citibank-ny-eastus",
+        "to": "edge-usa-eastus",
+        "corridor": "US-NY",
+        "rail": "Fedwire",
+        "vaultId": "CITIUS33_CORRIDOR",
+        "currency": "USD",
+        "latencyTargetMs": 200
+      },
+      {
+        "from": "edge-usa-eastus",
+        "to": "edge-citibank-ny-eastus",
+        "corridor": "NY-US",
+        "rail": "Fedwire",
+        "vaultId": "CITIUS33_CORRIDOR",
+        "currency": "USD",
+        "latencyTargetMs": 200
+      }
+    ]
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -54,20 +88,20 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
-    region: south_africa
+    region: usa
     bank: citibank-ny
 spec:
   replicas: 1
   selector:
     matchLabels:
       app: regional-edge
-      region: south_africa
+      region: usa
       bank: citibank-ny
   template:
     metadata:
       labels:
         app: regional-edge
-        region: south_africa
+        region: usa
         bank: citibank-ny
         edge-id: edge-citibank-ny-eastus
     spec:
@@ -82,9 +116,9 @@ spec:
             - name: KORENET_EDGE_NODE_ID
               value: edge-citibank-ny-eastus
             - name: KORENET_EDGE_REGION
-              value: south_africa
+              value: usa
             - name: KORENET_EDGE_UPSTREAM
-              value: https://api-southafricanorth.korenet.cloud
+              value: https://api.korenet.cloud
             - name: KORENET_BANK_SLUG
               value: citibank-ny
             - name: KORENET_BANK_KEY
@@ -124,7 +158,7 @@ spec:
       volumes:
         - name: nginx-config
           configMap:
-            name: regional-edge-nginx-sa
+            name: regional-edge-nginx-us
             items:
               - key: citibank-ny.conf
                 path: nginx.conf
@@ -142,11 +176,12 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
+    region: usa
     bank: citibank-ny
 spec:
   selector:
     app: regional-edge
-    region: south_africa
+    region: usa
     bank: citibank-ny
   ports:
     - port: 80

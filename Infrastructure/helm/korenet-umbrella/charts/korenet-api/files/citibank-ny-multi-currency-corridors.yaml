@@ -1,0 +1,35 @@
+# Citibank New York - sovereign corridor (BIC CITIUS33), USD rail aligned to MSNYUS33
+version: "1.0.0"
+pairingId: CITIBANK-NY-SOVEREIGN-001
+bic: CITIUS33
+bank: Citibank, N.A.
+jurisdictionLabel: NAM
+edgeNodeId: edge-citibank-ny-eastus
+azureRegion: eastus
+hubVaultId: FNB_ZAR_NOMFC_PRIMARY
+hubBic: FIRNZAJJ
+vaultPairingConfig: config/vaults/citibank-ny-vault-pairing.yaml
+accountProfile: config/accounts/citibank.yaml
+bankAccountsRef: config/accounts/_bank_accounts_citibank.yaml
+
+corridors:
+  - currency: USD
+    vault_id: CITIUS33_CORRIDOR
+    legacy_vault_id: CITIUS33_USD_CORRIDOR
+    account_ref: "10958274"
+    treasury_account_id: SOV-CITIUS33-10958274
+    settlement_account_id: SOV-CITIUS33-USD-SETTLEMENT
+    nostro_account_id: SOV-CITIUS33-10958274
+    vostro_account_id: SOV-CITIUS33-VOSTRO
+    treasury_ref: KORE-CITI-TREASURY-USD-001
+    settlement_ref: KORE-CITI-SETTLEMENT-USD-001
+    posting_ref: KORE-CITI-POSTING-USD-001
+    queue_ref: KORE-CITI-QUEUE-USD-001
+    nostro_ref: NOSTRO-CITI-USD-001
+    vostro_ref: KORE-CITI-VOSTRO-USD-001
+    ssi_ref: KORE-CITI-SETTLEMENT-USD-001
+    liquidity_pool_id: POOL-CITIUS33
+    bank_pairing_id: PAIR-CITIUS33
+    rtgs: Fedwire
+    state: ACTIVE
+    peer_edge_id: edge-usa-eastus

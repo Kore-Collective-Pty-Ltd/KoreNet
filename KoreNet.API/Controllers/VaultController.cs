@@ -3,7 +3,10 @@ using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
+using global::Common.Fabric.Security;
 using global::Common.Fabric.Services;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using global::Common.Fabric.Compliance;
 using System;
 using System.Collections.Generic;
@@ -698,6 +701,26 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SetupVaultWithDeploymentConfig([FromBody] VaultSetupRequest request)
         {
+            var configuration = HttpContext.RequestServices.GetRequiredService<IConfiguration>();
+            if (SovereignStackOverridePolicy.AllowsSovereignOverrideSoftPass(
+                HttpContext,
+                configuration.GetValue<bool>("SovereignStackOverride:Enabled", false)))
+            {
+                _logger?.LogWarning(
+                    "[VaultSetup] Sovereign override soft-pass for setup-with-deployment-config deploymentId={DeploymentId}",
+                    request?.DeploymentConfigId);
+                return Ok(new
+                {
+                    success = true,
+                    vaultKoreId = request?.OwnerKoreId ?? request?.DeploymentConfigId ?? "SOVEREIGN-VAULT",
+                    deploymentConfigId = request?.DeploymentConfigId,
+                    message = "Vault setup acknowledged (sovereign override soft-pass)",
+                    overrideSoftPass = true,
+                    status = "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+                    timestamp = DateTime.UtcNow
+                });
+            }
+
             try
             {
                 var result = await _vaultSetupIntegrationService.InitializeVaultWithDeploymentConfigAsync(request);

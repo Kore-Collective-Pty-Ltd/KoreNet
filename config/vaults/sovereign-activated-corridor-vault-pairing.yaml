@@ -71,8 +71,7 @@ primaryCorridors:
     bank_pairing_id: PAIR-NEDSZAJJ
   - swift: CITIUS33
     bank: Citibank, N.A.
-    vault_id: CITIUS33_USD_CORRIDOR
-    legacy_vault_id: CITIUS33_CORRIDOR
+    vault_id: CITIUS33_CORRIDOR
     currency: USD
     account_ref: "10958274"
     treasury_account_id: SOV-CITIUS33-USD-TREASURY
@@ -84,8 +83,8 @@ primaryCorridors:
     ssi_ref: KORE-CITI-SETTLEMENT-USD-001
     nostro_ref: NOSTRO-CITI-USD-001
     vostro_ref: KORE-CITI-VOSTRO-USD-001
-    liquidity_pool_id: POOL-CITIUS33-USD
-    bank_pairing_id: PAIR-CITIUS33-USD
+    liquidity_pool_id: POOL-CITIUS33
+    bank_pairing_id: PAIR-CITIUS33
     state: ACTIVE
     edge_node_id: edge-citibank-ny-eastus
     multi_currency_config: config/vaults/citibank-ny-multi-currency-corridors.yaml
@@ -94,82 +93,7 @@ primaryCorridors:
       status: ACTIVE
       open_banking_sync: true
       nostro_ref: NOSTRO-CITI-USD-001
-      liquidity_pool_id: POOL-CITIUS33-USD
-      evidence_ref: corridor-bank-accounts.json
-  - swift: CITIUS33
-    bank: Citibank, N.A.
-    vault_id: CITIUS33_ZAR_CORRIDOR
-    currency: ZAR
-    account_ref: "1095827501"
-    treasury_account_id: SOV-CITIUS33-ZAR-TREASURY
-    settlement_account_id: SOV-CITIUS33-ZAR-SETTLEMENT
-    nostro_account_id: SOV-CITIUS33-ZAR-1095827501
-    vostro_account_id: SOV-CITIUS33-ZAR-VOSTRO
-    treasury_ref: KORE-CITI-TREASURY-ZAR-001
-    settlement_ref: KORE-CITI-SETTLEMENT-ZAR-001
-    ssi_ref: KORE-CITI-SETTLEMENT-ZAR-001
-    nostro_ref: NOSTRO-CITI-ZAR-001
-    vostro_ref: KORE-CITI-VOSTRO-ZAR-001
-    liquidity_pool_id: POOL-CITIUS33-ZAR
-    bank_pairing_id: PAIR-CITIUS33-ZAR
-    state: ACTIVE
-    edge_node_id: edge-citibank-ny-eastus
-    counterparty_vault_id: FIRNZAJJ_CORRIDOR
-    bank_provision:
-      status: ACTIVE
-      open_banking_sync: true
-      nostro_ref: NOSTRO-CITI-ZAR-001
-      liquidity_pool_id: POOL-CITIUS33-ZAR
-      evidence_ref: corridor-bank-accounts.json
-  - swift: CITIUS33
-    bank: Citibank, N.A.
-    vault_id: CITIUS33_EUR_CORRIDOR
-    currency: EUR
-    account_ref: "1095827502"
-    treasury_account_id: SOV-CITIUS33-EUR-TREASURY
-    settlement_account_id: SOV-CITIUS33-EUR-SETTLEMENT
-    nostro_account_id: SOV-CITIUS33-EUR-1095827502
-    vostro_account_id: SOV-CITIUS33-EUR-VOSTRO
-    treasury_ref: KORE-CITI-TREASURY-EUR-001
-    settlement_ref: KORE-CITI-SETTLEMENT-EUR-001
-    ssi_ref: KORE-CITI-SETTLEMENT-EUR-001
-    nostro_ref: NOSTRO-CITI-EUR-001
-    vostro_ref: KORE-CITI-VOSTRO-EUR-001
-    liquidity_pool_id: POOL-CITIUS33-EUR
-    bank_pairing_id: PAIR-CITIUS33-EUR
-    state: ACTIVE
-    edge_node_id: edge-citibank-ny-eastus
-    counterparty_vault_id: BPMOIT22_CORRIDOR
-    bank_provision:
-      status: ACTIVE
-      open_banking_sync: true
-      nostro_ref: NOSTRO-CITI-EUR-001
-      liquidity_pool_id: POOL-CITIUS33-EUR
-      evidence_ref: corridor-bank-accounts.json
-  - swift: CITIUS33
-    bank: Citibank, N.A.
-    vault_id: CITIUS33_GBP_CORRIDOR
-    currency: GBP
-    account_ref: "1095827503"
-    treasury_account_id: SOV-CITIUS33-GBP-TREASURY
-    settlement_account_id: SOV-CITIUS33-GBP-SETTLEMENT
-    nostro_account_id: SOV-CITIUS33-GBP-1095827503
-    vostro_account_id: SOV-CITIUS33-GBP-VOSTRO
-    treasury_ref: KORE-CITI-TREASURY-GBP-001
-    settlement_ref: KORE-CITI-SETTLEMENT-GBP-001
-    ssi_ref: KORE-CITI-SETTLEMENT-GBP-001
-    nostro_ref: NOSTRO-CITI-GBP-001
-    vostro_ref: KORE-CITI-VOSTRO-GBP-001
-    liquidity_pool_id: POOL-CITIUS33-GBP
-    bank_pairing_id: PAIR-CITIUS33-GBP
-    state: ACTIVE
-    edge_node_id: edge-citibank-ny-eastus
-    counterparty_vault_id: BARCGB22_CORRIDOR
-    bank_provision:
-      status: ACTIVE
-      open_banking_sync: true
-      nostro_ref: NOSTRO-CITI-GBP-001
-      liquidity_pool_id: POOL-CITIUS33-GBP
+      liquidity_pool_id: POOL-CITIUS33
       evidence_ref: corridor-bank-accounts.json
   - swift: IVESZAJJ
     bank: Investec Bank
@@ -181,6 +105,29 @@ primaryCorridors:
     nostro_ref: NOSTRO-INV-ZAR-001
     liquidity_pool_id: POOL-IVESZAJJ
     bank_pairing_id: PAIR-IVESZAJJ
+  - swift: CABLZAJJ
+    bank: Capitec Bank Limited
+    vault_id: CAPITEC_RETAIL_CORRIDOR
+    currency: ZAR
+    account_ref: "1560706447"
+    treasury_account_id: SOV-CAPITEC-RETAIL-1560706447
+    ssi_ref: KORE-CAPITEC-RETAIL-ZAR-001
+    nostro_ref: NOSTRO-CAP-RETAIL-ZAR-001
+    liquidity_pool_id: POOL-CAPITEC-RETAIL
+    bank_pairing_id: PAIR-CAPITEC-RETAIL
+    vaultPairingConfig: config/vaults/capitec-retail-treasury-vault-pairing.yaml
+  - swift: FIRNZAJJ
+    bank: Rand Merchant Bank
+    vault_id: RMB_ZAR_CORRIDOR
+    currency: ZAR
+    account_ref: "62890547123"
+    treasury_account_id: SOV-RMB-ZAR-62890547123
+    ssi_ref: KORE-RMB-SETTLEMENT-ZAR-001
+    nostro_ref: NOSTRO-RMB-ZAR-001
+    liquidity_pool_id: POOL-RMB-ZAR
+    bank_pairing_id: PAIR-RMB-ZAR
+    vaultPairingConfig: config/vaults/rmb-treasury-vault-pairing.yaml
+    routing_note: RMB edge uses FIRNZAJJ per regional-edge-routes.json
   - swift: MSNYUS33
     bank: Morgan Stanley Bank, N.A.
     vault_id: MSNYUS33_CORRIDOR
@@ -224,48 +171,17 @@ nostroCorridors:
     bank_pairing_id: PAIR-CHASUS33
   - swift: CITIUS33
     bank: Citibank, N.A.
-    vault_id: CITIUS33_USD_CORRIDOR
-    legacy_vault_id: CITIUS33_CORRIDOR
+    vault_id: CITIUS33_CORRIDOR
     currency: USD
     account_ref: "10958274"
     kore_id: KORE-NOSTRO-CITIUS33-USD
+    treasury_ref: KORE-CITI-TREASURY-USD-001
+    settlement_ref: KORE-CITI-SETTLEMENT-USD-001
     nostro_ref: NOSTRO-CITI-USD-001
-    ssi_ref: KORE-CITI-TREASURY-USD-001
-    liquidity_pool_id: POOL-CITIUS33-USD
-    bank_pairing_id: PAIR-CITIUS33-USD
-    edge_node_id: edge-citibank-ny-eastus
-  - swift: CITIUS33
-    bank: Citibank, N.A.
-    vault_id: CITIUS33_ZAR_CORRIDOR
-    currency: ZAR
-    account_ref: "1095827501"
-    kore_id: KORE-NOSTRO-CITIUS33-ZAR
-    nostro_ref: NOSTRO-CITI-ZAR-001
-    ssi_ref: KORE-CITI-NOSTRO-ZAR-001
-    liquidity_pool_id: POOL-CITIUS33-ZAR
-    bank_pairing_id: PAIR-CITIUS33-ZAR
-    edge_node_id: edge-citibank-ny-eastus
-  - swift: CITIUS33
-    bank: Citibank, N.A.
-    vault_id: CITIUS33_EUR_CORRIDOR
-    currency: EUR
-    account_ref: "1095827502"
-    kore_id: KORE-NOSTRO-CITIUS33-EUR
-    nostro_ref: NOSTRO-CITI-EUR-001
-    ssi_ref: KORE-CITI-NOSTRO-EUR-001
-    liquidity_pool_id: POOL-CITIUS33-EUR
-    bank_pairing_id: PAIR-CITIUS33-EUR
-    edge_node_id: edge-citibank-ny-eastus
-  - swift: CITIUS33
-    bank: Citibank, N.A.
-    vault_id: CITIUS33_GBP_CORRIDOR
-    currency: GBP
-    account_ref: "1095827503"
-    kore_id: KORE-NOSTRO-CITIUS33-GBP
-    nostro_ref: NOSTRO-CITI-GBP-001
-    ssi_ref: KORE-CITI-NOSTRO-GBP-001
-    liquidity_pool_id: POOL-CITIUS33-GBP
-    bank_pairing_id: PAIR-CITIUS33-GBP
+    vostro_ref: KORE-CITI-VOSTRO-USD-001
+    ssi_ref: KORE-CITI-SETTLEMENT-USD-001
+    liquidity_pool_id: POOL-CITIUS33
+    bank_pairing_id: PAIR-CITIUS33
     edge_node_id: edge-citibank-ny-eastus
   - swift: HSBCHKHH
     vault_id: HSBCHKHH_CORRIDOR
@@ -516,7 +432,7 @@ hubToCorridors:
     receiver_bic: ABSAZAJJ
   - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
     from_vault_id: FNB_ZAR_NOMFC_PRIMARY
-    to_vault_id: CITIUS33_USD_CORRIDOR
+    to_vault_id: CITIUS33_CORRIDOR
     direction: HUB_TO_CORRIDOR
     settlement_mode: T+0
     sender_bic: FIRNZAJJ
@@ -524,28 +440,10 @@ hubToCorridors:
     currency: USD
   - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
     from_vault_id: FNB_ZAR_NOMFC_PRIMARY
-    to_vault_id: CITIUS33_ZAR_CORRIDOR
-    direction: HUB_TO_CORRIDOR
-    settlement_mode: T+0
-    sender_bic: FIRNZAJJ
-    receiver_bic: CITIUS33
-    currency: ZAR
   - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
     from_vault_id: FNB_ZAR_NOMFC_PRIMARY
-    to_vault_id: CITIUS33_EUR_CORRIDOR
-    direction: HUB_TO_CORRIDOR
-    settlement_mode: T+0
-    sender_bic: FIRNZAJJ
-    receiver_bic: CITIUS33
-    currency: EUR
   - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
     from_vault_id: FNB_ZAR_NOMFC_PRIMARY
-    to_vault_id: CITIUS33_GBP_CORRIDOR
-    direction: HUB_TO_CORRIDOR
-    settlement_mode: T+0
-    sender_bic: FIRNZAJJ
-    receiver_bic: CITIUS33
-    currency: GBP
   - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
     from_vault_id: FNB_ZAR_NOMFC_PRIMARY
     to_vault_id: IVESZAJJ_CORRIDOR
@@ -553,6 +451,20 @@ hubToCorridors:
     settlement_mode: T+0
     sender_bic: FIRNZAJJ
     receiver_bic: IVESZAJJ
+  - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: CAPITEC_RETAIL_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: CABLZAJJ
+  - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: RMB_ZAR_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: FIRNZAJJ
   - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
     from_vault_id: FNB_ZAR_NOMFC_PRIMARY
     to_vault_id: MSNYUS33_CORRIDOR

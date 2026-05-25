@@ -100,6 +100,15 @@ BankAccountProfile:
           type: string
           enum: ["CLEARED", "PENDING", "FLAGGED"]
           default: "CLEARED"
+        corridorVaultId:
+          type: string
+          description: "Corridor vault for this account currency (e.g. CITIUS33_USD_CORRIDOR)"
+        hostAccountNumber:
+          type: string
+          description: "Host bank account number at correspondent"
+        edgeNodeId:
+          type: string
+          description: "Regional edge node for corridor settlement"
 
   ledgerSyncTargets:
     type: array

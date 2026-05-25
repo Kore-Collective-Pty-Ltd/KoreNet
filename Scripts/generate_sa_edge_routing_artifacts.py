@@ -10,6 +10,9 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EDGE_ROUTING = REPO_ROOT / "config" / "edge-routing"
 K8S_DEPLOY = REPO_ROOT / "k8s-deploy"
+HELM_API_FILES = (
+    REPO_ROOT / "Infrastructure" / "helm" / "KoreNet-umbrella" / "charts" / "korenet-api" / "files"
+)
 
 import sys
 
@@ -37,6 +40,13 @@ def _nginx_conf(spec: dict, production_host: str | None = None) -> str:
     bic = spec["bic"]
     upstream = production_host or spec["production_host"]
     region = spec.get("topology_region", "south_africa")
+    currencies = spec.get("currencies") or [spec.get("currency", "USD")]
+    vault_ids = spec.get("multi_currency_vault_ids") or []
+    ccy_json = json.dumps(currencies)
+    vault_json = json.dumps(vault_ids)
+    extra_health = ""
+    if vault_ids:
+        extra_health = f',"currencies":{ccy_json},"vaultIds":{vault_json}'
     return f"""worker_processes 1;
 events {{ worker_connections 256; }}
 http {{
@@ -44,7 +54,7 @@ http {{
     listen 8080;
     location /health {{
       default_type application/json;
-      return 200 '{{"edgeId":"{edge_id}","region":"{region}","bank":"{bank_name}","bic":"{bic}","bankSlug":"{slug}","status":"LIVE"}}';
+      return 200 '{{"edgeId":"{edge_id}","region":"{region}","bank":"{bank_name}","bic":"{bic}","bankSlug":"{slug}","status":"LIVE"{extra_health}}}';
     }}
     location / {{
       proxy_pass https://{upstream};
@@ -80,29 +90,40 @@ def _docker_service(spec: dict, suffix: str = "sa") -> str:
 """
 
 
-def _k8s_nginx_configmap(sa_specs: list[dict]) -> str:
-    """Bundled nginx configs for all SA bank edge gateways (one key per bank slug)."""
+def _k8s_nginx_configmap(
+    specs: list[dict],
+    configmap_name: str,
+    region_label: str,
+    production_host: str | None = None,
+) -> str:
+    """Bundled nginx configs (one key per bank slug)."""
     lines = [
         "---",
         "apiVersion: v1",
         "kind: ConfigMap",
         "metadata:",
-        "  name: regional-edge-nginx-sa",
+        f"  name: {configmap_name}",
         "  namespace: korenet",
         "  labels:",
         "    app.kubernetes.io/part-of: regional-edge-mesh",
-        "    region: south_africa",
+        f"    region: {region_label}",
         "data:",
     ]
-    for spec in sa_specs:
+    for spec in specs:
         slug = spec["bank_slug"]
         lines.append(f"  {slug}.conf: |")
-        for conf_line in _nginx_conf(spec).splitlines():
+        for conf_line in _nginx_conf(spec, production_host).splitlines():
             lines.append(f"    {conf_line}")
     return "\n".join(lines) + "\n"
 
 
-def _k8s_deployment_service(spec: dict) -> str:
+def _k8s_deployment_service(
+    spec: dict,
+    *,
+    region_label: str,
+    production_host: str,
+    nginx_configmap: str,
+) -> str:
     edge_id = spec["edge_id"]
     slug = spec["bank_slug"]
     bank_key = spec["bank_key"]
@@ -116,20 +137,20 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
-    region: south_africa
+    region: {region_label}
     bank: {slug}
 spec:
   replicas: 1
   selector:
     matchLabels:
       app: regional-edge
-      region: south_africa
+      region: {region_label}
       bank: {slug}
   template:
     metadata:
       labels:
         app: regional-edge
-        region: south_africa
+        region: {region_label}
         bank: {slug}
         edge-id: {edge_id}
     spec:
@@ -144,9 +165,9 @@ spec:
             - name: KORENET_EDGE_NODE_ID
               value: {edge_id}
             - name: KORENET_EDGE_REGION
-              value: south_africa
+              value: {region_label}
             - name: KORENET_EDGE_UPSTREAM
-              value: https://{SA_PRODUCTION_HOST}
+              value: https://{production_host}
             - name: KORENET_BANK_SLUG
               value: {slug}
             - name: KORENET_BANK_KEY
@@ -186,7 +207,7 @@ spec:
       volumes:
         - name: nginx-config
           configMap:
-            name: regional-edge-nginx-sa
+            name: {nginx_configmap}
             items:
               - key: {slug}.conf
                 path: nginx.conf
@@ -204,16 +225,43 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
+    region: {region_label}
     bank: {slug}
 spec:
   selector:
     app: regional-edge
-    region: south_africa
+    region: {region_label}
     bank: {slug}
   ports:
     - port: 80
       targetPort: 8080
       name: http
+"""
+
+
+def _k8s_routing_configmap_us(us_specs: list[dict], routes: list[dict]) -> str:
+    """US correspondent routing table ConfigMap (shared mesh control plane data)."""
+    edge_ids = {s["edge_id"] for s in us_specs}
+    filtered = [
+        r for r in routes
+        if r.get("from") in edge_ids or r.get("to") in edge_ids
+    ]
+    routes_blob = json.dumps(filtered, indent=2)
+    return f"""---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: regional-edge-routes-us-correspondents
+  namespace: korenet
+  labels:
+    app.kubernetes.io/part-of: regional-edge-mesh
+    region: usa
+    layer: control-plane-routing
+data:
+  hubEdgeId: edge-usa-eastus
+  meshId: regional-edge-mesh
+  citibankNyRoutes.json: |
+{chr(10).join('    ' + line for line in routes_blob.splitlines())}
 """
 
 
@@ -242,6 +290,10 @@ def _routes_json() -> dict:
                     "bankKey": spec["bank_key"],
                 }
             )
+        if spec.get("currencies"):
+            entry["currencies"] = spec["currencies"]
+        if spec.get("multi_currency_vault_ids"):
+            entry["vaultIds"] = spec["multi_currency_vault_ids"]
         nodes.append(entry)
 
     routes = []
@@ -258,6 +310,30 @@ def _routes_json() -> dict:
         "nodes": nodes,
         "routes": routes,
     }
+
+
+def _sync_helm_korenet_api_edge_files(routes_payload: dict, us_specs: list[dict]) -> None:
+    """Copy routing JSON into korenet-api chart files for ConfigMap binaryData mount."""
+    edge_ids = {s["edge_id"] for s in us_specs}
+    us_routes = [
+        r
+        for r in routes_payload["routes"]
+        if r.get("from") in edge_ids or r.get("to") in edge_ids
+    ]
+    us_payload = {
+        "hubEdgeId": routes_payload.get("hubEdgeId", "edge-usa-eastus"),
+        "meshId": routes_payload.get("meshId", "regional-edge-mesh"),
+        "routes": us_routes,
+    }
+    HELM_API_FILES.mkdir(parents=True, exist_ok=True)
+    (HELM_API_FILES / "regional-edge-routes.json").write_text(
+        json.dumps(routes_payload, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    (HELM_API_FILES / "regional-edge-routes-us-correspondents.json").write_text(
+        json.dumps(us_payload, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
 
 def main() -> int:
@@ -338,9 +414,18 @@ data:
   edgeImage: nginx:1.27-alpine
   upstreamCaSecret: regional-edge-upstream-ca
 """)
-    k8s_parts.append(_k8s_nginx_configmap(sa_specs))
+    k8s_parts.append(
+        _k8s_nginx_configmap(sa_specs, "regional-edge-nginx-sa", "south_africa", SA_PRODUCTION_HOST)
+    )
     for spec in sa_specs:
-        k8s_parts.append(_k8s_deployment_service(spec))
+        k8s_parts.append(
+            _k8s_deployment_service(
+                spec,
+                region_label="south_africa",
+                production_host=SA_PRODUCTION_HOST,
+                nginx_configmap="regional-edge-nginx-sa",
+            )
+        )
 
     k8s_us_parts = [
         "---\n# US correspondent LOCAL_EDGE (Citibank NY) on akskoreneet (eastus)\n"
@@ -359,17 +444,30 @@ data:
   edgeImage: nginx:1.27-alpine
   upstreamCaSecret: regional-edge-upstream-ca
 """)
-    k8s_us_parts.append(_k8s_nginx_configmap(us_specs))
+    routes_payload = _routes_json()
+    k8s_us_parts.append(
+        _k8s_nginx_configmap(us_specs, "regional-edge-nginx-us", "usa", US_PRODUCTION_HOST)
+    )
+    k8s_us_parts.append(_k8s_routing_configmap_us(us_specs, routes_payload["routes"]))
     for spec in us_specs:
-        k8s_us_parts.append(_k8s_deployment_service(spec))
+        k8s_us_parts.append(
+            _k8s_deployment_service(
+                spec,
+                region_label="usa",
+                production_host=US_PRODUCTION_HOST,
+                nginx_configmap="regional-edge-nginx-us",
+            )
+        )
     k8s_us_path = K8S_DEPLOY / "local-edge-nodes-us-correspondents.yaml"
     k8s_us_path.write_text("".join(k8s_us_parts), encoding="utf-8")
 
     k8s_path = K8S_DEPLOY / "local-edge-nodes-southafrica-banks.yaml"
     k8s_path.write_text("".join(k8s_parts), encoding="utf-8")
 
+    routes_payload = _routes_json()
     routes_path = EDGE_ROUTING / "regional-edge-routes.json"
-    routes_path.write_text(json.dumps(_routes_json(), indent=2) + "\n", encoding="utf-8")
+    routes_path.write_text(json.dumps(routes_payload, indent=2) + "\n", encoding="utf-8")
+    _sync_helm_korenet_api_edge_files(routes_payload, us_specs)
 
     print(
         json.dumps(

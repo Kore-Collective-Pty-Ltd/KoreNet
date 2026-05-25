@@ -127,25 +127,34 @@ def convert_payslip_docx_to_pdf(docx_path: Path, pdf_path: Path) -> bool:
                 "pdf",
                 "--outdir",
                 str(pdf_path.parent),
-                str(docx_path),
+                str(docx_path.resolve()),
             ],
             capture_output=True,
             text=True,
-            timeout=120,
+            timeout=90,
         )
         produced = pdf_path.parent / f"{docx_path.stem}.pdf"
         if proc.returncode == 0 and produced.is_file():
-            if produced != pdf_path:
+            if produced.resolve() != pdf_path.resolve():
+                pdf_path.unlink(missing_ok=True)
                 produced.replace(pdf_path)
-            return True
-    try:
-        word = _word_pdf_application()
-        doc = word.Documents.Open(str(docx_path.resolve()))
-        doc.SaveAs(str(pdf_path.resolve()), FileFormat=17)
-        doc.Close(False)
-        return pdf_path.is_file()
-    except Exception:
-        return False
+            return pdf_path.is_file()
+    use_word = os.environ.get("KORENET_PAYSLIP_PDF_USE_WORD", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
+    if use_word:
+        try:
+            word = _word_pdf_application()
+            doc = word.Documents.Open(str(docx_path.resolve()))
+            doc.SaveAs(str(pdf_path.resolve()), FileFormat=17)
+            doc.Close(False)
+            return pdf_path.is_file()
+        except Exception:
+            pass
+    return False
 
 
 def _is_urbun_payslip_template(src: Path) -> bool:
@@ -527,7 +536,12 @@ def _patch_template_header_dates(docx_path: Path, pay_date_display: str) -> None
                     )
                     data = xml.encode("utf-8")
                 zout.writestr(item, data)
-    tmp.replace(docx_path)
+    try:
+        tmp.replace(docx_path)
+    except OSError:
+        if tmp.is_file():
+            docx_path.unlink(missing_ok=True)
+            tmp.replace(docx_path)
 
 
 def _docx_body_anchor(doc) -> Any:

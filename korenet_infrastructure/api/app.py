@@ -318,6 +318,9 @@ class HealthResponse(BaseModel):
 
 from korenet_infrastructure.api.engines_router import router as engines_router
 from korenet_infrastructure.api.uetr_search_router import uetr_search_router
+from korenet_infrastructure.api.virtual_card_readiness_router import (
+    router as virtual_card_readiness_router,
+)
 from korenet_infrastructure.services.africa_bank_africa_bank_afra_secretariat import (
     AfricaBankAFRASecretariat,
 )
@@ -2402,6 +2405,12 @@ def create_app(
     # Registered directly on the app so paths stay at /api/v1/uetr/…
     # instead of /api/v1/engines/api/v1/uetr/… (double-prefix).
     app.include_router(uetr_search_router, dependencies=[Depends(auth_mw.require_auth)])
+
+    # Read-only virtual card readiness & compliance verification (licensed issuers)
+    app.include_router(
+        virtual_card_readiness_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
 
     # Feature 9: Transaction repair engine
     from ..services.transaction_repair import TransactionRepairEngine
