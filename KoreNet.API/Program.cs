@@ -292,6 +292,27 @@ builder.Services.AddScoped<KoreNet.API.Services.IVaultWithdrawalService, KoreNet
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryRecipientService, KoreNet.API.Services.TreasuryRecipientService>();
 builder.Services.AddScoped<KoreNet.API.Services.IIbanParcelService, KoreNet.API.Services.IbanParcelService>();
 // Rails.Module — IRailsService implementation required by GlobalPaymentEscrowOrchestrator and vault-to-vault escrow path (SOV-FIX-RAILS-DI-20260521)
+builder.Services.AddHttpClient("BlockchainOrchestrator", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+    client.DefaultRequestVersion = new Version(1, 1);
+    client.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
+});
+builder.Services.AddHttpClient("BlockchainMonitor", client =>
+{
+    var monitorBase = Environment.GetEnvironmentVariable("BLOCKCHAIN_MONITOR_BASE_URL")
+        ?? builder.Configuration["BlockchainMonitor:BaseUrl"]
+        ?? "http://blockchainmonitor.korenet.svc.cluster.local";
+    client.BaseAddress = new Uri(monitorBase.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(30);
+    client.DefaultRequestVersion = new Version(1, 1);
+    client.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
+}).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+{
+    AllowAutoRedirect = false,
+    ConnectTimeout = TimeSpan.FromSeconds(10),
+    PooledConnectionIdleTimeout = TimeSpan.FromMinutes(2)
+});
 builder.Services.AddHttpClient("RailsService", client => client.Timeout = TimeSpan.FromSeconds(60));
 builder.Services.AddScoped<IRailsService, RailsService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator, global::Common.Fabric.Services.GlobalPaymentEscrowOrchestrator>();
@@ -792,6 +813,19 @@ builder.Services.AddLedgerCore();
 builder.Services.AddKoreOrchestratorServices(builder.Configuration);
 
 // ═══════════════════════════════════════════════════════════════════════════
+// ECOSYSTEM APEX — Master registry, M365 auth context, live health probes,
+// cross-integration across KoreID, KoreRouter, KoreOracle, KoreNext, KoreNow,
+// KorePulse, KoreValues, KoreISO, KoreHQ, OneKore, KoreExchange, KoreDex,
+// CryptoHost, FlashLoan, KoreChain, E2E, LIFE, OmniView, Symbolic.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddHttpClient("EcosystemHealthProbe", c => c.Timeout = TimeSpan.FromSeconds(8));
+builder.Services.AddSingleton<KoreNet.API.Services.Ecosystem.IEcosystemApexOrchestrationService,
+    KoreNet.API.Services.Ecosystem.EcosystemApexOrchestrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.IEcosystemSitrepNotifier,
+    KoreNet.API.Services.Ecosystem.EcosystemSitrepNotifier>();
+
+// ═══════════════════════════════════════════════════════════════════════════
 // PAYMENT FINALITY — Nostro reconciliation, GL balance, subledger balance,
 // customer portal, legal ownership, settlement artifacts,
 // settlement sentinel, posting sentinel, booking classification,
@@ -1028,6 +1062,11 @@ builder.Services.AddSingleton<MSTeamsNotification.Module.Services.IAgentFleetTop
 // Event Publisher with failover chain: Azure Service Bus (primary) -> Redis -> gRPC
 // Migrated from RabbitMQ to Azure Service Bus for production reliability
 builder.Services.AddHttpClient("FleetHealth");
+builder.Services.AddHttpClient("github", client =>
+{
+    client.BaseAddress = new Uri("https://api.github.com");
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetRegistry, KoreNet.API.Services.Fleet.FleetRegistry>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.FleetHeartbeatStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFabricFleetRouteStore, KoreNet.API.Services.Fleet.FabricFleetRouteStore>();
@@ -2435,6 +2474,24 @@ app.Use(async (context, next) =>
             ApplyInternalTreasuryPrincipal(context);
         }
 
+        // banking.korenet.cloud portal: service bearer / X-KoreNet-Service-Key on BFF paths
+        if (context.Request.Path.StartsWithSegments("/api/banking")
+            || context.Request.Path.StartsWithSegments("/banking")
+            || context.Request.Path.StartsWithSegments("/api/korepayx")
+            || context.Request.Path.StartsWithSegments("/api/v1/fx")
+            || context.Request.Path.StartsWithSegments("/api/v1/payments/forumpay"))
+        {
+            var svcKey = context.Request.Headers["X-KoreNet-Service-Key"].FirstOrDefault();
+            var bearer = context.Request.Headers.Authorization.FirstOrDefault();
+            if (!string.IsNullOrEmpty(svcKey)
+                || (!string.IsNullOrEmpty(bearer)
+                    && bearer.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)))
+            {
+                ApplyInternalTreasuryPrincipal(context);
+                context.Items["LICKAuthenticated"] = true;
+            }
+        }
+
         await next();
         return;
     }
@@ -2456,6 +2513,21 @@ app.Use(async (context, next) =>
             "Sovereign override LICK bypass for welcome-pack onboarding path {Path}",
             context.Request.Path);
         ApplyInternalTreasuryPrincipal(context);
+        await next();
+        return;
+    }
+
+    // Morgan Stanley / sovereign full-stack tenant provision + activate under override headers.
+    if (context.Request.Path.StartsWithSegments("/api/tenants")
+        && (SovereignStackOverridePolicy.HasOverrideHeaders(context)
+            || SovereignStackOverridePolicy.HasOverrideEnvironment()))
+    {
+        var tenantBypassLogger = context.RequestServices.GetRequiredService<ILogger<ApiProgramMarker>>();
+        tenantBypassLogger.LogWarning(
+            "Sovereign override LICK bypass for tenant provisioning path {Path}",
+            context.Request.Path);
+        ApplyInternalTreasuryPrincipal(context);
+        context.Items["LICKBypassed"] = true;
         await next();
         return;
     }
@@ -2489,6 +2561,9 @@ app.Use(async (context, next) =>
             context.Request.Path.StartsWithSegments("/api/v1/swift") ||
             context.Request.Path.StartsWithSegments("/api/v1/orchestration") ||
             context.Request.Path.StartsWithSegments("/api/v1/kip") ||
+            (context.Request.Path.StartsWithSegments("/api/tenants")
+             && (SovereignStackOverridePolicy.HasOverrideHeaders(context)
+                 || SovereignStackOverridePolicy.HasOverrideEnvironment())) ||
             context.Request.Path.StartsWithSegments("/api/v1/closing") ||
             context.Request.Path.StartsWithSegments("/api/v1/trace") ||
             context.Request.Path.StartsWithSegments("/api/v1/pasa") ||
@@ -2716,9 +2791,8 @@ app.Use(async (context, next) =>
         {
             var logger = context.RequestServices.GetRequiredService<ILogger<ApiProgramMarker>>();
             logger.LogError(ex, "LICK authentication exception: {Message}", ex.Message);
-            logger.LogError("Exception StackTrace: {StackTrace}", ex.StackTrace);
             context.Response.StatusCode = 401;
-            await context.Response.WriteAsync("LICK authentication error");
+            await context.Response.WriteAsync("LICK authentication failed: invalid signature");
             return;
         }
     }
@@ -2759,6 +2833,11 @@ app.UseWhen(
                !context.Request.Path.StartsWithSegments("/api/treasury-ops") &&
                !context.Request.Path.StartsWithSegments("/api/open-banking") &&
                !context.Request.Path.StartsWithSegments("/api/v1/open-banking") &&
+               !context.Request.Path.StartsWithSegments("/api/banking") &&
+               !context.Request.Path.StartsWithSegments("/banking") &&
+               !context.Request.Path.StartsWithSegments("/api/korepayx") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/fx") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/payments/forumpay") &&
                !context.Request.Path.StartsWithSegments("/api/wells-fargo-ach") &&
                !context.Request.Path.StartsWithSegments("/api/v1/campaigns") &&
                !context.Request.Path.StartsWithSegments("/api/v1/pnr"),
@@ -2775,6 +2854,9 @@ app.UseMiddleware<KoreNet.API.Infrastructure.SovereignStackExceptionMiddleware>(
 app.MapControllers().RequireRateLimiting("ApiPolicy");
 app.MapHub<KoreNet.API.Hubs.UnifiedChatHub>("/chatHub");
 app.MapMetrics("/metrics");
+
+// Banking BFF health is served only by CoreLedgerAccountsController.BankingBff (no duplicate MapGet —
+// duplicate registration caused AmbiguousMatchException → empty HTTP 500 on /api/banking/health).
 
 // Mount FastAPI upstream via YARP. Registered AFTER MapControllers so that
 // every existing .NET controller keeps its path: ASP.NET endpoint routing

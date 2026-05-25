@@ -51,6 +51,10 @@ spec:
         env:
         - name: KORENET_API_URL
           value: "http://korenet-api.default.svc.cluster.local:8080"
+        - name: BANKING_PUBLIC_API_URL
+          value: "https://bank-api.korenet.cloud"
+        - name: BANKING_MODULE_URL
+          value: "http://banking-module.default.svc.cluster.local"
         - name: BANKING_AUTHORIZED_EMAILS
           value: "@korenet.cloud,bryan@korenet.cloud"
         - name: BANKING_WHITELISTED_IPS
@@ -162,7 +166,7 @@ spec:
   tls:
   - hosts:
     - banking.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert  # GoDaddy *.korenet.cloud
   rules:
   - host: banking.korenet.cloud
     http:

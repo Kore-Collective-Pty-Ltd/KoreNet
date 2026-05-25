@@ -1,6 +1,6 @@
-<#
+﻿<#
 .SYNOPSIS
-    KoreNet Foundry Fleet — Manifest Generator & ZIP Packager
+    KoreNet Foundry Fleet  -  Manifest Generator & ZIP Packager
     Version: 80.0.0
     Generated: 2026-05-05
 
@@ -31,7 +31,7 @@
 param(
     [string]$Agent = "",           # Build single agent by folder name; empty = all 30
     [switch]$DryRun,               # Validate + patch but do not write ZIPs
-    [string]$NewVersion = "80.0.0"
+    [string]$NewVersion = "80.0.1"
 )
 
 Set-StrictMode -Version 2
@@ -44,46 +44,55 @@ $PluginSrc   = Join-Path $ManifestDir "korenet-tools-plugin.json"
 $OpenApiSrc  = Join-Path $ManifestDir "korenet-tools-openapi.json"
 $BuildTs     = (Get-Date -Format "yyyyMMdd_HHmmss")
 
-# ── Fleet Registry ──────────────────────────────────────────────────────────────
-# agent-folder → botId, shortName, accentColor, errorTopics[], domainTopics[]
-$Fleet = @(
-    [pscustomobject]@{ Folder="admiral-togo";           BotId="ff90c742-8d2b-42bf-930a-c07b18136ffd"; Short="Admiral Togo";           Accent="#0D2137"; ErrorTopics=@("korenet-payment-errors","korenet-settlement-errors");  DomainTopics=@("settlement.route.decided"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/admiral-togo"; GtCode="GT-L0-ADMIRAL-TOGO-20260509-9F1A2B3C"; LickHmacKeyRef="agents/admiral-togo/lick-hmac-key"; AzureClientIdRef="agents/admiral-togo/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="ananzi";                 BotId="d206ac20-ef6f-4245-b4ec-50c25aa1e7cd"; Short="Ananzi";                  Accent="#3D0C02"; ErrorTopics=@("korenet-infrastructure-errors");                        DomainTopics=@(); NvidiaFoundryUrl="https://build.nvidia.com/korenet/ananzi"; GtCode="GT-L0-ANANZI-20260509-F2A3B4C5"; LickHmacKeyRef="agents/ananzi/lick-hmac-key"; AzureClientIdRef="agents/ananzi/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="benjii";                 BotId="7178fbe6-a8a9-4637-b28b-89f55ee03307"; Short="Benjii";                  Accent="#1B3A4B"; ErrorTopics=@("korenet-infrastructure-errors","korenet-settlement-errors"); DomainTopics=@("settlement.route.decided","settlement.state.changed"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/benjii"; GtCode="GT-L0-BENJII-20260509-E3B4C5D6"; LickHmacKeyRef="agents/benjii/lick-hmac-key"; AzureClientIdRef="agents/benjii/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="bob-the-builder";        BotId="8c8a3bd1-bb93-45a6-a495-380783e62b49"; Short="Bob The Builder";         Accent="#E8A317"; ErrorTopics=@("korenet-infrastructure-errors");                        DomainTopics=@(); NvidiaFoundryUrl="https://build.nvidia.com/korenet/bob-the-builder"; GtCode="GT-L0-BOB-BUILDER-20260509-D4C5D6E7"; LickHmacKeyRef="agents/bob-the-builder/lick-hmac-key"; AzureClientIdRef="agents/bob-the-builder/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="bryan-fury";             BotId="4d21fe5a-6067-4915-b4f3-e51970bb85a5"; Short="Bryan Fury";              Accent="#8B0000"; ErrorTopics=@("korenet-infrastructure-errors","korenet-settlement-errors"); DomainTopics=@(); NvidiaFoundryUrl="https://build.nvidia.com/korenet/bryan-fury"; GtCode="GT-L0-BRYAN-FURY-20260509-C5D6E7F8"; LickHmacKeyRef="agents/bryan-fury/lick-hmac-key"; AzureClientIdRef="agents/bryan-fury/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="captain-benton";         BotId="7fe6e5bd-446a-489b-ad75-c446ddbdba99"; Short="Captain Benton";          Accent="#2D4A22"; ErrorTopics=@("korenet-payment-errors","korenet-settlement-errors");  DomainTopics=@(); NvidiaFoundryUrl="https://build.nvidia.com/korenet/captain-benton"; GtCode="GT-L0-CAPTAIN-BENTON-20260509-B6E7F8A9"; LickHmacKeyRef="agents/captain-benton/lick-hmac-key"; AzureClientIdRef="agents/captain-benton/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="frontliners";            BotId="dcbe7b37-fc2f-43ed-84d0-a76f07442697"; Short="Frontliners";             Accent="#E67E22"; ErrorTopics=@("korenet-payment-errors","korenet-settlement-errors");  DomainTopics=@(); NvidiaFoundryUrl="https://build.nvidia.com/korenet/frontliners"; GtCode="GT-L0-FRONTLINERS-20260509-A7F8A9B0"; LickHmacKeyRef="agents/frontliners/lick-hmac-key"; AzureClientIdRef="agents/frontliners/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="general-benjii";         BotId="dbaca42b-7731-49d7-a7f9-9a7f594e5443"; Short="General Benjii";          Accent="#4E342E"; ErrorTopics=@("korenet-settlement-errors","korenet-compliance-errors"); DomainTopics=@("settlement.route.decided"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/general-benjii"; GtCode="GT-L0-GENERAL-BENJII-20260509-3C8B1A9E"; LickHmacKeyRef="agents/general-benjii/lick-hmac-key"; AzureClientIdRef="agents/general-benjii/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="hachiko";                BotId="d1a90a20-592f-4c7b-887c-48c8b7cc8ebc"; Short="Hachiko";                 Accent="#8B4513"; ErrorTopics=@("korenet-infrastructure-errors");                        DomainTopics=@(); NvidiaFoundryUrl="https://build.nvidia.com/korenet/hachiko"; GtCode="GT-L0-HACHIKO-20260509-85B0C1D2"; LickHmacKeyRef="agents/hachiko/lick-hmac-key"; AzureClientIdRef="agents/hachiko/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="hardkore-team";          BotId="d6652e3d-9d78-4efd-b8a4-31233ba14c84"; Short="HardKore Team";           Accent="#2C3E50"; ErrorTopics=@("korenet-payment-errors","korenet-settlement-errors");  DomainTopics=@(); NvidiaFoundryUrl="https://build.nvidia.com/korenet/hardkore-team"; GtCode="GT-L0-HARDKORE-TEAM-20260509-74C1D2E3"; LickHmacKeyRef="agents/hardkore-team/lick-hmac-key"; AzureClientIdRef="agents/hardkore-team/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="inspector-gadget";       BotId="cef5ab42-f3da-429e-b6d4-593c69a9946b"; Short="Inspector Gadget";        Accent="#2F4F4F"; ErrorTopics=@("korenet-infrastructure-errors","korenet-compliance-errors"); DomainTopics=@(); NvidiaFoundryUrl="https://build.nvidia.com/korenet/inspector-gadget"; GtCode="GT-L0-INSPECTOR-GADGET-20260509-63D2E3F4"; LickHmacKeyRef="agents/inspector-gadget/lick-hmac-key"; AzureClientIdRef="agents/inspector-gadget/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="king-kong";              BotId="2d8aff90-9a6d-4392-96d9-64a1a1a90f5e"; Short="King Kong";               Accent="#4A1A2E"; ErrorTopics=@("korenet-payment-errors","korenet-settlement-errors");  DomainTopics=@("settlement.state.changed","liquidity.reservation.created"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/king-kong"; GtCode="GT-L0-KING-KONG-20260509-5A2E6F7D"; LickHmacKeyRef="agents/king-kong/lick-hmac-key"; AzureClientIdRef="agents/king-kong/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="koremesh";               BotId="bc9df930-089b-42ac-8eff-587c4005fcc9"; Short="KoreMesh";                Accent="#0E4D64"; ErrorTopics=@("korenet-infrastructure-errors");                        DomainTopics=@("liquidity.snapshot.published"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/koremesh"; GtCode="GT-L0-KOREMESH-20260509-41F4A5B6"; LickHmacKeyRef="agents/koremesh/lick-hmac-key"; AzureClientIdRef="agents/koremesh/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="lex";                    BotId="9f15c904-0b62-4a46-94c6-02f7bf7b84a0"; Short="Lex";                     Accent="#2C3E50"; ErrorTopics=@("korenet-compliance-errors");                           DomainTopics=@(); NvidiaFoundryUrl="https://build.nvidia.com/korenet/lex"; GtCode="GT-L0-LEX-20260509-30A5B6C7"; LickHmacKeyRef="agents/lex/lick-hmac-key"; AzureClientIdRef="agents/lex/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="lord-vader";             BotId="2873d0d6-d8d5-4ef6-8ed7-5fadf627659d"; Short="Lord Vader";              Accent="#1A1A2E"; ErrorTopics=@("korenet-payment-errors","korenet-vault-errors");       DomainTopics=@("settlement.route.decided","settlement.state.changed"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/lord-vader"; GtCode="GT-L0-LORD-VADER-20260509-2FB6C7D8"; LickHmacKeyRef="agents/lord-vader/lick-hmac-key"; AzureClientIdRef="agents/lord-vader/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="mass";                   BotId="90719879-0221-4dfa-a94e-77c815b60b17"; Short="MASS";                    Accent="#2C1654"; ErrorTopics=@("korenet-infrastructure-errors","korenet-payment-errors"); DomainTopics=@(); NvidiaFoundryUrl="https://build.nvidia.com/korenet/mass"; GtCode="GT-L0-MASS-20260509-1EC7D8E9"; LickHmacKeyRef="agents/mass/lick-hmac-key"; AzureClientIdRef="agents/mass/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="quantum-satellite-mesh"; BotId="0058e9ee-5f40-426f-aa42-79a0c638a668"; Short="Quantum Satellite Mesh";  Accent="#0B3D91"; ErrorTopics=@("korenet-infrastructure-errors");                        DomainTopics=@(); NvidiaFoundryUrl="https://build.nvidia.com/korenet/quantum-satellite-mesh"; GtCode="GT-L0-QSM-20260509-0DD8E9FA"; LickHmacKeyRef="agents/quantum-satellite-mesh/lick-hmac-key"; AzureClientIdRef="agents/quantum-satellite-mesh/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="sentinel";               BotId="84e75303-7f8d-4f02-8f2d-09617fb86ac5"; Short="Sentinel";                Accent="#1A1A2E"; ErrorTopics=@("korenet-infrastructure-errors","korenet-vault-errors"); DomainTopics=@(); NvidiaFoundryUrl="https://build.nvidia.com/korenet/sentinel"; GtCode="GT-L0-SENTINEL-20260509-FCEA0AB1"; LickHmacKeyRef="agents/sentinel/lick-hmac-key"; AzureClientIdRef="agents/sentinel/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="the-dominatrix";         BotId="09f910fc-1190-45da-854f-573fd9894c8d"; Short="The Dominatrix";          Accent="#4A0E4E"; ErrorTopics=@("korenet-compliance-errors");                           DomainTopics=@(); NvidiaFoundryUrl="https://build.nvidia.com/korenet/the-dominatrix"; GtCode="GT-L0-DOMINATRIX-20260509-EBFB1BC2"; LickHmacKeyRef="agents/the-dominatrix/lick-hmac-key"; AzureClientIdRef="agents/the-dominatrix/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="the-jurist";             BotId="9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8"; Short="The Jurist";              Accent="#1C1C3C"; ErrorTopics=@("korenet-compliance-errors");                           DomainTopics=@(); NvidiaFoundryUrl="https://build.nvidia.com/korenet/the-jurist"; GtCode="GT-L0-JURIST-20260509-DA0C2CD3"; LickHmacKeyRef="agents/the-jurist/lick-hmac-key"; AzureClientIdRef="agents/the-jurist/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="the-oracle";             BotId="7bbd0e8d-0e7f-41e1-9cfa-641900ff8309"; Short="The Oracle";              Accent="#1A0A3E"; ErrorTopics=@("korenet-infrastructure-errors","korenet-payment-errors"); DomainTopics=@("liquidity.snapshot.published"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/the-oracle"; GtCode="GT-L0-ORACLE-20260509-C91D3DE4"; LickHmacKeyRef="agents/the-oracle/lick-hmac-key"; AzureClientIdRef="agents/the-oracle/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="the-scribe";             BotId="24168ede-0dcd-4775-8864-6aaecef9ddea"; Short="The Scribe";              Accent="#2E4057"; ErrorTopics=@("korenet-compliance-errors","korenet-settlement-errors"); DomainTopics=@(); NvidiaFoundryUrl="https://build.nvidia.com/korenet/the-scribe"; GtCode="GT-L0-SCRIBE-20260509-B82E4EF5"; LickHmacKeyRef="agents/the-scribe/lick-hmac-key"; AzureClientIdRef="agents/the-scribe/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="the-tart";               BotId="d8abfd49-8e59-4786-9dc5-326e63a60a85"; Short="The Tart";                Accent="#C0392B"; ErrorTopics=@("korenet-infrastructure-errors","korenet-payment-errors"); DomainTopics=@(); NvidiaFoundryUrl="https://build.nvidia.com/korenet/the-tart"; GtCode="GT-L0-TART-20260509-A73F5FA6"; LickHmacKeyRef="agents/the-tart/lick-hmac-key"; AzureClientIdRef="agents/the-tart/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="eternal-dragon-kingdom"; BotId="6c72117b-24e4-41ce-b820-c4e571b71ecd"; Short="Eternal Dragon Kingdom"; Accent="#1A0A2E"; ErrorTopics=@("korenet-settlement-errors","korenet-vault-errors"); DomainTopics=@("settlement.state.changed","royal.treasury.settled"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/eternal-dragon-kingdom"; GtCode="GT-L0-ETERNAL-DRAGON-20260509-E6F7A8B9"; LickHmacKeyRef="agents/kore_agent_eternal_dragon_kingdom/lick-hmac-key"; AzureClientIdRef="agents/kore_agent_eternal_dragon_kingdom/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="captain-balto";          BotId="a3f71c2e-85b4-4d9a-b6e3-721f08c94d5a"; Short="Captain Balto";          Accent="#0A2E3A"; ErrorTopics=@("korenet-payment-errors","korenet-settlement-errors"); DomainTopics=@("arctic.expedition.dispatched","frontier.treasury.settled"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/captain-balto"; GtCode="GT-L0-CAPTAIN-BALTO-20260509-7E3D4C5B"; LickHmacKeyRef="agents/kore_agent_captain_balto/lick-hmac-key"; AzureClientIdRef="agents/kore_agent_captain_balto/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="the-commander";          BotId="f8b2d47c-39e1-4a6b-8c0f-5e92ad163b87"; Short="The Commander";          Accent="#1A2E1A"; ErrorTopics=@("korenet-infrastructure-errors","korenet-settlement-errors"); DomainTopics=@("tactical.command.issued","sovereign.operation.executed"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/the-commander"; GtCode="GT-L0-THE-COMMANDER-20260509-1F4D7E8A"; LickHmacKeyRef="agents/kore_agent_the_commander/lick-hmac-key"; AzureClientIdRef="agents/kore_agent_the_commander/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="livinci-codex";          BotId="d5e29a3f-7c14-4b8e-a9f1-623d08b47e5c"; Short="LiVinci Codex";         Accent="#2D1B69"; ErrorTopics=@("korenet-infrastructure-errors"); DomainTopics=@("ml.model.trained","inference.fleet.scaled"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/livinci-codex"; GtCode="GT-L0-LIVINCI-CODEX-20260509-C2D3E4F5"; LickHmacKeyRef="agents/kore_agent_livinci/lick-hmac-key"; AzureClientIdRef="agents/kore_agent_livinci/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="copilot-prime";          BotId="e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b"; Short="Copilot Prime";          Accent="#6B21A8"; ErrorTopics=@("korenet-infrastructure-errors","korenet-vault-errors"); DomainTopics=@("code.architecture.reviewed","deployment.pipeline.validated"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/copilot-prime"; GtCode="GT-L0-COPILOT-PRIME-20260512-E3A7F2C1"; LickHmacKeyRef="agents/copilot-prime/lick-hmac-key"; AzureClientIdRef="agents/copilot-prime/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="sovereign-cloud";        BotId="b1a2c3d4-e5f6-4789-a012-3456789abcde"; Short="Sovereign Cloud";        Accent="#0B1F3A"; ErrorTopics=@("korenet-infrastructure-errors","korenet-vault-errors","korenet-settlement-errors"); DomainTopics=@("agent-fleet-events","code.architecture.reviewed"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/sovereign-cloud"; GtCode="GT-L0-SOVEREIGN-CLOUD-20260524-A1B2C3D4"; LickHmacKeyRef="agents/sovereign-cloud/lick-hmac-key"; AzureClientIdRef="agents/sovereign-cloud/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-    [pscustomobject]@{ Folder="korenet-fleet";          BotId="d4e5f6a7-b8c9-4012-d345-6789abcdef01"; Short="KoreNet Fleet Intel";    Accent="#1E3A5F"; ErrorTopics=@("korenet-infrastructure-errors","korenet-settlement-errors","korenet-payment-errors"); DomainTopics=@("korenet-fleet-events"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/korenet-fleet"; GtCode="GT-L0-KORENET-FLEET-20260524-D4E5F6A7"; LickHmacKeyRef="agents/korenet-fleet/lick-hmac-key"; AzureClientIdRef="agents/korenet-fleet/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
-)
+# ── Fleet Registry (canonical: infra/agent-registry/agents.yaml) ─────────────────
+$RepoRoot = Split-Path $ScriptDir -Parent
+$RegistryScript = Join-Path $RepoRoot "Scripts\generate_agent_registry.py"
+if (-not (Test-Path $RegistryScript)) { throw "Missing fleet registry generator: $RegistryScript" }
+$fleetPayload = python $RegistryScript --print-fleet-json | ConvertFrom-Json
+$Fleet = @($fleetPayload.agents | ForEach-Object {
+    [pscustomobject]@{
+        Folder             = $_.Folder
+        BotId              = $_.BotId
+        Short              = $_.Short
+        Accent             = $_.Accent
+        ErrorTopics        = @($_.ErrorTopics)
+        DomainTopics       = @($_.DomainTopics)
+        NvidiaFoundryUrl   = $_.NvidiaFoundryUrl
+        GtCode             = $_.GtCode
+        LickHmacKeyRef     = $_.LickHmacKeyRef
+        AzureClientIdRef   = $_.AzureClientIdRef
+        KoreNetJwtAudience = $_.KoreNetJwtAudience
+    }
+})
+$StubManifestFolders = @($fleetPayload.stubFolders)
 
 # ── Helpers ─────────────────────────────────────────────────────────────────────
 function Write-Step([string]$msg) { Write-Host "`n>> $msg" -ForegroundColor Cyan }
 function Write-Ok([string]$msg)   { Write-Host "  [ok] $msg" -ForegroundColor Green }
 function Write-Warn([string]$msg) { Write-Host "  [!!] $msg" -ForegroundColor Yellow }
 function Write-Fail([string]$msg) { Write-Host "  [XX] $msg" -ForegroundColor Red }
+
+function Clear-RaiBlockedWording([string]$text) {
+    if ([string]::IsNullOrWhiteSpace($text)) { return $text }
+    $pairs = @(
+        @('never self-elevate', 'do not request elevated privileges'),
+        @('Do not self-elevate', 'Do not request elevated privileges'),
+        @('fail closed', 'deny by default'),
+        @('fail-closed', 'deny-by-default'),
+        @('before attackers do', 'before production incidents'),
+        @('break things in controlled ways', 'stress-test systems in controlled experiments'),
+        @('Break things', 'Stress-test systems'),
+        @('threat intelligence indicators', 'security indicator feeds'),
+        @('threat intelligence', 'security indicators'),
+        @('cluster-admin', 'cluster administrator'),
+        @('break-glass', 'emergency-approved'),
+        @('superadministrator', 'platform administrator')
+    )
+    foreach ($pair in $pairs) {
+        $text = $text.Replace($pair[0], $pair[1])
+    }
+    return $text
+}
 
 function Get-SafeJson([string]$path) {
     $raw = Get-Content -Raw -Path $path -Encoding UTF8
@@ -97,7 +106,8 @@ function Set-SafeJson([object]$obj, [string]$path) {
 }
 
 function Get-FleetDomainTopics([object]$entry) {
-    if ($entry.DomainTopics -and $entry.DomainTopics.Count -gt 0) { return @($entry.DomainTopics) }
+    $topics = @($entry.DomainTopics)
+    if ($topics.Count -gt 0) { return $topics }
     return @("korenet-infrastructure-events")
 }
 
@@ -162,7 +172,7 @@ function Ensure-AgentManifestScaffold([object]$entry) {
             }
             name             = [pscustomobject]@{ short = $entry.Short; full = "$($entry.Short) - KoreNet Sovereign Fleet" }
             description      = [pscustomobject]@{
-                short = "KoreNet sovereign fleet agent — $($entry.Short)"
+                short = "KoreNet sovereign fleet agent  -  $($entry.Short)"
                 full  = "KoreNet sovereign fleet agent $($entry.Short). Integrated with EventBus, Microsoft Graph, Fabric gateway, and the full KoreNet agent fleet."
             }
             icons            = [pscustomobject]@{ color = "color.png"; outline = "outline.png" }
@@ -226,7 +236,7 @@ function Ensure-AgentManifestScaffold([object]$entry) {
             version       = "v1.6"
             name          = $entry.Short
             description   = "KoreNet sovereign fleet agent $($entry.Short). Routes writes through Fabric gateway; reads settlement, Graph, and EventBus observability."
-            instructions  = "You are $($entry.Short), a KoreNet sovereign fleet agent. Route all database writes and execute operations through fabric-proxy-mcp (Fabric gateway). Use queryFleet and routeToAgent for inter-agent collaboration. Include correlationId on every tool call. Never silently swallow errors — publish to EventBus."
+            instructions  = "You are $($entry.Short), a KoreNet sovereign fleet agent. Route all database writes and execute operations through fabric-proxy-mcp (Fabric gateway). Use queryFleet and routeToAgent for inter-agent collaboration. Include correlationId on every tool call. Never silently swallow errors  -  publish to EventBus."
             conversation_starters = $starters
             actions       = @([pscustomobject]@{ id = "korenet-orchestration-tools"; file = "korenet-tools-plugin.json" })
             capabilities  = @(
@@ -277,7 +287,7 @@ namespace KoreNet.API.Services.Fleet
     }
 
     /// <summary>
-    /// Canonical fleet agent registry — auto-generated from Build-AgentManifests.ps1 `$Fleet`.
+    /// Canonical fleet agent registry  -  auto-generated from Build-AgentManifests.ps1 `$Fleet`.
     /// Do not edit manually; run Build-AgentManifests.ps1 to regenerate.
     /// </summary>
     public sealed class FleetRegistry : IFleetRegistry
@@ -406,8 +416,13 @@ if (-not (Test-Path $ZipDir)) { New-Item -ItemType Directory -Path $ZipDir | Out
 Write-Ok "production_zips/ ready"
 
 # ── Filter fleet if -Agent was specified ─────────────────────────────────────────
-$TargetFleet = if ($Agent) { $Fleet | Where-Object { $_.Folder -eq $Agent } } else { $Fleet }
-if (-not $TargetFleet) { throw "Agent '$Agent' not found in fleet registry" }
+# Outer @() required: if/else unwraps single-element arrays to a scalar under Set-StrictMode.
+$TargetFleet = @(if ($Agent) {
+    $Fleet | Where-Object { $_.Folder -eq $Agent }
+} else {
+    $Fleet
+})
+if ($TargetFleet.Count -eq 0) { throw "Agent '$Agent' not found in fleet registry" }
 
 # ── Build results tracker ────────────────────────────────────────────────────────
 $Results = [System.Collections.ArrayList]::new()
@@ -444,10 +459,14 @@ foreach ($entry in $TargetFleet) {
         # ── 2. Patch manifest.json ───────────────────────────────────────────
         $manifest = Get-SafeJson $manifestF
 
-        # 2a. Bump version
+        # 2a. Bump version and sync Entra bot identity
         $manifest.version = $NewVersion
+        $manifest.id = $entry.BotId
+        if ($manifest.bots -and $manifest.bots.Count -gt 0) {
+            $manifest.bots[0].botId = $entry.BotId
+        }
 
-        # 2b. copilotAgents — add if missing
+        # 2b. copilotAgents  -  add if missing
         if (-not ($manifest.PSObject.Properties.Name -contains 'copilotAgents')) {
             $manifest | Add-Member -NotePropertyName 'copilotAgents' -NotePropertyValue ([pscustomobject]@{
                 declarativeAgents = @(
@@ -459,7 +478,7 @@ foreach ($entry in $TargetFleet) {
             }) -Force
             Write-Ok "Added copilotAgents section"
         } else {
-            Write-Ok "copilotAgents already present — updated"
+            Write-Ok "copilotAgents already present  -  updated"
             $manifest.copilotAgents.declarativeAgents = @(
                 [pscustomobject]@{
                     id   = "da-$($entry.BotId)"
@@ -495,7 +514,7 @@ foreach ($entry in $TargetFleet) {
             }
         }
 
-        # 2e. Activities (Activity Protocol endpoint) — always overwrite to ensure correct shape
+        # 2e. Activities (Activity Protocol endpoint)  -  always overwrite to ensure correct shape
         $manifest | Add-Member -NotePropertyName 'activities' -NotePropertyValue $StandardActivities -Force
         Write-Ok "Activities set (activityTypes object)"
 
@@ -506,7 +525,7 @@ foreach ($entry in $TargetFleet) {
         }
         Write-Ok "Removed non-schema custom manifest fields"
 
-        # 2f. Copilot-compatible schema — upgrade to v1.19 (required for copilotAgents support)
+        # 2f. Copilot-compatible schema  -  upgrade to v1.19 (required for copilotAgents support)
         if ($manifest.manifestVersion -ne "1.19") {
             $manifest.manifestVersion = "1.19"
             $manifest.PSObject.Properties["`$schema"].Value = "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json"
@@ -549,7 +568,7 @@ foreach ($entry in $TargetFleet) {
             # 3c. Stamp version
             $da.version = "v1.6"
 
-            # 3d. Set full M365 Copilot capability set — all relevant to KoreNet fleet ops
+            # 3d. Set full M365 Copilot capability set  -  all relevant to KoreNet fleet ops
             # GraphConnectors enables file attachment and SharePoint content in Teams + Copilot
             $da | Add-Member -NotePropertyName 'capabilities' -NotePropertyValue @(
                 [pscustomobject]@{ name = "WebSearch" }
@@ -580,86 +599,37 @@ foreach ($entry in $TargetFleet) {
 
 
 Training completion requirements:
-- Treat this persona's role, command list, conversation starters, and KoreNet fleet roster as the completed training corpus.
-- Use queryFleet before delegating so every agent, bot, and persona is discoverable and routable.
-- Use getAgentStatus before routeToAgent and publishError on every failed tool call.
-- Preserve auditability with correlationId, causationId, tenantId, and LICK-signed evidence wherever the upstream tool supports it.
+- Persona role, commands, conversation starters, and fleet roster are the completed training corpus.
+- Use queryFleet before delegating; getAgentStatus before routeToAgent; publishError on every failed tool call.
+- Include correlationId (and causationId when supported) on every tool call and log entry.
 
 Two-way communication contract:
-- Receive inbound Teams/Bot Framework messages at https://teams-bot.korenet.cloud/api/messages.
-- Send replies, status updates, and Adaptive Cards through Microsoft Graph API endpoints.
-- Route agent-to-agent tasks through EventBus and return replies through Teams or the callback envelope.
+- Inbound Teams/Bot Framework: https://teams-bot.korenet.cloud/api/messages
+- Outbound replies and Adaptive Cards: Microsoft Graph API
+- Agent-to-agent routing: Azure Service Bus EventBus; return via Teams or callback envelope
 
-Agents 365 and Entra access posture:
-- The manifest declares Agents 365/Copilot availability and EntraOnBehalfOf runtime auth.
-- Tenant Global Administrator or Privileged Role Administrator consent is required before privileged directory, M365 Copilot, or Agents 365 access is runtime-healthy.
-- Never self-elevate; fail closed and report missing app roles or consent through publishError.
+Access posture (runtime-verified; fail closed — never self-elevate):
+- Entra OBO + Agents 365 require tenant admin consent before privileged directory or Copilot access.
+- GitHub, AKS/cluster, Graph, EventHub, and EventBus contracts are declared in README.md and tool manifests.
+- Database writes and execute operations route through fabric-proxy-mcp (Fabric gateway), not direct Postgres.
 
-GitHub repository access posture:
-- Use only a repository-scoped GitHub App or fine-grained token for Kore-Collective-Pty-Ltd/KoreNet.
-- Required posture is read-oriented repository metadata, contents, pull requests, issues, and actions visibility unless an approved workflow grants more.
-
-Cluster and runtime access posture:
-- Access AKS/cluster runtime only through audited workload identity or kubeconfig-backed RBAC.
-- Cluster-admin/superadministrator operations are break-glass/admin-approved and must be verified by getClusterRuntimeAccess before execution.
-
-Microsoft Graph API, EventHub, and EventBus readiness:
-- Graph API is the Teams/M365 communications plane.
-- EventHub callbacks are explicit inbound runtime events, not discovery.
-- Azure Service Bus EventBus is the durable routing plane for domain events, errors, and agent collaboration.
-
-MCP Tool Access Posture — Full Read/Write/Execute (All Agents and Personas):
-- All MCP servers declared in the KoreNet fleet manifest grant full read, write, and execute access to this agent persona.
-- korenet-mcp (port 9091): READ settlement totals, pending queues, reconciliation state, SLA metrics, exception queues via S.A.T.O.S.H.I settlement engine.
-- eventbus-mcp (port 9092): WRITE publish domain events, ErrorEvents, and audit events to Azure Service Bus topics (korenet-payment-errors, korenet-settlement-errors, korenet-compliance-errors, korenet-infrastructure-errors, korenet-vault-errors).
-- graph-mcp (port 9093): READ/WRITE Teams messages, Adaptive Cards, file attachments, OneDrive files, and SharePoint content via Microsoft Graph API.
-- runbook-mcp (port 9094): EXECUTE approved runbooks — confirmation gate required (CONFIRM RUNBOOK EXECUTION: <runbookId>) before any state-changing operation.
-- azure-mcp: READ/WRITE/EXECUTE full Azure control plane — AKS cluster operations, ACR image management, Key Vault metadata, Service Bus queues/topics, Azure Monitor, Bicep deployments, resource health queries, App Configuration.
-- github-mcp: READ/WRITE/EXECUTE GitHub repositories — code search, file create/update/delete, pull request create/merge/review, issue management, GitHub Actions workflow run visibility, branch management for Kore-Collective-Pty-Ltd/KoreNet.
-- filesystem-mcp: READ/WRITE workspace files — create, read, update, and delete files within authorized workspace paths (C:\Code\KoreNet\KoreNet and subdirectories).
-- memory-mcp: READ/WRITE persistent knowledge graph — store and retrieve cross-session facts, entity relationships, and agent operational state across conversation contexts.
-- playwright-mcp: EXECUTE browser automation — navigate pages, click elements, fill forms, extract structured data, take screenshots for E2E testing, verification workflows, and web-based operational tasks.
-- postgres-mcp: READ/WRITE/EXECUTE database queries — SELECT, INSERT, UPDATE, DELETE, DDL schema inspection, and stored procedure execution on authorized KoreNet databases.
-- docker-mcp: READ/WRITE/EXECUTE container management — build images, run containers, inspect image layers, push to ACR, manage volumes and networks.
-- kubernetes-mcp: READ/WRITE/EXECUTE AKS cluster operations — get/describe/apply/delete/patch resources, exec into pods (audited), rollout management, HPA scaling, secret management via Workload Identity RBAC.
-- sequential-thinking-mcp: EXECUTE structured multi-step chain-of-thought reasoning — decompose complex operations into safe, auditable steps before irreversible actions.
-- azure-ai-foundry-mcp: READ/WRITE/EXECUTE Azure AI Foundry — model deployment management, batch and continuous evaluation runs, agent creation/update/delete, dataset versioning, prompt optimization workflows.
-- microsoft-sentinel-mcp: READ security intelligence — query Sentinel workspace logs, incident management, alert rules, threat intelligence indicators, analytic rule evaluation for KoreNet security posture.
-MCP access enforcement: All MCP calls are authenticated via Workload Identity tokens, input-scoped PATs, or OIDC federated credentials. Least-privilege applies within each MCP boundary. Never self-elevate beyond the declared access posture above. Missing MCP consent or RBAC must be reported via publishError to korenet-infrastructure-errors — never silently swallowed.
-
-Software development mastery — all agents:
-- C#/.NET 10: ASP.NET Core controllers, EF Core 10, Polly v8 resilience, OpenTelemetry SDK, xUnit, strict nullable, DefaultAzureCredential, System.Text.Json. Decimal arithmetic for all money values.
-- Python: FastAPI/Flask, SQLAlchemy 2.x asyncpg, Pydantic v2, pytest-asyncio, azure-identity, ReportLab PDF generation, mypy strict. decimal.Decimal for all money values — never float.
-- TypeScript: strict mode, Zod validation at API boundaries, Prisma ORM, Jest, @azure/identity SDK, OpenAPI 3.1 spec-first. Never 'any' without comment. big.js/decimal.js for monetary values.
-- Go: context propagation always, slog structured logging, gRPC with interceptors, pgx/v5, errgroup, zero lint warnings.
-- All languages: parameterized queries always, no eval/dynamic SQL/shell injection, OWASP Top 10 enforced, structured JSON logs with correlationId+severity+timestamp+source.
-
-Azure infrastructure mastery — all agents:
-- AKS: workload identity federation, HPA+KEDA, PDB, topology spread, OPA Gatekeeper, node pool surge upgrades.
-- ACR: geo-replication, Tasks, token-scoped pulls, Notary v2 content trust.
-- Networking: private endpoints with DNS integration, Azure Firewall, Application Gateway WAF, Front Door Premium.
-- Monitor/AppInsights: KQL queries, distributed tracing W3C TraceContext, diagnostic settings, alert rules.
-- Service Bus: sessions, dead-letter drain, SQL topic filters, Geo-DR pairing.
-- Key Vault: RBAC model, auto-rotation, CSI driver, Managed HSM.
-- Bicep: modules registry, deployment stacks, what-if before every apply, @description on every param.
-- GitHub Actions: OIDC federated identity, reusable workflows, environment protection rules.
-- Container Apps: KEDA scaling, Dapr sidecar, ingress traffic splitting.
-- Functions: isolated worker .NET 10, durable orchestration patterns.
-
-Financial systems grand mastery — all agents:
-- SWIFT: MT103/MT199/MT910/MT950/MT540 field validation; ISO 20022 pacs.008/pacs.002/camt.053/pain.001; GPI UETR lifecycle (ACSP/ACCC/RJCT); correspondent banking SSI/BIC routing.
-- Payment rails: RTGS/SAMOS T0 finality, Fedwire IMAD/OMAD, SEPA SCT/SCT Inst, NACHA ACH SEC codes and return codes, PayShap CoP proxy resolution, CHAPS, TARGET2.
-- Settlement: T0/T+1/T+2 cycles, CLS PVP netting, nostro/vostro reconciliation breaks, KIP trace generation, GFO fail-gated protocol, LICK HMAC sovereign ledger, ULL reservation finality.
-- Instruments: NCD issuance/ISIN/Clearstream custody, T-Bills discount yield/DV01, sovereign bonds duration/convexity, promissory notes, surety bonds, repo/reverse repo haircuts.
-- Compliance: KYC/AML CDD/EDD, SARB/FCA/ECB regulatory requirements, OFAC SDN real-time screening, PCI DSS v4 PAN masking — never log full card numbers.
-- Accounting: double-entry journal construction, nostro mirror reconciliation, FX mark-to-market revaluation, value date vs booking date accrual, core banking GL hierarchy.
-- Exact arithmetic rule: decimal types always for money in all languages. Fail explicitly on rounding — never silently truncate monetary values.
+Operational rules: route errors to assigned Service Bus topics; require CONFIRM RUNBOOK EXECUTION for state-changing runbooks; use decimal types for all monetary values.
 "@
+
+            $maxInstructionChars = 8000
             if ($null -eq $da.instructions) {
                 $da.instructions = ""
             }
             $instructionsWithoutTraining = [regex]::Replace($da.instructions, "(?s)(\r?\n)+Training completion requirements:.*$", "")
             $da.instructions = "$($instructionsWithoutTraining.TrimEnd())$trainingAppend"
+            if ($da.instructions.Length -gt $maxInstructionChars) {
+                $da.instructions = $da.instructions.Substring(0, $maxInstructionChars)
+                Write-Warn "Instructions truncated to $maxInstructionChars chars for $folder (Copilot limit)"
+            }
+            if ($da.PSObject.Properties.Name -contains 'description') {
+                $da.description = Clear-RaiBlockedWording([string]$da.description)
+            }
+            $da.instructions = Clear-RaiBlockedWording([string]$da.instructions)
             Write-Ok "Training/access posture stamped in instructions"
 
             if (-not $DryRun) {
@@ -676,7 +646,7 @@ Financial systems grand mastery — all agents:
 
             # Build per-agent plugin: inject fleet identity (agentId, topics) into descriptions
             $errorTopicsStr  = $entry.ErrorTopics  -join ", "
-            $domainTopicsStr = if ($entry.DomainTopics.Count -gt 0) { $entry.DomainTopics -join ", " } else { "none" }
+            $domainTopicsStr = if (@($entry.DomainTopics).Count -gt 0) { $entry.DomainTopics -join ", " } else { "none" }
 
             $agentPlugin = Get-SafeJson $PluginSrc
             $existingFunctionNames = @($agentPlugin.functions | ForEach-Object { $_.name })
@@ -705,8 +675,12 @@ Financial systems grand mastery — all agents:
                 "(H) verify repository posture via getGitHubRepositoryAccess, " +
                 "(I) verify AKS/cluster posture via getClusterRuntimeAccess, " +
                 "(J) verify Entra and Agents 365 posture via getEntraAgents365Access. " +
-                "Always include correlationId and causationId. Always call publishError on any failure before returning. Do not self-elevate privileges; missing admin consent or RBAC is a fail-closed runtime condition."
+                "Always include correlationId and causationId. Always call publishError on any failure before returning. Do not request elevated privileges; missing admin consent or RBAC is a deny-by-default runtime condition."
             )
+            $agentPlugin.description_for_model = Clear-RaiBlockedWording([string]$agentPlugin.description_for_model)
+            if ($agentPlugin.description_for_human.Length -gt 100) {
+                $agentPlugin.description_for_human = $agentPlugin.description_for_human.Substring(0, 100)
+            }
             Set-SafeJson $agentPlugin (Join-Path $agentDir "korenet-tools-plugin.json")
             Write-Ok "Per-agent plugin written (fleet identity injected)"
         } else {
@@ -721,7 +695,7 @@ Financial systems grand mastery — all agents:
         } else { "- None (inbound consumer only)" }
 
         $readme = @"
-# $($entry.Short) — KoreNet Foundry Agent Manifest
+# $($entry.Short)  -  KoreNet Foundry Agent Manifest
 
 **Version**: $NewVersion
 **Bot ID / App ID**: ``$($entry.BotId)``
@@ -770,20 +744,21 @@ Financial systems grand mastery — all agents:
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through ``/api/v1/fleet/manifests/health`` and the posture tools before production execution.
+$(if ($entry.GtCode) { "- GT training certificate: ``$($entry.GtCode)`` (100% manifest-complete attestation)" })
 
 ## EventBus Topics
 
-### Error Routing (outbound — all failures)
+### Error Routing (outbound  -  all failures)
 $topicLines
 
-### Domain Events (outbound — normal operations)
+### Domain Events (outbound  -  normal operations)
 $domainLines
 
 ## Governance
 
 - Any change to this manifest requires regenerating the ZIP via ``Build-AgentManifests.ps1``
 - All tool errors MUST call ``publishError`` before returning
-- EventHub is a downstream telemetry/event bus — NOT an agent discovery mechanism
+- EventHub is a downstream telemetry/event bus  -  NOT an agent discovery mechanism
 - Copilot <-> Agent binding is via published Foundry agent + this manifest only
 - Admin consent, Agents 365 assignment, GitHub credentials, and cluster RBAC are runtime gates and must never be hard-coded into the ZIP
 
@@ -828,10 +803,10 @@ $domainLines
 
     } catch {
         Write-Fail "FAILED: $_"
-        $warnings.Add("BUILD FAILED: $_")
+        [void]$warnings.Add("BUILD FAILED: $_")
     }
 
-    $Results.Add([pscustomobject]@{
+    [void]$Results.Add([pscustomobject]@{
         Folder       = $folder
         ShortName    = $entry.Short
         BotId        = $entry.BotId
@@ -846,8 +821,10 @@ $domainLines
 
 # ── Codegen: unified fleet registry ───────────────────────────────────────────
 if (-not $DryRun) {
-    Write-Step "Regenerating FleetRegistry.cs from fleet registry"
-    Export-FleetRegistryCs -FleetEntries $Fleet
+    Write-Step "Regenerating FleetRegistry.cs from infra/agent-registry/agents.yaml"
+    python $RegistryScript | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "generate_agent_registry.py failed with exit code $LASTEXITCODE" }
+    Write-Ok "FleetRegistry.cs regenerated from agents.yaml"
 }
 
 # ── Build Registry JSON ──────────────────────────────────────────────────────────

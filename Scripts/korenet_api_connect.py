@@ -7,7 +7,9 @@ service directly, or helm-upgrade ingress after zeroTrust.enabled is aligned.
 
 Environment:
   KORENET_API_BASE   default http://127.0.0.1:18081 (port-forward)
-  KORENET_VERIFY_SSL default 0 (set 1 to verify TLS; use 0 for SAN mismatch)
+  KORENET_VERIFY_SSL default 1 (set 0 to disable; uses GoDaddy fullchain CA bundle)
+  KORENET_CA_BUNDLE optional override path to PEM trust store
+  KORENET_TLS_INSECURE=1 disables verification (not for production)
 """
 from __future__ import annotations
 
@@ -17,6 +19,7 @@ import socket
 import subprocess
 import sys
 import time
+from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
 import requests
@@ -31,8 +34,17 @@ PROBE_PATH = "/api/v1/orchestrator/global/sovereign-override/status"
 _PORT_FORWARD_PROC: Optional[subprocess.Popen] = None
 
 
-def verify_ssl() -> bool:
-    return os.getenv("KORENET_VERIFY_SSL", "0").strip().lower() not in ("0", "false", "no")
+def verify_ssl() -> bool | str:
+    """Return False, True, or path to GoDaddy fullchain verify PEM."""
+    script_dir = Path(__file__).resolve().parent
+    if str(script_dir) not in sys.path:
+        sys.path.insert(0, str(script_dir))
+    try:
+        from resolve_godaddy_korenetcloud_mtls import tls_verify as _tls_verify
+
+        return _tls_verify()
+    except Exception:
+        return os.getenv("KORENET_VERIFY_SSL", "1").strip().lower() not in ("0", "false", "no")
 
 
 def resolve_api_base(cli_base: Optional[str] = None) -> str:

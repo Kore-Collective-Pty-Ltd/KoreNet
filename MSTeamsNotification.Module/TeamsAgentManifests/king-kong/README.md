@@ -1,9 +1,9 @@
-﻿# King Kong — KoreNet Foundry Agent Manifest
+﻿# King Kong  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.0
+**Version**: 80.0.1
 **Bot ID / App ID**: `2d8aff90-9a6d-4392-96d9-64a1a1a90f5e`
 **Folder**: `king-kong`
-**Generated**: 20260524_094026
+**Generated**: 20260525_142646
 
 ## Endpoints
 
@@ -47,14 +47,15 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
+- GT training certificate: `GT-L0-KING-KONG-20260509-5A2E6F7D` (100% manifest-complete attestation)
 
 ## EventBus Topics
 
-### Error Routing (outbound — all failures)
+### Error Routing (outbound  -  all failures)
 - `korenet-payment-errors`
 - `korenet-settlement-errors`
 
-### Domain Events (outbound — normal operations)
+### Domain Events (outbound  -  normal operations)
 - `settlement.state.changed`
 - `liquidity.reservation.created`
 
@@ -62,7 +63,7 @@
 
 - Any change to this manifest requires regenerating the ZIP via `Build-AgentManifests.ps1`
 - All tool errors MUST call `publishError` before returning
-- EventHub is a downstream telemetry/event bus — NOT an agent discovery mechanism
+- EventHub is a downstream telemetry/event bus  -  NOT an agent discovery mechanism
 - Copilot <-> Agent binding is via published Foundry agent + this manifest only
 - Admin consent, Agents 365 assignment, GitHub credentials, and cluster RBAC are runtime gates and must never be hard-coded into the ZIP
 

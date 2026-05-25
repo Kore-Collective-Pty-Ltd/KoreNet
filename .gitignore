@@ -205,3 +205,11 @@ bloomberg_notifications_*/
 
 # Global sovereign binder output (generated on demand)
 global_sovereign_binder_output/
+
+# Fleet agent identity bundles — never commit secrets
+infra/agent-identity/bundles/**/lick-hmac-key
+infra/agent-identity/bundles/**/jwt-token
+infra/agent-identity/bundles/**/mtls/tls.key
+infra/agent-identity/mtls-cache/
+wildcardcloudcert.key
+infra/agent-identity/ca/sovereign-root-ca.key

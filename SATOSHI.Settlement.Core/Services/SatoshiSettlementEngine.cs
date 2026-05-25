@@ -12,7 +12,7 @@ namespace SATOSHI.Settlement.Core.Services;
 /// Production implementation of <see cref="ISatoshiSettlementEngine"/>.
 ///
 /// Architecture:
-///   - Single-writer model via SemaphoreSlim (replace with distributed lock for multi-replica).
+///   - Single-writer model via <see cref="ISatoshiSettlementLock"/> (Redis when configured).
 ///   - All state transitions validated by SatoshiSettlementStateMachine.
 ///   - FINAL transition requires KoreChain TxId — no exceptions.
 ///   - Amounts are NEVER auto-corrected.
@@ -29,21 +29,22 @@ public sealed class SatoshiSettlementEngine : ISatoshiSettlementEngine
     private readonly IStructuredLogger _structuredLogger;
     private readonly ILogger<SatoshiSettlementEngine> _logger;
     private readonly ISatoshiSettlementStore _store;
-
-    private readonly SemaphoreSlim _lock = new(1, 1);
+    private readonly ISatoshiSettlementLock _settlementLock;
 
     public SatoshiSettlementEngine(
         IKoreChainClient koreChain,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger,
         ILogger<SatoshiSettlementEngine> logger,
-        ISatoshiSettlementStore store)
+        ISatoshiSettlementStore store,
+        ISatoshiSettlementLock settlementLock)
     {
         _koreChain = koreChain ?? throw new ArgumentNullException(nameof(koreChain));
         _auditTrail = auditTrail ?? throw new ArgumentNullException(nameof(auditTrail));
         _structuredLogger = structuredLogger ?? throw new ArgumentNullException(nameof(structuredLogger));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _store = store ?? throw new ArgumentNullException(nameof(store));
+        _settlementLock = settlementLock ?? throw new ArgumentNullException(nameof(settlementLock));
     }
 
     // ── Create ────────────────────────────────────────────────────────────────
@@ -52,7 +53,7 @@ public sealed class SatoshiSettlementEngine : ISatoshiSettlementEngine
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        await _lock.WaitAsync(ct);
+        await using var _writerLock = await _settlementLock.AcquireAsync(ct);
         try
         {
             var cachedJson = await _store.GetCachedResultAsync($"create:{request.IdempotencyKey}", ct);
@@ -93,7 +94,10 @@ public sealed class SatoshiSettlementEngine : ISatoshiSettlementEngine
             await _store.SetCachedResultAsync($"create:{request.IdempotencyKey}", JsonSerializer.Serialize(result), ct);
             return result;
         }
-        finally { _lock.Release(); }
+        catch
+        {
+            throw;
+        }
     }
 
     // ── Authorize ─────────────────────────────────────────────────────────────
@@ -102,7 +106,7 @@ public sealed class SatoshiSettlementEngine : ISatoshiSettlementEngine
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        await _lock.WaitAsync(ct);
+        await using var _writerLock = await _settlementLock.AcquireAsync(ct);
         try
         {
             var cachedJson = await _store.GetCachedResultAsync($"op:{request.IdempotencyKey}", ct);
@@ -136,7 +140,10 @@ public sealed class SatoshiSettlementEngine : ISatoshiSettlementEngine
             await _store.SetCachedResultAsync($"op:{request.IdempotencyKey}", JsonSerializer.Serialize(result), ct);
             return result;
         }
-        finally { _lock.Release(); }
+        catch
+        {
+            throw;
+        }
     }
 
     // ── Submit Clearing ───────────────────────────────────────────────────────
@@ -145,7 +152,7 @@ public sealed class SatoshiSettlementEngine : ISatoshiSettlementEngine
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        await _lock.WaitAsync(ct);
+        await using var _writerLock = await _settlementLock.AcquireAsync(ct);
         try
         {
             var cachedJson = await _store.GetCachedResultAsync($"op:{request.IdempotencyKey}", ct);
@@ -174,7 +181,10 @@ public sealed class SatoshiSettlementEngine : ISatoshiSettlementEngine
             await _store.SetCachedResultAsync($"op:{request.IdempotencyKey}", JsonSerializer.Serialize(result), ct);
             return result;
         }
-        finally { _lock.Release(); }
+        catch
+        {
+            throw;
+        }
     }
 
     // ── Confirm Clearing ──────────────────────────────────────────────────────
@@ -183,7 +193,7 @@ public sealed class SatoshiSettlementEngine : ISatoshiSettlementEngine
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        await _lock.WaitAsync(ct);
+        await using var _writerLock = await _settlementLock.AcquireAsync(ct);
         try
         {
             var cachedJson = await _store.GetCachedResultAsync($"op:{request.IdempotencyKey}", ct);
@@ -207,7 +217,10 @@ public sealed class SatoshiSettlementEngine : ISatoshiSettlementEngine
             await _store.SetCachedResultAsync($"op:{request.IdempotencyKey}", JsonSerializer.Serialize(result), ct);
             return result;
         }
-        finally { _lock.Release(); }
+        catch
+        {
+            throw;
+        }
     }
 
     // ── Initiate Settlement ───────────────────────────────────────────────────
@@ -216,7 +229,7 @@ public sealed class SatoshiSettlementEngine : ISatoshiSettlementEngine
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        await _lock.WaitAsync(ct);
+        await using var _writerLock = await _settlementLock.AcquireAsync(ct);
         try
         {
             var cachedJson = await _store.GetCachedResultAsync($"op:{request.IdempotencyKey}", ct);
@@ -254,7 +267,10 @@ public sealed class SatoshiSettlementEngine : ISatoshiSettlementEngine
             await _store.SetCachedResultAsync($"op:{request.IdempotencyKey}", JsonSerializer.Serialize(result), ct);
             return result;
         }
-        finally { _lock.Release(); }
+        catch
+        {
+            throw;
+        }
     }
 
     // ── Seal Final ────────────────────────────────────────────────────────────
@@ -263,7 +279,7 @@ public sealed class SatoshiSettlementEngine : ISatoshiSettlementEngine
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        await _lock.WaitAsync(ct);
+        await using var _writerLock = await _settlementLock.AcquireAsync(ct);
         try
         {
             var cachedJson = await _store.GetCachedResultAsync($"op:{request.IdempotencyKey}", ct);
@@ -311,7 +327,10 @@ public sealed class SatoshiSettlementEngine : ISatoshiSettlementEngine
             await _store.SetCachedResultAsync($"op:{request.IdempotencyKey}", JsonSerializer.Serialize(result), ct);
             return result;
         }
-        finally { _lock.Release(); }
+        catch
+        {
+            throw;
+        }
     }
 
     // ── Void ──────────────────────────────────────────────────────────────────
@@ -320,7 +339,7 @@ public sealed class SatoshiSettlementEngine : ISatoshiSettlementEngine
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        await _lock.WaitAsync(ct);
+        await using var _writerLock = await _settlementLock.AcquireAsync(ct);
         try
         {
             var cachedJson = await _store.GetCachedResultAsync($"op:{request.IdempotencyKey}", ct);
@@ -347,7 +366,10 @@ public sealed class SatoshiSettlementEngine : ISatoshiSettlementEngine
             await _store.SetCachedResultAsync($"op:{request.IdempotencyKey}", JsonSerializer.Serialize(result), ct);
             return result;
         }
-        finally { _lock.Release(); }
+        catch
+        {
+            throw;
+        }
     }
 
     public async Task<SatoshiSettlementTransaction?> GetTransactionAsync(string transactionId, CancellationToken ct = default)

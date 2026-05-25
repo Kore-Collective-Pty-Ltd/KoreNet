@@ -20,9 +20,17 @@ def load_fabric_conn() -> str:
         if r.returncode != 0:
             continue
         data = json.loads(r.stdout)["data"]
-        raw = base64.b64decode(data["ConnectionStrings__FabricDb"]).decode()
-        return raw
-    raise RuntimeError("Could not load ConnectionStrings__FabricDb from korenet-secrets")
+        for key in (
+            "ConnectionStrings__FabricDb",
+            "postgres-connection-string",
+            "database-connection-string",
+        ):
+            if key in data:
+                return base64.b64decode(data[key]).decode()
+    raise RuntimeError(
+        "Could not load postgres connection from korenet-secrets "
+        "(tried ConnectionStrings__FabricDb, postgres-connection-string, database-connection-string)"
+    )
 
 
 def main() -> int:

@@ -26,7 +26,7 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 {{- define "itt-dashboard.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "itt-dashboard.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 {{- define "itt-dashboard.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}

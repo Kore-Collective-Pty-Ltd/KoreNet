@@ -1,0 +1,82 @@
+{
+  "canonical_sha256": "96fab2cdcfffa4fe29dcdc2d7ba9c8bf1c6ea82482615b9128fedd2ef8cd1649",
+  "evidence": {
+    "pairing_id": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+    "topology": "hub_and_corridor",
+    "vaults": [
+      {
+        "account_ref": "62792142095",
+        "currency": "ZAR",
+        "role": "payroll_origin",
+        "ssi_ref": "KORE-FNB-TREASURY-ZAR-001",
+        "state": "ACTIVE",
+        "vault_id": "FNB_ZAR_NOMFC_PRIMARY"
+      },
+      {
+        "account_ref": "420069298",
+        "currency": "ZAR",
+        "role": "payroll_execution_corridor",
+        "ssi_ref": "KORE-STD-SETTLEMENT-ZAR-001",
+        "state": "ACTIVE",
+        "vault_id": "STANDBANK_ZAR_CORRIDOR"
+      },
+      {
+        "account_ref": "4110296083",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-ABSA-SETTLEMENT-ZAR-001",
+        "state": "ACTIVE",
+        "vault_id": "ABSAZAJJ_CORRIDOR"
+      },
+      {
+        "account_ref": "10958274",
+        "currency": "USD",
+        "role": "international_corridor",
+        "ssi_ref": "KORE-CITI-TREASURY-USD-001",
+        "state": "ACTIVE",
+        "vault_id": "CITIUS33_CORRIDOR"
+      },
+      {
+        "account_ref": "62890547123",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-FNB-TREASURY-ZAR-001",
+        "state": "ACTIVE",
+        "vault_id": "FIRNZAJJ_CORRIDOR"
+      },
+      {
+        "account_ref": "50023258486",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-INV-SETTLEMENT-ZAR-001",
+        "state": "ACTIVE",
+        "vault_id": "IVESZAJJ_CORRIDOR"
+      },
+      {
+        "account_ref": "9401238847",
+        "currency": "USD",
+        "role": "international_corridor",
+        "ssi_ref": "KORE-MS-TREASURY-USD-001",
+        "state": "ACTIVE",
+        "vault_id": "MSNYUS33_CORRIDOR"
+      },
+      {
+        "account_ref": "WISE-SPV-5B-GBP-001",
+        "currency": "GBP",
+        "role": "emea_fintech_corridor",
+        "ssi_ref": "KORE-WISE-SETTLEMENT-GBP-001",
+        "state": "ACTIVE",
+        "vault_id": "TRWIGB22_CORRIDOR"
+      },
+      {
+        "account_ref": "REVO-SPV-5B-GBP-001",
+        "currency": "GBP",
+        "role": "emea_fintech_corridor",
+        "ssi_ref": "KORE-REVO-SETTLEMENT-GBP-001",
+        "state": "ACTIVE",
+        "vault_id": "REVOGB21_CORRIDOR"
+      }
+    ]
+  },
+  "lick_signature_hex": "7e1667e1178dbcf0c10681e39d7405090c165936dbbe17adb7ebd353dfb0869d"
+}

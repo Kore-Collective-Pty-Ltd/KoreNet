@@ -35,7 +35,7 @@ service:
   type: ClusterIP
   http:
     port: 80
-    targetPort: 8000
+    targetPort: 8080
   grpc:
     port: 50051
     targetPort: 50051
@@ -1022,6 +1022,9 @@ enhancedCrossIntegration:
     enabled: true
     endpoint: http://koreoracle.korenet.svc:80
 botAgents:
+  fleetSaib:
+    enabled: true
+    mountPath: /etc/korenet/fleet-agents
   secretProvider:
     enabled: true
     keyVaultName: koreconfigsa

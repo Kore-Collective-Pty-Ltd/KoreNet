@@ -1,8 +1,8 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
   "manifestVersion": "1.19",
-  "version": "80.0.0",
-  "id": "d4e5f6a7-b8c9-4012-d345-6789abcdef01",
+  "version": "80.0.1",
+  "id": "22db0c7d-6204-4c83-b06f-c972cc12dbf2",
   "developer": {
     "name": "Kore Collective Pty Ltd",
     "websiteUrl": "https://korenet.cloud",
@@ -24,7 +24,7 @@
   "accentColor": "#1E3A5F",
   "bots": [
     {
-      "botId": "d4e5f6a7-b8c9-4012-d345-6789abcdef01",
+      "botId": "22db0c7d-6204-4c83-b06f-c972cc12dbf2",
       "scopes": [
         "team",
         "personal",
@@ -67,7 +67,7 @@
   ],
   "webApplicationInfo": {
     "id": "d4e5f6a7-b8c9-4012-d345-6789abcdef01",
-    "resource": "api://teams-bot.korenet.cloud/d4e5f6a7-b8c9-4012-d345-6789abcdef01"
+    "resource": "api://teams-bot.korenet.cloud/22db0c7d-6204-4c83-b06f-c972cc12dbf2"
   },
   "permissions": [
     "identity",
@@ -78,13 +78,23 @@
     "api.korenet.cloud",
     "admin.korenet.cloud",
     "korenet.cloud",
+    "payments.korenet.cloud",
+    "treasury.korenet.cloud",
     "portal.korenet.cloud",
-    "crm.korenet.cloud"
+    "crm.korenet.cloud",
+    "banking.korenet.cloud",
+    "login.microsoftonline.com",
+    "graph.microsoft.com",
+    "github.com",
+    "api.github.com",
+    "management.azure.com",
+    "servicebus.windows.net",
+    "eventhubs.azure.net"
   ],
   "copilotAgents": {
     "declarativeAgents": [
       {
-        "id": "da-d4e5f6a7-b8c9-4012-d345-6789abcdef01",
+        "id": "da-22db0c7d-6204-4c83-b06f-c972cc12dbf2",
         "file": "declarative-agent-manifest.json"
       }
     ]

@@ -1,0 +1,154 @@
+---
+# US correspondent LOCAL_EDGE (Citibank NY) on akskoreneet (eastus)
+# kubectl apply -f k8s-deploy/local-edge-nodes-us-correspondents.yaml -n korenet
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: regional-edge-routing-us
+  namespace: korenet
+  labels:
+    app.kubernetes.io/part-of: regional-edge-mesh
+    region: usa
+data:
+  bankCount: "1"
+  edgeImage: nginx:1.27-alpine
+  upstreamCaSecret: regional-edge-upstream-ca
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: regional-edge-nginx-sa
+  namespace: korenet
+  labels:
+    app.kubernetes.io/part-of: regional-edge-mesh
+    region: south_africa
+data:
+  citibank-ny.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-citibank-ny-eastus","region":"usa","bank":"Citibank, N.A.","bic":"CITIUS33","bankSlug":"citibank-ny","status":"LIVE"}';
+        }
+        location / {
+          proxy_pass https://api.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-citibank-ny-eastus;
+          proxy_set_header X-KoreNet-Edge-Region usa;
+          proxy_set_header X-KoreNet-Corridor-BIC CITIUS33;
+          proxy_set_header X-KoreNet-Bank-Slug citibank-ny;
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-citibank-ny-eastus
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: citibank-ny
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: citibank-ny
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: south_africa
+        bank: citibank-ny
+        edge-id: edge-citibank-ny-eastus
+    spec:
+      containers:
+        - name: edge-gateway
+          image: nginx:1.27-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-citibank-ny-eastus
+            - name: KORENET_EDGE_REGION
+              value: south_africa
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-southafricanorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: citibank-ny
+            - name: KORENET_BANK_KEY
+              value: CITIBANK_NY
+            - name: KORENET_BANK_BIC
+              value: CITIUS33
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-sa
+            items:
+              - key: citibank-ny.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-citibank-ny-eastus
+  namespace: korenet
+  labels:
+    app: regional-edge
+    bank: citibank-ny
+spec:
+  selector:
+    app: regional-edge
+    region: south_africa
+    bank: citibank-ny
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http

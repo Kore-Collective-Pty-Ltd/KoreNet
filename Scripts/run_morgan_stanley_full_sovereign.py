@@ -16,7 +16,12 @@ import requests
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "Scripts"))
-from korenet_lick_client import apply_lick_headers, load_dotenv, try_load_production_lick_key  # noqa: E402
+from korenet_lick_client import (  # noqa: E402
+    lick_headers_for_method,
+    load_dotenv,
+    post_json_headers_and_data,
+    try_load_production_lick_key,
+)
 
 API_BASE = os.getenv("KORENET_API_BASE", "https://api.korenet.cloud").rstrip("/")
 VERIFY_SSL = os.getenv("KORENET_VERIFY_SSL", "0").strip().lower() not in ("0", "false", "no")
@@ -30,6 +35,8 @@ APP_ID = f"BANK-ONBOARD-{SWIFT}"
 VAULT_NEM = "VAULT-NEM-MSNYUS33-TREASURY"
 VAULT_BRYAN = "VAULT-BRYAN-MAIDEN-MSNYUS33-PERSONAL"
 DEPLOYMENT_CONFIG_ID = "sov-morgan-stanley"
+PAIRING_ID = "PAIR-MSNYUS33"
+CORRIDOR_ACCOUNT = "9401238847"
 
 
 def _correlation_id(explicit: Optional[str]) -> str:
@@ -68,12 +75,16 @@ def _req(
     body: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     url = f"{API_BASE}{path}"
-    signed = apply_lick_headers(headers, body or {})
     try:
         if method == "GET":
+            signed = lick_headers_for_method(headers, method, None)
             resp = requests.get(url, headers=signed, timeout=180, verify=VERIFY_SSL)
+        elif body is not None:
+            signed, raw = post_json_headers_and_data(headers, body)
+            resp = requests.post(url, headers=signed, data=raw, timeout=180, verify=VERIFY_SSL)
         else:
-            resp = requests.post(url, headers=signed, json=body or {}, timeout=180, verify=VERIFY_SSL)
+            signed = lick_headers_for_method(headers, method, None)
+            resp = requests.post(url, headers=signed, timeout=180, verify=VERIFY_SSL)
         try:
             data: Any = resp.json() if resp.text.strip() else {}
         except Exception:
@@ -106,6 +117,7 @@ def phase_deploy_config(headers: Dict[str, str]) -> Dict[str, Any]:
 
 def phase_tenant_profile(headers: Dict[str, str]) -> Dict[str, Any]:
     out: Dict[str, Any] = {}
+    cid = headers.get("X-Correlation-Id", "")
     out["tenantProvision"] = _req(
         "POST",
         "/api/tenants/provision",
@@ -113,19 +125,47 @@ def phase_tenant_profile(headers: Dict[str, str]) -> Dict[str, Any]:
         {"applicationId": APP_ID, "bankSlug": SLUG, "customDomain": f"{SLUG}.korenet.cloud"},
     )
     tenant_id = (out["tenantProvision"].get("body") or {}).get("tenantId")
+    out["tenantProvisionGlobal"] = _req(
+        "POST",
+        "/api/v1/sovereign/stack/provision/global",
+        headers,
+        {
+            "correlationId": cid,
+            "applicationId": APP_ID,
+            "bankApplicationId": APP_ID,
+            "swiftCode": SWIFT,
+            "entityId": CORRIDOR,
+            "koreId": CORRIDOR,
+            "uetr": f"SOV-{cid}",
+        },
+    )
+    global_body = out["tenantProvisionGlobal"].get("body") or {}
+    global_results = global_body.get("results") or {}
+    entity_provision = global_results.get("entityProvision") or {}
+    activation_step = global_results.get("activation") or {}
+    if not tenant_id and entity_provision.get("entityId"):
+        tenant_id = entity_provision.get("entityId")
     if tenant_id:
         out["tenantActivate"] = _req("POST", f"/api/tenants/{tenant_id}/activate", headers, None)
+        activate_ok = out["tenantActivate"].get("ok") or (
+            str(activation_step.get("status", "")).lower() == "completed"
+        )
         out["profileActivation"] = {
-            "profile_status": "ACTIVATED" if out["tenantActivate"].get("ok") else "PENDING",
+            "profile_status": "ACTIVATED" if activate_ok else "PENDING",
             "tenantId": tenant_id,
-            "tenantActivateOk": out["tenantActivate"].get("ok"),
+            "tenantActivateOk": activate_ok,
             "internetBanking": True,
             "treasuryManagement": True,
             "openBankingApi": True,
+            "provisionGlobalOk": out["tenantProvisionGlobal"].get("ok"),
         }
     else:
         out["tenantActivate"] = {"ok": False, "skipped": True, "reason": "no tenantId from provision"}
-        out["profileActivation"] = {"profile_status": "PENDING", "tenantActivateOk": False}
+        out["profileActivation"] = {
+            "profile_status": "PENDING",
+            "tenantActivateOk": False,
+            "provisionGlobalOk": out["tenantProvisionGlobal"].get("ok"),
+        }
     out["ebankingFlags"] = _req(
         "POST",
         "/api/v1/sovereign/stack/orchestrate-all",
@@ -142,7 +182,7 @@ def phase_tenant_profile(headers: Dict[str, str]) -> Dict[str, Any]:
     )
     out["ok"] = bool(
         (out.get("profileActivation") or {}).get("tenantActivateOk")
-        or out["ebankingFlags"].get("ok")
+        or (out.get("profileActivation") or {}).get("provisionGlobalOk")
     )
     return out
 
@@ -161,14 +201,25 @@ def phase_vault_pairing(headers: Dict[str, str], correlation_id: str) -> Dict[st
             "coSigners": ["sovereign-stack"],
             "signatureThreshold": 1,
             "deploymentConfigId": DEPLOYMENT_CONFIG_ID,
-            "enableBankSideGrpc": True,
+            "enableBankSideGrpc": False,
         },
     )
     out["vaultPairInit"] = _req(
         "POST",
         "/api/VaultPairing/pair-and-initialize",
         headers,
-        {"vaultKoreId": CORRIDOR, "bankSlug": SLUG},
+        {
+            "vaultId": CORRIDOR,
+            "bankName": "Morgan Stanley Bank, N.A.",
+            "swiftCode": SWIFT,
+            "accountNumber": CORRIDOR_ACCOUNT,
+            "IBAN": f"US{CORRIDOR_ACCOUNT}{CORRIDOR_ACCOUNT}",
+            "routingNumber": SWIFT,
+            "entityName": "Nature Environmental Management and Solutions",
+            "accountType": "Elite Corporate",
+            "authorizedSigners": ["Bryan Wayne Maiden"],
+            "jurisdiction": "US",
+        },
     )
     out["kipVaultPairingVerify"] = _req(
         "POST",
@@ -176,10 +227,15 @@ def phase_vault_pairing(headers: Dict[str, str], correlation_id: str) -> Dict[st
         headers,
         {
             "correlationId": correlation_id,
+            "koreId": CORRIDOR,
+            "uetr": f"SOV-{correlation_id}",
+            "kipSessionId": f"KIP-{SWIFT}-{correlation_id[:8]}",
             "primaryVaultId": VAULT_NEM,
             "secondaryVaultId": CORRIDOR,
             "personalVaultId": VAULT_BRYAN,
             "swiftCode": SWIFT,
+            "pairingId": PAIRING_ID,
+            "bankPairingId": PAIRING_ID,
         },
     )
     out["ok"] = any(
@@ -300,7 +356,11 @@ def main() -> int:
     phases["instruments"] = phase_instruments(correlation_id, args.skip_instruments)
 
     signoff_body = phases["signoffStatus"].get("body") or {}
-    satisfied = signoff_body.get("satisfiedGates") or signoff_body.get("signoffGapDetails", {}).get("satisfiedGates")
+    satisfied = (
+        signoff_body.get("satisfiedGates")
+        or signoff_body.get("count")
+        or (signoff_body.get("signoffGapDetails") or {}).get("satisfiedGates")
+    )
 
     blockers: List[str] = []
     if not phases["deployConfig"].get("ok"):

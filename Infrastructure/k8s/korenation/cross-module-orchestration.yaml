@@ -95,6 +95,78 @@ data:
           "capabilities": ["real_time_analytics", "timeseries_data", "performance_monitoring"],
           "integration_level": "deep",
           "data_flow": "bidirectional"
+        },
+        "KoreNext": {
+          "endpoint": "korenext.korenet.svc:80",
+          "capabilities": ["next_gen_settlement", "uetr_search"],
+          "integration_level": "deep",
+          "auth": ["m365-entra-jwt", "lick-hmac"],
+          "data_flow": "bidirectional"
+        },
+        "KoreValues": {
+          "endpoint": "korevalues.korenet.svc:80",
+          "capabilities": ["tier_policies", "value_governance"],
+          "integration_level": "deep",
+          "data_flow": "bidirectional"
+        },
+        "KoreISO": {
+          "endpoint": "koreiso20022-module.korenet.svc:80",
+          "capabilities": ["iso20022", "swift_bridge"],
+          "integration_level": "deep",
+          "auth": ["m365-entra-jwt"],
+          "data_flow": "bidirectional"
+        },
+        "KoreHQ": {
+          "endpoint": "korehq.korenet.svc:80",
+          "capabilities": ["executive_command", "teams_fleet", "sitrep"],
+          "integration_level": "deep",
+          "auth": ["m365-entra-jwt"],
+          "data_flow": "bidirectional"
+        },
+        "KoreExchange": {
+          "endpoint": "koreexchange.korenet.svc:80",
+          "capabilities": ["exchange", "uetr_search"],
+          "integration_level": "standard",
+          "data_flow": "bidirectional"
+        },
+        "KoreDex": {
+          "endpoint": "koredex.korenet.svc:80",
+          "capabilities": ["dex_pricing", "liquidity_index"],
+          "integration_level": "standard",
+          "data_flow": "bidirectional"
+        },
+        "CryptoHost": {
+          "endpoint": "cryptohostservice.korenet.svc:80",
+          "capabilities": ["crypto_hosting", "vault_bridge"],
+          "integration_level": "deep",
+          "auth": ["lick-hmac", "mtls"],
+          "data_flow": "bidirectional"
+        },
+        "FlashLoan": {
+          "endpoint": "flashloan.korenet.svc:80",
+          "capabilities": ["flash_loan", "defi_liquidity"],
+          "integration_level": "deep",
+          "data_flow": "bidirectional"
+        },
+        "KoreChain": {
+          "endpoint": "korechain-besu.korenet.svc:8545",
+          "capabilities": ["besu", "anchoring", "passport_anchor"],
+          "integration_level": "deep",
+          "auth": ["lick-hmac", "mtls"],
+          "data_flow": "bidirectional"
+        },
+        "OmniView": {
+          "endpoint": "omniview.korenet.svc:80",
+          "capabilities": ["omnivision", "telemetry_ingestion"],
+          "integration_level": "deep",
+          "auth": ["m365-entra-jwt"],
+          "data_flow": "bidirectional"
+        },
+        "LIFE": {
+          "endpoint": "life-orchestrator.korenet.svc:80",
+          "capabilities": ["lane_orchestration", "settlement_lanes"],
+          "integration_level": "deep",
+          "data_flow": "bidirectional"
         }
       },
       "ai_ml_integration": {

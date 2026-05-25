@@ -12,8 +12,8 @@
       "MTLS_SUPERADMIN",
       "UNIVERSAL_QUANTUM"
     ],
-    "armedBy": "config+mtls_superadmin",
-    "mtlsSuperadmin": true,
+    "armedBy": "header",
+    "mtlsSuperadmin": false,
     "adminApprovalBypassAllBanks": true,
     "configPath": "config/sovereign/global-sovereign-stack-override.yaml",
     "armHint": "Set KORENET_SOVEREIGN_STACK_OVERRIDE=1 or SovereignStackOverride:Enabled=true"
