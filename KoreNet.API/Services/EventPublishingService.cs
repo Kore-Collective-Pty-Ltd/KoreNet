@@ -32,11 +32,34 @@ namespace KoreNet.API.Services
             // resolves "Events:ServiceBus:NamespaceFqdn" / env SERVICE_BUS_NAMESPACE_FQDN /
             // AZURE_SERVICEBUS_FQDN before falling back to any managed connection string.
             // It returns null when neither is configured (fail-closed).
+            //
+            // Custom retry policy preserved from pre-Slice-G manual construction
+            // (MaxRetries=5, Delay=1s, MaxDelay=30s, explicit AmqpTcp transport).  Payment
+            // event publishing tolerates more retries than the SDK default of 3.
             _client = ServiceBusClientFactory.Create(
                 configuration,
                 logger,
-                configurationSection: "Events:ServiceBus",
-                clientLabel: "event-publishing");
+                new ServiceBusClientFactoryOptions
+                {
+                    ConfigurationSection = "Events:ServiceBus",
+                    ClientLabel = "event-publishing",
+                    AdditionalConnectionStringConfigKeys = new[]
+                    {
+                        "ServiceBus:ConnectionString",
+                        "MessageBus:ServiceBusConnectionString",
+                    },
+                    ClientOptions = new ServiceBusClientOptions
+                    {
+                        TransportType = ServiceBusTransportType.AmqpTcp,
+                        RetryOptions = new ServiceBusRetryOptions
+                        {
+                            Mode = ServiceBusRetryMode.Exponential,
+                            MaxRetries = 5,
+                            Delay = TimeSpan.FromSeconds(1),
+                            MaxDelay = TimeSpan.FromSeconds(30),
+                        },
+                    },
+                });
 
             if (_client is null)
             {
