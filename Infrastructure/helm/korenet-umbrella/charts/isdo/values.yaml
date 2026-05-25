@@ -295,7 +295,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - isdo.korenet.cloud
   backend:
