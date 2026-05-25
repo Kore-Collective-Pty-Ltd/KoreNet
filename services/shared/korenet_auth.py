@@ -74,6 +74,10 @@ _DEFAULT_BYPASS = {
     "/favicon.ico",
     "/static",
     "/auth",
+    "/ai-chat/widget.css",
+    "/ai-chat/widget.js",
+    "/ai-chat/api/personas",
+    "/ai-chat/api/health",
 }
 
 # ──────────────────────────── Login Page HTML ────────────────────────────────
