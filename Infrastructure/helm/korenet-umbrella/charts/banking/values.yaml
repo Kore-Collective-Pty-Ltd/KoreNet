@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/banking-portal
   pullPolicy: Always
-  tag: 77.7.388-lick-auth-fix-08a5f99bb4
+  tag: 77.7.389-lick-review-fixes-fc4388dec6
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
