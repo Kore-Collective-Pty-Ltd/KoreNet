@@ -29,6 +29,7 @@ RUN mkdir -p /app/assets
 COPY assets/korenation_crest.png assets/korenation_seal.png /app/assets/
 COPY config/banks/ /app/repo/config/banks/
 COPY registries/ /app/repo/registries/
+COPY Tools/ /app/repo/tools/
 ENV NCD_REPO_ROOT=/app/repo
 
 # LibreOffice needs a writable home and tmp dir

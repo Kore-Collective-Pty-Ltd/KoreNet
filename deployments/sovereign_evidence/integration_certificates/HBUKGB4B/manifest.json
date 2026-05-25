@@ -1,10 +1,10 @@
 {
   "swift": "HBUKGB4B",
-  "certificateId": "INTCERT-HBUKGB4B-20260521-6D58FFBE",
+  "certificateId": "INTCERT-HBUKGB4B-20260525-748791F0",
   "json": "deployments/sovereign_evidence/integration_certificates/HBUKGB4B/integration_certificate.json",
   "html": "deployments/sovereign_evidence/integration_certificates/HBUKGB4B/integration_certificate.html",
   "signoffOk8of8": true,
-  "generatedAtUtc": "2026-05-21T18:48:16.432317+00:00",
-  "pdf": "deployments/sovereign_evidence/integration_certificates/HBUKGB4B/integration_certificate.pdf",
-  "pdfGeneratedAtUtc": "2026-05-21T18:49:00.624146+00:00"
+  "generatedAtUtc": "2026-05-25T20:06:51.351371+00:00",
+  "topologyPng": "deployments/sovereign_evidence/integration_certificates/HBUKGB4B/topology_hbukgb4b.png",
+  "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json"
 }

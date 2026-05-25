@@ -1,6 +1,6 @@
 {
   "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
-  "certificateId": "INTCERT-ABNANL2A-20260521-0A0FD993",
+  "certificateId": "INTCERT-ABNANL2A-20260525-CE65E01F",
   "recordType": "INTEGRATION_CERTIFICATE",
   "swift": "ABNANL2A",
   "bankName": "ABN AMRO Bank N.V.",
@@ -8,8 +8,8 @@
   "corridor": "ABNANL2A_CORRIDOR",
   "country": "NL",
   "currency": "EUR",
-  "issuedAtUtc": "2026-05-21T18:47:37.553388+00:00",
-  "expiresAtUtc": "2027-05-21T18:47:37.553388+00:00",
+  "issuedAtUtc": "2026-05-25T20:06:32.953128+00:00",
+  "expiresAtUtc": "2027-05-25T20:06:32.953128+00:00",
   "correlationId": "SOV-FLEET-ABNANL2A-9B392710C8DB",
   "certificateHash": "sha256:687f86563478b5b42beef8c15b304a5ab4afec9b58dc6291b5b0938f4edc7763",
   "signoffStatus": {
@@ -112,6 +112,46 @@
     "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
     "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
   },
-  "generatedAtUtc": "2026-05-21T18:47:39.127592+00:00",
-  "generator": "Scripts/generate_integration_certificates.py"
+  "generatedAtUtc": "2026-05-25T20:06:35.100001+00:00",
+  "generator": "Scripts/generate_integration_certificates.py",
+  "topology": {
+    "edgeNodeId": "edge-abn-amro-westeurope",
+    "vaultId": "ABNANL2A_CORRIDOR",
+    "pairingId": "PAIR-ABNANL2A",
+    "poolId": "POOL-ABNANL2A",
+    "treasuryAccountNumber": "487256901234",
+    "branchCode": "",
+    "accounts": [
+      {
+        "accountNumber": "487256901234",
+        "accountId": "SOV-ABNANL2A-487256901234",
+        "role": "sovereign_treasury",
+        "accountClass": "TREASURY",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "48725690123401",
+        "accountId": "SOV-ABNANL2A-SETTLEMENT-EUR",
+        "role": "settlement",
+        "accountClass": "SETTLEMENT",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "48725690123402",
+        "accountId": "SOV-ABNANL2A-POSTING-EUR",
+        "role": "posting",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      }
+    ],
+    "topologyPngPath": "deployments/sovereign_evidence/integration_certificates/ABNANL2A/topology_abnanl2a.png",
+    "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json",
+    "fullSovereignCorrelationId": null,
+    "referenceDetails": {
+      "accountTopologyYaml": "config/accounts/_bank_accounts_abn-amro.yaml",
+      "fleetTopologyBankKey": "abn-amro",
+      "fleetTopologyDisplayName": "ABN AMRO",
+      "topologyDiagramRendered": true
+    }
+  }
 }

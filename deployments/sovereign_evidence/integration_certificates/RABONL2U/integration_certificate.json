@@ -1,15 +1,15 @@
 {
   "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
-  "certificateId": "INTCERT-RABONL2U-20260521-51EC02E6",
+  "certificateId": "INTCERT-RABONL2U-20260525-F9FBFC64",
   "recordType": "INTEGRATION_CERTIFICATE",
   "swift": "RABONL2U",
-  "bankName": "RABONL2U",
-  "bankSlug": "rabonl2u",
+  "bankName": "Cooperatieve Rabobank U.A.",
+  "bankSlug": "rabobank",
   "corridor": "RABONL2U_CORRIDOR",
-  "country": "",
-  "currency": "",
-  "issuedAtUtc": "2026-05-21T18:48:29.541797+00:00",
-  "expiresAtUtc": "2027-05-21T18:48:29.541797+00:00",
+  "country": "NL",
+  "currency": "EUR",
+  "issuedAtUtc": "2026-05-25T20:06:58.269499+00:00",
+  "expiresAtUtc": "2027-05-25T20:06:58.269499+00:00",
   "correlationId": "SOV-FLEET-RABONL2U-1AD38672060D",
   "certificateHash": "sha256:387c01b12f10989d62d8595b6ca9636f5cd52a0462f42393bfa500a8211552f5",
   "signoffStatus": {
@@ -112,6 +112,46 @@
     "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
     "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
   },
-  "generatedAtUtc": "2026-05-21T18:48:31.000274+00:00",
-  "generator": "Scripts/generate_integration_certificates.py"
+  "generatedAtUtc": "2026-05-25T20:07:00.430189+00:00",
+  "generator": "Scripts/generate_integration_certificates.py",
+  "topology": {
+    "edgeNodeId": "edge-rabobank-westeurope",
+    "vaultId": "RABONL2U_CORRIDOR",
+    "pairingId": "PAIR-RABONL2U",
+    "poolId": "POOL-RABONL2U",
+    "treasuryAccountNumber": "315286624",
+    "branchCode": "",
+    "accounts": [
+      {
+        "accountNumber": "315286624",
+        "accountId": "SOV-RABONL2U-315286624",
+        "role": "sovereign_treasury",
+        "accountClass": "TREASURY",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "31528662401",
+        "accountId": "SOV-RABONL2U-SETTLEMENT-EUR",
+        "role": "settlement",
+        "accountClass": "SETTLEMENT",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "31528662402",
+        "accountId": "SOV-RABONL2U-POSTING-EUR",
+        "role": "posting",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      }
+    ],
+    "topologyPngPath": "deployments/sovereign_evidence/integration_certificates/RABONL2U/topology_rabonl2u.png",
+    "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json",
+    "fullSovereignCorrelationId": null,
+    "referenceDetails": {
+      "accountTopologyYaml": "config/accounts/_bank_accounts_rabobank.yaml",
+      "fleetTopologyBankKey": "rabobank",
+      "fleetTopologyDisplayName": "Rabobank",
+      "topologyDiagramRendered": true
+    }
+  }
 }
