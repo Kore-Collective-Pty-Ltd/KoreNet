@@ -10514,6 +10514,7 @@ CREATE INDEX IF NOT EXISTS crm_card_loads_activated_at_idx ON crm_card_loads (ac
 CREATE INDEX IF NOT EXISTS crm_card_loads_sovereign_stack_ref_idx ON crm_card_loads (sovereign_stack_ref);
 CREATE INDEX IF NOT EXISTS crm_cards_activated_at_idx ON crm_cards (activated_at);
 CREATE INDEX IF NOT EXISTS crm_cards_sovereign_stack_ref_idx ON crm_cards (sovereign_stack_ref);
+CREATE INDEX IF NOT EXISTS crm_cards_card_bin_idx ON crm_cards (card_bin);
 
 -- Relax employee_id FK on crm_card_loads to allow EXTERNAL pushes (Visa Direct / MC Send)
 -- We do this by dropping the FK constraint if present and not recreating it with RESTRICT.
@@ -12293,6 +12294,52 @@ _CARD_PUT_ALLOWED_FIELDS: tuple = (
     "address_source",
 )
 
+# Fields whose writes are admin-gated (sovereign-rail credential issuance and
+# direct balance writes).  Anyone with a valid CRM session can change e.g.
+# ``holder_name`` or ``status`` via PUT, but only admin / superadmin /
+# crm_admin can mint a PAN/CVV or rewrite ``available_balance`` -- mirrors
+# the admin gate on ``/api/cards/activate-all`` which issues these same
+# credentials.
+_CARD_PUT_ADMIN_ONLY_FIELDS: frozenset = frozenset(
+    (
+        "card_number",
+        "card_cvv",
+        "card_expiry_mmyy",
+        "card_bin",
+        "available_balance",
+    )
+)
+_CARD_PUT_ADMIN_ROLES: tuple = ("admin", "superadmin", "crm_admin")
+
+
+def _request_actor_roles() -> List[str]:
+    """Best-effort extract of the caller's role set from the JWT/session.
+
+    Returns an empty list when no identity is attached -- callers should
+    treat that as "no admin roles".
+    """
+    roles: List[str] = []
+    try:
+        from flask import g as _g  # local import keeps top-level imports lean
+
+        for attr in ("user_roles", "roles"):
+            v = getattr(_g, attr, None)
+            if isinstance(v, (list, tuple, set)):
+                roles.extend(str(x) for x in v)
+            elif isinstance(v, str):
+                roles.append(v)
+        user = getattr(_g, "user", None) or getattr(_g, "current_user", None)
+        if isinstance(user, dict):
+            for key in ("roles", "role"):
+                v = user.get(key)
+                if isinstance(v, (list, tuple, set)):
+                    roles.extend(str(x) for x in v)
+                elif isinstance(v, str):
+                    roles.append(v)
+    except Exception:
+        pass
+    return roles
+
 
 @app.route("/api/cards/<card_id>", methods=["PUT"])
 def put_card(card_id: str):
@@ -12301,8 +12348,30 @@ def put_card(card_id: str):
     a hard requirement: the previous overwrite-everything-with-None behaviour
     silently clobbered ``holder_name`` / ``status`` / ``expiry_*`` when the
     operator only meant to change e.g. ``credit_limit``.
+
+    Sensitive writes (sovereign-rail PAN/CVV/expiry and ``available_balance``)
+    are gated to admin / superadmin / crm_admin -- non-admins attempting
+    those keys get HTTP 403 and no fields are written.
     """
     data = request.get_json(force=True) or {}
+    requested_admin_fields = sorted(f for f in _CARD_PUT_ADMIN_ONLY_FIELDS if f in data)
+    if requested_admin_fields:
+        actor_roles = set(_request_actor_roles())
+        if not actor_roles.intersection(_CARD_PUT_ADMIN_ROLES):
+            return (
+                jsonify(
+                    {
+                        "error": "forbidden",
+                        "detail": (
+                            "Writing sovereign-rail credentials or "
+                            "available_balance requires admin / superadmin / "
+                            "crm_admin role."
+                        ),
+                        "admin_only_fields": requested_admin_fields,
+                    }
+                ),
+                403,
+            )
     # Build the SET clause only from explicitly-provided keys.
     updates: List[str] = []
     params: List[Any] = []
@@ -12667,9 +12736,14 @@ def activate_all_sovereign_cards():
                 # a card whose `holder_name` is e.g. "BW Maiden" resolve to
                 # the payroll row for "Bryan Wayne Maiden" -- the exact-name
                 # SQL JOIN in the prior implementation missed this case.
+                # ORDER BY created_at DESC NULLS LAST keeps employee
+                # resolution deterministic when two payroll rows share the
+                # same full_name -- the most recently created record wins,
+                # matching the prior LATERAL JOIN's behaviour.
                 emp_rows = await conn.fetch(
                     "SELECT employee_id, full_name, physical_address "
-                    "FROM crm_payroll_employees"
+                    "FROM crm_payroll_employees "
+                    "ORDER BY created_at DESC NULLS LAST"
                 )
                 emp_index = _build_employee_name_index(list(emp_rows))
 
