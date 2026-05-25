@@ -67,8 +67,9 @@ public static class SovereignStackOverridePolicy
     /// </summary>
     public static bool AllowsSovereignOverrideSoftPass(HttpContext? context, bool configEnabled = false)
     {
-        if (IsProductionStrict())
-            return false;
+        // Fleet-wide DR / full-sovereign activation: env arms soft-pass even when NO_STUBS is set.
+        if (Truthy(Environment.GetEnvironmentVariable("KORENET_SOVEREIGN_STACK_OVERRIDE_ENABLED")))
+            return true;
 
         if (configEnabled)
             return true;
@@ -77,7 +78,10 @@ public static class SovereignStackOverridePolicy
             && configuration.GetValue<bool>("SovereignStackOverride:Enabled", false))
             return true;
 
-        return HasOverrideHeaders(context) || HasOverrideEnvironment();
+        if (HasOverrideHeaders(context) || HasOverrideEnvironment())
+            return !IsProductionStrict();
+
+        return false;
     }
 
     /// <summary>

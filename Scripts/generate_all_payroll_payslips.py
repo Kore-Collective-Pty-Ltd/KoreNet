@@ -115,48 +115,40 @@ def _clear_payslip_output_dir(output_dir: Path) -> None:
             print(f"  WARN could not remove {entry.name}: {exc}", file=sys.stderr)
 
 
+def _purge_legacy_payslip_id_files(output_dir: Path) -> None:
+    """Remove Payslip_EMP-* artifacts when output should be employee-name PDFs only."""
+    for pattern in ("Payslip_EMP-*", "Payslip_EMP-*.*"):
+        for path in output_dir.glob(pattern):
+            try:
+                if path.is_file():
+                    path.unlink()
+            except OSError as exc:
+                print(f"  WARN could not remove {path.name}: {exc}", file=sys.stderr)
+
+
 def _batch_convert_docx_to_pdf(output_dir: Path, tmp_dir: Path) -> int:
-    """Convert all temp DOCX files to PDF in output_dir (LibreOffice, one invocation)."""
-    import subprocess
+    """Convert temp DOCX files to PDF (one LibreOffice invocation per file on Windows)."""
+    from kore_collective_payslip import convert_payslip_docx_to_pdf
 
-    from kore_collective_payslip import _find_soffice_executable
-
-    soffice = _find_soffice_executable()
     docxs = sorted(tmp_dir.glob("*.docx"))
-    if not soffice or not docxs:
+    if not docxs:
         return 0
-    cmd = [
-        soffice,
-        "--headless",
-        "--convert-to",
-        "pdf",
-        "--outdir",
-        str(output_dir.resolve()),
-        *[str(d.resolve()) for d in docxs],
-    ]
     converted = 0
-    chunk_size = 25
-    for i in range(0, len(docxs), chunk_size):
-        chunk = docxs[i : i + chunk_size]
-        cmd = [
-            soffice,
-            "--headless",
-            "--convert-to",
-            "pdf",
-            "--outdir",
-            str(output_dir.resolve()),
-            *[str(d.resolve()) for d in chunk],
-        ]
-        proc = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            timeout=max(300, len(chunk) * 15),
+    failed: list[str] = []
+    for idx, docx_path in enumerate(docxs, start=1):
+        pdf_path = output_dir / f"{docx_path.stem}.pdf"
+        if convert_payslip_docx_to_pdf(docx_path, pdf_path):
+            converted += 1
+        else:
+            failed.append(docx_path.stem)
+        if idx % 25 == 0 or idx == len(docxs):
+            print(f"  PDF progress: {idx}/{len(docxs)} ({converted} ok)", flush=True)
+    if failed:
+        print(
+            f"  WARN PDF conversion failed for {len(failed)} file(s): "
+            f"{', '.join(failed[:8])}{'...' if len(failed) > 8 else ''}",
+            file=sys.stderr,
         )
-        if proc.returncode != 0:
-            err = (proc.stderr or proc.stdout or "LibreOffice failed").strip()
-            print(f"  WARN LibreOffice chunk {i // chunk_size + 1}: {err[:200]}", file=sys.stderr)
-        converted = sum(1 for d in docxs if (output_dir / f"{d.stem}.pdf").is_file())
     return converted
 
 
@@ -359,6 +351,8 @@ async def _run(args: argparse.Namespace) -> dict:
                 import shutil
 
                 shutil.rmtree(tmp_dir, ignore_errors=True)
+                if pdf_name_by_employee:
+                    _purge_legacy_payslip_id_files(output_dir)
                 for item in generated:
                     pdf_path = Path(item["files"].get("pdf", ""))
                     if pdf_path.is_file():
@@ -377,7 +371,30 @@ async def _run(args: argparse.Namespace) -> dict:
         "generated": generated,
         "errors": errors,
     }
-    (output_dir / "manifest.json").write_text(
+    manifest_path = output_dir / "manifest.json"
+    if args.employee_ids and manifest_path.is_file() and not args.clear_output:
+        try:
+            prior = json.loads(manifest_path.read_text(encoding="utf-8"))
+            by_id = {g["employee_id"]: g for g in prior.get("generated", [])}
+            for g in generated:
+                by_id[g["employee_id"]] = g
+            errors_by = {e["employee_id"]: e for e in prior.get("errors", [])}
+            for e in errors:
+                errors_by[e["employee_id"]] = e
+            summary["generated"] = sorted(
+                by_id.values(), key=lambda g: g["employee_id"]
+            )
+            summary["errors"] = sorted(
+                errors_by.values(), key=lambda e: e["employee_id"]
+            )
+            summary["generated_count"] = len(summary["generated"])
+            summary["error_count"] = len(summary["errors"])
+            summary["total"] = max(
+                int(prior.get("total") or 0), len(summary["generated"])
+            )
+        except (json.JSONDecodeError, OSError, KeyError):
+            pass
+    manifest_path.write_text(
         json.dumps(summary, indent=2), encoding="utf-8"
     )
     return summary

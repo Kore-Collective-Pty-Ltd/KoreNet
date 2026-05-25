@@ -1,0 +1,174 @@
+{
+  "correlationId": "SOV-CITI-NY-077A6459DB4B",
+  "steps": [
+    {
+      "generateEdgeArtifacts": true,
+      "stdout": "{\"saBankEdges\": 18, \"usCorrespondentEdges\": 6, \"nginxConfigs\": 24, \"k8sManifestSa\": \"C:\\\\Code\\\\KoreNetFinal\\\\KoreNet\\\\k8s-deploy\\\\local-edge-nodes-southafrica-banks.yaml\", \"k8sManifestUs\": \"C:\\\\Code\\\\KoreNetFinal\\\\KoreNet\\\\k8s-deploy\\\\local-edge-nodes-us-correspondents.yaml\", \"routesJson\": \"C:\\\\Code\\\\KoreNetFinal\\\\KoreNet\\\\config\\\\edge-routing\\\\regional-edge-routes.json\", \"dockerCompose\": \"C:\\\\Code\\\\KoreNetFinal\\\\KoreNet\\\\docker-compose.regional-edge.yml\"}\n",
+      "stderr": "Azure Service Bus connection string is not configured. Set AZURE_SERVICEBUS_CONNECTION_STRING, AZURE_SERVICE_BUS_CONNECTION_STRING, KORENET_SERVICEBUS_CONNECTION_STRING, or SERVICEBUS_CONNECTION_STRING. Error events will be logged and shown but NOT sent to Service Bus.\n"
+    },
+    {
+      "sovereignEdgeDeploy": true,
+      "stdout": "{\"correlationId\": \"SOV-CITI-NY-077A6459DB4B\", \"evidence\": \"C:\\\\Code\\\\KoreNetFinal\\\\KoreNet\\\\deployments\\\\sovereign_evidence\\\\regional_edge_nodes\\\\SOV-CITI-NY-077A6459DB4B\\\\edge_deploy_report.json\", \"overallPassed\": true}\n"
+    },
+    {
+      "corridorActivation": true,
+      "stdout": "hake\": \"ok\",\n        \"ob_sync\": \"ok\",\n        \"ob_institution\": \"ok\",\n        \"bank_bridge\": \"warning\",\n        \"pool_register\": \"warning\",\n        \"pool_snapshot\": \"warning\",\n        \"credit_allocate\": \"warning\",\n        \"od_activate\": \"ok\",\n        \"credit_line_activate\": \"warning\",\n        \"unify_sync\": \"warning\",\n        \"unify_orchestrate\": \"warning\",\n        \"unify_validation_gate\": \"warning\",\n        \"sovereign_ledger_sync\": \"warning\",\n        \"bank_reg\": \"ok\",\n        \"bank_pair\": \"ok\",\n        \"ul_bridge_health\": \"ok\",\n        \"ul_bridge_anchor\": \"ok\",\n        \"ul_bridge_sync\": \"ok\",\n        \"ul_bridge_run_all\": \"fail\",\n        \"sov_pipeline\": \"ok\",\n        \"bank_bridge_retrieve\": \"ok\"\n      },\n      \"phaseStats\": {\n        \"ok\": 15,\n        \"warning\": 9,\n        \"fail\": 1\n      },\n      \"evidencePath\": \"C:\\\\Code\\\\KoreNetFinal\\\\KoreNet\\\\deployments\\\\sovereign_evidence\\\\global_activations\\\\CITIUS33-GBP-SOV-FULL-STACK-20260525175816-GLOBAL.json\"\n    }\n  ]\n}\n======================================================================\n\nEvidence report: C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_activations\\SOV-FULL-STACK-20260525175816-activation-report.json\n",
+      "stderr": ""
+    }
+  ],
+  "currencies": [
+    "USD"
+  ],
+  "jurisdictionLabel": "NAM",
+  "vaultIds": [
+    "CITIUS33_EUR_CORRIDOR",
+    "IRVTUS3N_CORRIDOR",
+    "TRUSUS33_CORRIDOR",
+    "WFBIUS6S_CORRIDOR",
+    "CITIUS33_ZAR_CORRIDOR",
+    "CITIUS33_GBP_CORRIDOR",
+    "BOFAUS3N_CORRIDOR",
+    "CHASUS33_CORRIDOR",
+    "CITIUS33_USD_CORRIDOR"
+  ],
+  "edgeNode": {
+    "edge_id": "edge-citibank-ny-eastus",
+    "display_name": "Citibank NY Sovereign Multi-Currency Edge",
+    "azure_region": "eastus",
+    "cluster_name": "akskoreneet",
+    "mesh_id": "mesh-na-us-citibank-ny",
+    "local_port": 18090,
+    "production_host": "api.korenet.cloud",
+    "currency": "USD",
+    "currencies": [
+      "USD",
+      "ZAR",
+      "EUR",
+      "GBP"
+    ],
+    "jurisdictionLabel": "NAM",
+    "rtgs": "Fedwire",
+    "routing_priority": 15,
+    "topology_region": "usa",
+    "bank_key": "CITIBANK_NY",
+    "bank_slug": "citibank-ny",
+    "corridor_bank": "Citibank, N.A.",
+    "bic": "CITIUS33",
+    "account_ref": "10958274",
+    "vault_id": "CITIUS33_USD_CORRIDOR",
+    "multi_currency_vault_ids": [
+      "CITIUS33_USD_CORRIDOR",
+      "CITIUS33_ZAR_CORRIDOR",
+      "CITIUS33_EUR_CORRIDOR",
+      "CITIUS33_GBP_CORRIDOR"
+    ]
+  },
+  "routeCount": 13,
+  "routes": [
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "US-NY",
+      "rail": "Fedwire",
+      "vaultId": "CITIUS33_USD_CORRIDOR",
+      "currency": "USD"
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "NY-US",
+      "rail": "Fedwire",
+      "vaultId": "CITIUS33_USD_CORRIDOR",
+      "currency": "USD"
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "US-NY-ZAR",
+      "rail": "SWIFT",
+      "vaultId": "CITIUS33_ZAR_CORRIDOR",
+      "currency": "ZAR"
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "NY-US-ZAR",
+      "rail": "SWIFT",
+      "vaultId": "CITIUS33_ZAR_CORRIDOR",
+      "currency": "ZAR"
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "US-NY-EUR",
+      "rail": "SWIFT",
+      "vaultId": "CITIUS33_EUR_CORRIDOR",
+      "currency": "EUR"
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "NY-US-EUR",
+      "rail": "SWIFT",
+      "vaultId": "CITIUS33_EUR_CORRIDOR",
+      "currency": "EUR"
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "US-NY-GBP",
+      "rail": "SWIFT",
+      "vaultId": "CITIUS33_GBP_CORRIDOR",
+      "currency": "GBP"
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "NY-US-GBP",
+      "rail": "SWIFT",
+      "vaultId": "CITIUS33_GBP_CORRIDOR",
+      "currency": "GBP"
+    },
+    {
+      "from": "edge-bank-of-america-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "BOFAUS3N-CITI",
+      "rail": "SWIFT",
+      "vaultId": "BOFAUS3N_CORRIDOR",
+      "bic": "BOFAUS3N"
+    },
+    {
+      "from": "edge-jpmorgan-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "CHASUS33-CITI",
+      "rail": "SWIFT",
+      "vaultId": "CHASUS33_CORRIDOR",
+      "bic": "CHASUS33"
+    },
+    {
+      "from": "edge-truist-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "TRUSUS33-CITI",
+      "rail": "SWIFT",
+      "vaultId": "TRUSUS33_CORRIDOR",
+      "bic": "TRUSUS33"
+    },
+    {
+      "from": "edge-bny-mellon-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "IRVTUS3N-CITI",
+      "rail": "SWIFT",
+      "vaultId": "IRVTUS3N_CORRIDOR",
+      "bic": "IRVTUS3N"
+    },
+    {
+      "from": "edge-wells-fargo-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "WFBIUS6S-CITI",
+      "rail": "SWIFT",
+      "vaultId": "WFBIUS6S_CORRIDOR",
+      "bic": "WFBIUS6S"
+    }
+  ],
+  "timestamp": "2026-05-25T17:59:53.079036+00:00"
+}

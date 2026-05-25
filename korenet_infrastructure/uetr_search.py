@@ -20,6 +20,44 @@ PG_CONNECTION_STRING = os.getenv(
     "KORENET_PG_CONNECTION_STRING",
     "postgresql://bryanadmin@korenetprog.postgres.database.azure.com/korenet_persistence?sslmode=require",
 )
+
+
+def _normalize_pg_dsn(raw: str) -> str:
+    """Convert ADO-style connection strings to asyncpg-compatible DSN."""
+    raw = (raw or "").strip()
+    if raw.startswith("postgresql://") or raw.startswith("postgres://"):
+        return raw
+    parts: dict[str, str] = {}
+    for pair in raw.split(";"):
+        pair = pair.strip()
+        if not pair or "=" not in pair:
+            continue
+        key, _, value = pair.partition("=")
+        key = key.strip().lower()
+        value = value.strip()
+        if key in ("server", "host"):
+            parts["host"] = value
+        elif key in ("database", "initial catalog"):
+            parts["database"] = value
+        elif key in ("username", "user id", "uid"):
+            parts["user"] = value
+        elif key == "password":
+            parts["password"] = value
+        elif key in ("ssl mode", "sslmode"):
+            if value.lower() in ("require", "verify-ca", "verify-full"):
+                parts["ssl"] = "require"
+        elif key == "port":
+            parts["port"] = value
+    host = parts.get("host", "")
+    user = parts.get("user", "")
+    password = parts.get("password", "")
+    database = parts.get("database", "korenet_persistence")
+    port = parts.get("port", "5432")
+    ssl = parts.get("ssl", "require")
+    if host and user:
+        auth = f"{user}:{password}@" if password else f"{user}@"
+        return f"postgresql://{auth}{host}:{port}/{database}?sslmode={ssl}"
+    return raw
 GRAPH_API_ENDPOINT = os.getenv(
     "KORS_GRAPH_API_ENDPOINT", "http://localhost:8000/api/v1/graph"
 )
@@ -118,7 +156,8 @@ class SyncStatus:
 
 async def _get_pg_pool():
     """Get PostgreSQL connection pool."""
-    return await asyncpg.create_pool(PG_CONNECTION_STRING, min_size=1, max_size=5)
+    dsn = _normalize_pg_dsn(PG_CONNECTION_STRING)
+    return await asyncpg.create_pool(dsn, min_size=1, max_size=5)
 
 
 async def _publish_event(event_type: str, payload: dict):

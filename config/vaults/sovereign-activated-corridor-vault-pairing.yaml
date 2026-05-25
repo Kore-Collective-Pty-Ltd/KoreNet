@@ -29,6 +29,158 @@ configRefs:
 
 # Eight primary activated bank corridors (named activation set)
 primaryCorridors:
+  - swift: ZKBKCHZZ
+    bank: Zuercher Kantonalbank
+    vault_id: ZKBKCHZZ_CORRIDOR
+    currency: CHF
+    account_ref: "700012345678"
+    treasury_account_id: SOV-ZKBKCHZZ-700012345678
+    liquidity_pool_id: POOL-ZKBKCHZZ
+    bank_pairing_id: PAIR-ZKBKCHZZ
+    state: ACTIVE
+    edge_node_id: edge-zkb-switzerlandnorth
+    hub_vault_id: CITIUS33_USD_CORRIDOR
+    vault_pairing_config: config/vaults/zurich-kantonalbank-treasury-vault-pairing.yaml
+
+  - swift: UBSWCHZH
+    bank: UBS Group AG
+    vault_id: UBSWCHZH_CORRIDOR
+    currency: CHF
+    account_ref: "2300123456701"
+    treasury_account_id: SOV-UBSWCHZH-2300123456701
+    liquidity_pool_id: POOL-UBSWCHZH
+    bank_pairing_id: PAIR-UBSWCHZH
+    state: ACTIVE
+    edge_node_id: edge-ubs-switzerlandnorth
+    hub_vault_id: CITIUS33_USD_CORRIDOR
+    vault_pairing_config: config/vaults/ubs-treasury-vault-pairing.yaml
+
+  - swift: DEUTDEFF
+    bank: Deutsche Bank AG
+    vault_id: DEUTDEFF_CORRIDOR
+    currency: EUR
+    account_ref: "1002050012345678"
+    treasury_account_id: SOV-DEUTDEFF-1002050012345678
+    liquidity_pool_id: POOL-DEUTDEFF
+    bank_pairing_id: PAIR-DEUTDEFF
+    state: ACTIVE
+    edge_node_id: edge-deutsche-bank-westeurope
+    hub_vault_id: CITIUS33_USD_CORRIDOR
+    vault_pairing_config: config/vaults/deutsche-bank-treasury-vault-pairing.yaml
+
+  - swift: INGBNL2A
+    bank: ING Bank N.V.
+    vault_id: INGBNL2A_CORRIDOR
+    currency: EUR
+    account_ref: "876543210987"
+    treasury_account_id: SOV-INGBNL2A-876543210987
+    liquidity_pool_id: POOL-INGBNL2A
+    bank_pairing_id: PAIR-INGBNL2A
+    state: ACTIVE
+    edge_node_id: edge-ing-westeurope
+    hub_vault_id: CITIUS33_USD_CORRIDOR
+    vault_pairing_config: config/vaults/ing-treasury-vault-pairing.yaml
+
+  - swift: RABONL2U
+    bank: Cooperatieve Rabobank U.A.
+    vault_id: RABONL2U_CORRIDOR
+    currency: EUR
+    account_ref: "315286624"
+    treasury_account_id: SOV-RABONL2U-315286624
+    liquidity_pool_id: POOL-RABONL2U
+    bank_pairing_id: PAIR-RABONL2U
+    state: ACTIVE
+    edge_node_id: edge-rabobank-westeurope
+    hub_vault_id: CITIUS33_USD_CORRIDOR
+    vault_pairing_config: config/vaults/rabobank-treasury-vault-pairing.yaml
+
+  - swift: ABNANL2A
+    bank: ABN AMRO Bank N.V.
+    vault_id: ABNANL2A_CORRIDOR
+    currency: EUR
+    account_ref: "487256901234"
+    treasury_account_id: SOV-ABNANL2A-487256901234
+    liquidity_pool_id: POOL-ABNANL2A
+    bank_pairing_id: PAIR-ABNANL2A
+    state: ACTIVE
+    edge_node_id: edge-abn-amro-westeurope
+    hub_vault_id: CITIUS33_USD_CORRIDOR
+    vault_pairing_config: config/vaults/abn-amro-treasury-vault-pairing.yaml
+
+  - swift: LOYDGB2L
+    bank: Lloyds Bank PLC
+    vault_id: LOYDGB2L_CORRIDOR
+    currency: GBP
+    account_ref: "309634689012"
+    treasury_account_id: SOV-LOYDGB2L-309634689012
+    liquidity_pool_id: POOL-LOYDGB2L
+    bank_pairing_id: PAIR-LOYDGB2L
+    state: ACTIVE
+    edge_node_id: edge-lloyds-westeurope
+    hub_vault_id: CITIUS33_USD_CORRIDOR
+    vault_pairing_config: config/vaults/lloyds-treasury-vault-pairing.yaml
+
+  - swift: HBUKGB4B
+    bank: HSBC Bank plc
+    vault_id: HBUKGB4B_CORRIDOR
+    currency: GBP
+    account_ref: "403516823456"
+    treasury_account_id: SOV-HBUKGB4B-403516823456
+    liquidity_pool_id: POOL-HBUKGB4B
+    bank_pairing_id: PAIR-HBUKGB4B
+    state: ACTIVE
+    edge_node_id: edge-hsbc-uk-westeurope
+    hub_vault_id: CITIUS33_USD_CORRIDOR
+    vault_pairing_config: config/vaults/hsbc-uk-treasury-vault-pairing.yaml
+
+  - swift: WFBIUS6S
+    bank: Wells Fargo Bank, N.A.
+    vault_id: WFBIUS6S_CORRIDOR
+    currency: USD
+    account_ref: "4942680135"
+    treasury_account_id: SOV-WFBIUS6S-4942680135
+    liquidity_pool_id: POOL-WFBIUS6S
+    bank_pairing_id: PAIR-WFBIUS6S
+    state: ACTIVE
+    edge_node_id: edge-wells-fargo-eastus
+    vault_pairing_config: config/vaults/wells-fargo-treasury-vault-pairing.yaml
+
+  - swift: IRVTUS3N
+    bank: BNY Mellon
+    vault_id: IRVTUS3N_CORRIDOR
+    currency: USD
+    account_ref: "8900123456"
+    treasury_account_id: SOV-IRVTUS3N-8900123456
+    liquidity_pool_id: POOL-IRVTUS3N
+    bank_pairing_id: PAIR-IRVTUS3N
+    state: ACTIVE
+    edge_node_id: edge-bny-mellon-eastus
+    vault_pairing_config: config/vaults/bny-mellon-treasury-vault-pairing.yaml
+
+  - swift: TRUSUS33
+    bank: Truist Financial
+    vault_id: TRUSUS33_CORRIDOR
+    currency: USD
+    account_ref: "8800123456"
+    treasury_account_id: SOV-TRUSUS33-8800123456
+    liquidity_pool_id: POOL-TRUSUS33
+    bank_pairing_id: PAIR-TRUSUS33
+    state: ACTIVE
+    edge_node_id: edge-truist-eastus
+    vault_pairing_config: config/vaults/truist-treasury-vault-pairing.yaml
+
+  - swift: BOFAUS3N
+    bank: Bank of America, N.A.
+    vault_id: BOFAUS3N_CORRIDOR
+    currency: USD
+    account_ref: "138135116634"
+    treasury_account_id: SOV-BOFAUS3N-138135116634
+    liquidity_pool_id: POOL-BOFAUS3N
+    bank_pairing_id: PAIR-BOFAUS3N
+    state: ACTIVE
+    edge_node_id: edge-bank-of-america-eastus
+    vault_pairing_config: config/vaults/bank-of-america-treasury-vault-pairing.yaml
+
   - swift: SBZAZAJJ
     bank: Standard Bank
     vault_id: STANDBANK_ZAR_CORRIDOR

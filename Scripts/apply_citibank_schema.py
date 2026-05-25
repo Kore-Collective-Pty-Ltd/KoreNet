@@ -240,10 +240,35 @@ def main() -> int:
 
     report["blockers"] = blockers
     report["overallOk"] = len(blockers) == 0
+    report["fullSovereign"] = report["overallOk"] and not args.skip_edge_deploy
 
     summary_path = evidence_dir / f"citibank-schema-apply-{args.correlation_id}.json"
     summary_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(json.dumps({"evidence": str(summary_path), "overallOk": report["overallOk"], "blockers": blockers}, indent=2))
+    (evidence_dir / "operator_run_seal.json").write_text(
+        json.dumps(
+            {
+                "correlationId": args.correlation_id,
+                "sealedAt": datetime.now(timezone.utc).isoformat(),
+                "swift": SWIFT,
+                "fullSovereign": report["fullSovereign"],
+                "overallOk": report["overallOk"],
+                "blockers": blockers,
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    print(
+        json.dumps(
+            {
+                "evidence": str(summary_path),
+                "overallOk": report["overallOk"],
+                "fullSovereign": report["fullSovereign"],
+                "blockers": blockers,
+            },
+            indent=2,
+        )
+    )
     return 0 if report["overallOk"] else 1
 
 

@@ -31,6 +31,9 @@ from korenet_infrastructure.sovereign.us_correspondent_edge_specs import (  # no
     US_PRODUCTION_HOST,
     build_us_correspondent_edge_specs,
 )
+from korenet_infrastructure.sovereign.emea_correspondent_edge_specs import (  # noqa: E402
+    build_emea_correspondent_edge_specs,
+)
 
 
 def _nginx_conf(spec: dict, production_host: str | None = None) -> str:
@@ -339,6 +342,7 @@ def _sync_helm_korenet_api_edge_files(routes_payload: dict, us_specs: list[dict]
 def main() -> int:
     sa_specs = [s for k, s in REGIONAL_EDGE_SPECS.items() if k.startswith("sa_")]
     us_specs = list(build_us_correspondent_edge_specs().values())
+    emea_specs = list(build_emea_correspondent_edge_specs().values())
     EDGE_ROUTING.mkdir(parents=True, exist_ok=True)
     K8S_DEPLOY.mkdir(parents=True, exist_ok=True)
 
@@ -351,6 +355,11 @@ def main() -> int:
         slug = spec["bank_slug"]
         conf_path = EDGE_ROUTING / f"nginx-edge-{slug}-us.conf"
         conf_path.write_text(_nginx_conf(spec, US_PRODUCTION_HOST), encoding="utf-8")
+
+    for spec in emea_specs:
+        slug = spec["bank_slug"]
+        conf_path = EDGE_ROUTING / f"nginx-edge-{slug}-emea.conf"
+        conf_path.write_text(_nginx_conf(spec, spec["production_host"]), encoding="utf-8")
 
     docker_header = """# Local regional edge gateways - USA / Canada / UAE + 18 SA banks
 # Proxies to production API hosts; run: docker compose -f docker-compose.regional-edge.yml up -d
@@ -392,8 +401,9 @@ services:
 """
     docker_us = "".join(_docker_service(s, "us") for s in us_specs)
     docker_sa = "".join(_docker_service(s, "sa") for s in sa_specs)
+    docker_emea = "".join(_docker_service(s, "emea") for s in emea_specs)
     (REPO_ROOT / "docker-compose.regional-edge.yml").write_text(
-        docker_header + docker_base + docker_us + docker_sa,
+        docker_header + docker_base + docker_us + docker_sa + docker_emea,
         encoding="utf-8",
     )
 
@@ -474,7 +484,8 @@ data:
             {
                 "saBankEdges": len(sa_specs),
                 "usCorrespondentEdges": len(us_specs),
-                "nginxConfigs": len(sa_specs) + len(us_specs),
+                "emeaCorrespondentEdges": len(emea_specs),
+                "nginxConfigs": len(sa_specs) + len(us_specs) + len(emea_specs),
                 "k8sManifestSa": str(k8s_path),
                 "k8sManifestUs": str(k8s_us_path),
                 "routesJson": str(routes_path),

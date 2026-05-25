@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Citibank (CITIUS33) FULL SOVEREIGN activation  schema, vault, tenant, KIP, worker2 parity with MSNYUS33."""
+"""Citibank (CITIUS33) FULL SOVEREIGN activation - schema, vault, tenant, KIP, worker2 parity with MSNYUS33."""
 from __future__ import annotations
 
 import argparse
@@ -298,7 +298,7 @@ def main() -> int:
 
     phases["citibankSchema"] = _run_subprocess(
         "apply_citibank_schema.py",
-        ["--correlation-id", correlation_id, "--skip-edge-deploy"],
+        ["--correlation-id", correlation_id],
     )
     phases["deployConfig"] = phase_deploy_config(headers)
     phases["sovereignOverride"] = _req("GET", "/api/v1/orchestrator/global/sovereign-override/status", headers)

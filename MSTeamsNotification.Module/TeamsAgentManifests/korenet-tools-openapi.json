@@ -430,7 +430,7 @@
       "get": {
         "operationId": "getClusterRuntimeAccess",
         "summary": "Get AKS/cluster runtime access posture",
-        "description": "Verifies audited workload identity or kubeconfig-backed RBAC for cluster/runtime access. Superadministrator/cluster-admin operations are break-glass and admin-approved only.",
+        "description": "Verifies audited workload identity or kubeconfig-backed RBAC for cluster/runtime access. Superadministrator and platform administrator operations require emergency-approved admin consent only.",
         "responses": {
           "200": {
             "description": "Cluster access posture.",
@@ -452,7 +452,7 @@
       "get": {
         "operationId": "getEntraAgents365Access",
         "summary": "Get Entra and Agents 365 access posture",
-        "description": "Verifies Entra app roles, Graph consent, M365 Copilot/Agents 365 assignment, and tenant admin gates. Global Administrator consent is declared as an admin gate and is not self-elevated by agents.",
+        "description": "Verifies Entra app roles, Graph consent, M365 Copilot/Agents 365 assignment, and tenant admin gates. Global Administrator consent is declared as an admin gate and is not auto-assigned by agents.",
         "responses": {
           "200": {
             "description": "Entra and Agents 365 posture.",

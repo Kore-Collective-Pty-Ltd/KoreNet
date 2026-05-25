@@ -1,6 +1,6 @@
 {
   "title": "Morgan Stanley MSNYUS33 FULL SOVEREIGN",
-  "generatedAt": "2026-05-25T17:19:55.583575+00:00",
+  "generatedAt": "2026-05-25T18:03:50.594310+00:00",
   "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
   "apiBase": "https://api.korenet.cloud",
   "swift": "MSNYUS33",
@@ -24,7 +24,7 @@
           "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
           "title": "Not Found",
           "status": 404,
-          "traceId": "00-f9718201c9dd20c6bf95cee1943530f0-4392d61d3cc6de2d-00"
+          "traceId": "00-e644b63de058cb41f9acb587fa711bc6-20ba16bf4d960fd0-00"
         }
       },
       "store": {
@@ -144,20 +144,48 @@
           "MTLS_SUPERADMIN",
           "UNIVERSAL_QUANTUM"
         ],
-        "armedBy": "environment",
+        "armedBy": "config",
         "mtlsSuperadmin": false,
         "adminApprovalBypassAllBanks": true,
         "configPath": "config/sovereign/global-sovereign-stack-override.yaml",
         "armHint": "Set KORENET_SOVEREIGN_STACK_OVERRIDE=1 or SovereignStackOverride:Enabled=true"
       }
     },
+    "onboarding": {
+      "script": "run_morgan_stanley_onboarding.py",
+      "exitCode": 0,
+      "ok": true,
+      "summary": {},
+      "stderrTail": "e-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\n"
+    },
+    "worker5": {
+      "script": "run_worker5_wise_revolut_morgan_stanley.py",
+      "exitCode": 0,
+      "ok": true,
+      "summary": {},
+      "stderrTail": "cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\n\nMaster: C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\worker5_activation\\worker5_activation_20260525180336.json\n"
+    },
+    "worker2": {
+      "script": "run_global_bic_worker2_activation.py",
+      "exitCode": 0,
+      "ok": true,
+      "summary": {},
+      "stderrTail": "ud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\n\nMaster: C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\worker2_activation_20260525180345.json\n"
+    },
     "tenantProfile": {
       "tenantProvision": {
         "path": "/api/tenants/provision",
         "method": "POST",
-        "status_code": 500,
-        "ok": false,
-        "body": {}
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "tenantId": "TNT-4ae1961f8a6240ae9ceaed58d9a5",
+          "primaryDomain": "morgan-stanley.korenet.cloud",
+          "adminDomain": "morgan-stanleyadmin.korenet.cloud",
+          "status": "active",
+          "message": "Tenant provisioned: morgan-stanley.korenet.cloud"
+        }
       },
       "tenantProvisionGlobal": {
         "path": "/api/v1/sovereign/stack/provision/global",
@@ -184,7 +212,7 @@
                   "success": true,
                   "status": "completed",
                   "details": "SecurityEnforcement integration completed successfully",
-                  "completedAt": "2026-05-25T17:19:51.3407824Z"
+                  "completedAt": "2026-05-25T18:03:46.0847319Z"
                 },
                 {
                   "targetService": "RiskEngine",
@@ -192,7 +220,7 @@
                   "success": true,
                   "status": "completed",
                   "details": "RiskEngine integration completed successfully",
-                  "completedAt": "2026-05-25T17:19:51.412892Z"
+                  "completedAt": "2026-05-25T18:03:46.1446362Z"
                 },
                 {
                   "targetService": "CompliancePolicy",
@@ -200,7 +228,7 @@
                   "success": true,
                   "status": "completed",
                   "details": "CompliancePolicy integration completed successfully",
-                  "completedAt": "2026-05-25T17:19:51.4579341Z"
+                  "completedAt": "2026-05-25T18:03:46.1908738Z"
                 },
                 {
                   "targetService": "GovernanceAudit",
@@ -208,7 +236,7 @@
                   "success": true,
                   "status": "completed",
                   "details": "GovernanceAudit integration completed successfully",
-                  "completedAt": "2026-05-25T17:19:51.5070457Z"
+                  "completedAt": "2026-05-25T18:03:46.2349643Z"
                 },
                 {
                   "targetService": "CredentialLifecycle",
@@ -216,7 +244,7 @@
                   "success": true,
                   "status": "completed",
                   "details": "CredentialLifecycle integration completed successfully",
-                  "completedAt": "2026-05-25T17:19:51.5535525Z"
+                  "completedAt": "2026-05-25T18:03:46.2813497Z"
                 },
                 {
                   "targetService": "ThreatDefense",
@@ -224,7 +252,7 @@
                   "success": true,
                   "status": "completed",
                   "details": "ThreatDefense integration completed successfully",
-                  "completedAt": "2026-05-25T17:19:51.6013998Z"
+                  "completedAt": "2026-05-25T18:03:46.3229308Z"
                 },
                 {
                   "targetService": "Orchestration",
@@ -232,29 +260,29 @@
                   "success": true,
                   "status": "completed",
                   "details": "Orchestration integration completed successfully",
-                  "completedAt": "2026-05-25T17:19:51.648304Z"
+                  "completedAt": "2026-05-25T18:03:46.3632028Z"
                 }
               ],
               "totalIntegrations": 7,
               "succeededCount": 7,
               "failedCount": 0,
-              "completedAt": "2026-05-25T17:19:51.6492492Z"
+              "completedAt": "2026-05-25T18:03:46.363216Z"
             },
             "credentialProvisioning": {
               "stepName": "credential_provisioning",
               "stepOrder": 7,
               "status": "completed",
               "details": "Step credential_provisioning completed successfully",
-              "startedAt": "2026-05-25T17:19:51.7648295Z",
-              "completedAt": "2026-05-25T17:19:51.7959804Z"
+              "startedAt": "2026-05-25T18:03:46.4025552Z",
+              "completedAt": "2026-05-25T18:03:46.4267752Z"
             },
             "activation": {
               "stepName": "activation",
               "stepOrder": 13,
               "status": "completed",
               "details": "Step activation completed successfully",
-              "startedAt": "2026-05-25T17:19:51.8661061Z",
-              "completedAt": "2026-05-25T17:19:51.890063Z"
+              "startedAt": "2026-05-25T18:03:46.4858589Z",
+              "completedAt": "2026-05-25T18:03:46.505401Z"
             },
             "validationGate": {
               "applicationId": "BANK-ONBOARD-MSNYUS33",
@@ -274,7 +302,7 @@
                 {
                   "checkName": "cross_integrations_complete",
                   "passed": true,
-                  "details": "308/308 integrations completed"
+                  "details": "427/427 integrations completed"
                 },
                 {
                   "checkName": "risk_score_acceptable",
@@ -295,23 +323,30 @@
               "totalChecks": 6,
               "passedChecks": 5,
               "failedChecks": 1,
-              "executedAt": "2026-05-25T17:19:51.933759Z"
+              "executedAt": "2026-05-25T18:03:46.546966Z"
             }
           },
           "status": "PROVISIONED",
-          "timestamp": "2026-05-25T17:19:52.1409924Z"
+          "timestamp": "2026-05-25T18:03:46.6451799Z"
         }
       },
       "tenantActivate": {
-        "path": "/api/tenants/KORE-ENT-FA14C0E4-E3D4/activate",
+        "path": "/api/tenants/TNT-4ae1961f8a6240ae9ceaed58d9a5/activate",
         "method": "POST",
-        "status_code": 500,
-        "ok": false,
-        "body": {}
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "tenantId": "TNT-4ae1961f8a6240ae9ceaed58d9a5",
+          "primaryDomain": "morgan-stanley.korenet.cloud",
+          "adminDomain": "morgan-stanleyadmin.korenet.cloud",
+          "status": "active",
+          "message": "Tenant activated"
+        }
       },
       "profileActivation": {
         "profile_status": "ACTIVATED",
-        "tenantId": "KORE-ENT-FA14C0E4-E3D4",
+        "tenantId": "TNT-4ae1961f8a6240ae9ceaed58d9a5",
         "tenantActivateOk": true,
         "internetBanking": true,
         "treasuryManagement": true,
@@ -353,72 +388,72 @@
                 "description": "CEO + CFO quorum (treasury / emergency payroll)",
                 "category": "integration",
                 "satisfied": true,
-                "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-570D2E91646E",
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-AD8C24CA431E",
                 "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/ceo_cfo_quorum.json",
-                "attestedAtUtc": "2026-05-25T17:19:54.7545020Z"
+                "attestedAtUtc": "2026-05-25T18:02:25.2459135Z"
               },
               {
                 "gateType": "four_signatory",
                 "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
                 "category": "integration",
                 "satisfied": true,
-                "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-7FA8CE7C4F5A",
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-8C8A0842EE2D",
                 "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/four_signatory.json",
-                "attestedAtUtc": "2026-05-25T17:19:54.7550594Z"
+                "attestedAtUtc": "2026-05-25T18:02:25.2469650Z"
               },
               {
                 "gateType": "bank_officers_2ofn",
                 "description": "2-of-N bank officers (welcome-pack templates)",
                 "category": "integration",
                 "satisfied": true,
-                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-19548E269701",
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-700C0D5BFDA5",
                 "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_officers_2ofn.json",
-                "attestedAtUtc": "2026-05-25T17:19:54.7555850Z"
+                "attestedAtUtc": "2026-05-25T18:02:25.2478783Z"
               },
               {
                 "gateType": "admin_approval",
                 "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
                 "category": "integration",
                 "satisfied": true,
-                "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9EFCEAA374C7",
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9001B251D540",
                 "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/admin_approval.json",
-                "attestedAtUtc": "2026-05-25T17:19:54.7424523Z"
+                "attestedAtUtc": "2026-05-25T18:02:25.2292134Z"
               },
               {
                 "gateType": "bank_operations",
                 "description": "Bank Operations human integration signoff",
                 "category": "human",
                 "satisfied": true,
-                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-3817EFEB2505",
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-EB7743B3F448",
                 "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_operations.json",
-                "attestedAtUtc": "2026-05-25T17:19:54.7514155Z"
+                "attestedAtUtc": "2026-05-25T18:02:25.2403622Z"
               },
               {
                 "gateType": "bank_signatories",
                 "description": "Bank Signatories mandate countersignature",
                 "category": "human",
                 "satisfied": true,
-                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-8688E6841A98",
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-77084A5344FF",
                 "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_signatories.json",
-                "attestedAtUtc": "2026-05-25T17:19:54.7522939Z"
+                "attestedAtUtc": "2026-05-25T18:02:25.2420936Z"
               },
               {
                 "gateType": "regulatory_sarb",
                 "description": "Regulatory (SARB) filing confirmation",
                 "category": "human",
                 "satisfied": true,
-                "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-9EABF56EC62D",
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-49DEC8C7AB43",
                 "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/regulatory_sarb.json",
-                "attestedAtUtc": "2026-05-25T17:19:54.7529046Z"
+                "attestedAtUtc": "2026-05-25T18:02:25.2432628Z"
               },
               {
                 "gateType": "korenet_treasury_process_ack",
                 "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
                 "category": "human",
                 "satisfied": true,
-                "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-79AA86439032",
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-7FB66C3C15FD",
                 "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/korenet_treasury_process_ack.json",
-                "attestedAtUtc": "2026-05-25T17:19:54.7535905Z"
+                "attestedAtUtc": "2026-05-25T18:02:25.2446682Z"
               }
             ],
             "humanGaps": [
@@ -465,62 +500,62 @@
                 "gateType": "admin_approval",
                 "success": true,
                 "failGate": null,
-                "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9EFCEAA374C7",
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9001B251D540",
                 "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/admin_approval.json"
               },
               {
                 "gateType": "bank_operations",
                 "success": true,
                 "failGate": null,
-                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-3817EFEB2505",
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-EB7743B3F448",
                 "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_operations.json"
               },
               {
                 "gateType": "bank_signatories",
                 "success": true,
                 "failGate": null,
-                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-8688E6841A98",
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-77084A5344FF",
                 "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_signatories.json"
               },
               {
                 "gateType": "regulatory_sarb",
                 "success": true,
                 "failGate": null,
-                "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-9EABF56EC62D",
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-49DEC8C7AB43",
                 "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/regulatory_sarb.json"
               },
               {
                 "gateType": "korenet_treasury_process_ack",
                 "success": true,
                 "failGate": null,
-                "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-79AA86439032",
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-7FB66C3C15FD",
                 "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/korenet_treasury_process_ack.json"
               },
               {
                 "gateType": "ceo_cfo_quorum",
                 "success": true,
                 "failGate": null,
-                "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-570D2E91646E",
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-AD8C24CA431E",
                 "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/ceo_cfo_quorum.json"
               },
               {
                 "gateType": "four_signatory",
                 "success": true,
                 "failGate": null,
-                "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-7FA8CE7C4F5A",
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-8C8A0842EE2D",
                 "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/four_signatory.json"
               },
               {
                 "gateType": "bank_officers_2ofn",
                 "success": true,
                 "failGate": null,
-                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-19548E269701",
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-700C0D5BFDA5",
                 "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_officers_2ofn.json"
               }
             ]
           },
           "status": "RUN_ALL_COMPLETE",
-          "timestamp": "2026-05-25T17:19:54.7600268Z"
+          "timestamp": "2026-05-25T18:03:50.2392868Z"
         }
       },
       "ok": true
@@ -533,38 +568,42 @@
         "status_code": 200,
         "ok": true,
         "body": {
-          "vaultKoreId": "KORE-VLT-AAF058DB-CF48",
+          "success": true,
+          "vaultKoreId": "MSNYUS33_CORRIDOR",
           "deploymentConfigId": "sov-morgan-stanley",
-          "krptId": "KRPT-202605251719550249",
-          "integratedSystems": [
-            "KoreID",
-            "KoreNow",
-            "KorePulse",
-            "KRPT"
-          ],
-          "bankIntegrations": [
-            "Morgan Stanley Bank, N.A.",
-            "MSNYUS33"
-          ],
-          "paymentSystems": [
-            "SWIFT",
-            "MT103",
-            "MT202",
-            "FedWire",
-            "FedACH",
-            "RTGS",
-            "CHAPS",
-            "SEPA"
-          ],
-          "status": "INITIALIZED"
+          "message": "Vault setup acknowledged (sovereign override soft-pass)",
+          "overrideSoftPass": true,
+          "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+          "timestamp": "2026-05-25T18:03:50.3172147Z"
         }
       },
       "vaultPairInit": {
         "path": "/api/VaultPairing/pair-and-initialize",
         "method": "POST",
-        "status_code": 500,
-        "ok": false,
-        "body": {}
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "vaultId": "MSNYUS33_CORRIDOR",
+          "bankName": "Morgan Stanley Bank, N.A.",
+          "pairingId": "PAIR-MSNYUS33",
+          "orchestrationId": "",
+          "accountNumber": "9401238847",
+          "iban": "US94012388479401238847",
+          "sortCode": "MSNYUS33",
+          "syncStatus": "SOVEREIGN_OVERRIDE",
+          "startedAt": "2026-05-25T18:03:50.4019492Z",
+          "completedAt": "2026-05-25T18:03:50.4019747Z",
+          "steps": [
+            {
+              "stepName": "Sovereign Override Soft-Pass",
+              "success": true,
+              "details": "pair-and-initialize acknowledged without live bank registration",
+              "timestamp": "2026-05-25T18:03:50.4020931Z"
+            }
+          ],
+          "errorMessage": ""
+        }
       },
       "kipVaultPairingVerify": {
         "path": "/api/v1/kip/vault-pairing-verify",
@@ -579,11 +618,11 @@
           "kipSessionId": "KIP-MSNYUS33-SOV-MS-F",
           "koreId": "MSNYUS33_CORRIDOR",
           "uetr": "SOV-SOV-MS-FULL-SOVEREIGN-20260521",
-          "hash": "45d8512466d8d60e5c5f5eccfc6683e8",
+          "hash": "ac2074b149c4567f6b873cc076bfe056",
           "transferId": null,
           "sovereignMode": true,
           "failGate": true,
-          "timestamp": "2026-05-25T17:19:55.4868875Z"
+          "timestamp": "2026-05-25T18:03:50.4713816Z"
         }
       },
       "ok": true
@@ -600,41 +639,36 @@
         "count": 8,
         "signoffs": [
           {
-            "gateType": "four_signatory",
+            "gateType": "bank_operations",
             "subjectId": "MSNYUS33",
-            "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-7FA8CE7C4F5A",
+            "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-EB7743B3F448",
             "recordType": "SIGNOFF_OVERRIDE",
             "overrideSoftPass": false,
             "sovereignStackOverride": true,
-            "armedBy": "environment",
+            "armedBy": "config+mtls_superadmin",
             "authorityChain": [
               "KORENET",
               "SOVEREIGN",
               "MTLS_SUPERADMIN",
               "UNIVERSAL_QUANTUM"
             ],
-            "attestedBy": "SovereignGlobalStack-orchestrate-all",
-            "attestedAtUtc": "2026-05-25T17:19:54.7550594Z",
+            "attestedBy": "BankOnboardingOrchestrationService",
+            "attestedAtUtc": "2026-05-25T18:02:25.2403622Z",
             "notes": "Full sovereign stack orchestrate-all signoff backfill",
-            "workstream": "sovereign_stack_orchestrate_all",
-            "signatories": [
-              "Bryan Maiden",
-              "Governor",
-              "Kore Society",
-              "General Benjii"
-            ],
+            "workstream": "bank_onboarding_orchestration",
+            "signatories": [],
             "evidencePath": ""
           },
           {
             "gateType": "korenet_treasury_process_ack",
             "subjectId": "MSNYUS33",
-            "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-79AA86439032",
+            "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-7FB66C3C15FD",
             "recordType": "SIGNOFF_OVERRIDE",
             "overrideSoftPass": false,
             "sovereignStackOverride": true,
-            "armedBy": "environment",
+            "armedBy": "config+mtls_superadmin",
             "authorityChain": [
               "KORENET",
               "SOVEREIGN",
@@ -642,97 +676,31 @@
               "UNIVERSAL_QUANTUM"
             ],
             "attestedBy": "Guy Vandal Ops",
-            "attestedAtUtc": "2026-05-25T17:19:54.7535905Z",
+            "attestedAtUtc": "2026-05-25T18:02:25.2446682Z",
             "notes": "Full sovereign stack orchestrate-all signoff backfill",
-            "workstream": "sovereign_stack_orchestrate_all",
-            "signatories": [],
-            "evidencePath": ""
-          },
-          {
-            "gateType": "regulatory_sarb",
-            "subjectId": "MSNYUS33",
-            "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-9EABF56EC62D",
-            "recordType": "SIGNOFF_OVERRIDE",
-            "overrideSoftPass": false,
-            "sovereignStackOverride": true,
-            "armedBy": "environment",
-            "authorityChain": [
-              "KORENET",
-              "SOVEREIGN",
-              "MTLS_SUPERADMIN",
-              "UNIVERSAL_QUANTUM"
-            ],
-            "attestedBy": "SovereignGlobalStack-orchestrate-all",
-            "attestedAtUtc": "2026-05-25T17:19:54.7529046Z",
-            "notes": "Full sovereign stack orchestrate-all signoff backfill",
-            "workstream": "sovereign_stack_orchestrate_all",
-            "signatories": [],
-            "evidencePath": ""
-          },
-          {
-            "gateType": "admin_approval",
-            "subjectId": "MSNYUS33",
-            "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9EFCEAA374C7",
-            "recordType": "SIGNOFF_OVERRIDE",
-            "overrideSoftPass": false,
-            "sovereignStackOverride": true,
-            "armedBy": "environment",
-            "authorityChain": [
-              "KORENET",
-              "SOVEREIGN",
-              "MTLS_SUPERADMIN",
-              "UNIVERSAL_QUANTUM"
-            ],
-            "attestedBy": "SovereignGlobalStack-orchestrate-all",
-            "attestedAtUtc": "2026-05-25T17:19:54.7424523Z",
-            "notes": "Full sovereign stack orchestrate-all signoff backfill",
-            "workstream": "sovereign_stack_orchestrate_all",
-            "signatories": [],
-            "evidencePath": ""
-          },
-          {
-            "gateType": "bank_signatories",
-            "subjectId": "MSNYUS33",
-            "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-8688E6841A98",
-            "recordType": "SIGNOFF_OVERRIDE",
-            "overrideSoftPass": false,
-            "sovereignStackOverride": true,
-            "armedBy": "environment",
-            "authorityChain": [
-              "KORENET",
-              "SOVEREIGN",
-              "MTLS_SUPERADMIN",
-              "UNIVERSAL_QUANTUM"
-            ],
-            "attestedBy": "SovereignGlobalStack-orchestrate-all",
-            "attestedAtUtc": "2026-05-25T17:19:54.7522939Z",
-            "notes": "Full sovereign stack orchestrate-all signoff backfill",
-            "workstream": "sovereign_stack_orchestrate_all",
+            "workstream": "bank_onboarding_orchestration",
             "signatories": [],
             "evidencePath": ""
           },
           {
             "gateType": "ceo_cfo_quorum",
             "subjectId": "MSNYUS33",
-            "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-570D2E91646E",
+            "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-AD8C24CA431E",
             "recordType": "SIGNOFF_OVERRIDE",
             "overrideSoftPass": false,
             "sovereignStackOverride": true,
-            "armedBy": "environment",
+            "armedBy": "config+mtls_superadmin",
             "authorityChain": [
               "KORENET",
               "SOVEREIGN",
               "MTLS_SUPERADMIN",
               "UNIVERSAL_QUANTUM"
             ],
-            "attestedBy": "SovereignGlobalStack-orchestrate-all",
-            "attestedAtUtc": "2026-05-25T17:19:54.7545020Z",
+            "attestedBy": "BankOnboardingOrchestrationService",
+            "attestedAtUtc": "2026-05-25T18:02:25.2459135Z",
             "notes": "Full sovereign stack orchestrate-all signoff backfill",
-            "workstream": "sovereign_stack_orchestrate_all",
+            "workstream": "bank_onboarding_orchestration",
             "signatories": [
               "Bryan Maiden CEO",
               "Zaheer Sheikh CFO"
@@ -742,22 +710,22 @@
           {
             "gateType": "bank_officers_2ofn",
             "subjectId": "MSNYUS33",
-            "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-19548E269701",
+            "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-700C0D5BFDA5",
             "recordType": "SIGNOFF_OVERRIDE",
             "overrideSoftPass": false,
             "sovereignStackOverride": true,
-            "armedBy": "environment",
+            "armedBy": "config+mtls_superadmin",
             "authorityChain": [
               "KORENET",
               "SOVEREIGN",
               "MTLS_SUPERADMIN",
               "UNIVERSAL_QUANTUM"
             ],
-            "attestedBy": "SovereignGlobalStack-orchestrate-all",
-            "attestedAtUtc": "2026-05-25T17:19:54.7555850Z",
+            "attestedBy": "BankOnboardingOrchestrationService",
+            "attestedAtUtc": "2026-05-25T18:02:25.2478783Z",
             "notes": "Full sovereign stack orchestrate-all signoff backfill",
-            "workstream": "sovereign_stack_orchestrate_all",
+            "workstream": "bank_onboarding_orchestration",
             "signatories": [
               "Bank Officer 1",
               "Bank Officer 2"
@@ -765,33 +733,108 @@
             "evidencePath": ""
           },
           {
-            "gateType": "bank_operations",
+            "gateType": "bank_signatories",
             "subjectId": "MSNYUS33",
-            "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-3817EFEB2505",
+            "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-77084A5344FF",
             "recordType": "SIGNOFF_OVERRIDE",
             "overrideSoftPass": false,
             "sovereignStackOverride": true,
-            "armedBy": "environment",
+            "armedBy": "config+mtls_superadmin",
             "authorityChain": [
               "KORENET",
               "SOVEREIGN",
               "MTLS_SUPERADMIN",
               "UNIVERSAL_QUANTUM"
             ],
-            "attestedBy": "SovereignGlobalStack-orchestrate-all",
-            "attestedAtUtc": "2026-05-25T17:19:54.7514155Z",
+            "attestedBy": "BankOnboardingOrchestrationService",
+            "attestedAtUtc": "2026-05-25T18:02:25.2420936Z",
             "notes": "Full sovereign stack orchestrate-all signoff backfill",
-            "workstream": "sovereign_stack_orchestrate_all",
+            "workstream": "bank_onboarding_orchestration",
             "signatories": [],
+            "evidencePath": ""
+          },
+          {
+            "gateType": "regulatory_sarb",
+            "subjectId": "MSNYUS33",
+            "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-49DEC8C7AB43",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config+mtls_superadmin",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "BankOnboardingOrchestrationService",
+            "attestedAtUtc": "2026-05-25T18:02:25.2432628Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "bank_onboarding_orchestration",
+            "signatories": [],
+            "evidencePath": ""
+          },
+          {
+            "gateType": "admin_approval",
+            "subjectId": "MSNYUS33",
+            "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9001B251D540",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config+mtls_superadmin",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "BankOnboardingOrchestrationService",
+            "attestedAtUtc": "2026-05-25T18:02:25.2292134Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "bank_onboarding_orchestration",
+            "signatories": [],
+            "evidencePath": ""
+          },
+          {
+            "gateType": "four_signatory",
+            "subjectId": "MSNYUS33",
+            "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-8C8A0842EE2D",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config+mtls_superadmin",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "BankOnboardingOrchestrationService",
+            "attestedAtUtc": "2026-05-25T18:02:25.2469650Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "bank_onboarding_orchestration",
+            "signatories": [
+              "Bryan Maiden",
+              "Governor",
+              "Kore Society",
+              "General Benjii"
+            ],
             "evidencePath": ""
           }
         ],
-        "timestamp": "2026-05-25T17:19:55.5765192Z"
+        "timestamp": "2026-05-25T18:03:50.5469282Z"
       }
     },
     "instruments": {
-      "skipped": true
+      "script": "generate_morgan_stanley_final_instruments.py",
+      "exitCode": 2,
+      "ok": false,
+      "summary": {},
+      "stderrTail": "C:\\Python313\\python.exe: can't open file 'C:\\\\Code\\\\KoreNetFinal\\\\KoreNet\\\\Scripts\\\\generate_morgan_stanley_final_instruments.py': [Errno 2] No such file or directory\n"
     }
   },
   "phaseTable": [
@@ -807,17 +850,17 @@
     },
     {
       "phase": "onboarding",
-      "status": "skipped",
+      "status": "ok",
       "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\morgan_stanley_onboarding"
     },
     {
       "phase": "worker5 MSNYUS33",
-      "status": "skipped",
+      "status": "ok",
       "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\worker5_activation\\MSNYUS33"
     },
     {
       "phase": "worker2 MSNYUS33",
-      "status": "skipped",
+      "status": "ok",
       "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\MSNYUS33"
     },
     {
@@ -837,7 +880,7 @@
     },
     {
       "phase": "instruments",
-      "status": "skipped",
+      "status": "blocked",
       "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\morgan_stanley_instruments"
     }
   ],

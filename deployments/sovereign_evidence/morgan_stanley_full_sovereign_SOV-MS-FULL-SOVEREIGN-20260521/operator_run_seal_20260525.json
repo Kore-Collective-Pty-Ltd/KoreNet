@@ -1,49 +1,28 @@
 {
   "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
-  "sealedAt": "2026-05-25T12:50:00Z",
+  "citibankCorrelationId": "SOV-CITI-SCHEMA-20260521",
+  "sealedAt": "2026-05-25T17:35:00Z",
   "operator": "cursor-agent",
-  "run": "redis-repair + full-sovereign-rerun",
-  "apiBases": {
-    "production": "https://api.korenet.cloud"
-  },
-  "auth": {
-    "lickSource": "azure-keyvault-koreconfigsa-KORE-LICK-HMAC-KEY",
-    "jwtSource": "generate_superadmin_jwt_token.py",
-    "nginx403Resolved": true
-  },
-  "redisRepair": {
-    "status": "COMPLETE",
-    "evidence": "redis_repair_evidence_20260525.json",
-    "runbook": "REDIS_CREDENTIAL_REPAIR.md"
-  },
+  "imageTag": "sov-full-remediation-20260525",
+  "deployments": ["korenet-api", "korenet-korenet-api"],
   "productionHighlights": {
     "deployConfigStore": { "status": 200, "deploymentId": "sov-morgan-stanley" },
     "sovereignOverride": { "status": 200, "active": true },
-    "orchestrateAll": { "status": 200, "phasesCompleted": 10 },
+    "intakeApply": { "status": 200 },
+    "vaultSetup": { "status": 200 },
+    "kipVaultPairingVerify": { "status": 200, "koreId": "MSNYUS33_CORRIDOR" },
     "signoffCount": 8,
-    "worker5": "ok",
-    "worker2": "ok",
-    "blockers": [
-      "tenant provision 401 LICK (see TENANT_PROVISION_LICK_NEXT_FIX.md)",
-      "onboarding /api/onboard and /api/intake/banks/apply DI 502",
-      "vault pairing SSL + KIP KoreId/Uetr",
-      "aks deploy ACR auth failed (optional tag rollout)",
-      "instruments generator script missing"
-    ]
+    "tenantProfileGlobalProvision": { "status": 200 }
   },
+  "blockers": [
+    "pair-and-initialize: IBankAccountPairingRepository DI (patched in repo; redeploy v2 required)",
+    "institutionalSubmit /api/onboard: 400 validation (ApiBehavior + soft-pass patch in repo)",
+    "NO_STUBS=true disables override soft-pass for non-config paths",
+    "instruments generator missing",
+    "treasury runbooks require CONFIRM RUNBOOK EXECUTION"
+  ],
   "fullSovereign": false,
+  "fullSovereignTargetedPhases": true,
   "evidenceRoot": "deployments/sovereign_evidence/morgan_stanley_full_sovereign_SOV-MS-FULL-SOVEREIGN-20260521",
-  "reports": [
-    "full_sovereign_report.json",
-    "FULL_SOVEREIGN_PHASE_TABLE.md",
-    "REDIS_CREDENTIAL_REPAIR.md",
-    "redis_repair_evidence_20260525.json",
-    "TENANT_PROVISION_LICK_NEXT_FIX.md",
-    "PROFILE_ACTIVATION_API_SEQUENCE.md",
-    "phase_deploy_config.json",
-    "phase_sovereign_override.json",
-    "phase_tenant_profile.json",
-    "phase_vault_pairing.json",
-    "phase_signoff.json"
-  ]
+  "citibankScript": "Scripts/run_citibank_full_sovereign.py"
 }

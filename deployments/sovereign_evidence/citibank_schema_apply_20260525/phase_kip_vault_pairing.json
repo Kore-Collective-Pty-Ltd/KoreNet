@@ -12,11 +12,11 @@
       "kipSessionId": "KIP-CITIUS33-SOV-CITI-SCH",
       "koreId": "CITIUS33_USD_CORRIDOR",
       "uetr": "SOV-SOV-CITI-SCHEMA-20260521",
-      "hash": "ca94e0bde3c0a744fb28b3d157fb128d",
+      "hash": "2444d883875b35c9dbb7f5506b746215",
       "transferId": null,
       "sovereignMode": true,
       "failGate": true,
-      "timestamp": "2026-05-25T16:52:13.1462614Z"
+      "timestamp": "2026-05-25T18:12:10.1289134Z"
     }
   },
   "ok": true

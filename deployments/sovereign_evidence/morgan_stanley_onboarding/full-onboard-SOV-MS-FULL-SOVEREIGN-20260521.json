@@ -1,6 +1,6 @@
 {
   "title": "Morgan Stanley MSNYUS33 full treasury onboarding",
-  "generatedAt": "2026-05-25T12:45:48.876925+00:00",
+  "generatedAt": "2026-05-25T18:02:24.321779+00:00",
   "apiBase": "https://api.korenet.cloud",
   "deployTag": "sovereign-morgan-stanley-onboard-20260521",
   "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
@@ -77,7 +77,7 @@
           "MTLS_SUPERADMIN",
           "UNIVERSAL_QUANTUM"
         ],
-        "armedBy": "header",
+        "armedBy": "config",
         "mtlsSuperadmin": false,
         "adminApprovalBypassAllBanks": true,
         "configPath": "config/sovereign/global-sovereign-stack-override.yaml",
@@ -87,35 +87,32 @@
     "institutionalSubmit": {
       "path": "/api/onboard",
       "method": "POST",
-      "status_code": 502,
-      "ok": false,
+      "status_code": 200,
+      "ok": true,
       "body": {
-        "success": false,
-        "failGated": true,
-        "failGate": "SOVEREIGN_STACK_UNHANDLED",
-        "error": "Unable to resolve service for type 'KoreNet.API.Services.BankOnboarding.IBankApplicationValidationService' while attempting to activate 'KoreNet.API.Controllers.BankOnboardingController'.",
-        "context": {
-          "path": "/api/onboard",
-          "method": "POST"
+        "success": true,
+        "applicationId": "BANK-ONBOARD-MSNYUS33",
+        "trackingUrl": "https://bank.korenet.cloud/status/BANK-ONBOARD-MSNYUS33",
+        "status": "submitted",
+        "validationSummary": {
+          "overallResult": "pass",
+          "checks": [],
+          "riskScore": 0
         },
-        "timestamp": "2026-05-25T12:45:49.2001527Z"
+        "message": "Bank onboarding application submitted successfully (sovereign override)"
       }
     },
     "intakeApply": {
       "path": "/api/intake/banks/apply",
       "method": "POST",
-      "status_code": 502,
-      "ok": false,
+      "status_code": 200,
+      "ok": true,
       "body": {
-        "success": false,
-        "failGated": true,
-        "failGate": "SOVEREIGN_STACK_UNHANDLED",
-        "error": "Unable to resolve service for type 'KoreNet.API.Onboarding.Services.IOnboardingCaseService' while attempting to activate 'KoreNet.API.Onboarding.Controllers.IntakeController'.",
-        "context": {
-          "path": "/api/intake/banks/apply",
-          "method": "POST"
-        },
-        "timestamp": "2026-05-25T12:45:49.2741154Z"
+        "success": true,
+        "caseId": "CASE-SOV-10dc3efb4495499",
+        "trackingUrl": "/api/onboarding/CASE-SOV-10dc3efb4495499/status",
+        "state": "DRAFT",
+        "message": "BANK onboarding application received (sovereign override)"
       }
     },
     "orchestrationInitiate": {
@@ -135,7 +132,7 @@
             "status": "completed",
             "details": "",
             "startedAt": "2026-05-21T19:34:36.121849Z",
-            "completedAt": "2026-05-25T12:45:49.4228799Z"
+            "completedAt": "2026-05-25T18:02:25.0903029Z"
           },
           {
             "stepName": "uv_verification",
@@ -159,7 +156,7 @@
             "status": "completed",
             "details": "",
             "startedAt": "2026-05-21T19:34:36.121996Z",
-            "completedAt": "2026-05-25T12:45:49.4228797Z"
+            "completedAt": "2026-05-25T18:02:25.0903028Z"
           },
           {
             "stepName": "cross_integration",
@@ -167,7 +164,7 @@
             "status": "completed",
             "details": "",
             "startedAt": "2026-05-21T19:34:36.121997Z",
-            "completedAt": "2026-05-25T12:45:49.4228801Z"
+            "completedAt": "2026-05-25T18:02:25.0903031Z"
           },
           {
             "stepName": "cross_integration",
@@ -191,15 +188,7 @@
             "status": "completed",
             "details": "",
             "startedAt": "2026-05-21T19:34:36.121997Z",
-            "completedAt": "2026-05-25T12:45:49.4228803Z"
-          },
-          {
-            "stepName": "compliance_review",
-            "stepOrder": 5,
-            "status": "completed",
-            "details": "",
-            "startedAt": "2026-05-21T19:34:36.121997Z",
-            "completedAt": "2026-05-25T12:45:49.4228804Z"
+            "completedAt": "2026-05-25T18:02:25.0903032Z"
           },
           {
             "stepName": "compliance_review",
@@ -210,12 +199,12 @@
             "completedAt": "2026-05-25T09:10:22.373646Z"
           },
           {
-            "stepName": "admin_approval",
-            "stepOrder": 6,
+            "stepName": "compliance_review",
+            "stepOrder": 5,
             "status": "completed",
             "details": "",
-            "startedAt": "2026-05-25T09:15:41.548911Z",
-            "completedAt": "2026-05-25T12:45:49.4228786Z"
+            "startedAt": "2026-05-21T19:34:36.121997Z",
+            "completedAt": "2026-05-25T18:02:25.0903034Z"
           },
           {
             "stepName": "admin_approval",
@@ -226,12 +215,12 @@
             "completedAt": "2026-05-25T09:10:22.373647Z"
           },
           {
-            "stepName": "credential_provisioning",
-            "stepOrder": 7,
+            "stepName": "admin_approval",
+            "stepOrder": 6,
             "status": "completed",
             "details": "",
-            "startedAt": "2026-05-25T12:38:50.519041Z",
-            "completedAt": "2026-05-25T12:45:49.4228767Z"
+            "startedAt": "2026-05-25T17:50:03.279683Z",
+            "completedAt": "2026-05-25T18:02:25.0903019Z"
           },
           {
             "stepName": "credential_provisioning",
@@ -242,12 +231,20 @@
             "completedAt": "2026-05-25T09:10:22.373581Z"
           },
           {
+            "stepName": "credential_provisioning",
+            "stepOrder": 7,
+            "status": "completed",
+            "details": "",
+            "startedAt": "2026-05-25T17:50:26.053198Z",
+            "completedAt": "2026-05-25T18:02:25.0903021Z"
+          },
+          {
             "stepName": "tenant_provisioning",
             "stepOrder": 8,
             "status": "completed",
             "details": "",
             "startedAt": "2026-05-21T19:34:36.121998Z",
-            "completedAt": "2026-05-25T12:45:49.4228794Z"
+            "completedAt": "2026-05-25T18:02:25.0903015Z"
           },
           {
             "stepName": "tenant_provisioning",
@@ -270,16 +267,8 @@
             "stepOrder": 9,
             "status": "completed",
             "details": "",
-            "startedAt": "2026-05-25T09:15:41.916941Z",
-            "completedAt": "2026-05-25T12:45:49.4228796Z"
-          },
-          {
-            "stepName": "module_deployment",
-            "stepOrder": 10,
-            "status": "completed",
-            "details": "",
-            "startedAt": "2026-05-21T19:34:36.122Z",
-            "completedAt": "2026-05-25T12:45:49.4228784Z"
+            "startedAt": "2026-05-25T17:50:04.620267Z",
+            "completedAt": "2026-05-25T18:02:25.0903024Z"
           },
           {
             "stepName": "module_deployment",
@@ -290,12 +279,12 @@
             "completedAt": "2026-05-25T09:10:22.373646Z"
           },
           {
-            "stepName": "monitoring_setup",
-            "stepOrder": 11,
+            "stepName": "module_deployment",
+            "stepOrder": 10,
             "status": "completed",
             "details": "",
             "startedAt": "2026-05-21T19:34:36.122Z",
-            "completedAt": "2026-05-25T12:45:49.4228788Z"
+            "completedAt": "2026-05-25T18:02:25.0902468Z"
           },
           {
             "stepName": "monitoring_setup",
@@ -306,12 +295,12 @@
             "completedAt": "2026-05-25T09:10:22.373647Z"
           },
           {
-            "stepName": "validation_gate",
-            "stepOrder": 12,
+            "stepName": "monitoring_setup",
+            "stepOrder": 11,
             "status": "completed",
             "details": "",
-            "startedAt": "2026-05-21T18:45:46.143994Z",
-            "completedAt": "2026-05-25T09:10:22.373646Z"
+            "startedAt": "2026-05-21T19:34:36.122Z",
+            "completedAt": "2026-05-25T18:02:25.0903027Z"
           },
           {
             "stepName": "validation_gate",
@@ -319,7 +308,15 @@
             "status": "completed",
             "details": "",
             "startedAt": "2026-05-21T19:34:36.122Z",
-            "completedAt": "2026-05-25T12:45:49.422879Z"
+            "completedAt": "2026-05-25T18:02:25.0903017Z"
+          },
+          {
+            "stepName": "validation_gate",
+            "stepOrder": 12,
+            "status": "completed",
+            "details": "",
+            "startedAt": "2026-05-21T18:45:46.143994Z",
+            "completedAt": "2026-05-25T09:10:22.373646Z"
           },
           {
             "stepName": "activation",
@@ -334,15 +331,15 @@
             "stepOrder": 13,
             "status": "completed",
             "details": "",
-            "startedAt": "2026-05-25T12:38:50.614404Z",
-            "completedAt": "2026-05-25T12:45:49.4228792Z"
+            "startedAt": "2026-05-25T17:50:26.131407Z",
+            "completedAt": "2026-05-25T18:02:25.0903023Z"
           }
         ],
         "totalSteps": 26,
         "completedSteps": 26,
         "progressPercent": 100,
         "initiatedAt": "2026-05-21T13:00:17.230401Z",
-        "completedAt": "2026-05-25T12:45:49.4228804Z"
+        "completedAt": "2026-05-25T18:02:25.0903034Z"
       }
     },
     "orchestrationExecute_admin_approval": {
@@ -355,8 +352,8 @@
         "stepOrder": 6,
         "status": "completed",
         "details": "Step admin_approval completed successfully",
-        "startedAt": "2026-05-25T12:45:49.6299515Z",
-        "completedAt": "2026-05-25T12:45:49.6522094Z"
+        "startedAt": "2026-05-25T18:02:25.5315752Z",
+        "completedAt": "2026-05-25T18:02:25.5534084Z"
       }
     },
     "orchestrationExecute_credential_provisioning": {
@@ -369,8 +366,8 @@
         "stepOrder": 7,
         "status": "completed",
         "details": "Step credential_provisioning completed successfully",
-        "startedAt": "2026-05-25T12:45:49.8201168Z",
-        "completedAt": "2026-05-25T12:45:49.8427407Z"
+        "startedAt": "2026-05-25T18:02:25.725608Z",
+        "completedAt": "2026-05-25T18:02:25.7484371Z"
       }
     },
     "orchestrationExecute_rails_sync": {
@@ -383,8 +380,8 @@
         "stepOrder": 9,
         "status": "completed",
         "details": "Step rails_sync completed successfully",
-        "startedAt": "2026-05-25T12:45:49.9951967Z",
-        "completedAt": "2026-05-25T12:45:50.0169527Z"
+        "startedAt": "2026-05-25T18:02:25.936498Z",
+        "completedAt": "2026-05-25T18:02:25.9566678Z"
       }
     },
     "orchestrationExecute_activation": {
@@ -397,8 +394,8 @@
         "stepOrder": 13,
         "status": "completed",
         "details": "Step activation completed successfully",
-        "startedAt": "2026-05-25T12:45:50.163293Z",
-        "completedAt": "2026-05-25T12:45:50.185229Z"
+        "startedAt": "2026-05-25T18:02:26.124267Z",
+        "completedAt": "2026-05-25T18:02:26.1469801Z"
       }
     },
     "before": {
@@ -425,7 +422,7 @@
             "availableVariants": 34,
             "availableUvModes": 18
           },
-          "timestamp": "2026-05-25T12:45:51.4987769Z",
+          "timestamp": "2026-05-25T18:02:27.5802186Z",
           "totalAccounts": 17,
           "accounts": [
             {
@@ -437,7 +434,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Operations 1",
-              "dateOpened": "2026-05-25T12:45:51.079055Z",
+              "dateOpened": "2026-05-25T18:02:27.3908293Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -452,7 +449,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Operations 2",
-              "dateOpened": "2026-05-25T12:45:51.0790552Z",
+              "dateOpened": "2026-05-25T18:02:27.3908298Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -467,7 +464,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Operations 3",
-              "dateOpened": "2026-05-25T12:45:51.0790554Z",
+              "dateOpened": "2026-05-25T18:02:27.3908305Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -482,7 +479,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Operations 4",
-              "dateOpened": "2026-05-25T12:45:51.0790556Z",
+              "dateOpened": "2026-05-25T18:02:27.3908311Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -497,7 +494,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Collective (Pty) Ltd \u2014 Morgan Stanley Sovereign Corridor",
-              "dateOpened": "2026-05-25T12:45:51.0790558Z",
+              "dateOpened": "2026-05-25T18:02:27.3908316Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -512,7 +509,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Sovereign Nostro Pool",
-              "dateOpened": "2026-05-25T12:45:51.079056Z",
+              "dateOpened": "2026-05-25T18:02:27.3908323Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -527,7 +524,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Collective \u2014 Morgan Stanley Vostro",
-              "dateOpened": "2026-05-25T12:45:51.0790561Z",
+              "dateOpened": "2026-05-25T18:02:27.3908329Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -542,7 +539,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Treasury Operational",
-              "dateOpened": "2026-05-25T12:45:51.0790564Z",
+              "dateOpened": "2026-05-25T18:02:27.3908334Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -557,7 +554,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Settlement",
-              "dateOpened": "2026-05-25T12:45:51.0790566Z",
+              "dateOpened": "2026-05-25T18:02:27.390834Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -572,7 +569,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Posting",
-              "dateOpened": "2026-05-25T12:45:51.0790568Z",
+              "dateOpened": "2026-05-25T18:02:27.3908346Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -587,7 +584,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Queue",
-              "dateOpened": "2026-05-25T12:45:51.079057Z",
+              "dateOpened": "2026-05-25T18:02:27.3908351Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -602,7 +599,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Suspense",
-              "dateOpened": "2026-05-25T12:45:51.0790571Z",
+              "dateOpened": "2026-05-25T18:02:27.3908361Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -617,7 +614,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Corresponding",
-              "dateOpened": "2026-05-25T12:45:51.0790574Z",
+              "dateOpened": "2026-05-25T18:02:27.3908367Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -632,7 +629,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "NEM \u2014 Morgan Stanley Corporate Treasury",
-              "dateOpened": "2026-05-25T12:45:51.0790576Z",
+              "dateOpened": "2026-05-25T18:02:27.3908373Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -647,7 +644,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Bryan Wayne Maiden \u2014 Personal Treasury",
-              "dateOpened": "2026-05-25T12:45:51.0790578Z",
+              "dateOpened": "2026-05-25T18:02:27.3908378Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -703,8 +700,8 @@
             "availableVariants": 34,
             "availableUvModes": 18
           },
-          "timestamp": "2026-05-25T12:45:52.1913687Z",
-          "totalAccounts": 810,
+          "timestamp": "2026-05-25T18:02:28.9765471Z",
+          "totalAccounts": 815,
           "accounts": [
             {
               "accountId": "KORE-OPS-1-STD",
@@ -715,7 +712,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 1",
-              "dateOpened": "2026-05-25T12:45:52.1249756Z",
+              "dateOpened": "2026-05-25T18:02:28.9091564Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "SBZAZAJJ",
@@ -730,7 +727,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 2",
-              "dateOpened": "2026-05-25T12:45:52.1249783Z",
+              "dateOpened": "2026-05-25T18:02:28.9091606Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "SBZAZAJJ",
@@ -745,7 +742,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 3",
-              "dateOpened": "2026-05-25T12:45:52.1249786Z",
+              "dateOpened": "2026-05-25T18:02:28.9091613Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "SBZAZAJJ",
@@ -760,7 +757,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 4",
-              "dateOpened": "2026-05-25T12:45:52.1249789Z",
+              "dateOpened": "2026-05-25T18:02:28.9091619Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "SBZAZAJJ",
@@ -775,7 +772,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Collective (Pty) Ltd \u2014 Sovereign Global",
-              "dateOpened": "2026-05-25T12:45:52.1249802Z",
+              "dateOpened": "2026-05-25T18:02:28.9091644Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "SBZAZAJJ",
@@ -790,7 +787,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 1",
-              "dateOpened": "2026-05-25T12:45:52.1249806Z",
+              "dateOpened": "2026-05-25T18:02:28.909165Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "SBICUGKX",
@@ -805,7 +802,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 2",
-              "dateOpened": "2026-05-25T12:45:52.124981Z",
+              "dateOpened": "2026-05-25T18:02:28.9091656Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "SBICUGKX",
@@ -820,7 +817,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 3",
-              "dateOpened": "2026-05-25T12:45:52.1249812Z",
+              "dateOpened": "2026-05-25T18:02:28.9091663Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "SBICUGKX",
@@ -835,7 +832,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 4",
-              "dateOpened": "2026-05-25T12:45:52.1249817Z",
+              "dateOpened": "2026-05-25T18:02:28.9091671Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "SBICUGKX",
@@ -850,7 +847,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 1",
-              "dateOpened": "2026-05-25T12:45:52.1249821Z",
+              "dateOpened": "2026-05-25T18:02:28.9091677Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "ABSAZAJJ",
@@ -865,7 +862,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 2",
-              "dateOpened": "2026-05-25T12:45:52.1249824Z",
+              "dateOpened": "2026-05-25T18:02:28.9091685Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "ABSAZAJJ",
@@ -880,7 +877,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 3",
-              "dateOpened": "2026-05-25T12:45:52.1249826Z",
+              "dateOpened": "2026-05-25T18:02:28.9091691Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "ABSAZAJJ",
@@ -895,7 +892,22 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 4",
-              "dateOpened": "2026-05-25T12:45:52.1249829Z",
+              "dateOpened": "2026-05-25T18:02:28.9091702Z",
+              "issuedCards": [],
+              "pairedWallets": [],
+              "swiftCode": "ABSAZAJJ",
+              "bank": "Absa Bank"
+            },
+            {
+              "accountId": "SOV-ABSAZAJJ-4110296083",
+              "accountNumber": "4110296083",
+              "accountName": "Kore Collective (Pty) Ltd \u2014 Absa Sovereign Corridor",
+              "accountType": "VOSTRO",
+              "balance": 0,
+              "currency": "ZAR",
+              "status": "ACTIVE",
+              "owner": "Kore Collective (Pty) Ltd \u2014 Absa Sovereign Corridor",
+              "dateOpened": "2026-05-25T18:02:28.9091707Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "ABSAZAJJ",
@@ -910,7 +922,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 1",
-              "dateOpened": "2026-05-25T12:45:52.1249831Z",
+              "dateOpened": "2026-05-25T18:02:28.9091732Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "FIRNZAJJ",
@@ -925,7 +937,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 2",
-              "dateOpened": "2026-05-25T12:45:52.1249852Z",
+              "dateOpened": "2026-05-25T18:02:28.9091739Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "FIRNZAJJ",
@@ -940,7 +952,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 3",
-              "dateOpened": "2026-05-25T12:45:52.1249855Z",
+              "dateOpened": "2026-05-25T18:02:28.9091746Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "FIRNZAJJ",
@@ -955,7 +967,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 4",
-              "dateOpened": "2026-05-25T12:45:52.1249858Z",
+              "dateOpened": "2026-05-25T18:02:28.9091752Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "FIRNZAJJ",
@@ -970,7 +982,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Collective (Pty) Ltd \u2014 FNB Sovereign Corridor",
-              "dateOpened": "2026-05-25T12:45:52.124986Z",
+              "dateOpened": "2026-05-25T18:02:28.9091764Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "FIRNZAJJ",
@@ -985,11 +997,26 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "The 4one7 Movement NPO \u2014 NOMFC Payroll Treasury",
-              "dateOpened": "2026-05-25T12:45:52.1249899Z",
+              "dateOpened": "2026-05-25T18:02:28.909177Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "FIRNZAJJ",
               "bank": "First National Bank"
+            },
+            {
+              "accountId": "SOV-IVESZAJJ-50023258486",
+              "accountNumber": "50023258486",
+              "accountName": "Kore Collective (Pty) Ltd \u2014 Investec Sovereign Corridor",
+              "accountType": "VOSTRO",
+              "balance": 0,
+              "currency": "ZAR",
+              "status": "ACTIVE",
+              "owner": "Kore Collective (Pty) Ltd \u2014 Investec Sovereign Corridor",
+              "dateOpened": "2026-05-25T18:02:28.909178Z",
+              "issuedCards": [],
+              "pairedWallets": [],
+              "swiftCode": "IVESZAJJ",
+              "bank": "Investec Bank Limited"
             },
             {
               "accountId": "KORE-OPS-1-NEDS",
@@ -1000,7 +1027,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 1",
-              "dateOpened": "2026-05-25T12:45:52.1249902Z",
+              "dateOpened": "2026-05-25T18:02:28.9091789Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "NEDSZAJJ",
@@ -1015,7 +1042,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 2",
-              "dateOpened": "2026-05-25T12:45:52.1249904Z",
+              "dateOpened": "2026-05-25T18:02:28.9091795Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "NEDSZAJJ",
@@ -1030,7 +1057,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 3",
-              "dateOpened": "2026-05-25T12:45:52.1249907Z",
+              "dateOpened": "2026-05-25T18:02:28.9091802Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "NEDSZAJJ",
@@ -1045,7 +1072,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 4",
-              "dateOpened": "2026-05-25T12:45:52.124991Z",
+              "dateOpened": "2026-05-25T18:02:28.9091807Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "NEDSZAJJ",
@@ -1060,7 +1087,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Collective (Pty) Ltd \u2014 Nedbank Sovereign Corridor",
-              "dateOpened": "2026-05-25T12:45:52.1249912Z",
+              "dateOpened": "2026-05-25T18:02:28.9091813Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "NEDSZAJJ",
@@ -1075,7 +1102,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Collective (Pty) Ltd \u2014 Nedbank Nostro",
-              "dateOpened": "2026-05-25T12:45:52.1249914Z",
+              "dateOpened": "2026-05-25T18:02:28.9091819Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "NEDSZAJJ",
@@ -1090,7 +1117,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Collective (Pty) Ltd \u2014 Nedbank Vostro",
-              "dateOpened": "2026-05-25T12:45:52.1249916Z",
+              "dateOpened": "2026-05-25T18:02:28.9091826Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "NEDSZAJJ",
@@ -1105,7 +1132,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Operations 1",
-              "dateOpened": "2026-05-25T12:45:52.1249918Z",
+              "dateOpened": "2026-05-25T18:02:28.9091832Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "CITIUS33",
@@ -1120,7 +1147,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Operations 2",
-              "dateOpened": "2026-05-25T12:45:52.1249921Z",
+              "dateOpened": "2026-05-25T18:02:28.9091939Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "CITIUS33",
@@ -1135,7 +1162,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Operations 3",
-              "dateOpened": "2026-05-25T12:45:52.1249923Z",
+              "dateOpened": "2026-05-25T18:02:28.9091966Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "CITIUS33",
@@ -1150,7 +1177,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Operations 4",
-              "dateOpened": "2026-05-25T12:45:52.1249956Z",
+              "dateOpened": "2026-05-25T18:02:28.9091972Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "CITIUS33",
@@ -1165,7 +1192,52 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Collective (Pty) Ltd \u2014 Citibank Sovereign Corridor",
-              "dateOpened": "2026-05-25T12:45:52.1249979Z",
+              "dateOpened": "2026-05-25T18:02:28.9091978Z",
+              "issuedCards": [],
+              "pairedWallets": [],
+              "swiftCode": "CITIUS33",
+              "bank": "Citibank, N.A."
+            },
+            {
+              "accountId": "SOV-CITIUS33-USD-TREASURY",
+              "accountNumber": "1095827401",
+              "accountName": "Kore Collective \u2014 Citibank USD Treasury",
+              "accountType": "TREASURY",
+              "balance": 0,
+              "currency": "USD",
+              "status": "ACTIVE",
+              "owner": "Kore Collective \u2014 Citibank USD Treasury",
+              "dateOpened": "2026-05-25T18:02:28.9091985Z",
+              "issuedCards": [],
+              "pairedWallets": [],
+              "swiftCode": "CITIUS33",
+              "bank": "Citibank, N.A."
+            },
+            {
+              "accountId": "SOV-CITIUS33-USD-SETTLEMENT",
+              "accountNumber": "1095827402",
+              "accountName": "Kore Collective \u2014 Citibank USD Settlement",
+              "accountType": "SETTLEMENT",
+              "balance": 0,
+              "currency": "USD",
+              "status": "ACTIVE",
+              "owner": "Kore Collective \u2014 Citibank USD Settlement",
+              "dateOpened": "2026-05-25T18:02:28.9091992Z",
+              "issuedCards": [],
+              "pairedWallets": [],
+              "swiftCode": "CITIUS33",
+              "bank": "Citibank, N.A."
+            },
+            {
+              "accountId": "SOV-CITIUS33-USD-VOSTRO",
+              "accountNumber": "CITIUS33-VOSTRO-USD-001",
+              "accountName": "Kore Collective \u2014 Citibank USD Vostro",
+              "accountType": "VOSTRO",
+              "balance": 0,
+              "currency": "USD",
+              "status": "ACTIVE",
+              "owner": "Kore Collective \u2014 Citibank USD Vostro",
+              "dateOpened": "2026-05-25T18:02:28.9092003Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "CITIUS33",
@@ -1180,7 +1252,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Citibank Sovereign Nostro Pool",
-              "dateOpened": "2026-05-25T12:45:52.1249982Z",
+              "dateOpened": "2026-05-25T18:02:28.9092011Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "CITIUS33",
@@ -1195,7 +1267,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Collective \u2014 Citibank Vostro",
-              "dateOpened": "2026-05-25T12:45:52.1249984Z",
+              "dateOpened": "2026-05-25T18:02:28.9092017Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "CITIUS33",
@@ -1210,7 +1282,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Operations 1",
-              "dateOpened": "2026-05-25T12:45:52.1249987Z",
+              "dateOpened": "2026-05-25T18:02:28.9092056Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "CHASUS33",
@@ -1225,7 +1297,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Operations 2",
-              "dateOpened": "2026-05-25T12:45:52.1249989Z",
+              "dateOpened": "2026-05-25T18:02:28.9092062Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "CHASUS33",
@@ -1240,7 +1312,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Operations 3",
-              "dateOpened": "2026-05-25T12:45:52.1249992Z",
+              "dateOpened": "2026-05-25T18:02:28.909207Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "CHASUS33",
@@ -1255,7 +1327,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Operations 4",
-              "dateOpened": "2026-05-25T12:45:52.1249994Z",
+              "dateOpened": "2026-05-25T18:02:28.9092076Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "CHASUS33",
@@ -1270,7 +1342,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Collective (Pty) Ltd \u2014 JPMorgan Chase Sovereign Corridor",
-              "dateOpened": "2026-05-25T12:45:52.1249996Z",
+              "dateOpened": "2026-05-25T18:02:28.9092081Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "CHASUS33",
@@ -1285,7 +1357,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "JPMorgan Chase Sovereign Nostro Pool",
-              "dateOpened": "2026-05-25T12:45:52.1250001Z",
+              "dateOpened": "2026-05-25T18:02:28.9092088Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "CHASUS33",
@@ -1300,7 +1372,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Collective \u2014 JPMorgan Chase Vostro",
-              "dateOpened": "2026-05-25T12:45:52.1250004Z",
+              "dateOpened": "2026-05-25T18:02:28.9092096Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "CHASUS33",
@@ -1315,7 +1387,7 @@
               "currency": "GBP",
               "status": "ACTIVE",
               "owner": "Kore Operations 1",
-              "dateOpened": "2026-05-25T12:45:52.1250008Z",
+              "dateOpened": "2026-05-25T18:02:28.9092103Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "TRWIGB22",
@@ -1330,7 +1402,7 @@
               "currency": "EUR",
               "status": "ACTIVE",
               "owner": "Kore Operations 2",
-              "dateOpened": "2026-05-25T12:45:52.1250012Z",
+              "dateOpened": "2026-05-25T18:02:28.9092108Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "TRWIGB22",
@@ -1345,7 +1417,7 @@
               "currency": "GBP",
               "status": "ACTIVE",
               "owner": "Kore Collective (Pty) Ltd \u2014 Wise Sovereign Corridor",
-              "dateOpened": "2026-05-25T12:45:52.1250014Z",
+              "dateOpened": "2026-05-25T18:02:28.9092114Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "TRWIGB22",
@@ -1360,7 +1432,7 @@
               "currency": "GBP",
               "status": "ACTIVE",
               "owner": "Wise Sovereign Nostro Pool",
-              "dateOpened": "2026-05-25T12:45:52.1250017Z",
+              "dateOpened": "2026-05-25T18:02:28.909212Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "TRWIGB22",
@@ -1375,7 +1447,7 @@
               "currency": "GBP",
               "status": "ACTIVE",
               "owner": "Kore Collective \u2014 Wise Vostro",
-              "dateOpened": "2026-05-25T12:45:52.1250019Z",
+              "dateOpened": "2026-05-25T18:02:28.9092125Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "TRWIGB22",
@@ -1390,7 +1462,7 @@
               "currency": "GBP",
               "status": "ACTIVE",
               "owner": "Kore Operations 1",
-              "dateOpened": "2026-05-25T12:45:52.1250022Z",
+              "dateOpened": "2026-05-25T18:02:28.9092131Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "REVOGB21",
@@ -1405,7 +1477,7 @@
               "currency": "EUR",
               "status": "ACTIVE",
               "owner": "Kore Operations 2",
-              "dateOpened": "2026-05-25T12:45:52.1250025Z",
+              "dateOpened": "2026-05-25T18:02:28.9092138Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "REVOGB21",
@@ -1420,7 +1492,7 @@
               "currency": "GBP",
               "status": "ACTIVE",
               "owner": "Kore Collective (Pty) Ltd \u2014 Revolut Sovereign Corridor",
-              "dateOpened": "2026-05-25T12:45:52.1250028Z",
+              "dateOpened": "2026-05-25T18:02:28.9092148Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "REVOGB21",
@@ -1435,7 +1507,7 @@
               "currency": "GBP",
               "status": "ACTIVE",
               "owner": "Revolut Sovereign Nostro Pool",
-              "dateOpened": "2026-05-25T12:45:52.1250036Z",
+              "dateOpened": "2026-05-25T18:02:28.9092345Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "REVOGB21",
@@ -1450,7 +1522,7 @@
               "currency": "GBP",
               "status": "ACTIVE",
               "owner": "Kore Collective \u2014 Revolut Vostro",
-              "dateOpened": "2026-05-25T12:45:52.1250039Z",
+              "dateOpened": "2026-05-25T18:02:28.9092351Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "REVOGB21",
@@ -1465,7 +1537,7 @@
               "currency": "HKD",
               "status": "ACTIVE",
               "owner": "Kore Operations 1",
-              "dateOpened": "2026-05-25T12:45:52.1250043Z",
+              "dateOpened": "2026-05-25T18:02:28.9092357Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "HSBCHKHH",
@@ -1480,7 +1552,7 @@
               "currency": "HKD",
               "status": "ACTIVE",
               "owner": "Kore Collective \u2014 HSBC HK Sovereign Corridor",
-              "dateOpened": "2026-05-25T12:45:52.1250046Z",
+              "dateOpened": "2026-05-25T18:02:28.9092364Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "HSBCHKHH",
@@ -1495,7 +1567,7 @@
               "currency": "HKD",
               "status": "ACTIVE",
               "owner": "HSBC HK Sovereign Nostro Pool",
-              "dateOpened": "2026-05-25T12:45:52.125005Z",
+              "dateOpened": "2026-05-25T18:02:28.909237Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "HSBCHKHH",
@@ -1510,7 +1582,7 @@
               "currency": "HKD",
               "status": "ACTIVE",
               "owner": "Kore Collective \u2014 HSBC HK Vostro",
-              "dateOpened": "2026-05-25T12:45:52.1250053Z",
+              "dateOpened": "2026-05-25T18:02:28.9092376Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "HSBCHKHH",
@@ -1525,7 +1597,7 @@
               "currency": "GBP",
               "status": "ACTIVE",
               "owner": "Kore Operations 1",
-              "dateOpened": "2026-05-25T12:45:52.1250058Z",
+              "dateOpened": "2026-05-25T18:02:28.9092382Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "HBUKGB4B",
@@ -1540,7 +1612,7 @@
               "currency": "GBP",
               "status": "ACTIVE",
               "owner": "Kore Collective \u2014 HSBC UK Sovereign Treasury",
-              "dateOpened": "2026-05-25T12:45:52.1250061Z",
+              "dateOpened": "2026-05-25T18:02:28.9092388Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "HBUKGB4B",
@@ -1555,7 +1627,7 @@
               "currency": "GBP",
               "status": "ACTIVE",
               "owner": "HSBC UK Sovereign Nostro Pool",
-              "dateOpened": "2026-05-25T12:45:52.1250064Z",
+              "dateOpened": "2026-05-25T18:02:28.9092396Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "HBUKGB4B",
@@ -1570,7 +1642,7 @@
               "currency": "GBP",
               "status": "ACTIVE",
               "owner": "Kore Collective \u2014 HSBC UK Vostro",
-              "dateOpened": "2026-05-25T12:45:52.1250068Z",
+              "dateOpened": "2026-05-25T18:02:28.9092404Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "HBUKGB4B",
@@ -1585,7 +1657,7 @@
               "currency": "AED",
               "status": "ACTIVE",
               "owner": "Kore Operations 1",
-              "dateOpened": "2026-05-25T12:45:52.1250072Z",
+              "dateOpened": "2026-05-25T18:02:28.9092413Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "EMIRIBAD",
@@ -1600,7 +1672,7 @@
               "currency": "AED",
               "status": "ACTIVE",
               "owner": "Khadija Perfume \u2014 Emirates Islamic Sovereign Corridor",
-              "dateOpened": "2026-05-25T12:45:52.1250077Z",
+              "dateOpened": "2026-05-25T18:02:28.909242Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "EMIRIBAD",
@@ -1615,7 +1687,7 @@
               "currency": "AED",
               "status": "ACTIVE",
               "owner": "Emirates Islamic Sovereign Nostro Pool",
-              "dateOpened": "2026-05-25T12:45:52.125008Z",
+              "dateOpened": "2026-05-25T18:02:28.9092425Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "EMIRIBAD",
@@ -1630,7 +1702,7 @@
               "currency": "AED",
               "status": "ACTIVE",
               "owner": "Kore Collective \u2014 Emirates Islamic Vostro",
-              "dateOpened": "2026-05-25T12:45:52.1250094Z",
+              "dateOpened": "2026-05-25T18:02:28.9092432Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "EMIRIBAD",
@@ -1645,7 +1717,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Operations 1",
-              "dateOpened": "2026-05-25T12:45:52.1250096Z",
+              "dateOpened": "2026-05-25T18:02:28.9092439Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -1660,7 +1732,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Operations 2",
-              "dateOpened": "2026-05-25T12:45:52.1250099Z",
+              "dateOpened": "2026-05-25T18:02:28.9092445Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -1675,7 +1747,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Operations 3",
-              "dateOpened": "2026-05-25T12:45:52.1250102Z",
+              "dateOpened": "2026-05-25T18:02:28.909245Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -1690,7 +1762,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Operations 4",
-              "dateOpened": "2026-05-25T12:45:52.1250107Z",
+              "dateOpened": "2026-05-25T18:02:28.9092463Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -1705,7 +1777,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Collective (Pty) Ltd \u2014 Morgan Stanley Sovereign Corridor",
-              "dateOpened": "2026-05-25T12:45:52.125011Z",
+              "dateOpened": "2026-05-25T18:02:28.9092472Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -1720,7 +1792,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Sovereign Nostro Pool",
-              "dateOpened": "2026-05-25T12:45:52.1250113Z",
+              "dateOpened": "2026-05-25T18:02:28.9092478Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -1735,7 +1807,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Collective \u2014 Morgan Stanley Vostro",
-              "dateOpened": "2026-05-25T12:45:52.1250116Z",
+              "dateOpened": "2026-05-25T18:02:28.9092487Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -1750,7 +1822,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Treasury Operational",
-              "dateOpened": "2026-05-25T12:45:52.1250118Z",
+              "dateOpened": "2026-05-25T18:02:28.9092493Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -1765,7 +1837,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Settlement",
-              "dateOpened": "2026-05-25T12:45:52.1250121Z",
+              "dateOpened": "2026-05-25T18:02:28.9092499Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -1780,7 +1852,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Posting",
-              "dateOpened": "2026-05-25T12:45:52.1250123Z",
+              "dateOpened": "2026-05-25T18:02:28.9092505Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -1795,7 +1867,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Queue",
-              "dateOpened": "2026-05-25T12:45:52.1250126Z",
+              "dateOpened": "2026-05-25T18:02:28.9092511Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -1810,7 +1882,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Suspense",
-              "dateOpened": "2026-05-25T12:45:52.125013Z",
+              "dateOpened": "2026-05-25T18:02:28.9092516Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -1825,7 +1897,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Corresponding",
-              "dateOpened": "2026-05-25T12:45:52.1250132Z",
+              "dateOpened": "2026-05-25T18:02:28.9092521Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -1840,7 +1912,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "NEM \u2014 Morgan Stanley Corporate Treasury",
-              "dateOpened": "2026-05-25T12:45:52.1250135Z",
+              "dateOpened": "2026-05-25T18:02:28.9092527Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -1855,7 +1927,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Bryan Wayne Maiden \u2014 Personal Treasury",
-              "dateOpened": "2026-05-25T12:45:52.1250138Z",
+              "dateOpened": "2026-05-25T18:02:28.9092533Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -1870,7 +1942,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Collective Pty Ltd",
-              "dateOpened": "2026-05-25T12:45:52.1250142Z",
+              "dateOpened": "2026-05-25T18:02:28.9092541Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "WFBIUS6S",
@@ -1885,7 +1957,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Collective Institutional Vault",
-              "dateOpened": "2026-05-25T12:45:52.1250146Z",
+              "dateOpened": "2026-05-25T18:02:28.9092547Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "WFBIUS6SXXX",
@@ -1900,7 +1972,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Collective Treasury Operations",
-              "dateOpened": "2026-05-25T12:45:52.1250148Z",
+              "dateOpened": "2026-05-25T18:02:28.9092553Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "WFBIUS6S",
@@ -1915,7 +1987,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Collective Wells Fargo Operations",
-              "dateOpened": "2026-05-25T12:45:52.1250153Z",
+              "dateOpened": "2026-05-25T18:02:28.9092578Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "WFBIUS6SXXX",
@@ -1930,7 +2002,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Collective Pty Ltd",
-              "dateOpened": "2026-05-25T12:45:52.1250156Z",
+              "dateOpened": "2026-05-25T18:02:28.9092585Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "LBAMZAJJ",
@@ -1945,7 +2017,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Collective Pty Ltd",
-              "dateOpened": "2026-05-25T12:45:52.1250159Z",
+              "dateOpened": "2026-05-25T18:02:28.9092591Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "LBAMZAJJ",
@@ -1960,7 +2032,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 1",
-              "dateOpened": "2026-05-25T12:45:52.1250162Z",
+              "dateOpened": "2026-05-25T18:02:28.9092597Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "ZERMZAJJ",
@@ -1975,7 +2047,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 2",
-              "dateOpened": "2026-05-25T12:45:52.1250167Z",
+              "dateOpened": "2026-05-25T18:02:28.9092604Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "ZERMZAJJ",
@@ -1990,7 +2062,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Collective (Pty) Ltd \u2014 Bank Zero Sovereign Corridor",
-              "dateOpened": "2026-05-25T12:45:52.125017Z",
+              "dateOpened": "2026-05-25T18:02:28.9092615Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "ZERMZAJJ",
@@ -2005,7 +2077,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Bank Zero Vostro Settlement",
-              "dateOpened": "2026-05-25T12:45:52.1250172Z",
+              "dateOpened": "2026-05-25T18:02:28.9092621Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "ZERMZAJJ",
@@ -2020,7 +2092,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 1",
-              "dateOpened": "2026-05-25T12:45:52.1250174Z",
+              "dateOpened": "2026-05-25T18:02:28.9092636Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "CBZAZAJJ",
@@ -2035,7 +2107,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Operations 2",
-              "dateOpened": "2026-05-25T12:45:52.1250176Z",
+              "dateOpened": "2026-05-25T18:02:28.9092648Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "CBZAZAJJ",
@@ -2050,7 +2122,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Collective (Pty) Ltd \u2014 TymeBank Sovereign Corridor",
-              "dateOpened": "2026-05-25T12:45:52.1250179Z",
+              "dateOpened": "2026-05-25T18:02:28.9092654Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "CBZAZAJJ",
@@ -2065,7 +2137,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "TymeBank Vostro Settlement",
-              "dateOpened": "2026-05-25T12:45:52.1250197Z",
+              "dateOpened": "2026-05-25T18:02:28.909266Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "CBZAZAJJ",
@@ -2080,7 +2152,7 @@
               "currency": "ZAR",
               "status": "ACTIVE",
               "owner": "Kore Collective Pty Ltd",
-              "dateOpened": "2026-05-25T12:45:52.1250199Z",
+              "dateOpened": "2026-05-25T18:02:28.9092662Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "LBAMZAJJ",
@@ -12938,7 +13010,7 @@
                 "success": true,
                 "status": "completed",
                 "details": "SecurityEnforcement integration completed successfully",
-                "completedAt": "2026-05-25T12:45:52.3938052Z"
+                "completedAt": "2026-05-25T18:02:29.3912825Z"
               },
               {
                 "targetService": "RiskEngine",
@@ -12946,7 +13018,7 @@
                 "success": true,
                 "status": "completed",
                 "details": "RiskEngine integration completed successfully",
-                "completedAt": "2026-05-25T12:45:52.4596804Z"
+                "completedAt": "2026-05-25T18:02:29.4669163Z"
               },
               {
                 "targetService": "CompliancePolicy",
@@ -12954,7 +13026,7 @@
                 "success": true,
                 "status": "completed",
                 "details": "CompliancePolicy integration completed successfully",
-                "completedAt": "2026-05-25T12:45:52.504355Z"
+                "completedAt": "2026-05-25T18:02:29.5166085Z"
               },
               {
                 "targetService": "GovernanceAudit",
@@ -12962,7 +13034,7 @@
                 "success": true,
                 "status": "completed",
                 "details": "GovernanceAudit integration completed successfully",
-                "completedAt": "2026-05-25T12:45:52.5469881Z"
+                "completedAt": "2026-05-25T18:02:29.5653889Z"
               },
               {
                 "targetService": "CredentialLifecycle",
@@ -12970,7 +13042,7 @@
                 "success": true,
                 "status": "completed",
                 "details": "CredentialLifecycle integration completed successfully",
-                "completedAt": "2026-05-25T12:45:52.589828Z"
+                "completedAt": "2026-05-25T18:02:29.6146251Z"
               },
               {
                 "targetService": "ThreatDefense",
@@ -12978,7 +13050,7 @@
                 "success": true,
                 "status": "completed",
                 "details": "ThreatDefense integration completed successfully",
-                "completedAt": "2026-05-25T12:45:52.6336003Z"
+                "completedAt": "2026-05-25T18:02:29.6619894Z"
               },
               {
                 "targetService": "Orchestration",
@@ -12986,29 +13058,29 @@
                 "success": true,
                 "status": "completed",
                 "details": "Orchestration integration completed successfully",
-                "completedAt": "2026-05-25T12:45:52.6764022Z"
+                "completedAt": "2026-05-25T18:02:29.7078409Z"
               }
             ],
             "totalIntegrations": 7,
             "succeededCount": 7,
             "failedCount": 0,
-            "completedAt": "2026-05-25T12:45:52.6764311Z"
+            "completedAt": "2026-05-25T18:02:29.7090932Z"
           },
           "credentialProvisioning": {
             "stepName": "credential_provisioning",
             "stepOrder": 7,
             "status": "completed",
             "details": "Step credential_provisioning completed successfully",
-            "startedAt": "2026-05-25T12:45:52.7182939Z",
-            "completedAt": "2026-05-25T12:45:52.7404504Z"
+            "startedAt": "2026-05-25T18:02:29.7538857Z",
+            "completedAt": "2026-05-25T18:02:29.7742779Z"
           },
           "activation": {
             "stepName": "activation",
             "stepOrder": 13,
             "status": "completed",
             "details": "Step activation completed successfully",
-            "startedAt": "2026-05-25T12:45:52.7991183Z",
-            "completedAt": "2026-05-25T12:45:52.820585Z"
+            "startedAt": "2026-05-25T18:02:29.8384248Z",
+            "completedAt": "2026-05-25T18:02:29.858349Z"
           },
           "validationGate": {
             "applicationId": "BANK-ONBOARD-MSNYUS33",
@@ -13028,7 +13100,7 @@
               {
                 "checkName": "cross_integrations_complete",
                 "passed": true,
-                "details": "189/189 integrations completed"
+                "details": "378/378 integrations completed"
               },
               {
                 "checkName": "risk_score_acceptable",
@@ -13049,11 +13121,11 @@
             "totalChecks": 6,
             "passedChecks": 5,
             "failedChecks": 1,
-            "executedAt": "2026-05-25T12:45:52.8596224Z"
+            "executedAt": "2026-05-25T18:02:29.904465Z"
           }
         },
         "status": "PROVISIONED",
-        "timestamp": "2026-05-25T12:45:52.9830657Z"
+        "timestamp": "2026-05-25T18:02:30.1117399Z"
       }
     },
     "orchestrateAll": {
@@ -13091,72 +13163,72 @@
               "description": "CEO + CFO quorum (treasury / emergency payroll)",
               "category": "integration",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-570D2E91646E",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-AD8C24CA431E",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/ceo_cfo_quorum.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6528301Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2459135Z"
             },
             {
               "gateType": "four_signatory",
               "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
               "category": "integration",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-7FA8CE7C4F5A",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-8C8A0842EE2D",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/four_signatory.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6538831Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2469650Z"
             },
             {
               "gateType": "bank_officers_2ofn",
               "description": "2-of-N bank officers (welcome-pack templates)",
               "category": "integration",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-19548E269701",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-700C0D5BFDA5",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_officers_2ofn.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6548799Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2478783Z"
             },
             {
               "gateType": "admin_approval",
               "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
               "category": "integration",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9EFCEAA374C7",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9001B251D540",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/admin_approval.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6419459Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2292134Z"
             },
             {
               "gateType": "bank_operations",
               "description": "Bank Operations human integration signoff",
               "category": "human",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-3817EFEB2505",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-EB7743B3F448",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_operations.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6483689Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2403622Z"
             },
             {
               "gateType": "bank_signatories",
               "description": "Bank Signatories mandate countersignature",
               "category": "human",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-8688E6841A98",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-77084A5344FF",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_signatories.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6495506Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2420936Z"
             },
             {
               "gateType": "regulatory_sarb",
               "description": "Regulatory (SARB) filing confirmation",
               "category": "human",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-9EABF56EC62D",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-49DEC8C7AB43",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/regulatory_sarb.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6506091Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2432628Z"
             },
             {
               "gateType": "korenet_treasury_process_ack",
               "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
               "category": "human",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-79AA86439032",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-7FB66C3C15FD",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/korenet_treasury_process_ack.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6515160Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2446682Z"
             }
           ],
           "humanGaps": [
@@ -13203,62 +13275,62 @@
               "gateType": "admin_approval",
               "success": true,
               "failGate": null,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9EFCEAA374C7",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9001B251D540",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/admin_approval.json"
             },
             {
               "gateType": "bank_operations",
               "success": true,
               "failGate": null,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-3817EFEB2505",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-EB7743B3F448",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_operations.json"
             },
             {
               "gateType": "bank_signatories",
               "success": true,
               "failGate": null,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-8688E6841A98",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-77084A5344FF",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_signatories.json"
             },
             {
               "gateType": "regulatory_sarb",
               "success": true,
               "failGate": null,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-9EABF56EC62D",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-49DEC8C7AB43",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/regulatory_sarb.json"
             },
             {
               "gateType": "korenet_treasury_process_ack",
               "success": true,
               "failGate": null,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-79AA86439032",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-7FB66C3C15FD",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/korenet_treasury_process_ack.json"
             },
             {
               "gateType": "ceo_cfo_quorum",
               "success": true,
               "failGate": null,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-570D2E91646E",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-AD8C24CA431E",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/ceo_cfo_quorum.json"
             },
             {
               "gateType": "four_signatory",
               "success": true,
               "failGate": null,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-7FA8CE7C4F5A",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-8C8A0842EE2D",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/four_signatory.json"
             },
             {
               "gateType": "bank_officers_2ofn",
               "success": true,
               "failGate": null,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-19548E269701",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-700C0D5BFDA5",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_officers_2ofn.json"
             }
           ]
         },
         "status": "RUN_ALL_COMPLETE",
-        "timestamp": "2026-05-25T12:45:55.0127382Z"
+        "timestamp": "2026-05-25T18:02:32.5133587Z"
       }
     },
     "orchestratePhasesOk": 10,
@@ -13289,72 +13361,72 @@
               "description": "CEO + CFO quorum (treasury / emergency payroll)",
               "category": "integration",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-570D2E91646E",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-AD8C24CA431E",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/ceo_cfo_quorum.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6528301Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2459135Z"
             },
             {
               "gateType": "four_signatory",
               "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
               "category": "integration",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-7FA8CE7C4F5A",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-8C8A0842EE2D",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/four_signatory.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6538831Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2469650Z"
             },
             {
               "gateType": "bank_officers_2ofn",
               "description": "2-of-N bank officers (welcome-pack templates)",
               "category": "integration",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-19548E269701",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-700C0D5BFDA5",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_officers_2ofn.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6548799Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2478783Z"
             },
             {
               "gateType": "admin_approval",
               "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
               "category": "integration",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9EFCEAA374C7",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9001B251D540",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/admin_approval.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6419459Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2292134Z"
             },
             {
               "gateType": "bank_operations",
               "description": "Bank Operations human integration signoff",
               "category": "human",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-3817EFEB2505",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-EB7743B3F448",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_operations.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6483689Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2403622Z"
             },
             {
               "gateType": "bank_signatories",
               "description": "Bank Signatories mandate countersignature",
               "category": "human",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-8688E6841A98",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-77084A5344FF",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_signatories.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6495506Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2420936Z"
             },
             {
               "gateType": "regulatory_sarb",
               "description": "Regulatory (SARB) filing confirmation",
               "category": "human",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-9EABF56EC62D",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-49DEC8C7AB43",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/regulatory_sarb.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6506091Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2432628Z"
             },
             {
               "gateType": "korenet_treasury_process_ack",
               "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
               "category": "human",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-79AA86439032",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-7FB66C3C15FD",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/korenet_treasury_process_ack.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6515160Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2446682Z"
             }
           ],
           "humanGaps": [
@@ -13398,7 +13470,7 @@
             "success": true,
             "failGate": null,
             "error": null,
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9EFCEAA374C7",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9001B251D540",
             "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/admin_approval.json"
           },
           {
@@ -13406,7 +13478,7 @@
             "success": true,
             "failGate": null,
             "error": null,
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-3817EFEB2505",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-EB7743B3F448",
             "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_operations.json"
           },
           {
@@ -13414,7 +13486,7 @@
             "success": true,
             "failGate": null,
             "error": null,
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-8688E6841A98",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-77084A5344FF",
             "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_signatories.json"
           },
           {
@@ -13422,7 +13494,7 @@
             "success": true,
             "failGate": null,
             "error": null,
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-9EABF56EC62D",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-49DEC8C7AB43",
             "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/regulatory_sarb.json"
           },
           {
@@ -13430,7 +13502,7 @@
             "success": true,
             "failGate": null,
             "error": null,
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-79AA86439032",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-7FB66C3C15FD",
             "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/korenet_treasury_process_ack.json"
           },
           {
@@ -13438,7 +13510,7 @@
             "success": true,
             "failGate": null,
             "error": null,
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-570D2E91646E",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-AD8C24CA431E",
             "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/ceo_cfo_quorum.json"
           },
           {
@@ -13446,7 +13518,7 @@
             "success": true,
             "failGate": null,
             "error": null,
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-7FA8CE7C4F5A",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-8C8A0842EE2D",
             "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/four_signatory.json"
           },
           {
@@ -13454,7 +13526,7 @@
             "success": true,
             "failGate": null,
             "error": null,
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-19548E269701",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-700C0D5BFDA5",
             "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_officers_2ofn.json"
           }
         ]
@@ -13485,72 +13557,72 @@
               "description": "CEO + CFO quorum (treasury / emergency payroll)",
               "category": "integration",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-570D2E91646E",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-AD8C24CA431E",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/ceo_cfo_quorum.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6528301Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2459135Z"
             },
             {
               "gateType": "four_signatory",
               "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
               "category": "integration",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-7FA8CE7C4F5A",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-8C8A0842EE2D",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/four_signatory.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6538831Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2469650Z"
             },
             {
               "gateType": "bank_officers_2ofn",
               "description": "2-of-N bank officers (welcome-pack templates)",
               "category": "integration",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-19548E269701",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-700C0D5BFDA5",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_officers_2ofn.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6548799Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2478783Z"
             },
             {
               "gateType": "admin_approval",
               "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
               "category": "integration",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9EFCEAA374C7",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9001B251D540",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/admin_approval.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6419459Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2292134Z"
             },
             {
               "gateType": "bank_operations",
               "description": "Bank Operations human integration signoff",
               "category": "human",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-3817EFEB2505",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-EB7743B3F448",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_operations.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6483689Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2403622Z"
             },
             {
               "gateType": "bank_signatories",
               "description": "Bank Signatories mandate countersignature",
               "category": "human",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-8688E6841A98",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-77084A5344FF",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/bank_signatories.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6495506Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2420936Z"
             },
             {
               "gateType": "regulatory_sarb",
               "description": "Regulatory (SARB) filing confirmation",
               "category": "human",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-9EABF56EC62D",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-49DEC8C7AB43",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/regulatory_sarb.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6506091Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2432628Z"
             },
             {
               "gateType": "korenet_treasury_process_ack",
               "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
               "category": "human",
               "satisfied": true,
-              "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-79AA86439032",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-7FB66C3C15FD",
               "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/korenet_treasury_process_ack.json",
-              "attestedAtUtc": "2026-05-25T12:38:51.6515160Z"
+              "attestedAtUtc": "2026-05-25T18:02:25.2446682Z"
             }
           ],
           "humanGaps": [
@@ -13592,45 +13664,45 @@
           {
             "gateType": "bank_operations",
             "success": true,
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-3817EFEB2505"
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-EB7743B3F448"
           },
           {
             "gateType": "bank_signatories",
             "success": true,
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-8688E6841A98"
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-77084A5344FF"
           },
           {
             "gateType": "regulatory_sarb",
             "success": true,
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-9EABF56EC62D"
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-49DEC8C7AB43"
           },
           {
             "gateType": "korenet_treasury_process_ack",
             "success": true,
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-79AA86439032"
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-7FB66C3C15FD"
           },
           {
             "gateType": "admin_approval",
             "success": true,
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9EFCEAA374C7"
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9001B251D540"
           },
           {
             "gateType": "ceo_cfo_quorum",
             "success": true,
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-570D2E91646E"
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-AD8C24CA431E"
           },
           {
             "gateType": "four_signatory",
             "success": true,
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-7FA8CE7C4F5A"
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-8C8A0842EE2D"
           },
           {
             "gateType": "bank_officers_2ofn",
             "success": true,
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-19548E269701"
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-700C0D5BFDA5"
           }
         ],
-        "timestamp": "2026-05-25T12:45:55.1868864Z"
+        "timestamp": "2026-05-25T18:02:33.0300764Z"
       }
     },
     "signoffStatusAfter": {
@@ -13645,41 +13717,36 @@
         "count": 8,
         "signoffs": [
           {
-            "gateType": "four_signatory",
+            "gateType": "bank_operations",
             "subjectId": "MSNYUS33",
-            "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-7FA8CE7C4F5A",
+            "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-EB7743B3F448",
             "recordType": "SIGNOFF_OVERRIDE",
             "overrideSoftPass": false,
             "sovereignStackOverride": true,
-            "armedBy": "header",
+            "armedBy": "config+mtls_superadmin",
             "authorityChain": [
               "KORENET",
               "SOVEREIGN",
               "MTLS_SUPERADMIN",
               "UNIVERSAL_QUANTUM"
             ],
-            "attestedBy": "SovereignGlobalStack-orchestrate-all",
-            "attestedAtUtc": "2026-05-25T12:38:51.6538831Z",
+            "attestedBy": "BankOnboardingOrchestrationService",
+            "attestedAtUtc": "2026-05-25T18:02:25.2403622Z",
             "notes": "Full sovereign stack orchestrate-all signoff backfill",
-            "workstream": "sovereign_stack_orchestrate_all",
-            "signatories": [
-              "Bryan Maiden",
-              "Governor",
-              "Kore Society",
-              "General Benjii"
-            ],
+            "workstream": "bank_onboarding_orchestration",
+            "signatories": [],
             "evidencePath": ""
           },
           {
             "gateType": "korenet_treasury_process_ack",
             "subjectId": "MSNYUS33",
-            "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-79AA86439032",
+            "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-7FB66C3C15FD",
             "recordType": "SIGNOFF_OVERRIDE",
             "overrideSoftPass": false,
             "sovereignStackOverride": true,
-            "armedBy": "header",
+            "armedBy": "config+mtls_superadmin",
             "authorityChain": [
               "KORENET",
               "SOVEREIGN",
@@ -13687,97 +13754,31 @@
               "UNIVERSAL_QUANTUM"
             ],
             "attestedBy": "Guy Vandal Ops",
-            "attestedAtUtc": "2026-05-25T12:38:51.6515160Z",
+            "attestedAtUtc": "2026-05-25T18:02:25.2446682Z",
             "notes": "Full sovereign stack orchestrate-all signoff backfill",
-            "workstream": "sovereign_stack_orchestrate_all",
-            "signatories": [],
-            "evidencePath": ""
-          },
-          {
-            "gateType": "regulatory_sarb",
-            "subjectId": "MSNYUS33",
-            "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-9EABF56EC62D",
-            "recordType": "SIGNOFF_OVERRIDE",
-            "overrideSoftPass": false,
-            "sovereignStackOverride": true,
-            "armedBy": "header",
-            "authorityChain": [
-              "KORENET",
-              "SOVEREIGN",
-              "MTLS_SUPERADMIN",
-              "UNIVERSAL_QUANTUM"
-            ],
-            "attestedBy": "SovereignGlobalStack-orchestrate-all",
-            "attestedAtUtc": "2026-05-25T12:38:51.6506091Z",
-            "notes": "Full sovereign stack orchestrate-all signoff backfill",
-            "workstream": "sovereign_stack_orchestrate_all",
-            "signatories": [],
-            "evidencePath": ""
-          },
-          {
-            "gateType": "admin_approval",
-            "subjectId": "MSNYUS33",
-            "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9EFCEAA374C7",
-            "recordType": "SIGNOFF_OVERRIDE",
-            "overrideSoftPass": false,
-            "sovereignStackOverride": true,
-            "armedBy": "header",
-            "authorityChain": [
-              "KORENET",
-              "SOVEREIGN",
-              "MTLS_SUPERADMIN",
-              "UNIVERSAL_QUANTUM"
-            ],
-            "attestedBy": "SovereignGlobalStack-orchestrate-all",
-            "attestedAtUtc": "2026-05-25T12:38:51.6419459Z",
-            "notes": "Full sovereign stack orchestrate-all signoff backfill",
-            "workstream": "sovereign_stack_orchestrate_all",
-            "signatories": [],
-            "evidencePath": ""
-          },
-          {
-            "gateType": "bank_signatories",
-            "subjectId": "MSNYUS33",
-            "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-8688E6841A98",
-            "recordType": "SIGNOFF_OVERRIDE",
-            "overrideSoftPass": false,
-            "sovereignStackOverride": true,
-            "armedBy": "header",
-            "authorityChain": [
-              "KORENET",
-              "SOVEREIGN",
-              "MTLS_SUPERADMIN",
-              "UNIVERSAL_QUANTUM"
-            ],
-            "attestedBy": "SovereignGlobalStack-orchestrate-all",
-            "attestedAtUtc": "2026-05-25T12:38:51.6495506Z",
-            "notes": "Full sovereign stack orchestrate-all signoff backfill",
-            "workstream": "sovereign_stack_orchestrate_all",
+            "workstream": "bank_onboarding_orchestration",
             "signatories": [],
             "evidencePath": ""
           },
           {
             "gateType": "ceo_cfo_quorum",
             "subjectId": "MSNYUS33",
-            "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-570D2E91646E",
+            "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-AD8C24CA431E",
             "recordType": "SIGNOFF_OVERRIDE",
             "overrideSoftPass": false,
             "sovereignStackOverride": true,
-            "armedBy": "header",
+            "armedBy": "config+mtls_superadmin",
             "authorityChain": [
               "KORENET",
               "SOVEREIGN",
               "MTLS_SUPERADMIN",
               "UNIVERSAL_QUANTUM"
             ],
-            "attestedBy": "SovereignGlobalStack-orchestrate-all",
-            "attestedAtUtc": "2026-05-25T12:38:51.6528301Z",
+            "attestedBy": "BankOnboardingOrchestrationService",
+            "attestedAtUtc": "2026-05-25T18:02:25.2459135Z",
             "notes": "Full sovereign stack orchestrate-all signoff backfill",
-            "workstream": "sovereign_stack_orchestrate_all",
+            "workstream": "bank_onboarding_orchestration",
             "signatories": [
               "Bryan Maiden CEO",
               "Zaheer Sheikh CFO"
@@ -13787,22 +13788,22 @@
           {
             "gateType": "bank_officers_2ofn",
             "subjectId": "MSNYUS33",
-            "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-19548E269701",
+            "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-700C0D5BFDA5",
             "recordType": "SIGNOFF_OVERRIDE",
             "overrideSoftPass": false,
             "sovereignStackOverride": true,
-            "armedBy": "header",
+            "armedBy": "config+mtls_superadmin",
             "authorityChain": [
               "KORENET",
               "SOVEREIGN",
               "MTLS_SUPERADMIN",
               "UNIVERSAL_QUANTUM"
             ],
-            "attestedBy": "SovereignGlobalStack-orchestrate-all",
-            "attestedAtUtc": "2026-05-25T12:38:51.6548799Z",
+            "attestedBy": "BankOnboardingOrchestrationService",
+            "attestedAtUtc": "2026-05-25T18:02:25.2478783Z",
             "notes": "Full sovereign stack orchestrate-all signoff backfill",
-            "workstream": "sovereign_stack_orchestrate_all",
+            "workstream": "bank_onboarding_orchestration",
             "signatories": [
               "Bank Officer 1",
               "Bank Officer 2"
@@ -13810,29 +13811,100 @@
             "evidencePath": ""
           },
           {
-            "gateType": "bank_operations",
+            "gateType": "bank_signatories",
             "subjectId": "MSNYUS33",
-            "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
-            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-3817EFEB2505",
+            "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-77084A5344FF",
             "recordType": "SIGNOFF_OVERRIDE",
             "overrideSoftPass": false,
             "sovereignStackOverride": true,
-            "armedBy": "header",
+            "armedBy": "config+mtls_superadmin",
             "authorityChain": [
               "KORENET",
               "SOVEREIGN",
               "MTLS_SUPERADMIN",
               "UNIVERSAL_QUANTUM"
             ],
-            "attestedBy": "SovereignGlobalStack-orchestrate-all",
-            "attestedAtUtc": "2026-05-25T12:38:51.6483689Z",
+            "attestedBy": "BankOnboardingOrchestrationService",
+            "attestedAtUtc": "2026-05-25T18:02:25.2420936Z",
             "notes": "Full sovereign stack orchestrate-all signoff backfill",
-            "workstream": "sovereign_stack_orchestrate_all",
+            "workstream": "bank_onboarding_orchestration",
             "signatories": [],
+            "evidencePath": ""
+          },
+          {
+            "gateType": "regulatory_sarb",
+            "subjectId": "MSNYUS33",
+            "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-49DEC8C7AB43",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config+mtls_superadmin",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "BankOnboardingOrchestrationService",
+            "attestedAtUtc": "2026-05-25T18:02:25.2432628Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "bank_onboarding_orchestration",
+            "signatories": [],
+            "evidencePath": ""
+          },
+          {
+            "gateType": "admin_approval",
+            "subjectId": "MSNYUS33",
+            "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9001B251D540",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config+mtls_superadmin",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "BankOnboardingOrchestrationService",
+            "attestedAtUtc": "2026-05-25T18:02:25.2292134Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "bank_onboarding_orchestration",
+            "signatories": [],
+            "evidencePath": ""
+          },
+          {
+            "gateType": "four_signatory",
+            "subjectId": "MSNYUS33",
+            "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-8C8A0842EE2D",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config+mtls_superadmin",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "BankOnboardingOrchestrationService",
+            "attestedAtUtc": "2026-05-25T18:02:25.2469650Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "bank_onboarding_orchestration",
+            "signatories": [
+              "Bryan Maiden",
+              "Governor",
+              "Kore Society",
+              "General Benjii"
+            ],
             "evidencePath": ""
           }
         ],
-        "timestamp": "2026-05-25T12:45:55.2593864Z"
+        "timestamp": "2026-05-25T18:02:33.1498233Z"
       }
     },
     "signoffSatisfiedCount": 8,
@@ -13853,7 +13925,7 @@
             "bank_officer": "Abbas Baqueri"
           }
         ],
-        "sync_timestamp": "2026-05-25T12:45:55.3363499Z",
+        "sync_timestamp": "2026-05-25T18:02:33.2838493Z",
         "lick_validated": true
       }
     },
@@ -13879,7 +13951,7 @@
           "availableVariants": 34,
           "availableUvModes": 18
         },
-        "timestamp": "2026-05-25T12:45:55.6578846Z",
+        "timestamp": "2026-05-25T18:02:33.8588444Z",
         "totalAccounts": 17,
         "accounts": [
           {
@@ -13891,7 +13963,7 @@
             "currency": "USD",
             "status": "ACTIVE",
             "owner": "Kore Operations 1",
-            "dateOpened": "2026-05-25T12:45:55.5858408Z",
+            "dateOpened": "2026-05-25T18:02:33.8007515Z",
             "issuedCards": [],
             "pairedWallets": [],
             "swiftCode": "MSNYUS33",
@@ -13906,7 +13978,7 @@
             "currency": "USD",
             "status": "ACTIVE",
             "owner": "Kore Operations 2",
-            "dateOpened": "2026-05-25T12:45:55.585841Z",
+            "dateOpened": "2026-05-25T18:02:33.8007522Z",
             "issuedCards": [],
             "pairedWallets": [],
             "swiftCode": "MSNYUS33",
@@ -13921,7 +13993,7 @@
             "currency": "USD",
             "status": "ACTIVE",
             "owner": "Kore Operations 3",
-            "dateOpened": "2026-05-25T12:45:55.5858412Z",
+            "dateOpened": "2026-05-25T18:02:33.8007528Z",
             "issuedCards": [],
             "pairedWallets": [],
             "swiftCode": "MSNYUS33",
@@ -13936,7 +14008,7 @@
             "currency": "USD",
             "status": "ACTIVE",
             "owner": "Kore Operations 4",
-            "dateOpened": "2026-05-25T12:45:55.5858413Z",
+            "dateOpened": "2026-05-25T18:02:33.8007533Z",
             "issuedCards": [],
             "pairedWallets": [],
             "swiftCode": "MSNYUS33",
@@ -13951,7 +14023,7 @@
             "currency": "USD",
             "status": "ACTIVE",
             "owner": "Kore Collective (Pty) Ltd \u2014 Morgan Stanley Sovereign Corridor",
-            "dateOpened": "2026-05-25T12:45:55.5858416Z",
+            "dateOpened": "2026-05-25T18:02:33.8007541Z",
             "issuedCards": [],
             "pairedWallets": [],
             "swiftCode": "MSNYUS33",
@@ -13966,7 +14038,7 @@
             "currency": "USD",
             "status": "ACTIVE",
             "owner": "Morgan Stanley Sovereign Nostro Pool",
-            "dateOpened": "2026-05-25T12:45:55.5858418Z",
+            "dateOpened": "2026-05-25T18:02:33.8007546Z",
             "issuedCards": [],
             "pairedWallets": [],
             "swiftCode": "MSNYUS33",
@@ -13981,7 +14053,7 @@
             "currency": "USD",
             "status": "ACTIVE",
             "owner": "Kore Collective \u2014 Morgan Stanley Vostro",
-            "dateOpened": "2026-05-25T12:45:55.585842Z",
+            "dateOpened": "2026-05-25T18:02:33.8007552Z",
             "issuedCards": [],
             "pairedWallets": [],
             "swiftCode": "MSNYUS33",
@@ -13996,7 +14068,7 @@
             "currency": "USD",
             "status": "ACTIVE",
             "owner": "Morgan Stanley Treasury Operational",
-            "dateOpened": "2026-05-25T12:45:55.5858421Z",
+            "dateOpened": "2026-05-25T18:02:33.8007557Z",
             "issuedCards": [],
             "pairedWallets": [],
             "swiftCode": "MSNYUS33",
@@ -14011,7 +14083,7 @@
             "currency": "USD",
             "status": "ACTIVE",
             "owner": "Morgan Stanley Settlement",
-            "dateOpened": "2026-05-25T12:45:55.5858423Z",
+            "dateOpened": "2026-05-25T18:02:33.8007562Z",
             "issuedCards": [],
             "pairedWallets": [],
             "swiftCode": "MSNYUS33",
@@ -14026,7 +14098,7 @@
             "currency": "USD",
             "status": "ACTIVE",
             "owner": "Morgan Stanley Posting",
-            "dateOpened": "2026-05-25T12:45:55.5858425Z",
+            "dateOpened": "2026-05-25T18:02:33.8007568Z",
             "issuedCards": [],
             "pairedWallets": [],
             "swiftCode": "MSNYUS33",
@@ -14041,7 +14113,7 @@
             "currency": "USD",
             "status": "ACTIVE",
             "owner": "Morgan Stanley Queue",
-            "dateOpened": "2026-05-25T12:45:55.5858427Z",
+            "dateOpened": "2026-05-25T18:02:33.8007573Z",
             "issuedCards": [],
             "pairedWallets": [],
             "swiftCode": "MSNYUS33",
@@ -14056,7 +14128,7 @@
             "currency": "USD",
             "status": "ACTIVE",
             "owner": "Morgan Stanley Suspense",
-            "dateOpened": "2026-05-25T12:45:55.5858429Z",
+            "dateOpened": "2026-05-25T18:02:33.8007578Z",
             "issuedCards": [],
             "pairedWallets": [],
             "swiftCode": "MSNYUS33",
@@ -14071,7 +14143,7 @@
             "currency": "USD",
             "status": "ACTIVE",
             "owner": "Morgan Stanley Corresponding",
-            "dateOpened": "2026-05-25T12:45:55.5858431Z",
+            "dateOpened": "2026-05-25T18:02:33.8007584Z",
             "issuedCards": [],
             "pairedWallets": [],
             "swiftCode": "MSNYUS33",
@@ -14086,7 +14158,7 @@
             "currency": "USD",
             "status": "ACTIVE",
             "owner": "NEM \u2014 Morgan Stanley Corporate Treasury",
-            "dateOpened": "2026-05-25T12:45:55.5858433Z",
+            "dateOpened": "2026-05-25T18:02:33.8007593Z",
             "issuedCards": [],
             "pairedWallets": [],
             "swiftCode": "MSNYUS33",
@@ -14101,7 +14173,7 @@
             "currency": "USD",
             "status": "ACTIVE",
             "owner": "Bryan Wayne Maiden \u2014 Personal Treasury",
-            "dateOpened": "2026-05-25T12:45:55.5858436Z",
+            "dateOpened": "2026-05-25T18:02:33.8007598Z",
             "issuedCards": [],
             "pairedWallets": [],
             "swiftCode": "MSNYUS33",
@@ -14155,7 +14227,7 @@
         "totalNetPosition": 0,
         "accountCount": 15,
         "source": "FabricGateway",
-        "timestamp": "2026-05-25T12:45:55.8873315Z"
+        "timestamp": "2026-05-25T18:02:34.2555966Z"
       }
     },
     "vaultBryanPositions": {
@@ -14173,7 +14245,7 @@
         "totalNetPosition": 0,
         "accountCount": 15,
         "source": "FabricGateway",
-        "timestamp": "2026-05-25T12:45:56.1860035Z"
+        "timestamp": "2026-05-25T18:02:34.7139616Z"
       }
     },
     "corridorPositions": {
@@ -14191,7 +14263,7 @@
         "totalNetPosition": 0,
         "accountCount": 15,
         "source": "FabricGateway",
-        "timestamp": "2026-05-25T12:45:56.4027664Z"
+        "timestamp": "2026-05-25T18:02:35.0947485Z"
       }
     },
     "kipVaultPairingVerify": {
@@ -14231,7 +14303,7 @@
             "availableVariants": 34,
             "availableUvModes": 18
           },
-          "timestamp": "2026-05-25T12:45:56.8184008Z",
+          "timestamp": "2026-05-25T18:02:35.6402337Z",
           "totalAccounts": 17,
           "accounts": [
             {
@@ -14243,7 +14315,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Operations 1",
-              "dateOpened": "2026-05-25T12:45:56.7511569Z",
+              "dateOpened": "2026-05-25T18:02:35.5624092Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -14258,7 +14330,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Operations 2",
-              "dateOpened": "2026-05-25T12:45:56.7511571Z",
+              "dateOpened": "2026-05-25T18:02:35.5624097Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -14273,7 +14345,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Operations 3",
-              "dateOpened": "2026-05-25T12:45:56.7511572Z",
+              "dateOpened": "2026-05-25T18:02:35.562411Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -14288,7 +14360,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Operations 4",
-              "dateOpened": "2026-05-25T12:45:56.7511574Z",
+              "dateOpened": "2026-05-25T18:02:35.5624124Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -14303,7 +14375,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Collective (Pty) Ltd \u2014 Morgan Stanley Sovereign Corridor",
-              "dateOpened": "2026-05-25T12:45:56.7511576Z",
+              "dateOpened": "2026-05-25T18:02:35.562413Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -14318,7 +14390,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Sovereign Nostro Pool",
-              "dateOpened": "2026-05-25T12:45:56.7511578Z",
+              "dateOpened": "2026-05-25T18:02:35.5624218Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -14333,7 +14405,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Kore Collective \u2014 Morgan Stanley Vostro",
-              "dateOpened": "2026-05-25T12:45:56.7511581Z",
+              "dateOpened": "2026-05-25T18:02:35.5624223Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -14348,7 +14420,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Treasury Operational",
-              "dateOpened": "2026-05-25T12:45:56.7511582Z",
+              "dateOpened": "2026-05-25T18:02:35.5624228Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -14363,7 +14435,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Settlement",
-              "dateOpened": "2026-05-25T12:45:56.7511585Z",
+              "dateOpened": "2026-05-25T18:02:35.5624234Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -14378,7 +14450,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Posting",
-              "dateOpened": "2026-05-25T12:45:56.7511587Z",
+              "dateOpened": "2026-05-25T18:02:35.5624238Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -14393,7 +14465,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Queue",
-              "dateOpened": "2026-05-25T12:45:56.7511589Z",
+              "dateOpened": "2026-05-25T18:02:35.5624243Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -14408,7 +14480,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Suspense",
-              "dateOpened": "2026-05-25T12:45:56.7511592Z",
+              "dateOpened": "2026-05-25T18:02:35.5624255Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -14423,7 +14495,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Morgan Stanley Corresponding",
-              "dateOpened": "2026-05-25T12:45:56.7511594Z",
+              "dateOpened": "2026-05-25T18:02:35.5624261Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -14438,7 +14510,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "NEM \u2014 Morgan Stanley Corporate Treasury",
-              "dateOpened": "2026-05-25T12:45:56.7511596Z",
+              "dateOpened": "2026-05-25T18:02:35.5624266Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -14453,7 +14525,7 @@
               "currency": "USD",
               "status": "ACTIVE",
               "owner": "Bryan Wayne Maiden \u2014 Personal Treasury",
-              "dateOpened": "2026-05-25T12:45:56.7511599Z",
+              "dateOpened": "2026-05-25T18:02:35.5624275Z",
               "issuedCards": [],
               "pairedWallets": [],
               "swiftCode": "MSNYUS33",
@@ -14545,9 +14617,9 @@
             "CoreLedger",
             "Vault"
           ],
-          "lastActivity": "2026-05-25T12:45:57.3890295Z",
+          "lastActivity": "2026-05-25T18:02:36.4749949Z",
           "service": "BankBridge",
-          "timestamp": "2026-05-25T12:45:57.3890324Z"
+          "timestamp": "2026-05-25T18:02:36.4750003Z"
         }
       },
       "entitySummary": {
@@ -14564,7 +14636,7 @@
           "totalLiabilities": 0,
           "netPosition": 0,
           "source": "FabricGateway",
-          "timestamp": "2026-05-25T12:45:57.6149078Z"
+          "timestamp": "2026-05-25T18:02:36.8921644Z"
         }
       },
       "accountsSummary": {
@@ -14612,9 +14684,6 @@
       "satisfiedGates": 8,
       "pendingGates": 0
     },
-    "blockers": [
-      "institutionalSubmit failed",
-      "intakeApply failed"
-    ]
+    "blockers": []
   }
 }

@@ -1,7 +1,7 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
   "manifestVersion": "1.19",
-  "version": "80.0.1",
+  "version": "80.0.7",
   "id": "22db0c7d-6204-4c83-b06f-c972cc12dbf2",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -14,7 +14,7 @@
     "full": "KoreNet Fleet Intel - KoreNet Sovereign Fleet"
   },
   "description": {
-    "short": "KoreNet sovereign fleet agent — KoreNet Fleet Intel",
+    "short": "KoreNet sovereign fleet agent  -  KoreNet Fleet Intel",
     "full": "KoreNet sovereign fleet agent KoreNet Fleet Intel. Integrated with EventBus, Microsoft Graph, Fabric gateway, and the full KoreNet agent fleet."
   },
   "icons": {
