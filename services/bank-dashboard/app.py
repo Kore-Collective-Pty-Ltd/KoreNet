@@ -1,32 +1,37 @@
-﻿import os
+﻿import logging
+import os
+import uuid
 from datetime import datetime, timezone
 
 from flask import Flask, jsonify, render_template_string
 from flask_cors import CORS
 
-import logging
-import uuid
-
 logging.basicConfig(
-    format='%(asctime)s %(levelname)s %(message)s',
+    format="%(asctime)s %(levelname)s %(message)s",
     level=logging.INFO,
 )
 
-import sys as _sys
 import os as _os
+import sys as _sys
+
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
+
 from korenet_auth import register_auth  # noqa: E402
+
 app = Flask(__name__)
 CORS(app)
 
 # ─────────── Authentication ─────────────────────────────────────────────
 register_auth(app, service_name="Bank Dashboard · bank.korenet.cloud")
+register_ai_chat_popout(app, brand="Bank", service="bank-dashboard")
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 try:
     from korenet_observability import KoreObservability
+
     _obs = KoreObservability(service_name="bank-dashboard", service_version="77.7.41")
     _obs.init_app(app)
 except Exception:
@@ -370,6 +375,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <script>
 fetch('/health').then(r=>r.json()).then(d=>console.log('bank-dashboard',d)).catch(e=>console.log(e));
 </script>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
 
@@ -380,8 +386,48 @@ def dashboard():
     html = TEMPLATE.replace("__TIMESTAMP__", now)
     return html
 
+
 HUB_LABEL = "BANKING HUB"
-SIDEBAR_LINKS = [('Banking', [('Dashboard', '/'), ('Payment Rails', '/rails'), ('SWIFT', '/swift'), ('SEPA', '/sepa')]), ('Channels', [('ACH', '/ach'), ('RTGS', '/rtgs'), ('EFT', '/eft'), ('Fedwire', '/fedwire'), ('CBDC', '/cbdc')]), ('Accounts', [('Nostro', '/nostro'), ('Vostro', '/vostro'), ('Correspondent', '/correspondent')]), ('Operations', [('Clearing', '/clearing'), ('Settlements', '/settlements'), ('Wire', '/wire'), ('Messaging', '/messaging')]), ('Compliance', [('Compliance', '/compliance'), ('Audit', '/audit')])]
+SIDEBAR_LINKS = [
+    (
+        "Banking",
+        [
+            ("Dashboard", "/"),
+            ("Payment Rails", "/rails"),
+            ("SWIFT", "/swift"),
+            ("SEPA", "/sepa"),
+        ],
+    ),
+    (
+        "Channels",
+        [
+            ("ACH", "/ach"),
+            ("RTGS", "/rtgs"),
+            ("EFT", "/eft"),
+            ("Fedwire", "/fedwire"),
+            ("CBDC", "/cbdc"),
+        ],
+    ),
+    (
+        "Accounts",
+        [
+            ("Nostro", "/nostro"),
+            ("Vostro", "/vostro"),
+            ("Correspondent", "/correspondent"),
+        ],
+    ),
+    (
+        "Operations",
+        [
+            ("Clearing", "/clearing"),
+            ("Settlements", "/settlements"),
+            ("Wire", "/wire"),
+            ("Messaging", "/messaging"),
+        ],
+    ),
+    ("Compliance", [("Compliance", "/compliance"), ("Audit", "/audit")]),
+]
+
 
 def _sidebar(active=""):
     links = SIDEBAR_LINKS
@@ -393,36 +439,37 @@ def _sidebar(active=""):
             html += f'<a href="{href}"{cls}>{label}</a>'
     html += '<div class="section" style="border-top:1px solid #1a3a6a;margin-top:10px;padding-top:4px">Ecosystem</div>'
     for _lbl, _url in [
-        ('SuperAdmin', 'https://superadmin.korenet.cloud'),
-        ('Command', 'https://command-dashboard.korenet.cloud'),
-        ('Payments', 'https://payments.korenet.cloud'),
-        ('Settlements', 'https://settlements.korenet.cloud'),
-        ('Treasury', 'https://treasury.korenet.cloud'),
-        ('Ledger', 'https://ledger.korenet.cloud'),
-        ('Exchange', 'https://exchange.korenet.cloud'),
-        ('DEX', 'https://dex.korenet.cloud'),
-        ('SWIFT', 'https://swift.korenet.cloud'),
-        ('GBCC', 'https://gbcc-dashboard.korenet.cloud'),
-        ('Sentinel', 'https://sentinel.korenet.cloud'),
-        ('Compliance', 'https://compliance-dashboard.korenet.cloud'),
-        ('Governance', 'https://governance-dashboard.korenet.cloud'),
-        ('Bank Rails', 'https://bank.korenet.cloud'),
-        ('LICK', 'https://lick.korenet.cloud'),
-        ('CRM', 'https://crm.korenet.cloud'),
-        ('NCD', 'https://ncd.korenet.cloud'),
-        ('Benjii AI', 'https://benjii.korenet.cloud'),
-        ('KoreOne', 'https://one.korenet.cloud'),
-        ('Auth', 'https://auth-dashboard.korenet.cloud'),
-        ('IRR', 'https://irr.korenet.cloud'),
-        ('Vault', 'https://vault.korenet.cloud'),
-        ('Portal', 'https://portal.korenet.cloud'),
-        ('KIP', 'https://kip.korenet.cloud'),
-        ('AILE', 'https://aile.korenet.cloud'),
-        ('Elite Bank', 'https://elite.korenet.cloud'),
-        ('Overdraft', 'https://overdraft.korenet.cloud'),
+        ("SuperAdmin", "https://superadmin.korenet.cloud"),
+        ("Command", "https://command-dashboard.korenet.cloud"),
+        ("Payments", "https://payments.korenet.cloud"),
+        ("Settlements", "https://settlements.korenet.cloud"),
+        ("Treasury", "https://treasury.korenet.cloud"),
+        ("Ledger", "https://ledger.korenet.cloud"),
+        ("Exchange", "https://exchange.korenet.cloud"),
+        ("DEX", "https://dex.korenet.cloud"),
+        ("SWIFT", "https://swift.korenet.cloud"),
+        ("GBCC", "https://gbcc-dashboard.korenet.cloud"),
+        ("Sentinel", "https://sentinel.korenet.cloud"),
+        ("Compliance", "https://compliance-dashboard.korenet.cloud"),
+        ("Governance", "https://governance-dashboard.korenet.cloud"),
+        ("Bank Rails", "https://bank.korenet.cloud"),
+        ("LICK", "https://lick.korenet.cloud"),
+        ("CRM", "https://crm.korenet.cloud"),
+        ("NCD", "https://ncd.korenet.cloud"),
+        ("Benjii AI", "https://benjii.korenet.cloud"),
+        ("KoreOne", "https://one.korenet.cloud"),
+        ("Auth", "https://auth-dashboard.korenet.cloud"),
+        ("IRR", "https://irr.korenet.cloud"),
+        ("Vault", "https://vault.korenet.cloud"),
+        ("Portal", "https://portal.korenet.cloud"),
+        ("KIP", "https://kip.korenet.cloud"),
+        ("AILE", "https://aile.korenet.cloud"),
+        ("Elite Bank", "https://elite.korenet.cloud"),
+        ("Overdraft", "https://overdraft.korenet.cloud"),
     ]:
         html += f'<a href="{_url}" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">{_lbl}</a>'
     return html
+
 
 def _page(title, active, body_html):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -435,6 +482,7 @@ def _page(title, active, body_html):
         blockchain_mode=BLOCKCHAIN_MODE,
         timestamp=now,
     )
+
 
 PAGE_TEMPLATE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -520,197 +568,225 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 <a class="kore-eo-card" href="https://bank-onboarding.korenet.cloud" target="_blank"><b>Onboarding</b><span>Bank onboarding</span></a>
 <a class="kore-eo-card" href="https://one.korenet.cloud" target="_blank"><b>KoreOne</b><span>Platform hub</span></a>
 </div>
-</div></body></html>"""
+</div><link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
+</body></html>"""
 
 
 @app.route("/rails")
 def rails_page():
-    body = '''
+    body = """
     <div class="page-header">Payment Rails <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Active Rails</div><div class="value green">8</div></div><div class="stat-card"><div class="label">Daily Volume</div><div class="value gold">$487M</div></div><div class="stat-card"><div class="label">Latency</div><div class="value cyan">12ms</div></div><div class="stat-card"><div class="label">Success</div><div class="value green">99.97%</div></div></div>
-    <div class="card"><h2>Payment Rails</h2><table><thead><tr><th>Rail</th><th>Type</th><th>Region</th><th>Status</th><th>Volume</th><th>Latency</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">SWIFT</td><td>International</td><td>Global</td><td><span class="dot dot-green"></span>Active</td><td style="color:#ffd700">$142M</td><td>< 4s</td></tr><tr><td style="font-weight:600;color:#e6edf3">SEPA</td><td>Regional</td><td>Europe</td><td><span class="dot dot-green"></span>Active</td><td>87M</td><td>< 2s</td></tr><tr><td style="font-weight:600;color:#e6edf3">ACH</td><td>Domestic</td><td>USA</td><td><span class="dot dot-green"></span>Active</td><td style="color:#ffd700">$64M</td><td>< 1s</td></tr><tr><td style="font-weight:600;color:#e6edf3">RTGS</td><td>Real-time</td><td>South Africa</td><td><span class="dot dot-green"></span>Active</td><td>R312M</td><td>< 500ms</td></tr><tr><td style="font-weight:600;color:#e6edf3">Fedwire</td><td>Real-time</td><td>USA</td><td><span class="dot dot-green"></span>Active</td><td style="color:#ffd700">$28M</td><td>< 1s</td></tr><tr><td style="font-weight:600;color:#e6edf3">CBDC</td><td>Digital</td><td>Multi</td><td><span class="dot dot-green"></span>Active</td><td style="color:#ffd700">$18M</td><td>< 100ms</td></tr></tbody></table></div>'''
+    <div class="card"><h2>Payment Rails</h2><table><thead><tr><th>Rail</th><th>Type</th><th>Region</th><th>Status</th><th>Volume</th><th>Latency</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">SWIFT</td><td>International</td><td>Global</td><td><span class="dot dot-green"></span>Active</td><td style="color:#ffd700">$142M</td><td>< 4s</td></tr><tr><td style="font-weight:600;color:#e6edf3">SEPA</td><td>Regional</td><td>Europe</td><td><span class="dot dot-green"></span>Active</td><td>87M</td><td>< 2s</td></tr><tr><td style="font-weight:600;color:#e6edf3">ACH</td><td>Domestic</td><td>USA</td><td><span class="dot dot-green"></span>Active</td><td style="color:#ffd700">$64M</td><td>< 1s</td></tr><tr><td style="font-weight:600;color:#e6edf3">RTGS</td><td>Real-time</td><td>South Africa</td><td><span class="dot dot-green"></span>Active</td><td>R312M</td><td>< 500ms</td></tr><tr><td style="font-weight:600;color:#e6edf3">Fedwire</td><td>Real-time</td><td>USA</td><td><span class="dot dot-green"></span>Active</td><td style="color:#ffd700">$28M</td><td>< 1s</td></tr><tr><td style="font-weight:600;color:#e6edf3">CBDC</td><td>Digital</td><td>Multi</td><td><span class="dot dot-green"></span>Active</td><td style="color:#ffd700">$18M</td><td>< 100ms</td></tr></tbody></table></div>"""
     return _page("Payment Rails", "/rails", body)
 
 
 @app.route("/swift")
 def swift_page():
-    body = '''
+    body = """
     <div class="page-header">SWIFT Gateway <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Messages</div><div class="value gold">4,821</div></div><div class="stat-card"><div class="label">MT103</div><div class="value cyan">1,247</div></div><div class="stat-card"><div class="label">gpi</div><div class="value green">98.4%</div></div><div class="stat-card"><div class="label">SLA</div><div class="value green">99.9%</div></div></div>
-    <div class="card"><h2>SWIFT Messages</h2><table><thead><tr><th>UETR</th><th>Type</th><th>Sender BIC</th><th>Receiver BIC</th><th>Amount</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">POP-20260305-A1B2</td><td>MT103</td><td>ABORZA01</td><td>CITIUS33</td><td style="color:#ffd700">$2.4M</td><td><span class="dot dot-green"></span>Delivered</td></tr><tr><td style="font-weight:600;color:#e6edf3">POP-20260305-C3D4</td><td>MT202</td><td>ABORZA01</td><td>BARCGB22</td><td style="color:#ffd700">$1.8M</td><td><span class="dot dot-green"></span>Delivered</td></tr><tr><td style="font-weight:600;color:#e6edf3">POP-20260305-E5F6</td><td>pacs.008</td><td>FIRNZA01</td><td>DEUTDEFF</td><td style="color:#ffd700">$3.1M</td><td><span class="dot dot-green"></span>Settled</td></tr></tbody></table></div>'''
+    <div class="card"><h2>SWIFT Messages</h2><table><thead><tr><th>UETR</th><th>Type</th><th>Sender BIC</th><th>Receiver BIC</th><th>Amount</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">POP-20260305-A1B2</td><td>MT103</td><td>ABORZA01</td><td>CITIUS33</td><td style="color:#ffd700">$2.4M</td><td><span class="dot dot-green"></span>Delivered</td></tr><tr><td style="font-weight:600;color:#e6edf3">POP-20260305-C3D4</td><td>MT202</td><td>ABORZA01</td><td>BARCGB22</td><td style="color:#ffd700">$1.8M</td><td><span class="dot dot-green"></span>Delivered</td></tr><tr><td style="font-weight:600;color:#e6edf3">POP-20260305-E5F6</td><td>pacs.008</td><td>FIRNZA01</td><td>DEUTDEFF</td><td style="color:#ffd700">$3.1M</td><td><span class="dot dot-green"></span>Settled</td></tr></tbody></table></div>"""
     return _page("SWIFT Gateway", "/swift", body)
 
 
 @app.route("/nostro")
 def nostro_page():
-    body = '''
+    body = """
     <div class="page-header">Nostro Accounts <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Accounts</div><div class="value cyan">6</div></div><div class="stat-card"><div class="label">Balance</div><div class="value gold">$3.2B</div></div><div class="stat-card"><div class="label">Reconciled</div><div class="value green">100%</div></div><div class="stat-card"><div class="label">Breaks</div><div class="value green">0</div></div></div>
-    <div class="card"><h2>Nostro Balances</h2><table><thead><tr><th>Correspondent</th><th>Currency</th><th>Balance</th><th>Last Reconciled</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">ABSA-SARB</td><td>ZAR</td><td style="color:#ffd700">R1.2B</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr><tr><td style="font-weight:600;color:#e6edf3">Citi NY</td><td>USD</td><td style="color:#ffd700">$580M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr><tr><td style="font-weight:600;color:#e6edf3">Barclays LDN</td><td>GBP</td><td style="color:#ffd700">$240M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr><tr><td style="font-weight:600;color:#e6edf3">ABN AMRO</td><td>EUR</td><td style="color:#ffd700">$310M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr></tbody></table></div>'''
+    <div class="card"><h2>Nostro Balances</h2><table><thead><tr><th>Correspondent</th><th>Currency</th><th>Balance</th><th>Last Reconciled</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">ABSA-SARB</td><td>ZAR</td><td style="color:#ffd700">R1.2B</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr><tr><td style="font-weight:600;color:#e6edf3">Citi NY</td><td>USD</td><td style="color:#ffd700">$580M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr><tr><td style="font-weight:600;color:#e6edf3">Barclays LDN</td><td>GBP</td><td style="color:#ffd700">$240M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr><tr><td style="font-weight:600;color:#e6edf3">ABN AMRO</td><td>EUR</td><td style="color:#ffd700">$310M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr></tbody></table></div>"""
     return _page("Nostro Accounts", "/nostro", body)
 
 
 @app.route("/vostro")
 def vostro_page():
-    body = '''
+    body = """
     <div class="page-header">Vostro Accounts <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Accounts</div><div class="value cyan">4</div></div><div class="stat-card"><div class="label">Held</div><div class="value gold">$1.8B</div></div><div class="stat-card"><div class="label">Status</div><div class="value green">All Active</div></div></div>
-    <div class="card"><h2>Vostro Balances</h2><table><thead><tr><th>Client Bank</th><th>Currency</th><th>Balance</th><th>Last Activity</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">Al Rajhi</td><td style="color:#ffd700">SAR </td><td style="color:#ffd700">SAR 420M</td><td>14:30</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">Emirates NBD</td><td style="color:#ffd700">AED </td><td style="color:#ffd700">AED 380M</td><td>14:28</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">Bank of China</td><td style="color:#ffd700">CNY</td><td style="color:#ffd700">CNY 2.1B</td><td>14:25</td><td><span class="dot dot-green"></span>Active</td></tr></tbody></table></div>'''
+    <div class="card"><h2>Vostro Balances</h2><table><thead><tr><th>Client Bank</th><th>Currency</th><th>Balance</th><th>Last Activity</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">Al Rajhi</td><td style="color:#ffd700">SAR </td><td style="color:#ffd700">SAR 420M</td><td>14:30</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">Emirates NBD</td><td style="color:#ffd700">AED </td><td style="color:#ffd700">AED 380M</td><td>14:28</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">Bank of China</td><td style="color:#ffd700">CNY</td><td style="color:#ffd700">CNY 2.1B</td><td>14:25</td><td><span class="dot dot-green"></span>Active</td></tr></tbody></table></div>"""
     return _page("Vostro Accounts", "/vostro", body)
 
 
 @app.route("/correspondent")
 def correspondent_page():
-    body = '''
+    body = """
     <div class="page-header">Correspondent Banking <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Partners</div><div class="value cyan">24</div></div><div class="stat-card"><div class="label">Routes</div><div class="value green">142</div></div><div class="stat-card"><div class="label">SLA</div><div class="value green">99.8%</div></div><div class="stat-card"><div class="label">KYC</div><div class="value green">100%</div></div></div>
-    <div class="card"><h2>Correspondent Network</h2><table><thead><tr><th>Bank</th><th>BIC</th><th>Region</th><th>Services</th><th>Volume</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">Citibank</td><td>CITIUS33</td><td>Americas</td><td>SWIFT/ACH</td><td style="color:#ffd700">$1.2B</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">Barclays</td><td>BARCGB22</td><td>Europe</td><td>SWIFT/SEPA</td><td style="color:#ffd700">$890M</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">HSBC</td><td>HSBCHKHH</td><td>Asia-Pacific</td><td>SWIFT/RTGS</td><td style="color:#ffd700">$2.4B</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">Deutsche Bank</td><td>DEUTDEFF</td><td>Europe</td><td>SWIFT/TARGET2</td><td style="color:#ffd700">$1.1B</td><td><span class="dot dot-green"></span>Active</td></tr></tbody></table></div>'''
+    <div class="card"><h2>Correspondent Network</h2><table><thead><tr><th>Bank</th><th>BIC</th><th>Region</th><th>Services</th><th>Volume</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">Citibank</td><td>CITIUS33</td><td>Americas</td><td>SWIFT/ACH</td><td style="color:#ffd700">$1.2B</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">Barclays</td><td>BARCGB22</td><td>Europe</td><td>SWIFT/SEPA</td><td style="color:#ffd700">$890M</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">HSBC</td><td>HSBCHKHH</td><td>Asia-Pacific</td><td>SWIFT/RTGS</td><td style="color:#ffd700">$2.4B</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">Deutsche Bank</td><td>DEUTDEFF</td><td>Europe</td><td>SWIFT/TARGET2</td><td style="color:#ffd700">$1.1B</td><td><span class="dot dot-green"></span>Active</td></tr></tbody></table></div>"""
     return _page("Correspondent Banking", "/correspondent", body)
 
 
 @app.route("/clearing")
 def clearing_page():
-    body = '''
+    body = """
     <div class="page-header">Clearing House <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Cleared</div><div class="value gold">$1.4B</div></div><div class="stat-card"><div class="label">Pending</div><div class="value cyan">12</div></div><div class="stat-card"><div class="label">Netting</div><div class="value green">87%</div></div><div class="stat-card"><div class="label">Systems</div><div class="value cyan">4</div></div></div>
-    <div class="card"><h2>Clearing Activity</h2><table><thead><tr><th>System</th><th>Type</th><th>Volume</th><th>Savings</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">SAMOS (SARB)</td><td>RTGS</td><td style="color:#ffd700">R4.2B</td><td style="color:#ffd700">R1.2B</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">TARGET2</td><td>RTGS</td><td style="color:#ffd700">$2.1B</td><td style="color:#ffd700">$680M</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">Fedwire</td><td>RTGS</td><td style="color:#ffd700">$1.8B</td><td style="color:#ffd700">$420M</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">CHAPS</td><td>RTGS</td><td style="color:#ffd700">$980M</td><td style="color:#ffd700">$280M</td><td><span class="dot dot-green"></span>Active</td></tr></tbody></table></div>'''
+    <div class="card"><h2>Clearing Activity</h2><table><thead><tr><th>System</th><th>Type</th><th>Volume</th><th>Savings</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">SAMOS (SARB)</td><td>RTGS</td><td style="color:#ffd700">R4.2B</td><td style="color:#ffd700">R1.2B</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">TARGET2</td><td>RTGS</td><td style="color:#ffd700">$2.1B</td><td style="color:#ffd700">$680M</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">Fedwire</td><td>RTGS</td><td style="color:#ffd700">$1.8B</td><td style="color:#ffd700">$420M</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">CHAPS</td><td>RTGS</td><td style="color:#ffd700">$980M</td><td style="color:#ffd700">$280M</td><td><span class="dot dot-green"></span>Active</td></tr></tbody></table></div>"""
     return _page("Clearing House", "/clearing", body)
 
 
 @app.route("/settlements")
 def settlements_page():
-    body = '''
+    body = """
     <div class="page-header">Settlements <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Settled</div><div class="value gold">$2.8B</div></div><div class="stat-card"><div class="label">Pending</div><div class="value cyan">24</div></div><div class="stat-card"><div class="label">T+0</div><div class="value green">94%</div></div><div class="stat-card"><div class="label">Failed</div><div class="value green">0</div></div></div>
-    <div class="card"><h2>Settlement Queue</h2><table><thead><tr><th>Reference</th><th>Type</th><th>Amount</th><th>Rail</th><th>Due</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">STL-001</td><td>Cross-border</td><td style="color:#ffd700">$12M</td><td>SWIFT</td><td>T+0</td><td><span class="dot dot-green"></span>Settled</td></tr><tr><td style="font-weight:600;color:#e6edf3">STL-002</td><td>Domestic</td><td style="color:#ffd700">R45M</td><td>RTGS</td><td>T+0</td><td><span class="dot dot-green"></span>Settled</td></tr><tr><td style="font-weight:600;color:#e6edf3">STL-003</td><td>SEPA</td><td style="color:#ffd700">$8.4M</td><td>SEPA</td><td>T+0</td><td><span class="dot dot-green"></span>Settled</td></tr></tbody></table></div>'''
+    <div class="card"><h2>Settlement Queue</h2><table><thead><tr><th>Reference</th><th>Type</th><th>Amount</th><th>Rail</th><th>Due</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">STL-001</td><td>Cross-border</td><td style="color:#ffd700">$12M</td><td>SWIFT</td><td>T+0</td><td><span class="dot dot-green"></span>Settled</td></tr><tr><td style="font-weight:600;color:#e6edf3">STL-002</td><td>Domestic</td><td style="color:#ffd700">R45M</td><td>RTGS</td><td>T+0</td><td><span class="dot dot-green"></span>Settled</td></tr><tr><td style="font-weight:600;color:#e6edf3">STL-003</td><td>SEPA</td><td style="color:#ffd700">$8.4M</td><td>SEPA</td><td>T+0</td><td><span class="dot dot-green"></span>Settled</td></tr></tbody></table></div>"""
     return _page("Settlements", "/settlements", body)
 
 
 @app.route("/compliance")
 def compliance_page():
-    body = '''
+    body = """
     <div class="page-header">Compliance <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Checks</div><div class="value green">14,847</div></div><div class="stat-card"><div class="label">Sanctions</div><div class="value green">0</div></div><div class="stat-card"><div class="label">KYC</div><div class="value green">100%</div></div><div class="stat-card"><div class="label">SAR</div><div class="value green">0</div></div></div>
-    <div class="card"><h2>Compliance Activity</h2><table><thead><tr><th>Check</th><th>Type</th><th>Result</th><th>Time</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">Sanctions</td><td>OFAC/EU/UN</td><td>Clear</td><td>< 100ms</td><td><span class="dot dot-green"></span>Pass</td></tr><tr><td style="font-weight:600;color:#e6edf3">PEP</td><td>Global</td><td>Clear</td><td>< 200ms</td><td><span class="dot dot-green"></span>Pass</td></tr><tr><td style="font-weight:600;color:#e6edf3">AML</td><td>Rule+AI</td><td>Clear</td><td>Real-time</td><td><span class="dot dot-green"></span>Pass</td></tr><tr><td style="font-weight:600;color:#e6edf3">KYC</td><td>EDD</td><td><span class="dot dot-green"></span>Current</td><td>Daily</td><td><span class="dot dot-green"></span>Pass</td></tr></tbody></table></div>'''
+    <div class="card"><h2>Compliance Activity</h2><table><thead><tr><th>Check</th><th>Type</th><th>Result</th><th>Time</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">Sanctions</td><td>OFAC/EU/UN</td><td>Clear</td><td>< 100ms</td><td><span class="dot dot-green"></span>Pass</td></tr><tr><td style="font-weight:600;color:#e6edf3">PEP</td><td>Global</td><td>Clear</td><td>< 200ms</td><td><span class="dot dot-green"></span>Pass</td></tr><tr><td style="font-weight:600;color:#e6edf3">AML</td><td>Rule+AI</td><td>Clear</td><td>Real-time</td><td><span class="dot dot-green"></span>Pass</td></tr><tr><td style="font-weight:600;color:#e6edf3">KYC</td><td>EDD</td><td><span class="dot dot-green"></span>Current</td><td>Daily</td><td><span class="dot dot-green"></span>Pass</td></tr></tbody></table></div>"""
     return _page("Compliance", "/compliance", body)
 
 
 @app.route("/audit")
 def audit_page():
-    body = '''
+    body = """
     <div class="page-header">Audit Trail <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Events</div><div class="value gold">48,291</div></div><div class="stat-card"><div class="label">Integrity</div><div class="value green">100%</div></div><div class="stat-card"><div class="label">Chain</div><div class="value green">Valid</div></div></div>
-    <div class="card"><h2>Audit Log</h2><table><thead><tr><th>Time</th><th>Event</th><th>User</th><th>Detail</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">14:32</td><td>SWIFT MT103</td><td>System</td><td>to CITIUS33</td><td><span class="dot dot-green"></span>OK</td></tr><tr><td style="font-weight:600;color:#e6edf3">14:31</td><td>RTGS settle</td><td>System</td><td style="color:#ffd700">R45M ABSA-FNB</td><td><span class="dot dot-green"></span>OK</td></tr><tr><td style="font-weight:600;color:#e6edf3">14:30</td><td>Nostro recon</td><td>Auto</td><td>6 accounts</td><td><span class="dot dot-green"></span>OK</td></tr></tbody></table></div>'''
+    <div class="card"><h2>Audit Log</h2><table><thead><tr><th>Time</th><th>Event</th><th>User</th><th>Detail</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">14:32</td><td>SWIFT MT103</td><td>System</td><td>to CITIUS33</td><td><span class="dot dot-green"></span>OK</td></tr><tr><td style="font-weight:600;color:#e6edf3">14:31</td><td>RTGS settle</td><td>System</td><td style="color:#ffd700">R45M ABSA-FNB</td><td><span class="dot dot-green"></span>OK</td></tr><tr><td style="font-weight:600;color:#e6edf3">14:30</td><td>Nostro recon</td><td>Auto</td><td>6 accounts</td><td><span class="dot dot-green"></span>OK</td></tr></tbody></table></div>"""
     return _page("Audit Trail", "/audit", body)
 
 
 @app.route("/sepa")
 def sepa_page():
-    body = '''
+    body = """
     <div class="page-header">Sepa <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Sepa</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Sepa module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Sepa</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Sepa module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Sepa", "/sepa", body)
 
 
 @app.route("/ach")
 def ach_page():
-    body = '''
+    body = """
     <div class="page-header">Ach <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Ach</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Ach module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Ach</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Ach module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Ach", "/ach", body)
 
 
 @app.route("/rtgs")
 def rtgs_page():
-    body = '''
+    body = """
     <div class="page-header">Rtgs <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Rtgs</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Rtgs module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Rtgs</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Rtgs module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Rtgs", "/rtgs", body)
 
 
 @app.route("/eft")
 def eft_page():
-    body = '''
+    body = """
     <div class="page-header">Eft <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Eft</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Eft module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Eft</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Eft module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Eft", "/eft", body)
 
 
 @app.route("/fedwire")
 def fedwire_page():
-    body = '''
+    body = """
     <div class="page-header">Fedwire <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Fedwire</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Fedwire module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Fedwire</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Fedwire module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Fedwire", "/fedwire", body)
 
 
 @app.route("/cbdc")
 def cbdc_page():
-    body = '''
+    body = """
     <div class="page-header">Cbdc <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Cbdc</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Cbdc module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Cbdc</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Cbdc module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Cbdc", "/cbdc", body)
 
 
 @app.route("/wire")
 def wire_page():
-    body = '''
+    body = """
     <div class="page-header">Wire <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Wire</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Wire module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Wire</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Wire module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Wire", "/wire", body)
 
 
 @app.route("/messaging")
 def messaging_page():
-    body = '''
+    body = """
     <div class="page-header">Messaging <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Messaging</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Messaging module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Messaging</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Messaging module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Messaging", "/messaging", body)
 
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "healthy", "service": "bank-dashboard", "version": "7.7.8", "tier": "sovereign-production", "pages": ['dashboard', 'rails', 'swift', 'sepa', 'ach', 'rtgs', 'eft', 'fedwire', 'cbdc', 'nostro', 'vostro', 'correspondent', 'clearing', 'settlements', 'wire', 'messaging', 'compliance', 'audit']})
+    return jsonify(
+        {
+            "status": "healthy",
+            "service": "bank-dashboard",
+            "version": "7.7.8",
+            "tier": "sovereign-production",
+            "pages": [
+                "dashboard",
+                "rails",
+                "swift",
+                "sepa",
+                "ach",
+                "rtgs",
+                "eft",
+                "fedwire",
+                "cbdc",
+                "nostro",
+                "vostro",
+                "correspondent",
+                "clearing",
+                "settlements",
+                "wire",
+                "messaging",
+                "compliance",
+                "audit",
+            ],
+        }
+    )
 
 
 @app.route("/health/ready")
@@ -718,21 +794,25 @@ def ready():
     return jsonify({"status": "ready", "service": "bank-dashboard"})
 
 
-
 @app.before_request
 def _before_req():
-    from flask import g, request as _req
+    from flask import g
+    from flask import request as _req
+
     g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
     if not _req.path.startswith("/health"):
         app.logger.info(
             "request method=%s path=%s rid=%s",
-            _req.method, _req.path, g.request_id,
+            _req.method,
+            _req.path,
+            g.request_id,
         )
 
 
 @app.after_request
 def add_security_headers(response):
     from flask import g
+
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-XSS-Protection"] = "1; mode=block"
@@ -755,24 +835,33 @@ def add_security_headers(response):
     return response
 
 
-
-
-
 @app.errorhandler(400)
 def bad_request(e):
     return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
 
 @app.errorhandler(404)
 def not_found(e):
     return jsonify({"error": "Not Found", "message": str(e)}), 404
 
+
 @app.errorhandler(405)
 def method_not_allowed(e):
     return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
 
+
 @app.errorhandler(500)
 def internal_error(e):
-    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
+    return (
+        jsonify(
+            {
+                "error": "Internal Server Error",
+                "message": "An unexpected error occurred",
+            }
+        ),
+        500,
+    )
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)
