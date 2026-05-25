@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/banking-portal
   pullPolicy: Always
-  tag: 77.7.383-omega-full
+  tag: 77.7.389-lick-review-fixes-fc4388dec6
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -25,7 +25,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcard-korenet-cloud-tls
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - banking.korenet.cloud
 resources:
@@ -248,6 +248,57 @@ env:
     value: banking-portal-ingress
   - name: EVENTHUB_CONSUMER_GROUP
     value: $Default
+  # banking-portal startup-fail-closed required env vars (services/banking-portal/app.py
+  # _validate_startup_config refuses to boot without these). Mapped to existing
+  # cluster secrets in `default` namespace.
+  - name: LICK_HMAC_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: KORE_LICK_HMAC_KEY
+  # JWT_SECRET_KEY is consumed by services/banking-portal/app.py startup
+  # validation + LICK envelope signing. KORENET_JWT_SECRET is consumed by
+  # services/banking-portal/korenet_auth.py (`jwt_secret = os.environ.get(
+  # "KORENET_JWT_SECRET", "")`) for KoreNet HS256 JWT validation. Both share
+  # the same upstream secret value so the same JWT can be issued + validated
+  # by both code paths.
+  - name: JWT_SECRET_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-portal-auth
+        key: KORENET_JWT_SECRET
+  - name: KORENET_JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-portal-auth
+        key: KORENET_JWT_SECRET
+  # BANKING_INTERNAL_TOKEN is the bearer token the banking-portal uses to
+  # authenticate inbound mTLS-less service-to-service traffic from sister
+  # portals. Currently sourced from korenet-secrets/KORENET_SERVICE_SECRET
+  # because no dedicated secret key exists for it yet — this couples token
+  # rotation with the service-key rotation, which is acceptable in OMEGA_FULL
+  # but should ideally be split into a dedicated key (tracked as a follow-up
+  # — see Devin Review on PR #4867 ANALYSIS_0002).
+  - name: BANKING_INTERNAL_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: KORENET_SERVICE_SECRET
+  # Service-to-service auth bridge for sister portals (crm-portal, ncd-portal,
+  # korenet-api). Forwards X-KoreNet-Service-Key + X-KoreNet-Service-Caller so
+  # the peer authorises us as a trusted internal caller. Unblocks T5 ticketing
+  # + the `crm` section of /api/360. korenet_auth.py reads KORENET_SERVICE_SECRET;
+  # integration_registry reads KORENET_SERVICE_KEY — both must be set.
+  - name: KORENET_SERVICE_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: KORENET_SERVICE_SECRET
+  - name: KORENET_SERVICE_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: KORENET_SERVICE_SECRET
 livenessProbe: {}
 readinessProbe:
   httpGet:

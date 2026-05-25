@@ -1024,6 +1024,12 @@ builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, K
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetCommunicationHealthService, KoreNet.API.Services.Fleet.FleetCommunicationHealthService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetManifestHealthService, KoreNet.API.Services.Fleet.FleetManifestHealthService>();
 
+// Slice F: bus-based heartbeat consumer (sentinel-events topic, agent.heartbeat subject)
+builder.Services.AddSingleton(sp =>
+    KoreNet.API.Services.Fleet.FleetHeartbeatBusConsumerOptions.FromConfiguration(
+        sp.GetRequiredService<IConfiguration>()));
+builder.Services.AddHostedService<KoreNet.API.Services.Fleet.FleetHeartbeatBusConsumerService>();
+
 builder.Services.AddSingleton<KoreNet.API.Messaging.IEventPublisher>(sp =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();

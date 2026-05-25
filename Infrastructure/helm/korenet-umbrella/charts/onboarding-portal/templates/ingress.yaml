@@ -19,7 +19,7 @@ metadata:
 spec:
   ingressClassName: nginx
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: wildcardcloudcert-fullchain
       hosts:
         - banks.korenet.cloud
         - partners.korenet.cloud
