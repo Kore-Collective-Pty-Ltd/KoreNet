@@ -117,6 +117,7 @@ DEFAULT_RAILS = (
     "CITICONNECT",
 )
 
+CITIBANK_PACS008_SERVICE = "citibank-pacs008-sovereign-stack"
 MORGAN_STANLEY_PACS008_SERVICE = "morgan-stanley-pacs008-sovereign-stack"
 
 
