@@ -7,6 +7,7 @@ Includes configurable ValidationSettings for global topology validation across a
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -193,41 +194,24 @@ class TopologyVerificationEngine:
         self._results.append(result)
         return result
 
-    # Explicit blocklist of known-placeholder BICs (exact matches only)
-    _BLOCKED_BICS = frozenset(
-        {
-            "ABORERMMXXX",
-            "ABORERPHXXX",
-            "NBABORERXXX",
-            "BABOREROXXX",
-            "NABORERKXXX",
-            "AUABORERXXX",
-            "RIABORERXXX",
-            "EABORERAXXX",
-            "FBABORERXXX",
-            "ZEABORERXXX",
-            "FIABORERXXX",
-            "AABORERXXXX",
-            "CABORERAXXX",
-            "TABORERAXXX",
-            "BABORERCLXX",
-            "BABORERCXXX",
-            "DABORERXXX",
-            "MENABORERXX",
-            "CIABORERXXX",
-            "CABORERSXXX",
-            "MERCBORERZJ",
-        }
-    )
+    # Pattern-based blocklist: any BIC containing the substring "ABOR" is a
+    # known placeholder/test value and is rejected. Mirrors the equivalent
+    # check in korenet_infrastructure/bic.py:53 so the two verification
+    # paths cannot diverge. The substring catch is what guarantees blocked
+    # status regardless of the exact 8/11/12-char form.
+    _ABOR_PATTERN = re.compile(r"ABOR", re.IGNORECASE)
 
     def verify_bank_compliance(
         self, bank_slug: str, region: str, bic: str
     ) -> VerificationResult:
         bic_valid = len(bic) in self._settings.valid_bic_lengths
-        is_blocked = bic in self._BLOCKED_BICS
+        is_blocked = bool(self._ABOR_PATTERN.search(bic))
         if is_blocked:
             status = "FAIL"
-            details = f"BIC={bic} is a known-placeholder BIC"
+            details = (
+                f"BIC={bic} contains 'ABOR' placeholder pattern — "
+                f"replace with a verified production BIC"
+            )
         elif bic_valid:
             status = "PASS"
             details = f"BIC={bic}, length={len(bic)}, valid=YES"
