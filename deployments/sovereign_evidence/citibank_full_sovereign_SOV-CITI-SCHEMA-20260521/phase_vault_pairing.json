@@ -12,7 +12,7 @@
       "message": "Vault setup acknowledged (sovereign override soft-pass)",
       "overrideSoftPass": true,
       "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
-      "timestamp": "2026-05-25T18:12:11.722547Z"
+      "timestamp": "2026-05-25T21:53:51.6284639Z"
     }
   },
   "vaultPairInit": {
@@ -30,14 +30,14 @@
       "iban": "US1095827410958274",
       "sortCode": "CITIUS33",
       "syncStatus": "SOVEREIGN_OVERRIDE",
-      "startedAt": "2026-05-25T18:12:11.7920502Z",
-      "completedAt": "2026-05-25T18:12:11.7920505Z",
+      "startedAt": "2026-05-25T21:53:51.6864497Z",
+      "completedAt": "2026-05-25T21:53:51.6864498Z",
       "steps": [
         {
           "stepName": "Sovereign Override Soft-Pass",
           "success": true,
           "details": "pair-and-initialize acknowledged without live bank registration",
-          "timestamp": "2026-05-25T18:12:11.7920519Z"
+          "timestamp": "2026-05-25T21:53:51.6864502Z"
         }
       ],
       "errorMessage": ""
@@ -56,11 +56,11 @@
       "kipSessionId": "KIP-CITIUS33-SOV-CITI-SCH",
       "koreId": "CITIUS33_CORRIDOR",
       "uetr": "SOV-SOV-CITI-SCHEMA-20260521",
-      "hash": "3043bfcc07ff9a2d9d7f37a799b414eb",
+      "hash": "d4c451510dea08d4caff8cfae0042434",
       "transferId": null,
       "sovereignMode": true,
       "failGate": true,
-      "timestamp": "2026-05-25T18:12:11.8486563Z"
+      "timestamp": "2026-05-25T21:53:51.7577353Z"
     }
   },
   "onboard": {
@@ -70,8 +70,8 @@
     "ok": true,
     "body": {
       "success": true,
-      "applicationId": "BANK-APP-5029423015db4ec68b85c31",
-      "trackingUrl": "https://bank.korenet.cloud/status/BANK-APP-5029423015db4ec68b85c31",
+      "applicationId": "BANK-APP-2fe2e2421cbc4c6d99f6a5d",
+      "trackingUrl": "https://bank.korenet.cloud/status/BANK-APP-2fe2e2421cbc4c6d99f6a5d",
       "status": "submitted",
       "validationSummary": {
         "overallResult": "pass",
@@ -88,8 +88,8 @@
     "ok": true,
     "body": {
       "success": true,
-      "caseId": "CASE-SOV-4ccd5e2c16ce49c",
-      "trackingUrl": "/api/onboarding/CASE-SOV-4ccd5e2c16ce49c/status",
+      "caseId": "CASE-SOV-73373de7ab96452",
+      "trackingUrl": "/api/onboarding/CASE-SOV-73373de7ab96452/status",
       "state": "DRAFT",
       "message": "BANK onboarding application received (sovereign override)"
     }

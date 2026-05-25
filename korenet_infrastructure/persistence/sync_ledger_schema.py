@@ -117,7 +117,7 @@ DEFAULT_RAILS = (
     "CITICONNECT",
 )
 
-CITIBANK_PACS008_SERVICE = "citibank-pacs008-sovereign-stack"
+MORGAN_STANLEY_PACS008_SERVICE = "morgan-stanley-pacs008-sovereign-stack"
 
 
 def parse_pg_connect_kwargs(raw: str, *, database: str | None = None) -> dict[str, str]:
