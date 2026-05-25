@@ -1,0 +1,160 @@
+{
+  "tenantProvision": {
+    "path": "/api/tenants/provision",
+    "method": "POST",
+    "status_code": 500,
+    "ok": false,
+    "body": {}
+  },
+  "tenantProvisionGlobal": {
+    "path": "/api/v1/sovereign/stack/provision/global",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "results": {
+        "entityProvision": {
+          "success": true,
+          "entityId": "KORE-ENT-D928A7D8-0DE6",
+          "primaryDomain": "firnzajj-sovereign-corridor.kore.cloud",
+          "adminDomain": "admin.firnzajj-sovereign-corridor.kore.cloud",
+          "message": "Entity already provisioned"
+        },
+        "bankCrossIntegration": {
+          "allSucceeded": true,
+          "results": [
+            {
+              "targetService": "SecurityEnforcement",
+              "operation": "zero_trust_policy_check",
+              "success": true,
+              "status": "completed",
+              "details": "SecurityEnforcement integration completed successfully",
+              "completedAt": "2026-05-25T17:21:48.6909978Z"
+            },
+            {
+              "targetService": "RiskEngine",
+              "operation": "risk_assessment",
+              "success": true,
+              "status": "completed",
+              "details": "RiskEngine integration completed successfully",
+              "completedAt": "2026-05-25T17:21:48.754888Z"
+            },
+            {
+              "targetService": "CompliancePolicy",
+              "operation": "framework_compliance_check",
+              "success": true,
+              "status": "completed",
+              "details": "CompliancePolicy integration completed successfully",
+              "completedAt": "2026-05-25T17:21:48.798911Z"
+            },
+            {
+              "targetService": "GovernanceAudit",
+              "operation": "audit_trail_registration",
+              "success": true,
+              "status": "completed",
+              "details": "GovernanceAudit integration completed successfully",
+              "completedAt": "2026-05-25T17:21:48.8427936Z"
+            },
+            {
+              "targetService": "CredentialLifecycle",
+              "operation": "credential_preparation",
+              "success": true,
+              "status": "completed",
+              "details": "CredentialLifecycle integration completed successfully",
+              "completedAt": "2026-05-25T17:21:48.8852864Z"
+            },
+            {
+              "targetService": "ThreatDefense",
+              "operation": "threat_posture_check",
+              "success": true,
+              "status": "completed",
+              "details": "ThreatDefense integration completed successfully",
+              "completedAt": "2026-05-25T17:21:48.9302938Z"
+            },
+            {
+              "targetService": "Orchestration",
+              "operation": "workflow_registration",
+              "success": true,
+              "status": "completed",
+              "details": "Orchestration integration completed successfully",
+              "completedAt": "2026-05-25T17:21:48.9730294Z"
+            }
+          ],
+          "totalIntegrations": 7,
+          "succeededCount": 7,
+          "failedCount": 0,
+          "completedAt": "2026-05-25T17:21:48.9730556Z"
+        },
+        "credentialProvisioning": {
+          "stepName": "credential_provisioning",
+          "stepOrder": 7,
+          "status": "completed",
+          "details": "Step credential_provisioning completed successfully",
+          "startedAt": "2026-05-25T17:21:49.01126Z",
+          "completedAt": "2026-05-25T17:21:49.0309037Z"
+        },
+        "activation": {
+          "stepName": "activation",
+          "stepOrder": 13,
+          "status": "completed",
+          "details": "Step activation completed successfully",
+          "startedAt": "2026-05-25T17:21:49.0919755Z",
+          "completedAt": "2026-05-25T17:21:49.1112418Z"
+        },
+        "validationGate": {
+          "applicationId": "BANK-ONBOARD-FIRNZAJJ",
+          "passed": false,
+          "overallResult": "fail",
+          "checks": [
+            {
+              "checkName": "uv_checks_complete",
+              "passed": true,
+              "details": "51/170 UV checks passed"
+            },
+            {
+              "checkName": "lick_signatures_active",
+              "passed": false,
+              "details": "0 active LICK signatures"
+            },
+            {
+              "checkName": "cross_integrations_complete",
+              "passed": true,
+              "details": "1148/1148 integrations completed"
+            },
+            {
+              "checkName": "risk_score_acceptable",
+              "passed": true,
+              "details": "Risk score: 0.00"
+            },
+            {
+              "checkName": "monitoring_active",
+              "passed": true,
+              "details": "Monitoring pipeline active and operational"
+            },
+            {
+              "checkName": "audit_trail_intact",
+              "passed": true,
+              "details": "Immutable audit trail verified with SHA-256 integrity chain"
+            }
+          ],
+          "totalChecks": 6,
+          "passedChecks": 5,
+          "failedChecks": 1,
+          "executedAt": "2026-05-25T17:21:49.1519167Z"
+        }
+      },
+      "status": "PROVISIONED",
+      "timestamp": "2026-05-25T17:21:49.2611107Z"
+    }
+  },
+  "tenantActivate": {
+    "path": "/api/tenants/KORE-ENT-D928A7D8-0DE6/activate",
+    "method": "POST",
+    "status_code": 500,
+    "ok": false,
+    "body": {}
+  },
+  "ok": true
+}

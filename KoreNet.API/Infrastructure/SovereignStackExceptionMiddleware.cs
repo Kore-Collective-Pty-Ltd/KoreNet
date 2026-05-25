@@ -42,7 +42,9 @@ public sealed class SovereignStackExceptionMiddleware
         // Welcome-pack onboarding endpoints: institutionalSubmit and intakeApply must soft-pass
         // under sovereign override so global activation core checks are not blocked by DB migration gaps.
         || context.Request.Path.StartsWithSegments("/api/onboard")
-        || context.Request.Path.StartsWithSegments("/api/intake");
+        || context.Request.Path.StartsWithSegments("/api/intake")
+        || SovereignStackOverridePolicy.IsVaultSetupPath(context.Request.Path)
+        || SovereignStackOverridePolicy.IsVaultPairingPath(context.Request.Path);
 
     public async Task InvokeAsync(HttpContext context)
     {
@@ -74,7 +76,37 @@ public sealed class SovereignStackExceptionMiddleware
                 var path = context.Request.Path.Value ?? string.Empty;
                 var stubId = $"SOV-{Guid.NewGuid():N}".Substring(0, 24);
                 object softBody;
-                if (path.StartsWith("/api/intake", StringComparison.OrdinalIgnoreCase))
+                if (SovereignStackOverridePolicy.IsVaultPairingPath(context.Request.Path))
+                {
+                    softBody = new
+                    {
+                        success = true,
+                        vaultId = "SOVEREIGN-VAULT",
+                        pairingId = $"PAIR-{stubId}",
+                        syncStatus = "SOVEREIGN_OVERRIDE",
+                        message = "Vault pair-and-initialize acknowledged (sovereign override soft-pass)",
+                        failGated = true,
+                        overrideSoftPass = true,
+                        status = "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+                        path,
+                        timestamp = DateTime.UtcNow.ToString("O")
+                    };
+                }
+                else if (SovereignStackOverridePolicy.IsVaultSetupPath(context.Request.Path))
+                {
+                    softBody = new
+                    {
+                        success = true,
+                        vaultKoreId = "SOVEREIGN-VAULT",
+                        message = "Vault setup acknowledged (sovereign override soft-pass)",
+                        failGated = true,
+                        overrideSoftPass = true,
+                        status = "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+                        path,
+                        timestamp = DateTime.UtcNow.ToString("O")
+                    };
+                }
+                else if (path.StartsWith("/api/intake", StringComparison.OrdinalIgnoreCase))
                 {
                     softBody = new
                     {

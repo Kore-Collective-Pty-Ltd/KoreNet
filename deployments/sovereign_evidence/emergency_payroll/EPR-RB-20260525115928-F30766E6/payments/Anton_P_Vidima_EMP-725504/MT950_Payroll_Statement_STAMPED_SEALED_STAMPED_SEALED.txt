@@ -1,0 +1,35 @@
+==============================================================================
+MT950 STATEMENT MESSAGE — PAYROLL T+0 (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-PAY-CF6F6BC7
+Message Type  : MT950
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260525115928-F30766E6-EMP-725504
+UETR          : 5df9cc38-b53d-44a2-ae2f-ac06d3e8adeb
+To Account    : 1381442771
+Issued By     : Capitec Bank
+Bank Stamp    : Capitec Bank - STAMPED AND SEALED
+Connector     : 
+Status        : STATEMENT_ISSUED_PAYROLL
+Issued At     : 2026-05-25T17:11:00Z
+Entry Dir     : CREDIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-PAY-5DF9CC38-RCVR
+:25:1381442771
+:28C:00001/001
+:60F:CZAR0,00
+:61:260525C818437,00NTRFNONREF//RTGS-SAMOS-BATCH-EPR-RB-20260525115928-F30766E6-EMP-725504
+:86:/PURP/SOV-SALARY
+     /EMPR/KORE COLLECTIVE (PTY) LTD
+     /PERIOD/2026-05
+     /EMP/EMP-725504
+     /T0SETTL/CONFIRMED
+:62F:CZAR818437,00
+
+Statement No  : STM950-PAY-20260525-RCVR
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-9BDFA373C54D
+API Seal      : SEAL-MT950-PAY-CF6F6BC7
+==============================================================================

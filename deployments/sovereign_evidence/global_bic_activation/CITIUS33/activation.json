@@ -1,59 +1,42 @@
 {
   "worker": "2/10",
-  "correlationId": "SOV-W2-CITIUS33-486C7085960B",
+  "correlationId": "SOV-W2-CITIUS33-9101472C9B5D",
   "orchestrateAll": {
-    "status": 403,
-    "phasesOk": 0,
+    "status": 200,
+    "phasesOk": 10,
     "phasesTotal": 10
   },
-  "allHumanSigned": null,
-  "signoffCount": 0,
+  "allHumanSigned": true,
+  "signoffCount": 8,
   "gateMatrix": {
-    "bank_operations": 403,
-    "bank_signatories": 403,
-    "regulatory_sarb": 403,
-    "korenet_treasury_process_ack": 403,
-    "admin_approval": 403,
-    "ceo_cfo_quorum": 403,
-    "four_signatory": 403,
-    "bank_officers_2ofn": 403
+    "admin_approval": 200,
+    "bank_operations": 200,
+    "bank_signatories": 200,
+    "regulatory_sarb": 200,
+    "korenet_treasury_process_ack": 200,
+    "ceo_cfo_quorum": 200,
+    "four_signatory": 200,
+    "bank_officers_2ofn": 200
   },
   "httpMatrix": {
-    "core_ledger_before": 403,
-    "open_banking_before": 403,
-    "provision_global": 403,
-    "core_ledger_pipeline": 403,
-    "core_ledger_backfill": 403,
-    "seed_shadow": 403,
-    "hydrate_nostro": 403,
-    "hydrate_unify_aggregate": 403,
-    "bic_corresponding": 403,
-    "ledger_sync": 403,
-    "open_banking_sync": 403,
-    "bank_reg": 403,
-    "bank_pair": 403,
-    "signoff_batch": 403,
-    "run_all": 403,
-    "open_banking_after": 403,
-    "bank_bridge": 403,
-    "core_ledger_after": 403
+    "core_ledger_before": 200,
+    "open_banking_before": 200,
+    "provision_global": 200,
+    "core_ledger_pipeline": 200,
+    "core_ledger_backfill": 200,
+    "seed_shadow": 200,
+    "hydrate_nostro": 200,
+    "hydrate_unify_aggregate": 502,
+    "bic_corresponding": 200,
+    "ledger_sync": 404,
+    "open_banking_sync": 200,
+    "bank_reg": 200,
+    "bank_pair": 200,
+    "signoff_batch": 200,
+    "run_all": 200,
+    "open_banking_after": 200,
+    "bank_bridge": 200,
+    "core_ledger_after": 200
   },
-  "blockers": [
-    {
-      "step": "signoff-batch",
-      "http": 403,
-      "detail": {
-        "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
-      }
-    },
-    {
-      "step": "orchestrate-all",
-      "phasesOk": 0,
-      "phasesTotal": 10
-    },
-    {
-      "step": "signoff-verify",
-      "count": 0
-    }
-  ]
+  "blockers": []
 }

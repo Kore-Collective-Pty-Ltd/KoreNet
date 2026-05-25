@@ -22,6 +22,8 @@ configRefs:
   morganStanley: config/vaults/morgan-stanley-treasury-vault-pairing.yaml
   investec: config/vaults/investec-vault-pairing.yaml
   wiseRevolut: config/vaults/wise-revolut-vault-pairing.yaml
+  citibankNy: config/vaults/citibank-ny-vault-pairing.yaml
+  citibankNyMultiCurrency: config/vaults/citibank-ny-multi-currency-corridors.yaml
   bryanMaidenTreasury: config/coreledger/bryan-maiden-standard-treasury-pairing.yaml
   nostroRegistry: config/nostro/nostro-accounts-global.yaml
 
@@ -72,13 +74,21 @@ primaryCorridors:
     vault_id: CITIUS33_CORRIDOR
     currency: USD
     account_ref: "10958274"
-    treasury_account_id: SOV-CITIUS33-10958274
-    ssi_ref: KORE-CITI-TREASURY-USD-001
+    treasury_account_id: SOV-CITIUS33-USD-TREASURY
+    settlement_account_id: SOV-CITIUS33-USD-SETTLEMENT
+    nostro_account_id: SOV-CITIUS33-10958274
+    vostro_account_id: SOV-CITIUS33-USD-VOSTRO
+    treasury_ref: KORE-CITI-TREASURY-USD-001
+    settlement_ref: KORE-CITI-SETTLEMENT-USD-001
+    ssi_ref: KORE-CITI-SETTLEMENT-USD-001
     nostro_ref: NOSTRO-CITI-USD-001
+    vostro_ref: KORE-CITI-VOSTRO-USD-001
     liquidity_pool_id: POOL-CITIUS33
     bank_pairing_id: PAIR-CITIUS33
     state: ACTIVE
     edge_node_id: edge-citibank-ny-eastus
+    multi_currency_config: config/vaults/citibank-ny-multi-currency-corridors.yaml
+    vault_pairing_config: config/vaults/citibank-ny-vault-pairing.yaml
     bank_provision:
       status: ACTIVE
       open_banking_sync: true
@@ -142,8 +152,11 @@ nostroCorridors:
     currency: USD
     account_ref: "10958274"
     kore_id: KORE-NOSTRO-CITIUS33-USD
+    treasury_ref: KORE-CITI-TREASURY-USD-001
+    settlement_ref: KORE-CITI-SETTLEMENT-USD-001
     nostro_ref: NOSTRO-CITI-USD-001
-    ssi_ref: KORE-CITI-TREASURY-USD-001
+    vostro_ref: KORE-CITI-VOSTRO-USD-001
+    ssi_ref: KORE-CITI-SETTLEMENT-USD-001
     liquidity_pool_id: POOL-CITIUS33
     bank_pairing_id: PAIR-CITIUS33
     edge_node_id: edge-citibank-ny-eastus
@@ -401,6 +414,13 @@ hubToCorridors:
     settlement_mode: T+0
     sender_bic: FIRNZAJJ
     receiver_bic: CITIUS33
+    currency: USD
+  - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+  - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+  - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
   - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
     from_vault_id: FNB_ZAR_NOMFC_PRIMARY
     to_vault_id: IVESZAJJ_CORRIDOR

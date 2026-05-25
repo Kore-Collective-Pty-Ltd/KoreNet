@@ -3,10 +3,33 @@
   "vaultSetup": {
     "path": "/api/vault/setup-with-deployment-config",
     "method": "POST",
-    "status_code": 400,
-    "ok": false,
+    "status_code": 200,
+    "ok": true,
     "body": {
-      "error": "The SSL connection could not be established, see inner exception."
+      "vaultKoreId": "KORE-VLT-AAF058DB-CF48",
+      "deploymentConfigId": "sov-morgan-stanley",
+      "krptId": "KRPT-202605251719550249",
+      "integratedSystems": [
+        "KoreID",
+        "KoreNow",
+        "KorePulse",
+        "KRPT"
+      ],
+      "bankIntegrations": [
+        "Morgan Stanley Bank, N.A.",
+        "MSNYUS33"
+      ],
+      "paymentSystems": [
+        "SWIFT",
+        "MT103",
+        "MT202",
+        "FedWire",
+        "FedACH",
+        "RTGS",
+        "CHAPS",
+        "SEPA"
+      ],
+      "status": "INITIALIZED"
     }
   },
   "vaultPairInit": {
@@ -29,11 +52,11 @@
       "kipSessionId": "KIP-MSNYUS33-SOV-MS-F",
       "koreId": "MSNYUS33_CORRIDOR",
       "uetr": "SOV-SOV-MS-FULL-SOVEREIGN-20260521",
-      "hash": "c9634d3caa637ee26b0115ab1e1c01e8",
+      "hash": "45d8512466d8d60e5c5f5eccfc6683e8",
       "transferId": null,
       "sovereignMode": true,
       "failGate": true,
-      "timestamp": "2026-05-25T15:12:56.9881623Z"
+      "timestamp": "2026-05-25T17:19:55.4868875Z"
     }
   },
   "ok": true

@@ -1,0 +1,61 @@
+{
+  "pairingConfigPath": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+  "vaultSetup": {
+    "path": "/api/vault/setup-with-deployment-config",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "vaultKoreId": "KORE-VLT-20C8CDE7-7F40",
+      "deploymentConfigId": "sov-standard-bank",
+      "krptId": "KRPT-202605251721538004",
+      "integratedSystems": [
+        "KoreID",
+        "KoreNow",
+        "KorePulse",
+        "KRPT"
+      ],
+      "bankIntegrations": [
+        "Standard Bank of South Africa Limited",
+        "SBZAZAJJ"
+      ],
+      "paymentSystems": [
+        "SWIFT",
+        "MT103",
+        "MT202",
+        "RTGS",
+        "SAMOS",
+        "EFT"
+      ],
+      "status": "INITIALIZED"
+    }
+  },
+  "vaultPairInit": {
+    "path": "/api/VaultPairing/pair-and-initialize",
+    "method": "POST",
+    "status_code": 500,
+    "ok": false,
+    "body": {}
+  },
+  "kipVaultPairingVerify": {
+    "path": "/api/v1/kip/vault-pairing-verify",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "step": "vault-pairing-verify",
+      "status": "SYNCED",
+      "kipSessionId": "KIP-SBZAZAJJ-SOV-STANDARD",
+      "koreId": "STANDBANK_ZAR_CORRIDOR",
+      "uetr": "SOV-SOV-STANDARDBANK-FULL-20260521",
+      "hash": "0e6b136f933f2e17600132fb3d0b6bdc",
+      "transferId": null,
+      "sovereignMode": true,
+      "failGate": true,
+      "timestamp": "2026-05-25T17:21:54.0887661Z"
+    }
+  },
+  "ok": true
+}

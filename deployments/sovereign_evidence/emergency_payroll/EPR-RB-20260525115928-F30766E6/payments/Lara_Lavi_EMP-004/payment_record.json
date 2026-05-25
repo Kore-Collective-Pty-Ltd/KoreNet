@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-004",
+  "beneficiaryName": "Lara Lavi",
+  "amount": 154400.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "korechainAnchor": "KORECHAIN-EPR-965F89DE6E28E382DD1EF0250F46CFA2AB0281A6",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-004",
+    "amount": 154400.0,
+    "currency": "USD",
+    "holder": "Lara Lavi",
+    "account": "825097931",
+    "bic": "CHASUS33XXX",
+    "payable": true,
+    "email": "lara.lavi@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

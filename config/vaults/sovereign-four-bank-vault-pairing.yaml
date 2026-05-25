@@ -51,15 +51,23 @@ vaults:
     liquidity_pool_id: POOL-ABSAZAJJ
     overdraft_limit_zar: 50000000
 
-  - vault_id: CITIUS33_USD_CORRIDOR
+  - vault_id: CITIUS33_CORRIDOR
     currency: USD
     role: international_corridor
     state: ACTIVE
-    ssi_ref: KORE-CITI-TREASURY-USD-001
+    ssi_ref: KORE-CITI-SETTLEMENT-USD-001
+    settlement_ref: KORE-CITI-SETTLEMENT-USD-001
+    treasury_ref: KORE-CITI-TREASURY-USD-001
+    nostro_ref: NOSTRO-CITI-USD-001
+    vostro_ref: KORE-CITI-VOSTRO-USD-001
     swift_bic: CITIUS33
-    bank_name: Citibank
+    bank_name: Citibank, N.A.
     account_ref: "10958274"
-    treasury_account_id: SOV-CITIUS33-10958274
+    treasury_account_id: SOV-CITIUS33-USD-TREASURY
+    settlement_account_id: SOV-CITIUS33-USD-SETTLEMENT
+    nostro_account_id: SOV-CITIUS33-10958274
+    vostro_account_id: SOV-CITIUS33-USD-VOSTRO
+    edge_node_id: edge-citibank-ny-eastus
     rails:
       - FEDWIRE
       - SWIFT_GPI

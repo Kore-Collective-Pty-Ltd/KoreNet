@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-846649",
+  "beneficiaryName": "Marcus van Nierop",
+  "amount": 25454.0,
+  "currency": "EUR",
+  "rail": "IBAN_AMD",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "korechainAnchor": "KORECHAIN-EPR-965F89DE6E28E382DD1EF0250F46CFA2AB0281A6",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-846649",
+    "amount": 25454.0,
+    "currency": "EUR",
+    "holder": "Marcus van Nierop",
+    "account": "CH1900774010433799101",
+    "bic": "GRKBCH2270A",
+    "payable": true,
+    "email": "marcus.van.nierop@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

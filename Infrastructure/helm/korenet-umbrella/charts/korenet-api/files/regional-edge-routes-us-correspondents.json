@@ -1,0 +1,24 @@
+{
+  "hubEdgeId": "edge-usa-eastus",
+  "meshId": "regional-edge-mesh",
+  "routes": [
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "US-NY",
+      "rail": "Fedwire",
+      "vaultId": "CITIUS33_CORRIDOR",
+      "currency": "USD",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "NY-US",
+      "rail": "Fedwire",
+      "vaultId": "CITIUS33_CORRIDOR",
+      "currency": "USD",
+      "latencyTargetMs": 200
+    }
+  ]
+}
