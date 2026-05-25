@@ -80,7 +80,7 @@ namespace Common.Fabric.Genesis.Reconcile
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             var fqdn = Environment.GetEnvironmentVariable("GENESIS_SERVICEBUS_NAMESPACE_FQDN");
-            if (string.IsNullOrEmpty(_connectionString) && string.IsNullOrWhiteSpace(fqdn))
+            if (string.IsNullOrWhiteSpace(_connectionString) && string.IsNullOrWhiteSpace(fqdn))
             {
                 _logger.LogWarning(
                     "Neither GENESIS_SERVICEBUS_CONNECTION nor GENESIS_SERVICEBUS_NAMESPACE_FQDN configured. " +
