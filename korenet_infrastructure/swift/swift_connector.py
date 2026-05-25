@@ -37,6 +37,8 @@ from ..banking_rails.base import (
     PaymentStatus,
     SlipCapture,
 )
+from ..bic import BICVerificationError, verify_bic
+from ..uetr import canonical_uetr
 
 logger = logging.getLogger("KoreNet.SWIFT")
 
@@ -289,8 +291,55 @@ class SWIFTConnector(BankingRailConnector):
 
         Generates the appropriate message (MT103 or pacs.008)
         and creates a gpi tracker for the UETR.
+
+        Fail-closed: rejects requests whose UETR is not a canonical UUID v4
+        (lowercase, hyphenated, 36 chars) per the SWIFT gpi standard.
         """
         now = datetime.now(timezone.utc).isoformat()
+
+        # UETR is mandatory on every SWIFT payment. Normalize to canonical
+        # SWIFT gpi form (lowercase, hyphenated, UUID v4) before message
+        # generation; refuse to dispatch otherwise. This keeps the receiver-
+        # side gpi tracker / search index consistent across the corridor.
+        try:
+            request.uetr = canonical_uetr(request.uetr)
+        except ValueError as exc:
+            logger.error("SWIFT initiate_payment rejected: %s", exc)
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr or "",
+                status=PaymentStatus.REJECTED,
+                rail_status="VALIDATION_ERROR",
+                rail_type=request.rail_type,
+                status_message=str(exc),
+                error_code="VALIDATION_ERROR",
+                error_message=str(exc),
+                submitted_at=now,
+            )
+
+        # BICs (sender + beneficiary) must pass the hardcoded ISO 9362
+        # verifier. This blocks placeholder/test BICs (notably the "ABOR"
+        # pattern) from reaching SWIFT — otherwise the gpi Tracker rejects
+        # the (SenderBIC, UETR) index write silently and the receiver can
+        # never find the payment.
+        try:
+            request.sender_bic = verify_bic(request.sender_bic, field_name="sender_bic")
+            request.beneficiary_bic = verify_bic(
+                request.beneficiary_bic, field_name="beneficiary_bic"
+            )
+        except BICVerificationError as exc:
+            logger.error("SWIFT initiate_payment rejected: %s", exc)
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.REJECTED,
+                rail_status="VALIDATION_ERROR",
+                rail_type=request.rail_type,
+                status_message=str(exc),
+                error_code="BIC_VERIFICATION_ERROR",
+                error_message=str(exc),
+                submitted_at=now,
+            )
 
         # Generate SWIFT message
         if request.rail_type == BankingRailType.SWIFT_PACS008:
@@ -504,15 +553,23 @@ class SWIFTConnector(BankingRailConnector):
     # ── Message Generation ───────────────────────────────────────────
 
     def _generate_mt103(self, request: PaymentRequest) -> SWIFTMessage:
-        """Generate a SWIFT MT103 (Single Customer Credit Transfer) message."""
+        """Generate a SWIFT MT103 (Single Customer Credit Transfer) message.
+
+        UETR placement is gpi-critical: tag ``{121:<uetr>}`` MUST live in
+        Block 3 (user header). The SWIFT gpi Tracker indexes UETRs only
+        from Block 3 — a UETR placed inside Block 4 as ``:121:`` settles
+        but is never registered with the Tracker, which is why receivers
+        searching by UETR get an empty result on otherwise-good payments.
+        """
         now = datetime.now(timezone.utc)
         reference = f"KN{now.strftime('%y%m%d')}{uuid.uuid4().hex[:6].upper()}"
 
-        # MT103 FIN format (simplified representation)
+        # MT103 FIN format. Block 3 carries the gpi service-type tag {111:}
+        # and the UETR tag {121:} — both REQUIRED for gpi Tracker indexing.
         content_lines = [
             f"{{1:F01{request.sender_bic}0000000000}}",
             f"{{2:O103{now.strftime('%H%M')}{now.strftime('%y%m%d')}{request.beneficiary_bic}N}}",
-            "{3:{108:KORENET}}",
+            "{3:" "{108:KORENET}" "{111:001}" f"{{121:{request.uetr}}}" "}",
             "{4:",
             f":20:{reference}",
             f":23B:CRED",
@@ -527,7 +584,6 @@ class SWIFTConnector(BankingRailConnector):
             f"{request.beneficiary_name}",
             f":70:{request.payment_reference or f'KoreNet-{request.kore_id}'}",
             f":71A:SHA",
-            f":121:{request.uetr}",
             "-}",
         ]
         content = "\n".join(content_lines)
@@ -606,6 +662,21 @@ class SWIFTConnector(BankingRailConnector):
             raise ValueError("nostro_account is required for cover leg generation")
         if amount <= 0:
             raise ValueError("amount must be > 0 for cover leg")
+        # Cover-leg BIC chain must pass hardcoded verification. Reject any
+        # placeholder/test BIC (ABOR pattern, position-8 test code) before
+        # we attach Block 3 {121:UETR} — otherwise we link a real customer-
+        # leg UETR to an unroutable cover leg and break the gpi corridor.
+        customer_uetr = canonical_uetr(customer_uetr)
+        ordering_institution_bic = verify_bic(
+            ordering_institution_bic, field_name="ordering_institution_bic"
+        )
+        beneficiary_institution_bic = verify_bic(
+            beneficiary_institution_bic, field_name="beneficiary_institution_bic"
+        )
+        if intermediary_bic:
+            intermediary_bic = verify_bic(
+                intermediary_bic, field_name="intermediary_bic"
+            )
 
         mt_msg = self._generate_mt202_cov(
             customer_uetr=customer_uetr,
@@ -692,6 +763,9 @@ class SWIFTConnector(BankingRailConnector):
             :33B:  Currency / Amount (from underlying MT103)
             :121:  UETR (service code, same as customer leg)
         """
+        # Cover-leg UETR MUST match the customer leg (SWIFT gpi rule).
+        # Normalize to canonical form so the gpi Tracker links the two legs.
+        customer_uetr = canonical_uetr(customer_uetr)
         now = datetime.now(timezone.utc)
         ref = (
             cover_reference
@@ -699,10 +773,14 @@ class SWIFTConnector(BankingRailConnector):
         )
         vd = (value_date or now.strftime("%Y-%m-%d")).replace("-", "")[2:]
         amt = f"{amount:,.2f}".replace(",", "").replace(".", ",")
+        # Block 3 carries the gpi cover-payment service tag {119:COV} and
+        # the {121:UETR} that links the cover to the underlying customer
+        # transfer. Without {121:} in Block 3 the cover leg is invisible
+        # to the gpi Tracker on the receiver side.
         content_lines = [
             f"{{1:F01{ordering_institution_bic}0000000000}}",
             f"{{2:O202{now.strftime('%H%M')}{now.strftime('%y%m%d')}{beneficiary_institution_bic}N}}",
-            "{3:{108:KORENET-COV}{119:COV}}",
+            "{3:" "{108:KORENET-COV}" "{119:COV}" f"{{121:{customer_uetr}}}" "}",
             "{4:",
             f":20:{ref}",
             f":21:{customer_uetr[:16]}",
@@ -730,7 +808,6 @@ class SWIFTConnector(BankingRailConnector):
             f":70:{details_of_payment or 'Cover for underlying customer credit transfer'}"
         )
         content_lines.append(f":33B:{currency}{amt}")
-        content_lines.append(f":121:{customer_uetr}")
         content_lines.append("-}")
         content = "\n".join(content_lines)
 
