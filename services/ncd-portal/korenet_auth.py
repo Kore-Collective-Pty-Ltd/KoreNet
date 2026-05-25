@@ -20,7 +20,15 @@ Configuration (environment variables):
   AZURE_CLIENT_SECRET         App registration client secret
   KORENET_JWT_SECRET          HS256 secret for KoreNet-issued JWTs
   KORENET_SERVICE_SECRET      Pre-shared key for service-to-service calls
-  AUTH_SESSION_SECRET         Flask session signing key (auto-generated if absent)
+  AUTH_SESSION_SECRET         Flask session signing key. REQUIRED.
+                              MUST be shared across all replicas of a
+                              service so the OAuth `auth_state` cookie
+                              set by pod A can be verified by pod B
+                              under round-robin LB. configure_auth()
+                              refuses to start if unset. Set
+                              AUTH_SESSION_SECRET_ALLOW_EPHEMERAL=true
+                              to opt into a per-process random key for
+                              single-replica dev environments only.
   AUTH_BYPASS_PATHS           Comma-separated path prefixes that skip auth
                                (default: /health,/metrics,/auth,/static)
   AUTH_REQUIRE_M365_DOMAIN    If set (e.g. "korenet.cloud"), only allow users
@@ -369,10 +377,34 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     jwt_secret = os.environ.get("KORENET_JWT_SECRET", "")
     service_key = os.environ.get("KORENET_SERVICE_SECRET", "")
     required_domain = os.environ.get("AUTH_REQUIRE_M365_DOMAIN", "")
-    session_secret = os.environ.get(
-        "AUTH_SESSION_SECRET",
-        secrets.token_hex(32),  # regenerated on restart if not set
-    )
+    # AUTH_SESSION_SECRET MUST be shared across all replicas of this
+    # service. Falling back to a per-pod random value silently breaks
+    # OAuth state validation under round-robin load balancing: pod A
+    # signs the session cookie carrying `auth_state`, pod B receives
+    # the callback, fails to verify the cookie, reads
+    # `session.get("auth_state","")` as empty, and rejects the login
+    # with "State mismatch — possible CSRF". Fail closed on missing
+    # config. Set AUTH_SESSION_SECRET_ALLOW_EPHEMERAL=true for
+    # explicit single-replica dev opt-in.
+    session_secret = os.environ.get("AUTH_SESSION_SECRET", "")
+    if not session_secret:
+        if os.environ.get("AUTH_SESSION_SECRET_ALLOW_EPHEMERAL") == "true":
+            session_secret = secrets.token_hex(32)
+            log.warning(
+                "AUTH_SESSION_SECRET unset and AUTH_SESSION_SECRET_ALLOW_EPHEMERAL=true "
+                "— signing Flask sessions with a per-process random key. OAuth state "
+                "validation WILL break under multi-replica deployments.",
+            )
+        else:
+            raise RuntimeError(
+                "AUTH_SESSION_SECRET is not set. Refusing to start with a per-pod "
+                "random session key: this silently breaks OAuth state validation "
+                "under round-robin load balancing (manifests as 'State mismatch — "
+                "possible CSRF' on /auth/callback). Inject the shared portal "
+                "session secret (e.g. korenet-portal-auth:AUTH_SESSION_SECRET) "
+                "or set AUTH_SESSION_SECRET_ALLOW_EPHEMERAL=true for single-replica "
+                "dev environments.",
+            )
 
     extra_bypass_raw = os.environ.get("AUTH_BYPASS_PATHS", "")
     extra_bypass = {p.strip() for p in extra_bypass_raw.split(",") if p.strip()}
