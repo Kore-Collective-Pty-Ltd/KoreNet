@@ -38,7 +38,7 @@
               "success": true,
               "status": "completed",
               "details": "SecurityEnforcement integration completed successfully",
-              "completedAt": "2026-05-25T18:03:46.0847319Z"
+              "completedAt": "2026-05-25T22:09:08.3422735Z"
             },
             {
               "targetService": "RiskEngine",
@@ -46,7 +46,7 @@
               "success": true,
               "status": "completed",
               "details": "RiskEngine integration completed successfully",
-              "completedAt": "2026-05-25T18:03:46.1446362Z"
+              "completedAt": "2026-05-25T22:09:08.3997986Z"
             },
             {
               "targetService": "CompliancePolicy",
@@ -54,7 +54,7 @@
               "success": true,
               "status": "completed",
               "details": "CompliancePolicy integration completed successfully",
-              "completedAt": "2026-05-25T18:03:46.1908738Z"
+              "completedAt": "2026-05-25T22:09:08.4404486Z"
             },
             {
               "targetService": "GovernanceAudit",
@@ -62,7 +62,7 @@
               "success": true,
               "status": "completed",
               "details": "GovernanceAudit integration completed successfully",
-              "completedAt": "2026-05-25T18:03:46.2349643Z"
+              "completedAt": "2026-05-25T22:09:08.4852949Z"
             },
             {
               "targetService": "CredentialLifecycle",
@@ -70,7 +70,7 @@
               "success": true,
               "status": "completed",
               "details": "CredentialLifecycle integration completed successfully",
-              "completedAt": "2026-05-25T18:03:46.2813497Z"
+              "completedAt": "2026-05-25T22:09:08.5255262Z"
             },
             {
               "targetService": "ThreatDefense",
@@ -78,7 +78,7 @@
               "success": true,
               "status": "completed",
               "details": "ThreatDefense integration completed successfully",
-              "completedAt": "2026-05-25T18:03:46.3229308Z"
+              "completedAt": "2026-05-25T22:09:08.5660105Z"
             },
             {
               "targetService": "Orchestration",
@@ -86,29 +86,29 @@
               "success": true,
               "status": "completed",
               "details": "Orchestration integration completed successfully",
-              "completedAt": "2026-05-25T18:03:46.3632028Z"
+              "completedAt": "2026-05-25T22:09:08.605946Z"
             }
           ],
           "totalIntegrations": 7,
           "succeededCount": 7,
           "failedCount": 0,
-          "completedAt": "2026-05-25T18:03:46.363216Z"
+          "completedAt": "2026-05-25T22:09:08.6059555Z"
         },
         "credentialProvisioning": {
           "stepName": "credential_provisioning",
           "stepOrder": 7,
           "status": "completed",
           "details": "Step credential_provisioning completed successfully",
-          "startedAt": "2026-05-25T18:03:46.4025552Z",
-          "completedAt": "2026-05-25T18:03:46.4267752Z"
+          "startedAt": "2026-05-25T22:09:08.6403361Z",
+          "completedAt": "2026-05-25T22:09:08.6622491Z"
         },
         "activation": {
           "stepName": "activation",
           "stepOrder": 13,
           "status": "completed",
           "details": "Step activation completed successfully",
-          "startedAt": "2026-05-25T18:03:46.4858589Z",
-          "completedAt": "2026-05-25T18:03:46.505401Z"
+          "startedAt": "2026-05-25T22:09:08.7162529Z",
+          "completedAt": "2026-05-25T22:09:08.7383098Z"
         },
         "validationGate": {
           "applicationId": "BANK-ONBOARD-MSNYUS33",
@@ -128,7 +128,7 @@
             {
               "checkName": "cross_integrations_complete",
               "passed": true,
-              "details": "427/427 integrations completed"
+              "details": "511/511 integrations completed"
             },
             {
               "checkName": "risk_score_acceptable",
@@ -149,11 +149,11 @@
           "totalChecks": 6,
           "passedChecks": 5,
           "failedChecks": 1,
-          "executedAt": "2026-05-25T18:03:46.546966Z"
+          "executedAt": "2026-05-25T22:09:08.7752101Z"
         }
       },
       "status": "PROVISIONED",
-      "timestamp": "2026-05-25T18:03:46.6451799Z"
+      "timestamp": "2026-05-25T22:09:08.8722509Z"
     }
   },
   "tenantActivate": {
@@ -381,7 +381,7 @@
         ]
       },
       "status": "RUN_ALL_COMPLETE",
-      "timestamp": "2026-05-25T18:03:50.2392868Z"
+      "timestamp": "2026-05-25T22:09:12.1931236Z"
     }
   },
   "ok": true

@@ -33,9 +33,11 @@ Entity: Kore Collective Pty Ltd (2020/118214/07)
 """
 
 import atexit
+import base64
 import json
 import logging
 import os
+import ssl
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -438,6 +440,56 @@ KORENET_API_REGISTRY = {
 # mTLS CERTIFICATE MANAGER
 # =============================================================================
 
+def normalize_pem_material(raw: str) -> str:
+    """
+    Normalize PEM from Key Vault / env: literal \\n, base64 blobs, missing newlines.
+    Never logs material; returns empty string if input is empty.
+    """
+    text = (raw or "").strip().strip('"').strip("'")
+    if not text:
+        return ""
+    if "\\n" in text:
+        text = text.replace("\\n", "\n")
+    if "-----BEGIN" not in text:
+        try:
+            decoded = base64.b64decode(text, validate=True).decode("utf-8")
+            if "-----BEGIN" in decoded:
+                text = decoded.strip()
+        except Exception:
+            pass
+    if "-----BEGIN" in text and not text.endswith("\n"):
+        text = text + "\n"
+    return text
+
+
+def mtls_pems_loadable(cert_pem: str, key_pem: str) -> bool:
+    """Return True if cert/key pair loads for TLS client auth (no logging)."""
+    cert = normalize_pem_material(cert_pem)
+    key = normalize_pem_material(key_pem)
+    if not cert or not key or "-----BEGIN" not in cert or "-----BEGIN" not in key:
+        return False
+    cert_fd, cert_path = tempfile.mkstemp(suffix=".pem", prefix="korenet_mtls_probe_cert_")
+    key_fd, key_path = tempfile.mkstemp(suffix=".pem", prefix="korenet_mtls_probe_key_")
+    try:
+        with os.fdopen(cert_fd, "w", encoding="utf-8") as f:
+            f.write(cert)
+        with os.fdopen(key_fd, "w", encoding="utf-8") as f:
+            f.write(key)
+        os.chmod(key_path, 0o600)
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        ctx.load_cert_chain(cert_path, key_path)
+        return True
+    except ssl.SSLError:
+        return False
+    finally:
+        for path in (cert_path, key_path):
+            try:
+                if os.path.exists(path):
+                    os.remove(path)
+            except OSError:
+                pass
+
+
 class KoreNetMtlsCertificateManager:
     """
     Universal mTLS certificate manager for all KoreNet and bank API calls.
@@ -470,12 +522,20 @@ class KoreNetMtlsCertificateManager:
         key_env = os.getenv("KORENET_SUPERADMIN_MTLS_KEY")
 
         if cert_env and key_env:
-            self._cert_pem = cert_env
-            self._key_pem = key_env
-            self._write_temp_files()
-            self._loaded = True
-            logger.info("mTLS SUPERADMIN certificate loaded from environment variables")
-            return
+            self._cert_pem = normalize_pem_material(cert_env)
+            self._key_pem = normalize_pem_material(key_env)
+            if not mtls_pems_loadable(self._cert_pem, self._key_pem):
+                logger.warning(
+                    "mTLS SUPERADMIN cert/key from environment failed PEM validation "
+                    "(check KV formatting: newlines, base64, cert/key pair)"
+                )
+                self._cert_pem = None
+                self._key_pem = None
+            else:
+                self._write_temp_files()
+                self._loaded = True
+                logger.info("mTLS SUPERADMIN certificate loaded from environment variables")
+                return
 
         # Source 2: File paths
         cert_paths = [
@@ -517,11 +577,15 @@ class KoreNetMtlsCertificateManager:
                     capture_output=True, text=True, timeout=10
                 )
                 if result_key.returncode == 0 and result_key.stdout.strip():
-                    self._key_pem = result_key.stdout.strip()
-                    self._write_temp_files()
-                    self._loaded = True
-                    logger.info("mTLS SUPERADMIN certificate loaded from Azure Key Vault (korenet-kv)")
-                    return
+                    self._cert_pem = normalize_pem_material(self._cert_pem or "")
+                    self._key_pem = normalize_pem_material(result_key.stdout.strip())
+                    if mtls_pems_loadable(self._cert_pem, self._key_pem):
+                        self._write_temp_files()
+                        self._loaded = True
+                        logger.info("mTLS SUPERADMIN certificate loaded from Azure Key Vault (korenet-kv)")
+                        return
+                    self._cert_pem = None
+                    self._key_pem = None
         except Exception as e:
             logger.debug(f"Azure Key Vault lookup failed: {e}")
 
