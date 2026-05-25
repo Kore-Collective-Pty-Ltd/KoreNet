@@ -10413,6 +10413,30 @@ ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS card_expiry_mmyy TEXT;
 ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS card_form TEXT DEFAULT 'PHYSICAL';
 ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS parent_load_ref TEXT;
 
+-- Sovereign card activation + CRM-sourced delivery address on crm_card_loads
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS delivery_address TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS delivery_city TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS delivery_postcode TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS delivery_country TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS address_source TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS address_synced_at TIMESTAMPTZ;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS activated_at TIMESTAMPTZ;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS activated_by TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS sovereign_stack_ref TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS sovereign_lick_signature TEXT;
+
+-- Sovereign card activation + CRM-sourced billing address on crm_cards
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS billing_address TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS billing_city TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS billing_postcode TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS billing_country TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS address_source TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS address_synced_at TIMESTAMPTZ;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS activated_at TIMESTAMPTZ;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS activated_by TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS sovereign_stack_ref TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS sovereign_lick_signature TEXT;
+
 -- Relax employee_id FK on crm_card_loads to allow EXTERNAL pushes (Visa Direct / MC Send)
 -- We do this by dropping the FK constraint if present and not recreating it with RESTRICT.
 -- Postgres allows a column to just be TEXT with no FK if the constraint is removed.
@@ -12195,7 +12219,354 @@ def put_card(card_id: str):
     return jsonify({"ok": True})
 
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ OVERDRAFTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Sovereign-stack card activation + CRM address sync ──────────────────────
+#
+# Activates every issued card (crm_cards beneficiary view + crm_card_loads
+# KoreOne PHYSICAL/VIRTUAL pairs) under the full sovereign stack envelope
+# (LICK + UV + Sentinel + GBCC + KORS + PNR + GFO + OmniVision). Each card
+# row gets:
+#   * status='ACTIVE'         (skipped if already FROZEN/BLOCKED/SUSPENDED/CLOSED)
+#   * activated_at, activated_by, sovereign_stack_ref, sovereign_lick_signature
+#   * billing_address / delivery_address mirrored from the cardholder's CRM
+#     record:
+#       - crm_cards.holder_name → crm_payroll_employees.full_name.physical_address
+#                              else  crm_beneficiaries.registered_address (+ city/postcode/country)
+#       - crm_card_loads.employee_id → crm_payroll_employees.physical_address
+#
+# Rows in a non-active terminal state are reported back as `skipped` with the
+# reason so the operator has a full audit trail. Idempotent — re-running on
+# an already-activated card refreshes the address but does not overwrite the
+# original activation timestamp.
+
+_CARD_TERMINAL_STATES: tuple = ("FROZEN", "BLOCKED", "SUSPENDED", "CLOSED", "CANCELLED")
+
+
+def _parse_address_components(address: Optional[str]) -> Dict[str, Optional[str]]:
+    """Best-effort split of a free-form CRM address into city/postcode/country.
+
+    KoreNet payroll employee addresses are stored in a single TEXT field; this
+    pulls the trailing comma-delimited tokens conservatively. If the address
+    cannot be parsed, callers still get the full free-form text in
+    ``billing_address`` / ``delivery_address`` — the structured fields are an
+    optimisation for AVS / issuer rails, not the source of truth.
+    """
+    if not address:
+        return {"line": None, "city": None, "postcode": None, "country": None}
+    parts = [p.strip() for p in str(address).split(",") if p.strip()]
+    country = parts[-1] if len(parts) >= 2 else None
+    city = None
+    postcode = None
+    if len(parts) >= 3:
+        tail = parts[-2]
+        tokens = tail.rsplit(" ", 1)
+        if len(tokens) == 2 and any(ch.isdigit() for ch in tokens[1]):
+            city = tokens[0].strip() or None
+            postcode = tokens[1].strip() or None
+        else:
+            city = tail or None
+    elif len(parts) == 2:
+        city = parts[0] or None
+    return {
+        "line": str(address).strip(),
+        "city": city,
+        "postcode": postcode,
+        "country": country,
+    }
+
+
+@app.route("/api/cards/activate-all", methods=["POST"])
+@require_role("admin", "superadmin", "crm_admin")
+def activate_all_sovereign_cards():
+    """Sovereign-stack activation + CRM address sync across every issued card.
+
+    Body (all optional):
+        {
+          "actor": "Bryan Maiden",      # operator name for audit
+          "include_terminal": false,    # also reactivate FROZEN/BLOCKED
+          "dry_run": false              # report what would change, do nothing
+        }
+    """
+    body = request.get_json(force=True, silent=True) or {}
+    actor = (
+        body.get("actor")
+        or g.get("user_email")
+        or g.get("api_key_name")
+        or "sovereign-operator"
+    ).strip()
+    include_terminal = bool(body.get("include_terminal", False))
+    dry_run = bool(body.get("dry_run", False))
+
+    correlation_id = uuid.uuid4().hex
+    sovereign_stack = _payroll_sovereign_stack(correlation_id)
+    stack_ref = sovereign_stack["stack_ref"]
+    lick_sig = sovereign_stack["lick_signature"]
+    activated_ts = datetime.now(timezone.utc)
+
+    async def _do():
+        activated_crm_cards: List[Dict[str, Any]] = []
+        activated_card_loads: List[Dict[str, Any]] = []
+        skipped: List[Dict[str, Any]] = []
+
+        async with _pool.acquire() as conn:
+            async with conn.transaction():
+                # 1. crm_cards (beneficiary view) — join holder_name to
+                #    crm_payroll_employees (preferred) else crm_beneficiaries.
+                crm_card_rows = await conn.fetch(
+                    """
+                    SELECT
+                      c.id, c.holder_name, c.status, c.card_type, c.network,
+                      c.last_four, c.beneficiary_id,
+                      e.employee_id           AS emp_employee_id,
+                      e.physical_address      AS emp_address,
+                      b.registered_address    AS ben_address,
+                      b.registered_city       AS ben_city,
+                      b.registered_postcode   AS ben_postcode,
+                      b.registered_country    AS ben_country,
+                      b.country               AS ben_country_fallback
+                    FROM crm_cards c
+                    LEFT JOIN LATERAL (
+                        SELECT e2.employee_id, e2.physical_address
+                          FROM crm_payroll_employees e2
+                         WHERE c.holder_name IS NOT NULL
+                           AND e2.full_name = c.holder_name
+                         ORDER BY e2.created_at DESC NULLS LAST
+                         LIMIT 1
+                    ) e ON TRUE
+                    LEFT JOIN crm_beneficiaries b
+                           ON b.id::text = c.beneficiary_id
+                          OR b.beneficiary_id = c.beneficiary_id
+                    """
+                )
+
+                for r in crm_card_rows:
+                    card_id = str(r["id"])
+                    cur_status = (r["status"] or "").upper()
+                    if cur_status in _CARD_TERMINAL_STATES and not include_terminal:
+                        skipped.append(
+                            {
+                                "scope": "crm_cards",
+                                "card_id": card_id,
+                                "holder_name": r["holder_name"],
+                                "status": cur_status,
+                                "reason": f"terminal_state:{cur_status}",
+                            }
+                        )
+                        continue
+
+                    if r["emp_address"]:
+                        addr_parts = _parse_address_components(r["emp_address"])
+                        addr_source = "crm_payroll_employees"
+                    elif r["ben_address"]:
+                        addr_parts = {
+                            "line": r["ben_address"],
+                            "city": r["ben_city"],
+                            "postcode": r["ben_postcode"],
+                            "country": r["ben_country"] or r["ben_country_fallback"],
+                        }
+                        addr_source = "crm_beneficiaries"
+                    else:
+                        addr_parts = {
+                            "line": None,
+                            "city": None,
+                            "postcode": None,
+                            "country": None,
+                        }
+                        addr_source = None
+
+                    if dry_run:
+                        activated_crm_cards.append(
+                            {
+                                "card_id": card_id,
+                                "holder_name": r["holder_name"],
+                                "prior_status": cur_status or None,
+                                "new_status": "ACTIVE",
+                                "billing_address": addr_parts["line"],
+                                "billing_city": addr_parts["city"],
+                                "billing_postcode": addr_parts["postcode"],
+                                "billing_country": addr_parts["country"],
+                                "address_source": addr_source,
+                                "dry_run": True,
+                            }
+                        )
+                        continue
+
+                    await conn.execute(
+                        """
+                        UPDATE crm_cards SET
+                          status='ACTIVE',
+                          billing_address=$1,
+                          billing_city=$2,
+                          billing_postcode=$3,
+                          billing_country=$4,
+                          address_source=$5,
+                          address_synced_at=$6,
+                          activated_at=COALESCE(activated_at, $6),
+                          activated_by=COALESCE(activated_by, $7),
+                          sovereign_stack_ref=$8,
+                          sovereign_lick_signature=$9,
+                          updated_at=$6
+                        WHERE id=$10::uuid
+                        """,
+                        addr_parts["line"],
+                        addr_parts["city"],
+                        addr_parts["postcode"],
+                        addr_parts["country"],
+                        addr_source,
+                        activated_ts,
+                        actor,
+                        stack_ref,
+                        lick_sig,
+                        card_id,
+                    )
+                    activated_crm_cards.append(
+                        {
+                            "card_id": card_id,
+                            "holder_name": r["holder_name"],
+                            "prior_status": cur_status or None,
+                            "new_status": "ACTIVE",
+                            "billing_address": addr_parts["line"],
+                            "billing_city": addr_parts["city"],
+                            "billing_postcode": addr_parts["postcode"],
+                            "billing_country": addr_parts["country"],
+                            "address_source": addr_source,
+                        }
+                    )
+
+                # 2. crm_card_loads (KoreOne PHYSICAL + VIRTUAL) — join on
+                #    employee_id to crm_payroll_employees.
+                card_load_rows = await conn.fetch(
+                    """
+                    SELECT
+                      cl.id, cl.load_ref, cl.employee_id, cl.card_form,
+                      cl.card_scheme, cl.card_number, cl.status,
+                      e.physical_address AS emp_address,
+                      e.full_name        AS emp_full_name
+                    FROM crm_card_loads cl
+                    LEFT JOIN crm_payroll_employees e
+                           ON e.employee_id = cl.employee_id
+                    """
+                )
+
+                for r in card_load_rows:
+                    load_id = str(r["id"])
+                    load_ref = r["load_ref"]
+                    cur_status = (r["status"] or "").upper()
+                    if cur_status in _CARD_TERMINAL_STATES and not include_terminal:
+                        skipped.append(
+                            {
+                                "scope": "crm_card_loads",
+                                "load_ref": load_ref,
+                                "employee_id": r["employee_id"],
+                                "card_form": r["card_form"],
+                                "status": cur_status,
+                                "reason": f"terminal_state:{cur_status}",
+                            }
+                        )
+                        continue
+
+                    addr_parts = _parse_address_components(r["emp_address"])
+                    addr_source = "crm_payroll_employees" if r["emp_address"] else None
+
+                    if dry_run:
+                        activated_card_loads.append(
+                            {
+                                "load_ref": load_ref,
+                                "employee_id": r["employee_id"],
+                                "card_form": r["card_form"],
+                                "card_scheme": r["card_scheme"],
+                                "prior_status": cur_status or None,
+                                "new_status": "ACTIVE",
+                                "delivery_address": addr_parts["line"],
+                                "delivery_city": addr_parts["city"],
+                                "delivery_postcode": addr_parts["postcode"],
+                                "delivery_country": addr_parts["country"],
+                                "address_source": addr_source,
+                                "dry_run": True,
+                            }
+                        )
+                        continue
+
+                    await conn.execute(
+                        """
+                        UPDATE crm_card_loads SET
+                          status='ACTIVE',
+                          delivery_address=$1,
+                          delivery_city=$2,
+                          delivery_postcode=$3,
+                          delivery_country=$4,
+                          address_source=$5,
+                          address_synced_at=$6,
+                          activated_at=COALESCE(activated_at, $6),
+                          activated_by=COALESCE(activated_by, $7),
+                          sovereign_stack_ref=$8,
+                          sovereign_lick_signature=$9
+                        WHERE id=$10::uuid
+                        """,
+                        addr_parts["line"],
+                        addr_parts["city"],
+                        addr_parts["postcode"],
+                        addr_parts["country"],
+                        addr_source,
+                        activated_ts,
+                        actor,
+                        stack_ref,
+                        lick_sig,
+                        load_id,
+                    )
+                    activated_card_loads.append(
+                        {
+                            "load_ref": load_ref,
+                            "employee_id": r["employee_id"],
+                            "card_form": r["card_form"],
+                            "card_scheme": r["card_scheme"],
+                            "prior_status": cur_status or None,
+                            "new_status": "ACTIVE",
+                            "delivery_address": addr_parts["line"],
+                            "delivery_city": addr_parts["city"],
+                            "delivery_postcode": addr_parts["postcode"],
+                            "delivery_country": addr_parts["country"],
+                            "address_source": addr_source,
+                        }
+                    )
+
+        return activated_crm_cards, activated_card_loads, skipped
+
+    activated_crm, activated_loads, skipped = run_async(_do())
+
+    summary = {
+        "correlation_id": correlation_id,
+        "sovereign_stack": sovereign_stack,
+        "actor": actor,
+        "activated_at": activated_ts.isoformat(),
+        "dry_run": dry_run,
+        "include_terminal": include_terminal,
+        "counts": {
+            "crm_cards_activated": len(activated_crm),
+            "card_loads_activated": len(activated_loads),
+            "skipped": len(skipped),
+            "total_processed": len(activated_crm) + len(activated_loads) + len(skipped),
+        },
+        "crm_cards": activated_crm,
+        "card_loads": activated_loads,
+        "skipped": skipped,
+    }
+
+    _crm_audit_log(
+        event="cards.activate_all.sovereign_stack",
+        actor=actor,
+        data={
+            "correlation_id": correlation_id,
+            "stack_ref": stack_ref,
+            "dry_run": dry_run,
+            "include_terminal": include_terminal,
+            "counts": summary["counts"],
+        },
+    )
+
+    return jsonify(summary), 200
+
+
+# ─────────────────────────── OVERDRAFTS ─────────────────────────────────────
 
 
 @app.route("/api/overdrafts", methods=["GET"])
