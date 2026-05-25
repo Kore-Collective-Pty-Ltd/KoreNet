@@ -119,6 +119,21 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: postgres-connection-string
+            - name: ConnectionStrings__Default
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: KORENET_SERVICE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_SERVICE_SECRET
+            - name: Authentication__Banking__InternalToken
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_SERVICE_SECRET
             - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -166,6 +181,52 @@ spec:
                   key: servicebus-connection-string
             - name: Events__ServiceBus__TopicName
               value: "korenet-events"
+            # Sovereign corridor (USDT / Kraken / Web3) — secret-backed, non-overridable
+            - name: REDIS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: REDIS_CONNECTION_STRING
+            - name: ConnectionStrings__Redis
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: REDIS_CONNECTION_STRING
+            - name: Redis__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: REDIS_CONNECTION_STRING
+            - name: KRAKEN_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KRAKEN_API_KEY
+            - name: KRAKEN_API_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KRAKEN_API_SECRET
+            - name: Kraken__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KRAKEN_API_KEY
+            - name: Kraken__ApiSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KRAKEN_API_SECRET
+            - name: INFURA_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: INFURA_API_KEY
+            - name: ETHEREUM_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ETHEREUM_PRIVATE_KEY
             - name: WiseBusiness__ApiToken
               valueFrom:
                 secretKeyRef:
@@ -237,6 +298,11 @@ spec:
             - name: sentinel-apk-storage
               mountPath: /app/wwwroot/mobile
             {{- end }}
+            {{- if .Values.clientMtls.enabled }}
+            - name: korenet-client-mtls
+              mountPath: {{ .Values.clientMtls.mountPath }}
+              readOnly: true
+            {{- end }}
       volumes:
         - name: krpt-config
           configMap:
@@ -261,6 +327,11 @@ spec:
           persistentVolumeClaim:
             claimName: {{ include "korenet-api.fullname" . }}-sentinel-apk
           {{- end }}
+        {{- end }}
+        {{- if .Values.clientMtls.enabled }}
+        - name: korenet-client-mtls
+          secret:
+            secretName: {{ .Values.clientMtls.secretName }}
         {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
