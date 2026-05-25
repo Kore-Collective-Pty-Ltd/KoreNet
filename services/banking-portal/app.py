@@ -387,9 +387,7 @@ app = Flask(__name__)
 # tenant user is admitted — no allow-list.
 register_auth(app, service_name="KoreNet Banking Portal")
 
-from ai_chat_popout import (  # noqa: E402  (shared sovereign-AI floating panel)
-    bp as ai_chat_popout_bp,
-)
+from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from ai_flyout import bp as ai_flyout_bp  # noqa: E402
 from control_plane import bp as control_plane_bp  # noqa: E402
 
@@ -422,14 +420,13 @@ for _bp in (
     control_plane_bp,
     ticketing_bp,
     ai_flyout_bp,
-    ai_chat_popout_bp,
 ):
     app.register_blueprint(_bp)
 
-# Expose the shared portal-brand env vars so the popout JS / personas are
-# attributed to banking-portal rather than the generic default.
-os.environ.setdefault("PORTAL_BRAND", "Banking")
-os.environ.setdefault("PORTAL_SERVICE", "banking-portal")
+# Register the shared sovereign-AI floating panel. register_ai_chat_popout
+# stores brand + service on app.config so the widget JS resolves them
+# per-request, and it registers the blueprint idempotently.
+register_ai_chat_popout(app, brand="Banking", service="banking-portal")
 
 # Start Azure Event Hub consumer thread (no-op when SDK / conn string absent).
 _eh_bridge.start_consumer()
