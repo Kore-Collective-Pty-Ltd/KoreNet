@@ -6798,7 +6798,6 @@ def _build_payslip_html(profile: dict) -> str:
   </div>
 </div>
 <script>window.onload = () => window.print();</script>
-<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
     return html

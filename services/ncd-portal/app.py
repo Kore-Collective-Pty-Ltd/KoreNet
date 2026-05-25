@@ -5353,7 +5353,6 @@ def _ncd_build_instrument_email_html(instrument: dict, event: str) -> str:
     This is an automated notification from the NCD Issuance Platform.
   </p>
 </div>
-<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body></html>
 """
 
