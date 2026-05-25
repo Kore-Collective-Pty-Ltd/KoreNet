@@ -54,8 +54,12 @@ _ABOR_PATTERN = re.compile(r"ABOR", re.IGNORECASE)
 
 # ── Known placeholder BICs (explicit blocklist) ───────────────────────────
 # These are exact BICs found in the codebase that are confirmed fake/placeholder.
-# Note: ABOR-pattern BICs are caught by _ABOR_PATTERN above; this list is for
-# placeholders that don't match the ABOR pattern (e.g. TESTXX*, XXXXXX0X).
+# This is a belt-and-suspenders check: BABORUGK / CCEIABORCM / SBNAABORNX are
+# already caught by _ABOR_PATTERN above (substring match), but listing them
+# explicitly here also flags them by exact-match so static analysis and
+# downstream grep-based audits can find them deterministically. TESTXX00,
+# TESTXX01, and XXXXXX0X are non-ABOR placeholders that only the explicit
+# list catches.
 _BLOCKLISTED_BICS = frozenset(
     {
         "BABORUGK",
