@@ -305,3 +305,50 @@ in a separate PR.
 - Least privilege: each managed identity scoped to minimum required permissions.
 - No direct secret access; Key Vault via OIDC token exchange only.
 - All tool errors logged and published; no silent failures.
+
+---
+
+## Cursor Cloud specific instructions
+
+### Python FastAPI (primary dev service)
+
+The main developable service is the **Python FastAPI API** at `korenet_infrastructure/api/app.py`. Start it with:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+export KORENET_ADMIN_PASSWORD=admin
+export KORENET_JWT_SECRET=dev-jwt-secret
+export KORENET_SIGNING_KEY=dev-signing-key-0123456789abcdef
+export KORENET_CORS_ORIGINS=http://localhost:3000
+# Do NOT set KORENET_PG_CONNECTION_STRING — the app falls back to a volatile in-memory store
+uvicorn korenet_infrastructure.api.app:app --host 0.0.0.0 --port 8000 --log-level info
+```
+
+The in-memory mode is sufficient for development and testing without PostgreSQL.
+
+### Authentication
+
+Login endpoint: `POST /api/v1/auth/login` with `{"username": "admin", "password": "admin"}`. Use the returned `access_token` as `Authorization: Bearer <token>` for authenticated endpoints.
+
+### Tests
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+pytest tests/test_generate_kip_reports.py -v   # Core KIP report generation tests (fast, reliable)
+pytest -q                                       # Full suite (includes optional-dep tests; some may fail without blockchain nodes)
+```
+
+### Lint
+
+```bash
+black --check <files>
+isort --check-only --profile black <files>
+```
+
+Note: the CI workflow runs lint checks with `continue-on-error: true`; some pre-existing isort issues exist in the repo.
+
+### Key caveats
+
+- `$HOME/.local/bin` must be on `PATH` for `uvicorn`, `pytest`, `black`, `isort` to resolve (pip installs there in user mode).
+- The full test suite (`pytest -q`) takes ~2.5 minutes and some tests fail due to missing external services (blockchain nodes, Clearstream auth). This is expected in local dev.
+- The `.NET 10` side (`KoreNet.Solution.sln`) requires .NET SDK 10.0.100 which is not installed in the default Cloud Agent image. Focus Python API work unless .NET setup is explicitly requested.

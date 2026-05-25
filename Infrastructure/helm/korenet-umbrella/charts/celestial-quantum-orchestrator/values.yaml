@@ -47,7 +47,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - celestial.korenet.cloud
 grpcIngress:
@@ -63,7 +63,7 @@ grpcIngress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - celestial-grpc.korenet.cloud
 resources:

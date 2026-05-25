@@ -5,4 +5,4 @@ host:
 
   tls:
     enabled: true
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain

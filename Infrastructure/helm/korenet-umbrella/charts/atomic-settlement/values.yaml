@@ -33,7 +33,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - atomic-settlement.korenet.cloud
     - settlement-atomic.korenet.cloud
@@ -50,7 +50,7 @@ grpcIngress:
     nginx.ingress.kubernetes.io/backend-protocol: GRPC
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - atomic-settlement-grpc.korenet.cloud
 env:
