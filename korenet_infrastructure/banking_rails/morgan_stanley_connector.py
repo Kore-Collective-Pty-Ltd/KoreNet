@@ -59,7 +59,7 @@ OPERATOR_APPROVAL_REQUIRED_ACTOR = os.environ.get(
     "MORGAN_STANLEY_OPERATOR_APPROVAL_REQUIRED_ACTOR",
     "bryan@korenet.cloud",
 )
-OPERATOR_APPROVAL_SECRET_DEFAULT_NAME = "Morgan Stanley-OPERATOR-APPROVAL-SECRET"
+OPERATOR_APPROVAL_SECRET_DEFAULT_NAME = "MORGAN-STANLEY-OPERATOR-APPROVAL-SECRET"
 OPERATOR_APPROVAL_MAX_VALIDITY_MINUTES = 15
 
 # Morgan Stanley payment channels
@@ -187,7 +187,7 @@ class MorganStanleyConnector(BankingRailConnector):
             sys.path.insert(0, str(repo_root))
         from korenet_mtls_config import get_mtls_manager  # noqa: WPS433
 
-        session = get_mtls_manager().get_session("Morgan Stanley")
+        session = get_mtls_manager().get_session("MORGAN_STANLEY")
         session.verify = self._tls_verify()
         return session
 
@@ -256,14 +256,16 @@ class MorganStanleyConnector(BankingRailConnector):
         FAIL-GATED: Missing credentials = connection failure, NOT sovereign override.
         """
         self._client_id = credentials.get("morgan_stanley_client_id", "") or os.environ.get(
-            "morgan_stanley_client_id", ""
-        )
+            "MORGAN_STANLEY_CLIENT_ID", ""
+        ) or os.environ.get("morgan_stanley_client_id", "")
         self._client_secret = credentials.get(
             "morgan_stanley_client_secret", ""
-        ) or os.environ.get("morgan_stanley_client_secret", "")
-        self._api_key = credentials.get("morgan_stanley_api_key", "") or os.environ.get(
-            "morgan_stanley_api_key", ""
+        ) or os.environ.get("MORGAN_STANLEY_CLIENT_SECRET", "") or os.environ.get(
+            "morgan_stanley_client_secret", ""
         )
+        self._api_key = credentials.get("morgan_stanley_api_key", "") or os.environ.get(
+            "MORGAN_STANLEY_API_KEY", ""
+        ) or os.environ.get("morgan_stanley_api_key", "")
         self._channel = credentials.get("channel", "API_GATEWAY")
         self._lick_variants = credentials.get("lick_variants", [])
         self._uv_variants = credentials.get("uv_variants", [])

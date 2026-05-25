@@ -288,12 +288,12 @@ async def collect_sync_gates() -> List[GateResult]:
     return gates
 
 
-def connect_morgan_stanley() -> morgan_stanleyConnector:
-    connector = morgan_stanleyConnector(rail_type=BankingRailType.SWIFT_PACS008)
+def connect_morgan_stanley() -> MorganStanleyConnector:
+    connector = MorganStanleyConnector(rail_type=BankingRailType.SWIFT_PACS008)
     creds: Dict[str, Any] = {
-        "morgan_stanley_client_id": require_env("morgan_stanley_client_id"),
-        "morgan_stanley_client_secret": require_env("morgan_stanley_client_secret"),
-        "morgan_stanley_api_key": require_env("morgan_stanley_api_key"),
+        "morgan_stanley_client_id": require_env("MORGAN_STANLEY_CLIENT_ID"),
+        "morgan_stanley_client_secret": require_env("MORGAN_STANLEY_CLIENT_SECRET"),
+        "morgan_stanley_api_key": require_env("MORGAN_STANLEY_API_KEY"),
         "operator_approval_secret": require_env("MORGAN_STANLEY_OPERATOR_APPROVAL_SECRET"),
         "channel": os.environ.get("MORGAN_STANLEY_CHANNEL", "API_GATEWAY"),
         "lick_variants": ALL_LICK_VARIANTS,
@@ -337,8 +337,8 @@ def build_payment_request(kore_id: str, uetr: str) -> PaymentRequest:
         uetr=uetr,
         sender_name=SOURCE_ACCOUNT_HOLDER,
         sender_account=SOURCE_ACCOUNT_NUMBER,
-        sender_bic=CITI_BIC,
-        sender_branch=CITI_ABA_ROUTING,
+        sender_bic=MS_BIC,
+        sender_branch=MS_ABA_ROUTING,
         sender_bank=SOURCE_BANK,
         beneficiary_name=BENEFICIARY_NAME,
         beneficiary_account=beneficiary_account,
@@ -355,9 +355,9 @@ def build_payment_request(kore_id: str, uetr: str) -> PaymentRequest:
         metadata={
             "source_account_id": SOURCE_ACCOUNT_ID,
             "source_bank": SOURCE_BANK,
-            "source_bic": CITI_BIC,
-            "source_aba": CITI_ABA_ROUTING,
-            "source_chips_uid": CITI_CHIPS_UID,
+            "source_bic": MS_BIC,
+            "source_aba": MS_ABA_ROUTING,
+            "source_chips_uid": MS_CHIPS_UID,
             "settlement": "T+0",
             "message_type": "pacs.008.001.08",
             "omni_final_mode": "omnifinal-mx",
@@ -470,7 +470,7 @@ async def execute() -> ExecutionReport:
         fail_gated=True,
         amount=AMOUNT_USD,
         currency=CURRENCY,
-        sender_bic=CITI_BIC,
+        sender_bic=MS_BIC,
         sender_account=SOURCE_ACCOUNT_NUMBER,
         beneficiary_name=BENEFICIARY_NAME,
         beneficiary_account=request.beneficiary_account,
