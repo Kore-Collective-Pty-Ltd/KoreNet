@@ -185,10 +185,23 @@ slog(
 def _canonicalise_for_lick(body: str) -> str:
     """Match Common.Fabric.Security.LickHmac.Canonicalize.
 
-    When the body parses as JSON, re-serialize compactly with camelCase
-    property names (matches .NET ``JsonNamingPolicy.CamelCase`` +
-    ``WriteIndented=false``). Otherwise return a trimmed copy. Empty
-    bodies (typical GET requests) canonicalise to ``""``.
+    .NET implementation (``Common.Fabric/Security/LickHmac.cs``):
+
+        using var doc = JsonDocument.Parse(bodyJson);
+        return JsonSerializer.Serialize(doc.RootElement, Compact);
+
+    where ``Compact`` has ``WriteIndented = false`` *and*
+    ``PropertyNamingPolicy = JsonNamingPolicy.CamelCase``.  However,
+    ``PropertyNamingPolicy`` only applies when ``System.Text.Json`` is
+    serializing the **members of a CLR type** (POCO properties / fields):
+    when the source is a raw ``JsonElement`` the writer copies the
+    property names from the parsed tree verbatim, so ``CamelCase`` is a
+    no-op in this path.  We therefore reproduce the actual behaviour:
+    parse the JSON, then re-serialise compactly preserving key names.
+
+    When the body is not valid JSON, .NET's ``catch`` branch returns
+    ``bodyJson.Trim()``.  Empty bodies (typical GET requests) become
+    ``""``.
     """
     if not body:
         return ""
@@ -196,20 +209,7 @@ def _canonicalise_for_lick(body: str) -> str:
         parsed = json.loads(body)
     except (ValueError, TypeError):
         return body.strip()
-
-    def _camel(name: str) -> str:
-        if not name or not name[0].isalpha():
-            return name
-        return name[0].lower() + name[1:]
-
-    def _walk(node):  # type: ignore[no-untyped-def]
-        if isinstance(node, dict):
-            return {_camel(k): _walk(v) for k, v in node.items()}
-        if isinstance(node, list):
-            return [_walk(v) for v in node]
-        return node
-
-    return json.dumps(_walk(parsed), separators=(",", ":"), ensure_ascii=False)
+    return json.dumps(parsed, separators=(",", ":"), ensure_ascii=False)
 
 
 class KoreNetAPIError(Exception):
@@ -1560,8 +1560,8 @@ def transfer_submit():
             raise ValueError("Amount must be positive")
     except (ValueError, TypeError):
         try:
-            rails_data = _api.get("/payment-rails", correlation_id=correlation_id)
-            curr_data = _api.get("/currencies", correlation_id=correlation_id)
+            rails_data = _api.get("/api/payment-rails", correlation_id=correlation_id)
+            curr_data = _api.get("/api/currencies", correlation_id=correlation_id)
         except KoreNetAPIError:
             rails_data = {"rails": []}
             curr_data = {"currencies": []}
@@ -1590,15 +1590,15 @@ def transfer_submit():
 
     try:
         result = _api.post(
-            "/banking/transfers", payload=payload, correlation_id=correlation_id
+            "/api/banking/transfers", payload=payload, correlation_id=correlation_id
         )
         ref = result.get("reference", result.get("id", correlation_id))
-        rails_data = _api.get("/payment-rails", correlation_id=correlation_id)
-        curr_data = _api.get("/currencies", correlation_id=correlation_id)
+        rails_data = _api.get("/api/payment-rails", correlation_id=correlation_id)
+        curr_data = _api.get("/api/currencies", correlation_id=correlation_id)
     except KoreNetAPIError as exc:
         try:
-            rails_data = _api.get("/payment-rails", correlation_id=correlation_id)
-            curr_data = _api.get("/currencies", correlation_id=correlation_id)
+            rails_data = _api.get("/api/payment-rails", correlation_id=correlation_id)
+            curr_data = _api.get("/api/currencies", correlation_id=correlation_id)
         except KoreNetAPIError:
             rails_data = {"rails": []}
             curr_data = {"currencies": []}
@@ -1640,8 +1640,8 @@ def transfer_submit():
 def fx_desk():
     correlation_id = g.get("correlation_id", "")
     try:
-        fx_data = _api.get("/fx/rates", correlation_id=correlation_id)
-        curr_data = _api.get("/currencies", correlation_id=correlation_id)
+        fx_data = _api.get("/api/fx/rates", correlation_id=correlation_id)
+        curr_data = _api.get("/api/currencies", correlation_id=correlation_id)
     except KoreNetAPIError as exc:
         return _api_error(exc)
     return render_template_string(
@@ -1700,7 +1700,7 @@ def api_fx_convert():
 
     try:
         result = _api.get(
-            "/fx/convert",
+            "/api/fx/convert",
             params={"from": from_ccy, "to": to_ccy, "amount": amount},
             correlation_id=correlation_id,
         )
