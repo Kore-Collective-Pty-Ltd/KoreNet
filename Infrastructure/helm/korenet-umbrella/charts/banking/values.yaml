@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/banking-portal
   pullPolicy: Always
-  tag: 77.7.386-newcode-e3d9daba79
+  tag: 77.7.387-jinja-default-fix-0e871c4
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''

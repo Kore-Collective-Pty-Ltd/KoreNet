@@ -788,7 +788,7 @@ DASHBOARD_TEMPLATE = (
     + _BRAND_GOLD
     + """">{{ acct.balance|default('â€”') }}</div>
       <div class="lbl">{{ acct.currency|default('â€”') }}</div>
-      <div class="sub">{{ acct.account_type|default(acct.type, default='Account') }}</div>
+      <div class="sub">{{ acct.account_type|default(acct.type)|default('Account') }}</div>
     </div>
     {% else %}
     <div class="stat-card">
@@ -809,8 +809,8 @@ DASHBOARD_TEMPLATE = (
           <tbody>
             {% for t in recent_txns %}
             <tr>
-              <td style="color:#8b949e;font-size:12px">{{ t.date|default(t.created_at, default='â€”') }}</td>
-              <td>{{ t.description|default(t.reference, default='â€”') }}</td>
+              <td style="color:#8b949e;font-size:12px">{{ t.date|default(t.created_at)|default('â€”') }}</td>
+              <td>{{ t.description|default(t.reference)|default('â€”') }}</td>
               <td style="font-weight:600;color:"""
     + _BRAND_GOLD
     + """">{{ t.amount }} {{ t.currency|default('') }}</td>
@@ -843,7 +843,7 @@ DASHBOARD_TEMPLATE = (
         <div class="fx-grid">
           {% for rate in fx_snapshot %}
           <div class="fx-card">
-            <div class="pair">{{ rate.pair|default(rate.currency, default='â€”') }}</div>
+            <div class="pair">{{ rate.pair|default(rate.currency)|default('â€”') }}</div>
             <div class="rate">{{ rate.rate|default('â€”') }}</div>
           </div>
           {% else %}
@@ -897,10 +897,10 @@ TRANSACTIONS_TEMPLATE = (
       <tbody>
         {% for t in transactions %}
         <tr>
-          <td style="font-family:monospace;font-size:11px;color:#a78bfa">{{ t.reference|default(t.id, default='â€”') }}</td>
-          <td style="color:#8b949e;font-size:12px">{{ t.date|default(t.created_at, default='â€”') }}</td>
+          <td style="font-family:monospace;font-size:11px;color:#a78bfa">{{ t.reference|default(t.id)|default('â€”') }}</td>
+          <td style="color:#8b949e;font-size:12px">{{ t.date|default(t.created_at)|default('â€”') }}</td>
           <td>{{ t.description|default('â€”') }}</td>
-          <td style="font-size:12px;color:#8b949e">{{ t.rail|default(t.payment_rail, default='â€”') }}</td>
+          <td style="font-size:12px;color:#8b949e">{{ t.rail|default(t.payment_rail)|default('â€”') }}</td>
           <td>{{ t.currency }}</td>
           <td style="font-weight:600;color:"""
     + _BRAND_GOLD
@@ -1053,10 +1053,10 @@ FX_TEMPLATE = (
     <div class="fx-grid">
       {% for rate in fx_rates %}
       <div class="fx-card">
-        <div class="pair">{{ rate.pair|default(rate.from_currency, default='') }}/{{ rate.to_currency|default('') if not rate.pair else '' }}</div>
+        <div class="pair">{{ rate.pair|default(rate.from_currency)|default('') }}/{{ rate.to_currency|default('') if not rate.pair else '' }}</div>
         <div class="rate">{{ rate.rate|default('â€”') }}</div>
         {% if rate.updated_at or rate.timestamp %}
-        <div class="ts">{{ rate.updated_at|default(rate.timestamp, default='') }}</div>
+        <div class="ts">{{ rate.updated_at|default(rate.timestamp)|default('') }}</div>
         {% endif %}
       </div>
       {% endfor %}
