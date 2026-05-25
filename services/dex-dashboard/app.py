@@ -1,32 +1,37 @@
-﻿import os
+﻿import logging
+import os
+import uuid
 from datetime import datetime, timezone
 
 from flask import Flask, jsonify, render_template_string
 from flask_cors import CORS
 
-import logging
-import uuid
-
 logging.basicConfig(
-    format='%(asctime)s %(levelname)s %(message)s',
+    format="%(asctime)s %(levelname)s %(message)s",
     level=logging.INFO,
 )
 
-import sys as _sys
 import os as _os
+import sys as _sys
+
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
+
 from korenet_auth import register_auth  # noqa: E402
+
 app = Flask(__name__)
 CORS(app)
 
 # ─────────── Authentication ─────────────────────────────────────────────
 register_auth(app, service_name="DEX Dashboard · dex.korenet.cloud")
+register_ai_chat_popout(app, brand="DEX", service="dex-dashboard")
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 try:
     from korenet_observability import KoreObservability
+
     _obs = KoreObservability(service_name="dex-dashboard", service_version="77.7.41")
     _obs.init_app(app)
 except Exception:
@@ -449,6 +454,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <script>
 fetch('/health').then(r=>r.json()).then(d=>console.log('dex-dashboard',d)).catch(e=>console.log(e));
 </script>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
 
@@ -459,8 +465,42 @@ def dashboard():
     html = TEMPLATE.replace("__TIMESTAMP__", now)
     return html
 
+
 HUB_LABEL = "DEX HUB"
-SIDEBAR_LINKS = [('Trading', [('Dashboard', '/'), ('Pools', '/pools'), ('Swaps', '/swaps'), ('Liquidity', '/liquidity')]), ('DeFi', [('Farming', '/farming'), ('Staking', '/staking'), ('Governance', '/governance'), ('Bridges', '/bridges')]), ('Assets', [('Tokens', '/tokens'), ('Pairs', '/pairs'), ('Portfolio', '/portfolio'), ('Rewards', '/rewards')]), ('Reports', [('Analytics', '/analytics'), ('Reporting', '/reporting'), ('Audit', '/audit')])]
+SIDEBAR_LINKS = [
+    (
+        "Trading",
+        [
+            ("Dashboard", "/"),
+            ("Pools", "/pools"),
+            ("Swaps", "/swaps"),
+            ("Liquidity", "/liquidity"),
+        ],
+    ),
+    (
+        "DeFi",
+        [
+            ("Farming", "/farming"),
+            ("Staking", "/staking"),
+            ("Governance", "/governance"),
+            ("Bridges", "/bridges"),
+        ],
+    ),
+    (
+        "Assets",
+        [
+            ("Tokens", "/tokens"),
+            ("Pairs", "/pairs"),
+            ("Portfolio", "/portfolio"),
+            ("Rewards", "/rewards"),
+        ],
+    ),
+    (
+        "Reports",
+        [("Analytics", "/analytics"), ("Reporting", "/reporting"), ("Audit", "/audit")],
+    ),
+]
+
 
 def _sidebar(active=""):
     links = SIDEBAR_LINKS
@@ -472,36 +512,37 @@ def _sidebar(active=""):
             html += f'<a href="{href}"{cls}>{label}</a>'
     html += '<div class="section" style="border-top:1px solid #1a3a6a;margin-top:10px;padding-top:4px">Ecosystem</div>'
     for _lbl, _url in [
-        ('SuperAdmin', 'https://superadmin.korenet.cloud'),
-        ('Command', 'https://command-dashboard.korenet.cloud'),
-        ('Payments', 'https://payments.korenet.cloud'),
-        ('Settlements', 'https://settlements.korenet.cloud'),
-        ('Treasury', 'https://treasury.korenet.cloud'),
-        ('Ledger', 'https://ledger.korenet.cloud'),
-        ('Exchange', 'https://exchange.korenet.cloud'),
-        ('DEX', 'https://dex.korenet.cloud'),
-        ('SWIFT', 'https://swift.korenet.cloud'),
-        ('GBCC', 'https://gbcc-dashboard.korenet.cloud'),
-        ('Sentinel', 'https://sentinel.korenet.cloud'),
-        ('Compliance', 'https://compliance-dashboard.korenet.cloud'),
-        ('Governance', 'https://governance-dashboard.korenet.cloud'),
-        ('Bank Rails', 'https://bank.korenet.cloud'),
-        ('LICK', 'https://lick.korenet.cloud'),
-        ('CRM', 'https://crm.korenet.cloud'),
-        ('NCD', 'https://ncd.korenet.cloud'),
-        ('Benjii AI', 'https://benjii.korenet.cloud'),
-        ('KoreOne', 'https://one.korenet.cloud'),
-        ('Auth', 'https://auth-dashboard.korenet.cloud'),
-        ('IRR', 'https://irr.korenet.cloud'),
-        ('Vault', 'https://vault.korenet.cloud'),
-        ('Portal', 'https://portal.korenet.cloud'),
-        ('KIP', 'https://kip.korenet.cloud'),
-        ('AILE', 'https://aile.korenet.cloud'),
-        ('Elite Bank', 'https://elite.korenet.cloud'),
-        ('Overdraft', 'https://overdraft.korenet.cloud'),
+        ("SuperAdmin", "https://superadmin.korenet.cloud"),
+        ("Command", "https://command-dashboard.korenet.cloud"),
+        ("Payments", "https://payments.korenet.cloud"),
+        ("Settlements", "https://settlements.korenet.cloud"),
+        ("Treasury", "https://treasury.korenet.cloud"),
+        ("Ledger", "https://ledger.korenet.cloud"),
+        ("Exchange", "https://exchange.korenet.cloud"),
+        ("DEX", "https://dex.korenet.cloud"),
+        ("SWIFT", "https://swift.korenet.cloud"),
+        ("GBCC", "https://gbcc-dashboard.korenet.cloud"),
+        ("Sentinel", "https://sentinel.korenet.cloud"),
+        ("Compliance", "https://compliance-dashboard.korenet.cloud"),
+        ("Governance", "https://governance-dashboard.korenet.cloud"),
+        ("Bank Rails", "https://bank.korenet.cloud"),
+        ("LICK", "https://lick.korenet.cloud"),
+        ("CRM", "https://crm.korenet.cloud"),
+        ("NCD", "https://ncd.korenet.cloud"),
+        ("Benjii AI", "https://benjii.korenet.cloud"),
+        ("KoreOne", "https://one.korenet.cloud"),
+        ("Auth", "https://auth-dashboard.korenet.cloud"),
+        ("IRR", "https://irr.korenet.cloud"),
+        ("Vault", "https://vault.korenet.cloud"),
+        ("Portal", "https://portal.korenet.cloud"),
+        ("KIP", "https://kip.korenet.cloud"),
+        ("AILE", "https://aile.korenet.cloud"),
+        ("Elite Bank", "https://elite.korenet.cloud"),
+        ("Overdraft", "https://overdraft.korenet.cloud"),
     ]:
         html += f'<a href="{_url}" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">{_lbl}</a>'
     return html
+
 
 def _page(title, active, body_html):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -514,6 +555,7 @@ def _page(title, active, body_html):
         blockchain_mode=BLOCKCHAIN_MODE,
         timestamp=now,
     )
+
 
 PAGE_TEMPLATE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -599,194 +641,219 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 <a class="kore-eo-card" href="https://bank-onboarding.korenet.cloud" target="_blank"><b>Onboarding</b><span>Bank onboarding</span></a>
 <a class="kore-eo-card" href="https://one.korenet.cloud" target="_blank"><b>KoreOne</b><span>Platform hub</span></a>
 </div>
-</div></body></html>"""
+</div><link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
+</body></html>"""
 
 
 @app.route("/pools")
 def pools_page():
-    body = '''
+    body = """
     <div class="page-header">Pools <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Pools</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Pools module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Pools</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Pools module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Pools", "/pools", body)
 
 
 @app.route("/swaps")
 def swaps_page():
-    body = '''
+    body = """
     <div class="page-header">Swaps <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Swaps</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Swaps module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Swaps</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Swaps module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Swaps", "/swaps", body)
 
 
 @app.route("/liquidity")
 def liquidity_page():
-    body = '''
+    body = """
     <div class="page-header">Liquidity <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Liquidity</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Liquidity module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Liquidity</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Liquidity module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Liquidity", "/liquidity", body)
 
 
 @app.route("/farming")
 def farming_page():
-    body = '''
+    body = """
     <div class="page-header">Farming <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Farming</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Farming module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Farming</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Farming module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Farming", "/farming", body)
 
 
 @app.route("/staking")
 def staking_page():
-    body = '''
+    body = """
     <div class="page-header">Staking <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Staking</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Staking module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Staking</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Staking module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Staking", "/staking", body)
 
 
 @app.route("/governance")
 def governance_page():
-    body = '''
+    body = """
     <div class="page-header">Governance <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Governance</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Governance module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Governance</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Governance module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Governance", "/governance", body)
 
 
 @app.route("/bridges")
 def bridges_page():
-    body = '''
+    body = """
     <div class="page-header">Bridges <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Bridges</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Bridges module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Bridges</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Bridges module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Bridges", "/bridges", body)
 
 
 @app.route("/tokens")
 def tokens_page():
-    body = '''
+    body = """
     <div class="page-header">Tokens <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Tokens</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Tokens module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Tokens</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Tokens module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Tokens", "/tokens", body)
 
 
 @app.route("/pairs")
 def pairs_page():
-    body = '''
+    body = """
     <div class="page-header">Pairs <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Pairs</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Pairs module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Pairs</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Pairs module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Pairs", "/pairs", body)
 
 
 @app.route("/analytics")
 def analytics_page():
-    body = '''
+    body = """
     <div class="page-header">Analytics <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Analytics</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Analytics module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Analytics</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Analytics module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Analytics", "/analytics", body)
 
 
 @app.route("/rewards")
 def rewards_page():
-    body = '''
+    body = """
     <div class="page-header">Rewards <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Rewards</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Rewards module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Rewards</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Rewards module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Rewards", "/rewards", body)
 
 
 @app.route("/reporting")
 def reporting_page():
-    body = '''
+    body = """
     <div class="page-header">Reporting <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Reporting</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Reporting module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Reporting</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Reporting module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Reporting", "/reporting", body)
 
 
 @app.route("/audit")
 def audit_page():
-    body = '''
+    body = """
     <div class="page-header">Audit <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Audit</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Audit module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Audit</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Audit module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Audit", "/audit", body)
 
 
 @app.route("/portfolio")
 def portfolio_page():
-    body = '''
+    body = """
     <div class="page-header">Portfolio <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Portfolio</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Portfolio module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Portfolio</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Portfolio module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Portfolio", "/portfolio", body)
 
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "healthy", "service": "dex-dashboard", "version": "7.7.8", "tier": "sovereign-production", "pages": ['dashboard', 'pools', 'swaps', 'liquidity', 'farming', 'staking', 'governance', 'bridges', 'tokens', 'pairs', 'portfolio', 'rewards', 'analytics', 'reporting', 'audit']})
+    return jsonify(
+        {
+            "status": "healthy",
+            "service": "dex-dashboard",
+            "version": "7.7.8",
+            "tier": "sovereign-production",
+            "pages": [
+                "dashboard",
+                "pools",
+                "swaps",
+                "liquidity",
+                "farming",
+                "staking",
+                "governance",
+                "bridges",
+                "tokens",
+                "pairs",
+                "portfolio",
+                "rewards",
+                "analytics",
+                "reporting",
+                "audit",
+            ],
+        }
+    )
 
 
 @app.route("/health/ready")
@@ -794,21 +861,25 @@ def ready():
     return jsonify({"status": "ready", "service": "dex-dashboard"})
 
 
-
 @app.before_request
 def _before_req():
-    from flask import g, request as _req
+    from flask import g
+    from flask import request as _req
+
     g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
     if not _req.path.startswith("/health"):
         app.logger.info(
             "request method=%s path=%s rid=%s",
-            _req.method, _req.path, g.request_id,
+            _req.method,
+            _req.path,
+            g.request_id,
         )
 
 
 @app.after_request
 def add_security_headers(response):
     from flask import g
+
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-XSS-Protection"] = "1; mode=block"
@@ -831,24 +902,33 @@ def add_security_headers(response):
     return response
 
 
-
-
-
 @app.errorhandler(400)
 def bad_request(e):
     return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
 
 @app.errorhandler(404)
 def not_found(e):
     return jsonify({"error": "Not Found", "message": str(e)}), 404
 
+
 @app.errorhandler(405)
 def method_not_allowed(e):
     return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
 
+
 @app.errorhandler(500)
 def internal_error(e):
-    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
+    return (
+        jsonify(
+            {
+                "error": "Internal Server Error",
+                "message": "An unexpected error occurred",
+            }
+        ),
+        500,
+    )
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)
