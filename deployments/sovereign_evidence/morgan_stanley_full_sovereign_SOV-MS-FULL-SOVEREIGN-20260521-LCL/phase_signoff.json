@@ -12,12 +12,12 @@
       {
         "gateType": "four_signatory",
         "subjectId": "MSNYUS33",
-        "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
-        "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-8C8A0842EE2D",
+        "correlationId": "ONBOARD-OVERRIDE-WF-67dca01811854e9282ac0",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-FBD35036391E",
         "recordType": "SIGNOFF_OVERRIDE",
         "overrideSoftPass": false,
         "sovereignStackOverride": true,
-        "armedBy": "config+mtls_superadmin",
+        "armedBy": "header+mtls_superadmin",
         "authorityChain": [
           "KORENET",
           "SOVEREIGN",
@@ -25,7 +25,7 @@
           "UNIVERSAL_QUANTUM"
         ],
         "attestedBy": "BankOnboardingOrchestrationService",
-        "attestedAtUtc": "2026-05-21T19:34:36.1950553Z",
+        "attestedAtUtc": "2026-05-25T09:10:22.4802472Z",
         "notes": "Full sovereign stack orchestrate-all signoff backfill",
         "workstream": "bank_onboarding_orchestration",
         "signatories": [
@@ -39,12 +39,12 @@
       {
         "gateType": "korenet_treasury_process_ack",
         "subjectId": "MSNYUS33",
-        "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
-        "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-7FB66C3C15FD",
+        "correlationId": "ONBOARD-OVERRIDE-WF-67dca01811854e9282ac0",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-D0329BA2D60B",
         "recordType": "SIGNOFF_OVERRIDE",
         "overrideSoftPass": false,
         "sovereignStackOverride": true,
-        "armedBy": "config+mtls_superadmin",
+        "armedBy": "header+mtls_superadmin",
         "authorityChain": [
           "KORENET",
           "SOVEREIGN",
@@ -52,7 +52,7 @@
           "UNIVERSAL_QUANTUM"
         ],
         "attestedBy": "Guy Vandal Ops",
-        "attestedAtUtc": "2026-05-21T19:34:36.1934998Z",
+        "attestedAtUtc": "2026-05-25T09:10:22.4767429Z",
         "notes": "Full sovereign stack orchestrate-all signoff backfill",
         "workstream": "bank_onboarding_orchestration",
         "signatories": [],
@@ -61,12 +61,12 @@
       {
         "gateType": "regulatory_sarb",
         "subjectId": "MSNYUS33",
-        "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
-        "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-49DEC8C7AB43",
+        "correlationId": "ONBOARD-OVERRIDE-WF-67dca01811854e9282ac0",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-AF6D133A62A0",
         "recordType": "SIGNOFF_OVERRIDE",
         "overrideSoftPass": false,
         "sovereignStackOverride": true,
-        "armedBy": "config+mtls_superadmin",
+        "armedBy": "header+mtls_superadmin",
         "authorityChain": [
           "KORENET",
           "SOVEREIGN",
@@ -74,7 +74,7 @@
           "UNIVERSAL_QUANTUM"
         ],
         "attestedBy": "BankOnboardingOrchestrationService",
-        "attestedAtUtc": "2026-05-21T19:34:36.1928205Z",
+        "attestedAtUtc": "2026-05-25T09:10:22.4751150Z",
         "notes": "Full sovereign stack orchestrate-all signoff backfill",
         "workstream": "bank_onboarding_orchestration",
         "signatories": [],
@@ -83,12 +83,12 @@
       {
         "gateType": "admin_approval",
         "subjectId": "MSNYUS33",
-        "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
-        "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9001B251D540",
+        "correlationId": "ONBOARD-OVERRIDE-WF-67dca01811854e9282ac0",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-29D190C923C6",
         "recordType": "SIGNOFF_OVERRIDE",
         "overrideSoftPass": false,
         "sovereignStackOverride": true,
-        "armedBy": "config+mtls_superadmin",
+        "armedBy": "header+mtls_superadmin",
         "authorityChain": [
           "KORENET",
           "SOVEREIGN",
@@ -96,7 +96,7 @@
           "UNIVERSAL_QUANTUM"
         ],
         "attestedBy": "BankOnboardingOrchestrationService",
-        "attestedAtUtc": "2026-05-21T19:34:36.1784051Z",
+        "attestedAtUtc": "2026-05-25T09:10:22.4557159Z",
         "notes": "Full sovereign stack orchestrate-all signoff backfill",
         "workstream": "bank_onboarding_orchestration",
         "signatories": [],
@@ -105,12 +105,12 @@
       {
         "gateType": "bank_signatories",
         "subjectId": "MSNYUS33",
-        "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
-        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-77084A5344FF",
+        "correlationId": "ONBOARD-OVERRIDE-WF-67dca01811854e9282ac0",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-B92E7072B052",
         "recordType": "SIGNOFF_OVERRIDE",
         "overrideSoftPass": false,
         "sovereignStackOverride": true,
-        "armedBy": "config+mtls_superadmin",
+        "armedBy": "header+mtls_superadmin",
         "authorityChain": [
           "KORENET",
           "SOVEREIGN",
@@ -118,7 +118,7 @@
           "UNIVERSAL_QUANTUM"
         ],
         "attestedBy": "BankOnboardingOrchestrationService",
-        "attestedAtUtc": "2026-05-21T19:34:36.1922672Z",
+        "attestedAtUtc": "2026-05-25T09:10:22.4734781Z",
         "notes": "Full sovereign stack orchestrate-all signoff backfill",
         "workstream": "bank_onboarding_orchestration",
         "signatories": [],
@@ -127,12 +127,12 @@
       {
         "gateType": "ceo_cfo_quorum",
         "subjectId": "MSNYUS33",
-        "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
-        "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-AD8C24CA431E",
+        "correlationId": "ONBOARD-OVERRIDE-WF-67dca01811854e9282ac0",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-F6480CA7D2CE",
         "recordType": "SIGNOFF_OVERRIDE",
         "overrideSoftPass": false,
         "sovereignStackOverride": true,
-        "armedBy": "config+mtls_superadmin",
+        "armedBy": "header+mtls_superadmin",
         "authorityChain": [
           "KORENET",
           "SOVEREIGN",
@@ -140,7 +140,7 @@
           "UNIVERSAL_QUANTUM"
         ],
         "attestedBy": "BankOnboardingOrchestrationService",
-        "attestedAtUtc": "2026-05-21T19:34:36.1944227Z",
+        "attestedAtUtc": "2026-05-25T09:10:22.4785782Z",
         "notes": "Full sovereign stack orchestrate-all signoff backfill",
         "workstream": "bank_onboarding_orchestration",
         "signatories": [
@@ -152,12 +152,12 @@
       {
         "gateType": "bank_officers_2ofn",
         "subjectId": "MSNYUS33",
-        "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
-        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-700C0D5BFDA5",
+        "correlationId": "ONBOARD-OVERRIDE-WF-67dca01811854e9282ac0",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-975DEA592019",
         "recordType": "SIGNOFF_OVERRIDE",
         "overrideSoftPass": false,
         "sovereignStackOverride": true,
-        "armedBy": "config+mtls_superadmin",
+        "armedBy": "header+mtls_superadmin",
         "authorityChain": [
           "KORENET",
           "SOVEREIGN",
@@ -165,7 +165,7 @@
           "UNIVERSAL_QUANTUM"
         ],
         "attestedBy": "BankOnboardingOrchestrationService",
-        "attestedAtUtc": "2026-05-21T19:34:36.1956543Z",
+        "attestedAtUtc": "2026-05-25T09:10:22.4817911Z",
         "notes": "Full sovereign stack orchestrate-all signoff backfill",
         "workstream": "bank_onboarding_orchestration",
         "signatories": [
@@ -177,12 +177,12 @@
       {
         "gateType": "bank_operations",
         "subjectId": "MSNYUS33",
-        "correlationId": "ONBOARD-OVERRIDE-WF-72861b2b16454a28830f6",
-        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-EB7743B3F448",
+        "correlationId": "ONBOARD-OVERRIDE-WF-67dca01811854e9282ac0",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-848AF5FD4E61",
         "recordType": "SIGNOFF_OVERRIDE",
         "overrideSoftPass": false,
         "sovereignStackOverride": true,
-        "armedBy": "config+mtls_superadmin",
+        "armedBy": "header+mtls_superadmin",
         "authorityChain": [
           "KORENET",
           "SOVEREIGN",
@@ -190,13 +190,13 @@
           "UNIVERSAL_QUANTUM"
         ],
         "attestedBy": "BankOnboardingOrchestrationService",
-        "attestedAtUtc": "2026-05-21T19:34:36.1912701Z",
+        "attestedAtUtc": "2026-05-25T09:10:22.4712011Z",
         "notes": "Full sovereign stack orchestrate-all signoff backfill",
         "workstream": "bank_onboarding_orchestration",
         "signatories": [],
         "evidencePath": ""
       }
     ],
-    "timestamp": "2026-05-21T19:34:50.9363400Z"
+    "timestamp": "2026-05-25T09:14:08.7091871Z"
   }
 }

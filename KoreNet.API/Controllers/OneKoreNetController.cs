@@ -2,8 +2,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
+using KoreNet.API.Services.Ecosystem;
 
 namespace KoreNet.API.Controllers
 {
@@ -14,14 +16,17 @@ namespace KoreNet.API.Controllers
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private readonly IEcosystemApexOrchestrationService _ecosystem;
         private readonly ILogger<OneKoreNetController> _logger;
 
         public OneKoreNetController(ILogger<OneKoreNetController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            IEcosystemApexOrchestrationService ecosystem)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
+            _ecosystem = ecosystem;
             _logger = logger;
         }
         /// <summary>
@@ -33,21 +38,29 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("status")]
-        public async Task<IActionResult> GetStatus()
+        public async Task<IActionResult> GetStatus(CancellationToken ct = default)
         {
+            var correlationId = HttpContext.TraceIdentifier;
+            var health = await _ecosystem.ProbeEcosystemHealthAsync(correlationId, ct);
+            var unifiedServices = health.Modules.Select(m => new
+            {
+                name = m.Id,
+                status = m.Reachable ? "ONLINE" : "OFFLINE",
+                category = m.Category,
+                latencyMs = m.LatencyMs
+            }).ToArray();
+
             return Ok(new
             {
                 success = true,
                 ecosystem = "OneKoreNet",
                 version = "7.7.7",
-                unifiedServices = new[]
-                {
-                    new { name = "KoreNet.API", status = "ONLINE" }, new { name = "KorePulse", status = "ONLINE" },
-                    new { name = "KoreGuard", status = "ONLINE" }, new { name = "Sentinel", status = "ONLINE" },
-                    new { name = "KoreChain", status = "ONLINE" }, new { name = "ULL", status = "ONLINE" },
-                    new { name = "KoreMesh", status = "ONLINE" }, new { name = "KoreBridge", status = "ONLINE" }
-                },
-                globalIntegration = "COMPLETE",
+                correlationId,
+                overallStatus = health.OverallStatus,
+                healthyCount = health.HealthyCount,
+                totalModules = health.TotalModules,
+                unifiedServices,
+                globalIntegration = health.OverallStatus == "HEALTHY" ? "COMPLETE" : "DEGRADED",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -60,14 +73,25 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("sync")]
-        public async Task<IActionResult> SyncAll()
+        public async Task<IActionResult> SyncAll(CancellationToken ct = default)
         {
+            var result = await _ecosystem.ExecuteCrossIntegrationAsync(
+                new EcosystemCrossIntegrateRequest
+                {
+                    EntityId = "onekore-global",
+                    CorrelationId = HttpContext.TraceIdentifier,
+                    IncludeOmegaOrchestration = false
+                }, ct);
+
             return Ok(new
             {
-                success = true,
+                success = result.Success,
                 syncId = $"SYNC-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                servicesSynced = 8,
-                status = "SYNCHRONIZED",
+                correlationId = result.CorrelationId,
+                servicesSynced = result.TargetsSucceeded,
+                servicesTotal = result.TargetsProcessed,
+                status = result.Success ? "SYNCHRONIZED" : "PARTIAL",
+                integrations = result.Integrations,
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }

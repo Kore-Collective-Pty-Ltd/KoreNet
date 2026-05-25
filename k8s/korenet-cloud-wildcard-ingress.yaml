@@ -56,20 +56,9 @@ spec:
   tls:
     - hosts:
         - "*.korenet.cloud"
-        - korenet.cloud
       secretName: wildcardcloudcert
   rules:
     - host: "*.korenet.cloud"
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: korenet-api
-                port:
-                  number: 80
-    - host: korenet.cloud
       http:
         paths:
           - path: /
@@ -446,66 +435,6 @@ spec:
             backend:
               service:
                 name: sentinel-service
-                port:
-                  number: 8080
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: korenet-cloud-vault
-  namespace: korenet
-  labels:
-    app: korenet
-    component: korevault
-    korenet.cloud/zero-trust: "enabled"
-  annotations:
-    nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
-    nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
-    nginx.ingress.kubernetes.io/auth-snippet: |
-      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
-      proxy_set_header X-Real-IP $remote_addr;
-      proxy_set_header X-Original-URI $request_uri;
-    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
-    nginx.ingress.kubernetes.io/modsecurity-snippet: |
-      SecRuleEngine On
-      SecRequestBodyAccess On
-      SecResponseBodyAccess Off
-      SecAuditEngine RelevantOnly
-    nginx.ingress.kubernetes.io/limit-rps: "30"
-    nginx.ingress.kubernetes.io/limit-connections: "15"
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
-    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
-    nginx.ingress.kubernetes.io/configuration-snippet: |
-      set $corr_id $http_x_correlation_id;
-      if ($corr_id = "") { set $corr_id $request_id; }
-      more_set_headers "X-Correlation-Id: $corr_id";
-      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
-      more_set_headers "X-Frame-Options: DENY";
-      more_set_headers "X-Content-Type-Options: nosniff";
-      more_set_headers "Referrer-Policy: no-referrer";
-      more_set_headers "X-XSS-Protection: 1; mode=block";
-      more_set_headers "Content-Security-Policy: default-src 'self'; frame-ancestors 'none'";
-      more_set_headers "Permissions-Policy: geolocation=(), microphone=(), camera=()";
-      more_set_headers "X-Zero-Trust-Gateway: korenet-nginx";
-spec:
-  ingressClassName: nginx
-  tls:
-    - hosts:
-        - vault.korenet.cloud
-      secretName: wildcardcloudcert
-  rules:
-    - host: vault.korenet.cloud
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: korevault-service
                 port:
                   number: 8080
 ---

@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "korenet-msteams.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "korenet-msteams.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*

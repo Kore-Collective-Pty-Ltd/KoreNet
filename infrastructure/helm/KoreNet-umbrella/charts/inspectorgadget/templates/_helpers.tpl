@@ -26,7 +26,7 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 {{- define "inspectorgadget.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "inspectorgadget.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 {{- define "inspectorgadget.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}

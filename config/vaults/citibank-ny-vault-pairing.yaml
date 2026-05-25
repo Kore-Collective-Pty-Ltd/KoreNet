@@ -1,0 +1,118 @@
+# Citibank NY - treasury/settlement/nostro/vostro paired to per-currency corridor vaults
+version: "1.0.0"
+pairingId: CITIBANK-NY-VAULT-PAIRING-001
+parentPairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+mode: FAIL_CLOSED
+tag: SOVEREIGN_CITIBANK_NY
+bic: CITIUS33
+multiCurrencyConfig: config/vaults/citibank-ny-multi-currency-corridors.yaml
+
+hubToCorridors:
+  - pairing_id: CITIBANK-NY-VAULT-PAIRING-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: CITIUS33_USD_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    currency: USD
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: CITIUS33
+    receiver_ssi_ref: KORE-CITI-SETTLEMENT-USD-001
+  - pairing_id: CITIBANK-NY-VAULT-PAIRING-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: CITIUS33_ZAR_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    currency: ZAR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: CITIUS33
+    receiver_ssi_ref: KORE-CITI-SETTLEMENT-ZAR-001
+  - pairing_id: CITIBANK-NY-VAULT-PAIRING-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: CITIUS33_EUR_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    currency: EUR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: CITIUS33
+    receiver_ssi_ref: KORE-CITI-SETTLEMENT-EUR-001
+  - pairing_id: CITIBANK-NY-VAULT-PAIRING-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: CITIUS33_GBP_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    currency: GBP
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: CITIUS33
+    receiver_ssi_ref: KORE-CITI-SETTLEMENT-GBP-001
+
+treasuryToCorridors:
+  - pairing_id: CITIBANK-NY-VAULT-PAIRING-001
+    from_account_id: CITI-TREASURY-USD
+    to_vault_id: CITIUS33_USD_CORRIDOR
+    direction: TREASURY_TO_CORRIDOR
+    currency: USD
+  - pairing_id: CITIBANK-NY-VAULT-PAIRING-001
+    from_account_id: CITI-TREASURY-ZAR
+    to_vault_id: CITIUS33_ZAR_CORRIDOR
+    direction: TREASURY_TO_CORRIDOR
+    currency: ZAR
+  - pairing_id: CITIBANK-NY-VAULT-PAIRING-001
+    from_account_id: CITI-TREASURY-EUR
+    to_vault_id: CITIUS33_EUR_CORRIDOR
+    direction: TREASURY_TO_CORRIDOR
+    currency: EUR
+  - pairing_id: CITIBANK-NY-VAULT-PAIRING-001
+    from_account_id: CITI-TREASURY-GBP
+    to_vault_id: CITIUS33_GBP_CORRIDOR
+    direction: TREASURY_TO_CORRIDOR
+    currency: GBP
+
+settlementToCorridors:
+  - pairing_id: CITIBANK-NY-VAULT-PAIRING-001
+    from_account_id: CITI-SETTLEMENT-USD
+    to_vault_id: CITIUS33_USD_CORRIDOR
+    currency: USD
+  - pairing_id: CITIBANK-NY-VAULT-PAIRING-001
+    from_account_id: CITI-SETTLEMENT-ZAR
+    to_vault_id: CITIUS33_ZAR_CORRIDOR
+    currency: ZAR
+  - pairing_id: CITIBANK-NY-VAULT-PAIRING-001
+    from_account_id: CITI-SETTLEMENT-EUR
+    to_vault_id: CITIUS33_EUR_CORRIDOR
+    currency: EUR
+  - pairing_id: CITIBANK-NY-VAULT-PAIRING-001
+    from_account_id: CITI-SETTLEMENT-GBP
+    to_vault_id: CITIUS33_GBP_CORRIDOR
+    currency: GBP
+
+nostroToCorridors:
+  - account_id: CITI-NOSTRO-USD
+    vault_id: CITIUS33_USD_CORRIDOR
+    host_account_number: "10958274"
+  - account_id: CITI-NOSTRO-ZAR
+    vault_id: CITIUS33_ZAR_CORRIDOR
+    host_account_number: "1095827501"
+  - account_id: CITI-NOSTRO-EUR
+    vault_id: CITIUS33_EUR_CORRIDOR
+    host_account_number: "1095827502"
+  - account_id: CITI-NOSTRO-GBP
+    vault_id: CITIUS33_GBP_CORRIDOR
+    host_account_number: "1095827503"
+
+vostroToCorridors:
+  - account_id: CITI-VOSTRO-USD
+    vault_id: CITIUS33_USD_CORRIDOR
+  - account_id: CITI-VOSTRO-ZAR
+    vault_id: CITIUS33_ZAR_CORRIDOR
+  - account_id: CITI-VOSTRO-EUR
+    vault_id: CITIUS33_EUR_CORRIDOR
+  - account_id: CITI-VOSTRO-GBP
+    vault_id: CITIUS33_GBP_CORRIDOR
+
+coreLedgerPairing:
+  treasuryVaultId: CITIUS33_USD_CORRIDOR
+  swiftCode: CITIUS33
+  linkMode: TREASURY_SIGNATURE_PAIR
+  treasuryAccountId: SOV-CITIUS33-USD-TREASURY
+  settlementAccountId: SOV-CITIUS33-USD-SETTLEMENT
+  nostroAccountId: SOV-CITIUS33-10958274

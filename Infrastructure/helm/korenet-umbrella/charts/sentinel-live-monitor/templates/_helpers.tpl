@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "sentinel-live-monitor.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "sentinel-live-monitor.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

@@ -26,7 +26,7 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 {{- define "credential-lifecycle.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "credential-lifecycle.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 {{- define "credential-lifecycle.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}

@@ -30,7 +30,8 @@ param(
     [switch]$SkipBuild,
     [switch]$DryRun,
     [switch]$CopilotProduction,
-    [switch]$UseTeamsModule
+    [switch]$UseTeamsModule,
+    [string]$Agent = ''   # Publish single agent folder slug, e.g. bunny
 )
 
 $ErrorActionPreference = 'Stop'
@@ -59,6 +60,93 @@ function Ensure-MgGraphAppCatalogSession {
     Write-Host "Using Microsoft Graph PowerShell (not az login --scope AppCatalog..., which returns AADSTS65002)." -ForegroundColor Yellow
     Write-Host "Open https://login.microsoft.com/device and enter the code when shown.`n" -ForegroundColor Gray
     Connect-MgGraph -Scopes $requiredScope -UseDeviceAuthentication -NoWelcome -ErrorAction Stop
+}
+
+function Get-GraphErrorDetail {
+    param($ErrorRecord)
+    $detail = $ErrorRecord.Exception.Message
+    if ($ErrorRecord.ErrorDetails.Message) {
+        $raw = $ErrorRecord.ErrorDetails.Message
+        try {
+            $parsed = $raw | ConvertFrom-Json
+            if ($parsed.error.message) { return $parsed.error.message }
+            if ($parsed.Message) { return $parsed.Message }
+        } catch { return $raw }
+        return $raw
+    }
+    return $detail
+}
+
+function Get-ManifestIdFromZip {
+    param([string]$ZipPath)
+    $temp = Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+    Expand-Archive -Path $ZipPath -DestinationPath $temp -Force
+    try {
+        $manifestPath = Join-Path $temp 'manifest.json'
+        if (-not (Test-Path $manifestPath)) { throw "manifest.json missing in $ZipPath" }
+        return (Get-Content -Raw -Path $manifestPath | ConvertFrom-Json).id
+    } finally {
+        Remove-Item -Path $temp -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+function Get-ExistingTeamsAppId {
+    param([string]$ExternalId)
+    # Primary: OData filter on externalId (manifest package id).
+    try {
+        $filter = [uri]::EscapeDataString("externalId eq '$ExternalId'")
+        $uri = "https://graph.microsoft.com/v1.0/appCatalogs/teamsApps?`$filter=$filter"
+        $resp = Invoke-MgGraphRequest -Method GET -Uri $uri
+        $items = @($resp.value)
+        if ($items.Count -gt 0) { return $items[0].id }
+    } catch {
+        Write-Host "  [WARN] externalId filter lookup failed; scanning organization catalog..." -ForegroundColor DarkYellow
+    }
+
+    # Fallback: organization catalog scan (Graph disallows $top on this endpoint).
+    $next = "https://graph.microsoft.com/v1.0/appCatalogs/teamsApps?`$filter=distributionMethod eq 'organization'"
+    while ($next) {
+        $page = Invoke-MgGraphRequest -Method GET -Uri $next
+        foreach ($app in @($page.value)) {
+            if ($app.externalId -eq $ExternalId) { return $app.id }
+        }
+        $next = $page.'@odata.nextLink'
+    }
+    return $null
+}
+
+function Publish-OrUpdate-TeamsAppZip {
+    param(
+        [string]$ZipPath,
+        [string]$ExternalId,
+        [string]$DisplayLabel
+    )
+    $existingId = Get-ExistingTeamsAppId -ExternalId $ExternalId
+    if ($existingId) {
+        $uri = "https://graph.microsoft.com/v1.0/appCatalogs/teamsApps/$existingId/appDefinitions"
+        $null = Invoke-MgGraphRequest -Method POST -Uri $uri -InputFilePath $ZipPath -ContentType 'application/zip'
+        Write-Host "  [OK] $DisplayLabel - updated definition teamsAppId=$existingId externalId=$ExternalId" -ForegroundColor Green
+        return [pscustomobject]@{
+            success    = $true
+            status     = 'Updated'
+            name       = $DisplayLabel
+            teamsAppId = $existingId
+            externalId = $ExternalId
+        }
+    }
+
+    $app = Invoke-MgGraphRequest -Method POST `
+        -Uri 'https://graph.microsoft.com/v1.0/appCatalogs/teamsApps' `
+        -InputFilePath $ZipPath `
+        -ContentType 'application/zip'
+    Write-Host "  [OK] $DisplayLabel - published id=$($app.id) externalId=$($app.externalId)" -ForegroundColor Green
+    return [pscustomobject]@{
+        success    = $true
+        status     = 'Published'
+        name       = $DisplayLabel
+        teamsAppId = $app.id
+        externalId = $app.externalId
+    }
 }
 
 function Publish-TeamsAppPackage {
@@ -102,26 +190,29 @@ function Publish-TeamsAppPackage {
         }
 
         Ensure-MgGraphAppCatalogSession
-        $app = Invoke-MgGraphRequest -Method POST `
-            -Uri 'https://graph.microsoft.com/v1.0/appCatalogs/teamsApps' `
-            -InputFilePath $ZipPath `
-            -ContentType 'application/zip'
-        Write-Host "  [OK] $DisplayLabel - id=$($app.id) externalId=$($app.externalId)" -ForegroundColor Green
-        return [pscustomobject]@{
-            success    = $true
-            status     = 'Published'
-            name       = $DisplayLabel
-            teamsAppId = $app.id
-            externalId = $app.externalId
+        $externalId = Get-ManifestIdFromZip -ZipPath $ZipPath
+        try {
+            return Publish-OrUpdate-TeamsAppZip -ZipPath $ZipPath -ExternalId $externalId -DisplayLabel $DisplayLabel
+        } catch {
+            $detail = Get-GraphErrorDetail -ErrorRecord $_
+            $isConflict = $detail -match '(?i)conflict|already exists|duplicate|same manifest'
+            if ($isConflict) {
+                Write-Host "  [WARN] $DisplayLabel - publish conflict; retrying as catalog update..." -ForegroundColor Yellow
+                $existingId = Get-ExistingTeamsAppId -ExternalId $externalId
+                if ($existingId) {
+                    return Publish-OrUpdate-TeamsAppZip -ZipPath $ZipPath -ExternalId $externalId -DisplayLabel $DisplayLabel
+                }
+            }
+            throw
         }
     } catch {
-        $detail = $_.Exception.Message
-        if ($_.ErrorDetails.Message) {
-            try {
-                $err = $_.ErrorDetails.Message | ConvertFrom-Json
-                $detail = $err.error.message
-            } catch { $detail = $_.ErrorDetails.Message }
+        $detail = Get-GraphErrorDetail -ErrorRecord $_
+        $isVersionExists = $detail -match '(?i)ManifestVersionAlreadyExists|manifest version exists'
+        if ($isVersionExists) {
+            Write-Host "  [SKIP] $DisplayLabel - catalog already has this manifest version" -ForegroundColor DarkYellow
+            return [pscustomobject]@{ success = $true; status = 'Skipped'; name = $DisplayLabel; error = $detail }
         }
+        if (-not $detail) { $detail = 'Unknown Graph error (empty response body)' }
         Write-Host "  [FAIL] $DisplayLabel - $detail" -ForegroundColor Red
         return [pscustomobject]@{ success = $false; status = 'Failed'; name = $DisplayLabel; error = $detail }
     }
@@ -153,8 +244,10 @@ Write-Host "`n[3/3] Publishing to tenant app catalog..." -ForegroundColor Yellow
 if (-not $DryRun) { Ensure-MgGraphAppCatalogSession }
 $results = [System.Collections.Generic.List[object]]::new()
 
-if (Test-Path $mainZip) {
+if (-not $Agent -and (Test-Path $mainZip)) {
     $results.Add((Publish-TeamsAppPackage -ZipPath $mainZip -DisplayLabel 'KoreNet Teams Integration (main)'))
+} elseif ($Agent) {
+    Write-Host "  [SKIP] Main KoreNet Teams Integration package (single-agent publish)" -ForegroundColor DarkGray
 } else {
     Write-Host "  [WARN] Main package missing: $mainZip - run build without -SkipBuild" -ForegroundColor Yellow
 }
@@ -163,6 +256,17 @@ $agentZips = @()
 if ($CopilotProduction) {
     if (Test-Path $productionZips) {
         $agentZips = Get-ChildItem $productionZips -Filter '*-copilot-manifest-v*.zip' | Sort-Object Name
+        $agentZips = @(
+            $agentZips | Group-Object {
+                if ($_.Name -match '^(.+)-copilot-manifest-v') { $Matches[1] } else { $_.BaseName }
+            } | ForEach-Object {
+                $_.Group | Sort-Object Name -Descending | Select-Object -First 1
+            } | Sort-Object Name
+        )
+        if ($Agent) {
+            $agentZips = @($agentZips | Where-Object { $_.Name -like "$Agent-copilot-manifest-*" })
+            if (-not $agentZips) { throw "No production ZIP found for agent slug '$Agent'" }
+        }
     }
 } elseif (Test-Path $teamsAppPackages) {
     $agentZips = Get-ChildItem $teamsAppPackages -Filter '*.zip' |
@@ -182,8 +286,13 @@ if ($fail -gt 0) {
     Write-Host "`nNext steps for failures:" -ForegroundColor Yellow
     Write-Host "  - Sign in: Connect-MgGraph -Scopes AppCatalog.ReadWrite.All -UseDeviceAuthentication"
     Write-Host "  - Do not use az login --scope AppCatalog... (Azure CLI AADSTS65002)"
-    Write-Host "  - Fix manifest errors, rebuild, re-run without -SkipBuild"
+    Write-Host "  - Patch RAI wording: python Scripts/patch_fleet_zip_rai_wording.py"
+    Write-Host "  - Test one app: pwsh -File Scripts/Deploy-TeamsFleetToTenant.ps1 -SkipBuild -CopilotProduction -Agent bunny"
     Write-Host "  - Or upload manually: Teams admin > Manage apps > Upload"
+    $failedItems = @($results | Where-Object { -not $_.success })
+    if ($failedItems[0].error) {
+        Write-Host "`nFirst error detail: $($failedItems[0].error)" -ForegroundColor DarkYellow
+    }
     exit 1
 }
 

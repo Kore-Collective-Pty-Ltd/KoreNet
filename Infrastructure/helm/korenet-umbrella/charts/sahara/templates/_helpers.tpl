@@ -45,5 +45,5 @@ Selector labels
 */}}
 {{- define "sahara.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "sahara.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}

@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "genesisblock07.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "genesisblock07.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

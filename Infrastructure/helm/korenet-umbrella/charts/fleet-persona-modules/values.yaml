@@ -18,14 +18,14 @@ productionEnv:
 modules:
   bryan:
     enabled: true
-    name: bryan
+    name: bryan-module
     image: bryan-module
     port: 8080
     ingressHost: bryan.korenet.cloud
     replicas: 2
   laura:
     enabled: true
-    name: laura
+    name: laura-module
     image: laura-module
     port: 8080
     ingressHost: laura.korenet.cloud

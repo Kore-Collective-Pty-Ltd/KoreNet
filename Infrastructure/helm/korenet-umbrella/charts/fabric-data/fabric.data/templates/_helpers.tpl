@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "fabric.data.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "fabric.data.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*

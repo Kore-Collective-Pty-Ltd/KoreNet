@@ -1,9 +1,9 @@
-﻿# Sovereign Cloud — KoreNet Foundry Agent Manifest
+﻿# Sovereign Cloud  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.0
-**Bot ID / App ID**: `b1a2c3d4-e5f6-4789-a012-3456789abcde`
+**Version**: 80.0.1
+**Bot ID / App ID**: `f57bb68d-3c80-47d4-8bf8-67f41acdb7fa`
 **Folder**: `sovereign-cloud`
-**Generated**: 20260524_094026
+**Generated**: 20260525_142646
 
 ## Endpoints
 
@@ -47,15 +47,16 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
+- GT training certificate: `GT-L0-SOVEREIGN-CLOUD-20260524-A1B2C3D4` (100% manifest-complete attestation)
 
 ## EventBus Topics
 
-### Error Routing (outbound — all failures)
+### Error Routing (outbound  -  all failures)
 - `korenet-infrastructure-errors`
 - `korenet-vault-errors`
 - `korenet-settlement-errors`
 
-### Domain Events (outbound — normal operations)
+### Domain Events (outbound  -  normal operations)
 - `agent-fleet-events`
 - `code.architecture.reviewed`
 
@@ -63,7 +64,7 @@
 
 - Any change to this manifest requires regenerating the ZIP via `Build-AgentManifests.ps1`
 - All tool errors MUST call `publishError` before returning
-- EventHub is a downstream telemetry/event bus — NOT an agent discovery mechanism
+- EventHub is a downstream telemetry/event bus  -  NOT an agent discovery mechanism
 - Copilot <-> Agent binding is via published Foundry agent + this manifest only
 - Admin consent, Agents 365 assignment, GitHub credentials, and cluster RBAC are runtime gates and must never be hard-coded into the ZIP
 

@@ -1,22 +1,36 @@
 """KoreNet API paths used by banking-portal (relative to KORENET_API_URL)."""
 
-from urllib.parse import quote
+
+def accounts_path(email: str) -> str:
+    return "/api/banking/accounts"
 
 
-def accounts(email: str) -> str:
-    return f"/banking/accounts/{quote(email, safe='')}"
+def accounts_params(email: str) -> dict:
+    return {"email": email}
 
 
-def transactions(email: str) -> str:
-    return f"/banking/transactions/{quote(email, safe='')}"
+def transactions_path(email: str) -> str:
+    return "/api/banking/transactions"
 
 
-def cards(email: str) -> str:
-    return f"/banking/cards/{quote(email, safe='')}"
+def transactions_params(email: str, *, limit: int | None = None) -> dict:
+    params: dict = {"email": email}
+    if limit is not None:
+        params["limit"] = limit
+    return params
 
 
-PAYMENT_RAILS = "/payment-rails"
-CURRENCIES = "/currencies"
-FX_RATES = "/fx/rates"
-FX_CONVERT = "/fx/convert"
-TRANSFERS = "/banking/transfers"
+def cards_path(email: str) -> str:
+    return "/api/banking/cards"
+
+
+def cards_params(email: str) -> dict:
+    return {"email": email}
+
+
+# BFF paths on bank-api / korenet-api (avoid /api/korepayx/* — conflicts with KorePayXController).
+PAYMENT_RAILS = "/api/payment-rails"
+CURRENCIES = "/api/currencies"
+FX_RATES = "/api/fx/rates"
+FX_CONVERT = "/api/fx/convert"
+TRANSFERS = "/api/banking/transfers"

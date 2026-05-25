@@ -199,6 +199,11 @@ namespace KoreNet.API.Controllers
                     pluginPresent = manifest?.PluginPresent ?? false,
                     openApiPresent = manifest?.OpenApiPresent ?? false,
                     schemaValid = manifest?.SchemaValid ?? false,
+                    githubDeclared = manifest?.GitHubDeclared ?? false,
+                    eventHubDeclared = manifest?.EventHubDeclared ?? false,
+                    graphApiDeclared = manifest?.GraphApiDeclared ?? false,
+                    entraDeclared = manifest?.EntraDeclared ?? false,
+                    integrationDomainsDeclared = manifest?.IntegrationDomainsDeclared ?? false,
                     overallHealth = healthy ? "healthy" : "unhealthy"
                 };
             }).ToList();

@@ -1,0 +1,31 @@
+# Values for release korebtc-node (chart korebtc-node) in namespace korebtc.
+# Sourced from prod-values-akskoreneet.yaml kbtcnode section.
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/korebtc-node
+  tag: "27.0-1.0.0"
+  pullPolicy: IfNotPresent
+federation:
+  pubkeys: ""
+  threshold: 2
+  secretName: korebtc-federation
+service:
+  type: ClusterIP
+  rpcPort: 38332
+  p2pPort: 38333
+persistence:
+  enabled: true
+  storageClass: managed-csi-premium
+  accessMode: ReadWriteOnce
+  size: 2Ti
+imagePullSecrets:
+  - name: korenetsacr-secret
+resources:
+  requests:
+    cpu: "2"
+    memory: 8Gi
+  limits:
+    cpu: "8"
+    memory: 16Gi
+helmInstance: korebtc-node
+fullnameOverride: korebtc-node-korebtc-node

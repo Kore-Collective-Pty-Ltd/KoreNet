@@ -45,5 +45,5 @@ Selector labels
 */}}
 {{- define "revolut.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "revolut.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
