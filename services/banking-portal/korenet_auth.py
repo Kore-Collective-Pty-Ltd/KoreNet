@@ -20,7 +20,15 @@ Configuration (environment variables):
   AZURE_CLIENT_SECRET         App registration client secret
   KORENET_JWT_SECRET          HS256 secret for KoreNet-issued JWTs
   KORENET_SERVICE_SECRET      Pre-shared key for service-to-service calls
-  AUTH_SESSION_SECRET         Flask session signing key (auto-generated if absent)
+  AUTH_SESSION_SECRET         Flask session signing key. REQUIRED.
+                              MUST be shared across all replicas of a
+                              service so the OAuth `auth_state` cookie
+                              set by pod A can be verified by pod B
+                              under round-robin LB. configure_auth()
+                              refuses to start if unset. Set
+                              AUTH_SESSION_SECRET_ALLOW_EPHEMERAL=true
+                              to opt into a per-process random key for
+                              single-replica dev environments only.
   AUTH_BYPASS_PATHS           Comma-separated path prefixes that skip auth
                                (default: /health,/metrics,/auth,/static)
   AUTH_REQUIRE_M365_DOMAIN    If set (e.g. "korenet.cloud"), only allow users
