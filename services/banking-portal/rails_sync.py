@@ -215,6 +215,7 @@ def sync_uetr():
 
 
 @bp.route("/uetr/<path:raw_uetr>", methods=["GET"])
+@enforce_omega_full("LICK")
 def receiver_uetr_search(raw_uetr: str):
     """Receiver-side UETR search.
 

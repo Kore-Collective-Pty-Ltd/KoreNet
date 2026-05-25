@@ -18,6 +18,7 @@ import mimetypes
 import os
 import os as _os
 import re
+import secrets
 import shutil
 import subprocess
 import sys as _sys
@@ -54,6 +55,7 @@ from reportlab.pdfgen import canvas as rl_canvas
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from ncd_final_pack_pdf import build_final_ncd_pack_pdfs  # noqa: E402  # noqa: E402
 
 from korenet_auth import register_auth
@@ -68,6 +70,7 @@ CORS(app)
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Authentication â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 register_auth(app, service_name="NCD Portal Â· ncd.korenet.cloud")
+register_ai_chat_popout(app, brand="NCD", service="ncd-portal")
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 try:
@@ -967,8 +970,13 @@ def generate_cins(country_letter_or_iso: str) -> str:
             f"Pass an ISO 3166-1 alpha-2 code listed in _CINS_COUNTRY_LETTER "
             f"or a single A-Z letter."
         )
+    # CINS positions 2-8 use the full CUSIP/CINS alphanumeric set [A-Z0-9].
+    # Drawing from uuid4().hex would silently restrict to [0-9A-F] and shrink
+    # the namespace from 36^7 (~78B) to 16^7 (~268M); use a CSPRNG against the
+    # full alphabet so the registry can grow without collision pressure.
+    _CINS_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
     for _attempt in range(50):
-        body = uuid.uuid4().hex[:7].upper()
+        body = "".join(secrets.choice(_CINS_ALPHABET) for _ in range(7))
         cins8 = country_letter + body
         candidate = cins8 + str(_cusip_check_digit(cins8))
         if _cins_is_unique(candidate):
@@ -4451,6 +4459,7 @@ async function loadDraft() {
     </div>
   </div>
 </div>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
 
