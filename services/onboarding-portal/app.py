@@ -1,4 +1,5 @@
 ﻿import json
+import logging
 import os
 import uuid
 from datetime import datetime, timezone
@@ -8,30 +9,35 @@ from flask import Flask, jsonify, render_template_string, request
 from flask_cors import CORS
 from requests.exceptions import RequestException
 
-import logging
-import uuid
-
 logging.basicConfig(
-    format='%(asctime)s %(levelname)s %(message)s',
+    format="%(asctime)s %(levelname)s %(message)s",
     level=logging.INFO,
 )
 
-import sys as _sys
 import os as _os
+import sys as _sys
+
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
+
 from korenet_auth import register_auth  # noqa: E402
+
 app = Flask(__name__)
 CORS(app)
 
 # ─────────── Authentication ─────────────────────────────────────────────
 register_auth(app, service_name="Onboarding Portal · onboarding.korenet.cloud")
+register_ai_chat_popout(app, brand="Onboarding", service="onboarding-portal")
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 try:
     from korenet_observability import KoreObservability
-    _obs = KoreObservability(service_name="onboarding-portal", service_version="77.7.41")
+
+    _obs = KoreObservability(
+        service_name="onboarding-portal", service_version="77.7.41"
+    )
     _obs.init_app(app)
 except Exception:
     pass
@@ -689,6 +695,7 @@ document.getElementById('onboardingForm').addEventListener('submit', function(e)
     </div>
   </div>
 
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
 
@@ -756,6 +763,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     </a>
   </div>
 </div>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
 
@@ -869,7 +877,22 @@ def list_portals():
 @app.route("/health")
 def health():
     return jsonify(
-        {"status": "healthy", "service": "onboarding-portal", "version": "7.7.7", "tier": "world-expert-primeval-grandmaster-quantum-audit-global-apex-sovereign", "lick_variants": ["standard", "uv", "omni-view", "primeval-grandmaster", "celestial-sovereign-quantum", "genesis"], "orchestration": "active", "cross_integration": 28}
+        {
+            "status": "healthy",
+            "service": "onboarding-portal",
+            "version": "7.7.7",
+            "tier": "world-expert-primeval-grandmaster-quantum-audit-global-apex-sovereign",
+            "lick_variants": [
+                "standard",
+                "uv",
+                "omni-view",
+                "primeval-grandmaster",
+                "celestial-sovereign-quantum",
+                "genesis",
+            ],
+            "orchestration": "active",
+            "cross_integration": 28,
+        }
     )
 
 
@@ -878,21 +901,25 @@ def ready():
     return jsonify({"status": "ready", "service": "onboarding-portal"})
 
 
-
 @app.before_request
 def _before_req():
-    from flask import g, request as _req
+    from flask import g
+    from flask import request as _req
+
     g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
     if not _req.path.startswith("/health"):
         app.logger.info(
             "request method=%s path=%s rid=%s",
-            _req.method, _req.path, g.request_id,
+            _req.method,
+            _req.path,
+            g.request_id,
         )
 
 
 @app.after_request
 def add_security_headers(response):
     from flask import g
+
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-XSS-Protection"] = "1; mode=block"
@@ -913,7 +940,6 @@ def add_security_headers(response):
     if response.content_type and "text/html" in response.content_type:
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
-
 
 
 if __name__ == "__main__":

@@ -1,31 +1,39 @@
-﻿from flask import Flask, jsonify, render_template_string
-from flask_cors import CORS
+﻿import logging
+import uuid
 from datetime import datetime, timezone
 
-import logging
-import uuid
+from flask import Flask, jsonify, render_template_string
+from flask_cors import CORS
 
 logging.basicConfig(
-    format='%(asctime)s %(levelname)s %(message)s',
+    format="%(asctime)s %(levelname)s %(message)s",
     level=logging.INFO,
 )
 
-import sys as _sys
 import os as _os
+import sys as _sys
+
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
+
 from korenet_auth import register_auth  # noqa: E402
+
 app = Flask(__name__)
 CORS(app)
 
 # ─────────── Authentication ─────────────────────────────────────────────
 register_auth(app, service_name="Overdraft Dashboard · overdraft.korenet.cloud")
+register_ai_chat_popout(app, brand="Overdraft", service="overdraft-dashboard")
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 try:
     from korenet_observability import KoreObservability
-    _obs = KoreObservability(service_name="overdraft-dashboard", service_version="77.7.41")
+
+    _obs = KoreObservability(
+        service_name="overdraft-dashboard", service_version="77.7.41"
+    )
     _obs.init_app(app)
 except Exception:
     pass
@@ -312,6 +320,7 @@ function exportODCSV(){toast('Exporting OD facilities CSV...','ok');}
 window.addEventListener('load',()=>{setTimeout(()=>toast('Overdraft Hub online â€” 284 facilities active','ok'),800);setTimeout(()=>toast('Governor Engine: 2 pending releases','warn'),2000);});
 fetch('/health').then(r=>r.json()).then(d=>console.log('overdraft-dashboard',d)).catch(e=>console.log(e));
 </script>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
 
@@ -406,52 +415,60 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}th{{text-align:left;p
 <a class="kore-eo-card" href="https://bank-onboarding.korenet.cloud" target="_blank"><b>Onboarding</b><span>Bank onboarding</span></a>
 <a class="kore-eo-card" href="https://one.korenet.cloud" target="_blank"><b>KoreOne</b><span>Platform hub</span></a>
 </div>
-</div></body></html>"""
+</div><link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
+</body></html>"""
 
 
 @app.route("/facilities")
 def facilities_page():
-    body = '''<div class="page-header">OD Facilities <span class="badge badge-live">Live</span></div>
+    body = """<div class="page-header">OD Facilities <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div></div><div class="stat-card"><div class="label">Facilities</div><div class="value gold">284</div></div></div>
-    <div class="card"><h2>Facilities</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Overdraft facilities module â€” LICK-PG verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Facilities</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Overdraft facilities module â€” LICK-PG verified. Sovereign production.</p></div>"""
     return _page("Facilities", "/facilities", body)
 
 
 @app.route("/drawdowns")
 def drawdowns_page():
-    body = '''<div class="page-header">Drawdowns <span class="badge badge-live">Live</span></div>
+    body = """<div class="page-header">Drawdowns <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div></div><div class="stat-card"><div class="label">Pending</div><div class="value gold">47</div></div></div>
-    <div class="card"><h2>Drawdowns</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Drawdown requests module â€” Governor auth required. Sovereign production.</p></div>'''
+    <div class="card"><h2>Drawdowns</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Drawdown requests module â€” Governor auth required. Sovereign production.</p></div>"""
     return _page("Drawdowns", "/drawdowns", body)
 
 
 @app.route("/governor")
 def governor_page():
-    body = '''<div class="page-header">Governor Engine <span class="badge badge-live">Live</span></div>
+    body = """<div class="page-header">Governor Engine <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div></div><div class="stat-card"><div class="label">Holds</div><div class="value gold">12</div></div></div>
-    <div class="card"><h2>Governor Engine</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Governor Engine â€” 4-level authority. LICK-PG primeval grandmaster cascade active.</p></div>'''
+    <div class="card"><h2>Governor Engine</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Governor Engine â€” 4-level authority. LICK-PG primeval grandmaster cascade active.</p></div>"""
     return _page("Governor", "/governor", body)
 
 
 @app.route("/reporting")
 def reporting_page():
-    body = '''<div class="page-header">Reporting <span class="badge badge-live">Live</span></div>
+    body = """<div class="page-header">Reporting <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div></div><div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div></div></div>
-    <div class="card"><h2>Reporting</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Reporting module â€” LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Reporting</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Reporting module â€” LICK verified. Sovereign production.</p></div>"""
     return _page("Reporting", "/reporting", body)
 
 
 @app.route("/audit")
 def audit_page():
-    body = '''<div class="page-header">Audit <span class="badge badge-live">Live</span></div>
+    body = """<div class="page-header">Audit <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div></div><div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div></div></div>
-    <div class="card"><h2>Audit</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Audit module â€” LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Audit</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Audit module â€” LICK verified. Sovereign production.</p></div>"""
     return _page("Audit", "/audit", body)
 
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "healthy", "service": "overdraft-dashboard", "version": "7.7.8", "tier": "sovereign-production"})
+    return jsonify(
+        {
+            "status": "healthy",
+            "service": "overdraft-dashboard",
+            "version": "7.7.8",
+            "tier": "sovereign-production",
+        }
+    )
 
 
 @app.route("/health/ready")
@@ -459,21 +476,25 @@ def ready():
     return jsonify({"status": "ready", "service": "overdraft-dashboard"})
 
 
-
 @app.before_request
 def _before_req():
-    from flask import g, request as _req
+    from flask import g
+    from flask import request as _req
+
     g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
     if not _req.path.startswith("/health"):
         app.logger.info(
             "request method=%s path=%s rid=%s",
-            _req.method, _req.path, g.request_id,
+            _req.method,
+            _req.path,
+            g.request_id,
         )
 
 
 @app.after_request
 def add_security_headers(response):
     from flask import g
+
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-XSS-Protection"] = "1; mode=block"
@@ -496,24 +517,33 @@ def add_security_headers(response):
     return response
 
 
-
-
-
 @app.errorhandler(400)
 def bad_request(e):
     return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
 
 @app.errorhandler(404)
 def not_found(e):
     return jsonify({"error": "Not Found", "message": str(e)}), 404
 
+
 @app.errorhandler(405)
 def method_not_allowed(e):
     return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
 
+
 @app.errorhandler(500)
 def internal_error(e):
-    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
+    return (
+        jsonify(
+            {
+                "error": "Internal Server Error",
+                "message": "An unexpected error occurred",
+            }
+        ),
+        500,
+    )
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)
