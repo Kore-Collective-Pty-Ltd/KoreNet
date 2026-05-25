@@ -17,8 +17,6 @@ import sys as _sys
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
-from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
-
 from korenet_auth import register_auth  # noqa: E402
 
 app = Flask(__name__)
@@ -26,7 +24,6 @@ CORS(app)
 
 # ─────────── Authentication ─────────────────────────────────────────────
 register_auth(app, service_name="SWIFT Dashboard · swift.korenet.cloud")
-register_ai_chat_popout(app, brand="SWIFT", service="swift-dashboard")
 
 # ─────────── Sovereign Observability ─────────────────────────────────────────
 try:
@@ -476,7 +473,6 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
   </div>
 
 </div>
-<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
 
@@ -686,8 +682,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 <a class="kore-eo-card" href="https://bank-onboarding.korenet.cloud" target="_blank"><b>Onboarding</b><span>Bank onboarding</span></a>
 <a class="kore-eo-card" href="https://one.korenet.cloud" target="_blank"><b>KoreOne</b><span>Platform hub</span></a>
 </div>
-</div><link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
-</body></html>"""
+</div></body></html>"""
 
 
 @app.route("/gateways")
@@ -835,15 +830,55 @@ def routing_page():
 
 @app.route("/uetr")
 def uetr_page():
+    # Receiver-side UETR search. UETR is mandatory on every SWIFT transfer
+    # and must be findable by any party holding it (sender, receiver,
+    # correspondent). This page is the operator-facing entry point onto
+    # the banking-portal /api/uetr/<uetr> endpoint.
     body = """
-    <div class="page-header">Uetr <span class="badge badge-live">Live</span></div>
+    <div class="page-header">UETR Search <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
+      <div class="stat-card"><div class="label">Format</div><div class="value cyan">UUID v4</div><div class="sub">lowercase, hyphenated, 36 chars</div></div>
+      <div class="stat-card"><div class="label">Index</div><div class="value gold">gpi Tracker</div><div class="sub">SWIFT Block 3 {121:}</div></div>
+      <div class="stat-card"><div class="label">Side</div><div class="value green">Receiver-searchable</div><div class="sub">/api/uetr/&lt;uetr&gt;</div></div>
     </div>
-    <div class="card"><h2>Uetr</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Uetr module fully operational. LICK verified. Sovereign production.</p></div>"""
-    return _page("Uetr", "/uetr", body)
+    <div class="card">
+      <h2>Search a UETR</h2>
+      <p style="color:#8b949e;font-size:13px;padding:8px 0">
+        Enter the canonical SWIFT gpi UETR (UUID v4, lowercase, 36 chars with hyphens).
+        The search returns settlement record + gpi tracker state + hub-node visibility chain.
+      </p>
+      <form id="uetr-search-form" style="display:flex;gap:8px;margin:8px 0 16px">
+        <input id="uetr-input" type="text" name="uetr" placeholder="e.g. 550e8400-e29b-41d4-a716-446655440000"
+               pattern="^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+               style="flex:1;padding:10px 12px;background:#0d1117;color:#c9d1d9;border:1px solid #30363d;border-radius:6px;font-family:monospace"
+               required />
+        <input id="bic-input" type="text" name="expected_bic" placeholder="Expected beneficiary BIC (optional)"
+               maxlength="11"
+               style="width:240px;padding:10px 12px;background:#0d1117;color:#c9d1d9;border:1px solid #30363d;border-radius:6px;font-family:monospace" />
+        <button type="submit" style="padding:10px 16px;background:#238636;color:#fff;border:none;border-radius:6px;cursor:pointer">Search</button>
+      </form>
+      <pre id="uetr-result" style="background:#0d1117;color:#c9d1d9;padding:12px;border-radius:6px;border:1px solid #30363d;font-size:12px;max-height:480px;overflow:auto;display:none"></pre>
+    </div>
+    <script>
+      (function(){
+        var form = document.getElementById("uetr-search-form");
+        var out  = document.getElementById("uetr-result");
+        form.addEventListener("submit", function(e){
+          e.preventDefault();
+          var u = document.getElementById("uetr-input").value.trim().toLowerCase();
+          var b = document.getElementById("bic-input").value.trim().toUpperCase();
+          out.style.display = "block";
+          out.textContent = "Searching " + u + (b ? " for BIC " + b : "") + " ...";
+          var qs = b ? ("?expected_bic=" + encodeURIComponent(b)) : "";
+          fetch("/banking-portal/api/uetr/" + encodeURIComponent(u) + qs, {
+            headers: {"Accept": "application/json"}
+          }).then(function(r){ return r.json(); })
+            .then(function(d){ out.textContent = JSON.stringify(d, null, 2); })
+            .catch(function(err){ out.textContent = "Error: " + err; });
+        });
+      })();
+    </script>"""
+    return _page("UETR Search", "/uetr", body)
 
 
 @app.route("/iban")

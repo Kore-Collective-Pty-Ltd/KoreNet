@@ -13010,7 +13010,14 @@ def _resolve_payroll_route(currency: str, requested_payment_type: str = "AUTO") 
 
 
 def _new_payroll_uetr() -> str:
-    return uuid.uuid4().hex + uuid.uuid4().hex[:4]
+    """Return a fresh canonical SWIFT gpi UETR (UUID v4, lowercase, 36 chars).
+
+    UETR must be a valid UUID v4 in canonical hyphenated lowercase form so
+    the SWIFT gpi Tracker indexes it and the receiver can search/claim the
+    credit. Previous implementation emitted 40 hex chars (no hyphens),
+    which produced an invalid UETR that GPI silently rejected.
+    """
+    return str(uuid.uuid4())
 
 
 def _payroll_sovereign_stack(correlation_id: str) -> dict:
