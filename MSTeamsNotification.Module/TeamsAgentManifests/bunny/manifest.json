@@ -1,8 +1,8 @@
-{
-  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
-  "manifestVersion": "1.16",
-  "version": "7.7.7",
-  "id": "1431fc1e-00f5-4744-bc3d-842ddd23b5d2",
+﻿{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.19",
+  "version": "80.0.1",
+  "id": "7432b262-e0b0-4e5e-9116-f932e20dbb62",
   "developer": {
     "name": "Kore Collective Pty Ltd",
     "websiteUrl": "https://korenet.cloud",
@@ -11,11 +11,11 @@
   },
   "name": {
     "short": "Bunny",
-    "full": "Bunny — Rapid Deployment & Agile Operations"
+    "full": "Bunny - Rapid Support and Playbook Escalation"
   },
   "description": {
-    "short": "Rapid deployment and agile operations coordination.",
-    "full": "Bunny coordinates rapid deployment tasks, agile sprint operations, and fast-response execution across KoreNet project workflows."
+    "short": "Rapid support triage and friendly escalation playbooks.",
+    "full": "Bunny provides rapid support triage, customer-facing escalation playbooks, and first-line operational cheer for KoreNet frontline teams."
   },
   "icons": {
     "color": "color.png",
@@ -24,29 +24,205 @@
   "accentColor": "#FF69B4",
   "bots": [
     {
-      "botId": "1431fc1e-00f5-4744-bc3d-842ddd23b5d2",
-      "scopes": ["team", "personal", "groupChat"],
-      "supportsFiles": false,
+      "botId": "7432b262-e0b0-4e5e-9116-f932e20dbb62",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": true,
       "isNotificationOnly": false,
       "commandLists": [
         {
-          "scopes": ["team", "personal", "groupChat"],
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
           "commands": [
             {
-              "title": "deploy",
-              "description": "Initiate a rapid deployment task"
+              "title": "triage",
+              "description": "Triage a support incident"
             },
             {
-              "title": "sprint",
-              "description": "Coordinate agile sprint operations"
+              "title": "escalate",
+              "description": "Escalate to specialist fleet agent"
+            },
+            {
+              "title": "playbook",
+              "description": "Show counterparty playbook"
             },
             {
               "title": "help",
               "description": "Show available commands"
+            },
+            {
+              "title": "eventbus",
+              "description": "Query EventBus status"
+            },
+            {
+              "title": "errors",
+              "description": "Show recent errors from EventBus"
             }
           ]
         }
       ]
     }
-  ]
+  ],
+  "staticTabs": [
+    {
+      "entityId": "payments-dashboard",
+      "name": "Payments Dashboard",
+      "contentUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "monitoring-dashboard",
+      "name": "Monitoring",
+      "contentUrl": "https://api.korenet.cloud/monitoring-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/monitoring-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "eventbus-dashboard",
+      "name": "EventBus",
+      "contentUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "admin-portal",
+      "name": "Admin Portal",
+      "contentUrl": "https://admin.korenet.cloud",
+      "websiteUrl": "https://admin.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    }
+  ],
+  "webApplicationInfo": {
+    "id": "7432b262-e0b0-4e5e-9116-f932e20dbb62",
+    "resource": "api://teams-bot.korenet.cloud/7432b262-e0b0-4e5e-9116-f932e20dbb62"
+  },
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "korenet.cloud",
+    "payments.korenet.cloud",
+    "treasury.korenet.cloud",
+    "portal.korenet.cloud",
+    "crm.korenet.cloud",
+    "banking.korenet.cloud",
+    "login.microsoftonline.com",
+    "graph.microsoft.com",
+    "github.com",
+    "api.github.com",
+    "management.azure.com",
+    "servicebus.windows.net",
+    "eventhubs.azure.net"
+  ],
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "ChannelMessage.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChannelMessage.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamsActivity.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamMember.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChatMessage.Read.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "ChatMessage.Send.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "OnlineMeeting.ReadWrite.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "Sites.ReadWrite.All.Group",
+          "type": "Application"
+        },
+        {
+          "name": "Files.Read.Group",
+          "type": "Delegated"
+        }
+      ]
+    }
+  },
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://api.korenet.cloud/agent-config.html",
+      "canUpdateConfiguration": true,
+      "scopes": [
+        "team",
+        "groupChat"
+      ],
+      "context": [
+        "channelTab",
+        "privateChatTab"
+      ]
+    }
+  ],
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "da-7432b262-e0b0-4e5e-9116-f932e20dbb62",
+        "file": "declarative-agent-manifest.json"
+      }
+    ]
+  },
+  "activities": {
+    "activityTypes": [
+      {
+        "type": "agentResponse",
+        "description": "KoreNet agent response with EventBus routing",
+        "templateText": "{actor} agent responded to {trigger}"
+      },
+      {
+        "type": "errorEvent",
+        "description": "Error routed to KoreNet EventBus",
+        "templateText": "{component} error: {errorCode} - {message}"
+      },
+      {
+        "type": "runtimeAccessPosture",
+        "description": "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed",
+        "templateText": "{agent} access posture: {status}"
+      },
+      {
+        "type": "trainingComplete",
+        "description": "Agent persona training contract and tool readiness are complete",
+        "templateText": "{agent} training complete for {capabilitySet}"
+      }
+    ]
+  }
 }

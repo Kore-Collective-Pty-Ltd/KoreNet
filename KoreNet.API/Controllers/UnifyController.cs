@@ -30,8 +30,11 @@ namespace KoreNet.API.Controllers
 
         private static readonly string[] CrossIntegrationTargets =
         {
-            "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement",
-            "ULL", "MasterVault", "Unify", "BankOnboardingEnhanced", "Treasury", "OpenBanking"
+            "KoreNet", "KoreID", "KorePassport", "KoreRouter", "KoreOracle", "KoreNext", "KoreNow",
+            "KorePulse", "KoreValues", "KoreISO", "KoreHQ", "OneKore", "KoreExchange", "KoreDex",
+            "CryptoHost", "FlashLoan", "KoreChain", "E2E", "LIFE", "KoreOrchestrator", "OmniView",
+            "Symbolic", "KoreNetwork", "KoreGuard", "KoreSettlement", "ULL", "MasterVault", "Unify",
+            "BankOnboardingEnhanced", "Treasury", "OpenBanking"
         };
 
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;

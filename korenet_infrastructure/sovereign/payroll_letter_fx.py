@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Optional
@@ -121,6 +122,38 @@ def convert_usd_to_local(
     return local, quote
 
 
+def _amounts_stored_as_usd() -> bool:
+    """When true, CRM salary_usd/benefit values are USD and need FX for non-USD payroll."""
+    return os.environ.get("KORENET_PAYROLL_AMOUNTS_ARE_USD", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
+
+
+def amount_to_payroll_currency(
+    amount: float,
+    payroll_ccy: str,
+    *,
+    convert_from_usd: bool | None = None,
+) -> tuple[float, Optional[PayrollLetterFxQuote]]:
+    """
+    Normalize CRM payroll amounts into the employee payroll currency.
+
+    Default: ``salary_usd`` is already in payroll currency when currency != USD
+    (matches payroll run / emergency payroll execution). Set
+    ``KORENET_PAYROLL_AMOUNTS_ARE_USD=true`` to force USD→local conversion.
+    """
+    ccy = (payroll_ccy or "USD").upper()
+    amt = float(amount or 0)
+    if ccy == "USD":
+        return amt, None
+    if convert_from_usd if convert_from_usd is not None else _amounts_stored_as_usd():
+        return convert_usd_to_local(amt, ccy)
+    return amt, None
+
+
 def fmt_benefit_amount_display(
     amount_usd: float,
     target_ccy: str,
@@ -131,7 +164,7 @@ def fmt_benefit_amount_display(
     """Format a benefit value for letters/payslips in the employee payroll currency."""
     ccy = (target_ccy or "USD").upper()
     usd = float(amount_usd or 0)
-    local, quote = convert_usd_to_local(usd, ccy)
+    local, quote = amount_to_payroll_currency(usd, ccy)
 
     period_suffix = f" / {period}" if period else ""
     if ccy == "USD" or quote is None:

@@ -1,0 +1,1577 @@
+{
+  "swift": "CHASUS33",
+  "bank": "JPMorgan Chase",
+  "currency": "USD",
+  "account": "595097828",
+  "correlationId": "SOV-GLOBAL-529E380FB90D453D-CHASUS33",
+  "orchestrateAllHttp": 200,
+  "corridorOk": true,
+  "phaseSummary": {
+    "orchestrate_all": "ok",
+    "proof_of_truth": "ok",
+    "live_handshake": "ok",
+    "provision_global": "ok",
+    "quantum_handshake": "ok",
+    "ob_sync": "ok",
+    "ob_institution": "ok",
+    "bank_bridge": "warning",
+    "pool_register": "warning",
+    "pool_snapshot": "warning",
+    "credit_allocate": "warning",
+    "od_activate": "ok",
+    "credit_line_activate": "warning",
+    "unify_sync": "warning",
+    "unify_orchestrate": "warning",
+    "unify_validation_gate": "warning",
+    "sovereign_ledger_sync": "warning",
+    "bank_reg": "ok",
+    "bank_pair": "ok",
+    "ul_bridge_health": "ok",
+    "ul_bridge_anchor": "ok",
+    "ul_bridge_sync": "ok",
+    "ul_bridge_run_all": "fail",
+    "sov_pipeline": "ok",
+    "bank_bridge_retrieve": "ok"
+  },
+  "phaseStats": {
+    "ok": 15,
+    "warning": 9,
+    "fail": 1
+  },
+  "phases": {
+    "orchestrate_all": {
+      "path": "/api/v1/sovereign/stack/orchestrate-all",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "correlationId": "SOV-GLOBAL-529E380FB90D453D-CHASUS33",
+        "phasesCompleted": 10,
+        "phases": {
+          "proofOfTruth": "ok",
+          "liveHandshake": "ok",
+          "dualApprovals": "ok",
+          "bicRouting": "ok",
+          "attestations": "ok",
+          "provision": "ok",
+          "reconcile": "ok",
+          "audit": "ok",
+          "report": "ok",
+          "broadcast": "ok"
+        },
+        "signoffGapDetails": {
+          "subjectId": "CHASUS33",
+          "totalGates": 8,
+          "satisfiedGates": 8,
+          "pendingGates": 0,
+          "allHumanSigned": true,
+          "allIntegrationGatesSigned": true,
+          "gates": [
+            {
+              "gateType": "ceo_cfo_quorum",
+              "description": "CEO + CFO quorum (treasury / emergency payroll)",
+              "category": "integration",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-3DD03048C975",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/ceo_cfo_quorum.json",
+              "attestedAtUtc": "2026-05-25T14:43:51.3589123Z"
+            },
+            {
+              "gateType": "four_signatory",
+              "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+              "category": "integration",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-7F49FC50D144",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/four_signatory.json",
+              "attestedAtUtc": "2026-05-25T14:43:51.3601903Z"
+            },
+            {
+              "gateType": "bank_officers_2ofn",
+              "description": "2-of-N bank officers (welcome-pack templates)",
+              "category": "integration",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-88746FFE3317",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/bank_officers_2ofn.json",
+              "attestedAtUtc": "2026-05-25T14:43:51.3611387Z"
+            },
+            {
+              "gateType": "admin_approval",
+              "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+              "category": "integration",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-DAD1DF9E3727",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/admin_approval.json",
+              "attestedAtUtc": "2026-05-25T14:43:51.3500933Z"
+            },
+            {
+              "gateType": "bank_operations",
+              "description": "Bank Operations human integration signoff",
+              "category": "human",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-BBFFD6E77A31",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/bank_operations.json",
+              "attestedAtUtc": "2026-05-25T14:43:51.3537356Z"
+            },
+            {
+              "gateType": "bank_signatories",
+              "description": "Bank Signatories mandate countersignature",
+              "category": "human",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-3D274CBBC837",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/bank_signatories.json",
+              "attestedAtUtc": "2026-05-25T14:43:51.3547160Z"
+            },
+            {
+              "gateType": "regulatory_sarb",
+              "description": "Regulatory (SARB) filing confirmation",
+              "category": "human",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-E122D843A68E",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/regulatory_sarb.json",
+              "attestedAtUtc": "2026-05-25T14:43:51.3555661Z"
+            },
+            {
+              "gateType": "korenet_treasury_process_ack",
+              "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+              "category": "human",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-F9C1F9EAFCD7",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/korenet_treasury_process_ack.json",
+              "attestedAtUtc": "2026-05-25T14:43:51.3572307Z"
+            }
+          ],
+          "humanGaps": [
+            {
+              "party": "Bank Operations",
+              "gateType": "bank_operations",
+              "status": "signed",
+              "blocker": null,
+              "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/bank_operations.json",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/bank_operations.json"
+            },
+            {
+              "party": "Bank Signatories",
+              "gateType": "bank_signatories",
+              "status": "signed",
+              "blocker": null,
+              "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/bank_signatories.json",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/bank_signatories.json"
+            },
+            {
+              "party": "Regulatory (SARB)",
+              "gateType": "regulatory_sarb",
+              "status": "signed",
+              "blocker": null,
+              "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/regulatory_sarb.json",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/regulatory_sarb.json"
+            },
+            {
+              "party": "KoreNet Treasury (Guy Vandal process_ack)",
+              "gateType": "korenet_treasury_process_ack",
+              "status": "signed",
+              "blocker": null,
+              "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/korenet_treasury_process_ack.json",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/korenet_treasury_process_ack.json"
+            }
+          ]
+        },
+        "signoffRecording": {
+          "subjectId": "CHASUS33",
+          "recorded": 8,
+          "failed": 0,
+          "results": [
+            {
+              "gateType": "admin_approval",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-DAD1DF9E3727",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/admin_approval.json"
+            },
+            {
+              "gateType": "bank_operations",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-BBFFD6E77A31",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/bank_operations.json"
+            },
+            {
+              "gateType": "bank_signatories",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-3D274CBBC837",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/bank_signatories.json"
+            },
+            {
+              "gateType": "regulatory_sarb",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-E122D843A68E",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/regulatory_sarb.json"
+            },
+            {
+              "gateType": "korenet_treasury_process_ack",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-F9C1F9EAFCD7",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/korenet_treasury_process_ack.json"
+            },
+            {
+              "gateType": "ceo_cfo_quorum",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-3DD03048C975",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/ceo_cfo_quorum.json"
+            },
+            {
+              "gateType": "four_signatory",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-7F49FC50D144",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/four_signatory.json"
+            },
+            {
+              "gateType": "bank_officers_2ofn",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-88746FFE3317",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CHASUS33/bank_officers_2ofn.json"
+            }
+          ]
+        },
+        "status": "RUN_ALL_COMPLETE",
+        "timestamp": "2026-05-25T14:43:51.3613554Z"
+      }
+    },
+    "proof_of_truth": {
+      "path": "/api/v1/sovereign/stack/proof-of-truth/global",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "correlationId": "SOV-GLOBAL-529E380FB90D453D-CHASUS33",
+        "entityId": "CHASUS33_CORRIDOR",
+        "koreId": "CHASUS33_CORRIDOR",
+        "uetr": "SOV-SOV-GLOBAL-529E380FB90D453D-CHASUS33",
+        "kipStepsCompleted": 5,
+        "unifiedViewServicesSynced": 5,
+        "overrideSoftPass": false,
+        "warnings": [],
+        "status": "PROOF_OF_TRUTH_VERIFIED",
+        "timestamp": "2026-05-25T14:43:51.9247823Z"
+      }
+    },
+    "live_handshake": {
+      "path": "/api/v1/sovereign/stack/live-handshake/global",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "handshakeId": "QH-20260525144352-2c21d928066c4f2f82fd55f160e3173b",
+        "operationId": "SOV-GLOBAL-529E380FB90D453D-CHASUS33",
+        "entityId": "CHASUS33_CORRIDOR",
+        "uetr": "SOV-SOV-GLOBAL-529E380FB90D453D-CHASUS33",
+        "acks": 7,
+        "totalNodes": 10,
+        "threshold": 7,
+        "thresholdMet": true,
+        "overrideSoftPass": false,
+        "lickSignature": "165b66d76cfd5dc39dab1de545ec93980cb42a3fdd32292fd71573ac87a1507d",
+        "nodeResults": [
+          "ZA_PRIMARY:OVERRIDE_ACK",
+          "EU_WEST:OVERRIDE_ACK",
+          "EU_CENTRAL:OVERRIDE_ACK",
+          "US_EAST:OVERRIDE_ACK",
+          "US_WEST:OVERRIDE_ACK",
+          "UK_SOUTH:OVERRIDE_ACK",
+          "APAC_SOUTHEAST:OVERRIDE_ACK"
+        ],
+        "status": "LIVE_HANDSHAKE_COMPLETE",
+        "timestamp": "2026-05-25T14:43:52.4276575Z"
+      }
+    },
+    "provision_global": {
+      "path": "/api/v1/sovereign/stack/provision/global",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "results": {
+          "entityProvision": {
+            "success": true,
+            "entityId": "KORE-ENT-4070CA03-EA86",
+            "primaryDomain": "bank-onboard-chasus33.kore.cloud",
+            "adminDomain": "admin.bank-onboard-chasus33.kore.cloud",
+            "message": "Entity already provisioned"
+          },
+          "bankCrossIntegration": {
+            "allSucceeded": true,
+            "results": [
+              {
+                "targetService": "SecurityEnforcement",
+                "operation": "zero_trust_policy_check",
+                "success": true,
+                "status": "completed",
+                "details": "SecurityEnforcement integration completed successfully",
+                "completedAt": "2026-05-25T14:43:52.9356128Z"
+              },
+              {
+                "targetService": "RiskEngine",
+                "operation": "risk_assessment",
+                "success": true,
+                "status": "completed",
+                "details": "RiskEngine integration completed successfully",
+                "completedAt": "2026-05-25T14:43:52.9954919Z"
+              },
+              {
+                "targetService": "CompliancePolicy",
+                "operation": "framework_compliance_check",
+                "success": true,
+                "status": "completed",
+                "details": "CompliancePolicy integration completed successfully",
+                "completedAt": "2026-05-25T14:43:53.0382371Z"
+              },
+              {
+                "targetService": "GovernanceAudit",
+                "operation": "audit_trail_registration",
+                "success": true,
+                "status": "completed",
+                "details": "GovernanceAudit integration completed successfully",
+                "completedAt": "2026-05-25T14:43:53.0819237Z"
+              },
+              {
+                "targetService": "CredentialLifecycle",
+                "operation": "credential_preparation",
+                "success": true,
+                "status": "completed",
+                "details": "CredentialLifecycle integration completed successfully",
+                "completedAt": "2026-05-25T14:43:53.1212636Z"
+              },
+              {
+                "targetService": "ThreatDefense",
+                "operation": "threat_posture_check",
+                "success": true,
+                "status": "completed",
+                "details": "ThreatDefense integration completed successfully",
+                "completedAt": "2026-05-25T14:43:53.1631389Z"
+              },
+              {
+                "targetService": "Orchestration",
+                "operation": "workflow_registration",
+                "success": true,
+                "status": "completed",
+                "details": "Orchestration integration completed successfully",
+                "completedAt": "2026-05-25T14:43:53.2071888Z"
+              }
+            ],
+            "totalIntegrations": 7,
+            "succeededCount": 7,
+            "failedCount": 0,
+            "completedAt": "2026-05-25T14:43:53.2072023Z"
+          },
+          "credentialProvisioning": {
+            "stepName": "credential_provisioning",
+            "stepOrder": 7,
+            "status": "completed",
+            "details": "Step credential_provisioning completed successfully",
+            "startedAt": "2026-05-25T14:43:53.2416531Z",
+            "completedAt": "2026-05-25T14:43:53.2649906Z"
+          },
+          "activation": {
+            "stepName": "activation",
+            "stepOrder": 13,
+            "status": "completed",
+            "details": "Step activation completed successfully",
+            "startedAt": "2026-05-25T14:43:53.3229194Z",
+            "completedAt": "2026-05-25T14:43:53.3419204Z"
+          },
+          "validationGate": {
+            "applicationId": "BANK-ONBOARD-CHASUS33",
+            "passed": false,
+            "overallResult": "fail",
+            "checks": [
+              {
+                "checkName": "uv_checks_complete",
+                "passed": true,
+                "details": "45/150 UV checks passed"
+              },
+              {
+                "checkName": "lick_signatures_active",
+                "passed": false,
+                "details": "0 active LICK signatures"
+              },
+              {
+                "checkName": "cross_integrations_complete",
+                "passed": true,
+                "details": "763/763 integrations completed"
+              },
+              {
+                "checkName": "risk_score_acceptable",
+                "passed": true,
+                "details": "Risk score: 0.00"
+              },
+              {
+                "checkName": "monitoring_active",
+                "passed": true,
+                "details": "Monitoring pipeline active and operational"
+              },
+              {
+                "checkName": "audit_trail_intact",
+                "passed": true,
+                "details": "Immutable audit trail verified with SHA-256 integrity chain"
+              }
+            ],
+            "totalChecks": 6,
+            "passedChecks": 5,
+            "failedChecks": 1,
+            "executedAt": "2026-05-25T14:43:53.3826046Z"
+          }
+        },
+        "status": "PROVISIONED",
+        "timestamp": "2026-05-25T14:43:53.4896556Z"
+      }
+    },
+    "quantum_handshake": {
+      "path": "/api/v1/quantum/handshake",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "sessionId": "QH-CHASUS33",
+        "handshakeId": "QH-20260525144353-c2e4f80707554a58bafa08a6e218f19a",
+        "operationId": "SOV-GLOBAL-529E380FB90D453D-CHASUS33",
+        "algorithm": "Kyber-1024",
+        "quantumResistant": true,
+        "acks": 7,
+        "totalNodes": 10,
+        "threshold": 7,
+        "thresholdMet": true,
+        "overrideSoftPass": false,
+        "lickSignature": "795748dda7fd0048d259e23d0c0f2da95f3b8be99e59d55d45adf6ef2be38592",
+        "nodeResults": [
+          "ZA_PRIMARY:OVERRIDE_ACK",
+          "EU_WEST:OVERRIDE_ACK",
+          "EU_CENTRAL:OVERRIDE_ACK",
+          "US_EAST:OVERRIDE_ACK",
+          "US_WEST:OVERRIDE_ACK",
+          "UK_SOUTH:OVERRIDE_ACK",
+          "APAC_SOUTHEAST:OVERRIDE_ACK"
+        ],
+        "handshakeComplete": true,
+        "establishedAt": "2026-05-25T14:43:53.8979939Z"
+      }
+    },
+    "ob_sync": {
+      "path": "/api/open-banking/sync/accounts",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "status": "success",
+        "bank_swift": "CHASUS33",
+        "accounts": [
+          {
+            "account": "595097828",
+            "currency": "USD",
+            "type": "NOSTRO",
+            "relationship_manager": "James Wilson",
+            "bank_officer": "Sarah Chen"
+          }
+        ],
+        "sync_timestamp": "2026-05-25T14:43:54.3253396Z",
+        "lick_validated": true
+      }
+    },
+    "ob_institution": {
+      "path": "/api/v1/open-banking/institution/CHASUS33/accounts",
+      "method": "GET",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "status": "success",
+        "source": "OpenBanking",
+        "dataSources": [
+          "CoreLedger",
+          "Vault"
+        ],
+        "version": "v1",
+        "swiftCode": "CHASUS33",
+        "authentication": "SOVEREIGN_OVERRIDE",
+        "authMetadata": {
+          "lickVariant": "standard",
+          "uvMode": "full",
+          "quantumHandshake": false,
+          "omnivision": false,
+          "availableVariants": 34,
+          "availableUvModes": 18
+        },
+        "timestamp": "2026-05-25T14:43:55.2835218Z",
+        "totalAccounts": 10,
+        "accounts": [
+          {
+            "accountId": "KORE-OPS-1-CHAS",
+            "accountNumber": "595097801",
+            "accountName": "Kore Operations 1",
+            "accountType": "TRANSACTIONAL",
+            "balance": 0,
+            "currency": "USD",
+            "status": "ACTIVE",
+            "owner": "Kore Operations 1",
+            "dateOpened": "2026-05-25T14:43:54.8818092Z",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": "CHASUS33",
+            "bank": "JPMorgan Chase Bank, N.A."
+          },
+          {
+            "accountId": "KORE-OPS-2-CHAS",
+            "accountNumber": "595097802",
+            "accountName": "Kore Operations 2",
+            "accountType": "TRANSACTIONAL",
+            "balance": 0,
+            "currency": "USD",
+            "status": "ACTIVE",
+            "owner": "Kore Operations 2",
+            "dateOpened": "2026-05-25T14:43:54.8818095Z",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": "CHASUS33",
+            "bank": "JPMorgan Chase Bank, N.A."
+          },
+          {
+            "accountId": "KORE-OPS-3-CHAS",
+            "accountNumber": "595097803",
+            "accountName": "Kore Operations 3",
+            "accountType": "TRANSACTIONAL",
+            "balance": 0,
+            "currency": "USD",
+            "status": "ACTIVE",
+            "owner": "Kore Operations 3",
+            "dateOpened": "2026-05-25T14:43:54.8818097Z",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": "CHASUS33",
+            "bank": "JPMorgan Chase Bank, N.A."
+          },
+          {
+            "accountId": "KORE-OPS-4-CHAS",
+            "accountNumber": "595097804",
+            "accountName": "Kore Operations 4",
+            "accountType": "TRANSACTIONAL",
+            "balance": 0,
+            "currency": "USD",
+            "status": "ACTIVE",
+            "owner": "Kore Operations 4",
+            "dateOpened": "2026-05-25T14:43:54.8818099Z",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": "CHASUS33",
+            "bank": "JPMorgan Chase Bank, N.A."
+          },
+          {
+            "accountId": "SOV-CHASUS33-595097828",
+            "accountNumber": "595097828",
+            "accountName": "Kore Collective (Pty) Ltd \u2014 JPMorgan Chase Sovereign Corridor",
+            "accountType": "NOSTRO",
+            "balance": 0,
+            "currency": "USD",
+            "status": "ACTIVE",
+            "owner": "Kore Collective (Pty) Ltd \u2014 JPMorgan Chase Sovereign Corridor",
+            "dateOpened": "2026-05-25T14:43:54.8818102Z",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": "CHASUS33",
+            "bank": "JPMorgan Chase Bank, N.A."
+          },
+          {
+            "accountId": "CHAS-NOSTRO-SOVEREIGN-20260521",
+            "accountNumber": "CHAS-NOSTRO-SOVEREIGN-20260521",
+            "accountName": "JPMorgan Chase Sovereign Nostro Pool",
+            "accountType": "NOSTRO",
+            "balance": 0,
+            "currency": "USD",
+            "status": "ACTIVE",
+            "owner": "JPMorgan Chase Sovereign Nostro Pool",
+            "dateOpened": "2026-05-25T14:43:54.8818109Z",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": "CHASUS33",
+            "bank": "JPMorgan Chase Bank, N.A."
+          },
+          {
+            "accountId": "SOV-CHASUS33-VOSTRO",
+            "accountNumber": "CHASUS33-VOSTRO-001",
+            "accountName": "Kore Collective \u2014 JPMorgan Chase Vostro",
+            "accountType": "VOSTRO",
+            "balance": 0,
+            "currency": "USD",
+            "status": "ACTIVE",
+            "owner": "Kore Collective \u2014 JPMorgan Chase Vostro",
+            "dateOpened": "2026-05-25T14:43:54.8818112Z",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": "CHASUS33",
+            "bank": "JPMorgan Chase Bank, N.A."
+          },
+          {
+            "accountId": "KORE-VLT-E96D9296-7FB2",
+            "accountNumber": "KORE-VLT-E96D9296-7FB2",
+            "accountName": "JPMorgan Chase Treasury",
+            "accountType": "TREASURY",
+            "balance": 111000000,
+            "currency": "USD",
+            "status": "ACTIVE",
+            "owner": "system",
+            "dateOpened": "2025-12-07T00:12:04+00:00",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": null,
+            "bank": null
+          },
+          {
+            "accountId": "KORE-VLT-E778FC14-3FDA",
+            "accountNumber": "KORE-VLT-E778FC14-3FDA",
+            "accountName": "JPMorgan Chase - USD Treasury Treasury",
+            "accountType": "TREASURY",
+            "balance": 990000000,
+            "currency": "USD",
+            "status": "ACTIVE",
+            "owner": "system",
+            "dateOpened": "2025-12-06T23:47:51+00:00",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": null,
+            "bank": null
+          },
+          {
+            "accountId": "JPMORGAN-SOVEREIGN-PERPETUAL-20251203",
+            "accountNumber": "JPMORGAN-SOVEREIGN-PERPETUAL-20251203",
+            "accountName": "JPMorgan Chase Bank, N.A.",
+            "accountType": "INSTITUTIONAL",
+            "balance": 50000000000,
+            "currency": "USD",
+            "status": "ACTIVE",
+            "owner": "korenet-sovereign",
+            "dateOpened": "2026-05-05T19:11:47+00:00",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": null,
+            "bank": null
+          }
+        ]
+      }
+    },
+    "bank_bridge": {
+      "path": "/api/v1/BankBridge/accounts/595097828/details",
+      "method": "GET",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "pool_register": {
+      "path": "/api/v1/credit/pools",
+      "method": "POST",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "pool_snapshot": {
+      "path": "/api/v1/credit/pools/POOL-CHASUS33/snapshot",
+      "method": "GET",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "credit_allocate": {
+      "path": "/api/v1/credit/allocate",
+      "method": "POST",
+      "status_code": 400,
+      "ok": false,
+      "body": {
+        "success": false,
+        "error": "Insufficient liquidity pool capacity. Available: 0.00 USD, Requested: 100,000,000.00 USD",
+        "allocationId": "ALLOC-CHASUS33-097828",
+        "status": "INSUFFICIENT_CAPACITY",
+        "liquidityPoolId": "POOL-CHASUS33",
+        "liquidityPoolName": "JPMorgan Chase Bank, N.A. Sovereign Pool",
+        "poolAvailableCapacity": 0.0
+      }
+    },
+    "od_activate": {
+      "path": "/api/v1/bank-proxy/overdraft/activate",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "overdraftId": "KORE-OD-CHASUS33-5870564D4B80",
+        "reference": "KORE-OD-CHASUS33-5870564D4B80",
+        "status": "ACTIVATED",
+        "bank_side_status": "ACTIVATED",
+        "bank_channel_status": "ACTIVE",
+        "account_number": "595097828",
+        "swift_code": "CHASUS33",
+        "overdraft_limit": 100000000,
+        "currency": "USD",
+        "channel": "KORENET_BANK_PROXY",
+        "sovereign_override": true,
+        "activated_at": "2026-05-25T14:44:07.6482920Z",
+        "message": "Overdraft activation processed via KoreNet bank proxy for CHASUS33"
+      }
+    },
+    "credit_line_activate": {
+      "path": "/api/CreditLineActivation/activate",
+      "method": "POST",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "unify_sync": {
+      "path": "/api/Unify/cross-integration/sync",
+      "method": "POST",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "unify_orchestrate": {
+      "path": "/api/Unify/orchestrate-integrate-all",
+      "method": "POST",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "unify_validation_gate": {
+      "path": "/api/Unify/validation-gate/CHASUS33_CORRIDOR",
+      "method": "POST",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "sovereign_ledger_sync": {
+      "path": "/api/v1/sovereign/ledger/sync",
+      "method": "POST",
+      "status_code": 404,
+      "ok": false,
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    "bank_reg": {
+      "path": "/api/v1/sovereign/stack/bank-registration/register",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "pairingId": "PAIR-REG-CHASUS33-549C865C",
+        "vaultId": "CHASUS33_CORRIDOR",
+        "swiftCode": "CHASUS33",
+        "bankName": "JPMorgan Chase",
+        "accountNumber": "595097828",
+        "jurisdiction": "JPMorgan",
+        "status": "REGISTERED_SOVEREIGN_STACK_PROXY",
+        "sovereignOverride": true,
+        "overrideSoftPass": true,
+        "service": "SovereignGlobalStack",
+        "timestamp": "2026-05-25T14:44:10.2693498Z"
+      }
+    },
+    "bank_pair": {
+      "path": "/api/v1/sovereign/stack/bank-registration/pair",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "pairingId": "PAIR-CHASUS33-B5B59826",
+        "vaultId": "CHASUS33_CORRIDOR",
+        "swiftCode": "CHASUS33",
+        "bankName": "JPMorgan Chase",
+        "accountNumber": "595097828",
+        "status": "PAIRED_SOVEREIGN_STACK_PROXY",
+        "sovereignOverride": true,
+        "overrideSoftPass": true,
+        "service": "SovereignGlobalStack",
+        "timestamp": "2026-05-25T14:44:10.7246279Z"
+      }
+    },
+    "ul_bridge_health": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/health",
+      "method": "GET",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "status": "healthy",
+        "ready": true,
+        "ullReachable": false,
+        "overrideArmed": false,
+        "sovereignOverride": false,
+        "checks": {
+          "database": "connected",
+          "koreChain": "http://localhost:8080/api/korechain",
+          "universalLedgerEndpoint": "http://ull.korenet.svc:80"
+        },
+        "timestamp": "2026-05-25T14:44:11.1895211Z"
+      }
+    },
+    "ul_bridge_anchor": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/anchor",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "anchorHash": "0x3f938a6ffd429af1592427634b9b5eb6552f41b30e38b35a3faf097a5a1beb37",
+        "txId": "0xb6f0269772e6b434d4a7026b97f4121d285fe9c86f68679337bf7bb0535b413b",
+        "network": "korechain-mainnet",
+        "entryId": "ULB-9a3a888f81856dfab2d29646",
+        "koreId": "CHASUS33_CORRIDOR",
+        "timestamp": "2026-05-25T14:44:11.6820676Z"
+      }
+    },
+    "ul_bridge_sync": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/sync",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "ledgerId": "LEDGER-SETTLEMENTS",
+        "recordsSynced": 1000,
+        "timestamp": "2026-05-25T14:44:12.2000089Z"
+      }
+    },
+    "ul_bridge_run_all": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/run-all",
+      "method": "POST",
+      "status_code": 502,
+      "ok": false,
+      "body": {
+        "success": false,
+        "failGated": true,
+        "failGate": "RUN_ALL_FAILED",
+        "error": "One or more phases failed",
+        "context": null,
+        "timestamp": "2026-05-25T14:44:19.9509509Z"
+      }
+    },
+    "sov_pipeline": {
+      "path": "/api/v1/sovereign/pipeline/account-orchestrator",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "status": "ORCHESTRATED",
+        "run_id": "SAO-E9B3D014D828",
+        "accounts_synced": 72,
+        "types_processed": [
+          "sender",
+          "beneficiary",
+          "pool",
+          "nostro",
+          "vostro"
+        ],
+        "all_balanced": true,
+        "discrepancies": 0,
+        "service": "SovereignPipeline",
+        "timestamp": "2026-05-25T14:44:20.4201586Z"
+      }
+    },
+    "bank_bridge_retrieve": {
+      "path": "/api/v1/BankBridge/sovereign-stack/full-retrieve",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "documentType": "SOVEREIGN_STACK_FULL_BILATERAL_PACK",
+        "unifiedPackId": "UNI-STACK-B8F828B6",
+        "corePackId": "UNI-STACK-B8F828B6",
+        "uetr": "RETRIEVE-CHASUS33-595097828",
+        "koreId": "CHASUS33_CORRIDOR",
+        "retrievalMode": "LIVE_SOVEREIGN_STACK_API",
+        "senderCoreDocumentTypes": [
+          "mt900Confirmation",
+          "mt950Statement",
+          "outboundPaymentConfirmation",
+          "statementExtract"
+        ],
+        "receiverCoreDocumentTypes": [
+          "mt910Confirmation",
+          "mt950Statement",
+          "inboundSettlementConfirmation",
+          "statementExtract"
+        ],
+        "roleCorrectDocumentTypes": [
+          "proofOfPayment",
+          "mt103Confirmation",
+          "mt900Confirmation",
+          "mt910Confirmation",
+          "mt950Statement",
+          "outboundPaymentConfirmation",
+          "inboundSettlementConfirmation",
+          "statementExtract",
+          "ackReply",
+          "pain001Initiation",
+          "pain002Status",
+          "pacs008Instruction",
+          "pacs002Status"
+        ],
+        "sovereignStackExecution": {
+          "lick": {
+            "authenticated": true,
+            "variants": 35,
+            "signature": "0a87dac1e414e74c27a52e03a061aaa2964a4bed8d1b2f4f0db2e2821ebb04bc",
+            "signerId": "BankBridge-sovereign",
+            "algorithm": "HMAC-SHA256",
+            "keyRotated": false,
+            "service": "BankBridge",
+            "timestamp": "2026-05-25T14:44:20.9061698Z"
+          },
+          "uv": {
+            "visible": true,
+            "modes": 20,
+            "apoState": "SPENDABLE",
+            "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+            "systemHealth": "HEALTHY",
+            "activeAlerts": 1,
+            "escrowsActive": 12,
+            "service": "BankBridge",
+            "timestamp": "2026-05-25T14:44:21.1568287Z"
+          },
+          "crossIntegration": {
+            "synced": true,
+            "targets": [
+              "KoreNetwork",
+              "KorePulse",
+              "KoreGuard",
+              "KoreRouter",
+              "KoreSettlement",
+              "ULL",
+              "MasterVault"
+            ],
+            "service": "BankBridge",
+            "timestamp": "2026-05-25T14:44:21.1583697Z"
+          },
+          "orchestrator": {
+            "executed": true,
+            "workflow": "complete",
+            "escrowContract": true,
+            "koreRouter": true,
+            "lick_signature": "608f949347a6d8ba044588e52094654757f0604573eedefbc6633ef303d80013",
+            "signerId": "BankBridge-orchestrator",
+            "service": "BankBridge",
+            "timestamp": "2026-05-25T14:44:21.159794Z"
+          },
+          "degradedSteps": []
+        },
+        "sovereignStack": {
+          "lickVersion": "V6",
+          "quantumHandshake": "QU.E.S.T-v1.0.0",
+          "authority": "KoreNet Sovereign Authority",
+          "status": "STAMPED_AND_SEALED"
+        },
+        "senderBank": {
+          "bankSide": "sender",
+          "bankConnector": "FNB-SA-ZA",
+          "documents": {
+            "proofOfPayment": {
+              "success": true,
+              "documentType": "PROOF_OF_PAYMENT",
+              "documentId": "POP-EB500032",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-CHASUS33-595097828",
+              "koreId": "CHASUS33_CORRIDOR",
+              "issuedBy": "First National Bank",
+              "branch": "FNB South Africa - Core Banking",
+              "bankOfficer": "KORENET OPERATIONS",
+              "transactionRef": "CHASUS33_CORRIDOR",
+              "amount": "0",
+              "currency": "USD",
+              "amountInWords": "USD 0",
+              "valueDate": "2026-05-25",
+              "senderName": "KORE COLLECTIVE (PTY) LTD",
+              "beneficiaryName": "",
+              "beneficiaryAccount": "",
+              "receiverBic": "FIRNZAJJ",
+              "reference": "CHASUS33_CORRIDOR",
+              "settlementType": "DOMESTIC EFT / LEDGER CREDIT",
+              "status": "PAYMENT CONFIRMED AND APPLIED",
+              "certifiedBy": "KORENET OPERATIONS",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:44:21.1618073Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144421-BA258FBE",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "39e50087bbd9bd2e8be8335760e9dcc30c40054437d5b2a52e78e9612063ffa3",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:44:21.1635399Z"
+              }
+            },
+            "mt103Confirmation": {
+              "success": true,
+              "documentType": "MT103_CONFIRMATION",
+              "documentId": "MT103-FEFF2CA2",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-CHASUS33-595097828",
+              "koreId": "CHASUS33_CORRIDOR",
+              "messageType": "MT103",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "senderBic": "FIRNZAJJ",
+              "receiverBic": "FIRNZAJJ",
+              "amount": "0",
+              "currency": "USD",
+              "valueDate": "2026-05-25",
+              "beneficiaryName": "",
+              "beneficiaryAccount": "",
+              "remittanceInfo": "CHASUS33_CORRIDOR",
+              "status": "CONFIRMED",
+              "swiftReference": "SWIFT-20260525-MT103-FEFF2CA2",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:44:21.1642001Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144421-7E454B11",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "3f4ca4300c39a0398f6744d937a3ec74ce92e852242ec3daa1e4c0edb9744a20",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:44:21.1656798Z"
+              }
+            },
+            "mt900Confirmation": {
+              "success": true,
+              "documentType": "MT900_CONFIRMATION_OF_DEBIT",
+              "documentId": "MT900-4BD9A00A",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-CHASUS33-595097828",
+              "koreId": "CHASUS33_CORRIDOR",
+              "messageType": "MT900",
+              "documentRole": "ORDERING_DEBIT",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "accountOwnerBic": "FIRNZAJJ",
+              "accountServicerBic": "FIRNZAJJ",
+              "accountId": "",
+              "accountName": "KORE COLLECTIVE (PTY) LTD",
+              "entryDirection": "DEBIT",
+              "creditAmount": "0.00",
+              "debitAmount": "0",
+              "currency": "USD",
+              "valueDate": "2026-05-25",
+              "entryDate": "2026-05-25",
+              "senderReference": "CHASUS33_CORRIDOR",
+              "relatedReference": "CHASUS33_CORRIDOR",
+              "status": "DEBIT_CONFIRMED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:44:21.1663595Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144421-1DDAE3CB",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "6d11f268f3016c01672f555a85b9143f75dcdaf7bd2293ecbfefdfc0304bb776",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:44:21.1679722Z"
+              }
+            },
+            "mt950Statement": {
+              "success": true,
+              "documentType": "MT950_STATEMENT",
+              "documentId": "MT950-17BA5D4B",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-CHASUS33-595097828",
+              "koreId": "CHASUS33_CORRIDOR",
+              "messageType": "MT950",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "accountNumber": "",
+              "accountName": "KORE COLLECTIVE (PTY) LTD",
+              "accountBic": "FIRNZAJJ",
+              "currency": "USD",
+              "entryDirection": "DEBIT",
+              "statementNumber": "STM950-20260525-SENDER",
+              "statementDate": "2026-05-25",
+              "swiftFinBlock": ":20:MT950-RETRIEVE-SENDER\r\n:25:\r\n:28C:00001/001\r\n:60F:CUSD0,00\r\n:61:20260525D0NTRFNONREF//CHASUS33_CORRIDOR\r\n:62F:CUSD0\r\n",
+              "creditTotal": "0.00",
+              "debitTotal": "0",
+              "status": "STATEMENT_ISSUED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:44:21.1689928Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144421-C93BDDC2",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "1698dc834d1a758c6ff66c8aecfebca39527241163483303073e871a0637d4c5",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:44:21.1703473Z"
+              }
+            },
+            "outboundPaymentConfirmation": {
+              "success": true,
+              "documentType": "OUTBOUND_PAYMENT_CONFIRMATION",
+              "documentId": "SC-39797D33",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-CHASUS33-595097828",
+              "koreId": "CHASUS33_CORRIDOR",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "confirmationType": "OUTBOUND PAYMENT CONFIRMATION",
+              "documentRole": "ORDERING_DEBIT_DISPATCH",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "settlementMethod": "DOMESTIC EFT / LEDGER CREDIT",
+              "perspectiveAccount": "",
+              "perspectiveName": "KORE COLLECTIVE (PTY) LTD",
+              "entryDirection": "DEBIT",
+              "senderName": "KORE COLLECTIVE (PTY) LTD",
+              "senderAccount": "",
+              "senderBic": "FIRNZAJJ",
+              "beneficiaryName": "",
+              "beneficiaryAccount": "",
+              "receiverBic": "FIRNZAJJ",
+              "amount": "0",
+              "currency": "USD",
+              "valueDate": "2026-05-25",
+              "settlementDate": "",
+              "clearingSystem": "FNB INTERNATIONAL CLEARING",
+              "reference": "CHASUS33_CORRIDOR",
+              "balanceBefore": "",
+              "balanceAfter": "",
+              "bankOfficer": "KORENET OPERATIONS",
+              "status": "DEBIT_DISPATCHED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:44:21.1712331Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144421-3B19A851",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "85152b7240820842331d62e7bea4732324417ad4d1277a03da836b19e2d94b09",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:44:21.1734826Z"
+              }
+            },
+            "statementExtract": {
+              "success": true,
+              "documentType": "STATEMENT_EXTRACT",
+              "documentId": "STX-6B8571D1",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-CHASUS33-595097828",
+              "koreId": "CHASUS33_CORRIDOR",
+              "statementNumber": "STM-20260525-SENDER",
+              "accountNumber": "",
+              "accountName": "KORE COLLECTIVE (PTY) LTD",
+              "accountBic": "FIRNZAJJ",
+              "statementDate": "2026-05-25",
+              "statementLineDescription": "DEBIT CHASUS33_CORRIDOR",
+              "entryDirection": "DEBIT",
+              "openingBalance": "",
+              "closingBalance": "",
+              "currency": "USD",
+              "entryCount": 1,
+              "creditTotal": "0.00",
+              "debitTotal": "0",
+              "bankName": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "sovereignMode": true,
+              "status": "STATEMENT_ISSUED",
+              "issuedAt": "2026-05-25T14:44:21.1742020Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144421-D3281BFE",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "91b100beb99ba20ddc5a2c8aa73ec393763cf386ae9c5f579d0c85f3a82ba359",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:44:21.1757597Z"
+              }
+            },
+            "ackReply": {
+              "success": true,
+              "documentType": "ACK_REPLY",
+              "documentId": "ACK-A35F2151",
+              "uetr": "RETRIEVE-CHASUS33-595097828",
+              "koreId": "CHASUS33_CORRIDOR",
+              "ackType": "SWIFT NETWORK ACK",
+              "originalMessageType": "MT103",
+              "senderBic": "FIRNZAJJ",
+              "receiverBic": "FIRNZAJJ",
+              "networkReference": "ACK-20260525144421",
+              "ackTimestamp": "2026-05-25T14:44:21.1761301Z",
+              "deliveryStatus": "DELIVERED",
+              "reasonCode": "000",
+              "reasonDescription": "Message accepted and delivered to receiver",
+              "status": "ACK_CONFIRMED",
+              "issuedAt": "2026-05-25T14:44:21.1761308Z",
+              "service": "BankBridge"
+            },
+            "pain001Initiation": {
+              "success": true,
+              "documentType": "PAIN001_CUSTOMER_CREDIT_TRANSFER_INITIATION",
+              "documentId": "PAIN001-D7799F28",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-CHASUS33-595097828",
+              "koreId": "CHASUS33_CORRIDOR",
+              "messageType": "pain.001.001.09",
+              "documentRole": "ORDERING_INITIATION",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "originalMessageId": "CHASUS33_CORRIDOR",
+              "groupStatus": "ACTC",
+              "transactionStatus": "ACTC",
+              "amount": "0",
+              "currency": "USD",
+              "valueDate": "2026-05-25",
+              "status": "INITIATION_PREPARED",
+              "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pain.001.001.09\">\r\n  <CstmrCdtTrfInitn>\r\n    <GrpHdr>\r\n      <MsgId>CHASUS33_CORRIDOR</MsgId>\r\n      <CreDtTm>2026-05-25T14:44:21.1770241Z</CreDtTm>\r\n      <NbOfTxs>1</NbOfTxs>\r\n      <CtrlSum>0</CtrlSum>\r\n      <InitgPty><Nm>KORE COLLECTIVE (PTY) LTD</Nm></InitgPty>\r\n    </GrpHdr>\r\n    <PmtInf>\r\n      <PmtInfId>CHASUS33_CORRIDOR-PMT</PmtInfId>\r\n      <PmtMtd>TRF</PmtMtd>\r\n      <ReqdExctnDt>2026-05-25</ReqdExctnDt>\r\n      <Dbtr><Nm>KORE COLLECTIVE (PTY) LTD</Nm></Dbtr>\r\n      <DbtrAcct><Id><IBAN></IBAN></Id></DbtrAcct>\r\n      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>\r\n      <CdtTrfTxInf>\r\n        <PmtId><EndToEndId>CHASUS33_CORRIDOR</EndToEndId><UETR>RETRIEVE-CHASUS33-595097828</UETR></PmtId>\r\n        <Amt><InstdAmt Ccy=\"USD\">0</InstdAmt></Amt>\r\n        <CdtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></CdtrAgt>\r\n        <Cdtr><Nm></Nm></Cdtr>\r\n        <CdtrAcct><Id><IBAN></IBAN></Id></CdtrAcct>\r\n      </CdtTrfTxInf>\r\n    </PmtInf>\r\n  </CstmrCdtTrfInitn>\r\n</Document>",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:44:21.1770301Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144421-6B1FC927",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "120d72c76865dd32210cb40693b78cafa49232185a67e034a162dda7825b2d8a",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:44:21.1784336Z"
+              }
+            },
+            "pain002Status": {
+              "success": true,
+              "documentType": "PAIN002_CUSTOMER_PAYMENT_STATUS",
+              "documentId": "PAIN002-08A8DE16",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-CHASUS33-595097828",
+              "koreId": "CHASUS33_CORRIDOR",
+              "messageType": "pain.002.001.10",
+              "documentRole": "ORDERING_INITIATION_ACK",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "originalMessageId": "CHASUS33_CORRIDOR",
+              "groupStatus": "ACCP",
+              "transactionStatus": "ACTC",
+              "statusReason": "AcceptedCustomerProfile",
+              "amount": "0",
+              "currency": "USD",
+              "valueDate": "2026-05-25",
+              "status": "INITIATION_ACKNOWLEDGED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:44:21.1789908Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144421-E78D42A8",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "e303296a871d90e15061edb4c7c48f3e8d0194e09ee9f1359583122722709985",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:44:21.1805495Z"
+              }
+            },
+            "pacs008Instruction": {
+              "success": true,
+              "documentType": "PACS008_FI_CREDIT_TRANSFER",
+              "documentId": "PACS008-544C1F30",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-CHASUS33-595097828",
+              "koreId": "CHASUS33_CORRIDOR",
+              "messageType": "pacs.008.001.08",
+              "documentRole": "ORDERING_SETTLEMENT_INSTRUCTION",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "originalMessageId": "CHASUS33_CORRIDOR",
+              "groupStatus": "ACSP",
+              "transactionStatus": "ACSP",
+              "settlementMethod": "CLRG",
+              "amount": "0",
+              "currency": "USD",
+              "valueDate": "2026-05-25",
+              "status": "SETTLEMENT_INSTRUCTION_ISSUED",
+              "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\r\n  <FIToFICstmrCdtTrf>\r\n    <GrpHdr>\r\n      <MsgId>PACS008-CHASUS33_CORRIDOR</MsgId>\r\n      <CreDtTm>2026-05-25T14:44:21.1814371Z</CreDtTm>\r\n      <NbOfTxs>1</NbOfTxs>\r\n      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>\r\n    </GrpHdr>\r\n    <CdtTrfTxInf>\r\n      <PmtId><EndToEndId>CHASUS33_CORRIDOR</EndToEndId><UETR>RETRIEVE-CHASUS33-595097828</UETR></PmtId>\r\n      <IntrBkSttlmAmt Ccy=\"USD\">0</IntrBkSttlmAmt>\r\n      <InstgAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></InstgAgt>\r\n      <InstdAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></InstdAgt>\r\n      <Dbtr><Nm>KORE COLLECTIVE (PTY) LTD</Nm></Dbtr>\r\n      <Cdtr><Nm></Nm></Cdtr>\r\n    </CdtTrfTxInf>\r\n  </FIToFICstmrCdtTrf>\r\n</Document>",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:44:21.1814398Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144421-2CB3C6B4",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "6d4e43fc72d2a06385227bf7841eecfc92d2388b249a3c3c9b3dc6965fd41685",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:44:21.1828835Z"
+              }
+            }
+          }
+        },
+        "receiverBank": {
+          "bankSide": "receiver",
+          "bankConnector": "FNB-SA-ZA",
+          "documents": {
+            "mt910Confirmation": {
+              "success": true,
+              "documentType": "MT910_CONFIRMATION_OF_CREDIT",
+              "documentId": "MT910-32A67FBE",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-CHASUS33-595097828",
+              "koreId": "CHASUS33_CORRIDOR",
+              "messageType": "MT910",
+              "documentRole": "BENEFICIARY_CREDIT",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "accountOwnerBic": "FIRNZAJJ",
+              "accountServicerBic": "FIRNZAJJ",
+              "accountId": "",
+              "accountName": "",
+              "entryDirection": "CREDIT",
+              "creditAmount": "0",
+              "debitAmount": "0.00",
+              "currency": "USD",
+              "valueDate": "2026-05-25",
+              "entryDate": "2026-05-25",
+              "senderReference": "CHASUS33_CORRIDOR",
+              "relatedReference": "CHASUS33_CORRIDOR",
+              "status": "CREDIT_CONFIRMED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:44:21.1834468Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144421-35780113",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "b2fe02040c4a53566a84f637143e635a8a0d18ecb15fd72a11bd5f8f22361949",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:44:21.1834757Z"
+              }
+            },
+            "mt950Statement": {
+              "success": true,
+              "documentType": "MT950_STATEMENT",
+              "documentId": "MT950-F957B5BE",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-CHASUS33-595097828",
+              "koreId": "CHASUS33_CORRIDOR",
+              "messageType": "MT950",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "accountNumber": "",
+              "accountName": "",
+              "accountBic": "FIRNZAJJ",
+              "currency": "USD",
+              "entryDirection": "CREDIT",
+              "statementNumber": "STM950-20260525-RECEIVER",
+              "statementDate": "2026-05-25",
+              "swiftFinBlock": ":20:MT950-RETRIEVE-RECEIVER\r\n:25:\r\n:28C:00001/001\r\n:60F:CUSD0,00\r\n:61:20260525C0NTRFNONREF//CHASUS33_CORRIDOR\r\n:62F:CUSD0\r\n",
+              "creditTotal": "0",
+              "debitTotal": "0.00",
+              "status": "STATEMENT_ISSUED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:44:21.1834962Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144421-C5612587",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "33558557748005db9fd87d4aaf345f096d738d09fb99f09bcbe3ad08b4d09b4a",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:44:21.1835117Z"
+              }
+            },
+            "inboundSettlementConfirmation": {
+              "success": true,
+              "documentType": "INBOUND_CREDIT_SETTLEMENT_CONFIRMATION",
+              "documentId": "SC-B77D1099",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-CHASUS33-595097828",
+              "koreId": "CHASUS33_CORRIDOR",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "confirmationType": "INBOUND CREDIT SETTLEMENT CONFIRMATION",
+              "documentRole": "BENEFICIARY_CREDIT_SETTLEMENT",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "settlementMethod": "DOMESTIC EFT / LEDGER CREDIT",
+              "perspectiveAccount": "",
+              "perspectiveName": "",
+              "entryDirection": "CREDIT",
+              "senderName": "KORE COLLECTIVE (PTY) LTD",
+              "senderAccount": "",
+              "senderBic": "FIRNZAJJ",
+              "beneficiaryName": "",
+              "beneficiaryAccount": "",
+              "receiverBic": "FIRNZAJJ",
+              "amount": "0",
+              "currency": "USD",
+              "valueDate": "2026-05-25",
+              "settlementDate": "2026-05-25",
+              "clearingSystem": "TARGET2 / SWIFT",
+              "reference": "CHASUS33_CORRIDOR",
+              "balanceBefore": "",
+              "balanceAfter": "",
+              "bankOfficer": "KORENET OPERATIONS",
+              "status": "SETTLED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:44:21.1835213Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144421-26E7C6D2",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "b10e92af478ffe7322a3f92729167dfd3860523ae630f2616eb0b7715f18c1af",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:44:21.1835413Z"
+              }
+            },
+            "statementExtract": {
+              "success": true,
+              "documentType": "STATEMENT_EXTRACT",
+              "documentId": "STX-D01F5DD3",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-CHASUS33-595097828",
+              "koreId": "CHASUS33_CORRIDOR",
+              "statementNumber": "STM-20260525-RECEIVER",
+              "accountNumber": "",
+              "accountName": "",
+              "accountBic": "FIRNZAJJ",
+              "statementDate": "2026-05-25",
+              "statementLineDescription": "CHASUS33_CORRIDOR",
+              "entryDirection": "CREDIT",
+              "openingBalance": "",
+              "closingBalance": "",
+              "currency": "USD",
+              "entryCount": 1,
+              "creditTotal": "0",
+              "debitTotal": "0.00",
+              "bankName": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "sovereignMode": true,
+              "status": "STATEMENT_ISSUED",
+              "issuedAt": "2026-05-25T14:44:21.1835483Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144421-EDFBBAB5",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "5453ef4def5558db755a3871bfe3fd724e3b98046ae178e94b1daaca1194a059",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:44:21.1835652Z"
+              }
+            },
+            "ackReply": {
+              "success": true,
+              "documentType": "ACK_REPLY",
+              "documentId": "ACK-57B58B86",
+              "uetr": "RETRIEVE-CHASUS33-595097828",
+              "koreId": "CHASUS33_CORRIDOR",
+              "ackType": "SWIFT NETWORK ACK",
+              "originalMessageType": "MT103",
+              "senderBic": "FIRNZAJJ",
+              "receiverBic": "FIRNZAJJ",
+              "networkReference": "ACK-20260525144421",
+              "ackTimestamp": "2026-05-25T14:44:21.1835718Z",
+              "deliveryStatus": "DELIVERED",
+              "reasonCode": "000",
+              "reasonDescription": "Message accepted and delivered to receiver",
+              "status": "ACK_CONFIRMED",
+              "issuedAt": "2026-05-25T14:44:21.1835719Z",
+              "service": "BankBridge"
+            },
+            "pacs002Status": {
+              "success": true,
+              "documentType": "PACS002_FI_PAYMENT_STATUS",
+              "documentId": "PACS002-518E50A3",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-CHASUS33-595097828",
+              "koreId": "CHASUS33_CORRIDOR",
+              "messageType": "pacs.002.001.10",
+              "documentRole": "BENEFICIARY_SETTLEMENT_ACK",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "originalMessageId": "CHASUS33_CORRIDOR",
+              "groupStatus": "ACCC",
+              "transactionStatus": "ACCC",
+              "statusReason": "SettlementCompleted",
+              "amount": "0",
+              "currency": "USD",
+              "valueDate": "2026-05-25",
+              "status": "SETTLEMENT_ACKNOWLEDGED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:44:21.1841186Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144421-9F8C8AB3",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "c3e00b0725e143a3175b0737a638a68212275990dc80b00b5a156287e9951d87",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:44:21.1841484Z"
+              }
+            }
+          }
+        },
+        "issuedAt": "2026-05-25T14:44:21.2003081Z",
+        "service": "BankBridge",
+        "unifiedSovereignSeal": {
+          "sealId": "SEAL-20260525144421-0C55E5E3",
+          "authority": "KoreNet Sovereign Authority",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "e0937588ffbb341094a16bfb2924ffc8c51353464450d1598df7860db142549d",
+          "lickVersion": "V6",
+          "quantumHandshake": "QU.E.S.T-v1.0.0",
+          "sealedAt": "2026-05-25T14:44:21.2001163Z"
+        }
+      }
+    }
+  },
+  "timestamp": "2026-05-25T14:44:21.213632+00:00"
+}

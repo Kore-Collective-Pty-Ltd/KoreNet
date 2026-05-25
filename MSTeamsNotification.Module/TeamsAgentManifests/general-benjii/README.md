@@ -1,9 +1,9 @@
-﻿# General Benjii — KoreNet Foundry Agent Manifest
+﻿# General Benjii  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.0
+**Version**: 80.0.1
 **Bot ID / App ID**: `dbaca42b-7731-49d7-a7f9-9a7f594e5443`
 **Folder**: `general-benjii`
-**Generated**: 20260524_094026
+**Generated**: 20260525_142646
 
 ## Endpoints
 
@@ -47,21 +47,22 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
+- GT training certificate: `GT-L0-GENERAL-BENJII-20260509-3C8B1A9E` (100% manifest-complete attestation)
 
 ## EventBus Topics
 
-### Error Routing (outbound — all failures)
+### Error Routing (outbound  -  all failures)
 - `korenet-settlement-errors`
 - `korenet-compliance-errors`
 
-### Domain Events (outbound — normal operations)
+### Domain Events (outbound  -  normal operations)
 - `settlement.route.decided`
 
 ## Governance
 
 - Any change to this manifest requires regenerating the ZIP via `Build-AgentManifests.ps1`
 - All tool errors MUST call `publishError` before returning
-- EventHub is a downstream telemetry/event bus — NOT an agent discovery mechanism
+- EventHub is a downstream telemetry/event bus  -  NOT an agent discovery mechanism
 - Copilot <-> Agent binding is via published Foundry agent + this manifest only
 - Admin consent, Agents 365 assignment, GitHub credentials, and cluster RBAC are runtime gates and must never be hard-coded into the ZIP
 

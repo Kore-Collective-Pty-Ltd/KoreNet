@@ -45,5 +45,5 @@ Selector labels
 */}}
 {{- define "post-genesis-verification.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "post-genesis-verification.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}

@@ -23,6 +23,14 @@ spec:
         - name: {{ .Chart.Name }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- if .Values.bankingPortal.routePatch.enabled }}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              cp -a /app /tmp/app
+              sed -i 's|/api/korepayx/payment-rails|/api/payment-rails|; s|/api/v1/payments/forumpay/currencies|/api/currencies|; s|/api/v1/fx/rates|/api/fx/rates|; s|/api/v1/fx/convert|/api/fx/convert|' /tmp/app/api_routes.py
+              cd /tmp/app && exec gunicorn --bind 0.0.0.0:{{ .Values.service.targetPort }} --workers 4 --timeout 120 app:app
+          {{- end }}
           ports:
             - name: http
               containerPort: {{ .Values.service.targetPort }}
@@ -124,6 +132,12 @@ spec:
                   key: azure-client-secret
             - name: KORENET_API_URL
               value: {{ .Values.bankingPortal.apiUrl | quote }}
+            {{- if .Values.bankingPortal.publicApiUrl }}
+            - name: BANKING_PUBLIC_API_URL
+              value: {{ .Values.bankingPortal.publicApiUrl | quote }}
+            {{- end }}
+            - name: BANKING_MODULE_URL
+              value: {{ .Values.bankingPortal.bankingModuleUrl | default "http://banking-module.default.svc.cluster.local" | quote }}
             - name: LICK_HMAC_KEY
               valueFrom:
                 secretKeyRef:
@@ -134,7 +148,22 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: jwt-secret-key
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret-key
+            - name: AUTH_SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret-key
             - name: BANKING_INTERNAL_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_SERVICE_SECRET
+            - name: KORENET_SERVICE_SECRET
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets

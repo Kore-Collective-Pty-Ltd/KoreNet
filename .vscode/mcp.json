@@ -62,15 +62,6 @@
 				"@playwright/mcp@latest"
 			]
 		},
-		"postgres": {
-			"type": "stdio",
-			"command": "C:\\Program Files\\nodejs\\npx.cmd",
-			"args": [
-				"-y",
-				"@modelcontextprotocol/server-postgres",
-				"postgresql://bryanadmin:S!exy!%40%2312345@korenetprog.postgres.database.azure.com:5432/postgres?sslmode=require"
-			]
-		},
 		"docker": {
 			"type": "stdio",
 			"command": "C:\\Program Files\\nodejs\\npx.cmd",
@@ -98,6 +89,18 @@
 		"fabric-proxy-mcp": {
 			"type": "http",
 			"url": "http://localhost:9101/mcp"
+		},
+		"redis-mcp": {
+			"type": "http",
+			"url": "http://localhost:9110/mcp"
+		},
+		"devin-mcp": {
+			"type": "http",
+			"url": "http://localhost:9111/mcp"
+		},
+		"foundry-mcp": {
+			"type": "http",
+			"url": "http://localhost:9112/mcp"
 		},
 		"azure-ai-foundry": {
 			"type": "stdio",

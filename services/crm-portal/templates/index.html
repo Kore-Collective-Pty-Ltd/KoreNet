@@ -2695,7 +2695,7 @@ async function renderPayroll() {
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 16px;color:var(--text-muted);font-size:12px">
       <div><strong style="color:var(--text)">Purpose code</strong><br/><code>${esc(payrollPolicy.sovereign_salary_purpose_code||'SOV-SALARY')}</code> <i class="fa-solid fa-lock" title="Locked"></i></div>
-      <div><strong style="color:var(--text)">Payslip template</strong><br/><code>${esc(payrollPolicy.payslip_template||'Kore_Collective_Template.docx')}</code> <i class="fa-solid fa-lock" title="Locked"></i></div>
+      <div><strong style="color:var(--text)">Payslip template</strong><br/><code>${esc(payrollPolicy.payslip_template||'Payslip_Template.docx')}</code> <i class="fa-solid fa-lock" title="Locked"></i></div>
       <div><strong style="color:var(--text)">Sovereign registration</strong><br/><code style="font-size:11px">${esc(payrollPolicy.kore_sovereign_registration_number||'')}</code></div>
       <div><strong style="color:var(--text)">Currency routing</strong><br/>Pay to employee payroll currency account (not default UGX when USD)</div>
     </div>
@@ -3412,7 +3412,7 @@ async function dryRunPayroll() {
 async function confirmRunPayroll() {
   const policy = await api('/payroll/config').catch(() => ({}));
   const purpose = policy.sovereign_salary_purpose_code || 'SOV-SALARY';
-  const template = policy.payslip_template || 'Kore_Collective_Template.docx';
+  const template = policy.payslip_template || 'Payslip_Template.docx';
   const sovReg = policy.kore_sovereign_registration_number || '';
   openModal('Confirm Payroll Run', `
     <p>This will create payment records for all <strong>active employees with bank details</strong> and record the payroll run. Routing is automatic: <strong>ZAR uses EFT</strong>; every non-ZAR salary uses <strong>SWIFT MX pacs.008</strong> with the full sovereign stack. Payments route to each employee's <strong>payroll currency account</strong>.</p>

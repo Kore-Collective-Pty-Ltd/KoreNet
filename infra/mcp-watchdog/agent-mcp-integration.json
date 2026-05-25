@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "version": "1.0.0",
-  "description": "MCP tool integration manifest for all 30 KoreNet fleet agents",
+  "description": "MCP tool integration manifest for 37 production KoreNet fleet agents (see infra/agent-registry/agents.yaml)",
   "mcpServers": {
     "korenet-mcp": {
       "url": "http://localhost:9091/mcp",
@@ -89,23 +89,6 @@
       "args": ["-y", "@playwright/mcp@latest"],
       "applyToAgents": ["sovereign-cloud", "copilot-prime", "ananzi", "frontliners"]
     },
-    "postgres": {
-      "type": "stdio",
-      "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-postgres",
-        "postgresql://bryanadmin:S!exy!%40%2312345@korenetprog.postgres.database.azure.com:5432/postgres?sslmode=require"
-      ],
-      "applyToAgents": [
-        "sovereign-cloud",
-        "copilot-prime",
-        "the-oracle",
-        "the-tart",
-        "king-kong"
-      ],
-      "note": "READ-ONLY direct access; all writes must use fabric-proxy-mcp fabric.postgresExecute"
-    },
     "kubernetes": {
       "type": "stdio",
       "command": "npx",
@@ -152,16 +135,44 @@
         "audit": "eventbus-mandatory"
       },
       "applyToAgents": "all"
+    },
+    "redis-mcp": {
+      "url": "http://localhost:9110/mcp",
+      "tools": ["redis.get", "redis.set", "redis.publish"],
+      "healthEndpoint": "http://localhost:9110/health",
+      "applyToAgents": "all"
+    },
+    "devin-mcp": {
+      "url": "http://localhost:9111/mcp",
+      "tools": ["devin.createSession", "devin.getSession", "devin.postMessage"],
+      "healthEndpoint": "http://localhost:9111/health",
+      "applyToAgents": [
+        "sovereign-cloud",
+        "copilot-prime",
+        "bob-the-builder",
+        "bryan-fury",
+        "livinci-codex"
+      ]
+    },
+    "foundry-mcp": {
+      "url": "http://localhost:9112/mcp",
+      "tools": ["foundry.listModels", "foundry.invoke", "foundry.evalStatus"],
+      "healthEndpoint": "http://localhost:9112/health",
+      "applyToAgents": "all"
     }
   },
   "agentProfiles": {
     "operational": {
       "description": "Operational intelligence agents - read-only settlement/payment observability",
       "agents": [
+        "anna",
+        "bunny",
+        "hummingbird",
         "korenet-fleet",
         "admiral-togo",
         "captain-benton",
         "hachiko",
+        "sniff-sniff",
         "the-tart",
         "the-oracle",
         "mass"
@@ -182,6 +193,8 @@
         "copilot-prime",
         "bob-the-builder",
         "bryan-fury",
+        "korehq",
+        "livinci",
         "livinci-codex"
       ],
       "mcpServers": "all"
@@ -189,6 +202,7 @@
     "compliance": {
       "description": "Compliance, audit, legal agents",
       "agents": [
+        "sniff-sniff",
         "the-dominatrix",
         "the-jurist",
         "inspector-gadget",
@@ -221,6 +235,7 @@
     "command": {
       "description": "Command authority agents - can execute runbooks",
       "agents": [
+        "krypto",
         "the-commander",
         "admiral-togo",
         "captain-balto",

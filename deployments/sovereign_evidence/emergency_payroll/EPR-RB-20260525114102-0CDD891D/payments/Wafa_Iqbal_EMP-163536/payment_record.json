@@ -1,0 +1,37 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-163536",
+  "beneficiaryName": "Wafa Iqbal",
+  "amount": 50000.0,
+  "currency": "GBP",
+  "rail": "SWIFT_MX",
+  "status": "SETTLED",
+  "eftReference": "UETR-AUTO-EMP-163536",
+  "bankAck": "ACK-AUTO-UETR-AUTO-EMP-163536",
+  "runbookId": "EPR-RB-20260525114102-0CDD891D",
+  "korechainAnchor": "KORECHAIN-EPR-44B295FD13F2355C8D3E92DBCB84B5F01E51FE5C",
+  "railPayload": {
+    "koreId": "EPR-EPR-RB-20260525114102-0CDD891D-EMP-163536",
+    "uetr": "718fdb8d-bfca-4a3e-9122-6a7c7f5d1623",
+    "amount": 50000.0,
+    "currency": "GBP",
+    "messageType": "pacs.008.001.08",
+    "format": "SWIFT_MX",
+    "rail": "SWIFT_MX",
+    "senderBic": "FIRNZAJJ",
+    "senderName": "The 4one7 Movement NPO",
+    "senderAccount": "FNB_ZAR_NOMFC_PRIMARY",
+    "senderAccountNumber": "62792142095",
+    "beneficiaryBic": "LOYDGB2LXXX",
+    "beneficiaryName": "Wafa Iqbal",
+    "beneficiaryAccount": "50658668",
+    "beneficiaryAccountNumber": "50658668",
+    "batchReference": "SWIFT-MX-BATCH-EPR-RB-20260525114102-0CDD891D",
+    "ownReference": "EPR-RB-20260525114102-0CDD891D",
+    "recipientReference": "PAYROLL-SWIFT-EMP-163536"
+  },
+  "payrollSwiftDocuments": {
+    "mt910PayrollConfirmation": true,
+    "mt950PayrollStatement": true
+  }
+}

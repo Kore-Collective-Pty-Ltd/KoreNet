@@ -1,7 +1,10 @@
 using KoreNet.Connectivity.Core.Services;
 using KoreNation.Genesis.Module.Services;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using SATOSHI.Settlement.Core.Services;
+using StackExchange.Redis;
 
 namespace KoreNation.Genesis.Module;
 
@@ -22,6 +25,7 @@ public static class KoreNationGenesisServiceExtensions
 
         // S.A.T.O.S.H.I. Settlement Engine — scoped (uses EF Core via ISatoshiSettlementStore)
         services.AddScoped<ISatoshiSettlementStore, EfSatoshiSettlementStore>();
+        services.AddSingleton<ISatoshiSettlementLock>(sp => ResolveSettlementLock(sp));
         services.AddScoped<ISatoshiSettlementEngine, SatoshiSettlementEngine>();
 
         // KoreNet Node Registry — singleton
@@ -34,5 +38,40 @@ public static class KoreNationGenesisServiceExtensions
         services.AddSingleton<IKoreNetCorridorMap, KoreNetCorridorMap>();
 
         return services;
+    }
+
+    private static ISatoshiSettlementLock ResolveSettlementLock(IServiceProvider sp)
+    {
+        var multiplexer = sp.GetService<IConnectionMultiplexer>();
+        if (multiplexer is not null)
+        {
+            return new RedisSatoshiSettlementLock(
+                multiplexer,
+                sp.GetRequiredService<ILogger<RedisSatoshiSettlementLock>>());
+        }
+
+        var config = sp.GetService<IConfiguration>();
+        var redisCs = config?.GetConnectionString("Redis")
+            ?? config?["REDIS_CONNECTION_STRING"]
+            ?? Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("REDIS_CONNECTIONSTRING");
+
+        if (!string.IsNullOrWhiteSpace(redisCs))
+        {
+            try
+            {
+                var connected = ConnectionMultiplexer.Connect(redisCs);
+                return new RedisSatoshiSettlementLock(
+                    connected,
+                    sp.GetRequiredService<ILogger<RedisSatoshiSettlementLock>>());
+            }
+            catch (Exception ex)
+            {
+                sp.GetRequiredService<ILogger<RedisSatoshiSettlementLock>>()
+                    .LogWarning(ex, "Redis unavailable for SATOSHI writer lock; using in-process lock.");
+            }
+        }
+
+        return new InProcessSatoshiSettlementLock();
     }
 }

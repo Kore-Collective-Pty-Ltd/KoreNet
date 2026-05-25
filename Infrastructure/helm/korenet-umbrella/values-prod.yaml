@@ -157,6 +157,7 @@ ingress:
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
   hosts:
     api: "api.korenet.cloud"
+    bankApi: "bank-api.korenet.cloud"
     command: "command.korenet.cloud"
     treasury: "treasury.korenet.cloud"
     vault: "vault.korenet.cloud"

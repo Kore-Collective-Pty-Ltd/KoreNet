@@ -192,7 +192,59 @@ def _env_bool(env: Dict[str, str], key: str, default: bool = False) -> bool:
     return raw in ("1", "true", "yes", "on")
 
 
+class PayrollBankDocUnavailableError(RuntimeError):
+    """Raised when BankBridge cannot supply a required payroll document."""
 
+
+def _payroll_allow_synthetic_docs(env: Dict[str, str]) -> bool:
+    """Synthetic docs are opt-in only (tests, DR harness). Never default in production."""
+    if _env_bool(env, "PAYROLL_ALLOW_SYNTHETIC_DOCS", False):
+        return True
+    # Legacy harness toggle — prefer PAYROLL_ALLOW_SYNTHETIC_DOCS going forward.
+    if "PAYROLL_LIVE_BANK_DOCS" in env:
+        return not _env_bool(env, "PAYROLL_LIVE_BANK_DOCS", True)
+    return False
+
+
+def _payroll_live_bank_docs_enabled(env: Dict[str, str]) -> bool:
+    """True when paypack generation must call live BankBridge routes (fail-closed)."""
+    if _payroll_allow_synthetic_docs(env):
+        return False
+    if _env_bool(env, "NO_STUBS", False) or _env_bool(env, "PRODUCTION_MODE", False):
+        return True
+    return _env_bool(env, "PAYROLL_LIVE_BANK_DOCS", True)
+
+
+def _require_bank_doc(
+    routes: List[str],
+    payload: Dict[str, Any],
+    env: Dict[str, str],
+    phase: str,
+    *,
+    synthetic_builder=None,
+) -> Dict[str, Any]:
+    """Try BankBridge routes in order; fail closed unless synthetic docs are explicitly allowed."""
+    if _payroll_allow_synthetic_docs(env):
+        if synthetic_builder is not None:
+            return synthetic_builder()
+        route_list = ", ".join(routes)
+        raise PayrollBankDocUnavailableError(
+            f"Synthetic payroll docs disabled for phase={phase} routes=[{route_list}]"
+        )
+
+    for idx, route in enumerate(routes):
+        data = _fetch_live_bank_doc(
+            route,
+            payload,
+            env,
+            phase if idx == 0 else f"{phase}_alt{idx}",
+        )
+        if data:
+            return data
+    route_list = ", ".join(routes)
+    raise PayrollBankDocUnavailableError(
+        f"BankBridge returned no document for phase={phase} routes=[{route_list}]"
+    )
 
 
 def beneficiary_folder_name(emp: Dict[str, Any], used: Dict[str, int]) -> str:
@@ -1103,15 +1155,14 @@ def _retrieve_payroll_swift_doc(
     phase: str,
     stub_builder,
 ) -> Dict[str, Any]:
-    """Payroll route -> generic BankBridge route -> sovereign-stack stub."""
-    if _env_bool(env, "PAYROLL_LIVE_BANK_DOCS", False):
-        data = _fetch_live_bank_doc(payroll_route, payroll_payload, env, phase)
-        if data:
-            return data
-        data = _fetch_live_bank_doc(generic_route, payroll_payload, env, f"{phase}_generic")
-        if data:
-            return data
-    return stub_builder()
+    """Payroll route -> generic BankBridge route -> optional synthetic fallback."""
+    return _require_bank_doc(
+        [payroll_route, generic_route],
+        payroll_payload,
+        env,
+        phase,
+        synthetic_builder=stub_builder,
+    )
 
 
 
@@ -1381,8 +1432,6 @@ def write_payment_folder(
 
     doc_files: Dict[str, Dict[str, str]] = {}
 
-    live = _env_bool(env, "PAYROLL_LIVE_BANK_DOCS", False)
-
     from korenet_infrastructure.sovereign.fourone7_bank_bridge import build_bank_bridge_payload
 
     from_acct, _from_ssi = resolve_payroll_source_account(
@@ -1411,32 +1460,20 @@ def write_payment_folder(
 
 
 
-    pop_data = (
-
-        _fetch_live_bank_doc("/BankBridge/pop/retrieve", bank_payload, env, f"epr_pop_{bid}")
-
-        if live
-
-        else None
-
-    )
-
-    pop_data = pop_data or _stub_bank_doc(
-
-        "PROOF_OF_PAYMENT",
-
-        doc_id_prefix="POP",
-
-        emp=emp,
-
-        pay=pay,
-
-        runbook_id=result.runbook_id,
-
-        rail_payload=rail_payload,
-
-        local_seal=local_seal,
-
+    pop_data = _require_bank_doc(
+        ["/BankBridge/pop/retrieve"],
+        bank_payload,
+        env,
+        f"epr_pop_{bid}",
+        synthetic_builder=lambda: _stub_bank_doc(
+            "PROOF_OF_PAYMENT",
+            doc_id_prefix="POP",
+            emp=emp,
+            pay=pay,
+            runbook_id=result.runbook_id,
+            rail_payload=rail_payload,
+            local_seal=local_seal,
+        ),
     )
 
     doc_files["proofOfPayment"] = _write_doc_artifacts(
@@ -1447,36 +1484,20 @@ def write_payment_folder(
 
 
 
-    slip_data = (
-
-        _fetch_live_bank_doc(
-
-            "/BankBridge/transfer-slip/retrieve", bank_payload, env, f"epr_slip_{bid}"
-
-        )
-
-        if live
-
-        else None
-
-    )
-
-    slip_data = slip_data or _stub_bank_doc(
-
-        "TRANSFER_SLIP",
-
-        doc_id_prefix="SLIP",
-
-        emp=emp,
-
-        pay=pay,
-
-        runbook_id=result.runbook_id,
-
-        rail_payload=rail_payload,
-
-        local_seal=local_seal,
-
+    slip_data = _require_bank_doc(
+        ["/BankBridge/transfer-slip/retrieve"],
+        bank_payload,
+        env,
+        f"epr_slip_{bid}",
+        synthetic_builder=lambda: _stub_bank_doc(
+            "TRANSFER_SLIP",
+            doc_id_prefix="SLIP",
+            emp=emp,
+            pay=pay,
+            runbook_id=result.runbook_id,
+            rail_payload=rail_payload,
+            local_seal=local_seal,
+        ),
     )
 
     doc_files["transferSlip"] = _write_doc_artifacts(
@@ -1523,47 +1544,29 @@ def write_payment_folder(
 
         )
 
-        pacs_data = (
-
-            _fetch_live_bank_doc(
-
-                "/BankBridge/pacs008/retrieve", bank_payload, env, f"epr_pacs_{bid}"
-
-            )
-
-            if live
-
-            else None
-
-        )
-
-        if pacs_data and pacs_data.get("iso20022Xml"):
-
-            pacs_xml = str(pacs_data["iso20022Xml"])
-
-        elif not pacs_data:
-
-            pacs_data = _stub_bank_doc(
-
+        def _pacs_synthetic() -> Dict[str, Any]:
+            data = _stub_bank_doc(
                 "PACS008_FI_CREDIT_TRANSFER",
-
                 doc_id_prefix="PACS008",
-
                 emp=emp,
-
                 pay=pay,
-
                 runbook_id=result.runbook_id,
-
                 rail_payload=rail_payload,
-
                 local_seal=local_seal,
-
             )
+            data["iso20022Xml"] = pacs_xml
+            data["messageType"] = "pacs.008.001.08"
+            return data
 
-            pacs_data["iso20022Xml"] = pacs_xml
-
-            pacs_data["messageType"] = "pacs.008.001.08"
+        pacs_data = _require_bank_doc(
+            ["/BankBridge/pacs008/retrieve"],
+            bank_payload,
+            env,
+            f"epr_pacs_{bid}",
+            synthetic_builder=_pacs_synthetic,
+        )
+        if pacs_data.get("iso20022Xml"):
+            pacs_xml = str(pacs_data["iso20022Xml"])
 
         doc_files["pacs008"] = _write_doc_artifacts(
 
@@ -1621,25 +1624,26 @@ def write_payment_folder(
 
     else:
 
-        eft_data = _stub_bank_doc(
+        def _eft_synthetic() -> Dict[str, Any]:
+            data = _stub_bank_doc(
+                "RTGS_SAMOS_CONFIRMATION",
+                doc_id_prefix="EFT",
+                emp=emp,
+                pay=pay,
+                runbook_id=result.runbook_id,
+                rail_payload=rail_payload,
+                local_seal=local_seal,
+            )
+            data["messageType"] = "RTGS_SAMOS"
+            return data
 
-            "RTGS_SAMOS_CONFIRMATION",
-
-            doc_id_prefix="EFT",
-
-            emp=emp,
-
-            pay=pay,
-
-            runbook_id=result.runbook_id,
-
-            rail_payload=rail_payload,
-
-            local_seal=local_seal,
-
+        eft_data = _require_bank_doc(
+            ["/BankBridge/settlement-confirmation/retrieve"],
+            bank_payload,
+            env,
+            f"epr_eft_{bid}",
+            synthetic_builder=_eft_synthetic,
         )
-
-        eft_data["messageType"] = "RTGS_SAMOS"
 
         doc_files["eftConfirmation"] = _write_doc_artifacts(
 
@@ -1952,7 +1956,7 @@ def generate_per_payment_paypacks(
 
     workers = max(1, int(env.get("PAYROLL_PAYPACK_WORKERS", "12")))
 
-    if _env_bool(env, "PAYROLL_LIVE_BANK_DOCS", False):
+    if _payroll_live_bank_docs_enabled(env):
 
         workers = min(workers, int(env.get("PAYROLL_LIVE_BANK_DOCS_WORKERS", "6")))
 

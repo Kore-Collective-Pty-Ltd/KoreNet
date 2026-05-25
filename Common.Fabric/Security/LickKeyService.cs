@@ -67,16 +67,11 @@ namespace Common.Fabric.Security
 
         public async Task<bool> ValidateLickSignatureAsync(string payload, string signature, string timestamp, string signerId, CancellationToken ct = default)
         {
-            var key = await GetLickKeyAsync(signerId, ct);
-
-            byte[] keyBytes;
-            try
+            var keyBytes = await TryResolveKeyBytesAsync(signerId, ct);
+            if (keyBytes is null)
             {
-                keyBytes = Convert.FromBase64String(key);
-            }
-            catch
-            {
-                keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
+                await EmitLickAuthErrorAsync("LICK_KEY_UNAVAILABLE", $"signerId={signerId}");
+                return false;
             }
 
             var canonical = LickHmac.Canonicalize(payload);
@@ -89,16 +84,11 @@ namespace Common.Fabric.Security
 
         public async Task<bool> ValidateUniversalLickSignatureAsync(string payload, string signature, string timestamp, string nonce, string signerId, CancellationToken ct = default)
         {
-            var key = await GetLickKeyAsync(signerId, ct);
-
-            byte[] keyBytes;
-            try
+            var keyBytes = await TryResolveKeyBytesAsync(signerId, ct);
+            if (keyBytes is null)
             {
-                keyBytes = Convert.FromBase64String(key);
-            }
-            catch
-            {
-                keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
+                await EmitLickAuthErrorAsync("LICK_KEY_UNAVAILABLE", $"signerId={signerId}");
+                return false;
             }
 
             // Try canonical format first (body + newline + timestamp, hex)
@@ -119,6 +109,32 @@ namespace Common.Fabric.Security
             if (!universalValid)
                 await EmitLickAuthErrorAsync("LICK_UNIVERSAL_SIGNATURE_INVALID", $"signerId={signerId}");
             return universalValid;
+        }
+
+        private async Task<byte[]?> TryResolveKeyBytesAsync(string signerId, CancellationToken ct)
+        {
+            try
+            {
+                var key = await GetLickKeyAsync(signerId, ct);
+                if (string.IsNullOrWhiteSpace(key))
+                    return null;
+
+                byte[] keyBytes;
+                try
+                {
+                    keyBytes = Convert.FromBase64String(key);
+                }
+                catch
+                {
+                    keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
+                }
+
+                return keyBytes.Length > 0 ? keyBytes : null;
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         private async Task EmitLickAuthErrorAsync(string errorType, string detail)

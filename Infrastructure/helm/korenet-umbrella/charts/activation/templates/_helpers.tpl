@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "activation.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "activation.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*

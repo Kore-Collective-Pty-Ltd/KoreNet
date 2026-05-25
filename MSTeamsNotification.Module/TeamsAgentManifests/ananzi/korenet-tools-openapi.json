@@ -469,8 +469,7 @@
           }
         }
       }
-    }
-  },,
+    },
     "/api/v1/azure/resources": {
       "get": {
         "operationId": "getAzureResources",
@@ -708,6 +707,7 @@
         "responses": { "200": { "description": "CRM data.", "content": { "application/json": { "schema": { "type": "object" } } } } }
       }
     }
+  },
   "components": {
     "securitySchemes": {
       "ManagedIdentity": {

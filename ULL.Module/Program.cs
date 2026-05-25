@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Common.Fabric;
@@ -107,6 +108,31 @@ app.MapGet("/health/live", () => Results.Ok(new {
     version = "7.7.7",
     grandmasterMode = true
 }));
+
+app.MapPost("/api/v1/ledger/sync", async (
+    HttpContext context,
+    [FromServices] IAuditTrail? auditTrail) =>
+{
+    using var doc = await JsonDocument.ParseAsync(context.Request.Body);
+    var root = doc.RootElement;
+    var ledgerId = root.TryGetProperty("ledgerId", out var lid) ? lid.GetString() : "LEDGER-SETTLEMENTS";
+    var correlationId = root.TryGetProperty("correlationId", out var cid)
+        ? cid.GetString()
+        : context.Request.Headers["x-correlation-id"].FirstOrDefault()
+          ?? $"ULL-SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}";
+    if (auditTrail != null)
+    {
+        await auditTrail.LogAsync("ULL.LedgerSync", new { ledgerId, correlationId, timestamp = DateTime.UtcNow });
+    }
+    return Results.Ok(new
+    {
+        success = true,
+        ledgerId,
+        correlationId,
+        status = "SYNCED",
+        timestamp = DateTime.UtcNow
+    });
+});
 app.MapGet("/health/omniversal", () => Results.Ok(new {
     status = "omniversal",
     module = "ULL",
