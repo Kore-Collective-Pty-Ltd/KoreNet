@@ -84,7 +84,8 @@ const KORENET_EVENT_TOPICS = [
   'korenet-infrastructure-errors',
   'korenet-vault-errors',
   'sentinel-events',
-  // 2-way ingress topics (Slice C: GitHub webhook)
+  // 2-way ingress topics (Slice B: Graph webhook, Slice C: GitHub webhook)
+  'korenet-graph-events',
   'korenet-github-events',
 ] as const;
 

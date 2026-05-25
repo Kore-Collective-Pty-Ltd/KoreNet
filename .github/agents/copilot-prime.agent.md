@@ -46,6 +46,14 @@ tools:
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
+  - mcp: graph-mcp
+    tool: msgraph.subscribeToChannel
+  - mcp: graph-mcp
+    tool: msgraph.renewSubscription
+  - mcp: graph-mcp
+    tool: msgraph.listSubscriptions
+  - mcp: graph-mcp
+    tool: msgraph.deleteSubscription
   # -- github-mcp --
   - mcp: github-mcp
     tool: github.getRepo
@@ -66,6 +74,10 @@ tools:
     tool: korenet.getExceptionSummary
   - mcp: korenet-mcp
     tool: korenet.getSlaStatus
+  - mcp: korenet-mcp
+    tool: korenet.getFleetTopology
+  - mcp: korenet-mcp
+    tool: korenet.getAgentHeartbeats
   # -- kubernetes (all tools) --
   - mcp: kubernetes
   # -- memory (all tools) --

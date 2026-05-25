@@ -42,6 +42,7 @@ import requests
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from flask import Flask, g, jsonify, render_template, request, send_file
 from flask_cors import CORS
 from reportlab.lib import colors as rl_colors
@@ -74,6 +75,7 @@ CORS(app)
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Authentication â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 register_auth(app, service_name="CRM Portal Â· crm.korenet.cloud")
+register_ai_chat_popout(app, brand="CRM", service="crm-portal")
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 try:
@@ -6575,6 +6577,7 @@ def _build_welcome_email_html(profile: dict) -> str:
 
 </table>
 </td></tr></table>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body></html>"""
 
 
@@ -13007,7 +13010,14 @@ def _resolve_payroll_route(currency: str, requested_payment_type: str = "AUTO") 
 
 
 def _new_payroll_uetr() -> str:
-    return uuid.uuid4().hex + uuid.uuid4().hex[:4]
+    """Return a fresh canonical SWIFT gpi UETR (UUID v4, lowercase, 36 chars).
+
+    UETR must be a valid UUID v4 in canonical hyphenated lowercase form so
+    the SWIFT gpi Tracker indexes it and the receiver can search/claim the
+    credit. Previous implementation emitted 40 hex chars (no hyphens),
+    which produced an invalid UETR that GPI silently rejected.
+    """
+    return str(uuid.uuid4())
 
 
 def _payroll_sovereign_stack(correlation_id: str) -> dict:
