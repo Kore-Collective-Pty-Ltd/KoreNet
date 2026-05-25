@@ -1,4 +1,5 @@
 using System;
+using Common.Fabric.Messaging;
 using Common.Fabric.RetroOps.Comms;
 using Common.Fabric.RetroOps.DLQ;
 using Common.Fabric.RetroOps.Guards;
@@ -58,26 +59,33 @@ namespace Common.Fabric.RetroOps
                     "Configure RetroOps:Sql:ConnectionString.");
             }
 
-            var serviceBusConnectionString = retroOpsConfig["ServiceBus:ConnectionString"];
             var dlqQueueName = retroOpsConfig["ServiceBus:DlqQueueName"] ?? "ops-retro-dlq";
             var dlqBasePath = retroOpsConfig["DLQ:BasePath"] ?? "/var/korenet/retro-ops/exceptions";
 
-            if (!string.IsNullOrEmpty(serviceBusConnectionString))
+            // Use the centralised Workload-Identity-first factory.  When neither
+            // a managed FQDN nor a managed connection string is configured under
+            // RetroOps:ServiceBus, the factory returns null and we fall back to
+            // the file-backed DLQ writer (existing fail-soft behaviour).
+            services.AddSingleton<IDlqWriter>(sp =>
             {
-                services.AddSingleton<IDlqWriter>(sp =>
+                var sbusLogger = sp.GetRequiredService<ILogger<ServiceBusDlqWriter>>();
+                var client = ServiceBusClientFactory.Create(
+                    configuration,
+                    sbusLogger,
+                    new ServiceBusClientFactoryOptions
+                    {
+                        ConfigurationSection = "RetroOps:ServiceBus",
+                        ClientLabel = "retro-ops-dlq",
+                    });
+
+                if (client is not null)
                 {
-                    var logger = sp.GetRequiredService<ILogger<ServiceBusDlqWriter>>();
-                    return new ServiceBusDlqWriter(serviceBusConnectionString, dlqQueueName, logger);
-                });
-            }
-            else
-            {
-                services.AddSingleton<IDlqWriter>(sp =>
-                {
-                    var logger = sp.GetRequiredService<ILogger<FileDlqWriter>>();
-                    return new FileDlqWriter(dlqBasePath, logger);
-                });
-            }
+                    return new ServiceBusDlqWriter(client, dlqQueueName, sbusLogger);
+                }
+
+                var fileLogger = sp.GetRequiredService<ILogger<FileDlqWriter>>();
+                return new FileDlqWriter(dlqBasePath, fileLogger);
+            });
 
             services.AddSingleton<IExceptionQuarantine, ExceptionQuarantine>();
 
