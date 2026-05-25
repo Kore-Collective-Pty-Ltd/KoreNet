@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Azure.Messaging.ServiceBus;
-using KoreNet.API.Services.Messaging;
+using Common.Fabric.Messaging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -45,39 +45,57 @@ namespace KoreNet.API.Messaging
             // Service Bus endpoint (see AzureServiceBusManagedPolicy).
             //
             // Configuration surface, in resolution order:
-            //   signal bus:  Events:ServiceBus:NamespaceFqdn      (preferred)
-            //                Events:ServiceBus:ConnectionString    (legacy)
+            //   signal bus:  Events:ServiceBus:NamespaceFqdn       (preferred)
+            //                Events:ServiceBus:ConnectionString     (managed conn-string)
             //                env SERVICE_BUS_NAMESPACE_FQDN / AZURE_SERVICEBUS_FQDN
-            //                env AZURE_SERVICEBUS_CONNECTION_STRING / SERVICEBUS_CONNECTION_STRING
-            //   bond   bus:  Events:ServiceBus:Bond:NamespaceFqdn  (preferred)
-            //                Events:ServiceBus:Bond:ConnectionString (legacy)
-            //                env AZURE_SERVICEBUS_BOND_CONNECTION_STRING
+            //                env AZURE_SERVICEBUS_CONNECTION_STRING / SERVICEBUS_CONNECTION_STRING /
+            //                    MessageBus__ServiceBusConnectionString
+            //                Legacy fallback config keys (preserved from pre-Slice-G):
+            //                    ServiceBus:ConnectionString
+            //                    MessageBus:ServiceBusConnectionString
+            //   bond   bus:  Events:ServiceBus:Bond:NamespaceFqdn   (preferred, nested)
+            //                Events:ServiceBus:Bond:ConnectionString
+            //                Events:ServiceBus:BondConnectionString (FLAT — what the
+            //                    korenet-api Helm chart actually injects via the env
+            //                    var Events__ServiceBus__BondConnectionString)
+            //                AzureServiceBus:BondConnectionString   (legacy)
+            //                env AZURE_SERVICEBUS_BOND_FQDN (scoped) /
+            //                    AZURE_SERVICEBUS_BOND_CONNECTION_STRING (scoped)
+            //                NEVER falls through to the signal-bus global env vars
+            //                (which would silently misroute every control-plane error
+            //                topic onto the signal namespace).
             var signalClient = ServiceBusClientFactory.Create(
                 config,
                 logger,
-                configurationSection: "Events:ServiceBus",
-                clientLabel: "signal");
+                new ServiceBusClientFactoryOptions
+                {
+                    ConfigurationSection = "Events:ServiceBus",
+                    ClientLabel = "signal",
+                    AdditionalConnectionStringConfigKeys = new[]
+                    {
+                        "ServiceBus:ConnectionString",
+                        "MessageBus:ServiceBusConnectionString",
+                    },
+                });
 
             var bondClient = ServiceBusClientFactory.Create(
                 config,
                 logger,
-                configurationSection: "Events:ServiceBus:Bond",
-                clientLabel: "bond");
-
-            if (bondClient is null)
-            {
-                // Legacy env-var fallback for the bond client.  Goes through the factory
-                // (explicit form) so the managed-endpoint validation still runs.
-                var bondLegacy = Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_BOND_CONNECTION_STRING");
-                if (!string.IsNullOrWhiteSpace(bondLegacy))
+                new ServiceBusClientFactoryOptions
                 {
-                    bondClient = ServiceBusClientFactory.CreateFromExplicit(
-                        namespaceFqdn: null,
-                        connectionString: bondLegacy,
-                        logger: logger,
-                        clientLabel: "bond-legacy");
-                }
-            }
+                    ConfigurationSection = "Events:ServiceBus:Bond",
+                    ClientLabel = "bond",
+                    AdditionalConnectionStringConfigKeys = new[]
+                    {
+                        // FLAT key the Helm chart injects (Events__ServiceBus__BondConnectionString).
+                        "Events:ServiceBus:BondConnectionString",
+                        "AzureServiceBus:BondConnectionString",
+                    },
+                    // Scoped env vars only — must NOT fall through to the signal-bus
+                    // global env vars.
+                    FqdnEnvVars = new[] { "AZURE_SERVICEBUS_BOND_FQDN" },
+                    ConnectionStringEnvVars = new[] { "AZURE_SERVICEBUS_BOND_CONNECTION_STRING" },
+                });
 
             if (bondClient == null && signalClient != null)
             {
