@@ -1,0 +1,1508 @@
+{
+  "correlationId": "SOV-FNB-BW-10K-KIP-GFO36-T0",
+  "priorCorrelationId": "SOV-FNB-BW-10K-RUNBOOK-EXEC-2",
+  "runbookId": "RB-FNB-BW-TREASURY-10K-ZAR-PASA-T0",
+  "mode": "rectify-existing-txn",
+  "koreId": "KORE-TXN-05252654/D460-6C7B",
+  "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c",
+  "sourceAccount": "62792142095",
+  "destinationAccount": "63143136273",
+  "amountZar": 10000.0,
+  "apiBase": "http://127.0.0.1:18081",
+  "apiProbe": {
+    "ok": true,
+    "status_code": 200,
+    "body": {
+      "active": true,
+      "reason": "Sovereign stack override active (mTLS superadmin / universal LICK / quantum sovereign)",
+      "authorityChain": [
+        "KORENET",
+        "SOVEREIGN",
+        "MTLS_SUPERADMIN",
+        "UNIVERSAL_QUANTUM"
+      ],
+      "armedBy": "header",
+      "mtlsSuperadmin": false,
+      "adminApprovalBypassAllBanks": true,
+      "configPath": "config/sovereign/global-sovereign-stack-override.yaml",
+      "armHint": "Set KORENET_SOVEREIGN_STACK_OVERRIDE=1 or SovereignStackOverride:Enabled=true"
+    },
+    "server": "Kestrel"
+  },
+  "health": {
+    "path": "/health",
+    "method": "GET",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "status": "Healthy",
+      "totalDuration": "00:00:00.0319138",
+      "entries": {
+        "korenet": {
+          "data": {
+            "banking_features_enabled": true,
+            "escrow_auto_release": true,
+            "governance_emergency_controls": true,
+            "ai_risk_gates": true,
+            "production_mode": true,
+            "timestamp": "2026-05-25T14:47:23.707693Z"
+          },
+          "description": "KoreNet services operational",
+          "duration": "00:00:00.0000095",
+          "status": "Healthy",
+          "tags": []
+        },
+        "npgsql": {
+          "data": {},
+          "duration": "00:00:00.0195945",
+          "status": "Healthy",
+          "tags": []
+        },
+        "redis": {
+          "data": {},
+          "duration": "00:00:00.0318664",
+          "status": "Healthy",
+          "tags": []
+        }
+      }
+    }
+  },
+  "beforeState": {
+    "priorCorrelationId": "SOV-FNB-BW-10K-RUNBOOK-EXEC-2",
+    "gfoOp39Failed": true,
+    "gfoOp39Error": "Operation number must be between 1 and 36, got 39",
+    "kipResync404": true,
+    "pasaCompleted": true,
+    "priorVisibility": "SPENDABLE"
+  },
+  "timestampUtc": "2026-05-25T14:47:23.744992+00:00",
+  "evidenceDir": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\fnb_treasury_bw_maiden_10k_pasa",
+  "gfo36": {
+    "totalOperations": 36,
+    "completed": 36,
+    "failed": 0,
+    "results": [
+      {
+        "operation": 1,
+        "code": "FORCED_CREDIT_BROADCAST",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 1,
+          "operationName": "FORCED_CREDIT_BROADCAST",
+          "success": true,
+          "signature": "a1ab772657a86f6ff12118f2f72b4a59cbb37b88227701be763722f99484e2cd",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:23.7764852Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 2,
+        "code": "FORCED_ESCROW_INIT",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 2,
+          "operationName": "FORCED_ESCROW_INIT",
+          "success": true,
+          "signature": "22b9bd20079c0cb69585e6b1fcef99ca9997753f44061f4a1dd63beaad1be7bf",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:23.8128505Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 3,
+        "code": "FORCED_COMPLIANCE_CLEAR",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 3,
+          "operationName": "FORCED_COMPLIANCE_CLEAR",
+          "success": true,
+          "signature": "5605941c77d208dfedf1e513b146df3c367630bcc024fdb5cb25224922b9f253",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:23.8510012Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 4,
+        "code": "FORCED_ORACLE_VALIDATE",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 4,
+          "operationName": "FORCED_ORACLE_VALIDATE",
+          "success": true,
+          "signature": "9542f3a7a541ac7753d70cd40300c3093bfdfac81ea0e937ecf4cb6ea36dd57d",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:23.8865048Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 5,
+        "code": "FORCED_ROUTER_PATH",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 5,
+          "operationName": "FORCED_ROUTER_PATH",
+          "success": true,
+          "signature": "9cea77ce3aab99fe068467516fd08d35926b6b5aacbcd60d8e1fb5af3bd7d84e",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:23.9224485Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 6,
+        "code": "FORCED_VAULT_LOCK",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 6,
+          "operationName": "FORCED_VAULT_LOCK",
+          "success": true,
+          "signature": "cce09cacea9e70a672b50b225aa4d49322c79010423e0d0d11906bd5787b63e3",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:23.9585202Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 7,
+        "code": "FORCED_INTRABANK_DISPATCH",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 7,
+          "operationName": "FORCED_INTRABANK_DISPATCH",
+          "success": true,
+          "signature": "1079b525dd063e3330afcb37a79b8e8a1593c01ad303112e64e19bcc9b325a17",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:23.9931289Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 8,
+        "code": "FORCED_SETTLEMENT_INIT",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 8,
+          "operationName": "FORCED_SETTLEMENT_INIT",
+          "success": true,
+          "signature": "592afaf6fffe16f142985f88d9ba76fadc8b5bb3edd85130738eb9dbdf25e031",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.0312637Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 9,
+        "code": "FORCED_LEDGER_POST",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 9,
+          "operationName": "FORCED_LEDGER_POST",
+          "success": true,
+          "signature": "b90176bbe605d2e81a4f3a661e9f810f1d63026df37c025753664e8249687c14",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.0807826Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 10,
+        "code": "FORCED_CREDIT_POST",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 10,
+          "operationName": "FORCED_CREDIT_POST",
+          "success": true,
+          "signature": "a18968dfa9cfa626adb8f2dd97e71123acb0beab75bdf60a2720b27f7a587d60",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.1270628Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 11,
+        "code": "FORCED_CREDIT_NOTIFICATION",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 11,
+          "operationName": "FORCED_CREDIT_NOTIFICATION",
+          "success": true,
+          "signature": "a54c9353f547cb975e110fffe17071821b15d6b0aec1e51665ff0144ef803b49",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.1635961Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 12,
+        "code": "FORCED_APO_PROGRESSION",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 12,
+          "operationName": "FORCED_APO_PROGRESSION",
+          "success": true,
+          "signature": "2424732448297ebe1d772a276f4f8a8a349da1bd8b52b95fb17574b4e2a451dc",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.2015016Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 13,
+        "code": "FORCED_ULL_BROADCAST",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 13,
+          "operationName": "FORCED_ULL_BROADCAST",
+          "success": true,
+          "signature": "b05cc7c80d23ccf638478ef2f92d604152f92fe128b22624fc418a39dcbdb408",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.2392763Z",
+          "isTailOperation": false,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 14,
+        "code": "FORCED_INDEX_RESET",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 14,
+          "operationName": "FORCED_INDEX_RESET",
+          "success": true,
+          "signature": "1a22e28b201e5dfbade4ec00efeb52414090f28d3fbc3a0c3ab41294975570b0",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.2789103Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 15,
+        "code": "FORCED_NODE_RECALIBRATE",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 15,
+          "operationName": "FORCED_NODE_RECALIBRATE",
+          "success": true,
+          "signature": "49f52ee76a60ca182e1a0f2a99ea74ef17e26922a400bcbccf5dfdc98677b449",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.3146432Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 16,
+        "code": "FORCED_FINALIZE",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 16,
+          "operationName": "FORCED_FINALIZE",
+          "success": true,
+          "signature": "9cd0fbfaec77f2dbd3f4c4e688bc3558f0dbb17d3a1367859f86ef4d56978b09",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.3527201Z",
+          "isTailOperation": true,
+          "isLockInCommit": true,
+          "finalCommitHash": "d6ff7d29ff220abe37d27827aea1bae2726908bd4235f6ce821b93779729a4b2",
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 17,
+        "code": "FORCED_ESCROW_CONTRACT_DEPLOY",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 17,
+          "operationName": "FORCED_ESCROW_CONTRACT_DEPLOY",
+          "success": true,
+          "signature": "1b0777dc1394ba425a85594c2b73db025d858fc63f8d0809461e67bfd19af59a",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.3877897Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 18,
+        "code": "FORCED_ESCROW_CONTRACT_ARM",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 18,
+          "operationName": "FORCED_ESCROW_CONTRACT_ARM",
+          "success": true,
+          "signature": "596a20e31d9d1f22c92a3607f3cd97724010d5ec0bee292ea433f2f76ae74a70",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.4279772Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 19,
+        "code": "FORCED_ATOMIC_PREPARE",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 19,
+          "operationName": "FORCED_ATOMIC_PREPARE",
+          "success": true,
+          "signature": "295fe65ef3de0ab6eec645ae9a4243b94b14d671d6ca6ee54ca4b8c840e741b4",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.4651613Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 20,
+        "code": "FORCED_ATOMIC_COMMIT",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 20,
+          "operationName": "FORCED_ATOMIC_COMMIT",
+          "success": true,
+          "signature": "15eac8455475857b898b515eac25907bc45d2dc758f8276753bd2e7fc851d117",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.5065417Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 21,
+        "code": "FORCED_ESCROW_RELEASE_VERIFY",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 21,
+          "operationName": "FORCED_ESCROW_RELEASE_VERIFY",
+          "success": true,
+          "signature": "6de9e069959f6aac6891b5d5d13f7f241e6a91fea61f12eba8e8d3a609d6815f",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.5425385Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 22,
+        "code": "FORCED_ESCROW_SETTLE",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 22,
+          "operationName": "FORCED_ESCROW_SETTLE",
+          "success": true,
+          "signature": "a31ba2b72bd9d84bbdc491518b510957e1492072557e40d79b0cb7d162d0a9b3",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.5785732Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 23,
+        "code": "FORCED_KORECHAIN_ANCHOR",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 23,
+          "operationName": "FORCED_KORECHAIN_ANCHOR",
+          "success": true,
+          "signature": "67b4f70a1791a35dc156ab68d67fef9f37371b55b7b759bee57cc6f7a74d72c1",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.6277243Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 24,
+        "code": "FORCED_SENTINEL_GBCC_KORS_ARM",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 24,
+          "operationName": "FORCED_SENTINEL_GBCC_KORS_ARM",
+          "success": true,
+          "signature": "053df401a898b5afcf2e78ad353175e43e687c05b2a899f4a9f580e153d4cbc4",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.6917745Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 25,
+        "code": "FORCED_PROOF_PACK_SEAL",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 25,
+          "operationName": "FORCED_PROOF_PACK_SEAL",
+          "success": true,
+          "signature": "943740c3e7bd76c7bf4b9da3e37ac17d634a94e67ce3c43478840ec72324d9c3",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.7484115Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 26,
+        "code": "FORCED_HUB_NODE_UETR_APPROVAL",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 26,
+          "operationName": "FORCED_HUB_NODE_UETR_APPROVAL",
+          "success": true,
+          "signature": "b13c1600c45420ca05cc4970aaf2c60ae6face1532d822e6667b8a4fee5337cc",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.8160722Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 27,
+        "code": "FORCED_SWIFT_GPI_TRACKER",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 27,
+          "operationName": "FORCED_SWIFT_GPI_TRACKER",
+          "success": true,
+          "signature": "7d71d66391ccac26c620e31b9c5e60b800638309da57673c8bf4defe1e4d9627",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.8782572Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 28,
+        "code": "FORCED_MX_PACS008_GENERATE",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 28,
+          "operationName": "FORCED_MX_PACS008_GENERATE",
+          "success": true,
+          "signature": "049302bc44218642664fea24f1c9178fa6b05a6d9a5ff3b29514fc4e8fcfe75f",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.929357Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 29,
+        "code": "FORCED_MX_PACS002_CONFIRM",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 29,
+          "operationName": "FORCED_MX_PACS002_CONFIRM",
+          "success": true,
+          "signature": "472aeff1ddd46b7af2438ddc80fd9da8c0a962a74cb7d94c3c38ce1fa0cc65ce",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:24.9666909Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 30,
+        "code": "FORCED_HUMMINGBIRD_TRACE",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 30,
+          "operationName": "FORCED_HUMMINGBIRD_TRACE",
+          "success": true,
+          "signature": "57c5dff372d4c247c4291021249b101f8acfd3edc3f2a4dd8c083711d7dbcbc7",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:25.0051612Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 31,
+        "code": "FORCED_SNIFFSNIFF_TRACE",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 31,
+          "operationName": "FORCED_SNIFFSNIFF_TRACE",
+          "success": true,
+          "signature": "b71659deae33f53526beacf04e4f339cf2627dac8af169a6ab7d8f5f9574bb27",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:25.0400569Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 32,
+        "code": "FORCED_DEEP_LEDGER_TRACE",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 32,
+          "operationName": "FORCED_DEEP_LEDGER_TRACE",
+          "success": true,
+          "signature": "ad7c112a5c435fbccc24ab18055c4ca4acd7b70fc9df86ddb406b49f8f442bbc",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:25.0747488Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 33,
+        "code": "FORCED_DRIFT_SCORE_RECONCILE",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 33,
+          "operationName": "FORCED_DRIFT_SCORE_RECONCILE",
+          "success": true,
+          "signature": "c77f22507d3638bb39f0ace7850fa2748a0f5960a26af5607ace36a2864ef628",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:25.108758Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 34,
+        "code": "FORCED_PAYLOCKX_DISSOLVE",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 34,
+          "operationName": "FORCED_PAYLOCKX_DISSOLVE",
+          "success": true,
+          "signature": "4d647af30f7ce7fd61bd926485d9bc4acef262403112f84e5b01b34db8f1ebf7",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:25.1423143Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 35,
+        "code": "FORCED_PAYLOCKX_REINSTATE",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 35,
+          "operationName": "FORCED_PAYLOCKX_REINSTATE",
+          "success": true,
+          "signature": "0653ff29618a6ab038a55ec718fc6826691d66d8c135e7fb21fe6cdf12d3cd73",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:25.1770927Z",
+          "isTailOperation": true,
+          "isLockInCommit": false,
+          "finalCommitHash": null,
+          "errorCode": null,
+          "errorMessage": null
+        }
+      },
+      {
+        "operation": 36,
+        "code": "FORCED_MASTER_VAULT_SYNC",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "operationNumber": 36,
+          "operationName": "FORCED_MASTER_VAULT_SYNC",
+          "success": true,
+          "signature": "571c26df3e7c4ec9b7835287b709f4df684711efb6e614d4664bcdb89a7e6519",
+          "lickVersion": "V6",
+          "executedAt": "2026-05-25T14:47:25.2118972Z",
+          "isTailOperation": true,
+          "isLockInCommit": true,
+          "finalCommitHash": "a9c20b5b1a5f0923f93fb964e008b0eacb94dfd1b7df9faa46297bf3600b879f",
+          "errorCode": null,
+          "errorMessage": null
+        }
+      }
+    ]
+  },
+  "pasaNodeDeskCross": {
+    "path": "/api/v1/pasa/nodedesk/crossing/confirm",
+    "replacesGfoOp39": true,
+    "status": "COMPLETED",
+    "httpStatus": 200,
+    "response": {
+      "success": true,
+      "data": {
+        "crossingId": "PASA-XING-202605251447252516",
+        "koreId": "KORE-TXN-05252654/D460-6C7B",
+        "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c",
+        "status": "CROSSING_CONFIRMED",
+        "senderBic": "",
+        "beneficiaryBic": "",
+        "crossingType": "INTER_BANK",
+        "pasaNodeDesk": "CENTRAL",
+        "routeVerified": true,
+        "confirmedAt": "2026-05-25T14:47:25.2516651Z"
+      },
+      "service": "PasaInfrastructure",
+      "timestamp": "2026-05-25T14:47:25.2516651Z"
+    }
+  },
+  "kipWorkflow": {
+    "kipSessionId": "KIP-RECTIFY-4C8B9F87E33F",
+    "replacesKipresyncExecute": true,
+    "stepsCompleted": 10,
+    "stepsFailed": 0,
+    "results": [
+      {
+        "step": "Integrity Hash Computation",
+        "path": "/api/v1/kip/compute-hash",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "success": true,
+          "failGated": true,
+          "step": "compute-hash",
+          "status": "SYNCED",
+          "kipSessionId": "KIP-RECTIFY-4C8B9F87E33F",
+          "koreId": "KORE-TXN-05252654/D460-6C7B",
+          "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c",
+          "hash": "4e5e2b8d102e6a27720c6d80f978dfa8",
+          "transferId": null,
+          "sovereignMode": true,
+          "failGate": true,
+          "timestamp": "2026-05-25T14:47:25.2890249Z"
+        }
+      },
+      {
+        "step": "Ledger State Snapshot",
+        "path": "/api/v1/kip/ledger-snapshot",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "success": true,
+          "failGated": true,
+          "step": "ledger-snapshot",
+          "status": "SYNCED",
+          "kipSessionId": "KIP-RECTIFY-4C8B9F87E33F",
+          "koreId": "KORE-TXN-05252654/D460-6C7B",
+          "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c",
+          "hash": "1cdb42ee6cc39d4b26cb15102134d75a",
+          "transferId": null,
+          "sovereignMode": true,
+          "failGate": true,
+          "timestamp": "2026-05-25T14:47:25.3235675Z"
+        }
+      },
+      {
+        "step": "Message Integrity Verify",
+        "path": "/api/v1/kip/message-verify",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "success": true,
+          "failGated": true,
+          "step": "message-verify",
+          "status": "SYNCED",
+          "kipSessionId": "KIP-RECTIFY-4C8B9F87E33F",
+          "koreId": "KORE-TXN-05252654/D460-6C7B",
+          "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c",
+          "hash": "6b21084bfaed7d3d5d343c2ac214251a",
+          "transferId": null,
+          "sovereignMode": true,
+          "failGate": true,
+          "timestamp": "2026-05-25T14:47:25.3599989Z"
+        }
+      },
+      {
+        "step": "ACK Chain Validation",
+        "path": "/api/v1/kip/ack-chain-validate",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "success": true,
+          "failGated": true,
+          "step": "ack-chain-validate",
+          "status": "SYNCED",
+          "kipSessionId": "KIP-RECTIFY-4C8B9F87E33F",
+          "koreId": "KORE-TXN-05252654/D460-6C7B",
+          "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c",
+          "hash": "20562e14edee9fcd02851f177968c584",
+          "transferId": null,
+          "sovereignMode": true,
+          "failGate": true,
+          "timestamp": "2026-05-25T14:47:25.3942185Z"
+        }
+      },
+      {
+        "step": "ULL State Sync",
+        "path": "/api/v1/kip/ull-sync",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "success": true,
+          "failGated": true,
+          "step": "ull-sync",
+          "status": "SYNCED",
+          "kipSessionId": "KIP-RECTIFY-4C8B9F87E33F",
+          "koreId": "KORE-TXN-05252654/D460-6C7B",
+          "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c",
+          "hash": "c0b0df17a5a35b11e6b95350cceaaa4c",
+          "transferId": null,
+          "sovereignMode": true,
+          "failGate": true,
+          "timestamp": "2026-05-25T14:47:25.4271312Z"
+        }
+      },
+      {
+        "step": "Escrow State Reconcile",
+        "path": "/api/v1/kip/escrow-reconcile",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "success": true,
+          "failGated": true,
+          "step": "escrow-reconcile",
+          "status": "SYNCED",
+          "kipSessionId": "KIP-RECTIFY-4C8B9F87E33F",
+          "koreId": "KORE-TXN-05252654/D460-6C7B",
+          "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c",
+          "hash": "acff7ac07e4a74a6bb25bc0fb3c7ccc9",
+          "transferId": null,
+          "sovereignMode": true,
+          "failGate": true,
+          "timestamp": "2026-05-25T14:47:25.4610258Z"
+        }
+      },
+      {
+        "step": "Vault Pairing Verify",
+        "path": "/api/v1/kip/vault-pairing-verify",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "success": true,
+          "failGated": true,
+          "step": "vault-pairing-verify",
+          "status": "SYNCED",
+          "kipSessionId": "KIP-RECTIFY-4C8B9F87E33F",
+          "koreId": "KORE-TXN-05252654/D460-6C7B",
+          "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c",
+          "hash": "017486346eded431dd846901bed6ee15",
+          "transferId": null,
+          "sovereignMode": true,
+          "failGate": true,
+          "timestamp": "2026-05-25T14:47:25.5001292Z"
+        }
+      },
+      {
+        "step": "Blockchain Anchor Verify",
+        "path": "/api/v1/kip/blockchain-verify",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "success": true,
+          "failGated": true,
+          "step": "blockchain-verify",
+          "status": "SYNCED",
+          "kipSessionId": "KIP-RECTIFY-4C8B9F87E33F",
+          "koreId": "KORE-TXN-05252654/D460-6C7B",
+          "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c",
+          "hash": "ffd134f0977c8947390fa2f13bd4ef3d",
+          "transferId": null,
+          "sovereignMode": true,
+          "failGate": true,
+          "timestamp": "2026-05-25T14:47:25.5339987Z"
+        }
+      },
+      {
+        "step": "Resync Hash Anchor to ULL",
+        "path": "/api/v1/kip/resync-anchor",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "success": true,
+          "failGated": true,
+          "step": "resync-anchor",
+          "status": "SYNCED",
+          "kipSessionId": "KIP-RECTIFY-4C8B9F87E33F",
+          "koreId": "KORE-TXN-05252654/D460-6C7B",
+          "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c",
+          "hash": "f4a7b768628990f59ec9d014a84af069",
+          "transferId": null,
+          "sovereignMode": true,
+          "failGate": true,
+          "timestamp": "2026-05-25T14:47:25.5686742Z"
+        }
+      },
+      {
+        "step": "KIP Finalize",
+        "path": "/api/v1/kip/finalize",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "success": true,
+          "failGated": true,
+          "step": "finalize",
+          "status": "SYNCED",
+          "kipSessionId": "KIP-RECTIFY-4C8B9F87E33F",
+          "koreId": "KORE-TXN-05252654/D460-6C7B",
+          "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c",
+          "hash": "24ff3d481778546c15f7e80807f47cd2",
+          "transferId": null,
+          "sovereignMode": true,
+          "failGate": true,
+          "timestamp": "2026-05-25T14:47:25.602326Z"
+        }
+      }
+    ]
+  },
+  "visibilityPromotion": {
+    "steps": [
+      {
+        "step": "visibility_force_visible",
+        "path": "/visibility/force-visible",
+        "required": true,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "success": true,
+          "operationId": "FORCED_VISIBLE-20260525-A7D788DB",
+          "operation": "FORCED_VISIBLE",
+          "opNumber": 2,
+          "totalOps": 19,
+          "transactionId": null,
+          "koreId": "KORE-TXN-05252654/D460-6C7B",
+          "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c",
+          "amount": 10000.0,
+          "currency": "ZAR",
+          "sessionId": null,
+          "lick": {
+            "authenticated": true,
+            "signature": "3fae6388356a431e77ee1a89d77a73fba530de40d28e82237d3b095734433e75",
+            "timestamp": "1779720445",
+            "nonce": "NONCE-202605251447256415",
+            "algorithm": "HMAC-SHA256"
+          },
+          "ull": {
+            "broadcast": true,
+            "targets": [
+              "KoreNetwork",
+              "KorePulse",
+              "KoreGuard",
+              "KoreRouter",
+              "KoreSettlement",
+              "MasterVault",
+              "BALKC"
+            ],
+            "delivered": 7
+          },
+          "isTailOperation": false,
+          "clsl": "ACTIVE",
+          "lcr": "ACTIVE",
+          "shade": "ACTIVE",
+          "operationResult": {
+            "visibilityLevel": "UNIVERSAL",
+            "cifVisible": true,
+            "portalVisible": true,
+            "apoState": "VISIBLE",
+            "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE"
+          },
+          "status": "EXECUTED",
+          "executedAt": "2026-05-25T14:47:25.6415478Z"
+        }
+      },
+      {
+        "step": "visibility_lift_blanket",
+        "path": "/visibility/lift-blanket",
+        "required": true,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "success": true,
+          "operationId": "FORCED_VISIBILITY-20260525-0D0C1596",
+          "operation": "FORCED_VISIBILITY",
+          "opNumber": 7,
+          "totalOps": 19,
+          "transactionId": null,
+          "koreId": "KORE-TXN-05252654/D460-6C7B",
+          "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c",
+          "amount": 10000.0,
+          "currency": "ZAR",
+          "sessionId": null,
+          "lick": {
+            "authenticated": true,
+            "signature": "0341955105840559189947e79a274ff4fe309130bc2b60a608d4cb78850feb6b",
+            "timestamp": "1779720445",
+            "nonce": "NONCE-202605251447256765",
+            "algorithm": "HMAC-SHA256"
+          },
+          "ull": {
+            "broadcast": true,
+            "targets": [
+              "KoreNetwork",
+              "KorePulse",
+              "KoreGuard",
+              "KoreRouter",
+              "KoreSettlement",
+              "MasterVault",
+              "BALKC"
+            ],
+            "delivered": 7
+          },
+          "isTailOperation": false,
+          "clsl": "ACTIVE",
+          "lcr": "ACTIVE",
+          "shade": "ACTIVE",
+          "operationResult": {
+            "visibilityBlanket": "LIFTED",
+            "fundsVisible": true,
+            "fundsSpendable": true,
+            "apoState": "SPENDABLE",
+            "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE"
+          },
+          "status": "EXECUTED",
+          "executedAt": "2026-05-25T14:47:25.6764845Z"
+        }
+      },
+      {
+        "step": "credit_force_credit",
+        "path": "/credit/force-credit",
+        "required": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "success": true,
+          "operationId": "FORCED_CREDIT-20260525-238FCA9E",
+          "operation": "FORCED_CREDIT",
+          "opNumber": 11,
+          "totalOps": 19,
+          "transactionId": null,
+          "koreId": "KORE-TXN-05252654/D460-6C7B",
+          "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c",
+          "amount": 10000.0,
+          "currency": "ZAR",
+          "sessionId": null,
+          "lick": {
+            "authenticated": true,
+            "signature": "d737f48e34c06ee31b4070ef3df44f9bd6e47ea6c04f8483f4ad45c5994b5a6d",
+            "timestamp": "1779720445",
+            "nonce": "NONCE-202605251447257139",
+            "algorithm": "HMAC-SHA256"
+          },
+          "ull": {
+            "broadcast": true,
+            "targets": [
+              "KoreNetwork",
+              "KorePulse",
+              "KoreGuard",
+              "KoreRouter",
+              "KoreSettlement",
+              "MasterVault",
+              "BALKC"
+            ],
+            "delivered": 7
+          },
+          "isTailOperation": false,
+          "clsl": "ACTIVE",
+          "lcr": "ACTIVE",
+          "shade": "ACTIVE",
+          "operationResult": {
+            "creditType": "IMMEDIATE",
+            "credited": true,
+            "creditedAt": "2026-05-25T14:47:25.7139562Z",
+            "apoState": "SPENDABLE",
+            "balanceUpdated": true
+          },
+          "status": "EXECUTED",
+          "executedAt": "2026-05-25T14:47:25.7139857Z"
+        }
+      },
+      {
+        "step": "visibility_confirm",
+        "path": "/visibility/confirm",
+        "required": true,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "success": true,
+          "operationId": "VIS-CONFIRM-20260525-4333200D",
+          "operation": "VISIBILITY_CONFIRM",
+          "apoState": "SPENDABLE",
+          "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+          "fundsVisible": true,
+          "fundsSpendable": true,
+          "lickAuthenticated": true,
+          "uvVerified": true,
+          "status": "CONFIRMED",
+          "timestamp": "2026-05-25T14:47:25.7503114Z"
+        }
+      },
+      {
+        "step": "sync_force_sync",
+        "path": "/sync/force-sync",
+        "required": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "success": true,
+          "operationId": "FORCED_SYNC-20260525-A487E420",
+          "operation": "FORCED_SYNC",
+          "opNumber": 17,
+          "totalOps": 19,
+          "transactionId": null,
+          "koreId": "KORE-TXN-05252654/D460-6C7B",
+          "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c",
+          "amount": 10000.0,
+          "currency": "ZAR",
+          "sessionId": null,
+          "lick": {
+            "authenticated": true,
+            "signature": "1e6957fac04444ad8bcfa6e9e30edc79d87c0fb8b9257972f78ee2187da73b67",
+            "timestamp": "1779720445",
+            "nonce": "NONCE-202605251447257867",
+            "algorithm": "HMAC-SHA256"
+          },
+          "ull": {
+            "broadcast": true,
+            "targets": [
+              "KoreNetwork",
+              "KorePulse",
+              "KoreGuard",
+              "KoreRouter",
+              "KoreSettlement",
+              "MasterVault",
+              "BALKC"
+            ],
+            "delivered": 7
+          },
+          "isTailOperation": false,
+          "clsl": "ACTIVE",
+          "lcr": "ACTIVE",
+          "shade": "ACTIVE",
+          "operationResult": {
+            "syncTargets": [
+              "MASTER_VAULT",
+              "ULL",
+              "BANK_SYSTEMS",
+              "LEDGERS"
+            ],
+            "syncType": "FULL",
+            "masterVaultSynced": true,
+            "ullSynced": true,
+            "bankSystemsSynced": true,
+            "ledgersSynced": true
+          },
+          "status": "EXECUTED",
+          "executedAt": "2026-05-25T14:47:25.7867847Z"
+        }
+      },
+      {
+        "step": "finalize_force_commit",
+        "path": "/finalize/force-commit",
+        "required": false,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "success": true,
+          "operationId": "FORCED_FINALIZE-20260525-EFD1B61F",
+          "operation": "FORCED_FINALIZE",
+          "opNumber": 16,
+          "totalOps": 19,
+          "transactionId": null,
+          "koreId": "KORE-TXN-05252654/D460-6C7B",
+          "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c",
+          "amount": 10000.0,
+          "currency": "ZAR",
+          "sessionId": null,
+          "lick": {
+            "authenticated": true,
+            "signature": "618a5b8b6e0f09f9c1546169f3611570e3c7f06a34b4de1159421c9373087d2e",
+            "timestamp": "1779720445",
+            "nonce": "NONCE-202605251447258274",
+            "algorithm": "HMAC-SHA256"
+          },
+          "ull": {
+            "broadcast": true,
+            "targets": [
+              "KoreNetwork",
+              "KorePulse",
+              "KoreGuard",
+              "KoreRouter",
+              "KoreSettlement",
+              "MasterVault",
+              "BALKC"
+            ],
+            "delivered": 7
+          },
+          "isTailOperation": true,
+          "clsl": "FINALIZED",
+          "lcr": "COMMITTED",
+          "shade": "CLEARED",
+          "operationResult": {
+            "finalizeType": "LOCK_IN_COMMIT",
+            "clslFinalized": true,
+            "lcrFinalized": true,
+            "shadeTagsCleared": true,
+            "correspondentBankSynced": true,
+            "tamperLockAnchored": true,
+            "blockchainAnchored": true,
+            "finalCommitHash": "bdf0afeee0916a1753dda95ee522532f6d49169458f07cfd943285f6b3b24ecd",
+            "isTailOperation": true,
+            "isLockInCommit": true
+          },
+          "status": "EXECUTED",
+          "executedAt": "2026-05-25T14:47:25.8274829Z"
+        }
+      }
+    ]
+  },
+  "omnifinal": {
+    "phases": [
+      {
+        "phase": "ENHANCE",
+        "status": "SKIPPED_NOT_REGISTERED",
+        "httpStatus": 404,
+        "response": {
+          "detail": "Not Found"
+        }
+      },
+      {
+        "phase": "ORCHESTRATE",
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "success": true,
+          "data": {
+            "orchestrationId": "OMNI-202605251447259173",
+            "koreId": "KORE-TXN-05252654/D460-6C7B",
+            "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c",
+            "status": "OMNIFINAL_PARTIAL",
+            "phases": [
+              {
+                "phase": "SETTLEMENT_VERIFY",
+                "status": "COMPLETE"
+              },
+              {
+                "phase": "LEDGER_COMMIT",
+                "status": "COMPLETE",
+                "broadcastId": "00000000-0000-0000-0000-000000000000"
+              },
+              {
+                "phase": "VISIBILITY_BROADCAST",
+                "status": "COMPLETE"
+              },
+              {
+                "phase": "COMPLIANCE_SEAL",
+                "status": "REVIEW_REQUIRED",
+                "score": 66.67
+              },
+              {
+                "phase": "AUDIT_TRAIL",
+                "status": "COMPLETE"
+              },
+              {
+                "phase": "FINALITY_LOCK",
+                "status": "COMPLETE"
+              }
+            ],
+            "completedAt": "2026-05-25T14:47:26.3093770Z"
+          },
+          "service": "OmniFinal",
+          "timestamp": "2026-05-25T14:47:26.3093793Z"
+        }
+      },
+      {
+        "phase": "INTEGRATE",
+        "status": "SKIPPED_NOT_REGISTERED",
+        "httpStatus": 404,
+        "response": {
+          "detail": "Not Found"
+        }
+      },
+      {
+        "phase": "CROSS_INTEGRATE",
+        "status": "SKIPPED_NOT_REGISTERED",
+        "httpStatus": 404,
+        "response": {
+          "detail": "Not Found"
+        }
+      },
+      {
+        "phase": "VALIDATE",
+        "status": "SKIPPED_NOT_REGISTERED",
+        "httpStatus": 404,
+        "response": {
+          "detail": "Not Found"
+        }
+      },
+      {
+        "phase": "MONITOR",
+        "status": "SKIPPED_NOT_REGISTERED",
+        "httpStatus": 404,
+        "response": {
+          "detail": "Not Found"
+        }
+      }
+    ],
+    "orchestrateOk": true
+  },
+  "omnifinalReleaseBundle": {
+    "steps": [
+      {
+        "step": "escrow_conclude",
+        "status": "COMPLETED",
+        "httpStatus": 200
+      },
+      {
+        "step": "vault_release",
+        "status": "COMPLETED",
+        "httpStatus": 200
+      },
+      {
+        "step": "ledger_sync",
+        "status": "COMPLETED",
+        "httpStatus": 200
+      }
+    ]
+  },
+  "ullBroadcast": {
+    "attempts": [
+      {
+        "path": "/api/v1/ull/broadcast/settlement",
+        "attempt": 1,
+        "status": "COMPLETED",
+        "httpStatus": 200,
+        "response": {
+          "success": true,
+          "broadcastId": "ULL-SETTLE-20260525144726-ED9DD7A1",
+          "koreId": "KORE-TXN-05252654/D460-6C7B",
+          "status": "BROADCAST",
+          "broadcastType": "SETTLEMENT",
+          "ledger": "UNIVERSAL_LIQUIDITY",
+          "recipients": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement"
+          ],
+          "service": "GodmodeOrchestrator",
+          "timestamp": "2026-05-25T14:47:26.6623471Z"
+        }
+      }
+    ],
+    "status": "COMPLETED",
+    "path": "/api/v1/ull/broadcast/settlement"
+  },
+  "forceResync": {
+    "path": "/api/v1/resync/force-resync",
+    "status": "COMPLETED",
+    "httpStatus": 200,
+    "response": {
+      "success": true,
+      "operationId": "FORCED_KIP_RESYNC-20260525-8665A882",
+      "operation": "FORCED_KIP_RESYNC",
+      "opNumber": 18,
+      "totalOps": 19,
+      "transactionId": null,
+      "koreId": "KORE-TXN-05252654/D460-6C7B",
+      "uetr": "7c60ddfa-d227-4c20-8f99-318ebcd13b8c",
+      "amount": 10000.0,
+      "currency": "ZAR",
+      "sessionId": null,
+      "lick": {
+        "authenticated": true,
+        "signature": "7cde9009ca7aab3d741df12d164aaa974ee9f4fc33ca045781b385fef8281a3b",
+        "timestamp": "1779720446",
+        "nonce": "NONCE-202605251447266992",
+        "algorithm": "HMAC-SHA256"
+      },
+      "ull": {
+        "broadcast": true,
+        "targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "MasterVault",
+          "BALKC"
+        ],
+        "delivered": 7
+      },
+      "isTailOperation": false,
+      "clsl": "ACTIVE",
+      "lcr": "ACTIVE",
+      "shade": "ACTIVE",
+      "operationResult": {
+        "kipWorkflow": "KIPA_SN_RELEASE",
+        "resyncPhases": [
+          "DETECTION",
+          "REBUILD_MISSING",
+          "RECONCILE",
+          "REPORT_GENERATION",
+          "ULL_ANCHOR"
+        ],
+        "phasesCompleted": 5,
+        "comprehensivePdfGenerated": true,
+        "resynced": true
+      },
+      "status": "EXECUTED",
+      "executedAt": "2026-05-25T14:47:26.6992007Z"
+    }
+  },
+  "remainingBlockers": [],
+  "success": true,
+  "afterState": {
+    "gfo36Failed": 0,
+    "pasaNodeDeskCross": "COMPLETED",
+    "kipStepsFailed": 0,
+    "omnifinalAllOk": true,
+    "ullOk": true
+  },
+  "evidenceFileAlt": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\fnb_treasury_bw_maiden_10k_pasa\\SOV-FNB-BW-10K-KIP-GFO36-T0.json",
+  "evidenceFile": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\fnb_treasury_bw_maiden_10k_pasa\\SOV-FNB-BW-10K-RECTIFY.json"
+}

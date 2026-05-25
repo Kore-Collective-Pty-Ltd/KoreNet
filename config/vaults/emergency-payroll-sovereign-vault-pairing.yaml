@@ -20,6 +20,7 @@ vaults:
     bic: FIRNZAJJ
     account_ref: "62792142095"
 
+  # STANDBANK_ZAR_CORRIDOR is the vault id (not branch 051001). SB host API uses account number only.
   - vault_id: STANDBANK_ZAR_CORRIDOR
     currency: ZAR
     role: payroll_execution_corridor
@@ -27,7 +28,8 @@ vaults:
     ssi_ref: KORE-STD-SETTLEMENT-ZAR-001
     swift_bic: SBZAZAJJ
     bank_name: Standard Bank
-    account_ref: "420069298"
+    account_ref: "421058796"
+    treasury_account_id: SOV-SBZAZAJJ-421058796
     rails:
       - RTGS
       - EFT
@@ -50,13 +52,16 @@ vaults:
     swift_bic: ABSAZAJJ
     bank_name: Absa Bank
     account_ref: "4110296083"
+    treasury_account_id: SOV-ABSAZAJJ-4110296083
+    nostro_ref: NOSTRO-ABSA-ZAR-001
+    liquidity_pool_id: POOL-ABSAZAJJ
     rails:
       - RTGS
       - EFT
     liquidity_pool_id: POOL-ABSAZAJJ
     overdraft_limit_zar: 50000000
 
-  - vault_id: CITIUS33_CORRIDOR
+  - vault_id: CITIUS33_USD_CORRIDOR
     currency: USD
     role: international_corridor
     state: ACTIVE
@@ -131,6 +136,179 @@ vaults:
     nostro_ref: NOSTRO-REVO-GBP-001
     liquidity_pool_id: POOL-REVOGB21
 
+  - vault_id: NEDSZAJJ_CORRIDOR
+    currency: ZAR
+    role: settlement_corridor
+    state: ACTIVE
+    ssi_ref: KORE-NEDBANK-SETTLEMENT-ZAR-001
+    swift_bic: NEDSZAJJ
+    bank_name: Nedbank Limited
+    account_ref: "19870727451"
+    treasury_account_id: SOV-NEDSZAJJ-19870727451
+    nostro_ref: NOSTRO-NED-ZAR-001
+    liquidity_pool_id: POOL-NEDSZAJJ
+
+  - vault_id: CABLZAJJ_CORRIDOR
+    currency: ZAR
+    role: settlement_corridor
+    state: ACTIVE
+    ssi_ref: KORE-CAPITEC-SETTLEMENT-ZAR-001
+    swift_bic: CABLZAJJ
+    bank_name: Capitec Business Bank
+    account_ref: "1560706447"
+    treasury_account_id: SOV-CABLZAJJ-1560706447
+    nostro_ref: NOSTRO-CAP-ZAR-001
+    liquidity_pool_id: POOL-CABLZAJJ
+    rails:
+      - RTGS
+      - EFT
+
+  - vault_id: FIRNZAJJ_CORRIDOR
+    currency: ZAR
+    role: settlement_corridor
+    state: ACTIVE
+    ssi_ref: KORE-FNB-TREASURY-ZAR-001
+    swift_bic: FIRNZAJJ
+    bank_name: First National Bank
+    account_ref: "62890547123"
+    treasury_account_id: SOV-FIRNZAJJ-62890547123
+    nostro_ref: NOSTRO-FNB-ZAR-001
+    liquidity_pool_id: POOL-FIRNZAJJ
+
+  - vault_id: AFRCZAJJ_CORRIDOR
+    currency: ZAR
+    role: settlement_corridor
+    state: PENDING_ONBOARDING
+    ssi_ref: KORE-AFRICAN-BANK-SETTLEMENT-ZAR-001
+    swift_bic: AFRCZAJJ
+    bank_name: African Bank Limited
+    nostro_ref: NOSTRO-AFR-ZAR-001
+    liquidity_pool_id: POOL-AFRCZAJJ
+    stub_status: PENDING_ONBOARDING
+
+  - vault_id: CBZAZAJJ_CORRIDOR
+    currency: ZAR
+    role: settlement_corridor
+    state: ACTIVE
+    ssi_ref: KORE-TYMEBANK-SETTLEMENT-ZAR-001
+    swift_bic: CBZAZAJJ
+    bank_name: TymeBank Limited
+    account_ref: "6789101001"
+    treasury_account_id: SOV-CBZAZAJJ-6789101001
+    nostro_ref: NOSTRO-TYME-ZAR-001
+    liquidity_pool_id: POOL-CBZAZAJJ
+
+  - vault_id: LOYDZA2X_CORRIDOR
+    currency: ZAR
+    role: settlement_corridor
+    state: PENDING_ONBOARDING
+    ssi_ref: KORE-DISCOVERY-SETTLEMENT-ZAR-001
+    swift_bic: LOYDZA2X
+    bank_name: Discovery Bank Limited
+    nostro_ref: NOSTRO-DISC-ZAR-001
+    liquidity_pool_id: POOL-LOYDZA2X
+    stub_status: PENDING_ONBOARDING
+
+  - vault_id: BIDVZAJJ_CORRIDOR
+    currency: ZAR
+    role: settlement_corridor
+    state: PENDING_ONBOARDING
+    ssi_ref: KORE-BIDVEST-SETTLEMENT-ZAR-001
+    swift_bic: BIDVZAJJ
+    bank_name: Bidvest Bank Limited
+    nostro_ref: NOSTRO-BIDVEST-ZAR-001
+    liquidity_pool_id: POOL-BIDVZAJJ
+    stub_status: PENDING_ONBOARDING
+
+  - vault_id: GRIDZAJJ_CORRIDOR
+    currency: ZAR
+    role: settlement_corridor
+    state: PENDING_ONBOARDING
+    ssi_ref: KORE-GRINDROD-SETTLEMENT-ZAR-001
+    swift_bic: GRIDZAJJ
+    bank_name: Grindrod Bank Limited
+    nostro_ref: NOSTRO-GRINDROD-ZAR-001
+    liquidity_pool_id: POOL-GRIDZAJJ
+    stub_status: PENDING_ONBOARDING
+
+  - vault_id: SASFZAJJ_CORRIDOR
+    currency: ZAR
+    role: settlement_corridor
+    state: PENDING_ONBOARDING
+    ssi_ref: KORE-SASFIN-SETTLEMENT-ZAR-001
+    swift_bic: SASFZAJJ
+    bank_name: Sasfin Bank Limited
+    nostro_ref: NOSTRO-SASFIN-ZAR-001
+    liquidity_pool_id: POOL-SASFZAJJ
+    stub_status: PENDING_ONBOARDING
+
+  - vault_id: LISAZAJJ_CORRIDOR
+    currency: ZAR
+    role: settlement_corridor
+    state: PENDING_ONBOARDING
+    ssi_ref: KORE-MERCANTILE-SETTLEMENT-ZAR-001
+    swift_bic: LISAZAJJ
+    bank_name: Mercantile Bank Limited
+    nostro_ref: NOSTRO-MERCANTILE-ZAR-001
+    liquidity_pool_id: POOL-LISAZAJJ
+    stub_status: PENDING_ONBOARDING
+
+  - vault_id: UBANZAJJ_CORRIDOR
+    currency: ZAR
+    role: settlement_corridor
+    state: PENDING_ONBOARDING
+    ssi_ref: KORE-UBANK-SETTLEMENT-ZAR-001
+    swift_bic: UBANZAJJ
+    bank_name: uBank Limited
+    nostro_ref: NOSTRO-UBANK-ZAR-001
+    liquidity_pool_id: POOL-UBANZAJJ
+    stub_status: PENDING_ONBOARDING
+
+  - vault_id: EMLMZAJJ_CORRIDOR
+    currency: ZAR
+    role: settlement_corridor
+    state: PENDING_ONBOARDING
+    ssi_ref: KORE-EML-MUTUAL-SETTLEMENT-ZAR-001
+    swift_bic: EMLMZAJJ
+    bank_name: EML Mutual Bank
+    nostro_ref: NOSTRO-EML-ZAR-001
+    liquidity_pool_id: POOL-EMLMZAJJ
+    stub_status: PENDING_ONBOARDING
+
+  - vault_id: ITHLZAJJ_CORRIDOR
+    currency: ZAR
+    role: settlement_corridor
+    state: PENDING_ONBOARDING
+    ssi_ref: KORE-ITHALA-SETTLEMENT-ZAR-001
+    swift_bic: ITHLZAJJ
+    bank_name: Ithala Development Finance Corporation
+    nostro_ref: NOSTRO-ITHALA-ZAR-001
+    liquidity_pool_id: POOL-ITHLZAJJ
+    stub_status: PENDING_ONBOARDING
+
+  - vault_id: SLIBZAJJ_CORRIDOR
+    currency: ZAR
+    role: settlement_corridor
+    state: PENDING_ONBOARDING
+    ssi_ref: KORE-STANLIB-SETTLEMENT-ZAR-001
+    swift_bic: SLIBZAJJ
+    bank_name: STANLIB
+    nostro_ref: NOSTRO-STANLIB-ZAR-001
+    liquidity_pool_id: POOL-SLIBZAJJ
+    stub_status: PENDING_ONBOARDING
+
+  - vault_id: ABNGZAJJ_CORRIDOR
+    currency: ZAR
+    role: settlement_corridor
+    state: ACTIVE
+    ssi_ref: KORE-ACCESS-SETTLEMENT-ZAR-001
+    swift_bic: ABNGZAJJ
+    bank_name: Access Bank South Africa
+    account_ref: "4105060001"
+    treasury_account_id: SOV-ABNGZAJJ-4105060001
+    nostro_ref: NOSTRO-ACCESS-ZAR-001
+    liquidity_pool_id: POOL-ABNGZAJJ
+
 # Explicit hub -> corridor settlement definition (wired in orchestrator + API)
 hubToCorridor:
   pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
@@ -164,11 +342,36 @@ hubToCorridors:
     receiver_bic: ABSAZAJJ
   - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
     from_vault_id: FNB_ZAR_NOMFC_PRIMARY
-    to_vault_id: CITIUS33_CORRIDOR
+    to_vault_id: CITIUS33_USD_CORRIDOR
     direction: HUB_TO_CORRIDOR
     settlement_mode: T+0
     sender_bic: FIRNZAJJ
     receiver_bic: CITIUS33
+    currency: USD
+  - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: CITIUS33_ZAR_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: CITIUS33
+    currency: ZAR
+  - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: CITIUS33_EUR_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: CITIUS33
+    currency: EUR
+  - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: CITIUS33_GBP_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: CITIUS33
+    currency: GBP
   - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
     from_vault_id: FNB_ZAR_NOMFC_PRIMARY
     to_vault_id: IVESZAJJ_CORRIDOR
@@ -190,6 +393,111 @@ hubToCorridors:
     settlement_mode: T+0
     sender_bic: FIRNZAJJ
     receiver_bic: REVOGB21
+  - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: NEDSZAJJ_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: NEDSZAJJ
+  - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: CABLZAJJ_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: CABLZAJJ
+  - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: FIRNZAJJ_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: FIRNZAJJ
+  - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: AFRCZAJJ_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: AFRCZAJJ
+  - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: CBZAZAJJ_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: CBZAZAJJ
+  - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: LOYDZA2X_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: LOYDZA2X
+  - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: BIDVZAJJ_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: BIDVZAJJ
+  - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: GRIDZAJJ_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: GRIDZAJJ
+  - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: SASFZAJJ_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: SASFZAJJ
+  - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: LISAZAJJ_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: LISAZAJJ
+  - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: UBANZAJJ_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: UBANZAJJ
+  - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: EMLMZAJJ_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: EMLMZAJJ
+  - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: ITHLZAJJ_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: ITHLZAJJ
+  - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: SLIBZAJJ_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: SLIBZAJJ
+  - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: ABNGZAJJ_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: ABNGZAJJ
 
 pairingChain:
   - step: 1
