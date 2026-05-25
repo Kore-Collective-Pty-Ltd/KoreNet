@@ -42,7 +42,7 @@ globalmeshDashboard:
 
     tls:
 
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
 
         hosts:
 
