@@ -1,0 +1,19 @@
+# Default values for the verify subchart.
+# These exist so the chart renders cleanly when the umbrella does not
+# override anything for it. Ingress is disabled by default; opt in from
+# the umbrella values when a per-cluster ingress is required.
+
+replicaCount: 1
+
+service:
+  port: 80
+
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+  tls: []
+  hosts: []
+
+autoscaling:
+  enabled: false
