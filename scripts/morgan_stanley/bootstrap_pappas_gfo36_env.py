@@ -165,6 +165,27 @@ def _arm_sovereign_mtls() -> None:
     os.environ.setdefault("MORGAN_STANLEY_MTLS_REQUIRED", "1")
 
 
+def _normalize_mtls_pems() -> bool:
+    sys.path.insert(0, str(REPO_ROOT))
+    try:
+        from korenet_mtls_config import (  # noqa: WPS433
+            mtls_pems_loadable,
+            normalize_pem_material,
+        )
+    except ImportError:
+        return False
+    cert = os.environ.get("KORENET_SUPERADMIN_MTLS_CERT", "").strip()
+    key = os.environ.get("KORENET_SUPERADMIN_MTLS_KEY", "").strip()
+    if not cert or not key:
+        return False
+    os.environ["KORENET_SUPERADMIN_MTLS_CERT"] = normalize_pem_material(cert)
+    os.environ["KORENET_SUPERADMIN_MTLS_KEY"] = normalize_pem_material(key)
+    return mtls_pems_loadable(
+        os.environ["KORENET_SUPERADMIN_MTLS_CERT"],
+        os.environ["KORENET_SUPERADMIN_MTLS_KEY"],
+    )
+
+
 def apply_bootstrap() -> Dict[str, bool]:
     _load_prep_defaults()
     _arm_sovereign_mtls()
@@ -173,15 +194,15 @@ def apply_bootstrap() -> Dict[str, bool]:
         loaded[env_key] = _load_kv(env_key, names) is not None
     _load_lick_shim()
     loaded["KORE_LICK_HMAC_KEY"] = bool(os.environ.get("KORE_LICK_HMAC_KEY", "").strip())
+    pem_ok = _normalize_mtls_pems()
     loaded["KORENET_SUPERADMIN_MTLS_CERT"] = bool(
         os.environ.get("KORENET_SUPERADMIN_MTLS_CERT", "").strip()
     )
     loaded["KORENET_SUPERADMIN_MTLS_KEY"] = bool(
         os.environ.get("KORENET_SUPERADMIN_MTLS_KEY", "").strip()
     )
-    loaded["MTLS_SUPERADMIN_UNIVERSAL"] = (
-        loaded["KORENET_SUPERADMIN_MTLS_CERT"] and loaded["KORENET_SUPERADMIN_MTLS_KEY"]
-    )
+    loaded["MTLS_SUPERADMIN_UNIVERSAL"] = pem_ok
+    loaded["MTLS_PEM_VALID"] = pem_ok
     pg = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
     if pg and not os.environ.get("KORENET_DB_PERSISTENCE", "").strip():
         for pair in pg.split(";"):
@@ -203,7 +224,11 @@ def main() -> int:
         print(f"WARNING: missing secrets: {missing}", file=sys.stderr)
         return 1
     if not loaded.get("MTLS_SUPERADMIN_UNIVERSAL"):
-        print("WARNING: mTLS superadmin universal certificate not loaded", file=sys.stderr)
+        print(
+            "WARNING: mTLS superadmin cert/key missing or PEM invalid "
+            "(check KV bryan-korenet-superadmin-mtls-cert/key formatting)",
+            file=sys.stderr,
+        )
         return 1
     return 0
 
