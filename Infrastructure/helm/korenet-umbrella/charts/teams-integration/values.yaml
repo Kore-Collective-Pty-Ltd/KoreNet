@@ -55,7 +55,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - teams.korenet.cloud
     - teams-bot.korenet.cloud
@@ -71,7 +71,7 @@ grpcIngress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - teams-grpc.korenet.cloud
 resources:

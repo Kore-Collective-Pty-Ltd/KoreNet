@@ -26,7 +26,7 @@ ingress:
   hosts:
   - host: gadget.korenet.cloud
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - gadget.korenet.cloud
   annotations:
