@@ -1,7 +1,7 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
   "manifestVersion": "1.19",
-  "version": "80.0.1",
+  "version": "80.0.7",
   "id": "e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -10,12 +10,12 @@
     "termsOfUseUrl": "https://korenet.cloud/terms"
   },
   "name": {
-    "short": "Copilot Prime",
-    "full": "Copilot Prime - Master Software Engineering & Architecture Intelligence"
+    "short": "KoreNet Prime",
+    "full": "KoreNet Prime - Software Engineering & Architecture Intelligence"
   },
   "description": {
-    "short": "Sovereign software engineering, architecture, and code interpretation intelligence",
-    "full": "KoreNet's master software engineering and architecture intelligence agent. Powered by Claude Opus 4.7. Specialises in system design, distributed systems, cloud architecture (Azure/AKS), multi-language code review and refactoring, DevOps and CI/CD, security engineering, and real-time code interpretation. Integrates with the KoreNet fleet, EventBus, and Teams via Graph API."
+    "short": "Sovereign software engineering and architecture intelligence",
+    "full": "KoreNet software engineering and architecture intelligence agent. Specialises in system design, cloud architecture, code review, DevOps, and security engineering across the KoreNet fleet."
   },
   "icons": {
     "color": "color.png",
@@ -42,158 +42,30 @@
           "commands": [
             {
               "title": "review",
-              "description": "Run a full code review with OWASP and KoreNet doctrine checks"
+              "description": "Run a code review with OWASP and KoreNet doctrine checks"
             },
             {
               "title": "architect",
               "description": "Design or validate a system architecture decision"
             },
             {
-              "title": "interpret",
-              "description": "Interpret, trace, and explain code in any language"
+              "title": "deploy",
+              "description": "Plan or validate AKS deployment guidance"
             },
             {
-              "title": "refactor",
-              "description": "Refactor code with zero behavioral regression"
-            },
-            {
-              "title": "devops",
-              "description": "CI/CD pipeline, AKS deployment, or Bicep/IaC guidance"
-            },
-            {
-              "title": "security",
-              "description": "Security posture check and OWASP Top 10 scan"
+              "title": "fleet",
+              "description": "Query KoreNet fleet agent status"
             },
             {
               "title": "status",
-              "description": "Get Copilot Prime and KoreNet platform status"
+              "description": "Get KoreNet Prime and platform status"
             },
             {
               "title": "help",
               "description": "Show available commands"
-            },
-            {
-              "title": "eventbus",
-              "description": "Query EventBus status and error routing"
-            },
-            {
-              "title": "errors",
-              "description": "Show recent infrastructure errors from EventBus"
             }
           ]
         }
-      ]
-    }
-  ],
-  "staticTabs": [
-    {
-      "entityId": "payments-dashboard",
-      "name": "Payments Dashboard",
-      "contentUrl": "https://api.korenet.cloud/payments-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/payments-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "koreops-dashboard",
-      "name": "KoreOps",
-      "contentUrl": "https://api.korenet.cloud/koreops-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/koreops-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "eventbus-dashboard",
-      "name": "EventBus",
-      "contentUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "admin-portal",
-      "name": "Admin Portal",
-      "contentUrl": "https://admin.korenet.cloud",
-      "websiteUrl": "https://admin.korenet.cloud",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "superadmin-portal",
-      "name": "SuperAdmin",
-      "contentUrl": "https://admin.korenet.cloud/superadmin",
-      "websiteUrl": "https://admin.korenet.cloud/superadmin",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "customer-portal",
-      "name": "Portal",
-      "contentUrl": "https://portal.korenet.cloud",
-      "websiteUrl": "https://portal.korenet.cloud",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "ncd-portal",
-      "name": "NCD Portal",
-      "contentUrl": "https://ncd.korenet.cloud",
-      "websiteUrl": "https://ncd.korenet.cloud",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "crm-portal",
-      "name": "CRM",
-      "contentUrl": "https://crm.korenet.cloud",
-      "websiteUrl": "https://crm.korenet.cloud",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "cards-dashboard",
-      "name": "Cards",
-      "contentUrl": "https://api.korenet.cloud/cards-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/cards-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "overdrafts-dashboard",
-      "name": "Overdrafts",
-      "contentUrl": "https://api.korenet.cloud/overdrafts-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/overdrafts-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "banking-dashboard",
-      "name": "Banking",
-      "contentUrl": "https://banking.korenet.cloud",
-      "websiteUrl": "https://banking.korenet.cloud",
-      "scopes": [
-        "personal",
-        "team"
       ]
     }
   ],
@@ -223,11 +95,13 @@
     "servicebus.windows.net",
     "eventhubs.azure.net"
   ],
-  "devicePermissions": [
-    "notifications"
-  ],
-  "graphConnector": {
-    "notificationUrl": "https://api.korenet.cloud/api/v1/callbacks/graph"
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "da-e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b",
+        "file": "declarative-agent-manifest.json"
+      }
+    ]
   },
   "authorization": {
     "permissions": {
@@ -259,39 +133,9 @@
         {
           "name": "OnlineMeeting.ReadWrite.Chat",
           "type": "Delegated"
-        },
-        {
-          "name": "Sites.ReadWrite.All.Group",
-          "type": "Application"
-        },
-        {
-          "name": "Files.Read.Group",
-          "type": "Delegated"
         }
       ]
     }
-  },
-  "configurableTabs": [
-    {
-      "configurationUrl": "https://api.korenet.cloud/agent-config.html",
-      "canUpdateConfiguration": true,
-      "scopes": [
-        "team",
-        "groupChat"
-      ],
-      "context": [
-        "channelTab",
-        "privateChatTab"
-      ]
-    }
-  ],
-  "copilotAgents": {
-    "declarativeAgents": [
-      {
-        "id": "da-e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b",
-        "file": "declarative-agent-manifest.json"
-      }
-    ]
   },
   "activities": {
     "activityTypes": [
