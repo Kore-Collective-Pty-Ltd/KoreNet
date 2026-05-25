@@ -43,12 +43,13 @@ if (Test-Path $ValuesFile) {
 foreach ($Deployment in $Deployments) {
     $exists = kubectl get deployment $Deployment -n $Namespace -o name 2>$null
     if (-not $exists) {
-        Write-Warning "Deployment $Deployment not found in $Namespace — skipping rollout"
+        Write-Warning "Deployment $Deployment not found in $Namespace - skipping rollout"
         continue
     }
 
     Write-Host "Rolling out $Deployment in $Namespace ..."
-    kubectl set image "deployment/$Deployment" "korenet-api=$FullImage" -n $Namespace
+    $containerName = if ($Deployment -eq "korenet-korenet-api") { "korenet-korenet-api" } else { "korenet-api" }
+    kubectl set image "deployment/$Deployment" "${containerName}=$FullImage" -n $Namespace
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     kubectl rollout status "deployment/$Deployment" -n $Namespace --timeout=300s
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -60,4 +61,4 @@ foreach ($Deployment in $Deployments) {
         --overwrite
 }
 
-Write-Host "Deploy complete: $FullImage (deployments: $($Deployments -join ', '))"
+Write-Host ('Deploy complete: ' + $FullImage + ' deployments=' + ($Deployments -join ','))

@@ -1,7 +1,7 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
   "manifestVersion": "1.19",
-  "version": "80.0.1",
+  "version": "80.0.7",
   "id": "9f15c904-0b62-4a46-94c6-02f7bf7b84a0",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -15,7 +15,7 @@
   },
   "description": {
     "short": "PCI-DSS, GDPR, banking security, and cybersecurity compliance",
-    "full": "Legal and compliance intelligence specialist. Handles PCI-DSS validation, GDPR compliance, banking security standards enforcement, cybersecurity mastery, advanced digital forensics, and legal compliance training across the entire KoreNet platform."
+    "full": "Legal and compliance intelligence specialist. Handles PCI-DSS validation, GDPR compliance, banking security standards enforcement, cybersecurity mastery, advanced digital audit review, and legal compliance training across the entire KoreNet platform."
   },
   "icons": {
     "color": "color.png",

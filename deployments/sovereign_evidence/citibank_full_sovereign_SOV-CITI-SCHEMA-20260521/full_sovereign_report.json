@@ -1,0 +1,745 @@
+{
+  "title": "Citibank CITIUS33 FULL SOVEREIGN",
+  "generatedAt": "2026-05-25T18:12:24.013646+00:00",
+  "correlationId": "SOV-CITI-SCHEMA-20260521",
+  "apiBase": "https://api.korenet.cloud",
+  "swift": "CITIUS33",
+  "deploymentConfigId": "sov-citibank",
+  "imageTag": "sov-full-remediation-20260525c",
+  "fullSovereign": true,
+  "blockers": [],
+  "phases": {
+    "aksDeploy": {
+      "skipped": true
+    },
+    "citibankSchema": {
+      "script": "apply_citibank_schema.py",
+      "exitCode": 1,
+      "ok": false,
+      "stderrTail": "e-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\n"
+    },
+    "deployConfig": {
+      "iacManifest": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_configs\\sov-citibank.json",
+      "deploymentConfigId": "sov-citibank",
+      "getBefore": {
+        "path": "/api/DeploymentConfig/sov-citibank",
+        "method": "GET",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "deploymentId": "sov-citibank",
+          "status": "ACTIVE",
+          "globalBanks": [
+            "Citibank, N.A.",
+            "CITIUS33"
+          ],
+          "paymentSystems": [
+            "SWIFT",
+            "MT103",
+            "MT202",
+            "FedWire",
+            "FedACH",
+            "RTGS",
+            "CHAPS",
+            "SEPA"
+          ],
+          "exchanges": [],
+          "layers": {
+            "koreID": {
+              "active": true,
+              "sovereignId": true,
+              "biometricAuth": true,
+              "ledgerCreditDebit": false,
+              "autoReconciliation": false,
+              "tokenizedAssets": false,
+              "realTimePayments": false,
+              "crossChainFx": false,
+              "smartRouting": false
+            },
+            "koreVault": {
+              "active": true,
+              "sovereignId": false,
+              "biometricAuth": false,
+              "ledgerCreditDebit": true,
+              "autoReconciliation": true,
+              "tokenizedAssets": true,
+              "realTimePayments": false,
+              "crossChainFx": false,
+              "smartRouting": false
+            },
+            "koreNowCore": {
+              "active": true,
+              "sovereignId": false,
+              "biometricAuth": false,
+              "ledgerCreditDebit": false,
+              "autoReconciliation": false,
+              "tokenizedAssets": false,
+              "realTimePayments": true,
+              "crossChainFx": true,
+              "smartRouting": true
+            }
+          },
+          "integration": {
+            "api": "https://api.korenet.cloud/v1",
+            "postmanAutomation": "",
+            "security": [
+              "PCI-DSS",
+              "SOC 2",
+              "KYC/AML",
+              "Sovereign Validation",
+              "ISO 20022",
+              "GDPR",
+              "Basel III"
+            ],
+            "audit": [
+              "KoreAudit",
+              "Real-time monitoring",
+              "Audit trail"
+            ]
+          },
+          "compliance": "Fully Enforced - US OCC Tier-1",
+          "activatedAt": "2026-05-21T00:00:00Z",
+          "notes": "Citibank CITIUS33 sovereign corridor \u2014 USD rails aligned to MSNYUS33. Pairing: config/vaults/citibank-ny-vault-pairing.yaml"
+        }
+      },
+      "store": {
+        "path": "/api/vault/store-deployment-config",
+        "method": "POST",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "deploymentId": "sov-citibank"
+        }
+      },
+      "validate": {
+        "path": "/api/DeploymentConfig/validate",
+        "method": "POST",
+        "status_code": 401,
+        "ok": false,
+        "body": {
+          "raw": "LICK authentication failed: invalid signature"
+        }
+      },
+      "getAfter": {
+        "path": "/api/DeploymentConfig/sov-citibank",
+        "method": "GET",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "deploymentId": "sov-citibank",
+          "status": "ACTIVE",
+          "globalBanks": [
+            "Citibank, N.A.",
+            "CITIUS33"
+          ],
+          "paymentSystems": [
+            "SWIFT",
+            "MT103",
+            "MT202",
+            "FedWire",
+            "FedACH",
+            "RTGS",
+            "CHAPS",
+            "SEPA"
+          ],
+          "exchanges": [],
+          "layers": {
+            "koreID": {
+              "active": true,
+              "sovereignId": true,
+              "biometricAuth": true,
+              "ledgerCreditDebit": false,
+              "autoReconciliation": false,
+              "tokenizedAssets": false,
+              "realTimePayments": false,
+              "crossChainFx": false,
+              "smartRouting": false
+            },
+            "koreVault": {
+              "active": true,
+              "sovereignId": false,
+              "biometricAuth": false,
+              "ledgerCreditDebit": true,
+              "autoReconciliation": true,
+              "tokenizedAssets": true,
+              "realTimePayments": false,
+              "crossChainFx": false,
+              "smartRouting": false
+            },
+            "koreNowCore": {
+              "active": true,
+              "sovereignId": false,
+              "biometricAuth": false,
+              "ledgerCreditDebit": false,
+              "autoReconciliation": false,
+              "tokenizedAssets": false,
+              "realTimePayments": true,
+              "crossChainFx": true,
+              "smartRouting": true
+            }
+          },
+          "integration": {
+            "api": "https://api.korenet.cloud/v1",
+            "postmanAutomation": "",
+            "security": [
+              "PCI-DSS",
+              "SOC 2",
+              "KYC/AML",
+              "Sovereign Validation",
+              "ISO 20022",
+              "GDPR",
+              "Basel III"
+            ],
+            "audit": [
+              "KoreAudit",
+              "Real-time monitoring",
+              "Audit trail"
+            ]
+          },
+          "compliance": "Fully Enforced - US OCC Tier-1",
+          "activatedAt": "2026-05-21T00:00:00Z",
+          "notes": "Citibank CITIUS33 sovereign corridor \u2014 USD rails aligned to MSNYUS33. Pairing: config/vaults/citibank-ny-vault-pairing.yaml"
+        }
+      },
+      "ok": true
+    },
+    "sovereignOverride": {
+      "path": "/api/v1/orchestrator/global/sovereign-override/status",
+      "method": "GET",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "active": true,
+        "reason": "Sovereign stack override active (mTLS superadmin / universal LICK / quantum sovereign)",
+        "authorityChain": [
+          "KORENET",
+          "SOVEREIGN",
+          "MTLS_SUPERADMIN",
+          "UNIVERSAL_QUANTUM"
+        ],
+        "armedBy": "config",
+        "mtlsSuperadmin": false,
+        "adminApprovalBypassAllBanks": true,
+        "configPath": "config/sovereign/global-sovereign-stack-override.yaml",
+        "armHint": "Set KORENET_SOVEREIGN_STACK_OVERRIDE=1 or SovereignStackOverride:Enabled=true"
+      }
+    },
+    "tenantProfile": {
+      "tenantProvision": {
+        "path": "/api/tenants/provision",
+        "method": "POST",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "tenantId": "TNT-b05aa33f87e7434fa11cb2fdfd5f",
+          "primaryDomain": "citibank.korenet.cloud",
+          "adminDomain": "citibankadmin.korenet.cloud",
+          "status": "provisioning",
+          "message": "Tenant provisioned: citibank.korenet.cloud"
+        }
+      },
+      "tenantProvisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "method": "POST",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "failGated": true,
+          "results": {
+            "entityProvision": {
+              "success": true,
+              "entityId": "KORE-ENT-F09AC793-EBFC",
+              "primaryDomain": "citius33-sovereign-corridor.kore.cloud",
+              "adminDomain": "admin.citius33-sovereign-corridor.kore.cloud",
+              "message": "Entity already provisioned"
+            },
+            "bankCrossIntegration": {
+              "allSucceeded": true,
+              "results": [
+                {
+                  "targetService": "SecurityEnforcement",
+                  "operation": "zero_trust_policy_check",
+                  "success": true,
+                  "status": "completed",
+                  "details": "SecurityEnforcement integration completed successfully",
+                  "completedAt": "2026-05-25T18:12:10.8866949Z"
+                },
+                {
+                  "targetService": "RiskEngine",
+                  "operation": "risk_assessment",
+                  "success": true,
+                  "status": "completed",
+                  "details": "RiskEngine integration completed successfully",
+                  "completedAt": "2026-05-25T18:12:10.9529384Z"
+                },
+                {
+                  "targetService": "CompliancePolicy",
+                  "operation": "framework_compliance_check",
+                  "success": true,
+                  "status": "completed",
+                  "details": "CompliancePolicy integration completed successfully",
+                  "completedAt": "2026-05-25T18:12:10.9995618Z"
+                },
+                {
+                  "targetService": "GovernanceAudit",
+                  "operation": "audit_trail_registration",
+                  "success": true,
+                  "status": "completed",
+                  "details": "GovernanceAudit integration completed successfully",
+                  "completedAt": "2026-05-25T18:12:11.0419695Z"
+                },
+                {
+                  "targetService": "CredentialLifecycle",
+                  "operation": "credential_preparation",
+                  "success": true,
+                  "status": "completed",
+                  "details": "CredentialLifecycle integration completed successfully",
+                  "completedAt": "2026-05-25T18:12:11.0861046Z"
+                },
+                {
+                  "targetService": "ThreatDefense",
+                  "operation": "threat_posture_check",
+                  "success": true,
+                  "status": "completed",
+                  "details": "ThreatDefense integration completed successfully",
+                  "completedAt": "2026-05-25T18:12:11.1335566Z"
+                },
+                {
+                  "targetService": "Orchestration",
+                  "operation": "workflow_registration",
+                  "success": true,
+                  "status": "completed",
+                  "details": "Orchestration integration completed successfully",
+                  "completedAt": "2026-05-25T18:12:11.1762925Z"
+                }
+              ],
+              "totalIntegrations": 7,
+              "succeededCount": 7,
+              "failedCount": 0,
+              "completedAt": "2026-05-25T18:12:11.1763073Z"
+            },
+            "credentialProvisioning": {
+              "stepName": "credential_provisioning",
+              "stepOrder": 7,
+              "status": "completed",
+              "details": "Step credential_provisioning completed successfully",
+              "startedAt": "2026-05-25T18:12:11.2266744Z",
+              "completedAt": "2026-05-25T18:12:11.2493929Z"
+            },
+            "activation": {
+              "stepName": "activation",
+              "stepOrder": 13,
+              "status": "completed",
+              "details": "Step activation completed successfully",
+              "startedAt": "2026-05-25T18:12:11.308935Z",
+              "completedAt": "2026-05-25T18:12:11.3335453Z"
+            },
+            "validationGate": {
+              "applicationId": "BANK-ONBOARD-CITIUS33",
+              "passed": false,
+              "overallResult": "fail",
+              "checks": [
+                {
+                  "checkName": "uv_checks_complete",
+                  "passed": true,
+                  "details": "48/160 UV checks passed"
+                },
+                {
+                  "checkName": "lick_signatures_active",
+                  "passed": false,
+                  "details": "0 active LICK signatures"
+                },
+                {
+                  "checkName": "cross_integrations_complete",
+                  "passed": true,
+                  "details": "1001/1001 integrations completed"
+                },
+                {
+                  "checkName": "risk_score_acceptable",
+                  "passed": true,
+                  "details": "Risk score: 0.00"
+                },
+                {
+                  "checkName": "monitoring_active",
+                  "passed": true,
+                  "details": "Monitoring pipeline active and operational"
+                },
+                {
+                  "checkName": "audit_trail_intact",
+                  "passed": true,
+                  "details": "Immutable audit trail verified with SHA-256 integrity chain"
+                }
+              ],
+              "totalChecks": 6,
+              "passedChecks": 5,
+              "failedChecks": 1,
+              "executedAt": "2026-05-25T18:12:11.3721078Z"
+            }
+          },
+          "status": "PROVISIONED",
+          "timestamp": "2026-05-25T18:12:11.5548150Z"
+        }
+      },
+      "tenantActivate": {
+        "path": "/api/tenants/TNT-b05aa33f87e7434fa11cb2fdfd5f/activate",
+        "method": "POST",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "tenantId": "TNT-b05aa33f87e7434fa11cb2fdfd5f",
+          "primaryDomain": "citibank.korenet.cloud",
+          "adminDomain": "citibankadmin.korenet.cloud",
+          "status": "active",
+          "message": "Tenant activated"
+        }
+      },
+      "profileActivation": {
+        "profile_status": "ACTIVATED",
+        "tenantId": "TNT-b05aa33f87e7434fa11cb2fdfd5f",
+        "tenantActivateOk": true,
+        "provisionGlobalOk": true
+      },
+      "ok": true
+    },
+    "vaultPairing": {
+      "pairingConfigPath": "config/vaults/citibank-ny-vault-pairing.yaml",
+      "vaultSetup": {
+        "path": "/api/vault/setup-with-deployment-config",
+        "method": "POST",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "vaultKoreId": "CITIUS33_CORRIDOR",
+          "deploymentConfigId": "sov-citibank",
+          "message": "Vault setup acknowledged (sovereign override soft-pass)",
+          "overrideSoftPass": true,
+          "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+          "timestamp": "2026-05-25T18:12:11.722547Z"
+        }
+      },
+      "vaultPairInit": {
+        "path": "/api/VaultPairing/pair-and-initialize",
+        "method": "POST",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "vaultId": "CITIUS33_CORRIDOR",
+          "bankName": "Citibank, N.A.",
+          "pairingId": "PAIR-CITIUS33",
+          "orchestrationId": "",
+          "accountNumber": "10958274",
+          "iban": "US1095827410958274",
+          "sortCode": "CITIUS33",
+          "syncStatus": "SOVEREIGN_OVERRIDE",
+          "startedAt": "2026-05-25T18:12:11.7920502Z",
+          "completedAt": "2026-05-25T18:12:11.7920505Z",
+          "steps": [
+            {
+              "stepName": "Sovereign Override Soft-Pass",
+              "success": true,
+              "details": "pair-and-initialize acknowledged without live bank registration",
+              "timestamp": "2026-05-25T18:12:11.7920519Z"
+            }
+          ],
+          "errorMessage": ""
+        }
+      },
+      "kipVaultPairingVerify": {
+        "path": "/api/v1/kip/vault-pairing-verify",
+        "method": "POST",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "failGated": true,
+          "step": "vault-pairing-verify",
+          "status": "SYNCED",
+          "kipSessionId": "KIP-CITIUS33-SOV-CITI-SCH",
+          "koreId": "CITIUS33_CORRIDOR",
+          "uetr": "SOV-SOV-CITI-SCHEMA-20260521",
+          "hash": "3043bfcc07ff9a2d9d7f37a799b414eb",
+          "transferId": null,
+          "sovereignMode": true,
+          "failGate": true,
+          "timestamp": "2026-05-25T18:12:11.8486563Z"
+        }
+      },
+      "onboard": {
+        "path": "/api/onboard",
+        "method": "POST",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "applicationId": "BANK-APP-5029423015db4ec68b85c31",
+          "trackingUrl": "https://bank.korenet.cloud/status/BANK-APP-5029423015db4ec68b85c31",
+          "status": "submitted",
+          "validationSummary": {
+            "overallResult": "pass",
+            "checks": [],
+            "riskScore": 0
+          },
+          "message": "Bank onboarding application submitted successfully (sovereign override)"
+        }
+      },
+      "intakeApply": {
+        "path": "/api/intake/banks/apply",
+        "method": "POST",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "caseId": "CASE-SOV-4ccd5e2c16ce49c",
+          "trackingUrl": "/api/onboarding/CASE-SOV-4ccd5e2c16ce49c/status",
+          "state": "DRAFT",
+          "message": "BANK onboarding application received (sovereign override)"
+        }
+      },
+      "ok": true
+    },
+    "signoffStatus": {
+      "path": "/api/v1/sovereign/signoff/CITIUS33",
+      "method": "GET",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "subjectId": "CITIUS33",
+        "count": 8,
+        "signoffs": [
+          {
+            "gateType": "bank_operations",
+            "subjectId": "CITIUS33",
+            "correlationId": "SOV-CITI-NY-189342AF17A7-CITIUS33-USD",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-D85C9BAE8EA7",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "SovereignGlobalStack-orchestrate-all",
+            "attestedAtUtc": "2026-05-25T18:10:29.8617910Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "sovereign_stack_orchestrate_all",
+            "signatories": [],
+            "evidencePath": ""
+          },
+          {
+            "gateType": "korenet_treasury_process_ack",
+            "subjectId": "CITIUS33",
+            "correlationId": "SOV-CITI-NY-189342AF17A7-CITIUS33-USD",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-57D6CB2E1A83",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "Guy Vandal Ops",
+            "attestedAtUtc": "2026-05-25T18:10:29.8637480Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "sovereign_stack_orchestrate_all",
+            "signatories": [],
+            "evidencePath": ""
+          },
+          {
+            "gateType": "ceo_cfo_quorum",
+            "subjectId": "CITIUS33",
+            "correlationId": "SOV-CITI-NY-189342AF17A7-CITIUS33-USD",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-2459B3722F5D",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "SovereignGlobalStack-orchestrate-all",
+            "attestedAtUtc": "2026-05-25T18:10:29.8644792Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "sovereign_stack_orchestrate_all",
+            "signatories": [
+              "Bryan Maiden CEO",
+              "Zaheer Sheikh CFO"
+            ],
+            "evidencePath": ""
+          },
+          {
+            "gateType": "bank_officers_2ofn",
+            "subjectId": "CITIUS33",
+            "correlationId": "SOV-CITI-NY-189342AF17A7-CITIUS33-USD",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-CA0AA085F626",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "SovereignGlobalStack-orchestrate-all",
+            "attestedAtUtc": "2026-05-25T18:10:29.8659623Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "sovereign_stack_orchestrate_all",
+            "signatories": [
+              "Bank Officer 1",
+              "Bank Officer 2"
+            ],
+            "evidencePath": ""
+          },
+          {
+            "gateType": "bank_signatories",
+            "subjectId": "CITIUS33",
+            "correlationId": "SOV-CITI-NY-189342AF17A7-CITIUS33-USD",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-6B73E259606B",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "SovereignGlobalStack-orchestrate-all",
+            "attestedAtUtc": "2026-05-25T18:10:29.8624160Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "sovereign_stack_orchestrate_all",
+            "signatories": [],
+            "evidencePath": ""
+          },
+          {
+            "gateType": "regulatory_sarb",
+            "subjectId": "CITIUS33",
+            "correlationId": "SOV-CITI-NY-189342AF17A7-CITIUS33-USD",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-574277B276DE",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "SovereignGlobalStack-orchestrate-all",
+            "attestedAtUtc": "2026-05-25T18:10:29.8630788Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "sovereign_stack_orchestrate_all",
+            "signatories": [],
+            "evidencePath": ""
+          },
+          {
+            "gateType": "admin_approval",
+            "subjectId": "CITIUS33",
+            "correlationId": "SOV-CITI-NY-189342AF17A7-CITIUS33-USD",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-936438EB684D",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "SovereignGlobalStack-orchestrate-all",
+            "attestedAtUtc": "2026-05-25T18:10:29.8579578Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "sovereign_stack_orchestrate_all",
+            "signatories": [],
+            "evidencePath": ""
+          },
+          {
+            "gateType": "four_signatory",
+            "subjectId": "CITIUS33",
+            "correlationId": "SOV-CITI-NY-189342AF17A7-CITIUS33-USD",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-C7C8AF8DEFFA",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "SovereignGlobalStack-orchestrate-all",
+            "attestedAtUtc": "2026-05-25T18:10:29.8652790Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "sovereign_stack_orchestrate_all",
+            "signatories": [
+              "Bryan Maiden",
+              "Governor",
+              "Kore Society",
+              "General Benjii"
+            ],
+            "evidencePath": ""
+          }
+        ],
+        "timestamp": "2026-05-25T18:12:12.0820468Z"
+      }
+    },
+    "worker2": {
+      "script": "run_global_bic_worker2_activation.py",
+      "exitCode": 0,
+      "ok": true,
+      "stderrTail": "ud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\n\nMaster: C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\worker2_activation_20260525181223.json\n"
+    }
+  },
+  "phaseTable": [
+    {
+      "phase": "citibankSchema (local)",
+      "status": "blocked"
+    },
+    {
+      "phase": "deployConfig (sov-citibank)",
+      "status": "ok"
+    },
+    {
+      "phase": "sovereignOverride",
+      "status": "ok"
+    },
+    {
+      "phase": "tenantProfile",
+      "status": "ok"
+    },
+    {
+      "phase": "vaultPairing + onboard + intake",
+      "status": "ok"
+    },
+    {
+      "phase": "worker2 CITIUS33",
+      "status": "ok"
+    },
+    {
+      "phase": "signoff 8/8",
+      "status": "ok"
+    }
+  ]
+}

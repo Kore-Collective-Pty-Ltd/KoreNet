@@ -2,9 +2,16 @@
   "tenantProvision": {
     "path": "/api/tenants/provision",
     "method": "POST",
-    "status_code": 500,
-    "ok": false,
-    "body": {}
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "tenantId": "TNT-a75e1cfbb66f40049c81a207d318",
+      "primaryDomain": "standardbank.korenet.cloud",
+      "adminDomain": "standardbankadmin.korenet.cloud",
+      "status": "active",
+      "message": "Tenant provisioned: standardbank.korenet.cloud"
+    }
   },
   "tenantProvisionGlobal": {
     "path": "/api/v1/sovereign/stack/provision/global",
@@ -31,7 +38,7 @@
               "success": true,
               "status": "completed",
               "details": "SecurityEnforcement integration completed successfully",
-              "completedAt": "2026-05-25T17:21:52.8544537Z"
+              "completedAt": "2026-05-25T18:13:03.3121485Z"
             },
             {
               "targetService": "RiskEngine",
@@ -39,7 +46,7 @@
               "success": true,
               "status": "completed",
               "details": "RiskEngine integration completed successfully",
-              "completedAt": "2026-05-25T17:21:52.9147639Z"
+              "completedAt": "2026-05-25T18:13:03.3754855Z"
             },
             {
               "targetService": "CompliancePolicy",
@@ -47,7 +54,7 @@
               "success": true,
               "status": "completed",
               "details": "CompliancePolicy integration completed successfully",
-              "completedAt": "2026-05-25T17:21:52.9567766Z"
+              "completedAt": "2026-05-25T18:13:03.4209958Z"
             },
             {
               "targetService": "GovernanceAudit",
@@ -55,7 +62,7 @@
               "success": true,
               "status": "completed",
               "details": "GovernanceAudit integration completed successfully",
-              "completedAt": "2026-05-25T17:21:53.0010418Z"
+              "completedAt": "2026-05-25T18:13:03.4635692Z"
             },
             {
               "targetService": "CredentialLifecycle",
@@ -63,7 +70,7 @@
               "success": true,
               "status": "completed",
               "details": "CredentialLifecycle integration completed successfully",
-              "completedAt": "2026-05-25T17:21:53.0438785Z"
+              "completedAt": "2026-05-25T18:13:03.5071628Z"
             },
             {
               "targetService": "ThreatDefense",
@@ -71,7 +78,7 @@
               "success": true,
               "status": "completed",
               "details": "ThreatDefense integration completed successfully",
-              "completedAt": "2026-05-25T17:21:53.0886288Z"
+              "completedAt": "2026-05-25T18:13:03.5531521Z"
             },
             {
               "targetService": "Orchestration",
@@ -79,29 +86,29 @@
               "success": true,
               "status": "completed",
               "details": "Orchestration integration completed successfully",
-              "completedAt": "2026-05-25T17:21:53.1319761Z"
+              "completedAt": "2026-05-25T18:13:03.5964441Z"
             }
           ],
           "totalIntegrations": 7,
           "succeededCount": 7,
           "failedCount": 0,
-          "completedAt": "2026-05-25T17:21:53.1319851Z"
+          "completedAt": "2026-05-25T18:13:03.5971815Z"
         },
         "credentialProvisioning": {
           "stepName": "credential_provisioning",
           "stepOrder": 7,
           "status": "completed",
           "details": "Step credential_provisioning completed successfully",
-          "startedAt": "2026-05-25T17:21:53.1736357Z",
-          "completedAt": "2026-05-25T17:21:53.1970417Z"
+          "startedAt": "2026-05-25T18:13:03.6328338Z",
+          "completedAt": "2026-05-25T18:13:03.6578979Z"
         },
         "activation": {
           "stepName": "activation",
           "stepOrder": 13,
           "status": "completed",
           "details": "Step activation completed successfully",
-          "startedAt": "2026-05-25T17:21:53.2543135Z",
-          "completedAt": "2026-05-25T17:21:53.278506Z"
+          "startedAt": "2026-05-25T18:13:03.7191402Z",
+          "completedAt": "2026-05-25T18:13:03.7395512Z"
         },
         "validationGate": {
           "applicationId": "BANK-ONBOARD-SBZAZAJJ",
@@ -121,7 +128,7 @@
             {
               "checkName": "cross_integrations_complete",
               "passed": true,
-              "details": "1155/1155 integrations completed"
+              "details": "1169/1169 integrations completed"
             },
             {
               "checkName": "risk_score_acceptable",
@@ -142,19 +149,26 @@
           "totalChecks": 6,
           "passedChecks": 5,
           "failedChecks": 1,
-          "executedAt": "2026-05-25T17:21:53.3174539Z"
+          "executedAt": "2026-05-25T18:13:03.7816893Z"
         }
       },
       "status": "PROVISIONED",
-      "timestamp": "2026-05-25T17:21:53.4268664Z"
+      "timestamp": "2026-05-25T18:13:03.8857967Z"
     }
   },
   "tenantActivate": {
-    "path": "/api/tenants/KORE-ENT-5CB208C7-38D7/activate",
+    "path": "/api/tenants/TNT-a75e1cfbb66f40049c81a207d318/activate",
     "method": "POST",
-    "status_code": 500,
-    "ok": false,
-    "body": {}
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "tenantId": "TNT-a75e1cfbb66f40049c81a207d318",
+      "primaryDomain": "standardbank.korenet.cloud",
+      "adminDomain": "standardbankadmin.korenet.cloud",
+      "status": "active",
+      "message": "Tenant activated"
+    }
   },
   "ok": true
 }

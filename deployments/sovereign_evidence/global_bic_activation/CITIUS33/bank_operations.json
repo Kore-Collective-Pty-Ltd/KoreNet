@@ -3,7 +3,7 @@
   "description": "Bank Operations human integration signoff",
   "category": "human",
   "satisfied": true,
-  "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-E3FE841817CE",
+  "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-D85C9BAE8EA7",
   "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_operations.json",
-  "attestedAtUtc": "2026-05-25T16:54:13.5620447Z"
+  "attestedAtUtc": "2026-05-25T18:10:29.8617910Z"
 }

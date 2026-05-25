@@ -34,7 +34,7 @@ namespace KoreNet.API.Services.Fleet
             new("7432b262-e0b0-4e5e-9116-f932e20dbb62", "bunny", "Bunny", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),
             new("a3f71c2e-85b4-4d9a-b6e3-721f08c94d5a", "captain-balto", "Captain Balto", new[]{"korenet-payment-errors","korenet-settlement-errors"}, new[]{"arctic.expedition.dispatched","frontier.treasury.settled"}),
             new("7fe6e5bd-446a-489b-ad75-c446ddbdba99", "captain-benton", "Captain Benton", new[]{"korenet-payment-errors","korenet-settlement-errors"}, new[]{"korenet-infrastructure-events"}),
-            new("e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b", "copilot-prime", "Copilot Prime", new[]{"korenet-infrastructure-errors","korenet-vault-errors"}, new[]{"code.architecture.reviewed","deployment.pipeline.validated"}),
+            new("e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b", "copilot-prime", "KoreNet Prime", new[]{"korenet-infrastructure-errors","korenet-vault-errors"}, new[]{"code.architecture.reviewed","deployment.pipeline.validated"}),
             new("6c72117b-24e4-41ce-b820-c4e571b71ecd", "eternal-dragon-kingdom", "Eternal Dragon Kingdom", new[]{"korenet-settlement-errors","korenet-vault-errors"}, new[]{"settlement.state.changed","royal.treasury.settled"}),
             new("dcbe7b37-fc2f-43ed-84d0-a76f07442697", "frontliners", "Frontliners", new[]{"korenet-payment-errors","korenet-settlement-errors"}, new[]{"korenet-infrastructure-events"}),
             new("dbaca42b-7731-49d7-a7f9-9a7f594e5443", "general-benjii", "General Benjii", new[]{"korenet-settlement-errors","korenet-compliance-errors"}, new[]{"settlement.route.decided"}),

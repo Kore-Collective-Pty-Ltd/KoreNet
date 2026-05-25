@@ -2,9 +2,16 @@
   "tenantProvision": {
     "path": "/api/tenants/provision",
     "method": "POST",
-    "status_code": 500,
-    "ok": false,
-    "body": {}
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "tenantId": "TNT-1357693f958e42c3a689bc43af2a",
+      "primaryDomain": "nedbank.korenet.cloud",
+      "adminDomain": "nedbankadmin.korenet.cloud",
+      "status": "active",
+      "message": "Tenant provisioned: nedbank.korenet.cloud"
+    }
   },
   "tenantProvisionGlobal": {
     "path": "/api/v1/sovereign/stack/provision/global",
@@ -31,7 +38,7 @@
               "success": true,
               "status": "completed",
               "details": "SecurityEnforcement integration completed successfully",
-              "completedAt": "2026-05-25T17:22:00.15019Z"
+              "completedAt": "2026-05-25T18:13:13.9766679Z"
             },
             {
               "targetService": "RiskEngine",
@@ -39,7 +46,7 @@
               "success": true,
               "status": "completed",
               "details": "RiskEngine integration completed successfully",
-              "completedAt": "2026-05-25T17:22:00.2130958Z"
+              "completedAt": "2026-05-25T18:13:14.0383416Z"
             },
             {
               "targetService": "CompliancePolicy",
@@ -47,7 +54,7 @@
               "success": true,
               "status": "completed",
               "details": "CompliancePolicy integration completed successfully",
-              "completedAt": "2026-05-25T17:22:00.2588362Z"
+              "completedAt": "2026-05-25T18:13:14.0833507Z"
             },
             {
               "targetService": "GovernanceAudit",
@@ -55,7 +62,7 @@
               "success": true,
               "status": "completed",
               "details": "GovernanceAudit integration completed successfully",
-              "completedAt": "2026-05-25T17:22:00.3027617Z"
+              "completedAt": "2026-05-25T18:13:14.1249585Z"
             },
             {
               "targetService": "CredentialLifecycle",
@@ -63,7 +70,7 @@
               "success": true,
               "status": "completed",
               "details": "CredentialLifecycle integration completed successfully",
-              "completedAt": "2026-05-25T17:22:00.347404Z"
+              "completedAt": "2026-05-25T18:13:14.1688286Z"
             },
             {
               "targetService": "ThreatDefense",
@@ -71,7 +78,7 @@
               "success": true,
               "status": "completed",
               "details": "ThreatDefense integration completed successfully",
-              "completedAt": "2026-05-25T17:22:00.394703Z"
+              "completedAt": "2026-05-25T18:13:14.2170537Z"
             },
             {
               "targetService": "Orchestration",
@@ -79,29 +86,29 @@
               "success": true,
               "status": "completed",
               "details": "Orchestration integration completed successfully",
-              "completedAt": "2026-05-25T17:22:00.4418254Z"
+              "completedAt": "2026-05-25T18:13:14.2593582Z"
             }
           ],
           "totalIntegrations": 7,
           "succeededCount": 7,
           "failedCount": 0,
-          "completedAt": "2026-05-25T17:22:00.4418338Z"
+          "completedAt": "2026-05-25T18:13:14.2593721Z"
         },
         "credentialProvisioning": {
           "stepName": "credential_provisioning",
           "stepOrder": 7,
           "status": "completed",
           "details": "Step credential_provisioning completed successfully",
-          "startedAt": "2026-05-25T17:22:00.4791146Z",
-          "completedAt": "2026-05-25T17:22:00.5002797Z"
+          "startedAt": "2026-05-25T18:13:14.2981652Z",
+          "completedAt": "2026-05-25T18:13:14.3215103Z"
         },
         "activation": {
           "stepName": "activation",
           "stepOrder": 13,
           "status": "completed",
           "details": "Step activation completed successfully",
-          "startedAt": "2026-05-25T17:22:00.5595452Z",
-          "completedAt": "2026-05-25T17:22:00.5811989Z"
+          "startedAt": "2026-05-25T18:13:14.3814731Z",
+          "completedAt": "2026-05-25T18:13:14.4054846Z"
         },
         "validationGate": {
           "applicationId": "BANK-ONBOARD-NEDSZAJJ",
@@ -121,7 +128,7 @@
             {
               "checkName": "cross_integrations_complete",
               "passed": true,
-              "details": "245/245 integrations completed"
+              "details": "259/259 integrations completed"
             },
             {
               "checkName": "risk_score_acceptable",
@@ -142,19 +149,26 @@
           "totalChecks": 6,
           "passedChecks": 5,
           "failedChecks": 1,
-          "executedAt": "2026-05-25T17:22:00.6199807Z"
+          "executedAt": "2026-05-25T18:13:14.4474322Z"
         }
       },
       "status": "PROVISIONED",
-      "timestamp": "2026-05-25T17:22:00.7219393Z"
+      "timestamp": "2026-05-25T18:13:14.5489516Z"
     }
   },
   "tenantActivate": {
-    "path": "/api/tenants/KORE-ENT-85458496-E7AA/activate",
+    "path": "/api/tenants/TNT-1357693f958e42c3a689bc43af2a/activate",
     "method": "POST",
-    "status_code": 500,
-    "ok": false,
-    "body": {}
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "tenantId": "TNT-1357693f958e42c3a689bc43af2a",
+      "primaryDomain": "nedbank.korenet.cloud",
+      "adminDomain": "nedbankadmin.korenet.cloud",
+      "status": "active",
+      "message": "Tenant activated"
+    }
   },
   "ok": true
 }

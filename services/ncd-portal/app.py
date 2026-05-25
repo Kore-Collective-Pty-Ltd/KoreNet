@@ -4318,7 +4318,7 @@ def index():
     )
 
 
-@app.route("/api/instruments/<path:ncd_id>/regenerate", methods=["POST"])
+@app.route("/api/instruments/<ncd_id>/regenerate", methods=["POST"])
 def api_regenerate_instrument(ncd_id):
     """Regenerate the document pack for an existing instrument using its stored registry data."""
     with _registry_lock:
@@ -4383,7 +4383,7 @@ def api_regenerate_instrument(ncd_id):
         return jsonify({"success": False, "error": str(e)}), 500
 
 
-@app.route("/api/instruments/<path:ncd_id>/reissue", methods=["POST"])
+@app.route("/api/instruments/<ncd_id>/reissue", methods=["POST"])
 def api_reissue_instrument(ncd_id):
     """Reissue a document pack preserving all identifiers (ncd_id, isin, cusip, uetr, kore_id_ref)
     but allowing override of non-identifier fields via the JSON request body."""
@@ -4678,7 +4678,7 @@ def api_instrument_by_kore_id(kore_id):
     return jsonify({"success": True, "instrument": draft, "instrument_kore_id": kore_id})
 
 
-@app.route("/api/instruments/<path:ncd_id>", methods=["PUT"])
+@app.route("/api/instruments/<ncd_id>", methods=["PUT"])
 def api_update_instrument(ncd_id):
     """Update editable fields of a registry instrument."""
     data = request.get_json()
@@ -4802,7 +4802,7 @@ def api_update_instrument(ncd_id):
     return jsonify({"success": False, "error": "Instrument not found"}), 404
 
 
-@app.route("/api/instruments/<path:ncd_id>", methods=["DELETE"])
+@app.route("/api/instruments/<ncd_id>", methods=["DELETE"])
 def api_delete_instrument(ncd_id):
     """Remove an instrument from the registry (draft/pending/cancelled only)."""
     with _registry_lock:
@@ -4829,7 +4829,7 @@ def api_delete_instrument(ncd_id):
     return jsonify({"success": True, "deletable": True})
 
 
-@app.route("/api/instruments/<path:ncd_id>/cancel", methods=["POST"])
+@app.route("/api/instruments/<ncd_id>/cancel", methods=["POST"])
 def api_cancel_instrument(ncd_id):
     """Cancel an instrument and optionally change its ISIN."""
     data = request.get_json() or {}
@@ -4989,7 +4989,7 @@ def api_identifiers_validate():
     return jsonify({"success": True, **resolved})
 
 
-@app.route("/api/instruments/<path:ncd_id>/repair-identifiers", methods=["POST"])
+@app.route("/api/instruments/<ncd_id>/repair-identifiers", methods=["POST"])
 def api_repair_identifiers(ncd_id):
     """Repair identifier set: search, validate, resolve, save."""
     with _registry_lock:
@@ -5043,7 +5043,7 @@ def api_repair_identifiers(ncd_id):
     return jsonify({"success": True, "ncd_id": ncd_id, **resolved})
 
 
-@app.route("/api/instruments/<path:ncd_id>/override-identifiers", methods=["POST"])
+@app.route("/api/instruments/<ncd_id>/override-identifiers", methods=["POST"])
 def api_override_identifiers(ncd_id):
     """Override identifiers when not locked (unlocks immutability for this operation)."""
     with _registry_lock:
@@ -6237,7 +6237,7 @@ def api_m365_status():
     )
 
 
-@app.route("/api/instruments/<path:ncd_id>/notify-m365", methods=["POST"])
+@app.route("/api/instruments/<ncd_id>/notify-m365", methods=["POST"])
 def api_notify_m365(ncd_id):
     """Send M365 email notification for an NCD instrument lifecycle event.
 
@@ -6309,7 +6309,7 @@ def api_notify_m365(ncd_id):
     return jsonify({"success": True, "event": event, "recipient": recipient, "cc": cc})
 
 
-@app.route("/api/instruments/<path:ncd_id>/share-document", methods=["POST"])
+@app.route("/api/instruments/<ncd_id>/share-document", methods=["POST"])
 def api_share_document(ncd_id):
     """Upload the NCD Final Pack PDF to OneDrive/SharePoint and return a sharing link.
 
@@ -6445,7 +6445,7 @@ def api_share_document(ncd_id):
     )
 
 
-@app.route("/api/instruments/<path:ncd_id>/teams-alert", methods=["POST"])
+@app.route("/api/instruments/<ncd_id>/teams-alert", methods=["POST"])
 def api_teams_alert(ncd_id):
     """Post a Teams channel message/card for an NCD instrument event.
 
@@ -6572,7 +6572,7 @@ def api_teams_alert(ncd_id):
     )
 
 
-@app.route("/api/instruments/<path:ncd_id>/calendar-event", methods=["POST"])
+@app.route("/api/instruments/<ncd_id>/calendar-event", methods=["POST"])
 def api_create_calendar_event(ncd_id):
     """Create an M365 calendar event for the NCD maturity date.
 

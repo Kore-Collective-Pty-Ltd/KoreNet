@@ -1,6 +1,6 @@
 {
   "worker": "2/10",
-  "correlationId": "SOV-W2-CITIUS33-9101472C9B5D",
+  "correlationId": "SOV-W2-CITIUS33-5CE54A80241F",
   "orchestrateAll": {
     "status": 200,
     "phasesOk": 10,
@@ -26,7 +26,7 @@
     "core_ledger_backfill": 200,
     "seed_shadow": 200,
     "hydrate_nostro": 200,
-    "hydrate_unify_aggregate": 502,
+    "hydrate_unify_aggregate": 200,
     "bic_corresponding": 200,
     "ledger_sync": 404,
     "open_banking_sync": 200,

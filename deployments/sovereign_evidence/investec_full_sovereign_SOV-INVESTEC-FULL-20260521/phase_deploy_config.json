@@ -96,7 +96,7 @@
         ]
       },
       "compliance": "Fully Enforced - SA Prudential",
-      "activatedAt": "2026-05-25T17:19:39Z",
+      "activatedAt": "2026-05-25T18:12:45Z",
       "notes": "Investec IVESZAJJ sovereign corridor. Pairing: config/vaults/investec-vault-pairing.yaml"
     }
   },
