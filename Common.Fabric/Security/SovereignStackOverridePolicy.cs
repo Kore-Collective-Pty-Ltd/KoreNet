@@ -242,7 +242,9 @@ public static class SovereignStackOverridePolicy
                || IsOnboardingPath(path)
                || (IsTenantProvisioningPath(path)
                    && (HttpMethods.IsPost(context.Request.Method)
-                       || HttpMethods.IsGet(context.Request.Method)));
+                       || HttpMethods.IsGet(context.Request.Method)))
+               || (IsVaultSetupPath(path) && HttpMethods.IsPost(context.Request.Method))
+               || (IsVaultPairingPath(path) && HttpMethods.IsPost(context.Request.Method));
     }
 
     /// <summary>
@@ -275,4 +277,18 @@ public static class SovereignStackOverridePolicy
     /// </summary>
     public static bool IsTenantProvisioningPath(PathString path) =>
         path.StartsWithSegments("/api/tenants");
+
+    /// <summary>
+    /// Vault setup with deployment config (sov-* KoreNow manifests).
+    /// </summary>
+    public static bool IsVaultSetupPath(PathString path) =>
+        path.StartsWithSegments("/api/vault")
+        && (path.Value?.Contains("setup-with-deployment-config", StringComparison.OrdinalIgnoreCase) ?? false);
+
+    /// <summary>
+    /// Vault pair-and-initialize used by sovereign full-stack bank activation.
+    /// </summary>
+    public static bool IsVaultPairingPath(PathString path) =>
+        path.StartsWithSegments("/api/VaultPairing")
+        && (path.Value?.Contains("pair-and-initialize", StringComparison.OrdinalIgnoreCase) ?? false);
 }

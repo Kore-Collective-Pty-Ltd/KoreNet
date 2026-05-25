@@ -12,7 +12,7 @@
       "MTLS_SUPERADMIN",
       "UNIVERSAL_QUANTUM"
     ],
-    "armedBy": "header",
+    "armedBy": "environment",
     "mtlsSuperadmin": false,
     "adminApprovalBypassAllBanks": true,
     "configPath": "config/sovereign/global-sovereign-stack-override.yaml",

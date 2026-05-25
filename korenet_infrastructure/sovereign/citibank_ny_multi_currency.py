@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Citibank NY multi-currency corridor definitions (USD, ZAR, EUR, GBP)."""
+"""Citibank NY sovereign corridor definitions (USD rail aligned to MSNYUS33)."""
 
 from __future__ import annotations
 
@@ -38,103 +38,33 @@ def build_multi_currency_edge_routes(
     edge_id: str = "edge-citibank-ny-eastus",
     path: Path | None = None,
 ) -> List[Dict[str, str]]:
-    """Edge routes per currency corridor (vaultId + peer edge + rail)."""
+    """Fedwire USD routes for CITIUS33_CORRIDOR (MS sovereign stack parity)."""
     routes: List[Dict[str, str]] = []
     for c in corridor_list(path):
         currency = str(c["currency"]).upper()
+        if currency != "USD":
+            continue
         peer = str(c.get("peer_edge_id", "edge-usa-eastus"))
         vault_id = str(c["vault_id"])
-        rtgs = str(c.get("rtgs", "SWIFT"))
-        if currency == "USD":
-            routes.append(
-                {
-                    "from": edge_id,
-                    "to": peer,
-                    "corridor": "US-NY",
-                    "rail": rtgs,
-                    "vaultId": vault_id,
-                    "currency": currency,
-                }
-            )
-            routes.append(
-                {
-                    "from": peer,
-                    "to": edge_id,
-                    "corridor": "NY-US",
-                    "rail": rtgs,
-                    "vaultId": vault_id,
-                    "currency": currency,
-                }
-            )
-        elif currency == "ZAR":
-            routes.append(
-                {
-                    "from": peer,
-                    "to": edge_id,
-                    "corridor": "ZA-US",
-                    "rail": rtgs,
-                    "vaultId": vault_id,
-                    "currency": currency,
-                }
-            )
-            routes.append(
-                {
-                    "from": edge_id,
-                    "to": peer,
-                    "corridor": "US-ZA",
-                    "rail": rtgs,
-                    "vaultId": vault_id,
-                    "currency": currency,
-                }
-            )
-        elif currency == "EUR":
-            cp_vault = c.get("counterparty_vault_id")
-            routes.append(
-                {
-                    "from": edge_id,
-                    "to": peer,
-                    "corridor": "US-EU",
-                    "rail": rtgs,
-                    "vaultId": vault_id,
-                    "currency": currency,
-                    "via": peer,
-                    "counterpartyVaultId": cp_vault,
-                }
-            )
-            routes.append(
-                {
-                    "from": peer,
-                    "to": edge_id,
-                    "corridor": "EU-US",
-                    "rail": rtgs,
-                    "vaultId": vault_id,
-                    "currency": currency,
-                    "counterpartyVaultId": cp_vault,
-                }
-            )
-        elif currency == "GBP":
-            cp_vault = c.get("counterparty_vault_id")
-            routes.append(
-                {
-                    "from": edge_id,
-                    "to": peer,
-                    "corridor": "US-GB",
-                    "rail": rtgs,
-                    "vaultId": vault_id,
-                    "currency": currency,
-                    "via": peer,
-                    "counterpartyVaultId": cp_vault,
-                }
-            )
-            routes.append(
-                {
-                    "from": peer,
-                    "to": edge_id,
-                    "corridor": "GB-US",
-                    "rail": rtgs,
-                    "vaultId": vault_id,
-                    "currency": currency,
-                    "counterpartyVaultId": cp_vault,
-                }
-            )
+        rtgs = str(c.get("rtgs", "Fedwire"))
+        routes.append(
+            {
+                "from": edge_id,
+                "to": peer,
+                "corridor": "US-NY",
+                "rail": rtgs,
+                "vaultId": vault_id,
+                "currency": currency,
+            }
+        )
+        routes.append(
+            {
+                "from": peer,
+                "to": edge_id,
+                "corridor": "NY-US",
+                "rail": rtgs,
+                "vaultId": vault_id,
+                "currency": currency,
+            }
+        )
     return routes

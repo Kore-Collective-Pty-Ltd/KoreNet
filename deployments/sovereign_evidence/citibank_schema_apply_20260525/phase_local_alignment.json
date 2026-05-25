@@ -1,0 +1,78 @@
+{
+  "correlationId": "SOV-CITI-SCHEMA-20260521",
+  "steps": [
+    {
+      "generateEdgeArtifacts": true
+    },
+    {
+      "activateCitibankNyCorridor": "skipped",
+      "reason": "--skip-edge-deploy"
+    }
+  ],
+  "inventory": [
+    {
+      "artifact": "Account profile",
+      "path": "config/accounts/citibank.yaml",
+      "role": "Per-currency accounts + edgeNodeId",
+      "present": true,
+      "status": "present"
+    },
+    {
+      "artifact": "Multi-currency corridors",
+      "path": "config/vaults/citibank-ny-multi-currency-corridors.yaml",
+      "role": "CITIUS33 USD/ZAR/EUR/GBP vault IDs + PAIR-*",
+      "present": true,
+      "status": "present"
+    },
+    {
+      "artifact": "Vault pairing",
+      "path": "config/vaults/citibank-ny-vault-pairing.yaml",
+      "role": "hubToCorridors / treasury / nostro / vostro",
+      "present": true,
+      "status": "present"
+    },
+    {
+      "artifact": "Sovereign activated registry",
+      "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+      "role": "CITIUS33 in activatedCorridors + hubToCorridors",
+      "present": true,
+      "status": "present"
+    },
+    {
+      "artifact": "Edge routes",
+      "path": "config/edge-routing/regional-edge-routes.json",
+      "role": "edge-citibank-ny-eastus + corridor routes",
+      "present": true,
+      "status": "present"
+    },
+    {
+      "artifact": "Edge nginx",
+      "path": "config/edge-routing/nginx-edge-citibank-ny-us.conf",
+      "role": "US correspondent edge node",
+      "present": true,
+      "status": "present"
+    },
+    {
+      "artifact": "Helm pairing (sync)",
+      "path": "Infrastructure/helm/korenet-umbrella/charts/korenet-api/files/citibank-ny-vault-pairing.yaml",
+      "role": "ConfigMap mount parity",
+      "present": true,
+      "status": "present"
+    },
+    {
+      "artifact": "Deployment config IaC",
+      "path": "deployments/sovereign_configs/sov-citibank.json",
+      "role": "sov-citibank KoreNow deployment id",
+      "present": true,
+      "status": "present"
+    },
+    {
+      "artifact": "K8s ConfigMap",
+      "path": "deployments/k8s/sov-citibank/configmap-deployment-config.yaml",
+      "role": "Cluster registration manifest",
+      "present": true,
+      "status": "present"
+    }
+  ],
+  "ok": true
+}

@@ -533,6 +533,7 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
+    region: south_africa
     bank: standardbank
 spec:
   selector:
@@ -639,6 +640,7 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
+    region: south_africa
     bank: fnb
 spec:
   selector:
@@ -745,6 +747,7 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
+    region: south_africa
     bank: nedbank
 spec:
   selector:
@@ -851,6 +854,7 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
+    region: south_africa
     bank: absa
 spec:
   selector:
@@ -957,6 +961,7 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
+    region: south_africa
     bank: investec
 spec:
   selector:
@@ -1063,6 +1068,7 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
+    region: south_africa
     bank: capitec
 spec:
   selector:
@@ -1169,6 +1175,7 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
+    region: south_africa
     bank: african-bank
 spec:
   selector:
@@ -1275,6 +1282,7 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
+    region: south_africa
     bank: tymebank
 spec:
   selector:
@@ -1381,6 +1389,7 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
+    region: south_africa
     bank: discovery
 spec:
   selector:
@@ -1487,6 +1496,7 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
+    region: south_africa
     bank: bidvest
 spec:
   selector:
@@ -1593,6 +1603,7 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
+    region: south_africa
     bank: grindrod
 spec:
   selector:
@@ -1699,6 +1710,7 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
+    region: south_africa
     bank: sasfin
 spec:
   selector:
@@ -1805,6 +1817,7 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
+    region: south_africa
     bank: mercantile
 spec:
   selector:
@@ -1911,6 +1924,7 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
+    region: south_africa
     bank: ubank
 spec:
   selector:
@@ -2017,6 +2031,7 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
+    region: south_africa
     bank: eml-mutual
 spec:
   selector:
@@ -2123,6 +2138,7 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
+    region: south_africa
     bank: ithala
 spec:
   selector:
@@ -2229,6 +2245,7 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
+    region: south_africa
     bank: stanlib
 spec:
   selector:
@@ -2335,6 +2352,7 @@ metadata:
   namespace: korenet
   labels:
     app: regional-edge
+    region: south_africa
     bank: rmb
 spec:
   selector:

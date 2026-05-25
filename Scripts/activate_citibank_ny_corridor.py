@@ -52,7 +52,8 @@ def main() -> int:
         or str(r.get("vaultId", "")).startswith(citi_vault_prefix)
         or r.get("vaultId") == "CITIUS33_CORRIDOR"
     ]
-    report["currencies"] = ["USD", "ZAR", "EUR", "GBP"]
+    report["currencies"] = ["USD"]
+    report["jurisdictionLabel"] = "NAM"
     report["vaultIds"] = list(
         {r.get("vaultId") for r in citi_routes if r.get("vaultId")}
     )

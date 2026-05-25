@@ -369,12 +369,17 @@ builder.Services.AddScoped<KoreNet.API.Onboarding.Services.IOnboardingOrchestrat
 builder.Services.AddScoped<KoreNet.API.Onboarding.Services.IOnboardingObservabilityService, KoreNet.API.Onboarding.Services.OnboardingObservabilityService>();
 builder.Services.AddSingleton<KoreNet.API.Services.BankOnboarding.IOnboardingTelemetryService, KoreNet.API.Services.BankOnboarding.OnboardingTelemetryService>();
 builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IOnboardingSecurityService, KoreNet.API.Services.BankOnboarding.OnboardingSecurityService>();
+builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IBankApplicationValidationService, KoreNet.API.Services.BankOnboarding.BankApplicationValidationService>();
+builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.ISecureDocumentUploadService, KoreNet.API.Services.BankOnboarding.SecureDocumentUploadService>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Services.IOnboardingStateMachine, KoreNet.API.Onboarding.Services.OnboardingStateMachine>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Services.IOnboardingCaseService, KoreNet.API.Onboarding.Services.OnboardingCaseService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignStackOverrideService, KoreNet.API.Services.Sovereign.SovereignStackOverrideService>();
 builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignSignoffOverrideService, KoreNet.API.Services.Sovereign.SovereignSignoffOverrideService>();
 builder.Services.AddSingleton<KoreNet.API.Services.FabricGatewayAccountCatalog>();
 builder.Services.AddScoped<KoreNet.API.Services.BankBridgeAccountDetailsService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantIdentityService, KoreNet.API.Services.CorePlatform.TenantIdentityService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantProvisioningService, KoreNet.API.Services.CorePlatform.TenantProvisioningService>();
 builder.Services.AddHttpClient("FabricGateway", (sp, client) =>
 {
     var configuration = sp.GetRequiredService<IConfiguration>();
@@ -2525,6 +2530,22 @@ app.Use(async (context, next) =>
         var tenantBypassLogger = context.RequestServices.GetRequiredService<ILogger<ApiProgramMarker>>();
         tenantBypassLogger.LogWarning(
             "Sovereign override LICK bypass for tenant provisioning path {Path}",
+            context.Request.Path);
+        ApplyInternalTreasuryPrincipal(context);
+        context.Items["LICKBypassed"] = true;
+        await next();
+        return;
+    }
+
+    // Vault setup + pair-and-initialize: sovereign full-stack probes use override headers without LICK.
+    if ((SovereignStackOverridePolicy.IsVaultSetupPath(context.Request.Path)
+         || SovereignStackOverridePolicy.IsVaultPairingPath(context.Request.Path))
+        && (SovereignStackOverridePolicy.HasOverrideHeaders(context)
+            || SovereignStackOverridePolicy.HasOverrideEnvironment()))
+    {
+        var vaultBypassLogger = context.RequestServices.GetRequiredService<ILogger<ApiProgramMarker>>();
+        vaultBypassLogger.LogWarning(
+            "Sovereign override LICK bypass for vault path {Path}",
             context.Request.Path);
         ApplyInternalTreasuryPrincipal(context);
         context.Items["LICKBypassed"] = true;

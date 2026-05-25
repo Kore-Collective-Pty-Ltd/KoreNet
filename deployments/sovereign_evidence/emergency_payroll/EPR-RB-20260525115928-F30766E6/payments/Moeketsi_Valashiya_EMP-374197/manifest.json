@@ -1,0 +1,15 @@
+{
+  "version": "7.7.7",
+  "folderName": "Moeketsi_Valashiya_EMP-374197",
+  "beneficiaryId": "EMP-374197",
+  "beneficiaryName": "Moeketsi Valashiya",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "Kore_Collective_Payslip.pdf",
+  "generatedAtUtc": "2026-05-25T17:10:56Z"
+}
