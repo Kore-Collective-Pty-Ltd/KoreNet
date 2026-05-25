@@ -244,6 +244,212 @@ namespace KoreNet.API.Messaging.Tests
         }
 
         // ---------------------------------------------------------------------
+        // ServiceBusClientFactoryOptions: additional flat IConfiguration keys
+        // ---------------------------------------------------------------------
+
+        // Regression for the BUG_0001 silent-bond-misroute introduced in Slice G.
+        // The bond client must look up the FLAT key "Events:ServiceBus:BondConnectionString"
+        // (what the korenet-api Helm chart injects via "Events__ServiceBus__BondConnectionString"),
+        // NOT the nested key "Events:ServiceBus:Bond:ConnectionString" — and it must
+        // resolve to the bond namespace, not the signal namespace.
+        [Fact]
+        public void Create_uses_additional_flat_config_keys_for_bond_connection_string()
+        {
+            using var _ = EnvVarGuard.ClearAll();
+            const string bondConn =
+                "Endpoint=sb://korenet-bond.servicebus.windows.net/;" +
+                "SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=DDDD";
+
+            var config = Build(new Dictionary<string, string?>
+            {
+                // Flat key as injected by Helm — Events__ServiceBus__BondConnectionString.
+                ["Events:ServiceBus:BondConnectionString"] = bondConn,
+            });
+
+            var client = ServiceBusClientFactory.Create(config, NullLogger.Instance,
+                new ServiceBusClientFactoryOptions
+                {
+                    ConfigurationSection = "Events:ServiceBus:Bond",
+                    ClientLabel = "bond",
+                    AdditionalConnectionStringConfigKeys = new[]
+                    {
+                        "Events:ServiceBus:BondConnectionString",
+                    },
+                    FqdnEnvVars = Array.Empty<string>(),
+                    ConnectionStringEnvVars = Array.Empty<string>(),
+                });
+
+            Assert.NotNull(client);
+            Assert.Equal("korenet-bond.servicebus.windows.net", client!.FullyQualifiedNamespace);
+        }
+
+        // The bond caller MUST NOT silently fall through to the signal-bus global env vars
+        // when its section/flat-key lookup misses.  Even with the signal env var set, the
+        // bond Create() call must return null (fail-closed) so the caller can decide whether
+        // to alias the signal client or stay disabled.
+        [Fact]
+        public void Create_with_empty_env_var_lists_does_NOT_fall_through_to_signal_bus()
+        {
+            const string signalConn =
+                "Endpoint=sb://korenet-signal.servicebus.windows.net/;" +
+                "SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=EEEE";
+            using var _ = EnvVarGuard.Set(
+                ("AZURE_SERVICEBUS_CONNECTION_STRING", signalConn));
+
+            var client = ServiceBusClientFactory.Create(Build(empty: true), NullLogger.Instance,
+                new ServiceBusClientFactoryOptions
+                {
+                    ConfigurationSection = "Events:ServiceBus:Bond",
+                    ClientLabel = "bond",
+                    FqdnEnvVars = Array.Empty<string>(),
+                    ConnectionStringEnvVars = Array.Empty<string>(),
+                });
+
+            // Bond must NOT silently resolve to the signal namespace.
+            Assert.Null(client);
+        }
+
+        [Fact]
+        public void Create_uses_scoped_bond_env_vars_when_supplied()
+        {
+            const string bondConn =
+                "Endpoint=sb://korenet-bond.servicebus.windows.net/;" +
+                "SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=FFFF";
+            using var _ = EnvVarGuard.Set(
+                ("AZURE_SERVICEBUS_BOND_CONNECTION_STRING", bondConn));
+
+            var client = ServiceBusClientFactory.Create(Build(empty: true), NullLogger.Instance,
+                new ServiceBusClientFactoryOptions
+                {
+                    ConfigurationSection = "Events:ServiceBus:Bond",
+                    ClientLabel = "bond",
+                    FqdnEnvVars = new[] { "AZURE_SERVICEBUS_BOND_FQDN" },
+                    ConnectionStringEnvVars = new[] { "AZURE_SERVICEBUS_BOND_CONNECTION_STRING" },
+                });
+
+            Assert.NotNull(client);
+            Assert.Equal("korenet-bond.servicebus.windows.net", client!.FullyQualifiedNamespace);
+        }
+
+        [Fact]
+        public void Create_section_takes_precedence_over_additional_flat_keys()
+        {
+            using var _ = EnvVarGuard.ClearAll();
+            const string sectionConn =
+                "Endpoint=sb://section.servicebus.windows.net/;" +
+                "SharedAccessKeyName=K;SharedAccessKey=AAAA";
+            const string flatConn =
+                "Endpoint=sb://flat.servicebus.windows.net/;" +
+                "SharedAccessKeyName=K;SharedAccessKey=BBBB";
+
+            var config = Build(new Dictionary<string, string?>
+            {
+                ["Events:ServiceBus:Bond:ConnectionString"] = sectionConn,
+                ["Events:ServiceBus:BondConnectionString"] = flatConn,
+            });
+
+            var client = ServiceBusClientFactory.Create(config, NullLogger.Instance,
+                new ServiceBusClientFactoryOptions
+                {
+                    ConfigurationSection = "Events:ServiceBus:Bond",
+                    ClientLabel = "bond",
+                    AdditionalConnectionStringConfigKeys = new[]
+                    {
+                        "Events:ServiceBus:BondConnectionString",
+                    },
+                });
+
+            Assert.NotNull(client);
+            Assert.Equal("section.servicebus.windows.net", client!.FullyQualifiedNamespace);
+        }
+
+        // ---------------------------------------------------------------------
+        // ServiceBusClientFactoryOptions: custom client options (retry policy)
+        // ---------------------------------------------------------------------
+
+        [Fact]
+        public void Create_applies_custom_ServiceBusClientOptions_when_supplied()
+        {
+            using var _ = EnvVarGuard.ClearAll();
+            var config = Build(new Dictionary<string, string?>
+            {
+                ["Events:ServiceBus:NamespaceFqdn"] = "korenet.servicebus.windows.net",
+            });
+
+            var clientOptions = new Azure.Messaging.ServiceBus.ServiceBusClientOptions
+            {
+                TransportType = Azure.Messaging.ServiceBus.ServiceBusTransportType.AmqpTcp,
+                RetryOptions = new Azure.Messaging.ServiceBus.ServiceBusRetryOptions
+                {
+                    MaxRetries = 5,
+                    Delay = TimeSpan.FromSeconds(1),
+                    MaxDelay = TimeSpan.FromSeconds(30),
+                },
+            };
+
+            var client = ServiceBusClientFactory.Create(config, NullLogger.Instance,
+                new ServiceBusClientFactoryOptions
+                {
+                    ConfigurationSection = "Events:ServiceBus",
+                    ClientLabel = "event-publishing",
+                    ClientOptions = clientOptions,
+                });
+
+            Assert.NotNull(client);
+            // ServiceBusClient does not expose its options publicly, so we cannot
+            // assert MaxRetries=5 directly.  The fact that construction succeeds
+            // with non-null ClientOptions is sufficient — the factory delegated
+            // to the (string, TokenCredential, ServiceBusClientOptions) overload.
+            Assert.Equal("korenet.servicebus.windows.net", client!.FullyQualifiedNamespace);
+        }
+
+        [Fact]
+        public void CreateFromExplicit_applies_custom_client_options()
+        {
+            using var _ = EnvVarGuard.ClearAll();
+            var clientOptions = new Azure.Messaging.ServiceBus.ServiceBusClientOptions
+            {
+                RetryOptions = new Azure.Messaging.ServiceBus.ServiceBusRetryOptions
+                {
+                    MaxRetries = 5,
+                },
+            };
+
+            var client = ServiceBusClientFactory.CreateFromExplicit(
+                namespaceFqdn: "explicit.servicebus.windows.net",
+                connectionString: null,
+                logger: NullLogger.Instance,
+                clientLabel: "explicit-retry",
+                clientOptions: clientOptions);
+
+            Assert.NotNull(client);
+        }
+
+        // ---------------------------------------------------------------------
+        // ServiceBusClientFactoryOptions: try/catch fail-closed on bad input
+        // ---------------------------------------------------------------------
+
+        [Fact]
+        public void Create_returns_null_and_logs_when_ServiceBusClient_construction_throws()
+        {
+            // Passing the policy (contains "servicebus.windows.net") but with no
+            // SharedAccessKey/Name segments makes the SDK throw on construction.
+            // Factory must catch and return null (fail-closed), not propagate.
+            using var _ = EnvVarGuard.ClearAll();
+            const string mangledConn = "Endpoint=sb://korenet.servicebus.windows.net/;";
+
+            var config = Build(new Dictionary<string, string?>
+            {
+                ["Events:ServiceBus:ConnectionString"] = mangledConn,
+            });
+
+            var client = ServiceBusClientFactory.Create(
+                config, NullLogger.Instance, configurationSection: "Events:ServiceBus");
+
+            Assert.Null(client);
+        }
+
+        // ---------------------------------------------------------------------
         // Helpers
         // ---------------------------------------------------------------------
 
