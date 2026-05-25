@@ -59,6 +59,7 @@ from reportlab.platypus import (
 )
 
 from korenet_auth import register_auth, require_role  # noqa: E402
+from korenet_crypto_assets import get_supported_crypto_assets  # noqa: E402
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ App Setup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
@@ -13158,6 +13159,19 @@ def create_vostro_account():
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ CRYPTO TRANSACTIONS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+
+@app.route("/api/crypto/assets", methods=["GET"])
+def get_crypto_assets():
+    """Supported KoreNet crypto assets (KMA helm + CryptoHostService metadata)."""
+    repo_root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+    assets = [dict(a) for a in get_supported_crypto_assets(repo_root)]
+    default = assets[0]["value"] if assets else None
+    for a in assets:
+        if a.get("symbol") == "BTC":
+            default = a["value"]
+            break
+    return jsonify({"assets": assets, "default": default, "count": len(assets)})
 
 
 @app.route("/api/crypto/transactions", methods=["GET"])

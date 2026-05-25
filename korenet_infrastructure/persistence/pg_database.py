@@ -169,9 +169,33 @@ class KoreNetPGDatabase:
             "ssl_mode": "sslmode",
             "sslmode": "sslmode",
         }
+        _libpq_keys = frozenset(
+            {
+                "host",
+                "port",
+                "dbname",
+                "user",
+                "password",
+                "sslmode",
+                "connect_timeout",
+                "application_name",
+                "options",
+            }
+        )
+        _ignored_ado_keys = frozenset(
+            {
+                "trust server certificate",
+                "trust_server_certificate",
+                "include error detail",
+            }
+        )
         normalized: dict[str, str] = {}
         for k, v in params.items():
+            if k in _ignored_ado_keys:
+                continue
             mapped_key = _ado_to_libpq.get(k, k)
+            if mapped_key not in _libpq_keys:
+                continue
             # sslmode values must be lowercase for libpq (ADO.NET uses "Require").
             if mapped_key == "sslmode":
                 v = v.lower()

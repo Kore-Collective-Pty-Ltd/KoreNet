@@ -20,14 +20,16 @@ from enum import Enum
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+_CITIBANK_DIR = Path(__file__).resolve().parent
+for _path in (str(REPO_ROOT), str(_CITIBANK_DIR)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
 
 from korenet_infrastructure.banking_rails.citibank_connector import (  # noqa: E402
     OPERATOR_APPROVAL_SECRET_DEFAULT_NAME,
     CitibankConnector,
 )
-from scripts.citibank.execute_citibank_pacs008_1b_elaine_papa import (  # noqa: E402
+from execute_citibank_pacs008_1b_elaine_papa import (  # noqa: E402
     AMOUNT_USD,
     BENEFICIARY_ACCOUNT_ENV,
     CURRENCY,

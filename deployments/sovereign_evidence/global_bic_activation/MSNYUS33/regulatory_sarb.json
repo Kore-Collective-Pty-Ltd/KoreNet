@@ -3,7 +3,7 @@
   "description": "Regulatory (SARB) filing confirmation",
   "category": "human",
   "satisfied": true,
-  "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-9EABF56EC62D",
+  "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-49DEC8C7AB43",
   "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/MSNYUS33/regulatory_sarb.json",
-  "attestedAtUtc": "2026-05-25T12:38:51.6506091Z"
+  "attestedAtUtc": "2026-05-25T18:02:25.2432628Z"
 }

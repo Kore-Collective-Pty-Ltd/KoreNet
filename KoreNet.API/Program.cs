@@ -515,6 +515,7 @@ builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregati
 // NOTE: ULLRepository excluded from Fabric.Data.dll (uses Common.Fabric.KoreChain → circular dep)
 // builder.Services.AddScoped<IULLRepository, ULLRepository>();
 builder.Services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
+builder.Services.AddScoped<Fabric.Data.Repositories.IBankAccountPairingRepository, Fabric.Data.Repositories.Impl.BankAccountPairingRepository>();
 builder.Services.AddScoped<ISettlementTransactionRepository, SettlementTransactionRepository>();
 builder.Services.AddScoped<IVaultForcedCreditRepository, VaultForcedCreditRepository>();
 builder.Services.AddScoped<ITwoPhaseTransactionHandler, TwoPhaseTransactionHandler>();
@@ -1024,6 +1025,35 @@ builder.Services.AddControllers()
     .AddApplicationPart(typeof(KoreOps.PNR.Module.Controllers.PnrGoLiveController).Assembly)
     // KoreOps Genuine Genesys omnichannel orchestration
     .AddApplicationPart(typeof(Genesys.Module.Controllers.GenesysController).Assembly);
+
+// Welcome-pack onboarding: allow sovereign override to reach controller soft-pass before automatic 400.
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options =>
+{
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var configuration = context.HttpContext.RequestServices.GetRequiredService<IConfiguration>();
+        if ((context.HttpContext.Request.Path.StartsWithSegments("/api/onboard")
+             || context.HttpContext.Request.Path.StartsWithSegments("/api/intake"))
+            && SovereignStackOverridePolicy.AllowsSovereignOverrideSoftPass(
+                context.HttpContext,
+                configuration.GetValue<bool>("SovereignStackOverride:Enabled", false)))
+        {
+            foreach (var key in context.ModelState.Keys.ToList())
+                context.ModelState.Remove(key);
+        }
+
+        if (!context.ModelState.IsValid)
+        {
+            return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(
+                new Microsoft.AspNetCore.Mvc.ValidationProblemDetails(context.ModelState)
+                {
+                    Status = StatusCodes.Status400BadRequest
+                });
+        }
+
+        return null;
+    };
+});
 
 // ═══════════════════════════════════════════════════════════════════════════
 // AZURE SERVICE BUS — PRODUCTION MESSAGING INFRASTRUCTURE

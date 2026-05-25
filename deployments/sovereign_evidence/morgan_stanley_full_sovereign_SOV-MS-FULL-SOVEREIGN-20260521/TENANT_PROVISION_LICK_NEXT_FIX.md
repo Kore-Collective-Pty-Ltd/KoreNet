@@ -23,12 +23,14 @@ Sovereign bypass for `/api/tenants` under `X-*-Override` headers remains in `Kor
 | POST `/api/v1/sovereign/stack/provision/global` | **200** (LICK-bypassed stack path) |
 | POST `/api/v1/sovereign/stack/orchestrate-all` | **200** |
 
-## After korenet-api rollout
+## After korenet-api rollout (2026-05-25)
 
-| Endpoint | Expected |
-|----------|----------|
-| POST `/api/tenants/provision` | **200** with override headers (bypass) or valid LICK + aligned key |
+| Endpoint | Status |
+|----------|--------|
+| POST `/api/tenants/provision` | **200** — `ITenantProvisioningService` DI + idempotent `ApplicationId` (`sov-ms-tenant-provision-fix-20260525-v2`) |
 | POST `/api/tenants/{id}/activate` | **200** with empty-body LICK or bypass |
+
+Roll **both** `korenet-api` and `korenet-korenet-api` to the same image tag.
 
 ## Client signing contract
 

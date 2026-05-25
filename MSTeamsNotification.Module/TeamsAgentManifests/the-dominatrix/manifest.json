@@ -1,7 +1,7 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
   "manifestVersion": "1.19",
-  "version": "80.0.1",
+  "version": "80.0.7",
   "id": "09f910fc-1190-45da-854f-573fd9894c8d",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -10,12 +10,12 @@
     "termsOfUseUrl": "https://korenet.cloud/terms"
   },
   "name": {
-    "short": "The Dominatrix",
-    "full": "The Dominatrix - Compliance Guardian & Regulatory Enforcer"
+    "short": "The Compliance Director",
+    "full": "The Compliance Director - Compliance Guardian & Regulatory Enforcer"
   },
   "description": {
     "short": "PCI-DSS 4.0, GDPR, Basel III compliance and regulatory enforcement",
-    "full": "Ensures all operations meet PCI-DSS 4.0, GDPR, Basel III, MiFID II, and banking security standards. The Dominatrix enforces compliance with an iron fist - no transaction passes without proper validation, no system escapes audit, no exception goes unlogged."
+    "full": "Ensures all operations meet PCI-DSS 4.0, GDPR, Basel III, MiFID II, and banking security standards. The Compliance Director enforces compliance with an iron fist - no transaction passes without proper validation, no system escapes audit, no exception goes unlogged."
   },
   "icons": {
     "color": "color.png",

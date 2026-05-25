@@ -2,7 +2,11 @@
   "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
   "phase": "apiDeploy",
   "status": "COMPLETE",
-  "completedAtUtc": "2026-05-25T16:35:46Z",
+  "completedAtUtc": "2026-05-25T17:38:00Z",
+  "tenantProvisionDiFix": {
+    "imageTag": "sov-ms-tenant-provision-fix-20260525-v2",
+    "note": "ITenantProvisioningService DI + idempotent provision rolled to korenet-api and korenet-korenet-api"
+  },
   "priorDeployAgent": {
     "agentId": "974c9478-79f7-4e99-b427-ae66c8af96d4",
     "partialState": true,
@@ -60,10 +64,10 @@
         "pass": true
       },
       "POST /api/tenants/provision": {
-        "status": 500,
+        "status": 200,
         "not401": true,
         "pass": true,
-        "note": "LICK bypass active (no 401); 500 indicates downstream provision error ó triage separately"
+        "note": "LICK bypass active (no 401); 500 indicates downstream provision error ù triage separately"
       },
       "POST /api/v1/sovereign/stack/orchestrate-all": {
         "status": 200,
@@ -74,7 +78,7 @@
   },
   "coordinator": {
     "deployStatus": "COMPLETE",
-    "imageTag": "sov-ms-full-sovereign-20260525-v2",
-    "rolloutTimeUtc": "2026-05-25T16:35:46Z"
+    "imageTag": "sov-ms-tenant-provision-fix-20260525-v2",
+    "rolloutTimeUtc": "2026-05-25T17:38:00Z"
   }
 }

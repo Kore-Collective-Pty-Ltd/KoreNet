@@ -2,9 +2,16 @@
   "tenantProvision": {
     "path": "/api/tenants/provision",
     "method": "POST",
-    "status_code": 500,
-    "ok": false,
-    "body": {}
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "tenantId": "TNT-0ee54c724f354c75881bee5bd9db",
+      "primaryDomain": "investec.korenet.cloud",
+      "adminDomain": "investecadmin.korenet.cloud",
+      "status": "active",
+      "message": "Tenant provisioned: investec.korenet.cloud"
+    }
   },
   "tenantProvisionGlobal": {
     "path": "/api/v1/sovereign/stack/provision/global",
@@ -31,7 +38,7 @@
               "success": true,
               "status": "completed",
               "details": "SecurityEnforcement integration completed successfully",
-              "completedAt": "2026-05-25T17:22:24.4968008Z"
+              "completedAt": "2026-05-25T18:14:10.3370148Z"
             },
             {
               "targetService": "RiskEngine",
@@ -39,7 +46,7 @@
               "success": true,
               "status": "completed",
               "details": "RiskEngine integration completed successfully",
-              "completedAt": "2026-05-25T17:22:24.5605237Z"
+              "completedAt": "2026-05-25T18:14:10.3980615Z"
             },
             {
               "targetService": "CompliancePolicy",
@@ -47,7 +54,7 @@
               "success": true,
               "status": "completed",
               "details": "CompliancePolicy integration completed successfully",
-              "completedAt": "2026-05-25T17:22:24.6027638Z"
+              "completedAt": "2026-05-25T18:14:10.4403609Z"
             },
             {
               "targetService": "GovernanceAudit",
@@ -55,7 +62,7 @@
               "success": true,
               "status": "completed",
               "details": "GovernanceAudit integration completed successfully",
-              "completedAt": "2026-05-25T17:22:24.6464648Z"
+              "completedAt": "2026-05-25T18:14:10.4833085Z"
             },
             {
               "targetService": "CredentialLifecycle",
@@ -63,7 +70,7 @@
               "success": true,
               "status": "completed",
               "details": "CredentialLifecycle integration completed successfully",
-              "completedAt": "2026-05-25T17:22:24.6878821Z"
+              "completedAt": "2026-05-25T18:14:10.5285919Z"
             },
             {
               "targetService": "ThreatDefense",
@@ -71,7 +78,7 @@
               "success": true,
               "status": "completed",
               "details": "ThreatDefense integration completed successfully",
-              "completedAt": "2026-05-25T17:22:24.7317891Z"
+              "completedAt": "2026-05-25T18:14:10.5702868Z"
             },
             {
               "targetService": "Orchestration",
@@ -79,29 +86,29 @@
               "success": true,
               "status": "completed",
               "details": "Orchestration integration completed successfully",
-              "completedAt": "2026-05-25T17:22:24.7737831Z"
+              "completedAt": "2026-05-25T18:14:10.6126928Z"
             }
           ],
           "totalIntegrations": 7,
           "succeededCount": 7,
           "failedCount": 0,
-          "completedAt": "2026-05-25T17:22:24.7737935Z"
+          "completedAt": "2026-05-25T18:14:10.6127028Z"
         },
         "credentialProvisioning": {
           "stepName": "credential_provisioning",
           "stepOrder": 7,
           "status": "completed",
           "details": "Step credential_provisioning completed successfully",
-          "startedAt": "2026-05-25T17:22:24.8112266Z",
-          "completedAt": "2026-05-25T17:22:24.8303332Z"
+          "startedAt": "2026-05-25T18:14:10.6511989Z",
+          "completedAt": "2026-05-25T18:14:10.6705484Z"
         },
         "activation": {
           "stepName": "activation",
           "stepOrder": 13,
           "status": "completed",
           "details": "Step activation completed successfully",
-          "startedAt": "2026-05-25T17:22:24.8909866Z",
-          "completedAt": "2026-05-25T17:22:24.9100054Z"
+          "startedAt": "2026-05-25T18:14:10.7286572Z",
+          "completedAt": "2026-05-25T18:14:10.7505351Z"
         },
         "validationGate": {
           "applicationId": "BANK-ONBOARD-IVESZAJJ",
@@ -121,7 +128,7 @@
             {
               "checkName": "cross_integrations_complete",
               "passed": true,
-              "details": "532/532 integrations completed"
+              "details": "546/546 integrations completed"
             },
             {
               "checkName": "risk_score_acceptable",
@@ -142,19 +149,26 @@
           "totalChecks": 6,
           "passedChecks": 4,
           "failedChecks": 2,
-          "executedAt": "2026-05-25T17:22:24.9513367Z"
+          "executedAt": "2026-05-25T18:14:10.79053Z"
         }
       },
       "status": "PROVISIONED",
-      "timestamp": "2026-05-25T17:22:25.0519819Z"
+      "timestamp": "2026-05-25T18:14:10.8957956Z"
     }
   },
   "tenantActivate": {
-    "path": "/api/tenants/KORE-ENT-07B421AF-9383/activate",
+    "path": "/api/tenants/TNT-0ee54c724f354c75881bee5bd9db/activate",
     "method": "POST",
-    "status_code": 500,
-    "ok": false,
-    "body": {}
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "tenantId": "TNT-0ee54c724f354c75881bee5bd9db",
+      "primaryDomain": "investec.korenet.cloud",
+      "adminDomain": "investecadmin.korenet.cloud",
+      "status": "active",
+      "message": "Tenant activated"
+    }
   },
   "ok": true
 }

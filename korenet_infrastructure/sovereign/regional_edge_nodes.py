@@ -34,6 +34,11 @@ from korenet_infrastructure.sovereign.us_correspondent_edge_specs import (
     build_us_correspondent_edge_specs,
     us_edge_ids_from_specs,
 )
+from korenet_infrastructure.sovereign.emea_correspondent_edge_specs import (
+    build_emea_correspondent_edge_routes,
+    build_emea_correspondent_edge_specs,
+    emea_edge_ids_from_specs,
+)
 
 from korenet_infrastructure.sovereign.topology_orchestrator import TopologyOrchestrator
 
@@ -217,10 +222,12 @@ _BASE_REGIONAL_EDGE_SPECS: Dict[str, Dict[str, Any]] = {
 
 SA_REGIONAL_EDGE_SPECS = build_sa_regional_edge_specs()
 US_CORRESPONDENT_EDGE_SPECS = build_us_correspondent_edge_specs()
+EMEA_CORRESPONDENT_EDGE_SPECS = build_emea_correspondent_edge_specs()
 
 REGIONAL_EDGE_SPECS: Dict[str, Dict[str, Any]] = {
     **_BASE_REGIONAL_EDGE_SPECS,
     **US_CORRESPONDENT_EDGE_SPECS,
+    **EMEA_CORRESPONDENT_EDGE_SPECS,
     **SA_REGIONAL_EDGE_SPECS,
 }
 
@@ -272,6 +279,9 @@ DEFAULT_EDGE_ROUTES: List[Dict[str, str]] = [
     *build_sa_edge_routes(_SA_EDGE_IDS, edge_bic=_SA_EDGE_BIC),
     *build_us_correspondent_edge_routes(
         us_edge_ids_from_specs(US_CORRESPONDENT_EDGE_SPECS)
+    ),
+    *build_emea_correspondent_edge_routes(
+        emea_edge_ids_from_specs(EMEA_CORRESPONDENT_EDGE_SPECS)
     ),
 ]
 

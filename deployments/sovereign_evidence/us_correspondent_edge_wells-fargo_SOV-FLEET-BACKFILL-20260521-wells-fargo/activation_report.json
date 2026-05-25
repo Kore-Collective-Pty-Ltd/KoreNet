@@ -1,0 +1,73 @@
+{
+  "correlationId": "SOV-FLEET-BACKFILL-20260521-wells-fargo",
+  "bank": "wells-fargo",
+  "swift": "WFBIUS6S",
+  "steps": [
+    {
+      "generateEdgeArtifacts": true
+    },
+    {
+      "sovereignEdgeDeploy": true,
+      "stdout": "{\"correlationId\": \"SOV-FLEET-BACKFILL-20260521-wells-fargo\", \"evidence\": \"C:\\\\Code\\\\KoreNetFinal\\\\KoreNet\\\\deployments\\\\sovereign_evidence\\\\regional_edge_nodes\\\\SOV-FLEET-BACKFILL-20260521-wells-fargo\\\\edge_deploy_report.json\", \"overallPassed\": true}\n"
+    },
+    {
+      "corridorActivation": true,
+      "stdout": "\n======================================================================\n{\n  \"correlationId\": \"SOV-FLEET-BACKFILL-20260521-wells-fargo\",\n  \"timestamp\": \"2026-05-25T19:27:53.551204+00:00\",\n  \"apiBase\": \"https://api.korenet.cloud\",\n  \"totalCorridors\": 0,\n  \"successCount\": 0,\n  \"failCount\": 0,\n  \"corridors\": []\n}\n======================================================================\n\nEvidence report: C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_activations\\SOV-FULL-STACK-20260525192753-activation-report.json\n"
+    }
+  ],
+  "edgeNode": {
+    "edge_id": "edge-wells-fargo-eastus",
+    "display_name": "Wells Fargo Sovereign USD Edge",
+    "azure_region": "eastus",
+    "cluster_name": "akskoreneet",
+    "mesh_id": "mesh-na-us-wells-fargo",
+    "local_port": 18095,
+    "production_host": "api.korenet.cloud",
+    "currency": "USD",
+    "currencies": [
+      "USD"
+    ],
+    "jurisdictionLabel": "NAM",
+    "rtgs": "Fedwire",
+    "routing_priority": 20,
+    "topology_region": "usa",
+    "bank_key": "WELLS_FARGO",
+    "bank_slug": "wells-fargo",
+    "corridor_bank": "Wells Fargo Bank, N.A.",
+    "bic": "WFBIUS6S",
+    "account_ref": "4942680135",
+    "vault_id": "WFBIUS6S_CORRIDOR",
+    "multi_currency_vault_ids": [
+      "WFBIUS6S_CORRIDOR"
+    ]
+  },
+  "routeCount": 3,
+  "routes": [
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-wells-fargo-eastus",
+      "corridor": "US-WFBIUS6S",
+      "rail": "Fedwire",
+      "vaultId": "WFBIUS6S_CORRIDOR",
+      "bic": "WFBIUS6S"
+    },
+    {
+      "from": "edge-wells-fargo-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "WFBIUS6S-US",
+      "rail": "Fedwire",
+      "vaultId": "WFBIUS6S_CORRIDOR",
+      "bic": "WFBIUS6S"
+    },
+    {
+      "from": "edge-wells-fargo-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "WFBIUS6S-CITI",
+      "rail": "SWIFT",
+      "vaultId": "WFBIUS6S_CORRIDOR",
+      "bic": "WFBIUS6S"
+    }
+  ],
+  "generatedAt": "2026-05-25T19:27:53.590486+00:00",
+  "overallOk": true
+}

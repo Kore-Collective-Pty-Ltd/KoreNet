@@ -256,16 +256,46 @@ namespace KoreNet.API.Controllers
             {
                 await using var conn = OpenFabricConnection();
                 var sql = """
-                    SELECT role AS card_type,
+                    SELECT id,
+                           role AS card_type,
                            CASE WHEN is_reconciled THEN 'active' ELSE 'pending' END AS card_status,
                            currency,
-                           COUNT(*) AS card_count,
-                           SUM(available_balance) AS total_balance,
-                           SUM(pending_balance) AS total_limit
+                           account_name AS holder_name,
+                           account_number AS masked_number,
+                           bank_name AS network,
+                           available_balance AS available_credit,
+                           pending_balance AS credit_limit,
+                           vault_id,
+                           linked_at,
+                           'linked_bank_accounts' AS source
                     FROM linked_bank_accounts
                     WHERE (@email = '' OR lower(linked_by) = @email OR lower(kore_id) = @email)
-                    GROUP BY role, is_reconciled, currency
-                    ORDER BY role, card_status
+                      AND role IN ('virtual_card', 'card', 'treasury', 'nostro', 'correspondent')
+
+                    UNION ALL
+
+                    SELECT cr."Id" AS id,
+                           cr."CardType" AS card_type,
+                           lower(cr."Status") AS card_status,
+                           cr."Currency" AS currency,
+                           cr."CardholderName" AS holder_name,
+                           ('****' || COALESCE(cr."LastFourDigits", '0000')) AS masked_number,
+                           cr."CardBrand" AS network,
+                           cr."AvailableBalance"::numeric AS available_credit,
+                           cr."PendingBalance"::numeric AS credit_limit,
+                           cr."VaultId" AS vault_id,
+                           cr."ActivatedAt" AS linked_at,
+                           'CardRecords' AS source
+                    FROM "CardRecords" cr
+                    WHERE @email <> ''
+                      AND (
+                          lower(COALESCE(cr."CardholderEmail", '')) = @email
+                          OR lower(COALESCE(cr."HolderKoreId", '')) = @email
+                      )
+
+                    ORDER BY
+                        CASE WHEN card_type = 'virtual_card' THEN 0 ELSE 1 END,
+                        linked_at DESC NULLS LAST
                     """;
 
                 var rows = (await conn.QueryAsync(sql, new { email = normalizedEmail }, commandTimeout: 30)).AsList();
@@ -278,6 +308,7 @@ namespace KoreNet.API.Controllers
                     cards = rows,
                     items = rows,
                     count = rows.Count,
+                    primaryCardId = rows.FirstOrDefault()?.id,
                     timestamp = DateTime.UtcNow
                 });
             }
