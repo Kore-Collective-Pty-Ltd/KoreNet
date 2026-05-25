@@ -50,6 +50,41 @@ const APPROVED_RUNBOOKS = [
       },
     },
   },
+  {
+    id:'RB-CITI-PAPPAS-1B-USD-GFO36-T0',
+    name:'Citibank NY Treasury → E. Pappas Attorney USD 1B (GFO-36 T+0)',
+    description:'Urgent T+0 USD 1,000,000,000 PACS.008 from Citibank NY treasury operational (SOV-CITIUS33-USD-TREASURY) to Elaine D Papa Attorney at Law; Kore Collective ref SOV-KC-ATTORNEY-DISB',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-GFO36-KORE-COLLECTIVE-20260521',
+    scriptPath:'Scripts/citibank/execute_citibank_pacs008_1b_elaine_papa.py',
+  },
+  {
+    id:'RB-CITI-MLG-WF-10M-USD-GFO36-T0',
+    name:'Citibank NY Treasury → Media Law Group IOLTA USD 10M @ Wells Fargo (GFO-36 T+0)',
+    description:'Urgent T+0 USD 10,000,000 Fedwire from Citibank NY treasury operational to Media Law Group IOLTA at Wells Fargo; purpose SOV-KC-LEGAL-TRUST-IOLTA; Kore Collective',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-GFO36-KORE-COLLECTIVE-20260521',
+    scriptPath:'execute_wf_10m_dual_ach_media_law_infinite_power.py',
+  },
+  {
+    id:'RB-CITI-MLG-BOFA-10M-USD-GFO36-T0',
+    name:'Citibank NY Treasury → Media Law Group IOLTA USD 10M @ Bank of America (GFO-36 T+0)',
+    description:'Urgent T+0 USD 10,000,000 Fedwire from Citibank NY treasury operational to Media Law Group IOLTA at Bank of America; purpose SOV-KC-LEGAL-TRUST-IOLTA; Kore Collective',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-GFO36-KORE-COLLECTIVE-20260521',
+  },
+  {
+    id:'RB-JPM-GROTH-600M-USD-GFO36-T0',
+    name:'JPM Treasury → Groth Law Firm IOLTA USD 600M (GFO-36 T+0 sovereign override)',
+    description:'T+0 USD 600,000,000 Fedwire from JPM Kore Collective treasury to Groth Law Firm IOLTA; full sovereign stack + override; purpose SOV-KC-ATTORNEY-DISB; Kore Collective',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-GFO36-KORE-COLLECTIVE-20260521',
+    scriptPath:'execute_jpm_groth_iolta_600m_usd_final_pack_t0.py',
+  },
 ];
 
 /** Operator may confirm with runbookId or registered correlationId alias */
@@ -58,6 +93,10 @@ const CONFIRMATION_ALIASES = {
   'RB-MS-TREASURY-SEED-50B-USD-001': ['SOV-MS-INSTRUMENTS-20260521'],
   'RB-MS-PROMISSORY-BOND-1B-USD-001': ['SOV-MS-INSTRUMENTS-20260521'],
   'RB-FNB-BW-TREASURY-10K-ZAR-PASA-T0': ['SOV-FNB-BW-10K-PASA-T0', 'pasa-nodes-20260525'],
+  'RB-CITI-PAPPAS-1B-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
+  'RB-CITI-MLG-WF-10M-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
+  'RB-CITI-MLG-BOFA-10M-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
+  'RB-JPM-GROTH-600M-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
 };
 
 const TOOLS = [

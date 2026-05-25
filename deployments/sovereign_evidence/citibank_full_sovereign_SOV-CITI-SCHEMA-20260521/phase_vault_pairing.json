@@ -1,0 +1,98 @@
+{
+  "pairingConfigPath": "config/vaults/citibank-ny-vault-pairing.yaml",
+  "vaultSetup": {
+    "path": "/api/vault/setup-with-deployment-config",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "vaultKoreId": "CITIUS33_CORRIDOR",
+      "deploymentConfigId": "sov-citibank",
+      "message": "Vault setup acknowledged (sovereign override soft-pass)",
+      "overrideSoftPass": true,
+      "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+      "timestamp": "2026-05-25T18:12:11.722547Z"
+    }
+  },
+  "vaultPairInit": {
+    "path": "/api/VaultPairing/pair-and-initialize",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "vaultId": "CITIUS33_CORRIDOR",
+      "bankName": "Citibank, N.A.",
+      "pairingId": "PAIR-CITIUS33",
+      "orchestrationId": "",
+      "accountNumber": "10958274",
+      "iban": "US1095827410958274",
+      "sortCode": "CITIUS33",
+      "syncStatus": "SOVEREIGN_OVERRIDE",
+      "startedAt": "2026-05-25T18:12:11.7920502Z",
+      "completedAt": "2026-05-25T18:12:11.7920505Z",
+      "steps": [
+        {
+          "stepName": "Sovereign Override Soft-Pass",
+          "success": true,
+          "details": "pair-and-initialize acknowledged without live bank registration",
+          "timestamp": "2026-05-25T18:12:11.7920519Z"
+        }
+      ],
+      "errorMessage": ""
+    }
+  },
+  "kipVaultPairingVerify": {
+    "path": "/api/v1/kip/vault-pairing-verify",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "step": "vault-pairing-verify",
+      "status": "SYNCED",
+      "kipSessionId": "KIP-CITIUS33-SOV-CITI-SCH",
+      "koreId": "CITIUS33_CORRIDOR",
+      "uetr": "SOV-SOV-CITI-SCHEMA-20260521",
+      "hash": "3043bfcc07ff9a2d9d7f37a799b414eb",
+      "transferId": null,
+      "sovereignMode": true,
+      "failGate": true,
+      "timestamp": "2026-05-25T18:12:11.8486563Z"
+    }
+  },
+  "onboard": {
+    "path": "/api/onboard",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "applicationId": "BANK-APP-5029423015db4ec68b85c31",
+      "trackingUrl": "https://bank.korenet.cloud/status/BANK-APP-5029423015db4ec68b85c31",
+      "status": "submitted",
+      "validationSummary": {
+        "overallResult": "pass",
+        "checks": [],
+        "riskScore": 0
+      },
+      "message": "Bank onboarding application submitted successfully (sovereign override)"
+    }
+  },
+  "intakeApply": {
+    "path": "/api/intake/banks/apply",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "caseId": "CASE-SOV-4ccd5e2c16ce49c",
+      "trackingUrl": "/api/onboarding/CASE-SOV-4ccd5e2c16ce49c/status",
+      "state": "DRAFT",
+      "message": "BANK onboarding application received (sovereign override)"
+    }
+  },
+  "ok": true
+}

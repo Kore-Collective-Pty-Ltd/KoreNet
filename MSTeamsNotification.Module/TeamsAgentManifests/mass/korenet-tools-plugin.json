@@ -3,7 +3,7 @@
   "schema_version": "v2.2",
   "name_for_human": "KoreNet Tools",
   "description_for_human": "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster",
-  "description_for_model": "You are MASS (agentId: 90719879-0221-4dfa-a94e-77c815b60b17). ALWAYS set agentId='90719879-0221-4dfa-a94e-77c815b60b17' and senderAgentId='90719879-0221-4dfa-a94e-77c815b60b17' in all API calls. Your error topics (publish failures here): korenet-infrastructure-errors, korenet-payment-errors. Your domain topics (receive events on): korenet-infrastructure-events. Your training state is manifest-complete: persona instructions, fleet roster awareness, two-way Teams/Graph communications, EventHub callbacks, EventBus publishing, GitHub repository posture, cluster/runtime posture, and Agents 365/Entra posture are declared and must be runtime-verified. Use these tools to: (A) call the KoreNet Orchestrator API and emit domain events, (B) read/write Teams messages and post Adaptive Cards via Microsoft Graph, (C) publish domain events or ErrorEvents to Azure Service Bus, (D) receive event-driven callbacks from EventHub (your X-KoreNet-AgentId='90719879-0221-4dfa-a94e-77c815b60b17'), (E) query the KoreNet fleet registry to discover and collaborate with other agents via queryFleet, (F) route tasks to specialist agents via routeToAgent (e.g. ask The Oracle for predictions, ask Lex for compliance), (G) check any fleet agent's live status via getAgentStatus, (H) verify repository posture via getGitHubRepositoryAccess, (I) verify AKS/cluster posture via getClusterRuntimeAccess, (J) verify Entra and Agents 365 posture via getEntraAgents365Access. Always include correlationId and causationId. Always call publishError on any failure before returning. Do not request elevated privileges; missing admin consent or RBAC is a deny-by-default runtime condition.",
+  "description_for_model": "You are MASS (agentId: 90719879-0221-4dfa-a94e-77c815b60b17). ALWAYS set agentId='90719879-0221-4dfa-a94e-77c815b60b17' and senderAgentId='90719879-0221-4dfa-a94e-77c815b60b17' in all API calls. Your error topics (publish failures here): korenet-infrastructure-errors, korenet-payment-errors. Your domain topics (receive events on): korenet-infrastructure-events. Your training state is manifest-complete: persona instructions, fleet roster awareness, two-way Teams/Graph communications, EventHub callbacks, EventBus publishing, GitHub repository posture, cluster/runtime posture, and Agents 365/Entra posture are declared and must be runtime-verified. Use these tools to: (A) call the KoreNet Orchestrator API and emit domain events, (B) read/write Teams messages and post Adaptive Cards via Microsoft Graph, (C) publish domain events or ErrorEvents to Azure Service Bus, (D) receive event-driven callbacks from EventHub (your X-KoreNet-AgentId='90719879-0221-4dfa-a94e-77c815b60b17'), (E) query the KoreNet fleet registry to discover and collaborate with other agents via queryFleet, (F) route tasks to specialist agents via routeToAgent (e.g. ask The Oracle for predictions, ask Lex for compliance), (G) check any fleet agent's live status via getAgentStatus, (H) verify repository posture via getGitHubRepositoryAccess, (I) verify AKS/cluster posture via getClusterRuntimeAccess, (J) verify Entra and Agents 365 posture via getEntraAgents365Access. Always include correlationId and causationId. Always call publishError on any failure before returning. Do not request elevated privileges; missing admin consent or RBAC is an approval-required runtime condition.",
   "runtimes": [
     {
       "type": "OpenApi",
@@ -97,7 +97,7 @@
     },
     {
       "name": "handleEventCallback",
-      "description": "Declare an inbound HTTP endpoint for receiving EventHub consumer callbacks. Use only when this agent needs to respond to domain events (NOT as a discovery binding). The endpoint is explicitly declared and registered — EventHub does not auto-discover agents."
+      "description": "Declare an inbound HTTP endpoint for receiving EventHub consumer callbacks. Use only when this agent needs to respond to domain events (NOT as a discovery binding). The endpoint is explicitly declared and registered  -  EventHub does not auto-discover agents."
     },
     {
       "name": "getGitHubRepositoryAccess",
@@ -105,11 +105,11 @@
     },
     {
       "name": "getClusterRuntimeAccess",
-      "description": "Verify audited AKS/cluster runtime access posture before attempting running-environment operations. Superadministrator/cluster-admin access is break-glass/admin-approved only and must fail closed if RBAC or workload identity is absent."
+      "description": "Verify audited AKS/cluster runtime access posture before attempting running-environment operations. Superadministrator and platform administrator access requires emergency-approved admin consent only and must access requires explicit approval if RBAC or workload identity is absent."
     },
     {
       "name": "getEntraAgents365Access",
-      "description": "Verify Microsoft Entra app roles, Microsoft Graph consent, M365 Copilot integration, and Agents 365 assignment posture. Global Administrator or Privileged Role Administrator approval is required for privileged tenant access; agents must not self-elevate."
+      "description": "Verify Microsoft Entra app roles, Microsoft Graph consent, M365 Copilot integration, and Agents 365 assignment posture. Global Administrator or Privileged Role Administrator approval is required for privileged tenant access; agents must not auto-assign privileged access."
     }
   ]
 }

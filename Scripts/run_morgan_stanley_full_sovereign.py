@@ -407,6 +407,19 @@ def main() -> int:
     }
 
     (evidence_dir / "full_sovereign_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    (evidence_dir / "operator_run_seal.json").write_text(
+        json.dumps(
+            {
+                "correlationId": correlation_id,
+                "sealedAt": datetime.now(timezone.utc).isoformat(),
+                "swift": SWIFT,
+                "fullSovereign": full_sovereign,
+                "blockers": blockers,
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
     for key, fname in (
         ("deployConfig", "phase_deploy_config.json"),
         ("sovereignOverride", "phase_sovereign_override.json"),

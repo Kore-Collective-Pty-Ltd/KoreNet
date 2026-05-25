@@ -1,4 +1,4 @@
-{
+﻿{
   "openapi": "3.0.1",
   "info": {
     "title": "KoreNet Orchestration Tools API",
@@ -430,7 +430,7 @@
       "get": {
         "operationId": "getClusterRuntimeAccess",
         "summary": "Get AKS/cluster runtime access posture",
-        "description": "Verifies audited workload identity or kubeconfig-backed RBAC for cluster/runtime access. Superadministrator/cluster-admin operations are break-glass and admin-approved only.",
+        "description": "Verifies audited workload identity or kubeconfig-backed RBAC for cluster/runtime access. Superadministrator and platform administrator operations require emergency-approved admin consent only.",
         "responses": {
           "200": {
             "description": "Cluster access posture.",
@@ -452,7 +452,7 @@
       "get": {
         "operationId": "getEntraAgents365Access",
         "summary": "Get Entra and Agents 365 access posture",
-        "description": "Verifies Entra app roles, Graph consent, M365 Copilot/Agents 365 assignment, and tenant admin gates. Global Administrator consent is declared as an admin gate and is not self-elevated by agents.",
+        "description": "Verifies Entra app roles, Graph consent, M365 Copilot/Agents 365 assignment, and tenant admin gates. Global Administrator consent is declared as an admin gate and is not auto-assigned by agents.",
         "responses": {
           "200": {
             "description": "Entra and Agents 365 posture.",
@@ -486,7 +486,7 @@
       "get": {
         "operationId": "getAksStatus",
         "summary": "Get AKS cluster and node pool status",
-        "description": "Returns live AKS cluster health: node pools, pod counts per namespace, running/pending/failed breakdown, and recent events. Use before cluster-affecting operations.",
+        "description": "Returns live AKS cluster health: node pools, pod counts per namespace, running/pending/failed status distribution, and recent events. Use before cluster-affecting operations.",
         "parameters": [
           { "name": "namespace", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Filter by namespace (default: all)" }
         ],
@@ -544,7 +544,7 @@
       "post": {
         "operationId": "createGitHubIssue",
         "summary": "Create a GitHub issue in KoreNet repository",
-        "description": "Creates a new issue or incident report in Kore-Collective-Pty-Ltd/KoreNet. Use for hot-fix tracking, incident logging, and compliance findings. Requires fine-grained token with issues:write.",
+        "description": "Creates a new issue or incident report in Kore-Collective-Pty-Ltd/KoreNet. Use for urgent fix tracking, incident logging, and compliance findings. Requires fine-grained token with issues:write.",
         "requestBody": {
           "required": true,
           "content": { "application/json": { "schema": { "type": "object", "required": ["title","body"], "properties": { "title": { "type": "string" }, "body": { "type": "string" }, "labels": { "type": "array", "items": { "type": "string" } }, "assignees": { "type": "array", "items": { "type": "string" } }, "correlationId": { "type": "string" } } } } }
@@ -605,7 +605,7 @@
       "get": {
         "operationId": "getSettlementTotals",
         "summary": "Get settlement totals by window and corridor",
-        "description": "Returns aggregate settlement totals grouped by settlement window and payment corridor. Includes volume, value, currency, and status breakdown.",
+        "description": "Returns aggregate settlement totals grouped by settlement window and payment corridor. Includes volume, value, currency, and status distribution.",
         "parameters": [
           { "name": "window", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Settlement window (e.g. 2026-05-12T00:00:00Z)" },
           { "name": "corridor", "in": "query", "required": false, "schema": { "type": "string" } }
@@ -625,7 +625,7 @@
       "get": {
         "operationId": "getReconciliationSummary",
         "summary": "Get reconciliation state summary",
-        "description": "Returns the current reconciliation state: matched, unmatched, exception, and nostro break counts across all active windows.",
+        "description": "Returns the current reconciliation state: matched, unmatched, exception, and nostro variance counts across all active windows.",
         "responses": { "200": { "description": "Reconciliation summary.", "content": { "application/json": { "schema": { "type": "object" } } } } }
       }
     },
@@ -633,7 +633,7 @@
       "get": {
         "operationId": "getExceptionSummary",
         "summary": "Get settlement exception queue summary",
-        "description": "Returns open exceptions by type, count, oldest item, and escalation status.",
+        "description": "Returns open exceptions by type, count, oldest item, and handoff status.",
         "responses": { "200": { "description": "Exception summary.", "content": { "application/json": { "schema": { "type": "object" } } } } }
       }
     },
@@ -668,7 +668,7 @@
       "get": {
         "operationId": "getCardsDashboard",
         "summary": "Get cards dashboard data",
-        "description": "Returns the cards operations dashboard: issued cards count, active/blocked/expired breakdown, transaction volumes, chargeback rates, and fraud indicators.",
+        "description": "Returns the cards operations dashboard: issued cards count, active/blocked/expired distribution, transaction volumes, chargeback rates, and fraud indicators.",
         "responses": { "200": { "description": "Cards dashboard.", "content": { "application/json": { "schema": { "type": "object" } } } } }
       }
     },

@@ -392,6 +392,9 @@
 # Re-exclude build artifacts for all new modules (last rule wins)
 **/bin
 **/obj
+# Broken/missing local paths break ACR context upload on Windows
+artifacts/payroll_payslips/
+artifacts/payroll_payslips/**
 # Auto-added missing Dockerfile directories 2026-05-14
 !ESSL/
 !ESSL/**

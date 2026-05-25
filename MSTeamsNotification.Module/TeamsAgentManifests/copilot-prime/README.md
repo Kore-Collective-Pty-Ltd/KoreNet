@@ -1,9 +1,9 @@
-﻿# Copilot Prime  -  KoreNet Foundry Agent Manifest
+﻿# KoreNet Prime  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.1
+**Version**: 80.0.7
 **Bot ID / App ID**: `e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b`
 **Folder**: `copilot-prime`
-**Generated**: 20260525_142646
+**Generated**: 20260525_202741
 
 ## Endpoints
 
@@ -31,7 +31,7 @@
 
 - Declares Copilot/Agents 365 availability through `copilotAgents` and declarative agent manifest v1.6.
 - Uses `EntraOnBehalfOf` for plugin calls and requires tenant admin consent before privileged Graph, Agents 365, or directory access is runtime-healthy.
-- Global Administrator / Privileged Role Administrator consent is an admin gate, not a self-elevation performed by this ZIP.
+- Global Administrator / Privileged Role Administrator consent is an admin gate, not an automatic privilege grant performed by this ZIP.
 
 ## GitHub Repository Access Posture
 
@@ -41,7 +41,7 @@
 ## Cluster / Running Environment Access Posture
 
 - Declares AKS/cluster runtime access through `getClusterRuntimeAccess`.
-- Superadministrator/cluster-admin behavior is break-glass and must be granted through audited RBAC/workload identity outside the manifest.
+- Platform administrator access is emergency-approved and must be granted through audited RBAC/workload identity outside the manifest.
 
 ## Training Completion
 
