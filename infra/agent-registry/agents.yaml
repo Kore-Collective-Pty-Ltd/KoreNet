@@ -189,7 +189,7 @@ agents:
 - slug: copilot-prime
   tier: production
   botId: e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b
-  displayName: Copilot Prime
+  displayName: KoreNet Prime
   accentColor: '#6B21A8'
   errorTopics:
   - korenet-infrastructure-errors
