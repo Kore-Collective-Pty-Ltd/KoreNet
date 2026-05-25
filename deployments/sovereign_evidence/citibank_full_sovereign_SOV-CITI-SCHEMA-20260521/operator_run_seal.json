@@ -1,8 +1,8 @@
 {
   "correlationId": "SOV-CITI-SCHEMA-20260521",
-  "sealedAt": "2026-05-25T18:12:24.015605+00:00",
+  "sealedAt": "2026-05-25T21:53:51.942103+00:00",
   "swift": "CITIUS33",
   "fullSovereign": true,
-  "imageTag": "sov-full-remediation-20260525c",
+  "imageTag": "sov-full-remediation-20260525",
   "blockers": []
 }

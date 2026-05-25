@@ -1,11 +1,11 @@
 {
   "title": "Citibank CITIUS33 FULL SOVEREIGN",
-  "generatedAt": "2026-05-25T18:12:24.013646+00:00",
+  "generatedAt": "2026-05-25T21:53:51.940355+00:00",
   "correlationId": "SOV-CITI-SCHEMA-20260521",
   "apiBase": "https://api.korenet.cloud",
   "swift": "CITIUS33",
   "deploymentConfigId": "sov-citibank",
-  "imageTag": "sov-full-remediation-20260525c",
+  "imageTag": "sov-full-remediation-20260525",
   "fullSovereign": true,
   "blockers": [],
   "phases": {
@@ -16,7 +16,7 @@
       "script": "apply_citibank_schema.py",
       "exitCode": 1,
       "ok": false,
-      "stderrTail": "e-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\n"
+      "stderrTail": "Traceback (most recent call last):\n  File \"C:\\Code\\KoreNetFinal\\KoreNet\\Scripts\\apply_citibank_schema.py\", line 276, in <module>\n    raise SystemExit(main())\n                     ~~~~^^\n  File \"C:\\Code\\KoreNetFinal\\KoreNet\\Scripts\\apply_citibank_schema.py\", line 210, in main\n    report[\"localAlignment\"] = phase_local_alignment(args.correlation_id, args.skip_edge_deploy)\n                               ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Code\\KoreNetFinal\\KoreNet\\Scripts\\apply_citibank_schema.py\", line 124, in phase_local_alignment\n    activate = subprocess.run(\n        [sys.executable, str(REPO_ROOT / \"Scripts\" / \"activate_citibank_ny_corridor.py\")],\n    ...<3 lines>...\n        timeout=600,\n    )\n  File \"C:\\Python313\\Lib\\subprocess.py\", line 556, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Python313\\Lib\\subprocess.py\", line 1222, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Python313\\Lib\\subprocess.py\", line 1643, in _communicate\n    raise TimeoutExpired(self.args, orig_timeout)\nsubprocess.TimeoutExpired: Command '['C:\\\\Python313\\\\python.exe', 'C:\\\\Code\\\\KoreNetFinal\\\\KoreNet\\\\Scripts\\\\activate_citibank_ny_corridor.py']' timed out after 600 seconds\n"
     },
     "deployConfig": {
       "iacManifest": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_configs\\sov-citibank.json",
@@ -236,7 +236,7 @@
           "tenantId": "TNT-b05aa33f87e7434fa11cb2fdfd5f",
           "primaryDomain": "citibank.korenet.cloud",
           "adminDomain": "citibankadmin.korenet.cloud",
-          "status": "provisioning",
+          "status": "active",
           "message": "Tenant provisioned: citibank.korenet.cloud"
         }
       },
@@ -265,7 +265,7 @@
                   "success": true,
                   "status": "completed",
                   "details": "SecurityEnforcement integration completed successfully",
-                  "completedAt": "2026-05-25T18:12:10.8866949Z"
+                  "completedAt": "2026-05-25T21:53:50.8510721Z"
                 },
                 {
                   "targetService": "RiskEngine",
@@ -273,7 +273,7 @@
                   "success": true,
                   "status": "completed",
                   "details": "RiskEngine integration completed successfully",
-                  "completedAt": "2026-05-25T18:12:10.9529384Z"
+                  "completedAt": "2026-05-25T21:53:50.923564Z"
                 },
                 {
                   "targetService": "CompliancePolicy",
@@ -281,7 +281,7 @@
                   "success": true,
                   "status": "completed",
                   "details": "CompliancePolicy integration completed successfully",
-                  "completedAt": "2026-05-25T18:12:10.9995618Z"
+                  "completedAt": "2026-05-25T21:53:50.9721715Z"
                 },
                 {
                   "targetService": "GovernanceAudit",
@@ -289,7 +289,7 @@
                   "success": true,
                   "status": "completed",
                   "details": "GovernanceAudit integration completed successfully",
-                  "completedAt": "2026-05-25T18:12:11.0419695Z"
+                  "completedAt": "2026-05-25T21:53:51.018103Z"
                 },
                 {
                   "targetService": "CredentialLifecycle",
@@ -297,7 +297,7 @@
                   "success": true,
                   "status": "completed",
                   "details": "CredentialLifecycle integration completed successfully",
-                  "completedAt": "2026-05-25T18:12:11.0861046Z"
+                  "completedAt": "2026-05-25T21:53:51.0602774Z"
                 },
                 {
                   "targetService": "ThreatDefense",
@@ -305,7 +305,7 @@
                   "success": true,
                   "status": "completed",
                   "details": "ThreatDefense integration completed successfully",
-                  "completedAt": "2026-05-25T18:12:11.1335566Z"
+                  "completedAt": "2026-05-25T21:53:51.1080361Z"
                 },
                 {
                   "targetService": "Orchestration",
@@ -313,29 +313,29 @@
                   "success": true,
                   "status": "completed",
                   "details": "Orchestration integration completed successfully",
-                  "completedAt": "2026-05-25T18:12:11.1762925Z"
+                  "completedAt": "2026-05-25T21:53:51.1517952Z"
                 }
               ],
               "totalIntegrations": 7,
               "succeededCount": 7,
               "failedCount": 0,
-              "completedAt": "2026-05-25T18:12:11.1763073Z"
+              "completedAt": "2026-05-25T21:53:51.1518051Z"
             },
             "credentialProvisioning": {
               "stepName": "credential_provisioning",
               "stepOrder": 7,
               "status": "completed",
               "details": "Step credential_provisioning completed successfully",
-              "startedAt": "2026-05-25T18:12:11.2266744Z",
-              "completedAt": "2026-05-25T18:12:11.2493929Z"
+              "startedAt": "2026-05-25T21:53:51.1879315Z",
+              "completedAt": "2026-05-25T21:53:51.2120992Z"
             },
             "activation": {
               "stepName": "activation",
               "stepOrder": 13,
               "status": "completed",
               "details": "Step activation completed successfully",
-              "startedAt": "2026-05-25T18:12:11.308935Z",
-              "completedAt": "2026-05-25T18:12:11.3335453Z"
+              "startedAt": "2026-05-25T21:53:51.2712741Z",
+              "completedAt": "2026-05-25T21:53:51.2933845Z"
             },
             "validationGate": {
               "applicationId": "BANK-ONBOARD-CITIUS33",
@@ -355,7 +355,7 @@
                 {
                   "checkName": "cross_integrations_complete",
                   "passed": true,
-                  "details": "1001/1001 integrations completed"
+                  "details": "1036/1036 integrations completed"
                 },
                 {
                   "checkName": "risk_score_acceptable",
@@ -376,11 +376,11 @@
               "totalChecks": 6,
               "passedChecks": 5,
               "failedChecks": 1,
-              "executedAt": "2026-05-25T18:12:11.3721078Z"
+              "executedAt": "2026-05-25T21:53:51.3353347Z"
             }
           },
           "status": "PROVISIONED",
-          "timestamp": "2026-05-25T18:12:11.5548150Z"
+          "timestamp": "2026-05-25T21:53:51.4570568Z"
         }
       },
       "tenantActivate": {
@@ -419,7 +419,7 @@
           "message": "Vault setup acknowledged (sovereign override soft-pass)",
           "overrideSoftPass": true,
           "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
-          "timestamp": "2026-05-25T18:12:11.722547Z"
+          "timestamp": "2026-05-25T21:53:51.6284639Z"
         }
       },
       "vaultPairInit": {
@@ -437,14 +437,14 @@
           "iban": "US1095827410958274",
           "sortCode": "CITIUS33",
           "syncStatus": "SOVEREIGN_OVERRIDE",
-          "startedAt": "2026-05-25T18:12:11.7920502Z",
-          "completedAt": "2026-05-25T18:12:11.7920505Z",
+          "startedAt": "2026-05-25T21:53:51.6864497Z",
+          "completedAt": "2026-05-25T21:53:51.6864498Z",
           "steps": [
             {
               "stepName": "Sovereign Override Soft-Pass",
               "success": true,
               "details": "pair-and-initialize acknowledged without live bank registration",
-              "timestamp": "2026-05-25T18:12:11.7920519Z"
+              "timestamp": "2026-05-25T21:53:51.6864502Z"
             }
           ],
           "errorMessage": ""
@@ -463,11 +463,11 @@
           "kipSessionId": "KIP-CITIUS33-SOV-CITI-SCH",
           "koreId": "CITIUS33_CORRIDOR",
           "uetr": "SOV-SOV-CITI-SCHEMA-20260521",
-          "hash": "3043bfcc07ff9a2d9d7f37a799b414eb",
+          "hash": "d4c451510dea08d4caff8cfae0042434",
           "transferId": null,
           "sovereignMode": true,
           "failGate": true,
-          "timestamp": "2026-05-25T18:12:11.8486563Z"
+          "timestamp": "2026-05-25T21:53:51.7577353Z"
         }
       },
       "onboard": {
@@ -477,8 +477,8 @@
         "ok": true,
         "body": {
           "success": true,
-          "applicationId": "BANK-APP-5029423015db4ec68b85c31",
-          "trackingUrl": "https://bank.korenet.cloud/status/BANK-APP-5029423015db4ec68b85c31",
+          "applicationId": "BANK-APP-2fe2e2421cbc4c6d99f6a5d",
+          "trackingUrl": "https://bank.korenet.cloud/status/BANK-APP-2fe2e2421cbc4c6d99f6a5d",
           "status": "submitted",
           "validationSummary": {
             "overallResult": "pass",
@@ -495,8 +495,8 @@
         "ok": true,
         "body": {
           "success": true,
-          "caseId": "CASE-SOV-4ccd5e2c16ce49c",
-          "trackingUrl": "/api/onboarding/CASE-SOV-4ccd5e2c16ce49c/status",
+          "caseId": "CASE-SOV-73373de7ab96452",
+          "trackingUrl": "/api/onboarding/CASE-SOV-73373de7ab96452/status",
           "state": "DRAFT",
           "message": "BANK onboarding application received (sovereign override)"
         }
@@ -702,14 +702,8 @@
             "evidencePath": ""
           }
         ],
-        "timestamp": "2026-05-25T18:12:12.0820468Z"
+        "timestamp": "2026-05-25T21:53:51.9354251Z"
       }
-    },
-    "worker2": {
-      "script": "run_global_bic_worker2_activation.py",
-      "exitCode": 0,
-      "ok": true,
-      "stderrTail": "ud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\n\nMaster: C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\worker2_activation_20260525181223.json\n"
     }
   },
   "phaseTable": [
@@ -735,7 +729,7 @@
     },
     {
       "phase": "worker2 CITIUS33",
-      "status": "ok"
+      "status": "skipped"
     },
     {
       "phase": "signoff 8/8",
