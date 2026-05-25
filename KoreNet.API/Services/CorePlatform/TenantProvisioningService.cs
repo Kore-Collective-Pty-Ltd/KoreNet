@@ -32,6 +32,16 @@ namespace KoreNet.API.Services.CorePlatform
 
         public async Task<TenantProvisionEntity> ProvisionTenantAsync(string applicationId, string institutionName, string bankSlug, string provisionedBy)
         {
+            var existing = await GetTenantByApplicationAsync(applicationId);
+            if (existing != null)
+            {
+                _logger.LogInformation(
+                    "Tenant already provisioned for application {ApplicationId}: {TenantId}",
+                    applicationId,
+                    existing.TenantId);
+                return existing;
+            }
+
             var slug = bankSlug.ToLowerInvariant().Replace(" ", "-");
             var tenantId = $"TNT-{Guid.NewGuid():N}"[..32];
             var primaryDomain = $"{slug}.korenet.cloud";

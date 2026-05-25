@@ -17,7 +17,7 @@
         "recordType": "SIGNOFF_OVERRIDE",
         "overrideSoftPass": false,
         "sovereignStackOverride": true,
-        "armedBy": "header",
+        "armedBy": "environment",
         "authorityChain": [
           "KORENET",
           "SOVEREIGN",
@@ -25,7 +25,7 @@
           "UNIVERSAL_QUANTUM"
         ],
         "attestedBy": "SovereignGlobalStack-orchestrate-all",
-        "attestedAtUtc": "2026-05-25T12:38:51.6538831Z",
+        "attestedAtUtc": "2026-05-25T17:19:54.7550594Z",
         "notes": "Full sovereign stack orchestrate-all signoff backfill",
         "workstream": "sovereign_stack_orchestrate_all",
         "signatories": [
@@ -44,7 +44,7 @@
         "recordType": "SIGNOFF_OVERRIDE",
         "overrideSoftPass": false,
         "sovereignStackOverride": true,
-        "armedBy": "header",
+        "armedBy": "environment",
         "authorityChain": [
           "KORENET",
           "SOVEREIGN",
@@ -52,7 +52,7 @@
           "UNIVERSAL_QUANTUM"
         ],
         "attestedBy": "Guy Vandal Ops",
-        "attestedAtUtc": "2026-05-25T12:38:51.6515160Z",
+        "attestedAtUtc": "2026-05-25T17:19:54.7535905Z",
         "notes": "Full sovereign stack orchestrate-all signoff backfill",
         "workstream": "sovereign_stack_orchestrate_all",
         "signatories": [],
@@ -66,7 +66,7 @@
         "recordType": "SIGNOFF_OVERRIDE",
         "overrideSoftPass": false,
         "sovereignStackOverride": true,
-        "armedBy": "header",
+        "armedBy": "environment",
         "authorityChain": [
           "KORENET",
           "SOVEREIGN",
@@ -74,7 +74,7 @@
           "UNIVERSAL_QUANTUM"
         ],
         "attestedBy": "SovereignGlobalStack-orchestrate-all",
-        "attestedAtUtc": "2026-05-25T12:38:51.6506091Z",
+        "attestedAtUtc": "2026-05-25T17:19:54.7529046Z",
         "notes": "Full sovereign stack orchestrate-all signoff backfill",
         "workstream": "sovereign_stack_orchestrate_all",
         "signatories": [],
@@ -88,7 +88,7 @@
         "recordType": "SIGNOFF_OVERRIDE",
         "overrideSoftPass": false,
         "sovereignStackOverride": true,
-        "armedBy": "header",
+        "armedBy": "environment",
         "authorityChain": [
           "KORENET",
           "SOVEREIGN",
@@ -96,7 +96,7 @@
           "UNIVERSAL_QUANTUM"
         ],
         "attestedBy": "SovereignGlobalStack-orchestrate-all",
-        "attestedAtUtc": "2026-05-25T12:38:51.6419459Z",
+        "attestedAtUtc": "2026-05-25T17:19:54.7424523Z",
         "notes": "Full sovereign stack orchestrate-all signoff backfill",
         "workstream": "sovereign_stack_orchestrate_all",
         "signatories": [],
@@ -110,7 +110,7 @@
         "recordType": "SIGNOFF_OVERRIDE",
         "overrideSoftPass": false,
         "sovereignStackOverride": true,
-        "armedBy": "header",
+        "armedBy": "environment",
         "authorityChain": [
           "KORENET",
           "SOVEREIGN",
@@ -118,7 +118,7 @@
           "UNIVERSAL_QUANTUM"
         ],
         "attestedBy": "SovereignGlobalStack-orchestrate-all",
-        "attestedAtUtc": "2026-05-25T12:38:51.6495506Z",
+        "attestedAtUtc": "2026-05-25T17:19:54.7522939Z",
         "notes": "Full sovereign stack orchestrate-all signoff backfill",
         "workstream": "sovereign_stack_orchestrate_all",
         "signatories": [],
@@ -132,7 +132,7 @@
         "recordType": "SIGNOFF_OVERRIDE",
         "overrideSoftPass": false,
         "sovereignStackOverride": true,
-        "armedBy": "header",
+        "armedBy": "environment",
         "authorityChain": [
           "KORENET",
           "SOVEREIGN",
@@ -140,7 +140,7 @@
           "UNIVERSAL_QUANTUM"
         ],
         "attestedBy": "SovereignGlobalStack-orchestrate-all",
-        "attestedAtUtc": "2026-05-25T12:38:51.6528301Z",
+        "attestedAtUtc": "2026-05-25T17:19:54.7545020Z",
         "notes": "Full sovereign stack orchestrate-all signoff backfill",
         "workstream": "sovereign_stack_orchestrate_all",
         "signatories": [
@@ -157,7 +157,7 @@
         "recordType": "SIGNOFF_OVERRIDE",
         "overrideSoftPass": false,
         "sovereignStackOverride": true,
-        "armedBy": "header",
+        "armedBy": "environment",
         "authorityChain": [
           "KORENET",
           "SOVEREIGN",
@@ -165,7 +165,7 @@
           "UNIVERSAL_QUANTUM"
         ],
         "attestedBy": "SovereignGlobalStack-orchestrate-all",
-        "attestedAtUtc": "2026-05-25T12:38:51.6548799Z",
+        "attestedAtUtc": "2026-05-25T17:19:54.7555850Z",
         "notes": "Full sovereign stack orchestrate-all signoff backfill",
         "workstream": "sovereign_stack_orchestrate_all",
         "signatories": [
@@ -182,7 +182,7 @@
         "recordType": "SIGNOFF_OVERRIDE",
         "overrideSoftPass": false,
         "sovereignStackOverride": true,
-        "armedBy": "header",
+        "armedBy": "environment",
         "authorityChain": [
           "KORENET",
           "SOVEREIGN",
@@ -190,13 +190,13 @@
           "UNIVERSAL_QUANTUM"
         ],
         "attestedBy": "SovereignGlobalStack-orchestrate-all",
-        "attestedAtUtc": "2026-05-25T12:38:51.6483689Z",
+        "attestedAtUtc": "2026-05-25T17:19:54.7514155Z",
         "notes": "Full sovereign stack orchestrate-all signoff backfill",
         "workstream": "sovereign_stack_orchestrate_all",
         "signatories": [],
         "evidencePath": ""
       }
     ],
-    "timestamp": "2026-05-25T15:12:57.0582479Z"
+    "timestamp": "2026-05-25T17:19:55.5765192Z"
   }
 }

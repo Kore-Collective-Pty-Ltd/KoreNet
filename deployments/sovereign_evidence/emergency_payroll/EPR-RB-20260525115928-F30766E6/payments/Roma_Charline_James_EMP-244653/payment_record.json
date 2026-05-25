@@ -12,7 +12,7 @@
   "korechainAnchor": "KORECHAIN-EPR-965F89DE6E28E382DD1EF0250F46CFA2AB0281A6",
   "railPayload": {
     "koreId": "EPR-EPR-RB-20260525115928-F30766E6-EMP-244653",
-    "uetr": "24b06242-267f-4b53-ac5c-9c364828e441",
+    "uetr": "e8cbf6cb-96da-443a-83a3-15a1bd87b958",
     "amount": 15000.0,
     "currency": "GBP",
     "deliveryChannel": "IBAN_AMD",
@@ -28,7 +28,7 @@
     "beneficiaryName": "Roma Charline James",
     "beneficiaryAccount": "GB28BUKB20555900726257",
     "beneficiaryIban": "GB28BUKB20555900726257",
-    "batchReference": "IBAN-AMD-BATCH-EPR-RB-20260525115928-F30766E6",
+    "batchReference": "RTGS-SAMOS-BATCH-EPR-RB-20260525115928-F30766E6",
     "ownReference": "EPR-RB-20260525115928-F30766E6",
     "recipientReference": "PAYROLL-IBAN-AMD-EMP-244653",
     "generateMt103": true,
@@ -37,5 +37,16 @@
   "payrollSwiftDocuments": {
     "mt910PayrollConfirmation": true,
     "mt950PayrollStatement": true
-  }
+  },
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-244653",
+    "amount": 15000.0,
+    "currency": "GBP",
+    "holder": "Roma Charline James",
+    "account": "GB28BUKB20555900726257",
+    "bic": "BUKBGB22",
+    "payable": true,
+    "email": "roma.charline.james@korenet.cloud"
+  },
+  "refreshReason": "new"
 }

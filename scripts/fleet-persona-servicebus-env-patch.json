@@ -42,6 +42,16 @@
   {
     "op": "add",
     "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "MessageBus__ServiceBusConnectionString",
+      "valueFrom": {
+        "secretKeyRef": { "name": "korenet-secrets", "key": "MessageBus__ServiceBusConnectionString" }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
     "value": { "name": "MessageBus__Type", "value": "AzureServiceBus" }
   },
   {

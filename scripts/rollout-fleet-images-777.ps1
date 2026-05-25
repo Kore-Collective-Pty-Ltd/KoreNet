@@ -17,7 +17,9 @@ $targets = @(
     @{ Namespace = "kore-settlement"; Deployment = "fastpass"; Image = "fastpass" },
     @{ Namespace = "default"; Deployment = "ull"; Image = "ull-module" },
     @{ Namespace = "default"; Deployment = "korenation"; Image = "korenation-module" },
-    @{ Namespace = "default"; Deployment = "koreiso20022"; Image = "koreiso20022-module" }
+    @{ Namespace = "default"; Deployment = "koreiso20022"; Image = "koreiso20022-module" },
+    @{ Namespace = "default"; Deployment = "banking-module"; Image = "banking-module" },
+    @{ Namespace = "default"; Deployment = "livinci-orchestrator"; Image = "livinci-orchestrator" }
 )
 
 Write-Host "Rolling fleet targets to ${Registry}/*:${Tag}" -ForegroundColor Cyan

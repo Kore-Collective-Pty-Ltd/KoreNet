@@ -1,0 +1,15 @@
+{
+  "version": "7.7.7",
+  "folderName": "Robert_Terhune_III_EMP-012",
+  "beneficiaryId": "EMP-012",
+  "beneficiaryName": "Robert Terhune III",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "Kore_Collective_Payslip.pdf",
+  "generatedAtUtc": "2026-05-25T17:10:48Z"
+}

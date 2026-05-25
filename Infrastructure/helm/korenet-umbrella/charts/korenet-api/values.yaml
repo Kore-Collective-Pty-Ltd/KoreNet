@@ -165,6 +165,10 @@ emergencyPayrollPairing:
   enabled: true
   mountPath: /config/vaults
 
+regionalEdgeRouting:
+  enabled: true
+  mountPath: /config/edge-routing
+
 env:
   - name: EmergencyPayroll__PairingConfigPath
     value: /config/vaults/emergency-payroll-sovereign-vault-pairing.yaml
@@ -172,6 +176,20 @@ env:
     value: /config/vaults/sovereign-four-bank-vault-pairing.yaml
   - name: VaultPairing__ActivatedCorridorConfigPath
     value: /config/vaults/sovereign-activated-corridor-vault-pairing.yaml
+  - name: VaultPairing__CitibankNyMultiCurrencyPath
+    value: /config/vaults/citibank-ny-multi-currency-corridors.yaml
+  - name: VaultPairing__CitibankNyVaultPairingPath
+    value: /config/vaults/citibank-ny-vault-pairing.yaml
+  - name: RegionalEdge__RoutesPath
+    value: /config/edge-routing/regional-edge-routes.json
+  - name: RegionalEdge__UsCorrespondentRoutesPath
+    value: /config/edge-routing/regional-edge-routes-us-correspondents.json
+  - name: RegionalEdge__HubEdgeId
+    value: edge-usa-eastus
+  - name: RegionalEdge__MeshId
+    value: regional-edge-mesh
+  - name: RegionalEdge__CitibankNyEdgeId
+    value: edge-citibank-ny-eastus
   - name: CoreLedger__SignatureTreasuryPairingPath
     value: /config/vaults/bryan-maiden-standard-treasury-pairing.yaml
   - name: LICK__HmacKey
