@@ -32,7 +32,7 @@ spec:
   tls:
     - hosts:
         - "monitor.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "monitor.korenet.cloud"
       http:

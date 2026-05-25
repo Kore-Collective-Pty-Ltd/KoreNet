@@ -36,7 +36,7 @@ ingress:
   tls:
   - hosts:
     - ledger-truth.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
 grpcIngress:
   enabled: true
   className: nginx
@@ -52,7 +52,7 @@ grpcIngress:
   tls:
   - hosts:
     - ledger-truth-grpc.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
 resources:
   limits:
     cpu: '2'
