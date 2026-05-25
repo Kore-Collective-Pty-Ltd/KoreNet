@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using System.Collections.Concurrent;
 using Azure.Messaging.ServiceBus;
 using KoreNet.API.Messaging;
-using KoreNet.API.Services.Messaging;
+using Common.Fabric.Messaging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 

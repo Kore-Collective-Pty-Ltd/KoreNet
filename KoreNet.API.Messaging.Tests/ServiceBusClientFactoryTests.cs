@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using KoreNet.API.Services.Messaging;
+using Common.Fabric.Messaging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
