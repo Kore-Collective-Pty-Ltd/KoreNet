@@ -40,6 +40,14 @@ from execute_citibank_pacs008_1b_elaine_papa import (  # noqa: E402
 
 APPROVAL_SCOPE = "CITIBANK_PACS008_USD_1B_ELAINE_PAPA_T0"
 DEFAULT_APPROVAL_VALIDITY_MINUTES = 15
+AZ_CLI = os.environ.get(
+    "AZ_CLI",
+    r"C:\Program Files (x86)\Microsoft SDKs\Azure\CLI2\wbin\az.cmd",
+)
+
+
+def _az_cmd() -> str:
+    return AZ_CLI if Path(AZ_CLI).is_file() else "az"
 
 
 class KoreIdType(str, Enum):
@@ -78,7 +86,7 @@ def load_operator_approval_secret() -> str:
         )
     result = subprocess.run(
         [
-            "az",
+            _az_cmd(),
             "keyvault",
             "secret",
             "show",
@@ -108,7 +116,7 @@ def ensure_keyvault_secret() -> None:
     secret_name = keyvault_secret_name()
     existing = subprocess.run(
         [
-            "az",
+            _az_cmd(),
             "keyvault",
             "secret",
             "show",
@@ -133,7 +141,7 @@ def ensure_keyvault_secret() -> None:
     generated = uuid.uuid4().hex + uuid.uuid4().hex
     created = subprocess.run(
         [
-            "az",
+            _az_cmd(),
             "keyvault",
             "secret",
             "set",

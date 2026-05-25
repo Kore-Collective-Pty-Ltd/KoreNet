@@ -1,6 +1,6 @@
 {
   "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
-  "certificateId": "INTCERT-IVESZAJJ-20260521-1C552416",
+  "certificateId": "INTCERT-IVESZAJJ-20260525-CF9E621F",
   "recordType": "INTEGRATION_CERTIFICATE",
   "swift": "IVESZAJJ",
   "bankName": "Investec Bank Limited",
@@ -8,8 +8,8 @@
   "corridor": "IVESZAJJ_CORRIDOR",
   "country": "ZA",
   "currency": "ZAR",
-  "issuedAtUtc": "2026-05-21T18:48:21.271012+00:00",
-  "expiresAtUtc": "2027-05-21T18:48:21.271012+00:00",
+  "issuedAtUtc": "2026-05-25T20:06:53.821884+00:00",
+  "expiresAtUtc": "2027-05-25T20:06:53.821884+00:00",
   "correlationId": "SOV-INVESTEC-IVESZAJJ-04B9A34168CC",
   "certificateHash": "sha256:b140305f661caccb1bb9f0873b175905a4e9129c10ce86521326df274e0234d0",
   "signoffStatus": {
@@ -112,6 +112,81 @@
     "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
     "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
   },
-  "generatedAtUtc": "2026-05-21T18:48:22.714250+00:00",
-  "generator": "Scripts/generate_integration_certificates.py"
+  "generatedAtUtc": "2026-05-25T20:06:55.826475+00:00",
+  "generator": "Scripts/generate_integration_certificates.py",
+  "topology": {
+    "edgeNodeId": "edge-investec-southafricanorth",
+    "vaultId": "IVESZAJJ_CORRIDOR",
+    "pairingId": "PAIR-IVESZAJJ",
+    "poolId": "POOL-IVESZAJJ",
+    "treasuryAccountNumber": "50023258486",
+    "branchCode": "580105",
+    "accounts": [
+      {
+        "accountNumber": "50023258486",
+        "accountId": "SOV-IVESZAJJ-50023258486",
+        "role": "sovereign_treasury",
+        "accountClass": "TREASURY",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "5002325848601",
+        "accountId": "SOV-IVESZAJJ-SETTLEMENT-ZAR",
+        "role": "settlement",
+        "accountClass": "SETTLEMENT",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "5002325848602",
+        "accountId": "SOV-IVESZAJJ-POSTING-ZAR",
+        "role": "posting",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "5002325848603",
+        "accountId": "SOV-IVESZAJJ-QUEUE-ZAR",
+        "role": "queue",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "50023258486",
+        "accountId": "SOV-IVESZAJJ-NOSTRO-ZAR",
+        "role": "nostro",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "50023258486",
+        "accountId": "SOV-IVESZAJJ-VOSTRO-ZAR",
+        "role": "vostro",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "50023258486",
+        "accountId": "SOV-IVESZAJJ-SUSPENSE-ZAR",
+        "role": "suspense",
+        "accountClass": "SUSPENSE",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "50023258486",
+        "accountId": "SOV-IVESZAJJ-CORRESPONDING-ZAR",
+        "role": "corresponding",
+        "accountClass": "CUSTODY",
+        "unifiedBalance": null
+      }
+    ],
+    "topologyPngPath": "deployments/sovereign_evidence/integration_certificates/IVESZAJJ/topology_iveszajj.png",
+    "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json",
+    "fullSovereignCorrelationId": "SOV-INVESTEC-FULL-20260521",
+    "referenceDetails": {
+      "accountTopologyYaml": "config/accounts/_bank_accounts_investec.yaml",
+      "fleetTopologyBankKey": "investec",
+      "fleetTopologyDisplayName": "Investec",
+      "topologyDiagramRendered": true
+    }
+  }
 }

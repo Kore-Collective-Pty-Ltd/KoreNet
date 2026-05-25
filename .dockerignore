@@ -487,3 +487,5 @@ artifacts/payroll_payslips/**
 !config/banks/**
 !registries/
 !registries/**
+!Tools/
+!Tools/**

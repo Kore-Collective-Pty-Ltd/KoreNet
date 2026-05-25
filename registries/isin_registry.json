@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-05-24T12:21:24.825097+00:00",
-    "total_isins": 324,
+    "last_updated": "2026-05-25T21:28:51.077223+00:00",
+    "total_isins": 326,
     "searchability_backfill": {
       "timestamp": "2026-05-07T23:01:53.934219+00:00",
       "updated_records": 208,
@@ -18052,6 +18052,90 @@
       "searchable_identifiers": {
         "cusip": "KOREAI6F8",
         "globally_searchable": true
+      }
+    },
+    "US1234567899": {
+      "isin": "US1234567899",
+      "coreledger_isin": "CLBK20260525F1BD50",
+      "registration_id": "ISIN-REG-EA9C17B24EC2",
+      "instrument_type": "NCD",
+      "issuer": "Test",
+      "holder": null,
+      "principal": 1000.0,
+      "currency": "USD",
+      "issue_date": "2026-05-25",
+      "maturity_date": "2026-05-25",
+      "ncd_id": "X",
+      "coreledger_ref": "CLBK20260525F1BD50",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-25T21:28:51.077138+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "9",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "96775380f925eff97d47dfb152ee4d0f49d165a60ec78d566ff2b64aa7e04b56",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb": "US1234567890",
+        "cusip": null,
+        "cins": null,
+        "verification_url": "https://ncd.korenet.cloud/registry/X"
+      },
+      "searchable_identifiers": {
+        "isin": "US1234567899",
+        "cusip": "123456789",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "US1234567890"
+      }
+    },
+    "CA9105164607": {
+      "isin": "CA9105164607",
+      "coreledger_isin": "CLBK202605255CD7B0",
+      "registration_id": "ISIN-REG-92327AAF3F19",
+      "instrument_type": "NCD",
+      "issuer": "Royal Bank of Canada",
+      "holder": null,
+      "principal": 1000000.0,
+      "currency": "USD",
+      "issue_date": "2026-05-25",
+      "maturity_date": "2026-05-25",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202605255CD7B0",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-25T21:27:43.454335+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "7",
+        "country_code": "CA"
+      },
+      "blockchain_anchor": "c91b87e9c2509e61bf8384280d3da63f17ba4d0c2958a19c091eaf15f857a0e5",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb": "CA9105164607",
+        "cusip": null,
+        "cins": null,
+        "verification_url": "https://ncd.korenet.cloud/registry/CA9105164607"
+      },
+      "searchable_identifiers": {
+        "isin": "CA9105164607",
+        "cusip": "910516460",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "CA9105164607"
       }
     }
   },

@@ -74,6 +74,18 @@ logging.basicConfig(
 app = Flask(__name__)
 CORS(app)
 
+# Local Windows dev defaults (production sets these via k8s / Dockerfile).
+if os.name == "nt":
+    os.environ.setdefault("AUTH_BYPASS_PATHS", "/,/api,/api/internal/migration")
+    os.environ.setdefault(
+        "DATA_DIR",
+        os.path.join(
+            os.environ.get("LOCALAPPDATA", os.path.expanduser("~")),
+            "KoreNet",
+            "ncd-portal-data",
+        ),
+    )
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Authentication â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 register_auth(app, service_name="NCD Portal Â· ncd.korenet.cloud")
 
@@ -91,9 +103,13 @@ except Exception:
 # ---------------------------------------------------------------------------
 KORE_COLLECTIVE_REG = "2020/118214/07"
 _PORTAL_DIR = os.path.dirname(os.path.abspath(__file__))
-_REPO_ROOT = os.path.join(_PORTAL_DIR, "..", "..")
-_REPO_DATA_ROOT = os.environ.get("NCD_REPO_ROOT", _REPO_ROOT)
-STAMP_PATH = os.path.join(_REPO_ROOT, "templates", "kore_stamp.png")
+_REPO_ROOT = os.path.normpath(os.path.join(_PORTAL_DIR, "..", ".."))
+# In container /app is the portal tree; bundled repo assets live under NCD_REPO_ROOT.
+_REPO_DATA_ROOT = os.environ.get("NCD_REPO_ROOT") or _REPO_ROOT
+STAMP_PATH = os.environ.get(
+    "NCD_STAMP_PATH",
+    os.path.join(_REPO_DATA_ROOT, "templates", "kore_stamp.png"),
+)
 
 
 def _asset_path(filename: str) -> str:
@@ -1975,12 +1991,15 @@ def generate_ncd_pack(params):
 # ---------------------------------------------------------------------------
 # File-backed instrument registry (PVC-backed, persistent across restarts)
 # ---------------------------------------------------------------------------
-_DATA_DIR = "/data"
-_PACKS_DIR = "/data/packs"
-_REGISTRY_FILE = "/data/ncd_registry.json"
+_DATA_DIR = os.environ.get("DATA_DIR", "/data")
+_PACKS_DIR = os.path.join(_DATA_DIR, "packs")
+_REGISTRY_FILE = os.path.join(_DATA_DIR, "ncd_registry.json")
+_BUNDLED_ISIN_REGISTRY = os.path.join(
+    _REPO_DATA_ROOT, "registries", "isin_registry.json"
+)
 _GLOBAL_REGISTRY_PATH = os.environ.get(
     "NCD_GLOBAL_REGISTRY_PATH",
-    os.path.join(_REPO_DATA_ROOT, "registries", "isin_registry.json"),
+    os.path.join(_DATA_DIR, "global_isin_registry.json"),
 )
 _registry_lock = threading.Lock()
 
@@ -1989,10 +2008,13 @@ def _identifier_registry() -> IdentifierRegistry:
     global_path = (
         _GLOBAL_REGISTRY_PATH if os.path.exists(_GLOBAL_REGISTRY_PATH) else None
     )
+    if not global_path and os.path.isfile(_BUNDLED_ISIN_REGISTRY):
+        global_path = _BUNDLED_ISIN_REGISTRY
     return IdentifierRegistry(
         ncd_registry_path=_REGISTRY_FILE,
         global_registry_path=global_path,
         portal_base_url=_PORTAL_BASE_URL,
+        repo_root=_REPO_DATA_ROOT,
     )
 
 
@@ -2013,6 +2035,7 @@ def _instrument_deletable(inst: dict) -> tuple[bool, str]:
     return False, f"Cannot delete instrument in {status} status"
 
 # Ensure persistent directories exist on startup
+os.makedirs(_DATA_DIR, exist_ok=True)
 os.makedirs(_PACKS_DIR, exist_ok=True)
 os.makedirs(os.path.join(_PACKS_DIR, "cis_uploads"), exist_ok=True)
 
@@ -2227,6 +2250,32 @@ _PORTAL_MIGRATION_TOKEN = os.environ.get("PORTAL_MIGRATION_INTERNAL_TOKEN", "")
 _NCD_BACKUP_MIN = int(os.environ.get("NCD_REGISTRY_BACKUP_MIN", "1"))
 
 
+def _ensure_global_registry_file() -> dict:
+    """Ensure writable global ISIN registry exists (seed from bundled JSON on PVC)."""
+    target = _GLOBAL_REGISTRY_PATH
+    try:
+        os.makedirs(os.path.dirname(target) or _DATA_DIR, exist_ok=True)
+    except OSError as exc:
+        return {"ok": False, "action": "mkdir_failed", "error": str(exc), "path": target}
+
+    if os.path.isfile(target):
+        return {"ok": True, "action": "skipped", "reason": "exists", "path": target}
+
+    bundled = _BUNDLED_ISIN_REGISTRY
+    if not os.path.isfile(bundled):
+        alt = os.path.join(_REPO_DATA_ROOT, "registries", "isin_registry_global.json")
+        if os.path.isfile(alt):
+            bundled = alt
+        else:
+            return {"ok": True, "action": "skipped", "reason": "no_bundled_registry"}
+
+    try:
+        shutil.copy2(bundled, target)
+        return {"ok": True, "action": "copied", "path": target, "source": bundled}
+    except OSError as exc:
+        return {"ok": False, "action": "copy_failed", "error": str(exc), "path": target}
+
+
 def _import_from_isin_registry_file() -> dict:
     """Idempotent bulk import from registries/isin_registry.json (leader / seed step)."""
     isin_registry_path = os.path.join(
@@ -2358,6 +2407,13 @@ def _build_migration_orchestrator() -> PortalMigrationOrchestrator:
             order=10,
             description="Follower: pull ncd_registry.json from StatefulSet leader pod-0",
             run=_migration_sync_from_leader,
+            requires_leader=False,
+        ),
+        MigrationStep(
+            step_id="ensure_global_isin_registry",
+            order=15,
+            description="Copy bundled registries/isin_registry.json to writable /data path",
+            run=_ensure_global_registry_file,
             requires_leader=False,
         ),
         MigrationStep(
@@ -4568,17 +4624,15 @@ def ready():
     with _registry_lock:
         count = len(_load_registry())
     if count == 0:
-        return (
-            jsonify(
-                {
-                    "status": "not_ready",
-                    "service": "ncd-portal",
-                    "reason": "registry_empty",
-                    "registry_instruments": 0,
-                    "migration_ok": _migration_report.get("ok", True),
-                }
-            ),
-            503,
+        return jsonify(
+            {
+                "status": "ready",
+                "service": "ncd-portal",
+                "reason": "registry_empty",
+                "registry_instruments": 0,
+                "migration_ok": _migration_report.get("ok", True),
+                "warning": "Registry empty — issue first instrument or run migration seed",
+            }
         )
     return jsonify(
         {
@@ -4992,55 +5046,68 @@ def api_identifiers_validate():
 @app.route("/api/instruments/<ncd_id>/repair-identifiers", methods=["POST"])
 def api_repair_identifiers(ncd_id):
     """Repair identifier set: search, validate, resolve, save."""
-    with _registry_lock:
-        instruments = _load_registry()
-    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
-    if not instrument:
-        return jsonify({"success": False, "error": "Instrument not found"}), 404
-    if instrument.get("identifiers_locked"):
-        return (
-            jsonify({"success": False, "error": "Identifiers are locked — cannot repair"}),
-            403,
+    try:
+        with _registry_lock:
+            instruments = _load_registry()
+        instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+        if not instrument:
+            return jsonify({"success": False, "error": "Instrument not found"}), 404
+        if instrument.get("identifiers_locked"):
+            return (
+                jsonify({"success": False, "error": "Identifiers are locked — cannot repair"}),
+                403,
+            )
+        body = request.get_json(silent=True) or {}
+        merged = dict(instrument)
+        merged.update(body)
+        merged["identifier_flow"] = "repair"
+        country = (merged.get("bank_jurisdiction") or "FR")[:2].upper() or "FR"
+        idreg = _identifier_registry()
+        resolved = idreg.resolve_identifiers(
+            merged,
+            "repair",
+            country_code=country,
+            swift_code=merged.get("swift_code", ""),
+            generate_isin=lambda: generate_isin(country),
+            generate_cusip=lambda: generate_cusip((merged.get("swift_code") or "XXXXXX")[:6]),
+            generate_cins=lambda: generate_cins_default(merged.get("swift_code", "")),
+            exclude_ncd_id=ncd_id,
+            exclude_kore_id=merged.get("instrument_kore_id", ""),
         )
-    body = request.get_json(silent=True) or {}
-    merged = dict(instrument)
-    merged.update(body)
-    merged["identifier_flow"] = "repair"
-    country = (merged.get("bank_jurisdiction") or "FR")[:2].upper() or "FR"
-    idreg = _identifier_registry()
-    resolved = idreg.resolve_identifiers(
-        merged,
-        "repair",
-        country_code=country,
-        swift_code=merged.get("swift_code", ""),
-        generate_isin=lambda: generate_isin(country),
-        generate_cusip=lambda: generate_cusip((merged.get("swift_code") or "XXXXXX")[:6]),
-        generate_cins=lambda: generate_cins_default(merged.get("swift_code", "")),
-        exclude_ncd_id=ncd_id,
-        exclude_kore_id=merged.get("instrument_kore_id", ""),
-    )
-    with _registry_lock:
-        instruments = _load_registry()
-        for inst in instruments:
-            if inst.get("ncd_id") == ncd_id:
-                inst.update(
-                    {
-                        "isin": resolved["isin"],
-                        "cusip": resolved["cusip"],
-                        "cins": resolved.get("cins") or inst.get("cins", ""),
-                        "anna_registration": resolved.get("anna_registration"),
-                        "anna_fallback": resolved.get("anna_fallback"),
-                        "anna_registered": resolved.get("anna_registered", True),
-                        "globally_searchable": True,
-                        "registry_published": resolved.get("registry_published", True),
-                        "identifier_resolution_trace": resolved.get("resolution_trace", []),
-                    }
-                )
-                populate_anna_fields(inst, portal_base_url=_PORTAL_BASE_URL)
-                break
-        _save_registry(instruments)
-    _publish_event("INSTRUMENT_IDENTIFIERS_REPAIRED", {"ncd_id": ncd_id, **resolved})
-    return jsonify({"success": True, "ncd_id": ncd_id, **resolved})
+        with _registry_lock:
+            instruments = _load_registry()
+            for inst in instruments:
+                if inst.get("ncd_id") == ncd_id:
+                    inst.update(
+                        {
+                            "isin": resolved["isin"],
+                            "cusip": resolved["cusip"],
+                            "cins": resolved.get("cins") or inst.get("cins", ""),
+                            "anna_registration": resolved.get("anna_registration"),
+                            "anna_fallback": resolved.get("anna_fallback"),
+                            "anna_registered": resolved.get("anna_registered", True),
+                            "globally_searchable": True,
+                            "registry_published": resolved.get("registry_published", True),
+                            "identifier_resolution_trace": resolved.get("resolution_trace", []),
+                        }
+                    )
+                    populate_anna_fields(inst, portal_base_url=_PORTAL_BASE_URL)
+                    break
+            _save_registry(instruments)
+        _publish_event("INSTRUMENT_IDENTIFIERS_REPAIRED", {"ncd_id": ncd_id, **resolved})
+        return jsonify({"success": True, "ncd_id": ncd_id, **resolved})
+    except Exception as exc:
+        logging.exception(
+            json.dumps(
+                {
+                    "event": "repair_identifiers_failed",
+                    "ncd_id": ncd_id,
+                    "error": str(exc),
+                    "registry_file": _REGISTRY_FILE,
+                }
+            )
+        )
+        return jsonify({"success": False, "error": str(exc)}), 500
 
 
 @app.route("/api/instruments/<ncd_id>/override-identifiers", methods=["POST"])

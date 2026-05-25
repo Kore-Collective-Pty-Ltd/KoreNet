@@ -262,6 +262,33 @@ def _draw_bank_card(
 
 
 def render_bank_png(node: FleetNode, out_path: Path) -> None:
+    yaml_candidates = [
+        REPO_ROOT / "config" / "accounts" / f"_bank_accounts_{node.key}.yaml",
+        REPO_ROOT / "config" / "accounts" / f"_bank_accounts_{node.key.replace('-', '_')}.yaml",
+    ]
+    yaml_path = next((p for p in yaml_candidates if p.is_file()), None)
+    if yaml_path:
+        try:
+            from korenet_infrastructure.sovereign.corridor_topology_diagram import (
+                load_corridor_spec_from_account_yaml,
+                render_corridor_topology_png,
+            )
+
+            rgb = _hex_to_rgb(node.color)
+            accent = "#%02x%02x%02x" % rgb
+            fleet_row = {
+                "key": node.key,
+                "displayName": node.display_name,
+                "edgeNodeId": node.edge_node_id,
+                "vaultId": node.vault_id,
+                "pairingId": node.pairing_id,
+            }
+            spec = load_corridor_spec_from_account_yaml(yaml_path, fleet_row=fleet_row)
+            spec.accent = rgb
+            render_corridor_topology_png(spec, out_path)
+            return
+        except Exception:
+            pass
     w, h = 520, 220
     img = Image.new("RGB", (w, h), "#FFFFFF")
     draw = ImageDraw.Draw(img)

@@ -17,6 +17,7 @@ EXEC_EVIDENCE = (
     / "deployments/sovereign_evidence/payment_execution_GFO36_20260521/pappas_1b"
 )
 CORRELATION_ID = os.environ.get("CORRELATION_ID", "SOV-GFO36-KORE-COLLECTIVE-20260521")
+API_BASE = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud").rstrip("/")
 
 
 def _run(cmd: list[str], env: dict[str, str]) -> subprocess.CompletedProcess[str]:
@@ -39,32 +40,76 @@ def _parse_approve_exports(text: str, env: dict[str, str]) -> None:
 
 def main() -> int:
     EXEC_EVIDENCE.mkdir(parents=True, exist_ok=True)
+    sys.path.insert(0, str(CITIBANK_DIR))
+    from bootstrap_pappas_gfo36_env import apply_bootstrap
+
+    loaded = apply_bootstrap()
     env = os.environ.copy()
     env["PYTHONPATH"] = str(REPO_ROOT) + os.pathsep + str(CITIBANK_DIR)
+    (EXEC_EVIDENCE / "bootstrap.json").write_text(
+        json.dumps({"loaded": loaded}, indent=2), encoding="utf-8"
+    )
+    missing = [k for k, ok in loaded.items() if not ok]
+    if missing:
+        print(f"FAIL-GATE: bootstrap missing secrets: {missing}", file=sys.stderr)
+        return 1
+    if not loaded.get("MTLS_SUPERADMIN_UNIVERSAL"):
+        print(
+            "FAIL-GATE: mTLS superadmin universal certificate not loaded",
+            file=sys.stderr,
+        )
+        return 1
 
-    bootstrap = _run(
-        [sys.executable, str(CITIBANK_DIR / "bootstrap_pappas_gfo36_env.py")],
+    env.setdefault("KORENET_DB_PERSISTENCE", "korenet_fabric")
+    env.setdefault("KORENET_VERIFY_SSL", "0")
+
+    sovereign = _run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "Scripts" / "run_citibank_full_sovereign.py"),
+            "--correlation-id",
+            "SOV-CITI-SCHEMA-20260521",
+            "--skip-deploy",
+            "--skip-worker2",
+        ],
         env,
     )
-    (EXEC_EVIDENCE / "bootstrap.json").write_text(
-        bootstrap.stdout or bootstrap.stderr, encoding="utf-8"
+    (EXEC_EVIDENCE / "full_sovereign_preflight.json").write_text(
+        (sovereign.stdout or "")[-12000:] + (sovereign.stderr or "")[-2000:],
+        encoding="utf-8",
     )
-    if bootstrap.returncode != 0:
-        print(bootstrap.stderr or bootstrap.stdout, file=sys.stderr)
-        return bootstrap.returncode
 
     fixlick = _run([sys.executable, str(REPO_ROOT / "execute_fixlick_global_coreledger_sync.py")], env)
     (EXEC_EVIDENCE / "fixlick_tail.txt").write_text(
         (fixlick.stdout or "")[-8000:] + (fixlick.stderr or "")[-2000:], encoding="utf-8"
     )
 
-    seed = _run([sys.executable, str(CITIBANK_DIR / "seed_citibank_pacs008_sync_gates.py")], env)
-    (EXEC_EVIDENCE / "sync_seed.json").write_text(
+    seed = _run(
+        [sys.executable, str(REPO_ROOT / "Scripts" / "apply_sync_ledger_migration.py")],
+        env,
+    )
+    (EXEC_EVIDENCE / "sync_migration.json").write_text(
         seed.stdout or seed.stderr, encoding="utf-8"
     )
     if seed.returncode != 0:
-        print(seed.stderr or seed.stdout, file=sys.stderr)
-        return seed.returncode
+        fallback = _run(
+            [sys.executable, str(CITIBANK_DIR / "seed_citibank_pacs008_sync_gates.py")],
+            env,
+        )
+        (EXEC_EVIDENCE / "sync_seed.json").write_text(
+            fallback.stdout or fallback.stderr, encoding="utf-8"
+        )
+        if fallback.returncode != 0:
+            print(fallback.stderr or fallback.stdout, file=sys.stderr)
+            return fallback.returncode
+
+    populate = _run(
+        [sys.executable, str(REPO_ROOT / "Scripts" / "populate_sync_ledger_gates.py")],
+        env,
+    )
+    (EXEC_EVIDENCE / "sync_populate.json").write_text(
+        populate.stdout or populate.stderr, encoding="utf-8"
+    )
 
     env.setdefault("CITIBANK_OPERATOR_APPROVAL_KEYVAULT_NAME", "koreconfigsa")
     approve = _run(
@@ -87,6 +132,26 @@ def main() -> int:
         print(approve.stderr or approve.stdout, file=sys.stderr)
         return approve.returncode
     _parse_approve_exports(approve.stdout or "", env)
+
+    uetr = env.get("CITIBANK_APPROVAL_UETR", "").strip()
+    if uetr:
+        uetr_seed = _run(
+            [
+                sys.executable,
+                str(CITIBANK_DIR / "seed_citibank_pacs008_sync_gates.py"),
+                "--uetr",
+                uetr,
+                "--correlation-id",
+                CORRELATION_ID,
+            ],
+            env,
+        )
+        (EXEC_EVIDENCE / "sync_uetr_seed.json").write_text(
+            uetr_seed.stdout or uetr_seed.stderr, encoding="utf-8"
+        )
+        if uetr_seed.returncode != 0:
+            print(uetr_seed.stderr or uetr_seed.stdout, file=sys.stderr)
+            return uetr_seed.returncode
 
     execute = _run(
         [sys.executable, str(CITIBANK_DIR / "execute_citibank_pacs008_1b_elaine_papa.py")],

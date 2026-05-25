@@ -15,6 +15,10 @@ PREP_PARAMS = (
     / "deployments/sovereign_evidence/payment_prep_GFO36_20260521/pappas_1b/parameters.json"
 )
 VAULT = os.environ.get("KORENET_KEYVAULT_NAME", "koreconfigsa")
+AZ_CLI = os.environ.get(
+    "AZ_CLI",
+    r"C:\Program Files (x86)\Microsoft SDKs\Azure\CLI2\wbin\az.cmd",
+)
 
 KV_MAP = {
     "KORENET_PG_CONNECTION_STRING": (
@@ -22,17 +26,30 @@ KV_MAP = {
         "KORENET-PG-CONNECTION-STRING",
         "ADO-PG-CONNECTION-STRING",
     ),
-    "CITIBANK_CLIENT_ID": ("CITIBANK-CLIENT-ID", "CITIBANK-CLIENT-ID-PROD"),
-    "CITIBANK_CLIENT_SECRET": ("CITIBANK-CLIENT-SECRET", "CITIBANK-CLIENT-SECRET-PROD"),
-    "CITIBANK_API_KEY": ("CITIBANK-API-KEY", "CITIBANK-API-KEY-PROD"),
+    "CITIBANK_CLIENT_ID": ("CITIBANK-CLIENT-ID", "CITIBANK-CLIENT-ID-PROD", "CITI-FEDWIRE-API-KEY"),
+    "CITIBANK_CLIENT_SECRET": ("CITIBANK-CLIENT-SECRET", "CITIBANK-CLIENT-SECRET-PROD", "CITI-FEDWIRE-API-SECRET"),
+    "CITIBANK_API_KEY": ("CITIBANK-API-KEY", "CITIBANK-API-KEY-PROD", "CITI-FEDWIRE-API-KEY"),
     "KORE_LICK_HMAC_KEY": ("KORE-LICK-HMAC-KEY",),
+    "CITIBANK_OPERATOR_APPROVAL_SECRET": ("CITIBANK-OPERATOR-APPROVAL-SECRET",),
+    "KORENET_SUPERADMIN_MTLS_CERT": (
+        "bryan-korenet-superadmin-mtls-cert",
+        "superadmin-mtls-cert",
+    ),
+    "KORENET_SUPERADMIN_MTLS_KEY": (
+        "bryan-korenet-superadmin-mtls-key",
+        "superadmin-mtls-key",
+    ),
 }
+
+
+def _az_cmd() -> str:
+    return AZ_CLI if Path(AZ_CLI).is_file() else "az"
 
 
 def _az_secret(vault: str, name: str) -> Optional[str]:
     proc = subprocess.run(
         [
-            "az",
+            _az_cmd(),
             "keyvault",
             "secret",
             "show",
@@ -54,16 +71,29 @@ def _az_secret(vault: str, name: str) -> Optional[str]:
     return None
 
 
+def _pg_connection_usable(value: str) -> bool:
+    v = value.strip()
+    if len(v) < 80:
+        return False
+    lower = v.lower()
+    return (
+        "host=" in lower
+        or "server=" in lower
+        or v.startswith("postgresql://")
+        or v.startswith("postgres://")
+    )
+
+
 def _load_kv(env_key: str, names: tuple[str, ...]) -> Optional[str]:
     existing = os.environ.get(env_key, "").strip()
-    if existing:
+    if existing and (env_key != "KORENET_PG_CONNECTION_STRING" or _pg_connection_usable(existing)):
         return existing
     for name in names:
         val = _az_secret(VAULT, name)
         if val:
             os.environ[env_key] = val
             return val
-    return None
+    return existing or None
 
 
 def _load_prep_defaults() -> None:
@@ -76,9 +106,21 @@ def _load_prep_defaults() -> None:
         os.environ.setdefault("ELAINE_D_PAPA_ATTORNEY_ACCOUNT", str(hint))
     os.environ.setdefault("ELAINE_D_PAPA_ATTORNEY_BIC", "CITIUS33")
     os.environ.setdefault("ELAINE_D_PAPA_ATTORNEY_ABA", "021000089")
-    os.environ.setdefault(
-        "CITIBANK_OPERATOR_APPROVAL_KEYVAULT_NAME", VAULT
-    )
+    if os.environ.get("KUBERNETES_SERVICE_HOST", "").strip():
+        os.environ.setdefault(
+            "CITIBANK_API_BASE_URL",
+            "http://korenet-akskoreneet-vale.korenet.svc.cluster.local/citibank/citiconnect/v1",
+        )
+        os.environ.setdefault(
+            "CITIBANK_AUTH_URL",
+            "http://korenet-akskoreneet-vale.korenet.svc.cluster.local/citibank/oauth2/token",
+        )
+    else:
+        os.environ.setdefault(
+            "CITIBANK_API_BASE_URL", "https://api.citi.com/citiconnect/v1"
+        )
+        os.environ.setdefault("CITIBANK_AUTH_URL", "https://api.citi.com/oauth2/token")
+    os.environ.setdefault("CITIBANK_OPERATOR_APPROVAL_KEYVAULT_NAME", VAULT)
     os.environ.setdefault(
         "CITIBANK_OPERATOR_APPROVAL_SECRET_NAME", "CITIBANK-OPERATOR-APPROVAL-SECRET"
     )
@@ -98,24 +140,52 @@ def _load_lick_shim() -> None:
         pass
 
 
+def _arm_sovereign_mtls() -> None:
+    os.environ.setdefault("KORENET_MTLS_SUPERADMIN_OVERRIDE", "1")
+    os.environ.setdefault("KORENET_SOVEREIGN_STACK_OVERRIDE", "1")
+    os.environ.setdefault("KORENET_QUANTUM_SOVEREIGN_OVERRIDE", "1")
+    os.environ.setdefault("CITIBANK_MTLS_REQUIRED", "1")
+
+
 def apply_bootstrap() -> Dict[str, bool]:
     _load_prep_defaults()
+    _arm_sovereign_mtls()
     loaded: Dict[str, bool] = {}
     for env_key, names in KV_MAP.items():
         loaded[env_key] = _load_kv(env_key, names) is not None
     _load_lick_shim()
     loaded["KORE_LICK_HMAC_KEY"] = bool(os.environ.get("KORE_LICK_HMAC_KEY", "").strip())
+    loaded["KORENET_SUPERADMIN_MTLS_CERT"] = bool(
+        os.environ.get("KORENET_SUPERADMIN_MTLS_CERT", "").strip()
+    )
+    loaded["KORENET_SUPERADMIN_MTLS_KEY"] = bool(
+        os.environ.get("KORENET_SUPERADMIN_MTLS_KEY", "").strip()
+    )
+    loaded["MTLS_SUPERADMIN_UNIVERSAL"] = (
+        loaded["KORENET_SUPERADMIN_MTLS_CERT"] and loaded["KORENET_SUPERADMIN_MTLS_KEY"]
+    )
+    pg = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    if pg and not os.environ.get("KORENET_DB_PERSISTENCE", "").strip():
+        for pair in pg.split(";"):
+            if "=" in pair:
+                k, _, v = pair.partition("=")
+                if k.strip().lower() in ("database", "initial catalog"):
+                    os.environ["KORENET_DB_PERSISTENCE"] = v.strip()
+                    break
     os.environ.setdefault("KORENET_VERIFY_SSL", "0")
     os.environ.setdefault("CORRELATION_ID", "SOV-GFO36-KORE-COLLECTIVE-20260521")
     return loaded
 
 
 def main() -> int:
-    status = apply_bootstrap()
-    print(json.dumps({"vault": VAULT, "loaded": status}, indent=2))
-    missing = [k for k, ok in status.items() if not ok]
+    loaded = apply_bootstrap()
+    print(json.dumps({"vault": VAULT, "loaded": loaded}, indent=2))
+    missing = [k for k, ok in loaded.items() if not ok]
     if missing:
         print(f"WARNING: missing secrets: {missing}", file=sys.stderr)
+        return 1
+    if not loaded.get("MTLS_SUPERADMIN_UNIVERSAL"):
+        print("WARNING: mTLS superadmin universal certificate not loaded", file=sys.stderr)
         return 1
     return 0
 

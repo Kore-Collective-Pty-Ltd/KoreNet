@@ -1,6 +1,6 @@
 {
   "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
-  "certificateId": "INTCERT-BARCGB22-20260521-83B0B966",
+  "certificateId": "INTCERT-BARCGB22-20260525-0E340A5A",
   "recordType": "INTEGRATION_CERTIFICATE",
   "swift": "BARCGB22",
   "bankName": "Barclays Bank PLC",
@@ -8,8 +8,8 @@
   "corridor": "BARCGB22_CORRIDOR",
   "country": "GB",
   "currency": "GBP",
-  "issuedAtUtc": "2026-05-21T18:47:46.280006+00:00",
-  "expiresAtUtc": "2027-05-21T18:47:46.280006+00:00",
+  "issuedAtUtc": "2026-05-25T20:06:37.415695+00:00",
+  "expiresAtUtc": "2027-05-25T20:06:37.415695+00:00",
   "correlationId": "SOV-FLEET-BARCGB22-56CFDC6E765A",
   "certificateHash": "sha256:f3c1ec94b32640054daa91571013b75fa52deb2027ea18cabb9648ad9f5c1e65",
   "signoffStatus": {
@@ -112,6 +112,46 @@
     "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
     "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
   },
-  "generatedAtUtc": "2026-05-21T18:47:47.775887+00:00",
-  "generator": "Scripts/generate_integration_certificates.py"
+  "generatedAtUtc": "2026-05-25T20:06:39.476223+00:00",
+  "generator": "Scripts/generate_integration_certificates.py",
+  "topology": {
+    "edgeNodeId": "edge-barclays-westeurope",
+    "vaultId": "BARCGB22_CORRIDOR",
+    "pairingId": "PAIR-BARCGB22",
+    "poolId": "POOL-BARCGB22",
+    "treasuryAccountNumber": "90212744887707",
+    "branchCode": "",
+    "accounts": [
+      {
+        "accountNumber": "90212744887707",
+        "accountId": "SOV-BARCGB22-90212744887707",
+        "role": "sovereign_treasury",
+        "accountClass": "TREASURY",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "9021274488770701",
+        "accountId": "SOV-BARCGB22-SETTLEMENT-GBP",
+        "role": "settlement",
+        "accountClass": "SETTLEMENT",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "9021274488770702",
+        "accountId": "SOV-BARCGB22-POSTING-GBP",
+        "role": "posting",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      }
+    ],
+    "topologyPngPath": "deployments/sovereign_evidence/integration_certificates/BARCGB22/topology_barcgb22.png",
+    "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json",
+    "fullSovereignCorrelationId": null,
+    "referenceDetails": {
+      "accountTopologyYaml": "config/accounts/_bank_accounts_barclays.yaml",
+      "fleetTopologyBankKey": "barclays",
+      "fleetTopologyDisplayName": "Barclays UK",
+      "topologyDiagramRendered": true
+    }
+  }
 }
