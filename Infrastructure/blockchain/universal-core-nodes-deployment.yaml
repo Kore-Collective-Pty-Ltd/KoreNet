@@ -289,7 +289,7 @@ spec:
   tls:
   - hosts:
     - core.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: core.korenet.cloud
     http:

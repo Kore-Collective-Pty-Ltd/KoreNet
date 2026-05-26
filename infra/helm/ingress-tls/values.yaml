@@ -1,6 +1,6 @@
 global:
   namespace: "korenet"
-  tlsSecretName: "wildcardcloudcert"
+  tlsSecretName: "wildcardcloudcert-fullchain"
   tlsVipSecretName: "wildcardvipcert"
   # Backend service that all module subdomains route to (the API gateway).
   # Override per-environment if needed.

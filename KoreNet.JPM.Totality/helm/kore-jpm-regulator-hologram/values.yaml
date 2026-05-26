@@ -51,7 +51,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: wildcardcloudcert-fullchain
       hosts:
         - jpm-regulator.korenet.cloud
 
