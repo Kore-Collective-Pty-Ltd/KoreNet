@@ -81,8 +81,23 @@ def _from_kv() -> tuple[Path, Path] | None:
     return _write_pair(cert_pem, key_pem)
 
 
+def _assert_godaddy_leaf(cert_pem: bytes) -> None:
+    from cryptography import x509
+    from cryptography.hazmat.backends import default_backend
+
+    cert = x509.load_pem_x509_certificate(cert_pem, default_backend())
+    issuer = cert.issuer.rfc4514_string()
+    if "Kore Collective" in issuer:
+        raise ValueError(
+            "Certificate is Kore Collective private CA (browser-untrusted). "
+            "Use complete_chain.crt + GoDaddy key from Key Vault, not korenetcloud internal CA."
+        )
+
+
 def resolve(refresh: bool = False) -> tuple[Path, Path]:
     if not refresh and CERT_PATH.exists() and KEY_PATH.exists():
+        leaf = CHAIN_PATH.read_bytes() if CHAIN_PATH.exists() else CERT_PATH.read_bytes()
+        _assert_godaddy_leaf(leaf.split(b"-----END CERTIFICATE-----")[0] + b"-----END CERTIFICATE-----\n")
         return CERT_PATH, KEY_PATH
 
     pair = _from_kv()
