@@ -223,7 +223,7 @@ spec:
   tls:
   - hosts:
     - btc-supersonic.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: btc-supersonic.korenet.cloud
     http:

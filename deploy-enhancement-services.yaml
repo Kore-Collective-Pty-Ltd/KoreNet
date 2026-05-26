@@ -67,7 +67,7 @@ spec:
   tls:
   - hosts:
     - koreorchestrator.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: koreorchestrator.korenet.cloud
     http:

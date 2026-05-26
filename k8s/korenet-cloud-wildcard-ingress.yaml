@@ -56,7 +56,7 @@ spec:
   tls:
     - hosts:
         - "*.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "*.korenet.cloud"
       http:
@@ -122,7 +122,7 @@ spec:
   tls:
     - hosts:
         - koreexchange.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: koreexchange.korenet.cloud
       http:
@@ -186,7 +186,7 @@ spec:
   tls:
     - hosts:
         - koredex.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: koredex.korenet.cloud
       http:
@@ -248,7 +248,7 @@ spec:
   tls:
     - hosts:
         - testnet-rpc.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: testnet-rpc.korenet.cloud
       http:
@@ -308,7 +308,7 @@ spec:
   tls:
     - hosts:
         - cryptohost.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: cryptohost.korenet.cloud
       http:
@@ -365,7 +365,7 @@ spec:
   tls:
     - hosts:
         - explorer.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: explorer.korenet.cloud
       http:
@@ -425,7 +425,7 @@ spec:
   tls:
     - hosts:
         - sentinel.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: sentinel.korenet.cloud
       http:
@@ -485,7 +485,7 @@ spec:
   tls:
     - hosts:
         - treasury.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: treasury.korenet.cloud
       http:
@@ -546,7 +546,7 @@ spec:
   tls:
     - hosts:
         - fabric.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: fabric.korenet.cloud
       http:
