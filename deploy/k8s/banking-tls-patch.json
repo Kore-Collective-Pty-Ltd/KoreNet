@@ -3,7 +3,7 @@
     "tls": [
       {
         "hosts": ["banking.korenet.cloud"],
-        "secretName": "wildcard-korenet-cloud-tls"
+        "secretName": "wildcardcloudcert-fullchain"
       }
     ]
   }

@@ -34,7 +34,7 @@ ingress:
   clientAuth:
     enabled: true
     passCertToUpstream: true
-    secretName: korenetcloud
+    secretName: korenet-client-mtls
     verifyClient: optional
     verifyDepth: 1
   enabled: true
@@ -43,4 +43,4 @@ ingress:
     - api.korenet.cloud
     - hooks.korenet.cloud
     - openbanking.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert-fullchain

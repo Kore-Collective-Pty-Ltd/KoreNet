@@ -28,7 +28,7 @@ $patched = 0
 foreach ($ing in $items) {
     $ns = $ing.metadata.namespace
     $name = $ing.metadata.name
-    $usesWildcard = @($ing.spec.tls | Where-Object { $_.secretName -in @('wildcardcloudcert','wildcardvipcert') }).Count -gt 0
+    $usesWildcard = @($ing.spec.tls | Where-Object { $_.secretName -in @('wildcardcloudcert-fullchain','wildcardcloudcert','wildcard-korenet-cloud-tls','wildcardvipcert','korenetcloud') }).Count -gt 0
     if (-not $usesWildcard) { continue }
 
     $toRemove = @($annotations | Where-Object { $ing.metadata.annotations.PSObject.Properties.Name -contains $_ })
