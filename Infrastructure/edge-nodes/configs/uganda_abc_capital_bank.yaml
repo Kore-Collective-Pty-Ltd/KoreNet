@@ -75,7 +75,7 @@ ingress:
     hosts:
     - abc-capital-bank.edge.korenet.cloud
 database:
-  host: pg-korenet-edge-abc-capital-bank.postgres.database.azure.com
+  host: korenetprog.postgres.database.azure.com
   name: db-edge-ledger-abc-capital-bank
 resources:
   limits:

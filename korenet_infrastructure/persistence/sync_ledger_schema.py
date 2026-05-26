@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 
 SYNC_LEDGER_MIGRATION_ID = "20260525_sync_ledger_gates"
 
@@ -122,6 +123,42 @@ DEFAULT_RAILS = (
 CITIBANK_PACS008_SERVICE = "citibank-pacs008-sovereign-stack"
 MORGAN_STANLEY_PACS008_SERVICE = "morgan-stanley-pacs008-sovereign-stack"
 
+KORENET_PROG_HOST = "korenetprog.postgres.database.azure.com"
+
+_LEGACY_PG_HOST_MARKERS = (
+    "pgbouncer",
+    "postgres-primary",
+    "korenet-onboarding-pg",
+    "pg-korenet-edge-",
+)
+
+
+def normalize_pg_host(host: str) -> str:
+    """Route legacy in-cluster or wrong Azure PG hosts to korenetprog."""
+    h = (host or "").strip()
+    if not h:
+        return KORENET_PROG_HOST
+    hl = h.lower()
+    if hl == KORENET_PROG_HOST.lower():
+        return KORENET_PROG_HOST
+    if hl in ("localhost", "127.0.0.1", "postgres", "postgresql"):
+        return KORENET_PROG_HOST
+    if any(marker in hl for marker in _LEGACY_PG_HOST_MARKERS):
+        return KORENET_PROG_HOST
+    if re.match(r"^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$", h):
+        return KORENET_PROG_HOST
+    if hl.startswith("172.") or hl.startswith("192.168."):
+        return KORENET_PROG_HOST
+    return h
+
+
+def normalize_pg_connection_string(raw: str, *, database: str | None = None) -> str:
+    """Normalize ADO/URL PG connection strings to use korenetprog as the server host."""
+    raw = (raw or "").strip()
+    if not raw:
+        return raw
+    return normalize_pg_dsn(raw, database=database)
+
 
 def sync_ledger_database_name() -> str:
     """Database hosting uetr_sync_ledger and related gate tables (always persistence)."""
@@ -175,6 +212,7 @@ def parse_pg_connect_kwargs(raw: str, *, database: str | None = None) -> dict[st
                 params["port"] = value
     if database:
         params["dbname"] = database
+    params["host"] = normalize_pg_host(params.get("host", ""))
     params.setdefault("sslmode", "require")
     params.setdefault("port", "5432")
     return params
@@ -270,6 +308,7 @@ def psycopg2_connect(raw: str, *, database: str | None = None):
     import psycopg2
 
     db = database or sync_ledger_database_name()
+    raw = normalize_pg_connection_string(raw, database=db)
     kwargs = parse_pg_connect_kwargs(raw, database=db)
     connect_kwargs = {
         "host": kwargs["host"],
@@ -287,6 +326,7 @@ async def asyncpg_connect(raw: str, *, database: str | None = None, timeout: flo
     import asyncpg
 
     db = database or sync_ledger_database_name()
+    raw = normalize_pg_connection_string(raw, database=db)
     kwargs = parse_pg_connect_kwargs(raw, database=db)
     sslmode = kwargs.get("sslmode", "require")
     ssl: str | bool = (
