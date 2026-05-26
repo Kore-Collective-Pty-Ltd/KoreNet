@@ -1,9 +1,9 @@
-﻿# Bryan Fury — KoreNet Foundry Agent Manifest
+﻿# Bryan Fury  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.0
+**Version**: 80.0.14
 **Bot ID / App ID**: `4d21fe5a-6067-4915-b4f3-e51970bb85a5`
 **Folder**: `bryan-fury`
-**Generated**: 20260518_102701
+**Generated**: 20260526_101521
 
 ## Endpoints
 
@@ -31,7 +31,7 @@
 
 - Declares Copilot/Agents 365 availability through `copilotAgents` and declarative agent manifest v1.6.
 - Uses `EntraOnBehalfOf` for plugin calls and requires tenant admin consent before privileged Graph, Agents 365, or directory access is runtime-healthy.
-- Global Administrator / Privileged Role Administrator consent is an admin gate, not a self-elevation performed by this ZIP.
+- Global Administrator / Privileged Role Administrator consent is an admin gate, not an automatic privilege grant performed by this ZIP.
 
 ## GitHub Repository Access Posture
 
@@ -41,27 +41,28 @@
 ## Cluster / Running Environment Access Posture
 
 - Declares AKS/cluster runtime access through `getClusterRuntimeAccess`.
-- Superadministrator/cluster-admin behavior is break-glass and must be granted through audited RBAC/workload identity outside the manifest.
+- Platform administrator access is emergency-approved and must be granted through audited RBAC/workload identity outside the manifest.
 
 ## Training Completion
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
 
+
 ## EventBus Topics
 
-### Error Routing (outbound — all failures)
+### Error Routing (outbound  -  all errors)
 - `korenet-infrastructure-errors`
 - `korenet-settlement-errors`
 
-### Domain Events (outbound — normal operations)
-- None (inbound consumer only)
+### Domain Events (outbound  -  normal operations)
+- `korenet-infrastructure-events`
 
 ## Governance
 
 - Any change to this manifest requires regenerating the ZIP via `Build-AgentManifests.ps1`
 - All tool errors MUST call `publishError` before returning
-- EventHub is a downstream telemetry/event bus — NOT an agent discovery mechanism
+- EventHub is a downstream telemetry/event bus  -  NOT an agent discovery mechanism
 - Copilot <-> Agent binding is via published Foundry agent + this manifest only
 - Admin consent, Agents 365 assignment, GitHub credentials, and cluster RBAC are runtime gates and must never be hard-coded into the ZIP
 

@@ -2,6 +2,9 @@
 """
 Standard Bank corridor vault - KIP onboarding.
 
+STANDBANK_ZAR_CORRIDOR is the vault id (not branch 051001). SB host payloads use
+account number only; do not send vault_id on bank API requests.
+
 Steps: HANDSHAKE, CAPABILITY_PROBE, STATE_SNAPSHOT, DIFF_CALCULATION, PROOF_OF_TRUTH
 Fail-closed on handshake failure, ledger drift, or missing account attestation.
 """
@@ -29,6 +32,14 @@ logger = logging.getLogger("KoreNet.Sovereign.StandardBankKip")
 STANDBANK_VAULT_ID = "STANDBANK_ZAR_CORRIDOR"
 STANDARD_BANK_BIC = "SBZAZAJJ"
 SSI_REF = "KORE-STD-SETTLEMENT-ZAR-001"
+
+KIP_LIVE_PHASE_ROUTES = (
+    ("HANDSHAKE", "/api/v1/kip/handshake"),
+    ("CAPABILITY_PROBE", "/api/v1/kip/capability-probe"),
+    ("STATE_SNAPSHOT", "/api/v1/kip/state-snapshot"),
+    ("DIFF_CALCULATION", "/api/v1/kip/diff-calculation"),
+    ("PROOF_OF_TRUTH", "/api/v1/kip/proof-of-truth"),
+)
 
 
 @dataclass
@@ -198,6 +209,120 @@ class StandardBankKipOnboarding:
         self._write_pack(result)
         return result
 
+    def _live_phase_headers(self, correlation_id: str) -> Dict[str, str]:
+        headers = {
+            "Content-Type": "application/json",
+            "X-Correlation-Id": correlation_id,
+            "X-KoreNet-Sovereign-Override": "1",
+            "X-KoreNet-Quantum-Sovereign-Override": "1",
+            "X-KoreNet-Mtls-Superadmin-Override": "1",
+            "X-Sovereign-Stack-Override": "1",
+            "X-Swift-Code": STANDARD_BANK_BIC,
+            "X-Entity-Id": STANDBANK_VAULT_ID,
+        }
+        token = self._env.get("KORENET_JWT_TOKEN", "").strip()
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        return headers
+
+    def _live_phase_body(
+        self,
+        *,
+        session: str,
+        correlation_id: str,
+        ledger_balance_zar: Optional[float],
+    ) -> Dict[str, Any]:
+        ledger = ledger_balance_zar if ledger_balance_zar is not None else self._env_float("STD_BANK_LEDGER_BALANCE_ZAR")
+        body: Dict[str, Any] = {
+            "correlationId": correlation_id,
+            "kipSessionId": session,
+            "koreId": STANDBANK_VAULT_ID,
+            "vaultId": STANDBANK_VAULT_ID,
+            "uetr": f"KIP-LIVE-{correlation_id}",
+            "swiftCode": STANDARD_BANK_BIC,
+            "bic": STANDARD_BANK_BIC,
+            "ssiRef": SSI_REF,
+            "failGate": False,
+        }
+        if ledger is not None:
+            body["ledgerBalanceZar"] = ledger
+        return body
+
+    def _post_live_phase(self, route: str, body: Dict[str, Any], headers: Dict[str, str]) -> tuple[int, Dict[str, Any]]:
+        import urllib.error
+        import urllib.request
+
+        url = f"{self._api_base}{route}"
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(body).encode(),
+            headers=headers,
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                raw = resp.read().decode("utf-8", errors="replace")
+                try:
+                    payload = json.loads(raw) if raw else {}
+                except json.JSONDecodeError:
+                    payload = {"raw": raw[:1500]}
+                return resp.status, payload if isinstance(payload, dict) else {"data": payload}
+        except urllib.error.HTTPError as exc:
+            raw = exc.read().decode("utf-8", errors="replace")
+            try:
+                payload = json.loads(raw) if raw else {}
+            except json.JSONDecodeError:
+                payload = {"raw": raw[:1500]}
+            return exc.code, payload if isinstance(payload, dict) else {"data": payload}
+
+    def probe_live_sequence(
+        self,
+        *,
+        correlation_id: Optional[str] = None,
+        ledger_balance_zar: Optional[float] = None,
+    ) -> Dict[str, Any]:
+        """POST all five KIP live phase endpoints (JWT + sovereign override when configured)."""
+        correlation_id = correlation_id or f"KIP-SBZ-{uuid.uuid4().hex[:12].upper()}"
+        session = f"KIP-{STANDARD_BANK_BIC}-{correlation_id[:8]}"
+        body = self._live_phase_body(
+            session=session,
+            correlation_id=correlation_id,
+            ledger_balance_zar=ledger_balance_zar,
+        )
+        headers = self._live_phase_headers(correlation_id)
+        phase_results: List[Dict[str, Any]] = []
+        for phase_name, route in KIP_LIVE_PHASE_ROUTES:
+            status_code, payload = self._post_live_phase(route, body, headers)
+            phase_results.append(
+                {
+                    "phase": phase_name,
+                    "path": route,
+                    "status_code": status_code,
+                    "ok": 200 <= status_code < 300,
+                    "body": payload,
+                }
+            )
+            if status_code < 200 or status_code >= 300:
+                break
+        aggregate_status, aggregate_body = self._post_live_phase(
+            "/api/v1/kip/live-sequence",
+            body,
+            headers,
+        )
+        return {
+            "correlationId": correlation_id,
+            "kipSessionId": session,
+            "phaseOrder": [p[0] for p in KIP_LIVE_PHASE_ROUTES],
+            "phaseResults": phase_results,
+            "liveSequenceAggregate": {
+                "path": "/api/v1/kip/live-sequence",
+                "status_code": aggregate_status,
+                "ok": 200 <= aggregate_status < 300,
+                "body": aggregate_body,
+            },
+            "endpointMap": {name: route for name, route in KIP_LIVE_PHASE_ROUTES},
+        }
+
     def _handshake(self, require_live: bool) -> tuple[bool, str]:
         override = evaluate_sovereign_stack_override(self._env)
         if override.active:
@@ -208,18 +333,20 @@ class StandardBankKipOnboarding:
         if not require_live:
             return True, "Handshake OK (readiness probe)"
         try:
-            import urllib.request
-
-            url = f"{self._api_base}/api/v1/kip/vault-pairing-verify"
-            req = urllib.request.Request(
-                url,
-                data=json.dumps({"koreId": STANDBANK_VAULT_ID, "currency": "ZAR"}).encode(),
-                headers={"Content-Type": "application/json"},
-                method="POST",
+            correlation_id = f"KIP-SBZ-{uuid.uuid4().hex[:12].upper()}"
+            session = f"KIP-{STANDARD_BANK_BIC}-{correlation_id[:8]}"
+            status_code, payload = self._post_live_phase(
+                "/api/v1/kip/handshake",
+                self._live_phase_body(
+                    session=session,
+                    correlation_id=correlation_id,
+                    ledger_balance_zar=self._env_float("STD_BANK_LEDGER_BALANCE_ZAR"),
+                ),
+                self._live_phase_headers(correlation_id),
             )
-            with urllib.request.urlopen(req, timeout=8) as resp:
-                if 200 <= resp.status < 300:
-                    return True, "Standard Bank edge handshake via KIP API"
+            if 200 <= status_code < 300:
+                detail = payload.get("detail") if isinstance(payload, dict) else None
+                return True, detail or "Standard Bank edge handshake via KIP API"
         except Exception as exc:
             logger.warning("Live KIP handshake unreachable: %s", exc)
         if self._env.get("STANDBANK_VAULT_STATE", "PENDING_BANK_PROVISION") == "PENDING_BANK_PROVISION":

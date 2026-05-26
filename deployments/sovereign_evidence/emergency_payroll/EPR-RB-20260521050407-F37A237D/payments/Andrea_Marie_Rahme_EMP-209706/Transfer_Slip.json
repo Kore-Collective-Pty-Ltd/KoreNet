@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-EAA51486",
+  "bankSide": "sender",
+  "uetr": "bcd34995-9ab2-421a-bb6b-6d6580fe02d7",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-209706",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "45663.00",
+  "currency": "USD",
+  "beneficiaryName": "Andrea Marie Rahme",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:49Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-EAA51486",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "10b9f0269c0ba9e8caa86ee17cf9d62ff6eed6dc5c562035b73e69e24e7b1474",
+    "lickVersion": "V6"
+  }
+}

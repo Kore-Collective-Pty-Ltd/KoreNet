@@ -18,7 +18,7 @@
 {{- define "korechain-blockscout.labels" -}}
 helm.sh/chart: {{ include "korechain-blockscout.chart" . }}
 app.kubernetes.io/name: {{ include "korechain-blockscout.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 app.kubernetes.io/component: block-explorer
@@ -28,7 +28,7 @@ korenet.io/chain-id: "7777"
 
 {{- define "korechain-blockscout.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "korechain-blockscout.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end -}}
 
 {{- define "korechain-blockscout.backendSelectorLabels" -}}

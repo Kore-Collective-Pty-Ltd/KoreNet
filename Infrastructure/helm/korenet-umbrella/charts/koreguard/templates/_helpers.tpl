@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "koreguard.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "koreguard.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*

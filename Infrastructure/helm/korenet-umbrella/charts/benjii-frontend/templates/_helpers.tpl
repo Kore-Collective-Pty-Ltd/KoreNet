@@ -47,7 +47,7 @@ Selector labels
 */}}
 {{- define "benjii-frontend.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "benjii-frontend.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

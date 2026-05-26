@@ -318,6 +318,9 @@ class HealthResponse(BaseModel):
 
 from korenet_infrastructure.api.engines_router import router as engines_router
 from korenet_infrastructure.api.uetr_search_router import uetr_search_router
+from korenet_infrastructure.api.virtual_card_readiness_router import (
+    router as virtual_card_readiness_router,
+)
 from korenet_infrastructure.services.africa_bank_africa_bank_afra_secretariat import (
     AfricaBankAFRASecretariat,
 )
@@ -1980,6 +1983,20 @@ AGENT_MANIFEST_ROOT = (
     / "MSTeamsNotification.Module"
     / "TeamsAgentManifests"
 )
+AGENT_REGISTRY_YAML = (
+    Path(__file__).resolve().parents[2] / "infra" / "agent-registry" / "agents.yaml"
+)
+AGENT_MANIFEST_STUB_FOLDERS_FALLBACK = frozenset(
+    {
+        "anna",
+        "bunny",
+        "hummingbird",
+        "korehq",
+        "krypto",
+        "livinci",
+        "sniff-sniff",
+    }
+)
 AGENT_MANIFEST_REQUIRED_FILES = (
     "manifest.json",
     "declarative-agent-manifest.json",
@@ -2028,14 +2045,35 @@ def _json_file(path: Path) -> Dict[str, Any]:
         ) from exc
 
 
-def _manifest_agent_dirs() -> List[Path]:
+def _agent_manifest_stub_folders() -> frozenset[str]:
+    if not AGENT_REGISTRY_YAML.exists():
+        return AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
+    try:
+        import yaml
+
+        data = yaml.safe_load(AGENT_REGISTRY_YAML.read_text(encoding="utf-8"))
+        slugs = [entry.get("slug") for entry in data.get("stubManifests", []) if entry.get("slug")]
+        return frozenset(slugs) if slugs else AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
+    except Exception:
+        return AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
+
+
+def _manifest_agent_dirs(*, include_stubs: bool = True) -> List[Path]:
     if not AGENT_MANIFEST_ROOT.exists():
         return []
-    return sorted(
+    stub_folders = _agent_manifest_stub_folders()
+    dirs = sorted(
         path
         for path in AGENT_MANIFEST_ROOT.iterdir()
         if path.is_dir() and (path / "manifest.json").exists()
     )
+    if include_stubs:
+        return dirs
+    return [path for path in dirs if path.name not in stub_folders]
+
+
+def _manifest_production_agent_dirs() -> List[Path]:
+    return _manifest_agent_dirs(include_stubs=False)
 
 
 def _service_bus_publish(topic: str, payload: Dict[str, Any]) -> Tuple[bool, str]:
@@ -2164,15 +2202,26 @@ def _load_manifest_agent(folder: str) -> Dict[str, Any]:
 
 
 def _agent_manifest_registry() -> Dict[str, Any]:
-    agents = [_load_manifest_agent(path.name) for path in _manifest_agent_dirs()]
+    all_dirs = _manifest_agent_dirs(include_stubs=True)
+    production_dirs = _manifest_production_agent_dirs()
+    stub_folders = _agent_manifest_stub_folders()
+    agents = [_load_manifest_agent(path.name) for path in all_dirs]
+    production_agents = [_load_manifest_agent(path.name) for path in production_dirs]
     return {
         "manifestRoot": str(AGENT_MANIFEST_ROOT),
+        "registryYaml": str(AGENT_REGISTRY_YAML),
         "agentCount": len(agents),
-        "healthyCount": sum(1 for agent in agents if agent["health"]["healthy"]),
-        "unhealthyCount": sum(1 for agent in agents if not agent["health"]["healthy"]),
-        "allHealthy": bool(agents)
-        and all(agent["health"]["healthy"] for agent in agents),
+        "productionAgentCount": len(production_agents),
+        "stubAgentCount": len(stub_folders),
+        "stubFolders": sorted(stub_folders),
+        "healthyCount": sum(1 for agent in production_agents if agent["health"]["healthy"]),
+        "unhealthyCount": sum(
+            1 for agent in production_agents if not agent["health"]["healthy"]
+        ),
+        "allHealthy": bool(production_agents)
+        and all(agent["health"]["healthy"] for agent in production_agents),
         "agents": agents,
+        "productionAgents": production_agents,
     }
 
 
@@ -2356,6 +2405,12 @@ def create_app(
     # Registered directly on the app so paths stay at /api/v1/uetr/…
     # instead of /api/v1/engines/api/v1/uetr/… (double-prefix).
     app.include_router(uetr_search_router, dependencies=[Depends(auth_mw.require_auth)])
+
+    # Read-only virtual card readiness & compliance verification (licensed issuers)
+    app.include_router(
+        virtual_card_readiness_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
 
     # Feature 9: Transaction repair engine
     from ..services.transaction_repair import TransactionRepairEngine
@@ -69640,6 +69695,9 @@ async def fleet_list_agents():
         "manifestAgents": manifest_agents,
         "manifestHealth": {
             "agentCount": manifest_registry["agentCount"],
+            "productionAgentCount": manifest_registry["productionAgentCount"],
+            "stubAgentCount": manifest_registry["stubAgentCount"],
+            "stubFolders": manifest_registry["stubFolders"],
             "healthyCount": manifest_registry["healthyCount"],
             "unhealthyCount": manifest_registry["unhealthyCount"],
             "allHealthy": manifest_registry["allHealthy"],

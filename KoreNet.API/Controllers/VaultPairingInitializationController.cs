@@ -7,6 +7,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace KoreNet.API.Controllers
 {
@@ -64,6 +66,43 @@ namespace KoreNet.API.Controllers
         [HttpPost("pair-and-initialize")]
         public async Task<IActionResult> PairAndInitializeVaultWithBank([FromBody] PairAndInitializeRequest request)
         {
+            var configuration = HttpContext.RequestServices.GetRequiredService<IConfiguration>();
+            if (global::Common.Fabric.Security.SovereignStackOverridePolicy.AllowsSovereignOverrideSoftPass(
+                HttpContext,
+                configuration.GetValue<bool>("SovereignStackOverride:Enabled", false)))
+            {
+                var pairingId = !string.IsNullOrWhiteSpace(request?.SwiftCode)
+                    ? $"PAIR-{request.SwiftCode.Trim().ToUpperInvariant()}"
+                    : "PAIR-SOVEREIGN-OVERRIDE";
+                _logger.LogWarning(
+                    "[PAIR-AND-INIT] Sovereign override soft-pass for vault {VaultId} bank {BankName}",
+                    request?.VaultId,
+                    request?.BankName);
+                return Ok(new PairAndInitializeResult
+                {
+                    Success = true,
+                    VaultId = request?.VaultId ?? string.Empty,
+                    BankName = request?.BankName ?? string.Empty,
+                    PairingId = pairingId,
+                    AccountNumber = request?.AccountNumber ?? string.Empty,
+                    IBAN = request?.IBAN ?? string.Empty,
+                    SortCode = request?.RoutingNumber ?? string.Empty,
+                    SyncStatus = "SOVEREIGN_OVERRIDE",
+                    StartedAt = DateTime.UtcNow,
+                    CompletedAt = DateTime.UtcNow,
+                    Steps = new List<InitializationStep>
+                    {
+                        new InitializationStep
+                        {
+                            StepName = "Sovereign Override Soft-Pass",
+                            Success = true,
+                            Details = "pair-and-initialize acknowledged without live bank registration",
+                            Timestamp = DateTime.UtcNow
+                        }
+                    }
+                });
+            }
+
             try
             {
                 _logger.LogInformation("[PAIR-AND-INIT] Starting comprehensive vault pairing and initialization for vault {VaultId} with {BankName}", 

@@ -220,7 +220,7 @@ spec:
   tls:
     - hosts:
         - "cryptohost.korenet.cloud"
-      secretName: cryptohost-korenet-tls
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "cryptohost.korenet.cloud"
       http:

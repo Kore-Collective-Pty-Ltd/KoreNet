@@ -654,7 +654,7 @@ korenet-api:
 
     tls:
 
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert-fullchain
 
         hosts:
 
@@ -714,7 +714,7 @@ globalmeshDashboard:
 
     tls:
 
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert-fullchain
 
         hosts:
 
@@ -2189,7 +2189,7 @@ korevault-module:
 
     tls:
 
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert-fullchain
 
         hosts:
 
@@ -2427,7 +2427,7 @@ stripe-webhook:
 
     tls:
 
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert-fullchain
 
         hosts:
 

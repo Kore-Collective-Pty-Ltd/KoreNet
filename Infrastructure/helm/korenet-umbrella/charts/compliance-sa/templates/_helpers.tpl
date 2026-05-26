@@ -45,5 +45,5 @@ Selector labels
 */}}
 {{- define "compliance-sa.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "compliance-sa.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}

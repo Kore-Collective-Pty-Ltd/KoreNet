@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Orchestration.Interfaces;
+using System;
 using System.Threading.Tasks;
 using KoreNet.API.Models;
 using global::Common.Fabric.Services;
@@ -22,12 +23,14 @@ namespace KoreNet.API.Controllers
             IOrchestrationEngine orchestrationEngine,
             global::Common.Fabric.Audit.IAuditTrail auditTrail,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            ILogger<OrchestrationController> logger)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
             _orchestrationEngine = orchestrationEngine;
             _auditTrail = auditTrail;
+            _logger = logger;
         }
         /// <summary>
         /// Execute.
@@ -50,6 +53,28 @@ namespace KoreNet.API.Controllers
             
             var result = await _orchestrationEngine.ExecuteAsync(command);
             
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// E2E settlement vertical slice: Settlement + KoreID + Router + Pulse + Next + Dex + Chain (+ optional ISO/FlashLoan/CryptoHost).
+        /// </summary>
+        [HttpPost("ecosystem/settlement-slice")]
+        [Authorize(Roles = "settlement.execute,core.write")]
+        public async Task<IActionResult> ExecuteEcosystemSettlementSlice([FromBody] OrchestrationCommand command)
+        {
+            command.CommandType = CommandType.EcosystemSettlementVerticalSlice;
+            if (string.IsNullOrWhiteSpace(command.CorrelationId))
+                command.CorrelationId = HttpContext.TraceIdentifier;
+
+            await _auditTrail.LogAsync("EcosystemSettlementVerticalSlice", new
+            {
+                command.CorrelationId,
+                command.SecurityLevel,
+                timestamp = DateTime.UtcNow
+            });
+
+            var result = await _orchestrationEngine.ExecuteAsync(command);
             return Ok(result);
         }
         /// <summary>

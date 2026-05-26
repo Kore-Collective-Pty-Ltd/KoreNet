@@ -1,0 +1,25 @@
+{
+  "correlationId": "SOV-MS-ONBOARD-20260521",
+  "swift": "MSNYUS33",
+  "rmAssignedId": "RM-MSNYUS33-001",
+  "boOfficerId": "BANK-OFFICER-MS-001",
+  "welcomeStatus": "dry_run_queued",
+  "submitted": [
+    "welcome_email"
+  ],
+  "blocked": [
+    {
+      "step": "relationship_manager",
+      "reason": "no RM endpoint returned ok"
+    },
+    {
+      "step": "bank_officer",
+      "reason": "no BO appointment endpoint returned ok"
+    },
+    {
+      "step": "credentials",
+      "reason": "credential issue endpoints not ok"
+    }
+  ],
+  "portalUrl": "https://morganstanley.bank.korenet.cloud"
+}

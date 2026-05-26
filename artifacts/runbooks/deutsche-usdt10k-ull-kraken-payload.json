@@ -1,0 +1,28 @@
+{
+  "runbookId": "RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001",
+  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001",
+  "correlationId": "<replace-with-uuid>",
+  "operatorId": "bryan@korenet.cloud",
+  "amount": 10000,
+  "asset": "USDT",
+  "network": "ERC20",
+  "sourceVaultId": "KORE-USDT-VAULT-20B-DEUTSCHE",
+  "sourceBankCode": "DEUTSCHE",
+  "destWalletId": "KRAKEN-INST-WALLET",
+  "destVaultId": "VAULT-EXCH-20260202014758-9942DF5B",
+  "destExchange": "kraken",
+  "krakenWithdrawalKey": "Ak",
+  "approvedExecution": true,
+  "signers": ["bryan-maiden", "general-benjii"],
+  "dryRun": true,
+  "sovereignEvidence": {
+    "boardSignoff": "deployments/sovereign_evidence/full_bank_onboarding/board_signoffs/deutsche-bank-SOV-RESUME-ALL-20260521.json",
+    "fullOnboard": "deployments/sovereign_evidence/full_bank_onboarding/full-onboard-SOV-RESUME-ALL-20260521.json",
+    "globalActivation": "deployments/sovereign_evidence/global_activations/global-SOV-RESUME-ALL-20260521.json"
+  },
+  "errorRouting": {
+    "payment": "korenet-payment-errors",
+    "infrastructure": "korenet-infrastructure-errors",
+    "vault": "korenet-vault-errors"
+  }
+}

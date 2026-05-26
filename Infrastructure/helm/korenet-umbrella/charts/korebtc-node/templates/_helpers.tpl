@@ -20,7 +20,7 @@
 {{- define "korebtc-node.labels" -}}
 helm.sh/chart: {{ include "korebtc-node.chart" . }}
 app.kubernetes.io/name: {{ include "korebtc-node.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 app.kubernetes.io/component: korebtc-node
@@ -31,7 +31,7 @@ korenet.cloud/sovereign: "true"
 
 {{- define "korebtc-node.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "korebtc-node.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end -}}
 
 {{- define "korebtc-node.serviceAccountName" -}}

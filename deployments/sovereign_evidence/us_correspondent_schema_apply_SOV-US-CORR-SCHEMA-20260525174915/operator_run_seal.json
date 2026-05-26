@@ -1,0 +1,9 @@
+{
+  "correlationId": "SOV-US-CORR-SCHEMA-20260525174915",
+  "sealedAt": "2026-05-25T17:49:15.542522+00:00",
+  "fullSovereign": false,
+  "blockers": [
+    "inventory: missing config files"
+  ],
+  "bankCount": 5
+}

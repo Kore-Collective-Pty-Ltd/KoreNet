@@ -45,6 +45,6 @@ Selector labels
 */}}
 {{- define "kores2siban.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "kores2siban.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 app: kores2siban
 {{- end }}

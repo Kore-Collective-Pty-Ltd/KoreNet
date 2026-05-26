@@ -5,7 +5,7 @@
 # Prerequisites:
 #   - kubeconfig pointing at `akskoreneet` (eastus)
 #   - `acr-pull-secret` present in `korenet` namespace
-#   - `default/wildcardcloudcert` present (GoDaddy *.korenet.cloud)
+#   - `default/wildcardcloudcert-fullchain` present (GoDaddy *.korenet.cloud full chain)
 
 set -euo pipefail
 
@@ -16,9 +16,12 @@ MANIFESTS="${REPO_ROOT}/Infrastructure/k8s/korenet-portal"
 echo "==> ensuring namespace, TLS copy, and session secret exist"
 kubectl apply -f "${MANIFESTS}/namespace.yaml"
 
-# Copy the wildcard TLS from default into korenet (idempotent)
-kubectl -n default get secret wildcardcloudcert -o json \
-  | jq '{apiVersion,kind,type,data,metadata:{name:"korenet-wildcard-cloud-tls",namespace:"korenet"}}' \
+# Ensure GoDaddy full-chain TLS exists in default, then copy into korenet (idempotent)
+if ! kubectl -n default get secret wildcardcloudcert-fullchain >/dev/null 2>&1; then
+  "${REPO_ROOT}/Infrastructure/scripts/sync-godaddy-wildcard-fullchain-tls.sh"
+fi
+kubectl -n default get secret wildcardcloudcert-fullchain -o json \
+  | jq '{apiVersion,kind,type,data,metadata:{name:"wildcardcloudcert-fullchain",namespace:"korenet"}}' \
   | kubectl apply -f -
 
 # Create the session secret only if missing

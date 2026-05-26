@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-226A049E",
+  "bankSide": "sender",
+  "uetr": "6634161f-6083-43a6-91a9-5d6c3e114172",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-237221",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "GB13TRWI60846475409569",
+  "beneficiaryAccountNumber": "GB13TRWI60846475409569",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "20075.00",
+  "currency": "GBP",
+  "beneficiaryName": "Zia  Mohammed Sheik",
+  "transactionRef": "IBAN-AMD-AUTO-EMP-237221",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:33Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-226A049E",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "c52489ad641dae83e20335da6dbad721c33542ecce0926de2d502b5d839bfd48",
+    "lickVersion": "V6"
+  }
+}

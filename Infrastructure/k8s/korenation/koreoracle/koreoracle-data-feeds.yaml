@@ -265,7 +265,7 @@ spec:
           name: koreoracle-config
       - name: tls-certs
         secret:
-          secretName: korenetcloud
+          secretName: wildcardcloudcert-fullchain
 ---
 apiVersion: v1
 kind: Service
@@ -314,7 +314,7 @@ spec:
   tls:
   - hosts:
     - oracle.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: oracle.korenet.cloud
     http:

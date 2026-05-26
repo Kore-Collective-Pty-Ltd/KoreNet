@@ -1,0 +1,35 @@
+==============================================================================
+MT950 STATEMENT MESSAGE — PAYROLL T+0 (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-PAY-CB82C5EB
+Message Type  : MT950
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-243160
+UETR          : 2cab59a5-3a8b-4998-9600-bb5e600e4f58
+To Account    : 7871842188
+Issued By     : Wells Fargo Bank, N.A.,
+Bank Stamp    : Wells Fargo Bank, N.A., - STAMPED AND SEALED
+Connector     : 
+Status        : STATEMENT_ISSUED_PAYROLL
+Issued At     : 2026-05-21T14:51:37Z
+Entry Dir     : CREDIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-PAY-2CAB59A5-RCVR
+:25:7871842188
+:28C:00001/001
+:60F:CUSD0,00
+:61:260521C48997,00NTRFNONREF//UETR-AUTO-EMP-243160
+:86:/PURP/SOV-SALARY
+     /EMPR/KORE COLLECTIVE (PTY) LTD
+     /PERIOD/2026-05
+     /EMP/EMP-243160
+     /T0SETTL/CONFIRMED
+:62F:CUSD48997,00
+
+Statement No  : STM950-PAY-20260521-RCVR
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-53DF03F0DD0C
+API Seal      : SEAL-MT950-PAY-CB82C5EB
+==============================================================================

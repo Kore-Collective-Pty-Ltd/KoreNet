@@ -1,0 +1,249 @@
+{
+  "correlationId": "SOV-GFO36-KORE-COLLECTIVE-20260521",
+  "preparedAt": "2026-05-25T17:59:07.325850+00:00",
+  "mode": "DRY_RUN_PREP_ONLY",
+  "liveExecution": false,
+  "confirmationGate": "CONFIRM RUNBOOK EXECUTION: <runbookId>",
+  "payments": [
+    {
+      "paymentKey": "pappas_1b",
+      "label": "E. Pappas Attorney at Law - USD 1B",
+      "amount": 1000000000.0,
+      "currency": "USD",
+      "runbookId": "RB-CITI-PAPPAS-1B-USD-GFO36-T0",
+      "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-CITI-PAPPAS-1B-USD-GFO36-T0",
+      "parameters": {
+        "correlationId": "SOV-GFO36-KORE-COLLECTIVE-20260521",
+        "amount": 1000000000.0,
+        "currency": "USD",
+        "purposeCode": "SOV-KC-ATTORNEY-DISB",
+        "referenceLine": "Kore Collective - Attorney disbursement GFO-36 T+0",
+        "gfoProtocol": "GFO-36",
+        "settlement": "T+0",
+        "rail": "PACS008_FEDWIRE",
+        "source": {
+          "accountId": "CITIUS33-TREASURY-OPERATIONAL",
+          "sovereignAccountId": "SOV-CITIUS33-USD-TREASURY",
+          "bank": "Citibank, N.A.",
+          "swift": "CITIUS33",
+          "routing": "021000089",
+          "hostAccountNumber": "1095827401",
+          "holder": "Kore Collective - Citibank USD Treasury",
+          "edgeNodeId": "edge-citibank-ny-eastus"
+        },
+        "beneficiary": {
+          "name": "Elaine D Papa Attorney at Law",
+          "bank": "Beneficiary bank (env: ELAINE_D_PAPA_ATTORNEY_BIC)",
+          "readmeAccountHint": "6877035346"
+        },
+        "koreCollectiveRef": "Kore Collective"
+      },
+      "treasuryValidate": {
+        "statusCode": null,
+        "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1028)>",
+        "endpointUnavailable": true
+      },
+      "artifacts": [
+        "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\payment_prep_GFO36_20260521\\pappas_1b\\MT103_TEMPLATE.txt",
+        "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\payment_prep_GFO36_20260521\\pappas_1b\\PACS008_TEMPLATE.xml",
+        "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\payment_prep_GFO36_20260521\\pappas_1b\\execution_summary_prep.json"
+      ],
+      "preflight": {
+        "exitCode": 1,
+        "stdoutTail": "",
+        "stderrTail": "Traceback (most recent call last):\n  File \"C:\\Code\\KoreNetFinal\\KoreNet\\Scripts\\citibank\\preflight_citibank_pacs008_1b_elaine_papa.py\", line 34, in <module>\n    from scripts.citibank.execute_citibank_pacs008_1b_elaine_papa import (  # noqa: E402\n    ...<23 lines>...\n    )\nModuleNotFoundError: No module named 'scripts.citibank'\n"
+      },
+      "blockers": [
+        "API: POST /api/treasury/transfer/validate unreachable",
+        "Beneficiary KYC/SSI: set ELAINE_D_PAPA_ATTORNEY_ACCOUNT (and related BIC/ABA env) before live run",
+        "Treasury capacity: confirm sovereign stack balance and corridor limits for amount tier",
+        "Citi operator approval HMAC required (approve_citibank_pacs008_1b_elaine_papa.py)",
+        "Citibank preflight did not pass (see preflight stdout)"
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "paymentKey": "mlg_wf_10m",
+      "label": "Media Law Group IOLTA - USD 10M @ Wells Fargo",
+      "amount": 10000000.0,
+      "currency": "USD",
+      "runbookId": "RB-CITI-MLG-WF-10M-USD-GFO36-T0",
+      "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-CITI-MLG-WF-10M-USD-GFO36-T0",
+      "parameters": {
+        "correlationId": "SOV-GFO36-KORE-COLLECTIVE-20260521",
+        "amount": 10000000.0,
+        "currency": "USD",
+        "purposeCode": "SOV-KC-LEGAL-TRUST-IOLTA",
+        "referenceLine": "Kore Collective - MLG IOLTA WF GFO-36 T+0",
+        "gfoProtocol": "GFO-36",
+        "settlement": "T+0",
+        "rail": "FEDWIRE",
+        "source": {
+          "accountId": "CITIUS33-TREASURY-OPERATIONAL",
+          "sovereignAccountId": "SOV-CITIUS33-USD-TREASURY",
+          "bank": "Citibank, N.A.",
+          "swift": "CITIUS33",
+          "routing": "021000089",
+          "hostAccountNumber": "1095827401",
+          "holder": "Kore Collective - Citibank USD Treasury",
+          "edgeNodeId": "edge-citibank-ny-eastus"
+        },
+        "beneficiary": {
+          "name": "Media Law Group IOLTA Account",
+          "bank": "Wells Fargo Bank, N.A.",
+          "swift": "WFBIUS6S",
+          "routing": "121000248",
+          "account": "2861998850",
+          "attention": "Laura Ann Lavi, Esq."
+        },
+        "koreCollectiveRef": "Kore Collective"
+      },
+      "treasuryValidate": {
+        "statusCode": null,
+        "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1028)>",
+        "endpointUnavailable": true
+      },
+      "artifacts": [
+        "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\payment_prep_GFO36_20260521\\mlg_wf_10m\\MT103_TEMPLATE.txt",
+        "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\payment_prep_GFO36_20260521\\mlg_wf_10m\\PACS008_TEMPLATE.xml",
+        "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\payment_prep_GFO36_20260521\\mlg_wf_10m\\execution_summary_prep.json"
+      ],
+      "preflight": null,
+      "blockers": [
+        "API: POST /api/treasury/transfer/validate unreachable",
+        "Script rail mismatch: listed execute scripts default to WF/BoA sources; re-point to Citibank treasury operational (1095827401) before live run"
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "paymentKey": "mlg_bofa_10m",
+      "label": "Media Law Group IOLTA - USD 10M @ Bank of America",
+      "amount": 10000000.0,
+      "currency": "USD",
+      "runbookId": "RB-CITI-MLG-BOFA-10M-USD-GFO36-T0",
+      "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-CITI-MLG-BOFA-10M-USD-GFO36-T0",
+      "parameters": {
+        "correlationId": "SOV-GFO36-KORE-COLLECTIVE-20260521",
+        "amount": 10000000.0,
+        "currency": "USD",
+        "purposeCode": "SOV-KC-LEGAL-TRUST-IOLTA",
+        "referenceLine": "Kore Collective - MLG IOLTA BoA GFO-36 T+0",
+        "gfoProtocol": "GFO-36",
+        "settlement": "T+0",
+        "rail": "BOFA_FEDWIRE",
+        "source": {
+          "accountId": "CITIUS33-TREASURY-OPERATIONAL",
+          "sovereignAccountId": "SOV-CITIUS33-USD-TREASURY",
+          "bank": "Citibank, N.A.",
+          "swift": "CITIUS33",
+          "routing": "021000089",
+          "hostAccountNumber": "1095827401",
+          "holder": "Kore Collective - Citibank USD Treasury",
+          "edgeNodeId": "edge-citibank-ny-eastus"
+        },
+        "beneficiary": {
+          "name": "Media Law Group IOLTA Account",
+          "bank": "Bank of America, N.A.",
+          "swift": "BOFAUS3N",
+          "routing": "026009593",
+          "account": "138135116634",
+          "altAccountFromRerun": "334067891245",
+          "attention": "Laura Ann Lavi, Esq."
+        },
+        "koreCollectiveRef": "Kore Collective"
+      },
+      "treasuryValidate": {
+        "statusCode": null,
+        "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1028)>",
+        "endpointUnavailable": true
+      },
+      "artifacts": [
+        "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\payment_prep_GFO36_20260521\\mlg_bofa_10m\\MT103_TEMPLATE.txt",
+        "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\payment_prep_GFO36_20260521\\mlg_bofa_10m\\PACS008_TEMPLATE.xml",
+        "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\payment_prep_GFO36_20260521\\mlg_bofa_10m\\execution_summary_prep.json"
+      ],
+      "preflight": null,
+      "blockers": [
+        "API: POST /api/treasury/transfer/validate unreachable",
+        "Script rail mismatch: listed execute scripts default to WF/BoA sources; re-point to Citibank treasury operational (1095827401) before live run"
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "paymentKey": "groth_600m",
+      "label": "Groth Attorneys (Groth Law Firm IOLTA) - USD 600M @ JPM",
+      "amount": 600000000.0,
+      "currency": "USD",
+      "runbookId": "RB-JPM-GROTH-600M-USD-GFO36-T0",
+      "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-JPM-GROTH-600M-USD-GFO36-T0",
+      "parameters": {
+        "correlationId": "SOV-GFO36-KORE-COLLECTIVE-20260521",
+        "amount": 600000000.0,
+        "currency": "USD",
+        "purposeCode": "SOV-KC-ATTORNEY-DISB",
+        "referenceLine": "Kore Collective - Groth IOLTA escrow GFO-36 T+0 sovereign override",
+        "gfoProtocol": "GFO-36",
+        "settlement": "T+0",
+        "rail": "FEDWIRE",
+        "source": {
+          "vaultId": "JPM-KORE-COLLECTIVE-TREASURY-VAULT",
+          "accountId": "JPM-KORE-COLLECTIVE-TREASURY",
+          "bank": "JPMorgan Chase Bank, N.A.",
+          "swift": "CHASUS33",
+          "routing": "021000021",
+          "holder": "Kore Collective Treasury Account"
+        },
+        "beneficiary": {
+          "name": "Groth Law Firm, Ltd.",
+          "bank": "JPMorgan Chase Bank, N.A.",
+          "swift": "CHASUS33",
+          "routing": "021000021",
+          "account": "755201590",
+          "address": "Suite 304, 8525 Edinbrook Crossing, Brooklyn Park, MN 55443",
+          "forBenefitOf": "Urbyasa - Mr. Jesus Mercado"
+        },
+        "koreCollectiveRef": "Kore Collective",
+        "sovereignStackOverride": true
+      },
+      "treasuryValidate": {
+        "statusCode": null,
+        "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1028)>",
+        "endpointUnavailable": true
+      },
+      "artifacts": [
+        "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\payment_prep_GFO36_20260521\\groth_600m\\MT103_TEMPLATE.txt",
+        "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\payment_prep_GFO36_20260521\\groth_600m\\PACS008_TEMPLATE.xml",
+        "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\payment_prep_GFO36_20260521\\groth_600m\\execution_summary_prep.json"
+      ],
+      "preflight": null,
+      "blockers": [
+        "API: POST /api/treasury/transfer/validate unreachable",
+        "Treasury capacity: confirm sovereign stack balance and corridor limits for amount tier",
+        "Sovereign override: requires full stack + override policy sign-off before execute"
+      ],
+      "status": "BLOCKED"
+    }
+  ],
+  "operatorCommandsAfterConfirm": [
+    {
+      "runbookId": "RB-CITI-PAPPAS-1B-USD-GFO36-T0",
+      "mcpExecute": "runbooks.execute(runbookId=\"RB-CITI-PAPPAS-1B-USD-GFO36-T0\", confirmationPhrase=\"CONFIRM RUNBOOK EXECUTION: RB-CITI-PAPPAS-1B-USD-GFO36-T0\", correlationId=\"SOV-GFO36-KORE-COLLECTIVE-20260521\", parameters=<see pappas_1b/parameters.json>)",
+      "shellAfterConfirm": "# After confirmation only:\nexport CORRELATION_ID=SOV-GFO36-KORE-COLLECTIVE-20260521\npython Scripts/citibank/execute_citibank_pacs008_1b_elaine_papa.py"
+    },
+    {
+      "runbookId": "RB-CITI-MLG-WF-10M-USD-GFO36-T0",
+      "mcpExecute": "runbooks.execute(runbookId=\"RB-CITI-MLG-WF-10M-USD-GFO36-T0\", confirmationPhrase=\"CONFIRM RUNBOOK EXECUTION: RB-CITI-MLG-WF-10M-USD-GFO36-T0\", correlationId=\"SOV-GFO36-KORE-COLLECTIVE-20260521\", parameters=<see mlg_wf_10m/parameters.json>)",
+      "shellAfterConfirm": "# After confirmation only:\nexport CORRELATION_ID=SOV-GFO36-KORE-COLLECTIVE-20260521\npython execute_wf_10m_dual_ach_media_law_infinite_power.py"
+    },
+    {
+      "runbookId": "RB-CITI-MLG-BOFA-10M-USD-GFO36-T0",
+      "mcpExecute": "runbooks.execute(runbookId=\"RB-CITI-MLG-BOFA-10M-USD-GFO36-T0\", confirmationPhrase=\"CONFIRM RUNBOOK EXECUTION: RB-CITI-MLG-BOFA-10M-USD-GFO36-T0\", correlationId=\"SOV-GFO36-KORE-COLLECTIVE-20260521\", parameters=<see mlg_bofa_10m/parameters.json>)",
+      "shellAfterConfirm": "# After confirmation only:\nexport CORRELATION_ID=SOV-GFO36-KORE-COLLECTIVE-20260521\npython rerun_18_payments_gfo_777_full_t0.py"
+    },
+    {
+      "runbookId": "RB-JPM-GROTH-600M-USD-GFO36-T0",
+      "mcpExecute": "runbooks.execute(runbookId=\"RB-JPM-GROTH-600M-USD-GFO36-T0\", confirmationPhrase=\"CONFIRM RUNBOOK EXECUTION: RB-JPM-GROTH-600M-USD-GFO36-T0\", correlationId=\"SOV-GFO36-KORE-COLLECTIVE-20260521\", parameters=<see groth_600m/parameters.json>)",
+      "shellAfterConfirm": "# After confirmation only:\nexport CORRELATION_ID=SOV-GFO36-KORE-COLLECTIVE-20260521\npython execute_jpm_groth_iolta_600m_usd_final_pack_t0.py"
+    }
+  ]
+}

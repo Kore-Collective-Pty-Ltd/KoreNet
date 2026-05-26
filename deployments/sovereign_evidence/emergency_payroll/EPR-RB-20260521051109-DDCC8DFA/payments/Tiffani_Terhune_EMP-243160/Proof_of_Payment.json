@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-8696B322",
+  "bankSide": "sender",
+  "uetr": "b1f8f3c8-3d83-412d-a4d7-179e30319067",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-243160",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "48997.00",
+  "currency": "USD",
+  "beneficiaryName": "Tiffani Terhune",
+  "transactionRef": "UETR-AUTO-EMP-243160",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:30Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-8696B322",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "0cc58febbf8a52a7588694343f5ea257e1877834c396c6d7b9b1c1f5f2026ceb",
+    "lickVersion": "V6"
+  }
+}

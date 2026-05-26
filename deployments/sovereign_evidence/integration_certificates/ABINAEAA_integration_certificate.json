@@ -1,0 +1,11 @@
+{
+  "certificateId": "INT-CERT-ABINAEAA-0DF6DC16",
+  "swiftCode": "ABINAEAA",
+  "institutionName": "ARAB BANK FOR INVESTMENT AND FOREIGN TRADE (ALMASRAF)",
+  "generatedAt": "2026-05-21T19:52:01.876002+00:00",
+  "ok8of8": true,
+  "gatesSignedCount": 8,
+  "correlationId": "SOV-BICDIR-ABINAEAA-412FC0ADD529",
+  "stub": true,
+  "note": "Integration certificate stub \u2014 run generate_integration_certificates for full HTML"
+}

@@ -13,7 +13,7 @@ global:
   registry: korenetsacr.azurecr.io
   version: 77.7.7
   namespace: korenet
-  tlsSecret: korenetcloud
+  tlsSecret: wildcardcloudcert-fullchain-fullchain
   tlsVipSecret: korenetvip
   # Omega Ultra Sovereign Edition - GLOBALLY ACTIVATED
   omegaUltra: true
@@ -477,8 +477,8 @@ ull:
   replicaCount: 1
   fullnameOverride: ull
   image:
-    repository: korenetsacr.azurecr.io/korenet-api
-    tag: sovereign-global-20260521-v6
+    repository: korenetsacr.azurecr.io/ull-module
+    tag: 7.7.7
     pullPolicy: Always
   autoscaling:
     enabled: true
@@ -493,6 +493,18 @@ quantumhandshake:
 hummingbird:
   enabled: true
 korenation:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/korenation-module
+    tag: 7.7.7
+banking:
+  enabled: true
+koreiso20022-module:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/koreiso20022-module
+    tag: 7.7.7
+fleet-persona-modules:
   enabled: true
 watchdog:
   enabled: true
@@ -736,7 +748,9 @@ superadmin-dashboard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/superadmin-dashboard
-    tag: 77.7.7
+    tag: "77.7.41"
+  autoscaling:
+    enabled: false
   service:
     type: ClusterIP
     http:

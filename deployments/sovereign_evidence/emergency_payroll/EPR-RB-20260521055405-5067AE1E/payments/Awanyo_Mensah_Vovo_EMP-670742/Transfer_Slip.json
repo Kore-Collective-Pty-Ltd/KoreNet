@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-FDD37F4E",
+  "uetr": "325ae502-e670-4c0d-a5ab-549f9a90f30b",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-670742",
+  "slipNumber": "TRF-20260521-TS-FDD37F4E",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Awanyo Mensah Vovo",
+  "beneficiaryAccount": "TG53TG0550170814001843100140",
+  "amount": "52350.00",
+  "currency": "USD",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-670742",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:34.9452896Z",
+  "service": "BankBridge"
+}

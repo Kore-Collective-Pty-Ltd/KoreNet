@@ -1,0 +1,37 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-381933",
+  "beneficiaryName": "John A. Goldring",
+  "amount": 55980.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "SETTLED",
+  "eftReference": "UETR-AUTO-EMP-381933",
+  "bankAck": "ACK-AUTO-UETR-AUTO-EMP-381933",
+  "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+  "korechainAnchor": "KORECHAIN-EPR-07321B36848DCD8C3409D2812BBB62EACB77A80A",
+  "railPayload": {
+    "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-381933",
+    "uetr": "b1c7ffc0-3aa3-4f4c-9de5-17e6df7dbc11",
+    "amount": 55980.0,
+    "currency": "USD",
+    "messageType": "pacs.008.001.08",
+    "format": "SWIFT_MX",
+    "rail": "SWIFT_MX",
+    "senderBic": "FIRNZAJJ",
+    "senderName": "The 4one7 Movement NPO",
+    "senderAccount": "FNB_ZAR_NOMFC_PRIMARY",
+    "senderAccountNumber": "62792142095",
+    "beneficiaryBic": "BOFAUS3N",
+    "beneficiaryName": "John A. Goldring",
+    "beneficiaryAccount": "446053706973",
+    "beneficiaryAccountNumber": "446053706973",
+    "batchReference": "SWIFT-MX-BATCH-EPR-RB-20260521144955-8BB72F9D",
+    "ownReference": "EPR-RB-20260521144955-8BB72F9D",
+    "recipientReference": "PAYROLL-SWIFT-EMP-381933"
+  },
+  "payrollSwiftDocuments": {
+    "mt910PayrollConfirmation": true,
+    "mt950PayrollStatement": true
+  }
+}
