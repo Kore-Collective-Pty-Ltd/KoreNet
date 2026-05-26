@@ -27,6 +27,7 @@ import hmac
 import json
 import logging
 import os
+import secrets
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -111,6 +112,7 @@ API_BASE_URL       = os.environ["KORENET_API_URL"].rstrip("/")
 LICK_HMAC_KEY      = os.environ["LICK_HMAC_KEY"]
 JWT_SECRET         = os.environ["JWT_SECRET_KEY"]
 INTERNAL_API_TOKEN = os.environ["ELITE_INTERNAL_TOKEN"]
+FNB_PORTAL_UPLOAD_TOKEN = os.environ.get("FNB_PORTAL_CREDENTIALS_UPLOAD_TOKEN", "").strip()
 JWT_ISSUER         = os.getenv("JWT_ISSUER",   "korenet.cloud")
 JWT_AUDIENCE       = os.getenv("JWT_AUDIENCE", "api.korenet.cloud")
 
@@ -218,11 +220,20 @@ class KoreNetClient:
             )
         return resp.json()
 
-    def post(self, path: str, *, payload: dict, correlation_id: str = "") -> dict:
+    def post(
+        self,
+        path: str,
+        *,
+        payload: dict,
+        correlation_id: str = "",
+        extra_headers: dict[str, str] | None = None,
+    ) -> dict:
         url  = f"{API_BASE_URL}{path}"
         body = json.dumps(payload, separators=(",", ":"), sort_keys=True)
         headers = self._build_headers(body=body, correlation_id=correlation_id)
         headers["Content-Type"] = "application/json"
+        if extra_headers:
+            headers.update(extra_headers)
         try:
             resp = self._session.post(url, headers=headers, data=body, timeout=30)
         except requests.exceptions.RequestException as exc:
@@ -628,8 +639,74 @@ a{color:#4da6ff}
 <div class="card"><h2>JSON integration pack</h2>
 <p><a href="https://api.korenet.cloud/api/v1/fnb/portal/integration">https://api.korenet.cloud/api/v1/fnb/portal/integration</a></p>
 </div>
-<p class="note"><a href="/login">Operator login</a> · <a href="/rails">Payment rails</a> · <a href="/omega-ultra">Omega Ultra orchestration</a></p>
+<p class="note"><a href="/fnb-credentials">Submit FNB OAuth credentials</a> · <a href="/login">Operator login</a> · <a href="/rails">Payment rails</a> · <a href="/omega-ultra">Omega Ultra orchestration</a></p>
 </div></body></html>"""
+
+_FNB_CREDENTIALS_TEMPLATE = """<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FNB OAuth — Secure Upload</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0a1628;color:#e8eef5;margin:0;padding:24px}
+.wrap{max-width:640px;margin:0 auto}
+h1{color:#00a651;font-size:26px}
+.card{background:#111d33;border:1px solid #1e3a5f;border-radius:10px;padding:20px;margin:16px 0}
+label{display:block;font-size:13px;color:#9ab;margin:12px 0 6px}
+input,textarea{width:100%;padding:10px;background:#0a0e17;border:1px solid #1e3a5f;border-radius:6px;color:#fff;font-size:15px}
+button{margin-top:16px;padding:12px 20px;background:#00a651;border:none;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;width:100%}
+.note{color:#9ab;font-size:13px;line-height:1.5}
+.ok{color:#6f6}.err{color:#f88}
+pre{background:#0a0e17;padding:12px;border-radius:8px;font-size:12px;overflow:auto}
+</style></head><body><div class="wrap">
+<h1>FNB OAuth credential upload</h1>
+<p class="note">Values are written to KoreNet Key Vault only. They are never shown again after submit. Requires upload access token{% if operator_authenticated %} (operator session){% endif %}.</p>
+<div class="card">
+  <p class="note">Status: clientId <strong>{{ 'SET' if cred_status.get('clientIdConfigured') else 'MISSING' }}</strong> ·
+  clientSecret <strong>{{ 'SET' if cred_status.get('clientSecretConfigured') else 'MISSING' }}</strong></p>
+  <label>Upload access token</label>
+  <input id="uploadToken" type="password" value="{{ upload_token }}" placeholder="Paste token from KoreNet operator" autocomplete="off">
+  <label>FNB client_id</label>
+  <input id="clientId" autocomplete="off">
+  <label>FNB client_secret</label>
+  <input id="clientSecret" type="password" autocomplete="off">
+  <label>FNB API base URL (optional)</label>
+  <input id="baseUrl" value="https://api.fnb.co.za">
+  <label>Confirmation phrase (exact)</label>
+  <input id="confirmPhrase" value="CONFIRM FNB PORTAL CREDENTIALS">
+  <button type="button" onclick="submitCreds()">Store in Key Vault</button>
+  <pre id="result"></pre>
+</div>
+<p class="note"><a href="/integration">← Integration reference</a></p>
+</div>
+<script>
+async function submitCreds() {
+  const el = document.getElementById('result');
+  el.textContent = 'Submitting…';
+  const token = document.getElementById('uploadToken').value.trim();
+  const body = {
+    clientId: document.getElementById('clientId').value.trim(),
+    clientSecret: document.getElementById('clientSecret').value.trim(),
+    baseUrl: document.getElementById('baseUrl').value.trim(),
+    confirmationPhrase: document.getElementById('confirmPhrase').value.trim()
+  };
+  const r = await fetch('/api/fnb-portal/credentials', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Fnb-Portal-Credential-Token': token
+    },
+    body: JSON.stringify(body)
+  });
+  const j = await r.json().catch(() => ({}));
+  el.textContent = JSON.stringify(j, null, 2);
+  el.className = r.ok ? 'ok' : 'err';
+  if (r.ok) {
+    document.getElementById('clientId').value = '';
+    document.getElementById('clientSecret').value = '';
+  }
+}
+</script>
+</body></html>"""
 
 _OMEGA_ULTRA_TEMPLATE = _BASE_STYLE + """
 <div class="topbar">
@@ -1436,6 +1513,100 @@ def _load_fnb_integration_pack() -> dict:
         except Exception as exc:
             last_error = f"{exc} ({url})"
     return _fnb_integration_pack_fallback(last_error)
+
+
+def _fnb_upload_token_from_request() -> str:
+    token = (
+        request.args.get("token", "").strip()
+        or request.cookies.get("fnb_cred_token", "").strip()
+        or request.headers.get("X-Fnb-Portal-Credential-Token", "").strip()
+    )
+    if FNB_PORTAL_UPLOAD_TOKEN and token and secrets.compare_digest(FNB_PORTAL_UPLOAD_TOKEN, token):
+        return token
+    return ""
+
+
+def _fnb_credentials_status() -> dict:
+    try:
+        return _api.get("/fnb/portal/credentials/status", correlation_id=g.get("correlation_id", ""))
+    except KoreNetAPIError:
+        return {"status": {"clientIdConfigured": False, "clientSecretConfigured": False}}
+
+
+@app.route("/fnb-credentials")
+def fnb_credentials_portal():
+    """Secure FNB OAuth upload for relationship teams (upload token) or operators (JWT)."""
+    upload_token = _fnb_upload_token_from_request()
+    operator_authenticated = False
+    user_email = "fnb-relationship-upload"
+
+    if not upload_token:
+        token = request.cookies.get("elite_token", "")
+        if not token:
+            auth_header = request.headers.get("Authorization", "")
+            if auth_header.startswith("Bearer "):
+                token = auth_header[7:]
+        if token:
+            payload = validate_token(token)
+            if payload:
+                email = payload.get("email", payload.get("sub", "")).lower()
+                if email in AUTHORIZED_EMAILS:
+                    operator_authenticated = True
+                    user_email = email
+                    upload_token = FNB_PORTAL_UPLOAD_TOKEN
+        if not upload_token and not operator_authenticated:
+            preset = request.args.get("token", "").strip()
+            if preset:
+                return redirect("/login?error=invalid_upload_token")
+            return redirect("/login?next=/fnb-credentials")
+
+    status_payload = _fnb_credentials_status()
+    cred_status = status_payload.get("status", status_payload)
+    resp = make_response(
+        render_template_string(
+            _FNB_CREDENTIALS_TEMPLATE,
+            upload_token=upload_token or "",
+            operator_authenticated=operator_authenticated,
+            cred_status=cred_status,
+            user_email=user_email,
+        )
+    )
+    if request.args.get("token", "").strip() and upload_token:
+        resp.set_cookie(
+            "fnb_cred_token",
+            upload_token,
+            httponly=True,
+            secure=request.is_secure,
+            samesite="Strict",
+            max_age=3600,
+        )
+    return resp
+
+
+@app.route("/api/fnb-portal/credentials", methods=["POST"])
+def api_fnb_portal_credentials():
+    correlation_id = g.get("correlation_id", str(uuid.uuid4()))
+    body = dict(request.get_json(silent=True) or {})
+    body.pop("uploadToken", None)
+    upload_token = (
+        request.headers.get("X-Fnb-Portal-Credential-Token", "").strip()
+        or _fnb_upload_token_from_request()
+    )
+    if not upload_token and FNB_PORTAL_UPLOAD_TOKEN:
+        return jsonify({"success": False, "error": "Upload token required"}), 401
+    extra: dict[str, str] = {}
+    if upload_token:
+        extra["X-Fnb-Portal-Credential-Token"] = upload_token
+    try:
+        result = _api.post(
+            "/fnb/portal/credentials",
+            payload=body,
+            correlation_id=correlation_id,
+            extra_headers=extra or None,
+        )
+    except KoreNetAPIError as exc:
+        return _api_error(exc)
+    return jsonify(result)
 
 
 @app.route("/integration")
