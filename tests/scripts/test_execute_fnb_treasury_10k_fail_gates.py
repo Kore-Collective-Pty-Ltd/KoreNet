@@ -56,6 +56,33 @@ def test_jwt_token_prefers_korenet_prod_token(monkeypatch):
     assert runbook._jwt_token() == "prod-token-abc"
 
 
+def test_record_settlement_and_post_gl_calls_execute_then_post(monkeypatch):
+    paths: list[str] = []
+
+    def fake_req(api_base, method, path, headers, body, use_lick=False):
+        paths.append(path)
+        if path.endswith("/settlement/execute"):
+            return {
+                "ok": True,
+                "status_code": 200,
+                "body": {"success": True, "data": {"settlementId": "019e6409-f0dc-7f1e-9f1f-0dda36f15c7f"}},
+            }
+        if path.endswith("/transfers/post"):
+            return {"ok": True, "status_code": 200, "body": {"glPosted": True}}
+        return {"ok": False, "status_code": 404, "body": {}}
+
+    monkeypatch.setattr(runbook, "_req", fake_req)
+    result = runbook.record_settlement_and_post_gl(
+        "https://api.korenet.cloud",
+        {},
+        kore_id="KORE-FNB-10K-TEST",
+        uetr="test-uetr",
+    )
+    assert "/api/v1/settlement/execute" in paths
+    assert "/api/v1/transfers/post" in paths
+    assert result["glPost"]["httpStatus"] == 200
+
+
 def test_production_auth_env_status_without_secrets(monkeypatch):
     monkeypatch.delenv("KORENET_PROD_TOKEN", raising=False)
     monkeypatch.delenv("KORENET_JWT_TOKEN", raising=False)
