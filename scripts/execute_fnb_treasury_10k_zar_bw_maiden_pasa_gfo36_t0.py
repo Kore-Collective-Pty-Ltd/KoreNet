@@ -13,6 +13,10 @@ Production real-bank requirements:
 - KORENET_PRODUCTION_MODE=1 (or --production)
 - --api-base https://api.korenet.cloud (no localhost unless KORENET_ALLOW_LOCALHOST=1)
 - Valid FNB connector credentials (FNB_CLIENT_ID/FNB_CLIENT_SECRET, LICK/JWT as required)
+- LICK HMAC: KORE_LICK_HMAC_KEY / LICK_HMAC_KEY (or Key Vault fetch via try_load_production_lick_key)
+- JWT for [Authorize] routes: KORENET_PROD_TOKEN / KORENET_JWT_TOKEN / JWT_BEARER, or
+  KORENET_JWT_SECRET / JWT_SECRET for generate_superadmin_jwt_token
+- payments/initiate and settlement/search-uetr require LICK-signed POST bodies (not Bearer-only)
 - No sovereign override headers unless KORENET_SOVEREIGN_OVERRIDE_ALLOWED=1
 - glPosted must become true before runbook reports success
 
@@ -121,13 +125,46 @@ def _confirmation_ok(phrase: Optional[str]) -> bool:
     return phrase.strip() in _accepted_confirmations()
 
 
+def _jwt_token_from_env() -> Optional[str]:
+    for name in ("KORENET_PROD_TOKEN", "KORENET_JWT_TOKEN", "JWT_BEARER"):
+        raw = os.getenv(name, "").strip()
+        if raw:
+            return raw.removeprefix("Bearer ").strip()
+    return None
+
+
+def _jwt_secret_configured() -> bool:
+    return bool(os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET"))
+
+
 def _jwt_token() -> Optional[str]:
+    env_token = _jwt_token_from_env()
+    if env_token:
+        return env_token
+    if not _jwt_secret_configured():
+        return None
     try:
         from generate_superadmin_jwt_token import generate_superadmin_jwt_token
 
         return generate_superadmin_jwt_token()
     except Exception:
-        return os.getenv("KORENET_JWT_TOKEN") or os.getenv("JWT_BEARER")
+        return None
+
+
+def production_auth_env_status() -> Dict[str, bool]:
+    """Non-secret booleans for dry-run preflight (no token values returned)."""
+    lick_ok = False
+    try:
+        from korenet_lick_client import load_lick_hmac_key
+
+        load_lick_hmac_key()
+        lick_ok = True
+    except Exception:
+        pass
+    return {
+        "lickKeyConfigured": lick_ok,
+        "jwtAvailable": bool(_jwt_token_from_env() or _jwt_secret_configured()),
+    }
 
 
 def _headers(correlation_id: str, token: Optional[str], *, allow_override: bool) -> Dict[str, str]:
@@ -381,7 +418,7 @@ def run_pasa_payment_via_api(
         "/api/v1/payments/initiate",
         headers,
         payload,
-        use_lick=False,
+        use_lick=True,
     )
     body = resp.get("body") if isinstance(resp.get("body"), dict) else {}
     data = body.get("data") if isinstance(body, dict) else {}
@@ -414,7 +451,7 @@ def poll_gl_posted(
             "/api/v1/settlement/search-uetr",
             headers,
             {"uetr": uetr},
-            use_lick=False,
+            use_lick=True,
         )
         body = resp.get("body") if isinstance(resp.get("body"), dict) else {}
         check = {
@@ -539,7 +576,15 @@ def build_report(
 
 
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog=(
+            "Production auth (execute + --production): LICK key (KORE_LICK_HMAC_KEY) and "
+            "JWT (KORENET_PROD_TOKEN or KORENET_JWT_SECRET). "
+            "search-uetr and payments/initiate use LICK-signed POST + Authorization Bearer."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument(
         "--execute",
         action="store_true",
@@ -621,6 +666,35 @@ def main(argv: Optional[List[str]] = None) -> int:
         load_dotenv(REPO_ROOT)
         try_load_production_lick_key(REPO_ROOT)
 
+        if production_mode and args.execute:
+            auth_status = production_auth_env_status()
+            if not auth_status["lickKeyConfigured"]:
+                fail_gate(
+                    "LICK_KEY_REQUIRED",
+                    {
+                        "message": "Production execute requires LICK HMAC key for API POSTs.",
+                        "env": [
+                            "KORE_LICK_HMAC_KEY",
+                            "LICK_HMAC_KEY",
+                            "UNIVERSAL_LICK_HMAC_KEY",
+                        ],
+                    },
+                )
+            if not auth_status["jwtAvailable"]:
+                fail_gate(
+                    "JWT_REQUIRED",
+                    {
+                        "message": "Production execute requires Bearer JWT for [Authorize] routes.",
+                        "env": [
+                            "KORENET_PROD_TOKEN",
+                            "KORENET_JWT_TOKEN",
+                            "JWT_BEARER",
+                            "KORENET_JWT_SECRET",
+                            "JWT_SECRET",
+                        ],
+                    },
+                )
+
         token = _jwt_token()
         headers = _headers(
             correlation_id,
@@ -692,6 +766,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         else:
             report["success"] = True
             report["blocked"] = "DRY_RUN_NO_FUND_MOVEMENT"
+            report["authPreflight"] = production_auth_env_status()
             report["nextStep"] = {
                 "confirmationPhrase": CONFIRMATION_PHRASE,
                 "powershell": (
