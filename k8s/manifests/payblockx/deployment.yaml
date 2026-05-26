@@ -80,7 +80,7 @@ spec:
   tls:
     - hosts:
         - payblockx.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: payblockx.korenet.cloud
       http:

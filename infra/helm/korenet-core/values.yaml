@@ -8,7 +8,7 @@ global:
     vaultUri: "https://koreconfigsa.vault.azure.net"
     tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
   certificates:
-    tlsSecretName: "wildcardcloudcert"
+    tlsSecretName: "wildcardcloudcert-fullchain"
     issuerRef: "akv-issuer"
 
 image:
@@ -52,7 +52,7 @@ korenetApi:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - api.korenet.cloud
           - hooks.korenet.cloud
@@ -130,7 +130,7 @@ fabricData:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - fabric.korenet.cloud
   env:
@@ -173,7 +173,7 @@ treasury:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - koretreasury.korenet.cloud
   env:
@@ -306,7 +306,7 @@ sentinel:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - sentinel.korenet.cloud
           - sentinelapi.korenet.cloud
@@ -359,7 +359,7 @@ governance:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - governance.korenet.cloud
   env:
@@ -399,7 +399,7 @@ compliance:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - compliance.korenet.cloud
   env:
@@ -465,7 +465,7 @@ genesis:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - genesis.korenet.cloud
   env:
@@ -512,7 +512,7 @@ posting:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - posting.korenet.cloud
   env:
@@ -555,7 +555,7 @@ activation:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - activation.korenet.cloud
   env:
@@ -593,7 +593,7 @@ recognition:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - recognition.korenet.cloud
   env:
@@ -647,7 +647,7 @@ artifacts:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - artifacts.korenet.cloud
   env:
@@ -694,7 +694,7 @@ forensics:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - forensics.korenet.cloud
   env:

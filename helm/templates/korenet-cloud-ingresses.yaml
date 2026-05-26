@@ -36,7 +36,7 @@ spec:
     - hosts:
         - "*.korenet.cloud"
         - korenet.cloud
-      secretName: {{ .Values.korenetCloudIngress.tlsSecretName | default "wildcardcloudcert" }}
+      secretName: {{ .Values.korenetCloudIngress.tlsSecretName | default "wildcardcloudcert-fullchain" }}
   rules:
     - host: "*.korenet.cloud"
       http:

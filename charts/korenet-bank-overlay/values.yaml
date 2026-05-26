@@ -167,7 +167,7 @@ s2siban:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - s2siban.korenet.cloud
   env:
