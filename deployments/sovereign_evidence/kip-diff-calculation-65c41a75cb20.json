@@ -1,0 +1,10 @@
+{
+  "canonical_sha256": "65c41a75cb20c91ad71259b0f81c0a1708c16ba4f8f14c14388afa96acac34b3",
+  "evidence": {
+    "drift_detected": false,
+    "drift_zar": 0.0,
+    "koreledger_balance_zar": 150000000.0,
+    "ledger_balance_zar": 150000000.0
+  },
+  "lick_signature_hex": "1373a83f4f950516def1ea6aaf993c243f007ed196ec0260bd05543a52b144d7"
+}

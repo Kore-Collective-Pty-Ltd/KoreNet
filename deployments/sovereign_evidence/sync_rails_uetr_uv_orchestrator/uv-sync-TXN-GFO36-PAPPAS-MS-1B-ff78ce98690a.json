@@ -1,0 +1,9 @@
+{
+  "canonical_sha256": "ff78ce98690a04470bcb669f8d7af639e2e343f802aee9f14caf50a35fa76080",
+  "evidence": {
+    "state": "SPENDABLE",
+    "synced_at": "2026-05-26T13:56:33.354246+00:00",
+    "uv_id": "TXN-GFO36-PAPPAS-MS-1B"
+  },
+  "lick_signature_hex": "de7a2e3899f4e6b5344f0708ec1a73111a3d444c8c8ee5f6a126ba6e9d0a17b8"
+}

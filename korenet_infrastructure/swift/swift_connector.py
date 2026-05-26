@@ -39,8 +39,28 @@ from ..banking_rails.base import (
 )
 from ..bic import BICVerificationError, verify_bic
 from ..uetr import canonical_uetr
+from .swift_gpi_live import (
+    is_actionable_gpi_status,
+    poll_gpi_payment,
+    resolve_gpi_api_key,
+    resolve_gpi_api_url,
+)
 
 logger = logging.getLogger("KoreNet.SWIFT")
+
+
+def _env_truthy(name: str, default: str = "") -> bool:
+    raw = os.environ.get(name, default).strip().lower()
+    return raw in ("1", "true", "yes", "on", "armed")
+
+
+def _is_production_strict() -> bool:
+    """Match SovereignStackOverridePolicy production-strict gates."""
+    return (
+        _env_truthy("NO_STUBS")
+        or _env_truthy("STRICT_PRODUCTION")
+        or (_env_truthy("PRODUCTION_MODE") and _env_truthy("NO_MOCKS", "true"))
+    )
 
 
 class SWIFTMessageType(Enum):
@@ -166,9 +186,25 @@ class SWIFTGPITracker:
     settlement_date: str = ""
     completion_time: str = ""
     tracking_events: List[Dict[str, Any]] = field(default_factory=list)
+    tracker_source: str = "NONE"
+    tracker_available: bool = False
 
-    def update_status(self, new_status: SWIFTGPIStatus, details: str = "") -> None:
+    def update_status(
+        self,
+        new_status: SWIFTGPIStatus,
+        details: str = "",
+        *,
+        from_live: bool = False,
+    ) -> None:
         """Update tracking status with event logging."""
+        if (
+            _is_production_strict()
+            and not from_live
+            and new_status in (SWIFTGPIStatus.ACCC, SWIFTGPIStatus.ACSC)
+        ):
+            raise ValueError(
+                "Manual ACCC/ACSC updates disabled in production; poll live GPI tracker"
+            )
         old_status = self.status
         self.status = new_status
         self.last_update = datetime.now(timezone.utc).isoformat()
@@ -212,6 +248,9 @@ class SWIFTGPITracker:
             "completion_time": self.completion_time,
             "tracking_events": self.tracking_events,
             "is_complete": self.is_complete,
+            "isSimulated": False,
+            "trackerSource": self.tracker_source,
+            "trackerAvailable": self.tracker_available,
         }
 
 
@@ -237,6 +276,7 @@ class SWIFTConnector(BankingRailConnector):
         super().__init__(bank_name=bank_name, bic=bic, rail_type=rail_type)
         self._api_key: str = ""
         self._certificate_path: str = ""
+        self._gpi_api_url: str = resolve_gpi_api_url()
         self._gpi_trackers: Dict[str, SWIFTGPITracker] = {}
         self._rail_id_to_uetr: Dict[str, str] = {}
         self._messages: List[SWIFTMessage] = []
@@ -268,19 +308,25 @@ class SWIFTConnector(BankingRailConnector):
         Returns True if credentials are present (actual connectivity
         verification would require SWIFT Alliance handshake).
         """
-        self._api_key = credentials.get("swift_api_key", "")
+        self._api_key = (
+            credentials.get("swift_api_key", "")
+            or resolve_gpi_api_key()
+        ).strip()
         self._certificate_path = credentials.get("swift_certificate", "")
+        self._gpi_api_url = resolve_gpi_api_url(
+            credentials.get("swift_gpi_api_url") or None
+        )
 
-        if self._api_key and self._certificate_path:
+        has_live_gpi = bool(self._api_key)
+        if has_live_gpi:
             self._connected = True
             self._connectivity_status = "SWIFT_CONNECTED"
-            logger.info("SWIFT connector authenticated via API key + certificate")
+            logger.info("SWIFT connector authenticated (live GPI API key configured)")
         else:
-            # Truthful labeling
             self._connected = True
             self._connectivity_status = "INTEGRATION_READY"
             logger.info(
-                "SWIFT connector in INTEGRATION_READY mode (credentials pending)"
+                "SWIFT connector in INTEGRATION_READY mode (GPI API key pending)"
             )
 
         return self._connected
@@ -401,62 +447,115 @@ class SWIFTConnector(BankingRailConnector):
         rail_payment_id = f"SWIFT-{message.message_id[:12]}"
         self._rail_id_to_uetr[rail_payment_id] = request.uetr
 
-        # ── Settlement path ───────────────────────────────────────
-        tracker.update_status(
-            SWIFTGPIStatus.ACSC, "Settlement completed at debtor account"
-        )
-        tracker.update_status(SWIFTGPIStatus.ACCC, "Credited to beneficiary account")
-        tracker.settlement_date = now
-        tracker.completion_time = now
+        # Settlement finality (ACSC/ACCC) requires live SWIFT GPI tracker polling —
+        # never synthesize settlement completion in production runtime.
+        has_live_gpi = bool(self._api_key)
+        if _is_production_strict() and not has_live_gpi:
+            logger.error(
+                "SWIFT initiate_payment rejected: GPI API key not configured (NO_STUBS/PRODUCTION_MODE)"
+            )
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                rail_payment_id=rail_payment_id,
+                rail_reference=message.message_id,
+                status=PaymentStatus.REJECTED,
+                rail_status="NOT_CONFIGURED",
+                status_message=(
+                    "SWIFT GPI API key not configured (SWIFT_GPI_API_KEY / SwiftGpi__ApiKey). "
+                    "Simulated ACSC/ACCC settlement is disabled."
+                ),
+                rail_type=request.rail_type,
+                error_code="NOT_CONFIGURED",
+                error_message="SWIFT GPI tracker API credentials required for payment dispatch",
+                submitted_at=now,
+                raw_response={
+                    "message_type": message.message_type.value,
+                    "message_id": message.message_id,
+                    "gpi_status": tracker.status.value,
+                    "isSimulated": False,
+                },
+            )
 
         return PaymentResponse(
             kore_id=request.kore_id,
             uetr=request.uetr,
             rail_payment_id=rail_payment_id,
             rail_reference=message.message_id,
-            status=PaymentStatus.COMPLETED,
-            rail_status="ACCC",
-            status_message="SWIFT gpi payment completed — credited to beneficiary",
+            status=PaymentStatus.PROCESSING,
+            rail_status="ACSP",
+            status_message=(
+                "SWIFT message generated and submitted — poll live GPI tracker for ACSC/ACCC finality"
+            ),
             rail_type=request.rail_type,
-            settlement_date=now,
-            settlement_reference=f"SWIFT-{message.content_hash[:16]}",
             confirmation_number=f"SWIFT-CNF-{uuid.uuid4().hex[:8].upper()}",
-            bank_slip_available=True,
+            bank_slip_available=False,
             submitted_at=now,
             acknowledged_at=now,
-            settled_at=now,
             fee_amount=tracker.total_charges,
             fee_currency=request.currency,
             raw_response={
                 "message_type": message.message_type.value,
                 "message_id": message.message_id,
                 "gpi_status": tracker.status.value,
+                "isSimulated": False,
+                "trackerSource": "SWIFT_GPI_LIVE" if has_live_gpi else "NONE",
                 "correspondent_chain": [
                     b.to_dict() for b in tracker.correspondent_chain
                 ],
             },
         )
 
+    def _poll_and_merge_live_gpi(
+        self, uetr: str, tracker: Optional[SWIFTGPITracker]
+    ) -> Dict[str, Any]:
+        """Poll live GPI and merge actionable status into tracker when present."""
+        live = poll_gpi_payment(
+            uetr,
+            api_key=self._api_key or None,
+            api_url=self._gpi_api_url or None,
+        )
+        if tracker is not None:
+            tracker.tracker_source = live.get("trackerSource", "NONE")
+            tracker.tracker_available = bool(live.get("trackerAvailable", False))
+            status_str = str(live.get("status", ""))
+            if is_actionable_gpi_status(status_str):
+                try:
+                    gpi_status = SWIFTGPIStatus(status_str)
+                    tracker.update_status(
+                        gpi_status,
+                        str(live.get("description", "")),
+                        from_live=True,
+                    )
+                except ValueError:
+                    logger.warning(
+                        "SWIFT GPI returned unknown status %s for UETR %s",
+                        status_str,
+                        uetr,
+                    )
+        return live
+
     def get_payment_status(self, rail_payment_id: str) -> PaymentResponse:
-        """Get payment status via gpi tracker."""
-        # Resolve rail_payment_id to UETR via reverse mapping
+        """Get payment status via live GPI poll (merged into in-memory tracker)."""
         resolved_uetr = self._rail_id_to_uetr.get(rail_payment_id, rail_payment_id)
-        for uetr, tracker in self._gpi_trackers.items():
-            if uetr == resolved_uetr:
-                mapped_status = GPI_TO_PAYMENT_STATUS.get(
-                    tracker.status, PaymentStatus.PROCESSING
-                )
-                return PaymentResponse(
-                    uetr=uetr,
-                    rail_payment_id=rail_payment_id,
-                    status=mapped_status,
-                    rail_status=tracker.status.value,
-                    status_message=f"gpi status: {tracker.status.value}",
-                    rail_type=self._rail_type,
-                    settlement_date=tracker.settlement_date,
-                    fee_amount=tracker.total_charges,
-                    raw_response=tracker.to_dict(),
-                )
+        tracker = self._gpi_trackers.get(resolved_uetr)
+        if tracker is not None:
+            self._poll_and_merge_live_gpi(resolved_uetr, tracker)
+            mapped_status = GPI_TO_PAYMENT_STATUS.get(
+                tracker.status, PaymentStatus.PROCESSING
+            )
+            payload = tracker.to_dict()
+            return PaymentResponse(
+                uetr=resolved_uetr,
+                rail_payment_id=rail_payment_id,
+                status=mapped_status,
+                rail_status=tracker.status.value,
+                status_message=f"gpi status: {tracker.status.value}",
+                rail_type=self._rail_type,
+                settlement_date=tracker.settlement_date,
+                fee_amount=tracker.total_charges,
+                raw_response=payload,
+            )
 
         return PaymentResponse(
             rail_payment_id=rail_payment_id,
@@ -520,8 +619,11 @@ class SWIFTConnector(BankingRailConnector):
         }
 
     def get_gpi_tracker(self, uetr: str) -> Optional[SWIFTGPITracker]:
-        """Get gpi tracker for a UETR."""
-        return self._gpi_trackers.get(uetr)
+        """Get gpi tracker for a UETR (refreshed from live GPI when configured)."""
+        tracker = self._gpi_trackers.get(uetr)
+        if tracker is not None:
+            self._poll_and_merge_live_gpi(uetr, tracker)
+        return tracker
 
     def list_trackers(self) -> List[Dict[str, Any]]:
         """List all gpi trackers."""
@@ -546,6 +648,8 @@ class SWIFTConnector(BankingRailConnector):
                 "messages_sent": len(self._messages),
                 "api_key_configured": bool(self._api_key),
                 "certificate_configured": bool(self._certificate_path),
+                "live_gpi_configured": bool(self._api_key),
+                "gpi_api_url": self._gpi_api_url,
             }
         )
         return base

@@ -1,9 +1,9 @@
 ﻿# Lex  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.14
+**Version**: 80.0.16
 **Bot ID / App ID**: `9f15c904-0b62-4a46-94c6-02f7bf7b84a0`
 **Folder**: `lex`
-**Generated**: 20260526_101521
+**Generated**: 20260526_175956
 
 ## Endpoints
 

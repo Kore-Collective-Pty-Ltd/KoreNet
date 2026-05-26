@@ -11,5 +11,11 @@
     }
   },
   "payslip": "Kore_Collective_Payslip.pdf",
-  "generatedAtUtc": "2026-05-25T17:10:47Z"
+  "generatedAtUtc": "2026-05-25T17:10:47Z",
+  "welcomeLetter": {
+    "welcomeLetterTxt": "Welcome_Letter.txt",
+    "welcomeLetterHtml": "Welcome_Letter.html",
+    "cardDetailsJson": "KoreOne_Card_Details.json",
+    "welcomeLetterPdf": "Welcome_Letter.pdf"
+  }
 }

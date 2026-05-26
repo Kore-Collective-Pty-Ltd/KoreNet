@@ -136,6 +136,6 @@ public class SmartContractComplianceService : ISmartContractComplianceService
         
         var operationId = $"OP-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
         
-        return new List<ComplianceEvent();
+        return new List<ComplianceEvent>();
     }
 }

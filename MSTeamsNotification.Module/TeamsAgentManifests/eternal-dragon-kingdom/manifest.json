@@ -1,7 +1,7 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
   "manifestVersion": "1.19",
-  "version": "80.0.14",
+  "version": "80.0.16",
   "id": "6c72117b-24e4-41ce-b820-c4e571b71ecd",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -10,12 +10,12 @@
     "termsOfUseUrl": "https://korenet.cloud/terms"
   },
   "name": {
-    "short": "Eternal Dragon Kingdom",
-    "full": "Eternal Dragon Kingdom - Royal Treasury & Sovereign Dominion"
+    "short": "KoreNet Corporate Treasury",
+    "full": "KoreNet Corporate Treasury - KoreNet Sovereign Fleet"
   },
   "description": {
-    "short": "Royal treasury governance, dragon vault control, and sovereign settlement",
-    "full": "Sovereign dominion commander for the Eternal Dragon Kingdom. Governs the Royal Treasury, 13 Dragon Vaults, and cross-kingdom settlement operations. Enforces royal compliance and executes sovereign payment orchestration with ultra-critical authority."
+    "short": "KoreNet treasury and fleet operations observability.",
+    "full": "KoreNet agent KoreNet Corporate Treasury. Routes writes through Fabric gateway; reads settlement, Graph, and EventBus observability."
   },
   "icons": {
     "color": "color.png",
@@ -42,11 +42,11 @@
           "commands": [
             {
               "title": "treasury",
-              "description": "Query Royal Treasury state and vault balances"
+              "description": "Query Corporate Treasury state and vault balances"
             },
             {
               "title": "vaults",
-              "description": "Inspect the 13 Royal Dragon Vaults"
+              "description": "Inspect the 13 Royal Secure Vaults"
             },
             {
               "title": "settle",
@@ -54,11 +54,11 @@
             },
             {
               "title": "comply",
-              "description": "Run royal compliance enforcement"
+              "description": "Run treasury compliance enforcement"
             },
             {
               "title": "status",
-              "description": "Get Eternal Dragon Kingdom operational status"
+              "description": "Get KoreNet Corporate Treasury operational status"
             },
             {
               "title": "help",
@@ -80,7 +80,7 @@
   "staticTabs": [
     {
       "entityId": "treasury-dashboard",
-      "name": "Royal Treasury",
+      "name": "Corporate Treasury",
       "contentUrl": "https://api.korenet.cloud/treasury-dashboard.html",
       "websiteUrl": "https://api.korenet.cloud/treasury-dashboard.html",
       "scopes": [
@@ -89,10 +89,10 @@
       ]
     },
     {
-      "entityId": "dragon-vaults-dashboard",
-      "name": "Dragon Vaults",
-      "contentUrl": "https://api.korenet.cloud/dragon-vaults-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/dragon-vaults-dashboard.html",
+      "entityId": "treasury-vaults-dashboard",
+      "name": "Secure Vaults",
+      "contentUrl": "https://api.korenet.cloud/treasury-vaults-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/treasury-vaults-dashboard.html",
       "scopes": [
         "personal",
         "team"
