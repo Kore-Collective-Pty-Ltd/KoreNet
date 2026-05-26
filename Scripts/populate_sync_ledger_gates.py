@@ -72,7 +72,14 @@ def populate(services: list[str] | None = None) -> dict:
     if CITIBANK_PACS008_SERVICE not in services:
         services = [CITIBANK_PACS008_SERVICE, *services]
 
-    conn = psycopg2_connect(_load_pg(), database=os.environ.get("KORENET_DB_PERSISTENCE") or None)
+    from korenet_infrastructure.persistence.sync_ledger_schema import (
+        normalize_pg_connection_string,
+        sync_ledger_database_name,
+    )
+
+    pg = normalize_pg_connection_string(_load_pg())
+    os.environ["KORENET_PG_CONNECTION_STRING"] = pg
+    conn = psycopg2_connect(pg, database=sync_ledger_database_name())
     conn.autocommit = True
     cur = conn.cursor()
     cur.execute(SYNC_LEDGER_FULL_DDL)

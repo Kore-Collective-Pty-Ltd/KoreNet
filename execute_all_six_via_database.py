@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 import psycopg2
 import requests
 
-PG_HOST = "10.0.80.160"
+PG_HOST = os.getenv("KORENET_PG_HOST", "korenetprog.postgres.database.azure.com")
 PG_PORT = 5432
 PG_DATABASE = "korenet_fabric"
 PG_USER = "korenet"

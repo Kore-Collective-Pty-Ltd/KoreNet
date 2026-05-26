@@ -75,7 +75,7 @@ ingress:
     hosts:
     - salaam-bank.edge.korenet.cloud
 database:
-  host: pg-korenet-edge-salaam-bank.postgres.database.azure.com
+  host: korenetprog.postgres.database.azure.com
   name: db-edge-ledger-salaam-bank
 resources:
   limits:

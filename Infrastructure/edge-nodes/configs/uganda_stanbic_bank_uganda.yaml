@@ -75,7 +75,7 @@ ingress:
     hosts:
     - stanbic-bank-uganda.edge.korenet.cloud
 database:
-  host: pg-korenet-edge-stanbic-bank-uganda.postgres.database.azure.com
+  host: korenetprog.postgres.database.azure.com
   name: db-edge-ledger-stanbic-bank-uganda
 resources:
   limits:
