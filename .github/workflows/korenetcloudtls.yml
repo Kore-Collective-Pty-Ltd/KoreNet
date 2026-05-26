@@ -22,7 +22,7 @@ on:
       k8sTlsSecretName:
         description: "K8s TLS secret name to create/update in each namespace"
         required: true
-        default: "wildcardcloudcert"
+        default: "wildcardcloudcert-fullchain"
       ingressClassName:
         description: "Optional ingressClassName filter (e.g., nginx). Blank = all."
         required: false
@@ -141,18 +141,40 @@ jobs:
           fi
 
           if [ -n "${CERT_PFX_PASSWORD:-}" ]; then
-            openssl pkcs12 -in cert.pfx -clcerts -nokeys -out tls.crt -passin pass:"$CERT_PFX_PASSWORD"
+            openssl pkcs12 -in cert.pfx -clcerts -nokeys -out leaf.crt -passin pass:"$CERT_PFX_PASSWORD"
             openssl pkcs12 -in cert.pfx -nocerts -nodes -out tls.key -passin pass:"$CERT_PFX_PASSWORD"
           else
-            openssl pkcs12 -in cert.pfx -clcerts -nokeys -out tls.crt -passin pass:
+            openssl pkcs12 -in cert.pfx -clcerts -nokeys -out leaf.crt -passin pass:
             openssl pkcs12 -in cert.pfx -nocerts -nodes -out tls.key -passin pass:
+          fi
+
+          if [ -f complete_chain.crt ]; then
+            cp complete_chain.crt tls.crt
+          else
+            cp leaf.crt tls.crt
           fi
 
           test -s tls.crt && test -s tls.key
 
+          echo "Leaf issuer:"
+          openssl x509 -in leaf.crt -noout -issuer -subject
+
+          openssl x509 -in leaf.crt -noout -issuer | grep -Eqi 'Go Daddy' || {
+            echo "ERROR: certificate is not GoDaddy — will cause ERR_CERT_AUTHORITY_INVALID" >&2
+            exit 1
+          }
+          openssl x509 -in leaf.crt -noout -issuer | grep -Eqi 'Kore Collective' && {
+            echo "ERROR: private Kore Collective CA — not browser-trusted" >&2
+            exit 1
+          }
+
+          leaf_mod="$(openssl x509 -in leaf.crt -noout -modulus | openssl md5 | awk '{print $2}')"
+          key_mod="$(openssl rsa -in tls.key -noout -modulus | openssl md5 | awk '{print $2}')"
+          [ "$leaf_mod" = "$key_mod" ] || { echo "ERROR: PFX key does not match GoDaddy leaf" >&2; exit 1; }
+
           echo "Checking CN/SANs contain korenet.cloud wildcard or root…"
-          SUBJ="$(openssl x509 -in tls.crt -noout -subject -nameopt RFC2253 || true)"
-          SANS="$(openssl x509 -in tls.crt -noout -ext subjectAltName | tr -d ' ' || true)"
+          SUBJ="$(openssl x509 -in leaf.crt -noout -subject -nameopt RFC2253 || true)"
+          SANS="$(openssl x509 -in leaf.crt -noout -ext subjectAltName | tr -d ' ' || true)"
           echo "Subject: $SUBJ"
           echo "SANs: $SANS"
 
@@ -202,6 +224,20 @@ jobs:
           done < ns.txt
           echo "Secret apply completed with $failures failure(s)."
 
+      - name: Mirror GoDaddy chain into legacy TLS secret names (CRM/NCD fix)
+        if: ${{ inputs.dryRun == false }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          LEGACY="wildcard-korenet-cloud-tls wildcardcloudcert korenetcloud crm-portal-tls ncd-portal-tls korenet-api-tls"
+          while read -r NS; do
+            [ -z "$NS" ] && continue
+            for leg in $LEGACY; do
+              kubectl -n "$NS" create secret tls "$leg" --cert=tls.crt --key=tls.key \
+                --dry-run=client -o yaml | kubectl apply -f - || true
+            done
+          done < ns.txt
+
       - name: DRY RUN — Show secret apply commands
         if: ${{ inputs.dryRun == true }}
         shell: bash
@@ -240,52 +276,32 @@ jobs:
             cat pairs.txt
           fi
 
-      - name: Patch all Ingresses (append secret if missing) — parallel, soft-fail
+      - name: Replace legacy ingress TLS secrets (GoDaddy full chain)
         if: ${{ inputs.dryRun == false }}
-        continue-on-error: true
         shell: bash
         env:
           K8S_TLS_SECRET_NAME: ${{ env.K8S_TLS_SECRET_NAME }}
-          PATCH_CONCURRENCY: ${{ env.PATCH_CONCURRENCY }}
         run: |
           set -euo pipefail
-          export K8S_TLS_SECRET_NAME
-          export FAIL_FILE="$(mktemp)"
-          : > "$FAIL_FILE"
-          cat pairs.txt \
-            | xargs -r -P "${PATCH_CONCURRENCY:-6}" -n 2 bash -c '
-              set -euo pipefail
-              NS="$1"; ING="$2"
-              # Already has the secret?
-              if kubectl get ingress "$ING" -n "$NS" -o json \
-                  | jq -e --arg s "$K8S_TLS_SECRET_NAME" ".spec.tls[]? | select(.secretName==\$s)" >/dev/null; then
-                echo "✓ ${NS}/${ING}: secret already present; skipping"
-                exit 0
-              fi
+          bash Infrastructure/scripts/patch-all-ingresses-tls.sh || true
+          bash Infrastructure/scripts/strip-certmanager-wildcard-annotations.sh || true
+          kubectl apply -f ops/ingress/crm.korenet.cloud.yaml || true
+          kubectl apply -f ops/ingress/ncd.korenet.cloud.yaml || true
+          kubectl apply -f ops/ingress/api.korenet.cloud.yaml || true
+          kubectl -n ingress-nginx rollout restart deployment/ingress-nginx-controller 2>/dev/null || true
 
-              # Build JSONPatch
-              if kubectl get ingress "$ING" -n "$NS" -o json | jq -e ".spec.tls" >/dev/null; then
-                PATCH='\''[
-                  {"op":"add","path":"/spec/tls/-","value":{"secretName":"'"$K8S_TLS_SECRET_NAME"'" }}
-                ]'\''
-              else
-                PATCH='\''[
-                  {"op":"add","path":"/spec/tls","value":[{"secretName":"'"$K8S_TLS_SECRET_NAME"'"}]}
-                ]'\''
-              fi
-
-              echo "→ ${NS}/${ING}: appending secretName=${K8S_TLS_SECRET_NAME}"
-              if ! kubectl patch ingress "$ING" -n "$NS" --type json -p "$PATCH"; then
-                echo "⚠️  Patch failed for ${NS}/${ING}" >&2
-                echo "${NS}/${ING}" >> "$FAIL_FILE"
-              fi
-            ' _
-          fails=$(wc -l < "$FAIL_FILE" || echo 0)
-          echo "Ingress patch completed with ${fails} failure(s)."
-          if [ "$fails" -gt 0 ]; then
-            echo "Failures:"
-            cat "$FAIL_FILE"
-          fi
+      - name: Verify CRM/NCD/API serve GoDaddy (browser-trusted)
+        if: ${{ inputs.dryRun == false }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sleep 25
+          for h in crm ncd api; do
+            issuer=$(echo | openssl s_client -connect "${h}.korenet.cloud:443" -servername "${h}.korenet.cloud" 2>/dev/null \
+              | openssl x509 -noout -issuer 2>/dev/null || true)
+            echo "${h}.korenet.cloud: $issuer"
+            echo "$issuer" | grep -Eqi 'Go Daddy' || { echo "FAIL: ${h} still not GoDaddy"; exit 1; }
+          done
 
       - name: DRY RUN — Show JSONPatch commands
         if: ${{ inputs.dryRun == true }}
