@@ -30,3 +30,39 @@ def test_sovereign_override_headers_blocked_by_default():
     headers = runbook._headers("cid-test", None, allow_override=False)
     assert "X-KoreNet-Sovereign-Override" not in headers
     assert headers["X-Runbook-Id"] == runbook.RUNBOOK_ID
+
+
+def test_poll_gl_posted_uses_lick_signed_post(monkeypatch):
+    calls: list[bool] = []
+
+    def fake_req(*_args, **_kwargs):
+        calls.append(bool(_kwargs.get("use_lick")))
+        return {
+            "ok": True,
+            "status_code": 200,
+            "body": {"found": True, "glPosted": True},
+        }
+
+    monkeypatch.setattr(runbook, "_req", fake_req)
+    monkeypatch.setattr(runbook.time, "sleep", lambda *_a, **_k: None)
+    result = runbook.poll_gl_posted("https://api.korenet.cloud", {}, uetr="test-uetr", attempts=1)
+    assert result["verified"] is True
+    assert calls == [True]
+
+
+def test_jwt_token_prefers_korenet_prod_token(monkeypatch):
+    monkeypatch.setenv("KORENET_PROD_TOKEN", "prod-token-abc")
+    monkeypatch.delenv("KORENET_JWT_TOKEN", raising=False)
+    assert runbook._jwt_token() == "prod-token-abc"
+
+
+def test_production_auth_env_status_without_secrets(monkeypatch):
+    monkeypatch.delenv("KORENET_PROD_TOKEN", raising=False)
+    monkeypatch.delenv("KORENET_JWT_TOKEN", raising=False)
+    monkeypatch.delenv("JWT_BEARER", raising=False)
+    monkeypatch.delenv("KORENET_JWT_SECRET", raising=False)
+    monkeypatch.delenv("JWT_SECRET", raising=False)
+    monkeypatch.delenv("KORE_LICK_HMAC_KEY", raising=False)
+    status = runbook.production_auth_env_status()
+    assert status["lickKeyConfigured"] is False
+    assert status["jwtAvailable"] is False

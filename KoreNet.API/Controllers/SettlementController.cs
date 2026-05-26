@@ -129,7 +129,9 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpPost("api/settlement/postToCustomerAndGL")]
+        // Route moved to TransferExecutionController (~/api/settlement/postToCustomerAndGL).
+        // SettlementController fails DI activation in production (empty HTTP 500 on all actions).
+        [NonAction]
         public async Task<IActionResult> PostToCustomerAndGL([FromBody] PostToGLRequest request)
         {
             try
@@ -192,7 +194,10 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error posting to customer and GL");
-                await _settlementRepo.RecordErrorAsync(request.SettlementId, ex.Message);
+                if (request != null && request.SettlementId != Guid.Empty)
+                {
+                    await _settlementRepo.RecordErrorAsync(request.SettlementId, ex.Message);
+                }
                 return StatusCode(500, new { error = "GL posting failed", details = ex.Message });
             }
         }
@@ -818,6 +823,7 @@ namespace KoreNet.API.Controllers
 
     public class PostToGLRequest
     {
+        [System.Text.Json.Serialization.JsonPropertyName("settlementId")]
         public Guid SettlementId { get; set; }
     }
 
