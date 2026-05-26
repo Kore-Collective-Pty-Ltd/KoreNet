@@ -268,7 +268,7 @@ spec:
   tls:
   - hosts:
     - vale.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: vale.korenet.cloud
     http:
@@ -302,7 +302,7 @@ spec:
   tls:
   - hosts:
     - grpc-vale.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: grpc-vale.korenet.cloud
     http:

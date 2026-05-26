@@ -45,7 +45,7 @@ spec:
   tls:
     - hosts:
         - cardpairing.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: cardpairing.korenet.cloud
       http:

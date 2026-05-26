@@ -143,7 +143,7 @@ spec:
   tls:
   - hosts:
     - african-ai.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: african-ai.korenet.cloud
     http:

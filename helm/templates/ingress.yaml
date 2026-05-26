@@ -120,7 +120,7 @@ spec:
     - hosts:
         - fabric.korenet.cloud
         - fabric-data.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: fabric.korenet.cloud
       http:
@@ -175,7 +175,7 @@ spec:
   tls:
     - hosts:
         - api.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: api.korenet.cloud
       http:

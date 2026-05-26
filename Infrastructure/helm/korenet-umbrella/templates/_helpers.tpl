@@ -140,13 +140,13 @@ nginx.ingress.kubernetes.io/configuration-snippet: |
 {{- end }}
 
 {{/*
-Canonical TLS secret for *.korenet.cloud ingresses (Azure Key Vault wildcardcloudcert).
+Canonical TLS secret for *.korenet.cloud ingresses (GoDaddy wildcardcloudcert-fullchain).
 Usage in tls blocks: secretName: {{ include "korenet.tlsSecretName" (dict "secretName" .secretName "root" $) }}
 */}}
 {{- define "korenet.tlsSecretName" -}}
 {{- $secretName := .secretName -}}
 {{- $root := .root -}}
-{{- default ($root.Values.global.tls.certificates.cloud.secretName | default "wildcardcloudcert") $secretName -}}
+{{- default ($root.Values.global.tls.certificates.cloud.secretName | default "wildcardcloudcert-fullchain") $secretName -}}
 {{- end }}
 
 {{/*
