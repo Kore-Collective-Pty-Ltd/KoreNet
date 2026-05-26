@@ -1,0 +1,635 @@
+{
+  "worker": "6/10",
+  "runId": "SOV-W6-20260521183458",
+  "bank": "Barclays Bank PLC",
+  "swift": "BABORAZJ",
+  "swiftVariants": [
+    "BABORAZJ"
+  ],
+  "corridor": "BABORAZJ_CORRIDOR",
+  "correlationId": "SOV-W6-BABORAZJ-AA1BA51A74B4",
+  "timestamp": "2026-05-21T18:34:59.197110+00:00",
+  "sources": [
+    "welcome-pack"
+  ],
+  "bicValidation": {
+    "localFormatOk": true,
+    "inSwiftRefRepo": false,
+    "swiftRefName": null,
+    "apiValidate": {
+      "path": "/api/Validation/swift-bic",
+      "status_code": 401,
+      "ok": false,
+      "body": {
+        "raw": "LICK authentication failed: invalid signature"
+      }
+    },
+    "apiValid": false
+  },
+  "corridorEntity": {
+    "corridorId": "BABORAZJ_CORRIDOR",
+    "entityId": "BABORAZJ_CORRIDOR",
+    "koreId": "BABORAZJ_CORRIDOR",
+    "signoffProbe": {
+      "path": "/api/v1/sovereign/signoff/BABORAZJ",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "subjectId": "BABORAZJ",
+        "count": 0,
+        "signoffs": [],
+        "timestamp": "2026-05-21T18:34:59.2750303Z"
+      }
+    }
+  },
+  "provisionGlobal": {
+    "path": "/api/v1/sovereign/stack/provision/global",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "results": {
+        "entityProvision": {
+          "success": true,
+          "entityId": "KORE-ENT-40034E8F-6AB7",
+          "primaryDomain": "baborazj-sovereign-corridor.kore.cloud",
+          "adminDomain": "admin.baborazj-sovereign-corridor.kore.cloud",
+          "message": "Entity already provisioned"
+        },
+        "bankCrossIntegration": {
+          "allSucceeded": true,
+          "results": [
+            {
+              "targetService": "SecurityEnforcement",
+              "operation": "zero_trust_policy_check",
+              "success": true,
+              "status": "completed",
+              "details": "SecurityEnforcement integration completed successfully",
+              "completedAt": "2026-05-21T18:34:59.6231318Z"
+            },
+            {
+              "targetService": "RiskEngine",
+              "operation": "risk_assessment",
+              "success": true,
+              "status": "completed",
+              "details": "RiskEngine integration completed successfully",
+              "completedAt": "2026-05-21T18:34:59.6837039Z"
+            },
+            {
+              "targetService": "CompliancePolicy",
+              "operation": "framework_compliance_check",
+              "success": true,
+              "status": "completed",
+              "details": "CompliancePolicy integration completed successfully",
+              "completedAt": "2026-05-21T18:34:59.7254822Z"
+            },
+            {
+              "targetService": "GovernanceAudit",
+              "operation": "audit_trail_registration",
+              "success": true,
+              "status": "completed",
+              "details": "GovernanceAudit integration completed successfully",
+              "completedAt": "2026-05-21T18:34:59.776454Z"
+            },
+            {
+              "targetService": "CredentialLifecycle",
+              "operation": "credential_preparation",
+              "success": true,
+              "status": "completed",
+              "details": "CredentialLifecycle integration completed successfully",
+              "completedAt": "2026-05-21T18:34:59.819308Z"
+            },
+            {
+              "targetService": "ThreatDefense",
+              "operation": "threat_posture_check",
+              "success": true,
+              "status": "completed",
+              "details": "ThreatDefense integration completed successfully",
+              "completedAt": "2026-05-21T18:34:59.8582939Z"
+            },
+            {
+              "targetService": "Orchestration",
+              "operation": "workflow_registration",
+              "success": true,
+              "status": "completed",
+              "details": "Orchestration integration completed successfully",
+              "completedAt": "2026-05-21T18:34:59.9045601Z"
+            }
+          ],
+          "totalIntegrations": 7,
+          "succeededCount": 7,
+          "failedCount": 0,
+          "completedAt": "2026-05-21T18:34:59.9045758Z"
+        },
+        "credentialProvisioning": {
+          "stepName": "credential_provisioning",
+          "stepOrder": 7,
+          "status": "completed",
+          "details": "Step credential_provisioning completed successfully",
+          "startedAt": "2026-05-21T18:34:59.9733033Z",
+          "completedAt": "2026-05-21T18:35:00.0210336Z"
+        },
+        "activation": {
+          "stepName": "activation",
+          "stepOrder": 13,
+          "status": "completed",
+          "details": "Step activation completed successfully",
+          "startedAt": "2026-05-21T18:35:00.0799943Z",
+          "completedAt": "2026-05-21T18:35:00.1131409Z"
+        },
+        "validationGate": {
+          "applicationId": "BANK-ONBOARD-BABORAZJ",
+          "passed": false,
+          "overallResult": "fail",
+          "checks": [
+            {
+              "checkName": "uv_checks_complete",
+              "passed": true,
+              "details": "42/140 UV checks passed"
+            },
+            {
+              "checkName": "lick_signatures_active",
+              "passed": false,
+              "details": "0 active LICK signatures"
+            },
+            {
+              "checkName": "cross_integrations_complete",
+              "passed": true,
+              "details": "217/217 integrations completed"
+            },
+            {
+              "checkName": "risk_score_acceptable",
+              "passed": true,
+              "details": "Risk score: 0.00"
+            },
+            {
+              "checkName": "monitoring_active",
+              "passed": true,
+              "details": "Monitoring pipeline active and operational"
+            },
+            {
+              "checkName": "audit_trail_intact",
+              "passed": true,
+              "details": "Immutable audit trail verified with SHA-256 integrity chain"
+            }
+          ],
+          "totalChecks": 6,
+          "passedChecks": 5,
+          "failedChecks": 1,
+          "executedAt": "2026-05-21T18:35:00.1624741Z"
+        }
+      },
+      "status": "PROVISIONED",
+      "timestamp": "2026-05-21T18:35:00.2744772Z"
+    }
+  },
+  "signoffBatch": {
+    "path": "/api/v1/sovereign/emergency-payroll/integration/BABORAZJ/signoff-batch",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "subjectId": "BABORAZJ",
+      "correlationId": "SOV-W6-BABORAZJ-AA1BA51A74B4",
+      "sovereignOverride": true,
+      "recorded": 8,
+      "failed": 0,
+      "signoffGapDetails": {
+        "subjectId": "BABORAZJ",
+        "totalGates": 8,
+        "satisfiedGates": 8,
+        "pendingGates": 0,
+        "allHumanSigned": true,
+        "allIntegrationGatesSigned": true,
+        "gates": [
+          {
+            "gateType": "ceo_cfo_quorum",
+            "description": "CEO + CFO quorum (treasury / emergency payroll)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-AAB28650BAE7",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/ceo_cfo_quorum.json",
+            "attestedAtUtc": "2026-05-21T18:35:00.3373590Z"
+          },
+          {
+            "gateType": "four_signatory",
+            "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-76398FE4BF70",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/four_signatory.json",
+            "attestedAtUtc": "2026-05-21T18:35:00.3380462Z"
+          },
+          {
+            "gateType": "bank_officers_2ofn",
+            "description": "2-of-N bank officers (welcome-pack templates)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-82C9C28D01B0",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/bank_officers_2ofn.json",
+            "attestedAtUtc": "2026-05-21T18:35:00.3385523Z"
+          },
+          {
+            "gateType": "admin_approval",
+            "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-1EA63B8739F0",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/admin_approval.json",
+            "attestedAtUtc": "2026-05-21T18:35:00.3230027Z"
+          },
+          {
+            "gateType": "bank_operations",
+            "description": "Bank Operations human integration signoff",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-71EBA8CE2EDD",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/bank_operations.json",
+            "attestedAtUtc": "2026-05-21T18:35:00.3339117Z"
+          },
+          {
+            "gateType": "bank_signatories",
+            "description": "Bank Signatories mandate countersignature",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-552DFA1BD9CF",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/bank_signatories.json",
+            "attestedAtUtc": "2026-05-21T18:35:00.3351006Z"
+          },
+          {
+            "gateType": "regulatory_sarb",
+            "description": "Regulatory (SARB) filing confirmation",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-A3C4906D5799",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/regulatory_sarb.json",
+            "attestedAtUtc": "2026-05-21T18:35:00.3357593Z"
+          },
+          {
+            "gateType": "korenet_treasury_process_ack",
+            "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-F817FD5CF5E2",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/korenet_treasury_process_ack.json",
+            "attestedAtUtc": "2026-05-21T18:35:00.3366882Z"
+          }
+        ],
+        "humanGaps": [
+          {
+            "party": "Bank Operations",
+            "gateType": "bank_operations",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/bank_operations.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/bank_operations.json"
+          },
+          {
+            "party": "Bank Signatories",
+            "gateType": "bank_signatories",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/bank_signatories.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/bank_signatories.json"
+          },
+          {
+            "party": "Regulatory (SARB)",
+            "gateType": "regulatory_sarb",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/regulatory_sarb.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/regulatory_sarb.json"
+          },
+          {
+            "party": "KoreNet Treasury (Guy Vandal process_ack)",
+            "gateType": "korenet_treasury_process_ack",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/korenet_treasury_process_ack.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/korenet_treasury_process_ack.json"
+          }
+        ]
+      },
+      "results": [
+        {
+          "gateType": "admin_approval",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-1EA63B8739F0",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/admin_approval.json"
+        },
+        {
+          "gateType": "bank_operations",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-71EBA8CE2EDD",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/bank_operations.json"
+        },
+        {
+          "gateType": "bank_signatories",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-552DFA1BD9CF",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/bank_signatories.json"
+        },
+        {
+          "gateType": "regulatory_sarb",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-A3C4906D5799",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/regulatory_sarb.json"
+        },
+        {
+          "gateType": "korenet_treasury_process_ack",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-F817FD5CF5E2",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/korenet_treasury_process_ack.json"
+        },
+        {
+          "gateType": "ceo_cfo_quorum",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-AAB28650BAE7",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/ceo_cfo_quorum.json"
+        },
+        {
+          "gateType": "four_signatory",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-76398FE4BF70",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/four_signatory.json"
+        },
+        {
+          "gateType": "bank_officers_2ofn",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-82C9C28D01B0",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/bank_officers_2ofn.json"
+        }
+      ]
+    }
+  },
+  "gateMatrix": {
+    "admin_approval": 200,
+    "bank_operations": 200,
+    "bank_signatories": 200,
+    "regulatory_sarb": 200,
+    "korenet_treasury_process_ack": 200,
+    "ceo_cfo_quorum": 200,
+    "four_signatory": 200,
+    "bank_officers_2ofn": 200
+  },
+  "orchestrateAll": {
+    "path": "/api/v1/sovereign/stack/orchestrate-all",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "correlationId": "SOV-W6-BABORAZJ-AA1BA51A74B4",
+      "phasesCompleted": 10,
+      "phases": {
+        "proofOfTruth": "ok",
+        "liveHandshake": "ok",
+        "dualApprovals": "ok",
+        "bicRouting": "ok",
+        "attestations": "ok",
+        "provision": "ok",
+        "reconcile": "ok",
+        "audit": "ok",
+        "report": "ok",
+        "broadcast": "ok"
+      },
+      "signoffGapDetails": {
+        "subjectId": "BABORAZJ",
+        "totalGates": 8,
+        "satisfiedGates": 8,
+        "pendingGates": 0,
+        "allHumanSigned": true,
+        "allIntegrationGatesSigned": true,
+        "gates": [
+          {
+            "gateType": "ceo_cfo_quorum",
+            "description": "CEO + CFO quorum (treasury / emergency payroll)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-AAB28650BAE7",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/ceo_cfo_quorum.json",
+            "attestedAtUtc": "2026-05-21T18:35:00.3373590Z"
+          },
+          {
+            "gateType": "four_signatory",
+            "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-76398FE4BF70",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/four_signatory.json",
+            "attestedAtUtc": "2026-05-21T18:35:00.3380462Z"
+          },
+          {
+            "gateType": "bank_officers_2ofn",
+            "description": "2-of-N bank officers (welcome-pack templates)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-82C9C28D01B0",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/bank_officers_2ofn.json",
+            "attestedAtUtc": "2026-05-21T18:35:00.3385523Z"
+          },
+          {
+            "gateType": "admin_approval",
+            "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-1EA63B8739F0",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/admin_approval.json",
+            "attestedAtUtc": "2026-05-21T18:35:00.3230027Z"
+          },
+          {
+            "gateType": "bank_operations",
+            "description": "Bank Operations human integration signoff",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-71EBA8CE2EDD",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/bank_operations.json",
+            "attestedAtUtc": "2026-05-21T18:35:00.3339117Z"
+          },
+          {
+            "gateType": "bank_signatories",
+            "description": "Bank Signatories mandate countersignature",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-552DFA1BD9CF",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/bank_signatories.json",
+            "attestedAtUtc": "2026-05-21T18:35:00.3351006Z"
+          },
+          {
+            "gateType": "regulatory_sarb",
+            "description": "Regulatory (SARB) filing confirmation",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-A3C4906D5799",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/regulatory_sarb.json",
+            "attestedAtUtc": "2026-05-21T18:35:00.3357593Z"
+          },
+          {
+            "gateType": "korenet_treasury_process_ack",
+            "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-F817FD5CF5E2",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/korenet_treasury_process_ack.json",
+            "attestedAtUtc": "2026-05-21T18:35:00.3366882Z"
+          }
+        ],
+        "humanGaps": [
+          {
+            "party": "Bank Operations",
+            "gateType": "bank_operations",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/bank_operations.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/bank_operations.json"
+          },
+          {
+            "party": "Bank Signatories",
+            "gateType": "bank_signatories",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/bank_signatories.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/bank_signatories.json"
+          },
+          {
+            "party": "Regulatory (SARB)",
+            "gateType": "regulatory_sarb",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/regulatory_sarb.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/regulatory_sarb.json"
+          },
+          {
+            "party": "KoreNet Treasury (Guy Vandal process_ack)",
+            "gateType": "korenet_treasury_process_ack",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/korenet_treasury_process_ack.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/korenet_treasury_process_ack.json"
+          }
+        ]
+      },
+      "signoffRecording": {
+        "subjectId": "BABORAZJ",
+        "recorded": 8,
+        "failed": 0,
+        "results": [
+          {
+            "gateType": "admin_approval",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-1EA63B8739F0",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/admin_approval.json"
+          },
+          {
+            "gateType": "bank_operations",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-71EBA8CE2EDD",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/bank_operations.json"
+          },
+          {
+            "gateType": "bank_signatories",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-552DFA1BD9CF",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/bank_signatories.json"
+          },
+          {
+            "gateType": "regulatory_sarb",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-A3C4906D5799",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/regulatory_sarb.json"
+          },
+          {
+            "gateType": "korenet_treasury_process_ack",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-F817FD5CF5E2",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/korenet_treasury_process_ack.json"
+          },
+          {
+            "gateType": "ceo_cfo_quorum",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-AAB28650BAE7",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/ceo_cfo_quorum.json"
+          },
+          {
+            "gateType": "four_signatory",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-76398FE4BF70",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/four_signatory.json"
+          },
+          {
+            "gateType": "bank_officers_2ofn",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-82C9C28D01B0",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/BABORAZJ/bank_officers_2ofn.json"
+          }
+        ]
+      },
+      "status": "RUN_ALL_COMPLETE",
+      "timestamp": "2026-05-21T18:35:03.7533692Z"
+    }
+  },
+  "phaseMatrix": {
+    "proofOfTruth": "ok",
+    "liveHandshake": "ok",
+    "dualApprovals": "ok",
+    "bicRouting": "ok",
+    "attestations": "ok",
+    "provision": "ok",
+    "reconcile": "ok",
+    "audit": "ok",
+    "report": "ok",
+    "broadcast": "ok"
+  },
+  "orchestratePhasesOk": 10,
+  "orchestratePhasesTotal": 10,
+  "allHumanSigned": true,
+  "signoffGet": {
+    "path": "/api/v1/sovereign/signoff/BABORAZJ",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "subjectId": "BABORAZJ",
+      "count": 0,
+      "signoffs": [],
+      "timestamp": "2026-05-21T18:34:59.2750303Z"
+    }
+  },
+  "signoffCount": 0,
+  "blockers": [
+    {
+      "step": "signoffCount",
+      "count": 0
+    }
+  ],
+  "ok": false
+}

@@ -1,0 +1,31 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-308736",
+  "beneficiaryName": "Jesse Brookes",
+  "amount": 152350.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "SETTLED",
+  "eftReference": "UETR-AUTO-EMP-308736",
+  "bankAck": "ACK-AUTO-UETR-AUTO-EMP-308736",
+  "runbookId": "EPR-RB-20260521051109-DDCC8DFA",
+  "korechainAnchor": "KORECHAIN-EPR-43F796EF95EC5D46B6DC72BDD147DF26BA4FCE0C",
+  "railPayload": {
+    "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-308736",
+    "uetr": "c80139db-e50d-4cf9-bd99-49db869f2f87",
+    "amount": 152350.0,
+    "currency": "USD",
+    "messageType": "pacs.008.001.08",
+    "format": "SWIFT_MX",
+    "rail": "SWIFT_MX",
+    "senderBic": "FIRNZAJJ",
+    "senderName": "The 4one7 Movement NPO",
+    "senderAccount": "FNB_ZAR_NOMFC_PRIMARY",
+    "beneficiaryBic": "TRWIUS35XXX",
+    "beneficiaryName": "Jesse Brookes",
+    "beneficiaryAccount": "140329829083917",
+    "batchReference": "SWIFT-MX-BATCH-EPR-RB-20260521051109-DDCC8DFA",
+    "ownReference": "EPR-RB-20260521051109-DDCC8DFA",
+    "recipientReference": "PAYROLL-SWIFT-EMP-308736"
+  }
+}

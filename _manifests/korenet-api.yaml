@@ -354,6 +354,7 @@ spec:
   tls:
     - hosts:
         - "api.korenet.cloud"
+        - "bank-api.korenet.cloud"
         - "hooks.korenet.cloud"
         - "openbanking.korenet.cloud"
         - "settlement.korenet.cloud"
@@ -372,6 +373,16 @@ spec:
                 name: korenet-api
                 port:
                   number: 80
+    - host: "bank-api.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 8080
     - host: "hooks.korenet.cloud"
       http:
         paths:

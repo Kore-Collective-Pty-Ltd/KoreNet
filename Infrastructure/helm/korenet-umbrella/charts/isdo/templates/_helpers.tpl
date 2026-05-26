@@ -47,7 +47,7 @@ Selector labels
 */}}
 {{- define "isdo.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "isdo.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

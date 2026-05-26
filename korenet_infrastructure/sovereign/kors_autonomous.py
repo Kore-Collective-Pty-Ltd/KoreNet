@@ -7,10 +7,13 @@ it enforces compliance, settlement finality, and immutable lock-in across all 54
 from __future__ import annotations
 
 import hashlib
+import logging
 import uuid
 from datetime import datetime, timezone
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
+
+logger = logging.getLogger(__name__)
 
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish

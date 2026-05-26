@@ -1,0 +1,101 @@
+{
+  "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
+  "certificateId": "INTCERT-HSBCHKHH-20260521-5A985743",
+  "recordType": "INTEGRATION_CERTIFICATE",
+  "swift": "HSBCHKHH",
+  "bankName": "The Hongkong and Shanghai Banking Corporation Limited",
+  "bankSlug": "hsbc-hk",
+  "corridor": "HSBCHKHH_CORRIDOR",
+  "country": "HK",
+  "currency": "HKD",
+  "issuedAtUtc": "2026-05-21T18:48:16.438828+00:00",
+  "expiresAtUtc": "2027-05-21T18:48:16.438828+00:00",
+  "correlationId": "SOV-HSBC-EIB-HSBCHKHH-78F8F5831D1F",
+  "certificateHash": "sha256:6f9d9771f6c4bfca5971fe054c7fc8700a82b0fd4f897b05ba6e52c15f5d2852",
+  "signoffStatus": {
+    "totalGates": 8,
+    "satisfiedGates": 8,
+    "pendingGates": 0,
+    "allHumanSigned": true,
+    "allIntegrationGatesSigned": true,
+    "ok8of8": true,
+    "gates": [
+      {
+        "gateType": "admin_approval",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-1674CDB00DA3",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/HSBCHKHH/admin_approval.json",
+        "attestedAtUtc": "2026-05-21T14:53:26.8386033Z"
+      },
+      {
+        "gateType": "bank_officers_2ofn",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-9973444D3E5E",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/HSBCHKHH/bank_officers_2ofn.json",
+        "attestedAtUtc": "2026-05-21T14:53:26.8473831Z"
+      },
+      {
+        "gateType": "bank_operations",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-1CF61F286DC0",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/HSBCHKHH/bank_operations.json",
+        "attestedAtUtc": "2026-05-21T14:53:26.8424345Z"
+      },
+      {
+        "gateType": "bank_signatories",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-5DF96371B852",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/HSBCHKHH/bank_signatories.json",
+        "attestedAtUtc": "2026-05-21T14:53:26.8431952Z"
+      },
+      {
+        "gateType": "ceo_cfo_quorum",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-320B26B2B545",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/HSBCHKHH/ceo_cfo_quorum.json",
+        "attestedAtUtc": "2026-05-21T14:53:26.8454572Z"
+      },
+      {
+        "gateType": "four_signatory",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-C8875ED4E9F3",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/HSBCHKHH/four_signatory.json",
+        "attestedAtUtc": "2026-05-21T14:53:26.8462304Z"
+      },
+      {
+        "gateType": "korenet_treasury_process_ack",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-FA21BD1B3232",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/HSBCHKHH/korenet_treasury_process_ack.json",
+        "attestedAtUtc": "2026-05-21T14:53:26.8447751Z"
+      },
+      {
+        "gateType": "regulatory_sarb",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-EE130FA51156",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/HSBCHKHH/regulatory_sarb.json",
+        "attestedAtUtc": "2026-05-21T14:53:26.8438703Z"
+      }
+    ]
+  },
+  "orchestrateAll": {
+    "status": 200,
+    "phasesOk": 10,
+    "phasesTotal": 10,
+    "allHumanSigned": true,
+    "correlationId": "SOV-HSBC-EIB-HSBCHKHH-78F8F5831D1F"
+  },
+  "auditPassportRef": null,
+  "evidencePaths": {
+    "signoffOverrides": "deployments/sovereign_evidence/signoff_overrides/HSBCHKHH",
+    "integrationCertificate": "deployments/sovereign_evidence/integration_certificates/HSBCHKHH/integration_certificate.json"
+  },
+  "authorityChain": [
+    "KORENET",
+    "SOVEREIGN",
+    "INTEGRATION_SIGNOFF",
+    "AUDIT_PASSPORT"
+  ],
+  "apiRoutes": {
+    "issue": "/api/v1/sovereign/integration/HSBCHKHH/certificate/issue",
+    "get": "/api/v1/sovereign/integration/HSBCHKHH/certificate",
+    "signoffGates": "/api/v1/sovereign/signoff/HSBCHKHH",
+    "signoffBatch": "/api/v1/sovereign/emergency-payroll/integration/HSBCHKHH/signoff-batch",
+    "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
+    "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
+  },
+  "generatedAtUtc": "2026-05-21T18:48:17.936110+00:00",
+  "generator": "Scripts/generate_integration_certificates.py"
+}

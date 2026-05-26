@@ -1,7 +1,7 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
   "manifestVersion": "1.19",
-  "version": "80.0.0",
+  "version": "80.0.14",
   "id": "84e75303-7f8d-4f02-8f2d-09617fb86ac5",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -11,11 +11,11 @@
   },
   "name": {
     "short": "Sentinel",
-    "full": "Sentinel - AI Guardian & Autonomous Security Operations"
+    "full": "Sentinel - AI Guardian & Automated Security Operations"
   },
   "description": {
-    "short": "AI-powered threat detection, chain monitoring, and autonomous security",
-    "full": "The AI guardian of KoreNet. Provides real-time threat detection, blockchain chain monitoring, vault security, payment oversight, and autonomous response capabilities. Sentinel never sleeps - continuously scanning for threats across all systems."
+    "short": "AI security monitoring, chain monitoring, and vault oversight",
+    "full": "The AI guardian of KoreNet. Provides real-time security monitoring, blockchain chain monitoring, vault security, payment oversight, and operator-guided response capabilities. Sentinel never sleeps - continuously scanning for risks across all systems."
   },
   "icons": {
     "color": "color.png",
@@ -42,7 +42,7 @@
           "commands": [
             {
               "title": "scan",
-              "description": "Run security threat scan"
+              "description": "Run security risk scan"
             },
             {
               "title": "monitor",
@@ -53,8 +53,8 @@
               "description": "Check vault security status"
             },
             {
-              "title": "threat",
-              "description": "Analyze threat intelligence"
+              "title": "risk",
+              "description": "Review security indicators"
             },
             {
               "title": "status",
@@ -201,16 +201,19 @@
     "teams-bot.korenet.cloud",
     "api.korenet.cloud",
     "admin.korenet.cloud",
+    "korenet.cloud",
     "payments.korenet.cloud",
     "treasury.korenet.cloud",
-    "korenet.cloud",
-    "eventbus.korenet.cloud",
     "portal.korenet.cloud",
-    "ncd.korenet.cloud",
     "crm.korenet.cloud",
-    "cards.korenet.cloud",
     "banking.korenet.cloud",
-    "superadmin.korenet.cloud"
+    "login.microsoftonline.com",
+    "graph.microsoft.com",
+    "github.com",
+    "api.github.com",
+    "management.azure.com",
+    "servicebus.windows.net",
+    "eventhubs.azure.net"
   ],
   "authorization": {
     "permissions": {

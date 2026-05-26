@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using KoreISO20022.Module.Models;
+using BridgeValidationResult = KoreISO20022.Module.Models.BridgeValidationResult;
 using Common.Fabric.Services;
 using Common.Fabric.Audit;
 using Common.Fabric.Messaging;

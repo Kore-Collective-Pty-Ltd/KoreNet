@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "kore-jpm-visibility-godmode.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "kore-jpm-visibility-godmode.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

@@ -47,5 +47,5 @@ Selector labels
 */}}
 {{- define "forensic-pack.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "forensic-pack.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}

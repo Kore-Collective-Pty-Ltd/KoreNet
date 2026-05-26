@@ -24,6 +24,11 @@ namespace KoreNet.API.Services.Fleet
         public bool PluginPresent { get; init; }
         public bool OpenApiPresent { get; init; }
         public bool SchemaValid { get; init; }
+        public bool GitHubDeclared { get; init; }
+        public bool EventHubDeclared { get; init; }
+        public bool GraphApiDeclared { get; init; }
+        public bool EntraDeclared { get; init; }
+        public bool IntegrationDomainsDeclared { get; init; }
         public string OverallHealth { get; init; } = "unhealthy";
     }
 
@@ -65,6 +70,25 @@ namespace KoreNet.API.Services.Fleet
                 var openApiPresent = File.Exists(openApiPath);
                 var schemaValid = manifestPresent && ValidateManifestSchema(manifestPath);
 
+                var githubDeclared = pluginPresent && openApiPresent &&
+                    FileContains(pluginPath, "getGitHubRepositoryAccess") &&
+                    FileContains(openApiPath, "/api/v1/github/repository-access");
+
+                var eventHubDeclared = pluginPresent && openApiPresent &&
+                    FileContains(pluginPath, "handleEventCallback") &&
+                    FileContains(openApiPath, "/api/v1/callbacks/events");
+
+                var graphApiDeclared = pluginPresent && openApiPresent &&
+                    FileContains(pluginPath, "sendTeamsMessage") &&
+                    FileContains(openApiPath, "sendTeamsMessage");
+
+                var entraDeclared = pluginPresent && openApiPresent &&
+                    FileContains(pluginPath, "getEntraAgents365Access") &&
+                    FileContains(openApiPath, "/api/v1/entra/agents365-access");
+
+                var integrationDomainsDeclared = manifestPresent &&
+                    ManifestDeclaresIntegrationDomains(manifestPath);
+
                 string? botId = null;
                 if (manifestPresent)
                 {
@@ -84,7 +108,10 @@ namespace KoreNet.API.Services.Fleet
                     }
                 }
 
-                var healthy = manifestPresent && daPresent && pluginPresent && openApiPresent && schemaValid;
+                var healthy = manifestPresent && daPresent && pluginPresent && openApiPresent &&
+                              schemaValid && githubDeclared && eventHubDeclared &&
+                              graphApiDeclared && entraDeclared && integrationDomainsDeclared;
+
                 results.Add(new AgentManifestHealth
                 {
                     AgentId = botId ?? string.Empty,
@@ -94,6 +121,11 @@ namespace KoreNet.API.Services.Fleet
                     PluginPresent = pluginPresent,
                     OpenApiPresent = openApiPresent,
                     SchemaValid = schemaValid,
+                    GitHubDeclared = githubDeclared,
+                    EventHubDeclared = eventHubDeclared,
+                    GraphApiDeclared = graphApiDeclared,
+                    EntraDeclared = entraDeclared,
+                    IntegrationDomainsDeclared = integrationDomainsDeclared,
                     OverallHealth = healthy ? "healthy" : "unhealthy"
                 });
             }
@@ -112,15 +144,50 @@ namespace KoreNet.API.Services.Fleet
             return candidate;
         }
 
+        private static bool FileContains(string path, string needle) =>
+            File.ReadAllText(path).Contains(needle, StringComparison.OrdinalIgnoreCase);
+
+        private static bool ManifestDeclaresIntegrationDomains(string manifestPath)
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(File.ReadAllText(manifestPath));
+                if (!doc.RootElement.TryGetProperty("validDomains", out var domains) ||
+                    domains.ValueKind != JsonValueKind.Array)
+                {
+                    return false;
+                }
+
+                var set = domains.EnumerateArray()
+                    .Select(e => e.GetString())
+                    .Where(s => !string.IsNullOrWhiteSpace(s))
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                return set.Contains("github.com") &&
+                       set.Contains("eventhubs.azure.net") &&
+                       set.Contains("login.microsoftonline.com") &&
+                       set.Contains("graph.microsoft.com");
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         private static bool ValidateManifestSchema(string manifestPath)
         {
             try
             {
                 using var doc = JsonDocument.Parse(File.ReadAllText(manifestPath));
                 var root = doc.RootElement;
-                return root.TryGetProperty("manifestVersion", out var mv) &&
-                       mv.GetString() == "1.19" &&
-                       root.TryGetProperty("bots", out _);
+                if (!root.TryGetProperty("manifestVersion", out var mv))
+                    return false;
+
+                var version = mv.GetString();
+                if (version is not ("1.19" or "1.26"))
+                    return false;
+
+                return root.TryGetProperty("bots", out _);
             }
             catch
             {

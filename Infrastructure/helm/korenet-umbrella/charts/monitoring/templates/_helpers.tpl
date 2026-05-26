@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "monitoring.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "monitoring.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*

@@ -128,6 +128,18 @@ for deployment in $(kubectl get deployments -n korenet-bridges -o name | grep ar
     patch_deployment "korenet-bridges" "${deployment_name}" "arbitrum"
 done
 
+echo -e "\n${YELLOW}=== KoreChain (all namespaces) ===${NC}"
+for item in $(kubectl get deploy,sts -A -o name 2>/dev/null | grep korechain); do
+    kind=$(echo "$item" | cut -d'/' -f1)
+    namespace=$(echo "$item" | cut -d'/' -f2)
+    name=$(echo "$item" | cut -d'/' -f3)
+    patch_deployment "${namespace}" "${name}" "korechain" 2>&1 || \
+      kubectl patch "${kind}" "${name}" -n "${namespace}" --type='json' -p='[
+        {"op":"add","path":"/spec/template/spec/containers/0/env/-","value":{"name":"SUPERSONIC_ENABLED","value":"true"}},
+        {"op":"add","path":"/spec/template/spec/containers/0/env/-","value":{"name":"BLOCKCHAIN_TYPE","value":"korechain"}}
+      ]' 2>&1 || echo -e "${RED}Failed: ${namespace}/${name}${NC}"
+done
+
 echo -e "\n${YELLOW}=== Bitcoin Core StatefulSet ===${NC}"
 kubectl patch statefulset bitcoin-core -n blockchain --type='json' -p='[
   {

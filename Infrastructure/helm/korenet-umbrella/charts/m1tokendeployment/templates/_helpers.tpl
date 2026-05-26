@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "m1tokendeployment.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "m1tokendeployment.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

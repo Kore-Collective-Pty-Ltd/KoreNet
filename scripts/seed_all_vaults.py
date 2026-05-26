@@ -1091,6 +1091,64 @@ VAULTS = [
         "type": 3,
         "owner": "ledger",
     },
+    # Kraken data plane (SOV-HEAL-VAULT-DATA-20260521 / KRAKEN-20B-USD-POOL)
+    {
+        "id": "KRAKEN-TREASURY-VAULT-20B",
+        "name": "Kraken 20B USD Treasury Vault",
+        "currency": "USD",
+        "balance": 20_000_000_000,
+        "type": 1,
+        "owner": "kraken-treasury",
+    },
+    {
+        "id": "KRAKEN-CRYPTO-SOVEREIGN-VAULT",
+        "name": "Kraken Crypto Sovereign Vault",
+        "currency": "USD",
+        "balance": 20_000_000_000,
+        "type": 1,
+        "owner": "kraken-crypto-sovereign",
+    },
+    {
+        "id": "VAULT-EXCH-20260202014758-9942DF5B",
+        "name": "Kraken Exchange Vault",
+        "currency": "USD",
+        "balance": 500_000_000,
+        "type": 1,
+        "owner": "kraken-exchange",
+    },
+    # Deutsche Bank data plane (SOV-SEED-DEUTSCHE-VAULT-20260521 / DEUTSCHE-40B-EUR-POOL)
+    {
+        "id": "KORE-USDT-VAULT-20B-DEUTSCHE",
+        "name": "Deutsche Bank Treasury Vault (USDT 20B)",
+        "currency": "USDT",
+        "balance": 20_000_000_000,
+        "type": 1,
+        "owner": "deutsche-bank-treasury",
+    },
+    {
+        "id": "DEUTSCHE-TREASURY-VAULT-40B",
+        "name": "Deutsche Bank 40B EUR Treasury Vault",
+        "currency": "EUR",
+        "balance": 40_000_000_000,
+        "type": 1,
+        "owner": "deutsche-bank-treasury",
+    },
+    {
+        "id": "deutsche-bank-institutional-vault",
+        "name": "Deutsche Bank Institutional Vault",
+        "currency": "EUR",
+        "balance": 40_000_000_000,
+        "type": 2,
+        "owner": "deutsche-bank-institutional",
+    },
+    {
+        "id": "KORE-USDT-DB-B82B8226",
+        "name": "Deutsche Bank Kore_USDT Vault",
+        "currency": "USDT",
+        "balance": 166_000_000_000,
+        "type": 1,
+        "owner": "deutsche-bank-kore-usdt",
+    },
 ]
 
 

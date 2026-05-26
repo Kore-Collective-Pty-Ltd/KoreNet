@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-7169DA96",
+  "bankSide": "sender",
+  "uetr": "ca8cb827-7fb3-4e49-9ba3-85d7a42c4b69",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-012",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "158787.00",
+  "currency": "USD",
+  "beneficiaryName": "Robert Terhune III",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:43Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-7169DA96",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "b17f46b1eeedc158405f05bf4ee96d59ae971df23b3407f4df3a342553013e0a",
+    "lickVersion": "V6"
+  }
+}

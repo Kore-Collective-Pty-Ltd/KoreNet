@@ -1,0 +1,35 @@
+==============================================================================
+MT950 STATEMENT MESSAGE — PAYROLL T+0 (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-PAY-EBB2AC73
+Message Type  : MT950
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-557505
+UETR          : 664b3978-cd16-4c3f-a729-5c92b7a9ebbf
+To Account    : NL11REVO7199925689
+Issued By     : Revolut Bank The Netherlands
+Bank Stamp    : Revolut Bank The Netherlands - STAMPED AND SEALED
+Connector     : 
+Status        : STATEMENT_ISSUED_PAYROLL
+Issued At     : 2026-05-21T14:51:54Z
+Entry Dir     : CREDIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-PAY-664B3978-RCVR
+:25:NL11REVO7199925689
+:28C:00001/001
+:60F:CEUR0,00
+:61:260521C52765,00NTRFNONREF//IBAN-AMD-AUTO-EMP-557505
+:86:/PURP/SOV-SALARY
+     /EMPR/KORE COLLECTIVE (PTY) LTD
+     /PERIOD/2026-05
+     /EMP/EMP-557505
+     /T0SETTL/CONFIRMED
+:62F:CEUR52765,00
+
+Statement No  : STM950-PAY-20260521-RCVR
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-13CD2C6FFF7F
+API Seal      : SEAL-MT950-PAY-EBB2AC73
+==============================================================================

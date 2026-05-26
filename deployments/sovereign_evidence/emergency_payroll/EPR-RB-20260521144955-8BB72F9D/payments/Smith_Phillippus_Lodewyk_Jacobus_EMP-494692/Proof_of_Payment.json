@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-A0E29CFA",
+  "bankSide": "sender",
+  "uetr": "009764e8-7728-4003-99d2-dbf0c3255ef2",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-494692",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "9030028229428",
+  "beneficiaryAccountNumber": "9030028229428",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "52300.00",
+  "currency": "USD",
+  "beneficiaryName": "Smith Phillippus Lodewyk Jacobus",
+  "transactionRef": "UETR-AUTO-EMP-494692",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:48Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-A0E29CFA",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "fa651bc7160bcd573cedf12fef5489f56290964145466b6c5e7db06313b482e2",
+    "lickVersion": "V6"
+  }
+}

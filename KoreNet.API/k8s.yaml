@@ -170,7 +170,7 @@ spec:
   tls:
     - hosts:
         - api.korenet.cloud
-      secretName: wildcard-korenet-cloud-tls
+      secretName: wildcardcloudcert
   rules:
     - host: api.korenet.cloud
       http:

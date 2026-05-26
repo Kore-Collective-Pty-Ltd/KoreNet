@@ -1,0 +1,610 @@
+{
+  "correlationId": "EDGE-LOCAL-D6BE527FB95048FC",
+  "timestamp": "2026-05-25T13:07:58.242806+00:00",
+  "apiBase": "https://api.korenet.cloud",
+  "phases": [
+    {
+      "phase": "sovereign_edge_deploy",
+      "passed": true,
+      "result": {
+        "correlationId": "EDGE-LOCAL-D6BE527FB95048FC",
+        "edgeNodes": [
+          {
+            "edgeId": "edge-usa-eastus",
+            "regionKey": "usa",
+            "displayName": "USA East Edge",
+            "azureRegion": "eastus",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-na-usa",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18080",
+            "productionEndpoint": "https://api.korenet.cloud",
+            "currency": "USD",
+            "rtgs": "Fedwire",
+            "routingPriority": 10,
+            "peerEdges": [
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth"
+            ],
+            "metadata": {
+              "topologyRegion": "usa"
+            },
+            "deployedAt": "2026-05-25T13:08:02.253671+00:00"
+          },
+          {
+            "edgeId": "edge-canada-canadacentral",
+            "regionKey": "canada",
+            "displayName": "Canada Central Edge",
+            "azureRegion": "canadacentral",
+            "clusterName": "akskoreneet-canadacentral",
+            "meshId": "mesh-na-canada",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18081",
+            "productionEndpoint": "https://api-canadacentral.korenet.cloud",
+            "currency": "CAD",
+            "rtgs": "Lynx",
+            "routingPriority": 20,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-uae-uaenorth"
+            ],
+            "metadata": {
+              "topologyRegion": "canada"
+            },
+            "deployedAt": "2026-05-25T13:08:02.253690+00:00"
+          },
+          {
+            "edgeId": "edge-uae-uaenorth",
+            "regionKey": "uae",
+            "displayName": "UAE North Edge",
+            "azureRegion": "uaenorth",
+            "clusterName": "akskoreneet-uaenorth",
+            "meshId": "mesh-mena-uae",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18082",
+            "productionEndpoint": "https://api-uaenorth.korenet.cloud",
+            "currency": "AED",
+            "rtgs": "UAE-RTGS",
+            "routingPriority": 30,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral"
+            ],
+            "metadata": {
+              "topologyRegion": "middle_east"
+            },
+            "deployedAt": "2026-05-25T13:08:02.253698+00:00"
+          }
+        ],
+        "topology": {
+          "usa": {
+            "region": "USA",
+            "total_banks": 30,
+            "total_regulators": 8,
+            "deployed_nodes": 30,
+            "active_corridors": 435,
+            "rtgs": "Fedwire",
+            "currency": "USD",
+            "status": "LIVE"
+          },
+          "canada": {
+            "country": "Canada",
+            "central_bank": {
+              "name": "Bank of Canada",
+              "bic": "BKCHCAOT",
+              "currency": "CAD",
+              "rtgs": "Lynx",
+              "regulator": "OSFI",
+              "payments_org": "Payments Canada",
+              "aml_authority": "FINTRAC",
+              "deposit_insurance": "CDIC"
+            },
+            "total_banks": 8,
+            "total_corridors": 56,
+            "central_bank_vault_cad": 50000000000.0,
+            "total_bank_vaults_cad": 8000000000.0,
+            "total_ncd_usd": 800000000.0,
+            "banks": [
+              {
+                "bank_key": "rbc",
+                "bank_name": "Royal Bank of Canada",
+                "bic": "ROYCCAT2",
+                "bank_type": "big5",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:08:02.255066+00:00"
+              },
+              {
+                "bank_key": "td",
+                "bank_name": "Toronto-Dominion Bank",
+                "bic": "TDOMCATT",
+                "bank_type": "big5",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:08:02.255073+00:00"
+              },
+              {
+                "bank_key": "bmo",
+                "bank_name": "Bank of Montreal",
+                "bic": "BOFMCAM2",
+                "bank_type": "big5",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:08:02.255077+00:00"
+              },
+              {
+                "bank_key": "scotiabank",
+                "bank_name": "Bank of Nova Scotia",
+                "bic": "NOSCCATT",
+                "bank_type": "big5",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:08:02.255080+00:00"
+              },
+              {
+                "bank_key": "cibc",
+                "bank_name": "Canadian Imperial Bank of Commerce",
+                "bic": "CIBCCATT",
+                "bank_type": "big5",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:08:02.255083+00:00"
+              },
+              {
+                "bank_key": "national_bank",
+                "bank_name": "National Bank of Canada",
+                "bic": "BNDCCAMM",
+                "bank_type": "major",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:08:02.255086+00:00"
+              },
+              {
+                "bank_key": "desjardins",
+                "bank_name": "Desjardins Group",
+                "bic": "CCDQCAMM",
+                "bank_type": "major",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:08:02.255089+00:00"
+              },
+              {
+                "bank_key": "hsbc_canada",
+                "bank_name": "HSBC Bank Canada",
+                "bic": "HKBCCATT",
+                "bank_type": "major",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:08:02.255091+00:00"
+              }
+            ],
+            "status": "LIVE",
+            "initialized_at": "2026-05-25T13:08:02.255055+00:00"
+          },
+          "middle_east": {
+            "region": "Middle East",
+            "total_banks": 15,
+            "total_regulators": 5,
+            "deployed_nodes": 15,
+            "active_corridors": 105,
+            "rtgs": "MultiRTGS",
+            "currency": "USD",
+            "status": "LIVE"
+          }
+        },
+        "routing": {
+          "routes": [
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-canada-canadacentral",
+              "corridor": "US-CA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-canada-canadacentral",
+              "to": "edge-usa-eastus",
+              "corridor": "CA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-uae-uaenorth",
+              "corridor": "US-AE",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-uae-uaenorth",
+              "to": "edge-usa-eastus",
+              "corridor": "AE-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-canada-canadacentral",
+              "to": "edge-uae-uaenorth",
+              "corridor": "CA-AE",
+              "rail": "SWIFT",
+              "via": "edge-usa-eastus"
+            },
+            {
+              "from": "edge-uae-uaenorth",
+              "to": "edge-canada-canadacentral",
+              "corridor": "AE-CA",
+              "rail": "SWIFT",
+              "via": "edge-usa-eastus"
+            }
+          ],
+          "meshPeers": [
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            }
+          ],
+          "hubEdgeId": "edge-usa-eastus",
+          "status": "ROUTING_ACTIVE"
+        },
+        "topologySync": {
+          "total_nodes_synced": 222,
+          "total_regulators": 42,
+          "regions": 9,
+          "status": "SYNCED"
+        },
+        "overallStatus": "EDGE_DEPLOYED_AND_ROUTED",
+        "completedAt": "2026-05-25T13:08:02.255875+00:00",
+        "auditLog": [
+          {
+            "action": "TOPOLOGY_DEPLOY",
+            "regions": [
+              "usa",
+              "canada",
+              "middle_east"
+            ],
+            "ts": "2026-05-25T13:08:02.255799+00:00"
+          },
+          {
+            "action": "ROUTING_IMPLEMENT",
+            "routeCount": 6,
+            "peerCount": 6,
+            "ts": "2026-05-25T13:08:02.255855+00:00"
+          }
+        ],
+        "routesConfigPath": "C:\\Code\\KoreNetFinal\\KoreNet\\config\\edge-routing\\regional-edge-routes.json"
+      }
+    },
+    {
+      "phase": "preflight",
+      "passed": true,
+      "lickKey": true,
+      "jwt": true,
+      "sovereignHealth": {
+        "path": "/api/v1/sovereign/stack/health",
+        "method": "GET",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "service": "SovereignGlobalStack",
+          "status": "healthy",
+          "checks": {
+            "visibility": "HEALTHY",
+            "database": "connected",
+            "sovereignOverride": "armed"
+          },
+          "timestamp": "2026-05-25T13:08:02.9617066Z"
+        }
+      }
+    },
+    {
+      "phase": "api_routing",
+      "passed": true,
+      "failedRequired": [],
+      "calls": {
+        "topologyMeshAlign": {
+          "path": "/api/v1/topology/global/mesh/align",
+          "method": "POST",
+          "status_code": 200,
+          "ok": true,
+          "body": {
+            "aligned": true,
+            "liveAvailable": true,
+            "nodes": 59,
+            "corridors": 1,
+            "connectors": 0,
+            "settlementRoutes": 11,
+            "observableCoverage": 88.9,
+            "driftSeverity": "watch",
+            "status": "MESH_ALIGNED",
+            "service": "TopologyGlobal",
+            "timestamp": "2026-05-25T13:08:03.7714095+00:00"
+          }
+        },
+        "topologyGlobalSync": {
+          "path": "/api/v1/topology/global/sync",
+          "method": "POST",
+          "status_code": 200,
+          "ok": true,
+          "body": {
+            "synced": true,
+            "liveAvailable": true,
+            "partitions": 17,
+            "nodes": 59,
+            "regulators": 6,
+            "rails": 0,
+            "driftSeverity": "watch",
+            "missingObservableTypes": [
+              "Connector"
+            ],
+            "status": "SYNCED",
+            "service": "TopologyGlobal",
+            "timestamp": "2026-05-25T13:08:04.5244324+00:00"
+          }
+        },
+        "topologyOrchestrate": {
+          "path": "/api/v1/topology/global/orchestrate",
+          "method": "POST",
+          "status_code": 200,
+          "ok": true,
+          "body": {
+            "orchestrated": true,
+            "liveAvailable": true,
+            "blueprintVersion": "2026-05-11",
+            "nodes": 59,
+            "corridors": 1,
+            "liquidityPools": 9,
+            "approvalGates": 4,
+            "settlementLedgers": 11,
+            "operationalState": "watch",
+            "missingObservableTypes": [
+              "Connector"
+            ],
+            "evaluatedAt": "2026-05-25T13:08:05.3236641+00:00",
+            "status": "OPERATIONAL",
+            "service": "TopologyGlobal",
+            "timestamp": "2026-05-25T13:08:05.3236642+00:00"
+          }
+        },
+        "forceNodeRecalibrate": {
+          "path": "/api/v1/node/force-recalibrate",
+          "method": "POST",
+          "status_code": 200,
+          "ok": true,
+          "body": {
+            "success": true,
+            "operationId": "FORCED_NODE_RECALIBRATE-20260525-5072FFEF",
+            "operation": "FORCED_NODE_RECALIBRATE",
+            "opNumber": 15,
+            "totalOps": 19,
+            "transactionId": null,
+            "koreId": null,
+            "uetr": null,
+            "amount": 0,
+            "currency": "USD",
+            "sessionId": null,
+            "lick": {
+              "authenticated": true,
+              "signature": "e18a6abbbd6d3bbdf834d3e3c92c044c80c398c548fa44828807dbcec5d3ef82",
+              "timestamp": "1779714485",
+              "nonce": "NONCE-202605251308057147",
+              "algorithm": "HMAC-SHA256"
+            },
+            "ull": {
+              "broadcast": true,
+              "targets": [
+                "KoreNetwork",
+                "KorePulse",
+                "KoreGuard",
+                "KoreRouter",
+                "KoreSettlement",
+                "MasterVault",
+                "BALKC"
+              ],
+              "delivered": 7
+            },
+            "isTailOperation": true,
+            "clsl": "FINALIZED",
+            "lcr": "COMMITTED",
+            "shade": "CLEARED",
+            "operationResult": {
+              "recalibrationType": "FULL",
+              "nodeTargets": [
+                "ULL-1",
+                "ULL-2",
+                "ULL-3",
+                "ULL-4",
+                "ULL-5",
+                "ULL-6"
+              ],
+              "edgeNodesRecalibrated": true,
+              "receiverHandshakeRecalibrated": true,
+              "preMigrationRoutingsUpdated": true,
+              "blindSpotsCleared": true,
+              "isTailOperation": true
+            },
+            "status": "EXECUTED",
+            "executedAt": "2026-05-25T13:08:05.7147107Z"
+          }
+        },
+        "koreMeshPeers": {
+          "ok": true,
+          "peers": [
+            {
+              "path": "/api/KoreMesh/peer",
+              "method": "POST",
+              "status_code": 200,
+              "ok": true,
+              "body": {
+                "success": true,
+                "peerId": "PEER-78E1C77B",
+                "localNode": "edge-usa-eastus",
+                "remoteNode": "edge-canada-canadacentral",
+                "status": "CONNECTED",
+                "timestamp": "2026-05-25T13:08:06.0864732Z"
+              }
+            },
+            {
+              "path": "/api/KoreMesh/peer",
+              "method": "POST",
+              "status_code": 200,
+              "ok": true,
+              "body": {
+                "success": true,
+                "peerId": "PEER-FA283087",
+                "localNode": "edge-usa-eastus",
+                "remoteNode": "edge-uae-uaenorth",
+                "status": "CONNECTED",
+                "timestamp": "2026-05-25T13:08:06.4607092Z"
+              }
+            },
+            {
+              "path": "/api/KoreMesh/peer",
+              "method": "POST",
+              "status_code": 200,
+              "ok": true,
+              "body": {
+                "success": true,
+                "peerId": "PEER-47FCB9CE",
+                "localNode": "edge-canada-canadacentral",
+                "remoteNode": "edge-usa-eastus",
+                "status": "CONNECTED",
+                "timestamp": "2026-05-25T13:08:06.8293697Z"
+              }
+            },
+            {
+              "path": "/api/KoreMesh/peer",
+              "method": "POST",
+              "status_code": 200,
+              "ok": true,
+              "body": {
+                "success": true,
+                "peerId": "PEER-4A392221",
+                "localNode": "edge-canada-canadacentral",
+                "remoteNode": "edge-uae-uaenorth",
+                "status": "CONNECTED",
+                "timestamp": "2026-05-25T13:08:07.2084882Z"
+              }
+            },
+            {
+              "path": "/api/KoreMesh/peer",
+              "method": "POST",
+              "status_code": 200,
+              "ok": true,
+              "body": {
+                "success": true,
+                "peerId": "PEER-CFCBE21F",
+                "localNode": "edge-uae-uaenorth",
+                "remoteNode": "edge-usa-eastus",
+                "status": "CONNECTED",
+                "timestamp": "2026-05-25T13:08:07.5852301Z"
+              }
+            },
+            {
+              "path": "/api/KoreMesh/peer",
+              "method": "POST",
+              "status_code": 200,
+              "ok": true,
+              "body": {
+                "success": true,
+                "peerId": "PEER-FDBE06BE",
+                "localNode": "edge-uae-uaenorth",
+                "remoteNode": "edge-canada-canadacentral",
+                "status": "CONNECTED",
+                "timestamp": "2026-05-25T13:08:07.9556889Z"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "overallPassed": true
+}

@@ -1,0 +1,117 @@
+{
+  "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\morgan_stanley_comprehensive_kyc_20260521_193221\\Morgan_Stanley_MSNYUS33_Comprehensive_KYC_20260521_193221.pdf",
+  "party_summary": [
+    {
+      "party": "Morgan Stanley Bank, N.A.",
+      "party_id": "PARTY-MS",
+      "entities": [
+        "MS-NOSTRO-SOVEREIGN-20260521",
+        "MSNYUS33-CORRESPONDING",
+        "MSNYUS33-POSTING",
+        "MSNYUS33-QUEUE",
+        "MSNYUS33-SETTLEMENT",
+        "MSNYUS33-SUSPENSE",
+        "MSNYUS33-TREASURY-OPERATIONAL",
+        "MSNYUS33_CORRIDOR",
+        "POOL-MSNYUS33"
+      ],
+      "articles": [
+        "I",
+        "II",
+        "V",
+        "VII",
+        "VIII",
+        "IX",
+        "XI"
+      ]
+    },
+    {
+      "party": "Kore Collective Pty Ltd",
+      "party_id": "PARTY-KC",
+      "entities": [
+        "KORE-OPS-1-MS",
+        "KORE-OPS-2-MS",
+        "KORE-OPS-3-MS",
+        "KORE-OPS-4-MS",
+        "MS-NOSTRO-SOVEREIGN-20260521",
+        "MSNYUS33-SETTLEMENT",
+        "MSNYUS33-TREASURY-OPERATIONAL",
+        "MSNYUS33_CORRIDOR",
+        "SOV-MSNYUS33-9401238847",
+        "SOV-MSNYUS33-VOSTRO"
+      ],
+      "articles": [
+        "I",
+        "III",
+        "IV",
+        "VI",
+        "VII",
+        "VIII",
+        "IX",
+        "X",
+        "XI"
+      ]
+    },
+    {
+      "party": "Nature Environmental Management and Solutions",
+      "party_id": "PARTY-NEM",
+      "entities": [
+        "SOV-NEM-MSNYUS33-CORPORATE",
+        "VAULT-NEM-MSNYUS33-TREASURY"
+      ],
+      "articles": [
+        "I",
+        "III",
+        "IV",
+        "VI",
+        "VII",
+        "X",
+        "XI"
+      ]
+    },
+    {
+      "party": "Bryan Wayne Maiden",
+      "party_id": "PARTY-BWM",
+      "entities": [
+        "SOV-BRYAN-MAIDEN-MSNYUS33-PERSONAL",
+        "VAULT-BRYAN-MAIDEN-MSNYUS33-PERSONAL"
+      ],
+      "articles": [
+        "I",
+        "III",
+        "IV",
+        "VI",
+        "VIII",
+        "X",
+        "XI"
+      ]
+    },
+    {
+      "party": "Kore Society Sovereign DAO Cooperative",
+      "party_id": "PARTY-KS-DAO",
+      "entities": [],
+      "articles": [
+        "VIII",
+        "IX"
+      ]
+    }
+  ],
+  "data_gaps": [
+    "FDIC certificate number not in repo evidence (identifiers.fdicCertificateNumber null in config/banks/morgan-stanley.yaml).",
+    "NEM corporate registry documents (MCA filings) not present under docs/kyc_pack for MS corridor.",
+    "Per-party KYC document PDFs (Article X) not yet generated as standalone files; see kyc_document_articles in manifest.",
+    "Lloyd's 200% wrap standalone PDF not materialized; instrument packs reference Lloyds in dry-run metadata only.",
+    "Account balances and booked positions omitted by design (config-only topology).",
+    "Runtime deployment_config:sov-morgan-stanley must be loaded into config store (repo file exists under deployments/sovereign_configs/)."
+  ],
+  "kyc_document_articles": [
+    "origin_of_funds",
+    "proof_of_reserves",
+    "proof_of_funds",
+    "passport",
+    "cipc_document",
+    "instruction_to_post",
+    "mandate_acb_afra",
+    "reclassification_of_funds"
+  ]
+}

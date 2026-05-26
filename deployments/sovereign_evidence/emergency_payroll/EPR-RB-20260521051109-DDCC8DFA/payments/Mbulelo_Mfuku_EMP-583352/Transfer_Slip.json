@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-1C2A9505",
+  "bankSide": "sender",
+  "uetr": "48bb7a23-c298-4179-a752-b70afac511bd",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-583352",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "802100.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Mbulelo Mfuku",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-583352",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:43Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-1C2A9505",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "06bea2147cbee473e9c5afbb6fcd0d801dafe8f79419bf727d161e13c0f4071c",
+    "lickVersion": "V6"
+  }
+}

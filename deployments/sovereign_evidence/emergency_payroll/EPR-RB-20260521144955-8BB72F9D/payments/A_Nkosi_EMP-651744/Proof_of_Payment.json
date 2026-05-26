@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-28DA8CE1",
+  "bankSide": "sender",
+  "uetr": "895af7da-8ad9-4783-8380-18f3c16700b4",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-651744",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1196832046",
+  "beneficiaryAccountNumber": "1196832046",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "835720.00",
+  "currency": "ZAR",
+  "beneficiaryName": "A Nkosi",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-651744",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:57Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-28DA8CE1",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "67ed048863e457c05f81270151a5fe2e632e98316b519050c87aba88e96adcf1",
+    "lickVersion": "V6"
+  }
+}

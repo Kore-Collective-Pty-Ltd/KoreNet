@@ -1,0 +1,15 @@
+{
+  "version": "7.7.7",
+  "folderName": "Albert_P_Vandal_EMP-011",
+  "beneficiaryId": "EMP-011",
+  "beneficiaryName": "Albert P Vandal",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "Kore_Collective_Payslip.pdf",
+  "generatedAtUtc": "2026-05-25T17:10:48Z"
+}

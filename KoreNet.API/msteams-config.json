@@ -64,6 +64,35 @@
       "ChannelMessage.Send",
       "TeamsAppInstallation.ReadWriteForTeam",
       "TeamsAppInstallation.ReadWriteSelfForTeam"
+    ],
+    "ResourceSpecificApplicationPermissions": [
+      "ChannelMessage.Read.Group",
+      "ChannelMessage.Send.Group"
     ]
+  },
+  "FleetIntegrations": {
+    "GitHub": {
+      "Owner": "Kore-Collective-Pty-Ltd",
+      "Repository": "KoreNet",
+      "RepositoryUrl": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet",
+      "ApiBaseUrl": "https://api.github.com",
+      "TokenEnvironmentVariable": "GITHUB_TOKEN"
+    },
+    "EventHub": {
+      "HubName": "korenet-control-plane",
+      "CallbackPath": "/api/v1/callbacks/events",
+      "FullyQualifiedNamespace": "${EVENTHUB_FQNS}"
+    },
+    "EventBus": {
+      "ServiceBusSuffix": "servicebus.windows.net"
+    },
+    "Entra": {
+      "TenantDomain": "korenet.onmicrosoft.com",
+      "PosturePath": "/api/v1/entra/agents365-access"
+    },
+    "Graph": {
+      "Endpoint": "https://graph.microsoft.com/v1.0",
+      "MessagingTool": "sendTeamsMessage"
+    }
   }
 }

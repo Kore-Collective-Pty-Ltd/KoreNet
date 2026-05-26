@@ -768,7 +768,8 @@
       "satoshi.settlement.core": {
         "type": "Project",
         "dependencies": {
-          "Common.Fabric": "[1.0.0, )"
+          "Common.Fabric": "[1.0.0, )",
+          "StackExchange.Redis": "[2.8.16, )"
         }
       }
     }

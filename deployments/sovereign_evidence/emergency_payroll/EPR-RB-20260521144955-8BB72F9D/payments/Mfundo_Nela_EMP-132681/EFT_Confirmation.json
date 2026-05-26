@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-F92023FC",
+  "bankSide": "sender",
+  "uetr": "380aa9e5-a804-4c13-ac02-15a1d8417210",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-132681",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "2318292198",
+  "beneficiaryAccountNumber": "2318292198",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "843200.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Mfundo Nela",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-132681",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:29Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-F92023FC",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "91cb7e56ee03c8df112fcb7808d0ff797cbd21c0a0153b366b1a9f26834e9025",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

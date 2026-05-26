@@ -1,0 +1,10 @@
+{
+  "correlationId": "SOV-CITI-SCHEMA-20260521",
+  "sealedAt": "2026-05-25T18:12:10.133240+00:00",
+  "swift": "CITIUS33",
+  "fullSovereign": false,
+  "overallOk": false,
+  "blockers": [
+    "localAlignment: edge artifact or inventory incomplete"
+  ]
+}

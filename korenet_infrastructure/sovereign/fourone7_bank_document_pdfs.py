@@ -39,7 +39,9 @@ except ImportError:
 CORE_DOC_LABELS = {
     "mt900Confirmation": "MT900 Confirmation of Debit",
     "mt910Confirmation": "MT910 Confirmation of Credit",
+    "mt910PayrollConfirmation": "MT910 Confirmation of Credit — Payroll (Stamped & Sealed, Receiving Bank)",
     "mt950Statement": "MT950 Statement Message",
+    "mt950PayrollStatement": "MT950 Statement Message — Payroll T+0 (Stamped & Sealed, Receiving Bank)",
     "outboundPaymentConfirmation": "Outbound Payment Confirmation",
     "inboundSettlementConfirmation": "Inbound Credit Settlement Confirmation",
     "settlementConfirmation": "Settlement Confirmation",
@@ -132,8 +134,8 @@ def _iso_qr_payload(message_key: str, evidence: Dict[str, Any], extra: Dict[str,
 def _flatten_rows(data: Dict[str, Any], skip: Tuple[str, ...] = ("sovereignSeal",)) -> List[List[str]]:
     rows: List[List[str]] = []
     priority_keys = (
-        ("Sender Account", data.get("senderAccountNumber") or data.get("senderAccount") or data.get("debtorAccount")),
-        ("Receiver Account", data.get("beneficiaryAccountNumber") or data.get("beneficiaryAccount") or data.get("creditorAccount") or data.get("accountId") or data.get("perspectiveAccount")),
+        ("From Account", data.get("senderAccountNumber") or data.get("senderAccount") or data.get("debtorAccount")),
+        ("To Account", data.get("beneficiaryAccountNumber") or data.get("beneficiaryAccount") or data.get("creditorAccount") or data.get("accountId") or data.get("perspectiveAccount")),
     )
     for label, val in priority_keys:
         if val:

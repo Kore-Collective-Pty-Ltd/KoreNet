@@ -1,10 +1,13 @@
 using Azure.Messaging.ServiceBus;
+using Common.Fabric;
+using Common.Fabric.Security;
 using EternalDragon.Module.Data;
 using EternalDragon.Module.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
@@ -28,6 +31,10 @@ var sbConnection = builder.Configuration["ServiceBus:ConnectionString"]
 var sbClient = new ServiceBusClient(sbConnection);
 builder.Services.AddSingleton(sbClient);
 builder.Services.AddSingleton(_ => sbClient.CreateSender("korenet-continuity-events"));
+
+// Custodian RSA signing via Key Vault (LICK ILICKKeyService)
+builder.Services.AddScoped<ILICKKeyService, LICKKeyService>();
+builder.Services.AddScoped<ICustodianSigningService, CustodianSigningService>();
 
 // Services
 builder.Services.AddScoped<IChronicleService, ChronicleService>();
