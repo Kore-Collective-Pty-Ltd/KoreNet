@@ -1,0 +1,19 @@
+==============================================================================
+PROOF OF PAYMENT - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : POP-E76FD347
+Message Type  : 
+Bank Side     : sender
+KoreID        : EPR-RB-20260521055405-5067AE1E
+UETR          : EMP-761967
+Receiver Acct : 10010102869
+Issued By     : First National Bank
+Bank Stamp    : FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED
+Connector     : FNB-SA-ZA
+Status        : PAYMENT CONFIRMED AND APPLIED
+Issued At     : 2026-05-21T05:55:39.0967252Z
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-A934AC905FA1
+API Seal      : SEAL-20260521055539-AD0AC802
+==============================================================================

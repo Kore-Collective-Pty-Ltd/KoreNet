@@ -1,0 +1,11 @@
+{
+  "certificateId": "INT-CERT-ABNAINBB-69E5142B",
+  "swiftCode": "ABNAINBB",
+  "institutionName": "NATWEST MARKETS PLC, INDIA BRANCH",
+  "generatedAt": "2026-05-21T19:52:11.385838+00:00",
+  "ok8of8": true,
+  "gatesSignedCount": 8,
+  "correlationId": "SOV-BICDIR-ABNAINBB-57EBE9F66596",
+  "stub": true,
+  "note": "Integration certificate stub \u2014 run generate_integration_certificates for full HTML"
+}

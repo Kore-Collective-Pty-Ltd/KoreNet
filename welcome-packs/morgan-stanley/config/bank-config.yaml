@@ -1,13 +1,13 @@
 bank:
   name: "Morgan Stanley Bank, N.A."
-  swiftCode: "MSBKUS5W"
-  branchCode: "124003116"
+  swiftCode: "MSNYUS33"
+  branchCode: "021100361"
   country: "US"
   currency: "USD"
   jurisdiction: "OCC"
-  riskClass: "MEDIUM"
-  slaPostingMaxHours: 6
-  earlyEscalationEnabled: true
+  riskClass: "HIGH"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
 
 integration:
   apiEndpoint: "https://api.korenet.cloud"
@@ -30,10 +30,30 @@ paymentRails:
 
 regulators:
   - "OCC"
-  - "FDIC"
   - "FED"
   - "SEC"
 
 branding:
-  primaryColorHex: "#1B365D"
-  secondaryColorHex: "#C8B273"
+  primaryColorHex: "#002B5C"
+  secondaryColorHex: "#FFFFFF"
+
+onboarding:
+  bankOfficer:
+    referenceId: "BANK-OFFICER-MS-001"
+    name: "Abbas Baqueri"
+    title: "Senior VP Wealth Management, Financial Advisor, Senior Portfolio Manager"
+    phone: "(212) 503-1180"
+    tollFree: "(800) 323-7788"
+    branch: "Morgan Stanley New York"
+    cisTemplateRef: "welcome-packs/citibank/config/bank-config.yaml"
+  parties:
+    accountOpener: "Quyen (1%)"
+    owner: "Bryan Wayne Maiden"
+    beneficiary: "Bryan Wayne Maiden"
+    mandateHolder: "Bryan Wayne Maiden"
+    corporateTreasury: "NEM"
+    personalTreasury: "Bryan Wayne Maiden"
+  documentPaths:
+    cis: "welcome-packs/citibank/config/bank-config.yaml"
+    kyc: "welcome-packs/citibank/config/bank-config.yaml"
+    welcomePack: "welcome-packs/citibank/config/bank-config.yaml"

@@ -1,0 +1,117 @@
+{
+  "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
+  "certificateId": "INTCERT-BNPAFRPP-20260521-2D76F9C8",
+  "recordType": "INTEGRATION_CERTIFICATE",
+  "swift": "BNPAFRPP",
+  "bankName": "BNP Paribas SA",
+  "bankSlug": "bnp-paribas",
+  "corridor": "BNPAFRPP_CORRIDOR",
+  "country": "FR",
+  "currency": "EUR",
+  "issuedAtUtc": "2026-05-21T18:47:51.561367+00:00",
+  "expiresAtUtc": "2027-05-21T18:47:51.561367+00:00",
+  "correlationId": "SOV-FLEET-BNPAFRPP-DED9C961FF85",
+  "certificateHash": "sha256:cd13da399d923e1cdd373fcf74f12afd53e6e13d4c0c275d69b923352909b771",
+  "signoffStatus": {
+    "totalGates": 8,
+    "satisfiedGates": 8,
+    "pendingGates": 0,
+    "allHumanSigned": true,
+    "allIntegrationGatesSigned": true,
+    "ok8of8": true,
+    "gates": [
+      {
+        "gateType": "ceo_cfo_quorum",
+        "description": "CEO + CFO quorum (treasury / emergency payroll)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-0A631B0E7C7A",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/BNPAFRPP/ceo_cfo_quorum.json",
+        "attestedAtUtc": "2026-05-21T14:15:34.1377556Z"
+      },
+      {
+        "gateType": "four_signatory",
+        "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-CA2C89D58A59",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/BNPAFRPP/four_signatory.json",
+        "attestedAtUtc": "2026-05-21T14:15:34.1384474Z"
+      },
+      {
+        "gateType": "bank_officers_2ofn",
+        "description": "2-of-N bank officers (welcome-pack templates)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-3ACBA0341DB5",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/BNPAFRPP/bank_officers_2ofn.json",
+        "attestedAtUtc": "2026-05-21T14:15:34.1390131Z"
+      },
+      {
+        "gateType": "admin_approval",
+        "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-BA468AB4B37C",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/BNPAFRPP/admin_approval.json",
+        "attestedAtUtc": "2026-05-21T14:15:34.1309723Z"
+      },
+      {
+        "gateType": "bank_operations",
+        "description": "Bank Operations human integration signoff",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-000AEA73A0DD",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/BNPAFRPP/bank_operations.json",
+        "attestedAtUtc": "2026-05-21T14:15:34.1353669Z"
+      },
+      {
+        "gateType": "bank_signatories",
+        "description": "Bank Signatories mandate countersignature",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-C8F78DC29728",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/BNPAFRPP/bank_signatories.json",
+        "attestedAtUtc": "2026-05-21T14:15:34.1360081Z"
+      },
+      {
+        "gateType": "regulatory_sarb",
+        "description": "Regulatory (SARB) filing confirmation",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-53389DC31FB3",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/BNPAFRPP/regulatory_sarb.json",
+        "attestedAtUtc": "2026-05-21T14:15:34.1366215Z"
+      },
+      {
+        "gateType": "korenet_treasury_process_ack",
+        "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-2EC85F4E0D13",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/BNPAFRPP/korenet_treasury_process_ack.json",
+        "attestedAtUtc": "2026-05-21T14:15:34.1371839Z"
+      }
+    ]
+  },
+  "orchestrateAll": {
+    "status": null,
+    "phasesOk": 10,
+    "phasesTotal": 10,
+    "allHumanSigned": true,
+    "correlationId": "SOV-FLEET-BNPAFRPP-DED9C961FF85"
+  },
+  "auditPassportRef": null,
+  "evidencePaths": {
+    "signoffOverrides": "deployments/sovereign_evidence/signoff_overrides/BNPAFRPP",
+    "integrationCertificate": "deployments/sovereign_evidence/integration_certificates/BNPAFRPP/integration_certificate.json"
+  },
+  "authorityChain": [
+    "KORENET",
+    "SOVEREIGN",
+    "INTEGRATION_SIGNOFF",
+    "AUDIT_PASSPORT"
+  ],
+  "apiRoutes": {
+    "issue": "/api/v1/sovereign/integration/BNPAFRPP/certificate/issue",
+    "get": "/api/v1/sovereign/integration/BNPAFRPP/certificate",
+    "signoffGates": "/api/v1/sovereign/signoff/BNPAFRPP",
+    "signoffBatch": "/api/v1/sovereign/emergency-payroll/integration/BNPAFRPP/signoff-batch",
+    "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
+    "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
+  },
+  "generatedAtUtc": "2026-05-21T18:47:53.035927+00:00",
+  "generator": "Scripts/generate_integration_certificates.py"
+}

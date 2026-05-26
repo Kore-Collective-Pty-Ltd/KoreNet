@@ -425,7 +425,7 @@ def compute_payslip_gross_from_net(
             rate = get_effective_tax_rate(jur, tax_key)
             if rate <= 0:
                 continue
-            amt = (net_d * rate).quantize(Decimal("0.01"))
+            amt = (net_d * Decimal(str(rate))).quantize(Decimal("0.01"))
             rate_used = float(rate)
         if amt <= 0:
             continue

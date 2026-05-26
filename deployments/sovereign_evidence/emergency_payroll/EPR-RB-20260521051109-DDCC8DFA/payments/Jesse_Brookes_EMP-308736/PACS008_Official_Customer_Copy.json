@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "documentType": "PACS008_FI_CREDIT_TRANSFER",
+  "documentId": "PACS008-9F205D21",
+  "bankSide": "sender",
+  "uetr": "c80139db-e50d-4cf9-bd99-49db869f2f87",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-308736",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "152350.00",
+  "currency": "USD",
+  "beneficiaryName": "Jesse Brookes",
+  "transactionRef": "UETR-AUTO-EMP-308736",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:32Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-PACS008-9F205D21",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "83b232b43ef12590c0dd63f17c16557523175b9f5c4badeb93aeec79b04eac0f",
+    "lickVersion": "V6"
+  },
+  "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n\n  <FIToFICstmrCdtTrf>\n\n    <GrpHdr>\n\n      <MsgId>UETR-AUTO-EMP-308736</MsgId>\n\n      <CreDtTm>2026-05-21T05:12:32</CreDtTm>\n\n      <NbOfTxs>1</NbOfTxs>\n\n      <CtrlSum>152350.00</CtrlSum>\n\n    </GrpHdr>\n\n    <CdtTrfTxInf>\n\n      <PmtId>\n\n        <InstrId>UETR-AUTO-EMP-308736</InstrId>\n\n        <EndToEndId>EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-308736</EndToEndId>\n\n        <UETR>c80139db-e50d-4cf9-bd99-49db869f2f87</UETR>\n\n      </PmtId>\n\n      <IntrBkSttlmAmt Ccy=\"USD\">152350.00</IntrBkSttlmAmt>\n\n      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>\n\n      <CdtrAgt><FinInstnId><BICFI>TRWIUS35XXX</BICFI></FinInstnId></CdtrAgt>\n\n      <Dbtr><Nm>The 4one7 Movement NPO</Nm></Dbtr>\n\n      <Cdtr><Nm>Jesse Brookes</Nm></Cdtr>\n\n      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260521051109-DDCC8DFA</Ustrd></RmtInf>\n\n    </CdtTrfTxInf>\n\n  </FIToFICstmrCdtTrf>\n\n</Document>",
+  "messageType": "pacs.008.001.08"
+}

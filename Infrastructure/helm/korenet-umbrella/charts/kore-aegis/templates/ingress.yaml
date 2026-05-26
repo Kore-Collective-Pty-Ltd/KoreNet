@@ -15,7 +15,7 @@ spec:
   {{- if .Values.ingress.tls }}
   tls:
     {{- range .Values.ingress.tls }}
-    - secretName: {{ .secretName }}
+    - secretName: {{ .secretName | default "wildcardcloudcert" }}
       hosts:
         {{- range .hosts }}
         - {{ . | quote }}

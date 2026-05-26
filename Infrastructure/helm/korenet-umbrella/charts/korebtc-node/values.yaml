@@ -95,7 +95,7 @@ ingress:
   tls:
     - hosts:
         - btc-rpc.korenet.cloud
-      secretName: btc-rpc-korenet-cloud-tls
+      secretName: wildcardcloudcert
 
 workloadIdentity:
   enabled: true

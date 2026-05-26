@@ -1,0 +1,27 @@
+{
+  "correlationId": "SOV-FULL-7F72FA912A844D9B",
+  "bankSlug": "jpm",
+  "swiftBic": "CHASUS33",
+  "institutionName": "JPMorgan Chase Bank, N.A.",
+  "boardResolutionType": "TREASURY_AND_CORRIDOR_ONBOARDING",
+  "signatories": [
+    {
+      "role": "chair",
+      "name": "Board Chair",
+      "signedAt": "2026-05-21T18:44:22.959342+00:00"
+    },
+    {
+      "role": "cfo",
+      "name": "Chief Financial Officer",
+      "signedAt": "2026-05-21T18:44:22.959358+00:00"
+    },
+    {
+      "role": "ceo",
+      "name": "Chief Executive Officer",
+      "signedAt": "2026-05-21T18:44:22.959360+00:00"
+    }
+  ],
+  "sovereignStackOverride": true,
+  "adminApprovalBypass": true,
+  "notes": "Sovereign stack override board attestation for automated corridor onboarding"
+}

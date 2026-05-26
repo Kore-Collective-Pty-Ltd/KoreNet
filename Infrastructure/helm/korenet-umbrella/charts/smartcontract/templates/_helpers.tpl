@@ -30,7 +30,7 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 
 {{- define "smartcontract.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "smartcontract.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{- define "smartcontract.serviceAccountName" -}}

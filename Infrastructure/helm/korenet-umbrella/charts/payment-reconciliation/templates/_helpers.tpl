@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "payment-reconciliation.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "payment-reconciliation.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

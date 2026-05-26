@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "bitcoin-service.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "bitcoin-service.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*

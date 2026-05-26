@@ -1,4 +1,4 @@
-﻿apiVersion: v1
+apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: customer-portal-sa
@@ -157,7 +157,7 @@ spec:
   tls:
   - hosts:
     - customer.korenet.cloud
-    secretName: wildcard-korenet-cloud-tls
+    secretName: wildcardcloudcert
   rules:
   - host: customer.korenet.cloud
     http:

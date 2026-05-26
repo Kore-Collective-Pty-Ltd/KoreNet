@@ -1,0 +1,16 @@
+{
+  "canonical_sha256": "ccc597d42090fcec66f6e7ca6d53b44a34e394c8f9331065f0e3ef9bac352f9b",
+  "evidence": {
+    "ack_reference": "MT199-ACK-EPR-RB-20260521050407-F37A237D",
+    "acknowledged_by": "Guy Vandal Ops",
+    "channel": "standard-bank-zar",
+    "corridor_vault_id": "STANDBANK_ZAR_CORRIDOR",
+    "hub_to_corridor_settlement_id": "VSET-ABC4A3D58718",
+    "mt199_reference": "MT199-EPR-RB-20260521050407-F37A237D",
+    "recorded_at_utc": "2026-05-21T05:10:14Z",
+    "runbook_id": "EPR-RB-20260521050407-F37A237D",
+    "source": "MANUAL",
+    "valid": true
+  },
+  "lick_signature_hex": "63964cecc97501817e6d5dbe2d7d44463eddc9cc72052ee98681725d9232db8d"
+}

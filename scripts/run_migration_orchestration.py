@@ -45,6 +45,9 @@ MIGRATION_IDS = [
     "20260508000010_AddMovementOrchestratorFieldsToTransfers",
     "20260509000001_AddSettlementStatusToPaymentStatusView",
     "20260521000001_AddGenesisAnchors",
+    "20260521000001_SeedKrakenVaultDataPlane",
+    "20260521000002_SeedDeutscheVaultDataPlane",
+    "20260524000001_SeedBankingPortalLinkedAccounts",
 ]
 
 VERIFY_CHECKS: List[Dict[str, str]] = [
@@ -75,6 +78,26 @@ VERIFY_CHECKS: List[Dict[str, str]] = [
     {
         "migration": "20260521000001_AddGenesisAnchors",
         "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'genesis_audit_logs')",
+    },
+    {
+        "migration": "20260521000001_SeedKrakenVaultDataPlane",
+        "sql": "SELECT EXISTS (SELECT 1 FROM \"Vaults\" WHERE \"Id\" = 'KRAKEN-TREASURY-VAULT-20B')",
+    },
+    {
+        "migration": "20260521000002_SeedDeutscheVaultDataPlane",
+        "sql": "SELECT EXISTS (SELECT 1 FROM \"Vaults\" WHERE \"Id\" = 'DEUTSCHE-TREASURY-VAULT-40B')",
+    },
+    {
+        "migration": "20260524000001_SeedBankingPortalLinkedAccounts",
+        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'fx_rates')",
+    },
+    {
+        "migration": "20260524000001_SeedBankingPortalLinkedAccounts",
+        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'canonical_payment_rail_sync_state')",
+    },
+    {
+        "migration": "20260524000001_SeedBankingPortalLinkedAccounts",
+        "sql": "SELECT COUNT(*) >= 4 FROM linked_bank_accounts WHERE linked_by = 'bryan@korenet.cloud'",
     },
 ]
 

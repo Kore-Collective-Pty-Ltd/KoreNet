@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-4DE4313E",
+  "bankSide": "sender",
+  "uetr": "54994dbf-ac1c-4da9-92ab-c1400066eda5",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-842947",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "4116927986",
+  "beneficiaryAccountNumber": "4116927986",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "771900.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Dr Gloria Neo Coangae",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-842947",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:52:17Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-4DE4313E",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "f40986ba5bedabd9cafed2765297c3fcd38923c8f5d2a83bcba9afe5f0da4747",
+    "lickVersion": "V6"
+  }
+}

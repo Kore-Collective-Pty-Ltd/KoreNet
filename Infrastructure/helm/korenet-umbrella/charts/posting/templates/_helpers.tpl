@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "posting.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "posting.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*

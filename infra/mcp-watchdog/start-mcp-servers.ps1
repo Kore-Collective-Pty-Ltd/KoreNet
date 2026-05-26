@@ -1,8 +1,9 @@
 <#
 .SYNOPSIS
-    Start all 4 KoreNet MCP HTTP servers as background Node.js processes.
+    Start all 8 KoreNet MCP HTTP servers as background Node.js processes.
 .DESCRIPTION
-    Starts korenet-mcp (9091), eventbus-mcp (9092), graph-mcp (9093), runbook-mcp (9094).
+    Starts korenet-mcp (9091), eventbus-mcp (9092), graph-mcp (9093), runbook-mcp (9094),
+    fabric-proxy-mcp (9101), redis-mcp (9110), devin-mcp (9111), foundry-mcp (9112).
     No npm install required - uses only Node.js built-in modules.
     PID file is written to logs/mcp-servers.pids for the watchdog.
 .PARAMETER KillExisting
@@ -23,10 +24,14 @@ $LogDir = Join-Path $ScriptDir 'logs'
 if (-not (Test-Path $LogDir)) { New-Item -ItemType Directory -Path $LogDir -Force | Out-Null }
 
 $Servers = @(
-    @{ name='korenet-mcp';  port=9091; script='korenet-mcp.js'  },
-    @{ name='eventbus-mcp'; port=9092; script='eventbus-mcp.js' },
-    @{ name='graph-mcp';    port=9093; script='graph-mcp.js'    },
-    @{ name='runbook-mcp';  port=9094; script='runbook-mcp.js'  }
+    @{ name='korenet-mcp';       port=9091; script='korenet-mcp.js'       },
+    @{ name='eventbus-mcp';      port=9092; script='eventbus-mcp.js'      },
+    @{ name='graph-mcp';         port=9093; script='graph-mcp.js'         },
+    @{ name='runbook-mcp';       port=9094; script='runbook-mcp.js'       },
+    @{ name='fabric-proxy-mcp';  port=9101; script='fabric-proxy-mcp.js' },
+    @{ name='redis-mcp';         port=9110; script='redis-mcp.js'         },
+    @{ name='devin-mcp';         port=9111; script='devin-mcp.js'         },
+    @{ name='foundry-mcp';       port=9112; script='foundry-mcp.js'       }
 )
 
 function Write-Log {
@@ -68,6 +73,7 @@ foreach ($srv in $Servers) {
     }
 
     $scriptPath = Join-Path $ServersDir $srv.script
+    $workDir = $ServersDir
     if (-not (Test-Path $scriptPath)) {
         Write-Log 'ERROR' "Server script not found: $scriptPath" $srv.name
         continue
@@ -78,7 +84,7 @@ foreach ($srv in $Servers) {
 
     $proc = Start-Process -FilePath $NodeExe `
         -ArgumentList @("`"$scriptPath`"") `
-        -WorkingDirectory $ServersDir `
+        -WorkingDirectory $workDir `
         -RedirectStandardOutput $logFile `
         -RedirectStandardError "$logFile.err" `
         -NoNewWindow -PassThru

@@ -33,7 +33,7 @@ ingress:
               port:
                 number: 8332
   tls:
-    - secretName: korenetcloud
+    - secretName: wildcardcloudcert
       hosts:
         - bitcoin.korenet.cloud
 

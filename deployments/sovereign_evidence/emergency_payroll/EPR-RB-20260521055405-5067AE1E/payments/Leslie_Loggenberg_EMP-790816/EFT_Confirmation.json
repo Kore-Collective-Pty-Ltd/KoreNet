@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-ABFA221C",
+  "bankSide": "sender",
+  "uetr": "87534240-b64d-4358-b565-2b7a82a986dc",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-790816",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "416890.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Leslie Loggenberg",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-790816",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:43Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-ABFA221C",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "c1b8c07d9f65f9f4a9f4829a191acab70a1b982648fee71be6564e7f7ab884b5",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-AB67E849",
+  "bankSide": "sender",
+  "uetr": "76118c96-2d4f-47ef-951a-880ebedf4a55",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-889662",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "10030352507",
+  "beneficiaryAccountNumber": "10030352507",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "1560080.00",
+  "currency": "ZAR",
+  "beneficiaryName": "King Dwafiba Ongama Koyana",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-889662",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:52:23Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-AB67E849",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "a9b6555d7615d5c57475786adf6b2965c5966e8f9ac5759b7cb9716334cbd262",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

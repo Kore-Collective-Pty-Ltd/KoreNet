@@ -45,5 +45,5 @@ Selector labels
 */}}
 {{- define "wise.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "wise.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}

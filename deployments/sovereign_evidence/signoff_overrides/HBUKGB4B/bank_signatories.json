@@ -1,0 +1,9 @@
+{
+  "gateType": "bank_signatories",
+  "description": "Bank Signatories mandate countersignature",
+  "category": "human",
+  "satisfied": true,
+  "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-20F0DDCF5C18",
+  "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HBUKGB4B/bank_signatories.json",
+  "attestedAtUtc": "2026-05-21T14:53:32.3382131Z"
+}

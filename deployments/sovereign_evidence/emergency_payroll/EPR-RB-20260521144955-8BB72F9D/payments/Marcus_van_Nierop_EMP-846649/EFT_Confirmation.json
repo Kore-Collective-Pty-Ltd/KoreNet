@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-4AC6DD0A",
+  "bankSide": "sender",
+  "uetr": "dcf66847-f3af-4ce0-8cc2-7023426eea7e",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-846649",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "CH1900774010433799101",
+  "beneficiaryAccountNumber": "CH1900774010433799101",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "25454.00",
+  "currency": "EUR",
+  "beneficiaryName": "Marcus van Nierop",
+  "transactionRef": "IBAN-AMD-AUTO-EMP-846649",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:52:19Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-4AC6DD0A",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "ea6790b60be696c84ab1ab14abc4aca2edc634097c413100999452c10abc0a49",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

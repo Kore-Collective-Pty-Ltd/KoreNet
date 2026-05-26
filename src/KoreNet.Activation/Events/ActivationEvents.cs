@@ -30,7 +30,7 @@ public class ActivationStartedEvent : ActivationEventBase
     }
 
     public string ActivationId { get; set; } = string.Empty;
-    public string EpochId { get; set; } = string.Empty;
+    public new string EpochId { get; set; } = string.Empty;
     public ActivationState PreviousState { get; set; } = ActivationState.GENESIS_LOCKED;
     public ActivationState CurrentState { get; set; } = ActivationState.ACTIVATION_PENDING;
     public string InitiatedBy { get; set; } = string.Empty;
@@ -50,7 +50,7 @@ public class ActivationCompletedEvent : ActivationEventBase
     }
 
     public string ActivationId { get; set; } = string.Empty;
-    public string EpochId { get; set; } = string.Empty;
+    public new string EpochId { get; set; } = string.Empty;
     public ActivationState PreviousState { get; set; } = ActivationState.ACTIVATION_PENDING;
     public ActivationState CurrentState { get; set; } = ActivationState.ACTIVE;
     public string CompletedBy { get; set; } = string.Empty;
@@ -72,7 +72,7 @@ public class ActivationStateChangedEvent : ActivationEventBase
     }
 
     public string ActivationId { get; set; } = string.Empty;
-    public string EpochId { get; set; } = string.Empty;
+    public new string EpochId { get; set; } = string.Empty;
     public ActivationState PreviousState { get; set; }
     public ActivationState CurrentState { get; set; }
     public string TransitionedBy { get; set; } = string.Empty;
@@ -90,7 +90,7 @@ public class ActivationFailedEvent : ActivationEventBase
         EventType = "Activation.Failed";
     }
 
-    public string EpochId { get; set; } = string.Empty;
+    public new string EpochId { get; set; } = string.Empty;
     public ActivationState AttemptedFromState { get; set; }
     public ActivationState AttemptedToState { get; set; }
     public string ErrorCode { get; set; } = string.Empty;
@@ -109,7 +109,7 @@ public class ActivationSuspendedEvent : ActivationEventBase
     }
 
     public string ActivationId { get; set; } = string.Empty;
-    public string EpochId { get; set; } = string.Empty;
+    public new string EpochId { get; set; } = string.Empty;
     public string SuspendedBy { get; set; } = string.Empty;
     public string Reason { get; set; } = string.Empty;
     public bool PostingDisabled { get; set; } = true;
@@ -126,7 +126,7 @@ public class ActivationDeactivatedEvent : ActivationEventBase
     }
 
     public string ActivationId { get; set; } = string.Empty;
-    public string EpochId { get; set; } = string.Empty;
+    public new string EpochId { get; set; } = string.Empty;
     public string DeactivatedBy { get; set; } = string.Empty;
     public string Reason { get; set; } = string.Empty;
     public DateTime DeactivatedAtUtc { get; set; }

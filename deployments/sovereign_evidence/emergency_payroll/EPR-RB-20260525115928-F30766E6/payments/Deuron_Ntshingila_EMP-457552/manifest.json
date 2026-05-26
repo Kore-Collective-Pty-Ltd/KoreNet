@@ -1,0 +1,15 @@
+{
+  "version": "7.7.7",
+  "folderName": "Deuron_Ntshingila_EMP-457552",
+  "beneficiaryId": "EMP-457552",
+  "beneficiaryName": "Deuron Ntshingila",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "Kore_Collective_Payslip.pdf",
+  "generatedAtUtc": "2026-05-25T17:10:57Z"
+}

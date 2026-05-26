@@ -73,7 +73,9 @@ public partial class OmniversalIntegrationController : ControllerBase
                 ["omega-ultra"] = new TierInfo { Level = 9, DisplayName = "Omega Ultra", RequiredRoles = "superadmin,governance.override,omniversal.full,sovereign.full,treasury.execute,vault.write,blockchain.prod,core.read,core.write" },
                 ["quantum"] = new TierInfo { Level = 9, DisplayName = "Quantum", RequiredRoles = "quantum.full,quantum.execute,sovereign.full,governance.override,superadmin,treasury.execute,vault.write,blockchain.prod" },
                 ["sovereign"] = new TierInfo { Level = 10, DisplayName = "Sovereign", RequiredRoles = "superadmin,governance.override,sovereign.full,treasury.execute,vault.write,transfers.write,blockchain.prod,omniversal.full,quantum.full" },
-                ["omniversal"] = new TierInfo { Level = 10, DisplayName = "Omniversal", RequiredRoles = "superadmin,governance.override,omniversal.full,quantum.full,sovereign.full,treasury.execute,vault.write,transfers.write,blockchain.prod,compliance.execute,settlement.execute" }
+                ["omniversal"] = new TierInfo { Level = 10, DisplayName = "Omniversal", RequiredRoles = "superadmin,governance.override,omniversal.full,quantum.full,sovereign.full,treasury.execute,vault.write,transfers.write,blockchain.prod,compliance.execute,settlement.execute" },
+                ["omnivision"] = new TierInfo { Level = 10, DisplayName = "Omnivision", RequiredRoles = "superadmin,omniversal.full,sovereign.full,core.read,core.write,settlement.execute,compliance.execute" },
+                ["apex-sovereign"] = new TierInfo { Level = 10, DisplayName = "Apex Sovereign", RequiredRoles = "superadmin,omniversal.full,sovereign.full,governance.override,quantum.full,military.full" }
             };
 
             await _auditTrail.LogAsync("Omniversal.GetTierDefinitions", new { Success = true, TierCount = tiers.Count });
@@ -124,7 +126,20 @@ public partial class OmniversalIntegrationController : ControllerBase
                 new() { Name = "Symbolic", Status = "Integrating", IntegrationPoints = new[] { "Symbolic blockchain" }, MinTier = "global" },
                 new() { Name = "Passport", Status = "Integrating", IntegrationPoints = new[] { "Identity passport" }, MinTier = "standard" },
                 new() { Name = "KoreNation", Status = "Integrating", IntegrationPoints = new[] { "Nation governance" }, MinTier = "universal" },
-                new() { Name = "KoreNow", Status = "Integrating", IntegrationPoints = new[] { "Real-time operations" }, MinTier = "standard" }
+                new() { Name = "KoreNow", Status = "Deployed", IntegrationPoints = new[] { "Real-time operations", "Genesis orchestration" }, MinTier = "standard" },
+                new() { Name = "KoreNext", Status = "Deployed", IntegrationPoints = new[] { "Next-gen settlement", "UETR" }, MinTier = "enterprise" },
+                new() { Name = "KoreRouter", Status = "Deployed", IntegrationPoints = new[] { "Payment routing", "KoreID chain" }, MinTier = "advanced" },
+                new() { Name = "KoreOracle", Status = "Deployed", IntegrationPoints = new[] { "Market data", "Predictions" }, MinTier = "advanced" },
+                new() { Name = "KoreExchange", Status = "Deployed", IntegrationPoints = new[] { "Exchange rails" }, MinTier = "enterprise" },
+                new() { Name = "KoreDex", Status = "Deployed", IntegrationPoints = new[] { "DEX pricing", "LIFE lanes" }, MinTier = "enterprise" },
+                new() { Name = "CryptoHost", Status = "Deployed", IntegrationPoints = new[] { "Crypto custody host" }, MinTier = "master" },
+                new() { Name = "FlashLoan", Status = "Deployed", IntegrationPoints = new[] { "DeFi liquidity" }, MinTier = "master" },
+                new() { Name = "KoreChain", Status = "Deployed", IntegrationPoints = new[] { "Besu anchoring", "Passport anchor" }, MinTier = "sovereign" },
+                new() { Name = "KoreISO", Status = "Deployed", IntegrationPoints = new[] { "ISO 20022 bridge" }, MinTier = "enterprise" },
+                new() { Name = "KoreHQ", Status = "Deployed", IntegrationPoints = new[] { "Executive command", "M365 Teams fleet" }, MinTier = "korehq" },
+                new() { Name = "OneKore", Status = "Deployed", IntegrationPoints = new[] { "Unified platform sync" }, MinTier = "onekore" },
+                new() { Name = "OmniView", Status = "Deployed", IntegrationPoints = new[] { "Omnivision telemetry" }, MinTier = "global" },
+                new() { Name = "E2E", Status = "Deployed", IntegrationPoints = new[] { "End-to-end monitor" }, MinTier = "enterprise" }
             };
 
             await _auditTrail.LogAsync("Omniversal.GetCapabilityMatrix", new { Success = true, ModuleCount = modules.Count });

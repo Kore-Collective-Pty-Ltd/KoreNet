@@ -29,8 +29,9 @@ namespace MSTeamsNotification.Module.Services;
 /// </list>
 ///
 /// If any of the three values are missing, the service fails closed with a
-/// warning — it does not attempt anonymous calls — because posting into a
-/// private Teams channel requires a successfully minted application token.
+/// warning — it does not attempt anonymous calls. The bot app must declare
+/// <c>ChannelMessage.Send.Group</c> (application RSC) in its Teams manifest and
+/// be installed in the target team so Graph accepts app-only channel replies.
 /// </summary>
 public sealed class GraphTeamsThreadReplyService : ITeamsThreadReplyService
 {

@@ -1,0 +1,22 @@
+{
+  "canonical_sha256": "99188d45383c18ef8291fcd7176e9e08281542725677dfca36f9d2d148b0dd30",
+  "evidence": {
+    "agent": "TreasuryOrchestrator.Agent",
+    "api_response": {},
+    "api_step": "",
+    "channel": "settlement-channel",
+    "payload": {
+      "bank_ack": "ACK-SOVEREIGN-OVERRIDE-Sovereign st",
+      "corridor_ack_by": "environment",
+      "iban_amd_batch_ref": "IBAN-AMD-BATCH-EPR-RB-20260521055405-5067AE1E",
+      "mode": "AUTOMATED",
+      "pasa_batch_ref": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E",
+      "swift_mx_batch_ref": "SWIFT-MX-BATCH-EPR-RB-20260521055405-5067AE1E"
+    },
+    "phase": "SETTLEMENT",
+    "success": true,
+    "timestamp": "2026-05-21T05:54:09.677207+00:00",
+    "waypoint_id": "WP-SETT"
+  },
+  "lick_signature_hex": "3c637d07272d1d7fe713e55d83ee9f4d4cea79a541e2ba30218df5c4271898d8"
+}

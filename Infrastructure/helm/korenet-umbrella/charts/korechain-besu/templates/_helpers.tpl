@@ -21,7 +21,7 @@ Expand the name of the chart.
 {{- define "korechain-besu.labels" -}}
 helm.sh/chart: {{ include "korechain-besu.chart" . }}
 app.kubernetes.io/name: {{ include "korechain-besu.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 app.kubernetes.io/component: evm-execution
@@ -31,7 +31,7 @@ korenet.io/chain-id: "{{ .Values.chain.chainId }}"
 
 {{- define "korechain-besu.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "korechain-besu.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end -}}
 
 {{- define "korechain-besu.serviceAccountName" -}}

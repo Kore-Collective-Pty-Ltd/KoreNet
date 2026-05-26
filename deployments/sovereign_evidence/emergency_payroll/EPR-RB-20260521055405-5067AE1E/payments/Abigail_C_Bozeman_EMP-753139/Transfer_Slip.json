@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-FFFFE5B5",
+  "uetr": "1ac2c47a-3c6e-41ad-829c-3b94b48965db",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-753139",
+  "slipNumber": "TRF-20260521-TS-FFFFE5B5",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Abigail C Bozeman",
+  "beneficiaryAccount": "7054564542",
+  "amount": "65500.00",
+  "currency": "USD",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-753139",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:39.6671709Z",
+  "service": "BankBridge"
+}

@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "gbcc-transactionflow.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "gbcc-transactionflow.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

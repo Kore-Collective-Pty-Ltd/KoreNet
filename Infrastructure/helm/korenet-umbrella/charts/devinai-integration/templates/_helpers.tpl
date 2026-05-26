@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "devinai-integration.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "devinai-integration.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*

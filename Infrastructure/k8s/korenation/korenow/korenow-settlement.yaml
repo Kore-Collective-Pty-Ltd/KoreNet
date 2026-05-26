@@ -285,7 +285,7 @@ spec:
           name: korenow-config
       - name: tls-certs
         secret:
-          secretName: korenetcloud
+          secretName: wildcardcloudcert
 ---
 apiVersion: v1
 kind: Service
@@ -334,7 +334,7 @@ spec:
   tls:
   - hosts:
     - korenow.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: korenow.korenet.cloud
     http:
