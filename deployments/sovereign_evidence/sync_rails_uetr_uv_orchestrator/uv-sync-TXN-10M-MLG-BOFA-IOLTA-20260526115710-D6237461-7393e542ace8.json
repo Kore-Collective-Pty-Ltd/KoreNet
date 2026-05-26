@@ -1,0 +1,9 @@
+{
+  "canonical_sha256": "7393e542ace88743610ed8bcb8df6ec91f805f943699e327fba8b46b064fa5ec",
+  "evidence": {
+    "state": "SPENDABLE",
+    "synced_at": "2026-05-26T13:22:18.342703+00:00",
+    "uv_id": "TXN-10M-MLG-BOFA-IOLTA-20260526115710-D6237461"
+  },
+  "lick_signature_hex": "c94cb73beca22d969533fe3d0a8ff2178fd6a21704615b56bf169f10da4fc0a3"
+}

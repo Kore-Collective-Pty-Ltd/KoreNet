@@ -1,9 +1,9 @@
 ﻿# KoreHQ  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.14
+**Version**: 80.0.15
 **Bot ID / App ID**: `2a711324-b907-4c32-a794-05716a312528`
 **Folder**: `korehq`
-**Generated**: 20260526_101521
+**Generated**: 20260526_171229
 
 ## Endpoints
 

@@ -533,7 +533,8 @@ kbtcnode:
     enabled: true
     threshold: 2
     totalKeys: 3
-    pubkeysSecret: kbtcnode-federation
+  # Canonical: korebtc-federation (alias kbtcnode-federation synced by Scripts/Sync-KbtcFederationSecret.ps1)
+    pubkeysSecret: korebtc-federation
     pubkeysKey: KOREBTC_FEDERATION_PUBKEYS
     skipChallenge: "false"
   service:

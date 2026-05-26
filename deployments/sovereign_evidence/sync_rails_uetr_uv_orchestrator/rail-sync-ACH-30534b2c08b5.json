@@ -1,0 +1,9 @@
+{
+  "canonical_sha256": "30534b2c08b5a567fc90d2012c55d9f09f9b994587484a2dbd7aa13cffc7fb18",
+  "evidence": {
+    "rail": "ACH",
+    "status": "SYNCED",
+    "synced_at": "2026-05-26T13:56:33.259582+00:00"
+  },
+  "lick_signature_hex": "9b70ff5e1b7ab2bdae1dbdc4a3f6c5f3a06ca1852944df8bb6e425b215d13778"
+}

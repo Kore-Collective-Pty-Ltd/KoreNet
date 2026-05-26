@@ -40,6 +40,8 @@ import asyncpg
 import msal
 import requests
 
+from korenet_auth import register_auth, require_role  # noqa: E402 — local module before shared/
+
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
@@ -59,9 +61,13 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
-
-from korenet_auth import register_auth, require_role  # noqa: E402
 from korenet_crypto_assets import get_supported_crypto_assets  # noqa: E402
+from portal_sovereign_profile import (  # noqa: E402
+    build_sovereign_ui_config,
+    get_omega777_frameworks,
+    merge_health_payload,
+    render_sovereign_banner_html,
+)
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ App Setup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
@@ -90,7 +96,39 @@ except Exception:
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Configuration â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-CRM_DSN = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING")
+def _crm_pg_dsn_from_env() -> Optional[str]:
+    """Normalize KORENET_CRM_PG_CONNECTION_STRING (ADO or libpq) for asyncpg."""
+    raw = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", "").strip()
+    if not raw:
+        return None
+    if raw.startswith(("postgresql://", "postgres://")):
+        return raw
+    from urllib.parse import quote_plus
+
+    params: dict[str, str] = {}
+    for pair in raw.split(";"):
+        pair = pair.strip()
+        if not pair or "=" not in pair:
+            continue
+        key, _, value = pair.partition("=")
+        params[key.strip().lower()] = value.strip()
+    host = params.get("host") or params.get("server", "")
+    user = params.get("username") or params.get("user id") or params.get("user", "")
+    password = params.get("password", "")
+    dbname = params.get("database") or params.get("dbname") or "korenet_crm"
+    port = params.get("port", "5432")
+    sslmode = (params.get("ssl mode") or params.get("sslmode") or "require").lower()
+    if not host or not user:
+        return raw
+    auth = (
+        f"{quote_plus(user)}:{quote_plus(password)}@"
+        if password
+        else f"{quote_plus(user)}@"
+    )
+    return f"postgresql://{auth}{host}:{port}/{dbname}?sslmode={sslmode}"
+
+
+CRM_DSN = _crm_pg_dsn_from_env()
 
 # Microsoft 365 / Graph API
 M365_TENANT_ID = os.environ.get("AZURE_TENANT_ID", "")
@@ -1762,15 +1800,75 @@ def index(_=None):
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "healthy", "service": "crm-portal", "db": "korenet_crm"})
+    payload = merge_health_payload(
+        {"status": "healthy", "service": "crm-portal", "db": "korenet_crm"},
+        "crm-portal",
+        public_url=os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+        peer_portal_url=os.environ.get(
+            "NCD_PORTAL_PUBLIC_URL",
+            os.environ.get("NCD_PORTAL_URL", "https://ncd.korenet.cloud"),
+        ),
+        korenet_api_url=os.environ.get("KORENET_API_URL", ""),
+    )
+    return jsonify(payload)
 
 
 @app.route("/api/ui-config")
 def ui_config():
     """Return frontend configuration values (non-secret)."""
+    ncd_public = os.environ.get(
+        "NCD_PORTAL_PUBLIC_URL",
+        os.environ.get("NCD_PORTAL_URL", "https://ncd.korenet.cloud"),
+    )
+    profile = build_sovereign_ui_config(
+        "crm-portal",
+        public_url=os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+        peer_portal_url=ncd_public,
+        korenet_api_url=os.environ.get("KORENET_API_URL", ""),
+    )
     return jsonify(
         {
-            "ncd_portal_public_url": _NCD_PORTAL_PUBLIC_URL,
+            "ncd_portal_public_url": ncd_public,
+            "crm_portal_public_url": profile["public_url"],
+            "sovereign_profile": profile,
+            "sovereign_banner_html": render_sovereign_banner_html(profile),
+        }
+    )
+
+
+@app.route("/api/apex/integration-status")
+def api_apex_integration_status():
+    """Cross-portal Omega Ultra integration health (CRM <-> NCD <-> KoreNet API)."""
+    ncd_public = os.environ.get(
+        "NCD_PORTAL_PUBLIC_URL",
+        os.environ.get("NCD_PORTAL_URL", "http://ncd-portal:8080"),
+    )
+    profile = build_sovereign_ui_config(
+        "crm-portal",
+        public_url=os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+        peer_portal_url=ncd_public,
+        korenet_api_url=os.environ.get("KORENET_API_URL", ""),
+    )
+    ncd_peer = {}
+    if request.args.get("no_recurse") != "1":
+        ncd_peer = _crm_ncd_get("/api/apex/integration-status?no_recurse=1", timeout=4)
+    if not ncd_peer:
+        ncd_peer = _crm_ncd_get("/ready", timeout=4)
+    api_health = _crm_korenet_get("/health", timeout=4)
+    return jsonify(
+        {
+            "portal": "crm-portal",
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "sovereign_profile": profile,
+            "peers": {
+                "ncd_portal": {"url": ncd_public, "reachable": bool(ncd_peer), "payload": ncd_peer or {}},
+                "korenet_api": {
+                    "url": os.environ.get("KORENET_API_URL", ""),
+                    "reachable": api_health.get("status") == "healthy",
+                    "payload": api_health or {},
+                },
+            },
+            "federation_grade": profile["apex_grade"],
         }
     )
 
@@ -11805,6 +11903,19 @@ UPDATE crm_payments p
 
 ALTER TABLE crm_payments
     ALTER COLUMN purpose_code SET DEFAULT 'SOV-SALARY';
+
+-- EMP-001 (Bryan Wayne Maiden): KoreOne PHYSICAL/VIRTUAL under FIRNZAJJ sovereign signoff.
+-- Idempotent backfill when activate-all has not yet stamped sovereign_stack_ref.
+UPDATE crm_card_loads
+   SET status = 'ACTIVE',
+       activated_at = COALESCE(activated_at, NOW()),
+       activated_by = COALESCE(activated_by, 'sovereign-stack-backfill'),
+       sovereign_stack_ref = COALESCE(
+           sovereign_stack_ref, 'SOV-SIGNOFF-STACK-FIRNZAJJ-20260525'),
+       sovereign_lick_signature = COALESCE(
+           sovereign_lick_signature, 'SOV-SIGNOFF-STACK-FIRNZAJJ-20260525')
+ WHERE employee_id = 'EMP-001'
+   AND load_ref IN ('PROV-PHYS-EMP-001', 'PROV-VIRT-EMP-001');
 """
 
 
@@ -14853,15 +14964,7 @@ _SOVEREIGN_SIGNING_KEY = os.environ.get(
 _korenet_jwt_token: str = ""
 _korenet_jwt_expiry: float = 0.0
 
-OMEGA777_FRAMEWORKS = [
-    "OneKore Universal Sovereign Framework",
-    "Omega777 Quantum Identity Protocol",
-    "Omega Infinity Omniversal Ledger Standard",
-    "Quantum Global Apex Settlement Certification",
-    "Universal Symbolic Instrument Registry",
-    "Enterprise Passport Sovereign Authority",
-    "Apex Sovereign Audit Trail System",
-]
+OMEGA777_FRAMEWORKS = get_omega777_frameworks()
 
 # â”€â”€ LICK Variants (all 8 classes) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CRM_LICK_VARIANTS = {
@@ -16494,7 +16597,8 @@ def api_apex_dashboard():
                 },
             },
             "onekore_network": "ACTIVE",
-            "sovereign_apex_grade": "SOVEREIGN_APEX",
+            "sovereign_apex_grade": build_sovereign_ui_config("crm-portal")["apex_grade"],
+            "sovereign_profile": build_sovereign_ui_config("crm-portal"),
         }
     )
 

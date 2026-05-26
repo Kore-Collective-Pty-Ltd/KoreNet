@@ -2368,7 +2368,7 @@ def create_app(
 
     # Feature 8: Authentication & Authorization
     auth_engine = KoreNetAuth(
-        secret_key=os.environ.get("KORENET_JWT_SECRET"),
+        secret_key=os.environ.get("KORENET_JWT_SECRET") or os.environ.get("JWT__SecretKey") or "",
     )
     # Create default admin user if none exists
     if not auth_engine.list_users():

@@ -1,7 +1,7 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
   "manifestVersion": "1.19",
-  "version": "80.0.14",
+  "version": "80.0.16",
   "id": "2873d0d6-d8d5-4ef6-8ed7-5fadf627659d",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -10,12 +10,12 @@
     "termsOfUseUrl": "https://korenet.cloud/terms"
   },
   "name": {
-    "short": "Lord Vader",
-    "full": "Lord Vader - Banking Operations Commander & Crypto Asset Manager"
+    "short": "Treasury Operations",
+    "full": "Treasury Operations - KoreNet Sovereign Fleet"
   },
   "description": {
-    "short": "Banking operations, crypto portfolio management, and financial settlements",
-    "full": "Banking operations commander and crypto asset manager. Controls all banking operations, manages crypto portfolios, executes fiat and crypto transfers, handles settlements, runs compliance checks, and enforces financial discipline across the KoreNet empire. Supports both traditional banking and cryptocurrency operations."
+    "short": "KoreNet treasury and fleet operations observability.",
+    "full": "KoreNet agent Treasury Operations. Routes writes through Fabric gateway; reads settlement, Graph, and EventBus observability."
   },
   "icons": {
     "color": "color.png",

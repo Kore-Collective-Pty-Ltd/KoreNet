@@ -1,9 +1,9 @@
 ﻿# LiVinci Codex  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.14
+**Version**: 80.0.16
 **Bot ID / App ID**: `d5e29a3f-7c14-4b8e-a9f1-623d08b47e5c`
 **Folder**: `livinci-codex`
-**Generated**: 20260526_101521
+**Generated**: 20260526_175957
 
 ## Endpoints
 
@@ -47,7 +47,7 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
-- GT training certificate: `GT-L0-LIVINCI-CODEX-20260509-C2D3E4F5` (100% manifest-complete attestation)
+- GT training certificate: `GT-L0-LIVINCI-CODEX-20260509-C2D3E4F5` (catalog-published package attestation)
 
 ## EventBus Topics
 

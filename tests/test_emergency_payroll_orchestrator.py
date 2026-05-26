@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 from pathlib import Path
@@ -27,6 +28,9 @@ from korenet_infrastructure.sovereign.emergency_payroll_orchestrator import (
     CEO_AUTHORITY,
     CFO_AUTHORITY,
 )
+from korenet_infrastructure.sovereign.emergency_payroll_waypoints import (
+    EmergencyPayrollWaypointRunner,
+)
 
 
 def test_config_loads_waypoints_and_vaults():
@@ -48,13 +52,139 @@ def test_config_loads_waypoints_and_vaults():
     assert any(s.get("require_bank_ack") for s in cfg.raw_pairing_steps)
 
 
-def test_automated_run_reaches_ready(tmp_path):
+def test_vault_pairing_connection_refused_not_success_with_fallback(tmp_path):
+    cfg = load_emergency_payroll_config(
+        REPO / "config" / "vaults" / "emergency-payroll-sovereign-vault-pairing.yaml"
+    )
+    env = {
+        "PAYROLL_AUTO_COMPLETE": "1",
+        "PAYROLL_ALLOW_SOVEREIGN_FALLBACK": "1",
+    }
+    runner = EmergencyPayrollWaypointRunner(
+        cfg,
+        bytes.fromhex("ab" * 32),
+        tmp_path,
+        env,
+        "http://127.0.0.1:1",
+    )
+
+    def _refused(*_args, **_kwargs):
+        return False, {}, "[WinError 10061] connection refused"
+
+    runner._http_post = _refused  # type: ignore[method-assign]
+    ok, data, detail = runner._api_vault_pairing_verify(
+        {"runbook_id": "EPR-TEST", "corridor_vault_id": "STANDBANK_ZAR_CORRIDOR"},
+        require_api=False,
+    )
+    assert not ok
+    assert data.get("mode") != "SOVEREIGN_LOCAL"
+
+
+def test_samos_rtgs_connection_refused_not_success(tmp_path):
+    cfg = load_emergency_payroll_config(
+        REPO / "config" / "vaults" / "emergency-payroll-sovereign-vault-pairing.yaml"
+    )
+    env = {
+        "PAYROLL_AUTO_COMPLETE": "1",
+        "PAYROLL_ALLOW_SOVEREIGN_FALLBACK": "1",
+    }
+    runner = EmergencyPayrollWaypointRunner(
+        cfg,
+        bytes.fromhex("ab" * 32),
+        tmp_path,
+        env,
+        "http://127.0.0.1:1",
+    )
+
+    def _refused(*_args, **_kwargs):
+        return False, {}, "[WinError 10061] connection refused"
+
+    runner._http_post = _refused  # type: ignore[method-assign]
+    ok, data, detail = runner._api_samos_rtgs(
+        {"batch_ref": "BATCH", "beneficiary_id": "EMP1", "rtgs_payload": {"amount": 1}},
+        require_api=True,
+    )
+    assert not ok
+    assert "bankAck" not in data
+    assert "connection refused" in detail.lower() or "10061" in detail
+
+
+def test_dispatch_payment_connection_refused_not_settled(tmp_path):
+    os.environ["LICK_HMAC_KEY"] = "0x" + "ab" * 32
+    os.environ["KORENET_SOVEREIGN_EVIDENCE_DIR"] = str(tmp_path)
+    os.environ.pop("PAYROLL_AUTO_COMPLETE", None)
+    os.environ.pop("PAYROLL_ALLOW_SOVEREIGN_FALLBACK", None)
+    os.environ.pop("PAYROLL_DRY_RUN", None)
+    orch = EmergencyPayrollOrchestrator()
+    emp = {
+        "beneficiaryId": "EMP-REFUSED",
+        "amount": 100.0,
+        "currency": "ZAR",
+        "destinationAccountNumber": "123",
+        "bic": "SBZAZAJJ",
+    }
+    from korenet_infrastructure.sovereign.emergency_payroll_orchestrator import (
+        EmergencyPayrollOrchestrationResult,
+    )
+
+    result = EmergencyPayrollOrchestrationResult(
+        runbook_id="EPR-TEST",
+        audit_reference="AUDIT",
+        execution_status="BLOCKED",
+        blocked_reason=None,
+        vault_pairing_chain=[],
+        standard_bank_vault_status="",
+        kip_session_id="",
+        employee_payments=[],
+        evidence_pack_dir=str(tmp_path),
+        korechain_anchor="",
+    )
+
+    def _refused(*_args, **_kwargs):
+        return False, {}, "[WinError 10061] connection refused"
+
+    orch._waypoints._http_post = _refused  # type: ignore[method-assign]
+    ok, ref, ack, detail, _data = orch._dispatch_payment(emp, "BATCH", result, "rtgs-samos")
+    assert not ok
+    assert ack == ""
+    assert "connection refused" in detail.lower() or "10061" in detail or detail == "dispatch_failed"
+
+
+def test_automated_run_reaches_ready(tmp_path, monkeypatch):
+    def _stub_http(self, path, body, timeout=30):
+        return True, {"mode": "TEST_STUB"}, "TEST_STUB"
+
+    monkeypatch.setattr(EmergencyPayrollWaypointRunner, "_http_post", _stub_http)
+
+    def _stub_paypack(pack_dir, roster, result, pay_by_id, **kwargs):
+        root = pack_dir / "payments"
+        root.mkdir(parents=True, exist_ok=True)
+        bid = str((roster.get("employees") or [{}])[0].get("beneficiaryId", "EMP-ZA-001"))
+        sub = root / f"Payroll_{bid}"
+        sub.mkdir(exist_ok=True)
+        (sub / "Kore_Collective_Payslip.pdf").write_bytes(b"%PDF-1.4\n")
+        (sub / "manifest.json").write_text("{}", encoding="utf-8")
+        index = {"payments": [bid]}
+        (root / "PAYMENTS_INDEX.json").write_text(json.dumps(index), encoding="utf-8")
+        return index
+
+    import korenet_infrastructure.sovereign.emergency_payroll_orchestrator as epo  # noqa: WPS433
+
+    monkeypatch.setattr(epo, "generate_per_payment_paypacks", _stub_paypack)
+
     os.environ["LICK_HMAC_KEY"] = "0x" + "ab" * 32
     os.environ["KORENET_SOVEREIGN_EVIDENCE_DIR"] = str(tmp_path)
     os.environ["KIP_SKIP_LIVE_HANDSHAKE"] = "1"
     os.environ["PAYROLL_OPERATOR_HANDOVER_REQUIRED"] = "0"
-    os.environ["PAYROLL_AUTO_COMPLETE"] = "1"
-    os.environ["PAYROLL_ALLOW_SOVEREIGN_FALLBACK"] = "1"
+    os.environ["PAYROLL_DRY_RUN"] = "1"
+    os.environ["PAYROLL_REQUIRE_CRM"] = "0"
+    for _crm_key in (
+        "CRM_API_KEY",
+        "PAYROLL_CRM_API_KEY",
+        "CRM_SERVICE_KEY",
+        "KORENET_SERVICE_SECRET",
+    ):
+        os.environ.pop(_crm_key, None)
     os.environ["PAYROLL_CORRIDOR_BANK_ACK"] = "MT199-ACK-TEST-AUTOMATED"
     os.environ["PAYROLL_CORRIDOR_BANK_ACK_BY"] = "Test Harness"
 

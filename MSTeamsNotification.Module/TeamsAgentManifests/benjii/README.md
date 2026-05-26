@@ -1,9 +1,9 @@
 ﻿# Benjii  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.14
+**Version**: 80.0.16
 **Bot ID / App ID**: `7178fbe6-a8a9-4637-b28b-89f55ee03307`
 **Folder**: `benjii`
-**Generated**: 20260526_101521
+**Generated**: 20260526_180036
 
 ## Endpoints
 
@@ -47,7 +47,7 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
-- GT training certificate: `GT-L0-BENJII-20260509-E3B4C5D6` (100% manifest-complete attestation)
+- GT training certificate: `GT-L0-BENJII-20260509-E3B4C5D6` (catalog-published package attestation)
 
 ## EventBus Topics
 
