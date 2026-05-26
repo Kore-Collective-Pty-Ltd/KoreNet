@@ -218,6 +218,33 @@ def parse_pg_connect_kwargs(raw: str, *, database: str | None = None) -> dict[st
     return params
 
 
+def format_ado_pg_connection_string(raw: str, *, database: str | None = None) -> str:
+    """Rebuild ADO.NET PG connection string with korenetprog host (K8s secrets / .NET)."""
+    kwargs = parse_pg_connect_kwargs(raw, database=database)
+    host = kwargs.get("host") or KORENET_PROG_HOST
+    port = kwargs.get("port", "5432")
+    dbname = kwargs.get("dbname") or database or "korenet_fabric"
+    user = kwargs.get("user", "")
+    password = kwargs.get("password", "")
+    sslmode = (kwargs.get("sslmode") or "require").lower()
+    ssl_ado = (
+        "Require"
+        if sslmode in ("require", "verify-ca", "verify-full")
+        else sslmode.capitalize()
+    )
+    return ";".join(
+        [
+            f"Host={host}",
+            f"Port={port}",
+            f"Database={dbname}",
+            f"Username={user}",
+            f"Password={password}",
+            f"SSL Mode={ssl_ado}",
+            "Trust Server Certificate=true",
+        ]
+    )
+
+
 def normalize_pg_dsn(raw: str, *, database: str | None = None) -> str:
     """Convert ADO-style connection strings to libpq/asyncpg DSN (password URL-encoded)."""
     from urllib.parse import quote_plus
