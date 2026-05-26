@@ -40,4 +40,4 @@ spec:
   tls:
     - hosts:
         - swift.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain

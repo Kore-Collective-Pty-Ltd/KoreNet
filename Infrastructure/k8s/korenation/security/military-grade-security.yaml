@@ -303,7 +303,7 @@ spec:
           name: security-config
       - name: tls-certs
         secret:
-          secretName: wildcardcloudcert
+          secretName: wildcardcloudcert-fullchain
       - name: tmp
         emptyDir: {}
       - name: cache

@@ -155,7 +155,7 @@ spec:
   tls:
     - hosts:
         - ecostress.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: ecostress.korenet.cloud
       http:

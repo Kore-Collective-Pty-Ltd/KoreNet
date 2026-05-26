@@ -3,7 +3,7 @@ set -euo pipefail
 IFS=$'\n\t'
 
 NAMESPACE="${NAMESPACE:-korenet}"
-API_TLS_SECRET="${API_TLS_SECRET:-korenet-api-tls}"
+API_TLS_SECRET="${API_TLS_SECRET:-wildcardcloudcert-fullchain}"
 VIP_TLS_SECRET="${VIP_TLS_SECRET:-korenet-vip-tls}"
 
 kubectl get ns "$NAMESPACE" >/dev/null 2>&1
