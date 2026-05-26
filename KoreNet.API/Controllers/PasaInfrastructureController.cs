@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using System;
 using System.Threading.Tasks;
 
@@ -15,11 +17,63 @@ namespace KoreNet.API.Controllers
     public class PasaInfrastructureController : ControllerBase
     {
         private readonly ILogger<PasaInfrastructureController> _logger;
+        private readonly IConfiguration _configuration;
+        private readonly IHostEnvironment _environment;
 
-        public PasaInfrastructureController(ILogger<PasaInfrastructureController> logger)
+        public PasaInfrastructureController(
+            ILogger<PasaInfrastructureController> logger,
+            IConfiguration configuration,
+            IHostEnvironment environment)
         {
             _logger = logger;
+            _configuration = configuration;
+            _environment = environment;
         }
+
+        private bool HasRailBackendConfiguration()
+        {
+            var configured = !string.IsNullOrWhiteSpace(_configuration["PayShap:BankservAfricaUrl"])
+                || !string.IsNullOrWhiteSpace(_configuration["PayShap:ApiBaseUrl"])
+                || !string.IsNullOrWhiteSpace(_configuration["BankConnector:BaseUrl"])
+                || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("PAYSHAP_BANKSERVAFRICA_URL"))
+                || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("FNB_API_BASE"));
+            return configured;
+        }
+
+        private bool IsSyntheticEnabledInProduction()
+        {
+            var fromSection = _configuration.GetValue<bool?>("Pasa:SyntheticEnabled");
+            if (fromSection.HasValue)
+            {
+                return fromSection.Value;
+            }
+            var fromFlag = _configuration.GetValue<bool?>("PASA_SYNTHETIC_ENABLED");
+            return fromFlag ?? false;
+        }
+
+        private IActionResult? ProductionFailGate(string endpoint)
+        {
+            if (!_environment.IsProduction())
+            {
+                return null;
+            }
+            var syntheticEnabled = IsSyntheticEnabledInProduction();
+            var backendConfigured = HasRailBackendConfiguration();
+            if (!backendConfigured || syntheticEnabled)
+            {
+                return StatusCode(503, new
+                {
+                    success = false,
+                    failGate = "PASA_PRODUCTION_BACKEND_UNAVAILABLE",
+                    endpoint,
+                    syntheticEnabled,
+                    backendConfigured,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            return null;
+        }
+
         /// <summary>
         /// Submit a payment to the PASA node desk for processing.
         /// Called by the orchestrator at: POST api/v1/pasa/nodedesk/submit
@@ -27,6 +81,11 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/pasa/nodedesk/submit")]
         public Task<IActionResult> NodeDeskSubmit([FromBody] PasaNodeDeskRequest request)
         {
+            var gate = ProductionFailGate("api/v1/pasa/nodedesk/submit");
+            if (gate is not null)
+            {
+                return Task.FromResult(gate);
+            }
             _logger.LogInformation(
                 "[PASA] NodeDesk Submit: KoreId={KoreId} UETR={Uetr} Rail={Rail}",
                 request.KoreId, request.Uetr, request.Rail);
@@ -61,6 +120,11 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/pasa/acknowledgment/verify")]
         public Task<IActionResult> AcknowledgmentVerify([FromBody] PasaAcknowledgmentRequest request)
         {
+            var gate = ProductionFailGate("api/v1/pasa/acknowledgment/verify");
+            if (gate is not null)
+            {
+                return Task.FromResult(gate);
+            }
             _logger.LogInformation(
                 "[PASA] Acknowledgment Verify: KoreId={KoreId} UETR={Uetr}",
                 request.KoreId, request.Uetr);
@@ -94,6 +158,11 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/pasa/clearing/execute")]
         public Task<IActionResult> ClearingExecute([FromBody] PasaClearingRequest request)
         {
+            var gate = ProductionFailGate("api/v1/pasa/clearing/execute");
+            if (gate is not null)
+            {
+                return Task.FromResult(gate);
+            }
             _logger.LogInformation(
                 "[PASA] Clearing Execute: KoreId={KoreId} UETR={Uetr} Amount={Amount} {Currency}",
                 request.KoreId, request.Uetr, request.Amount, request.Currency);
@@ -131,6 +200,11 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/pasa/nodedesk/crossing/confirm")]
         public Task<IActionResult> NodeDeskCrossingConfirm([FromBody] PasaCrossingRequest request)
         {
+            var gate = ProductionFailGate("api/v1/pasa/nodedesk/crossing/confirm");
+            if (gate is not null)
+            {
+                return Task.FromResult(gate);
+            }
             _logger.LogInformation(
                 "[PASA] Crossing Confirm: KoreId={KoreId} UETR={Uetr} SenderBIC={SenderBic} BeneficiaryBIC={BeneficiaryBic}",
                 request.KoreId, request.Uetr, request.SenderBic, request.BeneficiaryBic);

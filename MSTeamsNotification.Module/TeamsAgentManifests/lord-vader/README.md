@@ -1,9 +1,9 @@
 ﻿# Lord Vader  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.7
+**Version**: 80.0.14
 **Bot ID / App ID**: `2873d0d6-d8d5-4ef6-8ed7-5fadf627659d`
 **Folder**: `lord-vader`
-**Generated**: 20260525_202741
+**Generated**: 20260526_101521
 
 ## Endpoints
 
@@ -51,7 +51,7 @@
 
 ## EventBus Topics
 
-### Error Routing (outbound  -  all failures)
+### Error Routing (outbound  -  all errors)
 - `korenet-payment-errors`
 - `korenet-vault-errors`
 

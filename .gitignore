@@ -22,10 +22,7 @@
 # Large binary files
 # Node.js dependencies
 # Payment artifacts (transaction-specific generated files)
-# Vector Zulu delivery archives (contain live secrets)
-deliverables/vector-zulu/
-welcome-packs/vector-zulu/CREDENTIALS.env
-welcome-packs/vector-zulu/CREDENTIALS.txt
+# Production credentials - NEVER commit
 # Python cache
 # Python cache directories
 # Python virtual environment
@@ -206,10 +203,5 @@ bloomberg_notifications_*/
 # Global sovereign binder output (generated on demand)
 global_sovereign_binder_output/
 
-# Fleet agent identity bundles — never commit secrets
-infra/agent-identity/bundles/**/lick-hmac-key
-infra/agent-identity/bundles/**/jwt-token
-infra/agent-identity/bundles/**/mtls/tls.key
-infra/agent-identity/mtls-cache/
-wildcardcloudcert.key
-infra/agent-identity/ca/sovereign-root-ca.key
+# Lloyds local book transfer execution output (generated on demand)
+lloyds_local_book_transfer_*/

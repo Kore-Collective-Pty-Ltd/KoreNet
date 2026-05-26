@@ -84,7 +84,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - control.korenet.cloud
     - command.korenet.cloud

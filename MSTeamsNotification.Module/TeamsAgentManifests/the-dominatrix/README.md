@@ -1,9 +1,9 @@
 ﻿# The Compliance Director  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.7
+**Version**: 80.0.14
 **Bot ID / App ID**: `09f910fc-1190-45da-854f-573fd9894c8d`
 **Folder**: `the-compliance director`
-**Generated**: 20260525_202741
+**Generated**: 20260526_101521
 
 ## Endpoints
 
@@ -51,7 +51,7 @@
 
 ## EventBus Topics
 
-### Error Routing (outbound  -  all failures)
+### Error Routing (outbound  -  all errors)
 - `korenet-compliance-errors`
 
 ### Domain Events (outbound  -  normal operations)

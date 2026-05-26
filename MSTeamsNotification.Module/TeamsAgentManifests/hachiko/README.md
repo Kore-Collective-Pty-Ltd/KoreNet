@@ -1,9 +1,9 @@
 ﻿# Hachiko  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.7
+**Version**: 80.0.14
 **Bot ID / App ID**: `d1a90a20-592f-4c7b-887c-48c8b7cc8ebc`
 **Folder**: `hachiko`
-**Generated**: 20260525_202741
+**Generated**: 20260526_101521
 
 ## Endpoints
 
@@ -51,7 +51,7 @@
 
 ## EventBus Topics
 
-### Error Routing (outbound  -  all failures)
+### Error Routing (outbound  -  all errors)
 - `korenet-infrastructure-errors`
 
 ### Domain Events (outbound  -  normal operations)

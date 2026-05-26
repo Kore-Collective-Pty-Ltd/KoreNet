@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Azure.Messaging.ServiceBus;
 using Common.Fabric.Audit;
+using Common.Fabric.Messaging;
 
 namespace Common.Fabric.Genesis.Reconcile
 {
@@ -78,9 +79,12 @@ namespace Common.Fabric.Genesis.Reconcile
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            if (string.IsNullOrEmpty(_connectionString))
+            var fqdn = Environment.GetEnvironmentVariable("GENESIS_SERVICEBUS_NAMESPACE_FQDN");
+            if (string.IsNullOrWhiteSpace(_connectionString) && string.IsNullOrWhiteSpace(fqdn))
             {
-                _logger.LogWarning("GENESIS_SERVICEBUS_CONNECTION not configured. Worker will not start.");
+                _logger.LogWarning(
+                    "Neither GENESIS_SERVICEBUS_CONNECTION nor GENESIS_SERVICEBUS_NAMESPACE_FQDN configured. " +
+                    "Worker will not start.");
                 return;
             }
 
@@ -90,7 +94,17 @@ namespace Common.Fabric.Genesis.Reconcile
 
             try
             {
-                _serviceBusClient = new ServiceBusClient(_connectionString);
+                _serviceBusClient = ServiceBusClientFactory.CreateFromExplicit(
+                    fqdn,
+                    _connectionString,
+                    _logger,
+                    clientLabel: "genesis-reconcile-worker");
+                if (_serviceBusClient is null)
+                {
+                    _logger.LogWarning(
+                        "Genesis Reconcile Worker: Service Bus client could not be constructed; worker will not start.");
+                    return;
+                }
                 _processor = _serviceBusClient.CreateProcessor(
                     _config.ServiceBusTopic,
                     _config.ServiceBusSubscription,
@@ -363,9 +377,14 @@ namespace Common.Fabric.Genesis.Reconcile
             _config = config.Value;
 
             var connectionString = Environment.GetEnvironmentVariable("GENESIS_SERVICEBUS_CONNECTION");
-            if (!string.IsNullOrEmpty(connectionString))
+            var fqdn = Environment.GetEnvironmentVariable("GENESIS_SERVICEBUS_NAMESPACE_FQDN");
+            _client = ServiceBusClientFactory.CreateFromExplicit(
+                fqdn,
+                connectionString,
+                _logger,
+                clientLabel: "genesis-reconcile-enqueuer");
+            if (_client is not null)
             {
-                _client = new ServiceBusClient(connectionString);
                 _sender = _client.CreateSender(_config.ServiceBusTopic);
             }
         }

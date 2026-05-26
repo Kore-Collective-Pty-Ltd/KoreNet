@@ -1,9 +1,9 @@
 ﻿# Ananzi  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.7
+**Version**: 80.0.15
 **Bot ID / App ID**: `d206ac20-ef6f-4245-b4ec-50c25aa1e7cd`
 **Folder**: `ananzi`
-**Generated**: 20260525_202741
+**Generated**: 20260526_102818
 
 ## Endpoints
 
@@ -51,7 +51,7 @@
 
 ## EventBus Topics
 
-### Error Routing (outbound  -  all failures)
+### Error Routing (outbound  -  all errors)
 - `korenet-infrastructure-errors`
 
 ### Domain Events (outbound  -  normal operations)

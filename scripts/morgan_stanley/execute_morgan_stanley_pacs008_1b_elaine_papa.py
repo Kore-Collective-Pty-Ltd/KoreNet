@@ -216,7 +216,8 @@ def build_uetr() -> str:
 
 
 def require_postgres() -> KoreNetPGDatabase:
-    db = KoreNetPGDatabase(database=DB_PERSISTENCE)
+    conn = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    db = KoreNetPGDatabase(connection_string=conn, database=DB_PERSISTENCE)
     if not db.is_pg:
         fail_gate(
             "PostgreSQL persistence unavailable",

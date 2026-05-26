@@ -1,9 +1,9 @@
 ﻿# Eternal Dragon Kingdom  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.7
+**Version**: 80.0.14
 **Bot ID / App ID**: `6c72117b-24e4-41ce-b820-c4e571b71ecd`
 **Folder**: `eternal-dragon-kingdom`
-**Generated**: 20260525_202741
+**Generated**: 20260526_101521
 
 ## Endpoints
 
@@ -51,7 +51,7 @@
 
 ## EventBus Topics
 
-### Error Routing (outbound  -  all failures)
+### Error Routing (outbound  -  all errors)
 - `korenet-settlement-errors`
 - `korenet-vault-errors`
 

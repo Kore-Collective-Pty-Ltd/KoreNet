@@ -425,10 +425,6 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/payblockx
   condition: payblockx.enabled
-- name: verify
-  version: 7.7.7
-  repository: file://./charts/verify
-  condition: verify.enabled
 - name: globalmesh-dashboard
   version: 7.7.7
   repository: file://./charts/globalmesh-dashboard
@@ -1297,10 +1293,6 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/sentinel-dashboard
   condition: sentinel-dashboard.enabled
-- name: settlement
-  version: 7.7.7
-  repository: file://./charts/settlement
-  condition: settlement.enabled
 - name: settlements-dashboard
   version: 7.7.7
   repository: file://./charts/settlements-dashboard

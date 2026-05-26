@@ -450,13 +450,35 @@ def normalize_pem_material(raw: str) -> str:
         return ""
     if "\\n" in text:
         text = text.replace("\\n", "\n")
-    if "-----BEGIN" not in text:
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    for _ in range(3):
+        if "-----BEGIN" in text:
+            break
         try:
-            decoded = base64.b64decode(text, validate=True).decode("utf-8")
-            if "-----BEGIN" in decoded:
-                text = decoded.strip()
+            decoded = base64.b64decode(text, validate=True).decode("utf-8").strip()
+            if decoded and decoded != text:
+                text = decoded
+            else:
+                break
         except Exception:
-            pass
+            break
+    if "-----BEGIN" in text:
+        for marker in (
+            "-----BEGIN CERTIFICATE-----",
+            "-----BEGIN RSA PRIVATE KEY-----",
+            "-----BEGIN PRIVATE KEY-----",
+            "-----BEGIN ENCRYPTED PRIVATE KEY-----",
+        ):
+            if marker in text and f"{marker}\n" not in text:
+                text = text.replace(marker, f"{marker}\n", 1)
+        for end_marker in (
+            "-----END CERTIFICATE-----",
+            "-----END RSA PRIVATE KEY-----",
+            "-----END PRIVATE KEY-----",
+            "-----END ENCRYPTED PRIVATE KEY-----",
+        ):
+            if end_marker in text and f"\n{end_marker}" not in text:
+                text = text.replace(end_marker, f"\n{end_marker}", 1)
     if "-----BEGIN" in text and not text.endswith("\n"):
         text = text + "\n"
     return text

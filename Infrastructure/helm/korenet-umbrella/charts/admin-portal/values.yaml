@@ -55,7 +55,7 @@ ingress:
           port:
             number: 80
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - adminportal.korenet.cloud
     - admin.korenet.cloud

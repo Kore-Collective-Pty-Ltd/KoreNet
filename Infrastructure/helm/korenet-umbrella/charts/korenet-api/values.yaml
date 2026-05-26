@@ -1,14 +1,10 @@
 replicaCount: 1
 zeroTrust:
   enabled: false
-clientMtls:
-  enabled: true
-  secretName: korenetcloud
-  mountPath: /etc/korenet/client-mtls
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: banking-bff-full-20260524-v3
+  tag: sovereign-blackscreen-fix-20260521
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -51,27 +47,11 @@ ingress:
   clientAuth:
     enabled: true
     verifyClient: optional
-    secretName: korenetcloud
+    secretName: korenet-client-mtls
     verifyDepth: 1
     passCertToUpstream: true
-  # Narrow ingress for sovereign repair/activation scripts (external runners, no fleet mTLS).
-  # Matches before catch-all / when zeroTrust ingress uses auth-tls-verify-client: on.
-  sovereignExternal:
-    enabled: true
-    annotations: {}
-    paths:
-    - path: /api/v1/sovereign
-      pathType: Prefix
-    - path: /api/v1/sovereignty
-      pathType: Prefix
-    - path: /api/v1/orchestrator/global/sovereign-override
-      pathType: Prefix
   hosts:
   - host: api.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
-  - host: bank-api.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
@@ -124,10 +104,9 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenetcloud
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - api.korenet.cloud
-    - bank-api.korenet.cloud
     - openbanking.korenet.cloud
     - api.korecollective.co.za
     - prologis.bank.korenet.cloud
@@ -161,37 +140,7 @@ autoscaling:
 nodeSelector: {}
 tolerations: []
 affinity: {}
-emergencyPayrollPairing:
-  enabled: true
-  mountPath: /config/vaults
-
-regionalEdgeRouting:
-  enabled: true
-  mountPath: /config/edge-routing
-
 env:
-  - name: EmergencyPayroll__PairingConfigPath
-    value: /config/vaults/emergency-payroll-sovereign-vault-pairing.yaml
-  - name: VaultPairing__FourBankConfigPath
-    value: /config/vaults/sovereign-four-bank-vault-pairing.yaml
-  - name: VaultPairing__ActivatedCorridorConfigPath
-    value: /config/vaults/sovereign-activated-corridor-vault-pairing.yaml
-  - name: VaultPairing__CitibankNyMultiCurrencyPath
-    value: /config/vaults/citibank-ny-multi-currency-corridors.yaml
-  - name: VaultPairing__CitibankNyVaultPairingPath
-    value: /config/vaults/citibank-ny-vault-pairing.yaml
-  - name: RegionalEdge__RoutesPath
-    value: /config/edge-routing/regional-edge-routes.json
-  - name: RegionalEdge__UsCorrespondentRoutesPath
-    value: /config/edge-routing/regional-edge-routes-us-correspondents.json
-  - name: RegionalEdge__HubEdgeId
-    value: edge-usa-eastus
-  - name: RegionalEdge__MeshId
-    value: regional-edge-mesh
-  - name: RegionalEdge__CitibankNyEdgeId
-    value: edge-citibank-ny-eastus
-  - name: CoreLedger__SignatureTreasuryPairingPath
-    value: /config/vaults/bryan-maiden-standard-treasury-pairing.yaml
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -203,16 +152,6 @@ env:
     value: sovereign-fleet-readiness
   - name: Fleet__ExpectedAgentCount
     value: '28'
-  - name: GITHUB_TOKEN
-    valueFrom:
-      secretKeyRef:
-        name: korenet-api-secrets
-        key: GITHUB_TOKEN
-        optional: true
-  - name: GitHub__Owner
-    value: Kore-Collective-Pty-Ltd
-  - name: GitHub__Repository
-    value: KoreNet
   - name: Fleet__HeartbeatStaleSeconds
     value: '300'
   - name: Orchestration__Cards__EnableValidation
@@ -302,10 +241,6 @@ env:
     value: flash-20250830-230121
   - name: GrpcServices__FabricData
     value: http://fabric-data.default.svc.cluster.local:50051
-  - name: BankingModule__BaseUrl
-    value: http://banking-module.default.svc.cluster.local
-  - name: BANKING_MODULE_URL
-    value: http://banking-module.default.svc.cluster.local
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__Namespace
@@ -372,49 +307,6 @@ env:
     value: acbliquidityops@korenet.cloud
   - name: MicrosoftGraph__BankOpsMailbox
     value: acbops@korenet.cloud
-  # USDT corridor repair (SOV-DEPLOY-REPAIR-20260521): blockchainmonitor in default ns; hyphenated svc in korenet ns.
-  - name: BLOCKCHAIN_MONITOR_BASE_URL
-    value: http://blockchainmonitor.korenet.svc.cluster.local
-  - name: INFURA_API_KEY
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: INFURA_API_KEY
-  - name: ETHEREUM_PRIVATE_KEY
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: ETHEREUM_PRIVATE_KEY
-  - name: KRAKEN_API_KEY
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: KRAKEN_API_KEY
-  - name: KRAKEN_API_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: KRAKEN_API_SECRET
-  - name: Kraken__ApiKey
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: KRAKEN_API_KEY
-  - name: Kraken__ApiSecret
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: KRAKEN_API_SECRET
-  - name: Blockchain__Web3__InfuraApiKey
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: INFURA_API_KEY
-  - name: Blockchain__Web3__EthereumPrivateKey
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: ETHEREUM_PRIVATE_KEY
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: NO_MOCKS
@@ -583,8 +475,6 @@ env:
     value: '1'
   - name: KORENET_MTLS_SUPERADMIN_OVERRIDE
     value: '1'
-  - name: KoreNet__SovereignEvidenceDir
-    value: /tmp/sovereign_evidence
   - name: SENTINEL_ENDPOINT
     value: http://sentinel.korenet.svc:80
   - name: SNIFFSNIFF_ENDPOINT

@@ -105578,7 +105578,7 @@ spec:
     - hosts:
         - "accounts.korenet.cloud"
         - "accounts-orchestrator.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "accounts.korenet.cloud"
       http:
@@ -105623,7 +105623,7 @@ spec:
   tls:
     - hosts:
         - "accounts-orchestrator-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "accounts-orchestrator-grpc.korenet.cloud"
       http:
@@ -105660,7 +105660,7 @@ spec:
   tls:
     - hosts:
         - "acquisition-bond.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "acquisition-bond.korenet.cloud"
       http:
@@ -105695,7 +105695,7 @@ spec:
   tls:
     - hosts:
         - "acquisition-bond-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "acquisition-bond-grpc.korenet.cloud"
       http:
@@ -105724,7 +105724,7 @@ spec:
   tls:
     - hosts:
         - activation.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: activation.korenet.cloud
       http:
@@ -105759,7 +105759,7 @@ spec:
   tls:
     - hosts:
         - "adminportal.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "adminportal.korenet.cloud"
       http:
@@ -105789,7 +105789,7 @@ spec:
   tls:
     - hosts:
         - admin-backend.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: admin-backend.korenet.cloud
       http:
@@ -105823,7 +105823,7 @@ spec:
   tls:
     - hosts:
         - "afri-commodity-nexus.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "afri-commodity-nexus.korenet.cloud"
       http:
@@ -105857,7 +105857,7 @@ spec:
   tls:
     - hosts:
         - "afri-token.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "afri-token.korenet.cloud"
       http:
@@ -105891,7 +105891,7 @@ spec:
   tls:
     - hosts:
         - "africa.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "africa.korenet.cloud"
       http:
@@ -105929,7 +105929,7 @@ spec:
     - hosts:
         - "alie.korenet.cloud"
         - "liquidity.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "alie.korenet.cloud"
       http:
@@ -105973,7 +105973,7 @@ spec:
     - hosts:
         - "alie-grpc.korenet.cloud"
         - "liquidity-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "alie-grpc.korenet.cloud"
       http:
@@ -106017,7 +106017,7 @@ spec:
   tls:
     - hosts:
         - "apikoremesh.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "apikoremesh.korenet.cloud"
       http:
@@ -106055,7 +106055,7 @@ spec:
     - hosts:
         - "atomic-settlement.korenet.cloud"
         - "settlement-atomic.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "atomic-settlement.korenet.cloud"
       http:
@@ -106098,7 +106098,7 @@ spec:
   tls:
     - hosts:
         - "atomic-settlement-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "atomic-settlement-grpc.korenet.cloud"
       http:
@@ -106128,7 +106128,7 @@ spec:
   tls:
     - hosts:
         - atomicswap.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: atomicswap.korenet.cloud
       http:
@@ -106164,7 +106164,7 @@ spec:
   tls:
     - hosts:
         - "auth.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "auth.korenet.cloud"
       http:
@@ -106198,7 +106198,7 @@ spec:
   tls:
     - hosts:
         - "autoheal-monitoring.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "autoheal-monitoring.korenet.cloud"
       http:
@@ -106231,7 +106231,7 @@ spec:
   tls:
     - hosts:
         - "azureaifoundry.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "azureaifoundry.korenet.cloud"
       http:
@@ -106264,7 +106264,7 @@ spec:
   tls:
     - hosts:
         - "azureeventgrid-integration.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "azureeventgrid-integration.korenet.cloud"
       http:
@@ -106298,7 +106298,7 @@ spec:
   tls:
     - hosts:
         - "balkc-ledger.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "balkc-ledger.korenet.cloud"
       http:
@@ -106329,7 +106329,7 @@ spec:
   tls:
     - hosts:
         - "bank.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "bank.korenet.cloud"
       http:
@@ -106362,7 +106362,7 @@ metadata:
 spec:
   ingressClassName: nginx
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: wildcardcloudcert-fullchain
       hosts:
         - bank-onboarding.korenet.cloud
   rules:
@@ -106433,7 +106433,7 @@ spec:
   tls:
     - hosts:
         - "banking.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "banking.korenet.cloud"
       http:
@@ -106464,7 +106464,7 @@ spec:
   tls:
     - hosts:
         - "benjii.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "benjii.korenet.cloud"
       http:
@@ -106500,7 +106500,7 @@ spec:
   tls:
     - hosts:
         - "benjii-frontend.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "benjii-frontend.korenet.cloud"
       http:
@@ -106530,7 +106530,7 @@ spec:
   tls:
     - hosts:
         - bitcoin-node.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: bitcoin-node.korenet.cloud
       http:
@@ -106560,7 +106560,7 @@ spec:
   tls:
     - hosts:
         - btc.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: btc.korenet.cloud
       http:
@@ -106593,7 +106593,7 @@ spec:
   tls:
     - hosts:
         - "bitcoinservice.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "bitcoinservice.korenet.cloud"
       http:
@@ -106622,7 +106622,7 @@ spec:
   tls:
     - hosts:
       - blockchain-monitor-grpc.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: blockchain-monitor-grpc.korenet.cloud
       http:
@@ -106651,7 +106651,7 @@ spec:
   tls:
     - hosts:
       - blockchain-monitor.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: blockchain-monitor.korenet.cloud
       http:
@@ -106684,7 +106684,7 @@ spec:
   tls:
     - hosts:
         - "blockchainmonitor.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "blockchainmonitor.korenet.cloud"
       http:
@@ -106718,7 +106718,7 @@ spec:
   tls:
     - hosts:
         - "blockchainswiftbridge.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "blockchainswiftbridge.korenet.cloud"
       http:
@@ -106752,7 +106752,7 @@ spec:
   tls:
     - hosts:
         - "bonds.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "bonds.korenet.cloud"
       http:
@@ -106786,7 +106786,7 @@ spec:
   tls:
     - hosts:
         - "bridge-bsc-polygon.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "bridge-bsc-polygon.korenet.cloud"
       http:
@@ -106820,7 +106820,7 @@ spec:
   tls:
     - hosts:
         - "bridge-eth-btc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "bridge-eth-btc.korenet.cloud"
       http:
@@ -106854,7 +106854,7 @@ spec:
   tls:
     - hosts:
         - "bridge-tron-eth.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "bridge-tron-eth.korenet.cloud"
       http:
@@ -106888,7 +106888,7 @@ spec:
   tls:
     - hosts:
         - "bullion-backed-carbon.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "bullion-backed-carbon.korenet.cloud"
       http:
@@ -106922,7 +106922,7 @@ spec:
   tls:
     - hosts:
         - "carbon-credits.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "carbon-credits.korenet.cloud"
       http:
@@ -106952,7 +106952,7 @@ spec:
   tls:
     - hosts:
         - correspondence.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: correspondence.korenet.cloud
       http:
@@ -106991,7 +106991,7 @@ spec:
   tls:
     - hosts:
         - "cardportal.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "cardportal.korenet.cloud"
       http:
@@ -107024,7 +107024,7 @@ spec:
   tls:
     - hosts:
         - "cardprocessor.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "cardprocessor.korenet.cloud"
       http:
@@ -107057,7 +107057,7 @@ spec:
   tls:
     - hosts:
         - "cardtokenvault.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "cardtokenvault.korenet.cloud"
       http:
@@ -107094,7 +107094,7 @@ spec:
   tls:
     - hosts:
         - "celestial.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "celestial.korenet.cloud"
       http:
@@ -107130,7 +107130,7 @@ spec:
   tls:
     - hosts:
         - "celestial-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "celestial-grpc.korenet.cloud"
       http:
@@ -107164,7 +107164,7 @@ spec:
   tls:
     - hosts:
         - "certifications.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "certifications.korenet.cloud"
       http:
@@ -107191,7 +107191,7 @@ metadata:
 spec:
   ingressClassName: nginx
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: wildcardcloudcert-fullchain
       hosts:
         - command-dashboard.korenet.cloud
   rules:
@@ -107227,7 +107227,7 @@ spec:
   tls:
     - hosts:
         - "community-projects-tax.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "community-projects-tax.korenet.cloud"
       http:
@@ -107258,7 +107258,7 @@ spec:
   tls:
     - hosts:
         - "compliance-dashboard.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "compliance-dashboard.korenet.cloud"
       http:
@@ -107288,7 +107288,7 @@ spec:
   tls:
     - hosts:
         - compliance.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: compliance.korenet.cloud
       http:
@@ -107338,7 +107338,7 @@ spec:
         - "assets.korenet.cloud"
         - "entitires.korenet.cloud"
         - "entities.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "control.korenet.cloud"
       http:
@@ -107452,7 +107452,7 @@ spec:
   tls:
     - hosts:
         - "crypto.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "crypto.korenet.cloud"
       http:
@@ -107492,7 +107492,7 @@ spec:
   tls:
     - hosts:
         - "cryptohost.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "cryptohost.korenet.cloud"
       http:
@@ -107522,7 +107522,7 @@ spec:
   tls:
     - hosts:
       - cryptohostservice.module.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: cryptohostservice.module.korenet.cloud
       http:
@@ -107559,7 +107559,7 @@ spec:
   tls:
     - hosts:
         - "cryptohostservice.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "cryptohostservice.korenet.cloud"
       http:
@@ -107594,7 +107594,7 @@ spec:
   tls:
     - hosts:
         - "portal.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "portal.korenet.cloud"
       http:
@@ -107628,7 +107628,7 @@ spec:
   tls:
     - hosts:
         - "deploy-job.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "deploy-job.korenet.cloud"
       http:
@@ -107661,7 +107661,7 @@ spec:
   tls:
     - hosts:
         - "devinai-integration.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "devinai-integration.korenet.cloud"
       http:
@@ -107692,7 +107692,7 @@ spec:
   tls:
     - hosts:
         - "dex.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "dex.korenet.cloud"
       http:
@@ -107726,7 +107726,7 @@ spec:
   tls:
     - hosts:
         - "diamond-certification.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "diamond-certification.korenet.cloud"
       http:
@@ -107760,7 +107760,7 @@ spec:
   tls:
     - hosts:
         - "digitalbridge.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "digitalbridge.korenet.cloud"
       http:
@@ -107797,7 +107797,7 @@ spec:
   tls:
     - hosts:
         - "elite.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "elite.korenet.cloud"
       http:
@@ -107831,7 +107831,7 @@ spec:
   tls:
     - hosts:
         - "energy-credits.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "energy-credits.korenet.cloud"
       http:
@@ -107865,7 +107865,7 @@ spec:
   tls:
     - hosts:
         - "enterprise-orchestration.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "enterprise-orchestration.korenet.cloud"
       http:
@@ -107898,7 +107898,7 @@ spec:
   tls:
     - hosts:
         - "escrow.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "escrow.korenet.cloud"
       http:
@@ -107932,7 +107932,7 @@ spec:
   tls:
     - hosts:
         - "ethereum-node.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "ethereum-node.korenet.cloud"
       http:
@@ -107963,7 +107963,7 @@ spec:
   tls:
     - hosts:
         - "exchange.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "exchange.korenet.cloud"
       http:
@@ -107996,7 +107996,7 @@ spec:
   tls:
     - hosts:
         - "extensions.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "extensions.korenet.cloud"
       http:
@@ -108031,7 +108031,7 @@ spec:
     - hosts:
       - fabric.korenet.cloud
       - fabric-data.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "fabric.korenet.cloud"
       http:
@@ -108075,7 +108075,7 @@ spec:
   tls:
     - hosts:
         - "fiatbridge.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "fiatbridge.korenet.cloud"
       http:
@@ -108105,7 +108105,7 @@ spec:
   tls:
     - hosts:
         - flashloan.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: flashloan.korenet.cloud
       http:
@@ -108135,7 +108135,7 @@ spec:
   tls:
     - hosts:
         - flashmint.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: flashmint.korenet.cloud
       http:
@@ -108172,7 +108172,7 @@ spec:
     - hosts:
         - "forensic.korenet.cloud"
         - "regulator-pack.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "forensic.korenet.cloud"
       http:
@@ -108216,7 +108216,7 @@ spec:
   tls:
     - hosts:
         - "form-43-101.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "form-43-101.korenet.cloud"
       http:
@@ -108250,7 +108250,7 @@ spec:
   tls:
     - hosts:
         - "cc-ui.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "cc-ui.korenet.cloud"
       http:
@@ -108284,7 +108284,7 @@ spec:
   tls:
     - hosts:
         - "frontliners.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "frontliners.korenet.cloud"
       http:
@@ -108318,7 +108318,7 @@ spec:
   tls:
     - hosts:
         - "fux-token.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "fux-token.korenet.cloud"
       http:
@@ -108351,7 +108351,7 @@ spec:
   tls:
     - hosts:
         - "fx.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "fx.korenet.cloud"
       http:
@@ -108385,7 +108385,7 @@ spec:
   tls:
     - hosts:
         - "transactionmonitor.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "transactionmonitor.korenet.cloud"
       http:
@@ -108424,7 +108424,7 @@ spec:
   tls:
     - hosts:
         - "gbcc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "gbcc.korenet.cloud"
       http:
@@ -108458,7 +108458,7 @@ spec:
   tls:
     - hosts:
       - genesis-reconcile.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
   - host: "genesis-reconcile.korenet.cloud"
     http:
@@ -108492,7 +108492,7 @@ spec:
   tls:
     - hosts:
         - "gfv-tokens.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "gfv-tokens.korenet.cloud"
       http:
@@ -108526,7 +108526,7 @@ spec:
   tls:
     - hosts:
         - "globalmesh-dashboard.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "globalmesh-dashboard.korenet.cloud"
       http:
@@ -108560,7 +108560,7 @@ spec:
   tls:
     - hosts:
         - "globalmesh.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "globalmesh.korenet.cloud"
       http:
@@ -108594,7 +108594,7 @@ spec:
   tls:
     - hosts:
         - "globalpassport.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "globalpassport.korenet.cloud"
       http:
@@ -108628,7 +108628,7 @@ spec:
   tls:
     - hosts:
         - "gold-tourism.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "gold-tourism.korenet.cloud"
       http:
@@ -108659,7 +108659,7 @@ spec:
   tls:
     - hosts:
         - "governance-dashboard.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "governance-dashboard.korenet.cloud"
       http:
@@ -108690,7 +108690,7 @@ spec:
   tls:
     - hosts:
         - "governance.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "governance.korenet.cloud"
       http:
@@ -108724,7 +108724,7 @@ spec:
   tls:
     - hosts:
         - "grafana.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "grafana.korenet.cloud"
       http:
@@ -108762,7 +108762,7 @@ spec:
   tls:
     - hosts:
         - "grandmaster.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "grandmaster.korenet.cloud"
       http:
@@ -108796,7 +108796,7 @@ spec:
   tls:
     - hosts:
         - "grandmaster-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "grandmaster-grpc.korenet.cloud"
       http:
@@ -108830,7 +108830,7 @@ spec:
   tls:
     - hosts:
         - "green-bonds.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "green-bonds.korenet.cloud"
       http:
@@ -108868,7 +108868,7 @@ spec:
     - hosts:
         - "gssc.korenet.cloud"
         - "stability.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "gssc.korenet.cloud"
       http:
@@ -108912,7 +108912,7 @@ spec:
     - hosts:
         - "gssc-grpc.korenet.cloud"
         - "stability-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "gssc-grpc.korenet.cloud"
       http:
@@ -108956,7 +108956,7 @@ spec:
   tls:
     - hosts:
         - "help-token.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "help-token.korenet.cloud"
       http:
@@ -108990,7 +108990,7 @@ spec:
   tls:
     - hosts:
         - "hummingbird.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "hummingbird.korenet.cloud"
       http:
@@ -109019,7 +109019,7 @@ spec:
   tls:
     - hosts:
         - "gadget.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "gadget.korenet.cloud"
       http:
@@ -109049,7 +109049,7 @@ spec:
   tls:
     - hosts:
         - "gadget.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "gadget.korenet.cloud"
       http:
@@ -109082,7 +109082,7 @@ spec:
   tls:
     - hosts:
         - "integrations.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "integrations.korenet.cloud"
       http:
@@ -109113,7 +109113,7 @@ spec:
   tls:
     - hosts:
         - "international-receptors.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "international-receptors.korenet.cloud"
       http:
@@ -109147,7 +109147,7 @@ spec:
   tls:
     - hosts:
         - "iot-rfid-tracking.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "iot-rfid-tracking.korenet.cloud"
       http:
@@ -109177,7 +109177,7 @@ spec:
   tls:
     - hosts:
         - isdo.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: isdo.korenet.cloud
       http:
@@ -109206,7 +109206,7 @@ spec:
   tls:
     - hosts:
         - "itt-dashboard.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "itt-dashboard.korenet.cloud"
       http:
@@ -109240,7 +109240,7 @@ spec:
   tls:
     - hosts:
         - "itt.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "itt.korenet.cloud"
       http:
@@ -109280,7 +109280,7 @@ spec:
   tls:
     - hosts:
         - "genesis.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "genesis.korenet.cloud"
       http:
@@ -109317,7 +109317,7 @@ spec:
   tls:
     - hosts:
         - "genesis-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "genesis-grpc.korenet.cloud"
       http:
@@ -109356,7 +109356,7 @@ spec:
   tls:
     - hosts:
         - "primeval.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "primeval.korenet.cloud"
       http:
@@ -109391,7 +109391,7 @@ spec:
   tls:
     - hosts:
         - "primeval-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "primeval-grpc.korenet.cloud"
       http:
@@ -109429,7 +109429,7 @@ spec:
   tls:
     - hosts:
         - "jpm.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "jpm.korenet.cloud"
       http:
@@ -109462,7 +109462,7 @@ spec:
   tls:
     - hosts:
         - "jpm-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "jpm-grpc.korenet.cloud"
       http:
@@ -109496,7 +109496,7 @@ spec:
   tls:
     - hosts:
         - "jurist.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "jurist.korenet.cloud"
       http:
@@ -109530,7 +109530,7 @@ spec:
   tls:
     - hosts:
         - "kcsa.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "kcsa.korenet.cloud"
       http:
@@ -109564,7 +109564,7 @@ spec:
   tls:
     - hosts:
         - "keymanagement.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "keymanagement.korenet.cloud"
       http:
@@ -109594,7 +109594,7 @@ spec:
   tls:
     - hosts:
         - keymanager.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: keymanager.korenet.cloud
       http:
@@ -109628,7 +109628,7 @@ spec:
   tls:
     - hosts:
         - "kip.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "kip.korenet.cloud"
       http:
@@ -109667,7 +109667,7 @@ spec:
   tls:
     - hosts:
         - "kma.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "kma.korenet.cloud"
       http:
@@ -109702,7 +109702,7 @@ spec:
   tls:
     - hosts:
         - "kma-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "kma-grpc.korenet.cloud"
       http:
@@ -109739,7 +109739,7 @@ spec:
   tls:
     - hosts:
         - "jpm-callback.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "jpm-callback.korenet.cloud"
       http:
@@ -109776,7 +109776,7 @@ spec:
   tls:
     - hosts:
         - "jpm-gateway.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "jpm-gateway.korenet.cloud"
       http:
@@ -109813,7 +109813,7 @@ spec:
   tls:
     - hosts:
         - "jpm-ledger-oracle.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "jpm-ledger-oracle.korenet.cloud"
       http:
@@ -109850,7 +109850,7 @@ spec:
   tls:
     - hosts:
         - "jpm-liquidity.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "jpm-liquidity.korenet.cloud"
       http:
@@ -109887,7 +109887,7 @@ spec:
   tls:
     - hosts:
         - "jpm-regulator.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "jpm-regulator.korenet.cloud"
       http:
@@ -109924,7 +109924,7 @@ spec:
   tls:
     - hosts:
         - "jpm-simulator.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "jpm-simulator.korenet.cloud"
       http:
@@ -109961,7 +109961,7 @@ spec:
   tls:
     - hosts:
         - "jpm-visibility.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "jpm-visibility.korenet.cloud"
       http:
@@ -110000,7 +110000,7 @@ spec:
   tls:
     - hosts:
         - "kore-orch.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "kore-orch.korenet.cloud"
       http:
@@ -110035,7 +110035,7 @@ spec:
   tls:
     - hosts:
         - "kore-orch-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "kore-orch-grpc.korenet.cloud"
       http:
@@ -110069,7 +110069,7 @@ spec:
   tls:
     - hosts:
         - "reconcile.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "reconcile.korenet.cloud"
       http:
@@ -110102,7 +110102,7 @@ spec:
   tls:
     - hosts:
         - "koreai-integration.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "koreai-integration.korenet.cloud"
       http:
@@ -110141,7 +110141,7 @@ spec:
   tls:
     - hosts:
         - "koreaudit.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "koreaudit.korenet.cloud"
       http:
@@ -110176,7 +110176,7 @@ spec:
   tls:
     - hosts:
         - "koreaudit-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "koreaudit-grpc.korenet.cloud"
       http:
@@ -110212,7 +110212,7 @@ spec:
   tls:
     - hosts:
         - "korebridge.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "korebridge.korenet.cloud"
       http:
@@ -110247,7 +110247,7 @@ spec:
   tls:
     - hosts:
         - "korecard.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "korecard.korenet.cloud"
       http:
@@ -110281,7 +110281,7 @@ spec:
   tls:
     - hosts:
         - "korecard-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "korecard-grpc.korenet.cloud"
       http:
@@ -110311,7 +110311,7 @@ spec:
   tls:
     - hosts:
         - cardgateway.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: cardgateway.korenet.cloud
       http:
@@ -110345,7 +110345,7 @@ spec:
   tls:
     - hosts:
         - "korechain-api.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "korechain-api.korenet.cloud"
       http:
@@ -110379,7 +110379,7 @@ spec:
   tls:
     - hosts:
         - "korechain-listener.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "korechain-listener.korenet.cloud"
       http:
@@ -110409,7 +110409,7 @@ spec:
   tls:
     - hosts:
       - korechain.validators.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: korechain.validators.korenet.cloud
       http:
@@ -110443,7 +110443,7 @@ spec:
   tls:
     - hosts:
         - "koredex.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "koredex.korenet.cloud"
       http:
@@ -110479,7 +110479,7 @@ spec:
   tls:
     - hosts:
         - "koredoctor.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "koredoctor.korenet.cloud"
       http:
@@ -110513,7 +110513,7 @@ spec:
   tls:
     - hosts:
         - "koreexchange.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "koreexchange.korenet.cloud"
       http:
@@ -110547,7 +110547,7 @@ spec:
   tls:
     - hosts:
         - "korefleet.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "korefleet.korenet.cloud"
       http:
@@ -110586,7 +110586,7 @@ spec:
   tls:
     - hosts:
         - "koreglobal.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "koreglobal.korenet.cloud"
       http:
@@ -110621,7 +110621,7 @@ spec:
   tls:
     - hosts:
         - "koreglobal-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "koreglobal-grpc.korenet.cloud"
       http:
@@ -110654,7 +110654,7 @@ spec:
   tls:
     - hosts:
         - "koreguard.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "koreguard.korenet.cloud"
       http:
@@ -110684,7 +110684,7 @@ spec:
   tls:
     - hosts:
         - korehq-backend.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: korehq-backend.korenet.cloud
       http:
@@ -110718,7 +110718,7 @@ spec:
   tls:
     - hosts:
         - "koreid.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "koreid.korenet.cloud"
       http:
@@ -110746,7 +110746,7 @@ spec:
   tls:
   - hosts:
     - "koreiso20022.korenet.cloud"
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: "koreiso20022.korenet.cloud"
     http:
@@ -110776,7 +110776,7 @@ spec:
   tls:
     - hosts:
         - ledger.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: ledger.korenet.cloud
       http:
@@ -110809,7 +110809,7 @@ spec:
   tls:
     - hosts:
         - "koremesh.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "koremesh.korenet.cloud"
       http:
@@ -110843,7 +110843,7 @@ spec:
   tls:
     - hosts:
         - "korenation.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "korenation.korenet.cloud"
       http:
@@ -110877,7 +110877,7 @@ spec:
   tls:
     - hosts:
         - "korenet-api-client.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "korenet-api-client.korenet.cloud"
       http:
@@ -110929,7 +110929,7 @@ spec:
         - "barclays.bank.korenet.cloud"
         - "eib.bank.korenet.cloud"
         - "fidelity.bank.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "api.korenet.cloud"
       http:
@@ -111079,7 +111079,7 @@ spec:
   tls:
     - hosts:
       - korenet.data.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: korenet.data.korenet.cloud
       http:
@@ -111109,7 +111109,7 @@ spec:
   tls:
     - hosts:
       - korenet.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: korenet.korenet.cloud
       http:
@@ -111139,7 +111139,7 @@ spec:
   tls:
     - hosts:
         - korenow.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: korenow.korenet.cloud
       http:
@@ -111181,7 +111181,7 @@ spec:
   tls:
     - hosts:
         - "card-issuance.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "card-issuance.korenet.cloud"
       http:
@@ -111217,7 +111217,7 @@ spec:
   tls:
     - hosts:
         - card-issuance-grpc.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: card-issuance-grpc.korenet.cloud
       http:
@@ -111251,7 +111251,7 @@ spec:
   tls:
     - hosts:
         - "koreoracle.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "koreoracle.korenet.cloud"
       http:
@@ -111286,7 +111286,7 @@ spec:
   tls:
     - hosts:
         - "orchestrator.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "orchestrator.korenet.cloud"
       http:
@@ -111319,7 +111319,7 @@ spec:
   tls:
     - hosts:
         - "korepay.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "korepay.korenet.cloud"
       http:
@@ -111353,7 +111353,7 @@ spec:
   tls:
     - hosts:
         - "korepayx.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "korepayx.korenet.cloud"
       http:
@@ -111387,7 +111387,7 @@ spec:
   tls:
     - hosts:
         - "korepulse.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "korepulse.korenet.cloud"
       http:
@@ -111426,7 +111426,7 @@ spec:
   tls:
     - hosts:
         - "korequantum.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "korequantum.korenet.cloud"
       http:
@@ -111461,7 +111461,7 @@ spec:
   tls:
     - hosts:
         - "korequantum-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "korequantum-grpc.korenet.cloud"
       http:
@@ -111495,7 +111495,7 @@ spec:
   tls:
     - hosts:
         - "korerouter.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "korerouter.korenet.cloud"
       http:
@@ -111532,7 +111532,7 @@ spec:
   tls:
     - hosts:
         - "s2siban.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "s2siban.korenet.cloud"
       http:
@@ -111569,7 +111569,7 @@ spec:
   tls:
     - hosts:
         - "koresettlement.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "koresettlement.korenet.cloud"
       http:
@@ -111602,7 +111602,7 @@ spec:
   tls:
     - hosts:
         - "koresettlement-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "koresettlement-grpc.korenet.cloud"
       http:
@@ -111639,7 +111639,7 @@ spec:
   tls:
     - hosts:
         - "sshdelivery.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "sshdelivery.korenet.cloud"
       http:
@@ -111672,7 +111672,7 @@ spec:
   tls:
     - hosts:
         - "sshdelivery-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "sshdelivery-grpc.korenet.cloud"
       http:
@@ -111708,7 +111708,7 @@ spec:
   tls:
     - hosts:
       - swiftnet.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: swiftnet.korenet.cloud
       http:
@@ -111743,7 +111743,7 @@ spec:
   tls:
     - hosts:
         - "koretunnel.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "koretunnel.korenet.cloud"
       http:
@@ -111778,7 +111778,7 @@ spec:
   tls:
     - hosts:
         - "korevalues.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "korevalues.korenet.cloud"
       http:
@@ -111812,7 +111812,7 @@ spec:
   tls:
     - hosts:
         - "credit-recon.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "credit-recon.korenet.cloud"
       http:
@@ -111846,7 +111846,7 @@ spec:
   tls:
     - hosts:
         - "korevault-ledger.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "korevault-ledger.korenet.cloud"
       http:
@@ -111892,7 +111892,7 @@ spec:
   tls:
     - hosts:
         - "korevault.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "korevault.korenet.cloud"
       http:
@@ -111925,7 +111925,7 @@ spec:
   tls:
     - hosts:
         - "korevaultdao.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "korevaultdao.korenet.cloud"
       http:
@@ -111955,7 +111955,7 @@ spec:
   tls:
     - hosts:
         - virtualcards.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: virtualcards.korenet.cloud
       http:
@@ -111993,7 +111993,7 @@ spec:
   tls:
     - hosts:
         - "kors-golive.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "kors-golive.korenet.cloud"
       http:
@@ -112027,7 +112027,7 @@ spec:
   tls:
     - hosts:
         - "ledger-core.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "ledger-core.korenet.cloud"
       http:
@@ -112058,7 +112058,7 @@ spec:
   tls:
     - hosts:
         - "ledger-dashboard.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "ledger-dashboard.korenet.cloud"
       http:
@@ -112095,7 +112095,7 @@ spec:
         - "slt.korenet.cloud"
         - "dlt.korenet.cloud"
         - "bel.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "ledger-layers.korenet.cloud"
       http:
@@ -112164,7 +112164,7 @@ spec:
   tls:
     - hosts:
         - "ledger-truth.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "ledger-truth.korenet.cloud"
       http:
@@ -112199,7 +112199,7 @@ spec:
   tls:
     - hosts:
         - "ledger-truth-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "ledger-truth-grpc.korenet.cloud"
       http:
@@ -112234,7 +112234,7 @@ spec:
   tls:
     - hosts:
         - "lick.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "lick.korenet.cloud"
       http:
@@ -112264,7 +112264,7 @@ spec:
   tls:
     - hosts:
       - lickcli.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: lickcli.korenet.cloud
       http:
@@ -112299,7 +112299,7 @@ spec:
   tls:
     - hosts:
         - "licksovereign.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "licksovereign.korenet.cloud"
       http:
@@ -112332,7 +112332,7 @@ spec:
   tls:
     - hosts:
         - "liquiditycard.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "liquiditycard.korenet.cloud"
       http:
@@ -112365,7 +112365,7 @@ spec:
   tls:
     - hosts:
         - "microsoftfabric-integration.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "microsoftfabric-integration.korenet.cloud"
       http:
@@ -112399,7 +112399,7 @@ spec:
   tls:
     - hosts:
         - "migration-runner.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "migration-runner.korenet.cloud"
       http:
@@ -112434,7 +112434,7 @@ spec:
   tls:
     - hosts:
         - "mlg-anomaly.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "mlg-anomaly.korenet.cloud"
       http:
@@ -112468,7 +112468,7 @@ spec:
   tls:
     - hosts:
         - "monitoring.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "monitoring.korenet.cloud"
       http:
@@ -112502,7 +112502,7 @@ spec:
   tls:
     - hosts:
         - "morrison.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "morrison.korenet.cloud"
       http:
@@ -112536,7 +112536,7 @@ spec:
   tls:
     - hosts:
         - "nts.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "nts.korenet.cloud"
       http:
@@ -112570,7 +112570,7 @@ spec:
   tls:
     - hosts:
         - "nomfc-community.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "nomfc-community.korenet.cloud"
       http:
@@ -112603,7 +112603,7 @@ spec:
   tls:
     - hosts:
         - "nvidiaaifoundry-integration.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "nvidiaaifoundry-integration.korenet.cloud"
       http:
@@ -112638,7 +112638,7 @@ spec:
   tls:
     - hosts:
         - "omega-portal.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "omega-portal.korenet.cloud"
       http:
@@ -112672,7 +112672,7 @@ spec:
   tls:
     - hosts:
         - "omnibridge.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "omnibridge.korenet.cloud"
       http:
@@ -112707,7 +112707,7 @@ spec:
   tls:
     - hosts:
         - "omnifinal.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "omnifinal.korenet.cloud"
       http:
@@ -112745,7 +112745,7 @@ spec:
   tls:
     - hosts:
         - "omniview.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "omniview.korenet.cloud"
       http:
@@ -112773,7 +112773,7 @@ metadata:
 spec:
   ingressClassName: nginx
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: wildcardcloudcert-fullchain
       hosts:
         - banks.korenet.cloud
         - partners.korenet.cloud
@@ -112861,7 +112861,7 @@ spec:
   tls:
     - hosts:
         - "one.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "one.korenet.cloud"
       http:
@@ -112895,7 +112895,7 @@ spec:
   tls:
     - hosts:
         - "one-korenet.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "one-korenet.korenet.cloud"
       http:
@@ -112928,7 +112928,7 @@ spec:
   tls:
     - hosts:
         - "onofframp.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "onofframp.korenet.cloud"
       http:
@@ -112962,7 +112962,7 @@ spec:
   tls:
     - hosts:
         - "orchestration.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "orchestration.korenet.cloud"
       http:
@@ -112996,7 +112996,7 @@ spec:
   tls:
     - hosts:
         - "payblockx.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "payblockx.korenet.cloud"
       http:
@@ -113037,7 +113037,7 @@ spec:
   tls:
     - hosts:
         - "monitor.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "monitor.korenet.cloud"
       http:
@@ -113071,7 +113071,7 @@ spec:
   tls:
     - hosts:
         - "diagnostics.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "diagnostics.korenet.cloud"
       http:
@@ -113104,7 +113104,7 @@ spec:
   tls:
     - hosts:
         - "reconciliation.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "reconciliation.korenet.cloud"
       http:
@@ -113137,7 +113137,7 @@ spec:
   tls:
     - hosts:
         - "paymentreconciliation.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "paymentreconciliation.korenet.cloud"
       http:
@@ -113172,7 +113172,7 @@ metadata:
 spec:
   ingressClassName: nginx
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: wildcardcloudcert-fullchain
       hosts:
         - "payments-sa.korenet.cloud"
   rules:
@@ -113208,7 +113208,7 @@ spec:
   tls:
     - hosts:
         - "payments.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "payments.korenet.cloud"
       http:
@@ -113242,7 +113242,7 @@ spec:
   tls:
     - hosts:
         - "paystack.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "paystack.korenet.cloud"
       http:
@@ -113276,7 +113276,7 @@ spec:
   tls:
     - hosts:
         - "physical-storage-network.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "physical-storage-network.korenet.cloud"
       http:
@@ -113305,7 +113305,7 @@ spec:
   tls:
     - hosts:
         - posting.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: posting.korenet.cloud
       http:
@@ -113339,7 +113339,7 @@ spec:
   tls:
     - hosts:
         - "prometheus.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "prometheus.korenet.cloud"
       http:
@@ -113373,7 +113373,7 @@ spec:
   tls:
     - hosts:
         - "quantum-handshake.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "quantum-handshake.korenet.cloud"
       http:
@@ -113415,7 +113415,7 @@ spec:
   tls:
     - hosts:
         - "quest.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "quest.korenet.cloud"
       http:
@@ -113448,7 +113448,7 @@ spec:
   tls:
     - hosts:
         - "reconciliation-cron.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "reconciliation-cron.korenet.cloud"
       http:
@@ -113481,7 +113481,7 @@ spec:
   tls:
     - hosts:
       - regulatory.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
   - host: "regulatory.korenet.cloud"
     http:
@@ -113515,7 +113515,7 @@ spec:
   tls:
     - hosts:
         - "rememberme.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "rememberme.korenet.cloud"
       http:
@@ -113549,7 +113549,7 @@ spec:
   tls:
     - hosts:
         - "revolut.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "revolut.korenet.cloud"
       http:
@@ -113583,7 +113583,7 @@ spec:
   tls:
     - hosts:
         - "rrr.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "rrr.korenet.cloud"
       http:
@@ -113614,7 +113614,7 @@ spec:
   tls:
     - hosts:
         - "sa-visibility.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "sa-visibility.korenet.cloud"
       http:
@@ -113648,7 +113648,7 @@ spec:
   tls:
     - hosts:
         - "sahara.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "sahara.korenet.cloud"
       http:
@@ -113682,7 +113682,7 @@ spec:
   tls:
     - hosts:
         - "satellite-feed.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "satellite-feed.korenet.cloud"
       http:
@@ -113716,7 +113716,7 @@ spec:
   tls:
     - hosts:
         - "satellite-verification.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "satellite-verification.korenet.cloud"
       http:
@@ -113746,7 +113746,7 @@ spec:
   tls:
     - hosts:
         - security.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: security.korenet.cloud
       http:
@@ -113777,7 +113777,7 @@ spec:
   tls:
     - hosts:
         - "sentinel-dashboard.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "sentinel-dashboard.korenet.cloud"
       http:
@@ -113814,7 +113814,7 @@ spec:
     - hosts:
         - "sentinel-enforce.korenet.cloud"
         - "enforcement.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "sentinel-enforce.korenet.cloud"
       http:
@@ -113861,7 +113861,7 @@ spec:
   tls:
     - hosts:
         - "sentinel-krpt.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "sentinel-krpt.korenet.cloud"
       http:
@@ -113897,7 +113897,7 @@ spec:
   tls:
     - hosts:
         - "ledger-finality.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "ledger-finality.korenet.cloud"
       http:
@@ -113934,7 +113934,7 @@ spec:
   tls:
     - hosts:
         - "sentinel-live-monitor.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "sentinel-live-monitor.korenet.cloud"
       http:
@@ -113971,7 +113971,7 @@ spec:
   tls:
     - hosts:
         - "sentinel-omniview.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "sentinel-omniview.korenet.cloud"
       http:
@@ -114002,7 +114002,7 @@ spec:
   tls:
     - hosts:
         - "sentinel-persona.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "sentinel-persona.korenet.cloud"
       http:
@@ -114038,7 +114038,7 @@ spec:
   tls:
     - hosts:
         - "sentinel.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "sentinel.korenet.cloud"
       http:
@@ -114073,7 +114073,7 @@ spec:
   tls:
     - hosts:
         - "sentinel-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "sentinel-grpc.korenet.cloud"
       http:
@@ -114103,7 +114103,7 @@ spec:
   tls:
     - hosts:
       - sentinelcli.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: sentinelcli.korenet.cloud
       http:
@@ -114139,7 +114139,7 @@ spec:
   tls:
     - hosts:
         - "settlement-authority.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "settlement-authority.korenet.cloud"
       http:
@@ -114174,7 +114174,7 @@ spec:
   tls:
     - hosts:
         - "settlement-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "settlement-grpc.korenet.cloud"
       http:
@@ -114201,7 +114201,7 @@ spec:
   tls:
     - hosts:
       - settlement.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: settlement.korenet.cloud
       http:
@@ -114232,7 +114232,7 @@ spec:
   tls:
     - hosts:
         - "settlements.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "settlements.korenet.cloud"
       http:
@@ -114266,7 +114266,7 @@ spec:
   tls:
     - hosts:
         - "shadow-balancing.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "shadow-balancing.korenet.cloud"
       http:
@@ -114299,7 +114299,7 @@ spec:
   tls:
     - hosts:
         - "signalr-integration.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "signalr-integration.korenet.cloud"
       http:
@@ -114333,7 +114333,7 @@ spec:
   tls:
     - hosts:
         - "skr-issuance.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "skr-issuance.korenet.cloud"
       http:
@@ -114367,7 +114367,7 @@ spec:
   tls:
     - hosts:
         - "smartcity.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "smartcity.korenet.cloud"
       http:
@@ -114397,7 +114397,7 @@ spec:
   tls:
     - hosts:
         - smartcontract.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: smartcontract.korenet.cloud
       http:
@@ -114430,7 +114430,7 @@ spec:
   tls:
     - hosts:
         - "smartcontracts.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "smartcontracts.korenet.cloud"
       http:
@@ -114463,7 +114463,7 @@ spec:
   tls:
     - hosts:
         - "sniffsniff.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "sniffsniff.korenet.cloud"
       http:
@@ -114501,7 +114501,7 @@ spec:
         - "sovereign.korenet.cloud"
         - "sovereign-core.korenet.cloud"
         - "kore-nation.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "sovereign.korenet.cloud"
       http:
@@ -114555,7 +114555,7 @@ spec:
   tls:
     - hosts:
         - "sovereignbridge.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "sovereignbridge.korenet.cloud"
       http:
@@ -114589,7 +114589,7 @@ spec:
   tls:
     - hosts:
         - "spot-commodity-exchange.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "spot-commodity-exchange.korenet.cloud"
       http:
@@ -114624,7 +114624,7 @@ spec:
   tls:
     - hosts:
         - "stablecoin.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "stablecoin.korenet.cloud"
       http:
@@ -114659,7 +114659,7 @@ spec:
   tls:
     - hosts:
         - "stripe-injector.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "stripe-injector.korenet.cloud"
       http:
@@ -114699,7 +114699,7 @@ spec:
   tls:
     - hosts:
         - "superadmin.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "superadmin.korenet.cloud"
       http:
@@ -114734,7 +114734,7 @@ spec:
   tls:
     - hosts:
         - "admin-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "admin-grpc.korenet.cloud"
       http:
@@ -114768,7 +114768,7 @@ spec:
   tls:
     - hosts:
         - "sustainable-gold.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "sustainable-gold.korenet.cloud"
       http:
@@ -114803,7 +114803,7 @@ spec:
     - hosts:
         - "teams.korenet.cloud"
         - "teams-bot.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "teams.korenet.cloud"
       http:
@@ -114846,7 +114846,7 @@ spec:
   tls:
     - hosts:
         - "teams-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "teams-grpc.korenet.cloud"
       http:
@@ -114879,7 +114879,7 @@ spec:
   tls:
     - hosts:
         - "tokenization.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "tokenization.korenet.cloud"
       http:
@@ -114910,7 +114910,7 @@ spec:
   tls:
     - hosts:
         - "topology.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "topology.korenet.cloud"
       http:
@@ -114941,7 +114941,7 @@ spec:
   tls:
     - hosts:
         - "transaction-gate.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "transaction-gate.korenet.cloud"
       http:
@@ -114978,7 +114978,7 @@ spec:
     - hosts:
         - "treasury-assert.korenet.cloud"
         - "treasury-override.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "treasury-assert.korenet.cloud"
       http:
@@ -115022,7 +115022,7 @@ spec:
   tls:
     - hosts:
         - "treasury-dashboard-build.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "treasury-dashboard-build.korenet.cloud"
       http:
@@ -115061,7 +115061,7 @@ spec:
     - hosts:
         - "treasury.korenet.cloud"
         - "koretreasury.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "treasury.korenet.cloud"
       http:
@@ -115106,7 +115106,7 @@ spec:
     - hosts:
         - "treasury-grpc.korenet.cloud"
         - "koretreasury-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "treasury-grpc.korenet.cloud"
       http:
@@ -115154,7 +115154,7 @@ spec:
   tls:
     - hosts:
         - "ual.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "ual.korenet.cloud"
       http:
@@ -115187,7 +115187,7 @@ spec:
   tls:
     - hosts:
         - "ucc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "ucc.korenet.cloud"
       http:
@@ -115220,7 +115220,7 @@ spec:
   tls:
     - hosts:
         - "ufg.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "ufg.korenet.cloud"
       http:
@@ -115253,7 +115253,7 @@ spec:
   tls:
     - hosts:
         - "ull.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "ull.korenet.cloud"
       http:
@@ -115290,7 +115290,7 @@ spec:
   tls:
     - hosts:
         - "uma.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "uma.korenet.cloud"
       http:
@@ -115324,7 +115324,7 @@ spec:
   tls:
     - hosts:
         - "uma-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "uma-grpc.korenet.cloud"
       http:
@@ -115366,7 +115366,7 @@ spec:
     - hosts:
         - "unify.korenet.cloud"
         - "unified.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "unify.korenet.cloud"
       http:
@@ -115410,7 +115410,7 @@ spec:
   tls:
     - hosts:
         - "uv.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "uv.korenet.cloud"
       http:
@@ -115444,7 +115444,7 @@ spec:
   tls:
     - hosts:
         - "vale.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "vale.korenet.cloud"
       http:
@@ -115477,7 +115477,7 @@ spec:
   tls:
     - hosts:
         - "validation.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "validation.korenet.cloud"
       http:
@@ -115504,7 +115504,7 @@ spec:
   tls:
     - hosts:
       - verify.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: verify.korenet.cloud
       http:
@@ -115539,7 +115539,7 @@ spec:
     - hosts:
         - "korenet.vip"
         - "www.korenet.vip"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "korenet.vip"
       http:
@@ -115583,7 +115583,7 @@ spec:
   tls:
     - hosts:
         - "watchdog.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "watchdog.korenet.cloud"
       http:
@@ -115617,7 +115617,7 @@ spec:
   tls:
     - hosts:
         - "wise.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "wise.korenet.cloud"
       http:
@@ -115651,7 +115651,7 @@ spec:
   tls:
     - hosts:
         - "workflow-job.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "workflow-job.korenet.cloud"
       http:

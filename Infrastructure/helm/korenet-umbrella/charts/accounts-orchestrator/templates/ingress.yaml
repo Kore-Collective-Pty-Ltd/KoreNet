@@ -27,7 +27,7 @@ spec:
         {{- range .hosts }}
         - {{ . | quote }}
         {{- end }}
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
     {{- end }}
   {{- end }}
   rules:
@@ -68,7 +68,7 @@ spec:
   tls:
     - hosts:
         - "accounts-orchestrator-grpc.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "accounts-orchestrator-grpc.korenet.cloud"
       http:

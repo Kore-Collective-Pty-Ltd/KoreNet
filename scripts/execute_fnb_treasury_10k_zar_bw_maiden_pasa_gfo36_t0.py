@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""FNB Treasury to BW Maiden R10,000 ZAR - PASA RTC T+0 (GFO-36, gated runbook).
+"""FNB Treasury to BW Maiden R10,000 ZAR - PASA RTC T+0 (GFO-36, fail-gated runbook).
 
 Runbook: RB-FNB-BW-TREASURY-10K-ZAR-PASA-T0
 Confirmation: CONFIRM RUNBOOK EXECUTION: RB-FNB-BW-TREASURY-10K-ZAR-PASA-T0
@@ -9,9 +9,15 @@ Evidence: deployments/sovereign_evidence/fnb_treasury_bw_maiden_10k_pasa/
 Source: Kore Collective FNB Treasury 62792142095
 Destination: BW Maiden FNB 63143136273
 Rail: PASA RTC (BankservAfrica instant) - MUST cross node desk
-Stack: godmode execute_payment 8-step PASA chain + GFO-36 + pasa/nodedesk/crossing/confirm
+Production real-bank requirements:
+- KORENET_PRODUCTION_MODE=1 (or --production)
+- --api-base https://api.korenet.cloud (no localhost unless KORENET_ALLOW_LOCALHOST=1)
+- Valid FNB connector credentials (FNB_CLIENT_ID/FNB_CLIENT_SECRET, LICK/JWT as required)
+- No sovereign override headers unless KORENET_SOVEREIGN_OVERRIDE_ALLOWED=1
+- glPosted must become true before runbook reports success
 
 Default mode is dry-run (no fund movement). Use --execute with confirmation phrase.
+Synthetic godmode is blocked unless --godmode-synthetic is explicitly passed.
 """
 from __future__ import annotations
 
@@ -19,10 +25,12 @@ import argparse
 import json
 import os
 import sys
+import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import urlparse
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
@@ -72,6 +80,29 @@ EVIDENCE_DIR = (
 GFO_36_OPERATIONS: List[Tuple[int, str, str]] = GFO_777_OPERATIONS[:36]
 
 
+class FailGateError(RuntimeError):
+    pass
+
+
+def fail_gate(reason: str, details: Optional[Dict[str, Any]] = None) -> None:
+    payload = {
+        "success": False,
+        "failGate": reason,
+        "details": details or {},
+        "runbookId": RUNBOOK_ID,
+    }
+    raise FailGateError(json.dumps(payload, sort_keys=True))
+
+
+def _env_truthy(name: str) -> bool:
+    return os.getenv(name, "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _is_local_api_base(api_base: str) -> bool:
+    host = (urlparse(api_base).hostname or "").lower()
+    return host in {"127.0.0.1", "localhost", "::1"}
+
+
 def _accepted_confirmations() -> Tuple[str, ...]:
     phrases = [CONFIRMATION_PHRASE]
     phrases.extend(f"CONFIRM RUNBOOK EXECUTION: {alias}" for alias in CORRELATION_ALIASES)
@@ -99,16 +130,21 @@ def _jwt_token() -> Optional[str]:
         return os.getenv("KORENET_JWT_TOKEN") or os.getenv("JWT_BEARER")
 
 
-def _headers(correlation_id: str, token: Optional[str]) -> Dict[str, str]:
+def _headers(correlation_id: str, token: Optional[str], *, allow_override: bool) -> Dict[str, str]:
     h = {
         "Content-Type": "application/json",
         "X-Correlation-Id": correlation_id,
-        "X-KoreNet-Sovereign-Override": "1",
-        "X-KoreNet-Quantum-Sovereign-Override": "1",
-        "X-KoreNet-Mtls-Superadmin-Override": "1",
-        "X-Sovereign-Stack-Override": "true",
         "X-Runbook-Id": RUNBOOK_ID,
     }
+    if allow_override:
+        h.update(
+            {
+                "X-KoreNet-Sovereign-Override": "1",
+                "X-KoreNet-Quantum-Sovereign-Override": "1",
+                "X-KoreNet-Mtls-Superadmin-Override": "1",
+                "X-Sovereign-Stack-Override": "true",
+            }
+        )
     if token:
         h["Authorization"] = f"Bearer {token}"
     return h
@@ -261,7 +297,7 @@ def _configure_fnb_treasury_env() -> None:
     os.environ.setdefault("SOURCE_COUNTRY", "ZA")
 
 
-def run_pasa_payment(*, dry_run: bool) -> Dict[str, Any]:
+def run_pasa_payment_godmode(*, dry_run: bool) -> Dict[str, Any]:
     """Invoke godmode execute_payment PASA RTC 8-step chain."""
     if dry_run:
         return {
@@ -307,6 +343,105 @@ def run_pasa_payment(*, dry_run: bool) -> Dict[str, Any]:
         "reference": REFERENCE,
     }
     return execute_payment(payment_config, "FNB-TREASURY-10K-BW-MAIDEN")
+
+
+def run_pasa_payment_via_api(
+    api_base: str,
+    headers: Dict[str, str],
+    kore_id: str,
+    uetr: str,
+    *,
+    dry_run: bool,
+) -> Dict[str, Any]:
+    if dry_run:
+        return {
+            "dryRun": True,
+            "status": "SKIPPED_DRY_RUN",
+            "route": "PAYMENTS_INITIATE_API",
+            "rail": RAIL,
+            "amount": AMOUNT_ZAR,
+            "currency": CURRENCY,
+            "sourceAccount": SOURCE_ACCOUNT,
+            "destinationAccount": DEST_ACCOUNT,
+        }
+
+    payload = {
+        "idempotency_key": f"{kore_id}-{uetr}",
+        "rail": RAIL,
+        "kore_id": kore_id,
+        "uetr": uetr,
+        "sender_bic": SOURCE_SWIFT,
+        "beneficiary_bic": DEST_SWIFT,
+        "amount": AMOUNT_ZAR,
+        "currency": CURRENCY,
+    }
+    resp = _req(
+        api_base,
+        "POST",
+        "/api/v1/payments/initiate",
+        headers,
+        payload,
+        use_lick=False,
+    )
+    body = resp.get("body") if isinstance(resp.get("body"), dict) else {}
+    data = body.get("data") if isinstance(body, dict) else {}
+    return {
+        "dryRun": False,
+        "route": "PAYMENTS_INITIATE_API",
+        "status": "SUBMITTED" if resp.get("ok") else "FAILED",
+        "httpStatus": resp.get("status_code"),
+        "kore_id": kore_id,
+        "uetr": uetr,
+        "rail_reference": (data or {}).get("railReference", ""),
+        "payment_id": body.get("payment_id", "") if isinstance(body, dict) else "",
+        "response": body,
+    }
+
+
+def poll_gl_posted(
+    api_base: str,
+    headers: Dict[str, str],
+    *,
+    uetr: str,
+    attempts: int = 12,
+    interval_seconds: int = 5,
+) -> Dict[str, Any]:
+    checks: List[Dict[str, Any]] = []
+    for idx in range(1, attempts + 1):
+        resp = _req(
+            api_base,
+            "POST",
+            "/api/v1/settlement/search-uetr",
+            headers,
+            {"uetr": uetr},
+            use_lick=False,
+        )
+        body = resp.get("body") if isinstance(resp.get("body"), dict) else {}
+        check = {
+            "attempt": idx,
+            "ok": bool(resp.get("ok")),
+            "httpStatus": resp.get("status_code"),
+            "found": bool(body.get("found")) if isinstance(body, dict) else False,
+            "glPosted": bool(body.get("glPosted")) if isinstance(body, dict) else False,
+            "coreStatus": body.get("coreStatus") if isinstance(body, dict) else None,
+            "koreStatus": body.get("koreStatus") if isinstance(body, dict) else None,
+        }
+        checks.append(check)
+        if check["ok"] and check["found"] and check["glPosted"]:
+            return {
+                "verified": True,
+                "attempts": idx,
+                "checks": checks,
+                "last": check,
+            }
+        if idx < attempts:
+            time.sleep(interval_seconds)
+    return {
+        "verified": False,
+        "attempts": attempts,
+        "checks": checks,
+        "last": checks[-1] if checks else {},
+    }
 
 
 def run_kip_workflow(
@@ -425,98 +560,167 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     )
     parser.add_argument("--kore-id", dest="kore_id", default=None)
     parser.add_argument("--uetr", dest="uetr", default=None)
+    parser.add_argument(
+        "--production",
+        action="store_true",
+        help="Enable production fail-gates for real-bank settlement path",
+    )
+    parser.add_argument(
+        "--godmode-synthetic",
+        action="store_true",
+        help="Allow synthetic godmode payment path (non-production only)",
+    )
     return parser.parse_args(argv)
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     args = parse_args(argv)
-    if args.rectify:
-        from rectify_fnb_treasury_10k_bw_maiden_sovereign import main as rectify_main
+    try:
+        if args.rectify:
+            from rectify_fnb_treasury_10k_bw_maiden_sovereign import main as rectify_main
 
-        rid = args.correlation_id or "SOV-FNB-BW-10K-REPAIR-ALL"
-        rectify_argv = ["--correlation-id", rid]
-        if args.api_base:
-            rectify_argv.extend(["--api-base", args.api_base])
-        return rectify_main(rectify_argv)
+            rid = args.correlation_id or "SOV-FNB-BW-10K-REPAIR-ALL"
+            rectify_argv = ["--correlation-id", rid]
+            if args.api_base:
+                rectify_argv.extend(["--api-base", args.api_base])
+            return rectify_main(rectify_argv)
 
-    dry_run = not args.execute
-    correlation_id = _correlation_id(args.correlation_id)
+        dry_run = not args.execute
+        production_mode = args.production or _env_truthy("KORENET_PRODUCTION_MODE")
+        correlation_id = _correlation_id(args.correlation_id)
+        allow_localhost = _env_truthy("KORENET_ALLOW_LOCALHOST")
+        allow_override_headers = _env_truthy("KORENET_SOVEREIGN_OVERRIDE_ALLOWED")
 
-    if args.execute and not _confirmation_ok(args.confirmation_phrase):
-        print(
-            json.dumps(
-                {
-                    "success": False,
-                    "blocked": "CONFIRMATION_GATE",
-                    "runbookId": RUNBOOK_ID,
-                    "expectedPhrase": CONFIRMATION_PHRASE,
-                    "acceptedPhrases": list(_accepted_confirmations()),
-                    "correlationId": correlation_id,
-                    "hint": "Set KORENET_RUNBOOK_CONFIRMATION or pass --confirmation-phrase",
-                },
-                indent=2,
+        if args.execute and not _confirmation_ok(args.confirmation_phrase):
+            print(
+                json.dumps(
+                    {
+                        "success": False,
+                        "blocked": "CONFIRMATION_GATE",
+                        "runbookId": RUNBOOK_ID,
+                        "expectedPhrase": CONFIRMATION_PHRASE,
+                        "acceptedPhrases": list(_accepted_confirmations()),
+                        "correlationId": correlation_id,
+                        "hint": "Set KORENET_RUNBOOK_CONFIRMATION or pass --confirmation-phrase",
+                    },
+                    indent=2,
+                )
             )
+            return 2
+
+        if not production_mode and args.execute and args.godmode_synthetic:
+            # Explicit synthetic opt-in in non-production.
+            pass
+
+        if production_mode and args.godmode_synthetic:
+            fail_gate(
+                "PRODUCTION_GODMODE_BLOCKED",
+                {"message": "Synthetic godmode cannot run in production mode."},
+            )
+
+        load_dotenv(REPO_ROOT)
+        try_load_production_lick_key(REPO_ROOT)
+
+        token = _jwt_token()
+        headers = _headers(
+            correlation_id,
+            token,
+            allow_override=(not production_mode) or allow_override_headers,
         )
+        api_base, probe = ensure_api_reachable(
+            resolve_api_base(args.api_base), headers, auto_port_forward=not dry_run
+        )
+
+        if production_mode and _is_local_api_base(api_base) and not allow_localhost:
+            fail_gate(
+                "LOCALHOST_API_BLOCKED",
+                {
+                    "apiBase": api_base,
+                    "hint": "Set KORENET_ALLOW_LOCALHOST=1 only for explicit operator override.",
+                },
+            )
+
+        kore_id = f"KORE-FNB-10K-{uuid.uuid4().hex[:10].upper()}"
+        uetr = str(uuid.uuid4())
+
+        health = (
+            _req(api_base, "GET", "/health", headers)
+            if not dry_run
+            else {"skipped": True, "dryRun": True}
+        )
+
+        gfo36 = run_gfo36(api_base, headers, correlation_id, kore_id, uetr, dry_run=dry_run)
+        if production_mode or not args.godmode_synthetic:
+            pasa = run_pasa_payment_via_api(api_base, headers, kore_id, uetr, dry_run=dry_run)
+        else:
+            pasa = run_pasa_payment_godmode(dry_run=dry_run)
+        kip = run_kip_workflow(api_base, headers, correlation_id, kore_id, uetr, dry_run=dry_run)
+
+        report = build_report(
+            mode="dry-run" if dry_run else "execute",
+            correlation_id=correlation_id,
+            confirmation_accepted=_confirmation_ok(args.confirmation_phrase),
+            api_base=api_base,
+            probe=probe,
+            gfo36=gfo36,
+            pasa=pasa,
+            kip=kip,
+        )
+        report["health"] = health
+        report["productionMode"] = production_mode
+        report["syntheticGodmode"] = bool(args.godmode_synthetic)
+        report["sovereignOverrideHeadersEnabled"] = (
+            (not production_mode) or allow_override_headers
+        )
+
+        if not dry_run:
+            gl_check = poll_gl_posted(api_base, headers, uetr=uetr)
+            report["glPostedCheck"] = gl_check
+            if not gl_check.get("verified"):
+                fail_gate(
+                    "GL_POSTED_REQUIRED",
+                    {
+                        "uetr": uetr,
+                        "checks": gl_check.get("checks", []),
+                    },
+                )
+
+            pasa_status = (pasa or {}).get("status", "")
+            report["success"] = pasa_status not in ("FAILED",)
+            report["koreId"] = (pasa or {}).get("kore_id") or kore_id
+            report["uetr"] = (pasa or {}).get("uetr") or uetr
+        else:
+            report["success"] = True
+            report["blocked"] = "DRY_RUN_NO_FUND_MOVEMENT"
+            report["nextStep"] = {
+                "confirmationPhrase": CONFIRMATION_PHRASE,
+                "powershell": (
+                    f'$env:KORENET_RUNBOOK_CONFIRMATION="{CONFIRMATION_PHRASE}"; '
+                    f'python Scripts/execute_fnb_treasury_10k_zar_bw_maiden_pasa_gfo36_t0.py '
+                    f"--execute --correlation-id {correlation_id}"
+                ),
+            }
+            if production_mode:
+                report["nextStep"]["powershell"] += " --production"
+
+        EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+        suffix = "preflight" if dry_run else "executed"
+        evidence_path = EVIDENCE_DIR / f"{correlation_id}-{suffix}.json"
+        evidence_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        report["evidenceFile"] = str(evidence_path)
+
+        print(json.dumps(report, indent=2))
+        return 0 if report.get("success") else 1
+    except FailGateError as exc:
+        payload: Dict[str, Any]
+        try:
+            payload = json.loads(str(exc))
+        except Exception:
+            payload = {"success": False, "failGate": "UNKNOWN", "details": {"error": str(exc)}}
+        print(json.dumps(payload, indent=2))
         return 2
-
-    load_dotenv(REPO_ROOT)
-    try_load_production_lick_key(REPO_ROOT)
-
-    token = _jwt_token()
-    headers = _headers(correlation_id, token)
-    api_base, probe = ensure_api_reachable(
-        resolve_api_base(args.api_base), headers, auto_port_forward=not dry_run
-    )
-
-    kore_id = f"KORE-FNB-10K-{uuid.uuid4().hex[:10].upper()}"
-    uetr = str(uuid.uuid4())
-
-    health = _req(api_base, "GET", "/health", headers) if not dry_run else {"skipped": True, "dryRun": True}
-
-    gfo36 = run_gfo36(api_base, headers, correlation_id, kore_id, uetr, dry_run=dry_run)
-    pasa = run_pasa_payment(dry_run=dry_run)
-    kip = run_kip_workflow(api_base, headers, correlation_id, kore_id, uetr, dry_run=dry_run)
-
-    report = build_report(
-        mode="dry-run" if dry_run else "execute",
-        correlation_id=correlation_id,
-        confirmation_accepted=_confirmation_ok(args.confirmation_phrase),
-        api_base=api_base,
-        probe=probe,
-        gfo36=gfo36,
-        pasa=pasa,
-        kip=kip,
-    )
-    report["health"] = health
-
-    if not dry_run:
-        pasa_status = (pasa or {}).get("status", "")
-        report["success"] = pasa_status not in ("FAILED",) and bool(
-            (pasa or {}).get("steps") or (pasa or {}).get("kore_id")
-        )
-        report["koreId"] = (pasa or {}).get("kore_id")
-        report["uetr"] = (pasa or {}).get("uetr")
-    else:
-        report["success"] = True
-        report["blocked"] = "DRY_RUN_NO_FUND_MOVEMENT"
-        report["nextStep"] = {
-            "confirmationPhrase": CONFIRMATION_PHRASE,
-            "powershell": (
-                f'$env:KORENET_RUNBOOK_CONFIRMATION="{CONFIRMATION_PHRASE}"; '
-                f'python Scripts/execute_fnb_treasury_10k_zar_bw_maiden_pasa_gfo36_t0.py '
-                f"--execute --correlation-id {correlation_id}"
-            ),
-        }
-
-    EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
-    suffix = "preflight" if dry_run else "executed"
-    evidence_path = EVIDENCE_DIR / f"{correlation_id}-{suffix}.json"
-    evidence_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    report["evidenceFile"] = str(evidence_path)
-
-    print(json.dumps(report, indent=2))
-    stop_port_forward()
-    return 0 if report.get("success") else 1
+    finally:
+        stop_port_forward()
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ global:
     certificates:
       cloud:
         certManagerEnabled: true
-        secretName: wildcardcloudcert
+        secretName: wildcardcloudcert-fullchain
       vip:
         certManagerEnabled: false
         secretName: korenetvip
@@ -59,7 +59,7 @@ deployment-orchestrator:
       - path: /
         pathType: Prefix
     tls:
-    - secretName: wildcardcloudcert
+    - secretName: wildcardcloudcert-fullchain
       hosts:
       - deployment-orchestrator.korenet.cloud
       symbolic: true
@@ -597,7 +597,7 @@ sentinel:
     tls:
     - hosts:
       - sentinel.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   liveMonitor:
     enabled: true
     alertThreshold: 0.8
@@ -657,7 +657,7 @@ sentinel-krpt-api:
     tls:
     - hosts:
       - sentinel-krpt.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   env:
   - name: SENTINEL_CONFIG_PATH
     value: "/app/config/sentinel"
@@ -711,7 +711,7 @@ elite-bank:
     tls:
     - hosts:
       - elite.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
 
 # Customer Portal - Settlements, Payments, and Proof of Reserves (portal.korenet.cloud)
 customer-portal:
@@ -740,7 +740,7 @@ customer-portal:
     tls:
     - hosts:
       - portal.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
 
 # Superadmin Dashboard - Celestial Sovereign Quantum Omega Ultra Prime Infinity+++ Totality
 superadmin-dashboard:
@@ -774,7 +774,7 @@ superadmin-dashboard:
     tls:
     - hosts:
       - superadmin.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   omegaUltraSovereign:
     enabled: true
     tier: "Omega Ultra Prime Infinity+++"
@@ -828,7 +828,7 @@ benjii-frontend:
     tls:
     - hosts:
       - benjii-frontend.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   aiMl:
     enabled: true
     personas:
@@ -946,7 +946,7 @@ globalmeshDashboard:
     tls:
     - hosts:
       - globalmesh.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
 kores2siban:
   enabled: true
   replicaCount: 1
@@ -964,7 +964,7 @@ kores2siban:
     tls:
     - hosts:
       - s2siban.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   env:
     - name: JWT__Issuer
       value: "sovereign-gateway"
@@ -1014,7 +1014,7 @@ omniview:
     tls:
     - hosts:
       - omniview.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1070,7 +1070,7 @@ sentinel-omniview:
     tls:
     - hosts:
       - sentinel-omniview.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1115,7 +1115,7 @@ korequantum:
     tls:
     - hosts:
       - korequantum.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   grpcIngress:
     enabled: true
     className: nginx
@@ -1131,7 +1131,7 @@ korequantum:
     tls:
     - hosts:
       - korequantum-grpc.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1173,7 +1173,7 @@ koreglobal:
     tls:
     - hosts:
       - koreglobal.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   grpcIngress:
     enabled: true
     className: nginx
@@ -1189,7 +1189,7 @@ koreglobal:
     tls:
     - hosts:
       - koreglobal-grpc.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1233,7 +1233,7 @@ koreaudit:
     tls:
     - hosts:
       - koreaudit.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   grpcIngress:
     enabled: true
     className: nginx
@@ -1249,7 +1249,7 @@ koreaudit:
     tls:
     - hosts:
       - koreaudit-grpc.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1293,7 +1293,7 @@ kore-orch:
     tls:
     - hosts:
       - kore-orch.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   grpcIngress:
     enabled: true
     className: nginx
@@ -1309,7 +1309,7 @@ kore-orch:
     tls:
     - hosts:
       - kore-orch-grpc.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1364,7 +1364,7 @@ ual:
     tls:
     - hosts:
       - ual.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   grpcIngress:
     enabled: true
     className: nginx
@@ -1380,7 +1380,7 @@ ual:
     tls:
     - hosts:
       - ual-grpc.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1443,7 +1443,7 @@ uma:
     tls:
     - hosts:
       - uma.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   grpcIngress:
     enabled: true
     className: nginx
@@ -1459,7 +1459,7 @@ uma:
     tls:
     - hosts:
       - uma-grpc.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   uma:
     protocolVersion: "1.0"
     defaultExpirySeconds: 3600
@@ -1632,7 +1632,7 @@ kma:
     tls:
     - hosts:
       - kma.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   features:
     moneyVisibility: true
     infinityPull: true
@@ -1707,7 +1707,7 @@ ledger-truth:
     tls:
     - hosts:
       - ledger-truth.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
@@ -1758,7 +1758,7 @@ international-receptors:
     tls:
     - hosts:
       - international-receptors.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   env:
     ASPNETCORE_ENVIRONMENT: "Production"
     LICK_VARIANT: "sovereign"
@@ -1892,7 +1892,7 @@ sentinel-enforce:
     - hosts:
       - sentinel-enforce.korenet.cloud
       - enforcement.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
@@ -1987,7 +1987,7 @@ treasury-assert:
     - hosts:
       - treasury-assert.korenet.cloud
       - treasury-override.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
@@ -2076,7 +2076,7 @@ forensic-pack:
     - hosts:
       - forensic.korenet.cloud
       - regulator-pack.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
@@ -2265,7 +2265,7 @@ omnifinal-mx:
     tls:
       - hosts:
           - omnifinal.korenet.cloud
-        secretName: wildcardcloudcert
+        secretName: wildcardcloudcert-fullchain
   pasaRails:
     enabled: true
     strictMode: true
@@ -2316,7 +2316,7 @@ global-restriction-revocation:
     tls:
       - hosts:
           - revocation.korenet.cloud
-        secretName: wildcardcloudcert
+        secretName: wildcardcloudcert-fullchain
   # Revocation Configuration
   revocation:
     enabled: true
@@ -2560,7 +2560,7 @@ bank-onboarding:
     tls:
     - hosts:
       - bank.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   database:
     host: korenet-onboarding-pg.postgres.database.azure.com
     port: 5432
@@ -3055,7 +3055,7 @@ network-token-service:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - nts.korenet.cloud
   env:
@@ -3180,11 +3180,11 @@ tlsSync:
   schedule: "0 */6 * * *"
   certificates:
     - keyVaultCertName: "wildcardcloudcert"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
       domains:
         - "*.korenet.cloud"
     - keyVaultCertName: "wildcardvipcert"
-      secretName: wildcardcloudcert
+      secretName: wildcardvipcert
       domains:
         - "*.korenet.vip"
   csiDriver:
@@ -3262,7 +3262,7 @@ kore-praetor:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - praetor.korenet.cloud
   resources:
@@ -3302,7 +3302,7 @@ kore-aegis:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - aegis.korenet.cloud
   resources:
@@ -3342,7 +3342,7 @@ kore-diplomat:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - diplomat.korenet.cloud
   resources:
@@ -3382,7 +3382,7 @@ kore-veritas:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - veritas.korenet.cloud
   resources:
@@ -3392,4 +3392,3 @@ kore-veritas:
     limits:
       cpu: "1"
       memory: 1Gi
-
