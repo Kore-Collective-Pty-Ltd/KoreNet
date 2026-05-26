@@ -1,4 +1,5 @@
 using KoreNet.API.Models;
+using KoreNet.API.Models.ISO20022;
 
 namespace KoreNet.API.Services;
 
