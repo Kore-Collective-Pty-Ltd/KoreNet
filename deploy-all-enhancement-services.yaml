@@ -65,7 +65,7 @@ spec:
   tls:
   - hosts:
     - extensions.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: extensions.korenet.cloud
     http:
@@ -144,7 +144,7 @@ spec:
   tls:
   - hosts:
     - integrations.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: integrations.korenet.cloud
     http:
@@ -223,7 +223,7 @@ spec:
   tls:
   - hosts:
     - monitoring.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: monitoring.korenet.cloud
     http:
@@ -302,7 +302,7 @@ spec:
   tls:
   - hosts:
     - validation.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: validation.korenet.cloud
     http:
@@ -381,7 +381,7 @@ spec:
   tls:
   - hosts:
     - smartcontracts.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: smartcontracts.korenet.cloud
     http:
@@ -460,7 +460,7 @@ spec:
   tls:
   - hosts:
     - azureaifoundry.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: azureaifoundry.korenet.cloud
     http:

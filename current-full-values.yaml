@@ -435,7 +435,7 @@ ingress:
   tls:
   - hosts:
     - korenet.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
 lick:
   enabled: true
   variants:

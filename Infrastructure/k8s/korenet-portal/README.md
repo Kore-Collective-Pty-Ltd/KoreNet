@@ -29,7 +29,7 @@ Tenants currently provisioned (pack metadata bundled into the image at `/app/pac
 - `secret.session.yaml` — `korenet-portal-session` Opaque Secret with `KORENET_SESSION_SECRET`.
 - `deployment.yaml` — 2-replica rolling Deployment with anti-affinity, 50m/128Mi request + 500m/512Mi limit, readiness + liveness on `/healthz`, `acr-pull-secret`, image `korenetsaacr.azurecr.io/korenet-portal:7.7.7` (no `latest`).
 - `service.yaml` — `korenet-portal` ClusterIP on port 80 targeting container port 8080.
-- `ingress.yaml` — nginx Ingress for all three hostnames, TLS via `korenet-wildcard-cloud-tls` (GoDaddy wildcard, copied from `default/wildcardcloudcert`).
+- `ingress.yaml` — nginx Ingress for all three hostnames, TLS via `wildcardcloudcert-fullchain` (GoDaddy leaf + intermediate chain).
 - `tls-secret.copy.yaml` — documentation of the cross-namespace TLS secret copy procedure (the secret itself is never committed).
 
 ## Build & publish the container image
@@ -50,8 +50,9 @@ No `latest` tag — all deployments are pinned to an explicit semver per the Kor
 
 ```bash
 # one-off: copy wildcard TLS secret from default ns → korenet ns
-kubectl -n default get secret wildcardcloudcert -o json \
-  | jq '{apiVersion,kind,type,data,metadata:{name:"korenet-wildcard-cloud-tls",namespace:"korenet"}}' \
+./Infrastructure/scripts/sync-godaddy-wildcard-fullchain-tls.sh
+kubectl -n default get secret wildcardcloudcert-fullchain -o json \
+  | jq '{apiVersion,kind,type,data,metadata:{name:"wildcardcloudcert-fullchain",namespace:"korenet"}}' \
   | kubectl apply -f -
 
 # deploy (or reapply) the portal

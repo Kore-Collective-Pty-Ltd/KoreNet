@@ -157,7 +157,7 @@ spec:
   tls:
   - hosts:
     - governance.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: governance.korenet.cloud
     http:
