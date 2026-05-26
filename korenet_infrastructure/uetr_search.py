@@ -171,6 +171,19 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
     Search by UETR across transaction store, Graph API, and EventBus.
     This is the compulsory UETR search function.
     """
+    from korenet_infrastructure.uetr import canonical_uetr
+
+    try:
+        uetr = canonical_uetr(uetr)
+    except ValueError as exc:
+        logger.error("%s SearchByUetr: invalid UETR %r: %s", source, uetr, exc)
+        return UetrSearchResult(
+            success=False,
+            uetr=uetr or "",
+            source=source,
+            additional_data={"error": str(exc), "reason": "invalid_uetr_uuidv4"},
+        )
+
     logger.info("%s SearchByUetr: searching for UETR %s", source, uetr)
 
     # Publish search event to EventBus
