@@ -574,10 +574,111 @@ _NAV_TOPBAR = """<div class="topbar">
 _NAV_TABS = """<div class="nav-tabs">
   <a href="/" {% if active=='dashboard' %}class="active"{% endif %}>Dashboard</a>
   <a href="/rails" {% if active=='rails' %}class="active"{% endif %}>Payment Rails</a>
+  <a href="/integration" {% if active=='integration' %}class="active"{% endif %}>FNB Integration</a>
+  <a href="/omega-ultra" {% if active=='omega-ultra' %}class="active"{% endif %}>Omega Ultra</a>
   <a href="/api-keys" {% if active=='api-keys' %}class="active"{% endif %}>API Keys</a>
   <a href="/liquidity" {% if active=='liquidity' %}class="active"{% endif %}>Liquidity</a>
   <a href="/settlements" {% if active=='settlements' %}class="active"{% endif %}>Settlements</a>
 </div>"""
+
+_FNB_INTEGRATION_TEMPLATE = """<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FNB Rails — KoreNet Integration</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0a1628;color:#e8eef5;margin:0;padding:24px}
+.wrap{max-width:960px;margin:0 auto}
+h1{color:#00a651;font-size:28px;margin-bottom:8px}
+h2{color:#7eb8ff;font-size:16px;margin:28px 0 12px;border-bottom:1px solid #1e3a5f;padding-bottom:8px}
+.card{background:#111d33;border:1px solid #1e3a5f;border-radius:10px;padding:20px;margin-bottom:16px}
+code,pre{background:#0a0e17;padding:2px 6px;border-radius:4px;font-size:13px;word-break:break-all}
+ul{line-height:1.8}
+a{color:#4da6ff}
+.note{color:#9ab;font-size:14px}
+</style></head><body><div class="wrap">
+<h1>FNB Payment Rails Portal</h1>
+<p class="note">Public integration reference for FNB relationship teams. No client secrets are shown on this page.</p>
+{% if pack.error %}<div class="card"><strong>API pack unavailable:</strong> {{ pack.error }}</div>{% endif %}
+<div class="card"><h2>Portals</h2><ul>
+<li>Operator portal: <a href="https://fnb.korenet.cloud">https://fnb.korenet.cloud</a></li>
+<li>KoreNet API: <code>{{ pack.korenet.apiBase or 'https://api.korenet.cloud' }}</code></li>
+<li>Regional edge: <code>{{ pack.korenet.regionalEdge or 'https://fnb.edge.korenet.cloud' }}</code></li>
+</ul></div>
+<div class="card"><h2>FNB OAuth (issued by FNB Integration Channel)</h2>
+<p class="note">{{ pack.oauth.note or 'Register at FNB Integration Channel; store credentials in KoreNet Key Vault only.' }}</p>
+<ul>
+<li>Token URL: <code>{{ pack.oauth.fnbTokenUrl or 'https://api.fnb.co.za/auth/oauth2/token' }}</code></li>
+<li>Scope: <code>{{ pack.oauth.scope or 'cross_border_payment iso20022' }}</code></li>
+</ul>
+{% if pack.oauth.fnbRegistrationLinks %}<p>FNB registration:</p><ul>{% for link in pack.oauth.fnbRegistrationLinks %}<li><a href="{{ link }}">{{ link }}</a></li>{% endfor %}</ul>{% endif %}
+</div>
+<div class="card"><h2>ISO20022 &amp; webhooks (KoreNet hosts)</h2><ul>
+<li>Initiate: <code>{{ pack.iso20022.initiate or 'https://api.korenet.cloud/api/v1/fnb/iso20022/initiate' }}</code></li>
+<li>pain.002 webhook: <code>{{ pack.webhooks.pain002 }}</code></li>
+<li>pacs.002 webhook: <code>{{ pack.webhooks.pacs002 }}</code></li>
+</ul></div>
+<div class="card"><h2>Omega Ultra orchestration</h2>
+<ul>
+<li>Portal orchestrate: <code>{{ pack.omegaUltra.orchestrateEndpoint or 'https://api.korenet.cloud/api/v1/fnb/portal/omega-ultra/ecosystem' }}</code></li>
+<li>Bank bridge: <code>{{ pack.omegaUltra.bankBridgeEcosystem or 'https://api.korenet.cloud/api/v1/sovereign/bankbridge/omega-ultra/ecosystem' }}</code></li>
+<li>Dashboard: <code>{{ pack.omegaUltra.dashboard or 'https://api.korenet.cloud/api/omega-ultra/dashboard' }}</code></li>
+</ul>
+<p><a href="/omega-ultra">Open Omega Ultra console</a> (operator login required)</p>
+</div>
+<div class="card"><h2>JSON integration pack</h2>
+<p><a href="https://api.korenet.cloud/api/v1/fnb/portal/integration">https://api.korenet.cloud/api/v1/fnb/portal/integration</a></p>
+</div>
+<p class="note"><a href="/login">Operator login</a> · <a href="/rails">Payment rails</a> · <a href="/omega-ultra">Omega Ultra orchestration</a></p>
+</div></body></html>"""
+
+_OMEGA_ULTRA_TEMPLATE = _BASE_STYLE + """
+<div class="topbar">
+  <div class="brand"><h1>FNB RAILS</h1><span class="badge">OMEGA ULTRA</span></div>
+  <div class="user-info"><span>{{ user_email }}</span><a href="/logout">Logout</a></div>
+</div>
+<div class="container">
+""" + _NAV_TABS + """
+<div class="card">
+  <h2>FNB Portal → Omega Ultra Ecosystem</h2>
+  <p style="color:#7a8ba8;font-size:14px;margin-bottom:16px">
+    Runs ENHANCE → INTEGRATE → CROSS_INTEGRATE → ORCHESTRATE (sovereign stack + bank bridge + OmniFinal phases).
+  </p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+    <label>Kore ID <input id="koreId" value="{{ kore_id }}" style="width:100%;padding:8px;background:#0a0e17;border:1px solid #1e3a5f;color:#fff;border-radius:6px"></label>
+    <label>UETR <input id="uetr" value="{{ uetr }}" style="width:100%;padding:8px;background:#0a0e17;border:1px solid #1e3a5f;color:#fff;border-radius:6px"></label>
+  </div>
+  <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+    <input type="checkbox" id="includeBankRail"> Include FNB ISO20022 bank rail (requires OAuth creds)
+  </label>
+  <button class="btn btn-gold" onclick="runOmegaUltra()">Orchestrate Omega Ultra</button>
+  <pre id="result" style="margin-top:16px;background:#0a0e17;padding:12px;border-radius:8px;font-size:12px;max-height:400px;overflow:auto"></pre>
+</div>
+</div>
+<script>
+async function runOmegaUltra() {
+  const el = document.getElementById('result');
+  el.textContent = 'Running...';
+  const body = {
+    koreId: document.getElementById('koreId').value,
+    uetr: document.getElementById('uetr').value,
+    swiftCode: 'FIRNZAJJ',
+    includeBankRail: document.getElementById('includeBankRail').checked,
+    includeOmegaUltraEcosystem: true
+  };
+  const r = await fetch('/api/fnb-portal/omega-ultra/ecosystem', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body)
+  });
+  el.textContent = await r.text();
+}
+</script>
+</body></html>"""
+
+
+def _is_fnb_portal_host() -> bool:
+    host = (request.host or "").split(":")[0].lower()
+    return host in ("fnb.korenet.cloud",)
 
 DASHBOARD_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
@@ -1257,9 +1358,57 @@ def api_get_whitelist():
 # Health & Readiness
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
+@app.route("/omega-ultra")
+@require_auth
+def fnb_omega_ultra_portal():
+    return render_template_string(
+        _OMEGA_ULTRA_TEMPLATE,
+        active="omega-ultra",
+        user_email=request.user_email,
+        auth_method=request.auth_method,
+        kore_id=request.args.get("koreId", "KORE-FNB-10K-A0EAD0FBFF"),
+        uetr=request.args.get("uetr", "2e95ab24-459c-4914-b281-b3f828af3b89"),
+    )
+
+
+@app.route("/api/fnb-portal/omega-ultra/ecosystem", methods=["POST"])
+@require_auth
+def api_fnb_portal_omega_ultra():
+    correlation_id = g.get("correlation_id", str(uuid.uuid4()))
+    body = request.get_json(silent=True) or {}
+    try:
+        result = _api.post(
+            "/fnb/portal/omega-ultra/ecosystem",
+            payload=body,
+            correlation_id=correlation_id,
+        )
+    except KoreNetAPIError as exc:
+        return _api_error(exc)
+    return jsonify({"success": True, **result})
+
+
+@app.route("/integration")
+def fnb_integration_portal():
+    """Public FNB rail integration reference (URLs only — no secrets)."""
+    pack: dict = {}
+    try:
+        resp = requests.get(
+            "https://api.korenet.cloud/api/v1/fnb/portal/integration",
+            timeout=15,
+        )
+        if resp.ok:
+            pack = resp.json()
+        else:
+            pack = {"error": f"HTTP {resp.status_code}", "portal": "https://fnb.korenet.cloud"}
+    except Exception as exc:
+        pack = {"error": str(exc), "portal": "https://fnb.korenet.cloud"}
+    return render_template_string(_FNB_INTEGRATION_TEMPLATE, pack=pack, active="integration")
+
+
 @app.route("/health")
 def health():
-    return jsonify({"status": "healthy", "service": "elite-bank"}), 200
+    service = "fnb-rails-portal" if _is_fnb_portal_host() else "elite-bank"
+    return jsonify({"status": "healthy", "service": service, "host": request.host}), 200
 
 
 @app.route("/ready")
