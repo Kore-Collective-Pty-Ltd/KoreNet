@@ -32,7 +32,11 @@ Remove in-cluster `postgres-primary`, `pgbouncer`, and PoC postgres sidecars fro
    ```powershell
    .\Scripts\infra\decommission_kip_incluster_postgres.ps1 -Context akskoreneet
    ```
-5. Confirm `korenet-secrets` / `gfo36-pappas-exec-env` use full KV `pg-connection-string` (168+ chars).
+5. Confirm `korenet-secrets` / `gfo36-pappas-exec-env` use full KV `pg-connection-string` (168+ chars) with **Host=korenetprog.postgres.database.azure.com** (not `pgbouncer` / in-cluster DNS).
+
+## Code enforcement
+
+`korenet_infrastructure.persistence.sync_ledger_schema.normalize_pg_connection_string()` rewrites legacy hosts (`pgbouncer`, `postgres-primary`, `korenet-onboarding-pg`, private `10.x` IPs) to **korenetprog** before every `psycopg2_connect` / `asyncpg_connect` and in `KoreNetPGDatabase`.
 
 ## Helm
 

@@ -75,7 +75,7 @@ ingress:
     hosts:
     - guaranty-trust-bank-uganda.edge.korenet.cloud
 database:
-  host: pg-korenet-edge-guaranty-trust-bank-uganda.postgres.database.azure.com
+  host: korenetprog.postgres.database.azure.com
   name: db-edge-ledger-guaranty-trust-bank-uganda
 resources:
   limits:
