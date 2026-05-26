@@ -115,7 +115,7 @@ isolation:
     allowedCIDRs:
     - 10.200.0.0/16
 database:
-  host: korenet-onboarding-pg.postgres.database.azure.com
+  host: korenetprog.postgres.database.azure.com
   port: 5432
   name: korenet_onboarding
   sslMode: require

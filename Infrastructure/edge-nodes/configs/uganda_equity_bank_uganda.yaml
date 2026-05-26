@@ -75,7 +75,7 @@ ingress:
     hosts:
     - equity-bank-uganda.edge.korenet.cloud
 database:
-  host: pg-korenet-edge-equity-bank-uganda.postgres.database.azure.com
+  host: korenetprog.postgres.database.azure.com
   name: db-edge-ledger-equity-bank-uganda
 resources:
   limits:

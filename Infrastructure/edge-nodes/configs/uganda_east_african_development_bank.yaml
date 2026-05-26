@@ -75,7 +75,7 @@ ingress:
     hosts:
     - east-african-development-bank.edge.korenet.cloud
 database:
-  host: pg-korenet-edge-east-african-development-bank.postgres.database.azure.com
+  host: korenetprog.postgres.database.azure.com
   name: db-edge-ledger-east-african-development-bank
 resources:
   limits:

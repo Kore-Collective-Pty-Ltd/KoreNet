@@ -75,7 +75,7 @@ ingress:
     hosts:
     - finance-trust-bank.edge.korenet.cloud
 database:
-  host: pg-korenet-edge-finance-trust-bank.postgres.database.azure.com
+  host: korenetprog.postgres.database.azure.com
   name: db-edge-ledger-finance-trust-bank
 resources:
   limits:
