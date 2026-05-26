@@ -1,6 +1,8 @@
 """UETR/UV/rail/ledger sync gate tables - canonical DDL for korenet_persistence."""
 from __future__ import annotations
 
+import os
+
 SYNC_LEDGER_MIGRATION_ID = "20260525_sync_ledger_gates"
 
 SYNC_LEDGER_UPGRADE = """
@@ -121,32 +123,56 @@ CITIBANK_PACS008_SERVICE = "citibank-pacs008-sovereign-stack"
 MORGAN_STANLEY_PACS008_SERVICE = "morgan-stanley-pacs008-sovereign-stack"
 
 
+def sync_ledger_database_name() -> str:
+    """Database hosting uetr_sync_ledger and related gate tables (always persistence)."""
+    return (
+        os.environ.get("KORENET_SYNC_LEDGER_DB", "").strip()
+        or os.environ.get("KORENET_DB_PERSISTENCE", "").strip()
+        or "korenet_persistence"
+    )
+
+
 def parse_pg_connect_kwargs(raw: str, *, database: str | None = None) -> dict[str, str]:
     """Parse ADO or libpq connection strings into psycopg2/asyncpg keyword args."""
     raw = (raw or "").strip()
     params: dict[str, str] = {}
     if raw.startswith("postgresql://") or raw.startswith("postgres://"):
-        params["dsn"] = raw
-        return params
-    for pair in raw.split(";"):
-        pair = pair.strip()
-        if not pair or "=" not in pair:
-            continue
-        key, _, value = pair.partition("=")
-        key = key.strip().lower()
-        value = value.strip()
-        if key in ("server", "host"):
-            params["host"] = value
-        elif key in ("database", "initial catalog"):
-            params["dbname"] = value
-        elif key in ("username", "user id", "uid"):
-            params["user"] = value
-        elif key == "password":
-            params["password"] = value
-        elif key in ("ssl mode", "sslmode"):
-            params["sslmode"] = value.lower() if value else "require"
-        elif key == "port":
-            params["port"] = value
+        from urllib.parse import parse_qs, unquote, urlparse
+
+        parsed = urlparse(raw)
+        if parsed.hostname:
+            params["host"] = parsed.hostname
+        params["port"] = str(parsed.port or 5432)
+        if parsed.username:
+            params["user"] = unquote(parsed.username)
+        if parsed.password is not None:
+            params["password"] = unquote(parsed.password)
+        path_db = (parsed.path or "").lstrip("/").split("/")[0]
+        if path_db:
+            params["dbname"] = path_db
+        qs = parse_qs(parsed.query)
+        if "sslmode" in qs and qs["sslmode"]:
+            params["sslmode"] = qs["sslmode"][0]
+    else:
+        for pair in raw.split(";"):
+            pair = pair.strip()
+            if not pair or "=" not in pair:
+                continue
+            key, _, value = pair.partition("=")
+            key = key.strip().lower()
+            value = value.strip()
+            if key in ("server", "host"):
+                params["host"] = value
+            elif key in ("database", "initial catalog"):
+                params["dbname"] = value
+            elif key in ("username", "user id", "uid"):
+                params["user"] = value
+            elif key == "password":
+                params["password"] = value
+            elif key in ("ssl mode", "sslmode"):
+                params["sslmode"] = value.lower() if value else "require"
+            elif key == "port":
+                params["port"] = value
     if database:
         params["dbname"] = database
     params.setdefault("sslmode", "require")
@@ -159,11 +185,7 @@ def normalize_pg_dsn(raw: str, *, database: str | None = None) -> str:
     from urllib.parse import quote_plus
 
     raw = (raw or "").strip()
-    if raw.startswith("postgresql://") or raw.startswith("postgres://"):
-        return raw
     kwargs = parse_pg_connect_kwargs(raw, database=database)
-    if "dsn" in kwargs:
-        return kwargs["dsn"]
     host = kwargs.get("host", "")
     user = kwargs.get("user", "")
     password = kwargs.get("password", "")
@@ -247,10 +269,38 @@ def psycopg2_connect(raw: str, *, database: str | None = None):
     """Open psycopg2 connection using ADO-safe keyword parsing."""
     import psycopg2
 
-    kwargs = parse_pg_connect_kwargs(raw, database=database)
-    if "dsn" in kwargs:
-        return psycopg2.connect(kwargs["dsn"])
-    return psycopg2.connect(**kwargs)
+    db = database or sync_ledger_database_name()
+    kwargs = parse_pg_connect_kwargs(raw, database=db)
+    connect_kwargs = {
+        "host": kwargs["host"],
+        "port": int(kwargs.get("port", "5432")),
+        "user": kwargs["user"],
+        "password": kwargs.get("password") or None,
+        "dbname": kwargs["dbname"],
+        "sslmode": kwargs.get("sslmode", "require"),
+    }
+    return psycopg2.connect(**connect_kwargs)
+
+
+async def asyncpg_connect(raw: str, *, database: str | None = None, timeout: float = 60.0):
+    """Open asyncpg connection with explicit SSL and database override."""
+    import asyncpg
+
+    db = database or sync_ledger_database_name()
+    kwargs = parse_pg_connect_kwargs(raw, database=db)
+    sslmode = kwargs.get("sslmode", "require")
+    ssl: str | bool = (
+        "require" if sslmode in ("require", "verify-ca", "verify-full") else sslmode
+    )
+    return await asyncpg.connect(
+        host=kwargs["host"],
+        port=int(kwargs.get("port", "5432")),
+        user=kwargs["user"],
+        password=kwargs.get("password") or None,
+        database=kwargs["dbname"],
+        ssl=ssl,
+        timeout=timeout,
+    )
 
 
 def seed_service_uetr_sql(
