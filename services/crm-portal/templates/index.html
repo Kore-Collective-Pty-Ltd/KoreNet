@@ -474,7 +474,9 @@ async function api(path, opts={}, timeoutMs=30000) {
     _pendingCtrls.delete(ctrl);
     if (!res.ok) {
       const err = await res.json().catch(() => ({error: res.statusText}));
-      throw new Error(err.message || err.error || res.statusText);
+      const msg = new Error(err.message || err.error || res.statusText);
+      if (err.hint) msg.hint = err.hint;
+      throw msg;
     }
     return await res.json();
   } catch(e) {
@@ -3616,7 +3618,10 @@ async function syncM365() {
     const r = await api('/users/sync-m365', {method:'POST'});
     toast(`Synced ${r.synced||0} users`, 'success');
     renderPage('users');
-  } catch(e) { /* toast already shown */ }
+  } catch(e) {
+    const hint = e.hint ? ` — ${e.hint}` : '';
+    if (hint && e.message) toast(`${e.message}${hint}`, 'error');
+  }
 }
 
 // ═══════════════════════ M365 SUITE ═══════════════════════
