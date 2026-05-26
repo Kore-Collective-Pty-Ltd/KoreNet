@@ -26,7 +26,7 @@ def main():
     payload = {
         "sub": "superadmin",
         "name": "KoreNet Superadmin",
-        "email": os.getenv("KORENET_SUPERADMIN_EMAIL", "bryan@korechain.cloud"),
+        "email": os.getenv("KORENET_SUPERADMIN_EMAIL", "bryan@korenet.cloud"),
         "role": "superadmin",
         "permissions": ["*"],
         "vault_access": ["*"],

@@ -1,6 +1,13 @@
 replicaCount: 1
 zeroTrust:
   enabled: false
+# Live SWIFT GPI tracker for RailSync (SwiftGpiExternalTracker). When disabled or
+# secret missing, tracker returns NOT_CONFIGURED — no simulated ACSC.
+swiftGpi:
+  enabled: true
+  secretName: korenet-secrets
+  apiKeySecretKey: swift-gpi-api-key
+  optional: true
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
@@ -457,6 +464,10 @@ env:
     value: /v1/payments/cross-border/iso20022/pain001
   - name: FnbApi__Iso20022StatusPath
     value: /v1/payments/cross-border/iso20022/status/{uetr}
+  - name: FnbApi__UseSovereignStack
+    value: 'true'
+  - name: FnbApi__EdgeBaseUrl
+    value: https://fnb.edge.korenet.cloud
   - name: SWIFT_LIVE_TRANSMIT
     value: 'true'
   - name: Swift__LiveTransmit
@@ -538,6 +549,26 @@ env:
 configMapRefs: []
 secretRefs:
 - korenet-secrets
+# FNB Open Banking OAuth — synced from Azure Key Vault (koreconfigsa / sovereign stack)
+fnbBankCredentials:
+  enabled: true
+  useKeyVaultCsi: true
+  keyVaultName: koreconfigsa
+  tenantId: ''
+  secretName: korenet-api-fnb-credentials
+  optional: true
+  clientIdKey: FNB-CLIENT-ID
+  clientSecretKey: FNB-CLIENT-SECRET
+  baseUrlKey: FNB-API-BASE-URL
+  fallbackSecretName: korenet-secrets
+  fallbackClientIdKey: bank-fnb-client-id
+  fallbackClientSecretKey: bank-fnb-client-secret
+regionalEdgeRouting:
+  enabled: true
+  mountPath: /config/edge-routing
+emergencyPayrollPairing:
+  enabled: true
+  mountPath: /config/vaults
 livenessProbe: {}
 readinessProbe:
   httpGet:

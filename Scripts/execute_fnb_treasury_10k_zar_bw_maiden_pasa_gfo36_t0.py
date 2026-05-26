@@ -490,6 +490,7 @@ def process_pasa_rtc_bank_rail(
     kore_id: str,
     uetr: str,
     correlation_id: str,
+    use_sovereign_stack: bool = False,
 ) -> Dict[str, Any]:
     """Submit PACS.008 + RTC rail + optional FNB ISO20022 for real bank processing."""
     pacs_payload = {
@@ -587,7 +588,12 @@ def process_pasa_rtc_bank_rail(
                     ],
                 },
             )
-        iso_headers = _headers(correlation_id, jwt_token, allow_override=False)
+        iso_headers = _headers(
+            correlation_id,
+            jwt_token,
+            allow_override=use_sovereign_stack
+            or _env_truthy("KORENET_SOVEREIGN_OVERRIDE_ALLOWED"),
+        )
         # Omit embedded PACS.008 XML — server generates pain.001; Bearer JWT auth (no LICK on large body).
         iso_payload = {
             "uetr": uetr,
@@ -868,6 +874,11 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         action="store_true",
         help="Process PASA/RTC bank rail only (requires --kore-id and --uetr)",
     )
+    parser.add_argument(
+        "--use-sovereign-stack",
+        action="store_true",
+        help="Arm sovereign stack override headers and probe override status before bank rail",
+    )
     return parser.parse_args(argv)
 
 
@@ -897,9 +908,21 @@ def main(argv: Optional[List[str]] = None) -> int:
                 auth_status = production_auth_env_status()
                 if not auth_status["lickKeyConfigured"] or not auth_status["jwtAvailable"]:
                     fail_gate("AUTH_REQUIRED", auth_status)
-            headers = _headers(correlation_id, _jwt_token(), allow_override=False)
+            use_sov = args.use_sovereign_stack or _env_truthy("KORENET_SOVEREIGN_STACK_OVERRIDE")
+            if use_sov:
+                os.environ.setdefault("KORENET_SOVEREIGN_STACK_OVERRIDE", "1")
+                os.environ.setdefault("FOURONE7_REQUIRE_SOVEREIGN_STACK", "1")
+            allow_override = use_sov or _env_truthy("KORENET_SOVEREIGN_OVERRIDE_ALLOWED")
+            headers = _headers(correlation_id, _jwt_token(), allow_override=allow_override)
             api_base, probe = ensure_api_reachable(
                 resolve_api_base(args.api_base), headers, auto_port_forward=False
+            )
+            sov_probe = _req(
+                api_base,
+                "GET",
+                "/api/v1/orchestrator/global/sovereign-override/status",
+                headers,
+                use_lick=False,
             )
             bank = process_pasa_rtc_bank_rail(
                 api_base,
@@ -907,6 +930,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 kore_id=args.kore_id,
                 uetr=args.uetr,
                 correlation_id=correlation_id,
+                use_sovereign_stack=use_sov,
             )
             gl_check = poll_gl_posted(api_base, headers, uetr=args.uetr, attempts=6)
             report = {
@@ -917,6 +941,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "uetr": args.uetr,
                 "apiBase": api_base,
                 "apiProbe": probe,
+                "sovereignOverrideProbe": sov_probe.get("body"),
+                "sovereignStackMode": use_sov,
                 "bankRail": bank,
                 "glPostedCheck": gl_check,
             }
