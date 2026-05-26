@@ -386,6 +386,7 @@ builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignStackOverrid
 builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignSignoffOverrideService, KoreNet.API.Services.Sovereign.SovereignSignoffOverrideService>();
 builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignBankBridgeOmegaUltraOrchestrator, KoreNet.API.Services.Sovereign.SovereignBankBridgeOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalOmegaUltraOrchestrator, KoreNet.API.Services.Fnb.FnbPortalOmegaUltraOrchestrator>();
+builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalCredentialsService, KoreNet.API.Services.Fnb.FnbPortalCredentialsService>();
 builder.Services.AddHttpClient("KoreNetInternal");
 builder.Services.AddSingleton<KoreNet.API.Services.FabricGatewayAccountCatalog>();
 builder.Services.AddScoped<KoreNet.API.Services.BankBridgeAccountDetailsService>();

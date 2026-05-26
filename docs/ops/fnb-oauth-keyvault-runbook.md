@@ -28,6 +28,37 @@ Sovereign stack and superadmin JWT **do not** replace FNB-issued OAuth; they onl
 Resolver: `KoreNet.API/Services/Fnb/FnbApiCredentialResolver.cs`  
 Helm: `Infrastructure/helm/KoreNet-umbrella/charts/korenet-api/values.yaml` ? `fnbBankCredentials`
 
+## Path 0 — FNB portal secure upload (relationship team)
+
+1. Operator generates an upload token (shown once):
+
+```powershell
+.\Scripts\ops\new_fnb_portal_credential_upload_token.ps1
+```
+
+2. Share the printed link with FNB (HTTPS only):
+
+`https://elite.korenet.cloud/fnb-credentials?token=<upload-token>`
+
+(After DNS fix: `https://fnb.korenet.cloud/fnb-credentials?token=<upload-token>`)
+
+3. FNB enters `client_id`, `client_secret`, and confirmation phrase **`CONFIRM FNB PORTAL CREDENTIALS`**.
+
+4. Credentials are stored in **`koreconfigsa`** as `FNB-CLIENT-ID` / `FNB-CLIENT-SECRET`. Restart API or run CSI sync, then verify:
+
+```powershell
+.\Scripts\ops\ensure_fnb_api_oauth.ps1 -VerifyOnly
+```
+
+API endpoints:
+
+| Method | Path |
+|--------|------|
+| GET | `/api/v1/fnb/portal/credentials/status` |
+| POST | `/api/v1/fnb/portal/credentials` |
+
+Auth: header `X-Fnb-Portal-Credential-Token: <token>`, superadmin JWT, or elite-bank internal service token.
+
 ## Path A — Key Vault (recommended)
 
 ### 1. Store secrets (operator workstation)
