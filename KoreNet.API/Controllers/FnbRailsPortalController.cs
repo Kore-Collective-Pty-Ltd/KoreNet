@@ -1,3 +1,4 @@
+using KoreNet.API.Security;
 using KoreNet.API.Services.Fnb;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -5,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace KoreNet.API.Controllers;
 
 /// <summary>
-/// FNB rails portal at https://fnb.korenet.cloud ó integration metadata and Omega Ultra orchestration.
+/// FNB rails portal at https://fnb.korenet.cloud ù integration metadata and Omega Ultra orchestration.
 /// </summary>
 [ApiController]
 [Route("api/v1/fnb/portal")]
@@ -13,18 +14,76 @@ public class FnbRailsPortalController : ControllerBase
 {
     private readonly IConfiguration _configuration;
     private readonly IFnbPortalOmegaUltraOrchestrator _portalOmegaUltra;
+    private readonly IFnbPortalCredentialsService _portalCredentials;
 
     public FnbRailsPortalController(
         IConfiguration configuration,
-        IFnbPortalOmegaUltraOrchestrator portalOmegaUltra)
+        IFnbPortalOmegaUltraOrchestrator portalOmegaUltra,
+        IFnbPortalCredentialsService portalCredentials)
     {
         _configuration = configuration;
         _portalOmegaUltra = portalOmegaUltra;
+        _portalCredentials = portalCredentials;
     }
 
     [HttpGet("integration")]
     [AllowAnonymous]
     public IActionResult GetIntegrationPack() => Ok(BuildIntegrationPack());
+
+    /// <summary>
+    /// Credential upload status (no secret values).
+    /// </summary>
+    [HttpGet("credentials/status")]
+    [AllowAnonymous]
+    public async Task<IActionResult> CredentialsStatus(CancellationToken ct)
+    {
+        var status = await _portalCredentials.GetStatusAsync(ct);
+        return Ok(new
+        {
+            success = true,
+            status,
+            uploadEndpoint = "/api/v1/fnb/portal/credentials",
+            confirmationPhrase = FnbPortalCredentialsService.ConfirmationPhraseRequired,
+            portalUi = "https://fnb.korenet.cloud/fnb-credentials",
+            timestamp = DateTime.UtcNow.ToString("O"),
+        });
+    }
+
+    /// <summary>
+    /// Store FNB OAuth client credentials in Key Vault (gated by upload token or superadmin).
+    /// </summary>
+    [HttpPost("credentials")]
+    [FnbPortalCredentialAuthorize]
+    public async Task<IActionResult> StoreCredentials(
+        [FromBody] FnbPortalCredentialsStoreRequest? request,
+        CancellationToken ct)
+    {
+        request ??= new FnbPortalCredentialsStoreRequest();
+        if (string.IsNullOrWhiteSpace(request.CorrelationId))
+        {
+            request.CorrelationId = HttpContext.TraceIdentifier;
+        }
+
+        var email = User?.FindFirst("email")?.Value
+            ?? User?.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+
+        var result = await _portalCredentials.StoreAsync(request, email, ct);
+        if (!result.Success)
+        {
+            return BadRequest(new { success = false, result.CorrelationId, result.Message });
+        }
+
+        return Ok(new
+        {
+            success = true,
+            result.CorrelationId,
+            result.KeyVaultName,
+            result.StoredSecretNames,
+            result.Message,
+            status = result.Status,
+            timestamp = DateTime.UtcNow.ToString("O"),
+        });
+    }
 
     [HttpGet("health")]
     [AllowAnonymous]
@@ -117,7 +176,7 @@ public class FnbRailsPortalController : ControllerBase
         return new
         {
             portal = portalBase,
-            purpose = "FNB sovereign payment rails ó operator portal, Omega Ultra orchestration, and bank integration reference",
+            purpose = "FNB sovereign payment rails ù operator portal, Omega Ultra orchestration, and bank integration reference",
             bank = new
             {
                 bic = "FIRNZAJJ",
@@ -199,10 +258,18 @@ public class FnbRailsPortalController : ControllerBase
                     "KORENET_SOVEREIGN_STACK_OVERRIDE=1",
                 },
             },
+            credentials = new
+            {
+                status = $"{apiBase}/api/v1/fnb/portal/credentials/status",
+                upload = $"{apiBase}/api/v1/fnb/portal/credentials",
+                portalUi = $"{portalBase}/fnb-credentials",
+                confirmationPhrase = FnbPortalCredentialsService.ConfirmationPhraseRequired,
+            },
             ui = new
             {
                 portalHome = portalBase,
                 integrationPage = $"{portalBase}/integration",
+                credentialsPage = $"{portalBase}/fnb-credentials",
                 omegaUltraPage = $"{portalBase}/omega-ultra",
                 railsPage = $"{portalBase}/rails",
             },

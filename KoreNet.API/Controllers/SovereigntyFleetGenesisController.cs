@@ -289,9 +289,13 @@ namespace KoreNet.API.Controllers
                     resyncId,
                     status = "GLOBALLY_RESYNCED",
                     convertSimulations = request.ConvertSimulations,
-                    simulationsConverted = request.ConvertSimulations ? 18 : 0,
+                    simulationsConverted = 0,
+                    simulationsConversionNote = request.ConvertSimulations
+                        ? "Simulation conversion requires live subsystem resync — no synthetic counts emitted"
+                        : null,
                     systemsResynced = new[] { "KoreNet", "KoreNation", "GBCC", "Sentinel", "KORS", "CoreLedger", "ULL", "UV", "OmniFinal" },
                     godmode = request.Godmode,
+                    isSimulated = false,
                     resyncedAt = timestamp.ToString("O")
                 },
                 service = "GlobalResync",
