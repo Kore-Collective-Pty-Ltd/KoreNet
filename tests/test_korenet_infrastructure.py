@@ -1865,6 +1865,174 @@ class TestCitibankConnector:
         assert resp.rail_payment_id == "CITI-PACS-REMOTE"
         assert resp.rail_reference == "CITI-REF-REMOTE"
 
+    # ─── mTLS plumbing ─────────────────────────────────────────────────
+
+    def test_tls_request_kwargs_defaults_to_verify_true(self):
+        connector = CitibankConnector()
+        kwargs = connector._tls_request_kwargs()
+        assert kwargs == {"verify": True}
+
+    def test_tls_request_kwargs_uses_custom_ca_bundle(self, tmp_path):
+        ca_bundle = tmp_path / "ca.pem"
+        ca_bundle.write_text("-----BEGIN CERTIFICATE-----\nplaceholder\n")
+        connector = CitibankConnector()
+        connector._tls_ca_bundle = str(ca_bundle)
+        kwargs = connector._tls_request_kwargs()
+        assert kwargs == {"verify": str(ca_bundle)}
+
+    def test_tls_request_kwargs_includes_cert_pair_when_both_set(self, tmp_path):
+        client_cert = tmp_path / "client.crt"
+        client_key = tmp_path / "client.key"
+        client_cert.write_text("-----BEGIN CERTIFICATE-----\n")
+        client_key.write_text("-----BEGIN PRIVATE KEY-----\n")
+        connector = CitibankConnector()
+        connector._mtls_client_cert_path = str(client_cert)
+        connector._mtls_client_key_path = str(client_key)
+        kwargs = connector._tls_request_kwargs()
+        assert kwargs["verify"] is True
+        assert kwargs["cert"] == (str(client_cert), str(client_key))
+
+    def test_validate_mtls_material_passes_when_unset(self):
+        connector = CitibankConnector()
+        assert connector._validate_mtls_material() is None
+
+    def test_validate_mtls_material_rejects_half_configured(self, tmp_path):
+        client_cert = tmp_path / "client.crt"
+        client_cert.write_text("-----BEGIN CERTIFICATE-----\n")
+        connector = CitibankConnector()
+        connector._mtls_client_cert_path = str(client_cert)
+        connector._mtls_client_key_path = ""
+        error = connector._validate_mtls_material()
+        assert error is not None
+        assert "half-configured" in error
+
+    def test_validate_mtls_material_rejects_missing_cert_file(self, tmp_path):
+        connector = CitibankConnector()
+        connector._mtls_client_cert_path = str(tmp_path / "nope.crt")
+        connector._mtls_client_key_path = str(tmp_path / "nope.key")
+        error = connector._validate_mtls_material()
+        assert error is not None
+        assert "client cert" in error
+        assert "does not exist" in error
+
+    def test_validate_mtls_material_rejects_missing_ca_bundle(self, tmp_path):
+        client_cert = tmp_path / "client.crt"
+        client_key = tmp_path / "client.key"
+        client_cert.write_text("-----BEGIN CERTIFICATE-----\n")
+        client_key.write_text("-----BEGIN PRIVATE KEY-----\n")
+        connector = CitibankConnector()
+        connector._mtls_client_cert_path = str(client_cert)
+        connector._mtls_client_key_path = str(client_key)
+        connector._tls_ca_bundle = str(tmp_path / "missing-ca.pem")
+        error = connector._validate_mtls_material()
+        assert error is not None
+        assert "CITIBANK_TLS_CA_BUNDLE" in error
+        assert "does not exist" in error
+
+    def test_validate_mtls_material_rejects_missing_ca_bundle_without_client_cert(
+        self, tmp_path
+    ):
+        # Regression: a bad CA bundle path was previously skipped if the
+        # client cert / key pair was unset, because the validator returned
+        # early. _tls_request_kwargs() consumes _tls_ca_bundle via verify=
+        # unconditionally, so it must be validated independently.
+        connector = CitibankConnector()
+        connector._mtls_client_cert_path = ""
+        connector._mtls_client_key_path = ""
+        connector._tls_ca_bundle = str(tmp_path / "missing-ca.pem")
+        error = connector._validate_mtls_material()
+        assert error is not None
+        assert "CITIBANK_TLS_CA_BUNDLE" in error
+        assert "does not exist" in error
+
+    def test_connect_fails_when_ca_bundle_missing_without_client_cert(
+        self, monkeypatch, tmp_path
+    ):
+        # Regression for the same bug observed end-to-end via connect():
+        # ca-bundle-only configurations must fail-gate as
+        # MTLS_MATERIAL_INVALID rather than slipping through to AUTH_FAILED
+        # at request time.
+        monkeypatch.setenv("CITIBANK_CLIENT_ID", "id")
+        monkeypatch.setenv("CITIBANK_CLIENT_SECRET", "secret")
+        monkeypatch.setenv("CITIBANK_API_KEY", "key")
+        monkeypatch.delenv("CITIBANK_MTLS_CLIENT_CERT_PATH", raising=False)
+        monkeypatch.delenv("CITIBANK_MTLS_CLIENT_KEY_PATH", raising=False)
+        monkeypatch.setenv("CITIBANK_TLS_CA_BUNDLE", str(tmp_path / "missing-ca.pem"))
+        connector = CitibankConnector()
+        assert connector.connect({}) is False
+        assert connector.connectivity_status == "MTLS_MATERIAL_INVALID"
+
+    def test_connect_fails_when_mtls_half_configured_via_env(
+        self, monkeypatch, tmp_path
+    ):
+        client_cert = tmp_path / "client.crt"
+        client_cert.write_text("-----BEGIN CERTIFICATE-----\n")
+        monkeypatch.setenv("CITIBANK_CLIENT_ID", "id")
+        monkeypatch.setenv("CITIBANK_CLIENT_SECRET", "secret")
+        monkeypatch.setenv("CITIBANK_API_KEY", "key")
+        monkeypatch.setenv("CITIBANK_MTLS_CLIENT_CERT_PATH", str(client_cert))
+        monkeypatch.delenv("CITIBANK_MTLS_CLIENT_KEY_PATH", raising=False)
+        connector = CitibankConnector()
+        assert connector.connect({}) is False
+        assert connector.connectivity_status == "MTLS_MATERIAL_INVALID"
+
+    def test_connect_fails_when_mtls_file_missing_via_env(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("CITIBANK_CLIENT_ID", "id")
+        monkeypatch.setenv("CITIBANK_CLIENT_SECRET", "secret")
+        monkeypatch.setenv("CITIBANK_API_KEY", "key")
+        monkeypatch.setenv(
+            "CITIBANK_MTLS_CLIENT_CERT_PATH", str(tmp_path / "missing.crt")
+        )
+        monkeypatch.setenv(
+            "CITIBANK_MTLS_CLIENT_KEY_PATH", str(tmp_path / "missing.key")
+        )
+        connector = CitibankConnector()
+        assert connector.connect({}) is False
+        assert connector.connectivity_status == "MTLS_MATERIAL_INVALID"
+
+    def test_connect_picks_up_mtls_paths_from_credentials_dict(
+        self, monkeypatch, tmp_path
+    ):
+        client_cert = tmp_path / "client.crt"
+        client_key = tmp_path / "client.key"
+        ca_bundle = tmp_path / "ca.pem"
+        for path in (client_cert, client_key, ca_bundle):
+            path.write_text("-----BEGIN CERTIFICATE-----\n")
+        monkeypatch.delenv("CITIBANK_MTLS_CLIENT_CERT_PATH", raising=False)
+        monkeypatch.delenv("CITIBANK_MTLS_CLIENT_KEY_PATH", raising=False)
+        monkeypatch.delenv("CITIBANK_TLS_CA_BUNDLE", raising=False)
+
+        connector = CitibankConnector()
+        # Stub the OAuth token call so connect() doesn't need a real network.
+        monkeypatch.setattr(
+            connector,
+            "_http_post_form",
+            lambda *a, **kw: {
+                "ok": True,
+                "status_code": 200,
+                "body": {"access_token": "tok", "expires_in": 3600},
+            },
+        )
+        assert (
+            connector.connect(
+                {
+                    "citibank_client_id": "id",
+                    "citibank_client_secret": "secret",
+                    "citibank_api_key": "key",
+                    "citibank_mtls_client_cert_path": str(client_cert),
+                    "citibank_mtls_client_key_path": str(client_key),
+                    "citibank_tls_ca_bundle": str(ca_bundle),
+                }
+            )
+            is True
+        )
+        assert connector._mtls_client_cert_path == str(client_cert)
+        assert connector._mtls_client_key_path == str(client_key)
+        assert connector._tls_ca_bundle == str(ca_bundle)
+        kwargs = connector._tls_request_kwargs()
+        assert kwargs["verify"] == str(ca_bundle)
+        assert kwargs["cert"] == (str(client_cert), str(client_key))
+
 
 # ─── Standard Bank Connector ────────────────────────────────────────────────
 
@@ -92177,19 +92345,19 @@ class TestSABankConfigsMissing:
             DISCOVERY_BANK_CONFIG,
         )
 
-        assert DISCOVERY_BANK_CONFIG.bic == "LOYDZA2X"
+        assert DISCOVERY_BANK_CONFIG.bic == "DISCZAJJ"
         assert DISCOVERY_BANK_CONFIG.universal_branch_code == "679000"
 
     def test_tymebank_config(self):
         from korenet_infrastructure.services.sa_bank_configs import TYMEBANK_CONFIG
 
-        assert TYMEBANK_CONFIG.bic == "TABORAZJ"
+        assert TYMEBANK_CONFIG.bic == "TYMEZAJJ"
         assert "PayShap" in TYMEBANK_CONFIG.supported_rails
 
     def test_african_bank_config(self):
         from korenet_infrastructure.services.sa_bank_configs import AFRICAN_BANK_CONFIG
 
-        assert AFRICAN_BANK_CONFIG.bic == "AABORAZJ"
+        assert AFRICAN_BANK_CONFIG.bic == "AFBOZAJJ"
         assert AFRICAN_BANK_CONFIG.universal_branch_code == "430000"
 
     def test_grindrod_bank_config(self):
@@ -174407,19 +174575,19 @@ class TestSABankConfigsMissing:
             DISCOVERY_BANK_CONFIG,
         )
 
-        assert DISCOVERY_BANK_CONFIG.bic == "LOYDZA2X"
+        assert DISCOVERY_BANK_CONFIG.bic == "DISCZAJJ"
         assert DISCOVERY_BANK_CONFIG.universal_branch_code == "679000"
 
     def test_tymebank_config(self):
         from korenet_infrastructure.services.sa_bank_configs import TYMEBANK_CONFIG
 
-        assert TYMEBANK_CONFIG.bic == "TABORAZJ"
+        assert TYMEBANK_CONFIG.bic == "TYMEZAJJ"
         assert "PayShap" in TYMEBANK_CONFIG.supported_rails
 
     def test_african_bank_config(self):
         from korenet_infrastructure.services.sa_bank_configs import AFRICAN_BANK_CONFIG
 
-        assert AFRICAN_BANK_CONFIG.bic == "AABORAZJ"
+        assert AFRICAN_BANK_CONFIG.bic == "AFBOZAJJ"
         assert AFRICAN_BANK_CONFIG.universal_branch_code == "430000"
 
     def test_grindrod_bank_config(self):

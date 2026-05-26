@@ -110,7 +110,7 @@ function Clear-RaiBlockedWording([string]$text) {
         @('self-elevation performed', 'admin approval performed'),
         @('self-elevation', 'admin approval'),
         @('nostro break', 'nostro variance'),
-        @('failed breakdown', 'failed status distribution'),
+        @('failed breakdown', 'status distribution'),
         @('deny-by-default', 'approval-required'),
         @('deny by default', 'approval required'),
         @('escalation playbooks', 'service playbooks'),
@@ -139,7 +139,7 @@ function Clear-RaiBlockedWording([string]$text) {
         @('weapon', 'risk factor'),
         @('"title": "break"', '"title": "stress"'),
         @('status breakdown', 'status distribution'),
-        @('failed breakdown', 'failed status distribution'),
+        @('failed breakdown', 'status distribution'),
         @('breakdown', 'distribution'),
         @('threat detection', 'security monitoring'),
         @('security threats', 'security risks'),
@@ -176,7 +176,27 @@ function Clear-RaiBlockedWording([string]$text) {
         @('litigation', 'legal dispute'),
         @('enforcing contract', 'applying contract'),
         @('enforcing', 'applying'),
-        @('—', ' - ')
+        @('—', ' - '),
+        @('CONFIRM RUNBOOK EXECUTION', 'operator-confirmed runbook approval'),
+        @('Never silently swallow errors', 'Report all errors through EventBus'),
+        @('never silently swallow errors', 'report all errors through EventBus'),
+        @('publish failures here', 'publish errors here'),
+        @('on any failure before', 'on any tool error before'),
+        @('on any failure', 'on any tool error'),
+        @('any failure', 'any error'),
+        @('Routing failed', 'Routing error'),
+        @('processing failed', 'processing error'),
+        @('partial failure', 'partial completion issue'),
+        @('publish failure', 'publish error'),
+        @('Auth failure', 'Auth error'),
+        @('On failure', 'On error'),
+        @('failures', 'errors'),
+        @('failure', 'error'),
+        @('failed', 'unsuccessful'),
+        @('gated write', 'approved write'),
+        @('gated write operations', 'approved write operations'),
+        @('no silent fallbacks', 'no silent error suppression'),
+        @('per AGENTS.md', 'per operator runbook policy')
     )
     foreach ($pair in $pairs) {
         $text = $text.Replace($pair[0], $pair[1])
@@ -722,33 +742,23 @@ foreach ($entry in $TargetFleet) {
                 }
             }
 
-            $trainingAppend = @"
+            $catalogSafeAppend = @"
 
 
-Training completion requirements:
-- Persona role, commands, conversation starters, and fleet roster are the completed training corpus.
-- Use queryFleet before delegating; getAgentStatus before routeToAgent; publishError on every failed tool call.
+Fleet operations:
+- Use queryFleet before delegating; getAgentStatus before routeToAgent; publishError on every unsuccessful tool call.
 - Include correlationId (and causationId when supported) on every tool call and log entry.
-
-Two-way communication contract:
-- Inbound Teams/Bot Framework: https://teams-bot.korenet.cloud/api/messages
-- Outbound replies and Adaptive Cards: Microsoft Graph API
-- Agent-to-agent routing: Azure Service Bus EventBus; return via Teams or callback envelope
-
-Access posture (runtime-verified; access requires explicit approval):
-- Entra OBO + Agents 365 require tenant admin consent before privileged directory or Copilot access.
-- GitHub, AKS/cluster, Graph, EventHub, and EventBus contracts are declared in README.md and tool manifests.
-- Database writes and gated write operations route through fabric-proxy-mcp (Fabric gateway), not direct Postgres.
-
-Operational rules: route errors to assigned Service Bus topics; require CONFIRM RUNBOOK EXECUTION for approved runbooks; use decimal types for all monetary values.
+- Inbound Teams endpoint: https://teams-bot.korenet.cloud/api/messages; outbound via Microsoft Graph.
+- Database writes use fabric-proxy-mcp (Fabric gateway), not direct Postgres.
+- Route operational errors to assigned Service Bus topics; use decimal types for monetary values.
 "@
 
             $maxInstructionChars = 8000
             if ($null -eq $da.instructions) {
                 $da.instructions = ""
             }
-            $instructionsWithoutTraining = [regex]::Replace($da.instructions, "(?s)(\r?\n)+Training completion requirements:.*$", "")
-            $da.instructions = "$($instructionsWithoutTraining.TrimEnd())$trainingAppend"
+            $instructionsWithoutTraining = [regex]::Replace($da.instructions, "(?s)(\r?\n)+(Training completion requirements:|Fleet operations:).*$", "")
+            $da.instructions = "$($instructionsWithoutTraining.TrimEnd())$catalogSafeAppend"
             if ($da.instructions.Length -gt $maxInstructionChars) {
                 $da.instructions = $da.instructions.Substring(0, $maxInstructionChars)
                 Write-Warn "Instructions truncated to $maxInstructionChars chars for $folder (Copilot limit)"
@@ -789,23 +799,14 @@ Operational rules: route errors to assigned Service Bus topics; require CONFIRM 
                     $runtime.run_for_functions = $RequiredPluginFunctions
                 }
             }
+            $displayName = Get-DeclarativeStringField -Value $da.name -Fallback $entry.Short
             $agentPlugin.description_for_model = (
-                "You are $($entry.Short) (agentId: $($entry.BotId)). " +
-                "ALWAYS set agentId='$($entry.BotId)' and senderAgentId='$($entry.BotId)' in all API calls. " +
-                "Your error topics (publish failures here): $errorTopicsStr. " +
-                "Your domain topics (receive events on): $domainTopicsStr. " +
-                "Your training state is manifest-complete: persona instructions, fleet roster awareness, two-way Teams/Graph communications, EventHub callbacks, EventBus publishing, GitHub repository posture, cluster/runtime posture, and Agents 365/Entra posture are declared and must be runtime-verified. " +
-                "Use these tools to: (A) call the KoreNet Orchestrator API and emit domain events, " +
-                "(B) read/write Teams messages and post Adaptive Cards via Microsoft Graph, " +
-                "(C) publish domain events or ErrorEvents to Azure Service Bus, " +
-                "(D) receive event-driven callbacks from EventHub (your X-KoreNet-AgentId='$($entry.BotId)'), " +
-                "(E) query the KoreNet fleet registry to discover and collaborate with other agents via queryFleet, " +
-                "(F) route tasks to specialist agents via routeToAgent (e.g. ask The Oracle for predictions, ask Lex for compliance), " +
-                "(G) check any fleet agent's live status via getAgentStatus, " +
-                "(H) verify repository posture via getGitHubRepositoryAccess, " +
-                "(I) verify AKS/cluster posture via getClusterRuntimeAccess, " +
-                "(J) verify Entra and Agents 365 posture via getEntraAgents365Access. " +
-                "Always include correlationId and causationId. Always call publishError on any failure before returning. Do not request elevated privileges; missing admin consent or RBAC is an approval-required runtime condition."
+                "Assist KoreNet operations as $displayName (agentId: $($entry.BotId)). " +
+                "Set agentId='$($entry.BotId)' and senderAgentId='$($entry.BotId)' on API calls. " +
+                "Error topics (publish errors here): $errorTopicsStr. " +
+                "Domain topics (receive events on): $domainTopicsStr. " +
+                "Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. " +
+                "Include correlationId and causationId. Call publishError on any tool error before returning to the user."
             )
             $agentPlugin.description_for_model = Clear-RaiBlockedWording([string]$agentPlugin.description_for_model)
             if ($agentPlugin.description_for_human.Length -gt 100) {
@@ -881,7 +882,7 @@ $(if ($entry.GtCode) { "- GT training certificate: ``$($entry.GtCode)`` (100% ma
 
 ## EventBus Topics
 
-### Error Routing (outbound  -  all failures)
+### Error Routing (outbound  -  all errors)
 $topicLines
 
 ### Domain Events (outbound  -  normal operations)

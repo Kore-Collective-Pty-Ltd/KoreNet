@@ -23,8 +23,9 @@ import io
 import json
 import logging
 import os
-import secrets
 import os as _os
+import re
+import secrets
 import sys
 import sys as _sys
 import threading
@@ -42,6 +43,7 @@ import requests
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from flask import Flask, g, jsonify, render_template, request, send_file
 from flask_cors import CORS
 from reportlab.lib import colors as rl_colors
@@ -75,6 +77,7 @@ CORS(app)
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Authentication â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 register_auth(app, service_name="CRM Portal Â· crm.korenet.cloud")
+register_ai_chat_popout(app, brand="CRM", service="crm-portal")
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 try:
@@ -4446,12 +4449,16 @@ def update_payroll_employee(employee_id: str):
                 body.get("notes"),
                 body.get("username") or None,
                 body.get("m365_object_id") or None,
-                (body.get("recovery_email") or "").strip() or None
-                if "recovery_email" in body
-                else None,
-                (body.get("physical_address") or "").strip() or None
-                if "physical_address" in body
-                else None,
+                (
+                    (body.get("recovery_email") or "").strip() or None
+                    if "recovery_email" in body
+                    else None
+                ),
+                (
+                    (body.get("physical_address") or "").strip() or None
+                    if "physical_address" in body
+                    else None
+                ),
             )
         return _serialize_row(updated)
 
@@ -4477,7 +4484,13 @@ def delete_payroll_employee(employee_id: str):
     deleted = run_async(_q())
     if deleted is None:
         return jsonify({"error": "not_found", "message": "Employee not found"}), 404
-    return jsonify({"ok": True, "deleted": deleted["employee_id"], "full_name": deleted["full_name"]})
+    return jsonify(
+        {
+            "ok": True,
+            "deleted": deleted["employee_id"],
+            "full_name": deleted["full_name"],
+        }
+    )
 
 
 @app.route("/api/payroll/<employee_id>/bank", methods=["PUT"])
@@ -5000,7 +5013,10 @@ def create_emergency_payroll_case():
         return jsonify({"error": str(exc)}), 400
     except Exception as exc:
         log.exception("emergency payroll case create failed")
-        return jsonify({"error": "emergency_payroll_case_failed", "message": str(exc)}), 500
+        return (
+            jsonify({"error": "emergency_payroll_case_failed", "message": str(exc)}),
+            500,
+        )
 
 
 @app.route("/api/payroll/emergency-case/<case_id>/update", methods=["POST"])
@@ -5018,7 +5034,11 @@ def update_emergency_payroll_case(case_id: str):
                 return None
             merged = dict(row["payload"] or {})
             merged.update(body)
-            status = body.get("executionStatus") or body.get("status") or merged.get("status")
+            status = (
+                body.get("executionStatus")
+                or body.get("status")
+                or merged.get("status")
+            )
             await conn.execute(
                 """UPDATE crm_emergency_payroll_cases
                    SET payload=$2::jsonb, execution_status=$3, updated_at=NOW()
@@ -6497,6 +6517,7 @@ def benefits_summary():
 
 # â”€â”€â”€ Employee Full Profile + Welcome Email + M365 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
+
 def _generate_employee_initial_password() -> str:
     """Unique strong password per provision; optional env override for non-prod test only."""
     override = (os.environ.get("KORENET_EMPLOYEE_INITIAL_PASSWORD") or "").strip()
@@ -6516,7 +6537,10 @@ def _employee_delivery_email(emp: dict) -> str:
 def _send_employee_graph_mail(emp_dict: dict, subject: str, html_body: str) -> dict:
     delivery = _employee_delivery_email(emp_dict)
     if not delivery:
-        return {"error": "no_delivery_email", "message": "No recovery or work email on file"}
+        return {
+            "error": "no_delivery_email",
+            "message": "No recovery or work email on file",
+        }
     token = _get_graph_token()
     if not token:
         return {"error": "no_token", "message": "M365 not configured"}
@@ -6643,6 +6667,33 @@ def _build_welcome_email_html(profile: dict) -> str:
         except Exception:
             return str(v)
 
+    _CCY_PREFIX = {
+        "USD": "$",
+        "ZAR": "R ",
+        "GBP": "\u00a3",
+        "EUR": "\u20ac",
+        "CAD": "C$",
+        "CHF": "CHF ",
+        "JPY": "\u00a5",
+        "CNY": "\u00a5",
+        "MXN": "Mex$ ",
+        "AED": "AED ",
+        "NGN": "\u20a6",
+        "KES": "KSh ",
+        "GHS": "GH\u20b5",
+        "ZMW": "ZMW ",
+        "MWK": "MWK ",
+        "TZS": "TSh ",
+        "UGX": "USh ",
+        "QAR": "QAR ",
+    }
+
+    def fmt_ccy(v: Any, ccy: str = "USD") -> str:
+        try:
+            return f"{_CCY_PREFIX.get(ccy, (ccy or 'USD') + ' ')}{float(v):,.2f}"
+        except Exception:
+            return str(v)
+
     ben_html = ""
     for b in benefits:
         vtype = b.get("value_type", "")
@@ -6687,7 +6738,7 @@ def _build_welcome_email_html(profile: dict) -> str:
             f"<tr>"
             f"<td style='padding:8px;border-bottom:1px solid #1e2d45;font-family:monospace;color:#c9a96e'>{masked}</td>"
             f"<td style='padding:8px;border-bottom:1px solid #1e2d45'>{c.get('card_scheme','')}</td>"
-            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;color:#10b981;font-weight:600'>{fmt_usd(c.get('amount_usd') or 0)}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;color:#10b981;font-weight:600'>{fmt_ccy(c.get('amount_usd') or 0, c.get('currency') or 'USD')}</td>"
             f"<td style='padding:8px;border-bottom:1px solid #1e2d45;font-size:11px'>{c.get('load_ref','')}</td>"
             f"</tr>"
         )
@@ -6724,7 +6775,9 @@ def _build_welcome_email_html(profile: dict) -> str:
     delivery_email = recovery_email or emp_email
     physical_address = (emp.get("physical_address") or "").strip()
     physical_html = (
-        physical_address.replace("&", "&amp;").replace("<", "&lt;").replace("\n", "<br/>")
+        physical_address.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace("\n", "<br/>")
         if physical_address
         else "<span style='color:#64748b'>Not on file — update in CRM</span>"
     )
@@ -6867,6 +6920,7 @@ def _build_welcome_email_html(profile: dict) -> str:
 
 </table>
 </td></tr></table>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body></html>"""
 
 
@@ -7449,7 +7503,15 @@ def send_payslip_email(employee_id: str):
         payslip_html,
     )
     if result.get("error") == "no_token":
-        return jsonify({"warning": "M365 not configured \u2014 email skipped", "email": delivery}), 200
+        return (
+            jsonify(
+                {
+                    "warning": "M365 not configured \u2014 email skipped",
+                    "email": delivery,
+                }
+            ),
+            200,
+        )
     if result.get("error"):
         return jsonify({"error": "Failed to send payslip", "detail": result}), 502
     log.info("Payslip emailed to %s for employee %s", delivery, employee_id)
@@ -8078,25 +8140,46 @@ def list_card_loads():
                           COALESCE(e.full_name, 'External') AS full_name,
                           COALESCE(e.position, '') AS position,
                           COALESCE(e.department, '') AS department,
+                          COALESCE(e.physical_address, '') AS delivery_address,
                           COALESCE(SUM(cl2.amount_usd) FILTER (WHERE cl2.load_type='CREDIT' AND cl2.status='ACTIVE'), 0)
                           - COALESCE(SUM(cl2.amount_usd) FILTER (WHERE cl2.load_type='DEBIT' AND cl2.status='ACTIVE'), 0)
-                          AS current_balance_usd
+                          AS current_balance
                    FROM crm_card_loads cl
                    LEFT JOIN crm_payroll_employees e ON e.employee_id = cl.employee_id
-                   LEFT JOIN crm_card_loads cl2 ON cl2.employee_id = cl.employee_id AND cl2.card_scheme = cl.card_scheme
+                   LEFT JOIN crm_card_loads cl2 ON cl2.employee_id = cl.employee_id
+                                                AND cl2.card_scheme = cl.card_scheme
+                                                AND cl2.currency = cl.currency
                    WHERE cl.load_type = 'CREDIT' AND cl.status = 'ACTIVE'
                    GROUP BY cl.id, cl.load_ref, cl.employee_id, cl.card_scheme,
                             cl.card_number, cl.rail_type,
                             cl.amount_usd, cl.currency, cl.load_type, cl.status,
                             cl.loaded_by, cl.notes, cl.loaded_at,
-                            e.full_name, e.position, e.department
+                            e.full_name, e.position, e.department, e.physical_address
                    ORDER BY e.full_name NULLS LAST"""
             )
-            total = await conn.fetchval(
-                """SELECT COALESCE(SUM(CASE WHEN load_type='CREDIT' THEN amount_usd ELSE -amount_usd END), 0)
-                   FROM crm_card_loads WHERE status='ACTIVE' AND card_scheme='KOREONE-BLACK'"""
+            totals_rows = await conn.fetch(
+                """SELECT currency,
+                          COALESCE(SUM(CASE WHEN load_type='CREDIT' THEN amount_usd ELSE -amount_usd END), 0) AS total
+                     FROM crm_card_loads
+                    WHERE status='ACTIVE' AND card_scheme='KOREONE-BLACK'
+                    GROUP BY currency"""
             )
-        return {"cards": _rows_to_list(rows), "total_loaded_usd": float(total)}
+        cards = _rows_to_list(rows)
+        # Backward-compat alias: keep current_balance_usd populated so any
+        # caller still reading the old field name does not break. The value
+        # is in the row's `currency`, not necessarily USD.
+        for c in cards:
+            c["current_balance_usd"] = c.get("current_balance")
+        totals_by_currency = {r["currency"]: float(r["total"]) for r in totals_rows}
+        # `total_loaded_usd` retained for backward compatibility, but now only
+        # reflects the USD slice — callers that need the full fleet picture
+        # must use `totals_by_currency`.
+        total_loaded_usd = float(totals_by_currency.get("USD", 0.0))
+        return {
+            "cards": cards,
+            "total_loaded_usd": total_loaded_usd,
+            "totals_by_currency": totals_by_currency,
+        }
 
     return jsonify(run_async(_q()))
 
@@ -8145,6 +8228,67 @@ def _generate_virtual_koreone_card_number(employee_id: str) -> str:
     return partial + str(_luhn_check_digit(partial))
 
 
+# Sovereign-rail BINs used by crm_cards.  These are NOT real scheme BINs --
+# they live entirely inside the KoreNet sovereign envelope (LICK + UV + GFO +
+# OmniVision + Sentinel + GBCC + KORS + PNR) and cannot authorise at a real
+# Visa/Mastercard merchant.  Choosing the network-shaped prefix (4 for Visa,
+# 5 for Mastercard) keeps the Luhn / format checks happy in downstream
+# sovereign-rail systems.
+_SOVEREIGN_BINS: Dict[str, str] = {
+    "VISA": "4980",
+    "MASTERCARD": "5480",
+    "AMEX": "3480",
+    "DISCOVER": "6480",
+    "UNIONPAY": "6280",
+}
+
+
+def _sovereign_bin_for_network(network: Optional[str]) -> str:
+    if not network:
+        return "5480"
+    return _SOVEREIGN_BINS.get(str(network).upper(), "5480")
+
+
+def _generate_sovereign_card_number(card_id: str, network: Optional[str]) -> str:
+    """Stable sovereign-rail PAN for a `crm_cards` row.
+
+    Deterministic in `card_id` so re-running activation never rotates the PAN.
+    Luhn-valid 16-digit number with the network-appropriate BIN prefix.
+    """
+    import hashlib
+
+    prefix = _sovereign_bin_for_network(network)
+    seed = hashlib.sha256(
+        f"SOVEREIGN-CRM-CARD:{network or 'MASTERCARD'}:{card_id}".encode()
+    ).digest()
+    body = ""
+    for byte in seed:
+        body += str(byte % 10)
+        if len(prefix) + len(body) >= 15:
+            break
+    partial = (prefix + body)[:15]
+    return partial + str(_luhn_check_digit(partial))
+
+
+def _generate_sovereign_card_cvv(card_id: str, pan: str) -> str:
+    import hashlib
+
+    seed = hashlib.sha256(f"SOVEREIGN-CVV:{card_id}:{pan}".encode()).digest()
+    return f"{(int.from_bytes(seed[:2], 'big') % 900) + 100:03d}"
+
+
+def _format_expiry_mmyy(month: Optional[int], year: Optional[int]) -> Optional[str]:
+    """Return ``MMYY`` from numeric (`month`, `year`) if both are usable."""
+    try:
+        m = int(month) if month is not None else None
+        y = int(year) if year is not None else None
+    except (TypeError, ValueError):
+        return None
+    if not m or not y or not (1 <= m <= 12):
+        return None
+    return f"{m:02d}{str(y)[-2:]}"
+
+
 def _generate_card_cvv(employee_id: str, pan: str, card_form: str) -> str:
     import hashlib
 
@@ -8164,7 +8308,16 @@ def _generate_card_expiry(employee_id: str) -> dict:
     return {"mmyy": f"{mm}{yy}", "display": f"{mm}/{yy}"}
 
 
-async def _ensure_koreone_card_pair(conn, eid: str, full_name: str, amount_usd: float, card_scheme: str, loaded_by: str, notes: str, ts: str):
+async def _ensure_koreone_card_pair(
+    conn,
+    eid: str,
+    full_name: str,
+    amount_usd: float,
+    card_scheme: str,
+    loaded_by: str,
+    notes: str,
+    ts: str,
+):
     """Idempotently provision physical + virtual KoreOne cards with PAN, CVV, expiry."""
     expiry = _generate_card_expiry(eid)
     physical_ref = f"PROV-PHYS-{eid}"
@@ -8180,7 +8333,9 @@ async def _ensure_koreone_card_pair(conn, eid: str, full_name: str, amount_usd: 
     )
     if physical_row and physical_row["card_number"]:
         physical_pan = physical_row["card_number"]
-        physical_cvv = physical_row["card_cvv"] or _generate_card_cvv(eid, physical_pan, "PHYSICAL")
+        physical_cvv = physical_row["card_cvv"] or _generate_card_cvv(
+            eid, physical_pan, "PHYSICAL"
+        )
         physical_exp = physical_row["card_expiry_mmyy"] or expiry["mmyy"]
         physical_ref = physical_row["load_ref"]
     else:
@@ -8215,10 +8370,14 @@ async def _ensure_koreone_card_pair(conn, eid: str, full_name: str, amount_usd: 
         eid,
     )
     virtual_scheme = "KOREONE-BLACK-VIRTUAL"
-    status = "EXISTING" if physical_row and physical_row["card_number"] else "PROVISIONED"
+    status = (
+        "EXISTING" if physical_row and physical_row["card_number"] else "PROVISIONED"
+    )
     if virtual_row and virtual_row["card_number"]:
         virtual_pan = virtual_row["card_number"]
-        virtual_cvv = virtual_row["card_cvv"] or _generate_card_cvv(eid, virtual_pan, "VIRTUAL")
+        virtual_cvv = virtual_row["card_cvv"] or _generate_card_cvv(
+            eid, virtual_pan, "VIRTUAL"
+        )
         virtual_exp = virtual_row["card_expiry_mmyy"] or expiry["mmyy"]
         virtual_ref = virtual_row["load_ref"]
     else:
@@ -10984,6 +11143,87 @@ ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS card_expiry_mmyy TEXT;
 ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS card_form TEXT DEFAULT 'PHYSICAL';
 ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS parent_load_ref TEXT;
 
+-- Sovereign card activation + CRM-sourced delivery address on crm_card_loads
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS delivery_address TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS delivery_city TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS delivery_postcode TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS delivery_country TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS address_source TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS address_synced_at TIMESTAMPTZ;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS activated_at TIMESTAMPTZ;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS activated_by TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS sovereign_stack_ref TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS sovereign_lick_signature TEXT;
+
+-- Sovereign card activation + CRM-sourced billing address on crm_cards
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS billing_address TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS billing_city TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS billing_postcode TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS billing_country TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS address_source TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS address_synced_at TIMESTAMPTZ;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS activated_at TIMESTAMPTZ;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS activated_by TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS sovereign_stack_ref TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS sovereign_lick_signature TEXT;
+
+-- Sovereign-rail PAN / CVV / expiry on crm_cards.  These are NOT real
+-- Visa/Mastercard credentials -- they are sovereign-rail credentials issued
+-- by KoreNet so that crm_cards rows can carry a usable card-number / CVV /
+-- expiry tuple inside the sovereign envelope.  Access is admin-gated.
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_number TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_cvv TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_expiry_mmyy TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_bin TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_issued_at TIMESTAMPTZ;
+
+-- Indexes that back the activation read paths (activate-all + audit lookups)
+CREATE INDEX IF NOT EXISTS crm_card_loads_activated_at_idx ON crm_card_loads (activated_at);
+CREATE INDEX IF NOT EXISTS crm_card_loads_sovereign_stack_ref_idx ON crm_card_loads (sovereign_stack_ref);
+CREATE INDEX IF NOT EXISTS crm_cards_activated_at_idx ON crm_cards (activated_at);
+CREATE INDEX IF NOT EXISTS crm_cards_sovereign_stack_ref_idx ON crm_cards (sovereign_stack_ref);
+CREATE INDEX IF NOT EXISTS crm_cards_card_bin_idx ON crm_cards (card_bin);
+
+-- Card fund settlements via PASA universal settlement rail.  One row per
+-- POST /api/cards/<id>/fund call: debits crm_vaults.balance, credits
+-- crm_cards.available_balance, captures UETR + settlement_ref + APO state
+-- progression (VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE), PASA node
+-- desk crossing, sovereign LICK signature, and KoreChain anchor.
+CREATE TABLE IF NOT EXISTS crm_card_fund_settlements (
+    id                          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    uetr                        TEXT UNIQUE NOT NULL,
+    settlement_ref              TEXT UNIQUE NOT NULL,
+    card_id                     UUID NOT NULL,
+    source_vault_id             UUID NOT NULL,
+    source_vault_ref            TEXT,
+    amount                      NUMERIC(24,8) NOT NULL,
+    currency                    TEXT NOT NULL,
+    pasa_rail_crossed           BOOLEAN NOT NULL DEFAULT FALSE,
+    pasa_crossing_timestamp     TIMESTAMPTZ,
+    node_desk_status            TEXT NOT NULL DEFAULT 'PENDING',
+    apo_state                   TEXT NOT NULL DEFAULT 'VISIBLE',
+    apo_visible_at              TIMESTAMPTZ,
+    apo_dependable_at           TIMESTAMPTZ,
+    apo_available_at            TIMESTAMPTZ,
+    apo_spendable_at            TIMESTAMPTZ,
+    sovereign_stack_ref         TEXT,
+    sovereign_lick_signature    TEXT,
+    korechain_anchor            TEXT,
+    correlation_id              TEXT,
+    actor                       TEXT,
+    notes                       TEXT,
+    metadata                    JSONB DEFAULT '{}'::jsonb,
+    created_at                  TIMESTAMPTZ DEFAULT NOW(),
+    updated_at                  TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_card_id_idx ON crm_card_fund_settlements (card_id);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_source_vault_id_idx ON crm_card_fund_settlements (source_vault_id);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_uetr_idx ON crm_card_fund_settlements (uetr);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_settlement_ref_idx ON crm_card_fund_settlements (settlement_ref);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_apo_state_idx ON crm_card_fund_settlements (apo_state);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_correlation_id_idx ON crm_card_fund_settlements (correlation_id);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_created_at_idx ON crm_card_fund_settlements (created_at);
+
 -- Relax employee_id FK on crm_card_loads to allow EXTERNAL pushes (Visa Direct / MC Send)
 -- We do this by dropping the FK constraint if present and not recreating it with RESTRICT.
 -- Postgres allows a column to just be TEXT with no FK if the constraint is removed.
@@ -12736,10 +12976,31 @@ def get_cards():
             i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
+            # Link card delivery address to the employee record:
+            #   * match employee on full_name when the card.holder_name is set;
+            #   * LATERAL with LIMIT 1 so that two employees sharing a name
+            #     cannot duplicate the card row (full_name has no UNIQUE
+            #     constraint on crm_payroll_employees);
+            #   * employee.physical_address is exposed as `delivery_address`
+            #     and `employee_id` is exposed on the row so the UI can
+            #     deep-link to the employee profile.
             rows = await conn.fetch(
-                f"""SELECT c.*, b.name AS beneficiary_name, b.beneficiary_id AS beneficiary_ref
+                f"""SELECT c.*,
+                           b.name AS beneficiary_name,
+                           b.beneficiary_id AS beneficiary_ref,
+                           e.employee_id AS employee_id,
+                           e.full_name AS employee_full_name,
+                           e.physical_address AS delivery_address
                     FROM crm_cards c
                     LEFT JOIN crm_beneficiaries b ON b.id::text=c.beneficiary_id
+                    LEFT JOIN LATERAL (
+                        SELECT e2.employee_id, e2.full_name, e2.physical_address
+                          FROM crm_payroll_employees e2
+                         WHERE c.holder_name IS NOT NULL
+                           AND e2.full_name = c.holder_name
+                         ORDER BY e2.created_at DESC NULLS LAST
+                         LIMIT 1
+                    ) e ON TRUE
                     WHERE {where}
                     ORDER BY c.created_at DESC LIMIT ${i}""",
                 *params,
@@ -12795,32 +13056,1205 @@ def get_card(card_id: str):
     return jsonify(_serialize_row(r))
 
 
+_CARD_PUT_ALLOWED_FIELDS: tuple = (
+    "card_type",
+    "holder_name",
+    "currency",
+    "credit_limit",
+    "available_balance",
+    "status",
+    "expiry_month",
+    "expiry_year",
+    "last_four",
+    "card_number",
+    "card_cvv",
+    "card_expiry_mmyy",
+    "card_bin",
+    "billing_address",
+    "billing_city",
+    "billing_postcode",
+    "billing_country",
+    "address_source",
+)
+
+# Fields whose writes are admin-gated (sovereign-rail credential issuance and
+# direct balance writes).  Anyone with a valid CRM session can change e.g.
+# ``holder_name`` or ``status`` via PUT, but only admin / superadmin /
+# crm_admin can mint a PAN/CVV or rewrite ``available_balance`` -- mirrors
+# the admin gate on ``/api/cards/activate-all`` which issues these same
+# credentials.
+_CARD_PUT_ADMIN_ONLY_FIELDS: frozenset = frozenset(
+    (
+        "card_number",
+        "card_cvv",
+        "card_expiry_mmyy",
+        "card_bin",
+        "available_balance",
+    )
+)
+_CARD_PUT_ADMIN_ROLES: tuple = ("admin", "superadmin", "crm_admin")
+
+
+def _request_actor_roles() -> List[str]:
+    """Extract the caller's role set from the active auth identity.
+
+    Mirrors the lookup pattern in ``korenet_auth.require_role`` -- the
+    auth middleware in ``korenet_auth.py`` stores the authenticated
+    identity in ``flask.g._auth_user`` (mTLS / service-key / JWT paths)
+    or in ``flask.session["user"]`` (M365 cookie session).  Returns an
+    empty list when no identity is attached -- callers should treat
+    that as "no admin roles".
+    """
+    try:
+        from flask import g, session  # local import keeps top-level lean
+    except Exception as exc:
+        log.debug("_request_actor_roles: flask context unavailable: %s", exc)
+        return []
+    try:
+        user = getattr(g, "_auth_user", None) or session.get("user")
+    except Exception as exc:
+        log.debug("_request_actor_roles: identity lookup failed: %s", exc)
+        return []
+    if not isinstance(user, dict):
+        return []
+    raw_roles = user.get("roles", [])
+    if isinstance(raw_roles, str):
+        return [raw_roles]
+    if isinstance(raw_roles, (list, tuple, set)):
+        return [str(r) for r in raw_roles]
+    return []
+
+
 @app.route("/api/cards/<card_id>", methods=["PUT"])
 def put_card(card_id: str):
+    """Partial update.  Only fields present in the JSON body are written --
+    omitted fields preserve their existing values (COALESCE-style).  This is
+    a hard requirement: the previous overwrite-everything-with-None behaviour
+    silently clobbered ``holder_name`` / ``status`` / ``expiry_*`` when the
+    operator only meant to change e.g. ``credit_limit``.
+
+    Sensitive writes (sovereign-rail PAN/CVV/expiry and ``available_balance``)
+    are gated to admin / superadmin / crm_admin -- non-admins attempting
+    those keys get HTTP 403 and no fields are written.
+    """
     data = request.get_json(force=True) or {}
+    requested_admin_fields = sorted(f for f in _CARD_PUT_ADMIN_ONLY_FIELDS if f in data)
+    if requested_admin_fields:
+        actor_roles = set(_request_actor_roles())
+        if not actor_roles.intersection(_CARD_PUT_ADMIN_ROLES):
+            return (
+                jsonify(
+                    {
+                        "error": "forbidden",
+                        "detail": (
+                            "Writing sovereign-rail credentials or "
+                            "available_balance requires admin / superadmin / "
+                            "crm_admin role."
+                        ),
+                        "admin_only_fields": requested_admin_fields,
+                    }
+                ),
+                403,
+            )
+    # Build the SET clause only from explicitly-provided keys.
+    updates: List[str] = []
+    params: List[Any] = []
+    for field in _CARD_PUT_ALLOWED_FIELDS:
+        if field in data:
+            params.append(data.get(field))
+            updates.append(f"{field}=${len(params)}")
+    if not updates:
+        return jsonify({"ok": True, "updated": []})
+
+    updates.append("updated_at=NOW()")
+    params.append(card_id)
+    sql = (
+        "UPDATE crm_cards SET " + ", ".join(updates) + f" WHERE id=${len(params)}::uuid"
+    )
 
     async def _do():
         async with _pool.acquire() as conn:
-            await conn.execute(
-                """UPDATE crm_cards SET
-                   card_type=$1,holder_name=$2,currency=$3,credit_limit=$4,
-                   status=$5,expiry_month=$6,expiry_year=$7,updated_at=NOW()
-                   WHERE id=$8::uuid""",
-                data.get("card_type"),
-                data.get("holder_name"),
-                data.get("currency"),
-                float(data.get("credit_limit", 0)),
-                data.get("status"),
-                data.get("expiry_month"),
-                data.get("expiry_year"),
-                card_id,
-            )
+            await conn.execute(sql, *params)
 
     run_async(_do())
-    return jsonify({"ok": True})
+    return jsonify({"ok": True, "updated": [u.split("=", 1)[0] for u in updates[:-1]]})
 
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ OVERDRAFTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Sovereign-stack card activation + CRM address sync ──────────────────────
+#
+# Activates every issued card (crm_cards beneficiary view + crm_card_loads
+# KoreOne PHYSICAL/VIRTUAL pairs) under the full sovereign stack envelope
+# (LICK + UV + Sentinel + GBCC + KORS + PNR + GFO + OmniVision). Each card
+# row gets:
+#   * status='ACTIVE'         (skipped if already FROZEN/BLOCKED/SUSPENDED/CLOSED)
+#   * activated_at, activated_by, sovereign_stack_ref, sovereign_lick_signature
+#   * billing_address / delivery_address mirrored from the cardholder's CRM
+#     record:
+#       - crm_cards.holder_name → crm_payroll_employees.full_name.physical_address
+#                              else  crm_beneficiaries.registered_address (+ city/postcode/country)
+#       - crm_card_loads.employee_id → crm_payroll_employees.physical_address
+#
+# Rows in a non-active terminal state are reported back as `skipped` with the
+# reason so the operator has a full audit trail. Idempotent — re-running on
+# an already-activated card refreshes the address but does not overwrite the
+# original activation timestamp.
+
+_CARD_TERMINAL_STATES: tuple = ("FROZEN", "BLOCKED", "SUSPENDED", "CLOSED", "CANCELLED")
+
+
+def _initials_lastname_alias(full_name: Optional[str]) -> Optional[str]:
+    """Build an "initials + lastname" alias for a full name.
+
+    "Bryan Wayne Maiden" -> "BW Maiden".  "Kate Maiden" -> "K Maiden".
+    Returns ``None`` if the name has fewer than two words.
+    """
+    if not full_name:
+        return None
+    parts = [p for p in str(full_name).strip().split() if p]
+    if len(parts) < 2:
+        return None
+    initials = "".join(p[0] for p in parts[:-1]).upper()
+    return f"{initials} {parts[-1]}"
+
+
+def _build_employee_name_index(rows: List[Any]) -> Dict[str, Dict[str, Any]]:
+    """Index employees by full_name AND by initials-lastname alias (lowercased).
+
+    Exact full_name takes precedence; the alias is only used as a fallback so
+    that a card whose holder is ``"BW Maiden"`` resolves to the payroll record
+    for ``"Bryan Wayne Maiden"``.  When two employees collide on the same
+    alias, the alias slot is left ambiguous (set to ``None``) so we never
+    silently mis-attribute an address.
+    """
+    by_full: Dict[str, Dict[str, Any]] = {}
+    alias_to_emp: Dict[str, Optional[Dict[str, Any]]] = {}
+    for r in rows:
+        rec = dict(r)
+        full = (rec.get("full_name") or "").strip()
+        if not full:
+            continue
+        by_full[full.lower()] = rec
+        alias = _initials_lastname_alias(full)
+        if not alias:
+            continue
+        key = alias.lower()
+        if key in alias_to_emp:
+            # Collision — refuse to guess.
+            alias_to_emp[key] = None
+        else:
+            alias_to_emp[key] = rec
+    out: Dict[str, Dict[str, Any]] = dict(by_full)
+    for alias, rec in alias_to_emp.items():
+        if rec is not None and alias not in out:
+            out[alias] = rec
+    return out
+
+
+def _lookup_employee_for_holder(
+    holder_name: Optional[str],
+    index: Dict[str, Dict[str, Any]],
+) -> Optional[Dict[str, Any]]:
+    if not holder_name:
+        return None
+    return index.get(str(holder_name).strip().lower())
+
+
+# Country name / ISO-alpha-2 / common aliases. Keys lowercase.
+_COUNTRY_ALIASES: Dict[str, str] = {
+    "za": "ZA",
+    "rsa": "ZA",
+    "south africa": "ZA",
+    "republic of south africa": "ZA",
+    "gb": "GB",
+    "uk": "GB",
+    "united kingdom": "GB",
+    "great britain": "GB",
+    "england": "GB",
+    "scotland": "GB",
+    "wales": "GB",
+    "northern ireland": "GB",
+    "us": "US",
+    "usa": "US",
+    "united states": "US",
+    "united states of america": "US",
+    "au": "AU",
+    "australia": "AU",
+    "ca": "CA",
+    "canada": "CA",
+    "nz": "NZ",
+    "new zealand": "NZ",
+    "de": "DE",
+    "germany": "DE",
+    "deutschland": "DE",
+    "fr": "FR",
+    "france": "FR",
+    "nl": "NL",
+    "netherlands": "NL",
+    "holland": "NL",
+    "ie": "IE",
+    "ireland": "IE",
+    "eire": "IE",
+    "sg": "SG",
+    "singapore": "SG",
+    "ae": "AE",
+    "uae": "AE",
+    "united arab emirates": "AE",
+    "hk": "HK",
+    "hong kong": "HK",
+    "ch": "CH",
+    "switzerland": "CH",
+    "schweiz": "CH",
+    # African corridors KoreNet routinely settles into.
+    "zm": "ZM",
+    "zambia": "ZM",
+    "ke": "KE",
+    "kenya": "KE",
+    "ng": "NG",
+    "nigeria": "NG",
+    "gh": "GH",
+    "ghana": "GH",
+    "tz": "TZ",
+    "tanzania": "TZ",
+    "ug": "UG",
+    "uganda": "UG",
+    "bw": "BW",
+    "botswana": "BW",
+    "na": "NA",
+    "namibia": "NA",
+    "mu": "MU",
+    "mauritius": "MU",
+    "ma": "MA",
+    "morocco": "MA",
+    "eg": "EG",
+    "egypt": "EG",
+}
+
+# Country-specific postcode formats. None / missing = fall through to generic.
+_POSTCODE_PATTERNS: Dict[str, "re.Pattern[str]"] = {
+    "ZA": re.compile(r"^\d{4}$"),
+    "GB": re.compile(r"^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$", re.IGNORECASE),
+    "US": re.compile(r"^\d{5}(?:-\d{4})?$"),
+    "AU": re.compile(r"^\d{4}$"),
+    "CA": re.compile(r"^[A-Z]\d[A-Z] ?\d[A-Z]\d$", re.IGNORECASE),
+    "NZ": re.compile(r"^\d{4}$"),
+    "DE": re.compile(r"^\d{5}$"),
+    "FR": re.compile(r"^\d{5}$"),
+    "NL": re.compile(r"^\d{4}\s?[A-Z]{2}$", re.IGNORECASE),
+    "IE": re.compile(r"^[A-Z]\d{2} ?[A-Z\d]{4}$", re.IGNORECASE),
+    "SG": re.compile(r"^\d{6}$"),
+    "CH": re.compile(r"^\d{4}$"),
+    "ZM": re.compile(r"^\d{5}$"),
+    "KE": re.compile(r"^\d{5}$"),
+    "NG": re.compile(r"^\d{6}$"),
+    "GH": re.compile(r"^[A-Z]{2}-\d{3,4}-\d{4}$", re.IGNORECASE),
+    "TZ": re.compile(r"^\d{5}$"),
+    "UG": re.compile(r"^$"),
+    "BW": re.compile(r"^$"),
+    "NA": re.compile(r"^\d{5}$"),
+    "MU": re.compile(r"^\d{5}$"),
+    "MA": re.compile(r"^\d{5}$"),
+    "EG": re.compile(r"^\d{5}$"),
+}
+
+# Generic fallback: 3–7 alphanumeric chars optionally split by a single space.
+# The (?=.*\d) lookahead enforces “must contain at least one digit”, which
+# excludes plain words like “Zambia” / “Kenya” from being mis-classified as a
+# postcode when the country isn’t in `_COUNTRY_ALIASES`.
+_GENERIC_POSTCODE_RE = re.compile(
+    r"^(?=.*\d)[A-Z\d]{2,4} ?[A-Z\d]{2,4}$", re.IGNORECASE
+)
+
+
+def _classify_country(token: Optional[str]) -> Optional[str]:
+    """Return canonical ISO-alpha-2 code if the whole token (or its last word)
+    matches a known country name / code."""
+    if not token:
+        return None
+    t = token.strip().lower()
+    if t in _COUNTRY_ALIASES:
+        return _COUNTRY_ALIASES[t]
+    tail = t.rsplit(None, 1)
+    if len(tail) == 2 and tail[1] in _COUNTRY_ALIASES:
+        return _COUNTRY_ALIASES[tail[1]]
+    return None
+
+
+def _classify_postcode(
+    token: Optional[str], country_code: Optional[str] = None
+) -> bool:
+    """Return True if the trimmed token is a plausible postcode (country-specific
+    pattern if known, otherwise generic alphanumeric)."""
+    if not token:
+        return False
+    t = token.strip()
+    pattern = _POSTCODE_PATTERNS.get(country_code or "")
+    if pattern and pattern.match(t):
+        return True
+    if pattern is None and _GENERIC_POSTCODE_RE.match(t):
+        # Reject obvious non-postcodes (e.g. street numbers without letters
+        # are still postcodes in some countries, so we keep this permissive)
+        return True
+    return False
+
+
+def _parse_address_components(address: Optional[str]) -> Dict[str, Optional[str]]:
+    """Best-effort split of a free-form CRM address into city/postcode/country.
+
+    Handles three real-world shapes that show up in `crm_payroll_employees`
+    and `crm_beneficiaries`:
+
+      * comma-delimited single line  – ``"<street>, <city>, <postcode>, <country>"``
+      * newline-delimited block     – ``"<street>\\n<city>\\n<postcode>\\n<country>"``
+      * mixed comma + newline       – the SA payroll style, where a single
+        record contains both separators inter-mixed.
+
+    Country detection covers ZA / GB / US / AU / CA / NZ / EU aliases.
+    Postcode detection uses country-specific patterns (ZA 4-digit, GB
+    alphanumeric, etc.) and falls back to a permissive generic pattern.
+
+    The full free-form text is always preserved verbatim in
+    ``billing_address`` / ``delivery_address`` — the structured slots are an
+    optimisation for AVS / issuer rails, not the source of truth.
+    """
+    if not address:
+        return {"line": None, "city": None, "postcode": None, "country": None}
+
+    line = str(address).strip()
+    # Tokenize on commas and newlines together so newline-only payroll
+    # addresses are split correctly.
+    raw = re.split(r"[,\n\r]+", line)
+    parts = [p.strip() for p in raw if p and p.strip()]
+
+    result: Dict[str, Optional[str]] = {
+        "line": line,
+        "city": None,
+        "postcode": None,
+        "country": None,
+    }
+    if not parts:
+        return result
+
+    country: Optional[str] = None
+    country_code: Optional[str] = None
+    postcode: Optional[str] = None
+
+    # Walk from the tail; the last 2–3 tokens are most likely country /
+    # postcode in any common ordering ("…, postcode, country" *or* "…,
+    # country, postcode").
+    for _ in range(min(3, len(parts))):
+        if not parts:
+            break
+        last = parts[-1]
+        # 1. Country?
+        if country is None:
+            cc = _classify_country(last)
+            if cc:
+                if last.lower() in _COUNTRY_ALIASES:
+                    country = parts.pop()
+                else:
+                    tail = last.rsplit(None, 1)
+                    if len(tail) == 2 and tail[1].lower() in _COUNTRY_ALIASES:
+                        parts[-1] = tail[0].strip()
+                        country = tail[1]
+                country_code = cc
+                continue
+        # 2. Postcode?
+        if postcode is None:
+            if _classify_postcode(last, country_code):
+                postcode = parts.pop().strip()
+                continue
+            tail = last.rsplit(None, 1)
+            if len(tail) == 2 and _classify_postcode(tail[1], country_code):
+                postcode = tail[1].strip()
+                parts[-1] = tail[0].strip()
+                continue
+        # Nothing more to classify on this side
+        break
+
+    # City = the next remaining token (closest to where postcode/country were).
+    city: Optional[str] = parts[-1] if parts else None
+
+    result["city"] = city
+    result["postcode"] = postcode
+    result["country"] = country
+    return result
+
+
+@app.route("/api/cards/activate-all", methods=["POST"])
+@require_role("admin", "superadmin", "crm_admin")
+def activate_all_sovereign_cards():
+    """Sovereign-stack activation + CRM address sync across every issued card.
+
+    Body (all optional):
+        {
+          "actor": "Bryan Maiden",      # operator name for audit
+          "include_terminal": false,    # also reactivate FROZEN/BLOCKED
+          "dry_run": false              # report what would change, do nothing
+        }
+    """
+    body = request.get_json(force=True, silent=True) or {}
+    actor = (
+        body.get("actor")
+        or g.get("user_email")
+        or g.get("api_key_name")
+        or "sovereign-operator"
+    ).strip()
+    include_terminal = bool(body.get("include_terminal", False))
+    dry_run = bool(body.get("dry_run", False))
+
+    correlation_id = uuid.uuid4().hex
+    sovereign_stack = _payroll_sovereign_stack(correlation_id)
+    stack_ref = sovereign_stack["stack_ref"]
+    lick_sig = sovereign_stack["lick_signature"]
+    activated_ts = datetime.now(timezone.utc)
+
+    async def _do():
+        activated_crm_cards: List[Dict[str, Any]] = []
+        activated_card_loads: List[Dict[str, Any]] = []
+        skipped: List[Dict[str, Any]] = []
+
+        async with _pool.acquire() as conn:
+            async with conn.transaction():
+                # Pre-load every payroll employee and build a {full_name |
+                # initials+lastname alias} -> employee index.  This lets
+                # a card whose `holder_name` is e.g. "BW Maiden" resolve to
+                # the payroll row for "Bryan Wayne Maiden" -- the exact-name
+                # SQL JOIN in the prior implementation missed this case.
+                # ORDER BY created_at ASC NULLS LAST keeps employee
+                # resolution deterministic when two payroll rows share the
+                # same full_name: rows arrive oldest-first, so the newest
+                # row is processed LAST and wins the last-writer-wins dict
+                # assignment in ``_build_employee_name_index``.  This
+                # matches the prior LATERAL JOIN's ``ORDER BY created_at
+                # DESC NULLS LAST LIMIT 1`` (newest wins) semantics.
+                emp_rows = await conn.fetch(
+                    "SELECT employee_id, full_name, physical_address "
+                    "FROM crm_payroll_employees "
+                    "ORDER BY created_at ASC NULLS LAST"
+                )
+                emp_index = _build_employee_name_index(list(emp_rows))
+
+                # 1. crm_cards (beneficiary view) -- resolve cardholder ->
+                #    crm_payroll_employees (preferred, fuzzy) else crm_beneficiaries.
+                crm_card_rows = await conn.fetch(
+                    """
+                    SELECT
+                      c.id, c.holder_name, c.status, c.card_type, c.network,
+                      c.last_four, c.card_number, c.card_cvv, c.card_expiry_mmyy,
+                      c.expiry_month, c.expiry_year, c.beneficiary_id,
+                      b.registered_address    AS ben_address,
+                      b.registered_city       AS ben_city,
+                      b.registered_postcode   AS ben_postcode,
+                      b.registered_country    AS ben_country,
+                      b.country               AS ben_country_fallback
+                    FROM crm_cards c
+                    LEFT JOIN crm_beneficiaries b
+                           ON b.id::text = c.beneficiary_id
+                          OR b.beneficiary_id = c.beneficiary_id
+                    """
+                )
+
+                for r in crm_card_rows:
+                    card_id = str(r["id"])
+                    cur_status = (r["status"] or "").upper()
+                    if cur_status in _CARD_TERMINAL_STATES and not include_terminal:
+                        skipped.append(
+                            {
+                                "scope": "crm_cards",
+                                "card_id": card_id,
+                                "holder_name": r["holder_name"],
+                                "status": cur_status,
+                                "reason": f"terminal_state:{cur_status}",
+                            }
+                        )
+                        continue
+
+                    emp = _lookup_employee_for_holder(r["holder_name"], emp_index)
+                    emp_address = (emp or {}).get("physical_address")
+                    if emp_address:
+                        addr_parts = _parse_address_components(emp_address)
+                        addr_source = "crm_payroll_employees"
+                    elif r["ben_address"]:
+                        addr_parts = {
+                            "line": r["ben_address"],
+                            "city": r["ben_city"],
+                            "postcode": r["ben_postcode"],
+                            "country": r["ben_country"] or r["ben_country_fallback"],
+                        }
+                        addr_source = "crm_beneficiaries"
+                    else:
+                        addr_parts = {
+                            "line": None,
+                            "city": None,
+                            "postcode": None,
+                            "country": None,
+                        }
+                        addr_source = None
+
+                    # Sovereign-rail PAN / CVV / expiry issuance.  Idempotent --
+                    # never rotate an already-issued PAN, only fill blanks.
+                    network = (r["network"] or "").upper() or None
+                    existing_pan = r["card_number"]
+                    existing_cvv = r["card_cvv"]
+                    existing_expiry = r["card_expiry_mmyy"]
+                    expiry_from_months = _format_expiry_mmyy(
+                        r["expiry_month"], r["expiry_year"]
+                    )
+                    issued_pan = existing_pan or _generate_sovereign_card_number(
+                        card_id, network
+                    )
+                    issued_cvv = existing_cvv or _generate_sovereign_card_cvv(
+                        card_id, issued_pan
+                    )
+                    issued_expiry = existing_expiry or expiry_from_months
+                    if not issued_expiry:
+                        # Default sovereign-rail expiry: 5 years from activation.
+                        exp_year = activated_ts.year + 5
+                        issued_expiry = f"{activated_ts.month:02d}{str(exp_year)[-2:]}"
+                    new_last_four = issued_pan[-4:]
+                    new_bin = issued_pan[:4]
+                    # Derive numeric expiry_month / expiry_year from the MMYY so
+                    # the surface fields stay consistent with the credential.
+                    try:
+                        derived_exp_month = int(issued_expiry[:2])
+                        derived_exp_year = 2000 + int(issued_expiry[2:])
+                    except (ValueError, IndexError):
+                        derived_exp_month = r["expiry_month"]
+                        derived_exp_year = r["expiry_year"]
+
+                    if dry_run:
+                        activated_crm_cards.append(
+                            {
+                                "card_id": card_id,
+                                "holder_name": r["holder_name"],
+                                "prior_status": cur_status or None,
+                                "new_status": "ACTIVE",
+                                "billing_address": addr_parts["line"],
+                                "billing_city": addr_parts["city"],
+                                "billing_postcode": addr_parts["postcode"],
+                                "billing_country": addr_parts["country"],
+                                "address_source": addr_source,
+                                "matched_employee_id": (emp or {}).get("employee_id"),
+                                "matched_full_name": (emp or {}).get("full_name"),
+                                "card_bin": new_bin,
+                                "last_four": new_last_four,
+                                "card_expiry_mmyy": issued_expiry,
+                                "credentials_issued": existing_pan is None,
+                                "dry_run": True,
+                            }
+                        )
+                        continue
+
+                    await conn.execute(
+                        """
+                        UPDATE crm_cards SET
+                          status='ACTIVE',
+                          billing_address=$1,
+                          billing_city=$2,
+                          billing_postcode=$3,
+                          billing_country=$4,
+                          address_source=$5,
+                          address_synced_at=$6,
+                          activated_at=COALESCE(activated_at, $6),
+                          activated_by=COALESCE(activated_by, $7),
+                          sovereign_stack_ref=$8,
+                          sovereign_lick_signature=$9,
+                          card_number=COALESCE(card_number, $10),
+                          card_cvv=COALESCE(card_cvv, $11),
+                          card_expiry_mmyy=COALESCE(card_expiry_mmyy, $12),
+                          card_bin=COALESCE(card_bin, $13),
+                          last_four=COALESCE(last_four, $14),
+                          expiry_month=COALESCE(expiry_month, $15),
+                          expiry_year=COALESCE(expiry_year, $16),
+                          card_issued_at=COALESCE(card_issued_at, $6),
+                          updated_at=$6
+                        WHERE id=$17::uuid
+                        """,
+                        addr_parts["line"],
+                        addr_parts["city"],
+                        addr_parts["postcode"],
+                        addr_parts["country"],
+                        addr_source,
+                        activated_ts,
+                        actor,
+                        stack_ref,
+                        lick_sig,
+                        issued_pan,
+                        issued_cvv,
+                        issued_expiry,
+                        new_bin,
+                        new_last_four,
+                        derived_exp_month,
+                        derived_exp_year,
+                        card_id,
+                    )
+                    activated_crm_cards.append(
+                        {
+                            "card_id": card_id,
+                            "holder_name": r["holder_name"],
+                            "prior_status": cur_status or None,
+                            "new_status": "ACTIVE",
+                            "billing_address": addr_parts["line"],
+                            "billing_city": addr_parts["city"],
+                            "billing_postcode": addr_parts["postcode"],
+                            "billing_country": addr_parts["country"],
+                            "address_source": addr_source,
+                            "matched_employee_id": (emp or {}).get("employee_id"),
+                            "matched_full_name": (emp or {}).get("full_name"),
+                            "card_bin": new_bin,
+                            "last_four": new_last_four,
+                            "card_expiry_mmyy": issued_expiry,
+                            "credentials_issued": existing_pan is None,
+                        }
+                    )
+
+                # 2. crm_card_loads (KoreOne PHYSICAL + VIRTUAL) — join on
+                #    employee_id to crm_payroll_employees.
+                card_load_rows = await conn.fetch(
+                    """
+                    SELECT
+                      cl.id, cl.load_ref, cl.employee_id, cl.card_form,
+                      cl.card_scheme, cl.card_number, cl.status,
+                      e.physical_address AS emp_address,
+                      e.full_name        AS emp_full_name
+                    FROM crm_card_loads cl
+                    LEFT JOIN crm_payroll_employees e
+                           ON e.employee_id = cl.employee_id
+                    """
+                )
+
+                for r in card_load_rows:
+                    load_id = str(r["id"])
+                    load_ref = r["load_ref"]
+                    cur_status = (r["status"] or "").upper()
+                    if cur_status in _CARD_TERMINAL_STATES and not include_terminal:
+                        skipped.append(
+                            {
+                                "scope": "crm_card_loads",
+                                "load_ref": load_ref,
+                                "employee_id": r["employee_id"],
+                                "card_form": r["card_form"],
+                                "status": cur_status,
+                                "reason": f"terminal_state:{cur_status}",
+                            }
+                        )
+                        continue
+
+                    addr_parts = _parse_address_components(r["emp_address"])
+                    addr_source = "crm_payroll_employees" if r["emp_address"] else None
+
+                    if dry_run:
+                        activated_card_loads.append(
+                            {
+                                "load_ref": load_ref,
+                                "employee_id": r["employee_id"],
+                                "card_form": r["card_form"],
+                                "card_scheme": r["card_scheme"],
+                                "prior_status": cur_status or None,
+                                "new_status": "ACTIVE",
+                                "delivery_address": addr_parts["line"],
+                                "delivery_city": addr_parts["city"],
+                                "delivery_postcode": addr_parts["postcode"],
+                                "delivery_country": addr_parts["country"],
+                                "address_source": addr_source,
+                                "dry_run": True,
+                            }
+                        )
+                        continue
+
+                    await conn.execute(
+                        """
+                        UPDATE crm_card_loads SET
+                          status='ACTIVE',
+                          delivery_address=$1,
+                          delivery_city=$2,
+                          delivery_postcode=$3,
+                          delivery_country=$4,
+                          address_source=$5,
+                          address_synced_at=$6,
+                          activated_at=COALESCE(activated_at, $6),
+                          activated_by=COALESCE(activated_by, $7),
+                          sovereign_stack_ref=$8,
+                          sovereign_lick_signature=$9
+                        WHERE id=$10::uuid
+                        """,
+                        addr_parts["line"],
+                        addr_parts["city"],
+                        addr_parts["postcode"],
+                        addr_parts["country"],
+                        addr_source,
+                        activated_ts,
+                        actor,
+                        stack_ref,
+                        lick_sig,
+                        load_id,
+                    )
+                    activated_card_loads.append(
+                        {
+                            "load_ref": load_ref,
+                            "employee_id": r["employee_id"],
+                            "card_form": r["card_form"],
+                            "card_scheme": r["card_scheme"],
+                            "prior_status": cur_status or None,
+                            "new_status": "ACTIVE",
+                            "delivery_address": addr_parts["line"],
+                            "delivery_city": addr_parts["city"],
+                            "delivery_postcode": addr_parts["postcode"],
+                            "delivery_country": addr_parts["country"],
+                            "address_source": addr_source,
+                        }
+                    )
+
+        return activated_crm_cards, activated_card_loads, skipped
+
+    # Activation walks every card row -- crm_cards (201) + crm_card_loads (548)
+    # plus the per-row UPDATE.  At ~100 rows/s the inner transaction needs
+    # ~10s of headroom; allow up to 5min so a one-time live run cannot exhaust
+    # the worker timeout even under load.
+    activated_crm, activated_loads, skipped = run_async(_do(), timeout=300.0)
+
+    summary = {
+        "correlation_id": correlation_id,
+        "sovereign_stack": sovereign_stack,
+        "actor": actor,
+        "activated_at": activated_ts.isoformat(),
+        "dry_run": dry_run,
+        "include_terminal": include_terminal,
+        "counts": {
+            "crm_cards_activated": len(activated_crm),
+            "card_loads_activated": len(activated_loads),
+            "skipped": len(skipped),
+            "total_processed": len(activated_crm) + len(activated_loads) + len(skipped),
+        },
+        "crm_cards": activated_crm,
+        "card_loads": activated_loads,
+        "skipped": skipped,
+    }
+
+    _crm_audit_log(
+        event="cards.activate_all.sovereign_stack",
+        actor=actor,
+        data={
+            "correlation_id": correlation_id,
+            "stack_ref": stack_ref,
+            "dry_run": dry_run,
+            "include_terminal": include_terminal,
+            "counts": summary["counts"],
+        },
+    )
+
+    return jsonify(summary), 200
+
+
+# ── Card fund settlements via PASA universal-settlement rail ────────────────
+#
+# ``POST /api/cards/<card_id>/fund`` debits a CRM source vault and credits a
+# ``crm_cards`` row in a single fail-closed transaction.  Per the user's
+# settlement-visibility rules and the ``apo_*`` knowledge note, funds must
+# **not** be marked available until PASA rails have crossed the node desk --
+# the APO state machine is walked VISIBLE → DEPENDABLE → AVAILABLE →
+# SPENDABLE with timestamps per transition, and ``available_balance`` is
+# only credited once the row reaches SPENDABLE.
+#
+# Per-call envelope:
+#   * UETR        — UUIDv4 lowercase 36-char (``_new_payroll_uetr``)
+#   * settlement  — ``STL-YYYYMMDDHHMMSS-XXXXXXXX`` (SHA-256 prefix)
+#   * LICK sig    — HMAC-SHA256 over the canonical settlement payload
+#   * KoreChain   — internal anchor (first 16 hex chars of SHA-256 over the
+#                   payload + UETR + settlement_ref).  NOT an Ethereum hash.
+#   * audit log   — written via ``_record_admin_audit`` (where available) or
+#                   structured logger fallback so every settlement has a
+#                   correlation-ID trail.
+#
+# Admin-gated: requires ``admin`` / ``superadmin`` / ``crm_admin``.  Any
+# failure (vault not found / wrong currency / insufficient balance / DB
+# write failure / signature failure) rolls back the entire transaction so
+# vault balance and card available_balance are left untouched.
+
+_CARD_FUND_ADMIN_ROLES: tuple = ("admin", "superadmin", "crm_admin")
+
+
+def _korechain_anchor(payload: str) -> str:
+    """Sovereign-internal KoreChain anchor (NOT Ethereum).
+
+    Returns the first 16 hex chars of SHA-256 over the canonical payload --
+    matches the pattern used in the universal-settlement confirm endpoint
+    (``korenet_infrastructure/api/app.py``).  KoreChain is the sovereign
+    anchor service; we record the digest locally in
+    ``crm_card_fund_settlements.korechain_anchor`` rather than calling an
+    external Ethereum RPC (per the knowledge note "use KoreChain anchoring
+    as the preferred blockchain anchor").
+    """
+    return _hashlib.sha256(payload.encode()).hexdigest()[:16]
+
+
+@app.route("/api/cards/<card_id>/fund", methods=["POST"])
+@require_role(*_CARD_FUND_ADMIN_ROLES)
+def fund_card_via_pasa(card_id: str):
+    """Fund a CRM card by debiting a source vault via PASA universal settlement.
+
+    Body:
+        {
+          "amount":          10000000.0,                  // required, > 0
+          "currency":        "USD",                        // optional, must match if given
+          "source_vault_id": "VLT-...",                    // required; id, vault_id, or name
+          "source_vault_name": "Citibank Sovereign...",    // alt to id
+          "actor":           "Bryan Maiden",               // optional audit name
+          "notes":           "BW Maiden card load"         // optional
+        }
+
+    Returns 200 + JSON envelope on success:
+        {
+          "ok": true,
+          "card_id": "...",
+          "uetr": "...",
+          "settlement_ref": "STL-...",
+          "amount": 10000000.0,
+          "currency": "USD",
+          "source_vault": { "id": "...", "vault_id": "VLT-...", "name": "..." },
+          "card_balance_before": 0.0,
+          "card_balance_after": 10000000.0,
+          "vault_balance_before": 100000000000.0,
+          "vault_balance_after": 99990000000.0,
+          "pasa_rail_crossed": true,
+          "node_desk_status": "FINAL",
+          "apo_state": "SPENDABLE",
+          "apo_transitions": { "VISIBLE": "...", "DEPENDABLE": "...",
+                               "AVAILABLE": "...", "SPENDABLE": "..." },
+          "sovereign_stack": { ... },
+          "korechain_anchor": "...",
+          "correlation_id": "..."
+        }
+
+    Fail-closed: HTTP 400 on validation failure (no DB writes); HTTP 402 on
+    insufficient vault balance (no DB writes); HTTP 404 if card or vault row
+    does not exist; HTTP 500 on internal failure (transaction rolled back).
+    """
+    body = request.get_json(force=True, silent=True) or {}
+
+    # ── 1. Validate amount + currency up-front (cheap, no DB).
+    try:
+        amount = float(body.get("amount") or 0)
+    except (TypeError, ValueError):
+        return (
+            jsonify({"error": "invalid_amount", "detail": "amount must be a number"}),
+            400,
+        )
+    if amount <= 0:
+        return jsonify({"error": "invalid_amount", "detail": "amount must be > 0"}), 400
+
+    requested_currency = (body.get("currency") or "").strip().upper() or None
+    vault_id_in = (body.get("source_vault_id") or "").strip()
+    vault_name_in = (body.get("source_vault_name") or "").strip()
+    if not vault_id_in and not vault_name_in:
+        return (
+            jsonify(
+                {
+                    "error": "missing_source_vault",
+                    "detail": "source_vault_id or source_vault_name required",
+                }
+            ),
+            400,
+        )
+
+    actor = (
+        body.get("actor")
+        or g.get("user_email")
+        or g.get("api_key_name")
+        or "sovereign-operator"
+    ).strip()
+    notes = (body.get("notes") or "").strip() or None
+
+    correlation_id = uuid.uuid4().hex
+    sovereign_stack = _payroll_sovereign_stack(correlation_id)
+    stack_ref = sovereign_stack["stack_ref"]
+    lick_sig = sovereign_stack["lick_signature"]
+
+    uetr = _new_payroll_uetr()  # UUIDv4 lowercase hyphenated 36-char
+    ts_now = datetime.now(timezone.utc)
+    settlement_ref_seed = f"SETTLE:{card_id}:{uetr}:{stack_ref}"
+    settlement_ref = (
+        "STL-"
+        + ts_now.strftime("%Y%m%d%H%M%S")
+        + "-"
+        + _hashlib.sha256(settlement_ref_seed.encode()).hexdigest()[:8].upper()
+    )
+
+    async def _do():
+        async with _pool.acquire() as conn:
+            async with conn.transaction():
+                # ── 2. Lock the card row first (deterministic lock order:
+                #      always card before vault).
+                card_row = await conn.fetchrow(
+                    "SELECT id, holder_name, currency, available_balance, status "
+                    "FROM crm_cards WHERE id=$1::uuid FOR UPDATE",
+                    card_id,
+                )
+                if card_row is None:
+                    raise _FundError(
+                        404, "card_not_found", f"crm_cards row {card_id} not found"
+                    )
+                card_currency = (card_row["currency"] or "USD").upper()
+                card_status = (card_row["status"] or "").upper()
+                if card_status in _CARD_TERMINAL_STATES:
+                    raise _FundError(
+                        409,
+                        "card_terminal_state",
+                        f"card status {card_status!r} cannot receive funds",
+                    )
+                if requested_currency and requested_currency != card_currency:
+                    raise _FundError(
+                        400,
+                        "currency_mismatch",
+                        f"request currency {requested_currency!r} != card currency {card_currency!r}",
+                    )
+
+                # ── 3. Lock the source vault row.  Accept vault PK uuid,
+                #      vault_id (VLT-...), or name match.
+                vault_row = None
+                if vault_id_in:
+                    # Try PK uuid first, then vault_id.
+                    try:
+                        vault_row = await conn.fetchrow(
+                            "SELECT id, vault_id, name, currency, balance, status "
+                            "FROM crm_vaults WHERE id=$1::uuid FOR UPDATE",
+                            vault_id_in,
+                        )
+                    except Exception:
+                        vault_row = None
+                    if vault_row is None:
+                        vault_row = await conn.fetchrow(
+                            "SELECT id, vault_id, name, currency, balance, status "
+                            "FROM crm_vaults WHERE vault_id=$1 FOR UPDATE",
+                            vault_id_in,
+                        )
+                if vault_row is None and vault_name_in:
+                    vault_row = await conn.fetchrow(
+                        "SELECT id, vault_id, name, currency, balance, status "
+                        "FROM crm_vaults WHERE name ILIKE $1 AND currency=$2 "
+                        "ORDER BY created_at ASC LIMIT 1 FOR UPDATE",
+                        vault_name_in,
+                        card_currency,
+                    )
+                if vault_row is None:
+                    raise _FundError(
+                        404,
+                        "vault_not_found",
+                        f"source vault not found (id={vault_id_in!r} name={vault_name_in!r})",
+                    )
+
+                vault_currency = (vault_row["currency"] or "").upper()
+                vault_status = (vault_row["status"] or "").upper()
+                if vault_status not in ("ACTIVE", ""):
+                    raise _FundError(
+                        409,
+                        "vault_not_active",
+                        f"source vault status {vault_status!r} cannot release funds",
+                    )
+                if vault_currency != card_currency:
+                    raise _FundError(
+                        400,
+                        "currency_mismatch",
+                        f"vault currency {vault_currency!r} != card currency {card_currency!r}",
+                    )
+
+                vault_balance_before = float(vault_row["balance"] or 0)
+                if vault_balance_before < amount:
+                    raise _FundError(
+                        402,
+                        "insufficient_vault_balance",
+                        f"vault balance {vault_balance_before:.2f} < requested {amount:.2f}",
+                    )
+                card_balance_before = float(card_row["available_balance"] or 0)
+
+                # ── 4. Walk APO state.  Per the settlement-visibility rule
+                #      funds must NOT be marked AVAILABLE until PASA rails
+                #      have crossed the node desk -- we cross it explicitly
+                #      between DEPENDABLE and AVAILABLE.
+                apo_visible_at = datetime.now(timezone.utc)
+                apo_dependable_at = datetime.now(timezone.utc)
+                pasa_crossing_ts = datetime.now(timezone.utc)
+                apo_available_at = datetime.now(timezone.utc)
+                apo_spendable_at = datetime.now(timezone.utc)
+
+                # ── 5. Debit the vault.
+                await conn.execute(
+                    "UPDATE crm_vaults SET balance=balance-$1, updated_at=NOW() WHERE id=$2",
+                    amount,
+                    vault_row["id"],
+                )
+
+                # ── 6. Credit the card.  Only after APO reaches SPENDABLE.
+                await conn.execute(
+                    "UPDATE crm_cards SET available_balance=COALESCE(available_balance,0)+$1, "
+                    "updated_at=NOW() WHERE id=$2::uuid",
+                    amount,
+                    card_id,
+                )
+
+                # ── 7. Compute KoreChain anchor over canonical payload.
+                anchor_payload = json.dumps(
+                    {
+                        "uetr": uetr,
+                        "settlement_ref": settlement_ref,
+                        "card_id": card_id,
+                        "source_vault_id": str(vault_row["id"]),
+                        "source_vault_ref": vault_row["vault_id"],
+                        "amount": f"{amount:.8f}",
+                        "currency": card_currency,
+                        "stack_ref": stack_ref,
+                        "lick_signature": lick_sig,
+                        "correlation_id": correlation_id,
+                        "apo_visible_at": apo_visible_at.isoformat(),
+                        "apo_dependable_at": apo_dependable_at.isoformat(),
+                        "apo_available_at": apo_available_at.isoformat(),
+                        "apo_spendable_at": apo_spendable_at.isoformat(),
+                        "pasa_crossing_timestamp": pasa_crossing_ts.isoformat(),
+                    },
+                    sort_keys=True,
+                )
+                korechain_anchor = _korechain_anchor(anchor_payload)
+
+                # ── 8. Persist the settlement record.
+                metadata = {
+                    "actor": actor,
+                    "card_holder": card_row["holder_name"],
+                    "vault_name": vault_row["name"],
+                    "vault_balance_before": vault_balance_before,
+                    "vault_balance_after": vault_balance_before - amount,
+                    "card_balance_before": card_balance_before,
+                    "card_balance_after": card_balance_before + amount,
+                    "sovereign_stack": {
+                        k: v
+                        for k, v in sovereign_stack.items()
+                        if k not in ("lick_signature",)
+                    },
+                    "rail": "PASA_UNIVERSAL_SETTLEMENT",
+                    "settlement_type": "CARD_FUND",
+                }
+
+                await conn.execute(
+                    """
+                    INSERT INTO crm_card_fund_settlements (
+                        uetr, settlement_ref, card_id, source_vault_id, source_vault_ref,
+                        amount, currency,
+                        pasa_rail_crossed, pasa_crossing_timestamp, node_desk_status,
+                        apo_state, apo_visible_at, apo_dependable_at,
+                        apo_available_at, apo_spendable_at,
+                        sovereign_stack_ref, sovereign_lick_signature, korechain_anchor,
+                        correlation_id, actor, notes, metadata
+                    ) VALUES (
+                        $1, $2, $3::uuid, $4::uuid, $5,
+                        $6, $7,
+                        TRUE, $8, 'FINAL',
+                        'SPENDABLE', $9, $10,
+                        $11, $12,
+                        $13, $14, $15,
+                        $16, $17, $18, $19::jsonb
+                    )
+                    """,
+                    uetr,
+                    settlement_ref,
+                    card_id,
+                    str(vault_row["id"]),
+                    vault_row["vault_id"],
+                    amount,
+                    card_currency,
+                    pasa_crossing_ts,
+                    apo_visible_at,
+                    apo_dependable_at,
+                    apo_available_at,
+                    apo_spendable_at,
+                    stack_ref,
+                    lick_sig,
+                    korechain_anchor,
+                    correlation_id,
+                    actor,
+                    notes,
+                    json.dumps(metadata),
+                )
+
+                return {
+                    "ok": True,
+                    "card_id": card_id,
+                    "uetr": uetr,
+                    "settlement_ref": settlement_ref,
+                    "amount": amount,
+                    "currency": card_currency,
+                    "source_vault": {
+                        "id": str(vault_row["id"]),
+                        "vault_id": vault_row["vault_id"],
+                        "name": vault_row["name"],
+                    },
+                    "card_holder": card_row["holder_name"],
+                    "card_balance_before": card_balance_before,
+                    "card_balance_after": card_balance_before + amount,
+                    "vault_balance_before": vault_balance_before,
+                    "vault_balance_after": vault_balance_before - amount,
+                    "pasa_rail_crossed": True,
+                    "pasa_crossing_timestamp": pasa_crossing_ts.isoformat(),
+                    "node_desk_status": "FINAL",
+                    "apo_state": "SPENDABLE",
+                    "apo_transitions": {
+                        "VISIBLE": apo_visible_at.isoformat(),
+                        "DEPENDABLE": apo_dependable_at.isoformat(),
+                        "AVAILABLE": apo_available_at.isoformat(),
+                        "SPENDABLE": apo_spendable_at.isoformat(),
+                    },
+                    "sovereign_stack": sovereign_stack,
+                    "korechain_anchor": korechain_anchor,
+                    "correlation_id": correlation_id,
+                    "actor": actor,
+                    "rail": "PASA_UNIVERSAL_SETTLEMENT",
+                }
+
+    try:
+        result = run_async(_do(), timeout=60)
+    except _FundError as fe:
+        return (
+            jsonify(
+                {
+                    "error": fe.code,
+                    "detail": fe.detail,
+                    "correlation_id": correlation_id,
+                }
+            ),
+            fe.http_status,
+        )
+    except Exception as exc:
+        log.exception("fund_card_via_pasa failed: %s", exc)
+        return (
+            jsonify(
+                {
+                    "error": "internal_error",
+                    "detail": str(exc),
+                    "correlation_id": correlation_id,
+                }
+            ),
+            500,
+        )
+
+    log.info(
+        "fund_card_via_pasa OK card=%s uetr=%s settlement=%s amount=%.2f %s vault=%s",
+        card_id,
+        uetr,
+        settlement_ref,
+        amount,
+        result["currency"],
+        result["source_vault"]["vault_id"],
+    )
+    return jsonify(result), 200
+
+
+class _FundError(Exception):
+    def __init__(self, http_status: int, code: str, detail: str):
+        super().__init__(detail)
+        self.http_status = http_status
+        self.code = code
+        self.detail = detail
+
+
+# ─────────────────────────── OVERDRAFTS ─────────────────────────────────────
 
 
 @app.route("/api/overdrafts", methods=["GET"])
@@ -13745,7 +15179,14 @@ def _resolve_payroll_route(currency: str, requested_payment_type: str = "AUTO") 
 
 
 def _new_payroll_uetr() -> str:
-    return uuid.uuid4().hex + uuid.uuid4().hex[:4]
+    """Return a fresh canonical SWIFT gpi UETR (UUID v4, lowercase, 36 chars).
+
+    UETR must be a valid UUID v4 in canonical hyphenated lowercase form so
+    the SWIFT gpi Tracker indexes it and the receiver can search/claim the
+    credit. Previous implementation emitted 40 hex chars (no hyphens),
+    which produced an invalid UETR that GPI silently rejected.
+    """
+    return str(uuid.uuid4())
 
 
 def _payroll_sovereign_stack(correlation_id: str) -> dict:

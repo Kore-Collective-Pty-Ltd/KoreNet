@@ -29,7 +29,7 @@ ingress:
   tls:
   - hosts:
     - international-receptors.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
 env:
   ASPNETCORE_ENVIRONMENT: Production
   LICK_VARIANT: sovereign

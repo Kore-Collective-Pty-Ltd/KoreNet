@@ -8,11 +8,7 @@ metadata:
     {{- with .Values.ingress.annotations }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
-    {{- if .Values.zeroTrust.enabled }}
     {{- include "korenet-api.zeroTrustMtlsAnnotations" . | nindent 4 }}
-    {{- else }}
-    {{- include "korenet-api.clientAuthAnnotations" . | nindent 4 }}
-    {{- end }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
   {{- if .Values.ingress.tls }}
@@ -22,7 +18,7 @@ spec:
         {{- range .hosts }}
         - {{ . | quote }}
         {{- end }}
-      secretName: {{ .secretName | default "korenetcloud" }}
+      secretName: wildcardcloudcert-fullchain
     {{- end }}
   {{- end }}
   rules:

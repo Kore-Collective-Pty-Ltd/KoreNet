@@ -1,9 +1,9 @@
 ﻿# KoreNet Fleet Intel  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.7
+**Version**: 80.0.14
 **Bot ID / App ID**: `22db0c7d-6204-4c83-b06f-c972cc12dbf2`
 **Folder**: `korenet-fleet`
-**Generated**: 20260525_202741
+**Generated**: 20260526_101521
 
 ## Endpoints
 
@@ -51,7 +51,7 @@
 
 ## EventBus Topics
 
-### Error Routing (outbound  -  all failures)
+### Error Routing (outbound  -  all errors)
 - `korenet-infrastructure-errors`
 - `korenet-settlement-errors`
 - `korenet-payment-errors`

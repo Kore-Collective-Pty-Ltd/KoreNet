@@ -8,6 +8,8 @@ Architecture:
 - Onboarding DB (korenet_onboarding): Bank onboarding records, checklists
 - Topology DB (korenet_topology): Corridors, regional connectivity
 - SWIFT DB (korenet_swift): SWIFT messages, gpi trackers, correspondent chains
+- Entities DB (korenet_entities): KoreID entity profiles, bank accounts, internet
+  banking profiles, vault pairings, credit lines.
 
 Connection string from Azure Key Vault via KORENET_PG_CONNECTION_STRING env var.
 
@@ -67,6 +69,7 @@ DB_MONITORING = os.environ.get("KORENET_DB_MONITORING", "korenet_monitoring")
 DB_FX = os.environ.get("KORENET_DB_FX", "korenet_fx")
 DB_AUTH = os.environ.get("KORENET_DB_AUTH", "korenet_auth")
 DB_CRM = os.environ.get("KORENET_DB_CRM", "korenet_crm")
+DB_ENTITIES = os.environ.get("KORENET_DB_ENTITIES", "korenet_entities")
 
 
 class _InMemoryStore:
@@ -94,6 +97,14 @@ class _InMemoryStore:
         self.auth_events: List[Dict[str, Any]] = []
         self.repair_scans: List[Dict[str, Any]] = []
         self.repair_results: Dict[str, Dict[str, Any]] = {}
+        # Entities module: KoreID-anchored profiles, accounts, internet
+        # banking profiles, vault pairings, credit lines.
+        self.entity_profiles: Dict[str, Dict[str, Any]] = {}
+        self.entity_accounts: Dict[str, Dict[str, Any]] = {}
+        self.internet_banking_profiles: Dict[str, Dict[str, Any]] = {}
+        self.internet_banking_bindings: List[Dict[str, Any]] = []
+        self.vault_pairings: Dict[str, Dict[str, Any]] = {}
+        self.credit_lines: Dict[str, Dict[str, Any]] = {}
 
 
 _mem_stores: Dict[str, _InMemoryStore] = {}
@@ -250,6 +261,8 @@ class KoreNetPGDatabase:
             return _AUTH_SCHEMA
         elif db == DB_CRM:
             return _CRM_SCHEMA
+        elif db == DB_ENTITIES:
+            return _ENTITIES_SCHEMA
         return _FABRIC_SCHEMA
 
     def save_audit(
@@ -655,6 +668,516 @@ class KoreNetPGDatabase:
                 columns = [desc[0] for desc in cur.description]
                 return [dict(zip(columns, row)) for row in cur.fetchall()]
         return list(self._mem.corridors.values())
+
+    # -----------------------------------------------------------------
+    # Entities module — KoreID-anchored profiles, accounts, internet
+    # banking profiles, vault pairings, credit lines.
+    # -----------------------------------------------------------------
+
+    def save_entity_profile(self, profile: Dict[str, Any]) -> str:
+        kore_id = profile["kore_id"]
+        ts = datetime.now(timezone.utc).isoformat()
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "INSERT INTO entity_profiles (kore_id, entity_type, full_name, organisation_name, email, country, region, status, kyc_status, lick_signature, created_at, updated_at, data) "
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+                    "ON CONFLICT (kore_id) DO UPDATE SET "
+                    "entity_type=EXCLUDED.entity_type, full_name=EXCLUDED.full_name, organisation_name=EXCLUDED.organisation_name, "
+                    "email=EXCLUDED.email, country=EXCLUDED.country, region=EXCLUDED.region, status=EXCLUDED.status, "
+                    "kyc_status=EXCLUDED.kyc_status, lick_signature=EXCLUDED.lick_signature, updated_at=EXCLUDED.updated_at, "
+                    "data=EXCLUDED.data",
+                    (
+                        kore_id,
+                        profile.get("entity_type", "INDIVIDUAL"),
+                        profile.get("full_name", ""),
+                        profile.get("organisation_name", ""),
+                        profile.get("email", ""),
+                        profile.get("country", ""),
+                        profile.get("region", ""),
+                        profile.get("status", "ACTIVE"),
+                        profile.get("kyc_status", "VERIFIED"),
+                        profile.get("lick_signature", ""),
+                        profile.get("created_at", ts),
+                        ts,
+                        json.dumps(profile.get("data", {}), default=str),
+                    ),
+                )
+        else:
+            self._mem.entity_profiles[kore_id] = {
+                "kore_id": kore_id,
+                "created_at": profile.get("created_at", ts),
+                "updated_at": ts,
+                **profile,
+            }
+        return kore_id
+
+    def get_entity_profile(self, kore_id: str) -> Optional[Dict[str, Any]]:
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "SELECT * FROM entity_profiles WHERE kore_id = %s", (kore_id,)
+                )
+                row = cur.fetchone()
+                if row:
+                    columns = [desc[0] for desc in cur.description]
+                    return dict(zip(columns, row))
+                return None
+        return self._mem.entity_profiles.get(kore_id)
+
+    def save_entity_account(self, account: Dict[str, Any]) -> str:
+        account_id = account.get("account_id") or str(uuid.uuid4())
+        ts = datetime.now(timezone.utc).isoformat()
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "INSERT INTO entity_accounts (account_id, kore_id, bank_bic, bank_name, account_number, account_holder, account_type, currency, country, branch_code, iban, routing_number, swift_address, capacity, company_name, rails, regulators, tier, jurisdiction, status, opened_at, updated_at, lick_signature, data) "
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+                    "ON CONFLICT (bank_bic, account_number) DO UPDATE SET "
+                    "account_holder=EXCLUDED.account_holder, account_type=EXCLUDED.account_type, currency=EXCLUDED.currency, "
+                    "capacity=EXCLUDED.capacity, company_name=EXCLUDED.company_name, rails=EXCLUDED.rails, "
+                    "regulators=EXCLUDED.regulators, tier=EXCLUDED.tier, jurisdiction=EXCLUDED.jurisdiction, "
+                    "status=EXCLUDED.status, updated_at=EXCLUDED.updated_at, lick_signature=EXCLUDED.lick_signature, "
+                    "data=EXCLUDED.data "
+                    "RETURNING account_id",
+                    (
+                        account_id,
+                        account["kore_id"],
+                        account["bank_bic"],
+                        account["bank_name"],
+                        account["account_number"],
+                        account["account_holder"],
+                        account.get("account_type", "CURRENT"),
+                        account.get("currency", "USD"),
+                        account.get("country", ""),
+                        account.get("branch_code", ""),
+                        account.get("iban", ""),
+                        account.get("routing_number", ""),
+                        account.get("swift_address", ""),
+                        account.get("capacity", "INDIVIDUAL"),
+                        account.get("company_name", ""),
+                        json.dumps(account.get("rails", []), default=str),
+                        json.dumps(account.get("regulators", []), default=str),
+                        account.get("tier", "TIER_1"),
+                        account.get("jurisdiction", ""),
+                        account.get("status", "ACTIVE"),
+                        account.get("opened_at", ts),
+                        ts,
+                        account.get("lick_signature", ""),
+                        json.dumps(account.get("data", {}), default=str),
+                    ),
+                )
+                row = cur.fetchone()
+                if row and row[0]:
+                    return row[0]
+        else:
+            existing = next(
+                (
+                    a
+                    for a in self._mem.entity_accounts.values()
+                    if a.get("bank_bic") == account["bank_bic"]
+                    and a.get("account_number") == account["account_number"]
+                ),
+                None,
+            )
+            if existing is not None:
+                existing_id = existing["account_id"]
+                # Mirror the PG ON CONFLICT DO UPDATE clause: only the mutable
+                # fields are overwritten on conflict.  Immutable identity
+                # fields (kore_id, bank_bic, bank_name, account_number,
+                # country, branch_code, iban, routing_number, swift_address)
+                # remain bound to the original row.
+                _mutable_fields = (
+                    "account_holder",
+                    "account_type",
+                    "currency",
+                    "capacity",
+                    "company_name",
+                    "rails",
+                    "regulators",
+                    "tier",
+                    "jurisdiction",
+                    "status",
+                    "lick_signature",
+                    "data",
+                )
+                updated = dict(existing)
+                for _field in _mutable_fields:
+                    if _field in account:
+                        updated[_field] = account[_field]
+                updated["account_id"] = existing_id
+                updated["opened_at"] = existing.get(
+                    "opened_at", account.get("opened_at", ts)
+                )
+                updated["updated_at"] = ts
+                self._mem.entity_accounts[existing_id] = updated
+                return existing_id
+            self._mem.entity_accounts[account_id] = {
+                **account,
+                "account_id": account_id,
+                "opened_at": account.get("opened_at", ts),
+                "updated_at": ts,
+            }
+        return account_id
+
+    def get_entity_accounts(
+        self,
+        kore_id: str,
+        bank_bic: Optional[str] = None,
+        country: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                conditions: List[str] = ["kore_id = %s"]
+                params: List[Any] = [kore_id]
+                if bank_bic:
+                    conditions.append("bank_bic = %s")
+                    params.append(bank_bic)
+                if country:
+                    conditions.append("country = %s")
+                    params.append(country)
+                where = " AND ".join(conditions)
+                cur.execute(
+                    f"SELECT * FROM entity_accounts WHERE {where} ORDER BY opened_at",
+                    params,
+                )
+                columns = [desc[0] for desc in cur.description]
+                return [dict(zip(columns, row)) for row in cur.fetchall()]
+        results = [
+            a
+            for a in self._mem.entity_accounts.values()
+            if a.get("kore_id") == kore_id
+            and (not bank_bic or a.get("bank_bic") == bank_bic)
+            and (not country or a.get("country") == country)
+        ]
+        results.sort(key=lambda x: x.get("opened_at", ""))
+        return results
+
+    def save_internet_banking_profile(self, profile: Dict[str, Any]) -> str:
+        profile_id = profile.get("profile_id") or str(uuid.uuid4())
+        ts = datetime.now(timezone.utc).isoformat()
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "INSERT INTO internet_banking_profiles (profile_id, kore_id, bank_bic, bank_name, profile_type, username, display_name, portal_url, mfa_enrolled, status, created_at, updated_at, lick_signature, data) "
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+                    "ON CONFLICT (bank_bic, username) DO UPDATE SET "
+                    "kore_id=EXCLUDED.kore_id, profile_type=EXCLUDED.profile_type, display_name=EXCLUDED.display_name, "
+                    "portal_url=EXCLUDED.portal_url, mfa_enrolled=EXCLUDED.mfa_enrolled, status=EXCLUDED.status, "
+                    "updated_at=EXCLUDED.updated_at, lick_signature=EXCLUDED.lick_signature, data=EXCLUDED.data "
+                    "RETURNING profile_id",
+                    (
+                        profile_id,
+                        profile["kore_id"],
+                        profile["bank_bic"],
+                        profile["bank_name"],
+                        profile.get("profile_type", "PERSONAL"),
+                        profile["username"],
+                        profile["display_name"],
+                        profile.get("portal_url", ""),
+                        bool(profile.get("mfa_enrolled", True)),
+                        profile.get("status", "ACTIVE"),
+                        profile.get("created_at", ts),
+                        ts,
+                        profile.get("lick_signature", ""),
+                        json.dumps(profile.get("data", {}), default=str),
+                    ),
+                )
+                row = cur.fetchone()
+                if row and row[0]:
+                    return row[0]
+        else:
+            existing = next(
+                (
+                    p
+                    for p in self._mem.internet_banking_profiles.values()
+                    if p.get("bank_bic") == profile["bank_bic"]
+                    and p.get("username") == profile["username"]
+                ),
+                None,
+            )
+            if existing is not None:
+                existing_id = existing["profile_id"]
+                # Mirror the PG ON CONFLICT DO UPDATE clause.  Immutable
+                # identity fields (bank_bic, bank_name, username,
+                # created_at) remain bound to the original row.
+                _mutable_fields = (
+                    "kore_id",
+                    "profile_type",
+                    "display_name",
+                    "portal_url",
+                    "mfa_enrolled",
+                    "status",
+                    "lick_signature",
+                    "data",
+                )
+                updated = dict(existing)
+                for _field in _mutable_fields:
+                    if _field in profile:
+                        updated[_field] = profile[_field]
+                updated["profile_id"] = existing_id
+                updated["created_at"] = existing.get(
+                    "created_at", profile.get("created_at", ts)
+                )
+                updated["updated_at"] = ts
+                self._mem.internet_banking_profiles[existing_id] = updated
+                return existing_id
+            self._mem.internet_banking_profiles[profile_id] = {
+                **profile,
+                "profile_id": profile_id,
+                "created_at": profile.get("created_at", ts),
+                "updated_at": ts,
+            }
+        return profile_id
+
+    def get_internet_banking_profile(
+        self,
+        kore_id: str,
+        bank_bic: str,
+        profile_type: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                conditions: List[str] = ["kore_id = %s", "bank_bic = %s"]
+                params: List[Any] = [kore_id, bank_bic]
+                if profile_type:
+                    conditions.append("profile_type = %s")
+                    params.append(profile_type)
+                where = " AND ".join(conditions)
+                cur.execute(
+                    f"SELECT * FROM internet_banking_profiles WHERE {where} ORDER BY created_at LIMIT 1",
+                    params,
+                )
+                row = cur.fetchone()
+                if row:
+                    columns = [desc[0] for desc in cur.description]
+                    return dict(zip(columns, row))
+                return None
+        for p in self._mem.internet_banking_profiles.values():
+            if (
+                p.get("kore_id") == kore_id
+                and p.get("bank_bic") == bank_bic
+                and (not profile_type or p.get("profile_type") == profile_type)
+            ):
+                return p
+        return None
+
+    def bind_account_to_profile(
+        self,
+        profile_id: str,
+        account_id: str,
+        kore_id: str,
+        role: str = "OWNER",
+        lick_signature: str = "",
+    ) -> str:
+        binding_id = str(uuid.uuid4())
+        ts = datetime.now(timezone.utc).isoformat()
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "INSERT INTO internet_banking_account_bindings (binding_id, profile_id, account_id, kore_id, role, bound_at, lick_signature) "
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s) "
+                    "ON CONFLICT (profile_id, account_id) DO UPDATE SET role=EXCLUDED.role, lick_signature=EXCLUDED.lick_signature "
+                    "RETURNING binding_id",
+                    (
+                        binding_id,
+                        profile_id,
+                        account_id,
+                        kore_id,
+                        role,
+                        ts,
+                        lick_signature,
+                    ),
+                )
+                row = cur.fetchone()
+                if row and row[0]:
+                    return row[0]
+        else:
+            for existing in self._mem.internet_banking_bindings:
+                if (
+                    existing.get("profile_id") == profile_id
+                    and existing.get("account_id") == account_id
+                ):
+                    existing["role"] = role
+                    existing["lick_signature"] = lick_signature
+                    return existing["binding_id"]
+            self._mem.internet_banking_bindings.append(
+                {
+                    "binding_id": binding_id,
+                    "profile_id": profile_id,
+                    "account_id": account_id,
+                    "kore_id": kore_id,
+                    "role": role,
+                    "bound_at": ts,
+                    "lick_signature": lick_signature,
+                }
+            )
+        return binding_id
+
+    def get_accounts_for_profile(self, profile_id: str) -> List[Dict[str, Any]]:
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "SELECT a.* FROM entity_accounts a "
+                    "INNER JOIN internet_banking_account_bindings b ON b.account_id = a.account_id "
+                    "WHERE b.profile_id = %s "
+                    "ORDER BY a.opened_at",
+                    (profile_id,),
+                )
+                columns = [desc[0] for desc in cur.description]
+                return [dict(zip(columns, row)) for row in cur.fetchall()]
+        account_ids = {
+            b["account_id"]
+            for b in self._mem.internet_banking_bindings
+            if b.get("profile_id") == profile_id
+        }
+        return [
+            a
+            for a in self._mem.entity_accounts.values()
+            if a.get("account_id") in account_ids
+        ]
+
+    def save_vault_pairing(self, pairing: Dict[str, Any]) -> str:
+        pairing_id = pairing.get("pairing_id") or str(uuid.uuid4())
+        ts = datetime.now(timezone.utc).isoformat()
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "INSERT INTO vault_pairings (pairing_id, vault_id, account_id, kore_id, bank_bic, pairing_type, status, multi_sig_threshold, authorised_signers, paired_at, lick_signature, data) "
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+                    "ON CONFLICT (vault_id, account_id) DO UPDATE SET "
+                    "pairing_type=EXCLUDED.pairing_type, status=EXCLUDED.status, multi_sig_threshold=EXCLUDED.multi_sig_threshold, "
+                    "authorised_signers=EXCLUDED.authorised_signers, lick_signature=EXCLUDED.lick_signature, data=EXCLUDED.data "
+                    "RETURNING pairing_id",
+                    (
+                        pairing_id,
+                        pairing["vault_id"],
+                        pairing["account_id"],
+                        pairing["kore_id"],
+                        pairing["bank_bic"],
+                        pairing.get("pairing_type", "NOSTRO"),
+                        pairing.get("status", "ACTIVE"),
+                        int(pairing.get("multi_sig_threshold", 1)),
+                        json.dumps(pairing.get("authorised_signers", []), default=str),
+                        pairing.get("paired_at", ts),
+                        pairing.get("lick_signature", ""),
+                        json.dumps(pairing.get("data", {}), default=str),
+                    ),
+                )
+                row = cur.fetchone()
+                if row and row[0]:
+                    return row[0]
+        else:
+            existing = next(
+                (
+                    p
+                    for p in self._mem.vault_pairings.values()
+                    if p.get("vault_id") == pairing["vault_id"]
+                    and p.get("account_id") == pairing["account_id"]
+                ),
+                None,
+            )
+            if existing is not None:
+                existing_id = existing["pairing_id"]
+                # Mirror the PG ON CONFLICT DO UPDATE clause.  Immutable
+                # identity fields (vault_id, account_id, kore_id, bank_bic,
+                # paired_at) remain bound to the original row.
+                _mutable_fields = (
+                    "pairing_type",
+                    "status",
+                    "multi_sig_threshold",
+                    "authorised_signers",
+                    "lick_signature",
+                    "data",
+                )
+                updated = dict(existing)
+                for _field in _mutable_fields:
+                    if _field in pairing:
+                        updated[_field] = pairing[_field]
+                updated["pairing_id"] = existing_id
+                updated["paired_at"] = existing.get(
+                    "paired_at", pairing.get("paired_at", ts)
+                )
+                self._mem.vault_pairings[existing_id] = updated
+                return existing_id
+            self._mem.vault_pairings[pairing_id] = {
+                **pairing,
+                "pairing_id": pairing_id,
+                "paired_at": pairing.get("paired_at", ts),
+            }
+        return pairing_id
+
+    def save_credit_line(self, credit_line: Dict[str, Any]) -> str:
+        credit_line_id = credit_line.get("credit_line_id") or str(uuid.uuid4())
+        ts = datetime.now(timezone.utc).isoformat()
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "INSERT INTO credit_lines (credit_line_id, account_id, kore_id, bank_bic, counterparty_kore_id, counterparty_account_id, direction, limit_amount, currency, utilisation, status, activated_at, expires_at, lick_signature, data) "
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+                    "ON CONFLICT (credit_line_id) DO UPDATE SET "
+                    "limit_amount=EXCLUDED.limit_amount, utilisation=EXCLUDED.utilisation, status=EXCLUDED.status, "
+                    "expires_at=EXCLUDED.expires_at, lick_signature=EXCLUDED.lick_signature, data=EXCLUDED.data",
+                    (
+                        credit_line_id,
+                        credit_line["account_id"],
+                        credit_line["kore_id"],
+                        credit_line["bank_bic"],
+                        credit_line.get("counterparty_kore_id", ""),
+                        credit_line.get("counterparty_account_id", ""),
+                        credit_line.get("direction", "OUTBOUND"),
+                        float(credit_line["limit_amount"]),
+                        credit_line.get("currency", "USD"),
+                        float(credit_line.get("utilisation", 0.0)),
+                        credit_line.get("status", "ACTIVE"),
+                        credit_line.get("activated_at", ts),
+                        credit_line.get("expires_at", ""),
+                        credit_line.get("lick_signature", ""),
+                        json.dumps(credit_line.get("data", {}), default=str),
+                    ),
+                )
+        else:
+            self._mem.credit_lines[credit_line_id] = {
+                "credit_line_id": credit_line_id,
+                "activated_at": credit_line.get("activated_at", ts),
+                **credit_line,
+            }
+        return credit_line_id
+
+    def get_credit_lines(
+        self, kore_id: str, account_id: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                conditions: List[str] = ["kore_id = %s"]
+                params: List[Any] = [kore_id]
+                if account_id:
+                    conditions.append("account_id = %s")
+                    params.append(account_id)
+                where = " AND ".join(conditions)
+                cur.execute(
+                    f"SELECT * FROM credit_lines WHERE {where} ORDER BY activated_at",
+                    params,
+                )
+                columns = [desc[0] for desc in cur.description]
+                return [dict(zip(columns, row)) for row in cur.fetchall()]
+        return [
+            cl
+            for cl in self._mem.credit_lines.values()
+            if cl.get("kore_id") == kore_id
+            and (not account_id or cl.get("account_id") == account_id)
+        ]
 
     def save_swift_message(self, message_id: str, message_data: Dict[str, Any]) -> str:
         ts = datetime.now(timezone.utc).isoformat()
@@ -1497,6 +2020,125 @@ CREATE INDEX IF NOT EXISTS idx_crm_audit_action ON crm_audit_trail(action);
 """
 )
 
+_ENTITIES_SCHEMA = (
+    _METADATA_TABLE
+    + """
+CREATE TABLE IF NOT EXISTS entity_profiles (
+    kore_id TEXT PRIMARY KEY,
+    entity_type TEXT NOT NULL DEFAULT 'INDIVIDUAL',
+    full_name TEXT NOT NULL,
+    organisation_name TEXT DEFAULT '',
+    email TEXT DEFAULT '',
+    country TEXT DEFAULT '',
+    region TEXT DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'ACTIVE',
+    kyc_status TEXT NOT NULL DEFAULT 'VERIFIED',
+    lick_signature TEXT DEFAULT '',
+    created_at TEXT NOT NULL,
+    updated_at TEXT DEFAULT '',
+    data JSONB
+);
+CREATE TABLE IF NOT EXISTS entity_accounts (
+    account_id TEXT PRIMARY KEY,
+    kore_id TEXT NOT NULL,
+    bank_bic TEXT NOT NULL,
+    bank_name TEXT NOT NULL,
+    account_number TEXT NOT NULL,
+    account_holder TEXT NOT NULL,
+    account_type TEXT NOT NULL DEFAULT 'CURRENT',
+    currency TEXT NOT NULL DEFAULT 'USD',
+    country TEXT NOT NULL DEFAULT '',
+    branch_code TEXT DEFAULT '',
+    iban TEXT DEFAULT '',
+    routing_number TEXT DEFAULT '',
+    swift_address TEXT DEFAULT '',
+    capacity TEXT NOT NULL DEFAULT 'INDIVIDUAL',
+    company_name TEXT DEFAULT '',
+    rails JSONB,
+    regulators JSONB,
+    tier TEXT DEFAULT 'TIER_1',
+    jurisdiction TEXT DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'ACTIVE',
+    opened_at TEXT NOT NULL,
+    updated_at TEXT DEFAULT '',
+    lick_signature TEXT DEFAULT '',
+    data JSONB,
+    UNIQUE (bank_bic, account_number)
+);
+CREATE TABLE IF NOT EXISTS internet_banking_profiles (
+    profile_id TEXT PRIMARY KEY,
+    kore_id TEXT NOT NULL,
+    bank_bic TEXT NOT NULL,
+    bank_name TEXT NOT NULL,
+    profile_type TEXT NOT NULL DEFAULT 'PERSONAL',
+    username TEXT NOT NULL,
+    display_name TEXT NOT NULL,
+    portal_url TEXT DEFAULT '',
+    mfa_enrolled BOOLEAN DEFAULT TRUE,
+    status TEXT NOT NULL DEFAULT 'ACTIVE',
+    created_at TEXT NOT NULL,
+    updated_at TEXT DEFAULT '',
+    lick_signature TEXT DEFAULT '',
+    data JSONB,
+    UNIQUE (bank_bic, username)
+);
+CREATE TABLE IF NOT EXISTS internet_banking_account_bindings (
+    binding_id TEXT PRIMARY KEY,
+    profile_id TEXT NOT NULL,
+    account_id TEXT NOT NULL,
+    kore_id TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'OWNER',
+    bound_at TEXT NOT NULL,
+    lick_signature TEXT DEFAULT '',
+    UNIQUE (profile_id, account_id)
+);
+CREATE TABLE IF NOT EXISTS vault_pairings (
+    pairing_id TEXT PRIMARY KEY,
+    vault_id TEXT NOT NULL,
+    account_id TEXT NOT NULL,
+    kore_id TEXT NOT NULL,
+    bank_bic TEXT NOT NULL,
+    pairing_type TEXT NOT NULL DEFAULT 'NOSTRO',
+    status TEXT NOT NULL DEFAULT 'ACTIVE',
+    multi_sig_threshold INTEGER NOT NULL DEFAULT 1,
+    authorised_signers JSONB,
+    paired_at TEXT NOT NULL,
+    lick_signature TEXT DEFAULT '',
+    data JSONB,
+    UNIQUE (vault_id, account_id)
+);
+CREATE TABLE IF NOT EXISTS credit_lines (
+    credit_line_id TEXT PRIMARY KEY,
+    account_id TEXT NOT NULL,
+    kore_id TEXT NOT NULL,
+    bank_bic TEXT NOT NULL,
+    counterparty_kore_id TEXT DEFAULT '',
+    counterparty_account_id TEXT DEFAULT '',
+    direction TEXT NOT NULL DEFAULT 'OUTBOUND',
+    limit_amount DOUBLE PRECISION NOT NULL,
+    currency TEXT NOT NULL DEFAULT 'USD',
+    utilisation DOUBLE PRECISION NOT NULL DEFAULT 0.0,
+    status TEXT NOT NULL DEFAULT 'ACTIVE',
+    activated_at TEXT NOT NULL,
+    expires_at TEXT DEFAULT '',
+    lick_signature TEXT DEFAULT '',
+    data JSONB
+);
+CREATE INDEX IF NOT EXISTS idx_entity_profiles_email ON entity_profiles(email);
+CREATE INDEX IF NOT EXISTS idx_entity_accounts_kore_id ON entity_accounts(kore_id);
+CREATE INDEX IF NOT EXISTS idx_entity_accounts_bank ON entity_accounts(bank_bic);
+CREATE INDEX IF NOT EXISTS idx_entity_accounts_capacity ON entity_accounts(capacity);
+CREATE INDEX IF NOT EXISTS idx_ib_profiles_kore_id ON internet_banking_profiles(kore_id);
+CREATE INDEX IF NOT EXISTS idx_ib_profiles_bank ON internet_banking_profiles(bank_bic);
+CREATE INDEX IF NOT EXISTS idx_ib_bindings_profile ON internet_banking_account_bindings(profile_id);
+CREATE INDEX IF NOT EXISTS idx_ib_bindings_account ON internet_banking_account_bindings(account_id);
+CREATE INDEX IF NOT EXISTS idx_vault_pairings_kore_id ON vault_pairings(kore_id);
+CREATE INDEX IF NOT EXISTS idx_vault_pairings_account ON vault_pairings(account_id);
+CREATE INDEX IF NOT EXISTS idx_credit_lines_account ON credit_lines(account_id);
+CREATE INDEX IF NOT EXISTS idx_credit_lines_status ON credit_lines(status);
+"""
+)
+
 
 # ---------------------------------------------------------------------------
 # Factory
@@ -1529,6 +2171,7 @@ def get_database(module: str = "") -> "KoreNetPGDatabase":
         "fx": DB_FX,
         "auth": DB_AUTH,
         "crm": DB_CRM,
+        "entities": DB_ENTITIES,
         "": DB_FABRIC,
     }
     db_name = db_map.get(module, module or DB_FABRIC)

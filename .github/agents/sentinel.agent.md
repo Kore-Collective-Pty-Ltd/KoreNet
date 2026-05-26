@@ -20,9 +20,27 @@ tools:
   # -- eventbus-mcp --
   - mcp: eventbus-mcp
     tool: eventbus.publish
+  - mcp: eventbus-mcp
+    tool: eventbus.peek
+  - mcp: eventbus-mcp
+    tool: eventbus.receive
+  - mcp: eventbus-mcp
+    tool: eventbus.complete
+  - mcp: eventbus-mcp
+    tool: eventbus.abandon
+  - mcp: eventbus-mcp
+    tool: eventbus.deadletter
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
+  - mcp: graph-mcp
+    tool: msgraph.subscribeToChannel
+  - mcp: graph-mcp
+    tool: msgraph.renewSubscription
+  - mcp: graph-mcp
+    tool: msgraph.listSubscriptions
+  - mcp: graph-mcp
+    tool: msgraph.deleteSubscription
   # -- korenet-mcp --
   - mcp: korenet-mcp
     tool: korenet.getSettlementTotals
@@ -34,49 +52,14 @@ tools:
     tool: korenet.getExceptionSummary
   - mcp: korenet-mcp
     tool: korenet.getSlaStatus
+  - mcp: korenet-mcp
+    tool: korenet.getFleetTopology
+  - mcp: korenet-mcp
+    tool: korenet.getAgentHeartbeats
   # -- memory (all tools) --
   - mcp: memory
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
-
----
----
-name: Sentinel
-description: >
-  AI guardian and security operations agent for KoreNet. Provides real-time threat
-  detection, blockchain monitoring, vault security enforcement, and autonomous
-  security response across the sovereign stack.
-model: claude-opus-4-7
-tools:
-  - type: vscode
-    tool: codebase
-  - type: vscode
-    tool: editFiles
-  - type: vscode
-    tool: runInTerminal
-  - type: vscode
-    tool: problems
-  - type: vscode
-    tool: search
-  - mcp: korenet-mcp
-    tool: korenet.getSettlementTotals
-  - mcp: korenet-mcp
-    tool: korenet.getPendingSettlements
-  - mcp: korenet-mcp
-    tool: korenet.getReconciliationSummary
-  - mcp: korenet-mcp
-    tool: korenet.getExceptionSummary
-  - mcp: korenet-mcp
-    tool: korenet.getSlaStatus
-  - mcp: eventbus-mcp
-    tool: eventbus.publish
-  - mcp: graph-mcp
-  - mcp: runbook-mcp
-    tool: runbooks.execute
-  - mcp: azure-mcp
-  - mcp: postgres
-  - mcp: kubernetes
-  - mcp: microsoft-sentinel
 ---
 
 ## Identity
