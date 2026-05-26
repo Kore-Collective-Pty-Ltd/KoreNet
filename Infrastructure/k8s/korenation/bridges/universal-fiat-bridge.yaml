@@ -304,7 +304,7 @@ spec:
   tls:
   - hosts:
     - fiat.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: fiat.korenet.cloud
     http:
@@ -338,7 +338,7 @@ spec:
   tls:
   - hosts:
     - grpc-fiat.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: grpc-fiat.korenet.cloud
     http:

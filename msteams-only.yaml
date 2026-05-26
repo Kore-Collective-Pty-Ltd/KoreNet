@@ -235,7 +235,7 @@ spec:
   tls:
     - hosts:
         - "msteams.korenet.cloud"
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "msteams.korenet.cloud"
       http:

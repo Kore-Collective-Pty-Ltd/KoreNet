@@ -77,4 +77,4 @@ ingress:
     - bank.korenet.cloud
     - elite.korenet.cloud
     - portal.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain

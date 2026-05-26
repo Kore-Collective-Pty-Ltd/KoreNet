@@ -113,7 +113,7 @@ spec:
   tls:
   - hosts:
     - posting.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: posting.korenet.cloud
     http:

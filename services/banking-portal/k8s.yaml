@@ -166,7 +166,7 @@ spec:
   tls:
   - hosts:
     - banking.korenet.cloud
-    secretName: wildcardcloudcert  # GoDaddy *.korenet.cloud
+    secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud
   rules:
   - host: banking.korenet.cloud
     http:

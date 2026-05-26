@@ -257,7 +257,7 @@ spec:
           name: escrow-config
       - name: tls-certs
         secret:
-          secretName: wildcardcloudcert
+          secretName: wildcardcloudcert-fullchain
 ---
 apiVersion: v1
 kind: Service
@@ -306,7 +306,7 @@ spec:
   tls:
   - hosts:
     - escrow.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: escrow.korenet.cloud
     http:
