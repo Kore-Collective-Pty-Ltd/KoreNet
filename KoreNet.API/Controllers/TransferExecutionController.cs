@@ -157,34 +157,102 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
+        /// <summary>
+        /// Marks a settlement_transactions row as GL-posted (customer + GL visibility).
+        /// Canonical legacy path; implemented here because SettlementController DI activation fails in production.
+        /// </summary>
+        [HttpPost("~/api/settlement/postToCustomerAndGL")]
+        public Task<IActionResult> PostToCustomerAndGL([FromBody] JsonElement request, CancellationToken ct) =>
+            PostSettlementGlAsync(request, ct);
+
         [HttpPost("post")]
-        public async Task<IActionResult> PostTransfer([FromBody] JsonElement request, CancellationToken ct)
+        public Task<IActionResult> PostTransfer([FromBody] JsonElement request, CancellationToken ct) =>
+            PostSettlementGlAsync(request, ct, forceStatusPosted: true);
+
+        private async Task<IActionResult> PostSettlementGlAsync(
+            JsonElement request,
+            CancellationToken ct,
+            bool forceStatusPosted = false)
         {
             try
             {
+                Guid? settlementId = null;
+                if (TryGetGuidProperty(request, "settlementId", out var bySettlementId)
+                    || TryGetGuidProperty(request, "SettlementId", out bySettlementId))
+                {
+                    settlementId = bySettlementId;
+                }
+
                 var uetr = request.TryGetProperty("uetr", out var u) ? u.GetString() : null;
                 var koreId = request.TryGetProperty("koreId", out var ki) ? ki.GetString() : null;
 
+                if (!settlementId.HasValue && string.IsNullOrEmpty(uetr) && string.IsNullOrEmpty(koreId))
+                {
+                    return BadRequest(new { error = "settlementId, uetr, or koreId is required" });
+                }
+
                 SettlementTransactionEntity? txn = null;
-                if (!string.IsNullOrEmpty(uetr))
+                if (settlementId.HasValue)
+                    txn = await _dbContext.SettlementTransactions.FirstOrDefaultAsync(t => t.Id == settlementId.Value, ct);
+                else if (!string.IsNullOrEmpty(uetr))
                     txn = await _dbContext.SettlementTransactions.FirstOrDefaultAsync(t => t.Uetr == uetr, ct);
                 else if (!string.IsNullOrEmpty(koreId))
                     txn = await _dbContext.SettlementTransactions.FirstOrDefaultAsync(t => t.PaymentId == koreId, ct);
 
                 if (txn == null)
-                    return NotFound(new { error = "Transaction not found" });
+                    return NotFound(new { error = "Settlement transaction not found" });
+
+                if (txn.GlPosted)
+                {
+                    return BadRequest(new { error = "Settlement already posted to GL", settlementId = txn.Id, glPosted = true });
+                }
 
                 txn.GlPosted = true;
                 txn.PostedAt = DateTime.UtcNow;
-                txn.Status = "POSTED";
+                if (forceStatusPosted)
+                {
+                    txn.Status = "POSTED";
+                }
+
                 await _dbContext.SaveChangesAsync(ct);
 
-                return Ok(new { success = true, uetr, koreId = txn.PaymentId, status = "POSTED", glPosted = true, postedAt = txn.PostedAt?.ToString("O") });
+                _logger.LogInformation(
+                    "[SETTLEMENT-GL-POST] Posted settlement {SettlementId} paymentId={PaymentId} uetr={Uetr}",
+                    txn.Id, txn.PaymentId, txn.Uetr);
+
+                return Ok(new
+                {
+                    success = true,
+                    message = "Posted to customer balance and GL",
+                    settlementId = txn.Id,
+                    paymentId = txn.PaymentId,
+                    uetr = txn.Uetr,
+                    koreId = txn.PaymentId,
+                    status = txn.Status,
+                    glPosted = true,
+                    postedAt = txn.PostedAt?.ToString("O")
+                });
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { error = ex.Message });
+                _logger.LogError(ex, "[SETTLEMENT-GL-POST] Error posting settlement to GL");
+                return StatusCode(500, new { error = "GL posting failed", details = ex.Message });
             }
+        }
+
+        private static bool TryGetGuidProperty(JsonElement request, string propertyName, out Guid value)
+        {
+            value = Guid.Empty;
+            if (!request.TryGetProperty(propertyName, out var element))
+                return false;
+
+            if (element.ValueKind == JsonValueKind.String)
+                return Guid.TryParse(element.GetString(), out value);
+
+            if (element.TryGetGuid(out value))
+                return true;
+
+            return false;
         }
         [HttpPost("credit")]
         public async Task<IActionResult> CreditTransfer([FromBody] JsonElement request, CancellationToken ct)
