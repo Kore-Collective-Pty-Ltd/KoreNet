@@ -1,0 +1,15 @@
+{
+  "version": "7.7.7",
+  "folderName": "Dawn_Ford_EMP-855182",
+  "beneficiaryId": "EMP-855182",
+  "beneficiaryName": "Dawn Ford",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "Kore_Collective_Payslip.pdf",
+  "generatedAtUtc": "2026-05-25T17:11:04Z"
+}

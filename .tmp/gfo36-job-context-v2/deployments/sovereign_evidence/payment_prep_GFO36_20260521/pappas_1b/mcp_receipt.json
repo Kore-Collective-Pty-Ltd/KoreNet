@@ -1,0 +1,10 @@
+{
+  "runbookId": "RB-CITI-PAPPAS-1B-USD-GFO36-T0",
+  "correlationId": "SOV-GFO36-KORE-COLLECTIVE-20260521",
+  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-CITI-PAPPAS-1B-USD-GFO36-T0",
+  "mcpUrl": "http://127.0.0.1:9094/mcp",
+  "success": false,
+  "reason": "Runbook not found: RB-CITI-PAPPAS-1B-USD-GFO36-T0",
+  "note": "Local runbook-mcp process is stale; repo infra/mcp-watchdog/servers/runbook-mcp.js registers this runbook. Script chain executed instead.",
+  "timestamp": "2026-05-25T18:15:00.0000000Z"
+}

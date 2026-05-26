@@ -121,6 +121,7 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
+            {{- if .Values.wiseBusinessSecrets.enabled }}
             - name: WiseBusiness__ApiToken
               valueFrom:
                 secretKeyRef:
@@ -136,6 +137,7 @@ spec:
                 secretKeyRef:
                   name: wise-business-secrets
                   key: wise-euro-account-id
+            {{- end }}
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt
@@ -143,7 +145,13 @@ spec:
             - name: sentinel-config
               mountPath: /config/sentinel
               readOnly: true
-          {{- if .Values.readinessProbe }}
+          {{- with .Values.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
           {{- end }}
           envFrom:
             - configMapRef:

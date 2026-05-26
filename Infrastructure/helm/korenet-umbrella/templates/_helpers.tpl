@@ -140,6 +140,16 @@ nginx.ingress.kubernetes.io/configuration-snippet: |
 {{- end }}
 
 {{/*
+Canonical TLS secret for *.korenet.cloud ingresses (GoDaddy wildcardcloudcert-fullchain).
+Usage in tls blocks: secretName: {{ include "korenet.tlsSecretName" (dict "secretName" .secretName "root" $) }}
+*/}}
+{{- define "korenet.tlsSecretName" -}}
+{{- $secretName := .secretName -}}
+{{- $root := .root -}}
+{{- default ($root.Values.global.tls.certificates.cloud.secretName | default "wildcardcloudcert-fullchain") $secretName -}}
+{{- end }}
+
+{{/*
 Zero-trust ingress annotations — Teams embed static-tab variant.
 Read-only GET-only surfaces on the explicit allowlist. No auth-url, no mTLS.
 Content-Security-Policy permits framing by teams.microsoft.com only.

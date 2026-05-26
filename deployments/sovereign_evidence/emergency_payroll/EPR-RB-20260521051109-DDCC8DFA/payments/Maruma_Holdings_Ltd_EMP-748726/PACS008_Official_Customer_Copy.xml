@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+
+  <FIToFICstmrCdtTrf>
+
+    <GrpHdr>
+
+      <MsgId>UETR-AUTO-EMP-748726</MsgId>
+
+      <CreDtTm>2026-05-21T05:12:52</CreDtTm>
+
+      <NbOfTxs>1</NbOfTxs>
+
+      <CtrlSum>46989.00</CtrlSum>
+
+    </GrpHdr>
+
+    <CdtTrfTxInf>
+
+      <PmtId>
+
+        <InstrId>UETR-AUTO-EMP-748726</InstrId>
+
+        <EndToEndId>EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-748726</EndToEndId>
+
+        <UETR>b97d5cab-0b9b-4923-9169-72435fbbe628</UETR>
+
+      </PmtId>
+
+      <IntrBkSttlmAmt Ccy="USD">46989.00</IntrBkSttlmAmt>
+
+      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>
+
+      <CdtrAgt><FinInstnId><BICFI>CBAFKENX</BICFI></FinInstnId></CdtrAgt>
+
+      <Dbtr><Nm>The 4one7 Movement NPO</Nm></Dbtr>
+
+      <Cdtr><Nm>Maruma Holdings Ltd</Nm></Cdtr>
+
+      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260521051109-DDCC8DFA</Ustrd></RmtInf>
+
+    </CdtTrfTxInf>
+
+  </FIToFICstmrCdtTrf>
+
+</Document>

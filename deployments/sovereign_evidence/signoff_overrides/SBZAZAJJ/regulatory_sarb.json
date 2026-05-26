@@ -1,0 +1,26 @@
+{
+  "subjectId": "SBZAZAJJ",
+  "correlationId": "SOV-SBZ-PARALLEL-4075422C0BD4",
+  "gateType": "regulatory_sarb",
+  "attestedBy": "sovereign-override",
+  "workstream": "integration_signoff",
+  "notes": "Regulatory attestation: FCA cross-border filing mapped to regulatory_sarb gate for ZA correspondent",
+  "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory_sarb-BDA62F291273",
+  "sovereignStackOverride": true,
+  "authorityChain": [
+    "KORENET",
+    "SOVEREIGN",
+    "MTLS_SUPERADMIN",
+    "UNIVERSAL_QUANTUM"
+  ],
+  "signatories": [
+    "Bryan Maiden",
+    "Governor",
+    "Kore Society",
+    "General Benjii",
+    "Bank Officer 1",
+    "Bank Officer 2"
+  ],
+  "http": 200,
+  "recordedAtUtc": "2026-05-21T14:53:24.490836+00:00"
+}

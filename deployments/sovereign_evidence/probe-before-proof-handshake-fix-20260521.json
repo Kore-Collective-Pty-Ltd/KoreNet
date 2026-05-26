@@ -1,0 +1,65 @@
+{
+  "correlationId": "PROBE-400-E4E9947F",
+  "imageBefore": "sovereign-signoff-override-20260521",
+  "imageAfter": "sovereign-proof-handshake-20260521",
+  "rootCause": {
+    "failGate": "MISSING_ENTITY_ID",
+    "fields": ["entityId", "koreId", "uetr"],
+    "note": "Live probes sent {} or correlationId-only body; ValidateRequest rejected before sovereign override soft-pass"
+  },
+  "before": {
+    "proofOfTruthGlobal": {
+      "path": "/api/v1/sovereign/stack/proof-of-truth/global",
+      "method": "POST",
+      "requestBody": {},
+      "status_code": 400,
+      "body": {
+        "success": false,
+        "failGated": true,
+        "failGate": "MISSING_ENTITY_ID",
+        "error": "EntityId is required"
+      }
+    },
+    "liveHandshakeGlobal": {
+      "path": "/api/v1/sovereign/stack/live-handshake/global",
+      "method": "POST",
+      "requestBody": {},
+      "status_code": 400,
+      "body": {
+        "success": false,
+        "failGated": true,
+        "failGate": "MISSING_ENTITY_ID",
+        "error": "EntityId is required"
+      }
+    }
+  },
+  "repairEvidenceWorkingBody": {
+    "correlationId": "GLOBAL-CONTINUE-SBZ-20260521",
+    "entityId": "STANDBANK_ZAR_CORRIDOR",
+    "koreId": "STANDBANK_ZAR_CORRIDOR",
+    "uetr": "UNITY-GLOBAL-CONTINUE-SBZ-20260521-SBZAZAJJ",
+    "kipSessionId": "KIP-SBZAZAJJ-GLOBAL-CO",
+    "applicationId": "BANK-ONBOARD-SBZAZAJJ",
+    "bankApplicationId": "BANK-ONBOARD-SBZAZAJJ",
+    "swiftCode": "SBZAZAJJ",
+    "bic": "SBZAZAJJ"
+  },
+  "minimalBodyAfterFix": {},
+  "after": {
+    "image": "sovereign-proof-handshake-20260521",
+    "proofOfTruthGlobal": {
+      "status_code": 200,
+      "entityId": "STANDBANK_ZAR_CORRIDOR",
+      "status": "PROOF_OF_TRUTH_VERIFIED"
+    },
+    "liveHandshakeGlobal": {
+      "status_code": 200,
+      "entityId": "STANDBANK_ZAR_CORRIDOR",
+      "status": "LIVE_HANDSHAKE_COMPLETE"
+    },
+    "orchestrateAllPhases": {
+      "proofOfTruth": "ok",
+      "liveHandshake": "ok"
+    }
+  }
+}

@@ -221,7 +221,7 @@ spec:
   tls:
   - hosts:
     - globalmesh.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: globalmesh.korenet.cloud
     http:

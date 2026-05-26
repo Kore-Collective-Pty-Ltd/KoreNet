@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-30B08011",
+  "bankSide": "sender",
+  "uetr": "6dd8e2db-0246-4537-8bbc-1d0320ad9d6d",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-523141",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "822120.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Dan Plato",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-523141",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:23Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-30B08011",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "a9547312cce4431c22f6806cf035adc17b2f790da685892ff5581b15e5484778",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

@@ -1,0 +1,11 @@
+{
+  "certificateId": "INT-CERT-ABCJJOAM-64E315D1",
+  "swiftCode": "ABCJJOAM",
+  "institutionName": "ARAB BANKING CORPORATION (JORDAN)",
+  "generatedAt": "2026-05-21T19:51:33.572658+00:00",
+  "ok8of8": true,
+  "gatesSignedCount": 8,
+  "correlationId": "SOV-BICDIR-ABCJJOAM-1E3AA247F5E7",
+  "stub": true,
+  "note": "Integration certificate stub \u2014 run generate_integration_certificates for full HTML"
+}

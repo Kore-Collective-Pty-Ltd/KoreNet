@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "documentType": "PACS008_FI_CREDIT_TRANSFER",
+  "documentId": "PACS008-5F9371D1",
+  "bankSide": "sender",
+  "uetr": "a4b79736-8473-4c96-958b-9f40ed0c7592",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-902618",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "51210.00",
+  "currency": "USD",
+  "beneficiaryName": "Thato Nono Motswetla",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:15Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-PACS008-5F9371D1",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "27a20ed8fb3d39cf160393a8499a60a77a1ac63fcfec0130d4be2e70e9e772a4",
+    "lickVersion": "V6"
+  },
+  "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n\n  <FIToFICstmrCdtTrf>\n\n    <GrpHdr>\n\n      <MsgId>MX-EMP-902618</MsgId>\n\n      <CreDtTm>2026-05-21T05:05:15</CreDtTm>\n\n      <NbOfTxs>1</NbOfTxs>\n\n      <CtrlSum>51210.00</CtrlSum>\n\n    </GrpHdr>\n\n    <CdtTrfTxInf>\n\n      <PmtId>\n\n        <InstrId>MX-EMP-902618</InstrId>\n\n        <EndToEndId>EPR-EPR-RB-20260521050407-F37A237D-EMP-902618</EndToEndId>\n\n        <UETR>a4b79736-8473-4c96-958b-9f40ed0c7592</UETR>\n\n      </PmtId>\n\n      <IntrBkSttlmAmt Ccy=\"USD\">51210.00</IntrBkSttlmAmt>\n\n      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>\n\n      <CdtrAgt><FinInstnId><BICFI>FMBZBWGA</BICFI></FinInstnId></CdtrAgt>\n\n      <Dbtr><Nm>The 4one7 Movement NPO</Nm></Dbtr>\n\n      <Cdtr><Nm>Thato Nono Motswetla</Nm></Cdtr>\n\n      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260521050407-F37A237D</Ustrd></RmtInf>\n\n    </CdtTrfTxInf>\n\n  </FIToFICstmrCdtTrf>\n\n</Document>",
+  "messageType": "pacs.008.001.08"
+}

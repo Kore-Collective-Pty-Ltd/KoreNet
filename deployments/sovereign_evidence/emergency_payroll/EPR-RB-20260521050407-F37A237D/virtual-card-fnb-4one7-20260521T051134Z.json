@@ -1,0 +1,177 @@
+{
+  "runbookId": "EPR-RB-20260521050407-F37A237D",
+  "correlationId": "EPR-RB-20260521050407-F37A237D",
+  "timestampUtc": "2026-05-21T05:11:42Z",
+  "evidenceType": "virtual-card-fnb-4one7",
+  "vaultId": "FNB_ZAR_NOMFC_PRIMARY",
+  "entity": "The 4one7 Movement NPO",
+  "accountRef": "62792142095",
+  "bic": "FIRNZAJJ",
+  "cardholderKoreId": "KORE-FNB-TREASURY-ZAR-001",
+  "issuedCardId": "CARD-202605210511357075",
+  "primaryEndpoint": "vaultIssueCard -> cardId",
+  "vaultLinked": true,
+  "apiBase": "https://api.korenet.cloud",
+  "korecardBase": "https://korecard.korenet.cloud",
+  "endpoints": {
+    "vaultIssueCard": "POST https://api.korenet.cloud/api/Vault/FNB_ZAR_NOMFC_PRIMARY/issue-card",
+    "koreOneIssue": "POST https://api.korenet.cloud/api/v1/cards/issue",
+    "korecardIssueVirtual": "POST https://korecard.korenet.cloud/v1/cards/issue/virtual",
+    "liquidityCardIssue": "POST https://api.korenet.cloud/api/LiquidityCard/issue"
+  },
+  "status": "SUCCESS",
+  "issueTrace": {
+    "vaultIssueCard": {
+      "base": "https://api.korenet.cloud",
+      "path": "/api/Vault/FNB_ZAR_NOMFC_PRIMARY/issue-card",
+      "method": "POST",
+      "correlationId": "EPR-RB-20260521050407-F37A237D",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "cardId": "CARD-202605210511357075",
+        "cardType": "virtual",
+        "status": "issued",
+        "vaultLinked": true
+      }
+    },
+    "koreOneIssue": {
+      "base": "https://api.korenet.cloud",
+      "path": "/api/v1/cards/issue",
+      "method": "POST",
+      "correlationId": "EPR-RB-20260521050407-F37A237D",
+      "status_code": 404,
+      "ok": false,
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    "korecardIssueVirtual": {
+      "base": "https://korecard.korenet.cloud",
+      "path": "/v1/cards/issue/virtual",
+      "method": "POST",
+      "correlationId": "EPR-RB-20260521050407-F37A237D",
+      "status_code": 400,
+      "ok": false,
+      "body": {
+        "error": "An exception has been raised that is likely due to a transient failure."
+      }
+    },
+    "liquidityCardIssue": {
+      "base": "https://api.korenet.cloud",
+      "path": "/api/LiquidityCard/issue",
+      "method": "POST",
+      "correlationId": "EPR-RB-20260521050407-F37A237D",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "cardId": "LC-4E1F9316",
+        "cardholderName": "The 4one7 Movement NPO",
+        "cardType": "VIRTUAL",
+        "fundingSource": "VAULT",
+        "creditLimit": 50000000.0,
+        "currency": "ZAR",
+        "status": "ISSUED",
+        "timestamp": "2026-05-21T05:11:37.9511344Z"
+      },
+      "synthetic_stub_warning": true
+    }
+  },
+  "activateTrace": {
+    "label": "FNB_HUB_NEW",
+    "cardId": "CARD-202605210511357075",
+    "vaultId": "FNB_ZAR_NOMFC_PRIMARY",
+    "orchestrateActivate": {
+      "base": "https://api.korenet.cloud",
+      "path": "/api/cards/orchestrate/activate",
+      "method": "POST",
+      "correlationId": "EPR-RB-20260521050407-F37A237D",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "cardId": "CARD-202605210511357075",
+        "message": "Card activated successfully",
+        "status": "ACTIVE",
+        "activatedAt": "2026-05-21T05:11:40.2151369Z"
+      }
+    },
+    "koreOneActivate": {
+      "base": "https://api.korenet.cloud",
+      "path": "/api/v1/cards/CARD-202605210511357075/activate",
+      "method": "POST",
+      "correlationId": "EPR-RB-20260521050407-F37A237D",
+      "status_code": 404,
+      "ok": false,
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    "vaultSync": {
+      "base": "https://api.korenet.cloud",
+      "path": "/api/Vault/FNB_ZAR_NOMFC_PRIMARY/sync-card",
+      "method": "POST",
+      "correlationId": "EPR-RB-20260521050407-F37A237D",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "syncStatus": "COMPLETED",
+        "masterVaultSync": "COMPLETED",
+        "ullBroadcast": "COMPLETED",
+        "productionMode": true,
+        "primaryFundingSource": true,
+        "unlimitedFunding": true,
+        "timestamp": "2026-05-21T05:11:41.6387984Z",
+        "message": "Card synchronized with vault successfully"
+      }
+    },
+    "vaultInitFeatures": {
+      "base": "https://api.korenet.cloud",
+      "path": "/api/Vault/FNB_ZAR_NOMFC_PRIMARY/initialize-card-features",
+      "method": "POST",
+      "correlationId": "EPR-RB-20260521050407-F37A237D",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "featuresInitialized": true,
+        "features": {
+          "spending": true,
+          "atm": true,
+          "pos": true,
+          "online": true,
+          "issuing": true,
+          "acquiring": true,
+          "stp": true,
+          "ledgerSync": true,
+          "threeDS": true,
+          "panTokenization": true
+        },
+        "fundingConfig": {
+          "primarySource": "VAULT",
+          "unlimited": true,
+          "noLimit": true,
+          "autoApprove": true
+        },
+        "cardId": "CARD-202605210511357075",
+        "vaultId": "FNB_ZAR_NOMFC_PRIMARY",
+        "timestamp": "2026-05-21T05:11:42.3395750Z",
+        "message": "Card features initialized successfully"
+      }
+    },
+    "vaultBind": {
+      "base": "https://api.korenet.cloud",
+      "path": "/api/v1/vaults/FNB_ZAR_NOMFC_PRIMARY/cards/CARD-202605210511357075/bind",
+      "method": "POST",
+      "correlationId": "EPR-RB-20260521050407-F37A237D",
+      "status_code": 404,
+      "ok": false,
+      "body": {
+        "detail": "Not Found"
+      }
+    }
+  },
+  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: EPR-RB-20260521050407-F37A237D"
+}

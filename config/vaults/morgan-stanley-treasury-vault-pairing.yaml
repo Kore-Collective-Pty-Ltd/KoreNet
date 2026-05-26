@@ -1,0 +1,93 @@
+# Morgan Stanley (MSNYUS33) corridor + NEM corporate / Bryan Maiden personal treasury vault pairing
+version: "1.0.0"
+pairingId: MORGAN-STANLEY-TREASURY-VAULT-PAIRING-001
+mode: FAIL_CLOSED
+tag: SOVEREIGN_MORGAN_STANLEY
+corridorId: MSNYUS33_CORRIDOR
+swiftBic: MSNYUS33
+
+vaults:
+  - vault_id: MSNYUS33_CORRIDOR
+    currency: USD
+    role: international_corridor
+    state: ACTIVE
+    ssi_ref: KORE-MS-TREASURY-USD-001
+    swift_bic: MSNYUS33
+    bank_name: Morgan Stanley Bank, N.A.
+    account_ref: "9401238847"
+    treasury_account_id: SOV-MSNYUS33-9401238847
+    rails:
+      - FEDWIRE
+      - SWIFT_GPI
+    liquidity_pool_id: POOL-MSNYUS33
+
+  - vault_id: VAULT-NEM-MSNYUS33-TREASURY
+    currency: USD
+    role: corporate_treasury
+    state: ACTIVE
+    entity: NEM
+    trading_as: Nature Environmental Management and Solutions
+    ssi_ref: KORE-NEM-MS-TREASURY-USD-001
+    swift_bic: MSNYUS33
+    bank_name: Morgan Stanley Bank, N.A.
+    account_ref: "9401238850"
+    treasury_account_id: SOV-NEM-MSNYUS33-CORPORATE
+    paired_corridor: MSNYUS33_CORRIDOR
+    liquidity_pool_id: POOL-MSNYUS33
+
+  - vault_id: VAULT-BRYAN-MAIDEN-MSNYUS33-PERSONAL
+    currency: USD
+    role: personal_treasury
+    state: ACTIVE
+    entity: Bryan Wayne Maiden
+    ssi_ref: KORE-BRYAN-MS-PERSONAL-USD-001
+    swift_bic: MSNYUS33
+    bank_name: Morgan Stanley Bank, N.A.
+    account_ref: "9401238851"
+    treasury_account_id: SOV-BRYAN-MAIDEN-MSNYUS33-PERSONAL
+    paired_corridor: MSNYUS33_CORRIDOR
+    signatory: Bryan Wayne Maiden
+    liquidity_pool_id: POOL-MSNYUS33
+
+hubToCorridors:
+  - pairing_id: MORGAN-STANLEY-TREASURY-VAULT-PAIRING-001
+    from_vault_id: VAULT-NEM-MSNYUS33-TREASURY
+    to_vault_id: MSNYUS33_CORRIDOR
+    direction: CORPORATE_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: MSNYUS33
+    receiver_bic: MSNYUS33
+  - pairing_id: MORGAN-STANLEY-TREASURY-VAULT-PAIRING-001
+    from_vault_id: VAULT-BRYAN-MAIDEN-MSNYUS33-PERSONAL
+    to_vault_id: MSNYUS33_CORRIDOR
+    direction: PERSONAL_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: MSNYUS33
+    receiver_bic: MSNYUS33
+
+coreLedgerPairing:
+  signatoryName: Bryan Wayne Maiden
+  signatureAccountId: KORE-OPS-1-MS
+  signatureAccountNumber: "9401238801"
+  treasuryAccountId: SOV-MSNYUS33-9401238847
+  treasuryAccountNumber: "9401238847"
+  treasuryVaultId: MSNYUS33_CORRIDOR
+  swiftCode: MSNYUS33
+  linkMode: TREASURY_SIGNATURE_PAIR
+  apiStep: /api/v1/admin/treasury/link-account
+
+authorisers:
+  ceo: Bryan Wayne Maiden
+  cfo_primary: Zaheer Sheikh
+  four_signatory_quorum: Vector Zulu 4-signatory
+  bank_officers:
+    - Abbas Baqueri
+    - Quyen
+
+bankOfficer:
+  name: Abbas Baqueri
+  title: Senior VP Wealth Management, Financial Advisor, Senior Portfolio Manager
+  phone: "(212) 503-1180"
+  tollFree: "(800) 323-7788"
+  branch: Morgan Stanley New York
+  role: BANK_OFFICER

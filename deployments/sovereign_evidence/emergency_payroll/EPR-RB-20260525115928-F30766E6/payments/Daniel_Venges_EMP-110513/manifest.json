@@ -1,0 +1,15 @@
+{
+  "version": "7.7.7",
+  "folderName": "Daniel_Venges_EMP-110513",
+  "beneficiaryId": "EMP-110513",
+  "beneficiaryName": "Daniel Venges",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "Kore_Collective_Payslip.pdf",
+  "generatedAtUtc": "2026-05-25T17:10:49Z"
+}

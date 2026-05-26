@@ -123,7 +123,17 @@ namespace KoreNet.API.Orchestration.Interfaces
         
         CreditSettlementValidate,
         CreditSettlementExecute,
-        CreditSettlementAutoApprove
+        CreditSettlementAutoApprove,
+
+        // Ecosystem apex modules
+        KoreNextExecute,
+        KoreValuesPolicy,
+        KoreISOBridge,
+        KoreExchangeOperate,
+        KoreDexQuote,
+        CryptoHostVault,
+        FlashLoanExecute,
+        EcosystemSettlementVerticalSlice
     }
     
     public static class CommandTypeExtensions

@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-18B0B710",
+  "bankSide": "sender",
+  "uetr": "7b4fde1f-01c1-407a-9757-34b532a8c16b",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-374197",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "825725.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Moeketsi Valashiya",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-374197",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:34Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-18B0B710",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "c354b4ee441a2753a13e195268e7db34f349f1d27ddd8929c10511928610dbdb",
+    "lickVersion": "V6"
+  }
+}

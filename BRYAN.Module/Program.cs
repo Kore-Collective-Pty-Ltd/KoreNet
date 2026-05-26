@@ -27,10 +27,17 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new() { Title = "B.R.Y.A.N. — Decision & Risk AI Orchestration Engine", Version = "v1" });
 });
 
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<BRYAN.Module.Data.BryanDbContext>("bryan-db");
 
 var app = builder.Build();
 app.UseSovereignEnvelope();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<BRYAN.Module.Data.BryanDbContext>();
+    await db.Database.EnsureCreatedAsync();
+}
 
 if (app.Environment.IsDevelopment())
 {

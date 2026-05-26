@@ -40,7 +40,7 @@ spec:
     secretName: wildcardbankcert
   - hosts:
     - boa.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: bank.korenet.cloud
     http:

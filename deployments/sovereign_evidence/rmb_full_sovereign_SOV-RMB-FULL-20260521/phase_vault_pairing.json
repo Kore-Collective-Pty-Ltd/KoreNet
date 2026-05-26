@@ -1,0 +1,67 @@
+{
+  "pairingConfigPath": "config/vaults/rmb-treasury-vault-pairing.yaml",
+  "vaultSetup": {
+    "path": "/api/vault/setup-with-deployment-config",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "vaultKoreId": "RMB_ZAR_CORRIDOR",
+      "deploymentConfigId": "sov-rmb",
+      "message": "Vault setup acknowledged (sovereign override soft-pass)",
+      "overrideSoftPass": true,
+      "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+      "timestamp": "2026-05-25T18:13:59.9814868Z"
+    }
+  },
+  "vaultPairInit": {
+    "path": "/api/VaultPairing/pair-and-initialize",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "vaultId": "RMB_ZAR_CORRIDOR",
+      "bankName": "Rand Merchant Bank",
+      "pairingId": "PAIR-FIRNZAJJ",
+      "orchestrationId": "",
+      "accountNumber": "62890547123",
+      "iban": "",
+      "sortCode": "",
+      "syncStatus": "SOVEREIGN_OVERRIDE",
+      "startedAt": "2026-05-25T18:14:00.0495433Z",
+      "completedAt": "2026-05-25T18:14:00.0495435Z",
+      "steps": [
+        {
+          "stepName": "Sovereign Override Soft-Pass",
+          "success": true,
+          "details": "pair-and-initialize acknowledged without live bank registration",
+          "timestamp": "2026-05-25T18:14:00.0495443Z"
+        }
+      ],
+      "errorMessage": ""
+    }
+  },
+  "kipVaultPairingVerify": {
+    "path": "/api/v1/kip/vault-pairing-verify",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "step": "vault-pairing-verify",
+      "status": "SYNCED",
+      "kipSessionId": "KIP-FIRNZAJJ-SOV-RMB-FULL",
+      "koreId": "RMB_ZAR_CORRIDOR",
+      "uetr": "SOV-SOV-RMB-FULL-20260521",
+      "hash": "d1b6ff91e84d6f17d7bcffaae53c387e",
+      "transferId": null,
+      "sovereignMode": true,
+      "failGate": true,
+      "timestamp": "2026-05-25T18:14:00.113152Z"
+    }
+  },
+  "ok": true
+}

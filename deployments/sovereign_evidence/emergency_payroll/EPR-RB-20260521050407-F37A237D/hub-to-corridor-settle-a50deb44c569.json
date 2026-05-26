@@ -1,0 +1,14 @@
+{
+  "canonical_sha256": "a50deb44c5696a4e872af9e7e29a8db8b55167d63da2757183873a8c1d7f3b1b",
+  "evidence": {
+    "amount_zar": 97623472.43,
+    "destination": "STANDBANK_ZAR_CORRIDOR",
+    "direction": "HUB_TO_CORRIDOR",
+    "reason": "PAYROLL_TOTAL_PREFUND",
+    "receiver_bic": "SBZAZAJJ",
+    "sender_bic": "FIRNZAJJ",
+    "settlement_id": "VSET-ABC4A3D58718",
+    "source": "FNB_ZAR_NOMFC_PRIMARY"
+  },
+  "lick_signature_hex": "05f432002f895c71a24574830e651c6e97f65614305a330f5996325f70668fe7"
+}

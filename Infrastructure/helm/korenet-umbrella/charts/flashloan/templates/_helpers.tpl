@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "flashloan.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "flashloan.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

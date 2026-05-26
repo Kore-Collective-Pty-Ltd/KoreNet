@@ -14,6 +14,9 @@ namespace Common.Fabric.Security
 
         public static string Canonicalize(string bodyJson)
         {
+            if (string.IsNullOrWhiteSpace(bodyJson))
+                return string.Empty;
+
             try
             {
                 using var doc = JsonDocument.Parse(bodyJson);

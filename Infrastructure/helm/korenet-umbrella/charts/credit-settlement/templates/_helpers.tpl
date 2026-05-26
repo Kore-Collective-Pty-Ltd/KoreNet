@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "credit-settlement.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "credit-settlement.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

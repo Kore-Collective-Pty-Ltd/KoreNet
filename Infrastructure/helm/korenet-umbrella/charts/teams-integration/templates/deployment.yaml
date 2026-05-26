@@ -93,6 +93,10 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: jwt-secret
+            {{- if ((.Values.botAgents.fleetSaib | default dict).enabled) }}
+            - name: FleetAgentIdentity__Root
+              value: {{ .Values.botAgents.fleetSaib.mountPath | quote }}
+            {{- end }}
             - name: DATABASE_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -164,6 +168,11 @@ spec:
             - name: bot-agents-secrets
               mountPath: /mnt/secrets-store
               readOnly: true
+            {{- if ((.Values.botAgents.fleetSaib | default dict).enabled) }}
+            - name: fleet-saib-secrets
+              mountPath: {{ .Values.botAgents.fleetSaib.mountPath | quote }}
+              readOnly: true
+            {{- end }}
           {{- end }}
       {{- if .Values.botAgents.secretProvider.enabled }}
       volumes:
@@ -179,6 +188,14 @@ spec:
             readOnly: true
             volumeAttributes:
               secretProviderClass: {{ include "teams-integration.fullname" . }}-bot-agents-spc
+        {{- if ((.Values.botAgents.fleetSaib | default dict).enabled) }}
+        - name: fleet-saib-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ include "teams-integration.fullname" . }}-fleet-saib-spc
+        {{- end }}
       {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:

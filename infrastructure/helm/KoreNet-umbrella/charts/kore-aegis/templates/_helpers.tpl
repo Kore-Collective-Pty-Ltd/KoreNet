@@ -26,7 +26,7 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 {{- define "kore-aegis.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "kore-aegis.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 {{- define "kore-aegis.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}

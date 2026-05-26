@@ -4,11 +4,21 @@
 KoreNet uses a hybrid SSL certificate management approach that supports both Azure Key Vault automation and manual certificate deployment. This document explains the current configuration and management procedures.
 
 ## Current SSL Certificate Status ✅
-- **Certificate Type**: GoDaddy wildcard certificates for *.korenet.cloud
+- **Certificate Type**: GoDaddy wildcard certificates for *.korenet.cloud (leaf + Go Daddy Secure Certificate Authority - G2 intermediate)
 - **Validity**: August 19, 2025 to August 19, 2026
 - **Deployment Method**: Manual import to Kubernetes TLS secrets
-- **TLS Secrets**: korenet-api-tls, paylockx-monitor-tls
-- **Ingress Configuration**: All services properly configured with SSL termination
+- **Canonical ingress TLS secret**: `wildcardcloudcert-fullchain` (`tls.crt` = `complete_chain.crt` PEM, leaf first)
+- **Legacy secret** (leaf-only, do not use for new ingresses): `wildcardcloudcert`
+- **Ingress Configuration**: All `*.korenet.cloud` ingresses must reference `wildcardcloudcert-fullchain`
+
+### Sync full chain to all namespaces
+```bash
+# Requires kubectl + repo-root complete_chain.crt + key from KV/cache
+bash Infrastructure/scripts/sync-godaddy-wildcard-fullchain-tls.sh
+
+# Patch live ingresses still on legacy secret names
+pwsh k8s/Patch-AllIngressesTlsCert.ps1
+```
 
 ## Certificate Deployment Methods
 

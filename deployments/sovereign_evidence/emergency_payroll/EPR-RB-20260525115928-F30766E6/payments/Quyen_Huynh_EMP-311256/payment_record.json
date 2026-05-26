@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-311256",
+  "beneficiaryName": "Quyen Huynh",
+  "amount": 105220.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "korechainAnchor": "KORECHAIN-EPR-965F89DE6E28E382DD1EF0250F46CFA2AB0281A6",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-311256",
+    "amount": 105220.0,
+    "currency": "USD",
+    "holder": "Quyen Huynh",
+    "account": "138134363624",
+    "bic": "BOFAUS3N",
+    "payable": true,
+    "email": "quyen.huynh@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

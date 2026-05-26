@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-4154C240",
+  "bankSide": "sender",
+  "uetr": "d5e2dc16-85ff-46a7-8124-28c054cfa42e",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-457552",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "803500.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Deuron Ntshingila",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:57Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-4154C240",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "d033648e7a8fd743bd32347372540f10ca798a89ed17c0744853c94eba8b00a3",
+    "lickVersion": "V6"
+  }
+}

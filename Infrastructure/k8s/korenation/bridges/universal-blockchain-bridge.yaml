@@ -215,7 +215,7 @@ spec:
   tls:
   - hosts:
     - blockchain.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: blockchain.korenet.cloud
     http:
@@ -249,7 +249,7 @@ spec:
   tls:
   - hosts:
     - grpc-blockchain.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: grpc-blockchain.korenet.cloud
     http:

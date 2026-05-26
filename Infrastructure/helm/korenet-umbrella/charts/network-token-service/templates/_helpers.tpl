@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "network-token-service.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "network-token-service.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*

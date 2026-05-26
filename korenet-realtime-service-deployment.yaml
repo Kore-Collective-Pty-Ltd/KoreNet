@@ -91,7 +91,7 @@ spec:
   tls:
   - hosts:
     - realtime.korenet.cloud
-    secretName: korenet-api-tls
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: realtime.korenet.cloud
     http:

@@ -55,13 +55,23 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 sys.path.insert(0, str(REPO_ROOT / "Scripts"))
 
-from korenet_lick_client import apply_lick_headers, canonicalize_body, lick_headers_for_method  # noqa: E402
+from korenet_lick_client import (  # noqa: E402
+    apply_lick_headers,
+    canonicalize_body,
+    lick_headers_for_method,
+    load_dotenv,
+    try_load_production_lick_key,
+)
 
 WELCOME_PACKS = REPO_ROOT / "welcome-packs"
 
 API_BASE = os.getenv("KORENET_API_BASE", "https://api.korenet.cloud").rstrip("/")
 
 EVIDENCE_ROOT = REPO_ROOT / "deployments" / "sovereign_evidence" / "full_bank_onboarding"
+
+
+def _verify_ssl() -> bool:
+    return os.getenv("KORENET_VERIFY_SSL", "0").strip().lower() not in ("0", "false", "no")
 
 
 
@@ -250,6 +260,9 @@ def _headers(correlation_id: str, token: Optional[str]) -> Dict[str, str]:
 
 
 def _use_lick_signing(headers: Dict[str, str], path: str) -> bool:
+    # Welcome-pack core onboarding must carry LICK through ingress even when JWT is present.
+    if path.startswith("/api/onboard") or path.startswith("/api/intake"):
+        return True
     if headers.get("Authorization"):
         return False
     if path.startswith("/api/v1/credit/pools") or path.startswith("/api/CreditLineActivation"):
@@ -282,15 +295,12 @@ def _req(
 
         if method == "GET":
 
-            resp = requests.get(url, headers=signed, timeout=timeout)
+            resp = requests.get(url, headers=signed, timeout=timeout, verify=_verify_ssl())
 
         else:
 
             payload = body or {}
-            if _use_lick_signing(headers, path):
-                resp = requests.post(url, headers=signed, json=payload, timeout=timeout)
-            else:
-                resp = requests.post(url, headers=signed, json=payload, timeout=timeout)
+            resp = requests.post(url, headers=signed, json=payload, timeout=timeout, verify=_verify_ssl())
 
         try:
 
@@ -1810,7 +1820,14 @@ def _intake_apply(bank: Dict[str, Any], headers: Dict[str, str]) -> Dict[str, An
 
 
 
-def run_bank(bank: Dict[str, Any], headers: Dict[str, str], correlation_id: str, dry_run: bool) -> Dict[str, Any]:
+def run_bank(
+    bank: Dict[str, Any],
+    headers: Dict[str, str],
+    correlation_id: str,
+    dry_run: bool,
+    *,
+    core_only: bool = False,
+) -> Dict[str, Any]:
 
     if dry_run:
 
@@ -1846,6 +1863,19 @@ def run_bank(bank: Dict[str, Any], headers: Dict[str, str], correlation_id: str,
 
     entry["intakeApply"] = _intake_apply(bank, headers)
 
+    if core_only:
+        checks = [
+            {"check": "institutionalSubmit", "ok": bool(entry["institutionalSubmit"].get("ok"))},
+            {"check": "intakeApply", "ok": bool(entry["intakeApply"].get("ok"))},
+        ]
+        entry["summaryChecks"] = checks
+        entry["overallOk"] = all(c["ok"] for c in checks)
+        entry["httpMatrix"] = {
+            "institutional_submit": entry["institutionalSubmit"].get("status_code", 0),
+            "intake_apply": entry["intakeApply"].get("status_code", 0),
+        }
+        return entry
+
     entry["unifiedOnboarding"] = _unified_case_flow(bank, headers)
 
     entry["tenantVault"] = _tenant_and_vault(bank, headers)
@@ -1871,6 +1901,8 @@ def run_bank(bank: Dict[str, Any], headers: Dict[str, str], correlation_id: str,
     for key in (
 
         "institutionalSubmit",
+
+        "intakeApply",
 
         "orchestrationInitiate",
 
@@ -1904,7 +1936,11 @@ def run_bank(bank: Dict[str, Any], headers: Dict[str, str], correlation_id: str,
 
     entry["summaryChecks"] = checks
 
-    entry["overallOk"] = all(c["ok"] for c in checks if c["check"] in ("institutionalSubmit", "orchestrationInitiate"))
+    entry["overallOk"] = all(
+        c["ok"]
+        for c in checks
+        if c["check"] in ("institutionalSubmit", "intakeApply", "orchestrationInitiate")
+    )
 
     return entry
 
@@ -1924,9 +1960,17 @@ def main() -> int:
 
     parser.add_argument("--fail-fast", action="store_true")
 
+    parser.add_argument(
+        "--core-only",
+        action="store_true",
+        help="Only institutionalSubmit, intakeApply, and board signoff evidence (30 welcome-pack banks)",
+    )
+
     args = parser.parse_args()
 
-
+    load_dotenv(REPO_ROOT)
+    if try_load_production_lick_key(REPO_ROOT) is None:
+        print(json.dumps({"warning": "lick_key_unavailable", "hint": "set KORE_LICK_HMAC_KEY or run fetch_lick_key_from_azure_kv.py"}))
 
     correlation_id = _correlation_id(args.correlation_id)
 
@@ -2016,7 +2060,8 @@ def main() -> int:
 
     )
 
-    return 0 if ok_count == len(results) or args.dry_run else 2
+    core_targets = len(results) if args.core_only else len(results)
+    return 0 if ok_count == core_targets or args.dry_run else 2
 
 
 

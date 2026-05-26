@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "kore-jpm-simulator-multiverse.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "kore-jpm-simulator-multiverse.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

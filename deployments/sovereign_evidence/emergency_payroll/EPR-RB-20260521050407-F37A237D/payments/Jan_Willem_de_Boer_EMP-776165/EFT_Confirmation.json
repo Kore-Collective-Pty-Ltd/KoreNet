@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-ADF1704C",
+  "bankSide": "sender",
+  "uetr": "eee9be40-c32b-4fa7-9c04-55dd8aa0d30e",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-776165",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "52334.00",
+  "currency": "EUR",
+  "beneficiaryName": "Jan Willem de Boer",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:09Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-ADF1704C",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "61a4c985705a48647d840bcc2ca2a79dcf424d7380ed28ce1465869423337e53",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

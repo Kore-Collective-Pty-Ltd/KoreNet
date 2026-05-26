@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-EDEA72CF",
+  "bankSide": "sender",
+  "uetr": "7ba2e858-f7b8-495e-a5b0-311086a8ebb7",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-110513",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "1650000.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Daniel Venges",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-110513",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:23Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-EDEA72CF",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "b5777d88133824ca83dca811247ed5553d85d203b4d4d78105c46fd0fdec2f24",
+    "lickVersion": "V6"
+  }
+}

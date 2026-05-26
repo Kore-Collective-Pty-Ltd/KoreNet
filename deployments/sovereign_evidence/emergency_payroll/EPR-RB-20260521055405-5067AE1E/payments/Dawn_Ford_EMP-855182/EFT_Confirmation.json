@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-C2FB852E",
+  "bankSide": "sender",
+  "uetr": "f7b63632-fdae-49da-8808-57e603e095a9",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-855182",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "1560900.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Dawn Ford",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-855182",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:48Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-C2FB852E",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "139e5991f7b9320f40da66bc79b07de7a112157dcef14d1167f72b3d2f347015",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

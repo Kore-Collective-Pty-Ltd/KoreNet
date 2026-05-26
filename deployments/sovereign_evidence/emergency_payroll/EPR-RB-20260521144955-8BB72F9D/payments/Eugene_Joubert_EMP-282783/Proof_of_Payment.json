@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-33DB74F3",
+  "bankSide": "sender",
+  "uetr": "7cf71018-081c-40a8-929c-a4f713789726",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-282783",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "62424051332",
+  "beneficiaryAccountNumber": "62424051332",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "822200.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Eugene Joubert",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-282783",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:37Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-33DB74F3",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "452b07b907a5bbfd9d5f9ada04e4c3c8404d04a5e3667a84bca665c00290d843",
+    "lickVersion": "V6"
+  }
+}

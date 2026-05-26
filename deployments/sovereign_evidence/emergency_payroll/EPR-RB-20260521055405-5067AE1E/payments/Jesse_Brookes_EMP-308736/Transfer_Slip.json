@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-7AF3F321",
+  "uetr": "5f3cdb08-dbb2-4c0d-ae0e-3e3a0ebecff8",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-308736",
+  "slipNumber": "TRF-20260521-TS-7AF3F321",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Jesse Brookes",
+  "beneficiaryAccount": "140329829083917",
+  "amount": "152350.00",
+  "currency": "USD",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-308736",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:08.2036388Z",
+  "service": "BankBridge"
+}

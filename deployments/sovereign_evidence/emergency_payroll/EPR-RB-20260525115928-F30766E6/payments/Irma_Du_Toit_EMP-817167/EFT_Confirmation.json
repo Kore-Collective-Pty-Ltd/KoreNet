@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-0465F5F9",
+  "bankSide": "sender",
+  "uetr": "464046ea-15a5-4657-82ce-a16cef52f3c4",
+  "koreId": "EPR-EPR-RB-20260525115928-F30766E6-EMP-817167",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "53003176168",
+  "beneficiaryAccountNumber": "53003176168",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "818437.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Irma Du Toit",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260525115928-F30766E6-EMP-817167",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-25T17:11:03Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-0465F5F9",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "19d9b5cc415ca389062542e41f35228529090216711909bedc6369a56c95b16f",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

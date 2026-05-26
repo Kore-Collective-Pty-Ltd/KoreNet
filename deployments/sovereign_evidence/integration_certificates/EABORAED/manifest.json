@@ -1,0 +1,10 @@
+{
+  "swift": "EABORAED",
+  "certificateId": "INTCERT-EABORAED-20260521-55FE87DE",
+  "json": "deployments/sovereign_evidence/integration_certificates/EABORAED/integration_certificate.json",
+  "html": "deployments/sovereign_evidence/integration_certificates/EABORAED/integration_certificate.html",
+  "signoffOk8of8": true,
+  "generatedAtUtc": "2026-05-21T18:48:08.456351+00:00",
+  "pdf": "deployments/sovereign_evidence/integration_certificates/EABORAED/integration_certificate.pdf",
+  "pdfGeneratedAtUtc": "2026-05-21T18:49:00.435567+00:00"
+}

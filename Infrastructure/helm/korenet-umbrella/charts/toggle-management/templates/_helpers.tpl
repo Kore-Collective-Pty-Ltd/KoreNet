@@ -45,5 +45,5 @@ Selector labels
 */}}
 {{- define "toggle-management.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "toggle-management.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
