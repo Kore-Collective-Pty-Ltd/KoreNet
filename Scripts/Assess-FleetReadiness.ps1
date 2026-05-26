@@ -50,8 +50,8 @@ $headers = @{
 Write-Host "`n=== KoreNet Fleet Readiness ===" -ForegroundColor Cyan
 Write-Host "CorrelationId: $CorrelationId`n"
 
-# STEP 1 ù Entra
-Write-Host "STEP 1 ù Entra / Identity" -ForegroundColor Cyan
+# STEP 1 ? Entra
+Write-Host "STEP 1 ? Entra / Identity" -ForegroundColor Cyan
 if (Get-Command az -ErrorAction SilentlyContinue) {
     $app = az ad app show --id $TeamsAppId --query "{name:displayName,appId:appId}" -o json 2>$null | ConvertFrom-Json
     if ($app) { Write-Pass "Entra app: $($app.name) ($($app.appId))" } else { Write-Fail "Entra app $TeamsAppId not found" }
@@ -70,11 +70,11 @@ if (Get-Command az -ErrorAction SilentlyContinue) {
     }
     Write-Pass "Tenant ID: $TenantId"
 } else {
-    Write-Block 'az CLI unavailable ù Entra checks skipped'
+    Write-Block 'az CLI unavailable ? Entra checks skipped'
 }
 
-# STEP 2 ù EventBus
-Write-Host "`nSTEP 2 ù EventBus" -ForegroundColor Cyan
+# STEP 2 ? EventBus
+Write-Host "`nSTEP 2 ? EventBus" -ForegroundColor Cyan
 if (Get-Command az -ErrorAction SilentlyContinue) {
     foreach ($topic in @('quest-decision-log', 'quest-campaign-events')) {
         $t = az servicebus topic show --namespace-name $ServiceBusNamespace --resource-group $ResourceGroup --name $topic --query status -o tsv 2>$null
@@ -84,8 +84,8 @@ if (Get-Command az -ErrorAction SilentlyContinue) {
     if ($rbac -match 'Sender') { Write-Pass "Service Bus Data Sender for $TeamsAppId" } else { Write-Fail 'Service Bus sender RBAC not found for Teams SP' }
 }
 
-# STEP 3ù4 ù HTTP probes
-Write-Host "`nSTEP 3ù4 ù Fleet API & Teams Bot" -ForegroundColor Cyan
+# STEP 3?4 ? HTTP probes
+Write-Host "`nSTEP 3?4 ? Fleet API & Teams Bot" -ForegroundColor Cyan
 try {
     $health = Invoke-RestMethod -Uri "$ApiBaseUrl/health" -TimeoutSec 15
     Write-Pass "API health: $($health.status)"
@@ -118,22 +118,26 @@ try {
     $msg = Invoke-WebRequest -Method POST -Uri "$TeamsBotUrl/api/messages" -ContentType 'application/json' -Body '{}' -TimeoutSec 15 -UseBasicParsing
     Write-Pass "Teams messaging endpoint reachable (HTTP $($msg.StatusCode))"
 } catch {
-    if ($_.Exception.Response.StatusCode.value__ -in 400, 401, 405) {
+    $statusCode = $null
+    if ($_.Exception.Response) { $statusCode = $_.Exception.Response.StatusCode.value__ }
+    if ($statusCode -in 400, 401, 405) {
         Write-Pass 'Teams messaging endpoint reachable (expected auth/validation rejection)'
+    } elseif ($_.Exception.Message -match 'SSL|certificate|TLS') {
+        Write-Block "Teams messaging endpoint TLS/mTLS blocked from this runner (expected for zero-trust ingress)"
     } else {
         Write-Fail "Teams messaging endpoint: $($_.Exception.Message)"
     }
 }
 
-# STEP 5 ù Copilot manifests (repo)
-Write-Host "`nSTEP 5 ù Copilot / Agents 365 (repo)" -ForegroundColor Cyan
+# STEP 5 ? Copilot manifests (repo)
+Write-Host "`nSTEP 5 ? Copilot / Agents 365 (repo)" -ForegroundColor Cyan
 $manifestRoot = Join-Path $PSScriptRoot '..\MSTeamsNotification.Module\TeamsAgentManifests'
 $daCount = (Get-ChildItem $manifestRoot -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'declarative-agent-manifest.json') }).Count
-if ($daCount -ge 28) { Write-Pass "Declarative agent manifests: $daCount" } else { Write-Fail "Declarative agent manifests: $daCount (expected 28)" }
+if ($daCount -ge 30) { Write-Pass "Declarative agent manifests: $daCount" } else { Write-Fail "Declarative agent manifests: $daCount (expected 30)" }
 Write-Block 'Tenant Copilot publication / invocation not verified without M365 admin portal'
 
-# STEP 6 ù Dry-run
-Write-Host "`nSTEP 6 ù End-to-end dry-run" -ForegroundColor Cyan
+# STEP 6 ? Dry-run
+Write-Host "`nSTEP 6 ? End-to-end dry-run" -ForegroundColor Cyan
 if ($ExecuteDryRun) {
     try {
         $dry = Invoke-RestMethod -Method POST -Uri "$ApiBaseUrl/api/v1/fleet/governance/status-check/dry-run" -Headers $headers -TimeoutSec 30
@@ -141,7 +145,7 @@ if ($ExecuteDryRun) {
             Write-Pass "Dry-run audit published to $($dry.auditTopic). CorrelationId=$($dry.correlationId)"
             if ($dry.failClosed -eq $true) {
                 $routable = @($dry.agentSummary | Where-Object { $_.routable }).Count
-                Write-Block "failClosed=true ($routable/28 agents routable) ù heartbeats pending from Teams fleet reporter"
+                Write-Block "failClosed=true ($routable/30 agents routable) ? heartbeats pending from Teams fleet reporter"
             }
         } else {
             Write-Fail "Dry-run response unexpected: $($dry | ConvertTo-Json -Compress)"

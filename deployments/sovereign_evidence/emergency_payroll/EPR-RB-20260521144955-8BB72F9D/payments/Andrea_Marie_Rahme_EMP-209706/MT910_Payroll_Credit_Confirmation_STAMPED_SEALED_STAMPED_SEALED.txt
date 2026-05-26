@@ -1,0 +1,21 @@
+==============================================================================
+MT910 CONFIRMATION OF CREDIT — PAYROLL (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT910-PAY-B7200ADA
+Message Type  : MT910
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-209706
+UETR          : fab40cc2-9428-4d40-8254-a00eee9a18af
+To Account    : 374007040100
+Issued By     : Bank of America
+Bank Stamp    : Bank of America - STAMPED AND SEALED
+Connector     : 
+Status        : CREDIT_CONFIRMED_PAYROLL
+Issued At     : 2026-05-21T14:51:36Z
+Entry Dir     : CREDIT
+Credit        : USD 45663.00
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-397759D87343
+API Seal      : SEAL-MT910-PAY-B7200ADA
+==============================================================================

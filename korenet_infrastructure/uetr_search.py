@@ -10,16 +10,21 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
-import asyncpg
 import httpx
 
 logger = logging.getLogger(__name__)
 
-# Production endpoints - configurable via environment variables
-PG_CONNECTION_STRING = os.getenv(
-    "KORENET_PG_CONNECTION_STRING",
-    "postgresql://bryanadmin@korenetprog.postgres.database.azure.com/korenet_persistence?sslmode=require",
-)
+
+def _pg_connection_string() -> str:
+    return os.getenv("KORENET_PG_CONNECTION_STRING", "").strip() or (
+        "postgresql://bryanadmin@korenetprog.postgres.database.azure.com/korenet_persistence?sslmode=require"
+    )
+
+
+def _pg_database_name() -> str:
+    from korenet_infrastructure.persistence.sync_ledger_schema import sync_ledger_database_name
+
+    return sync_ledger_database_name()
 GRAPH_API_ENDPOINT = os.getenv(
     "KORS_GRAPH_API_ENDPOINT", "http://localhost:8000/api/v1/graph"
 )
@@ -116,9 +121,19 @@ class SyncStatus:
         }
 
 
-async def _get_pg_pool():
-    """Get PostgreSQL connection pool."""
-    return await asyncpg.create_pool(PG_CONNECTION_STRING, min_size=1, max_size=5)
+async def _pg_connect():
+    """Single asyncpg connection (ADO-safe; avoids pool.close hangs)."""
+    from korenet_infrastructure.persistence.sync_ledger_schema import asyncpg_connect
+
+    try:
+        return await asyncpg_connect(
+            _pg_connection_string(),
+            database=_pg_database_name(),
+            timeout=60.0,
+        )
+    except Exception as ex:
+        logger.error("asyncpg connect failed (%s): %r", _pg_database_name(), ex)
+        raise
 
 
 async def _publish_event(event_type: str, payload: dict):
@@ -177,8 +192,8 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
     additional_data = {}
 
     try:
-        pool = await _get_pg_pool()
-        async with pool.acquire() as conn:
+        conn = await _pg_connect()
+        try:
             row = await conn.fetchrow(
                 """SELECT kore_id, core_status, kore_status, amount, currency,
                           beneficiary_name, beneficiary_account, sender_bic, beneficiary_bic
@@ -199,7 +214,8 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
                 beneficiary_account = row["beneficiary_account"]
                 sender_bic = row["sender_bic"]
                 beneficiary_bic = row["beneficiary_bic"]
-        await pool.close()
+        finally:
+            await conn.close()
     except Exception as ex:
         logger.error("%s SearchByUetr: transaction store query failed: %s", source, ex)
         additional_data["transactionStoreError"] = str(ex)
@@ -248,16 +264,17 @@ async def search_by_kore_id(
     kore_id: str, source: str = "engines_router"
 ) -> UetrSearchResult:
     """Search by KoreID, resolving to UETR first."""
+    row = None
     try:
-        pool = await _get_pg_pool()
-        async with pool.acquire() as conn:
+        conn = await _pg_connect()
+        try:
             row = await conn.fetchrow(
                 "SELECT uetr FROM transactions WHERE kore_id = $1 LIMIT 1", kore_id
             )
-            if row and row["uetr"]:
-                await pool.close()
-                return await search_by_uetr(row["uetr"], source)
-        await pool.close()
+        finally:
+            await conn.close()
+        if row and row["uetr"]:
+            return await search_by_uetr(row["uetr"], source)
     except Exception as ex:
         logger.error("%s SearchByKoreId failed: %s", source, ex)
 
@@ -276,8 +293,8 @@ async def batch_search_by_uetr(uetrs: list, source: str = "engines_router") -> l
 async def get_uetr_sync_status(service_name: str) -> SyncStatus:
     """Get UETR sync status from transaction store."""
     try:
-        pool = await _get_pg_pool()
-        async with pool.acquire() as conn:
+        conn = await _pg_connect()
+        try:
             row = await conn.fetchrow(
                 """SELECT
                     COUNT(*) FILTER (WHERE sync_status = 'SYNCED') as synced_count,
@@ -292,17 +309,18 @@ async def get_uetr_sync_status(service_name: str) -> SyncStatus:
                 pending = row["pending_count"] or 0
                 failed = row["failed_count"] or 0
                 last_sync = row["last_sync"] or datetime.now(timezone.utc)
-                await pool.close()
+                is_synced = synced > 0 and pending == 0 and failed == 0
                 return SyncStatus(
                     service_name,
-                    pending == 0 and failed == 0,
+                    is_synced,
                     last_sync,
                     pending,
                     synced,
                     failed,
-                    "SYNCED" if pending == 0 and failed == 0 else "PENDING",
+                    "SYNCED" if is_synced else ("PENDING" if pending else "UNKNOWN"),
                 )
-        await pool.close()
+        finally:
+            await conn.close()
     except Exception as ex:
         logger.error("get_uetr_sync_status failed: %s", ex)
 
@@ -312,14 +330,13 @@ async def get_uetr_sync_status(service_name: str) -> SyncStatus:
 async def get_uv_sync_status(service_name: str) -> dict:
     """Get UV sync status."""
     try:
-        pool = await _get_pg_pool()
-        async with pool.acquire() as conn:
+        conn = await _pg_connect()
+        try:
             row = await conn.fetchrow(
                 """SELECT current_state, COUNT(*) FILTER (WHERE current_state != 'SETTLED') as pending
                    FROM uv_sync_ledger WHERE service_name = $1 GROUP BY current_state LIMIT 1""",
                 service_name,
             )
-            await pool.close()
             if row:
                 return {
                     "serviceName": service_name,
@@ -328,6 +345,8 @@ async def get_uv_sync_status(service_name: str) -> dict:
                     "pendingTransitions": row["pending"] or 0,
                     "status": "SYNCED" if (row["pending"] or 0) == 0 else "PENDING",
                 }
+        finally:
+            await conn.close()
     except Exception as ex:
         logger.error("get_uv_sync_status failed: %s", ex)
 
@@ -338,15 +357,16 @@ async def get_rail_sync_status(service_name: str) -> dict:
     """Get rail sync status."""
     rail_statuses = {}
     try:
-        pool = await _get_pg_pool()
-        async with pool.acquire() as conn:
+        conn = await _pg_connect()
+        try:
             rows = await conn.fetch(
                 "SELECT rail_name, is_synced FROM rail_sync_ledger WHERE service_name = $1",
                 service_name,
             )
             for row in rows:
                 rail_statuses[row["rail_name"]] = row["is_synced"]
-        await pool.close()
+        finally:
+            await conn.close()
     except Exception as ex:
         logger.error("get_rail_sync_status failed: %s", ex)
 
@@ -362,14 +382,13 @@ async def get_rail_sync_status(service_name: str) -> dict:
 async def get_ledger_sync_status(service_name: str) -> dict:
     """Get ledger sync status."""
     try:
-        pool = await _get_pg_pool()
-        async with pool.acquire() as conn:
+        conn = await _pg_connect()
+        try:
             row = await conn.fetchrow(
                 """SELECT drift_score, unreconciled_count FROM ledger_sync_status
                    WHERE service_name = $1 ORDER BY updated_at DESC LIMIT 1""",
                 service_name,
             )
-            await pool.close()
             if row:
                 drift = float(row["drift_score"] or 0)
                 unreconciled = row["unreconciled_count"] or 0
@@ -382,6 +401,8 @@ async def get_ledger_sync_status(service_name: str) -> dict:
                         "SYNCED" if drift == 0 and unreconciled == 0 else "DRIFTED"
                     ),
                 }
+        finally:
+            await conn.close()
     except Exception as ex:
         logger.error("get_ledger_sync_status failed: %s", ex)
 

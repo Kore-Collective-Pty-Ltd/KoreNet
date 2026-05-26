@@ -205,6 +205,20 @@ Write-Host "   - Chat.ReadWrite, ChannelMessage.Send" -ForegroundColor Gray
 Write-Host "   - TeamsAppInstallation.ReadWriteForTeam" -ForegroundColor Gray
 Write-Host "   - TeamsAppInstallation.ReadWriteSelfForTeam" -ForegroundColor Gray
 Write-Host ""
+Write-Host "   Teams manifest RSC (per-team, not Entra admin consent):" -ForegroundColor Gray
+Write-Host "   - ChannelMessage.Send.Group (Graph thread replies via app token)" -ForegroundColor Gray
+Write-Host "   - ChannelMessage.Read.Group" -ForegroundColor Gray
+Write-Host "   - Declared in MSTeamsNotification.Module/TeamsAppManifest/manifest.json" -ForegroundColor Gray
+Write-Host "   - Re-upload/sideload app package; install bot in each target team" -ForegroundColor Gray
+Write-Host ""
+Write-Host "   GitHub (Kore-Collective-Pty-Ltd/KoreNet — runtime token, not in ZIP):" -ForegroundColor Gray
+Write-Host "   - Set GITHUB_TOKEN (repo-scoped GitHub App or fine-grained PAT)" -ForegroundColor Gray
+Write-Host "   - API: GET /api/v1/github/repository-access" -ForegroundColor Gray
+Write-Host ""
+Write-Host "   Event Hub callbacks:" -ForegroundColor Gray
+Write-Host "   - POST /api/v1/callbacks/events (X-KoreNet-AgentId, X-KoreNet-Topic)" -ForegroundColor Gray
+Write-Host "   - KoreNet:EventHub:FullyQualifiedNamespace / EVENTHUB_FQNS" -ForegroundColor Gray
+Write-Host ""
 Write-Host "3. Teams Setup:" -ForegroundColor White
 Write-Host "   - Create 'KoreNet Operations' team in Microsoft Teams" -ForegroundColor Gray
 Write-Host "   - Create channels: Ops, Treasury, Compliance, Escalations, RetroOps" -ForegroundColor Gray

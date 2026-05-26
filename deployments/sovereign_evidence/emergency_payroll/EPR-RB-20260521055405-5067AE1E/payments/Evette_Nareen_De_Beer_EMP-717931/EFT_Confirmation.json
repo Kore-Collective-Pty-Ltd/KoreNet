@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-AD141E9B",
+  "bankSide": "sender",
+  "uetr": "b7e773ab-8cd3-4143-9b6d-afde945dd4c9",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-717931",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "444300.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Evette Nareen De Beer",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-717931",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:38Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-AD141E9B",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "4c958aa9f6ea3c5f2723c68bf88b14fa280d0f05f9f129302e106da083f5f421",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

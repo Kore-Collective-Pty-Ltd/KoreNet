@@ -49,18 +49,23 @@ _BIC_RE = re.compile(r"^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$")
 # Any BIC whose 8/11-char form contains the substring "ABOR" is rejected.
 # These are known test/placeholder values that slipped into deployment
 # scripts and topology configs. The pattern catches:
-#   BABORUGK, ABNGABORERX, BGFIABORERX, CCEIABORCM, SBNAABORNX, etc.
+#   BABORUGK, CCEIABORCM, SBNAABORNX, and any future ABOR-pattern placeholder.
 _ABOR_PATTERN = re.compile(r"ABOR", re.IGNORECASE)
 
 # ── Known placeholder BICs (explicit blocklist) ───────────────────────────
 # These are exact BICs found in the codebase that are confirmed fake/placeholder.
+# This is a belt-and-suspenders check: BABORUGK / CCEIABORCM / SBNAABORNX are
+# already caught by _ABOR_PATTERN above (substring match), but listing them
+# explicitly here also flags them by exact-match so static analysis and
+# downstream grep-based audits can find them deterministically. TESTXX00,
+# TESTXX01, and XXXXXX0X are non-ABOR placeholders that only the explicit
+# list catches.
 _BLOCKLISTED_BICS = frozenset(
     {
         "BABORUGK",
-        "ABNGABORERX",
-        "BGFIABORERX",
         "CCEIABORCM",
         "SBNAABORNX",
+        "MERCBORERZJ",  # synthetic — does NOT contain "ABOR" but is a known placeholder
         "TESTXX00",
         "TESTXX01",
         "XXXXXX0X",

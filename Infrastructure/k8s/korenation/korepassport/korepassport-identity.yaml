@@ -251,7 +251,7 @@ spec:
           name: korepassport-config
       - name: tls-certs
         secret:
-          secretName: korenetcloud
+          secretName: wildcardcloudcert-fullchain
 ---
 apiVersion: v1
 kind: Service
@@ -300,7 +300,7 @@ spec:
   tls:
   - hosts:
     - passport.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: passport.korenet.cloud
     http:

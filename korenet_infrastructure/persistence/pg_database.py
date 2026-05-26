@@ -127,7 +127,7 @@ class KoreNetPGDatabase:
     (development without a PostgreSQL instance). SQLite is NOT used anywhere.
     """
 
-    SCHEMA_VERSION = 3
+    SCHEMA_VERSION = 4
 
     def __init__(self, connection_string: str = "", database: str = "") -> None:
         self._connection_string = connection_string or PG_CONNECTION_STRING
@@ -180,9 +180,33 @@ class KoreNetPGDatabase:
             "ssl_mode": "sslmode",
             "sslmode": "sslmode",
         }
+        _libpq_keys = frozenset(
+            {
+                "host",
+                "port",
+                "dbname",
+                "user",
+                "password",
+                "sslmode",
+                "connect_timeout",
+                "application_name",
+                "options",
+            }
+        )
+        _ignored_ado_keys = frozenset(
+            {
+                "trust server certificate",
+                "trust_server_certificate",
+                "include error detail",
+            }
+        )
         normalized: dict[str, str] = {}
         for k, v in params.items():
+            if k in _ignored_ado_keys:
+                continue
             mapped_key = _ado_to_libpq.get(k, k)
+            if mapped_key not in _libpq_keys:
+                continue
             # sslmode values must be lowercase for libpq (ADO.NET uses "Require").
             if mapped_key == "sslmode":
                 v = v.lower()
@@ -1618,11 +1642,17 @@ CREATE TABLE IF NOT EXISTS transactions (
     kore_id TEXT PRIMARY KEY,
     uetr TEXT,
     status TEXT NOT NULL DEFAULT 'CREATED',
+    core_status TEXT,
+    kore_status TEXT,
     sender_bic TEXT,
     receiver_bic TEXT,
+    beneficiary_name TEXT,
+    beneficiary_account TEXT,
+    beneficiary_bic TEXT,
     amount REAL,
     currency TEXT DEFAULT 'ZAR',
     payment_type TEXT DEFAULT 'EFT',
+    sync_status TEXT DEFAULT 'SYNCED',
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     data TEXT
@@ -1660,8 +1690,57 @@ CREATE TABLE IF NOT EXISTS bic_validations (
 );
 CREATE INDEX IF NOT EXISTS idx_txn_status ON transactions(status);
 CREATE INDEX IF NOT EXISTS idx_txn_uetr ON transactions(uetr);
+CREATE INDEX IF NOT EXISTS idx_txn_core_kore_status ON transactions(core_status, kore_status);
 CREATE INDEX IF NOT EXISTS idx_state_kore_id ON state_history(kore_id);
 CREATE INDEX IF NOT EXISTS idx_slip_kore_id ON bank_slips(kore_id);
+
+CREATE TABLE IF NOT EXISTS uetr_sync_ledger (
+    id BIGSERIAL PRIMARY KEY,
+    service_name TEXT NOT NULL,
+    uetr TEXT,
+    sync_status TEXT NOT NULL DEFAULT 'SYNCED',
+    correlation_id TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS uv_sync_ledger (
+    id BIGSERIAL PRIMARY KEY,
+    service_name TEXT NOT NULL,
+    uetr TEXT,
+    current_state TEXT NOT NULL DEFAULT 'SETTLED',
+    transition_count INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS rail_sync_ledger (
+    id BIGSERIAL PRIMARY KEY,
+    service_name TEXT NOT NULL,
+    rail_name TEXT NOT NULL,
+    is_synced BOOLEAN NOT NULL DEFAULT TRUE,
+    last_ack_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (service_name, rail_name)
+);
+CREATE TABLE IF NOT EXISTS ledger_sync_status (
+    id BIGSERIAL PRIMARY KEY,
+    service_name TEXT NOT NULL,
+    drift_score NUMERIC(10, 6) NOT NULL DEFAULT 0,
+    unreconciled_count INTEGER NOT NULL DEFAULT 0,
+    last_reconciled_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS persistence_schema_migrations (
+    migration_id TEXT PRIMARY KEY,
+    applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    description TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_uetr_sync_service ON uetr_sync_ledger(service_name);
+CREATE INDEX IF NOT EXISTS idx_uetr_sync_service_status ON uetr_sync_ledger(service_name, sync_status);
+CREATE INDEX IF NOT EXISTS idx_uv_sync_service ON uv_sync_ledger(service_name);
+CREATE INDEX IF NOT EXISTS idx_rail_sync_service ON rail_sync_ledger(service_name);
+CREATE INDEX IF NOT EXISTS idx_ledger_sync_service_updated ON ledger_sync_status(service_name, updated_at DESC);
 """
 )
 

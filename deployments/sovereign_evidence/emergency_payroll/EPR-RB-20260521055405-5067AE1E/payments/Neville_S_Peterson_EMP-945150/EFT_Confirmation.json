@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-AD71CE5D",
+  "bankSide": "sender",
+  "uetr": "58efba19-8e68-4517-b0b7-2920141232d6",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-945150",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "813430.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Neville S Peterson",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-945150",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:54Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-AD71CE5D",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "975c9e186fe4de3671600a45436d58b9f7967e22795c97d7834f477e7298cb27",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

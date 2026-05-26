@@ -26,7 +26,7 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 {{- define "jpm.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "jpm.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 {{- define "jpm.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}

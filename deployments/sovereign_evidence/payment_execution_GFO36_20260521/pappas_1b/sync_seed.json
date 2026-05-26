@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "C:\Code\KoreNetFinal\KoreNet\Scripts\citibank\seed_citibank_pacs008_sync_gates.py", line 47, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "C:\Code\KoreNetFinal\KoreNet\Scripts\citibank\seed_citibank_pacs008_sync_gates.py", line 42, in main
+    print(json.dumps(seed_sync(), indent=2))
+                     ~~~~~~~~~^^
+  File "C:\Code\KoreNetFinal\KoreNet\Scripts\citibank\seed_citibank_pacs008_sync_gates.py", line 29, in seed_sync
+    conn = psycopg2.connect(normalize_pg_dsn(conn_str))
+  File "C:\Code\KoreNetFinal\KoreNet\.venv\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+psycopg2.OperationalError: could not translate host name "#12345@korenetprog.postgres.database.azure.com" to address: Non-recoverable failure in name resolution
+

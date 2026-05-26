@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Orchestration.Interfaces;
 
@@ -48,28 +49,77 @@ namespace KoreNet.API.Orchestration.Adapters
         Task<OrchestrationResult> AfriCommodityNexusAsync(AfriCommodityNexusRequest request);
         Task<OrchestrationResult> SaharaSandAsync(SaharaSandRequest request);
         Task<OrchestrationResult> RRRAdvancedAsync(RRRAdvancedRequest request);
+        Task<OrchestrationResult> KoreNextAsync(KoreNextRequest request);
+        Task<OrchestrationResult> KoreValuesAsync(KoreValuesRequest request);
+        Task<OrchestrationResult> KoreISOAsync(KoreISORequest request);
+        Task<OrchestrationResult> KoreExchangeAsync(KoreExchangeRequest request);
+        Task<OrchestrationResult> KoreDexAsync(KoreDexRequest request);
+        Task<OrchestrationResult> CryptoHostAsync(CryptoHostRequest request);
+        Task<OrchestrationResult> FlashLoanAsync(FlashLoanRequest request);
     }
     
     public class KoreServicesAdapter : IKoreServicesAdapter
     {
         private readonly ILogger<KoreServicesAdapter> _logger;
         private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IConfiguration _configuration;
 
-        // Internal KoreNet cluster service base URLs
-        private const string KoreRouterBase      = "http://korenet-router.korenet.svc.cluster.local:8080";
-        private const string KoreTreasuryBase    = "http://korenet-treasury.korenet.svc.cluster.local:8080";
-        private const string KoreComplianceBase  = "http://korenet-compliance.korenet.svc.cluster.local:8080";
-        private const string KoreKIPBase         = "http://korenet-kip.korenet.svc.cluster.local:8080";
-        private const string KoreSettlementBase  = "http://korenet-settlement.korenet.svc.cluster.local:8080";
-        private const string KoreReleaseBase     = "http://korenet-release.korenet.svc.cluster.local:8080";
-        private const string KorePortalBase      = "http://korenet-portal.korenet.svc.cluster.local:8080";
-        private const string KoreGovernanceBase  = "http://korenet-governance.korenet.svc.cluster.local:8080";
-        private const string KoreOracleBase      = "http://korenet-oracle.korenet.svc.cluster.local:8080";
+        private readonly string KoreRouterBase;
+        private readonly string KoreTreasuryBase;
+        private readonly string KoreComplianceBase;
+        private readonly string KoreKIPBase;
+        private readonly string KoreSettlementBase;
+        private readonly string KoreReleaseBase;
+        private readonly string KorePortalBase;
+        private readonly string KoreGovernanceBase;
+        private readonly string KoreOracleBase;
+        private readonly string KoreIdBase;
+        private readonly string KoreNowBase;
+        private readonly string KorePulseBase;
+        private readonly string KoreNextBase;
+        private readonly string KoreValuesBase;
+        private readonly string KoreIsoBase;
+        private readonly string KoreExchangeBase;
+        private readonly string KoreDexBase;
+        private readonly string CryptoHostBase;
+        private readonly string FlashLoanBase;
+        private readonly string KoreChainBase;
         
-        public KoreServicesAdapter(ILogger<KoreServicesAdapter> logger, IHttpClientFactory httpClientFactory)
+        public KoreServicesAdapter(
+            ILogger<KoreServicesAdapter> logger,
+            IHttpClientFactory httpClientFactory,
+            IConfiguration configuration)
         {
             _logger = logger;
             _httpClientFactory = httpClientFactory;
+            _configuration = configuration;
+
+            KoreRouterBase = ResolveServiceUrl("KoreRouter", "http://korerouter.korenet.svc:80");
+            KoreTreasuryBase = ResolveServiceUrl("KoreTreasury", "http://koretreasury.korenet.svc:80");
+            KoreComplianceBase = ResolveServiceUrl("Compliance", "http://compliance.korenet.svc:80");
+            KoreKIPBase = ResolveServiceUrl("KIP", "http://kip.korenet.svc:80");
+            KoreSettlementBase = ResolveServiceUrl("KoreSettlement", "http://koresettlement.korenet.svc:80");
+            KoreReleaseBase = ResolveServiceUrl("Release", "http://release.korenet.svc:80");
+            KorePortalBase = ResolveServiceUrl("Portal", "http://portal.korenet.svc:80");
+            KoreGovernanceBase = ResolveServiceUrl("Governance", "http://governance.korenet.svc:80");
+            KoreOracleBase = ResolveServiceUrl("KoreOracle", "http://koreoracle.korenet.svc:80");
+            KoreIdBase = ResolveServiceUrl("KoreID", "http://koreid.korenet.svc:80");
+            KoreNowBase = ResolveServiceUrl("KoreNow", "http://korenow.korenet.svc:80");
+            KorePulseBase = ResolveServiceUrl("KorePulse", "http://korepulse.korenet.svc:80");
+            KoreNextBase = ResolveServiceUrl("KoreNext", "http://korenext.korenet.svc:80");
+            KoreValuesBase = ResolveServiceUrl("KoreValues", "http://korevalues.korenet.svc:80");
+            KoreIsoBase = ResolveServiceUrl("KoreISO", "http://koreiso20022-module.korenet.svc:80");
+            KoreExchangeBase = ResolveServiceUrl("KoreExchange", "http://koreexchange.korenet.svc:80");
+            KoreDexBase = ResolveServiceUrl("KoreDex", "http://koredex.korenet.svc:80");
+            CryptoHostBase = ResolveServiceUrl("CryptoHost", "http://cryptohostservice.korenet.svc:80");
+            FlashLoanBase = ResolveServiceUrl("FlashLoan", "http://flashloan.korenet.svc:80");
+            KoreChainBase = ResolveServiceUrl("KoreChain", "http://korechain-besu.korenet.svc:8545");
+        }
+
+        private string ResolveServiceUrl(string serviceName, string clusterFallback)
+        {
+            var configured = _configuration[$"EcosystemServices:{serviceName}:Url"];
+            return string.IsNullOrWhiteSpace(configured) ? clusterFallback : configured.TrimEnd('/');
         }
 
         /// <summary>
@@ -137,20 +187,41 @@ namespace KoreNet.API.Orchestration.Adapters
         public async Task<OrchestrationResult> KoreNowAsync(KoreNowRequest request)
         {
             _logger.LogInformation("Processing KoreNow request");
-            return await PostInternalAsync(KoreOracleBase, "/api/korenow", new { action = request.Action });
+            return await PostInternalAsync(KoreNowBase, "/api/korenow", new { action = request.Action });
         }
         
         public async Task<OrchestrationResult> KoreIdAsync(KoreIdRequest request)
         {
             _logger.LogInformation("Processing KoreId request");
-            return await PostInternalAsync(KoreOracleBase, "/api/koreid/verify", new { identity = request.Identity });
+            return await PostInternalAsync(KoreIdBase, "/api/koreid/verify", new { identity = request.Identity });
         }
         
         public async Task<OrchestrationResult> KorePulseAsync(KorePulseRequest request)
         {
             _logger.LogInformation("Processing KorePulse request");
-            return await PostInternalAsync(KoreOracleBase, "/api/korepulse", new { metric = request.Metric });
+            return await PostInternalAsync(KorePulseBase, "/api/korepulse", new { metric = request.Metric });
         }
+
+        public async Task<OrchestrationResult> KoreNextAsync(KoreNextRequest request) =>
+            await PostInternalAsync(KoreNextBase, "/api/korenext", new { action = request.Action });
+
+        public async Task<OrchestrationResult> KoreValuesAsync(KoreValuesRequest request) =>
+            await PostInternalAsync(KoreValuesBase, "/api/korevalues", new { policy = request.Policy });
+
+        public async Task<OrchestrationResult> KoreISOAsync(KoreISORequest request) =>
+            await PostInternalAsync(KoreIsoBase, "/api/iso20022", new { message = request.Message });
+
+        public async Task<OrchestrationResult> KoreExchangeAsync(KoreExchangeRequest request) =>
+            await PostInternalAsync(KoreExchangeBase, "/api/exchange", new { operation = request.Operation });
+
+        public async Task<OrchestrationResult> KoreDexAsync(KoreDexRequest request) =>
+            await PostInternalAsync(KoreDexBase, "/api/dex", new { pair = request.Pair });
+
+        public async Task<OrchestrationResult> CryptoHostAsync(CryptoHostRequest request) =>
+            await PostInternalAsync(CryptoHostBase, "/api/cryptohost", new { vault = request.Vault });
+
+        public async Task<OrchestrationResult> FlashLoanAsync(FlashLoanRequest request) =>
+            await PostInternalAsync(FlashLoanBase, "/api/flashloan", new { amount = request.Amount, asset = request.Asset });
         
         public async Task<OrchestrationResult> KoreHQAsync(KoreHQRequest request)
         {
@@ -221,7 +292,7 @@ namespace KoreNet.API.Orchestration.Adapters
         public async Task<OrchestrationResult> KoreChainAsync(KoreChainRequest request)
         {
             _logger.LogInformation("Processing KoreChain request: {Operation}", request.Operation);
-            return await PostInternalAsync(KoreOracleBase, "/api/korechain", new { operation = request.Operation });
+            return await PostInternalAsync(KoreChainBase, "/api/korechain", new { operation = request.Operation });
         }
         
         public async Task<OrchestrationResult> GlobalPassportAsync(GlobalPassportRequest request)
@@ -370,6 +441,13 @@ namespace KoreNet.API.Orchestration.Adapters
     public class AfriCommodityNexusRequest { public string Operation { get; set; } }
     public class SaharaSandRequest { public string Route { get; set; } }
     public class RRRAdvancedRequest { public string Operation { get; set; } }
+    public class KoreNextRequest { public string Action { get; set; } = string.Empty; }
+    public class KoreValuesRequest { public string Policy { get; set; } = string.Empty; }
+    public class KoreISORequest { public string Message { get; set; } = string.Empty; }
+    public class KoreExchangeRequest { public string Operation { get; set; } = string.Empty; }
+    public class KoreDexRequest { public string Pair { get; set; } = string.Empty; }
+    public class CryptoHostRequest { public string Vault { get; set; } = string.Empty; }
+    public class FlashLoanRequest { public decimal Amount { get; set; } public string Asset { get; set; } = string.Empty; }
     
     public class ServiceResponse
     {

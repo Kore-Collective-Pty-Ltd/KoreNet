@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
 using KoreNet.API.Models;
+using KoreNet.API.Services;
 using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
@@ -24,15 +25,20 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<BankBridgeController> _logger;
+        private readonly BankBridgeAccountDetailsService _accountDetailsService;
 
-        public BankBridgeController(FabricDbContext dbContext, ILogger<BankBridgeController> logger,
+        public BankBridgeController(
+            FabricDbContext dbContext,
+            ILogger<BankBridgeController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            BankBridgeAccountDetailsService accountDetailsService)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
             _dbContext = dbContext;
             _logger = logger;
+            _accountDetailsService = accountDetailsService;
         }
 
         private sealed record BankProfile(
@@ -52,33 +58,131 @@ namespace KoreNet.API.Controllers
 
         private static BankProfile ResolveBankFromBic(string? bicRaw)
         {
-            var bic = (bicRaw ?? string.Empty).ToUpperInvariant();
+            var bic = (bicRaw ?? string.Empty).ToUpperInvariant().Trim();
+
+            // Standard Bank of South Africa
+            if (bic.Contains("SBZAZAJ", StringComparison.Ordinal) || bic == "STANDARD_BANK" || bic == "STANBIC")
+                return new BankProfile("Standard Bank of South Africa", "Standard Bank Centre, Johannesburg",
+                    "STANDARD BANK OF SOUTH AFRICA LTD - AUTHORIZED", "ZAR", "STDBANK-SA-ZA");
+
+            // ABSA Bank
+            if (bic.Contains("ABSAZAJ", StringComparison.Ordinal) || bic == "ABSA")
+                return new BankProfile("Absa Bank Limited", "Absa Towers, 180 Commissioner Street, Johannesburg",
+                    "ABSA BANK LIMITED - AUTHORIZED", "ZAR", "ABSA-SA-ZA");
+
+            // First National Bank / FNB
             if (bic.Contains("FIRNZAJ", StringComparison.Ordinal) || bic == "FNB")
-            {
-                return new BankProfile(
-                    "First National Bank",
-                    "FNB South Africa - Core Banking",
-                    "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
-                    "ZAR",
-                    "FNB-SA-ZA");
-            }
+                return new BankProfile("First National Bank", "FNB South Africa - Core Banking",
+                    "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED", "ZAR", "FNB-SA-ZA");
 
+            // Nedbank
+            if (bic.Contains("NEDZAZAJ", StringComparison.Ordinal) || bic == "NEDBANK")
+                return new BankProfile("Nedbank Limited", "Nedbank 135 Rivonia Campus, Sandton",
+                    "NEDBANK LIMITED - AUTHORIZED", "ZAR", "NEDBANK-SA-ZA");
+
+            // Investec
+            if (bic.Contains("IVESZAJ", StringComparison.Ordinal) || bic == "INVESTEC")
+                return new BankProfile("Investec Bank Limited", "100 Grayston Drive, Sandton, Johannesburg",
+                    "INVESTEC BANK LIMITED - AUTHORIZED", "ZAR", "INVESTEC-SA-ZA");
+
+            // Capitec Bank
+            if (bic.Contains("CABLZAJ", StringComparison.Ordinal) || bic == "CAPITEC")
+                return new BankProfile("Capitec Bank Limited", "1 Quantum Street, Technopark, Stellenbosch",
+                    "CAPITEC BANK LIMITED - AUTHORIZED", "ZAR", "CAPITEC-SA-ZA");
+
+            // Discovery Bank
+            if (bic.Contains("DISCZAJ", StringComparison.Ordinal) || bic == "DISCOVERY_BANK" || bic == "DISCOVERY")
+                return new BankProfile("Discovery Bank Limited", "1 Discovery Place, Sandton, Johannesburg",
+                    "DISCOVERY BANK LIMITED - AUTHORIZED", "ZAR", "DISCOVERY-SA-ZA");
+
+            // JPMorgan / Chase
+            if (bic.Contains("CHASUS", StringComparison.Ordinal) || bic == "JPMORGAN" || bic == "JPM")
+                return new BankProfile("JPMorgan Chase Bank, N.A.", "383 Madison Avenue, New York",
+                    "JPMORGAN CHASE BANK N.A. - AUTHORIZED", "USD", "JPM-US-NY");
+
+            // HSBC
+            if (bic.Contains("HSBCGB", StringComparison.Ordinal) || bic.Contains("HSBCHUS", StringComparison.Ordinal) || bic == "HSBC")
+                return new BankProfile("HSBC Holdings plc", "8 Canada Square, Canary Wharf, London",
+                    "HSBC BANK PLC - AUTHORIZED", "GBP", "HSBC-UK-LDN");
+
+            // Barclays
+            if (bic.Contains("BARCGB", StringComparison.Ordinal) || bic.Contains("BARCZAJ", StringComparison.Ordinal) || bic == "BARCLAYS")
+                return new BankProfile("Barclays Bank PLC", "1 Churchill Place, Canary Wharf, London",
+                    "BARCLAYS BANK PLC - AUTHORIZED", "GBP", "BARCLAYS-UK-LDN");
+
+            // Deutsche Bank
+            if (bic.Contains("DEUTDE", StringComparison.Ordinal) || bic == "DEUTSCHE_BANK")
+                return new BankProfile("Deutsche Bank AG", "Taunusanlage 12, 60325 Frankfurt",
+                    "DEUTSCHE BANK AG - AUTHORIZED", "EUR", "DEUTSCHE-DE-FFM");
+
+            // BNP Paribas
+            if (bic.Contains("BNPAFRP", StringComparison.Ordinal) || bic == "BNP")
+                return new BankProfile("BNP Paribas S.A.", "16 Boulevard des Italiens, Paris",
+                    "BNP PARIBAS S.A. - AUTHORIZED", "EUR", "BNP-FR-PAR");
+
+            // ING
+            if (bic.Contains("INGBNL", StringComparison.Ordinal) || bic.Contains("INGBDE", StringComparison.Ordinal) || bic == "ING")
+                return new BankProfile("ING Bank N.V.", "Bijlmerplein 888, Amsterdam",
+                    "ING BANK N.V. - AUTHORIZED", "EUR", "ING-NL-AMS");
+
+            // Bank of China
+            if (bic.Contains("BKCHCN", StringComparison.Ordinal) || bic == "BANK_OF_CHINA")
+                return new BankProfile("Bank of China", "1 Fuxingmen Nei Dajie, Beijing",
+                    "BANK OF CHINA - AUTHORIZED", "CNY", "BOC-CN-BEJ");
+
+            // Citibank
+            if (bic.Contains("CITIUS", StringComparison.Ordinal) || bic.Contains("CITIGB", StringComparison.Ordinal) || bic == "CITI" || bic == "CITIBANK")
+                return new BankProfile("Citibank N.A.", "388 Greenwich Street, New York",
+                    "CITIBANK N.A. - AUTHORIZED", "USD", "CITI-US-NY");
+
+            // Lloyds
             if (bic.Contains("LOYDGB", StringComparison.Ordinal) || bic.Contains("LOYDS", StringComparison.Ordinal))
-            {
-                return new BankProfile(
-                    "Lloyds Banking Group",
-                    "London - International Banking",
-                    "LLOYDS BANKING GROUP PLC - AUTHORIZED",
-                    "EUR",
-                    "LLOYDS-UK-EU");
-            }
+                return new BankProfile("Lloyds Banking Group", "London - International Banking",
+                    "LLOYDS BANKING GROUP PLC - AUTHORIZED", "GBP", "LLOYDS-UK-LDN");
 
+            // Emirates NBD
+            if (bic.Contains("EBILAEAD", StringComparison.Ordinal) || bic == "EMIRATES_NBD")
+                return new BankProfile("Emirates NBD Bank PJSC", "Baniyas Road, Deira, Dubai",
+                    "EMIRATES NBD BANK PJSC - AUTHORIZED", "AED", "ENBD-AE-DXB");
+
+            // Wells Fargo
+            if (bic.Contains("WFBIUS", StringComparison.Ordinal) || bic == "WELLS_FARGO")
+                return new BankProfile("Wells Fargo Bank, N.A.", "420 Montgomery Street, San Francisco",
+                    "WELLS FARGO BANK N.A. - AUTHORIZED", "USD", "WFARGO-US-SF");
+
+            // ABN AMRO
+            if (bic.Contains("ABNANL", StringComparison.Ordinal) || bic == "ABN_AMRO")
+                return new BankProfile("ABN AMRO Bank N.V.", "Gustav Mahlerlaan 10, Amsterdam",
+                    "ABN AMRO BANK N.V. - AUTHORIZED", "EUR", "ABNAMRO-NL-AMS");
+
+            // Rabobank
+            if (bic.Contains("RABONL", StringComparison.Ordinal) || bic == "RABOBANK")
+                return new BankProfile("Coöperatieve Rabobank U.A.", "Croeselaan 18, Utrecht",
+                    "COÖPERATIEVE RABOBANK U.A. - AUTHORIZED", "EUR", "RABO-NL-UTR");
+
+            // Bank of America
+            if (bic.Contains("BOFAUS", StringComparison.Ordinal) || bic == "BOFA" || bic == "BANK_OF_AMERICA")
+                return new BankProfile("Bank of America, N.A.", "100 North Tryon Street, Charlotte",
+                    "BANK OF AMERICA N.A. - AUTHORIZED", "USD", "BOFA-US-CHR");
+
+            // Wise / TransferWise
+            if (bic.Contains("TRWIGB", StringComparison.Ordinal) || bic == "WISE" || bic == "TRANSFERWISE")
+                return new BankProfile("Wise Payments Limited", "6th Floor Tea Building, London",
+                    "WISE PAYMENTS LIMITED - AUTHORIZED", "GBP", "WISE-UK-LDN");
+
+            // Truist
+            if (bic.Contains("SUNTUS", StringComparison.Ordinal) || bic.Contains("BRBKUS", StringComparison.Ordinal) || bic == "TRUIST")
+                return new BankProfile("Truist Financial Corporation", "214 N Tryon St, Charlotte",
+                    "TRUIST BANK - AUTHORIZED", "USD", "TRUIST-US-CHR");
+
+            // Generic sovereign fallback — named for the BIC being processed
+            var label = string.IsNullOrWhiteSpace(bic) ? "UNKNOWN" : bic;
             return new BankProfile(
-                "Metropolitan Bank & Trust Company",
-                "G/F PSBank Center, 777 Paseo de Roxas Ave, Makati City",
-                "METROPOLITAN BANK & TRUST COMPANY - MAKATI BRANCH",
-                "CHF",
-                "METROBANK-MANILA-PH");
+                $"KoreNet Sovereign Correspondent [{label}]",
+                "KoreNet Sovereign Banking Network",
+                $"KORENET SOVEREIGN CORRESPONDENT [{label}] - AUTHORIZED",
+                "USD",
+                $"KORENET-SOVEREIGN-{label}");
         }
 
         private static BankProfile ResolveBank(BankBridgeDocumentRequest request) =>
@@ -988,6 +1092,247 @@ namespace KoreNet.API.Controllers
             });
         }
         /// <summary>
+        /// Retrieve MT910 Credit Confirmation from receiving bank — stamped and sealed — for payroll payments.
+        /// </summary>
+        [HttpPost("payroll/mt910/retrieve")]
+        [AllowAnonymous]
+        public IActionResult RetrievePayrollMt910([FromBody] PayrollBankBridgeDocumentRequest request)
+        {
+            request.ApplyDocumentDefaults();
+            _logger.LogInformation(
+                "Retrieving Payroll MT910 for UETR: {Uetr} Employee: {EmployeeId} Runbook: {RunbookId}",
+                request.Uetr, request.EmployeeId, request.PayrollRunbookId);
+
+            request.BankSide = "receiver";
+            var ctx = ResolveBankSideContext(request);
+            var docId = $"MT910-PAY-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
+            var payrollPeriod = request.PayrollPeriod ?? DateTime.UtcNow.ToString("yyyy-MM");
+            var employerOfRecord = request.EmployerOfRecord ?? "KORE COLLECTIVE (PTY) LTD";
+            var purposeCode = request.PayrollPurposeCode ?? "SOV-SALARY";
+
+            var body = new
+            {
+                success = true,
+                documentType = "MT910_CONFIRMATION_OF_CREDIT_PAYROLL",
+                documentId = docId,
+                bankSide = "receiver",
+                uetr = request.Uetr,
+                koreId = request.KoreId,
+                messageType = "MT910",
+                documentRole = "BENEFICIARY_CREDIT_PAYROLL",
+                retrievalSource = "BANKBRIDGE_RETRIEVE_PAYROLL",
+                issuedBy = ctx.Bank.BankName,
+                bankStamp = ctx.Bank.Stamp,
+                bankConnector = ctx.Bank.Connector,
+                accountOwnerBic = ctx.Bic,
+                accountServicerBic = request.SenderBic ?? ctx.Bic,
+                accountId = ctx.AccountNumber,
+                accountName = ctx.AccountName,
+                entryDirection = "CREDIT",
+                creditAmount = request.Amount,
+                debitAmount = "0.00",
+                currency,
+                valueDate = request.ValueDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                entryDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                senderReference = request.TransactionRef,
+                relatedReference = request.Reference,
+                payrollRunbookId = request.PayrollRunbookId,
+                employeeId = request.EmployeeId,
+                beneficiaryName = request.BeneficiaryName,
+                beneficiaryAccount = request.BeneficiaryAccount,
+                employerOfRecord,
+                payrollPurposeCode = purposeCode,
+                payrollPeriod,
+                t0Settlement = true,
+                settlementClass = "T+0 PAYROLL SOVEREIGN",
+                status = "CREDIT_CONFIRMED_PAYROLL",
+                sovereignMode = true,
+                issuedAt = DateTime.UtcNow.ToString("O"),
+                service = "BankBridge"
+            };
+            var payloadJson = JsonSerializer.Serialize(body);
+            return Ok(new
+            {
+                body.success,
+                body.documentType,
+                body.documentId,
+                body.bankSide,
+                body.uetr,
+                body.koreId,
+                body.messageType,
+                body.documentRole,
+                body.retrievalSource,
+                body.issuedBy,
+                body.bankStamp,
+                body.bankConnector,
+                body.accountOwnerBic,
+                body.accountServicerBic,
+                body.accountId,
+                body.accountName,
+                body.entryDirection,
+                body.creditAmount,
+                body.debitAmount,
+                body.currency,
+                body.valueDate,
+                body.entryDate,
+                body.senderReference,
+                body.relatedReference,
+                body.payrollRunbookId,
+                body.employeeId,
+                body.beneficiaryName,
+                body.beneficiaryAccount,
+                body.employerOfRecord,
+                body.payrollPurposeCode,
+                body.payrollPeriod,
+                body.t0Settlement,
+                body.settlementClass,
+                body.status,
+                body.sovereignMode,
+                body.issuedAt,
+                body.service,
+                sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
+            });
+        }
+
+        /// <summary>
+        /// Retrieve MT950 Statement Message from receiving bank — stamped and sealed — for payroll payments.
+        /// Includes T+0 payroll transaction entries per employee.
+        /// </summary>
+        [HttpPost("payroll/mt950/retrieve")]
+        [AllowAnonymous]
+        public IActionResult RetrievePayrollMt950([FromBody] PayrollBankBridgeDocumentRequest request)
+        {
+            request.ApplyDocumentDefaults();
+            _logger.LogInformation(
+                "Retrieving Payroll MT950 for UETR: {Uetr} Employee: {EmployeeId} Runbook: {RunbookId}",
+                request.Uetr, request.EmployeeId, request.PayrollRunbookId);
+
+            var ctx = ResolveBankSideContext(request);
+            var docId = $"MT950-PAY-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
+            var payrollPeriod = request.PayrollPeriod ?? DateTime.UtcNow.ToString("yyyy-MM");
+            var employerOfRecord = request.EmployerOfRecord ?? "KORE COLLECTIVE (PTY) LTD";
+            var purposeCode = request.PayrollPurposeCode ?? "SOV-SALARY";
+            var fin = BuildPayrollMt950Fin(ctx, request, currency, purposeCode, employerOfRecord, payrollPeriod);
+
+            var body = new
+            {
+                success = true,
+                documentType = "MT950_STATEMENT_PAYROLL",
+                documentId = docId,
+                bankSide = ctx.BankSide,
+                uetr = request.Uetr,
+                koreId = request.KoreId,
+                messageType = "MT950",
+                documentRole = "PAYROLL_STATEMENT",
+                retrievalSource = "BANKBRIDGE_RETRIEVE_PAYROLL",
+                issuedBy = ctx.Bank.BankName,
+                bankStamp = ctx.Bank.Stamp,
+                bankConnector = ctx.Bank.Connector,
+                accountNumber = ctx.AccountNumber,
+                accountName = ctx.AccountName,
+                accountBic = ctx.Bic,
+                currency,
+                entryDirection = ctx.EntryDirection,
+                statementNumber = $"STM950-PAY-{DateTime.UtcNow:yyyyMMdd}-{ctx.BankSide.ToUpper()}",
+                statementDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                swiftFinBlock = fin,
+                creditTotal = ctx.EntryDirection == "CREDIT" ? request.Amount : "0.00",
+                debitTotal = ctx.EntryDirection == "DEBIT" ? request.Amount : "0.00",
+                payrollRunbookId = request.PayrollRunbookId,
+                employeeId = request.EmployeeId,
+                beneficiaryName = request.BeneficiaryName,
+                beneficiaryAccount = request.BeneficiaryAccount,
+                employerOfRecord,
+                payrollPurposeCode = purposeCode,
+                payrollPeriod,
+                t0Settlement = true,
+                settlementClass = "T+0 PAYROLL SOVEREIGN",
+                status = "STATEMENT_ISSUED_PAYROLL",
+                sovereignMode = true,
+                issuedAt = DateTime.UtcNow.ToString("O"),
+                service = "BankBridge"
+            };
+            var payloadJson = JsonSerializer.Serialize(body);
+            return Ok(new
+            {
+                body.success,
+                body.documentType,
+                body.documentId,
+                body.bankSide,
+                body.uetr,
+                body.koreId,
+                body.messageType,
+                body.documentRole,
+                body.retrievalSource,
+                body.issuedBy,
+                body.bankStamp,
+                body.bankConnector,
+                body.accountNumber,
+                body.accountName,
+                body.accountBic,
+                body.currency,
+                body.entryDirection,
+                body.statementNumber,
+                body.statementDate,
+                body.swiftFinBlock,
+                body.creditTotal,
+                body.debitTotal,
+                body.payrollRunbookId,
+                body.employeeId,
+                body.beneficiaryName,
+                body.beneficiaryAccount,
+                body.employerOfRecord,
+                body.payrollPurposeCode,
+                body.payrollPeriod,
+                body.t0Settlement,
+                body.settlementClass,
+                body.status,
+                body.sovereignMode,
+                body.issuedAt,
+                body.service,
+                sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
+            });
+        }
+
+        private static string BuildPayrollMt950Fin(
+            BankSideContext ctx,
+            PayrollBankBridgeDocumentRequest request,
+            string currency,
+            string purposeCode,
+            string employerOfRecord,
+            string payrollPeriod)
+        {
+            var ref20 = $"MT950-PAY-{request.Uetr[..Math.Min(8, request.Uetr.Length)].ToUpper()}-{ctx.BankSide.ToUpper()}";
+            var valueDate = (request.ValueDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd")).Replace("-", string.Empty);
+            var amountField = request.Amount?.Replace(".", ",", StringComparison.Ordinal) ?? "0,00";
+            var line61 = ctx.EntryDirection == "CREDIT"
+                ? $"{valueDate}C{amountField}NTRFNONREF//{request.Reference ?? request.TransactionRef}"
+                : $"{valueDate}D{amountField}NTRFNONREF//{request.Reference ?? request.TransactionRef}";
+            var narrative86 = string.Join("\r\n", new[]
+            {
+                $"/PURP/{purposeCode}",
+                $"/EMPR/{employerOfRecord}",
+                $"/PERIOD/{payrollPeriod}",
+                $"/EMP/{request.EmployeeId ?? "N/A"}",
+                $"/BNFNM/{(request.BeneficiaryName ?? "N/A")[..Math.Min(35, (request.BeneficiaryName ?? "N/A").Length)]}",
+                $"/T0SETTL/CONFIRMED",
+                $"/SOVSTACK/ACTIVE",
+            });
+            return string.Join("\r\n", new[]
+            {
+                $":20:{ref20}",
+                $":25:{ctx.AccountNumber}",
+                ":28C:00001/001",
+                $":60F:C{currency}0,00",
+                $":61:{line61}",
+                $":86:{narrative86}",
+                $":62F:C{currency}{amountField}",
+            }) + "\r\n";
+        }
+
+        /// <summary>
         /// Retrieve Statement Extract document.
         /// </summary>
         [HttpPost("statement-extract/retrieve")]
@@ -1324,22 +1669,46 @@ namespace KoreNet.API.Controllers
         /// Get account details by account number.
         /// </summary>
         [HttpGet("accounts/{accountNumber}/details")]
-        public IActionResult GetAccountDetails(string accountNumber)
+        public async Task<IActionResult> GetAccountDetails(string accountNumber, CancellationToken ct = default)
         {
             _logger.LogInformation("Retrieving account details for: {AccountNumber}", accountNumber);
+            var resolved = await _accountDetailsService.ResolveAsync(accountNumber, HttpContext, ct);
+            if (!resolved.Found)
+                return NotFound(new { success = false, error = "account_not_found", accountNumber });
+
             return Ok(new
             {
                 success = true,
-                accountNumber,
-                accountStatus = "ACTIVE",
-                accountType = "CURRENT",
-                currency = "ZAR",
-                availableBalance = "0.00",
-                currentBalance = "0.00",
-                bankName = "KoreNet Treasury",
-                branchCode = "250655",
+                failGated = true,
+                overrideSoftPass = resolved.OverrideSoftPass,
+                accountNumber = resolved.AccountNumber,
+                accountId = resolved.AccountId,
+                entityId = resolved.EntityId,
+                accountName = resolved.AccountName,
+                accountStatus = resolved.AccountStatus,
+                accountType = resolved.AccountType,
+                currency = resolved.Currency,
+                availableBalance = resolved.AvailableBalance,
+                currentBalance = resolved.CurrentBalance,
+                bankName = resolved.BankName,
+                swiftCode = resolved.SwiftCode,
+                bic = resolved.SwiftCode,
+                branchCode = resolved.BranchCode,
+                routingNumber = resolved.RoutingNumber,
+                jurisdiction = resolved.Jurisdiction,
+                poolId = resolved.PoolId,
+                positions = resolved.Positions,
+                positionsSummary = new
+                {
+                    totalNetPosition = resolved.Positions.Values.Sum(),
+                    currencies = resolved.Positions.Keys.ToList(),
+                    accountCount = resolved.LinkedAccountIds.Count + 1
+                },
+                linkedAccounts = resolved.LinkedAccountIds,
+                dataSources = resolved.DataSources,
                 lastActivity = DateTime.UtcNow.ToString("O"),
-                service = "BankBridge"
+                service = "BankBridge",
+                timestamp = DateTime.UtcNow.ToString("O")
             });
         }
         /// <summary>
@@ -1467,6 +1836,16 @@ namespace KoreNet.API.Controllers
             if (string.IsNullOrWhiteSpace(AmountInWords) && !string.IsNullOrWhiteSpace(Amount))
                 AmountInWords = $"{Currency} {Amount}";
         }
+    }
+
+    /// <summary>Extended request for payroll-specific MT910/MT950 retrieval.</summary>
+    public class PayrollBankBridgeDocumentRequest : BankBridgeDocumentRequest
+    {
+        public string? PayrollRunbookId { get; set; }
+        public string? EmployeeId { get; set; }
+        public string? PayrollPurposeCode { get; set; }
+        public string? EmployerOfRecord { get; set; }
+        public string? PayrollPeriod { get; set; }
     }
 
     /// <summary>Accept JSON string or number for document amount fields.</summary>

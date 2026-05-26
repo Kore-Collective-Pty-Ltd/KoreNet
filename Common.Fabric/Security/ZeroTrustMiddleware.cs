@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -62,6 +63,19 @@ namespace Common.Fabric.Security
         public async Task InvokeAsync(HttpContext context)
         {
             var requestId = Guid.NewGuid().ToString("N");
+
+            // Respect [AllowAnonymous] — standard ASP.NET Core auth-middleware convention.
+            // Endpoints decorated with [AllowAnonymous] must never be blocked by ZeroTrust;
+            // UseAuthorization() downstream already handles policy enforcement for non-anonymous callers.
+            var endpoint = context.GetEndpoint();
+            if (endpoint?.Metadata.GetMetadata<IAllowAnonymous>() != null)
+            {
+                _logger.LogDebug(
+                    "ZeroTrust SKIPPED for [AllowAnonymous] endpoint. RequestId: {RequestId}, Path: {Path}",
+                    requestId, context.Request.Path);
+                await _next(context);
+                return;
+            }
 
             // Honour kill-switch: Enabled=false OR DisabledUntil future timestamp
             if (!_enabled || (_disabledUntil.HasValue && DateTime.UtcNow < _disabledUntil.Value))
@@ -170,8 +184,9 @@ namespace Common.Fabric.Security
                 return false;
 
             return path.StartsWithSegments("/api/v1/sovereign/emergency-payroll/corridor/status") ||
-                   path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/health") ||
-                   path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/readiness");
+                   path.StartsWithSegments("/api/v1/universal-accounts/health") ||
+                   path.StartsWithSegments("/api/v1/universal-accounts/readiness") ||
+                   SovereignStackOverridePolicy.IsUniversalLedgerBridgeHealthPath(path);
         }
 
         private static bool IsSovereignFailGateOperationsPath(HttpContext context) =>

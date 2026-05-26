@@ -1,0 +1,18 @@
+{
+  "canonical_sha256": "e54b1a75998cd292d38250737a9c84a772ea45d8b25e2f43c9adcd00ee7247e9",
+  "evidence": {
+    "checks": [
+      "hub_to_corridor.from matches FNB hub",
+      "hub_to_corridor.to matches Standard Bank corridor",
+      "direction HUB_TO_CORRIDOR defined",
+      "pairing_chain FNB -> STANDBANK -> EMPLOYEE_ACCOUNT",
+      "hub FNB_ZAR_NOMFC_PRIMARY ACTIVE",
+      "corridor STANDBANK_ZAR_CORRIDOR provisioned"
+    ],
+    "corridor_vault_id": "STANDBANK_ZAR_CORRIDOR",
+    "failures": [],
+    "hub_vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "ok": true
+  },
+  "lick_signature_hex": "c9b01207fd399cdccb190829cd8b1079dd93470cd76522384ec9492c0119a68e"
+}

@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-D951308F",
+  "bankSide": "sender",
+  "uetr": "628e4206-259c-46eb-a124-a68b5ba2b781",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-642968",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "800560.00",
+  "currency": "ZAR",
+  "beneficiaryName": "GS Zwane",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-642968",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:44Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-D951308F",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "ba6a1e58f92f6d49f477e0620ed89d596a404bdd8973f10af2bb9a5004a5c867",
+    "lickVersion": "V6"
+  }
+}

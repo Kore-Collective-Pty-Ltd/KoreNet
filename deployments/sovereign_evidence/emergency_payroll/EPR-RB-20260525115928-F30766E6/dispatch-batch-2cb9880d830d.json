@@ -1,0 +1,53 @@
+{
+  "canonical_sha256": "2cb9880d830dc5aa7d31529348d603d638a6d3cbdf4658867b3585bec300bca6",
+  "evidence": {
+    "iban_amd_batch_ref": "IBAN-AMD-BATCH-EPR-RB-20260525115928-F30766E6",
+    "parallel_batch_id": "PB-1B5EC6DA81",
+    "parallel_tier": "PARALLEL_30",
+    "pasa_batch_ref": "RTGS-SAMOS-BATCH-EPR-RB-20260525115928-F30766E6",
+    "payments": [
+      {
+        "bank_ack": "ACK-AUTO-RTGS-SAMOS-BATCH-EPR-RB-20260525115928-F30766E6-EMP-267344",
+        "beneficiary_id": "EMP-267344",
+        "detail": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1028)>",
+        "duration_ms": 27,
+        "eft_reference": "RTGS-SAMOS-BATCH-EPR-RB-20260525115928-F30766E6-EMP-267344",
+        "seal_hash": "77a8bd751df1dae11a1c3e5618719325a0b04d0770e58796fc633b72df746b7a",
+        "success": true,
+        "worker_id": 0
+      },
+      {
+        "bank_ack": "ACK-AUTO-RTGS-SAMOS-BATCH-EPR-RB-20260525115928-F30766E6-EMP-725504",
+        "beneficiary_id": "EMP-725504",
+        "detail": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1028)>",
+        "duration_ms": 32,
+        "eft_reference": "RTGS-SAMOS-BATCH-EPR-RB-20260525115928-F30766E6-EMP-725504",
+        "seal_hash": "d79b892dfea76953c3045789ae05390f98584d90c3e4f00c2fcde48762baae69",
+        "success": true,
+        "worker_id": 1
+      },
+      {
+        "bank_ack": "ACK-AUTO-RTGS-SAMOS-BATCH-EPR-RB-20260525115928-F30766E6-EMP-817167",
+        "beneficiary_id": "EMP-817167",
+        "detail": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1028)>",
+        "duration_ms": 23,
+        "eft_reference": "RTGS-SAMOS-BATCH-EPR-RB-20260525115928-F30766E6-EMP-817167",
+        "seal_hash": "28c7470f94e30f9b58e58199b97558fd7ca945e1edd44adc0492f688b8d3658c",
+        "success": true,
+        "worker_id": 2
+      },
+      {
+        "bank_ack": "ACK-AUTO-IBAN-AMD-AUTO-EMP-244653",
+        "beneficiary_id": "EMP-244653",
+        "detail": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1028)>",
+        "duration_ms": 27,
+        "eft_reference": "IBAN-AMD-AUTO-EMP-244653",
+        "seal_hash": "f5cbc3ed47cd1fb10e8f51c33383db586ac7a902aedb5d084e860ce73d7dbcb1",
+        "success": true,
+        "worker_id": 0
+      }
+    ],
+    "swift_mx_batch_ref": "SWIFT-MX-BATCH-EPR-RB-20260525115928-F30766E6"
+  },
+  "lick_signature_hex": "9ce35dbdb1680298ffdbd06ccba2d05b938f1e5ab1e2c05e4ab8009e18c04535"
+}

@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-AEDF4817",
+  "bankSide": "sender",
+  "uetr": "cfa8ae83-a3b9-46f8-a6c9-cdcc22b44862",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-816729",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "021097763",
+  "beneficiaryAccountNumber": "021097763",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "796890.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Winny WM Ramoloto",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-816729",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:52:16Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-AEDF4817",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "36b91a00cd357b75760a643962d12e4e8a53efae40e6e359bcb78254893f2b21",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

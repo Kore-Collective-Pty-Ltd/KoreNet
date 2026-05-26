@@ -42,7 +42,7 @@ apiGateway:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - api.korenet.cloud
   resources:
@@ -1054,7 +1054,7 @@ korenetCloudIngress:
   enabled: true
   className: nginx
   clusterIssuer: letsencrypt-prod
-  tlsSecretName: wildcardcloudcert
+  tlsSecretName: wildcardcloudcert-fullchain
   defaultBackend: korenet-api
   defaultPort: 80
   services:

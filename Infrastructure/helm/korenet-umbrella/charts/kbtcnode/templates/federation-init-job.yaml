@@ -3,7 +3,7 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: {{ include "kbtcnode.fullname" . }}-federation-init
-  namespace: {{ .Release.Namespace }}
+  namespace: {{ include "kbtcnode.namespace" . }}
   labels:
     {{- include "kbtcnode.labels" . | nindent 4 }}
   annotations:

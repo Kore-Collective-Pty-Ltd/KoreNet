@@ -17,7 +17,7 @@ spec:
           objectName: korenetvip
           objectType: secret
   secretObjects:
-    - secretName: korenet-api-tls
+    - secretName: wildcardcloudcert-fullchain
       type: kubernetes.io/tls
       data:
         - objectName: korenetcloud

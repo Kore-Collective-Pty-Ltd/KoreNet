@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-DAB6AED9",
+  "bankSide": "sender",
+  "uetr": "4d35e0b2-fbf8-4e75-a10a-a865fec279ab",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-005",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "215501.00",
+  "currency": "GBP",
+  "beneficiaryName": "Guy R Vandal",
+  "transactionRef": "IBAN-AMD-AUTO-EMP-005",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:21Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-DAB6AED9",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "3063ddbe2a33457d0bc0cadce54ca365591e0886e0a8011de5302d5fa03a0050",
+    "lickVersion": "V6"
+  }
+}

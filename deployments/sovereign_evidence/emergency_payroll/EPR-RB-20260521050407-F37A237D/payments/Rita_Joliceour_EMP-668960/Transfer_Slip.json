@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-C42541E1",
+  "bankSide": "sender",
+  "uetr": "4949e4cf-4a03-4b8e-be7e-17df01666ead",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-668960",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "57000.00",
+  "currency": "CAD",
+  "beneficiaryName": "Rita Joliceour",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:05Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-C42541E1",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "986af87783ddd678618cb36e0eac1617aa13e4a8516659d0aa284d335ed03218",
+    "lickVersion": "V6"
+  }
+}

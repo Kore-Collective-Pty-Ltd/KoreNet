@@ -24,6 +24,7 @@ spec:
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
 
+      {{- if .Values.federation.enabled }}
       # -------------------------------------------------------------------
       # Init container: federation 2-of-3 challenge
       # Runs federation-check.py before bitcoind starts.
@@ -56,6 +57,7 @@ spec:
             runAsGroup: 1000
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: false
+      {{- end }}
 
       containers:
         - name: kbitcoind

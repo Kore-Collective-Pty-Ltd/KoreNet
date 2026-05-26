@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "korechain-validators.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "korechain-validators.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*

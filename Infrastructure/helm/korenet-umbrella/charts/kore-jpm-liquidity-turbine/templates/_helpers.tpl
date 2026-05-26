@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "kore-jpm-liquidity-turbine.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "kore-jpm-liquidity-turbine.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

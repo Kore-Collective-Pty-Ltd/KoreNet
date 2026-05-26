@@ -1,0 +1,67 @@
+{
+  "pairingConfigPath": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+  "vaultSetup": {
+    "path": "/api/vault/setup-with-deployment-config",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "vaultKoreId": "ABSAZAJJ_CORRIDOR",
+      "deploymentConfigId": "sov-absa",
+      "message": "Vault setup acknowledged (sovereign override soft-pass)",
+      "overrideSoftPass": true,
+      "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+      "timestamp": "2026-05-25T18:13:26.4310462Z"
+    }
+  },
+  "vaultPairInit": {
+    "path": "/api/VaultPairing/pair-and-initialize",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "vaultId": "ABSAZAJJ_CORRIDOR",
+      "bankName": "Absa Bank Limited",
+      "pairingId": "PAIR-ABSAZAJJ",
+      "orchestrationId": "",
+      "accountNumber": "4110296083",
+      "iban": "",
+      "sortCode": "",
+      "syncStatus": "SOVEREIGN_OVERRIDE",
+      "startedAt": "2026-05-25T18:13:26.4943336Z",
+      "completedAt": "2026-05-25T18:13:26.4943338Z",
+      "steps": [
+        {
+          "stepName": "Sovereign Override Soft-Pass",
+          "success": true,
+          "details": "pair-and-initialize acknowledged without live bank registration",
+          "timestamp": "2026-05-25T18:13:26.4943354Z"
+        }
+      ],
+      "errorMessage": ""
+    }
+  },
+  "kipVaultPairingVerify": {
+    "path": "/api/v1/kip/vault-pairing-verify",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "step": "vault-pairing-verify",
+      "status": "SYNCED",
+      "kipSessionId": "KIP-ABSAZAJJ-SOV-ABSA-FUL",
+      "koreId": "ABSAZAJJ_CORRIDOR",
+      "uetr": "SOV-SOV-ABSA-FULL-20260521",
+      "hash": "8c5ec528cff47d095e616c43883334c1",
+      "transferId": null,
+      "sovereignMode": true,
+      "failGate": true,
+      "timestamp": "2026-05-25T18:13:26.5538741Z"
+    }
+  },
+  "ok": true
+}

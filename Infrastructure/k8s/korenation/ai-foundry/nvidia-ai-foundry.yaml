@@ -312,7 +312,7 @@ spec:
   tls:
   - hosts:
     - ai.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: ai.korenet.cloud
     http:

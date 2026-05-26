@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-5D19C98B",
+  "bankSide": "sender",
+  "uetr": "01b8dd25-dc4c-4177-8ee2-0a2bfa8d1807",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-839218",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "62096635556",
+  "beneficiaryAccountNumber": "62096635556",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "798056.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Elise Tshilumba",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-839218",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:52:17Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-5D19C98B",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "51423d1e27d6f00e03a258a67d1cd9f03b38e444d0fcde5c0d51f503d920a3eb",
+    "lickVersion": "V6"
+  }
+}

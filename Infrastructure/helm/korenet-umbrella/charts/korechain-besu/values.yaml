@@ -149,7 +149,7 @@ ingress:
           pathType: Prefix
           port: 8546
   tls:
-    - secretName: korechain-besu-tls
+    - secretName: wildcardcloudcert-fullchain
       hosts:
         - rpc.korenet.cloud
         - korechain-rpc.kore.korenet.cloud

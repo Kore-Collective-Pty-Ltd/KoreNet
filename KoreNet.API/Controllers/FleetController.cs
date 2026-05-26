@@ -22,6 +22,7 @@ namespace KoreNet.API.Controllers
         private readonly IFleetRegistry _fleetRegistry;
         private readonly IFleetManifestHealthService _manifestHealth;
         private readonly IFleetHeartbeatStore _heartbeatStore;
+        private readonly IFabricFleetRouteStore _fabricRouteStore;
         private readonly ILogger<FleetController> _logger;
 
         public FleetController(
@@ -29,12 +30,14 @@ namespace KoreNet.API.Controllers
             IFleetRegistry fleetRegistry,
             IFleetManifestHealthService manifestHealth,
             IFleetHeartbeatStore heartbeatStore,
+            IFabricFleetRouteStore fabricRouteStore,
             ILogger<FleetController> logger)
         {
             _eventPublisher = eventPublisher;
             _fleetRegistry = fleetRegistry;
             _manifestHealth = manifestHealth;
             _heartbeatStore = heartbeatStore;
+            _fabricRouteStore = fabricRouteStore;
             _logger = logger;
         }
         /// <summary>
@@ -146,10 +149,18 @@ namespace KoreNet.API.Controllers
             var topic = agent.DomainTopics.FirstOrDefault() ?? "korenet-infrastructure-events";
             await _eventPublisher.PublishAsync(topic, envelope, ct);
 
+            _fabricRouteStore.RecordRoute(
+                routeId,
+                correlationId!,
+                targetAgentId,
+                agent.DisplayName,
+                topic,
+                message);
+
             _heartbeatStore.Record(targetAgentId, "fleet-route", errorCount: 0, load: 0.1f);
 
-            _logger.LogInformation("{CorrelationId} routeToAgent target={Target} topic={Topic} routeId={RouteId}",
-                correlationId, agent.ShortName, topic, routeId);
+            _logger.LogInformation("{CorrelationId} routeToAgent target={Target} topic={Topic} routeId={RouteId} fabricRef=ROUTE-{RouteId}",
+                correlationId, agent.ShortName, topic, routeId, routeId);
 
             return Accepted(new
             {
@@ -159,6 +170,7 @@ namespace KoreNet.API.Controllers
                 targetAgentName = agent.DisplayName,
                 status  = "queued",
                 topic,
+                fabricRef = $"ROUTE-{routeId}",
                 queuedAt = DateTime.UtcNow
             });
         }
@@ -187,6 +199,11 @@ namespace KoreNet.API.Controllers
                     pluginPresent = manifest?.PluginPresent ?? false,
                     openApiPresent = manifest?.OpenApiPresent ?? false,
                     schemaValid = manifest?.SchemaValid ?? false,
+                    githubDeclared = manifest?.GitHubDeclared ?? false,
+                    eventHubDeclared = manifest?.EventHubDeclared ?? false,
+                    graphApiDeclared = manifest?.GraphApiDeclared ?? false,
+                    entraDeclared = manifest?.EntraDeclared ?? false,
+                    integrationDomainsDeclared = manifest?.IntegrationDomainsDeclared ?? false,
                     overallHealth = healthy ? "healthy" : "unhealthy"
                 };
             }).ToList();

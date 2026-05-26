@@ -181,6 +181,66 @@
       "workingDirectory": "C:\\Code\\KoreNet\\KoreNet",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_CONTROL_PLANE"
+    },
+    {
+      "name": "fabric-proxy-mcp",
+      "description": "KoreNet Fabric Proxy MCP — mandatory write/execute gate routing all mutations through Fabric internal API",
+      "port": 9101,
+      "healthUrl": "http://localhost:9101/health",
+      "mcpUrl": "http://localhost:9101/mcp",
+      "transport": "http",
+      "severity": "CRITICAL",
+      "restartStrategy": "node",
+      "restartCommand": "node",
+      "restartArgs": ["infra/mcp-watchdog/servers/fabric-proxy-mcp.js"],
+      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_FABRIC_PROXY"
+    },
+    {
+      "name": "redis-mcp",
+      "description": "KoreNet Redis MCP — 2-way cache read/write with Fabric-gated mutations",
+      "port": 9110,
+      "healthUrl": "http://localhost:9110/health",
+      "mcpUrl": "http://localhost:9110/mcp",
+      "transport": "http",
+      "severity": "HIGH",
+      "restartStrategy": "node",
+      "restartCommand": "node",
+      "restartArgs": ["infra/mcp-watchdog/servers/redis-mcp.js"],
+      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_REDIS"
+    },
+    {
+      "name": "devin-mcp",
+      "description": "KoreNet Devin MCP — engineering session bridge for autonomous code tasks",
+      "port": 9111,
+      "healthUrl": "http://localhost:9111/health",
+      "mcpUrl": "http://localhost:9111/mcp",
+      "transport": "http",
+      "severity": "HIGH",
+      "restartStrategy": "node",
+      "restartCommand": "node",
+      "restartArgs": ["infra/mcp-watchdog/servers/devin-mcp.js"],
+      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_DEVIN"
+    },
+    {
+      "name": "foundry-mcp",
+      "description": "KoreNet Foundry MCP — Azure AI Foundry model invoke and eval status",
+      "port": 9112,
+      "healthUrl": "http://localhost:9112/health",
+      "mcpUrl": "http://localhost:9112/mcp",
+      "transport": "http",
+      "severity": "HIGH",
+      "restartStrategy": "node",
+      "restartCommand": "node",
+      "restartArgs": ["infra/mcp-watchdog/servers/foundry-mcp.js"],
+      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_FOUNDRY"
     }
   ]
 }

@@ -30,14 +30,13 @@ metadata:
       more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
       more_set_headers "X-Frame-Options: DENY";
       more_set_headers "X-Content-Type-Options: nosniff";
-    cert-manager.io/cluster-issuer: {{ .Values.korenetCloudIngress.clusterIssuer | default "letsencrypt-prod" }}
 spec:
   ingressClassName: {{ .Values.korenetCloudIngress.className | default "nginx" }}
   tls:
     - hosts:
         - "*.korenet.cloud"
         - korenet.cloud
-      secretName: {{ .Values.korenetCloudIngress.tlsSecretName | default "wildcardcloudcert" }}
+      secretName: {{ .Values.korenetCloudIngress.tlsSecretName | default "wildcardcloudcert-fullchain" }}
   rules:
     - host: "*.korenet.cloud"
       http:
@@ -109,7 +108,6 @@ metadata:
       more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
       more_set_headers "X-Frame-Options: DENY";
       more_set_headers "X-Content-Type-Options: nosniff";
-    cert-manager.io/cluster-issuer: {{ $.Values.korenetCloudIngress.clusterIssuer | default "letsencrypt-prod" }}
 spec:
   ingressClassName: {{ $.Values.korenetCloudIngress.className | default "nginx" }}
   tls:

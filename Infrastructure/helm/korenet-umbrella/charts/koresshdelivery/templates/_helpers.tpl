@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "koresshdelivery.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "koresshdelivery.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*

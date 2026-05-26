@@ -111,7 +111,7 @@ host:
   ingressClassName: nginx
   tls:
     enabled: true
-    secretName: korenetcloud
+    secretName: wildcardcloudcert-fullchain
 
 networkPolicy:
   enabled: true

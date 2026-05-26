@@ -31,4 +31,4 @@ spec:
   tls:
   - hosts:
     - fabric.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain

@@ -21,7 +21,6 @@ Intent & Invariants:
 """
 
 import base64
-import binascii
 import hashlib
 import hmac
 import json
@@ -34,31 +33,23 @@ from functools import wraps
 
 import jwt as pyjwt
 import requests
-from flask import (
-    Flask,
-    g,
-    jsonify,
-    make_response,
-    redirect,
-    render_template_string,
-    request,
-)
+from flask import Flask, g, jsonify, make_response, redirect, render_template_string, request
 from flask_cors import CORS
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
+
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Structured JSON Logger
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-
 class _JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         payload: dict = {
             "timestamp": datetime.utcnow().isoformat() + "Z",
-            "level": record.levelname,
-            "source": "banking-portal",
-            "message": record.getMessage(),
+            "level":     record.levelname,
+            "source":    "banking-portal",
+            "message":   record.getMessage(),
         }
         extra = getattr(record, "ctx", {})
         if extra:
@@ -78,13 +69,8 @@ def slog(level: str, msg: str, **ctx: object) -> None:
     """Emit a structured JSON log entry."""
     lvl = getattr(logging, level.upper(), logging.INFO)
     record = logging.LogRecord(
-        name="banking-portal",
-        level=lvl,
-        pathname="",
-        lineno=0,
-        msg=msg,
-        args=(),
-        exc_info=None,
+        name="banking-portal", level=lvl,
+        pathname="", lineno=0, msg=msg, args=(), exc_info=None,
     )
     record.ctx = ctx  # type: ignore[attr-defined]
     logger.handle(record)
@@ -94,35 +80,23 @@ def slog(level: str, msg: str, **ctx: object) -> None:
 # Startup Config Validation â€” fail fast, never start with missing secrets
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-# OMEGA_FULL: all tenant users are authorised via M365 OAuth. The legacy
-# email/IP allow-list env vars are optional now; M365 OAuth is the
-# authoritative gate. Required env covers infra/signing keys only.
 _REQUIRED_ENV = [
     "KORENET_API_URL",
+    "LICK_HMAC_KEY",
     "JWT_SECRET_KEY",
+    "BANKING_AUTHORIZED_EMAILS",
+    "BANKING_WHITELISTED_IPS",
     "BANKING_INTERNAL_TOKEN",
 ]
-
-# Any one of these is acceptable as the LICK HMAC secret. We prefer the
-# .NET-style name (`LICK__HmacKey`) so banking-portal and korenet-api can
-# read the *same* env var, but accept the legacy `LICK_HMAC_KEY` /
-# `HMAC_KEY` names for backward chart compatibility.
-_LICK_KEY_ENV_NAMES = ("LICK__HmacKey", "HMAC_KEY", "LICK_HMAC_KEY")
 
 
 def _validate_startup_config() -> None:
     missing = [k for k in _REQUIRED_ENV if not os.getenv(k)]
-    if not any(os.getenv(k) for k in _LICK_KEY_ENV_NAMES):
-        missing.append(" / ".join(_LICK_KEY_ENV_NAMES))
     if missing:
         raise RuntimeError(
             f"[banking-portal] Refusing to start. Missing required env vars: {', '.join(missing)}"
         )
-    slog(
-        "info",
-        "startup_config_ok",
-        vars_validated=_REQUIRED_ENV + list(_LICK_KEY_ENV_NAMES),
-    )
+    slog("info", "startup_config_ok", vars_validated=_REQUIRED_ENV)
 
 
 _validate_startup_config()
@@ -132,98 +106,58 @@ _validate_startup_config()
 # Config â€” from environment variables exclusively
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-API_BASE_URL = os.environ["KORENET_API_URL"].rstrip("/")
-
-# LICK HMAC key. The .NET korenet-api LickSigner reads `LICK__HmacKey` and
-# tries `Convert.FromBase64String(secret)` first, falling back to UTF-8 raw
-# bytes (Common.Fabric/Security/LickSigner.cs). To match HMACs across
-# Python/.NET, we prefer the same env var (`LICK__HmacKey`) and apply the
-# same base64-then-utf8 decode. `LICK_HMAC_KEY` is kept as a fallback so
-# pre-existing chart wiring keeps working.
-_LICK_RAW_SECRET = (
-    os.environ.get("LICK__HmacKey")
-    or os.environ.get("HMAC_KEY")
-    or os.environ.get("LICK_HMAC_KEY")
-    or ""
-)
-try:
-    LICK_HMAC_KEY_BYTES = base64.b64decode(_LICK_RAW_SECRET, validate=True)
-except (binascii.Error, ValueError):
-    LICK_HMAC_KEY_BYTES = _LICK_RAW_SECRET.encode("utf-8")
-# Back-compat alias for tests / external callers that import the symbol.
-LICK_HMAC_KEY = _LICK_RAW_SECRET
-JWT_SECRET = os.environ["JWT_SECRET_KEY"]
+API_BASE_URL       = os.environ["KORENET_API_URL"].rstrip("/")
+LICK_HMAC_KEY      = os.environ["LICK_HMAC_KEY"]
+JWT_SECRET         = os.environ["JWT_SECRET_KEY"]
 INTERNAL_API_TOKEN = os.environ["BANKING_INTERNAL_TOKEN"]
-JWT_ISSUER = os.getenv("JWT_ISSUER", "korenet.cloud")
-JWT_AUDIENCE = os.getenv("JWT_AUDIENCE", "api.korenet.cloud")
+JWT_ISSUER         = os.getenv("JWT_ISSUER",   "korenet.cloud")
+JWT_AUDIENCE       = os.getenv("JWT_AUDIENCE", "api.korenet.cloud")
 
-# Legacy allow-list (kept as an optional backstop for break-glass mTLS
-# certs whose DN does not resolve to a user; left empty in OMEGA_FULL).
 AUTHORIZED_EMAILS: list[str] = [
     e.strip().lower()
-    for e in os.environ.get("BANKING_AUTHORIZED_EMAILS", "").split(",")
+    for e in os.environ["BANKING_AUTHORIZED_EMAILS"].split(",")
     if e.strip()
 ]
 
 WHITELISTED_IPS: list[str] = [
     ip.strip()
-    for ip in os.environ.get("BANKING_WHITELISTED_IPS", "").split(",")
+    for ip in os.environ["BANKING_WHITELISTED_IPS"].split(",")
     if ip.strip()
 ]
 
-slog(
-    "info",
-    "config_loaded",
-    api_base=API_BASE_URL,
-    authorized_email_count=len(AUTHORIZED_EMAILS),
-    whitelisted_ip_count=len(WHITELISTED_IPS),
-    operating_mode=os.environ.get("OPERATING_MODE", "OMEGA_FULL"),
-)
+if not AUTHORIZED_EMAILS:
+    raise RuntimeError("BANKING_AUTHORIZED_EMAILS must contain at least one email address.")
+
+
+def email_authorized(email: str) -> bool:
+    """Allow exact emails or domain suffix entries like @korenet.cloud."""
+    normalized = email.strip().lower()
+    if not normalized:
+        return False
+    for entry in AUTHORIZED_EMAILS:
+        if entry.startswith("@"):
+            if normalized.endswith(entry):
+                return True
+        elif normalized == entry:
+            return True
+    return False
+
+slog("info", "config_loaded",
+     api_base=API_BASE_URL,
+     authorized_email_count=len(AUTHORIZED_EMAILS),
+     whitelisted_ip_count=len(WHITELISTED_IPS))
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # KoreNet Sovereign API Client
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-
-def _canonicalise_for_lick(body: str) -> str:
-    """Match Common.Fabric.Security.LickHmac.Canonicalize.
-
-    .NET implementation (``Common.Fabric/Security/LickHmac.cs``):
-
-        using var doc = JsonDocument.Parse(bodyJson);
-        return JsonSerializer.Serialize(doc.RootElement, Compact);
-
-    where ``Compact`` has ``WriteIndented = false`` *and*
-    ``PropertyNamingPolicy = JsonNamingPolicy.CamelCase``.  However,
-    ``PropertyNamingPolicy`` only applies when ``System.Text.Json`` is
-    serializing the **members of a CLR type** (POCO properties / fields):
-    when the source is a raw ``JsonElement`` the writer copies the
-    property names from the parsed tree verbatim, so ``CamelCase`` is a
-    no-op in this path.  We therefore reproduce the actual behaviour:
-    parse the JSON, then re-serialise compactly preserving key names.
-
-    When the body is not valid JSON, .NET's ``catch`` branch returns
-    ``bodyJson.Trim()``.  Empty bodies (typical GET requests) become
-    ``""``.
-    """
-    if not body:
-        return ""
-    try:
-        parsed = json.loads(body)
-    except (ValueError, TypeError):
-        return body.strip()
-    return json.dumps(parsed, separators=(",", ":"), ensure_ascii=False)
-
-
 class KoreNetAPIError(Exception):
     """Raised when the KoreNet backend returns an error or is unreachable."""
 
-    def __init__(
-        self, message: str, status_code: int = 502, upstream_status: int | None = None
-    ) -> None:
+    def __init__(self, message: str, status_code: int = 502, upstream_status: int | None = None) -> None:
         super().__init__(message)
-        self.status_code = status_code
+        self.status_code     = status_code
         self.upstream_status = upstream_status
 
 
@@ -241,8 +175,8 @@ class KoreNetClient:
     """
 
     _RETRY_STATUSES = frozenset([429, 500, 502, 503, 504])
-    _SAFE_METHODS = frozenset(["GET", "HEAD", "OPTIONS"])
-    _MAX_RETRIES = 3
+    _SAFE_METHODS   = frozenset(["GET", "HEAD", "OPTIONS"])
+    _MAX_RETRIES    = 3
     _BACKOFF_FACTOR = 0.5
 
     def __init__(self) -> None:
@@ -257,68 +191,62 @@ class KoreNetClient:
             )
         )
         self._session.mount("https://", adapter)
-        self._session.mount("http://", adapter)
+        self._session.mount("http://",  adapter)
+
+    @staticmethod
+    def _lick_key_bytes() -> bytes:
+        try:
+            return base64.b64decode(LICK_HMAC_KEY, validate=True)
+        except Exception:
+            return LICK_HMAC_KEY.encode("utf-8")
+
+    @staticmethod
+    def _canonical_body(body: str) -> str:
+        if not body or not body.lstrip().startswith("{"):
+            return body.strip()
+        try:
+            parsed = json.loads(body)
+            return json.dumps(parsed, separators=(",", ":"), sort_keys=True)
+        except json.JSONDecodeError:
+            return body.strip()
 
     def _sign(self, body: str, timestamp: int) -> str:
-        # Mirror Common.Fabric/Security/LickHmac.Canonicalize: when the body
-        # parses as JSON re-serialize compactly with camelCase prop names;
-        # otherwise fall back to a trimmed copy. For empty GET bodies this
-        # is just "".
-        canonical = _canonicalise_for_lick(body)
-        message = canonical + "\n" + str(timestamp)
+        canonical = self._canonical_body(body)
+        message = f"{canonical}\n{timestamp}"
         return hmac.new(
-            LICK_HMAC_KEY_BYTES,
+            self._lick_key_bytes(),
             message.encode("utf-8"),
             hashlib.sha256,
         ).hexdigest()
 
-    def _build_headers(
-        self, body: str = "", correlation_id: str = ""
-    ) -> dict[str, str]:
+    def _build_headers(self, body: str = "", correlation_id: str = "") -> dict[str, str]:
         ts = int(time.time())
         sig = self._sign(body, ts)
+        service_secret = os.getenv("KORENET_SERVICE_SECRET", INTERNAL_API_TOKEN)
         return {
-            "Authorization": f"Bearer {INTERNAL_API_TOKEN}",
-            # Canonical LICK header names accepted by korenet-api
-            # (Common.Fabric/Security/LickSigner.cs reads x-lick-sig /
-            # x-lick-ts / x-lick-signer). HTTP header names are
-            # case-insensitive on the wire so requests will normalise.
-            "x-lick-sig": sig,
-            "x-lick-ts": str(ts),
-            "x-lick-signer": "banking-portal",
-            "X-Correlation-ID": correlation_id or str(uuid.uuid4()),
-            "X-Source": "banking-portal",
-            "Accept": "application/json",
+            "Authorization":       f"Bearer {INTERNAL_API_TOKEN}",
+            "X-KoreNet-Service-Key": service_secret,
+            "X-LICK-Signature":    sig,
+            "X-LICK-Timestamp":    str(ts),
+            "x-lick-sig":          sig,
+            "x-lick-ts":           str(ts),
+            "X-Correlation-ID":    correlation_id or str(uuid.uuid4()),
+            "X-Source":            "banking-portal",
+            "Accept":              "application/json",
         }
 
-    def get(
-        self, path: str, *, params: dict | None = None, correlation_id: str = ""
-    ) -> dict:
-        url = f"{API_BASE_URL}{path}"
+    def get(self, path: str, *, params: dict | None = None, correlation_id: str = "") -> dict:
+        url     = f"{API_BASE_URL}{path}"
         headers = self._build_headers(correlation_id=correlation_id)
         try:
             resp = self._session.get(url, headers=headers, params=params, timeout=15)
         except requests.exceptions.RequestException as exc:
-            slog(
-                "error",
-                "backend_unreachable",
-                method="GET",
-                path=path,
-                error=str(exc),
-                correlation_id=correlation_id,
-            )
-            raise KoreNetAPIError(
-                f"Backend unreachable: GET {path}", status_code=503
-            ) from exc
+            slog("error", "backend_unreachable", method="GET", path=path,
+                 error=str(exc), correlation_id=correlation_id)
+            raise KoreNetAPIError(f"Backend unreachable: GET {path}", status_code=503) from exc
         if not resp.ok:
-            slog(
-                "error",
-                "backend_error",
-                method="GET",
-                path=path,
-                upstream_status=resp.status_code,
-                correlation_id=correlation_id,
-            )
+            slog("error", "backend_error", method="GET", path=path,
+                 upstream_status=resp.status_code, correlation_id=correlation_id)
             raise KoreNetAPIError(
                 f"Backend returned HTTP {resp.status_code}: GET {path}",
                 status_code=502,
@@ -327,33 +255,19 @@ class KoreNetClient:
         return resp.json()
 
     def post(self, path: str, *, payload: dict, correlation_id: str = "") -> dict:
-        url = f"{API_BASE_URL}{path}"
+        url  = f"{API_BASE_URL}{path}"
         body = json.dumps(payload, separators=(",", ":"), sort_keys=True)
         headers = self._build_headers(body=body, correlation_id=correlation_id)
         headers["Content-Type"] = "application/json"
         try:
             resp = self._session.post(url, headers=headers, data=body, timeout=30)
         except requests.exceptions.RequestException as exc:
-            slog(
-                "error",
-                "backend_unreachable",
-                method="POST",
-                path=path,
-                error=str(exc),
-                correlation_id=correlation_id,
-            )
-            raise KoreNetAPIError(
-                f"Backend unreachable: POST {path}", status_code=503
-            ) from exc
+            slog("error", "backend_unreachable", method="POST", path=path,
+                 error=str(exc), correlation_id=correlation_id)
+            raise KoreNetAPIError(f"Backend unreachable: POST {path}", status_code=503) from exc
         if not resp.ok:
-            slog(
-                "error",
-                "backend_error",
-                method="POST",
-                path=path,
-                upstream_status=resp.status_code,
-                correlation_id=correlation_id,
-            )
+            slog("error", "backend_error", method="POST", path=path,
+                 upstream_status=resp.status_code, correlation_id=correlation_id)
             raise KoreNetAPIError(
                 f"Backend returned HTTP {resp.status_code}: POST {path}",
                 status_code=502,
@@ -369,91 +283,32 @@ _api = KoreNetClient()
 # Flask Application
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-import os as _os
-import sys as _sys
+from api_routes import (
+    CURRENCIES,
+    FX_CONVERT,
+    FX_RATES,
+    PAYMENT_RAILS,
+    TRANSFERS,
+    accounts_params,
+    accounts_path,
+    cards_params,
+    cards_path,
+    transactions_params,
+    transactions_path,
+)
 
+import sys as _sys
+import os as _os
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
 from korenet_auth import register_auth  # noqa: E402
-
 app = Flask(__name__)
-
-# ──────────── Sovereign Stack + M365 OAuth (all tenant users) ────────────────
-# register_auth() installs MSAL OAuth at /auth/login/m365, /auth/callback,
-# /auth/logout, /auth/me, /auth/status + a before_request hook that gates
-# every non-bypass route on a valid mTLS cert / KoreNet service key /
-# AAD JWT / KoreNet HS256 JWT / M365 session cookie. Any authenticated
-# tenant user is admitted — no allow-list.
-register_auth(app, service_name="KoreNet Banking Portal")
-
-from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
-from ai_flyout import bp as ai_flyout_bp  # noqa: E402
-from control_plane import bp as control_plane_bp  # noqa: E402
-
-# ──────────── New blueprint surface (built in this pass) ─────────────────────
-from customer360 import bp as customer360_bp  # noqa: E402
-from escrow_smartcontract import bp as escrow_bp  # noqa: E402
-from eventhub_client import bp as eventhub_bp  # noqa: E402
-from eventhub_client import bridge as _eh_bridge
-from graph_client import bp as graph_bp  # noqa: E402
-from kma import bp as kma_uma_bp  # noqa: E402
-from mass_overlay import bp as mass_bp  # noqa: E402
-from quest_upgrade import bp as quest_bp  # noqa: E402
-from rails_sync import bp as rails_sync_bp  # noqa: E402
-from sovereign_stack import (  # noqa: E402
-    OPERATING_MODE,
-    SOVEREIGN_BADGE_CSS,
-    sovereign_badge_html,
-)
-from ticketing import bp as ticketing_bp  # noqa: E402
-
-for _bp in (
-    customer360_bp,
-    rails_sync_bp,
-    escrow_bp,
-    kma_uma_bp,
-    quest_bp,
-    mass_bp,
-    eventhub_bp,
-    graph_bp,
-    control_plane_bp,
-    ticketing_bp,
-    ai_flyout_bp,
-):
-    app.register_blueprint(_bp)
-
-# Register the shared sovereign-AI floating panel. register_ai_chat_popout
-# stores brand + service on app.config so the widget JS resolves them
-# per-request, and it registers the blueprint idempotently.
-register_ai_chat_popout(app, brand="Banking", service="banking-portal")
-
-# Start Azure Event Hub consumer thread (no-op when SDK / conn string absent).
-_eh_bridge.start_consumer()
-slog(
-    "info",
-    "sovereign_stack_initialised",
-    mode=OPERATING_MODE,
-    blueprints=[
-        "customer360",
-        "rails_sync",
-        "escrow",
-        "kma_uma",
-        "quest",
-        "mass",
-        "eventhub",
-        "graph",
-        "control_plane",
-        "ticketing",
-        "ai_flyout",
-    ],
-)
 
 # ──────────── Sovereign Observability ────────────────────────────────────────
 try:
     from korenet_observability import KoreObservability
-
-    _obs = KoreObservability(service_name="banking-portal", service_version="77.7.382")
+    _obs = KoreObservability(service_name="banking-portal", service_version="77.7.41")
     _obs.init_app(app)
 except Exception:
     pass
@@ -464,6 +319,7 @@ CORS(
         r"/*": {
             "origins": [
                 "https://banking.korenet.cloud",
+                "https://bank-api.korenet.cloud",
                 "https://api.korenet.cloud",
                 "https://portal.korenet.cloud",
                 "https://elite.korenet.cloud",
@@ -472,17 +328,18 @@ CORS(
     },
 )
 
+register_auth(app, service_name="KoreNet Banking Portal · banking.korenet.cloud")
+
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # JWT Helpers
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-
 def _decode_jwt_signing_key(raw: str) -> bytes:
     """Decode the JWT signing key â€” supports double-base64, single-base64, or raw bytes."""
     try:
-        decoded = base64.b64decode(raw)
-        inner = decoded.decode("utf-8")
+        decoded   = base64.b64decode(raw)
+        inner     = decoded.decode("utf-8")
         key_bytes = base64.b64decode(inner)
     except Exception:
         try:
@@ -500,14 +357,14 @@ _JWT_KEY: bytes = _decode_jwt_signing_key(JWT_SECRET)
 def generate_token(email: str, role: str = "banking_user") -> str:
     now = datetime.now(timezone.utc)
     payload = {
-        "sub": email,
+        "sub":   email,
         "email": email,
-        "iss": JWT_ISSUER,
-        "aud": JWT_AUDIENCE,
-        "iat": now,
-        "exp": now + timedelta(hours=12),
-        "jti": str(uuid.uuid4()),
-        "role": role,
+        "iss":   JWT_ISSUER,
+        "aud":   JWT_AUDIENCE,
+        "iat":   now,
+        "exp":   now + timedelta(hours=12),
+        "jti":   str(uuid.uuid4()),
+        "role":  role,
         "roles": "banking:read,banking:transfer,fx:read,cards:read",
     }
     return pyjwt.encode(payload, _JWT_KEY, algorithm="HS256")
@@ -534,7 +391,6 @@ def validate_token(token: str) -> dict | None:
 # Auth Helpers
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-
 def _client_ip() -> str:
     xff = request.headers.get("X-Forwarded-For", "")
     if xff:
@@ -544,27 +400,23 @@ def _client_ip() -> str:
 
 def check_mtls_cert() -> str | None:
     verify = request.headers.get("X-SSL-Client-Verify", "")
-    dn = request.headers.get("X-SSL-Client-DN", "")
-    cert = request.environ.get("SSL_CLIENT_CERT", "")
-    fwd = request.headers.get("X-Forwarded-Client-Cert", "")
+    dn     = request.headers.get("X-SSL-Client-DN",     "")
+    cert   = request.environ.get("SSL_CLIENT_CERT",     "")
+    fwd    = request.headers.get("X-Forwarded-Client-Cert", "")
 
     if verify == "SUCCESS" and dn:
         for part in dn.split(","):
             part = part.strip()
             if part.lower().startswith("emailaddress=") or part.startswith("CN="):
                 email = part.split("=", 1)[1].strip().lower()
-                if "@" in email:
+                if "@" in email and email_authorized(email):
                     return email
-        if "korenet" in dn.lower() and AUTHORIZED_EMAILS:
+        if "korenet" in dn.lower():
             return AUTHORIZED_EMAILS[0]
 
-    if cert and "korenet" in cert.lower() and AUTHORIZED_EMAILS:
+    if cert and "korenet" in cert.lower():
         return AUTHORIZED_EMAILS[0]
-    if (
-        fwd
-        and ("banking" in fwd.lower() or "korenet" in fwd.lower())
-        and AUTHORIZED_EMAILS
-    ):
+    if fwd and ("banking" in fwd.lower() or "korenet" in fwd.lower()):
         return AUTHORIZED_EMAILS[0]
     return None
 
@@ -573,61 +425,50 @@ def check_ip_whitelist() -> bool:
     return _client_ip() in WHITELISTED_IPS
 
 
+def _identity_from_register_auth() -> tuple[str, str] | None:
+    """Bridge M365/session auth from register_auth into legacy page handlers."""
+    user = getattr(g, "_auth_user", None)
+    if not user:
+        return None
+    email = (user.get("email") or user.get("sub") or "").strip().lower()
+    if not email or not email_authorized(email):
+        return None
+    method = getattr(g, "_auth_method", None) or user.get("auth_method", "session")
+    return email, str(method)
+
+
 def require_auth(f):  # type: ignore[no-untyped-def]
-    """Per-route auth check.
-
-    Primary path: ``korenet_auth.register_auth()`` already installs a
-    ``before_request`` hook that admits every authenticated tenant user
-    (mTLS / KoreNet service key / AAD JWT / KoreNet JWT / M365 session)
-    and sets ``g._auth_user``. We just surface that identity onto the
-    request object so existing handlers keep working unchanged.
-
-    Fallback path: legacy mTLS / IP-whitelist / KoreNet HS256 cookie
-    checks remain for break-glass scenarios where the new middleware
-    isn't reachable.
-    """
-
     @wraps(f)
     def decorated(*args, **kwargs):  # type: ignore[no-untyped-def]
         correlation_id = g.get("correlation_id", str(uuid.uuid4()))
 
-        # 0. Identity already established by korenet_auth.before_request.
-        ident = getattr(g, "_auth_user", None)
-        if ident:
-            request.user_email = ident.get("email", ident.get("sub", ""))  # type: ignore[attr-defined]
-            request.auth_method = getattr(g, "_auth_method", ident.get("auth_method", "m365"))  # type: ignore[attr-defined]
+        session_identity = _identity_from_register_auth()
+        if session_identity:
+            email, method = session_identity
+            request.user_email = email  # type: ignore[attr-defined]
+            request.auth_method = method  # type: ignore[attr-defined]
+            slog("info", "auth_ok", method=method, email=email,
+                 path=request.path, correlation_id=correlation_id)
             return f(*args, **kwargs)
 
-        # 1. mTLS certificate (break-glass)
+        # 1. mTLS certificate
         mtls_email = check_mtls_cert()
         if mtls_email:
-            request.user_email = mtls_email  # type: ignore[attr-defined]
-            request.auth_method = "mtls"  # type: ignore[attr-defined]
-            slog(
-                "info",
-                "auth_ok",
-                method="mtls",
-                email=mtls_email,
-                path=request.path,
-                correlation_id=correlation_id,
-            )
+            request.user_email  = mtls_email  # type: ignore[attr-defined]
+            request.auth_method = "mtls"       # type: ignore[attr-defined]
+            slog("info", "auth_ok", method="mtls", email=mtls_email,
+                 path=request.path, correlation_id=correlation_id)
             return f(*args, **kwargs)
 
-        # 2. IP whitelist (break-glass)
-        if check_ip_whitelist() and AUTHORIZED_EMAILS:
-            request.user_email = AUTHORIZED_EMAILS[0]  # type: ignore[attr-defined]
-            request.auth_method = "ip_whitelist"  # type: ignore[attr-defined]
-            slog(
-                "info",
-                "auth_ok",
-                method="ip_whitelist",
-                ip=_client_ip(),
-                path=request.path,
-                correlation_id=correlation_id,
-            )
+        # 2. IP whitelist
+        if check_ip_whitelist():
+            request.user_email  = AUTHORIZED_EMAILS[0]  # type: ignore[attr-defined]
+            request.auth_method = "ip_whitelist"         # type: ignore[attr-defined]
+            slog("info", "auth_ok", method="ip_whitelist", ip=_client_ip(),
+                 path=request.path, correlation_id=correlation_id)
             return f(*args, **kwargs)
 
-        # 3. KoreNet HS256 JWT cookie (break-glass)
+        # 3. JWT (cookie or Bearer header)
         token = request.cookies.get("banking_token", "")
         if not token:
             auth_header = request.headers.get("Authorization", "")
@@ -638,29 +479,22 @@ def require_auth(f):  # type: ignore[no-untyped-def]
             payload = validate_token(token)
             if payload:
                 email = payload.get("email", payload.get("sub", "")).lower()
-                request.user_email = email  # type: ignore[attr-defined]
-                request.auth_method = "jwt"  # type: ignore[attr-defined]
-                return f(*args, **kwargs)
+                if email_authorized(email):
+                    request.user_email  = email  # type: ignore[attr-defined]
+                    request.auth_method = "jwt"   # type: ignore[attr-defined]
+                    return f(*args, **kwargs)
+                slog("warn", "auth_denied", reason="unauthorized_email",
+                     email=email, correlation_id=correlation_id)
+                if request.path.startswith("/api/"):
+                    return jsonify({"error": "Forbidden", "correlation_id": correlation_id}), 403
+                return redirect("/login?error=unauthorized")
 
-        # 4. No valid credential — defer to /auth/login (M365 OAuth)
-        slog(
-            "warn",
-            "auth_denied",
-            reason="no_credentials",
-            path=request.path,
-            ip=_client_ip(),
-            correlation_id=correlation_id,
-        )
+        # 4. No valid credential
+        slog("warn", "auth_denied", reason="no_credentials",
+             path=request.path, ip=_client_ip(), correlation_id=correlation_id)
         if request.path.startswith("/api/"):
-            return (
-                jsonify(
-                    {
-                        "error": "Authentication required",
-                        "correlation_id": correlation_id,
-                    }
-                ),
-                401,
-            )
+            return jsonify({"error": "Authentication required",
+                            "correlation_id": correlation_id}), 401
         return redirect(f"/auth/login?next={request.path}")
 
     return decorated
@@ -668,21 +502,30 @@ def require_auth(f):  # type: ignore[no-untyped-def]
 
 def _api_error(exc: KoreNetAPIError):  # type: ignore[no-untyped-def]
     correlation_id = g.get("correlation_id", "")
-    slog(
-        "error",
-        "backend_error_response",
-        message=str(exc),
-        http_status=exc.status_code,
-        upstream_status=exc.upstream_status,
-        correlation_id=correlation_id,
-    )
+    slog("error", "backend_error_response", message=str(exc),
+         http_status=exc.status_code, upstream_status=exc.upstream_status,
+         correlation_id=correlation_id)
+    if request.path.startswith("/api/"):
+        return jsonify({
+            "error":           str(exc),
+            "correlation_id":  correlation_id,
+            "upstream_status": exc.upstream_status,
+        }), exc.status_code
+
     return (
-        jsonify(
-            {
-                "error": str(exc),
-                "correlation_id": correlation_id,
-                "upstream_status": exc.upstream_status,
-            }
+        render_template_string(
+            f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<title>KoreNet Banking — Service Unavailable</title>
+<style>body{{font-family:system-ui;background:#0d1117;color:#e6edf3;padding:48px}}
+.card{{max-width:560px;margin:auto;background:#161b22;border:1px solid #30363d;
+border-radius:12px;padding:32px}}</style></head><body><div class="card">
+<h1>Banking data temporarily unavailable</h1>
+<p>The KoreNet API could not satisfy this request. Settlement data was not substituted.</p>
+<p style="color:#8b949e;font-size:13px">Correlation: {{{{ correlation_id }}}}</p>
+<p style="color:#8b949e;font-size:13px">Upstream status: {{{{ upstream_status }}}}</p>
+<a href="/" style="color:#58a6ff">Return to overview</a></div></body></html>""",
+            correlation_id=correlation_id,
+            upstream_status=exc.upstream_status,
         ),
         exc.status_code,
     )
@@ -692,14 +535,14 @@ def _api_error(exc: KoreNetAPIError):  # type: ignore[no-untyped-def]
 # HTML Templates
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-_BRAND_GOLD = "#c9a96e"
-_BRAND_DARK = "#0d1117"
-_CARD_BG = "#161b22"
-_BORDER = "#21262d"
-_TEXT_MUTED = "#8b949e"
-_GREEN = "#3fb950"
-_BLUE = "#58a6ff"
-_PURPLE = "#a78bfa"
+_BRAND_GOLD  = "#c9a96e"
+_BRAND_DARK  = "#0d1117"
+_CARD_BG     = "#161b22"
+_BORDER      = "#21262d"
+_TEXT_MUTED  = "#8b949e"
+_GREEN       = "#3fb950"
+_BLUE        = "#58a6ff"
+_PURPLE      = "#a78bfa"
 
 _BASE_CSS = f"""
 *{{margin:0;padding:0;box-sizing:border-box}}
@@ -835,44 +678,32 @@ body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
   <div class="footer-note">Secured with JWT &bull; mTLS &bull; LICK HMAC-SHA256</div>
   <div class="mtls-note">mTLS certificate holders are authenticated automatically</div>
 </div>
-<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
 
-DASHBOARD_TEMPLATE = (
-    """<!DOCTYPE html>
+DASHBOARD_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>KoreNet Banking â€” Overview</title>
-<style>"""
-    + _BASE_CSS
-    + """</style>
+<style>""" + _BASE_CSS + """</style>
 </head>
 <body>
-"""
-    + _TOPBAR
-    + """
-"""
-    + _SIDEBAR
-    + """
+""" + _TOPBAR + """
+""" + _SIDEBAR + """
 <div class="main">
   <div class="page-title">Account Overview</div>
   <div class="page-subtitle">Your banking summary â€” all balances and positions sourced live.</div>
   <div class="stat-grid">
     {% for acct in accounts %}
     <div class="stat-card">
-      <div class="num" style="color:"""
-    + _BRAND_GOLD
-    + """">{{ acct.balance|default('â€”') }}</div>
+      <div class="num" style="color:""" + _BRAND_GOLD + """">{{ acct.balance|default('â€”') }}</div>
       <div class="lbl">{{ acct.currency|default('â€”') }}</div>
-      <div class="sub">{{ acct.account_type|default(acct.type)|default('Account') }}</div>
+      <div class="sub">{{ acct.account_type|default(acct.type, default='Account') }}</div>
     </div>
     {% else %}
     <div class="stat-card">
-      <div class="num" style="color:"""
-    + _TEXT_MUTED
-    + """">â€”</div>
+      <div class="num" style="color:""" + _TEXT_MUTED + """">â€”</div>
       <div class="lbl">No accounts returned</div>
     </div>
     {% endfor %}
@@ -887,11 +718,9 @@ DASHBOARD_TEMPLATE = (
           <tbody>
             {% for t in recent_txns %}
             <tr>
-              <td style="color:#8b949e;font-size:12px">{{ t.date|default(t.created_at)|default('â€”') }}</td>
-              <td>{{ t.description|default(t.reference)|default('â€”') }}</td>
-              <td style="font-weight:600;color:"""
-    + _BRAND_GOLD
-    + """">{{ t.amount }} {{ t.currency|default('') }}</td>
+              <td style="color:#8b949e;font-size:12px">{{ t.date|default(t.created_at, default='â€”') }}</td>
+              <td>{{ t.description|default(t.reference, default='â€”') }}</td>
+              <td style="font-weight:600;color:""" + _BRAND_GOLD + """">{{ t.amount }} {{ t.currency|default('') }}</td>
               <td><span class="badge-status s-{{ t.status|default('settled') }}">{{ t.status|default('settled') }}</span></td>
             </tr>
             {% endfor %}
@@ -921,7 +750,7 @@ DASHBOARD_TEMPLATE = (
         <div class="fx-grid">
           {% for rate in fx_snapshot %}
           <div class="fx-card">
-            <div class="pair">{{ rate.pair|default(rate.currency)|default('â€”') }}</div>
+            <div class="pair">{{ rate.pair|default(rate.currency, default='â€”') }}</div>
             <div class="rate">{{ rate.rate|default('â€”') }}</div>
           </div>
           {% else %}
@@ -933,28 +762,19 @@ DASHBOARD_TEMPLATE = (
     </div>
   </div>
 </div>
-<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
-)
 
-TRANSACTIONS_TEMPLATE = (
-    """<!DOCTYPE html>
+TRANSACTIONS_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>KoreNet Banking â€” Transactions</title>
-<style>"""
-    + _BASE_CSS
-    + """</style>
+<style>""" + _BASE_CSS + """</style>
 </head>
 <body>
-"""
-    + _TOPBAR
-    + """
-"""
-    + _SIDEBAR
-    + """
+""" + _TOPBAR + """
+""" + _SIDEBAR + """
 <div class="main">
   <div class="page-title">Transaction History</div>
   <div class="page-subtitle">All transactions sourced live from the KoreNet settlement ledger.</div>
@@ -976,14 +796,12 @@ TRANSACTIONS_TEMPLATE = (
       <tbody>
         {% for t in transactions %}
         <tr>
-          <td style="font-family:monospace;font-size:11px;color:#a78bfa">{{ t.reference|default(t.id)|default('â€”') }}</td>
-          <td style="color:#8b949e;font-size:12px">{{ t.date|default(t.created_at)|default('â€”') }}</td>
+          <td style="font-family:monospace;font-size:11px;color:#a78bfa">{{ t.reference|default(t.id, default='â€”') }}</td>
+          <td style="color:#8b949e;font-size:12px">{{ t.date|default(t.created_at, default='â€”') }}</td>
           <td>{{ t.description|default('â€”') }}</td>
-          <td style="font-size:12px;color:#8b949e">{{ t.rail|default(t.payment_rail)|default('â€”') }}</td>
+          <td style="font-size:12px;color:#8b949e">{{ t.rail|default(t.payment_rail, default='â€”') }}</td>
           <td>{{ t.currency }}</td>
-          <td style="font-weight:600;color:"""
-    + _BRAND_GOLD
-    + """">{{ t.amount }}</td>
+          <td style="font-weight:600;color:""" + _BRAND_GOLD + """">{{ t.amount }}</td>
           <td><span class="badge-status s-{{ t.status|default('settled') }}">{{ t.status|default('settled') }}</span></td>
         </tr>
         {% endfor %}
@@ -994,28 +812,19 @@ TRANSACTIONS_TEMPLATE = (
     {% endif %}
   </div>
 </div>
-<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
-)
 
-TRANSFER_TEMPLATE = (
-    """<!DOCTYPE html>
+TRANSFER_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>KoreNet Banking â€” Transfer</title>
-<style>"""
-    + _BASE_CSS
-    + """</style>
+<style>""" + _BASE_CSS + """</style>
 </head>
 <body>
-"""
-    + _TOPBAR
-    + """
-"""
-    + _SIDEBAR
-    + """
+""" + _TOPBAR + """
+""" + _SIDEBAR + """
 <div class="main">
   <div class="page-title">Initiate Transfer</div>
   <div class="page-subtitle">SWIFT, SEPA, and domestic wire transfers via KoreNet rails.</div>
@@ -1103,28 +912,19 @@ TRANSFER_TEMPLATE = (
     </div>
   </div>
 </div>
-<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
-)
 
-FX_TEMPLATE = (
-    """<!DOCTYPE html>
+FX_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>KoreNet Banking â€” FX Desk</title>
-<style>"""
-    + _BASE_CSS
-    + """</style>
+<style>""" + _BASE_CSS + """</style>
 </head>
 <body>
-"""
-    + _TOPBAR
-    + """
-"""
-    + _SIDEBAR
-    + """
+""" + _TOPBAR + """
+""" + _SIDEBAR + """
 <div class="main">
   <div class="page-title">FX Desk</div>
   <div class="page-subtitle">Live exchange rates sourced from the KoreNet API.</div>
@@ -1134,10 +934,10 @@ FX_TEMPLATE = (
     <div class="fx-grid">
       {% for rate in fx_rates %}
       <div class="fx-card">
-        <div class="pair">{{ rate.pair|default(rate.from_currency)|default('') }}/{{ rate.to_currency|default('') if not rate.pair else '' }}</div>
+        <div class="pair">{{ rate.pair|default(rate.from_currency, default='') }}/{{ rate.to_currency|default('') if not rate.pair else '' }}</div>
         <div class="rate">{{ rate.rate|default('â€”') }}</div>
         {% if rate.updated_at or rate.timestamp %}
-        <div class="ts">{{ rate.updated_at|default(rate.timestamp)|default('') }}</div>
+        <div class="ts">{{ rate.updated_at|default(rate.timestamp, default='') }}</div>
         {% endif %}
       </div>
       {% endfor %}
@@ -1213,20 +1013,15 @@ function calcFx(e) {
   return false;
 }
 </script>
-<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
-)
 
-CARDS_TEMPLATE = (
-    """<!DOCTYPE html>
+CARDS_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>KoreNet Banking â€” KoreOne Black</title>
-<style>"""
-    + _BASE_CSS
-    + """
+<style>""" + _BASE_CSS + """
 .black-card{background:linear-gradient(135deg,#1a1a1a 0%,#2d2007 50%,#1a1a1a 100%);border:1px solid #c9a96e;border-radius:14px;padding:28px 32px;max-width:460px;position:relative;overflow:hidden}
 .black-card::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9a96e' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");opacity:.3}
 .black-card .chip{width:44px;height:32px;background:linear-gradient(135deg,#c9a96e,#a07840);border-radius:5px;margin-bottom:24px;position:relative;z-index:1}
@@ -1238,12 +1033,8 @@ CARDS_TEMPLATE = (
 </style>
 </head>
 <body>
-"""
-    + _TOPBAR
-    + """
-"""
-    + _SIDEBAR
-    + """
+""" + _TOPBAR + """
+""" + _SIDEBAR + """
 <div class="main">
   <div class="page-title">KoreOne Black</div>
   <div class="page-subtitle">Your sovereign payment card â€” unlimited global access.</div>
@@ -1336,39 +1127,33 @@ CARDS_TEMPLATE = (
     </div>
   </div>
 </div>
-<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
-)
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Request / Response Lifecycle
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-
 @app.before_request
 def _before_request() -> None:
     g.correlation_id = request.headers.get("X-Correlation-ID") or str(uuid.uuid4())
-    g.request_start = time.monotonic()
+    g.request_start  = time.monotonic()
     if not request.path.startswith(("/health", "/ready")):
-        slog(
-            "info",
-            "request_in",
-            method=request.method,
-            path=request.path,
-            ip=_client_ip(),
-            correlation_id=g.correlation_id,
-        )
+        slog("info", "request_in",
+             method=request.method,
+             path=request.path,
+             ip=_client_ip(),
+             correlation_id=g.correlation_id)
 
 
 @app.after_request
 def _after_request(response):  # type: ignore[no-untyped-def]
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "SAMEORIGIN"
-    response.headers["X-XSS-Protection"] = "0"
-    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    response.headers["Content-Security-Policy"] = (
+    response.headers["X-Content-Type-Options"]    = "nosniff"
+    response.headers["X-Frame-Options"]           = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"]          = "0"
+    response.headers["Referrer-Policy"]           = "strict-origin-when-cross-origin"
+    response.headers["Content-Security-Policy"]   = (
         "default-src 'self'; "
         "script-src 'self' 'unsafe-inline'; "
         "style-src 'self' 'unsafe-inline'; "
@@ -1377,28 +1162,21 @@ def _after_request(response):  # type: ignore[no-untyped-def]
         "connect-src 'self' https:; "
         "frame-ancestors 'self';"
     )
-    response.headers["Permissions-Policy"] = (
+    response.headers["Permissions-Policy"]        = (
         "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
     )
-    response.headers["Strict-Transport-Security"] = (
-        "max-age=63072000; includeSubDomains; preload"
-    )
-    response.headers["X-Correlation-ID"] = g.get("correlation_id", "")
+    response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains; preload"
+    response.headers["X-Correlation-ID"]          = g.get("correlation_id", "")
     if response.content_type and "text/html" in response.content_type:
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-    elapsed_ms = int(
-        (time.monotonic() - g.get("request_start", time.monotonic())) * 1000
-    )
+    elapsed_ms = int((time.monotonic() - g.get("request_start", time.monotonic())) * 1000)
     if not request.path.startswith(("/health", "/ready")):
-        slog(
-            "info",
-            "request_out",
-            method=request.method,
-            path=request.path,
-            status=response.status_code,
-            elapsed_ms=elapsed_ms,
-            correlation_id=g.get("correlation_id", ""),
-        )
+        slog("info", "request_out",
+             method=request.method,
+             path=request.path,
+             status=response.status_code,
+             elapsed_ms=elapsed_ms,
+             correlation_id=g.get("correlation_id", ""))
     return response
 
 
@@ -1406,43 +1184,39 @@ def _after_request(response):  # type: ignore[no-untyped-def]
 # Auth Routes
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-
 @app.route("/login", methods=["GET"])
 def login_page():
-    """Legacy /login → /auth/login/m365 (Microsoft 365 OAuth).
-
-    mTLS auto-login is still honoured for break-glass certs that present
-    a recognisable email DN.
-    """
     mtls_email = check_mtls_cert()
     if mtls_email:
-        token = generate_token(mtls_email)
+        token    = generate_token(mtls_email)
         response = make_response(redirect("/"))
         response.set_cookie(
-            "banking_token",
-            token,
-            httponly=True,
-            secure=True,
-            samesite="Lax",
-            max_age=43200,
+            "banking_token", token,
+            httponly=True, secure=True, samesite="Lax", max_age=43200,
         )
-        slog(
-            "info",
-            "login_mtls_auto",
-            email=mtls_email,
-            correlation_id=g.get("correlation_id", ""),
-        )
+        slog("info", "login_mtls_auto", email=mtls_email,
+             correlation_id=g.get("correlation_id", ""))
         return response
-    return redirect(
-        "/auth/login"
-        + (f"?next={request.args.get('next','/')}" if request.args.get("next") else "")
-    )
+    return render_template_string(LOGIN_TEMPLATE, error=request.args.get("error"))
 
 
 @app.route("/login", methods=["POST"])
 def login_submit():
-    """POST /login is deprecated under OMEGA_FULL — redirect to M365 OAuth."""
-    return redirect("/auth/login/m365")
+    correlation_id = g.get("correlation_id", "")
+    email = (request.form.get("email") or "").strip().lower()
+    if not email:
+        return redirect("/login?error=invalid")
+    if not email_authorized(email):
+        slog("warn", "login_denied", email=email, correlation_id=correlation_id)
+        return redirect("/login?error=unauthorized")
+    token    = generate_token(email)
+    response = make_response(redirect("/"))
+    response.set_cookie(
+        "banking_token", token,
+        httponly=True, secure=True, samesite="Lax", max_age=43200,
+    )
+    slog("info", "login_ok", email=email, correlation_id=correlation_id)
+    return response
 
 
 @app.route("/logout")
@@ -1456,50 +1230,22 @@ def logout():
 # Page Routes â€” all data sourced live from KoreNet API
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-
-def _safe_api_get(
-    path: str, *, correlation_id: str = "", params: dict | None = None
-) -> dict:
-    """Per-section tolerant GET against korenet-api.
-
-    Returns ``{}`` instead of raising when the upstream endpoint is
-    missing or unreachable. The dashboard renders empty tiles in that
-    case rather than the whole page erroring out — matches the no-stubs
-    contract (we don't fabricate data, we just admit absence).
-    """
-    try:
-        return _api.get(path, correlation_id=correlation_id, params=params)
-    except KoreNetAPIError as exc:
-        slog(
-            "warning",
-            "dashboard_section_absent",
-            path=path,
-            status_code=getattr(exc, "status_code", None),
-            upstream=getattr(exc, "upstream_status", None),
-            correlation_id=correlation_id,
-        )
-        return {}
-
-
 @app.route("/")
 @require_auth
 def dashboard():
     correlation_id = g.get("correlation_id", "")
     email = request.user_email  # type: ignore[attr-defined]
-    acct_data = _safe_api_get(
-        "/api/banking/accounts",
-        correlation_id=correlation_id,
-        params={"email": email},
-    )
-    rails_data = _safe_api_get("/api/payment-rails", correlation_id=correlation_id)
-    txn_data = _safe_api_get(
-        "/api/banking/transactions",
-        correlation_id=correlation_id,
-        params={"email": email, "limit": 5},
-    )
-    fx_data = _safe_api_get(
-        "/api/fx/rates", correlation_id=correlation_id, params={"limit": 6}
-    )
+    try:
+        acct_data  = _api.get(accounts_path(email), params=accounts_params(email),
+                               correlation_id=correlation_id)
+        rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
+        txn_data = _api.get(transactions_path(email),
+                            params=transactions_params(email, limit=5),
+                            correlation_id=correlation_id)
+        fx_data    = _api.get(FX_RATES, correlation_id=correlation_id,
+                               params={"limit": 6})
+    except KoreNetAPIError as exc:
+        return _api_error(exc)
     return render_template_string(
         DASHBOARD_TEMPLATE,
         active="dashboard",
@@ -1518,11 +1264,9 @@ def transactions():
     correlation_id = g.get("correlation_id", "")
     email = request.user_email  # type: ignore[attr-defined]
     try:
-        data = _api.get(
-            "/api/banking/transactions",
-            correlation_id=correlation_id,
-            params={"email": email},
-        )
+        data = _api.get(transactions_path(email),
+                        params=transactions_params(email),
+                        correlation_id=correlation_id)
     except KoreNetAPIError as exc:
         return _api_error(exc)
     return render_template_string(
@@ -1539,8 +1283,8 @@ def transactions():
 def transfer_page():
     correlation_id = g.get("correlation_id", "")
     try:
-        rails_data = _api.get("/api/payment-rails", correlation_id=correlation_id)
-        curr_data = _api.get("/api/currencies", correlation_id=correlation_id)
+        rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
+        curr_data  = _api.get(CURRENCIES, correlation_id=correlation_id)
     except KoreNetAPIError as exc:
         return _api_error(exc)
     return render_template_string(
@@ -1561,13 +1305,13 @@ def transfer_submit():
     correlation_id = g.get("correlation_id", "")
     email = request.user_email  # type: ignore[attr-defined]
 
-    rail = (request.form.get("rail") or "").strip()
-    beneficiary = (request.form.get("beneficiary") or "").strip()
-    ben_name = (request.form.get("beneficiary_name") or "").strip()
-    amount_str = (request.form.get("amount") or "").strip()
-    currency = (request.form.get("currency") or "").strip()
-    reference = (request.form.get("reference") or "").strip()
-    swift_bic = (request.form.get("swift_bic") or "").strip()
+    rail          = (request.form.get("rail") or "").strip()
+    beneficiary   = (request.form.get("beneficiary") or "").strip()
+    ben_name      = (request.form.get("beneficiary_name") or "").strip()
+    amount_str    = (request.form.get("amount") or "").strip()
+    currency      = (request.form.get("currency") or "").strip()
+    reference     = (request.form.get("reference") or "").strip()
+    swift_bic     = (request.form.get("swift_bic") or "").strip()
 
     # Validate at the boundary â€” never auto-correct amounts
     try:
@@ -1576,11 +1320,11 @@ def transfer_submit():
             raise ValueError("Amount must be positive")
     except (ValueError, TypeError):
         try:
-            rails_data = _api.get("/api/payment-rails", correlation_id=correlation_id)
-            curr_data = _api.get("/api/currencies", correlation_id=correlation_id)
+            rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
+            curr_data  = _api.get(CURRENCIES, correlation_id=correlation_id)
         except KoreNetAPIError:
             rails_data = {"rails": []}
-            curr_data = {"currencies": []}
+            curr_data  = {"currencies": []}
         return render_template_string(
             TRANSFER_TEMPLATE,
             active="transfer",
@@ -1593,31 +1337,30 @@ def transfer_submit():
         )
 
     payload = {
-        "rail": rail,
-        "beneficiary": beneficiary,
+        "rail":             rail,
+        "beneficiary":      beneficiary,
         "beneficiary_name": ben_name,
-        "amount": amount,
-        "currency": currency,
-        "reference": reference,
+        "amount":           amount,
+        "currency":         currency,
+        "reference":        reference,
         "originator_email": email,
     }
     if swift_bic:
         payload["swift_bic"] = swift_bic
 
     try:
-        result = _api.post(
-            "/api/banking/transfers", payload=payload, correlation_id=correlation_id
-        )
-        ref = result.get("reference", result.get("id", correlation_id))
-        rails_data = _api.get("/api/payment-rails", correlation_id=correlation_id)
-        curr_data = _api.get("/api/currencies", correlation_id=correlation_id)
+        result     = _api.post(TRANSFERS, payload=payload,
+                                correlation_id=correlation_id)
+        ref        = result.get("reference", result.get("id", correlation_id))
+        rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
+        curr_data  = _api.get(CURRENCIES, correlation_id=correlation_id)
     except KoreNetAPIError as exc:
         try:
-            rails_data = _api.get("/api/payment-rails", correlation_id=correlation_id)
-            curr_data = _api.get("/api/currencies", correlation_id=correlation_id)
+            rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
+            curr_data  = _api.get(CURRENCIES, correlation_id=correlation_id)
         except KoreNetAPIError:
             rails_data = {"rails": []}
-            curr_data = {"currencies": []}
+            curr_data  = {"currencies": []}
         return render_template_string(
             TRANSFER_TEMPLATE,
             active="transfer",
@@ -1629,16 +1372,9 @@ def transfer_submit():
             flash_err=str(exc),
         )
 
-    slog(
-        "info",
-        "transfer_submitted",
-        email=email,
-        rail=rail,
-        amount=amount,
-        currency=currency,
-        reference=ref,
-        correlation_id=correlation_id,
-    )
+    slog("info", "transfer_submitted", email=email, rail=rail,
+         amount=amount, currency=currency, reference=ref,
+         correlation_id=correlation_id)
     return render_template_string(
         TRANSFER_TEMPLATE,
         active="transfer",
@@ -1656,8 +1392,8 @@ def transfer_submit():
 def fx_desk():
     correlation_id = g.get("correlation_id", "")
     try:
-        fx_data = _api.get("/api/fx/rates", correlation_id=correlation_id)
-        curr_data = _api.get("/api/currencies", correlation_id=correlation_id)
+        fx_data   = _api.get(FX_RATES, correlation_id=correlation_id)
+        curr_data = _api.get(CURRENCIES, correlation_id=correlation_id)
     except KoreNetAPIError as exc:
         return _api_error(exc)
     return render_template_string(
@@ -1676,20 +1412,24 @@ def cards():
     correlation_id = g.get("correlation_id", "")
     email = request.user_email  # type: ignore[attr-defined]
     try:
-        data = _api.get(
-            "/api/banking/cards",
-            correlation_id=correlation_id,
-            params={"email": email},
-        )
+        data = _api.get(cards_path(email), params=cards_params(email),
+                        correlation_id=correlation_id)
     except KoreNetAPIError as exc:
         return _api_error(exc)
     card_list = data.get("cards", data.get("items", []))
+    selected = None
+    for c in card_list:
+        if (c.get("card_type") or "").lower() == "virtual_card":
+            selected = c
+            break
+    if selected is None and card_list:
+        selected = card_list[0]
     return render_template_string(
         CARDS_TEMPLATE,
         active="cards",
         user_email=email,
         auth_method=request.auth_method,  # type: ignore[attr-defined]
-        card=card_list[0] if card_list else None,
+        card=selected,
     )
 
 
@@ -1697,14 +1437,13 @@ def cards():
 # API Routes (JSON)
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-
 @app.route("/api/fx/convert")
 @require_auth
 def api_fx_convert():
     correlation_id = g.get("correlation_id", "")
     from_ccy = (request.args.get("from") or "").upper()
-    to_ccy = (request.args.get("to") or "").upper()
-    amount = request.args.get("amount", "1")
+    to_ccy   = (request.args.get("to")   or "").upper()
+    amount   = request.args.get("amount", "1")
 
     if not from_ccy or not to_ccy:
         return jsonify({"error": "from and to query params are required"}), 400
@@ -1716,7 +1455,7 @@ def api_fx_convert():
 
     try:
         result = _api.get(
-            "/api/fx/convert",
+            FX_CONVERT,
             params={"from": from_ccy, "to": to_ccy, "amount": amount},
             correlation_id=correlation_id,
         )
@@ -1729,13 +1468,28 @@ def api_fx_convert():
 # Health / Readiness Probes
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-
 @app.route("/health")
 def health():
-    return jsonify({"status": "ok", "service": "banking-portal"}), 200
+    public_api = os.getenv("BANKING_PUBLIC_API_URL", "https://bank-api.korenet.cloud").rstrip("/")
+    body = {
+        "status": "ok",
+        "service": "banking-portal",
+        "api_base": API_BASE_URL,
+        "public_api_base": public_api,
+    }
+    module_url = os.getenv("BANKING_MODULE_URL", "").strip().rstrip("/")
+    if module_url:
+        try:
+            import urllib.request
+            with urllib.request.urlopen(f"{module_url}/health", timeout=3) as resp:
+                body["banking_module"] = json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:
+            body["banking_module"] = {"status": "unreachable", "error": type(exc).__name__}
+    return jsonify(body), 200
 
 
 @app.route("/ready")
+@app.route("/health/ready")
 def ready():
     return jsonify({"status": "ready", "service": "banking-portal"}), 200
 

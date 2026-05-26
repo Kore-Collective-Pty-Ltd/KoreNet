@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "koresettlement.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "koresettlement.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*

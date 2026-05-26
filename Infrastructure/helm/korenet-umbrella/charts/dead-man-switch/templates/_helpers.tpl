@@ -45,5 +45,5 @@ Selector labels
 */}}
 {{- define "dead-man-switch.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "dead-man-switch.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
