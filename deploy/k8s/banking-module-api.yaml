@@ -1,4 +1,4 @@
-# Banking.Module — sovereign banking API at banking-api.korenet.cloud
+# Banking.Module ï¿½ sovereign banking API at banking-api.korenet.cloud
 # Does NOT replace banking-portal at banking.korenet.cloud
 apiVersion: apps/v1
 kind: Deployment
@@ -159,7 +159,7 @@ spec:
   tls:
     - hosts:
         - banking-api.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: banking-api.korenet.cloud
       http:

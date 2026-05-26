@@ -24,7 +24,7 @@ spec:
         - hooks.korenet.cloud
         - openbanking.korenet.cloud
         - auth.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: hooks.korenet.cloud
       http:

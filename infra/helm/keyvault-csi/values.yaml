@@ -66,4 +66,4 @@ secretProviderClass:
 syncSecrets:
   enabled: true
   secretName: "korenet-keyvault-secrets"
-  tlsSecretName: "wildcardcloudcert"
+  tlsSecretName: "wildcardcloudcert-fullchain"

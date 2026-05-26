@@ -251,4 +251,4 @@ spec:
   tls:
     - hosts:
         - ncd.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain

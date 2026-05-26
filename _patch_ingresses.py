@@ -1,5 +1,5 @@
 """
-Bulk-patch all ingresses with bad/private-CA TLS secrets to use wildcard-korenet-cloud-tls.
+Bulk-patch all ingresses with bad/private-CA TLS secrets to use wildcardcloudcert-fullchain (GoDaddy).
 Reads _ingress_audit.txt (pipe-separated: ns|name|host|secret).
 Skips ingresses that already have valid LE certs.
 """
@@ -45,7 +45,7 @@ for line in lines:
 
     patch = json.dumps({
         "spec": {
-            "tls": [{"hosts": [host], "secretName": "wildcard-korenet-cloud-tls"}]
+            "tls": [{"hosts": [host], "secretName": "wildcardcloudcert-fullchain"}]
         }
     })
 

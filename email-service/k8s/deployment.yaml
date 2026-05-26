@@ -98,7 +98,7 @@ spec:
   tls:
   - hosts:
     - email.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: email.korenet.cloud
     http:
