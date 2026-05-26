@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-996444",
+  "beneficiaryName": "S.E Dawkins",
+  "amount": 21200.0,
+  "currency": "GBP",
+  "rail": "SWIFT_MX",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "korechainAnchor": "KORECHAIN-EPR-965F89DE6E28E382DD1EF0250F46CFA2AB0281A6",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-996444",
+    "amount": 21200.0,
+    "currency": "GBP",
+    "holder": "S.E Dawkins",
+    "account": "80311278",
+    "bic": "BUKBGB22XXX",
+    "payable": true,
+    "email": "daccer@hotmail.com"
+  },
+  "refreshReason": "new"
+}

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+
+  <FIToFICstmrCdtTrf>
+
+    <GrpHdr>
+
+      <MsgId>MX-EMP-011</MsgId>
+
+      <CreDtTm>2026-05-21T05:04:45</CreDtTm>
+
+      <NbOfTxs>1</NbOfTxs>
+
+      <CtrlSum>95676.00</CtrlSum>
+
+    </GrpHdr>
+
+    <CdtTrfTxInf>
+
+      <PmtId>
+
+        <InstrId>MX-EMP-011</InstrId>
+
+        <EndToEndId>EPR-EPR-RB-20260521050407-F37A237D-EMP-011</EndToEndId>
+
+        <UETR>9ebaef66-6e93-4ec9-976a-d65f1d46aca5</UETR>
+
+      </PmtId>
+
+      <IntrBkSttlmAmt Ccy="USD">95676.00</IntrBkSttlmAmt>
+
+      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>
+
+      <CdtrAgt><FinInstnId><BICFI>TDOMCATTTOR</BICFI></FinInstnId></CdtrAgt>
+
+      <Dbtr><Nm>The 4one7 Movement NPO</Nm></Dbtr>
+
+      <Cdtr><Nm>Albert P Vandal</Nm></Cdtr>
+
+      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260521050407-F37A237D</Ustrd></RmtInf>
+
+    </CdtTrfTxInf>
+
+  </FIToFICstmrCdtTrf>
+
+</Document>

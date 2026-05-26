@@ -21,7 +21,7 @@ spec:
   tls:
     - hosts:
         - recon.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: recon.korenet.cloud
       http:

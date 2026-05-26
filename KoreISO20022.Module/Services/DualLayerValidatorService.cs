@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using KoreISO20022.Module.Models;
+using BridgeValidationResult = KoreISO20022.Module.Models.BridgeValidationResult;
 using Common.Fabric.Services;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;

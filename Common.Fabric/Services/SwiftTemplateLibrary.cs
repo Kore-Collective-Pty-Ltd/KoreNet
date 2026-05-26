@@ -16,6 +16,7 @@ namespace Common.Fabric.Services
         SwiftTemplateResult GenerateMT103Template(MT103TemplateData data);
         SwiftTemplateResult GenerateMT199Template(MT199TemplateData data);
         SwiftTemplateResult GenerateMT910Template(MT910TemplateData data);
+        SwiftTemplateResult GenerateMT950Template(MT950TemplateData data);
         SwiftTemplateResult GeneratePACS008Template(PACS008TemplateData data);
         SwiftTemplateResult GeneratePAIN001Template(PAIN001TemplateData data);
         string GetMandatoryFooterTags(string koreIdReference, string ullReference, string balkReference);
@@ -372,6 +373,92 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate MT910 template for {TransactionRef}", data.TransactionReference);
+                throw;
+            }
+        }
+
+        public SwiftTemplateResult GenerateMT950Template(MT950TemplateData data)
+        {
+            var ullReference = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var balkReference = $"BALK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            try
+            {
+                _logger.LogInformation("Generating MT950 template for account {AccountId}", data.AccountIdentification);
+
+                var koreIdReference = _koreIdService.FormatKoreIdForSwiftReference(data.KoreId);
+                var blockchainAnchor = data.BlockchainAnchor;
+                var valueDate = (data.ValueDate ?? DateTime.UtcNow.ToString("yyyyMMdd")).Replace("-", string.Empty);
+                var amountField = data.Amount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)
+                    .Replace(".", ",", StringComparison.Ordinal);
+                var line61 = data.EntryDirection?.ToUpperInvariant() == "DEBIT"
+                    ? $"{valueDate}D{amountField}NTRFNONREF//{data.TransactionReference}"
+                    : $"{valueDate}C{amountField}NTRFNONREF//{data.TransactionReference}";
+                var ref20 = $"MT950-{data.TransactionReference[..Math.Min(8, data.TransactionReference.Length)].ToUpper()}-{(data.BankSide ?? "RCVR").ToUpper()}";
+
+                var mt950 = new StringBuilder();
+
+                // Block 1: Basic Header
+                mt950.AppendLine($"{{1:F01{data.SenderBIC ?? KORE_BIC}0000000000}}");
+
+                // Block 2: Application Header
+                mt950.AppendLine($"{{2:O9501200{DateTime.UtcNow:yyMMdd}{data.ReceiverBIC ?? KORE_BIC}00000000001200N}}");
+
+                // Block 4: Text Block
+                mt950.AppendLine("{4:");
+                mt950.AppendLine($":20:{ref20}");
+                mt950.AppendLine($":25:{data.AccountIdentification}");
+                mt950.AppendLine(":28C:00001/001");
+                mt950.AppendLine($":60F:C{data.Currency}0,00");
+                mt950.AppendLine($":61:{line61}");
+
+                if (!string.IsNullOrWhiteSpace(data.PayrollPurposeCode))
+                {
+                    mt950.AppendLine($":86:{data.PayrollPurposeCode}");
+                    mt950.AppendLine($"     PAYROLL/{data.EmployerOfRecord ?? "KORE COLLECTIVE (PTY) LTD"}");
+                    mt950.AppendLine($"     PERIOD/{data.PayrollPeriod ?? DateTime.UtcNow.ToString("yyyy-MM")}");
+                    if (!string.IsNullOrWhiteSpace(data.BeneficiaryName))
+                    {
+                        mt950.AppendLine($"     BENEFICIARY/{data.BeneficiaryName}");
+                    }
+                }
+
+                mt950.AppendLine($":62F:C{data.Currency}{amountField}");
+
+                // Field 72: Receiver to Sender with KoreNet metadata
+                mt950.AppendLine($":72:/KOREID/{koreIdReference}");
+                mt950.AppendLine($"/ULL/{ullReference}");
+                mt950.AppendLine($"/BALKC/{balkReference}");
+                if (!string.IsNullOrWhiteSpace(blockchainAnchor))
+                {
+                    mt950.AppendLine($"/BLOCKCHAIN/{blockchainAnchor}");
+                }
+                mt950.AppendLine($"/T0SETTLEMENT/CONFIRMED");
+                mt950.AppendLine(GetNotarizationBlock());
+                mt950.AppendLine($"/VERIFY/{VERIFICATION_BASE_URL}/{koreIdReference}");
+                mt950.AppendLine("/ACK/REQUEST ACKNOWLEDGMENT");
+
+                mt950.AppendLine("-}");
+
+                // Block 5: Trailer
+                mt950.AppendLine("{5:{MAC:00000000}{CHK:000000000000}}");
+
+                return new SwiftTemplateResult
+                {
+                    Success = true,
+                    MessageType = "MT950",
+                    MessageContent = mt950.ToString(),
+                    TransactionReference = data.TransactionReference,
+                    KoreIdReference = koreIdReference,
+                    ULLReference = ullReference,
+                    BALKCReference = balkReference,
+                    BlockchainAnchor = blockchainAnchor,
+                    GeneratedAt = DateTime.UtcNow,
+                    Signatories = GetAuthorizedSignatories()
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to generate MT950 template for {AccountId}", data.AccountIdentification);
                 throw;
             }
         }
@@ -739,6 +826,28 @@ namespace Common.Fabric.Services
         public string OrderingAccount { get; set; } = string.Empty;
         public string OrderingName { get; set; } = string.Empty;
         public string OrderingBankBIC { get; set; } = string.Empty;
+        public string? ULLReference { get; set; }
+        public string? BALKCReference { get; set; }
+        public string? BlockchainAnchor { get; set; }
+        public ComplianceData? Compliance { get; set; }
+    }
+
+    public class MT950TemplateData
+    {
+        public string KoreId { get; set; } = string.Empty;
+        public string TransactionReference { get; set; } = string.Empty;
+        public string? SenderBIC { get; set; }
+        public string? ReceiverBIC { get; set; }
+        public string AccountIdentification { get; set; } = string.Empty;
+        public string Currency { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string? EntryDirection { get; set; }
+        public string? ValueDate { get; set; }
+        public string? BankSide { get; set; }
+        public string? PayrollPurposeCode { get; set; }
+        public string? EmployerOfRecord { get; set; }
+        public string? PayrollPeriod { get; set; }
+        public string? BeneficiaryName { get; set; }
         public string? ULLReference { get; set; }
         public string? BALKCReference { get; set; }
         public string? BlockchainAnchor { get; set; }

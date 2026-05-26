@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-4D78B4E7",
+  "bankSide": "sender",
+  "uetr": "7ab1bc5c-2bd0-45f1-8087-65ac4636a97f",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-276770",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "79300.00",
+  "currency": "USD",
+  "beneficiaryName": "Linh Pham",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:51Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-4D78B4E7",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "ecd7b7b2dce51054ac338867836439b1f8f19d54e7e83dc0a48e6a8c87ae4f69",
+    "lickVersion": "V6"
+  }
+}

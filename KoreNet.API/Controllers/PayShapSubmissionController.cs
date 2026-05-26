@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using System;
 using System.Threading.Tasks;
 
@@ -16,11 +18,64 @@ namespace KoreNet.API.Controllers
     public class PayShapSubmissionController : ControllerBase
     {
         private readonly ILogger<PayShapSubmissionController> _logger;
+        private readonly IConfiguration _configuration;
+        private readonly IHostEnvironment _environment;
 
-        public PayShapSubmissionController(ILogger<PayShapSubmissionController> logger)
+        public PayShapSubmissionController(
+            ILogger<PayShapSubmissionController> logger,
+            IConfiguration configuration,
+            IHostEnvironment environment)
         {
             _logger = logger;
+            _configuration = configuration;
+            _environment = environment;
         }
+
+        private bool HasRailBackendConfiguration()
+        {
+            var configured = !string.IsNullOrWhiteSpace(_configuration["PayShap:BankservAfricaUrl"])
+                || !string.IsNullOrWhiteSpace(_configuration["PayShap:ApiBaseUrl"])
+                || !string.IsNullOrWhiteSpace(_configuration["BankConnector:BaseUrl"])
+                || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("PAYSHAP_BANKSERVAFRICA_URL"))
+                || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("PAYSHAP_API_BASE_URL"))
+                || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("FNB_API_BASE"));
+            return configured;
+        }
+
+        private bool IsSyntheticEnabledInProduction()
+        {
+            var fromSection = _configuration.GetValue<bool?>("Pasa:SyntheticEnabled");
+            if (fromSection.HasValue)
+            {
+                return fromSection.Value;
+            }
+            var fromFlag = _configuration.GetValue<bool?>("PASA_SYNTHETIC_ENABLED");
+            return fromFlag ?? false;
+        }
+
+        private IActionResult? ProductionFailGate(string endpoint)
+        {
+            if (!_environment.IsProduction())
+            {
+                return null;
+            }
+            var syntheticEnabled = IsSyntheticEnabledInProduction();
+            var backendConfigured = HasRailBackendConfiguration();
+            if (!backendConfigured || syntheticEnabled)
+            {
+                return StatusCode(503, new
+                {
+                    success = false,
+                    failGate = "PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE",
+                    endpoint,
+                    syntheticEnabled,
+                    backendConfigured,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            return null;
+        }
+
         /// <summary>
         /// Universal payment initiation endpoint.
         /// Called by the SA rail connector at: POST api/v1/payments/initiate
@@ -30,6 +85,11 @@ namespace KoreNet.API.Controllers
         [HttpPost("v1/payments/initiate")]
         public Task<IActionResult> InitiatePayment([FromBody] PaymentInitiateRequest request)
         {
+            var gate = ProductionFailGate("api/v1/payments/initiate");
+            if (gate is not null)
+            {
+                return Task.FromResult(gate);
+            }
             try
             {
                 _logger.LogInformation(
@@ -76,6 +136,11 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/payshap/submit")]
         public Task<IActionResult> SubmitPayShap([FromBody] RailSubmissionRequest request)
         {
+            var gate = ProductionFailGate("api/v1/payshap/submit");
+            if (gate is not null)
+            {
+                return Task.FromResult(gate);
+            }
             try
             {
                 _logger.LogInformation(
@@ -122,6 +187,11 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/rtc/submit")]
         public Task<IActionResult> SubmitRtc([FromBody] RailSubmissionRequest request)
         {
+            var gate = ProductionFailGate("api/v1/rtc/submit");
+            if (gate is not null)
+            {
+                return Task.FromResult(gate);
+            }
             try
             {
                 _logger.LogInformation(

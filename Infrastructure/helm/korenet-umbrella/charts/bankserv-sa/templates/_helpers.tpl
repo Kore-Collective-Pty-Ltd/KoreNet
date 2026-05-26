@@ -45,5 +45,5 @@ Selector labels
 */}}
 {{- define "bankserv-sa.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "bankserv-sa.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}

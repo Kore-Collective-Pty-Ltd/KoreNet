@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-E7915E76",
+  "bankSide": "sender",
+  "uetr": "c80139db-e50d-4cf9-bd99-49db869f2f87",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-308736",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "152350.00",
+  "currency": "USD",
+  "beneficiaryName": "Jesse Brookes",
+  "transactionRef": "UETR-AUTO-EMP-308736",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:31Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-E7915E76",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "83b232b43ef12590c0dd63f17c16557523175b9f5c4badeb93aeec79b04eac0f",
+    "lickVersion": "V6"
+  }
+}

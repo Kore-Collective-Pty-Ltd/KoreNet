@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-41148C23",
+  "bankSide": "sender",
+  "uetr": "f6d5d59f-5503-4ca7-a004-b2e8d22a8b3d",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-435922",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "798500.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Christo Sean Visser",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-435922",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:38Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-41148C23",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "623f025cabaa0ce7c251a7527a74919787efc066668e0ced2ff395cb4f04f0fc",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

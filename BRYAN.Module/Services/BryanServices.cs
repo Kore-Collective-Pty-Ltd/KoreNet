@@ -1,12 +1,12 @@
 using BRYAN.Module.Models;
-using System.Collections.Concurrent;
+using BRYAN.Module.Services;
 
 namespace BRYAN.Module.Services;
 
 public sealed class RiskScoringEngine : IRiskScoringEngine
 {
+    private readonly IRiskScoreStore _store;
     private readonly ILogger<RiskScoringEngine> _logger;
-    private readonly ConcurrentDictionary<string, List<RiskScore>> _scoreHistory = new();
 
     // High-risk corridors — FATF grey/blacklist countries
     private static readonly HashSet<string> HighRiskCorridors = new(StringComparer.OrdinalIgnoreCase)
@@ -14,9 +14,13 @@ public sealed class RiskScoringEngine : IRiskScoringEngine
         "IR", "KP", "SY", "MM", "RU", "BY", "CU", "VE", "AF"
     };
 
-    public RiskScoringEngine(ILogger<RiskScoringEngine> logger) => _logger = logger;
+    public RiskScoringEngine(IRiskScoreStore store, ILogger<RiskScoringEngine> logger)
+    {
+        _store = store;
+        _logger = logger;
+    }
 
-    public Task<RiskScore> ScoreAsync(RiskAssessmentRequest request, CancellationToken ct)
+    public async Task<RiskScore> ScoreAsync(RiskAssessmentRequest request, CancellationToken ct)
     {
         var correlationId = Guid.NewGuid().ToString("N");
         var factors = new List<string>();
@@ -86,19 +90,16 @@ public sealed class RiskScoringEngine : IRiskScoringEngine
             ScoredAt = DateTimeOffset.UtcNow
         };
 
-        _scoreHistory.AddOrUpdate(request.EntityId,
-            _ => new List<RiskScore> { riskScore },
-            (_, list) => { list.Add(riskScore); return list; });
+        await _store.SaveAsync(riskScore, ct);
 
         _logger.LogInformation("bryan.risk.scored correlationId={CorrelationId} entityId={EntityId} score={Score} band={Band} factors={FactorCount} timestamp={Timestamp}",
             correlationId, request.EntityId, score, band, factors.Count, DateTimeOffset.UtcNow);
 
-        return Task.FromResult(riskScore);
+        return riskScore;
     }
 
     public Task<IReadOnlyList<RiskScore>> GetRecentScoresAsync(string entityId, CancellationToken ct) =>
-        Task.FromResult<IReadOnlyList<RiskScore>>(
-            _scoreHistory.TryGetValue(entityId, out var list) ? list.TakeLast(20).ToList() : []);
+        _store.GetRecentAsync(entityId, ct: ct);
 }
 
 public sealed class DecisionEngine : IDecisionEngine

@@ -7,7 +7,7 @@ using global::Common.Fabric.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/korepayx-service")]
     [Authorize]
     public class KorePayXController : ControllerBase
         {

@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "koreiso20022-module.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "koreiso20022-module.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*

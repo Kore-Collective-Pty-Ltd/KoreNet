@@ -45,5 +45,5 @@ Selector labels
 */}}
 {{- define "bridge-deployment.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "bridge-deployment.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}

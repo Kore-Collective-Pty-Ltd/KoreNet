@@ -1,0 +1,24 @@
+{
+  "agentSlug": "koremesh",
+  "botId": "bc9df930-089b-42ac-8eff-587c4005fcc9",
+  "displayName": "KoreMesh",
+  "correlationId": "16e98224-2470-456d-bb8d-73386c9e5d35",
+  "provisionedAt": "2026-05-24T18:01:19.402507+00:00",
+  "lickSignerId": "koremesh",
+  "lickHmacKeyRef": "agents/koremesh/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-koremesh",
+  "mtlsFingerprintSha256": "7DFDA87F30526EDC02BDC3C4B11B666F04ABA3C9F19D0B2C8FA8A1E095FDC861",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors"
+  ],
+  "domainTopics": [
+    "liquidity.snapshot.published"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "certificateId": "INT-CERT-ABCFUGKA-00298F93",
+  "swiftCode": "ABCFUGKA",
+  "institutionName": "ABC CAPITAL BANK LIMITED",
+  "generatedAt": "2026-05-21T19:51:33.771923+00:00",
+  "ok8of8": true,
+  "gatesSignedCount": 8,
+  "correlationId": "SOV-BICDIR-ABCFUGKA-B98099225CAB",
+  "stub": true,
+  "note": "Integration certificate stub \u2014 run generate_integration_certificates for full HTML"
+}

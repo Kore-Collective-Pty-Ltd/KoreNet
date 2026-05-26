@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "apikoremesh.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "apikoremesh.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*

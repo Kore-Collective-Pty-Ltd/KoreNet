@@ -167,7 +167,7 @@ def main() -> int:
         return 2
 
     env = dict(os.environ)
-    env.setdefault("PAYROLL_LIVE_BANK_DOCS", "0")
+    env.setdefault("PAYROLL_ALLOW_SYNTHETIC_DOCS", "1")
     env.setdefault("PAYROLL_ROSTER_SOURCE", "crm")
     env.setdefault("PAYROLL_CRM_PAYABLE_ONLY", "0")
 

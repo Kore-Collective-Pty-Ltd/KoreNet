@@ -460,9 +460,9 @@ def format_bank_document_txt(doc_type: str, data: Dict[str, Any], local_seal: Di
         f"UETR          : {data.get('uetr', '')}",
     ]
     if sender_acct:
-        lines.append(f"Sender Acct   : {sender_acct}")
+        lines.append(f"From Account  : {sender_acct}")
     if receiver_acct:
-        lines.append(f"Receiver Acct : {receiver_acct}")
+        lines.append(f"To Account    : {receiver_acct}")
     lines.extend([
         f"Issued By     : {data.get('issuedBy', data.get('bankName', ''))}",
         f"Bank Stamp    : {data.get('bankStamp', '')}",

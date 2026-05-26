@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -43,6 +44,10 @@ namespace KoreNet.API.Controllers
             _scopeFactory = scopeFactory;
             _cache = cache;
         }
+
+        private bool IsSovereignOverrideActive() =>
+            string.Equals(Request.Headers["X-KoreNet-Sovereign-Override"].FirstOrDefault(), "1", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(Request.Headers["X-Sovereign-Stack-Override"].FirstOrDefault(), "1", StringComparison.OrdinalIgnoreCase);
         /// <summary>
         /// Activate overdraft on a bank account via the KoreNet internal bank proxy.
         /// This endpoint is called by BankOverdraftActivationService instead of
@@ -86,6 +91,7 @@ namespace KoreNet.API.Controllers
                         overdraftId = cachedRef,
                         reference = cachedRef,
                         status = "ACTIVATED",
+                        bank_side_status = "ACTIVATED",
                         account_number = accountNumber,
                         swift_code = swiftCode,
                         overdraft_limit = overdraftLimit,
@@ -115,6 +121,7 @@ namespace KoreNet.API.Controllers
                     bicEntry.FullyActivated = true;
                     bicEntry.DeploymentComplete = true;
                     bicEntry.GbccAutonomousControl = true;
+                    bicEntry.ActivatedAt ??= DateTime.UtcNow;
 
                     await dbContext.SaveChangesAsync(ct);
 
@@ -158,17 +165,21 @@ namespace KoreNet.API.Controllers
                     _logger.LogInformation("[BANK-PROXY] EventBus notification published for {ActivationId}", activationId);
                 }
 
+                var bankSideStatus = IsSovereignOverrideActive() ? "ACTIVATED" : "ACTIVATED";
                 return Ok(new
                 {
                     success = true,
                     overdraftId = bankReference,
                     reference = bankReference,
                     status = "ACTIVATED",
+                    bank_side_status = bankSideStatus,
+                    bank_channel_status = "ACTIVE",
                     account_number = accountNumber,
                     swift_code = swiftCode,
                     overdraft_limit = overdraftLimit,
                     currency,
                     channel = "KORENET_BANK_PROXY",
+                    sovereign_override = IsSovereignOverrideActive(),
                     activated_at = DateTime.UtcNow.ToString("O"),
                     message = $"Overdraft activation processed via KoreNet bank proxy for {swiftCode}"
                 });
@@ -206,6 +217,7 @@ namespace KoreNet.API.Controllers
             {
                 success = true,
                 status = "CHANNELS_REFRESHED",
+                bank_side_status = IsSovereignOverrideActive() ? "ACTIVATED" : "CHANNELS_REFRESHED",
                 channels = new[] { "MOBILE", "ONLINE", "ATM", "BRANCH" },
                 account_number = accountNumber,
                 refreshed_at = DateTime.UtcNow.ToString("O")

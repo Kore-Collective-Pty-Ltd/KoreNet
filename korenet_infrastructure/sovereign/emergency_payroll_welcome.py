@@ -9,6 +9,10 @@ import logging
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+from korenet_infrastructure.sovereign.payroll_letter_fx import (
+    fmt_benefit_amount_display,
+    fx_disclosure_for_currency,
+)
 from korenet_infrastructure.sovereign.koreone_card import (
     CARD_FORM_PHYSICAL,
     CARD_FORM_VIRTUAL,
@@ -31,6 +35,27 @@ try:
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
+
+
+def _employee_payroll_currency(profile: dict) -> str:
+    emp = profile.get("employee") or {}
+    return str(emp.get("currency") or "USD").upper()
+
+
+def _format_benefit_value(b: dict, payroll_ccy: str) -> str:
+    vtype = b.get("value_type") or ""
+    if vtype == "SERVICE":
+        return "Included"
+    if vtype == "TOKEN_GRANT":
+        return f"{float(b.get('token_amount') or 0):,.0f} KORE / year"
+    if vtype == "PCT_SALARY":
+        return f"{b.get('pct_salary')}% salary"
+    period = "year" if vtype == "ANNUAL_LUMP" else "month"
+    return fmt_benefit_amount_display(
+        float(b.get("effective_value_usd") or 0),
+        payroll_ccy,
+        period=period,
+    )
 
 
 def _fmt_usd(value: Any) -> str:
@@ -66,7 +91,12 @@ def _card_block_html(card: KoreOneCard, *, title: str, accent: str = "#c9a96e") 
   </div>"""
 
 
-def build_welcome_letter_text(profile: dict, *, employee_id: str = "") -> str:
+def build_welcome_letter_text(
+    profile: dict,
+    *,
+    employee_id: str = "",
+    swift_refs: Optional[Dict[str, str]] = None,
+) -> str:
     emp = profile.get("employee") or {}
     bid = employee_id or str(emp.get("employee_id") or "")
     name = str(emp.get("full_name") or emp.get("destinationAccountHolder") or bid)
@@ -104,22 +134,18 @@ def build_welcome_letter_text(profile: dict, *, employee_id: str = "") -> str:
     ]
 
     benefits = profile.get("benefits") or []
+    payroll_ccy = _employee_payroll_currency(profile)
     if benefits:
         lines.extend(["BENEFITS ENROLLED", "-" * 40])
         for b in benefits[:12]:
             scheme = b.get("scheme_code") or ""
             nm = b.get("name") or scheme
             cat = b.get("category") or ""
-            vtype = b.get("value_type") or ""
-            if vtype == "SERVICE":
-                val = "Included"
-            elif vtype == "TOKEN_GRANT":
-                val = f"{float(b.get('token_amount') or 0):,.0f} KORE / year"
-            elif vtype == "PCT_SALARY":
-                val = f"{b.get('pct_salary')}% salary"
-            else:
-                val = _fmt_usd(b.get("effective_value_usd"))
+            val = _format_benefit_value(b, payroll_ccy)
             lines.append(f"  - {nm} [{cat}] - {val}")
+        fx_note = fx_disclosure_for_currency(payroll_ccy)
+        if fx_note:
+            lines.extend(["", fx_note])
         lines.append("")
 
     iban = (emp.get("iban") or "").strip()
@@ -131,6 +157,35 @@ def build_welcome_letter_text(profile: dict, *, employee_id: str = "") -> str:
                 f"  IBAN:           {iban or '-'}",
                 f"  Account:        {acct or '-'}",
                 f"  Bank:           {emp.get('bank_name') or emp.get('destinationBankName') or '-'}",
+                "",
+            ]
+        )
+
+    # SWIFT settlement document references (MT910 + MT950)
+    if swift_refs:
+        mt910_ref = swift_refs.get("mt910Ref") or swift_refs.get("mt910DocumentId") or "-"
+        mt950_ref = swift_refs.get("mt950Ref") or swift_refs.get("mt950DocumentId") or "-"
+        lines.extend(
+            [
+                "SOVEREIGN SWIFT SETTLEMENT DOCUMENTS",
+                "-" * 40,
+                "Your payroll payment is supported by the following SWIFT",
+                "documents retrieved from the receiving bank — stamped and sealed",
+                "under the KoreNet Sovereign Stack (full T+0 settlement):",
+                "",
+                f"  MT910 Credit Confirmation (Receiving Bank):",
+                f"    Document ID:  {mt910_ref}",
+                f"    Purpose:      CREDIT_CONFIRMED_PAYROLL — T+0 Sovereign Settlement",
+                f"    File:         MT910_Payroll_Credit_Confirmation_STAMPED_SEALED.pdf",
+                "",
+                f"  MT950 Statement Message (Receiving Bank):",
+                f"    Document ID:  {mt950_ref}",
+                f"    Purpose:      STATEMENT_ISSUED_PAYROLL — T+0 Balance Confirmation",
+                f"    File:         MT950_Payroll_Statement_STAMPED_SEALED.pdf",
+                f"    SWIFT FIN:    MT950_Payroll_Statement_FIN.txt",
+                "",
+                "These documents are included in your PayPack folder and are",
+                "immutably anchored to the KoreNet sovereign evidence chain.",
                 "",
             ]
         )
@@ -156,29 +211,73 @@ def build_welcome_letter_text(profile: dict, *, employee_id: str = "") -> str:
     return "\n".join(lines)
 
 
-def build_welcome_letter_html(profile: dict, *, employee_id: str = "") -> str:
+def build_welcome_letter_html(
+    profile: dict,
+    *,
+    employee_id: str = "",
+    swift_refs: Optional[Dict[str, str]] = None,
+) -> str:
     emp = profile.get("employee") or {}
     bid = employee_id or str(emp.get("employee_id") or "")
     name = str(emp.get("full_name") or "")
     first = name.split()[0] if name else "Colleague"
     cards = resolve_employee_cards(profile, bid)
 
+    payroll_ccy = _employee_payroll_currency(profile)
     ben_rows = ""
     for b in (profile.get("benefits") or [])[:12]:
         nm = html.escape(str(b.get("name") or ""))
         cat = html.escape(str(b.get("category") or ""))
-        vtype = b.get("value_type") or ""
-        if vtype == "SERVICE":
-            val = "Included"
-        elif vtype == "TOKEN_GRANT":
-            val = f"{float(b.get('token_amount') or 0):,.0f} KORE / year"
-        else:
-            val = _fmt_usd(b.get("effective_value_usd"))
+        val = html.escape(_format_benefit_value(b, payroll_ccy))
         ben_rows += (
             f"<tr><td style='padding:8px;border-bottom:1px solid #1e2d45'>{nm}</td>"
             f"<td style='padding:8px;border-bottom:1px solid #1e2d45;color:#64748b'>{cat}</td>"
             f"<td style='padding:8px;border-bottom:1px solid #1e2d45;color:#10b981'>{val}</td></tr>"
         )
+    fx_note = fx_disclosure_for_currency(payroll_ccy)
+    fx_html = (
+        f"<p style='margin-top:12px;font-size:11px;color:#64748b;line-height:1.6'>{html.escape(fx_note)}</p>"
+        if fx_note
+        else ""
+    )
+
+    swift_html = ""
+    if swift_refs:
+        mt910_ref = html.escape(swift_refs.get("mt910Ref") or swift_refs.get("mt910DocumentId") or "-")
+        mt950_ref = html.escape(swift_refs.get("mt950Ref") or swift_refs.get("mt950DocumentId") or "-")
+        swift_html = f"""
+  <div style='margin-top:28px;background:#0f2137;border-radius:8px;padding:20px;border:1px solid #1e3a5f'>
+    <div style='font-size:11px;font-weight:700;color:#38bdf8;letter-spacing:2px;margin-bottom:12px'>
+      SOVEREIGN SWIFT SETTLEMENT DOCUMENTS
+    </div>
+    <p style='font-size:12px;color:#94a3b8;margin:0 0 12px'>
+      Your payroll payment is backed by the following SWIFT documents retrieved from the
+      receiving bank — <strong style='color:#10b981'>stamped and sealed</strong> under the
+      KoreNet Sovereign Stack (T+0 settlement).
+    </p>
+    <table width='100%' cellpadding='0' cellspacing='0' style='font-size:12px'>
+      <tr>
+        <td style='padding:8px 0;color:#64748b;width:40%'>MT910 Credit Confirmation</td>
+        <td style='padding:8px 0;font-family:monospace;color:#e2e8f0'>{mt910_ref}</td>
+      </tr>
+      <tr>
+        <td style='padding:2px 0;color:#64748b'>Purpose</td>
+        <td style='padding:2px 0;color:#10b981'>CREDIT_CONFIRMED_PAYROLL — T+0 Sovereign</td>
+      </tr>
+      <tr><td colspan='2' style='padding-top:10px'></td></tr>
+      <tr>
+        <td style='padding:8px 0;color:#64748b'>MT950 Statement Message</td>
+        <td style='padding:8px 0;font-family:monospace;color:#e2e8f0'>{mt950_ref}</td>
+      </tr>
+      <tr>
+        <td style='padding:2px 0;color:#64748b'>Purpose</td>
+        <td style='padding:2px 0;color:#10b981'>STATEMENT_ISSUED_PAYROLL — Balance Confirmed</td>
+      </tr>
+    </table>
+    <p style='font-size:11px;color:#475569;margin-top:12px;margin-bottom:0'>
+      Documents are included in your PayPack folder and anchored to the KoreNet sovereign evidence chain.
+    </p>
+  </div>"""
 
     return f"""<!DOCTYPE html>
 <html><head><meta charset='utf-8'/><title>Welcome - {html.escape(name)}</title></head>
@@ -200,7 +299,8 @@ def build_welcome_letter_html(profile: dict, *, employee_id: str = "") -> str:
     <strong>Department:</strong> {html.escape(str(emp.get('department') or 'KoreNet'))}<br/>
     <strong>Email:</strong> {html.escape(str(emp.get('email') or '-'))}
   </div>
-  {"<div style='margin-top:24px'><div style='font-size:11px;font-weight:700;color:#3b82f6;letter-spacing:2px;margin-bottom:10px'>BENEFITS</div><table width='100%' cellpadding='0' cellspacing='0'>" + ben_rows + "</table></div>" if ben_rows else ""}
+  {"<div style='margin-top:24px'><div style='font-size:11px;font-weight:700;color:#3b82f6;letter-spacing:2px;margin-bottom:10px'>BENEFITS</div><table width='100%' cellpadding='0' cellspacing='0'>" + ben_rows + "</table>" + fx_html + "</div>" if ben_rows else ""}
+  {swift_html}
   <div style='margin-top:24px;font-size:12px;color:#94a3b8;line-height:1.8'>
     <a href='https://banking.korenet.cloud' style='color:#3b82f6'>banking.korenet.cloud</a> for virtual card activation
   </div>
@@ -302,6 +402,7 @@ def write_welcome_letter_artifacts(
     profile: dict,
     *,
     employee_id: str = "",
+    swift_refs: Optional[Dict[str, str]] = None,
 ) -> Dict[str, str]:
     bid = employee_id or str((profile.get("employee") or {}).get("employee_id") or "")
     if not bid and not profile.get("employee"):
@@ -312,8 +413,14 @@ def write_welcome_letter_artifacts(
     html_path = folder / "Welcome_Letter.html"
     pdf_path = folder / "Welcome_Letter.pdf"
 
-    txt_path.write_text(build_welcome_letter_text(profile, employee_id=bid), encoding="utf-8")
-    html_path.write_text(build_welcome_letter_html(profile, employee_id=bid), encoding="utf-8")
+    txt_path.write_text(
+        build_welcome_letter_text(profile, employee_id=bid, swift_refs=swift_refs),
+        encoding="utf-8",
+    )
+    html_path.write_text(
+        build_welcome_letter_html(profile, employee_id=bid, swift_refs=swift_refs),
+        encoding="utf-8",
+    )
 
     out: Dict[str, str] = {
         "welcomeLetterTxt": txt_path.name,
@@ -339,6 +446,7 @@ def profile_from_roster_emp(emp: dict) -> dict:
             "iban": emp.get("iban"),
             "account_number": emp.get("destinationAccountNumber"),
             "bank_name": emp.get("destinationBankName"),
+            "currency": emp.get("currency") or "USD",
         },
         "benefits": [],
         "card_loads": [],

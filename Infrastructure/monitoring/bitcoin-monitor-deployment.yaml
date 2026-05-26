@@ -139,7 +139,7 @@ spec:
   tls:
   - hosts:
     - bitcoin-monitor.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: bitcoin-monitor.korenet.cloud
     http:
@@ -240,7 +240,7 @@ spec:
   tls:
   - hosts:
     - bitcoin-dashboard.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: bitcoin-dashboard.korenet.cloud
     http:

@@ -1,0 +1,20 @@
+{
+  "canonical_sha256": "331ea4ad00f0339a8d784010abf61e90d72b1e4bff1397c5b4d19e7e623caaf2",
+  "evidence": {
+    "agent": "VaultOrchestrator.Agent",
+    "api_response": {},
+    "api_step": "hub-to-corridor-settle",
+    "channel": "vault-channel",
+    "payload": {
+      "amount_zar": 97623472.43,
+      "prefund_mode": "PAYROLL_TOTAL",
+      "runbook_id": "EPR-RB-20260521050407-F37A237D",
+      "settlement_id": "VSET-ABC4A3D58718"
+    },
+    "phase": "HUB_TO_CORRIDOR",
+    "success": true,
+    "timestamp": "2026-05-21T05:04:12.040426+00:00",
+    "waypoint_id": "WP-HUB"
+  },
+  "lick_signature_hex": "da6133e66a0ad8e98f330bb1c58bc596f6bdfe9a59adbfb64cb84569c4ab0b49"
+}

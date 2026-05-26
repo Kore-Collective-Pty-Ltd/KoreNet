@@ -290,19 +290,22 @@ async def collect_sync_gates() -> List[GateResult]:
 
 def connect_citibank() -> CitibankConnector:
     connector = CitibankConnector(rail_type=BankingRailType.SWIFT_PACS008)
-    connected = connector.connect(
-        {
-            "citibank_client_id": require_env("CITIBANK_CLIENT_ID"),
-            "citibank_client_secret": require_env("CITIBANK_CLIENT_SECRET"),
-            "citibank_api_key": require_env("CITIBANK_API_KEY"),
-            "operator_approval_secret": require_env(
-                "CITIBANK_OPERATOR_APPROVAL_SECRET"
-            ),
-            "channel": os.environ.get("CITIBANK_CHANNEL", "API_GATEWAY"),
-            "lick_variants": ALL_LICK_VARIANTS,
-            "uv_variants": ALL_UV_VARIANTS,
-        }
-    )
+    creds: Dict[str, Any] = {
+        "citibank_client_id": require_env("CITIBANK_CLIENT_ID"),
+        "citibank_client_secret": require_env("CITIBANK_CLIENT_SECRET"),
+        "citibank_api_key": require_env("CITIBANK_API_KEY"),
+        "operator_approval_secret": require_env("CITIBANK_OPERATOR_APPROVAL_SECRET"),
+        "channel": os.environ.get("CITIBANK_CHANNEL", "API_GATEWAY"),
+        "lick_variants": ALL_LICK_VARIANTS,
+        "uv_variants": ALL_UV_VARIANTS,
+    }
+    api_base = os.environ.get("CITIBANK_API_BASE_URL", "").strip()
+    auth_url = os.environ.get("CITIBANK_AUTH_URL", "").strip()
+    if api_base:
+        creds["api_base_url"] = api_base
+    if auth_url:
+        creds["auth_url"] = auth_url
+    connected = connector.connect(creds)
     if not connected:
         fail_gate("Citibank connector failed to authenticate", connector.health_check())
     health = connector.health_check()
@@ -379,6 +382,19 @@ def build_payment_request(kore_id: str, uetr: str) -> PaymentRequest:
 
 async def execute() -> ExecutionReport:
     require_env("KORE_LICK_HMAC_KEY")
+    require_env("KORENET_SUPERADMIN_MTLS_CERT")
+    require_env("KORENET_SUPERADMIN_MTLS_KEY")
+    from korenet_infrastructure.sovereign.sovereign_stack_override import (
+        evaluate_sovereign_stack_override,
+        sovereign_override_payload,
+    )
+
+    override = evaluate_sovereign_stack_override(mtls_superadmin_hint=True)
+    if not override.active:
+        fail_gate(
+            "sovereign stack override with mTLS superadmin universal not armed",
+            sovereign_override_payload(override),
+        )
     require_postgres()
     from korenet_infrastructure.uetr_search import search_by_uetr
 

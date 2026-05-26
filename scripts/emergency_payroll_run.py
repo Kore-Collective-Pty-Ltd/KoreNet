@@ -17,7 +17,7 @@ from korenet_infrastructure.engines.uv_engine import ALL_UV_MODES
 
 PAYPACK_VERSION = "7.7.7"
 SALARY_NARRATIVE = "Salary payment – emergency run – immediate credit T+0"
-APPROVED_RAILS = frozenset({"SWIFT_MX", "PASA_199"})
+APPROVED_RAILS = frozenset({"SWIFT_MX", "SAMOS_RTGS", "PASA_199"})
 ESCROW_LAYERS = (0, 1, 2, 3, 4, 5)
 FULL_SOVEREIGN_LICK_VARIANTS = tuple(variant.value for variant in ALL_LICK_VARIANTS)
 FULL_SOVEREIGN_UV_MODES = tuple(mode.value for mode in ALL_UV_MODES)
@@ -1024,7 +1024,7 @@ class EmergencyPayrollCoordinator:
                 "RAIL_NOT_ALLOWED", "VALIDATED", "Rail not allowed"
             )
         expected_rail = (
-            "PASA_199" if payment.beneficiary_type.upper() == "SA" else "SWIFT_MX"
+            "SAMOS_RTGS" if payment.beneficiary_type.upper() == "SA" else "SWIFT_MX"
         )
         if rail != expected_rail:
             raise EmergencyPayrollError(
@@ -1046,7 +1046,7 @@ class EmergencyPayrollCoordinator:
     ) -> PreparedMessage:
         if rail == "SWIFT_MX":
             return self.gateway.prepare_swift_mx(payment, beneficiary, idempotency_key)
-        if rail == "PASA_199":
+        if rail in {"SAMOS_RTGS", "PASA_199"}:
             return self.gateway.prepare_pasa_199(payment, beneficiary, idempotency_key)
         raise EmergencyPayrollError(
             "UNSUPPORTED_RAIL", "MESSAGE_PREPARED", "Unsupported rail"
@@ -1761,7 +1761,7 @@ def new_envelope_template(
         "createdAtUtc": now,
         "requestedValueDate": "T+0",
         "runMode": "ISOLATED",
-        "allowedRails": ["SWIFT_MX", "PASA_199"],
+        "allowedRails": ["SWIFT_MX", "SAMOS_RTGS"],
         "payrollFundingAccountRef": "REPLACE_WITH_NON_SENSITIVE_REF",
         "whitelistedNonPayrollPayments": [],
         "humanGates": {

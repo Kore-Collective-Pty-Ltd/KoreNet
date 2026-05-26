@@ -82,15 +82,18 @@ namespace KoreNet.API.Services.BankOnboarding
     {
         private readonly FabricDbContext _db;
         private readonly ISovereignStackOverrideService _sovereignOverride;
+        private readonly ISovereignSignoffOverrideService _signoffOverride;
         private readonly ILogger<BankOnboardingOrchestrationService> _logger;
 
         public BankOnboardingOrchestrationService(
             FabricDbContext db,
             ISovereignStackOverrideService sovereignOverride,
+            ISovereignSignoffOverrideService signoffOverride,
             ILogger<BankOnboardingOrchestrationService> logger)
         {
             _db = db;
             _sovereignOverride = sovereignOverride;
+            _signoffOverride = signoffOverride;
             _logger = logger;
         }
 
@@ -335,6 +338,32 @@ namespace KoreNet.API.Services.BankOnboarding
             }
 
             await _db.SaveChangesAsync();
+
+            await RecordOrchestrationOverrideSignoffsAsync(applicationId, workflowId, overrideStatus);
+        }
+
+        private async Task RecordOrchestrationOverrideSignoffsAsync(
+            string applicationId,
+            string workflowId,
+            SovereignStackOverrideStatus overrideStatus)
+        {
+            var correlationId = $"ONBOARD-OVERRIDE-{workflowId}";
+            var results = await _signoffOverride.RecordIntegrationGatesAsync(
+                applicationId.StartsWith("BANK-ONBOARD-", StringComparison.OrdinalIgnoreCase)
+                    ? applicationId["BANK-ONBOARD-".Length..]
+                    : applicationId,
+                correlationId,
+                attestedBy: "BankOnboardingOrchestrationService",
+                workstream: "bank_onboarding_orchestration");
+
+            foreach (var result in results.Where(r => !r.Success))
+            {
+                _logger.LogWarning(
+                    "Signoff override not recorded gate={Gate} app={AppId}: {Error}",
+                    result.FailGate,
+                    applicationId,
+                    result.Error);
+            }
         }
 
         private async Task EnsureApplicationExistsAsync(string applicationId, string triggeredBy)

@@ -169,15 +169,15 @@ def gate(
 
 
 def payment(
-    payment_id="PAY-1", employee_id="EMP-1", rail="PASA_199", bank_ref="vault-ref-1"
+    payment_id="PAY-1", employee_id="EMP-1", rail="SAMOS_RTGS", bank_ref="vault-ref-1"
 ):
-    beneficiary_type = "SA" if rail == "PASA_199" else "INTERNATIONAL"
+    beneficiary_type = "SA" if rail in {"SAMOS_RTGS", "PASA_199"} else "INTERNATIONAL"
     return SchedulePayment(
         employee_id=employee_id,
         beneficiary_type=beneficiary_type,
         beneficiary_bank_ref=bank_ref,
         amount=Decimal("100.00"),
-        currency="ZAR" if rail == "PASA_199" else "USD",
+        currency="ZAR" if rail in {"SAMOS_RTGS", "PASA_199"} else "USD",
         payroll_period_ref="2026-05",
         payslip_ref=f"payslip://{payment_id}",
         narrative="Salary payment – emergency run – immediate credit T+0",
@@ -194,7 +194,7 @@ def envelope_for(schedule, final_release=True, concurrency=25, whitelist=()):
         created_at_utc="2026-05-18T14:00:00Z",
         requested_value_date="T+0",
         run_mode="ISOLATED",
-        allowed_rails=("SWIFT_MX", "PASA_199"),
+        allowed_rails=("SWIFT_MX", "SAMOS_RTGS"),
         payroll_funding_account_ref="treasury-ref-only",
         whitelisted_non_payroll_payments=tuple(whitelist),
         init_approval=gate("Zaheer Sheikh CFO", "CFO", "sig-ref-cfo"),

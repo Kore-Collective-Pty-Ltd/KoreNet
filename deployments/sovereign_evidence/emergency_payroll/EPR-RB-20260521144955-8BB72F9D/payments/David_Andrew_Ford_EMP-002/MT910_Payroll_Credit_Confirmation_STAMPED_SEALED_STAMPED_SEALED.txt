@@ -1,0 +1,21 @@
+==============================================================================
+MT910 CONFIRMATION OF CREDIT — PAYROLL (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT910-PAY-398CCB0F
+Message Type  : MT910
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-002
+UETR          : 751aed65-d0be-4226-b558-af854ea1a7f6
+To Account    : 80205397293
+Issued By     : Bank Zero Mutal Bank
+Bank Stamp    : Bank Zero Mutal Bank - STAMPED AND SEALED
+Connector     : 
+Status        : CREDIT_CONFIRMED_PAYROLL
+Issued At     : 2026-05-21T14:51:17Z
+Entry Dir     : CREDIT
+Credit        : ZAR 5350770.00
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-46697D796B72
+API Seal      : SEAL-MT910-PAY-398CCB0F
+==============================================================================

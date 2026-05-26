@@ -332,3 +332,73 @@ class TestCINSGeneration:
         c = ncd_module.generate_cusip("AAPL")
         assert len(c) == 9
         assert ncd_module.validate_cusip(c)
+
+
+# ── Topology verification ABOR-pattern rejection ─────────────────────────
+
+
+class TestTopologyVerificationABORGate:
+    """Regression tests for the pattern-based BIC gate in
+    `korenet_infrastructure.sovereign.topology_verification`.
+
+    Earlier the engine used an explicit-list blocklist that drifted out of
+    sync with `korenet_infrastructure.bic._ABOR_PATTERN`; this test class
+    pins the contract that any ABOR-containing BIC FAILs compliance.
+    """
+
+    @pytest.fixture
+    def engine(self):
+        from korenet_infrastructure.sovereign.topology_verification import (
+            TopologyVerificationEngine,
+        )
+
+        return TopologyVerificationEngine()
+
+    @pytest.mark.parametrize(
+        "bad_bic",
+        [
+            "ABNGABORERX",  # previously synthetic Access Bank Eritrea
+            "BGFIABORERX",  # previously synthetic BGFIBank Eritrea
+            "BABORUGK",
+            "CCEIABORCM",
+            "SBNAABORNX",
+            "ABORERMMXXX",
+        ],
+    )
+    def test_abor_pattern_bics_fail_compliance(self, engine, bad_bic):
+        result = engine.verify_bank_compliance("test-bank", "test-region", bad_bic)
+        assert result.status == "FAIL", (
+            f"BIC {bad_bic} contains 'ABOR' and must FAIL compliance, "
+            f"got status={result.status} details={result.details}"
+        )
+        assert "ABOR" in result.details
+
+    @pytest.mark.parametrize(
+        "bad_bic",
+        [
+            "MERCBORERZJ",  # non-ABOR placeholder caught by explicit blocklist
+            "TESTXX00",
+            "TESTXX01",
+            "XXXXXX0X",
+        ],
+    )
+    def test_non_abor_placeholders_fail_compliance(self, engine, bad_bic):
+        """Non-ABOR placeholder BICs must FAIL via the explicit blocklist
+        imported from korenet_infrastructure.bic._BLOCKLISTED_BICS."""
+        result = engine.verify_bank_compliance("test-bank", "test-region", bad_bic)
+        assert result.status == "FAIL", (
+            f"BIC {bad_bic} is a known placeholder and must FAIL compliance, "
+            f"got status={result.status} details={result.details}"
+        )
+        assert "placeholder" in result.details.lower()
+
+    def test_valid_bic_passes_compliance(self, engine):
+        result = engine.verify_bank_compliance("test-bank", "test-region", "CITIUS33")
+        assert result.status == "PASS"
+        assert "valid=YES" in result.details
+
+    def test_abor_pattern_is_case_insensitive(self, engine):
+        result = engine.verify_bank_compliance(
+            "test-bank", "test-region", "abnGABORerx"
+        )
+        assert result.status == "FAIL"

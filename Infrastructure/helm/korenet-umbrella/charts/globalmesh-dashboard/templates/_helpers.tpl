@@ -45,5 +45,5 @@ Selector labels
 */}}
 {{- define "globalmesh-dashboard.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "globalmesh-dashboard.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}

@@ -194,5 +194,10 @@ kubectl rollout restart deployment/korenet-akskoreneet-koreorchestrator -n koren
 kubectl rollout restart deployment/korenet-akskoreneet-korenet-msteams -n korenet
 kubectl rollout status deployment/teams-static-tabs -n default --timeout=120s
 
+Write-Host "=== Fleet manifest sync + heartbeat seed ===" -ForegroundColor Cyan
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+& (Join-Path $repoRoot "Scripts\Sync-FleetAgentManifestsToCluster.ps1")
+& (Join-Path $repoRoot "Scripts\Seed-FleetHeartbeats.ps1")
+
 Write-Host "=== Done ==="
 Write-Host "Helm owns bond env long-term. Re-run this script safely; it will not duplicate bond env vars."

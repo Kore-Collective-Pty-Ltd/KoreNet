@@ -22,9 +22,10 @@ spec:
           ports:
             - containerPort: 8080
               protocol: TCP
-          {{- if .Values.env }}
           env:
+            {{- if .Values.env }}
             {{- toYaml .Values.env | nindent 12 }}
+            {{- end }}
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -110,7 +111,21 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
-          {{- end }}
+            # Shared Flask portal session secret. All N replicas MUST sign
+            # the session cookie with the same key so the OAuth `auth_state`
+            # round-trip (set by pod A, validated by pod B via round-robin
+            # LB) does not fail with "State mismatch — possible CSRF".
+            # Mirrors the fix landed for banking-portal in PR #4892.
+            - name: AUTH_SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: AUTH_SESSION_SECRET
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: KORENET_JWT_SECRET
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt

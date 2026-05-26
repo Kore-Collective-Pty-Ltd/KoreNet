@@ -1,256 +1,117 @@
-# Citibank - Account Profile
-# KoreNet Bank Account Configuration
-# Corresponding accounts for Citibank (config/banks/citibank.yaml)
+# Citibank - Account Profile (CoreLedger / onboarding stubs)
+# Currency rails aligned to Morgan Stanley MSNYUS33 sovereign stack (USD only)
 
 bankCode: CITI
 bankName: "Citibank, N.A."
 swiftCode: "CITIUS33"
 baseCurrency: "USD"
+jurisdictionLabel: "NAM"
 ledgerModelType: "NOSTRO_VOSTRO"
+edgeNodeId: edge-citibank-ny-eastus
+corridorVaultId: CITIUS33_CORRIDOR
 
 accounts:
-  - accountId: "CITI-TREASURY-USD"
-    accountName: "Citibank Treasury Account"
+  - accountId: "CITIUS33-TREASURY-OPERATIONAL"
+    accountName: "Citibank Treasury Operational"
     accountType: "ASSET"
     accountClass: "TREASURY"
     currency: "USD"
     glCode: "GL-CITI-CR-001"
     status: "ACTIVE"
+    hostAccountNumber: "1095827401"
+    corridorVaultId: CITIUS33_CORRIDOR
+    edgeNodeId: edge-citibank-ny-eastus
     koreId: "KORE-CITI-TREASURY-USD-001"
     visibilityState: "SPENDABLE"
-    syncTargets:
-      - "ULL"
-      - "UBL"
-      - "CoreLedger"
-      - "KoreLedger"
-      - "TreasuryLedger"
-      - "USComplianceLedger"
-    overdraftAllowed: true
-    overdraftLimit: 200000000
-    minimumBalance: 50000
-    dailyLimit: 5000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "USComplianceLedger"]
 
-  - accountId: "CITI-SETTLEMENT-USD"
-    accountName: "Citibank Settlement Account"
+  - accountId: "CITIUS33-SETTLEMENT"
+    accountName: "Citibank Settlement"
     accountType: "ASSET"
     accountClass: "SETTLEMENT"
     currency: "USD"
     glCode: "GL-CITI-CR-WIRE"
     status: "ACTIVE"
+    hostAccountNumber: "1095827402"
+    corridorVaultId: CITIUS33_CORRIDOR
+    edgeNodeId: edge-citibank-ny-eastus
     koreId: "KORE-CITI-SETTLEMENT-USD-001"
     visibilityState: "AVAILABLE"
-    syncTargets:
-      - "ULL"
-      - "UBL"
-      - "CoreLedger"
-      - "KoreLedger"
-      - "TreasuryLedger"
-      - "USComplianceLedger"
-    overdraftAllowed: false
-    overdraftLimit: 0
-    minimumBalance: 0
-    dailyLimit: 5000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "USComplianceLedger"]
 
-  - accountId: "CITI-NOSTRO-USD"
-    accountName: "Citibank Nostro Account"
+  - accountId: "CITIUS33-POSTING"
+    accountName: "Citibank Posting"
+    accountType: "ASSET"
+    accountClass: "POSTING"
+    currency: "USD"
+    glCode: "GL-CITI-POST-001"
+    status: "ACTIVE"
+    corridorVaultId: CITIUS33_CORRIDOR
+    edgeNodeId: edge-citibank-ny-eastus
+    koreId: "KORE-CITI-POSTING-USD-001"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
+
+  - accountId: "CITIUS33-QUEUE"
+    accountName: "Citibank Queue"
+    accountType: "ASSET"
+    accountClass: "QUEUE"
+    currency: "USD"
+    glCode: "GL-CITI-QUEUE-001"
+    status: "ACTIVE"
+    corridorVaultId: CITIUS33_CORRIDOR
+    edgeNodeId: edge-citibank-ny-eastus
+    koreId: "KORE-CITI-QUEUE-USD-001"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
+
+  - accountId: "CITI-NOSTRO-SOVEREIGN-20260521"
+    accountName: "Citibank Sovereign Nostro Pool"
     accountType: "NOSTRO"
     accountClass: "OPERATING"
     currency: "USD"
     glCode: "GL-CITI-CR-SWIFT"
     status: "ACTIVE"
+    hostAccountNumber: "10958274"
+    corridorVaultId: CITIUS33_CORRIDOR
+    edgeNodeId: edge-citibank-ny-eastus
     koreId: "KORE-CITI-NOSTRO-USD-001"
-    visibilityState: "AVAILABLE"
-    syncTargets:
-      - "ULL"
-      - "UBL"
-      - "CoreLedger"
-      - "KoreLedger"
-      - "TreasuryLedger"
-      - "USComplianceLedger"
-    overdraftAllowed: true
-    overdraftLimit: 200000000
-    minimumBalance: 50000
-    dailyLimit: 5000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "USComplianceLedger"]
 
-  - accountId: "CITI-VOSTRO-USD"
-    accountName: "Citibank Vostro Account"
+  - accountId: "SOV-CITIUS33-VOSTRO"
+    accountName: "Citibank Vostro"
     accountType: "VOSTRO"
     accountClass: "OPERATING"
     currency: "USD"
     glCode: "GL-CITI-CR-INT"
     status: "ACTIVE"
+    hostAccountNumber: "CITIUS33-VOSTRO-001"
+    corridorVaultId: CITIUS33_CORRIDOR
+    edgeNodeId: edge-citibank-ny-eastus
     koreId: "KORE-CITI-VOSTRO-USD-001"
-    visibilityState: "AVAILABLE"
-    syncTargets:
-      - "ULL"
-      - "UBL"
-      - "CoreLedger"
-      - "KoreLedger"
-      - "TreasuryLedger"
-      - "USComplianceLedger"
-    overdraftAllowed: false
-    overdraftLimit: 0
-    minimumBalance: 0
-    dailyLimit: 5000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "USComplianceLedger"]
 
-  - accountId: "CITI-SUSPENSE-USD"
-    accountName: "Citibank Suspense Account"
+  - accountId: "CITIUS33-SUSPENSE"
+    accountName: "Citibank Suspense"
     accountType: "SUSPENSE"
     accountClass: "SUSPENSE"
     currency: "USD"
     glCode: "GL-CITI-SUS-001"
     status: "ACTIVE"
+    corridorVaultId: CITIUS33_CORRIDOR
+    edgeNodeId: edge-citibank-ny-eastus
     koreId: "KORE-CITI-SUSPENSE-USD-001"
-    visibilityState: "DEPENDABLE"
-    syncTargets:
-      - "ULL"
-      - "UBL"
-      - "CoreLedger"
-      - "KoreLedger"
-    overdraftAllowed: false
-    overdraftLimit: 0
-    minimumBalance: 0
-    dailyLimit: 1000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
 
-  - accountId: "CITI-ESCROW-USD"
-    accountName: "Citibank Escrow Account"
-    accountType: "LIABILITY"
-    accountClass: "ESCROW"
+  - accountId: "CITIUS33-CORRESPONDING"
+    accountName: "Citibank Corresponding"
+    accountType: "CORRESPONDING"
+    accountClass: "CORRESPONDING"
     currency: "USD"
-    glCode: "GL-CITI-ESC-001"
+    glCode: "GL-CITI-CORR-001"
     status: "ACTIVE"
-    koreId: "KORE-CITI-ESCROW-USD-001"
-    visibilityState: "DEPENDABLE"
-    syncTargets:
-      - "ULL"
-      - "UBL"
-      - "CoreLedger"
-      - "KoreLedger"
-    overdraftAllowed: false
-    overdraftLimit: 0
-    minimumBalance: 0
-    dailyLimit: 1000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
-
-  - accountId: "CITI-COLLATERAL-USD"
-    accountName: "Citibank Collateral Account"
-    accountType: "ASSET"
-    accountClass: "COLLATERAL"
-    currency: "USD"
-    glCode: "GL-CITI-COL-001"
-    status: "ACTIVE"
-    koreId: "KORE-CITI-COLLATERAL-USD-001"
-    visibilityState: "DEPENDABLE"
-    syncTargets:
-      - "ULL"
-      - "UBL"
-      - "CoreLedger"
-      - "KoreLedger"
-      - "USComplianceLedger"
-    overdraftAllowed: false
-    overdraftLimit: 0
-    minimumBalance: 0
-    dailyLimit: 1000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
-
-  - accountId: "CITI-FEE-USD"
-    accountName: "Citibank Fee Collection Account"
-    accountType: "REVENUE"
-    accountClass: "FEE"
-    currency: "USD"
-    glCode: "GL-CITI-FEE-001"
-    status: "ACTIVE"
-    koreId: "KORE-CITI-FEE-USD-001"
-    visibilityState: "AVAILABLE"
-    syncTargets:
-      - "ULL"
-      - "UBL"
-      - "CoreLedger"
-      - "KoreLedger"
-    overdraftAllowed: false
-    overdraftLimit: 0
-    minimumBalance: 0
-    dailyLimit: 200000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
-
-  - accountId: "CITI-NOSTRO-EUR"
-    accountName: "Citibank Nostro EUR Account"
-    accountType: "NOSTRO"
-    accountClass: "OPERATING"
-    currency: "EUR"
-    glCode: "GL-CITI-CR-SWIFT-EUR"
-    status: "ACTIVE"
-    koreId: "KORE-CITI-NOSTRO-EUR-001"
-    visibilityState: "AVAILABLE"
-    syncTargets:
-      - "ULL"
-      - "UBL"
-      - "CoreLedger"
-      - "KoreLedger"
-      - "TreasuryLedger"
-    overdraftAllowed: false
-    overdraftLimit: 0
-    minimumBalance: 0
-    dailyLimit: 500000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
-
-  - accountId: "CITI-NOSTRO-GBP"
-    accountName: "Citibank Nostro GBP Account"
-    accountType: "NOSTRO"
-    accountClass: "OPERATING"
-    currency: "GBP"
-    glCode: "GL-CITI-CR-SWIFT-GBP"
-    status: "ACTIVE"
-    koreId: "KORE-CITI-NOSTRO-GBP-001"
-    visibilityState: "AVAILABLE"
-    syncTargets:
-      - "ULL"
-      - "UBL"
-      - "CoreLedger"
-      - "KoreLedger"
-      - "TreasuryLedger"
-    overdraftAllowed: false
-    overdraftLimit: 0
-    minimumBalance: 0
-    dailyLimit: 500000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
-
-  - accountId: "CITI-NOSTRO-ZAR"
-    accountName: "Citibank Nostro ZAR Account"
-    accountType: "NOSTRO"
-    accountClass: "OPERATING"
-    currency: "ZAR"
-    glCode: "GL-CITI-CR-SWIFT-ZAR"
-    status: "ACTIVE"
-    koreId: "KORE-CITI-NOSTRO-ZAR-001"
-    visibilityState: "AVAILABLE"
-    syncTargets:
-      - "ULL"
-      - "UBL"
-      - "CoreLedger"
-      - "KoreLedger"
-      - "TreasuryLedger"
-    overdraftAllowed: false
-    overdraftLimit: 0
-    minimumBalance: 0
-    dailyLimit: 500000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    corridorVaultId: CITIUS33_CORRIDOR
+    edgeNodeId: edge-citibank-ny-eastus
+    koreId: "KORE-CITI-CORR-USD-001"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
 
 ledgerSyncTargets:
   - "ULL"
@@ -264,4 +125,4 @@ complianceStatus:
   kycStatus: "VERIFIED"
   amlStatus: "CLEARED"
   sanctionsScreening: "CLEARED"
-  lastReviewDate: "2026-02-20"
+  lastReviewDate: "2026-05-21"
