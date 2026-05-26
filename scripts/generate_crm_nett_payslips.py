@@ -12,7 +12,7 @@ import sys
 import zipfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -62,7 +62,9 @@ def money(value: Decimal) -> str:
 
 def amount_from_any(raw: Any) -> Decimal:
     try:
-        return Decimal(str(raw or "0")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        return Decimal(str(raw or "0")).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP
+        )
     except (InvalidOperation, ValueError) as exc:
         raise ValueError(f"Invalid CRM captured amount: {raw!r}") from exc
 
@@ -126,44 +128,54 @@ def load_crm_payment_rows(payments_dir: Path) -> list[CrmNettPayslipRow]:
         if sum(1 for row in rows if row.employee_id == employee_id) > 1
     )
     if duplicates:
-        raise ValueError(f"Duplicate employee payment records: {', '.join(duplicates[:10])}")
+        raise ValueError(
+            f"Duplicate employee payment records: {', '.join(duplicates[:10])}"
+        )
     return rows
 
 
-def payslip_text(row: CrmNettPayslipRow, *, generated_at: str, period_label: str) -> str:
+def payslip_text(
+    row: CrmNettPayslipRow, *, generated_at: str, period_label: str
+) -> str:
     amount = money(row.captured_amount)
-    return "\n".join(
-        [
-            "KORE COLLECTIVE - CRM NETT PAY PAYSLIP",
-            f"Version: {PAYSLIP_VERSION}",
-            f"Generated at: {generated_at}",
-            f"Payroll period: {period_label}",
-            "",
-            f"Employee: {row.employee_name}",
-            f"Employee ID: {row.employee_id}",
-            f"Email: {row.email or 'N/A'}",
-            "",
-            f"Currency: {row.currency}",
-            f"Gross earnings (CRM captured): {row.currency} {amount}",
-            f"Total deductions applied in this payslip: {row.currency} 0.00",
-            f"Nett pay (CRM captured): {row.currency} {amount}",
-            "Nett pay source: payment_record.amount from the CRM payroll evidence snapshot.",
-            "",
-            f"Payment status: {row.status}",
-            f"Rail: {row.rail or 'N/A'}",
-            f"Payment reference: {row.payment_reference or 'N/A'}",
-            f"Bank ACK: {row.bank_ack or 'N/A'}",
-            f"Runbook source: {row.runbook_id or 'N/A'}",
-            f"KoreChain anchor: {row.korechain_anchor or 'N/A'}",
-            "",
-            f"Kore Collective registration: {KORE_COLLECTIVE_REG}",
-            f"Kore sovereign registration: {KORE_SOVEREIGN_REGISTRATION_NUMBER}",
-        ]
-    ) + "\n"
+    return (
+        "\n".join(
+            [
+                "KORE COLLECTIVE - CRM NETT PAY PAYSLIP",
+                f"Version: {PAYSLIP_VERSION}",
+                f"Generated at: {generated_at}",
+                f"Payroll period: {period_label}",
+                "",
+                f"Employee: {row.employee_name}",
+                f"Employee ID: {row.employee_id}",
+                f"Email: {row.email or 'N/A'}",
+                "",
+                f"Currency: {row.currency}",
+                f"Gross earnings (CRM captured): {row.currency} {amount}",
+                f"Total deductions applied in this payslip: {row.currency} 0.00",
+                f"Nett pay (CRM captured): {row.currency} {amount}",
+                "Nett pay source: payment_record.amount from the CRM payroll evidence snapshot.",
+                "",
+                f"Payment status: {row.status}",
+                f"Rail: {row.rail or 'N/A'}",
+                f"Payment reference: {row.payment_reference or 'N/A'}",
+                f"Bank ACK: {row.bank_ack or 'N/A'}",
+                f"Runbook source: {row.runbook_id or 'N/A'}",
+                f"KoreChain anchor: {row.korechain_anchor or 'N/A'}",
+                "",
+                f"Kore Collective registration: {KORE_COLLECTIVE_REG}",
+                f"Kore sovereign registration: {KORE_SOVEREIGN_REGISTRATION_NUMBER}",
+            ]
+        )
+        + "\n"
+    )
 
 
 def _kv_table(rows: Iterable[tuple[str, str]], cell_style: Any, accent: str) -> Any:
-    data = [[Paragraph(f"<b>{key}</b>", cell_style), Paragraph(value, cell_style)] for key, value in rows]
+    data = [
+        [Paragraph(f"<b>{key}</b>", cell_style), Paragraph(value, cell_style)]
+        for key, value in rows
+    ]
     table = Table(data, colWidths=[58 * mm, 108 * mm])
     table.setStyle(
         [
@@ -180,7 +192,9 @@ def _kv_table(rows: Iterable[tuple[str, str]], cell_style: Any, accent: str) -> 
     return table
 
 
-def write_payslip_pdf(path: Path, row: CrmNettPayslipRow, *, generated_at: str, period_label: str) -> bool:
+def write_payslip_pdf(
+    path: Path, row: CrmNettPayslipRow, *, generated_at: str, period_label: str
+) -> bool:
     if not REPORTLAB_AVAILABLE:
         return False
 
@@ -207,7 +221,9 @@ def write_payslip_pdf(path: Path, row: CrmNettPayslipRow, *, generated_at: str, 
         fontSize=11,
         textColor=colors.HexColor("#1a56a0"),
     )
-    cell = ParagraphStyle("PayslipCell", parent=styles["Normal"], fontSize=9, leading=12)
+    cell = ParagraphStyle(
+        "PayslipCell", parent=styles["Normal"], fontSize=9, leading=12
+    )
 
     amount = money(row.captured_amount)
     story: list[Any] = [
@@ -233,7 +249,10 @@ def write_payslip_pdf(path: Path, row: CrmNettPayslipRow, *, generated_at: str, 
                 ("Gross earnings (CRM captured)", f"{row.currency} {amount}"),
                 ("Total deductions applied in this payslip", f"{row.currency} 0.00"),
                 ("Nett pay (CRM captured)", f"{row.currency} {amount}"),
-                ("Nett pay source", "payment_record.amount from the CRM payroll evidence snapshot"),
+                (
+                    "Nett pay source",
+                    "payment_record.amount from the CRM payroll evidence snapshot",
+                ),
             ],
             cell,
             "#1a56a0",
@@ -282,7 +301,9 @@ def generate_payslip_pack(
     period_label: str,
     generated_at: str | None = None,
 ) -> dict[str, Any]:
-    generated = generated_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    generated = generated_at or datetime.now(timezone.utc).strftime(
+        "%Y-%m-%dT%H:%M:%SZ"
+    )
     rows = load_crm_payment_rows(payments_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     payslips_dir = output_dir / "payslips"
@@ -309,7 +330,9 @@ def generate_payslip_pack(
             pdf_count += 1
         else:
             pdf_path = Path("")
-        total_by_currency[row.currency] = total_by_currency.get(row.currency, Decimal("0")) + row.nett_pay
+        total_by_currency[row.currency] = (
+            total_by_currency.get(row.currency, Decimal("0")) + row.nett_pay
+        )
         entries.append(
             {
                 "employeeId": row.employee_id,
@@ -320,7 +343,9 @@ def generate_payslip_pack(
                 "nettPaySource": "CRM payment_record.amount",
                 "status": row.status,
                 "textPayslip": str(txt_path.relative_to(output_dir)),
-                "pdfPayslip": str(pdf_path.relative_to(output_dir)) if pdf_written else "",
+                "pdfPayslip": (
+                    str(pdf_path.relative_to(output_dir)) if pdf_written else ""
+                ),
                 "textSha256": sha256_file(txt_path),
                 "pdfSha256": sha256_file(pdf_path) if pdf_written else "",
             }
@@ -342,10 +367,15 @@ def generate_payslip_pack(
         "textPayslipsWritten": len(entries),
         "pdfPayslipsWritten": pdf_count,
         "zipPath": str(zip_path.relative_to(output_dir)),
-        "totalsByCurrency": {ccy: str(amount.quantize(Decimal("0.01"))) for ccy, amount in sorted(total_by_currency.items())},
+        "totalsByCurrency": {
+            ccy: str(amount.quantize(Decimal("0.01")))
+            for ccy, amount in sorted(total_by_currency.items())
+        },
         "employees": entries,
     }
-    (output_dir / "CRM_NETT_PAYSLIPS_INDEX.json").write_text(json.dumps(index, indent=2), encoding="utf-8")
+    (output_dir / "CRM_NETT_PAYSLIPS_INDEX.json").write_text(
+        json.dumps(index, indent=2), encoding="utf-8"
+    )
     summary_lines = [
         "KORE COLLECTIVE - CRM NETT PAYSLIPS SUMMARY",
         f"Generated at: {generated}",
@@ -361,13 +391,19 @@ def generate_payslip_pack(
         "",
         "Invariant: every entry has nettPay == capturedAmount from CRM payment_record.amount.",
     ]
-    (output_dir / "CRM_NETT_PAYSLIPS_SUMMARY.txt").write_text("\n".join(summary_lines) + "\n", encoding="utf-8")
+    (output_dir / "CRM_NETT_PAYSLIPS_SUMMARY.txt").write_text(
+        "\n".join(summary_lines) + "\n", encoding="utf-8"
+    )
     return index
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate CRM nett pay payslips from payroll payment records")
-    parser.add_argument("--runbook-id", required=True, help="Emergency payroll evidence folder to read")
+    parser = argparse.ArgumentParser(
+        description="Generate CRM nett pay payslips from payroll payment records"
+    )
+    parser.add_argument(
+        "--runbook-id", required=True, help="Emergency payroll evidence folder to read"
+    )
     parser.add_argument(
         "--evidence-root",
         default="deployments/sovereign_evidence",
