@@ -33,6 +33,8 @@ nav{flex:1;padding:8px 0}
 
 /* ── Main ── */
 #main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#omega-ultra-host{display:none}
+#omega-ultra-host.active{display:block}
 #topbar{height:52px;min-height:52px;background:var(--sidebar);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px}
 #topbar h1{font-size:16px;font-weight:700;color:var(--heading);flex:1}
 .topbar-btn{background:var(--card2);border:1px solid var(--border);color:var(--text);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:6px;transition:background .15s}
@@ -342,6 +344,7 @@ textarea{resize:vertical;min-height:70px}
 
 <!-- ════════════════════════ MAIN ════════════════════════ -->
 <div id="main">
+  <div id="omega-ultra-host"></div>
   <div id="topbar">
     <h1 id="page-title">Dashboard</h1>
     <div id="status-dot" title="Connected"></div>
@@ -432,7 +435,17 @@ function openNew() {
 // ═══════════════════════ UI CONFIG ═══════════════════════
 let _uiConfig = {};
 (async () => {
-  try { _uiConfig = await fetch('/api/ui-config').then(r=>r.json()); } catch(e) {}
+  try {
+    _uiConfig = await fetch('/api/ui-config').then(r=>r.json());
+    const host = document.getElementById('omega-ultra-host');
+    if (host && _uiConfig.sovereign_banner_html) {
+      host.innerHTML = _uiConfig.sovereign_banner_html;
+      host.classList.add('active');
+    }
+    if (_uiConfig.sovereign_profile) {
+      document.title = 'KoreNet CRM · ' + (_uiConfig.sovereign_profile.tier_label || 'Sovereign');
+    }
+  } catch(e) {}
 })();
 function ncdPortalUrl() { return (_uiConfig.ncd_portal_public_url || '').replace(/\/$/, '') || window.location.origin.replace(':8081',':8080').replace('crm-portal','ncd-portal'); }
 
@@ -2656,12 +2669,13 @@ function newVostro() {
 
 // ═══════════════════════ USERS ═══════════════════════
 async function renderPayroll() {
-  const [data, runsData, summaryData, cardData, fundingData] = await Promise.all([
+  const [data, runsData, summaryData, cardData, fundingData, payrollPolicy] = await Promise.all([
     api('/payroll?limit=200'),
     api('/payroll/runs').catch(() => ({ runs: [] })),
     api('/payroll/benefits/summary').catch(() => ({ schemes: [], total_monthly_benefits_usd: 0 })),
     api('/payroll/cards').catch(() => ({ cards: [], total_loaded_usd: 0, totals_by_currency: {} })),
     api('/payroll/funding-account').catch(() => null),
+    api('/payroll/config').catch(() => ({})),
   ]);
   const rows = data.employees || [];
   const runs = runsData.runs || [];
@@ -2712,6 +2726,20 @@ async function renderPayroll() {
     ? `<div style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:8px;padding:10px 14px;margin:0 0 12px;font-size:13px;color:#ef4444"><i class="fa-solid fa-circle-exclamation"></i> <strong>Funding shortfall:</strong> ${fundingName} balance ${fmtUsd(fundingBalance)} ${fundingCcy} is below monthly payroll ${fmtUsd(totalSalary)} USD — top up before running payroll.</div>`
     : '';
 
+  const policyLocked = payrollPolicy.payroll_config_locked !== false;
+  const lockedPolicyBanner = policyLocked ? `
+  <div style="background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.35);border-radius:8px;padding:12px 16px;margin:0 0 12px;font-size:13px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;color:#3b82f6;font-weight:700">
+      <i class="fa-solid fa-lock"></i> Sovereign payroll policy locked
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 16px;color:var(--text-muted);font-size:12px">
+      <div><strong style="color:var(--text)">Purpose code</strong><br/><code>${esc(payrollPolicy.sovereign_salary_purpose_code||'SOV-SALARY')}</code> <i class="fa-solid fa-lock" title="Locked"></i></div>
+      <div><strong style="color:var(--text)">Payslip template</strong><br/><code>${esc(payrollPolicy.payslip_template||'Payslip_Template.docx')}</code> <i class="fa-solid fa-lock" title="Locked"></i></div>
+      <div><strong style="color:var(--text)">Sovereign registration</strong><br/><code style="font-size:11px">${esc(payrollPolicy.kore_sovereign_registration_number||'')}</code></div>
+      <div><strong style="color:var(--text)">Currency routing</strong><br/>Pay to employee payroll currency account (not default UGX when USD)</div>
+    </div>
+  </div>` : '';
+
   document.getElementById('content').innerHTML = `
   <div class="kpi-row" style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap">
     ${kpi('Employees', rows.length, 'fa-users', 'badge-blue')}
@@ -2722,6 +2750,7 @@ async function renderPayroll() {
     ${kpi(fundingKpiLabel, fundingKpiValue, 'fa-building-columns', fundingKpiClass)}
   </div>
   ${underfundedBanner}
+  ${lockedPolicyBanner}
 
   <!-- Tab bar -->
   <div style="display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px">
@@ -3428,14 +3457,26 @@ async function dryRunPayroll() {
   } catch(e) { /* already shown */ }
 }
 
-function confirmRunPayroll() {
+async function confirmRunPayroll() {
+  const policy = await api('/payroll/config').catch(() => ({}));
+  const purpose = policy.sovereign_salary_purpose_code || 'SOV-SALARY';
+  const template = policy.payslip_template || 'Payslip_Template.docx';
+  const sovReg = policy.kore_sovereign_registration_number || '';
   openModal('Confirm Payroll Run', `
-    <p>This will create payment records for all <strong>active employees with bank details</strong> and record the payroll run. Routing is automatic: <strong>ZAR uses EFT</strong>; every non-ZAR salary uses <strong>SWIFT MX pacs.008</strong> with the full sovereign stack.</p>
+    <p>This will create payment records for all <strong>active employees with bank details</strong> and record the payroll run. Routing is automatic: <strong>ZAR uses EFT</strong>; every non-ZAR salary uses <strong>SWIFT MX pacs.008</strong> with the full sovereign stack. Payments route to each employee's <strong>payroll currency account</strong>.</p>
+    <div style="background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.25);border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:12px">
+      <div style="font-weight:700;color:#3b82f6;margin-bottom:6px"><i class="fa-solid fa-lock"></i> Locked policy</div>
+      <div class="form-grid" style="margin:0">
+        <div class="form-group"><label>Purpose code</label><input readonly value="${esc(purpose)}" style="opacity:.85;cursor:not-allowed"/></div>
+        <div class="form-group"><label>Payslip template</label><input readonly value="${esc(template)}" style="opacity:.85;cursor:not-allowed"/></div>
+        <div class="form-group full"><label>Sovereign registration</label><input readonly value="${esc(sovReg)}" style="opacity:.85;cursor:not-allowed;font-family:monospace;font-size:12px"/></div>
+      </div>
+    </div>
     <div class="form-grid">
       <div class="form-group"><label>Period Label</label><input id="pr-period" value="${new Date().toISOString().slice(0,7)}"/></div>
       <div class="form-group"><label>Value Date</label>${dateInputHtml('pr-vdate', new Date())}</div>
       <div class="form-group"><label>Routing Policy</label>
-        <select id="pr-ptype"><option value="AUTO">AUTO — ZAR EFT / non-ZAR SWIFT MX</option></select>
+        <select id="pr-ptype" disabled style="opacity:.85;cursor:not-allowed"><option value="AUTO">AUTO — ZAR EFT / non-ZAR SWIFT MX (locked)</option></select>
       </div>
       <div class="form-group"><label>Run By</label><input id="pr-runby" value="Admin"/></div>
     </div>`, async () => {
@@ -5005,7 +5046,7 @@ async function renderCrypto() {
       <div class="card-actions"><button class="topbar-btn primary" onclick="newCryptoTx()"><i class="fa-solid fa-plus"></i> New Txn</button></div>
     </div>
     <div style="overflow-x:auto">
-    <table id="tbl-crypto"
+    <table id="tbl-crypto">
       <thead><tr><th>Tx Hash</th><th>Wallet</th><th>Type</th><th>Asset</th><th>Amount</th><th>To / From</th><th>Network</th><th>Fee</th><th>Block</th><th>Status</th><th></th></tr></thead>
       <tbody>
         ${rows.length ? rows.map(r => `<tr>
@@ -5034,11 +5075,13 @@ function newCryptoTx() {
     <div class="form-group"><label>Transaction Type *</label>
       <select id="f-txtype"><option value="SEND">Send</option><option value="RECEIVE">Receive</option><option value="SWAP">Swap</option><option value="MINT">Mint</option><option value="BURN">Burn</option><option value="STAKE">Stake</option></select>
     </div>
-    <div class="form-group"><label>Wallet Address / ID *</label><input id="f-txwallet" placeholder="0x... or wallet ID"/></div>
-    <div class="form-group"><label>Asset / Token *</label><input id="f-txasset" placeholder="ETH / BTC / KRC20"/></div>
+    <div class="form-group"><label>Source Wallet (Asset) *</label>
+      <select id="f-txwallet"><option value="">Loading assets…</option></select>
+    </div>
+    <input type="hidden" id="f-txasset"/>
     <div class="form-group"><label>Amount *</label><input id="f-txamt" type="number" step="0.00000001" placeholder="0.05"/></div>
-    <div class="form-group"><label>Network *</label>
-      <select id="f-txnet"><option value="ETHEREUM">Ethereum</option><option value="BITCOIN">Bitcoin</option><option value="SOLANA">Solana</option><option value="POLYGON">Polygon</option><option value="KORECHAIN">KoreChain</option><option value="BNB">BNB Chain</option></select>
+    <div class="form-group"><label>Network</label>
+      <input id="f-txnet" readonly placeholder="Auto from source wallet"/>
     </div>
     <div class="form-group"><label>Counterparty Address</label><input id="f-txcp" placeholder="Destination / Source address"/></div>
     <div class="form-group"><label>Tx Hash</label><input id="f-txhash" placeholder="0x... (leave blank to auto-generate)"/></div>
@@ -5048,7 +5091,7 @@ function newCryptoTx() {
     <div class="form-group"><label>Payment Ref (SWIFT cross-ref)</label><input id="f-txpref" placeholder="PAY-..."/></div>
     <div class="form-group full"><label>Notes</label><textarea id="f-txnotes" placeholder="Transaction notes…"></textarea></div>
   </div>`, async () => {
-    if(!v('f-txwallet')) throw new Error('Wallet required');
+    if(!v('f-txwallet')) throw new Error('Source wallet required');
     if(!v('f-txasset')) throw new Error('Asset required');
     if(!v('f-txamt')) throw new Error('Amount required');
     await api('/crypto/transactions', {method:'POST', body:JSON.stringify({
@@ -5061,6 +5104,33 @@ function newCryptoTx() {
     })});
     toast('Crypto transaction recorded', 'success');
   });
+  (async () => {
+    try {
+      const data = await api('/crypto/assets');
+      const sel = document.getElementById('f-txwallet');
+      const assets = data.assets || [];
+      if (!assets.length) {
+        sel.innerHTML = '<option value="">No assets configured</option>';
+        return;
+      }
+      sel.innerHTML = assets.map(a =>
+        `<option value="${a.value}" data-symbol="${a.symbol}" data-network="${a.network}">${a.label}</option>`
+      ).join('');
+      if (data.default) sel.value = data.default;
+      const syncAssetFields = () => {
+        const opt = sel.options[sel.selectedIndex];
+        if (!opt) return;
+        document.getElementById('f-txasset').value = opt.dataset.symbol || '';
+        document.getElementById('f-txnet').value = opt.dataset.network || '';
+      };
+      sel.addEventListener('change', syncAssetFields);
+      syncAssetFields();
+    } catch (e) {
+      const sel = document.getElementById('f-txwallet');
+      if (sel) sel.innerHTML = '<option value="">Failed to load assets</option>';
+      toast('Could not load crypto assets', 'error');
+    }
+  })();
 }
 
 // ═══════════════════════ UTILS (extended) ═══════════════════════
