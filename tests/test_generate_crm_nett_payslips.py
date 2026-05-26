@@ -59,7 +59,10 @@ def test_generated_nett_pay_equals_crm_captured_amount(tmp_path):
     for entry in index["employees"]:
         assert entry["nettPay"] == entry["capturedAmount"]
         text = (tmp_path / "out" / entry["textPayslip"]).read_text(encoding="utf-8")
-        assert f"Nett pay (CRM captured): {entry['currency']} {float(entry['nettPay']):,.2f}" in text
+        assert (
+            f"Nett pay (CRM captured): {entry['currency']} {float(entry['nettPay']):,.2f}"
+            in text
+        )
         assert "Nett pay source: payment_record.amount" in text
 
     assert (tmp_path / "out" / "CRM_NETT_PAYSLIPS_INDEX.json").is_file()
