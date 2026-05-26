@@ -1,6 +1,14 @@
 name: Deploy Omega Ultra Sovereign Stack (Live)
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-omega-ultra-sovereign-live.yaml'
+      - 'Infrastructure/scripts/sync-godaddy-wildcard-fullchain-tls.sh'
+      - 'k8s/Patch-AllIngressesTlsCert.ps1'
+      - 'scripts/omega_ultra_sovereign_ecosystem_orchestrator.py'
+      - 'scripts/run-omega-ultra-sovereign-stack.sh'
   workflow_dispatch:
     inputs:
       cluster_target:
