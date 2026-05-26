@@ -32,6 +32,8 @@ $TargetVipSecret   = "wildcardvipcert"
 $LegacySecrets = @(
     "wildcardcloudcert",
     "wildcard-korenet-cloud-tls",
+    "crm-portal-tls",
+    "ncd-portal-tls",
     "korenet-wildcard-cloud-tls",
     "korenet-api-tls",
     "korenet-api-wildcard-tls",

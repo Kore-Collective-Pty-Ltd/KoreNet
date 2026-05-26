@@ -113,7 +113,7 @@ spec:
   tls:
     - hosts:
         - {{ $entry.subdomain }}.korenet.cloud
-      secretName: {{ $.Values.korenetCloudIngress.tlsSecretName | default "wildcardcloudcert" }}
+      secretName: {{ $.Values.korenetCloudIngress.tlsSecretName | default "wildcardcloudcert-fullchain" }}
   rules:
     - host: {{ $entry.subdomain }}.korenet.cloud
       http:
