@@ -611,7 +611,7 @@ def process_pasa_rtc_bank_rail(
             "/api/v1/fnb/iso20022/initiate",
             iso_headers,
             iso_payload,
-            use_lick=False,
+            use_lick=True,
         )
         fnb_iso = {
             "httpStatus": iso_resp.get("status_code"),
