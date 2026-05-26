@@ -19,6 +19,7 @@ Production real-bank requirements:
 - payments/initiate and settlement/search-uetr require LICK-signed POST bodies (not Bearer-only)
 - No sovereign override headers unless KORENET_SOVEREIGN_OVERRIDE_ALLOWED=1
 - glPosted must become true before runbook reports success
+- After payments/initiate, runbook records settlement (execute) and posts GL (transfers/post)
 
 Default mode is dry-run (no fund movement). Use --execute with confirmation phrase.
 Synthetic godmode is blocked unless --godmode-synthetic is explicitly passed.
@@ -481,6 +482,102 @@ def poll_gl_posted(
     }
 
 
+def record_settlement_and_post_gl(
+    api_base: str,
+    headers: Dict[str, str],
+    *,
+    kore_id: str,
+    uetr: str,
+) -> Dict[str, Any]:
+    """Persist settlement_transactions row and mark GlPosted (payments/initiate does not)."""
+    execute_payload = {
+        "koreId": kore_id,
+        "uetr": uetr,
+        "amount": AMOUNT_ZAR,
+        "currency": CURRENCY,
+        "rail": RAIL,
+        "senderBic": SOURCE_SWIFT,
+        "beneficiaryBic": DEST_SWIFT,
+    }
+    execute_resp = _req(
+        api_base,
+        "POST",
+        "/api/v1/settlement/execute",
+        headers,
+        execute_payload,
+        use_lick=True,
+    )
+    execute_body = execute_resp.get("body") if isinstance(execute_resp.get("body"), dict) else {}
+    execute_data = execute_body.get("data") if isinstance(execute_body, dict) else {}
+    settlement_id = ""
+    if isinstance(execute_data, dict):
+        settlement_id = str(execute_data.get("settlementId") or "")
+
+    if not execute_resp.get("ok"):
+        fail_gate(
+            "SETTLEMENT_RECORD_FAILED",
+            {
+                "uetr": uetr,
+                "koreId": kore_id,
+                "httpStatus": execute_resp.get("status_code"),
+                "response": execute_body,
+            },
+        )
+
+    gl_post_resp = _req(
+        api_base,
+        "POST",
+        "/api/v1/transfers/post",
+        headers,
+        {"uetr": uetr},
+        use_lick=False,
+    )
+    gl_body = gl_post_resp.get("body") if isinstance(gl_post_resp.get("body"), dict) else {}
+
+    if not gl_post_resp.get("ok"):
+        # Legacy route on TransferExecutionController (SettlementController DI fails in prod).
+        fallback = _req(
+            api_base,
+            "POST",
+            "/api/settlement/postToCustomerAndGL",
+            headers,
+            {"settlementId": settlement_id} if settlement_id else {"uetr": uetr},
+            use_lick=False,
+        )
+        gl_post_resp = fallback
+        gl_body = gl_post_resp.get("body") if isinstance(gl_post_resp.get("body"), dict) else {}
+
+    if not gl_post_resp.get("ok"):
+        already_posted = (
+            gl_post_resp.get("status_code") == 400
+            and isinstance(gl_body, dict)
+            and "already posted" in str(gl_body.get("error", "")).lower()
+        )
+        if not already_posted:
+            fail_gate(
+                "GL_POST_FAILED",
+                {
+                    "uetr": uetr,
+                    "koreId": kore_id,
+                    "settlementId": settlement_id,
+                    "httpStatus": gl_post_resp.get("status_code"),
+                    "response": gl_body,
+                },
+            )
+
+    return {
+        "settlementExecute": {
+            "httpStatus": execute_resp.get("status_code"),
+            "settlementId": settlement_id,
+            "response": execute_body,
+        },
+        "glPost": {
+            "httpStatus": gl_post_resp.get("status_code"),
+            "response": gl_body,
+        },
+    }
+
+
 def run_kip_workflow(
     api_base: str,
     headers: Dict[str, str],
@@ -748,12 +845,24 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
 
         if not dry_run:
+            pasa_status = (pasa or {}).get("status", "")
+            if pasa_status == "FAILED":
+                fail_gate(
+                    "PAYMENT_INITIATE_FAILED",
+                    {"pasa": pasa, "koreId": kore_id, "uetr": uetr},
+                )
+            if pasa_status not in ("FAILED",) and not args.godmode_synthetic:
+                report["settlementGl"] = record_settlement_and_post_gl(
+                    api_base, headers, kore_id=kore_id, uetr=uetr
+                )
             gl_check = poll_gl_posted(api_base, headers, uetr=uetr)
             report["glPostedCheck"] = gl_check
             if not gl_check.get("verified"):
                 fail_gate(
                     "GL_POSTED_REQUIRED",
                     {
+                        "correlationId": correlation_id,
+                        "koreId": kore_id,
                         "uetr": uetr,
                         "checks": gl_check.get("checks", []),
                     },
