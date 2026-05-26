@@ -79,6 +79,16 @@ class FNBConnector(BankingRailConnector):
         self._client_id = os.environ.get("FNB_CLIENT_ID", "")
         self._client_secret = os.environ.get("FNB_CLIENT_SECRET", "")
 
+    @staticmethod
+    def _is_truthy(value: str) -> bool:
+        return value.strip().lower() in {"1", "true", "yes", "on"}
+
+    def _is_production(self) -> bool:
+        return os.environ.get("ASPNETCORE_ENVIRONMENT", "").strip().lower() == "production"
+
+    def _allow_sovereign_override(self) -> bool:
+        return self._is_truthy(os.environ.get("KORENET_SOVEREIGN_OVERRIDE_ALLOWED", ""))
+
     # ------------------------------------------------------------------
     # Internal HTTP helpers
     # ------------------------------------------------------------------
@@ -139,6 +149,15 @@ class FNBConnector(BankingRailConnector):
             return {"status_code": 0, "ok": False, "body": {"error": str(e)}}
 
     def _http_post(self, url: str, payload: dict, token: str = "", timeout: int = 15) -> dict:
+        if self._is_production() and token == "SOVEREIGN_OVERRIDE" and not self._allow_sovereign_override():
+            return {
+                "status_code": 503,
+                "ok": False,
+                "body": {
+                    "error": "FAIL-GATE: sovereign override token blocked in production",
+                    "code": "SOVEREIGN_OVERRIDE_BLOCKED",
+                },
+            }
         headers = {
             "Content-Type": "application/json",
             "X-Sovereign-Version": VERSION,
@@ -257,6 +276,14 @@ class FNBConnector(BankingRailConnector):
             })
             return True
         except Exception as exc:
+            if self._is_production() and not self._allow_sovereign_override():
+                logger.critical(
+                    "FAIL-GATE [FNB.connect]: external auth unavailable (%s) and sovereign override is blocked in production",
+                    exc,
+                )
+                self._connected = False
+                self._connectivity_status = "AUTH_FAILED"
+                return False
             logger.warning(
                 "FNB external auth unavailable (%s) — activating sovereign override", exc
             )

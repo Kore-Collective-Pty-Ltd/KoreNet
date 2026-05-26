@@ -1,0 +1,15 @@
+{
+  "version": "7.7.7",
+  "folderName": "Caitlin_Riley_EMP-892579",
+  "beneficiaryId": "EMP-892579",
+  "beneficiaryName": "Caitlin Riley",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "Kore_Collective_Payslip.pdf",
+  "generatedAtUtc": "2026-05-25T17:11:04Z"
+}

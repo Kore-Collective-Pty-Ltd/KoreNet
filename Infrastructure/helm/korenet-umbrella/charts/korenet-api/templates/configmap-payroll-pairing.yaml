@@ -1,0 +1,29 @@
+{{- if .Values.emergencyPayrollPairing.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-payroll-pairing
+  labels: {{ include "korenet-api.labels" . | nindent 4 }}
+  annotations:
+    korenet.cloud/config-type: sovereign-vault-pairing
+    korenet.cloud/corridor: emergency-payroll
+data:
+  emergency-payroll-sovereign-vault-pairing.yaml: |
+{{ .Files.Get "files/emergency-payroll-sovereign-vault-pairing.yaml" | nindent 4 }}
+  sovereign-four-bank-vault-pairing.yaml: |
+{{ .Files.Get "files/sovereign-four-bank-vault-pairing.yaml" | nindent 4 }}
+  sovereign-activated-corridor-vault-pairing.yaml: |
+{{ .Files.Get "files/sovereign-activated-corridor-vault-pairing.yaml" | nindent 4 }}
+  investec-vault-pairing.yaml: |
+{{ .Files.Get "files/investec-vault-pairing.yaml" | nindent 4 }}
+  wise-revolut-vault-pairing.yaml: |
+{{ .Files.Get "files/wise-revolut-vault-pairing.yaml" | nindent 4 }}
+  morgan-stanley-treasury-vault-pairing.yaml: |
+{{ .Files.Get "files/morgan-stanley-treasury-vault-pairing.yaml" | nindent 4 }}
+  bryan-maiden-standard-treasury-pairing.yaml: |
+{{ .Files.Get "files/bryan-maiden-standard-treasury-pairing.yaml" | nindent 4 }}
+  citibank-ny-multi-currency-corridors.yaml: |
+{{ .Files.Get "files/citibank-ny-multi-currency-corridors.yaml" | nindent 4 }}
+  citibank-ny-vault-pairing.yaml: |
+{{ .Files.Get "files/citibank-ny-vault-pairing.yaml" | nindent 4 }}
+{{- end }}

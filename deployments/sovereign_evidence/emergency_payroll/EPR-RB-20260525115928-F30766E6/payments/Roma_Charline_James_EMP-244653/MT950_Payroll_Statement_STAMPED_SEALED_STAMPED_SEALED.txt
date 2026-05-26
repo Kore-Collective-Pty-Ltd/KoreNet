@@ -1,0 +1,35 @@
+==============================================================================
+MT950 STATEMENT MESSAGE — PAYROLL T+0 (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-PAY-A189BD7E
+Message Type  : MT950
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260525115928-F30766E6-EMP-244653
+UETR          : e8cbf6cb-96da-443a-83a3-15a1bd87b958
+To Account    : GB28BUKB20555900726257
+Issued By     : Barclays Bank
+Bank Stamp    : Barclays Bank - STAMPED AND SEALED
+Connector     : 
+Status        : STATEMENT_ISSUED_PAYROLL
+Issued At     : 2026-05-25T17:10:50Z
+Entry Dir     : CREDIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-PAY-E8CBF6CB-RCVR
+:25:GB28BUKB20555900726257
+:28C:00001/001
+:60F:CGBP0,00
+:61:260525C15000,00NTRFNONREF//IBAN-AMD-AUTO-EMP-244653
+:86:/PURP/SOV-SALARY
+     /EMPR/KORE COLLECTIVE (PTY) LTD
+     /PERIOD/2026-05
+     /EMP/EMP-244653
+     /T0SETTL/CONFIRMED
+:62F:CGBP15000,00
+
+Statement No  : STM950-PAY-20260525-RCVR
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-DC9120B889FA
+API Seal      : SEAL-MT950-PAY-A189BD7E
+==============================================================================

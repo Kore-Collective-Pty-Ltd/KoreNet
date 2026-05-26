@@ -1,0 +1,104 @@
+{
+  "deploymentConfigId": "sov-fnb",
+  "iacManifest": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_configs\\sov-fnb.json",
+  "store": {
+    "path": "/api/vault/store-deployment-config",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "deploymentId": "sov-fnb"
+    }
+  },
+  "validate": {
+    "path": "/api/DeploymentConfig/validate",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "isValid": true,
+      "deploymentId": "sov-fnb"
+    }
+  },
+  "getAfter": {
+    "path": "/api/DeploymentConfig/sov-fnb",
+    "method": "GET",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "deploymentId": "sov-fnb",
+      "status": "ACTIVE",
+      "globalBanks": [
+        "First National Bank Limited",
+        "FIRNZAJJ"
+      ],
+      "paymentSystems": [
+        "SWIFT",
+        "MT103",
+        "MT202",
+        "RTGS",
+        "SAMOS",
+        "EFT"
+      ],
+      "exchanges": [],
+      "layers": {
+        "koreID": {
+          "active": true,
+          "sovereignId": true,
+          "biometricAuth": true,
+          "ledgerCreditDebit": false,
+          "autoReconciliation": false,
+          "tokenizedAssets": false,
+          "realTimePayments": false,
+          "crossChainFx": false,
+          "smartRouting": false
+        },
+        "koreVault": {
+          "active": true,
+          "sovereignId": false,
+          "biometricAuth": false,
+          "ledgerCreditDebit": true,
+          "autoReconciliation": true,
+          "tokenizedAssets": true,
+          "realTimePayments": false,
+          "crossChainFx": false,
+          "smartRouting": false
+        },
+        "koreNowCore": {
+          "active": true,
+          "sovereignId": false,
+          "biometricAuth": false,
+          "ledgerCreditDebit": false,
+          "autoReconciliation": false,
+          "tokenizedAssets": false,
+          "realTimePayments": true,
+          "crossChainFx": true,
+          "smartRouting": true
+        }
+      },
+      "integration": {
+        "api": "https://api.korenet.cloud/v1",
+        "postmanAutomation": "",
+        "security": [
+          "PCI-DSS",
+          "SOC 2",
+          "KYC/AML",
+          "Sovereign Validation",
+          "ISO 20022",
+          "GDPR",
+          "POPIA"
+        ],
+        "audit": [
+          "KoreAudit",
+          "Real-time monitoring",
+          "Audit trail"
+        ]
+      },
+      "compliance": "Fully Enforced - SA Prudential",
+      "activatedAt": "2026-05-25T18:12:45Z",
+      "notes": "FNB FIRNZAJJ sovereign corridor. Pairing: config/vaults/sovereign-activated-corridor-vault-pairing.yaml"
+    }
+  },
+  "ok": true
+}

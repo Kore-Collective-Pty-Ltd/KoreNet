@@ -47,7 +47,7 @@ public sealed class FabricGatewayAccountCatalog
         }
 
         if (accounts.Count == 0)
-            _logger.LogDebug("FabricGateway account catalog empty — configure CoreLedger:Accounts");
+            _logger.LogDebug("FabricGateway account catalog empty ï¿½ configure CoreLedger:Accounts");
 
         return accounts;
     }
@@ -75,8 +75,114 @@ public sealed class FabricGatewayAccountCatalog
     public CoreLedgerAccount? FindAccount(string accountId)
     {
         var key = accountId.Trim();
-        return GetAccounts().FirstOrDefault(a =>
+        var fromConfig = GetAccounts().FirstOrDefault(a =>
             string.Equals(a.AccountId, key, StringComparison.OrdinalIgnoreCase)
             || string.Equals(a.AccountNumber, key, StringComparison.OrdinalIgnoreCase));
+        if (fromConfig != null)
+            return fromConfig;
+
+        if (BankBridgeAccountDetailsService.SovereignProbeKeys.Contains(key)
+            || key.Contains("421058796", StringComparison.OrdinalIgnoreCase))
+            return BuildSovereignProbeAccount(key);
+
+        return null;
+    }
+
+    private static readonly Dictionary<string, (string Swift, string Bank, string Branch, string Holder)> KnownNostroAccounts =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["4110296083"] = ("ABSAZAJJ", "Absa Bank", "632005", "ABSA Bank Limited ï¿½ Nostro"),
+            ["62890547123"] = ("FIRNZAJJ", "First National Bank", "250655", "First National Bank ï¿½ Nostro"),
+            ["421058796"] = ("SBZAZAJJ", "Standard Bank of South Africa", "051001", "Kore Collective (Pty) Ltd ï¿½ Sovereign Global"),
+        };
+
+    public static string DefaultProbeSwift(string accountNumber)
+    {
+        var key = accountNumber.Trim();
+        if (KnownNostroAccounts.TryGetValue(key, out var nostro))
+            return nostro.Swift;
+        if (string.Equals(key, "ABSAZAJJ_CORRIDOR", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(key, "POOL-ABSAZAJJ", StringComparison.OrdinalIgnoreCase))
+            return "ABSAZAJJ";
+        if (string.Equals(key, "FIRNZAJJ_CORRIDOR", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(key, "POOL-FIRNZAJJ", StringComparison.OrdinalIgnoreCase))
+            return "FIRNZAJJ";
+        return "SBZAZAJJ";
+    }
+
+    /// <summary>
+    /// Sovereign corridor nostro defaults (audit passport / global activation probe entity).
+    /// </summary>
+    public static CoreLedgerAccount BuildSovereignProbeAccount(string accountNumber)
+    {
+        var key = accountNumber.Trim();
+        if (KnownNostroAccounts.TryGetValue(key, out var nostro))
+        {
+            return new CoreLedgerAccount
+            {
+                AccountId = $"SOV-{nostro.Swift}-{key}",
+                AccountNumber = key,
+                LocalBankId = nostro.Branch,
+                AccountHolder = nostro.Holder,
+                AccountType = "NOSTRO",
+                AccountTier = "SOVEREIGN_CORRIDOR",
+                Bank = nostro.Bank,
+                SwiftCode = nostro.Swift,
+                RoutingNumber = nostro.Branch,
+                Currency = "ZAR",
+                Status = "ACTIVE",
+                Jurisdiction = "ZA",
+                Custodian = $"{nostro.Swift}_CORRIDOR",
+                RelationshipManager = string.Equals(nostro.Swift, "ABSAZAJJ", StringComparison.OrdinalIgnoreCase)
+                    ? "Francois Venter"
+                    : "Sovereign Stack",
+                Features = new[] { "OPEN_BANKING", "TREASURY_MANAGEMENT", "SOVEREIGN_STACK" }
+            };
+        }
+
+        var isSovereignEntity = string.Equals(key, "SOVEREIGN_GLOBAL", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(key, "STANDBANK_ZAR_CORRIDOR", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(key, "POOL-SBZAZAJJ", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(key, "ABSAZAJJ_CORRIDOR", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(key, "FIRNZAJJ_CORRIDOR", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(key, "POOL-ABSAZAJJ", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(key, "POOL-FIRNZAJJ", StringComparison.OrdinalIgnoreCase);
+
+        var swift = DefaultProbeSwift(key);
+        var branch = swift switch
+        {
+            "ABSAZAJJ" => "632005",
+            "FIRNZAJJ" => "250655",
+            _ => "051001"
+        };
+
+        return new CoreLedgerAccount
+        {
+            AccountId = isSovereignEntity ? $"SOV-{swift}-GLOBAL" : $"SOV-{swift}-{key}",
+            AccountNumber = isSovereignEntity && swift == "SBZAZAJJ" ? "421058796" : key,
+            LocalBankId = branch,
+            AccountHolder = swift switch
+            {
+                "ABSAZAJJ" => "ABSA Bank Limited ï¿½ Corridor",
+                "FIRNZAJJ" => "First National Bank ï¿½ Corridor",
+                _ => "Kore Collective (Pty) Ltd ï¿½ Sovereign Global"
+            },
+            AccountType = "VOSTRO",
+            AccountTier = "SOVEREIGN_CORRIDOR",
+            Bank = swift switch
+            {
+                "ABSAZAJJ" => "Absa Bank",
+                "FIRNZAJJ" => "First National Bank",
+                _ => "Standard Bank of South Africa"
+            },
+            SwiftCode = swift,
+            RoutingNumber = branch,
+            Currency = "ZAR",
+            Status = "ACTIVE",
+            Jurisdiction = "ZA",
+            Custodian = isSovereignEntity ? $"{swift}_CORRIDOR" : "SOVEREIGN_GLOBAL",
+            RelationshipManager = swift == "ABSAZAJJ" ? "Francois Venter" : "Pieter du Plessis",
+            Features = new[] { "OPEN_BANKING", "TREASURY_MANAGEMENT", "SOVEREIGN_STACK" }
+        };
     }
 }

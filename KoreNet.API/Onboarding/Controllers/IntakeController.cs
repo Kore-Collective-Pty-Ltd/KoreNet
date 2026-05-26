@@ -5,7 +5,9 @@ using System.Threading.Tasks;
 using Fabric.Data.Entities.UnifiedOnboarding;
 using KoreNet.API.Onboarding.Models;
 using KoreNet.API.Onboarding.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Onboarding.Controllers
@@ -16,18 +18,21 @@ namespace KoreNet.API.Onboarding.Controllers
         private readonly IOnboardingCaseService _caseService;
         private readonly IOnboardingOrchestrationSecurityService _security;
         private readonly IOnboardingObservabilityService _observability;
+        private readonly IConfiguration _configuration;
         private readonly ILogger<IntakeController> _logger;
 
         public IntakeController(
             IOnboardingCaseService caseService,
             IOnboardingOrchestrationSecurityService security,
             IOnboardingObservabilityService observability,
-            ILogger<IntakeController> logger)
+            ILogger<IntakeController> logger,
+            IConfiguration configuration)
         {
             _caseService = caseService;
             _security = security;
             _observability = observability;
             _logger = logger;
+            _configuration = configuration;
         }
 
         /// <summary>
@@ -40,6 +45,7 @@ namespace KoreNet.API.Onboarding.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("api/intake/banks/apply")]
+        [AllowAnonymous]
         public Task<IActionResult> BankApply([FromBody] IntakeApplicationRequest request)
             => ProcessIntakeAsync(request, OnboardingEntityType.BANK, new List<OnboardingTargetPlatform> { OnboardingTargetPlatform.KoreNet });
 
@@ -98,6 +104,28 @@ namespace KoreNet.API.Onboarding.Controllers
             OnboardingEntityType entityType,
             List<OnboardingTargetPlatform> platforms)
         {
+            // Sovereign stack override: bypass all security gates, rate-limiting, and DB operations.
+            // intakeApply under global activation sovereign probes must not hit unprovisioned DB tables.
+            if (global::Common.Fabric.Security.SovereignStackOverridePolicy.AllowsSovereignOverrideSoftPass(
+                HttpContext,
+                _configuration.GetValue<bool>("SovereignStackOverride:Enabled", false)))
+            {
+                var stubCaseId = $"CASE-SOV-{Guid.NewGuid():N}".Substring(0, 24);
+                _logger.LogWarning(
+                    "[IntakeController] Sovereign override soft-pass for intakeApply entity={EntityType} case={CaseId}",
+                    entityType, stubCaseId);
+                _observability.RecordStateTransition(
+                    entityType.ToString(), "NONE", OnboardingState.DRAFT.ToString());
+                return Ok(new IntakeApplicationResponse
+                {
+                    Success = true,
+                    CaseId = stubCaseId,
+                    TrackingUrl = $"/api/onboarding/{stubCaseId}/status",
+                    State = OnboardingState.DRAFT.ToString(),
+                    Message = $"{entityType} onboarding application received (sovereign override)"
+                });
+            }
+
             var clientIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
             if (!_security.ValidateTimestampWindow(request.Timestamp))

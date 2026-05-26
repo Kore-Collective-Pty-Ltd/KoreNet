@@ -1,0 +1,10 @@
+{
+  "swift": "FIRNZAJJ",
+  "certificateId": "INTCERT-FIRNZAJJ-20260525-AE764A73",
+  "json": "deployments/sovereign_evidence/integration_certificates/FIRNZAJJ/integration_certificate.json",
+  "html": "deployments/sovereign_evidence/integration_certificates/FIRNZAJJ/integration_certificate.html",
+  "signoffOk8of8": true,
+  "generatedAtUtc": "2026-05-25T20:06:21.303927+00:00",
+  "topologyPng": "deployments/sovereign_evidence/integration_certificates/FIRNZAJJ/topology_firnzajj.png",
+  "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json"
+}

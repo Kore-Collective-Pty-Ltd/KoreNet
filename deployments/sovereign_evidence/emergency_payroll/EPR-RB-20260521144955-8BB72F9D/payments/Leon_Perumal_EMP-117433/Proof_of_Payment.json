@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-EE7830DD",
+  "bankSide": "sender",
+  "uetr": "f8b7adb6-13d6-43d6-bd76-49d6c515a181",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-117433",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "10089839402",
+  "beneficiaryAccountNumber": "10089839402",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "785599.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Leon Perumal",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-117433",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:23Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-EE7830DD",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "c645e5db52b1f60579519c4960b753e1de4817c55b991767f5f2a9e1e7307981",
+    "lickVersion": "V6"
+  }
+}

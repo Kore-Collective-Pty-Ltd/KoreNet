@@ -1,0 +1,27 @@
+{
+  "correlationId": "SOV-WELCOME-30-W7-20260521",
+  "bankSlug": "standard-bank",
+  "swiftBic": "SBZAZAJJ",
+  "institutionName": "Standard Bank Limited",
+  "boardResolutionType": "TREASURY_AND_CORRIDOR_ONBOARDING",
+  "signatories": [
+    {
+      "role": "chair",
+      "name": "Board Chair",
+      "signedAt": "2026-05-21T14:21:26.913798+00:00"
+    },
+    {
+      "role": "cfo",
+      "name": "Chief Financial Officer",
+      "signedAt": "2026-05-21T14:21:26.913813+00:00"
+    },
+    {
+      "role": "ceo",
+      "name": "Chief Executive Officer",
+      "signedAt": "2026-05-21T14:21:26.913815+00:00"
+    }
+  ],
+  "sovereignStackOverride": true,
+  "adminApprovalBypass": true,
+  "notes": "Sovereign stack override board attestation for automated corridor onboarding"
+}

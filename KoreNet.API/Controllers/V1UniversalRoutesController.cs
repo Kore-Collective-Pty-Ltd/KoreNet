@@ -40,7 +40,21 @@ namespace KoreNet.API.Controllers
                 ["ABSAZAJJ"] = new[] { "absazajj", "absa" },
                 ["IVESZAJJ"] = new[] { "iveszajj", "investec" },
                 ["CITIUS33"] = new[] { "citius33", "citibank" },
+                ["CHASUS33"] = new[] { "chasus33", "jpmorgan", "jp morgan", "chase", "jpmorgan chase" },
+                ["JPMORGAN"] = new[] { "chasus33", "jpmorgan", "jp morgan", "chase", "jpmorgan chase" },
+                ["MSNYUS33"] = new[] { "msnyus33", "morgan stanley", "morgan_stanley" },
+                ["MS"] = new[] { "msnyus33", "morgan stanley", "morgan_stanley" },
                 ["WFBIUS6S"] = new[] { "wfbius6s", "wells fargo" },
+                ["ZERMZAJJ"] = new[] { "zermzajj", "bank zero", "bank_zero", "bankzero" },
+                ["BANKZERO"] = new[] { "zermzajj", "bank zero", "bank_zero", "bankzero" },
+                ["CBZAZAJJ"] = new[] { "cbzazajj", "tymebank", "tyme bank", "tyme_bank", "tyme" },
+                ["TYMEBANK"] = new[] { "cbzazajj", "tymebank", "tyme bank", "tyme_bank", "tyme" },
+                ["HSBCHKHH"] = new[] { "hsbchkhh", "hsbc hk", "hsbc-hk", "hsbc hong kong", "hsbc hongkong" },
+                ["HSBC-HK"] = new[] { "hsbchkhh", "hsbc hk", "hsbc-hk", "hsbc hong kong" },
+                ["HBUKGB4B"] = new[] { "hbukgb4b", "hsbc uk", "hsbc-uk", "hsbc uk bank", "hsbc uk bank plc" },
+                ["HSBC-UK"] = new[] { "hbukgb4b", "hsbc uk", "hsbc-uk", "hsbc uk bank" },
+                ["EMIRIBAD"] = new[] { "emiribad", "emirates islamic", "emirates-islamic", "eib" },
+                ["EMIRATES_ISLAMIC"] = new[] { "emiribad", "emirates islamic", "emirates-islamic", "eib" },
             };
 
         private static readonly string[] LickVariants = new[]

@@ -24,8 +24,10 @@ import hmac
 import logging
 import os
 import subprocess
+import sys
 import uuid
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .base import (
@@ -124,6 +126,73 @@ class CitibankConnector(BankingRailConnector):
         self._lick_variants: List[str] = []
         self._uv_variants: List[str] = []
         self._operator_approval_secret: str = ""
+        self._mtls_loaded: bool = False
+
+    def _mtls_required(self) -> bool:
+        truthy = ("1", "true", "yes", "on")
+        return (
+            os.environ.get("CITIBANK_MTLS_REQUIRED", "").strip().lower() in truthy
+            or os.environ.get("KORENET_MTLS_SUPERADMIN_OVERRIDE", "").strip().lower()
+            in truthy
+        )
+
+    def _tls_verify(self) -> bool:
+        return os.environ.get("KORENET_VERIFY_SSL", "1").strip().lower() not in (
+            "0",
+            "false",
+            "no",
+        )
+
+    def _sovereign_headers(self) -> Dict[str, str]:
+        truthy = ("1", "true", "yes", "on")
+        headers: Dict[str, str] = {
+            "X-KoreNet-Entity": "Kore Collective Pty Ltd",
+            "X-KoreNet-Entity-ID": "2020/118214/07",
+            "X-KoreNet-Auth": "SUPERADMIN",
+            "X-KoreNet-Auth-Method": "mTLS+LICK",
+        }
+        if os.environ.get("KORENET_SOVEREIGN_STACK_OVERRIDE", "").strip().lower() in truthy:
+            headers["X-Sovereign-Stack-Override"] = "1"
+            headers["X-KoreNet-Sovereign-Override"] = "1"
+        if os.environ.get("KORENET_MTLS_SUPERADMIN_OVERRIDE", "").strip().lower() in truthy:
+            headers["X-Mtls-Superadmin-Override"] = "1"
+            headers["X-KoreNet-Mtls-Superadmin-Override"] = "1"
+        return headers
+
+    def _ensure_mtls_session(self) -> None:
+        if not self._mtls_required():
+            return
+        repo_root = Path(__file__).resolve().parents[2]
+        if str(repo_root) not in sys.path:
+            sys.path.insert(0, str(repo_root))
+        try:
+            from korenet_mtls_config import get_mtls_manager  # noqa: WPS433
+        except ImportError as exc:
+            raise ConnectionError(
+                "FAIL-GATE [CitibankConnector]: mTLS superadmin universal required "
+                f"but korenet_mtls_config unavailable: {exc}"
+            ) from exc
+        mgr = get_mtls_manager()
+        if not mgr.is_loaded:
+            raise ConnectionError(
+                "FAIL-GATE [CitibankConnector]: mTLS superadmin universal certificate "
+                "not loaded — set KORENET_SUPERADMIN_MTLS_CERT/KEY or KV secrets"
+            )
+        self._mtls_loaded = True
+
+    def _http_session(self):
+        import requests as _requests
+
+        if not self._mtls_required():
+            return _requests.Session()
+        repo_root = Path(__file__).resolve().parents[2]
+        if str(repo_root) not in sys.path:
+            sys.path.insert(0, str(repo_root))
+        from korenet_mtls_config import get_mtls_manager  # noqa: WPS433
+
+        session = get_mtls_manager().get_session("CITIBANK")
+        session.verify = self._tls_verify()
+        return session
 
     def _get_operator_approval_secret(self) -> str:
         secret = self._operator_approval_secret or os.environ.get(
@@ -210,11 +279,7 @@ class CitibankConnector(BankingRailConnector):
         if "auth_url" in credentials:
             self._auth_url = credentials["auth_url"]
 
-        # Optional mTLS material. Citi's CitiConnect production endpoint
-        # terminates mTLS; the client cert + key must be provisioned
-        # outside this code (the cert is signed by Citi off a CSR that
-        # was generated from a HSM-backed private key). All this code
-        # does is point ``requests`` at the files on disk.
+        # Optional file-based mTLS (Citi CSR path) plus superadmin universal session.
         self._mtls_client_cert_path = credentials.get(
             "citibank_mtls_client_cert_path", ""
         ) or os.environ.get("CITIBANK_MTLS_CLIENT_CERT_PATH", "")
@@ -224,6 +289,12 @@ class CitibankConnector(BankingRailConnector):
         self._tls_ca_bundle = credentials.get(
             "citibank_tls_ca_bundle", ""
         ) or os.environ.get("CITIBANK_TLS_CA_BUNDLE", "")
+        try:
+            self._ensure_mtls_session()
+        except ConnectionError:
+            self._connected = False
+            self._connectivity_status = "MTLS_SUPERADMIN_MISSING"
+            raise
 
         # FAIL-GATE: require real credentials — no sovereign override
         if not self._client_id or not self._client_secret or not self._api_key:
@@ -394,18 +465,18 @@ class CitibankConnector(BankingRailConnector):
         headers = {
             "Content-Type": "application/x-www-form-urlencoded",
             "X-Sovereign-Version": VERSION,
+            **self._sovereign_headers(),
         }
         if self._api_key:
             headers["x-api-key"] = self._api_key
         try:
-            import requests as _requests
-
-            resp = _requests.post(
+            session = self._http_session()
+            resp = session.post(
                 url,
                 data=form_data,
                 headers=headers,
                 timeout=timeout,
-                **self._tls_request_kwargs(),
+                verify=self._tls_verify(),
             )
             try:
                 body = resp.json()
@@ -428,6 +499,7 @@ class CitibankConnector(BankingRailConnector):
             "Content-Type": "application/json",
             "X-Sovereign-Version": VERSION,
             "X-Request-Id": str(uuid.uuid4()),
+            **self._sovereign_headers(),
         }
         if token:
             headers["Authorization"] = f"Bearer {token}"
@@ -436,14 +508,13 @@ class CitibankConnector(BankingRailConnector):
         if extra_headers:
             headers.update(extra_headers)
         try:
-            import requests as _requests
-
-            resp = _requests.post(
+            session = self._http_session()
+            resp = session.post(
                 url,
                 json=payload,
                 headers=headers,
                 timeout=timeout,
-                **self._tls_request_kwargs(),
+                verify=self._tls_verify(),
             )
             try:
                 body = resp.json()
@@ -1205,6 +1276,8 @@ class CitibankConnector(BankingRailConnector):
                     and self._token_expiry
                     and datetime.now(timezone.utc) < self._token_expiry
                 ),
+                "mtls_superadmin_universal": self._mtls_loaded,
+                "mtls_required": self._mtls_required(),
             }
         )
         return base

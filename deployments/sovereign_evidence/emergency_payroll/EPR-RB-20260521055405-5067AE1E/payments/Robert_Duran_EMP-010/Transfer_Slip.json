@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-ECCFC1A2",
+  "uetr": "b012fff7-ffbe-40d8-8265-a0fc158e9f4b",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-010",
+  "slipNumber": "TRF-20260521-TS-ECCFC1A2",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Robert Duran",
+  "beneficiaryAccount": "116431496772879",
+  "amount": "68955.00",
+  "currency": "USD",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-010",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:54:52.0677357Z",
+  "service": "BankBridge"
+}

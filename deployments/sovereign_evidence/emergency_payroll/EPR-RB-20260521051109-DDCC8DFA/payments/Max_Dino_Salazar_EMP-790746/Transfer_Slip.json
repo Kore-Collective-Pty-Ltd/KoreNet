@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-9E600C58",
+  "bankSide": "sender",
+  "uetr": "720ae600-c799-4285-87e0-f8c1ab44e5b4",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-790746",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "123400.00",
+  "currency": "USD",
+  "beneficiaryName": "Max Dino Salazar",
+  "transactionRef": "UETR-AUTO-EMP-790746",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:54Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-9E600C58",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "8352fd61c4760a228a6b56e73e7f63638df23978b376ed7e2f6b7ec2cfcf592c",
+    "lickVersion": "V6"
+  }
+}

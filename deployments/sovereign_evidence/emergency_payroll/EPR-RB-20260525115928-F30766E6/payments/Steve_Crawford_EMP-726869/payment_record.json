@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-726869",
+  "beneficiaryName": "Steve Crawford",
+  "amount": 821395.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "korechainAnchor": "KORECHAIN-EPR-965F89DE6E28E382DD1EF0250F46CFA2AB0281A6",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-726869",
+    "amount": 821395.0,
+    "currency": "ZAR",
+    "holder": "Steve Crawford",
+    "account": "1531343382",
+    "bic": "CABLZAJJXXX",
+    "payable": true,
+    "email": "steve.crawford@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

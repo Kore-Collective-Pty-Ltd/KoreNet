@@ -114,8 +114,11 @@ public class BlockchainOrchestrator : IBlockchainOrchestrator
         _logger.LogDebug("[BlockchainOrchestrator] Syncing ledger {LedgerId}", ledgerId);
         try
         {
-            var client = _httpClientFactory.CreateClient("BlockchainOrchestrator");
-            var response = await client.PostAsJsonAsync($"http://korenet-blockchainmonitor/api/ledgers/{ledgerId}/sync",
+            // Named client: HTTP/1.1 only (monitor Kestrel is Http1 on :8080); no HTTPS redirect follow.
+            var client = _httpClientFactory.CreateClient("BlockchainMonitor");
+            var syncPath = $"api/ledgers/{Uri.EscapeDataString(ledgerId)}/sync";
+            _logger.LogDebug("[BlockchainOrchestrator] POST {Base}{Path}", client.BaseAddress, syncPath);
+            var response = await client.PostAsJsonAsync(syncPath,
                 new { ledgerId, timestamp = DateTime.UtcNow }, ct);
             response.EnsureSuccessStatusCode();
             _logger.LogInformation("[BlockchainOrchestrator] Ledger {LedgerId} synced", ledgerId);

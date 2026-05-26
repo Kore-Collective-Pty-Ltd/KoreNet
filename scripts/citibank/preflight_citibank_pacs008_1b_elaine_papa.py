@@ -21,8 +21,10 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+_CITIBANK_DIR = Path(__file__).resolve().parent
+for _path in (str(REPO_ROOT), str(_CITIBANK_DIR)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
 
 from korenet_infrastructure.banking_rails.base import BankingRailType  # noqa: E402
 from korenet_infrastructure.banking_rails.citibank_connector import (  # noqa: E402
@@ -31,7 +33,7 @@ from korenet_infrastructure.banking_rails.citibank_connector import (  # noqa: E
     CITI_CHIPS_UID,
     CitibankConnector,
 )
-from scripts.citibank.execute_citibank_pacs008_1b_elaine_papa import (  # noqa: E402
+from execute_citibank_pacs008_1b_elaine_papa import (  # noqa: E402
     ALL_LICK_VARIANTS,
     ALL_UV_VARIANTS,
     AMOUNT_USD,

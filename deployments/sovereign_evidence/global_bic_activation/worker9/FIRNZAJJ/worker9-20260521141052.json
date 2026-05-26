@@ -1,0 +1,43 @@
+{
+  "swift": "FIRNZAJJ",
+  "bank": "FNB",
+  "currency": "ZAR",
+  "vaultId": "FIRNZAJJ_CORRIDOR",
+  "cardId": "CARD-FIRNZAJJ-547123",
+  "correlationId": "SOV-W9-88034F5F2D10474F-FIRNZAJJ",
+  "ulBridge": {
+    "sync": {
+      "http": 200,
+      "ok": true,
+      "status": "ok",
+      "error": null
+    },
+    "bridge": {
+      "http": 200,
+      "ok": true,
+      "status": "ok",
+      "error": null
+    },
+    "reconcile": {
+      "http": 200,
+      "ok": true,
+      "status": "ok",
+      "error": null
+    },
+    "run-all": {
+      "http": 200,
+      "ok": true,
+      "status": "RUN_ALL_COMPLETE",
+      "error": null
+    }
+  },
+  "ulBridgeAllDegradedOk": true,
+  "cardsFund": {
+    "http": 200,
+    "ok": true,
+    "status": "DEGRADED_READY",
+    "error": null
+  },
+  "cardsFundDegradedReady": true,
+  "corridorOk": true
+}

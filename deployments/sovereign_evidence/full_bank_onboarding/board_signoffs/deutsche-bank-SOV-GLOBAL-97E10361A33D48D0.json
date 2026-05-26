@@ -1,0 +1,27 @@
+{
+  "correlationId": "SOV-GLOBAL-97E10361A33D48D0",
+  "bankSlug": "deutsche-bank",
+  "swiftBic": "DEUTDEFF",
+  "institutionName": "Deutsche Bank AG",
+  "boardResolutionType": "TREASURY_AND_CORRIDOR_ONBOARDING",
+  "signatories": [
+    {
+      "role": "chair",
+      "name": "Board Chair",
+      "signedAt": "2026-05-21T09:17:51.536563+00:00"
+    },
+    {
+      "role": "cfo",
+      "name": "Chief Financial Officer",
+      "signedAt": "2026-05-21T09:17:51.536580+00:00"
+    },
+    {
+      "role": "ceo",
+      "name": "Chief Executive Officer",
+      "signedAt": "2026-05-21T09:17:51.536582+00:00"
+    }
+  ],
+  "sovereignStackOverride": true,
+  "adminApprovalBypass": true,
+  "notes": "Sovereign stack override board attestation for automated corridor onboarding"
+}

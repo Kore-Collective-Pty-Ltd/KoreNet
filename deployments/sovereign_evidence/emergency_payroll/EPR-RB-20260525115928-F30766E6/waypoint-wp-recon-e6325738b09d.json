@@ -1,0 +1,49 @@
+{
+  "canonical_sha256": "e6325738b09d3b5ca230683f0f9650779cbb3e613f4e51b3adf9270963434047",
+  "evidence": {
+    "agent": "KIP.Agent",
+    "api_response": {
+      "blockchain-verify": {
+        "data": {},
+        "detail": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1028)>",
+        "success": false
+      },
+      "compute-hash": {
+        "data": {},
+        "detail": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1028)>",
+        "success": false
+      },
+      "finalize": {
+        "data": {},
+        "detail": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1028)>",
+        "success": false
+      },
+      "ledger-snapshot": {
+        "data": {},
+        "detail": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1028)>",
+        "success": false
+      },
+      "resync-anchor": {
+        "data": {},
+        "detail": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1028)>",
+        "success": false
+      },
+      "vault-pairing-verify": {
+        "data": {},
+        "detail": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1028)>",
+        "success": false
+      }
+    },
+    "api_step": "kip-reconcile",
+    "channel": "settlement-channel",
+    "payload": {
+      "kip_session_id": "KIP-STD-20260525-C1CF1E3F",
+      "runbook_id": "EPR-RB-20260525115928-F30766E6"
+    },
+    "phase": "RECONCILE",
+    "success": true,
+    "timestamp": "2026-05-25T11:59:29.639604+00:00",
+    "waypoint_id": "WP-RECON"
+  },
+  "lick_signature_hex": "95c198685cc1cddcd7feab4a471341455f5b8ea262c6ebe17b40e7dea819817d"
+}

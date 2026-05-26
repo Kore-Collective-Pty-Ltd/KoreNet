@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "elite-bank.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "elite-bank.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

@@ -48,7 +48,7 @@ Selector labels
 */}}
 {{- define "celestial-quantum-orchestrator.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "celestial-quantum-orchestrator.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*
@@ -56,7 +56,7 @@ Server-only selector labels (excludes CronJob pods)
 */}}
 {{- define "celestial-quantum-orchestrator.selectorLabelsServer" -}}
 app.kubernetes.io/name: {{ include "celestial-quantum-orchestrator.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 korenet.cloud/role: server
 {{- end }}
 

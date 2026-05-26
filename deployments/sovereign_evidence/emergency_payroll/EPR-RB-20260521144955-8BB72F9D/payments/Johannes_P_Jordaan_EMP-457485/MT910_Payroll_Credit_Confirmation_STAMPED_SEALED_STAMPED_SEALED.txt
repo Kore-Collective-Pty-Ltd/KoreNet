@@ -1,0 +1,21 @@
+==============================================================================
+MT910 CONFIRMATION OF CREDIT — PAYROLL (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT910-PAY-B1178087
+Message Type  : MT910
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-457485
+UETR          : 5e66b804-bc4e-46aa-a966-d35cfce3740b
+To Account    : 62846807503
+Issued By     : FIRST NATIONAL BANK
+Bank Stamp    : FIRST NATIONAL BANK - STAMPED AND SEALED
+Connector     : 
+Status        : CREDIT_CONFIRMED_PAYROLL
+Issued At     : 2026-05-21T14:51:49Z
+Entry Dir     : CREDIT
+Credit        : ZAR 765300.00
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-E59BFEE0B527
+API Seal      : SEAL-MT910-PAY-B1178087
+==============================================================================

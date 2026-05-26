@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-FCF71998",
+  "bankSide": "sender",
+  "uetr": "b1fa46db-2b00-4af0-86ac-466b999dc451",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-866958",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "856400.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Cornelius T Hlatsiwayo",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:12Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-FCF71998",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "eab99ce1d91ff118952486c6d8310857003e6d8e36fb8c27b01b0eaa2e9b4eae",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-CFFD7D61",
+  "bankSide": "sender",
+  "uetr": "8ab9b4eb-8400-4363-b480-e63872c57593",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-185581",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "765900.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Jonathan Mduduzi Gumbi",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-185581",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:01Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-CFFD7D61",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "e8fe94941052cb3d782bb366e8344e3a7b0643dea58be43c02bfad9cda1b0507",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

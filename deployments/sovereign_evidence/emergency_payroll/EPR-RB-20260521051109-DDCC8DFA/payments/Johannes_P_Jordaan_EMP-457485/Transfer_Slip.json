@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-2E279876",
+  "bankSide": "sender",
+  "uetr": "b924b4d6-ca02-4af6-9cdd-5941419cc30b",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-457485",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "765300.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Johannes P Jordaan",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-457485",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:38Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-2E279876",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "eb3f0ae33373dc493ffa7f6d2a908507fae37811e29f3e86bd85a9d2f0f2177f",
+    "lickVersion": "V6"
+  }
+}

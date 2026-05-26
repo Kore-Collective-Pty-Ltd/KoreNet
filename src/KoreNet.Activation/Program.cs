@@ -1,4 +1,5 @@
 using KoreNet.PostGenesisVerification.Host;
+using KoreNet.Activation;
 using KoreNet.Activation.Services;
 using Common.Fabric;
 using Common.Fabric.Security;
@@ -24,16 +25,14 @@ builder.Services.AddSwaggerGen(c =>
         Title = "KoreNet Activation API",
         Version = "7.7.7",
         Description = "Phase 2: Activation State Machine and Posting Enforcement API"
+    });
 
-    // Include XML documentation comments for Swagger
     var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
     if (File.Exists(xmlPath))
     {
         c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
     }
-});
-
 });
 
 builder.Services.AddScoped<KoreNet.Activation.Services.IActivationService, KoreNet.Activation.Services.ActivationService>();
@@ -77,14 +76,12 @@ builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
+app.UseSwagger();
+app.UseSwaggerUI(c =>
 {
-    app.UseSwagger();
-    app.UseSwaggerUI(c =>
-    {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreNet Activation API v7.7.7");
-    });
-}
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreNet Activation API v7.7.7");
+    c.RoutePrefix = "swagger";
+});
 
 app.UseRouting();
 app.UseAuthentication();
@@ -95,24 +92,41 @@ app.MapGrpcReflectionService();
 app.MapHealthChecks("/health");
 app.MapHealthChecks("/healthz");
 
-app.MapGet("/", () => Results.Json(new
+app.MapGet("/", (HttpContext ctx) =>
 {
-    service = "KoreNet.Activation",
-    version = "7.7.7",
-    phase = "Phase 2 - Activation + Posting Engine",
-    status = "operational",
-    endpoints = new[]
+    var wantsJson = ctx.Request.Query.ContainsKey("format")
+        && string.Equals(ctx.Request.Query["format"], "json", StringComparison.OrdinalIgnoreCase);
+    if (!wantsJson)
     {
-        "POST /api/activation/start",
-        "POST /api/activation/complete",
-        "GET /api/activation/status/{epochId}",
-        "GET /api/activation/history/{epochId}",
-        "GET /api/activation/posting-allowed/{epochId}",
-        "POST /api/activation/suspend",
-        "POST /api/activation/resume",
-        "POST /api/activation/deactivate"
+        var accept = ctx.Request.Headers.Accept.ToString();
+        wantsJson = accept.Contains("application/json", StringComparison.OrdinalIgnoreCase)
+            && !accept.Contains("text/html", StringComparison.OrdinalIgnoreCase);
     }
-}));
+
+    if (wantsJson)
+    {
+        return Results.Json(new
+        {
+            service = "KoreNet.Activation",
+            version = "7.7.7",
+            phase = "Phase 2 - Activation + Posting Engine",
+            status = "operational",
+            endpoints = new[]
+            {
+                "POST /api/activation/start",
+                "POST /api/activation/complete",
+                "GET /api/activation/status/{epochId}",
+                "GET /api/activation/history/{epochId}",
+                "GET /api/activation/posting-allowed/{epochId}",
+                "POST /api/activation/suspend",
+                "POST /api/activation/resume",
+                "POST /api/activation/deactivate"
+            }
+        });
+    }
+
+    return Results.Content(ActivationPortalHtml.Page, "text/html; charset=utf-8");
+});
 
 Console.WriteLine("===========================================");
 Console.WriteLine("  KoreNet Activation Module v7.7.7");

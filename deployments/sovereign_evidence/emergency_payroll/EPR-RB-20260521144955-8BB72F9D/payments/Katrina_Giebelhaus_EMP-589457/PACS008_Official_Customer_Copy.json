@@ -1,0 +1,31 @@
+{
+  "success": true,
+  "documentType": "PACS008_FI_CREDIT_TRANSFER",
+  "documentId": "PACS008-1B6F4F36",
+  "bankSide": "sender",
+  "uetr": "557ed6bd-562b-4e6a-b5d9-7c785d135966",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-589457",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "3998244",
+  "beneficiaryAccountNumber": "3998244",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "68535.35",
+  "currency": "CAD",
+  "beneficiaryName": "Katrina Giebelhaus",
+  "transactionRef": "UETR-AUTO-EMP-589457",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:57Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-PACS008-1B6F4F36",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "48c9ecff74f8bed3d219c1aa9bbfcdb359b60d90be4634109d4a5cb7177f7e17",
+    "lickVersion": "V6"
+  },
+  "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n\n  <FIToFICstmrCdtTrf>\n\n    <GrpHdr>\n\n      <MsgId>UETR-AUTO-EMP-589457</MsgId>\n\n      <CreDtTm>2026-05-21T14:51:57</CreDtTm>\n\n      <NbOfTxs>1</NbOfTxs>\n\n      <CtrlSum>68535.35</CtrlSum>\n\n    </GrpHdr>\n\n    <CdtTrfTxInf>\n\n      <PmtId>\n\n        <InstrId>UETR-AUTO-EMP-589457</InstrId>\n\n        <EndToEndId>EPR-EPR-RB-20260521144955-8BB72F9D-EMP-589457</EndToEndId>\n\n        <UETR>557ed6bd-562b-4e6a-b5d9-7c785d135966</UETR>\n\n      </PmtId>\n\n      <IntrBkSttlmAmt Ccy=\"CAD\">68535.35</IntrBkSttlmAmt>\n\n      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>\n\n      <CdtrAgt><FinInstnId><BICFI>BOFMCAM2</BICFI></FinInstnId></CdtrAgt>\n\n      <Dbtr><Nm>The 4one7 Movement NPO</Nm></Dbtr>\n\n      <DbtrAcct><Id><Othr><Id>62792142095</Id></Othr></Id></DbtrAcct>\n      <Cdtr><Nm>Katrina Giebelhaus</Nm></Cdtr>\n\n      <CdtrAcct><Id><Othr><Id>3998244</Id></Othr></Id></CdtrAcct>\n      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260521144955-8BB72F9D</Ustrd></RmtInf>\n\n    </CdtTrfTxInf>\n\n  </FIToFICstmrCdtTrf>\n\n</Document>",
+  "messageType": "pacs.008.001.08"
+}

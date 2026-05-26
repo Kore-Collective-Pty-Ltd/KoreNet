@@ -39,7 +39,7 @@ spec:
     - qhs.korenet.cloud
     - api.qhs.korenet.cloud
     - freedom.qhs.korenet.cloud
-    secretName: korenet-api-tls
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: api.qhs.korenet.cloud
     http:

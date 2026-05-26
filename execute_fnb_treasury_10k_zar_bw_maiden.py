@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """
+DEPRECATED — use Scripts/execute_fnb_treasury_10k_zar_bw_maiden_pasa_gfo36_t0.py
+(Runbook RB-FNB-BW-TREASURY-10K-ZAR-PASA-T0; PASA RTC + GFO-36; confirmation gate.)
+
 FNB Treasury Internal Transfer - R10,000 ZAR to BW Maiden
 ==========================================================
 
@@ -590,9 +593,10 @@ def submit_to_production_rail(payload):
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
-lick_key = _lick_shim()
-if not lick_key:
-    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
@@ -614,21 +618,15 @@ if not lick_key:
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        try:
-            return response.json()
-        except (ValueError, Exception):
-            return {
-                "status": "error",
-                "message": (
-                    response.text[:500]
-                    if hasattr(response, "text")
-                    else "Unknown error"
-                ),
-            }
-    except Exception:
+        return response.json()
+    except (ValueError, Exception):
         return {
-            "status": response.status_code,
-            "message": response.text[:500] if response.text else "No response body",
+            "status": "error",
+            "message": (
+                response.text[:500]
+                if hasattr(response, "text")
+                else "Unknown error"
+            ),
         }
 
 

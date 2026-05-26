@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
@@ -25,6 +26,10 @@ namespace Common.Fabric.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IFabricClient _fabricClient;
         private readonly Dictionary<string, KoreNowDeploymentConfig> _deploymentConfigs;
+        private static readonly JsonSerializerOptions RepoConfigJsonOptions = new()
+        {
+            PropertyNameCaseInsensitive = true,
+        };
 
         public DeploymentConfigurationService(
             ILogger<DeploymentConfigurationService> logger,
@@ -52,6 +57,75 @@ namespace Common.Fabric.Services
                 config = JsonSerializer.Deserialize<KoreNowDeploymentConfig>(configJson);
                 _deploymentConfigs[deploymentId] = config;
                 return config;
+            }
+
+            config = TryLoadRepoSovereignConfig(deploymentId);
+            if (config != null)
+            {
+                _deploymentConfigs[deploymentId] = config;
+                _logger.LogInformation(
+                    "Loaded deployment config {DeploymentId} from repo IaC (deployments/sovereign_configs)",
+                    deploymentId);
+                return config;
+            }
+
+            return null;
+        }
+
+        private KoreNowDeploymentConfig? TryLoadRepoSovereignConfig(string deploymentId)
+        {
+            var repoRoot = ResolveRepoRoot();
+            if (repoRoot == null)
+            {
+                return null;
+            }
+
+            var path = Path.Combine(repoRoot, "deployments", "sovereign_configs", $"{deploymentId}.json");
+            if (!File.Exists(path))
+            {
+                return null;
+            }
+
+            try
+            {
+                var json = File.ReadAllText(path);
+                var config = JsonSerializer.Deserialize<KoreNowDeploymentConfig>(json, RepoConfigJsonOptions);
+                if (config != null && string.IsNullOrEmpty(config.DeploymentId))
+                {
+                    config.DeploymentId = deploymentId;
+                }
+                return config;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to load repo deployment config {DeploymentId} from {Path}", deploymentId, path);
+                return null;
+            }
+        }
+
+        private static string? ResolveRepoRoot()
+        {
+            var envRoot = Environment.GetEnvironmentVariable("KORENET_REPO_ROOT");
+            if (!string.IsNullOrWhiteSpace(envRoot) && Directory.Exists(Path.Combine(envRoot, "deployments", "sovereign_configs")))
+            {
+                return Path.GetFullPath(envRoot);
+            }
+
+            var dir = AppContext.BaseDirectory;
+            for (var i = 0; i < 10; i++)
+            {
+                if (Directory.Exists(Path.Combine(dir, "deployments", "sovereign_configs")))
+                {
+                    return dir;
+                }
+
+                var parent = Directory.GetParent(dir);
+                if (parent == null)
+                {
+                    break;
+                }
+
+                dir = parent.FullName;
             }
 
             return null;

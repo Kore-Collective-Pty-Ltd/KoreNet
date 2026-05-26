@@ -35,7 +35,7 @@ spec:
         {{- range .Values.domains.korenetCloud }}
         - {{ . | quote }}
         {{- end }}
-      secretName: {{ .Values.global.tlsSecretName | default "wildcardcloudcert" }}
+      secretName: {{ .Values.global.tlsSecretName | default "wildcardcloudcert-fullchain" }}
   rules:
     {{- range .Values.domains.korenetCloud }}
     - host: {{ . | quote }}

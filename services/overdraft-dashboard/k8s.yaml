@@ -1,4 +1,4 @@
-﻿---
+---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -62,6 +62,20 @@ spec:
           env:
             - name: KORENET_API_URL
               value: "http://korenet-api.default.svc.cluster.local:8080"
+            # Shared Flask portal session secret. All replicas MUST sign the
+            # session cookie with the same key so the OAuth `auth_state`
+            # round-trip survives load-balanced delivery. korenet_auth.py
+            # now fails closed if this is unset (PR #4892).
+            - name: AUTH_SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: AUTH_SESSION_SECRET
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: KORENET_JWT_SECRET
           resources:
             requests:
               memory: "128Mi"
@@ -141,7 +155,7 @@ spec:
   tls:
     - hosts:
         - overdraft.korenet.cloud
-      secretName: wildcard-korenet-cloud-tls
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: overdraft.korenet.cloud
       http:
