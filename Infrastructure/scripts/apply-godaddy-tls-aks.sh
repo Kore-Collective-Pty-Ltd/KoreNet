@@ -28,10 +28,21 @@ echo "== Fetch GoDaddy cert + key from Azure Key Vault =="
 bash "$REPO_ROOT/Infrastructure/scripts/fetch-godaddy-tls-from-keyvault.sh"
 
 CANONICAL=wildcardcloudcert-fullchain
-LEGACY="wildcard-korenet-cloud-tls wildcardcloudcert korenetcloud crm-portal-tls ncd-portal-tls korenet-api-tls"
+LEGACY="wildcard-korenet-cloud-tls wildcardcloudcert korenetcloud crm-portal-tls ncd-portal-tls korenet-api-tls korenet-api-wildcard-tls korenet-wildcard-cloud-tls"
 
-echo "== Apply TLS secrets to namespaces =="
-for ns in default korenet korenetprod ingress-nginx korenet-database korenet-umbrella; do
+echo "== Discover all cluster namespaces (with ingress + system targets) =="
+mapfile -t ALL_NS < <(
+  {
+    kubectl get ingress -A -o jsonpath='{range .items[*]}{.metadata.namespace}{"\n"}{end}' 2>/dev/null || true
+    kubectl get ns -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' 2>/dev/null || true
+  } | sort -u
+)
+echo "Namespaces to sync TLS secrets: ${#ALL_NS[@]}"
+
+echo "== Apply GoDaddy TLS secrets to every namespace =="
+for ns in "${ALL_NS[@]}"; do
+  [[ -z "$ns" ]] && continue
+  [[ "$ns" == kube-* ]] && continue
   kubectl get namespace "$ns" >/dev/null 2>&1 || continue
   kubectl -n "$ns" create secret tls "$CANONICAL" --cert=tls.crt --key=tls.key \
     --dry-run=client -o yaml | kubectl apply -f -
@@ -59,7 +70,11 @@ kubectl -n ingress-nginx rollout restart deployment/ingress-nginx-controller 2>/
   || true
 kubectl -n ingress-nginx rollout status deployment/ingress-nginx-controller --timeout=120s 2>/dev/null || sleep 20
 
-echo "== Verify live certificates (must be Go Daddy) =="
+echo "== Verify sample hosts + count ingress TLS patches =="
+patched=$(kubectl get ingress -A -o json | jq '[.items[] | select(.spec.tls != null) | .spec.tls[]?.secretName] | map(select(. == "wildcardcloudcert-fullchain")) | length')
+total=$(kubectl get ingress -A -o json | jq '[.items[] | select(.spec.tls != null)] | length')
+echo "Ingress TLS entries on wildcardcloudcert-fullchain: $patched (ingress resources with tls: $total)"
+
 fail=0
 for h in crm ncd api; do
   issuer="$(echo | openssl s_client -connect "${h}.korenet.cloud:443" -servername "${h}.korenet.cloud" 2>/dev/null \
@@ -67,5 +82,5 @@ for h in crm ncd api; do
   echo "  ${h}.korenet.cloud: $issuer"
   echo "$issuer" | grep -qi 'Go Daddy' || fail=1
 done
-[[ "$fail" -eq 0 ]] || { echo "FAIL: one or more hosts still not GoDaddy — check ingress secretName" >&2; exit 1; }
-echo "SUCCESS: GoDaddy trusted certificate is live on CRM, NCD, and API."
+[[ "$fail" -eq 0 ]] || { echo "FAIL: CRM/NCD/API still not GoDaddy" >&2; exit 1; }
+echo "SUCCESS: GoDaddy trusted certificate applied cluster-wide."
