@@ -16,7 +16,8 @@ Production real-bank requirements:
 - LICK HMAC: KORE_LICK_HMAC_KEY / LICK_HMAC_KEY (or Key Vault fetch via try_load_production_lick_key)
 - JWT for [Authorize] routes: KORENET_PROD_TOKEN / KORENET_JWT_TOKEN / JWT_BEARER, or
   KORENET_JWT_SECRET / JWT_SECRET for generate_superadmin_jwt_token
-- payments/initiate and settlement/search-uetr require LICK-signed POST bodies (not Bearer-only)
+- payments/initiate and settlement/search-uetr require LICK-signed POST + Bearer JWT
+- fnb/iso20022/initiate uses Bearer JWT only (server generates pain.001 from amount/accounts)
 - No sovereign override headers unless KORENET_SOVEREIGN_OVERRIDE_ALLOWED=1
 - glPosted must become true before runbook reports success
 - After payments/initiate, runbook records settlement (execute) and posts GL (transfers/post)
@@ -482,6 +483,156 @@ def poll_gl_posted(
     }
 
 
+def process_pasa_rtc_bank_rail(
+    api_base: str,
+    headers: Dict[str, str],
+    *,
+    kore_id: str,
+    uetr: str,
+    correlation_id: str,
+) -> Dict[str, Any]:
+    """Submit PACS.008 + RTC rail + optional FNB ISO20022 for real bank processing."""
+    pacs_payload = {
+        "koreId": kore_id,
+        "uetr": uetr,
+        "amount": AMOUNT_ZAR,
+        "currency": CURRENCY,
+        "senderBic": SOURCE_SWIFT,
+        "senderName": SOURCE_HOLDER,
+        "senderAccount": SOURCE_ACCOUNT,
+        "beneficiaryBic": DEST_SWIFT,
+        "beneficiaryName": DEST_NAME,
+        "beneficiaryAccount": DEST_ACCOUNT,
+    }
+    pacs_resp = _req(
+        api_base,
+        "POST",
+        "/api/v1/mx/pacs008/generate",
+        headers,
+        pacs_payload,
+        use_lick=True,
+    )
+    pacs_body = pacs_resp.get("body") if isinstance(pacs_resp.get("body"), dict) else {}
+    pacs_data = pacs_body.get("data") if isinstance(pacs_body, dict) else {}
+    message_id = (pacs_data or {}).get("messageId", "") if isinstance(pacs_data, dict) else ""
+    pacs008_xml = (pacs_data or {}).get("xmlContent", "") if isinstance(pacs_data, dict) else ""
+
+    if not pacs_resp.get("ok"):
+        fail_gate(
+            "PACS008_GENERATION_FAILED",
+            {
+                "koreId": kore_id,
+                "uetr": uetr,
+                "httpStatus": pacs_resp.get("status_code"),
+                "response": pacs_body,
+            },
+        )
+
+    rtc_payload = {
+        "koreId": kore_id,
+        "uetr": uetr,
+        "messageId": message_id,
+        "pacs008Id": message_id,
+        "amount": AMOUNT_ZAR,
+        "currency": CURRENCY,
+        "senderBic": SOURCE_SWIFT,
+        "senderAccount": SOURCE_ACCOUNT,
+        "senderName": SOURCE_HOLDER,
+        "beneficiaryBic": DEST_SWIFT,
+        "beneficiary": {
+            "name": DEST_NAME,
+            "accountNumber": DEST_ACCOUNT,
+            "swiftBic": DEST_SWIFT,
+            "branchCode": DEST_BRANCH,
+            "bankName": DEST_BANK,
+        },
+        "rail": RAIL,
+        "reference": REFERENCE,
+    }
+    rtc_resp = _req(
+        api_base,
+        "POST",
+        "/api/v1/rtc/submit",
+        headers,
+        rtc_payload,
+        use_lick=True,
+    )
+    rtc_body = rtc_resp.get("body") if isinstance(rtc_resp.get("body"), dict) else {}
+
+    if not rtc_resp.get("ok"):
+        fail_gate(
+            "RTC_SUBMIT_FAILED",
+            {
+                "koreId": kore_id,
+                "uetr": uetr,
+                "httpStatus": rtc_resp.get("status_code"),
+                "response": rtc_body,
+            },
+        )
+
+    fnb_iso: Dict[str, Any] = {"skipped": True, "reason": "no_pacs008_xml"}
+    if pacs008_xml:
+        jwt_token = _jwt_token()
+        if not jwt_token:
+            fail_gate(
+                "JWT_REQUIRED",
+                {
+                    "message": "FNB ISO20022 initiate requires Bearer JWT on [Authorize] route.",
+                    "env": [
+                        "KORENET_PROD_TOKEN",
+                        "KORENET_JWT_TOKEN",
+                        "JWT_BEARER",
+                        "KORENET_JWT_SECRET",
+                        "JWT_SECRET",
+                    ],
+                },
+            )
+        iso_headers = _headers(correlation_id, jwt_token, allow_override=False)
+        # Omit embedded PACS.008 XML — server generates pain.001; Bearer JWT auth (no LICK on large body).
+        iso_payload = {
+            "uetr": uetr,
+            "koreId": kore_id,
+            "runbookId": RUNBOOK_ID,
+            "transactionId": kore_id,
+            "correlationId": correlation_id,
+            "idempotencyKey": f"{kore_id}-{uetr}",
+            "orderingAccountId": f"SOV-FIRNZAJJ-{SOURCE_ACCOUNT}",
+            "senderAccount": SOURCE_ACCOUNT,
+            "beneficiaryAccount": DEST_ACCOUNT,
+            "beneficiaryName": DEST_NAME,
+            "beneficiaryBic": DEST_SWIFT,
+            "pacs008MessageId": message_id,
+            "amount": AMOUNT_ZAR,
+            "currency": CURRENCY,
+        }
+        iso_resp = _req(
+            api_base,
+            "POST",
+            "/api/v1/fnb/iso20022/initiate",
+            iso_headers,
+            iso_payload,
+            use_lick=False,
+        )
+        fnb_iso = {
+            "httpStatus": iso_resp.get("status_code"),
+            "ok": bool(iso_resp.get("ok")),
+            "response": iso_resp.get("body"),
+        }
+
+    return {
+        "pacs008": {
+            "httpStatus": pacs_resp.get("status_code"),
+            "messageId": message_id,
+            "xmlLengthBytes": len(pacs008_xml or ""),
+        },
+        "rtcSubmit": {
+            "httpStatus": rtc_resp.get("status_code"),
+            "response": rtc_body,
+        },
+        "fnbIso20022": fnb_iso,
+    }
+
+
 def record_settlement_and_post_gl(
     api_base: str,
     headers: Dict[str, str],
@@ -712,6 +863,11 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         action="store_true",
         help="Allow synthetic godmode payment path (non-production only)",
     )
+    parser.add_argument(
+        "--process-bank-rail",
+        action="store_true",
+        help="Process PASA/RTC bank rail only (requires --kore-id and --uetr)",
+    )
     return parser.parse_args(argv)
 
 
@@ -726,6 +882,50 @@ def main(argv: Optional[List[str]] = None) -> int:
             if args.api_base:
                 rectify_argv.extend(["--api-base", args.api_base])
             return rectify_main(rectify_argv)
+
+        if args.process_bank_rail:
+            if not args.kore_id or not args.uetr:
+                fail_gate(
+                    "BANK_RAIL_IDS_REQUIRED",
+                    {"hint": "Pass --kore-id and --uetr from executed evidence"},
+                )
+            production_mode = args.production or _env_truthy("KORENET_PRODUCTION_MODE")
+            correlation_id = _correlation_id(args.correlation_id)
+            load_dotenv(REPO_ROOT)
+            try_load_production_lick_key(REPO_ROOT)
+            if production_mode:
+                auth_status = production_auth_env_status()
+                if not auth_status["lickKeyConfigured"] or not auth_status["jwtAvailable"]:
+                    fail_gate("AUTH_REQUIRED", auth_status)
+            headers = _headers(correlation_id, _jwt_token(), allow_override=False)
+            api_base, probe = ensure_api_reachable(
+                resolve_api_base(args.api_base), headers, auto_port_forward=False
+            )
+            bank = process_pasa_rtc_bank_rail(
+                api_base,
+                headers,
+                kore_id=args.kore_id,
+                uetr=args.uetr,
+                correlation_id=correlation_id,
+            )
+            gl_check = poll_gl_posted(api_base, headers, uetr=args.uetr, attempts=6)
+            report = {
+                "success": bool(bank.get("rtcSubmit", {}).get("httpStatus") == 200),
+                "mode": "process-bank-rail",
+                "correlationId": correlation_id,
+                "koreId": args.kore_id,
+                "uetr": args.uetr,
+                "apiBase": api_base,
+                "apiProbe": probe,
+                "bankRail": bank,
+                "glPostedCheck": gl_check,
+            }
+            EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+            path = EVIDENCE_DIR / f"{correlation_id}-bank-rail.json"
+            path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+            report["evidenceFile"] = str(path)
+            print(json.dumps(report, indent=2))
+            return 0 if report.get("success") else 1
 
         dry_run = not args.execute
         production_mode = args.production or _env_truthy("KORENET_PRODUCTION_MODE")
@@ -852,6 +1052,13 @@ def main(argv: Optional[List[str]] = None) -> int:
                     {"pasa": pasa, "koreId": kore_id, "uetr": uetr},
                 )
             if pasa_status not in ("FAILED",) and not args.godmode_synthetic:
+                report["bankRail"] = process_pasa_rtc_bank_rail(
+                    api_base,
+                    headers,
+                    kore_id=kore_id,
+                    uetr=uetr,
+                    correlation_id=correlation_id,
+                )
                 report["settlementGl"] = record_settlement_and_post_gl(
                     api_base, headers, kore_id=kore_id, uetr=uetr
                 )
