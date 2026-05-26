@@ -27,8 +27,22 @@ from typing import Any, Dict, Generator, List, Optional
 
 logger = logging.getLogger("KoreNet.PostgreSQL")
 
-# Connection string from Key Vault
-PG_CONNECTION_STRING = os.environ.get("KORENET_PG_CONNECTION_STRING")
+def _bootstrap_pg_connection_env() -> str:
+    """Normalize KORENET_PG_CONNECTION_STRING to korenetprog at import."""
+    raw = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    if not raw:
+        return ""
+    from korenet_infrastructure.persistence.sync_ledger_schema import (
+        normalize_pg_connection_string,
+    )
+
+    normalized = normalize_pg_connection_string(raw)
+    os.environ["KORENET_PG_CONNECTION_STRING"] = normalized
+    return normalized
+
+
+# Connection string from Key Vault (host always korenetprog when configured)
+PG_CONNECTION_STRING = _bootstrap_pg_connection_env()
 
 # Per-module database names
 DB_FABRIC = os.environ.get("KORENET_DB_FABRIC", "korenet_fabric")
@@ -130,7 +144,14 @@ class KoreNetPGDatabase:
     SCHEMA_VERSION = 4
 
     def __init__(self, connection_string: str = "", database: str = "") -> None:
-        self._connection_string = connection_string or PG_CONNECTION_STRING
+        from korenet_infrastructure.persistence.sync_ledger_schema import (
+            normalize_pg_connection_string,
+        )
+
+        raw_cs = connection_string or PG_CONNECTION_STRING or ""
+        self._connection_string = (
+            normalize_pg_connection_string(raw_cs) if raw_cs else ""
+        )
         self._database = database
         # Fail-closed: if a connection string is configured but psycopg2 is
         # absent, refuse to fall back to volatile store in a configured environment.

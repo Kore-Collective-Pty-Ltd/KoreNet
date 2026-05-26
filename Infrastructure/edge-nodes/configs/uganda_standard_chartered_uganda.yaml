@@ -75,7 +75,7 @@ ingress:
     hosts:
     - standard-chartered-uganda.edge.korenet.cloud
 database:
-  host: pg-korenet-edge-standard-chartered-uganda.postgres.database.azure.com
+  host: korenetprog.postgres.database.azure.com
   name: db-edge-ledger-standard-chartered-uganda
 resources:
   limits:

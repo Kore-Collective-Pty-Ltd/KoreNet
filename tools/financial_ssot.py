@@ -72,25 +72,30 @@ def _resolve_connection_string() -> str:
 
 
 def _ensure_crm_database(conn_str: str) -> str:
+    from korenet_infrastructure.persistence.sync_ledger_schema import (
+        normalize_pg_connection_string,
+    )
+
     conn_str = conn_str.strip()
     if conn_str.startswith("postgresql://") or conn_str.startswith("postgres://"):
         base = conn_str.split(";")[0]
         parsed = urlparse(base)
-        return urlunparse((parsed.scheme, parsed.netloc, "/korenet_crm", "", "", ""))
-
-    parts = [p.strip() for p in conn_str.split(";") if p.strip()]
-    out: List[str] = []
-    replaced = False
-    for part in parts:
-        lower = part.lower()
-        if lower.startswith("database=") or lower.startswith("dbname="):
-            out.append("Database=korenet_crm")
-            replaced = True
-        else:
-            out.append(part)
-    if not replaced:
-        out.append("Database=korenet_crm")
-    return ";".join(out)
+        out = urlunparse((parsed.scheme, parsed.netloc, "/korenet_crm", "", "", ""))
+    else:
+        parts = [p.strip() for p in conn_str.split(";") if p.strip()]
+        out_parts: List[str] = []
+        replaced = False
+        for part in parts:
+            lower = part.lower()
+            if lower.startswith("database=") or lower.startswith("dbname="):
+                out_parts.append("Database=korenet_crm")
+                replaced = True
+            else:
+                out_parts.append(part)
+        if not replaced:
+            out_parts.append("Database=korenet_crm")
+        out = ";".join(out_parts)
+    return normalize_pg_connection_string(out)
 
 
 def _parse_dsn(dsn: str) -> Dict[str, Any]:

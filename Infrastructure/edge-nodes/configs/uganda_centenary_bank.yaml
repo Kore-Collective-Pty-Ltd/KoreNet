@@ -75,7 +75,7 @@ ingress:
     hosts:
     - centenary-bank.edge.korenet.cloud
 database:
-  host: pg-korenet-edge-centenary-bank.postgres.database.azure.com
+  host: korenetprog.postgres.database.azure.com
   name: db-edge-ledger-centenary-bank
 resources:
   limits:

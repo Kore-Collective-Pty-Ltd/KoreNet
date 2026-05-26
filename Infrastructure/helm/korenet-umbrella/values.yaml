@@ -2562,7 +2562,7 @@ bank-onboarding:
       - bank.korenet.cloud
       secretName: wildcardcloudcert-fullchain
   database:
-    host: korenet-onboarding-pg.postgres.database.azure.com
+    host: korenetprog.postgres.database.azure.com
     port: 5432
     name: korenet_onboarding
   storage:

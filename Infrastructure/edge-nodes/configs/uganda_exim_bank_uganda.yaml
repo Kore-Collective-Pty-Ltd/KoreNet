@@ -75,7 +75,7 @@ ingress:
     hosts:
     - exim-bank-uganda.edge.korenet.cloud
 database:
-  host: pg-korenet-edge-exim-bank-uganda.postgres.database.azure.com
+  host: korenetprog.postgres.database.azure.com
   name: db-edge-ledger-exim-bank-uganda
 resources:
   limits:
