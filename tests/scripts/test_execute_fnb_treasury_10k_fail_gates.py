@@ -91,7 +91,7 @@ def test_fnb_iso20022_uses_lick_and_jwt_headers(monkeypatch):
         correlation_id="cid-iso",
     )
     iso_calls = [c for c in calls if c[1].endswith("/iso20022/initiate")]
-    assert iso_calls == [(False, "/api/v1/fnb/iso20022/initiate")]
+    assert iso_calls == [(True, "/api/v1/fnb/iso20022/initiate")]
 
 
 def test_record_settlement_and_post_gl_calls_execute_then_post(monkeypatch):
