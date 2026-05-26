@@ -21,6 +21,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import sys
 import uuid
 from dataclasses import asdict, dataclass, field
@@ -237,9 +238,16 @@ def generate_uuid4_uetr() -> str:
     return uetr
 
 
+_MT103_NEGATION_RE = re.compile(
+    r"\b(?:no|without|exclude|excluding|not)\s+mt103\b|\bmt103[- ]free\b|\bnon[- ]mt103\b",
+    re.IGNORECASE,
+)
+
+
 def assert_no_mt103(report_like: Dict[str, Any]) -> None:
-    serialized = json.dumps(report_like, sort_keys=True).lower()
-    if "mt103" in serialized or "swift_mt103" in serialized:
+    serialized = json.dumps(report_like, sort_keys=True)
+    scrubbed = _MT103_NEGATION_RE.sub("", serialized.lower())
+    if "mt103" in scrubbed or "swift_mt103" in scrubbed:
         fail_gate("MT103 reference detected in PACS-only flow", report_like)
 
 

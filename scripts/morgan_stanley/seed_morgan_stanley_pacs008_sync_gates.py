@@ -20,11 +20,8 @@ from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E40
     psycopg2_connect,
     seed_service_sync_gates_sql,
     seed_service_uetr_sql,
+    sync_ledger_database_name,
 )
-
-
-def _pg_database() -> str:
-    return os.environ.get("KORENET_DB_PERSISTENCE", "").strip() or None  # type: ignore[return-value]
 
 
 def seed_sync(
@@ -37,7 +34,7 @@ def seed_sync(
     if not conn_str:
         raise RuntimeError("KORENET_PG_CONNECTION_STRING is required")
 
-    db = _pg_database()
+    db = sync_ledger_database_name()
     conn = psycopg2_connect(conn_str, database=db)
     conn.autocommit = True
     cur = conn.cursor()

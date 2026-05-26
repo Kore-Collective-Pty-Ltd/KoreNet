@@ -10,14 +10,9 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
-import asyncpg
 import httpx
 
 logger = logging.getLogger(__name__)
-
-from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E402
-    parse_pg_connect_kwargs,
-)
 
 
 def _pg_connection_string() -> str:
@@ -27,7 +22,9 @@ def _pg_connection_string() -> str:
 
 
 def _pg_database_name() -> str:
-    return os.getenv("KORENET_DB_PERSISTENCE", "korenet_persistence").strip() or "korenet_persistence"
+    from korenet_infrastructure.persistence.sync_ledger_schema import sync_ledger_database_name
+
+    return sync_ledger_database_name()
 GRAPH_API_ENDPOINT = os.getenv(
     "KORS_GRAPH_API_ENDPOINT", "http://localhost:8000/api/v1/graph"
 )
@@ -126,18 +123,17 @@ class SyncStatus:
 
 async def _pg_connect():
     """Single asyncpg connection (ADO-safe; avoids pool.close hangs)."""
-    kwargs = parse_pg_connect_kwargs(_pg_connection_string(), database=_pg_database_name())
-    if "dsn" in kwargs:
-        return await asyncpg.connect(kwargs["dsn"])
-    ssl = kwargs.get("sslmode", "require")
-    return await asyncpg.connect(
-        host=kwargs["host"],
-        port=int(kwargs.get("port", "5432")),
-        user=kwargs["user"],
-        password=kwargs.get("password", ""),
-        database=kwargs.get("dbname", _pg_database_name()),
-        ssl="require" if ssl in ("require", "verify-ca", "verify-full") else False,
-    )
+    from korenet_infrastructure.persistence.sync_ledger_schema import asyncpg_connect
+
+    try:
+        return await asyncpg_connect(
+            _pg_connection_string(),
+            database=_pg_database_name(),
+            timeout=60.0,
+        )
+    except Exception as ex:
+        logger.error("asyncpg connect failed (%s): %r", _pg_database_name(), ex)
+        raise
 
 
 async def _publish_event(event_type: str, payload: dict):
