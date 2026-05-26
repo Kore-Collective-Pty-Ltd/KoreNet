@@ -1,0 +1,11 @@
+{
+  "canonical_sha256": "39a2390e539ce9138942191c79b9cdc5d11f025714784ed025b776f8edebe81f",
+  "evidence": {
+    "ack_reference": "MT199-ACK-EPR-RB-20260521050407-F37A237D",
+    "acknowledged_by": "Guy Vandal Ops",
+    "channel": "standard-bank-zar",
+    "detail": "corridor ACK from PAYROLL_CORRIDOR_BANK_ACK",
+    "source": "ENV"
+  },
+  "lick_signature_hex": "8db6d6c2b937c8b1f5973a54f6ee0afb578b79cd2839329cefc3db9238b191f6"
+}

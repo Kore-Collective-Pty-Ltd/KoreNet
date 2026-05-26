@@ -24,6 +24,7 @@ import hashlib
 import hmac
 import json
 import logging
+import os
 import secrets
 import time
 import uuid
@@ -33,6 +34,38 @@ from enum import Enum
 from typing import Any, Dict, List, Optional, Set
 
 logger = logging.getLogger("KoreNet.Auth")
+
+JWT_ISSUER = "korenet.cloud"
+JWT_AUDIENCE = "api.korenet.cloud"
+
+
+def resolve_jwt_secret() -> str:
+    """Match Common.Fabric.Auth.JwtValidationOptions.ResolveSecret / KoreNet.API."""
+    for env_name in (
+        "KORENET_JWT_SECRET",
+        "JWT__SecretKey",
+        "JwtValidation__SecretKey",
+        "JWT_SECRET",
+        "JWT_SECRET_KEY",
+    ):
+        val = (os.environ.get(env_name) or "").strip()
+        if val:
+            return val
+    if (os.environ.get("KORE_ENVIRONMENT") or "").lower() == "production":
+        raise RuntimeError(
+            "[JWT_SECRET_MISSING] Set KORENET_JWT_SECRET or JWT__SecretKey "
+            "(korenet-secrets/jwt-secret-key) before starting FastAPI in production."
+        )
+    return "dev-jwt-secret"
+
+
+def jwt_secret_key_bytes(secret: str) -> bytes:
+    """Match JwtValidationOptions.GetKeyBytes (UTF-8 default; opt-in base64: prefix)."""
+    import base64 as _b64
+
+    if secret.startswith("base64:"):
+        return _b64.b64decode(secret[7:])
+    return secret.encode("utf-8")
 
 
 class Role(Enum):
@@ -270,7 +303,8 @@ class KoreNetAuth:
         access_token_ttl: int = 3600,
         refresh_token_ttl: int = 86400,
     ) -> None:
-        self._secret_key = secret_key or secrets.token_hex(32)
+        self._secret_key = (secret_key or "").strip() or resolve_jwt_secret()
+        self._secret_key_bytes = jwt_secret_key_bytes(self._secret_key)
         self._access_token_ttl = access_token_ttl
         self._refresh_token_ttl = refresh_token_ttl
         self._users: Dict[str, User] = {}
@@ -413,7 +447,9 @@ class KoreNetAuth:
 
     def validate_token(self, token: str) -> TokenPayload:
         """Validate a JWT token and return its payload."""
-        payload = self._decode_jwt(token)
+        payload = self._decode_jwt_standard(token)
+        if payload is None:
+            payload = self._decode_jwt(token)
 
         # Check expiration
         now = int(time.time())
@@ -503,25 +539,87 @@ class KoreNetAuth:
         payload_b64 = _b64url_encode(json.dumps(payload_dict).encode())
         signing_input = f"{header_b64}.{payload_b64}"
         signature = hmac.new(
-            self._secret_key.encode("utf-8"),
+            self._secret_key_bytes,
             signing_input.encode("utf-8"),
             hashlib.sha256,
         ).digest()
         sig_b64 = _b64url_encode(signature)
         return f"{header_b64}.{payload_b64}.{sig_b64}"
 
+    def _decode_jwt_standard(self, token: str) -> Optional[TokenPayload]:
+        """Decode KoreNet.API / PyJWT HS256 tokens (iss/aud optional)."""
+        try:
+            import jwt as pyjwt
+        except ImportError:
+            return None
+
+        key = self._secret_key_bytes
+        decode_opts = {"verify_signature": True, "verify_exp": False}
+        last_err: Optional[Exception] = None
+        for kwargs in (
+            {
+                "algorithms": ["HS256"],
+                "issuer": JWT_ISSUER,
+                "audience": JWT_AUDIENCE,
+                "options": {**decode_opts, "verify_iss": True, "verify_aud": True},
+            },
+            {
+                "algorithms": ["HS256"],
+                "options": {
+                    **decode_opts,
+                    "verify_iss": False,
+                    "verify_aud": False,
+                },
+            },
+        ):
+            try:
+                decoded = pyjwt.decode(token, key, **kwargs)
+                perms = decoded.get("permissions", [])
+                if isinstance(perms, str):
+                    perms = [p.strip() for p in perms.split(",") if p.strip()]
+                username = (
+                    decoded.get("username")
+                    or decoded.get("email")
+                    or decoded.get("preferred_username")
+                    or decoded.get("sub", "")
+                )
+                role = decoded.get("role") or "VIEWER"
+                if isinstance(role, list):
+                    role = role[0] if role else "VIEWER"
+                exp = decoded.get("exp", 0)
+                if isinstance(exp, float):
+                    exp = int(exp)
+                iat = decoded.get("iat", 0)
+                if isinstance(iat, float):
+                    iat = int(iat)
+                return TokenPayload(
+                    sub=str(decoded.get("sub", "")),
+                    username=str(username),
+                    role=str(role),
+                    permissions=list(perms) if isinstance(perms, list) else [],
+                    iat=iat,
+                    exp=exp,
+                    jti=str(decoded.get("jti", "")),
+                    token_type=decoded.get("token_type", "access"),
+                )
+            except Exception as ex:
+                last_err = ex
+                continue
+        if last_err is not None:
+            logger.debug("Standard JWT decode failed: %s", last_err)
+        return None
+
     def _decode_jwt(self, token: str) -> TokenPayload:
-        """Decode and verify a JWT token."""
+        """Decode and verify legacy KoreNetAuth custom JWT tokens."""
         parts = token.split(".")
         if len(parts) != 3:
             raise AuthenticationError("Invalid token format")
 
         header_b64, payload_b64, sig_b64 = parts
 
-        # Verify signature
         signing_input = f"{header_b64}.{payload_b64}"
         expected_sig = hmac.new(
-            self._secret_key.encode("utf-8"),
+            self._secret_key_bytes,
             signing_input.encode("utf-8"),
             hashlib.sha256,
         ).digest()
@@ -530,7 +628,6 @@ class KoreNetAuth:
         if not hmac.compare_digest(expected_sig, actual_sig):
             raise AuthenticationError("Invalid token signature")
 
-        # Decode payload
         payload_bytes = _b64url_decode(payload_b64)
         payload_dict = json.loads(payload_bytes)
 

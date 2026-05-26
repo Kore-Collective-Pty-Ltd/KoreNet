@@ -556,8 +556,8 @@
         "cardId": "PROV-VIRT-EMP-001",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
         "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
         "complianceAttestations": {
           "kycCompleted": true,
@@ -570,13 +570,14 @@
           "ecommerceEnabled": true,
           "internationalEnabled": true
         },
-        "providerAcceptanceNotes": "KoreOne Black virtual; activation via banking.korenet.cloud.",
+        "providerAcceptanceNotes": "KoreOne Black virtual; FIRNZAJJ sovereign stack signoff 2026-05-25; ready for use.",
         "providerLimitsMetadata": {
           "linkedCreditLineUsd": 5000000.0,
           "cardScheme": "KOREONE-BLACK-VIRTUAL",
           "parentLoadRef": "PROV-PHYS-EMP-001",
           "cardForm": "VIRTUAL",
-          "expiryDisplay": "07/32"
+          "expiryDisplay": "07/32",
+          "sovereignStackCorrelation": "SOV-GLOBAL-529E380FB90D453D-FIRNZAJJ"
         }
       },
       "employeeBinding": {

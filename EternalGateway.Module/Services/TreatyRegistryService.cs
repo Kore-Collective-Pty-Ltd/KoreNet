@@ -102,12 +102,15 @@ public sealed class TreatyRegistryService : ITreatyRegistryService
         string sovereignAId, string sovereignBId, string scope, CancellationToken ct)
     {
         var now = DateTimeOffset.UtcNow;
-        return await _db.Treaties.AnyAsync(t =>
-            t.Status == "ACTIVE" &&
-            (t.ExpiresAt == null || t.ExpiresAt > now) &&
-            ((t.ParticipantASovereignId == sovereignAId && t.ParticipantBSovereignId == sovereignBId) ||
-             (t.ParticipantASovereignId == sovereignBId && t.ParticipantBSovereignId == sovereignAId)) &&
-            t.PermittedScopes.Contains(scope), ct);
+        var candidates = await _db.Treaties
+            .Where(t =>
+                t.Status == "ACTIVE" &&
+                (t.ExpiresAt == null || t.ExpiresAt > now) &&
+                ((t.ParticipantASovereignId == sovereignAId && t.ParticipantBSovereignId == sovereignBId) ||
+                 (t.ParticipantASovereignId == sovereignBId && t.ParticipantBSovereignId == sovereignAId)))
+            .ToListAsync(ct);
+
+        return candidates.Any(t => t.HasScope(scope));
     }
 
     public async Task SuspendAsync(Guid treatyId, string reason, CancellationToken ct)

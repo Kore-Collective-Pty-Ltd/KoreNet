@@ -33,6 +33,8 @@ nav{flex:1;padding:8px 0}
 
 /* ── Main ── */
 #main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#omega-ultra-host{display:none}
+#omega-ultra-host.active{display:block}
 #topbar{height:52px;min-height:52px;background:var(--sidebar);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px}
 #topbar h1{font-size:16px;font-weight:700;color:var(--heading);flex:1}
 .topbar-btn{background:var(--card2);border:1px solid var(--border);color:var(--text);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:6px;transition:background .15s}
@@ -342,6 +344,7 @@ textarea{resize:vertical;min-height:70px}
 
 <!-- ════════════════════════ MAIN ════════════════════════ -->
 <div id="main">
+  <div id="omega-ultra-host"></div>
   <div id="topbar">
     <h1 id="page-title">Dashboard</h1>
     <div id="status-dot" title="Connected"></div>
@@ -432,7 +435,17 @@ function openNew() {
 // ═══════════════════════ UI CONFIG ═══════════════════════
 let _uiConfig = {};
 (async () => {
-  try { _uiConfig = await fetch('/api/ui-config').then(r=>r.json()); } catch(e) {}
+  try {
+    _uiConfig = await fetch('/api/ui-config').then(r=>r.json());
+    const host = document.getElementById('omega-ultra-host');
+    if (host && _uiConfig.sovereign_banner_html) {
+      host.innerHTML = _uiConfig.sovereign_banner_html;
+      host.classList.add('active');
+    }
+    if (_uiConfig.sovereign_profile) {
+      document.title = 'KoreNet CRM · ' + (_uiConfig.sovereign_profile.tier_label || 'Sovereign');
+    }
+  } catch(e) {}
 })();
 function ncdPortalUrl() { return (_uiConfig.ncd_portal_public_url || '').replace(/\/$/, '') || window.location.origin.replace(':8081',':8080').replace('crm-portal','ncd-portal'); }
 

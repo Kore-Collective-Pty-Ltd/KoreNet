@@ -166,7 +166,13 @@ class KoreNetPGDatabase:
         self._mem = _get_mem_store(database or "default")
 
         if self._pg_available:
-            self._initialize_pg_schema()
+            skip_boot = os.environ.get("KORENET_SKIP_PG_SCHEMA_ON_BOOT", "").lower() in (
+                "1",
+                "true",
+                "yes",
+            )
+            if not skip_boot:
+                self._initialize_pg_schema()
             logger.info(
                 "KoreNetPGDatabase initialized (PostgreSQL) -- db=%s",
                 self._database or "default",
@@ -1262,7 +1268,7 @@ class KoreNetPGDatabase:
                         tracker_id,
                         tracker_data.get("uetr", ""),
                         tracker_data.get("kore_id", ""),
-                        tracker_data.get("status", "ACSC"),
+                        tracker_data.get("status") or "UNKNOWN",
                         ts,
                         json.dumps(tracker_data, default=str),
                     ),
@@ -1824,7 +1830,7 @@ CREATE TABLE IF NOT EXISTS gpi_trackers (
     tracker_id TEXT PRIMARY KEY,
     uetr TEXT,
     kore_id TEXT,
-    status TEXT DEFAULT 'ACSC',
+    status TEXT DEFAULT 'UNKNOWN',
     last_update TEXT NOT NULL,
     data TEXT
 );

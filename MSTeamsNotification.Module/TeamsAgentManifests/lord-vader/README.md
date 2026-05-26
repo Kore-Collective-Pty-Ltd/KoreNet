@@ -1,9 +1,9 @@
-﻿# Lord Vader  -  KoreNet Foundry Agent Manifest
+﻿# Treasury Operations  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.14
+**Version**: 80.0.16
 **Bot ID / App ID**: `2873d0d6-d8d5-4ef6-8ed7-5fadf627659d`
 **Folder**: `lord-vader`
-**Generated**: 20260526_101521
+**Generated**: 20260526_175958
 
 ## Endpoints
 
@@ -47,7 +47,7 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
-- GT training certificate: `GT-L0-LORD-VADER-20260509-2FB6C7D8` (100% manifest-complete attestation)
+- GT training certificate: `GT-L0-LORD-VADER-20260509-2FB6C7D8` (catalog-published package attestation)
 
 ## EventBus Topics
 

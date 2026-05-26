@@ -1,6 +1,9 @@
 """Tests for read-only virtual card readiness & compliance verification."""
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 
 from korenet_infrastructure.services.virtual_card_readiness_verification import (
@@ -183,3 +186,30 @@ class TestVirtualCardReadinessVerification:
             lower = name.lower()
             for token in forbidden:
                 assert token not in lower, f"unexpected method {name}"
+
+    def test_emp001_attestation_payload_passes_readiness(self):
+        """EMP-001 virtual card must pass after FIRNZAJJ sovereign signoff backfill."""
+        repo_root = Path(__file__).resolve().parents[1]
+        payload_path = (
+            repo_root
+            / "artifacts"
+            / "virtual_card_readiness"
+            / "2026-05"
+            / "emergency_payroll_virtual_cards_attestation_payload.json"
+        )
+        payload = json.loads(payload_path.read_text(encoding="utf-8"))
+        entry = next(
+            c for c in payload["cards"] if c.get("employeeId") == "EMP-001"
+        )
+        record = LicensedProviderVirtualCardRecord.from_mapping(
+            entry["cardRecord"]
+        )
+        employee = EmployeeHashBinding.from_mapping(entry["employeeBinding"])
+        report = VirtualCardReadinessVerificationService().verify(
+            record,
+            employee,
+            correlation_id="corr-emp-001-readiness",
+        )
+        assert report.overall_ready is True
+        assert report.card_id == "PROV-VIRT-EMP-001"
+        assert report.issuer_signature == "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"

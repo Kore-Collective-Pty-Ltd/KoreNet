@@ -11,7 +11,7 @@ swiftGpi:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: sovereign-blackscreen-fix-20260521
+  tag: sov-deploy-fnb-sovereign-20260526
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -66,6 +66,10 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
+  - host: fnb.korenet.cloud
+    paths:
+    - path: /api
+      pathType: Prefix
   - host: api.korecollective.co.za
     paths:
     - path: /
@@ -115,6 +119,7 @@ ingress:
     hosts:
     - api.korenet.cloud
     - openbanking.korenet.cloud
+    - fnb.korenet.cloud
     - api.korecollective.co.za
     - prologis.bank.korenet.cloud
     - boa.korenet.cloud
