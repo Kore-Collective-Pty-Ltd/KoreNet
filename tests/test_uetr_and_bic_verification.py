@@ -355,7 +355,7 @@ class TestTopologyVerificationABORGate:
         return TopologyVerificationEngine()
 
     @pytest.mark.parametrize(
-        "bad_abor",
+        "bad_bic",
         [
             "ABNGABORERX",  # previously synthetic Access Bank Eritrea
             "BGFIABORERX",  # previously synthetic BGFIBank Eritrea
@@ -363,21 +363,34 @@ class TestTopologyVerificationABORGate:
             "CCEIABORCM",
             "SBNAABORNX",
             "ABORERMMXXX",
-            "MERCBORERZJ",  # contains "BORER" — does NOT contain ABOR
         ],
     )
-    def test_abor_bics_fail_compliance(self, engine, bad_abor):
-        result = engine.verify_bank_compliance("test-bank", "test-region", bad_abor)
-        if "ABOR" in bad_abor.upper():
-            assert result.status == "FAIL", (
-                f"BIC {bad_abor} contains 'ABOR' and must FAIL compliance, "
-                f"got status={result.status} details={result.details}"
-            )
-            assert "ABOR" in result.details
-        else:
-            # MERCBORERZJ does not contain 'ABOR' — should pass length check
-            # (11 chars is valid per default settings) without being blocked.
-            assert result.status == "PASS"
+    def test_abor_pattern_bics_fail_compliance(self, engine, bad_bic):
+        result = engine.verify_bank_compliance("test-bank", "test-region", bad_bic)
+        assert result.status == "FAIL", (
+            f"BIC {bad_bic} contains 'ABOR' and must FAIL compliance, "
+            f"got status={result.status} details={result.details}"
+        )
+        assert "ABOR" in result.details
+
+    @pytest.mark.parametrize(
+        "bad_bic",
+        [
+            "MERCBORERZJ",  # non-ABOR placeholder caught by explicit blocklist
+            "TESTXX00",
+            "TESTXX01",
+            "XXXXXX0X",
+        ],
+    )
+    def test_non_abor_placeholders_fail_compliance(self, engine, bad_bic):
+        """Non-ABOR placeholder BICs must FAIL via the explicit blocklist
+        imported from korenet_infrastructure.bic._BLOCKLISTED_BICS."""
+        result = engine.verify_bank_compliance("test-bank", "test-region", bad_bic)
+        assert result.status == "FAIL", (
+            f"BIC {bad_bic} is a known placeholder and must FAIL compliance, "
+            f"got status={result.status} details={result.details}"
+        )
+        assert "placeholder" in result.details.lower()
 
     def test_valid_bic_passes_compliance(self, engine):
         result = engine.verify_bank_compliance("test-bank", "test-region", "CITIUS33")
