@@ -931,66 +931,90 @@ namespace Common.Fabric.Services
 
         private async Task<OmegaEscrowReconciliationEntry> ReconcileEscrowWithUllAsync(OmegaEscrowInfo escrow, CancellationToken ct)
         {
-            return new OmegaEscrowReconciliationEntry { EscrowId = escrow.EscrowId, ExpectedAmount = escrow.Amount, ActualAmount = escrow.Amount, IsReconciled = true, ReconciliationTimestamp = DateTime.UtcNow };
+            // Fail-closed: escrow reconciliation must come from a real ULL/escrow reconciliation source.
+            // Returning "reconciled=true" here would be a synthetic success.
+            return new OmegaEscrowReconciliationEntry
+            {
+                EscrowId = escrow.EscrowId,
+                ExpectedAmount = escrow.Amount,
+                ActualAmount = 0m,
+                IsReconciled = false,
+                ReconciliationTimestamp = DateTime.UtcNow
+            };
         }
 
         private async Task<List<OmegaSwiftMessageVisibility>> GatherSwiftMessageVisibilityAsync(CancellationToken ct)
         {
-            return new List<OmegaSwiftMessageVisibility>
-            {
-                new() { MessageId = "MT103-001", MessageType = "MT103", Uetr = Guid.NewGuid().ToString(), Status = "Delivered", Timestamp = DateTime.UtcNow },
-                new() { MessageId = "MT202-001", MessageType = "MT202", Uetr = Guid.NewGuid().ToString(), Status = "Delivered", Timestamp = DateTime.UtcNow },
-                new() { MessageId = "MT199-001", MessageType = "MT199", Uetr = Guid.NewGuid().ToString(), Status = "Acknowledged", Timestamp = DateTime.UtcNow }
-            };
+            // Fail-closed: real SWIFT message visibility must come from a SWIFT integration store.
+            return new List<OmegaSwiftMessageVisibility>();
         }
 
         private async Task<List<OmegaIso20022MessageVisibility>> GatherIso20022MessageVisibilityAsync(CancellationToken ct)
         {
-            return new List<OmegaIso20022MessageVisibility>
-            {
-                new() { MessageId = "PACS008-001", MessageType = "pacs.008", Status = "Processed", Timestamp = DateTime.UtcNow },
-                new() { MessageId = "PACS009-001", MessageType = "pacs.009", Status = "Processed", Timestamp = DateTime.UtcNow },
-                new() { MessageId = "CAMT053-001", MessageType = "camt.053", Status = "Generated", Timestamp = DateTime.UtcNow }
-            };
+            // Fail-closed: ISO20022 visibility must come from real message ingestion/persistence.
+            return new List<OmegaIso20022MessageVisibility>();
         }
 
         private async Task<List<OmegaGpiTransactionVisibility>> GatherGpiTransactionVisibilityAsync(CancellationToken ct)
         {
-            return new List<OmegaGpiTransactionVisibility>
-            {
-                new() { TransactionId = "GPI-TXN-001", Uetr = Guid.NewGuid().ToString(), Status = "ACSC", StatusDescription = "AcceptedSettlementCompleted", Timestamp = DateTime.UtcNow },
-                new() { TransactionId = "GPI-TXN-002", Uetr = Guid.NewGuid().ToString(), Status = "ACSP", StatusDescription = "AcceptedSettlementInProcess", Timestamp = DateTime.UtcNow }
-            };
+            // Fail-closed: never emit hardcoded/placeholder GPI settlement states (ACSC/ACSP).
+            return new List<OmegaGpiTransactionVisibility>();
         }
 
         private async Task<List<OmegaPendingSignatureInfo>> GetPendingSignaturesAsync(CancellationToken ct)
         {
-            return new List<OmegaPendingSignatureInfo>
-            {
-                new() { SignatureId = "SIG-001", Payload = "TransactionPayload001", SignerId = "SIGNER-BENJII" },
-                new() { SignatureId = "SIG-002", Payload = "TransactionPayload002", SignerId = "SIGNER-MAIDEN" },
-                new() { SignatureId = "SIG-003", Payload = "TransactionPayload003", SignerId = "SIGNER-TREASURY" }
-            };
+            // Fail-closed: pending signatures must come from a real signing queue / store.
+            return new List<OmegaPendingSignatureInfo>();
         }
 
         private async Task<OmegaSignatureValidationEntry> ValidateSignatureWithLickAsync(OmegaPendingSignatureInfo signature, bool militaryGrade, CancellationToken ct)
         {
-            return new OmegaSignatureValidationEntry { SignatureId = signature.SignatureId, SignerId = signature.SignerId, IsValid = true, ValidationTimestamp = DateTime.UtcNow, MilitaryGradeValidation = militaryGrade, Algorithm = militaryGrade ? "HMAC-SHA256-FIPS" : "HMAC-SHA256" };
+            // Fail-closed: signature validation must call a real LICK verification path.
+            return new OmegaSignatureValidationEntry
+            {
+                SignatureId = signature.SignatureId,
+                SignerId = signature.SignerId,
+                IsValid = false,
+                ValidationTimestamp = DateTime.UtcNow,
+                MilitaryGradeValidation = militaryGrade,
+                Algorithm = militaryGrade ? "HMAC-SHA256-FIPS" : "HMAC-SHA256"
+            };
         }
 
         private async Task<OmegaBroadcastTargetEntry> BroadcastToTargetSystemAsync(string system, string operationId, CancellationToken ct)
         {
-            return new OmegaBroadcastTargetEntry { TargetSystem = system, BroadcastSuccess = true, BroadcastTimestamp = DateTime.UtcNow, OperationId = operationId };
+            // Fail-closed: do not claim broadcast succeeded without real delivery confirmation.
+            return new OmegaBroadcastTargetEntry
+            {
+                TargetSystem = system,
+                BroadcastSuccess = false,
+                BroadcastTimestamp = DateTime.UtcNow,
+                OperationId = operationId
+            };
         }
 
         private async Task<OmegaRegulatorSyncEntry> SyncWithRegulatorAsync(string regulator, CancellationToken ct)
         {
-            return new OmegaRegulatorSyncEntry { RegulatorId = regulator, SyncSuccess = true, SyncTimestamp = DateTime.UtcNow, ComplianceScore = 98.5 };
+            // Fail-closed: regulator sync must be a real integration; never emit a synthetic score.
+            return new OmegaRegulatorSyncEntry
+            {
+                RegulatorId = regulator,
+                SyncSuccess = false,
+                SyncTimestamp = DateTime.UtcNow,
+                ComplianceScore = 0
+            };
         }
 
         private async Task<OmegaMobileAppSyncEntry> SyncMobileAppVisibilityAsync(string app, bool realTimeUpdates, CancellationToken ct)
         {
-            return new OmegaMobileAppSyncEntry { AppId = app, SyncSuccess = true, SyncTimestamp = DateTime.UtcNow, RealTimeEnabled = realTimeUpdates };
+            // Fail-closed: mobile visibility sync requires a real push channel.
+            return new OmegaMobileAppSyncEntry
+            {
+                AppId = app,
+                SyncSuccess = false,
+                SyncTimestamp = DateTime.UtcNow,
+                RealTimeEnabled = false
+            };
         }
 
         private decimal GenerateRandomBalance() => 0m; // Production implementation with fail-safe pattern

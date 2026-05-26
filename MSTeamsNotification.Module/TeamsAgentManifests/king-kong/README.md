@@ -1,9 +1,9 @@
 ﻿# King Kong  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.14
+**Version**: 80.0.16
 **Bot ID / App ID**: `2d8aff90-9a6d-4392-96d9-64a1a1a90f5e`
 **Folder**: `king-kong`
-**Generated**: 20260526_101521
+**Generated**: 20260526_175953
 
 ## Endpoints
 
@@ -47,7 +47,7 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
-- GT training certificate: `GT-L0-KING-KONG-20260509-5A2E6F7D` (100% manifest-complete attestation)
+- GT training certificate: `GT-L0-KING-KONG-20260509-5A2E6F7D` (catalog-published package attestation)
 
 ## EventBus Topics
 

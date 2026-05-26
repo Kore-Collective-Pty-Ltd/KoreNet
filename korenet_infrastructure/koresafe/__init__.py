@@ -16,6 +16,10 @@ needs a KoreSafe-managed hot wallet.  Every provisioned wallet:
   in the sovereign evidence directory.
 """
 
+from .kbtc_federation_wallet import (
+    KbtcKoresafeFederationProvisioner,
+    KbtcKoresafeProvisionResult,
+)
 from .wallet_provisioner import (
     KoreSafeProvisioningError,
     KoreSafeWallet,
@@ -24,6 +28,8 @@ from .wallet_provisioner import (
 )
 
 __all__ = [
+    "KbtcKoresafeFederationProvisioner",
+    "KbtcKoresafeProvisionResult",
     "KoreSafeProvisioningError",
     "KoreSafeWallet",
     "KoreSafeWalletProvisioner",

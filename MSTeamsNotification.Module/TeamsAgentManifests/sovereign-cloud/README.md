@@ -1,9 +1,9 @@
 ﻿# Sovereign Cloud  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.14
+**Version**: 80.0.16
 **Bot ID / App ID**: `f57bb68d-3c80-47d4-8bf8-67f41acdb7fa`
 **Folder**: `sovereign-cloud`
-**Generated**: 20260526_101521
+**Generated**: 20260526_180003
 
 ## Endpoints
 
@@ -47,7 +47,7 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
-- GT training certificate: `GT-L0-SOVEREIGN-CLOUD-20260524-A1B2C3D4` (100% manifest-complete attestation)
+- GT training certificate: `GT-L0-SOVEREIGN-CLOUD-20260524-A1B2C3D4` (catalog-published package attestation)
 
 ## EventBus Topics
 

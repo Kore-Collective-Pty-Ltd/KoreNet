@@ -83,7 +83,21 @@ def _font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
 
 
 def _fmt_money(amount: float, currency: str) -> str:
-    sym = {"ZAR": "R", "USD": "$", "EUR": "ù", "GBP": "ù", "CHF": "CHF "}.get(currency, f"{currency} ")
+    sym = {
+        "ZAR": "R",
+        "USD": "$",
+        "EUR": "\u20ac",
+        "GBP": "\u00a3",
+        "CHF": "CHF ",
+        "CNY": "\u00a5",
+        "JPY": "\u00a5",
+        "AUD": "A$",
+        "CAD": "C$",
+        "PHP": "\u20b1",
+        "AED": "AED ",
+        "HKD": "HK$",
+        "UGX": "UGX ",
+    }.get(currency, f"{currency} ")
     if amount >= 1_000_000_000:
         return f"{sym}{amount / 1_000_000_000:,.2f}B"
     if amount >= 1_000_000:
@@ -189,6 +203,87 @@ def _allocate_unified_balances(spec: CorridorDiagramSpec) -> None:
             acct["unifiedBalance"] = 0.0
 
 
+def load_corridor_spec_from_sealed_corridor(
+    corridor: Dict[str, Any],
+    *,
+    resolved_account: str = "",
+    resolved_balance: Optional[float] = None,
+    fleet_row: Optional[Dict[str, Any]] = None,
+) -> CorridorDiagramSpec:
+    """Build diagram spec from sovereign-activated-corridor-vault-pairing row."""
+    from korenet_infrastructure.sovereign.sealed_bank_registry import _slug_from_edge
+
+    swift = str(corridor.get("swift", "")).upper()
+    currency = str(corridor.get("currency", "USD")).upper()
+    slug = _slug_from_edge(str(corridor.get("edge_node_id", "")))
+    yaml_path = ACCOUNTS_DIR / f"_bank_accounts_{slug.replace('-', '_')}.yaml"
+    if not yaml_path.is_file():
+        yaml_path = ACCOUNTS_DIR / f"_bank_accounts_{slug}.yaml"
+    if yaml_path.is_file():
+        spec = load_corridor_spec_from_account_yaml(yaml_path, fleet_row=fleet_row)
+        if resolved_account:
+            spec.treasury_account_number = resolved_account
+        if resolved_balance is not None and resolved_balance > 0:
+            spec.unified_total = resolved_balance
+            spec.pool_capacity = max(spec.pool_capacity, resolved_balance)
+            for acct in spec.accounts:
+                if (acct.get("role") or "").lower() == "sovereign_treasury":
+                    acct["unifiedBalance"] = resolved_balance
+                    if resolved_account:
+                        acct["accountNumber"] = resolved_account
+        return spec
+
+    treasury_acct = resolved_account or str(corridor.get("account_ref", ""))
+    accounts: List[Dict[str, Any]] = [
+        {
+            "accountNumber": treasury_acct,
+            "accountId": str(corridor.get("treasury_account_id", "")),
+            "role": "sovereign_treasury",
+            "accountClass": "TREASURY",
+        },
+        {
+            "accountNumber": treasury_acct,
+            "accountId": str(corridor.get("settlement_account_id", "")),
+            "role": "settlement",
+            "accountClass": "SETTLEMENT",
+        },
+        {
+            "accountNumber": treasury_acct,
+            "accountId": str(corridor.get("nostro_account_id", "")),
+            "role": "nostro",
+            "accountClass": "NOSTRO",
+        },
+        {
+            "accountNumber": treasury_acct,
+            "accountId": str(corridor.get("vostro_account_id", "")),
+            "role": "vostro",
+            "accountClass": "VOSTRO",
+        },
+    ]
+    row = fleet_row or {}
+    spec = CorridorDiagramSpec(
+        bank_name=str(corridor.get("bank", swift)),
+        swift=swift,
+        currency=currency,
+        edge_node_id=str(corridor.get("edge_node_id", row.get("edgeNodeId", ""))),
+        vault_id=str(corridor.get("vault_id", row.get("vaultId", ""))),
+        pairing_id=str(corridor.get("bank_pairing_id", row.get("pairingId", ""))),
+        pool_id=str(corridor.get("liquidity_pool_id", "")),
+        treasury_account_number=treasury_acct,
+        accounts=accounts,
+        hub_links=[str(corridor.get("hub_vault_id", ""))] if corridor.get("hub_vault_id") else [],
+        ledger_sync=["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger"],
+    )
+    if resolved_balance is not None and resolved_balance > 0:
+        spec.unified_total = resolved_balance
+        spec.pool_capacity = resolved_balance
+        for acct in accounts:
+            if acct.get("role") == "sovereign_treasury":
+                acct["unifiedBalance"] = resolved_balance
+    _allocate_unified_balances(spec)
+    return spec
+
+
 def load_corridor_spec_from_account_yaml(yaml_path: Path, *, fleet_row: Optional[Dict[str, Any]] = None) -> CorridorDiagramSpec:
     data = _load_yaml(yaml_path)
     pool = data.get("liquidityPool") or {}
@@ -239,6 +334,27 @@ def load_corridor_spec_from_account_yaml(yaml_path: Path, *, fleet_row: Optional
     elif currency == "GBP":
         spec.payment_rails = ["CHAPS", "SWIFT", "FPS"]
         spec.region_label = "UK Corridor"
+    elif currency == "CNY":
+        spec.payment_rails = ["CNAPS", "SWIFT"]
+        spec.region_label = "China Corridor"
+    elif currency == "JPY":
+        spec.payment_rails = ["BOJ-RTGS", "SWIFT"]
+        spec.region_label = "Japan Corridor"
+    elif currency == "AUD":
+        spec.payment_rails = ["NPP", "SWIFT"]
+        spec.region_label = "Australia Corridor"
+    elif currency == "CAD":
+        spec.payment_rails = ["Lynx", "SWIFT"]
+        spec.region_label = "Canada Corridor"
+    elif currency == "PHP":
+        spec.payment_rails = ["PESONet", "SWIFT"]
+        spec.region_label = "Philippines Corridor"
+    elif currency == "AED":
+        spec.payment_rails = ["UAE-RTGS", "SWIFT"]
+        spec.region_label = "UAE Corridor"
+    elif currency == "HKD":
+        spec.payment_rails = ["CHATS", "SWIFT"]
+        spec.region_label = "Hong Kong Corridor"
     else:
         spec.payment_rails = ["SWIFT"]
         spec.region_label = "Global Corridor"
@@ -417,7 +533,7 @@ def render_corridor_topology_png(spec: CorridorDiagramSpec, out_path: Path) -> P
 
     accent = spec.accent
     draw.rectangle((0, 0, width, 46), fill=accent)
-    draw.text((16, 10), f"{spec.bank_name} ù Sovereign Corridor Topology", fill="white", font=header_font)
+    draw.text((16, 10), f"{spec.bank_name}  -  Sovereign Corridor Topology", fill="white", font=header_font)
     meta = f"BIC {spec.swift}"
     if spec.branch_code:
         meta += f" | Branch {spec.branch_code}"

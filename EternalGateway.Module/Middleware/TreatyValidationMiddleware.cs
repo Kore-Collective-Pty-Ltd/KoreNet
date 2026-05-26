@@ -32,6 +32,12 @@ public sealed class TreatyValidationMiddleware
             return;
         }
 
+        if (IsRegistryBootstrapRoute(ctx))
+        {
+            await _next(ctx);
+            return;
+        }
+
         var callerSovereignId = ctx.Request.Headers["X-Sovereign-Id"].FirstOrDefault();
         var targetSovereignId = ctx.Request.Headers["X-Target-Sovereign-Id"].FirstOrDefault();
         var scope = ctx.Request.Headers["X-Sovereign-Scope"].FirstOrDefault();
@@ -78,5 +84,23 @@ public sealed class TreatyValidationMiddleware
         ctx.Items["SovereignScope"] = scope;
 
         await _next(ctx);
+    }
+
+    private static bool IsRegistryBootstrapRoute(HttpContext ctx)
+    {
+        var path = ctx.Request.Path.Value ?? string.Empty;
+        if (HttpMethods.IsPost(ctx.Request.Method) &&
+            path.Equals("/api/v1/treaties/register", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (HttpMethods.IsGet(ctx.Request.Method) &&
+            path.Equals("/api/v1/treaties/authorized", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (HttpMethods.IsGet(ctx.Request.Method) &&
+            path.Equals("/api/v1/treaties/active", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        return false;
     }
 }

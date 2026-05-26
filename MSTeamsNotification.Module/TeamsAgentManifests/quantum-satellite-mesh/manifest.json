@@ -1,7 +1,7 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
   "manifestVersion": "1.19",
-  "version": "80.0.14",
+  "version": "80.0.16",
   "id": "0058e9ee-5f40-426f-aa42-79a0c638a668",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -10,12 +10,12 @@
     "termsOfUseUrl": "https://korenet.cloud/terms"
   },
   "name": {
-    "short": "Quantum Satellite Mesh",
-    "full": "Quantum Satellite Mesh - Quantum-Resistant Satellite Relay Network"
+    "short": "Satellite Continuity Mesh",
+    "full": "Satellite Continuity Mesh - KoreNet Sovereign Fleet"
   },
   "description": {
-    "short": "Quantum-resistant satellite mesh relay for sovereign out-of-band connectivity",
-    "full": "Quantum Satellite Mesh is the sovereign out-of-band relay network. It provides quantum-resistant key-exchange, satellite-backed mesh routing, disaster-tier continuity, and signed constellation telemetry for KoreNet operations when terrestrial links are compromised. Wired to EventBus, Graph API, and the infrastructure-errors Teams channel."
+    "short": "KoreNet treasury and fleet operations observability.",
+    "full": "KoreNet agent Satellite Continuity Mesh. Routes writes through Fabric gateway; reads settlement, Graph, and EventBus observability."
   },
   "icons": {
     "color": "color.png",
@@ -50,11 +50,11 @@
             },
             {
               "title": "keyexchange",
-              "description": "Perform a quantum-resistant key exchange"
+              "description": "Perform a post-advanced key exchange"
             },
             {
-              "title": "failover",
-              "description": "Failover a terrestrial corridor to satellite mesh"
+              "title": "continuity switch",
+              "description": "Continuity switch a terrestrial corridor to satellite mesh"
             },
             {
               "title": "telemetry",

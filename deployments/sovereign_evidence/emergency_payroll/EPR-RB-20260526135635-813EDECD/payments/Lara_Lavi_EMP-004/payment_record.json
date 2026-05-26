@@ -1,0 +1,37 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-004",
+  "beneficiaryName": "Lara Lavi",
+  "amount": 154400.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "REJECTED",
+  "eftReference": "SWIFT-MX-BATCH-EPR-RB-20260526135635-813EDECD-EMP-004",
+  "bankAck": "",
+  "runbookId": "EPR-RB-20260526135635-813EDECD",
+  "korechainAnchor": "281a74ac7906e0f104015681bb7c1fd6073cff5ded2bb6253b708ee251f51739",
+  "railPayload": {
+    "koreId": "EPR-EPR-RB-20260526135635-813EDECD-EMP-004",
+    "uetr": "8a1b3a6d-223e-47d5-98f8-33d75cb9a5e2",
+    "amount": 154400.0,
+    "currency": "USD",
+    "messageType": "pacs.008.001.08",
+    "format": "SWIFT_MX",
+    "rail": "SWIFT_MX",
+    "senderBic": "FIRNZAJJ",
+    "senderName": "The 4one7 Movement NPO",
+    "senderAccount": "FNB_ZAR_NOMFC_PRIMARY",
+    "senderAccountNumber": "62792142095",
+    "beneficiaryBic": "CHASUS33XXX",
+    "beneficiaryName": "Lara Lavi",
+    "beneficiaryAccount": "825097931",
+    "beneficiaryAccountNumber": "825097931",
+    "batchReference": "SWIFT-MX-BATCH-EPR-RB-20260526135635-813EDECD",
+    "ownReference": "EPR-RB-20260526135635-813EDECD",
+    "recipientReference": "PAYROLL-SWIFT-EMP-004"
+  },
+  "payrollSwiftDocuments": {
+    "mt910PayrollConfirmation": true,
+    "mt950PayrollStatement": true
+  }
+}

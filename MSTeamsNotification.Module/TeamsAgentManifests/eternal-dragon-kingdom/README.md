@@ -1,9 +1,9 @@
-﻿# Eternal Dragon Kingdom  -  KoreNet Foundry Agent Manifest
+﻿# KoreNet Corporate Treasury  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.14
+**Version**: 80.0.16
 **Bot ID / App ID**: `6c72117b-24e4-41ce-b820-c4e571b71ecd`
-**Folder**: `eternal-dragon-kingdom`
-**Generated**: 20260526_101521
+**Folder**: `eternal-treasury-kingdom`
+**Generated**: 20260526_175949
 
 ## Endpoints
 
@@ -47,7 +47,7 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
-- GT training certificate: `GT-L0-ETERNAL-DRAGON-20260509-E6F7A8B9` (100% manifest-complete attestation)
+- GT training certificate: `GT-L0-ETERNAL-DRAGON-20260509-E6F7A8B9` (catalog-published package attestation)
 
 ## EventBus Topics
 

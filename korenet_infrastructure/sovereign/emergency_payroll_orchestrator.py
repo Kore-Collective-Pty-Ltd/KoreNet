@@ -47,6 +47,7 @@ from korenet_infrastructure.sovereign.emergency_payroll_rails import (
 )
 from korenet_infrastructure.sovereign.emergency_payroll_paypack import (
     generate_per_payment_paypacks,
+    production_forbids_payroll_simulation,
 )
 from korenet_infrastructure.sovereign.emergency_payroll_waypoints import (
     EmergencyPayrollWaypointRunner,
@@ -54,8 +55,10 @@ from korenet_infrastructure.sovereign.emergency_payroll_waypoints import (
 from korenet_infrastructure.sovereign.sovereign_stack_override import evaluate_sovereign_stack_override
 from korenet_infrastructure.sovereign.bank_channel_ack import (
     CorridorBankChannelAck,
+    allow_payroll_synthetic_completion,
     assert_corridor_bank_channel_ack,
     is_payment_bank_ack_satisfied,
+    is_synthetic_ack_reference,
     record_corridor_bank_channel_ack,
 )
 from korenet_infrastructure.sovereign.standard_bank_corridor_provision import (
@@ -1053,6 +1056,8 @@ class EmergencyPayrollOrchestrator:
         require_api = self._env_bool("PAYROLL_REQUIRE_LIVE_API", False)
 
         if self._env_bool("PAYROLL_DRY_RUN", False):
+            if production_forbids_payroll_simulation(self._env):
+                return False, pay_ref, "", "DRY_RUN_BLOCKED_IN_PRODUCTION", {}
             return True, pay_ref, "ACK-DRY-RUN", "DRY_RUN", {}
 
         if rail == RAIL_SWIFT_MX:
@@ -1086,13 +1091,14 @@ class EmergencyPayrollOrchestrator:
             )
             ack = str(data.get("bankAck") or data.get("ackReference") or "").strip()
             if not ack:
-                if self._env_bool("PAYROLL_AUTO_COMPLETE", False):
-                    ack = f"ACK-AUTO-{ref}"
-                else:
-                    return False, ref, "", "missing_bank_ack_from_api", data
+                return False, ref, "", "missing_bank_ack_from_api", data
+            if is_synthetic_ack_reference(ack) and not allow_payroll_synthetic_completion(
+                self._env, detail
+            ):
+                return False, ref, "", "synthetic_bank_ack_rejected", data
             return True, ref, ack, detail, data
 
-        if self._env_bool("PAYROLL_AUTO_COMPLETE", False):
+        if allow_payroll_synthetic_completion(self._env, detail):
             seal_phase(
                 self._hmac_key,
                 Path(result.evidence_pack_dir),
@@ -1530,7 +1536,7 @@ class EmergencyPayrollOrchestrator:
         return (
             self._env.get("KORENET_API_BASE")
             or self._env.get("KORENET_API_URL")
-            or "http://localhost:5050"
+            or "https://api.korenet.cloud"
         ).rstrip("/")
 
     @staticmethod
