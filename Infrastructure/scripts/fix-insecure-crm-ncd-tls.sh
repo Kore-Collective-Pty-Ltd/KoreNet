@@ -12,29 +12,24 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$REPO_ROOT"
 export PATH="${PATH}:${HOME}/.local/bin}:/usr/local/bin"
 
-echo "== 1/5 Sync GoDaddy full-chain TLS secrets to all namespaces =="
-bash Infrastructure/scripts/sync-godaddy-wildcard-fullchain-tls.sh
-
-echo "== 2/5 Mirror canonical secret to legacy secret names (in-cluster drift) =="
-LEGACY_NAMES="${TLS_LEGACY_SECRET_NAMES:-wildcard-korenet-cloud-tls,wildcardcloudcert,korenetcloud,crm-portal-tls,ncd-portal-tls}"
+echo "== 1/5 Fetch GoDaddy trusted cert from Key Vault =="
 WORKDIR="$(mktemp -d)"
 trap 'rm -rf "$WORKDIR"' EXIT
-IFS=',' read -ra LEGACY <<<"$LEGACY_NAMES"
-for ns in default korenet korenetprod; do
+cd "$WORKDIR"
+bash "$REPO_ROOT/Infrastructure/scripts/fetch-godaddy-tls-from-keyvault.sh"
+
+echo "== 2/5 Apply TLS secrets to all namespaces =="
+CANONICAL=wildcardcloudcert-fullchain
+LEGACY="wildcard-korenet-cloud-tls wildcardcloudcert korenetcloud crm-portal-tls ncd-portal-tls korenet-api-tls"
+for ns in default korenet korenetprod ingress-nginx korenet-database korenet-umbrella koreid-deals korenetprod satellite-network universal-core validators; do
   kubectl get namespace "$ns" >/dev/null 2>&1 || continue
-  kubectl -n "$ns" get secret wildcardcloudcert-fullchain -o jsonpath='{.data.tls\.crt}' \
-    | base64 -d >"$WORKDIR/tls.crt" || continue
-  kubectl -n "$ns" get secret wildcardcloudcert-fullchain -o jsonpath='{.data.tls\.key}' \
-    | base64 -d >"$WORKDIR/tls.key" || continue
-  for leg in "${LEGACY[@]}"; do
-    leg=$(echo "$leg" | xargs)
-    [[ -z "$leg" ]] && continue
-    kubectl -n "$ns" delete secret "$leg" --ignore-not-found
-    kubectl -n "$ns" create secret tls "$leg" \
-      --cert="$WORKDIR/tls.crt" \
-      --key="$WORKDIR/tls.key"
-    echo "[ok] $ns/$leg <- wildcardcloudcert-fullchain"
+  kubectl -n "$ns" create secret tls "$CANONICAL" --cert=tls.crt --key=tls.key \
+    --dry-run=client -o yaml | kubectl apply -f -
+  for leg in $LEGACY; do
+    kubectl -n "$ns" create secret tls "$leg" --cert=tls.crt --key=tls.key \
+      --dry-run=client -o yaml | kubectl apply -f -
   done
+  echo "[ok] secrets -> $ns"
 done
 
 echo "== 3/5 Strip cert-manager from wildcard ingresses =="
