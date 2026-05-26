@@ -1,0 +1,192 @@
+{
+  "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
+  "certificateId": "INTCERT-SBZAZAJJ-20260525-C71C4662",
+  "recordType": "INTEGRATION_CERTIFICATE",
+  "swift": "SBZAZAJJ",
+  "bankName": "Standard Bank of South Africa Limited",
+  "bankSlug": "standard-bank",
+  "corridor": "STANDBANK_ZAR_CORRIDOR",
+  "country": "ZA",
+  "currency": "ZAR",
+  "issuedAtUtc": "2026-05-25T20:06:25.945911+00:00",
+  "expiresAtUtc": "2027-05-25T20:06:25.945911+00:00",
+  "correlationId": "SOV-SBZ-PARALLEL-4075422C0BD4",
+  "certificateHash": "sha256:5a9a3225fe33e34a295a47ef127af7285d3a71cb279954ca5022e48d2c9b2a9e",
+  "signoffStatus": {
+    "totalGates": 8,
+    "satisfiedGates": 8,
+    "pendingGates": 0,
+    "allHumanSigned": true,
+    "allIntegrationGatesSigned": true,
+    "ok8of8": true,
+    "gates": [
+      {
+        "gateType": "ceo_cfo_quorum",
+        "description": "CEO + CFO quorum (treasury / emergency payroll)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-5731F405BD52",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/SBZAZAJJ/ceo_cfo_quorum.json",
+        "attestedAtUtc": "2026-05-21T14:53:24.5227345Z"
+      },
+      {
+        "gateType": "four_signatory",
+        "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-F17C4DD18B24",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/SBZAZAJJ/four_signatory.json",
+        "attestedAtUtc": "2026-05-21T14:53:24.5234538Z"
+      },
+      {
+        "gateType": "bank_officers_2ofn",
+        "description": "2-of-N bank officers (welcome-pack templates)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-2116F5192F8C",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/SBZAZAJJ/bank_officers_2ofn.json",
+        "attestedAtUtc": "2026-05-21T14:53:24.5242112Z"
+      },
+      {
+        "gateType": "admin_approval",
+        "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-CDA65A376D9D",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/SBZAZAJJ/admin_approval.json",
+        "attestedAtUtc": "2026-05-21T14:53:24.5045250Z"
+      },
+      {
+        "gateType": "bank_operations",
+        "description": "Bank Operations human integration signoff",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-E4527054E4B4",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/SBZAZAJJ/bank_operations.json",
+        "attestedAtUtc": "2026-05-21T14:53:24.4395870Z"
+      },
+      {
+        "gateType": "bank_signatories",
+        "description": "Bank Signatories mandate countersignature",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-BC105A9050FF",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/SBZAZAJJ/bank_signatories.json",
+        "attestedAtUtc": "2026-05-21T14:53:24.4166187Z"
+      },
+      {
+        "gateType": "regulatory_sarb",
+        "description": "Regulatory (SARB) filing confirmation",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-F91A152FC537",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/SBZAZAJJ/regulatory_sarb.json",
+        "attestedAtUtc": "2026-05-21T14:53:24.4166285Z"
+      },
+      {
+        "gateType": "korenet_treasury_process_ack",
+        "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-11C392D66B0D",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/SBZAZAJJ/korenet_treasury_process_ack.json",
+        "attestedAtUtc": "2026-05-21T14:53:24.4396049Z"
+      }
+    ]
+  },
+  "orchestrateAll": {
+    "status": 200,
+    "phasesOk": 10,
+    "phasesTotal": 11,
+    "allHumanSigned": true,
+    "correlationId": "SOV-SBZ-PARALLEL-4075422C0BD4"
+  },
+  "auditPassportRef": null,
+  "evidencePaths": {
+    "signoffOverrides": "deployments/sovereign_evidence/signoff_overrides/SBZAZAJJ",
+    "integrationCertificate": "deployments/sovereign_evidence/integration_certificates/SBZAZAJJ/integration_certificate.json"
+  },
+  "authorityChain": [
+    "KORENET",
+    "SOVEREIGN",
+    "INTEGRATION_SIGNOFF",
+    "AUDIT_PASSPORT"
+  ],
+  "apiRoutes": {
+    "issue": "/api/v1/sovereign/integration/SBZAZAJJ/certificate/issue",
+    "get": "/api/v1/sovereign/integration/SBZAZAJJ/certificate",
+    "signoffGates": "/api/v1/sovereign/signoff/SBZAZAJJ",
+    "signoffBatch": "/api/v1/sovereign/emergency-payroll/integration/SBZAZAJJ/signoff-batch",
+    "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
+    "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
+  },
+  "generatedAtUtc": "2026-05-25T20:06:28.419617+00:00",
+  "generator": "Scripts/generate_integration_certificates.py",
+  "topology": {
+    "edgeNodeId": "edge-standardbank-southafricanorth",
+    "vaultId": "STANDBANK_ZAR_CORRIDOR",
+    "pairingId": "PAIR-SBZAZAJJ",
+    "poolId": "POOL-SBZAZAJJ",
+    "treasuryAccountNumber": "421058796",
+    "branchCode": "051001",
+    "accounts": [
+      {
+        "accountNumber": "421058796",
+        "accountId": "SOV-SBZAZAJJ-421058796",
+        "role": "sovereign_treasury",
+        "accountClass": "TREASURY",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "42105879601",
+        "accountId": "SOV-SBZAZAJJ-SETTLEMENT-ZAR",
+        "role": "settlement",
+        "accountClass": "SETTLEMENT",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "42105879602",
+        "accountId": "SOV-SBZAZAJJ-POSTING-ZAR",
+        "role": "posting",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "42105879603",
+        "accountId": "SOV-SBZAZAJJ-QUEUE-ZAR",
+        "role": "queue",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "421058796",
+        "accountId": "SOV-SBZAZAJJ-NOSTRO-ZAR",
+        "role": "nostro",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "421058796",
+        "accountId": "SOV-SBZAZAJJ-VOSTRO-ZAR",
+        "role": "vostro",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "421058796",
+        "accountId": "SOV-SBZAZAJJ-SUSPENSE-ZAR",
+        "role": "suspense",
+        "accountClass": "SUSPENSE",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "421058796",
+        "accountId": "SOV-SBZAZAJJ-CORRESPONDING-ZAR",
+        "role": "corresponding",
+        "accountClass": "CUSTODY",
+        "unifiedBalance": null
+      }
+    ],
+    "topologyPngPath": "deployments/sovereign_evidence/integration_certificates/SBZAZAJJ/topology_sbzazajj.png",
+    "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json",
+    "fullSovereignCorrelationId": "SOV-STANDARDBANK-FULL-20260521",
+    "referenceDetails": {
+      "accountTopologyYaml": "config/accounts/_bank_accounts_standard-bank.yaml",
+      "fleetTopologyBankKey": "standard-bank",
+      "fleetTopologyDisplayName": "Standard Bank",
+      "topologyDiagramRendered": true
+    }
+  }
+}

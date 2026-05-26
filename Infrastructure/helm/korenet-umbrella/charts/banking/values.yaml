@@ -1,8 +1,19 @@
-replicaCount: 1
+replicaCount: 10
+bankingPortal:
+  authorizedEmails: "@korenet.cloud,bryan@korenet.cloud"
+  whitelistedIps: "127.0.0.1"
+  # BFF routes (/api/banking/*) on korenet-api. In-cluster URL avoids ingress TLS hairpin.
+  apiUrl: "http://korenet-api.default.svc.cluster.local:8080"
+  publicApiUrl: "https://bank-api.korenet.cloud"
+  # Sovereign Banking.Module (REST/gRPC) — health + future delegated transfers via BFF.
+  bankingModuleUrl: "http://banking-module.default.svc.cluster.local"
+  # Rewrites legacy /api/korepayx/* paths in the running image until a new portal build ships.
+  routePatch:
+    enabled: true
 image:
   repository: korenetsacr.azurecr.io/banking-portal
   pullPolicy: Always
-  tag: 7.7.7-uetr-bic-23fecfb0-r2
+  tag: 20260524-bff-full
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -25,7 +36,9 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert-fullchain
+  # Public *.korenet.cloud (cert-manager LE via wildcard-korenet-cloud-tls).
+  # Do NOT use wildcardcloudcert (private CA) or wildcardcloudcert-fullchain (GoDaddy leaf is revoked).
+  - secretName: wildcard-korenet-cloud-tls
     hosts:
     - banking.korenet.cloud
 resources:

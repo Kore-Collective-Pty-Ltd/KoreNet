@@ -1,0 +1,375 @@
+{
+  "hubEdgeId": "edge-usa-eastus",
+  "meshId": "regional-edge-mesh",
+  "routes": [
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "US-NY",
+      "rail": "Fedwire",
+      "vaultId": "CITIUS33_USD_CORRIDOR",
+      "currency": "USD",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "NY-US",
+      "rail": "Fedwire",
+      "vaultId": "CITIUS33_USD_CORRIDOR",
+      "currency": "USD",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "US-NY-ZAR",
+      "rail": "SWIFT",
+      "vaultId": "CITIUS33_ZAR_CORRIDOR",
+      "currency": "ZAR",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "NY-US-ZAR",
+      "rail": "SWIFT",
+      "vaultId": "CITIUS33_ZAR_CORRIDOR",
+      "currency": "ZAR",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "US-NY-EUR",
+      "rail": "SWIFT",
+      "vaultId": "CITIUS33_EUR_CORRIDOR",
+      "currency": "EUR",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "NY-US-EUR",
+      "rail": "SWIFT",
+      "vaultId": "CITIUS33_EUR_CORRIDOR",
+      "currency": "EUR",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "US-NY-GBP",
+      "rail": "SWIFT",
+      "vaultId": "CITIUS33_GBP_CORRIDOR",
+      "currency": "GBP",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "NY-US-GBP",
+      "rail": "SWIFT",
+      "vaultId": "CITIUS33_GBP_CORRIDOR",
+      "currency": "GBP",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-bank-of-america-eastus",
+      "corridor": "US-BOFAUS3N",
+      "rail": "Fedwire",
+      "vaultId": "BOFAUS3N_CORRIDOR",
+      "bic": "BOFAUS3N",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-bank-of-america-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "BOFAUS3N-US",
+      "rail": "Fedwire",
+      "vaultId": "BOFAUS3N_CORRIDOR",
+      "bic": "BOFAUS3N",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-bank-of-america-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "BOFAUS3N-CITI",
+      "rail": "SWIFT",
+      "vaultId": "BOFAUS3N_CORRIDOR",
+      "bic": "BOFAUS3N",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-jpmorgan-eastus",
+      "corridor": "US-CHASUS33",
+      "rail": "Fedwire",
+      "vaultId": "CHASUS33_CORRIDOR",
+      "bic": "CHASUS33",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-jpmorgan-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "CHASUS33-US",
+      "rail": "Fedwire",
+      "vaultId": "CHASUS33_CORRIDOR",
+      "bic": "CHASUS33",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-jpmorgan-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "CHASUS33-CITI",
+      "rail": "SWIFT",
+      "vaultId": "CHASUS33_CORRIDOR",
+      "bic": "CHASUS33",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-truist-eastus",
+      "corridor": "US-TRUSUS33",
+      "rail": "Fedwire",
+      "vaultId": "TRUSUS33_CORRIDOR",
+      "bic": "TRUSUS33",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-truist-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "TRUSUS33-US",
+      "rail": "Fedwire",
+      "vaultId": "TRUSUS33_CORRIDOR",
+      "bic": "TRUSUS33",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-truist-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "TRUSUS33-CITI",
+      "rail": "SWIFT",
+      "vaultId": "TRUSUS33_CORRIDOR",
+      "bic": "TRUSUS33",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-bny-mellon-eastus",
+      "corridor": "US-IRVTUS3N",
+      "rail": "Fedwire",
+      "vaultId": "IRVTUS3N_CORRIDOR",
+      "bic": "IRVTUS3N",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-bny-mellon-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "IRVTUS3N-US",
+      "rail": "Fedwire",
+      "vaultId": "IRVTUS3N_CORRIDOR",
+      "bic": "IRVTUS3N",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-bny-mellon-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "IRVTUS3N-CITI",
+      "rail": "SWIFT",
+      "vaultId": "IRVTUS3N_CORRIDOR",
+      "bic": "IRVTUS3N",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-wells-fargo-eastus",
+      "corridor": "US-WFBIUS6S",
+      "rail": "Fedwire",
+      "vaultId": "WFBIUS6S_CORRIDOR",
+      "bic": "WFBIUS6S",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-wells-fargo-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "WFBIUS6S-US",
+      "rail": "Fedwire",
+      "vaultId": "WFBIUS6S_CORRIDOR",
+      "bic": "WFBIUS6S",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-wells-fargo-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "WFBIUS6S-CITI",
+      "rail": "SWIFT",
+      "vaultId": "WFBIUS6S_CORRIDOR",
+      "bic": "WFBIUS6S",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-barclays-westeurope",
+      "corridor": "CITI-BARCGB22",
+      "rail": "CHAPS",
+      "vaultId": "BARCGB22_CORRIDOR",
+      "bic": "BARCGB22",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-barclays-westeurope",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "BARCGB22-CITI",
+      "rail": "CHAPS",
+      "vaultId": "BARCGB22_CORRIDOR",
+      "bic": "BARCGB22",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-hsbc-uk-westeurope",
+      "corridor": "CITI-HBUKGB4B",
+      "rail": "CHAPS",
+      "vaultId": "HBUKGB4B_CORRIDOR",
+      "bic": "HBUKGB4B",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-hsbc-uk-westeurope",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "HBUKGB4B-CITI",
+      "rail": "CHAPS",
+      "vaultId": "HBUKGB4B_CORRIDOR",
+      "bic": "HBUKGB4B",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-lloyds-westeurope",
+      "corridor": "CITI-LOYDGB2L",
+      "rail": "CHAPS",
+      "vaultId": "LOYDGB2L_CORRIDOR",
+      "bic": "LOYDGB2L",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-lloyds-westeurope",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "LOYDGB2L-CITI",
+      "rail": "CHAPS",
+      "vaultId": "LOYDGB2L_CORRIDOR",
+      "bic": "LOYDGB2L",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-abn-amro-westeurope",
+      "corridor": "CITI-ABNANL2A",
+      "rail": "TARGET2",
+      "vaultId": "ABNANL2A_CORRIDOR",
+      "bic": "ABNANL2A",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-abn-amro-westeurope",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "ABNANL2A-CITI",
+      "rail": "TARGET2",
+      "vaultId": "ABNANL2A_CORRIDOR",
+      "bic": "ABNANL2A",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-rabobank-westeurope",
+      "corridor": "CITI-RABONL2U",
+      "rail": "TARGET2",
+      "vaultId": "RABONL2U_CORRIDOR",
+      "bic": "RABONL2U",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-rabobank-westeurope",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "RABONL2U-CITI",
+      "rail": "TARGET2",
+      "vaultId": "RABONL2U_CORRIDOR",
+      "bic": "RABONL2U",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-ing-westeurope",
+      "corridor": "CITI-INGBNL2A",
+      "rail": "TARGET2",
+      "vaultId": "INGBNL2A_CORRIDOR",
+      "bic": "INGBNL2A",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-ing-westeurope",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "INGBNL2A-CITI",
+      "rail": "TARGET2",
+      "vaultId": "INGBNL2A_CORRIDOR",
+      "bic": "INGBNL2A",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-deutsche-bank-westeurope",
+      "corridor": "CITI-DEUTDEFF",
+      "rail": "TARGET2",
+      "vaultId": "DEUTDEFF_CORRIDOR",
+      "bic": "DEUTDEFF",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-deutsche-bank-westeurope",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "DEUTDEFF-CITI",
+      "rail": "TARGET2",
+      "vaultId": "DEUTDEFF_CORRIDOR",
+      "bic": "DEUTDEFF",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-ubs-switzerlandnorth",
+      "corridor": "CITI-UBSWCHZH",
+      "rail": "SIC",
+      "vaultId": "UBSWCHZH_CORRIDOR",
+      "bic": "UBSWCHZH",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-ubs-switzerlandnorth",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "UBSWCHZH-CITI",
+      "rail": "SIC",
+      "vaultId": "UBSWCHZH_CORRIDOR",
+      "bic": "UBSWCHZH",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-zkb-switzerlandnorth",
+      "corridor": "CITI-ZKBKCHZZ",
+      "rail": "SIC",
+      "vaultId": "ZKBKCHZZ_CORRIDOR",
+      "bic": "ZKBKCHZZ",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-zkb-switzerlandnorth",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "ZKBKCHZZ-CITI",
+      "rail": "SIC",
+      "vaultId": "ZKBKCHZZ_CORRIDOR",
+      "bic": "ZKBKCHZZ",
+      "latencyTargetMs": 200
+    }
+  ]
+}

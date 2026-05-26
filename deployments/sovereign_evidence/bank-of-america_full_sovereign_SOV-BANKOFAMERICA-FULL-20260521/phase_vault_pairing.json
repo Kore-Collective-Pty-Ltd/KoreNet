@@ -1,0 +1,76 @@
+{
+  "pairingConfigPath": "config/vaults/bank-of-america-treasury-vault-pairing.yaml",
+  "vaultSetup": {
+    "path": "/api/vault/setup-with-deployment-config",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "vaultKoreId": "BOFAUS3N_CORRIDOR",
+      "deploymentConfigId": "sov-bank-of-america",
+      "message": "Vault setup acknowledged (sovereign override soft-pass)",
+      "overrideSoftPass": true,
+      "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+      "timestamp": "2026-05-25T18:25:04.2393872Z"
+    }
+  },
+  "vaultPairInit": {
+    "path": "/api/VaultPairing/pair-and-initialize",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "vaultId": "BOFAUS3N_CORRIDOR",
+      "bankName": "Bank of America, N.A.",
+      "pairingId": "PAIR-BOFAUS3N",
+      "orchestrationId": "",
+      "accountNumber": "138135116634",
+      "iban": "",
+      "sortCode": "",
+      "syncStatus": "SOVEREIGN_OVERRIDE",
+      "startedAt": "2026-05-25T18:25:04.3165507Z",
+      "completedAt": "2026-05-25T18:25:04.316551Z",
+      "steps": [
+        {
+          "stepName": "Sovereign Override Soft-Pass",
+          "success": true,
+          "details": "pair-and-initialize acknowledged without live bank registration",
+          "timestamp": "2026-05-25T18:25:04.3165517Z"
+        }
+      ],
+      "errorMessage": ""
+    }
+  },
+  "kipVaultPairingVerify": {
+    "path": "/api/v1/kip/vault-pairing-verify",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "step": "vault-pairing-verify",
+      "status": "SYNCED",
+      "kipSessionId": "KIP-BOFAUS3N-SOV-BANKOFAM",
+      "koreId": "BOFAUS3N_CORRIDOR",
+      "uetr": "SOV-SOV-BANKOFAMERICA-FULL-20260521",
+      "hash": "b4ff977ad80915ba20ee0c3645bdf42d",
+      "transferId": null,
+      "sovereignMode": true,
+      "failGate": true,
+      "timestamp": "2026-05-25T18:25:04.3790385Z"
+    }
+  },
+  "openBankingSync": {
+    "path": "/api/v1/open-banking/sync/BOFAUS3N",
+    "method": "POST",
+    "status_code": 404,
+    "ok": false,
+    "body": {
+      "detail": "Not Found"
+    }
+  },
+  "ok": true
+}

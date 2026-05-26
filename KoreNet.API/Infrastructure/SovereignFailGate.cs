@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace KoreNet.API.Infrastructure;
 
-/// <summary>Consistent fail-gated HTTP responses — no synthetic success, no override bypass.</summary>
+/// <summary>Consistent fail-gated HTTP responses ï¿½ no synthetic success, no override bypass.</summary>
 public static class SovereignFailGate
 {
     public static IActionResult Fail(
@@ -23,6 +23,9 @@ public static class SovereignFailGate
 
     public static IActionResult BadRequest(string failGate, string error, object? context = null) =>
         Fail(400, failGate, error, context);
+
+    public static IActionResult Forbidden(string failGate, string error, object? context = null) =>
+        Fail(403, failGate, error, context);
 
     public static IActionResult ServiceUnavailable(string failGate, string error, object? context = null) =>
         Fail(503, failGate, error, context);

@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-F96B9B88",
+  "bankSide": "sender",
+  "uetr": "f576a49c-8879-43af-bce3-53a97f4a28da",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-759150",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "63209341336",
+  "beneficiaryAccountNumber": "63209341336",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "825725.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Adv R Thulare",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-759150",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:52:09Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-F96B9B88",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "d798dc5ca1c62b78e1f9ac1c0ae778298ead49dc40c3f6b4f879e338a96ee338",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

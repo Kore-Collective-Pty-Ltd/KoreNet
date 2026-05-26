@@ -1,0 +1,162 @@
+{
+  "CITIUS33_sov_reg": {
+    "status": 200,
+    "ok": true,
+    "status_field": "REGISTERED_SOVEREIGN_STACK_PROXY",
+    "pairingId": "PAIR-REG-CITIUS33-F32D91A7",
+    "sovereignOverride": true,
+    "overrideSoftPass": true
+  },
+  "CITIUS33_sov_pair": {
+    "status": 200,
+    "ok": true,
+    "status_field": "PAIRED_SOVEREIGN_STACK_PROXY",
+    "pairingId": "PAIR-CITIUS33-7AA10BBA",
+    "sovereignOverride": true,
+    "overrideSoftPass": true
+  },
+  "CITIUS33_leg_reg": {
+    "status": 200,
+    "ok": true,
+    "status_field": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+    "pairingId": null,
+    "sovereignOverride": null,
+    "overrideSoftPass": false
+  },
+  "CITIUS33_leg_pair": {
+    "status": 200,
+    "ok": true,
+    "status_field": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+    "pairingId": null,
+    "sovereignOverride": null,
+    "overrideSoftPass": false
+  },
+  "SBZAZAJJ_sov_reg": {
+    "status": 200,
+    "ok": true,
+    "status_field": "REGISTERED_SOVEREIGN_STACK_PROXY",
+    "pairingId": "PAIR-REG-SBZAZAJJ-8E2CC62C",
+    "sovereignOverride": true,
+    "overrideSoftPass": true
+  },
+  "SBZAZAJJ_sov_pair": {
+    "status": 200,
+    "ok": true,
+    "status_field": "PAIRED_SOVEREIGN_STACK_PROXY",
+    "pairingId": "PAIR-SBZAZAJJ-85457D5D",
+    "sovereignOverride": true,
+    "overrideSoftPass": true
+  },
+  "SBZAZAJJ_leg_reg": {
+    "status": 200,
+    "ok": true,
+    "status_field": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+    "pairingId": null,
+    "sovereignOverride": null,
+    "overrideSoftPass": false
+  },
+  "SBZAZAJJ_leg_pair": {
+    "status": 200,
+    "ok": true,
+    "status_field": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+    "pairingId": null,
+    "sovereignOverride": null,
+    "overrideSoftPass": false
+  },
+  "FIRNZAJJ_sov_reg": {
+    "status": 200,
+    "ok": true,
+    "status_field": "REGISTERED_SOVEREIGN_STACK_PROXY",
+    "pairingId": "PAIR-REG-FIRNZAJJ-6DBF84FD",
+    "sovereignOverride": true,
+    "overrideSoftPass": true
+  },
+  "FIRNZAJJ_sov_pair": {
+    "status": 200,
+    "ok": true,
+    "status_field": "PAIRED_SOVEREIGN_STACK_PROXY",
+    "pairingId": "PAIR-FIRNZAJJ-943AE518",
+    "sovereignOverride": true,
+    "overrideSoftPass": true
+  },
+  "FIRNZAJJ_leg_reg": {
+    "status": 200,
+    "ok": true,
+    "status_field": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+    "pairingId": null,
+    "sovereignOverride": null,
+    "overrideSoftPass": false
+  },
+  "FIRNZAJJ_leg_pair": {
+    "status": 200,
+    "ok": true,
+    "status_field": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+    "pairingId": null,
+    "sovereignOverride": null,
+    "overrideSoftPass": false
+  },
+  "ABSAZAJJ_sov_reg": {
+    "status": 200,
+    "ok": true,
+    "status_field": "REGISTERED_SOVEREIGN_STACK_PROXY",
+    "pairingId": "PAIR-REG-ABSAZAJJ-067AA86C",
+    "sovereignOverride": true,
+    "overrideSoftPass": true
+  },
+  "ABSAZAJJ_sov_pair": {
+    "status": 200,
+    "ok": true,
+    "status_field": "PAIRED_SOVEREIGN_STACK_PROXY",
+    "pairingId": "PAIR-ABSAZAJJ-AF683A9B",
+    "sovereignOverride": true,
+    "overrideSoftPass": true
+  },
+  "ABSAZAJJ_leg_reg": {
+    "status": 200,
+    "ok": true,
+    "status_field": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+    "pairingId": null,
+    "sovereignOverride": null,
+    "overrideSoftPass": false
+  },
+  "ABSAZAJJ_leg_pair": {
+    "status": 200,
+    "ok": true,
+    "status_field": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+    "pairingId": null,
+    "sovereignOverride": null,
+    "overrideSoftPass": false
+  },
+  "IVESZAJJ_sov_reg": {
+    "status": 200,
+    "ok": true,
+    "status_field": "REGISTERED_SOVEREIGN_STACK_PROXY",
+    "pairingId": "PAIR-REG-IVESZAJJ-8B8AD08C",
+    "sovereignOverride": true,
+    "overrideSoftPass": true
+  },
+  "IVESZAJJ_sov_pair": {
+    "status": 200,
+    "ok": true,
+    "status_field": "PAIRED_SOVEREIGN_STACK_PROXY",
+    "pairingId": "PAIR-IVESZAJJ-9313720D",
+    "sovereignOverride": true,
+    "overrideSoftPass": true
+  },
+  "IVESZAJJ_leg_reg": {
+    "status": 200,
+    "ok": true,
+    "status_field": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+    "pairingId": null,
+    "sovereignOverride": null,
+    "overrideSoftPass": false
+  },
+  "IVESZAJJ_leg_pair": {
+    "status": 200,
+    "ok": true,
+    "status_field": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+    "pairingId": null,
+    "sovereignOverride": null,
+    "overrideSoftPass": false
+  }
+}

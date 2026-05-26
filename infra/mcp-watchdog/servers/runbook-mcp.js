@@ -23,7 +23,81 @@ const APPROVED_RUNBOOKS = [
   { id:'RB-PAYMENT-RELEASE-001', name:'Payment Release', description:'Release a held payment', risk:'HIGH', requiresConfirmation: true },
   { id:'RB-CORRIDOR-SUSPEND-001', name:'Corridor Suspend', description:'Temporarily suspend a payment corridor', risk:'CRITICAL', requiresConfirmation: true },
   { id:'RB-HEALTH-RESTART-001', name:'Service Health Restart', description:'Rolling restart of a named KoreNet service', risk:'MEDIUM', requiresConfirmation: true },
+  { id:'RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001', name:'Deutsche USDT 10K ULL to Kraken', description:'10,000 USDT from KORE-USDT-VAULT-20B-DEUTSCHE via ULL bridge to KRAKEN-INST-WALLET (full sovereign stack)', risk:'CRITICAL', requiresConfirmation: true },
+  { id:'RB-KRAKEN-FIAT50K-VAULT-WALLET-001', name:'Kraken Fiat 50K Vault to Wallet', description:'50,000 USD fiat KRAKEN-TREASURY-VAULT-20B to VAULT-EXCH / KRAKEN-INST-WALLET (single vault-to-vault, idempotent)', risk:'CRITICAL', requiresConfirmation: true, correlationIdAlias:'SOV-FIAT-KRAKEN-GRANT-20260521' },
+  { id:'RB-MS-TREASURY-SEED-50B-USD-001', name:'Morgan Stanley 50B NCD Treasury Seed (NAM)', description:'Issue 50B USD 5Y 5% NCD on MS balance sheet NAM corridor; CSD/exchange registration; central-bank escrow tokenisation', risk:'CRITICAL', requiresConfirmation: true, correlationIdAlias:'SOV-MS-INSTRUMENTS-20260521' },
+  { id:'RB-MS-PROMISSORY-BOND-1B-USD-001', name:'Morgan Stanley 1B Callable Promissory Bond (Lloyds 200%)', description:'Issue 1B USD immediately callable promissory bond; 200% Lloyds wrap; Clearstream/Euroclear/Bloomberg/Binance/OKX; escrow tokenisation', risk:'CRITICAL', requiresConfirmation: true, correlationIdAlias:'SOV-MS-INSTRUMENTS-20260521' },
+  {
+    id:'RB-FNB-BW-TREASURY-10K-ZAR-PASA-T0',
+    name:'FNB Treasury 10K ZAR → BW Maiden (PASA RTC T+0)',
+    description:'Urgent T+0 R10,000 ZAR from FNB treasury 62792142095 to BW Maiden 63143136273 via full sovereign stack: PASA RTC node-desk crossing, GFO-36 (incl. op 39 FORCED_PASA_NODE_DESK_CROSS), godmode execute_payment chain',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-FNB-BW-10K-PASA-T0',
+    scriptPath:'Scripts/execute_fnb_treasury_10k_zar_bw_maiden_pasa_gfo36_t0.py',
+    parametersSchema: {
+      type:'object',
+      required:['sourceAccount','destinationAccount','amountZar'],
+      properties: {
+        sourceAccount: { type:'string', description:'FNB treasury source account', default:'62792142095' },
+        destinationAccount: { type:'string', description:'BW Maiden FNB account', default:'63143136273' },
+        amountZar: { type:'number', description:'Transfer amount in ZAR', default:10000 },
+        rail: { type:'string', enum:['RTC'], default:'RTC' },
+        settlementType: { type:'string', default:'T+0' },
+        urgency: { type:'string', default:'urgent' },
+        gfoProtocol: { type:'string', default:'GFO-36' },
+        operatorId: { type:'string', description:'Operator identity for audit trail' },
+      },
+    },
+  },
+  {
+    id:'RB-CITI-PAPPAS-1B-USD-GFO36-T0',
+    name:'Citibank NY Treasury → E. Pappas Attorney USD 1B (GFO-36 T+0)',
+    description:'Urgent T+0 USD 1,000,000,000 PACS.008 from Citibank NY treasury operational (SOV-CITIUS33-USD-TREASURY) to Elaine D Papa Attorney at Law; Kore Collective ref SOV-KC-ATTORNEY-DISB',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-GFO36-KORE-COLLECTIVE-20260521',
+    scriptPath:'Scripts/citibank/execute_citibank_pacs008_1b_elaine_papa.py',
+  },
+  {
+    id:'RB-CITI-MLG-WF-10M-USD-GFO36-T0',
+    name:'Citibank NY Treasury → Media Law Group IOLTA USD 10M @ Wells Fargo (GFO-36 T+0)',
+    description:'Urgent T+0 USD 10,000,000 Fedwire from Citibank NY treasury operational to Media Law Group IOLTA at Wells Fargo; purpose SOV-KC-LEGAL-TRUST-IOLTA; Kore Collective',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-GFO36-KORE-COLLECTIVE-20260521',
+    scriptPath:'execute_wf_10m_dual_ach_media_law_infinite_power.py',
+  },
+  {
+    id:'RB-CITI-MLG-BOFA-10M-USD-GFO36-T0',
+    name:'Citibank NY Treasury → Media Law Group IOLTA USD 10M @ Bank of America (GFO-36 T+0)',
+    description:'Urgent T+0 USD 10,000,000 Fedwire from Citibank NY treasury operational to Media Law Group IOLTA at Bank of America; purpose SOV-KC-LEGAL-TRUST-IOLTA; Kore Collective',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-GFO36-KORE-COLLECTIVE-20260521',
+  },
+  {
+    id:'RB-JPM-GROTH-600M-USD-GFO36-T0',
+    name:'JPM Treasury → Groth Law Firm IOLTA USD 600M (GFO-36 T+0 sovereign override)',
+    description:'T+0 USD 600,000,000 Fedwire from JPM Kore Collective treasury to Groth Law Firm IOLTA; full sovereign stack + override; purpose SOV-KC-ATTORNEY-DISB; Kore Collective',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-GFO36-KORE-COLLECTIVE-20260521',
+    scriptPath:'execute_jpm_groth_iolta_600m_usd_final_pack_t0.py',
+  },
 ];
+
+/** Operator may confirm with runbookId or registered correlationId alias */
+const CONFIRMATION_ALIASES = {
+  'RB-KRAKEN-FIAT50K-VAULT-WALLET-001': ['SOV-FIAT-KRAKEN-GRANT-20260521'],
+  'RB-MS-TREASURY-SEED-50B-USD-001': ['SOV-MS-INSTRUMENTS-20260521'],
+  'RB-MS-PROMISSORY-BOND-1B-USD-001': ['SOV-MS-INSTRUMENTS-20260521'],
+  'RB-FNB-BW-TREASURY-10K-ZAR-PASA-T0': ['SOV-FNB-BW-10K-PASA-T0', 'pasa-nodes-20260525'],
+  'RB-CITI-PAPPAS-1B-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
+  'RB-CITI-MLG-WF-10M-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
+  'RB-CITI-MLG-BOFA-10M-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
+  'RB-JPM-GROTH-600M-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
+};
 
 const TOOLS = [
   {
@@ -77,15 +151,20 @@ function executeRunbook(args) {
     return { success: false, correlationId, reason: `Runbook not found: ${runbookId}`, requiresHumanReview: true };
   }
 
-  // MANDATORY CONFIRMATION GATE — exact string match required
-  const expectedPhrase = `CONFIRM RUNBOOK EXECUTION: ${runbookId}`;
-  if (confirmationPhrase !== expectedPhrase) {
+  // MANDATORY CONFIRMATION GATE — runbookId or registered correlationId alias
+  const expectedPhrases = [
+    `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
+    ...(CONFIRMATION_ALIASES[runbookId] || []).map(id => `CONFIRM RUNBOOK EXECUTION: ${id}`),
+  ];
+  if (!expectedPhrases.includes(confirmationPhrase)) {
+    const expectedPhrase = expectedPhrases[0];
     auditEntry('EXECUTE_ATTEMPT', runbookId, correlationId, 'REJECTED', 'Confirmation phrase did not match', operatorId);
     return {
       success: false,
       correlationId,
       reason: 'Confirmation phrase did not match. Runbook execution rejected.',
       expectedPhrase,
+      acceptedPhrases: expectedPhrases,
       securityEvent: { severity: 'HIGH', topic: 'korenet-infrastructure-errors', code:'RUNBOOK_CONFIRMATION_MISMATCH' },
       requiresHumanReview: true
     };

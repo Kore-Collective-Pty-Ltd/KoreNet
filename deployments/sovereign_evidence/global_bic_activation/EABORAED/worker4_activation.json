@@ -1,0 +1,179 @@
+{
+  "worker": "4/10",
+  "bank": "Emirates NBD",
+  "swift": "EABORAED",
+  "corridor": "EABORAED_CORRIDOR",
+  "account": "1017889456",
+  "bicDbPresent": false,
+  "note": null,
+  "verifyOnly": false,
+  "correlationId": "SOV-GLOBAL-W4-20260521-EABORAED-44F6ABC546",
+  "timestamp": "2026-05-21T14:07:45.958474+00:00",
+  "backfillBefore": {
+    "coreLedgerAll": {
+      "path": "/api/CoreLedger/accounts",
+      "method": "GET",
+      "status_code": 403,
+      "ok": false,
+      "body": {
+        "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      }
+    },
+    "openBankingInstitution": {
+      "path": "/api/v1/open-banking/institution/EABORAED/accounts",
+      "method": "GET",
+      "status_code": 403,
+      "ok": false,
+      "body": {
+        "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      }
+    },
+    "fabricUnified": {
+      "path": "/api/v1/fabric-gateway/unified-view/EABORAED_CORRIDOR",
+      "method": "GET",
+      "status_code": 403,
+      "ok": false,
+      "body": {
+        "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      }
+    }
+  },
+  "coreLedgerSwiftCountBefore": 0,
+  "openBankingCountBefore": 0,
+  "seedShadow": {
+    "path": "/api/v1/universal-ledger/blockchain-bridge/seed-shadow",
+    "method": "POST",
+    "status_code": 403,
+    "ok": false,
+    "body": {
+      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    }
+  },
+  "provisionGlobal": {
+    "path": "/api/v1/sovereign/stack/provision/global",
+    "method": "POST",
+    "status_code": 403,
+    "ok": false,
+    "body": {
+      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    }
+  },
+  "bankReg": {
+    "path": "/api/v1/sovereign/stack/bank-registration/register",
+    "method": "POST",
+    "status_code": 403,
+    "ok": false,
+    "body": {
+      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    }
+  },
+  "bankPair": {
+    "path": "/api/v1/sovereign/stack/bank-registration/pair",
+    "method": "POST",
+    "status_code": 403,
+    "ok": false,
+    "body": {
+      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    }
+  },
+  "openBankingSync": {
+    "path": "/api/open-banking/sync/accounts",
+    "status_code": 403,
+    "ok": false,
+    "body": {
+      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    }
+  },
+  "signoffBatch": {
+    "path": "/api/v1/sovereign/emergency-payroll/integration/EABORAED/signoff-batch",
+    "method": "POST",
+    "status_code": 403,
+    "ok": false,
+    "body": {
+      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    }
+  },
+  "gateMatrix": {
+    "bank_operations": 403,
+    "bank_signatories": 403,
+    "regulatory_sarb": 403,
+    "korenet_treasury_process_ack": 403,
+    "admin_approval": 403,
+    "ceo_cfo_quorum": 403,
+    "four_signatory": 403,
+    "bank_officers_2ofn": 403
+  },
+  "gatesRecorded": null,
+  "gatesFailed": null,
+  "orchestrateAll": {
+    "path": "/api/v1/sovereign/stack/orchestrate-all",
+    "method": "POST",
+    "status_code": 403,
+    "ok": false,
+    "body": {
+      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    }
+  },
+  "phaseMatrix": {},
+  "orchestratePhasesOk": 0,
+  "orchestratePhasesTotal": 10,
+  "allHumanSigned": null,
+  "signoffGet": {
+    "path": "/api/v1/sovereign/signoff/EABORAED",
+    "method": "GET",
+    "status_code": 403,
+    "ok": false,
+    "body": {
+      "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    }
+  },
+  "signoffCount": 0,
+  "backfillAfter": {
+    "coreLedgerAll": {
+      "path": "/api/CoreLedger/accounts",
+      "method": "GET",
+      "status_code": 403,
+      "ok": false,
+      "body": {
+        "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      }
+    },
+    "openBankingInstitution": {
+      "path": "/api/v1/open-banking/institution/EABORAED/accounts",
+      "method": "GET",
+      "status_code": 403,
+      "ok": false,
+      "body": {
+        "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      }
+    },
+    "entitySummary": {
+      "path": "/api/accounts/entity/EABORAED_CORRIDOR/summary",
+      "method": "GET",
+      "status_code": 403,
+      "ok": false,
+      "body": {
+        "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      }
+    }
+  },
+  "coreLedgerSwiftCountAfter": 0,
+  "openBankingCountAfter": 0,
+  "blockers": [
+    {
+      "step": "provisionGlobal",
+      "http": 403
+    },
+    {
+      "step": "signoff",
+      "recorded": null,
+      "signoffCount": 0
+    },
+    {
+      "step": "orchestrate-all",
+      "phasesOk": 0,
+      "phasesTotal": 10
+    }
+  ],
+  "ok": false
+}

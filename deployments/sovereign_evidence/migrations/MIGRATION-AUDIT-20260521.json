@@ -1,0 +1,106 @@
+{
+  "correlationId": "MIG-AUDIT-20260521",
+  "timestamp": "2026-05-21T08:06:50Z",
+  "database": "korenet_fabric",
+  "prodVerify": {
+    "totalHistoryRows": 141,
+    "managedMigrationsApplied": 15,
+    "allManagedPresent": true,
+    "schemaChecks": {
+      "railsync.canonical_payment": true,
+      "VaultBalances": true,
+      "BlackscreenAttestations": true,
+      "SatoshiSettlementTransactions": true,
+      "VZ-USD-VAULT": true,
+      "genesis_anchors": true,
+      "genesis_audit_logs": true
+    }
+  },
+  "migrationsAddedToOrchestrator": [
+    "20260128022000_AddRailSyncSchema",
+    "20260507000001_VaultReservationV2",
+    "20260508000001_AddAllInMemoryToEFPersistence",
+    "20260508000002_SeedVzUsdVault"
+  ],
+  "sqlFilesCreated": [
+    "Fabric.Data/Migrations/20260128022000_AddRailSyncSchema.sql",
+    "Fabric.Data/Migrations/20260507000001_VaultReservationV2.sql",
+    "Fabric.Data/Migrations/20260508000001_AddAllInMemoryToEFPersistence.sql",
+    "Fabric.Data/Migrations/20260508000002_SeedVzUsdVault.sql"
+  ],
+  "designerCsAdded": [
+    "Fabric.Data/Migrations/EF/20260128022000_AddRailSyncSchema.Designer.cs",
+    "Fabric.Data/Migrations/EF/20260507000001_VaultReservationV2.Designer.cs",
+    "Fabric.Data/Migrations/EF/20260508000002_SeedVzUsdVault.Designer.cs",
+    "Fabric.Data/Migrations/EF/20260508000003_AddTreasuryReservationAuditColumns.Designer.cs"
+  ],
+  "tablesFromAddAllInMemory": [
+    "SatoshiSettlementTransactions",
+    "SatoshiSettlementEvents",
+    "SatoshiIdempotencyCache",
+    "KoreNationGenesisContexts",
+    "KoreNationGenesisTransitions",
+    "KoreNationGenesisParticipants",
+    "KoreNationGenesisIdempotencyCache",
+    "KoreNetNodes",
+    "KoreNetSessions",
+    "KoreNetCorridors",
+    "KoreNetConnectivityIdempotencyCache",
+    "UnifiedAuditEntries",
+    "ShadowLedgerEntries",
+    "LedgerFrozenKoreIds",
+    "TreasuryBypassRequests",
+    "TreasuryBypassResults",
+    "PasaRailSyncStates",
+    "PasaRailCrossingStates",
+    "PasaBridgeSubmissionStates",
+    "CreditLineGovernanceRules",
+    "BridgeCreditApprovals",
+    "SettlementProvenTimes",
+    "AfricanRailCrossingStates",
+    "GatewayOverrides"
+  ],
+  "tablesFromVaultReservationV2": [
+    "VaultBalances"
+  ],
+  "tablesFromRailSync": [
+    "railsync.canonical_payment",
+    "railsync.external_event",
+    "railsync.artifact_link",
+    "railsync.reconciliation_break",
+    "railsync.idempotency_key",
+    "railsync.evidence_bundle",
+    "railsync.reversal"
+  ],
+  "upsertFixes": [
+    {
+      "file": "KoreNet.API/Services/BlackscreenValidationService.cs",
+      "entity": "BlackscreenAttestation",
+      "fix": "Preserve AttestationId PK on KoreId upsert (existing dd6446d7 pattern)"
+    },
+    {
+      "file": "KoreNation.Genesis.Module/Services/EfKoreNationGenesisStore.cs",
+      "entity": "KoreNationGenesisParticipant",
+      "fix": "MapParticipantToEntity isNew guard — preserve Id PK on KoreId re-enroll"
+    }
+  ],
+  "upsertAuditNoChangeRequired": [
+    "KoreNation.Genesis.Module/Services/EfSatoshiSettlementStore.cs",
+    "Common.Fabric/SettlementTruth/PasaRailsSyncService.cs",
+    "Common.Fabric/SettlementTruth/PasaRailExecutionService.cs"
+  ],
+  "remainingGaps": [
+    "RailSync greenfield apply: full 7-table DDL remains in EF migration 20260128022000_AddRailSyncSchema.cs; orchestrator history-syncs when railsync.external_event exists",
+    "EF migrations in Fabric.Data/Migrations not compiled into Fabric.Data.csproj — apply path is _apply_pending_migrations.py + SQL files",
+    "sovereign-http-repair-20260521 deploy not run (code fix only in EfKoreNationGenesisStore; Blackscreen fix pre-existing)"
+  ],
+  "orchestrationEvidence": [
+    "deployments/sovereign_evidence/migrations/migration-orchestration-MIG-20260521080647.json",
+    "deployments/sovereign_evidence/migrations/migration-orchestration-MIG-20260521080650.json"
+  ],
+  "build": {
+    "Fabric.Data": "succeeded",
+    "KoreNation.Genesis.Module": "succeeded",
+    "KoreNet.API": "succeeded"
+  }
+}

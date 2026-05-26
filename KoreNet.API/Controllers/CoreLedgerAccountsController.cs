@@ -55,8 +55,13 @@ namespace KoreNet.API.Controllers
                 || SovereignStackOverridePolicy.HasOverrideEnvironment())
                 return true;
 
-            var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
-            var lickTsStr = Request.Headers["x-lick-ts"].FirstOrDefault();
+            if (ValidateInternalServiceAuth())
+                return true;
+
+            var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault()
+                          ?? Request.Headers["X-LICK-Signature"].FirstOrDefault();
+            var lickTsStr = Request.Headers["x-lick-ts"].FirstOrDefault()
+                            ?? Request.Headers["X-LICK-Timestamp"].FirstOrDefault();
 
             if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTsStr))
             {
@@ -99,6 +104,42 @@ namespace KoreNet.API.Controllers
             return true;
         }
 
+        private bool ValidateInternalServiceAuth()
+        {
+            var secrets = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var key in new[]
+                     {
+                         "KORENET_SERVICE_SECRET",
+                         "KoreNet:ServiceSecret",
+                         "BANKING_INTERNAL_TOKEN",
+                         "Authentication:Banking:InternalToken"
+                     })
+            {
+                var v = _configuration[key] ?? Environment.GetEnvironmentVariable(key.Replace(':', '_'));
+                if (!string.IsNullOrWhiteSpace(v))
+                    secrets.Add(v);
+            }
+
+            foreach (var envKey in new[] { "KORENET_SERVICE_SECRET", "BANKING_INTERNAL_TOKEN" })
+            {
+                var v = Environment.GetEnvironmentVariable(envKey);
+                if (!string.IsNullOrWhiteSpace(v))
+                    secrets.Add(v);
+            }
+
+            var serviceKey = Request.Headers["X-KoreNet-Service-Key"].FirstOrDefault();
+            if (!string.IsNullOrEmpty(serviceKey) && secrets.Contains(serviceKey))
+                return true;
+
+            var bearer = Request.Headers.Authorization.FirstOrDefault();
+            if (string.IsNullOrEmpty(bearer) ||
+                !bearer.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            var token = bearer["Bearer ".Length..].Trim();
+            return secrets.Contains(token);
+        }
+
         private IActionResult LickAuthRequired() => Unauthorized(new
         {
             success = false,
@@ -118,31 +159,6 @@ namespace KoreNet.API.Controllers
                 return LickAuthRequired();
 
             _logger.LogInformation("OpenBanking accounts request authenticated via LICK");
-
-            var accounts = GetKoreCollectiveAccounts();
-
-            return Ok(new
-            {
-                status = "success",
-                source = "CoreLedger",
-                authentication = "LICK",
-                timestamp = DateTime.UtcNow,
-                accounts
-            });
-        }
-        /// <summary>
-        /// Get banking accounts from CoreLedger
-        /// Route: GET /api/banking/accounts
-        /// Authentication: LICK (x-lick-sig, x-lick-ts headers)
-        /// </summary>
-        [HttpGet("api/banking/accounts")]
-        [AllowAnonymous]
-        public async Task<IActionResult> GetBankingAccounts(CancellationToken ct = default)
-        {
-            if (!await ValidateLickAuthAsync(ct: ct))
-                return LickAuthRequired();
-
-            _logger.LogInformation("Banking accounts request authenticated via LICK");
 
             var accounts = GetKoreCollectiveAccounts();
 

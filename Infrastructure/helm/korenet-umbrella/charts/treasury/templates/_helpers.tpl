@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "treasury.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "treasury.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*

@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "validation.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "validation.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*

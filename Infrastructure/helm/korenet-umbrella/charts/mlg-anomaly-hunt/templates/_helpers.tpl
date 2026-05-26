@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "mlg-anomaly-hunt.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "mlg-anomaly-hunt.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

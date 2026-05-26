@@ -40,7 +40,7 @@ spec:
   {{- if .Values.globalmeshDashboard.ingress.tls }}
   tls:
   {{- range .Values.globalmeshDashboard.ingress.tls }}
-    - secretName: {{ .secretName }}
+    - secretName: {{ include "korenet.tlsSecretName" (dict "secretName" .secretName "root" $) }}
       hosts:
       {{- range .hosts }}
         - {{ . }}

@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "messagingrail-adapters.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "messagingrail-adapters.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

@@ -1,0 +1,36 @@
+"""KoreNet API paths used by banking-portal (relative to KORENET_API_URL)."""
+
+
+def accounts_path(email: str) -> str:
+    return "/api/banking/accounts"
+
+
+def accounts_params(email: str) -> dict:
+    return {"email": email}
+
+
+def transactions_path(email: str) -> str:
+    return "/api/banking/transactions"
+
+
+def transactions_params(email: str, *, limit: int | None = None) -> dict:
+    params: dict = {"email": email}
+    if limit is not None:
+        params["limit"] = limit
+    return params
+
+
+def cards_path(email: str) -> str:
+    return "/api/banking/cards"
+
+
+def cards_params(email: str) -> dict:
+    return {"email": email}
+
+
+# BFF paths on bank-api / korenet-api (avoid /api/korepayx/* — conflicts with KorePayXController).
+PAYMENT_RAILS = "/api/payment-rails"
+CURRENCIES = "/api/currencies"
+FX_RATES = "/api/fx/rates"
+FX_CONVERT = "/api/fx/convert"
+TRANSFERS = "/api/banking/transfers"

@@ -9,7 +9,7 @@ import os
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, Mapping, Optional, Union
+from typing import Any, Dict, Mapping, Optional, Tuple, Union
 
 BodyInput = Union[str, bytes, Mapping[str, Any], None]
 
@@ -141,6 +141,27 @@ def lick_headers(
     return out
 
 
+def tls_verify() -> Union[bool, str]:
+    """GoDaddy fullchain trust bundle for api.korenet.cloud (see resolve_godaddy_korenetcloud_mtls)."""
+    script_dir = Path(__file__).resolve().parent
+    if str(script_dir) not in sys.path:
+        sys.path.insert(0, str(script_dir))
+    from resolve_godaddy_korenetcloud_mtls import tls_verify as _tls_verify
+
+    return _tls_verify()
+
+
+def mtls_client_cert() -> Optional[Tuple[str, str]]:
+    """Optional (cert_pem, key_pem) paths when KORENET_MTLS=1."""
+    script_dir = Path(__file__).resolve().parent
+    if str(script_dir) not in sys.path:
+        sys.path.insert(0, str(script_dir))
+    from resolve_godaddy_korenetcloud_mtls import mtls_client_cert as _mtls
+
+    pair = _mtls()
+    return (str(pair[0]), str(pair[1])) if pair else None
+
+
 def load_dotenv(repo_root: Optional[Path] = None) -> None:
     root = repo_root or Path(__file__).resolve().parents[1]
     env_path = root / ".env"
@@ -168,9 +189,12 @@ def lick_headers_for_method(
     method: str,
     body: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, str]:
-    if method.upper() == "GET":
+    """Sign GET/HEAD/DELETE with canonical ``""``; POST with compact JSON or ``""`` when body is None."""
+    if method.upper() in ("GET", "HEAD", "DELETE"):
         return lick_headers(base, "")
-    return lick_headers(base, body or {})
+    if body is None:
+        return lick_headers(base, "")
+    return lick_headers(base, body)
 
 
 def post_json_headers_and_data(

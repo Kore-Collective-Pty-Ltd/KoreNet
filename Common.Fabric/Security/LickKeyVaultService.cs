@@ -12,7 +12,7 @@ using System.Text;
 
 namespace Common.Fabric.Security
 {
-    public class LICKKeyService : ILickKeyService
+    public class LICKKeyService : ILICKKeyService
     {
         private readonly KeyClient _keyClient;
         private readonly ILogger<LICKKeyService> _logger;

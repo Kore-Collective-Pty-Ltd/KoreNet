@@ -1,0 +1,13 @@
+================================================================================
+FIXLICK + GLOBAL CORELEDGER SYNC
+================================================================================
+Session ID: FIXLICK-SYNC-20260526000912-86FB0DA8
+Output Directory: fixlick_global_coreledger_sync_20260526_000912
+
+Traceback (most recent call last):
+  File "C:\Code\KoreNetFinal\KoreNet\execute_fixlick_global_coreledger_sync.py", line 897, in <module>
+    main()
+    ~~~~^^
+  File "C:\Code\KoreNetFinal\KoreNet\execute_fixlick_global_coreledger_sync.py", line 819, in main
+    raise RuntimeError("KORENET_PROD_TOKEN / JWT_BEARER is not set. Aborting.")
+RuntimeError: KORENET_PROD_TOKEN / JWT_BEARER is not set. Aborting.

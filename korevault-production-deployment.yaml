@@ -128,7 +128,7 @@ spec:
   tls:
   - hosts:
     - vault.korenet.cloud
-    secretName: korevault-tls
+    secretName: wildcardcloudcert
   rules:
   - host: vault.korenet.cloud
     http:

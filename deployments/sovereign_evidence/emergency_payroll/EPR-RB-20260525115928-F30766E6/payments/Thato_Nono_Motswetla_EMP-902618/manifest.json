@@ -1,0 +1,15 @@
+{
+  "version": "7.7.7",
+  "folderName": "Thato_Nono_Motswetla_EMP-902618",
+  "beneficiaryId": "EMP-902618",
+  "beneficiaryName": "Thato Nono Motswetla",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "Kore_Collective_Payslip.pdf",
+  "generatedAtUtc": "2026-05-25T17:11:04Z"
+}

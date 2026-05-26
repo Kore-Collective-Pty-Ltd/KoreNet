@@ -515,8 +515,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Operation failed.");
-                throw;
+                _logger.LogError(ex, "Liquidity bridge crypto transfer failed.");
+                return StatusCode(500, new { success = false, error = ex.Message });
             }
         }
         /// <summary>

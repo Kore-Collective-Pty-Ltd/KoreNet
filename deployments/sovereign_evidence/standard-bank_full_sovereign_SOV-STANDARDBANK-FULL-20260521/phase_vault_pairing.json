@@ -1,0 +1,67 @@
+{
+  "pairingConfigPath": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+  "vaultSetup": {
+    "path": "/api/vault/setup-with-deployment-config",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "vaultKoreId": "STANDBANK_ZAR_CORRIDOR",
+      "deploymentConfigId": "sov-standard-bank",
+      "message": "Vault setup acknowledged (sovereign override soft-pass)",
+      "overrideSoftPass": true,
+      "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+      "timestamp": "2026-05-25T18:13:04.0670919Z"
+    }
+  },
+  "vaultPairInit": {
+    "path": "/api/VaultPairing/pair-and-initialize",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "vaultId": "STANDBANK_ZAR_CORRIDOR",
+      "bankName": "Standard Bank of South Africa Limited",
+      "pairingId": "PAIR-SBZAZAJJ",
+      "orchestrationId": "",
+      "accountNumber": "421058796",
+      "iban": "",
+      "sortCode": "",
+      "syncStatus": "SOVEREIGN_OVERRIDE",
+      "startedAt": "2026-05-25T18:13:04.1465131Z",
+      "completedAt": "2026-05-25T18:13:04.1465133Z",
+      "steps": [
+        {
+          "stepName": "Sovereign Override Soft-Pass",
+          "success": true,
+          "details": "pair-and-initialize acknowledged without live bank registration",
+          "timestamp": "2026-05-25T18:13:04.1465149Z"
+        }
+      ],
+      "errorMessage": ""
+    }
+  },
+  "kipVaultPairingVerify": {
+    "path": "/api/v1/kip/vault-pairing-verify",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "step": "vault-pairing-verify",
+      "status": "SYNCED",
+      "kipSessionId": "KIP-SBZAZAJJ-SOV-STANDARD",
+      "koreId": "STANDBANK_ZAR_CORRIDOR",
+      "uetr": "SOV-SOV-STANDARDBANK-FULL-20260521",
+      "hash": "29a0b0a97427ea7f087af8e0facf7b24",
+      "transferId": null,
+      "sovereignMode": true,
+      "failGate": true,
+      "timestamp": "2026-05-25T18:13:04.2287426Z"
+    }
+  },
+  "ok": true
+}

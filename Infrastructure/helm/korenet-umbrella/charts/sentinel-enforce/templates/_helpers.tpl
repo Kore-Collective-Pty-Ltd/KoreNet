@@ -47,5 +47,5 @@ Selector labels
 */}}
 {{- define "sentinel-enforce.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "sentinel-enforce.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}

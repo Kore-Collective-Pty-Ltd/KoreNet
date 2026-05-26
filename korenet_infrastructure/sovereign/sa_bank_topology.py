@@ -63,19 +63,19 @@ SA_BANKS_18 = [
     {
         "key": "AFRICAN_BANK",
         "name": "African Bank Limited",
-        "bic": "AFBOZAJJ",
+        "bic": "AFRCZAJJ",
         "branch": "430000",
     },
     {
         "key": "TYMEBANK",
         "name": "TymeBank Limited",
-        "bic": "TYMEZAJJ",
+        "bic": "CBZAZAJJ",
         "branch": "678910",
     },
     {
         "key": "DISCOVERY_BANK",
         "name": "Discovery Bank Limited",
-        "bic": "DISCZAJJ",
+        "bic": "LOYDZA2X",
         "branch": "679000",
     },
     {
@@ -116,7 +116,7 @@ SA_BANKS_18 = [
         "branch": "754800",
     },
     {"key": "STANLIB", "name": "STANLIB", "bic": "SLIBZAJJ", "branch": "051001"},
-    {"key": "RMB", "name": "Rand Merchant Bank", "bic": "RMBKZAJJ", "branch": "261251"},
+    {"key": "RMB", "name": "Rand Merchant Bank", "bic": "FIRNZAJJ", "branch": "250655"},
 ]
 
 

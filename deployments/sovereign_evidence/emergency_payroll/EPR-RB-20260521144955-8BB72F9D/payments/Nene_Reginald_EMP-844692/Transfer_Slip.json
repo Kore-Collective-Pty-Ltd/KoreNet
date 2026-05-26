@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-597E2A35",
+  "bankSide": "sender",
+  "uetr": "fa100ee7-1106-47eb-a216-d4f52c03fe14",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-844692",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "10255914920",
+  "beneficiaryAccountNumber": "10255914920",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "734344.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Nene  Reginald",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-844692",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:52:18Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-597E2A35",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "83fed610cc261a66ed7d5cc04cfb005418776d465ba52c16c2b9d78f6620f503",
+    "lickVersion": "V6"
+  }
+}

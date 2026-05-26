@@ -1,0 +1,20 @@
+{
+  "canonical_sha256": "0863a64d538523c10678e07807037836f6304176fdb0cf2d5039265c0a0853fd",
+  "evidence": {
+    "execution_count": 161,
+    "forced_include_ids": [],
+    "forced_include_name": null,
+    "payable_count": 161,
+    "pending_count": 161,
+    "prior_runbooks": [
+      "EPR-RB-20260520130840-2124F30D",
+      "EPR-RB-20260521050407-F37A237D"
+    ],
+    "prior_settled_count": 0,
+    "rerun_pending_only": true,
+    "source": "crm.korenet.cloud",
+    "status_filter": "ACTIVE",
+    "total_in_crm": 162
+  },
+  "lick_signature_hex": "3de35e98e829c788ecb4076a56384d4ee048a39833b1778db74e138777507e4e"
+}

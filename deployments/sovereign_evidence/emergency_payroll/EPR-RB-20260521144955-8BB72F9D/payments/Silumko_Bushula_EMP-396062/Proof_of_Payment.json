@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-D007D13D",
+  "bankSide": "sender",
+  "uetr": "18ede6a8-36dc-4ab5-88b5-33f3923d47b5",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-396062",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1567292990",
+  "beneficiaryAccountNumber": "1567292990",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "79871.00",
+  "currency": "USD",
+  "beneficiaryName": "Silumko Bushula",
+  "transactionRef": "UETR-AUTO-EMP-396062",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:42Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-D007D13D",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "1cbd8d2885ce88a0842ff3ca62ba82818de914bfb2e6e767bb625ebe735a5d56",
+    "lickVersion": "V6"
+  }
+}
