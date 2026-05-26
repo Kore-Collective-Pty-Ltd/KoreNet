@@ -20,7 +20,7 @@ sourceAccount:
 corridorAccount:
   label: Standard Bank Operational Account
   vaultId: STANDBANK_ZAR_CORRIDOR
-  accountNumber: "420069298"
+  accountNumber: "421058796"
   nostroRef: NOSTRO-STD-ZAR-001
   ssiRef: KORE-STD-SETTLEMENT-ZAR-001
   swiftBic: SBZAZAJJ
@@ -28,7 +28,11 @@ rails:
   domestic:
     country: ZA
     currency: ZAR
-    rail: PASA_199
+    # SA local payroll: RTGS settlement over SAMOS clearing, T+0 value date.
+    rail: SAMOS_RTGS
+    settlementMethod: RTGS
+    clearingSystem: SAMOS
+    settlementCycle: T+0
   international:
     rail: SWIFT_MX_pacs.008
   ibanAmd:
@@ -48,6 +52,12 @@ ingress:
 vaultPairing:
   primaryVaultId: FNB_ZAR_NOMFC_PRIMARY
   corridorVaultId: STANDBANK_ZAR_CORRIDOR
+  activatedCorridorRegistry: config/vaults/sovereign-activated-corridor-vault-pairing.yaml
+  fourBankPairingConfig: config/vaults/sovereign-four-bank-vault-pairing.yaml
+  investecPairingConfig: config/vaults/investec-vault-pairing.yaml
+  wiseRevolutPairingConfig: config/vaults/wise-revolut-vault-pairing.yaml
+  morganStanleyPairingConfig: config/vaults/morgan-stanley-treasury-vault-pairing.yaml
+  coreLedgerSignatureTreasury: config/coreledger/bryan-maiden-standard-treasury-pairing.yaml
   pairingChain:
     - FNB_ZAR_NOMFC_PRIMARY
     - STANDBANK_ZAR_CORRIDOR

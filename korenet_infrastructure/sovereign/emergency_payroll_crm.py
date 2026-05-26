@@ -12,8 +12,9 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from korenet_infrastructure.sovereign.emergency_payroll_rails import (
-    RAIL_PASA_199,
+    is_za_domestic_rail,
     resolve_employee_iban,
+    resolve_payroll_destination_account,
     resolve_payroll_rail,
     totals_by_currency,
 )
@@ -144,7 +145,7 @@ def roster_employees_for_crm(roster: Dict[str, Any]) -> List[Dict[str, Any]]:
             "destinationBankName": emp.get("destinationBankName"),
             "destinationBranchCode": emp.get("destinationBranchCode"),
             "email": emp.get("email"),
-            "beneficiaryType": "SA" if rail == RAIL_PASA_199 else "INTERNATIONAL",
+            "beneficiaryType": "SA" if is_za_domestic_rail(rail) else "INTERNATIONAL",
         }
         iban = resolve_employee_iban(emp)
         if iban:
@@ -170,6 +171,7 @@ def crm_payroll_row_to_roster_line(
     else:
         ssi_ref = f"KORE-EMP-{emp_id}"
 
+    # CRM salary_usd is net pay (disbursement), not taxable gross.
     amount = float(row.get("salary_usd") or 0)
     iban_raw = str(row.get("iban") or "").replace(" ", "").upper()
     acct = str(row.get("account_number") or "").replace(" ", "").upper()
@@ -183,11 +185,12 @@ def crm_payroll_row_to_roster_line(
     if iban:
         rail_hint = "IBAN_AMD"
     elif is_zar:
-        rail_hint = "eft"
+        rail_hint = "RTGS"
     else:
         rail_hint = "Pacs008"
 
-    dest_acct = iban or row.get("account_number") or ""
+    acct_raw = str(row.get("account_number") or "").strip()
+    dest_acct = iban or acct_raw
 
     line = {
         "beneficiaryId": emp_id,
@@ -212,8 +215,12 @@ def crm_payroll_row_to_roster_line(
     }
     if iban:
         line["iban"] = iban
-    if acct and acct != iban:
-        line["localAccountNumber"] = row.get("account_number")
+    if acct_raw and acct_raw != iban:
+        line["localAccountNumber"] = acct_raw
+    line["account_number"] = acct_raw
+    resolved = resolve_payroll_destination_account(line)
+    if resolved:
+        line["destinationAccountNumber"] = resolved
     return line
 
 
@@ -372,7 +379,7 @@ class EmergencyPayrollCrmClient:
             "sourceSsiRef": source_ssi,
             "sourceVaultId": source_vault_id,
             "sourceAccountNumber": source_account,
-            "executionRails": "ZA=PASA_199 from FNB; International=SWIFT_MX pacs.008",
+            "executionRails": "ZA=RTGS over SAMOS T+0 from FNB; International=SWIFT_MX pacs.008",
             "status": phase,
             "approvals": approvals or [],
         }
