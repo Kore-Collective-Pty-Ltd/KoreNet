@@ -1603,6 +1603,7 @@ def validate_bic(bic: str) -> tuple[bool, str]:
 
 # Token cache: reuse tokens for their lifetime instead of hitting AAD on every request
 _m365_token_cache: Dict[str, Any] = {}  # {"token": str, "expires_at": float}
+_m365_last_token_error: Optional[str] = None
 _m365_token_lock = threading.Lock()
 
 # Shared requests session with explicit timeout to prevent MSAL from hanging workers
@@ -1632,23 +1633,27 @@ def _acquire_m365_token_result() -> Dict[str, Any]:
 
 
 def _get_graph_token() -> Optional[str]:
+    global _m365_last_token_error
     if not (M365_TENANT_ID and M365_CLIENT_ID and M365_CLIENT_SECRET):
+        _m365_last_token_error = "M365 credentials not configured"
         return None
     with _m365_token_lock:
         cached = _m365_token_cache
         if cached.get("token") and time.time() < cached.get("expires_at", 0) - 60:
+            _m365_last_token_error = None
             return cached["token"]
         future = _m365_executor.submit(_acquire_m365_token_result)
         try:
             result = future.result(timeout=M365_TOKEN_TIMEOUT_SECONDS)
         except concurrent.futures.TimeoutError:
             future.cancel()
-            log.error(
-                "M365 token request timed out after %.1fs",
-                M365_TOKEN_TIMEOUT_SECONDS,
+            _m365_last_token_error = (
+                f"M365 token request timed out after {M365_TOKEN_TIMEOUT_SECONDS:.0f}s"
             )
+            log.error("%s", _m365_last_token_error)
             return None
         except Exception as exc:
+            _m365_last_token_error = str(exc)[:500]
             log.error("M365 token request failed: %s", exc)
             return None
         if "access_token" in result:
@@ -1656,10 +1661,14 @@ def _get_graph_token() -> Optional[str]:
             _m365_token_cache["expires_at"] = time.time() + result.get(
                 "expires_in", 3600
             )
+            _m365_last_token_error = None
             return result["access_token"]
+        _m365_last_token_error = result.get(
+            "error_description", result.get("error", "unknown")
+        )
         log.error(
             "M365 token acquisition failed: %s",
-            result.get("error_description", "unknown"),
+            _m365_last_token_error,
         )
         return None
 
@@ -1683,7 +1692,18 @@ def _graph_get(path: str, token: Optional[str] = None) -> Dict[str, Any]:
         return {"error": "graph_request_failed", "message": str(exc)[:500]}
     if resp.ok:
         return resp.json()
-    return {"error": resp.status_code, "message": resp.text[:500]}
+    try:
+        err_body = resp.json()
+        message = err_body.get("error", {}).get("message") or resp.text[:500]
+        code = err_body.get("error", {}).get("code")
+    except Exception:
+        message = resp.text[:500]
+        code = None
+    return {
+        "error": resp.status_code,
+        "message": message,
+        "code": code,
+    }
 
 
 def _graph_post(
@@ -8080,12 +8100,28 @@ def search_m365_users():
 @app.route("/api/m365/status", methods=["GET"])
 def m365_portal_status():
     """Return CRM M365 configuration and Graph connectivity status."""
-    token = _get_graph_token()
-    if not token:
+    if not (M365_TENANT_ID and M365_CLIENT_ID and M365_CLIENT_SECRET):
         return jsonify(
             {
                 "m365_configured": False,
                 "message": "M365_TENANT_ID / M365_CLIENT_ID / M365_CLIENT_SECRET not set",
+            }
+        )
+    token = _get_graph_token()
+    if not token:
+        return jsonify(
+            {
+                "m365_configured": True,
+                "graph_reachable": False,
+                "detail": {
+                    "error": "no_token",
+                    "message": _m365_last_token_error
+                    or "M365 Graph token acquisition failed",
+                    "hint": (
+                        "Ensure User.Read.All (Application) is granted and "
+                        "admin-consented on the Entra app registration."
+                    ),
+                },
             }
         )
     org = _graph_get("/organization?$select=displayName,id", token)
@@ -8750,16 +8786,39 @@ def sync_m365_users():
         return synced
 
     token = _get_graph_token()
+    if not token:
+        return (
+            jsonify(
+                {
+                    "status": "error",
+                    "message": _m365_last_token_error
+                    or "M365 Graph token acquisition failed",
+                    "hint": (
+                        "Ensure the Entra app registration has User.Read.All "
+                        "(Application) granted and admin-consented."
+                    ),
+                }
+            ),
+            503,
+        )
     graph_result = _graph_get(
         "/users?$select=id,displayName,mail,userPrincipalName,jobTitle,department,officeLocation,accountEnabled&$top=999",
         token,
     )
     if "error" in graph_result:
+        hint = None
+        if graph_result.get("error") in (401, 403):
+            hint = (
+                "Grant User.Read.All (Application) on the Entra app and "
+                "admin-consent in Azure Portal."
+            )
         return (
             jsonify(
                 {
                     "status": "error",
                     "message": graph_result.get("message", "Graph API failed"),
+                    "code": graph_result.get("code"),
+                    "hint": hint,
                 }
             ),
             502,
