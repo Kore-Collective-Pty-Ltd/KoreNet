@@ -99,7 +99,7 @@ spec:
   tls:
   - hosts:
     - activation.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: activation.korenet.cloud
     http:

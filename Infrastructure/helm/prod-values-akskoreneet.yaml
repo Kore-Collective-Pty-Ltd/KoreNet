@@ -140,7 +140,7 @@ customer-portal:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - portal.korenet.cloud
 
@@ -395,7 +395,7 @@ treasury:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - koretreasury.korenet.cloud
 
@@ -430,7 +430,7 @@ licksovereign:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - sovereign.korenet.cloud
   env:
@@ -686,7 +686,7 @@ bitcoin-service:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - bitcoin.korenet.cloud
 
@@ -715,7 +715,7 @@ cryptohost-service:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - btc.korenet.cloud
   resources:
@@ -765,7 +765,7 @@ kores2siban:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - s2siban.korenet.cloud
   env:
@@ -831,7 +831,7 @@ korecard:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - korecard.korenet.cloud
   env:
@@ -894,7 +894,7 @@ korecardgateway:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - cardgateway.korenet.cloud
   resources:
@@ -1076,7 +1076,7 @@ cardportal:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - cards.korenet.cloud
   resources:

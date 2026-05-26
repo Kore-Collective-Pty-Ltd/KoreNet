@@ -80,7 +80,7 @@ spec:
   tls:
     - hosts:
         - pay.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: pay.korenet.cloud
       http:

@@ -222,7 +222,7 @@ spec:
   tls:
     - hosts:
         - fabric.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: fabric.korenet.cloud
       http:
@@ -260,7 +260,7 @@ spec:
   tls:
     - hosts:
         - fabric-grpc.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: fabric-grpc.korenet.cloud
       http:

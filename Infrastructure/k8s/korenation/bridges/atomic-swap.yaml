@@ -157,7 +157,7 @@ spec:
   tls:
   - hosts:
     - atomicswap.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: atomicswap.korenet.cloud
     http:

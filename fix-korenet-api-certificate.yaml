@@ -4,7 +4,7 @@ metadata:
   name: korenet-api-tls
   namespace: korenet
 spec:
-  secretName: wildcardcloudcert
+  secretName: wildcardcloudcert-fullchain
   issuerRef:
     name: letsencrypt-prod
     kind: ClusterIssuer

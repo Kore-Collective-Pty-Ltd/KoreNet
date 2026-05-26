@@ -1,4 +1,4 @@
-# LiVinci Codex orchestrator — ML/AI fleet orchestration (7.7.7)
+# LiVinci Codex orchestrator ï¿½ ML/AI fleet orchestration (7.7.7)
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -88,7 +88,7 @@ spec:
   tls:
     - hosts:
         - livinci.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: livinci.korenet.cloud
       http:
