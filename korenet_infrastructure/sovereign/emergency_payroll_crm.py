@@ -171,7 +171,6 @@ def crm_payroll_row_to_roster_line(
     else:
         ssi_ref = f"KORE-EMP-{emp_id}"
 
-    # CRM salary_usd is net pay (disbursement), not taxable gross.
     amount = float(row.get("salary_usd") or 0)
     iban_raw = str(row.get("iban") or "").replace(" ", "").upper()
     acct = str(row.get("account_number") or "").replace(" ", "").upper()
