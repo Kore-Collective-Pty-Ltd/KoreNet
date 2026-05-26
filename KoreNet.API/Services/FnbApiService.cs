@@ -28,7 +28,8 @@ namespace KoreNet.API.Services
 
             _configuration = configuration;
 
-            _logger = logger;            _httpClient.BaseAddress = new Uri(_configuration["FnbApi:BaseUrl"] ?? "https://api.fnb.co.za");
+            _logger = logger;
+            _httpClient.BaseAddress = new Uri(FnbApiCredentialResolver.ResolveBaseUrl(_configuration));
 
         }
 
@@ -448,47 +449,39 @@ namespace KoreNet.API.Services
         }
 
         private async Task<string> GetAccessTokenAsync(string scope = "internal_transfer")
-
         {
-
-            var clientId = _configuration["FnbApi:ClientId"];
-
-            var clientSecret = _configuration["FnbApi:ClientSecret"];
-
-
+            FnbApiCredentialResolver.EnsureOAuthConfigured(_configuration);
+            var clientId = FnbApiCredentialResolver.ResolveClientId(_configuration)!;
+            var clientSecret = FnbApiCredentialResolver.ResolveClientSecret(_configuration)!;
 
             var tokenRequest = new FormUrlEncodedContent(new[]
-
             {
-
                 new KeyValuePair<string, string>("grant_type", "client_credentials"),
-
                 new KeyValuePair<string, string>("client_id", clientId),
-
                 new KeyValuePair<string, string>("client_secret", clientSecret),
-
                 new KeyValuePair<string, string>("scope", scope)
-
             });
 
-
-
-            var tokenClient = new HttpClient();
-
-            tokenClient.BaseAddress = new Uri(_configuration["FnbApi:BaseUrl"] ?? "https://api.fnb.co.za");
-
+            var tokenClient = new HttpClient
+            {
+                BaseAddress = new Uri(FnbApiCredentialResolver.ResolveBaseUrl(_configuration))
+            };
             var response = await tokenClient.PostAsync("/auth/oauth2/token", tokenRequest);
-
-            response.EnsureSuccessStatusCode();
-
-
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorBody = await response.Content.ReadAsStringAsync();
+                _logger.LogError(
+                    "FNB OAuth token request failed {Status}. SovereignStackPath={SovereignPath}",
+                    response.StatusCode,
+                    FnbApiCredentialResolver.RequiresSovereignStackPath(_configuration));
+                throw new HttpRequestException(
+                    $"FNB OAuth token error ({(int)response.StatusCode}): {errorBody}");
+            }
 
             var content = await response.Content.ReadAsStringAsync();
-
             var tokenResponse = JsonSerializer.Deserialize<JsonElement>(content);
-
-            return tokenResponse.GetProperty("access_token").GetString() ?? throw new InvalidOperationException("Failed to get access token");
-
+            return tokenResponse.GetProperty("access_token").GetString()
+                ?? throw new InvalidOperationException("Failed to get access token");
         }
 
     }
