@@ -48,6 +48,11 @@ kubectl apply -f ops/ingress/crm.korenet.cloud.yaml
 kubectl apply -f ops/ingress/ncd.korenet.cloud.yaml
 kubectl apply -f ops/ingress/api.korenet.cloud.yaml
 
+echo "== 6/6 Force-reload nginx ingress (pick up new TLS secrets) =="
+kubectl -n ingress-nginx rollout restart deployment/ingress-nginx-controller 2>/dev/null \
+  || kubectl -n ingress-nginx rollout restart daemonset/ingress-nginx-controller 2>/dev/null \
+  || echo "WARN: could not restart ingress-nginx (reload may still occur automatically)"
+
 echo ""
 echo "Verify (issuer must be Go Daddy Secure Certificate Authority - G2):"
 for h in crm ncd api; do
