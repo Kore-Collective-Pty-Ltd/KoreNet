@@ -350,7 +350,9 @@ def _build_msal_app(
 
 
 def _get_m365_scopes() -> list:
-    return ["openid", "profile", "email", "User.Read"]
+    # MSAL auto-adds OIDC scopes (openid, profile, email, offline_access).
+    # Passing them explicitly triggers Microsoft "reserved scope" errors.
+    return ["User.Read"]
 
 
 # ──────────────────────────── Main Auth Blueprint ────────────────────────────
