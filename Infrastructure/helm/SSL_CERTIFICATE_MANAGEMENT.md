@@ -10,6 +10,7 @@ KoreNet uses a hybrid SSL certificate management approach that supports both Azu
 - **Canonical ingress TLS secret**: `wildcardcloudcert-fullchain` (`tls.crt` = `complete_chain.crt` PEM, leaf first)
 - **Legacy secret** (leaf-only, do not use for new ingresses): `wildcardcloudcert`
 - **Ingress Configuration**: All `*.korenet.cloud` ingresses must reference `wildcardcloudcert-fullchain`
+- **CRM / NCD / API hosts**: `crm.korenet.cloud`, `ncd.korenet.cloud`, and `api.korenet.cloud` use `ops/ingress/*.yaml` manifests and `wildcardcloudcert-fullchain` (never `letsencrypt-prod` or leaf-only `wildcardcloudcert`)
 
 ### Sync full chain to all namespaces
 ```bash

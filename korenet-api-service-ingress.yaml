@@ -43,12 +43,11 @@ metadata:
     # Rate limiting
     nginx.ingress.kubernetes.io/limit-connections: "20"
     nginx.ingress.kubernetes.io/limit-rpm: "300"
-    cert-manager.io/cluster-issuer: "akv-issuer"
 spec:
   tls:
   - hosts:
     - api.korenet.cloud
-    secretName: wildcardcloudcert-nfw7x
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: api.korenet.cloud
     http:
