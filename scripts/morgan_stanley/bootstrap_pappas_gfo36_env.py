@@ -124,13 +124,17 @@ def _load_prep_defaults() -> None:
     os.environ.setdefault("ELAINE_D_PAPA_ATTORNEY_BIC", "CITIUS33")
     os.environ.setdefault("ELAINE_D_PAPA_ATTORNEY_ABA", "021000089")
     if os.environ.get("KUBERNETES_SERVICE_HOST", "").strip():
+        ms_vale_base = os.environ.get(
+            "MS_VALE_PROXY_BASE",
+            "http://ms-vale-proxy.korenet.svc.cluster.local:8080",
+        ).rstrip("/")
         os.environ.setdefault(
             "MORGAN_STANLEY_API_BASE_URL",
-            "http://korenet-akskoreneet-vale.korenet.svc.cluster.local/morgan_stanley/citiconnect/v1",
+            f"{ms_vale_base}/morgan_stanley/citiconnect/v1",
         )
         os.environ.setdefault(
             "MORGAN_STANLEY_AUTH_URL",
-            "http://korenet-akskoreneet-vale.korenet.svc.cluster.local/morgan_stanley/oauth2/token",
+            f"{ms_vale_base}/morgan_stanley/oauth2/token",
         )
     else:
         os.environ.setdefault(
@@ -243,13 +247,22 @@ def apply_bootstrap() -> Dict[str, bool]:
     loaded["MTLS_SUPERADMIN_UNIVERSAL"] = pem_ok
     loaded["MTLS_PEM_VALID"] = pem_ok
     pg = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
-    if pg and not os.environ.get("KORENET_DB_PERSISTENCE", "").strip():
-        for pair in pg.split(";"):
-            if "=" in pair:
-                k, _, v = pair.partition("=")
-                if k.strip().lower() in ("database", "initial catalog"):
-                    os.environ["KORENET_DB_PERSISTENCE"] = v.strip()
-                    break
+    if pg and not os.environ.get("KORENET_DB_FABRIC", "").strip():
+        if pg.startswith("postgresql://") or pg.startswith("postgres://"):
+            from urllib.parse import urlparse
+
+            path_db = (urlparse(pg).path or "").lstrip("/").split("/")[0]
+            if path_db:
+                os.environ["KORENET_DB_FABRIC"] = path_db
+        else:
+            for pair in pg.split(";"):
+                if "=" in pair:
+                    k, _, v = pair.partition("=")
+                    if k.strip().lower() in ("database", "initial catalog"):
+                        os.environ["KORENET_DB_FABRIC"] = v.strip()
+                        break
+    os.environ.setdefault("KORENET_DB_PERSISTENCE", "korenet_persistence")
+    os.environ.setdefault("KORENET_SYNC_LEDGER_DB", "korenet_persistence")
     os.environ.setdefault("KORENET_VERIFY_SSL", "0")
     os.environ.setdefault("CORRELATION_ID", "SOV-GFO36-KORE-COLLECTIVE-20260521")
     return loaded

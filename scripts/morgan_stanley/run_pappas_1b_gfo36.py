@@ -64,7 +64,8 @@ def main() -> int:
         )
         return 1
 
-    env.setdefault("KORENET_DB_PERSISTENCE", "korenet_fabric")
+    env.setdefault("KORENET_DB_PERSISTENCE", "korenet_persistence")
+    env.setdefault("KORENET_SYNC_LEDGER_DB", "korenet_persistence")
     env.setdefault("KORENET_VERIFY_SSL", "0")
 
     sovereign = _run(
