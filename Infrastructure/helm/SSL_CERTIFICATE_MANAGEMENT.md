@@ -12,6 +12,19 @@ KoreNet uses a hybrid SSL certificate management approach that supports both Azu
 - **Ingress Configuration**: All `*.korenet.cloud` ingresses must reference `wildcardcloudcert-fullchain`
 - **CRM / NCD / API hosts**: `crm.korenet.cloud`, `ncd.korenet.cloud`, and `api.korenet.cloud` use `ops/ingress/*.yaml` manifests and `wildcardcloudcert-fullchain` (never `letsencrypt-prod` or leaf-only `wildcardcloudcert`)
 
+### Browser shows "Not secure" on CRM / NCD
+
+**Cause:** Ingress still references `wildcard-korenet-cloud-tls` (or `korenetcloud`) containing a **Kore Collective Root CA** (private) certificate. Browsers only trust public CAs (GoDaddy).
+
+**Fix (AKS):**
+
+```bash
+az aks get-credentials -g korenetprod -n akskoreneet --overwrite-existing
+bash Infrastructure/scripts/fix-insecure-crm-ncd-tls.sh
+```
+
+**Lock-in:** Kyverno policy `Infrastructure/k8s/policies/ingress-godaddy-tls-enforce.yaml`, CI `scripts/lint-ingress-tls-godaddy.sh`.
+
 ### Sync full chain to all namespaces
 ```bash
 # Requires kubectl + repo-root complete_chain.crt + key from KV/cache
