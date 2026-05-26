@@ -65,6 +65,7 @@ _BLOCKLISTED_BICS = frozenset(
         "BABORUGK",
         "CCEIABORCM",
         "SBNAABORNX",
+        "MERCBORERZJ",  # synthetic — does NOT contain "ABOR" but is a known placeholder
         "TESTXX00",
         "TESTXX01",
         "XXXXXX0X",
