@@ -2547,6 +2547,16 @@ app.Use(async (context, next) =>
         return;
     }
 
+    // FNB ISO20022: allow Bearer JWT without LICK (large pain.001 payloads break HMAC body signing).
+    var fnbBearer = context.Request.Headers.Authorization.FirstOrDefault();
+    if (context.Request.Path.StartsWithSegments("/api/v1/fnb")
+        && !string.IsNullOrEmpty(fnbBearer)
+        && fnbBearer.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+    {
+        await next();
+        return;
+    }
+
     var lickTs = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var lickSig = context.Request.Headers["x-lick-sig"].FirstOrDefault();
     var lickNonce = context.Request.Headers["x-lick-nonce"].FirstOrDefault();
@@ -2634,6 +2644,10 @@ app.Use(async (context, next) =>
             context.Request.Path.StartsWithSegments("/api/v1/closing") ||
             context.Request.Path.StartsWithSegments("/api/v1/trace") ||
             context.Request.Path.StartsWithSegments("/api/v1/pasa") ||
+            context.Request.Path.StartsWithSegments("/api/v1/payments") ||
+            context.Request.Path.StartsWithSegments("/api/v1/rtc") ||
+            context.Request.Path.StartsWithSegments("/api/v1/mx") ||
+            context.Request.Path.StartsWithSegments("/api/v1/fnb") ||
             context.Request.Path.StartsWithSegments("/api/v1/account-orchestration") ||
             context.Request.Path.StartsWithSegments("/api/v1/coreledger") ||
             context.Request.Path.StartsWithSegments("/api/v1/omnifinal") ||
@@ -2839,6 +2853,10 @@ app.Use(async (context, next) =>
                 context.Request.Path.StartsWithSegments("/api/escrow/postpaymentreport") ||
                 context.Request.Path.StartsWithSegments("/api/v1/postpaymentreport") ||
                 context.Request.Path.StartsWithSegments("/api/v1/sovereign/stack") ||
+                context.Request.Path.StartsWithSegments("/api/v1/payments") ||
+                context.Request.Path.StartsWithSegments("/api/v1/rtc") ||
+                context.Request.Path.StartsWithSegments("/api/v1/mx") ||
+                context.Request.Path.StartsWithSegments("/api/v1/fnb") ||
                 (context.Request.Path.StartsWithSegments("/api/v1/quantum/handshake")
                  && HttpMethods.IsPost(context.Request.Method)))
             {
