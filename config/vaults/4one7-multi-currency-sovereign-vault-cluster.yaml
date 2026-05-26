@@ -25,7 +25,7 @@ clusters:
     corridors:
       - HSBCHK_USD_CORRIDOR
       - BOFA_USD_CORRIDOR
-      - CITI_USD_CORRIDOR
+      - CITIUS33_CORRIDOR
       - JPM_USD_CORRIDOR
   GBP:
     hub: FNB_GBP_PRIMARY
@@ -121,13 +121,15 @@ vaults:
     bank_name: Bank of America
     bic: BOFAUS3N
 
-  - vault_id: CITI_USD_CORRIDOR
+  - vault_id: CITIUS33_CORRIDOR
+    legacy_vault_id: CITI_USD_CORRIDOR
     currency: USD
     role: settlement_corridor
-    state: PENDING_BANK_PROVISION
-    ssi_ref: KORE-CITI-USD-CORRIDOR-001
-    bank_name: Citibank
+    state: ACTIVE
+    ssi_ref: KORE-CITI-SETTLEMENT-USD-001
+    bank_name: Citibank, N.A.
     bic: CITIUS33
+    edge_node_id: edge-citibank-ny-eastus
 
   - vault_id: JPM_USD_CORRIDOR
     currency: USD

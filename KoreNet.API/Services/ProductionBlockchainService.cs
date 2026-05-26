@@ -63,6 +63,29 @@ namespace KoreNet.API.Services
             }
         }
 
+        private static string? ResolveWeb3Credential(string? configValue, string environmentVariableName)
+        {
+            if (!string.IsNullOrWhiteSpace(configValue)
+                && !configValue.Contains("${", StringComparison.Ordinal)
+                && !configValue.Contains("#{", StringComparison.Ordinal))
+            {
+                return configValue;
+            }
+
+            var fromEnv = Environment.GetEnvironmentVariable(environmentVariableName);
+            if (!string.IsNullOrWhiteSpace(fromEnv))
+            {
+                return fromEnv;
+            }
+
+            return environmentVariableName switch
+            {
+                "ETHEREUM_PRIVATE_KEY" => Environment.GetEnvironmentVariable("Web3__EthereumPrivateKey"),
+                "INFURA_API_KEY" => Environment.GetEnvironmentVariable("Web3__InfuraApiKey"),
+                _ => null
+            };
+        }
+
         public async Task<BlockchainTransactionResult> CreateTronUsdtTransactionAsync(string toAddress, double amount, string fromAddress, string privateKey)
         {
             try
@@ -1213,8 +1236,8 @@ namespace KoreNet.API.Services
             try
             {
                 var web3Config = _configuration.GetSection("Web3");
-                var infuraApiKey = web3Config["InfuraApiKey"];
-                var privateKey = web3Config["EthereumPrivateKey"];
+                var infuraApiKey = ResolveWeb3Credential(web3Config["InfuraApiKey"], "INFURA_API_KEY");
+                var privateKey = ResolveWeb3Credential(web3Config["EthereumPrivateKey"], "ETHEREUM_PRIVATE_KEY");
 
                 if (string.IsNullOrEmpty(infuraApiKey) || string.IsNullOrEmpty(privateKey))
                 {
@@ -1274,8 +1297,8 @@ namespace KoreNet.API.Services
                 }
 
                 var web3Config = _configuration.GetSection("Web3");
-                var infuraApiKey = web3Config["InfuraApiKey"] ?? Environment.GetEnvironmentVariable("INFURA_API_KEY");
-                var privateKey = web3Config["EthereumPrivateKey"] ?? Environment.GetEnvironmentVariable("ETHEREUM_PRIVATE_KEY");
+                var infuraApiKey = ResolveWeb3Credential(web3Config["InfuraApiKey"], "INFURA_API_KEY");
+                var privateKey = ResolveWeb3Credential(web3Config["EthereumPrivateKey"], "ETHEREUM_PRIVATE_KEY");
 
                 if (string.IsNullOrEmpty(infuraApiKey) || string.IsNullOrEmpty(privateKey))
                 {
@@ -1322,7 +1345,13 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                throw;
+                await _auditTrail.LogAsync("DirectUsdtErc20TransferFailed", new { amount, toAddress, error = ex.Message });
+                return new BlockchainTransactionResult
+                {
+                    Success = false,
+                    Error = ex.Message,
+                    TransactionId = string.Empty
+                };
             }
         }
 

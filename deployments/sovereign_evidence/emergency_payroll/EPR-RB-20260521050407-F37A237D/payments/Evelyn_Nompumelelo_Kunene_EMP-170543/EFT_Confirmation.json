@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-3EFCE6CC",
+  "bankSide": "sender",
+  "uetr": "e0cf6e2c-667c-4d7b-9880-83f62be1316a",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-170543",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "800590.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Evelyn Nompumelelo Kunene",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:49Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-3EFCE6CC",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "db2fb424eeb157f87f780f1e5eef7e936ac9a3b5da3f422e7e393563d47e237f",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

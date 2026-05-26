@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-702009DD",
+  "bankSide": "sender",
+  "uetr": "6d0ca213-01d2-49c9-8776-4eaafc95b7f0",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-748726",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "227386200023",
+  "beneficiaryAccountNumber": "227386200023",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "46989.00",
+  "currency": "USD",
+  "beneficiaryName": "Maruma Holdings Ltd",
+  "transactionRef": "UETR-AUTO-EMP-748726",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:52:06Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-702009DD",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "819e1432884bbf5dd97c462039570cb8cd3aa9ad51bbe2f7e53745bc69c12574",
+    "lickVersion": "V6"
+  }
+}

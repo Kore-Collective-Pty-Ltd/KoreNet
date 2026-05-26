@@ -1,0 +1,18 @@
+==============================================================================
+PASA EFT CONFIRMATION - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : EFT-B44ED9A9
+Message Type  : PASA_199
+Bank Side     : sender
+KoreID        : EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-006
+UETR          : 64254413-f2c6-48e6-b9b9-cc1aa93a4b7b
+Issued By     : Kore Collective (Pty) Ltd
+Bank Stamp    : Kore Collective - AUTHORIZED PAYROLL
+Connector     : FNB-SA-ZA
+Status        : PAYMENT CONFIRMED AND APPLIED
+Issued At     : 2026-05-21T05:12:22Z
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-E0A005A26A2D
+API Seal      : SEAL-EFT-B44ED9A9
+==============================================================================

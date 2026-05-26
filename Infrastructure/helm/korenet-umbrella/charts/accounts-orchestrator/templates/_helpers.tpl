@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "accounts-orchestrator.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "accounts-orchestrator.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

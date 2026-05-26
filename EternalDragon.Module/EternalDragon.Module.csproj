@@ -8,6 +8,7 @@
     <RootNamespace>EternalDragon.Module</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
     <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.*" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.*" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.*" PrivateAssets="all" />

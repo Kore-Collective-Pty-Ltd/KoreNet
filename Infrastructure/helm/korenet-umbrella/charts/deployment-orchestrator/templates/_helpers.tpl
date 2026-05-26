@@ -45,5 +45,5 @@ Selector labels.
 */}}
 {{- define "deployment-orchestrator.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "deployment-orchestrator.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}

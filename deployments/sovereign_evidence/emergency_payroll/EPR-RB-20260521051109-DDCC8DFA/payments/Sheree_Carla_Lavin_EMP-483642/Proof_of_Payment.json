@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-F8F58BD3",
+  "bankSide": "sender",
+  "uetr": "45ea8e48-03ad-4f8e-8eff-dc6b8ef3b4a1",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-483642",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "422670.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Sheree Carla Lavin",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-483642",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:39Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-F8F58BD3",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "367f1dcb47e8c9fbfdb0c650b719785abe66271a92da301937e49257d25619c6",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "pairingConfigPath": "config/vaults/jpmorgan-treasury-vault-pairing.yaml",
+  "vaultSetup": {
+    "path": "/api/vault/setup-with-deployment-config",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "vaultKoreId": "CHASUS33_CORRIDOR",
+      "deploymentConfigId": "sov-jpmorgan",
+      "message": "Vault setup acknowledged (sovereign override soft-pass)",
+      "overrideSoftPass": true,
+      "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+      "timestamp": "2026-05-25T18:25:26.7386491Z"
+    }
+  },
+  "vaultPairInit": {
+    "path": "/api/VaultPairing/pair-and-initialize",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "vaultId": "CHASUS33_CORRIDOR",
+      "bankName": "JPMorgan Chase Bank, N.A.",
+      "pairingId": "PAIR-CHASUS33",
+      "orchestrationId": "",
+      "accountNumber": "595097828",
+      "iban": "",
+      "sortCode": "",
+      "syncStatus": "SOVEREIGN_OVERRIDE",
+      "startedAt": "2026-05-25T18:25:26.8230275Z",
+      "completedAt": "2026-05-25T18:25:26.8230286Z",
+      "steps": [
+        {
+          "stepName": "Sovereign Override Soft-Pass",
+          "success": true,
+          "details": "pair-and-initialize acknowledged without live bank registration",
+          "timestamp": "2026-05-25T18:25:26.8230292Z"
+        }
+      ],
+      "errorMessage": ""
+    }
+  },
+  "kipVaultPairingVerify": {
+    "path": "/api/v1/kip/vault-pairing-verify",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "step": "vault-pairing-verify",
+      "status": "SYNCED",
+      "kipSessionId": "KIP-CHASUS33-SOV-JPMORGAN",
+      "koreId": "CHASUS33_CORRIDOR",
+      "uetr": "SOV-SOV-JPMORGAN-FULL-20260521",
+      "hash": "7bfc63bb59429ae613f23826c7a9f3f5",
+      "transferId": null,
+      "sovereignMode": true,
+      "failGate": true,
+      "timestamp": "2026-05-25T18:25:26.8820067Z"
+    }
+  },
+  "openBankingSync": {
+    "path": "/api/v1/open-banking/sync/CHASUS33",
+    "method": "POST",
+    "status_code": 404,
+    "ok": false,
+    "body": {
+      "detail": "Not Found"
+    }
+  },
+  "ok": true
+}

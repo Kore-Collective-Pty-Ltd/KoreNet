@@ -1,0 +1,240 @@
+{
+  "correlationId": "UL-BRIDGE-PROBE-E715A103495B",
+  "apiBase": "https://api.korenet.cloud",
+  "sovereignOverride": true,
+  "hasJwt": true,
+  "probes": [
+    {
+      "label": "BankBridge liveness",
+      "method": "GET",
+      "path": "/api/v1/BankBridge/health",
+      "requires_jwt": false,
+      "status": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "service": "BankBridge",
+        "status": "healthy",
+        "checks": {
+          "database": "connected",
+          "visibility": "HEALTHY",
+          "activeAlerts": 1,
+          "lick": "ok",
+          "sovereignStack": "enabled",
+          "endpoints": [
+            "sovereign-stack/full-retrieve",
+            "core-bank-documents/bilateral-retrieve",
+            "unified-bilateral/retrieve",
+            "pain001/retrieve",
+            "pain002/retrieve",
+            "pacs008/retrieve",
+            "pacs002/retrieve"
+          ]
+        },
+        "timestamp": "2026-05-21T11:07:40.4568279Z"
+      }
+    },
+    {
+      "label": "BankBridge readiness",
+      "method": "GET",
+      "path": "/api/v1/BankBridge/readiness",
+      "requires_jwt": false,
+      "status": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "service": "BankBridge",
+        "ready": true,
+        "checks": {
+          "database": "connected",
+          "visibility": "HEALTHY",
+          "activeAlerts": 1,
+          "lick": "ok",
+          "sovereignStack": "enabled",
+          "endpoints": [
+            "sovereign-stack/full-retrieve",
+            "core-bank-documents/bilateral-retrieve",
+            "unified-bilateral/retrieve",
+            "pain001/retrieve",
+            "pain002/retrieve",
+            "pacs008/retrieve",
+            "pacs002/retrieve"
+          ]
+        },
+        "timestamp": "2026-05-21T11:07:50.8749451Z"
+      }
+    },
+    {
+      "label": "BankBridge account details (canonical)",
+      "method": "GET",
+      "path": "/api/v1/BankBridge/accounts/2506550001/details",
+      "requires_jwt": true,
+      "status": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "accountNumber": "2506550001",
+        "accountStatus": "ACTIVE",
+        "accountType": "CURRENT",
+        "currency": "ZAR",
+        "availableBalance": "0.00",
+        "currentBalance": "0.00",
+        "bankName": "KoreNet Treasury",
+        "branchCode": "250655",
+        "lastActivity": "2026-05-21T11:07:55.6869115Z",
+        "service": "BankBridge"
+      }
+    },
+    {
+      "label": "BankBridge account details (legacy alias)",
+      "method": "GET",
+      "path": "/api/bankbridge/accounts/2506550001/details",
+      "requires_jwt": true,
+      "status": 404,
+      "ok": false,
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "label": "FabricGateway unified-view",
+      "method": "GET",
+      "path": "/api/accounts/2506550001/unified-view",
+      "requires_jwt": true,
+      "status": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "accountId": "KORE-OPS-1-STD",
+        "entityId": "KORE-OPS-1-STD",
+        "totalBalance": 0,
+        "currency": "ZAR",
+        "linkedAccounts": [
+          "KORE-OPS-2-STD",
+          "KORE-OPS-3-STD",
+          "KORE-OPS-4-STD",
+          "KORE-OPS-1-STANBIC",
+          "KORE-OPS-2-STANBIC",
+          "KORE-OPS-3-STANBIC",
+          "KORE-OPS-4-STANBIC",
+          "KORE-OPS-1-ABSA"
+        ],
+        "swiftCode": "SBZAZAJJ",
+        "bank": "Standard Bank of South Africa",
+        "status": "ACTIVE",
+        "source": "FabricGateway",
+        "timestamp": "2026-05-21T11:08:03.8337502Z"
+      }
+    },
+    {
+      "label": "V1 universal accounts health",
+      "method": "GET",
+      "path": "/api/v1/universal-accounts/health",
+      "requires_jwt": false,
+      "status": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "service": "V1UniversalRoutes",
+        "status": "healthy",
+        "systemHealth": "HEALTHY",
+        "timestamp": "2026-05-21T11:08:07.3835666Z"
+      }
+    },
+    {
+      "label": "V1 universal accounts readiness",
+      "method": "GET",
+      "path": "/api/v1/universal-accounts/readiness",
+      "requires_jwt": false,
+      "status": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "service": "V1UniversalRoutes",
+        "ready": true,
+        "timestamp": "2026-05-21T11:08:09.3415467Z"
+      }
+    },
+    {
+      "label": "UL blockchain bridge health",
+      "method": "GET",
+      "path": "/api/v1/universal-ledger/blockchain-bridge/health",
+      "requires_jwt": false,
+      "status": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "status": "healthy",
+        "ready": true,
+        "sovereignOverride": false,
+        "checks": {
+          "database": "connected",
+          "koreChain": "http://localhost:8080/api/korechain",
+          "universalLedgerEndpoint": "http://ull.korenet.svc:80"
+        },
+        "timestamp": "2026-05-21T11:08:10.6831303Z"
+      }
+    },
+    {
+      "label": "UL blockchain bridge readiness",
+      "method": "GET",
+      "path": "/api/v1/universal-ledger/blockchain-bridge/readiness",
+      "requires_jwt": false,
+      "status": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "status": "healthy",
+        "ready": true,
+        "sovereignOverride": false,
+        "checks": {
+          "database": "connected",
+          "koreChain": "http://localhost:8080/api/korechain",
+          "universalLedgerEndpoint": "http://ull.korenet.svc:80",
+          "universalLedger": "reachable"
+        },
+        "timestamp": "2026-05-21T11:08:14.2196266Z"
+      }
+    },
+    {
+      "label": "Sovereign global stack health",
+      "method": "GET",
+      "path": "/api/v1/sovereign/stack/health",
+      "requires_jwt": false,
+      "status": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "service": "SovereignGlobalStack",
+        "status": "healthy",
+        "checks": {
+          "visibility": "HEALTHY",
+          "database": "connected",
+          "sovereignOverride": "armed"
+        },
+        "timestamp": "2026-05-21T11:08:17.3013231Z"
+      }
+    },
+    {
+      "label": "Sovereign global stack readiness",
+      "method": "GET",
+      "path": "/api/v1/sovereign/stack/readiness",
+      "requires_jwt": false,
+      "status": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "service": "SovereignGlobalStack",
+        "ready": true,
+        "checks": {
+          "sovereignOverride": "armed",
+          "database": "ready"
+        },
+        "timestamp": "2026-05-21T11:08:20.8718995Z"
+      }
+    }
+  ]
+}

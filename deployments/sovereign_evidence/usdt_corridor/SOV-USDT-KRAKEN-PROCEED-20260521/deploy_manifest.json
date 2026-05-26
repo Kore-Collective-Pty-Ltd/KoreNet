@@ -1,0 +1,15 @@
+{
+  "correlationId": "SOV-USDT-KRAKEN-PROCEED-20260521",
+  "deployedAt": "2026-05-25T12:54:00Z",
+  "target": "deployment/korenet-api",
+  "namespace": "default",
+  "ingress": "api.korenet.cloud",
+  "image": "korenetsacr.azurecr.io/korenet-api:sovereign-web3-20260521",
+  "digest": "sha256:fbee437a6b353f88d2d554cd280bf7cec4f660e27fad0c878658023ad4ca02bc",
+  "envAdditions": [
+    {"name": "Web3__EthereumPrivateKey", "secret": "korenet-secrets/ETHEREUM_PRIVATE_KEY"},
+    {"name": "Web3__InfuraApiKey", "secret": "korenet-secrets/INFURA_API_KEY"}
+  ],
+  "rolloutStatus": "success",
+  "redisPostCheck": "Healthy"
+}

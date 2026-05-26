@@ -9,9 +9,10 @@ namespace MSTeamsNotification.Module.Services;
 /// than as a new top-level channel message.
 ///
 /// This is distinct from <see cref="ITeamsNotificationService"/> which
-/// drives outbound webhook-based notifications; replies require an
-/// application-permission Graph token (<c>ChannelMessage.Send.Group</c> or
-/// <c>ChannelMessage.Send</c> on the resource-specific consent path) and a
+/// drives outbound webhook-based notifications. Replies use a client-credentials
+/// Graph token plus per-team RSC <c>ChannelMessage.Send.Group</c> (declared in
+/// the Teams app manifest; consented when the bot is installed in the team).
+/// Entra delegated <c>ChannelMessage.Send</c> is not used on this path. Requires a
 /// known <c>TeamId</c> / <c>ChannelId</c> / <c>RootMessageId</c> tuple, which
 /// <see cref="Common.Fabric.Tickets.TeamsThreadReference"/> carries through
 /// from the original bot invocation.

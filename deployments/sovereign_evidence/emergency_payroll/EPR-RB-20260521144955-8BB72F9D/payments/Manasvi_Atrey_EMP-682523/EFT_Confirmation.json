@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-15DA4B1B",
+  "bankSide": "sender",
+  "uetr": "0f367dc7-243a-4607-9787-474b822cced3",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-682523",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "OM880180010650653204017",
+  "beneficiaryAccountNumber": "OM880180010650653204017",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "51600.00",
+  "currency": "USD",
+  "beneficiaryName": "Manasvi Atrey",
+  "transactionRef": "IBAN-AMD-AUTO-EMP-682523",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:52:05Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-15DA4B1B",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "d18c7272fb613a2a50642c11b31a540a62881b67bfd52694715e3681913ba632",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

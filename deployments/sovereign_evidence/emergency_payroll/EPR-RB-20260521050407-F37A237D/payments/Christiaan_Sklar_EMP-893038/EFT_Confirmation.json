@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-39D626F3",
+  "bankSide": "sender",
+  "uetr": "8e8c860f-b46e-4f28-8ffc-5691dfce96c3",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-893038",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "481198.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Christiaan Sklar",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:14Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-39D626F3",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "be50173b3b80705b51ad9fa2a4c90e8199c80930238b92ddd41c0ae27bc4ecbd",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

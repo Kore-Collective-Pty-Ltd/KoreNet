@@ -1,18 +1,17 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: korenet-comms-teams
+  name: teams-integration-bridge
   namespace: default
   labels:
-    app.kubernetes.io/name: korenet-comms-teams
+    app.kubernetes.io/name: teams-integration-bridge
     app.kubernetes.io/part-of: korenet
 spec:
-  type: ExternalName
-  externalName: korenet-akskoreneet-teams-integration.korenet.svc.cluster.local
   ports:
     - name: http
       port: 80
       protocol: TCP
+      targetPort: 8080
 ---
 apiVersion: v1
 kind: Service
@@ -30,54 +29,6 @@ spec:
       port: 80
       protocol: TCP
 ---
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: teams-korenet-cloud-tls
-  namespace: default
-  labels:
-    app.kubernetes.io/name: korenet-comms-teams
-    app.kubernetes.io/part-of: korenet
-spec:
-  secretName: teams-korenet-cloud-tls
-  issuerRef:
-    kind: ClusterIssuer
-    name: letsencrypt-prod
-  dnsNames:
-    - teams.korenet.cloud
----
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: teams-bot-korenet-cloud-tls
-  namespace: default
-  labels:
-    app.kubernetes.io/name: korenet-comms-teams
-    app.kubernetes.io/part-of: korenet
-spec:
-  secretName: teams-bot-korenet-cloud-tls
-  issuerRef:
-    kind: ClusterIssuer
-    name: letsencrypt-prod
-  dnsNames:
-    - teams-bot.korenet.cloud
----
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: koreops-korenet-cloud-tls
-  namespace: default
-  labels:
-    app.kubernetes.io/name: korenet-comms-koreops
-    app.kubernetes.io/part-of: korenet
-spec:
-  secretName: koreops-korenet-cloud-tls
-  issuerRef:
-    kind: ClusterIssuer
-    name: letsencrypt-prod
-  dnsNames:
-    - koreops.korenet.cloud
----
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -90,13 +41,12 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/service-upstream: "true"
 spec:
   ingressClassName: nginx
   tls:
     - hosts:
         - teams.korenet.cloud
-      secretName: teams-korenet-cloud-tls
+      secretName: wildcardcloudcert
   rules:
     - host: teams.korenet.cloud
       http:
@@ -105,7 +55,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-comms-teams
+                name: teams-integration-bridge
                 port:
                   number: 80
 ---
@@ -121,13 +71,12 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/service-upstream: "true"
 spec:
   ingressClassName: nginx
   tls:
     - hosts:
         - teams-bot.korenet.cloud
-      secretName: teams-bot-korenet-cloud-tls
+      secretName: wildcardcloudcert
   rules:
     - host: teams-bot.korenet.cloud
       http:
@@ -152,13 +101,12 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/service-upstream: "true"
 spec:
   ingressClassName: nginx
   tls:
     - hosts:
         - koreops.korenet.cloud
-      secretName: koreops-korenet-cloud-tls
+      secretName: wildcardcloudcert
   rules:
     - host: koreops.korenet.cloud
       http:

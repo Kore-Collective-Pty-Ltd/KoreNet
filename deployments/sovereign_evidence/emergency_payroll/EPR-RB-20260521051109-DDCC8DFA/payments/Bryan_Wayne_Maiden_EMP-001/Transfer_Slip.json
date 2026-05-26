@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-E03718C7",
+  "bankSide": "sender",
+  "uetr": "a8449ae8-85a5-44ce-b255-891963cd9b98",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-001",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "9530500.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Bryan Wayne Maiden",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-001",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:21Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-E03718C7",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "028c7fb11ebbe2ccbbcde0bc6c80743b199071bd602f15ef83d30ef2bbbd94ba",
+    "lickVersion": "V6"
+  }
+}

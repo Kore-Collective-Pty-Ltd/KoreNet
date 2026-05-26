@@ -182,10 +182,7 @@ async def _run(args: argparse.Namespace) -> dict:
 
     tpl = sync_bundled_payslip_template()
     print(f"Payslip template: {tpl} ({tpl.stat().st_size:,} bytes)")
-    from payroll_sovereign_policy import (
-        compute_payslip_statutory_deductions,
-        load_emergency_payment_disbursed_amount,
-    )
+    from payroll_sovereign_policy import compute_payslip_statutory_deductions
 
     pool = await asyncpg.create_pool(_database_url(), min_size=1, max_size=4)
     output_dir = Path(args.output_dir)
@@ -234,19 +231,11 @@ async def _run(args: argparse.Namespace) -> dict:
                     statutory_rows, stat_summary = compute_payslip_statutory_deductions(
                         profile, funding_vault=funding
                     )
-                    emp_dict = profile.get("employee") or {}
-                    disbursed = load_emergency_payment_disbursed_amount(
-                        eid,
-                        runbook_id=getattr(args, "runbook_id", None),
-                        currency=str(emp_dict.get("currency") or ""),
-                    )
                     pay_run = {
                         "period_label": args.period,
                         "statutory_deductions": statutory_rows,
                         "tax_jurisdiction": stat_summary.get("tax_jurisdiction"),
                     }
-                    if disbursed is not None:
-                        pay_run["disbursed_amount"] = disbursed
                     ctx = build_payslip_context(
                         profile,
                         funding=funding,
@@ -439,11 +428,6 @@ def main() -> int:
         "--pdf-name-by-id",
         action="store_true",
         help="Use Payslip_EMP-XXX.pdf instead of employee full name",
-    )
-    parser.add_argument(
-        "--runbook-id",
-        default=None,
-        help="Emergency payroll runbook id for payment_record disbursed amounts",
     )
     args = parser.parse_args()
     if not args.output_dir:

@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "cards-portal.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "cards-portal.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 app: cards-portal
 {{- end }}
 

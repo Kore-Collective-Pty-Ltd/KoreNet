@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-380A3EAA",
+  "bankSide": "sender",
+  "uetr": "bfd9d379-3c2c-411f-b5b3-68c8ba34ad0f",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-398832",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "829900.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Jemayne Andrews",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:55Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-380A3EAA",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "324be7f9d921955cfc9b05e83c314945da6eb66cea2132cd2c6a2e6bfdb224c9",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "correlationId": "SOV-WISE-REVO-REVOGB21-62181218E5EF",
+  "orchestrateAll": {
+    "status": 200,
+    "phasesOk": 10
+  },
+  "allHumanSigned": true,
+  "gateMatrix": {
+    "admin_approval": 200,
+    "bank_operations": 200,
+    "bank_signatories": 200,
+    "regulatory_sarb": 200,
+    "korenet_treasury_process_ack": 200,
+    "ceo_cfo_quorum": 200,
+    "four_signatory": 200,
+    "bank_officers_2ofn": 200
+  },
+  "gatesSigned": 8
+}

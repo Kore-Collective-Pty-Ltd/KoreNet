@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-F559286C",
+  "bankSide": "sender",
+  "uetr": "2841371b-45f7-4d61-a920-f76fe5bf046b",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-117433",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "785599.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Leon Perumal",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-117433",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:26Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-F559286C",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "b6311fc65df33abda2cb9b03a03158d1e0e9d6ea393cd4ff4c2d0430d2d5a6b3",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

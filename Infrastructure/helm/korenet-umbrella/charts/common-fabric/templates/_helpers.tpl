@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "common-fabric.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "common-fabric.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*

@@ -445,7 +445,7 @@ REGIONS: Dict[str, Dict[str, Any]] = {
             ("investec", "Investec", "IVESZAJJXXX", "Johannesburg", "ZAR"),
             ("african_bank", "African Bank", "AFRCZAJJXXX", "Midrand", "ZAR"),
             ("discovery_bank", "Discovery Bank", "DISCZAJJXXX", "Johannesburg", "ZAR"),
-            ("tyme_bank", "TymeBank", "TYMBZAJJXXX", "Johannesburg", "ZAR"),
+            ("tyme_bank", "TymeBank", "CBZAZAJJXXX", "Johannesburg", "ZAR"),
             ("bank_zero", "Bank Zero", "BZROZAJJXXX", "Johannesburg", "ZAR"),
             ("sasfin", "Sasfin Bank", "SASFZAJJXXX", "Johannesburg", "ZAR"),
             ("grindrod", "Grindrod Bank", "GRNDZAJJXXX", "Durban", "ZAR"),

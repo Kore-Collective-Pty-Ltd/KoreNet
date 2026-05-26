@@ -106,6 +106,9 @@ namespace KoreNet.API.Orchestration.Services
             }
             
             result = await EnhanceWithCrossLevelIntegrationAsync(result, command);
+
+            if (IsSettlementOrchestrationCommand(command.CommandType))
+                result = await ApplyEcosystemSettlementIntegrationAsync(result, command);
             
             await MonitorExecutionAsync(orchestrationId, command, result);
             
@@ -424,6 +427,40 @@ namespace KoreNet.API.Orchestration.Services
                 CommandType.CreditSettlementAutoApprove =>
                     await _creditSettlementAdapter.AutoApproveAsync(
                         command.Metadata.GetValueOrDefault("SettlementId", "")),
+
+                CommandType.KoreNextExecute =>
+                    await _koreServicesAdapter.KoreNextAsync(new KoreNextRequest
+                    { Action = command.Payload?.ToString() ?? command.Metadata.GetValueOrDefault("Action", "execute") }),
+
+                CommandType.KoreValuesPolicy =>
+                    await _koreServicesAdapter.KoreValuesAsync(new KoreValuesRequest
+                    { Policy = command.Payload?.ToString() ?? command.Metadata.GetValueOrDefault("Policy", "default") }),
+
+                CommandType.KoreISOBridge =>
+                    await _koreServicesAdapter.KoreISOAsync(new KoreISORequest
+                    { Message = command.Payload?.ToString() ?? command.Metadata.GetValueOrDefault("Message", "") }),
+
+                CommandType.KoreExchangeOperate =>
+                    await _koreServicesAdapter.KoreExchangeAsync(new KoreExchangeRequest
+                    { Operation = command.Payload?.ToString() ?? command.Metadata.GetValueOrDefault("Operation", "quote") }),
+
+                CommandType.KoreDexQuote =>
+                    await _koreServicesAdapter.KoreDexAsync(new KoreDexRequest
+                    { Pair = command.Payload?.ToString() ?? command.Metadata.GetValueOrDefault("Pair", "EUR/USD") }),
+
+                CommandType.CryptoHostVault =>
+                    await _koreServicesAdapter.CryptoHostAsync(new CryptoHostRequest
+                    { Vault = command.Payload?.ToString() ?? command.Metadata.GetValueOrDefault("VaultId", "") }),
+
+                CommandType.FlashLoanExecute =>
+                    await _koreServicesAdapter.FlashLoanAsync(new FlashLoanRequest
+                    {
+                        Asset = command.Metadata.GetValueOrDefault("Asset", "USDT"),
+                        Amount = decimal.TryParse(command.Metadata.GetValueOrDefault("Amount", "0"), out var amt) ? amt : 0
+                    }),
+
+                CommandType.EcosystemSettlementVerticalSlice =>
+                    await ExecuteEcosystemSettlementVerticalSliceAsync(command, orchestrationId),
                 
                 _ => new OrchestrationResult
                 {
@@ -515,6 +552,100 @@ namespace KoreNet.API.Orchestration.Services
             
             return result;
         }
+
+        private static bool IsSettlementOrchestrationCommand(CommandType type) =>
+            type is CommandType.SettlementExecute or CommandType.SettlementValidate
+                or CommandType.CreditSettlementExecute or CommandType.CreditSettlementValidate
+                or CommandType.CreditSettlementAutoApprove or CommandType.PaymentCommit
+                or CommandType.PaymentValidate or CommandType.KoreNowExecute
+                or CommandType.EcosystemSettlementVerticalSlice or CommandType.KoreChainSync
+                or CommandType.KoreChainValidate or CommandType.FlashLoanExecute
+                or CommandType.KoreExchangeOperate or CommandType.KoreDexQuote;
+
+        private async Task<OrchestrationResult> ApplyEcosystemSettlementIntegrationAsync(
+            OrchestrationResult result,
+            OrchestrationCommand command)
+        {
+            var steps = new List<Dictionary<string, object>>();
+            var identity = command.Metadata.GetValueOrDefault("Identity", command.Metadata.GetValueOrDefault("EntityId", ""));
+            var route = command.Metadata.GetValueOrDefault("Route", "settlement");
+            var pair = command.Metadata.GetValueOrDefault("Pair", command.Metadata.GetValueOrDefault("CurrencyPair", "EUR/USD"));
+
+            async Task RecordStep(string name, Task<OrchestrationResult> task)
+            {
+                try
+                {
+                    var r = await task;
+                    steps.Add(new Dictionary<string, object> { ["module"] = name, ["success"] = r.Success, ["message"] = r.Message ?? "" });
+                }
+                catch (Exception ex)
+                {
+                    steps.Add(new Dictionary<string, object> { ["module"] = name, ["success"] = false, ["message"] = ex.Message });
+                }
+            }
+
+            var touchpoints = new List<Task>
+            {
+                RecordStep("KoreRouter", _koreServicesAdapter.RouterAsync(new RouterRequest { Route = route })),
+                RecordStep("KorePulse", _koreServicesAdapter.KorePulseAsync(new KorePulseRequest { Metric = "settlement-lane" })),
+                RecordStep("KoreNext", _koreServicesAdapter.KoreNextAsync(new KoreNextRequest { Action = "settlement-sync" })),
+                RecordStep("KoreDex", _koreServicesAdapter.KoreDexAsync(new KoreDexRequest { Pair = pair })),
+                RecordStep("KoreChain", _koreServicesAdapter.KoreChainAsync(new KoreChainRequest { Operation = "anchor-settlement" }))
+            };
+
+            if (!string.IsNullOrWhiteSpace(identity))
+                touchpoints.Add(RecordStep("KoreID", _koreServicesAdapter.KoreIdAsync(new KoreIdRequest { Identity = identity })));
+
+            if (command.Metadata.GetValueOrDefault("IsoMessage", "") is { Length: > 0 } iso)
+                touchpoints.Add(RecordStep("KoreISO", _koreServicesAdapter.KoreISOAsync(new KoreISORequest { Message = iso })));
+
+            if (command.Metadata.ContainsKey("UseFlashLoan"))
+                touchpoints.Add(RecordStep("FlashLoan", _koreServicesAdapter.FlashLoanAsync(new FlashLoanRequest
+                {
+                    Asset = command.Metadata.GetValueOrDefault("Asset", "USDT"),
+                    Amount = decimal.TryParse(command.Metadata.GetValueOrDefault("Amount", "0"), out var a) ? a : 0
+                })));
+
+            if (command.Metadata.ContainsKey("VaultId"))
+                touchpoints.Add(RecordStep("CryptoHost", _koreServicesAdapter.CryptoHostAsync(new CryptoHostRequest
+                {
+                    Vault = command.Metadata.GetValueOrDefault("VaultId", "")
+                })));
+
+            await Task.WhenAll(touchpoints);
+
+            result.Metadata ??= new Dictionary<string, object>();
+            result.Metadata["EcosystemSettlementIntegration"] = steps;
+            result.Metadata["EcosystemTouchpointCount"] = steps.Count;
+            result.Metadata["EcosystemTouchpointsSucceeded"] = steps.Count(s => (bool)s["success"]);
+
+            return result;
+        }
+
+        private async Task<OrchestrationResult> ExecuteEcosystemSettlementVerticalSliceAsync(
+            OrchestrationCommand command,
+            string orchestrationId)
+        {
+            var settlement = await _koreServicesAdapter.SettlementAsync(new SettlementAdapterRequest
+            {
+                Operation = command.Payload?.ToString() ?? command.Metadata.GetValueOrDefault("Operation", "execute")
+            });
+
+            settlement.OrchestrationId = orchestrationId;
+            settlement.CorrelationId = command.CorrelationId;
+
+            var enriched = await ApplyEcosystemSettlementIntegrationAsync(settlement, command);
+
+            enriched.Success = settlement.Success && enriched.Metadata is { } meta
+                && meta.TryGetValue("EcosystemTouchpointsSucceeded", out var okObj)
+                && okObj is int ok && ok > 0;
+
+            enriched.Message = enriched.Success
+                ? "Ecosystem settlement vertical slice completed"
+                : "Ecosystem settlement vertical slice completed with degraded touchpoints";
+
+            return enriched;
+        }
         
         private async Task ApplyMilitaryGradeEnhancementsAsync(OrchestrationResult result, OrchestrationCommand command)
         {
@@ -551,7 +682,7 @@ namespace KoreNet.API.Orchestration.Services
             {
                 { "AIIntegration", "Benjii, Sentinel, Nvidia" },
                 { "BlockchainIntegration", "Bitcoin, Ethereum, Polygon, BSC" },
-                { "KoreServicesIntegration", "Router, Treasury, Governance, Compliance, KoreNow, KoreId, KorePulse, KoreHQ, Quest, ITT, KIP, Sahara, RRR, Symbolic, Passport, Satellite" },
+                { "KoreServicesIntegration", "Router, Treasury, KoreID, KoreNext, KoreNow, KorePulse, KoreValues, KoreISO, KoreHQ, OneKore, KoreExchange, KoreDex, CryptoHost, FlashLoan, KoreChain, Quest, ITT, KIP, Settlement, Symbolic, Passport" },
                 { "LICKIntegration", "Sign, Verify, Universal" },
                 { "MLIntegration", "Train, Predict, SystemData" },
                 { "SWIFTIntegration", "MT103, MT199, UETR, PaymentPack" },

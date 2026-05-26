@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-FE1E2FC4",
+  "bankSide": "sender",
+  "uetr": "8ccfc8d5-b652-412b-a93c-45edbf84e675",
+  "koreId": "EPR-EPR-RB-20260525115928-F30766E6-EMP-267344",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1151854091",
+  "beneficiaryAccountNumber": "1151854091",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "818437.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Nthabiseng D Mashego",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260525115928-F30766E6-EMP-267344",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-25T17:10:55Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-FE1E2FC4",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "6b225a50b6074d787315558348085c0b5db3ee5b26ea038ac83e86aabf9b673e",
+    "lickVersion": "V6"
+  }
+}

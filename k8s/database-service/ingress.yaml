@@ -61,7 +61,7 @@ spec:
   - hosts:
     - api.korenet.cloud
     - database-api.korenet.cloud
-    secretName: database-service-tls
+    secretName: wildcardcloudcert
   rules:
   - host: api.korenet.cloud
     http:

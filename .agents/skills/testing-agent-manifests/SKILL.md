@@ -7,7 +7,9 @@ description: Test KoreNet agent manifest publishability for M365/Teams/Copilot/A
 
 ## Overview
 
-Validates that all 23 KoreNet agent manifest packages are schema-valid, publishable to Microsoft Teams/M365 Copilot/Agents 365, and correctly registered in the tenant catalog.
+Validates that all **37 production** KoreNet agent manifest packages are schema-valid, publishable to Microsoft Teams/M365 Copilot/Agents 365, and correctly registered in the tenant catalog.
+
+**Stub manifests** (7 folders with `manifest.json` only) are tracked separately and must **not** count toward production health assertions. Canonical list: `infra/agent-registry/agents.yaml` → `stubManifests`.
 
 ## Devin Secrets Needed
 
@@ -17,22 +19,29 @@ Validates that all 23 KoreNet agent manifest packages are schema-valid, publisha
 
 ## Key Paths
 
+- Canonical registry: `infra/agent-registry/agents.yaml`
+- Registry codegen: `Scripts/generate_agent_registry.py`
 - Agent manifests root: `MSTeamsNotification.Module/TeamsAgentManifests/`
 - Production ZIPs (git-ignored): `MSTeamsNotification.Module/TeamsAgentManifests/production_zips/`
 - Build script: `MSTeamsNotification.Module/Build-AgentManifests.ps1`
 - API manifest registry: `korenet_infrastructure/api/app.py` → `_agent_manifest_registry()`
 
+## Stub folders (excluded from production counts)
+
+`anna`, `bunny`, `hummingbird`, `korehq`, `krypto`, `livinci`, `sniff-sniff`
+
 ## Test Cases
 
 ### Test 1: Source Manifest Schema-Safety
-Parse all `*/manifest.json` and `*/declarative-agent-manifest.json` under the manifests root. Assert:
-- Exactly 23 agent directories (exclude `production_zips/`)
+Parse production agent directories only (exclude `production_zips/` and stub folders). Assert:
+- Exactly **37** production agent directories with full package files
+- Zero stub directories (former stubs are production as of 2026-05-24)
 - Zero non-schema custom fields (`korenetAccessPosture`, `korenetTraining`)
 - All `manifestVersion` = `1.19`, all DA `version` = `v1.6`
 
 ### Test 2: ZIP Package Publishability
 Parse all `*-80.0.0.zip` (or current version) under `production_zips/`. Assert:
-- Exactly 23 ZIPs
+- Exactly **37** ZIPs
 - Each ZIP contains: `manifest.json`, `declarative-agent-manifest.json`, `korenet-tools-plugin.json`, `korenet-tools-openapi.json`, `color.png`, `outline.png`, `README.md`
 - Zero non-schema custom fields inside ZIP JSONs
 
@@ -50,12 +59,13 @@ Run a PowerShell test with 3 input cases (no training block, single-newline bloc
 
 ### Test 5: API Manifest Health
 Import `_agent_manifest_registry()` from `korenet_infrastructure.api.app`. Assert:
-- `agentCount` = 23, `healthyCount` = 23, `unhealthyCount` = 0, `allHealthy` = True
+- `productionAgentCount` = 37, `healthyCount` = 37, `unhealthyCount` = 0, `allHealthy` = True
+- `stubAgentCount` = 0
 - Note: External bank rail auth warnings and Service Bus config warnings are expected in local-only context
 
 ### Test 6: Tenant M365/Agents 365 Publication (via Microsoft Graph)
 Query Microsoft Graph with delegated admin token. Assert:
-- All 23 expected agent display names (derived from source `manifest.json` `name.short` fields) exist in tenant catalog
+- All **37** expected agent display names (derived from production `manifest.json` `name.short` fields) exist in tenant catalog
 - Each has at least one app definition with `version` = current version, `publishingState` = `published`, `distributionMethod` = `organization`
 - Report stale duplicate tenant entries as warnings (not failures)
 
@@ -75,10 +85,11 @@ Always derive expected display names from the source `manifest.json` `name.short
 ## Running the Generator
 
 ```bash
+python Scripts/generate_agent_registry.py
 pwsh -NoProfile -File MSTeamsNotification.Module/Build-AgentManifests.ps1 -DryRun
 ```
 
-Expected: `Agents processed: 23, Succeeded: 23, Failed: 0`
+Expected: `Agents processed: 37, Succeeded: 37, Failed: 0`
 
 ## Common Pitfalls
 
@@ -87,3 +98,5 @@ Expected: `Agents processed: 23, Succeeded: 23, Failed: 0`
 3. **Generator idempotency**: The training append regex must handle variable newline counts; always strip existing training block then append normalized version.
 4. **Delegated-only Graph APIs**: Teams app publish/update is delegated-user only; app-only/service-principal tokens get 403 even with Global Admin role.
 5. **Stale tenant duplicates**: The tenant catalog may contain old app versions alongside new ones; test should find the valid v80.0.0 definition and report stale entries as warnings.
+6. **Stub vs production**: Do not fail production health checks because stub folders lack declarative manifests.
+7. **Postgres MCP**: Direct Postgres connection strings must not appear in MCP configs; use `fabric-proxy-mcp` for database access.

@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-3A67E8FD",
+  "bankSide": "sender",
+  "uetr": "b951bdce-7e05-44cc-b165-54bc674c8e70",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-466482",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "822100.00",
+  "currency": "ZAR",
+  "beneficiaryName": "LMA Badenhorst",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-466482",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:38Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-3A67E8FD",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "c217bf656a02490d2ebcecf556529491b9b77cb532809bb54daf3eb6f8ccfbd5",
+    "lickVersion": "V6"
+  }
+}
