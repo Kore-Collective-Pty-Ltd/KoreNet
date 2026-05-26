@@ -1387,21 +1387,61 @@ def api_fnb_portal_omega_ultra():
     return jsonify({"success": True, **result})
 
 
+def _fnb_integration_pack_fallback(error: str | None = None) -> dict:
+    """Minimal pack shape for the integration template when the API is unreachable."""
+    return {
+        "portal": "https://fnb.korenet.cloud",
+        "error": error,
+        "korenet": {
+            "apiBase": "https://api.korenet.cloud",
+            "regionalEdge": "https://fnb.edge.korenet.cloud",
+        },
+        "oauth": {
+            "note": "Register at FNB Integration Channel; store credentials in KoreNet Key Vault only.",
+            "fnbTokenUrl": "https://api.fnb.co.za/auth/oauth2/token",
+            "scope": "cross_border_payment iso20022",
+            "fnbRegistrationLinks": [
+                "https://www.fnb.co.za/integration-channel/index.html",
+                "https://www.fnb.co.za/api/index.html",
+            ],
+        },
+        "iso20022": {
+            "initiate": "https://api.korenet.cloud/api/v1/fnb/iso20022/initiate",
+        },
+        "webhooks": {
+            "pain002": "https://api.korenet.cloud/api/v1/fnb/iso20022/inbound/pain002",
+            "pacs002": "https://api.korenet.cloud/api/v1/fnb/iso20022/inbound/pacs002",
+        },
+        "omegaUltra": {
+            "orchestrateEndpoint": "https://api.korenet.cloud/api/v1/fnb/portal/omega-ultra/ecosystem",
+            "bankBridgeEcosystem": "https://api.korenet.cloud/api/v1/sovereign/bankbridge/omega-ultra/ecosystem",
+            "dashboard": "https://api.korenet.cloud/api/omega-ultra/dashboard",
+        },
+    }
+
+
+def _load_fnb_integration_pack() -> dict:
+    """Load integration metadata from the KoreNet API (cluster URL first)."""
+    sources = [
+        f"{API_BASE_URL}/api/v1/fnb/portal/integration",
+        "https://api.korenet.cloud/api/v1/fnb/portal/integration",
+    ]
+    last_error: str | None = None
+    for url in sources:
+        try:
+            resp = requests.get(url, timeout=15)
+            if resp.ok:
+                return resp.json()
+            last_error = f"HTTP {resp.status_code} from {url}"
+        except Exception as exc:
+            last_error = f"{exc} ({url})"
+    return _fnb_integration_pack_fallback(last_error)
+
+
 @app.route("/integration")
 def fnb_integration_portal():
     """Public FNB rail integration reference (URLs only — no secrets)."""
-    pack: dict = {}
-    try:
-        resp = requests.get(
-            "https://api.korenet.cloud/api/v1/fnb/portal/integration",
-            timeout=15,
-        )
-        if resp.ok:
-            pack = resp.json()
-        else:
-            pack = {"error": f"HTTP {resp.status_code}", "portal": "https://fnb.korenet.cloud"}
-    except Exception as exc:
-        pack = {"error": str(exc), "portal": "https://fnb.korenet.cloud"}
+    pack = _load_fnb_integration_pack()
     return render_template_string(_FNB_INTEGRATION_TEMPLATE, pack=pack, active="integration")
 
 
