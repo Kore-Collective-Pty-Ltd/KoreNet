@@ -114,7 +114,7 @@ spec:
   tls:
   - hosts:
     - koreaudit.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: koreaudit.korenet.cloud
     http:

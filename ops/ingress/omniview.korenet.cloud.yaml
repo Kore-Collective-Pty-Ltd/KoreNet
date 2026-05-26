@@ -21,7 +21,7 @@ spec:
   tls:
     - hosts:
         - omniview.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: omniview.korenet.cloud
       http:

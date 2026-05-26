@@ -88,7 +88,7 @@ spec:
           name: vault-deployment-config
       - name: tls-certs
         secret:
-          secretName: wildcardcloudcert
+          secretName: wildcardcloudcert-fullchain
 ---
 apiVersion: v1
 kind: ConfigMap

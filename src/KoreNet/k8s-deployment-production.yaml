@@ -100,7 +100,7 @@ spec:
   tls:
     - hosts:
         - new.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: new.korenet.cloud
       http:
