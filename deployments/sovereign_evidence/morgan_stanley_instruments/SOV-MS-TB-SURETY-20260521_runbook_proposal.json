@@ -1,0 +1,22 @@
+{
+  "correlationId": "SOV-MS-TB-SURETY-20260521",
+  "mode": "DOCUMENT_GENERATION_ONLY",
+  "note": "PDF packs are dry-run artefacts. Live treasury settlement, ledger posting, or runbook execution requires operator confirmation per AGENTS.md.",
+  "proposed_runbooks": [
+    {
+      "runbookId": "msny-tbill-issue-settle",
+      "purpose": "Issue and settle Morgan Stanley 10B USD T-Bill on MSNYUS33 corridor (live ledger)",
+      "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: msny-tbill-issue-settle"
+    },
+    {
+      "runbookId": "msny-sovereign-surety-issue",
+      "purpose": "Issue 2B USD sovereign surety with Lloyd's wrap registration (live)",
+      "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: msny-sovereign-surety-issue"
+    }
+  ],
+  "error_routing": {
+    "payment": "korenet-payment-errors",
+    "settlement": "korenet-settlement-errors",
+    "vault": "korenet-vault-errors"
+  }
+}

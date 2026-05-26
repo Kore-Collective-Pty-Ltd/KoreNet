@@ -4,7 +4,7 @@
 
 bankCode: ENBD
 bankName: "Emirates NBD Bank PJSC"
-swiftCode: "ABORAEAD"
+swiftCode: "EBILAEAD"
 
 jurisdiction:
   country: "AE"

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+
+  <FIToFICstmrCdtTrf>
+
+    <GrpHdr>
+
+      <MsgId>UETR-AUTO-EMP-010</MsgId>
+
+      <CreDtTm>2026-05-21T14:51:18</CreDtTm>
+
+      <NbOfTxs>1</NbOfTxs>
+
+      <CtrlSum>68955.00</CtrlSum>
+
+    </GrpHdr>
+
+    <CdtTrfTxInf>
+
+      <PmtId>
+
+        <InstrId>UETR-AUTO-EMP-010</InstrId>
+
+        <EndToEndId>EPR-EPR-RB-20260521144955-8BB72F9D-EMP-010</EndToEndId>
+
+        <UETR>ab8805bc-2d34-401d-bc18-5ec8a41fe94a</UETR>
+
+      </PmtId>
+
+      <IntrBkSttlmAmt Ccy="USD">68955.00</IntrBkSttlmAmt>
+
+      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>
+
+      <CdtrAgt><FinInstnId><BICFI>TRWIUS35XXX</BICFI></FinInstnId></CdtrAgt>
+
+      <Dbtr><Nm>The 4one7 Movement NPO</Nm></Dbtr>
+
+      <DbtrAcct><Id><Othr><Id>62792142095</Id></Othr></Id></DbtrAcct>
+      <Cdtr><Nm>Robert Duran</Nm></Cdtr>
+
+      <CdtrAcct><Id><Othr><Id>116431496772879</Id></Othr></Id></CdtrAcct>
+      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260521144955-8BB72F9D</Ustrd></RmtInf>
+
+    </CdtTrfTxInf>
+
+  </FIToFICstmrCdtTrf>
+
+</Document>

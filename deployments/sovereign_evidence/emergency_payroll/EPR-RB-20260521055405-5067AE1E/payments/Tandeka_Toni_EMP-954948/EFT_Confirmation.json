@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-5EF373A1",
+  "bankSide": "sender",
+  "uetr": "f905ae45-71da-439f-b14d-251e3d40f431",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-954948",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "798800.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Tandeka Toni",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-954948",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:55Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-5EF373A1",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "0e99ab81877fc264149421dbbbbf238d3ea42c456e47d2fca58bcdb48cef56a5",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

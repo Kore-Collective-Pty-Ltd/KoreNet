@@ -1,0 +1,157 @@
+{
+  "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
+  "certificateId": "INTCERT-BARCGB22-20260525-0E340A5A",
+  "recordType": "INTEGRATION_CERTIFICATE",
+  "swift": "BARCGB22",
+  "bankName": "Barclays Bank PLC",
+  "bankSlug": "barclays",
+  "corridor": "BARCGB22_CORRIDOR",
+  "country": "GB",
+  "currency": "GBP",
+  "issuedAtUtc": "2026-05-25T20:06:37.415695+00:00",
+  "expiresAtUtc": "2027-05-25T20:06:37.415695+00:00",
+  "correlationId": "SOV-FLEET-BARCGB22-56CFDC6E765A",
+  "certificateHash": "sha256:f3c1ec94b32640054daa91571013b75fa52deb2027ea18cabb9648ad9f5c1e65",
+  "signoffStatus": {
+    "totalGates": 8,
+    "satisfiedGates": 8,
+    "pendingGates": 0,
+    "allHumanSigned": true,
+    "allIntegrationGatesSigned": true,
+    "ok8of8": true,
+    "gates": [
+      {
+        "gateType": "ceo_cfo_quorum",
+        "description": "CEO + CFO quorum (treasury / emergency payroll)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-6FDC35A6BB70",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/BARCGB22/ceo_cfo_quorum.json",
+        "attestedAtUtc": "2026-05-21T14:49:44.4675685Z"
+      },
+      {
+        "gateType": "four_signatory",
+        "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-6741C56EF67C",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/BARCGB22/four_signatory.json",
+        "attestedAtUtc": "2026-05-21T14:49:44.4680448Z"
+      },
+      {
+        "gateType": "bank_officers_2ofn",
+        "description": "2-of-N bank officers (welcome-pack templates)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-C29ABAE5B140",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/BARCGB22/bank_officers_2ofn.json",
+        "attestedAtUtc": "2026-05-21T14:49:44.4685024Z"
+      },
+      {
+        "gateType": "admin_approval",
+        "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-61568822430E",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/BARCGB22/admin_approval.json",
+        "attestedAtUtc": "2026-05-21T14:49:44.4650782Z"
+      },
+      {
+        "gateType": "bank_operations",
+        "description": "Bank Operations human integration signoff",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-1039CF1F8017",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/BARCGB22/bank_operations.json",
+        "attestedAtUtc": "2026-05-21T14:49:44.4656565Z"
+      },
+      {
+        "gateType": "bank_signatories",
+        "description": "Bank Signatories mandate countersignature",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-0097B454189A",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/BARCGB22/bank_signatories.json",
+        "attestedAtUtc": "2026-05-21T14:49:44.4661541Z"
+      },
+      {
+        "gateType": "regulatory_sarb",
+        "description": "Regulatory (SARB) filing confirmation",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-15A3FFB6D401",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/BARCGB22/regulatory_sarb.json",
+        "attestedAtUtc": "2026-05-21T14:49:44.4666123Z"
+      },
+      {
+        "gateType": "korenet_treasury_process_ack",
+        "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-E900AA550927",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/BARCGB22/korenet_treasury_process_ack.json",
+        "attestedAtUtc": "2026-05-21T14:49:44.4670800Z"
+      }
+    ]
+  },
+  "orchestrateAll": {
+    "status": null,
+    "phasesOk": 10,
+    "phasesTotal": 10,
+    "allHumanSigned": true,
+    "correlationId": "SOV-FLEET-BARCGB22-56CFDC6E765A"
+  },
+  "auditPassportRef": null,
+  "evidencePaths": {
+    "signoffOverrides": "deployments/sovereign_evidence/signoff_overrides/BARCGB22",
+    "integrationCertificate": "deployments/sovereign_evidence/integration_certificates/BARCGB22/integration_certificate.json"
+  },
+  "authorityChain": [
+    "KORENET",
+    "SOVEREIGN",
+    "INTEGRATION_SIGNOFF",
+    "AUDIT_PASSPORT"
+  ],
+  "apiRoutes": {
+    "issue": "/api/v1/sovereign/integration/BARCGB22/certificate/issue",
+    "get": "/api/v1/sovereign/integration/BARCGB22/certificate",
+    "signoffGates": "/api/v1/sovereign/signoff/BARCGB22",
+    "signoffBatch": "/api/v1/sovereign/emergency-payroll/integration/BARCGB22/signoff-batch",
+    "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
+    "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
+  },
+  "generatedAtUtc": "2026-05-25T20:06:39.476223+00:00",
+  "generator": "Scripts/generate_integration_certificates.py",
+  "topology": {
+    "edgeNodeId": "edge-barclays-westeurope",
+    "vaultId": "BARCGB22_CORRIDOR",
+    "pairingId": "PAIR-BARCGB22",
+    "poolId": "POOL-BARCGB22",
+    "treasuryAccountNumber": "90212744887707",
+    "branchCode": "",
+    "accounts": [
+      {
+        "accountNumber": "90212744887707",
+        "accountId": "SOV-BARCGB22-90212744887707",
+        "role": "sovereign_treasury",
+        "accountClass": "TREASURY",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "9021274488770701",
+        "accountId": "SOV-BARCGB22-SETTLEMENT-GBP",
+        "role": "settlement",
+        "accountClass": "SETTLEMENT",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "9021274488770702",
+        "accountId": "SOV-BARCGB22-POSTING-GBP",
+        "role": "posting",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      }
+    ],
+    "topologyPngPath": "deployments/sovereign_evidence/integration_certificates/BARCGB22/topology_barcgb22.png",
+    "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json",
+    "fullSovereignCorrelationId": null,
+    "referenceDetails": {
+      "accountTopologyYaml": "config/accounts/_bank_accounts_barclays.yaml",
+      "fleetTopologyBankKey": "barclays",
+      "fleetTopologyDisplayName": "Barclays UK",
+      "topologyDiagramRendered": true
+    }
+  }
+}

@@ -37,6 +37,8 @@ spec:
           value: "true"
         - name: AuditTrail__Enabled
           value: "true"
+        - name: ASPNETCORE_URLS
+          value: http://0.0.0.0:8080
         resources:
           limits:
             cpu: 500m
@@ -97,7 +99,7 @@ spec:
   tls:
   - hosts:
     - activation.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: activation.korenet.cloud
     http:

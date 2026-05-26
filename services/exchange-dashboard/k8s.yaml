@@ -1,4 +1,4 @@
-﻿apiVersion: v1
+apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: exchange-dashboard-sa
@@ -157,7 +157,7 @@ spec:
   tls:
   - hosts:
     - exchange.korenet.cloud
-    secretName: wildcard-korenet-cloud-tls
+    secretName: wildcardcloudcert
   rules:
   - host: exchange.korenet.cloud
     http:

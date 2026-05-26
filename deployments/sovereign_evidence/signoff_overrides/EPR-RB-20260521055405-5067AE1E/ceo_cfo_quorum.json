@@ -1,0 +1,25 @@
+{
+  "gateType": "ceo_cfo_quorum",
+  "subjectId": "EPR-RB-20260521055405-5067AE1E",
+  "correlationId": "HUMAN-APPROVE-SBZAZAJJ-20260521",
+  "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-D46696F129F1",
+  "recordType": "SIGNOFF_OVERRIDE",
+  "overrideSoftPass": false,
+  "sovereignStackOverride": true,
+  "armedBy": "config+mtls_superadmin",
+  "authorityChain": [
+    "KORENET",
+    "SOVEREIGN",
+    "MTLS_SUPERADMIN",
+    "UNIVERSAL_QUANTUM"
+  ],
+  "attestedBy": "sovereign-override",
+  "attestedAtUtc": "2026-05-21T10:37:05.6140706Z",
+  "notes": "Emergency payroll CEO+CFO quorum override attestation",
+  "workstream": "emergency_payroll",
+  "signatories": [
+    "Bryan Maiden CEO",
+    "Zaheer Sheikh CFO"
+  ],
+  "evidencePath": ""
+}

@@ -1,0 +1,35 @@
+==============================================================================
+MT950 STATEMENT MESSAGE — PAYROLL T+0 (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-PAY-DEB33584
+Message Type  : MT950
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-842947
+UETR          : cc1f5d8e-6eb4-403e-8f5a-b7ff38934c3b
+To Account    : 4116927986
+Issued By     : ABSA BANK LTD
+Bank Stamp    : ABSA BANK LTD - STAMPED AND SEALED
+Connector     : 
+Status        : STATEMENT_ISSUED_PAYROLL
+Issued At     : 2026-05-21T14:52:19Z
+Entry Dir     : CREDIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-PAY-CC1F5D8E-RCVR
+:25:4116927986
+:28C:00001/001
+:60F:CZAR0,00
+:61:260521C771900,00NTRFNONREF//RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-842947
+:86:/PURP/SOV-SALARY
+     /EMPR/KORE COLLECTIVE (PTY) LTD
+     /PERIOD/2026-05
+     /EMP/EMP-842947
+     /T0SETTL/CONFIRMED
+:62F:CZAR771900,00
+
+Statement No  : STM950-PAY-20260521-RCVR
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-AC4D49EADD24
+API Seal      : SEAL-MT950-PAY-DEB33584
+==============================================================================

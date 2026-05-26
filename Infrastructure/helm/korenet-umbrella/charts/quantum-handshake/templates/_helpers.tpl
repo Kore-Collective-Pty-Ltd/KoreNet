@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "quantum-handshake.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "quantum-handshake.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*

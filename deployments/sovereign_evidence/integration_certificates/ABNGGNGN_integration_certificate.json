@@ -1,0 +1,11 @@
+{
+  "certificateId": "INT-CERT-ABNGGNGN-24269626",
+  "swiftCode": "ABNGGNGN",
+  "institutionName": "ACCESS BANK GUINEE SA.",
+  "generatedAt": "2026-05-21T19:52:20.782567+00:00",
+  "ok8of8": true,
+  "gatesSignedCount": 8,
+  "correlationId": "SOV-BICDIR-ABNGGNGN-42F731EFD7CD",
+  "stub": true,
+  "note": "Integration certificate stub \u2014 run generate_integration_certificates for full HTML"
+}

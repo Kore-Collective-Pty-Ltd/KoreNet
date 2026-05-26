@@ -1,0 +1,11 @@
+{
+  "certificateId": "INT-CERT-ABNGCMCX-DADF3C91",
+  "swiftCode": "ABNGCMCX",
+  "institutionName": "ACCESS BANK CAMEROON PLC",
+  "generatedAt": "2026-05-21T19:52:20.679168+00:00",
+  "ok8of8": true,
+  "gatesSignedCount": 8,
+  "correlationId": "SOV-BICDIR-ABNGCMCX-330CD6E1E50D",
+  "stub": true,
+  "note": "Integration certificate stub \u2014 run generate_integration_certificates for full HTML"
+}

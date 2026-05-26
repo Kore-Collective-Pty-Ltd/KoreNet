@@ -1,0 +1,27 @@
+{
+  "correlationId": "SOV-EPR-FRESH-20260521065707",
+  "bankSlug": "hsbc",
+  "swiftBic": "HSBCHKHH",
+  "institutionName": "HSBC Holdings plc",
+  "boardResolutionType": "TREASURY_AND_CORRIDOR_ONBOARDING",
+  "signatories": [
+    {
+      "role": "chair",
+      "name": "Board Chair",
+      "signedAt": "2026-05-21T05:37:10.924697+00:00"
+    },
+    {
+      "role": "cfo",
+      "name": "Chief Financial Officer",
+      "signedAt": "2026-05-21T05:37:10.924713+00:00"
+    },
+    {
+      "role": "ceo",
+      "name": "Chief Executive Officer",
+      "signedAt": "2026-05-21T05:37:10.924716+00:00"
+    }
+  ],
+  "sovereignStackOverride": true,
+  "adminApprovalBypass": true,
+  "notes": "Sovereign stack override board attestation for automated corridor onboarding"
+}

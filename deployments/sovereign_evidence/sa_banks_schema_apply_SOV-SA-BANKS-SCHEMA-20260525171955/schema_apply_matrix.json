@@ -1,0 +1,455 @@
+{
+  "batchCorrelationId": "SOV-SA-BANKS-SCHEMA-20260525171955",
+  "timestamp": "2026-05-25T17:19:58.987930+00:00",
+  "banks": [
+    {
+      "bank": "FNB",
+      "key": "fnb",
+      "bic": "FIRNZAJJ",
+      "correlationId": "SOV-FNB-SCHEMA-20260525",
+      "configApplied": true,
+      "inventory": [
+        {
+          "artifact": "Account profile MS-parity",
+          "path": "config/accounts/_bank_accounts_fnb.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Vault pairing",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Activated corridors",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge routes",
+          "path": "config/edge-routing/regional-edge-routes.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Deployment config",
+          "path": "deployments/sovereign_configs/sov-fnb.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "K8s ConfigMap",
+          "path": "deployments/k8s/sov-fnb/configmap-deployment-config.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Legacy account profile",
+          "path": "config/accounts/fnb.yaml",
+          "present": true,
+          "status": "present"
+        }
+      ],
+      "apiGates": {
+        "storeDeploymentConfig": true,
+        "kipVaultPairingVerify": true
+      },
+      "apiOk": true
+    },
+    {
+      "bank": "Standard Bank",
+      "key": "standard-bank",
+      "bic": "SBZAZAJJ",
+      "correlationId": "SOV-STANDARDBANK-SCHEMA-20260525",
+      "configApplied": true,
+      "inventory": [
+        {
+          "artifact": "Account profile MS-parity",
+          "path": "config/accounts/_bank_accounts_standard-bank.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Vault pairing",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Activated corridors",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge routes",
+          "path": "config/edge-routing/regional-edge-routes.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Deployment config",
+          "path": "deployments/sovereign_configs/sov-standard-bank.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "K8s ConfigMap",
+          "path": "deployments/k8s/sov-standard-bank/configmap-deployment-config.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Legacy account profile",
+          "path": "config/accounts/standard-bank.yaml",
+          "present": true,
+          "status": "present"
+        }
+      ],
+      "apiGates": {
+        "storeDeploymentConfig": true,
+        "kipVaultPairingVerify": true
+      },
+      "apiOk": true
+    },
+    {
+      "bank": "Nedbank",
+      "key": "nedbank",
+      "bic": "NEDSZAJJ",
+      "correlationId": "SOV-NEDBANK-SCHEMA-20260525",
+      "configApplied": true,
+      "inventory": [
+        {
+          "artifact": "Account profile MS-parity",
+          "path": "config/accounts/_bank_accounts_nedbank.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Vault pairing",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Activated corridors",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge routes",
+          "path": "config/edge-routing/regional-edge-routes.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Deployment config",
+          "path": "deployments/sovereign_configs/sov-nedbank.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "K8s ConfigMap",
+          "path": "deployments/k8s/sov-nedbank/configmap-deployment-config.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Legacy account profile",
+          "path": "config/accounts/nedbank.yaml",
+          "present": true,
+          "status": "present"
+        }
+      ],
+      "apiGates": {
+        "storeDeploymentConfig": true,
+        "kipVaultPairingVerify": true
+      },
+      "apiOk": true
+    },
+    {
+      "bank": "ABSA",
+      "key": "absa",
+      "bic": "ABSAZAJJ",
+      "correlationId": "SOV-ABSA-SCHEMA-20260525",
+      "configApplied": true,
+      "inventory": [
+        {
+          "artifact": "Account profile MS-parity",
+          "path": "config/accounts/_bank_accounts_absa.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Vault pairing",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Activated corridors",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge routes",
+          "path": "config/edge-routing/regional-edge-routes.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Deployment config",
+          "path": "deployments/sovereign_configs/sov-absa.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "K8s ConfigMap",
+          "path": "deployments/k8s/sov-absa/configmap-deployment-config.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Legacy account profile",
+          "path": "config/accounts/absa.yaml",
+          "present": true,
+          "status": "present"
+        }
+      ],
+      "apiGates": {
+        "storeDeploymentConfig": true,
+        "kipVaultPairingVerify": true
+      },
+      "apiOk": true
+    },
+    {
+      "bank": "Capitec Business",
+      "key": "capitec-business",
+      "bic": "CABLZAJJ",
+      "correlationId": "SOV-CAPITECBUSINESS-SCHEMA-20260525",
+      "configApplied": true,
+      "inventory": [
+        {
+          "artifact": "Account profile MS-parity",
+          "path": "config/accounts/_bank_accounts_capitec-business.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Vault pairing",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Activated corridors",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge routes",
+          "path": "config/edge-routing/regional-edge-routes.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Deployment config",
+          "path": "deployments/sovereign_configs/sov-capitec-business.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "K8s ConfigMap",
+          "path": "deployments/k8s/sov-capitec-business/configmap-deployment-config.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Legacy account profile",
+          "path": "config/accounts/capitec-business-ops.yaml",
+          "present": true,
+          "status": "present"
+        }
+      ],
+      "apiGates": {
+        "storeDeploymentConfig": true,
+        "kipVaultPairingVerify": true
+      },
+      "apiOk": true
+    },
+    {
+      "bank": "Capitec",
+      "key": "capitec",
+      "bic": "CABLZAJJ",
+      "correlationId": "SOV-CAPITEC-SCHEMA-20260525",
+      "configApplied": true,
+      "inventory": [
+        {
+          "artifact": "Account profile MS-parity",
+          "path": "config/accounts/_bank_accounts_capitec.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Vault pairing",
+          "path": "config/vaults/capitec-retail-treasury-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Activated corridors",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge routes",
+          "path": "config/edge-routing/regional-edge-routes.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Deployment config",
+          "path": "deployments/sovereign_configs/sov-capitec.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "K8s ConfigMap",
+          "path": "deployments/k8s/sov-capitec/configmap-deployment-config.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Legacy account profile",
+          "path": "config/accounts/capitec.yaml",
+          "present": true,
+          "status": "present"
+        }
+      ],
+      "apiGates": {
+        "storeDeploymentConfig": true,
+        "kipVaultPairingVerify": true
+      },
+      "apiOk": true
+    },
+    {
+      "bank": "RMB",
+      "key": "rmb",
+      "bic": "FIRNZAJJ",
+      "correlationId": "SOV-RMB-SCHEMA-20260525",
+      "configApplied": true,
+      "inventory": [
+        {
+          "artifact": "Account profile MS-parity",
+          "path": "config/accounts/_bank_accounts_rmb.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Vault pairing",
+          "path": "config/vaults/rmb-treasury-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Activated corridors",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge routes",
+          "path": "config/edge-routing/regional-edge-routes.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Deployment config",
+          "path": "deployments/sovereign_configs/sov-rmb.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "K8s ConfigMap",
+          "path": "deployments/k8s/sov-rmb/configmap-deployment-config.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Legacy account profile",
+          "path": "config/accounts/rmb.yaml",
+          "present": true,
+          "status": "present"
+        }
+      ],
+      "apiGates": {
+        "storeDeploymentConfig": true,
+        "kipVaultPairingVerify": true
+      },
+      "apiOk": true
+    },
+    {
+      "bank": "Investec",
+      "key": "investec",
+      "bic": "IVESZAJJ",
+      "correlationId": "SOV-INVESTEC-SCHEMA-20260525",
+      "configApplied": true,
+      "inventory": [
+        {
+          "artifact": "Account profile MS-parity",
+          "path": "config/accounts/_bank_accounts_investec.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Vault pairing",
+          "path": "config/vaults/investec-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Activated corridors",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge routes",
+          "path": "config/edge-routing/regional-edge-routes.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Deployment config",
+          "path": "deployments/sovereign_configs/sov-investec.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "K8s ConfigMap",
+          "path": "deployments/k8s/sov-investec/configmap-deployment-config.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Legacy account profile",
+          "path": "config/accounts/investec.yaml",
+          "present": true,
+          "status": "present"
+        }
+      ],
+      "apiGates": {
+        "storeDeploymentConfig": true,
+        "kipVaultPairingVerify": true
+      },
+      "apiOk": true
+    }
+  ],
+  "overallOk": true
+}

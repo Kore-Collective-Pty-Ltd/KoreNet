@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-DF2B3123",
+  "bankSide": "sender",
+  "uetr": "d7fcd6f6-ec12-4b7d-9776-63f10ef8ce2b",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-882899",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "756659.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Nhlanhla Xakaza",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:13Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-DF2B3123",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "721de20358d66d8491857f4ce302b62c8acbe0066882482744def900cd3bfd59",
+    "lickVersion": "V6"
+  }
+}

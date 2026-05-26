@@ -1,0 +1,11 @@
+{
+  "certificateId": "INT-CERT-ABMDTRI1-7547D5AD",
+  "swiftCode": "ABMDTRI1",
+  "institutionName": "ING MENKUL DEGERLER A.S.",
+  "generatedAt": "2026-05-21T19:52:09.297147+00:00",
+  "ok8of8": true,
+  "gatesSignedCount": 8,
+  "correlationId": "SOV-BICDIR-ABMDTRI1-BE0E5A75D44D",
+  "stub": true,
+  "note": "Integration certificate stub \u2014 run generate_integration_certificates for full HTML"
+}

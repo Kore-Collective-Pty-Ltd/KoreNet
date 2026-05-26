@@ -47,5 +47,5 @@ Selector labels
 */}}
 {{- define "jpm-primeval-source.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "jpm-primeval-source.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}

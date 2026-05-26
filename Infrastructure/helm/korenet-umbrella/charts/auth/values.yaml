@@ -1,8 +1,8 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
+  repository: korenetsacr.azurecr.io/korenet/controlcenter
   pullPolicy: Always
-  tag: 20260429-live1
+  tag: 20260427-cc-livefix2
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -56,7 +56,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenetcloud
+  - secretName: wildcardcloudcert
     hosts:
     - auth.korenet.cloud
 grpcIngress:
@@ -72,7 +72,7 @@ grpcIngress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenetcloud
+  - secretName: wildcardcloudcert
     hosts:
     - auth-grpc.korenet.cloud
 resources:

@@ -110,7 +110,7 @@ corridors:
     status: "ACTIVE"
     sla: "P1D"
     maxAmount: 999999999999
-    correspondentBanks: ["ABORUMM"]
+    correspondentBanks: ["GTBINGLA"]
     sentinelTier: "TIER_3"
     lickVariant: "sovereign"
 
@@ -332,7 +332,7 @@ corridors:
     status: "ACTIVE"
     sla: "P1D"
     maxAmount: 999999999999
-    correspondentBanks: ["ABORAEAD"]
+    correspondentBanks: ["EBILAEAD"]
     sentinelTier: "TIER_2"
     lickVariant: "sovereign"
 

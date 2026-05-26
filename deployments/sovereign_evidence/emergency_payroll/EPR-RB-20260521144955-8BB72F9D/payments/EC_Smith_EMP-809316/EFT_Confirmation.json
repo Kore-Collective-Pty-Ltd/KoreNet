@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-CB72AA84",
+  "bankSide": "sender",
+  "uetr": "e8ede44d-a109-41ae-a9cb-47210916595b",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-809316",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1521352958",
+  "beneficiaryAccountNumber": "1521352958",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "732335.00",
+  "currency": "ZAR",
+  "beneficiaryName": "EC Smith",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-809316",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:52:15Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-CB72AA84",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "20b7331cbe633c0f29cc3777c7adf7273d4766387f46bd6199210f70177f51ff",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

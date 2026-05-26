@@ -45,7 +45,7 @@ Selector labels
 */}
 {{- define "smartcontracts.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "smartcontracts.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {/*
