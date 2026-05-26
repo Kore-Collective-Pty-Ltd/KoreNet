@@ -10,10 +10,13 @@ using global::Common.Fabric.ULL;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using KoreNet.API.Services;
+using KoreNet.API.Services.Sovereign;
 using KoreNet.API.Models.ISO20022;
 using Fabric.Data.Repositories;
 using Fabric.Data.Entities;
 using System.Text.Json;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 
 namespace KoreNet.API.Controllers
 {
@@ -32,6 +35,9 @@ namespace KoreNet.API.Controllers
         private readonly IULLComplianceBroadcastService _ullBroadcastService;
         private readonly IUniversalVisibilityService _uvService;
         private readonly IAuditTrail _auditTrail;
+        private readonly IConfiguration _configuration;
+        private readonly IHostEnvironment _environment;
+        private readonly ISovereignBankBridgeOmegaUltraOrchestrator _omegaUltraOrchestrator;
 
         public SettlementMxUllOmniFinalController(
             ILogger<SettlementMxUllOmniFinalController> logger,
@@ -39,7 +45,10 @@ namespace KoreNet.API.Controllers
             IISO20022OrchestratorService isoService,
             IULLComplianceBroadcastService ullBroadcastService,
             IUniversalVisibilityService uvService,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            IConfiguration configuration,
+            IHostEnvironment environment,
+            ISovereignBankBridgeOmegaUltraOrchestrator omegaUltraOrchestrator)
         {
             _logger = logger;
             _settlementRepo = settlementRepo;
@@ -47,6 +56,54 @@ namespace KoreNet.API.Controllers
             _ullBroadcastService = ullBroadcastService;
             _uvService = uvService;
             _auditTrail = auditTrail;
+            _configuration = configuration;
+            _environment = environment;
+            _omegaUltraOrchestrator = omegaUltraOrchestrator;
+        }
+
+        private bool HasRailBackendConfiguration()
+        {
+            var configured = !string.IsNullOrWhiteSpace(_configuration["PayShap:BankservAfricaUrl"])
+                || !string.IsNullOrWhiteSpace(_configuration["PayShap:ApiBaseUrl"])
+                || !string.IsNullOrWhiteSpace(_configuration["BankConnector:BaseUrl"])
+                || !string.IsNullOrWhiteSpace(_configuration.GetConnectionString("FabricDb"))
+                || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("PAYSHAP_BANKSERVAFRICA_URL"))
+                || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("FNB_API_BASE"));
+            return configured;
+        }
+
+        private bool IsSyntheticEnabledInProduction()
+        {
+            var fromSection = _configuration.GetValue<bool?>("Pasa:SyntheticEnabled");
+            if (fromSection.HasValue)
+            {
+                return fromSection.Value;
+            }
+            var fromFlag = _configuration.GetValue<bool?>("PASA_SYNTHETIC_ENABLED");
+            return fromFlag ?? false;
+        }
+
+        private IActionResult? ProductionFailGate(string endpoint)
+        {
+            if (!_environment.IsProduction())
+            {
+                return null;
+            }
+            var syntheticEnabled = IsSyntheticEnabledInProduction();
+            var backendConfigured = HasRailBackendConfiguration();
+            if (!backendConfigured || syntheticEnabled)
+            {
+                return StatusCode(503, new
+                {
+                    success = false,
+                    failGate = "SETTLEMENT_PRODUCTION_BACKEND_UNAVAILABLE",
+                    endpoint,
+                    syntheticEnabled,
+                    backendConfigured,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            return null;
         }
 
         #region Settlement
@@ -57,6 +114,11 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/settlement/execute")]
         public async Task<IActionResult> SettlementExecute([FromBody] SettlementExecuteRequest request, CancellationToken ct)
         {
+            var gate = ProductionFailGate("api/v1/settlement/execute");
+            if (gate is not null)
+            {
+                return gate;
+            }
             if (string.IsNullOrWhiteSpace(request.KoreId))
                 return BadRequest(new { error = "KoreId is required" });
 
@@ -74,6 +136,7 @@ namespace KoreNet.API.Controllers
                 if (existing != null && existing.Status == "SETTLED")
                 {
                     _logger.LogInformation("[Settlement] Already settled for {KoreId}", request.KoreId);
+                    var existingStatus = existing.GlPosted ? "SETTLED" : "SETTLEMENT_PENDING_GL_POST";
                     return Ok(new
                     {
                         success = true,
@@ -82,7 +145,8 @@ namespace KoreNet.API.Controllers
                             settlementId = existing.Id,
                             koreId = request.KoreId,
                             uetr = request.Uetr,
-                            status = existing.Status,
+                            status = existingStatus,
+                            glPosted = existing.GlPosted,
                             amount = existing.Amount,
                             currency = existing.Currency,
                             message = "Settlement already exists"
@@ -141,7 +205,9 @@ namespace KoreNet.API.Controllers
                         settlementId = created.Id,
                         koreId = request.KoreId,
                         uetr = request.Uetr,
-                        status = "SETTLED",
+                        status = created.GlPosted ? "SETTLED" : "SETTLEMENT_PENDING_GL_POST",
+                        glPosted = created.GlPosted,
+                        pendingStatus = created.GlPosted ? null : "PENDING_GL_POST",
                         amount = request.Amount,
                         currency = request.Currency,
                         senderBic = request.SenderBic,
@@ -172,6 +238,11 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/mx/pacs008/generate")]
         public async Task<IActionResult> GeneratePacs008([FromBody] Pacs008GenerateRequest request)
         {
+            var gate = ProductionFailGate("api/v1/mx/pacs008/generate");
+            if (gate is not null)
+            {
+                return gate;
+            }
             if (string.IsNullOrWhiteSpace(request.KoreId))
                 return BadRequest(new { error = "KoreId is required" });
 
@@ -272,6 +343,11 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/uv/broadcast")]
         public async Task<IActionResult> UvBroadcast([FromBody] UvBroadcastRequest request, CancellationToken ct)
         {
+            var gate = ProductionFailGate("api/v1/uv/broadcast");
+            if (gate is not null)
+            {
+                return gate;
+            }
             if (string.IsNullOrWhiteSpace(request.KoreId))
                 return BadRequest(new { error = "KoreId is required" });
 
@@ -466,6 +542,11 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/omnifinal/orchestrate")]
         public async Task<IActionResult> OmniFinalOrchestrate([FromBody] OmniFinalRequest request, CancellationToken ct)
         {
+            var gate = ProductionFailGate("api/v1/omnifinal/orchestrate");
+            if (gate is not null)
+            {
+                return gate;
+            }
             if (string.IsNullOrWhiteSpace(request.KoreId))
                 return BadRequest(new { error = "KoreId is required" });
 
@@ -635,6 +716,39 @@ namespace KoreNet.API.Controllers
         [HttpGet("api/v1/omnifinal/health")]
         [AllowAnonymous]
         public IActionResult OmniFinalHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+
+        [HttpPost("api/v1/omnifinal/enhance")]
+        public Task<IActionResult> OmniFinalEnhance([FromBody] OmniFinalRequest request, CancellationToken ct) =>
+            OmniFinalPhaseAsync("ENHANCE", request, ct);
+
+        [HttpPost("api/v1/omnifinal/integrate")]
+        public Task<IActionResult> OmniFinalIntegrate([FromBody] OmniFinalRequest request, CancellationToken ct) =>
+            OmniFinalPhaseAsync("INTEGRATE", request, ct);
+
+        [HttpPost("api/v1/omnifinal/cross-integrate")]
+        public Task<IActionResult> OmniFinalCrossIntegrate([FromBody] OmniFinalRequest request, CancellationToken ct) =>
+            OmniFinalPhaseAsync("CROSS_INTEGRATE", request, ct);
+
+        [HttpPost("api/v1/omnifinal/validate")]
+        public Task<IActionResult> OmniFinalValidate([FromBody] OmniFinalRequest request, CancellationToken ct) =>
+            OmniFinalPhaseAsync("VALIDATE", request, ct);
+
+        [HttpPost("api/v1/omnifinal/monitor")]
+        public Task<IActionResult> OmniFinalMonitor([FromBody] OmniFinalRequest request, CancellationToken ct) =>
+            OmniFinalPhaseAsync("MONITOR", request, ct);
+
+        private async Task<IActionResult> OmniFinalPhaseAsync(string phase, OmniFinalRequest request, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(request.KoreId) || string.IsNullOrWhiteSpace(request.Uetr))
+                return BadRequest(new { error = "KoreId and Uetr are required" });
+            var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
+            var swift = Request.Headers["X-Swift-Code"].FirstOrDefault() ?? "FIRNZAJJ";
+            var result = await _omegaUltraOrchestrator.RunSingleOmniFinalPhaseAsync(
+                phase, request.KoreId, request.Uetr, swift, correlationId, ct);
+            if (result.Status != "COMPLETED")
+                return StatusCode(result.HttpStatus ?? 422, new { success = false, phase = result.Phase, detail = result.Detail });
+            return Ok(new { success = true, phase = result.Phase, tier = "SOVEREIGN_OMEGA_ULTRA", detail = result.Detail, correlationId });
+        }
     }
 
     public class SettlementExecuteRequest
