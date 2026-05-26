@@ -7,8 +7,12 @@
     "canada",
     "uae",
     "south_africa",
-    "us_correspondent"
+    "us_correspondent",
+    "apac",
+    "middle_east",
+    "emea"
   ],
+  "apacCorrespondentBankCount": 13,
   "usCorrespondentBankCount": 6,
   "southAfricaBankCount": 18,
   "nodes": [
@@ -379,6 +383,322 @@
       ],
       "vaultIds": [
         "ZKBKCHZZ_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-hsbc-hong-kong-eastasia",
+      "region": "apac",
+      "azureRegion": "eastasia",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18120",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "HKD",
+      "rtgs": "CHATS",
+      "routingPriority": 40,
+      "corridorBank": "HSBC Hong Kong",
+      "bic": "HSBCHKHH",
+      "branchCode": "",
+      "koreNetBankSlug": "hsbc-hong-kong",
+      "bankKey": "HSBC_HK",
+      "currencies": [
+        "HKD",
+        "USD"
+      ],
+      "vaultIds": [
+        "HSBCHKHH_HKD_CORRIDOR",
+        "HSBCHKHH_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-bank-of-china-chinaeast2",
+      "region": "apac",
+      "azureRegion": "chinaeast2",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18122",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "CNY",
+      "rtgs": "CNAPS",
+      "routingPriority": 42,
+      "corridorBank": "Bank of China",
+      "bic": "BKCHCNBJ",
+      "branchCode": "",
+      "koreNetBankSlug": "bank-of-china",
+      "bankKey": "BANK_OF_CHINA",
+      "currencies": [
+        "CNY",
+        "USD"
+      ],
+      "vaultIds": [
+        "BKCHCNBJ_CNY_CORRIDOR",
+        "BKCHCNBJ_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-emirates-nbd-uaenorth",
+      "region": "middle_east",
+      "azureRegion": "uaenorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18123",
+      "productionEndpoint": "https://api-uaenorth.korenet.cloud",
+      "currency": "AED",
+      "rtgs": "UAE-RTGS",
+      "routingPriority": 43,
+      "corridorBank": "Emirates NBD",
+      "bic": "EBILAEAD",
+      "branchCode": "",
+      "koreNetBankSlug": "emirates-nbd",
+      "bankKey": "EMIRATES_NBD",
+      "currencies": [
+        "AED",
+        "USD",
+        "EUR",
+        "GBP"
+      ],
+      "vaultIds": [
+        "EBILAEAD_AED_CORRIDOR",
+        "EBILAEAD_USD_CORRIDOR",
+        "EBILAEAD_EUR_CORRIDOR",
+        "EBILAEAD_GBP_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-bdo-southeastasia",
+      "region": "apac",
+      "azureRegion": "southeastasia",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18127",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "PHP",
+      "rtgs": "PESONet",
+      "routingPriority": 47,
+      "corridorBank": "BDO Unibank",
+      "bic": "BNORPHMM",
+      "branchCode": "",
+      "koreNetBankSlug": "bdo",
+      "bankKey": "BDO",
+      "currencies": [
+        "PHP",
+        "USD"
+      ],
+      "vaultIds": [
+        "BNORPHMM_PHP_CORRIDOR",
+        "BNORPHMM_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-metrobank-southeastasia",
+      "region": "apac",
+      "azureRegion": "southeastasia",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18128",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "PHP",
+      "rtgs": "PESONet",
+      "routingPriority": 48,
+      "corridorBank": "Metrobank",
+      "bic": "MBTCPHMM",
+      "branchCode": "",
+      "koreNetBankSlug": "metrobank",
+      "bankKey": "METROBANK",
+      "currencies": [
+        "PHP",
+        "USD"
+      ],
+      "vaultIds": [
+        "MBTCPHMM_PHP_CORRIDOR",
+        "MBTCPHMM_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-rbc-canadacentral",
+      "region": "canada",
+      "azureRegion": "canadacentral",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18129",
+      "productionEndpoint": "https://api-canadacentral.korenet.cloud",
+      "currency": "CAD",
+      "rtgs": "Lynx",
+      "routingPriority": 49,
+      "corridorBank": "Royal Bank of Canada",
+      "bic": "ROYCCAT2",
+      "branchCode": "",
+      "koreNetBankSlug": "rbc",
+      "bankKey": "RBC",
+      "currencies": [
+        "CAD",
+        "USD"
+      ],
+      "vaultIds": [
+        "ROYCCAT2_CAD_CORRIDOR",
+        "ROYCCAT2_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-td-bank-canadacentral",
+      "region": "canada",
+      "azureRegion": "canadacentral",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18130",
+      "productionEndpoint": "https://api-canadacentral.korenet.cloud",
+      "currency": "CAD",
+      "rtgs": "Lynx",
+      "routingPriority": 50,
+      "corridorBank": "TD Bank",
+      "bic": "TDOMCATT",
+      "branchCode": "",
+      "koreNetBankSlug": "td-bank",
+      "bankKey": "TD_BANK",
+      "currencies": [
+        "CAD",
+        "USD"
+      ],
+      "vaultIds": [
+        "TDOMCATT_CAD_CORRIDOR",
+        "TDOMCATT_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-commonwealth-bank-australiaeast",
+      "region": "apac",
+      "azureRegion": "australiaeast",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18131",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "AUD",
+      "rtgs": "NPP",
+      "routingPriority": 51,
+      "corridorBank": "Commonwealth Bank of Australia",
+      "bic": "CTBAAU2S",
+      "branchCode": "",
+      "koreNetBankSlug": "commonwealth-bank",
+      "bankKey": "COMMONWEALTH_BANK",
+      "currencies": [
+        "AUD",
+        "USD"
+      ],
+      "vaultIds": [
+        "CTBAAU2S_AUD_CORRIDOR",
+        "CTBAAU2S_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-westpac-australiaeast",
+      "region": "apac",
+      "azureRegion": "australiaeast",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18132",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "AUD",
+      "rtgs": "NPP",
+      "routingPriority": 52,
+      "corridorBank": "Westpac Banking Corporation",
+      "bic": "WPACAU2S",
+      "branchCode": "",
+      "koreNetBankSlug": "westpac",
+      "bankKey": "WESTPAC",
+      "currencies": [
+        "AUD",
+        "USD"
+      ],
+      "vaultIds": [
+        "WPACAU2S_AUD_CORRIDOR",
+        "WPACAU2S_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-anz-australiaeast",
+      "region": "apac",
+      "azureRegion": "australiaeast",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18133",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "AUD",
+      "rtgs": "NPP",
+      "routingPriority": 53,
+      "corridorBank": "Australia and New Zealand Banking Group",
+      "bic": "ANZBAU3M",
+      "branchCode": "",
+      "koreNetBankSlug": "anz",
+      "bankKey": "ANZ",
+      "currencies": [
+        "AUD",
+        "USD"
+      ],
+      "vaultIds": [
+        "ANZBAU3M_AUD_CORRIDOR",
+        "ANZBAU3M_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-mizuho-japaneast",
+      "region": "apac",
+      "azureRegion": "japaneast",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18134",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "JPY",
+      "rtgs": "BOJ-RTGS",
+      "routingPriority": 54,
+      "corridorBank": "Mizuho Bank",
+      "bic": "MHCBJPJT",
+      "branchCode": "",
+      "koreNetBankSlug": "mizuho",
+      "bankKey": "MIZUHO",
+      "currencies": [
+        "JPY",
+        "USD"
+      ],
+      "vaultIds": [
+        "MHCBJPJT_JPY_CORRIDOR",
+        "MHCBJPJT_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-mufg-japaneast",
+      "region": "apac",
+      "azureRegion": "japaneast",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18135",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "JPY",
+      "rtgs": "BOJ-RTGS",
+      "routingPriority": 55,
+      "corridorBank": "MUFG Bank",
+      "bic": "BOTKJPJT",
+      "branchCode": "",
+      "koreNetBankSlug": "mufg",
+      "bankKey": "MUFG",
+      "currencies": [
+        "JPY",
+        "USD"
+      ],
+      "vaultIds": [
+        "BOTKJPJT_JPY_CORRIDOR",
+        "BOTKJPJT_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-smbc-japaneast",
+      "region": "apac",
+      "azureRegion": "japaneast",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18136",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "JPY",
+      "rtgs": "BOJ-RTGS",
+      "routingPriority": 56,
+      "corridorBank": "Sumitomo Mitsui Banking Corporation",
+      "bic": "SMBCJPJT",
+      "branchCode": "",
+      "koreNetBankSlug": "smbc",
+      "bankKey": "SMBC",
+      "currencies": [
+        "JPY",
+        "USD"
+      ],
+      "vaultIds": [
+        "SMBCJPJT_JPY_CORRIDOR",
+        "SMBCJPJT_USD_CORRIDOR"
       ]
     },
     {
@@ -1734,6 +2054,188 @@
       "rail": "SIC",
       "vaultId": "ZKBKCHZZ_CORRIDOR",
       "bic": "ZKBKCHZZ",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-hsbc-hong-kong-eastasia",
+      "corridor": "US-APAC",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-hsbc-hong-kong-eastasia",
+      "to": "edge-usa-eastus",
+      "corridor": "APAC-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-bank-of-china-chinaeast2",
+      "corridor": "US-APAC",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-bank-of-china-chinaeast2",
+      "to": "edge-usa-eastus",
+      "corridor": "APAC-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-emirates-nbd-uaenorth",
+      "corridor": "US-MIDDLE_EAST",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-emirates-nbd-uaenorth",
+      "to": "edge-usa-eastus",
+      "corridor": "MIDDLE_EAST-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-bdo-southeastasia",
+      "corridor": "US-APAC",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-bdo-southeastasia",
+      "to": "edge-usa-eastus",
+      "corridor": "APAC-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-metrobank-southeastasia",
+      "corridor": "US-APAC",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-metrobank-southeastasia",
+      "to": "edge-usa-eastus",
+      "corridor": "APAC-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-rbc-canadacentral",
+      "corridor": "US-CANADA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-rbc-canadacentral",
+      "to": "edge-usa-eastus",
+      "corridor": "CANADA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-td-bank-canadacentral",
+      "corridor": "US-CANADA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-td-bank-canadacentral",
+      "to": "edge-usa-eastus",
+      "corridor": "CANADA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-commonwealth-bank-australiaeast",
+      "corridor": "US-APAC",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-commonwealth-bank-australiaeast",
+      "to": "edge-usa-eastus",
+      "corridor": "APAC-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-westpac-australiaeast",
+      "corridor": "US-APAC",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-westpac-australiaeast",
+      "to": "edge-usa-eastus",
+      "corridor": "APAC-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-anz-australiaeast",
+      "corridor": "US-APAC",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-anz-australiaeast",
+      "to": "edge-usa-eastus",
+      "corridor": "APAC-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-mizuho-japaneast",
+      "corridor": "US-APAC",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-mizuho-japaneast",
+      "to": "edge-usa-eastus",
+      "corridor": "APAC-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-mufg-japaneast",
+      "corridor": "US-APAC",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-mufg-japaneast",
+      "to": "edge-usa-eastus",
+      "corridor": "APAC-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-smbc-japaneast",
+      "corridor": "US-APAC",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-smbc-japaneast",
+      "to": "edge-usa-eastus",
+      "corridor": "APAC-US",
+      "rail": "SWIFT",
       "latencyTargetMs": 200
     }
   ]
