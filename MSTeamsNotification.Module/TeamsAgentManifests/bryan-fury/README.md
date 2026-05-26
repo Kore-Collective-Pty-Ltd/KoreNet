@@ -1,9 +1,9 @@
 ﻿# Bryan Fury  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.7
+**Version**: 80.0.14
 **Bot ID / App ID**: `4d21fe5a-6067-4915-b4f3-e51970bb85a5`
 **Folder**: `bryan-fury`
-**Generated**: 20260525_202741
+**Generated**: 20260526_101521
 
 ## Endpoints
 
@@ -51,7 +51,7 @@
 
 ## EventBus Topics
 
-### Error Routing (outbound  -  all failures)
+### Error Routing (outbound  -  all errors)
 - `korenet-infrastructure-errors`
 - `korenet-settlement-errors`
 

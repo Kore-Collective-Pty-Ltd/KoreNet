@@ -1,9 +1,9 @@
 ﻿# Benjii  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.7
+**Version**: 80.0.14
 **Bot ID / App ID**: `7178fbe6-a8a9-4637-b28b-89f55ee03307`
 **Folder**: `benjii`
-**Generated**: 20260525_202741
+**Generated**: 20260526_101521
 
 ## Endpoints
 
@@ -51,7 +51,7 @@
 
 ## EventBus Topics
 
-### Error Routing (outbound  -  all failures)
+### Error Routing (outbound  -  all errors)
 - `korenet-infrastructure-errors`
 - `korenet-settlement-errors`
 

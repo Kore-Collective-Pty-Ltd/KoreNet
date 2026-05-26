@@ -1,9 +1,9 @@
 ﻿# King Kong  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.7
+**Version**: 80.0.14
 **Bot ID / App ID**: `2d8aff90-9a6d-4392-96d9-64a1a1a90f5e`
 **Folder**: `king-kong`
-**Generated**: 20260525_202741
+**Generated**: 20260526_101521
 
 ## Endpoints
 
@@ -51,7 +51,7 @@
 
 ## EventBus Topics
 
-### Error Routing (outbound  -  all failures)
+### Error Routing (outbound  -  all errors)
 - `korenet-payment-errors`
 - `korenet-settlement-errors`
 

@@ -1,9 +1,9 @@
 ﻿# Sniff Sniff  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.7
+**Version**: 80.0.14
 **Bot ID / App ID**: `f974d3d5-87d9-451f-aba8-a8f32d641619`
 **Folder**: `sniff-sniff`
-**Generated**: 20260525_202741
+**Generated**: 20260526_101521
 
 ## Endpoints
 
@@ -51,7 +51,7 @@
 
 ## EventBus Topics
 
-### Error Routing (outbound  -  all failures)
+### Error Routing (outbound  -  all errors)
 - `korenet-infrastructure-errors`
 
 ### Domain Events (outbound  -  normal operations)

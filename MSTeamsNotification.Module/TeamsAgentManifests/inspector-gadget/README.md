@@ -1,9 +1,9 @@
 ﻿# Inspector Gadget  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.7
+**Version**: 80.0.14
 **Bot ID / App ID**: `cef5ab42-f3da-429e-b6d4-593c69a9946b`
 **Folder**: `inspector-gadget`
-**Generated**: 20260525_202741
+**Generated**: 20260526_101521
 
 ## Endpoints
 
@@ -51,7 +51,7 @@
 
 ## EventBus Topics
 
-### Error Routing (outbound  -  all failures)
+### Error Routing (outbound  -  all errors)
 - `korenet-infrastructure-errors`
 - `korenet-compliance-errors`
 

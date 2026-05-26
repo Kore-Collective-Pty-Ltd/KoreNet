@@ -31,7 +31,8 @@ param(
     [switch]$DryRun,
     [switch]$CopilotProduction,
     [switch]$UseTeamsModule,
-    [string]$Agent = ''   # Publish single agent folder slug, e.g. bunny
+    [string]$Agent = '',   # Publish single agent folder slug, e.g. bunny
+    [switch]$EnableInTenant  # After publish: allow in Global policy + install for signed-in user
 )
 
 $ErrorActionPreference = 'Stop'
@@ -58,8 +59,16 @@ function Ensure-MgGraphAppCatalogSession {
 
     Write-Host "`nTeams catalog requires AppCatalog.ReadWrite.All (delegated)." -ForegroundColor Yellow
     Write-Host "Using Microsoft Graph PowerShell (not az login --scope AppCatalog..., which returns AADSTS65002)." -ForegroundColor Yellow
-    Write-Host "Open https://login.microsoft.com/device and enter the code when shown.`n" -ForegroundColor Gray
-    Connect-MgGraph -Scopes $requiredScope -UseDeviceAuthentication -NoWelcome -ErrorAction Stop
+    Write-Host "Open https://login.microsoft.com/device and enter the code when shown (up to 10 minutes).`n" -ForegroundColor Gray
+    $prevDeviceTimeout = $env:AZURE_DEVICE_CODE_TIMEOUT
+    $env:AZURE_DEVICE_CODE_TIMEOUT = '600'
+    try {
+        Connect-MgGraph -Scopes $requiredScope -UseDeviceAuthentication -NoWelcome -ErrorAction Stop
+    }
+    finally {
+        if ($null -ne $prevDeviceTimeout) { $env:AZURE_DEVICE_CODE_TIMEOUT = $prevDeviceTimeout }
+        else { Remove-Item Env:AZURE_DEVICE_CODE_TIMEOUT -ErrorAction SilentlyContinue }
+    }
 }
 
 function Get-GraphErrorDetail {
@@ -308,4 +317,14 @@ if ($fail -gt 0) {
     exit 1
 }
 
-Write-Host "`nFleet apps are in the tenant catalog (organization). Add to Setup / Permission policies for users." -ForegroundColor Green
+Write-Host "`nFleet apps are in the tenant catalog (organization). Users still need policy + install to see them." -ForegroundColor Green
+Write-Host "  pwsh -File Scripts/Enable-FleetAgentInTenant.ps1 -Agent <slug>   # one agent" -ForegroundColor Gray
+Write-Host "  pwsh -File Scripts/Enable-AllFleetAppsInTenantPolicy.ps1       # all 37 in Global policy" -ForegroundColor Gray
+
+if ($EnableInTenant -and $Agent -and $ok -gt 0) {
+    $enableScript = Join-Path $PSScriptRoot 'Enable-FleetAgentInTenant.ps1'
+    if (Test-Path $enableScript) {
+        Write-Host "`n[Enable] Making $Agent available in Teams/Copilot..." -ForegroundColor Yellow
+        & $enableScript -Agent $Agent
+    }
+}

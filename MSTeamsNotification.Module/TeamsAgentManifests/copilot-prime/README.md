@@ -1,9 +1,9 @@
 ﻿# KoreNet Prime  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.7
+**Version**: 80.0.14
 **Bot ID / App ID**: `e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b`
 **Folder**: `copilot-prime`
-**Generated**: 20260525_202741
+**Generated**: 20260526_101521
 
 ## Endpoints
 
@@ -51,7 +51,7 @@
 
 ## EventBus Topics
 
-### Error Routing (outbound  -  all failures)
+### Error Routing (outbound  -  all errors)
 - `korenet-infrastructure-errors`
 - `korenet-vault-errors`
 

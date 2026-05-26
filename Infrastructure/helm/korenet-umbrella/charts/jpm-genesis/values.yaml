@@ -62,7 +62,7 @@ ingress:
       pathType: Prefix
       port: 8080
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - genesis.korenet.cloud
 grpcIngress:
@@ -80,7 +80,7 @@ grpcIngress:
       pathType: Prefix
       port: 50051
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - genesis-grpc.korenet.cloud
 resources:

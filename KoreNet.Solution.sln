@@ -223,6 +223,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreNet.Approvals.Core", "s
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreNet.Approvals.Infrastructure", "src\modules\KoreNet.Approvals\KoreNet.Approvals.Infrastructure\KoreNet.Approvals.Infrastructure.csproj", "{C635B8A9-065F-42A1-919D-DD8F780DE81E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EdgeNode.Service", "EdgeNode.Service\EdgeNode.Service.csproj", "{ED6E0001-BANK-EDGE-N0DE-KORECOLLECTIV}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU

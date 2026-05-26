@@ -20,7 +20,15 @@ Configuration (environment variables):
   AZURE_CLIENT_SECRET         App registration client secret
   KORENET_JWT_SECRET          HS256 secret for KoreNet-issued JWTs
   KORENET_SERVICE_SECRET      Pre-shared key for service-to-service calls
-  AUTH_SESSION_SECRET         Flask session signing key (auto-generated if absent)
+  AUTH_SESSION_SECRET         Flask session signing key. REQUIRED.
+                              MUST be shared across all replicas of a
+                              service so the OAuth `auth_state` cookie
+                              set by pod A can be verified by pod B
+                              under round-robin LB. configure_auth()
+                              refuses to start if unset. Set
+                              AUTH_SESSION_SECRET_ALLOW_EPHEMERAL=true
+                              to opt into a per-process random key for
+                              single-replica dev environments only.
   AUTH_BYPASS_PATHS           Comma-separated path prefixes that skip auth
                                (default: /health,/metrics,/auth,/static)
   AUTH_REQUIRE_M365_DOMAIN    If set (e.g. "korenet.cloud"), only allow users
@@ -74,6 +82,10 @@ _DEFAULT_BYPASS = {
     "/favicon.ico",
     "/static",
     "/auth",
+    "/ai-chat/widget.css",
+    "/ai-chat/widget.js",
+    "/ai-chat/api/personas",
+    "/ai-chat/api/health",
 }
 
 # ──────────────────────────── Login Page HTML ────────────────────────────────
@@ -369,17 +381,37 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     jwt_secret = os.environ.get("KORENET_JWT_SECRET", "")
     service_key = os.environ.get("KORENET_SERVICE_SECRET", "")
     required_domain = os.environ.get("AUTH_REQUIRE_M365_DOMAIN", "")
+    # AUTH_SESSION_SECRET (with KORENET_SIGNING_KEY / KORENET_JWT_SECRET
+    # as last-resort aliases) MUST be shared across all replicas of this
+    # service. Falling back to a per-pod random value silently breaks
+    # OAuth state validation under round-robin LB (see banking-portal
+    # "State mismatch — possible CSRF" regression, PR #4892). Fail
+    # closed on missing config.
     session_secret = (
         os.environ.get("AUTH_SESSION_SECRET")
         or os.environ.get("KORENET_SIGNING_KEY")
         or os.environ.get("KORENET_JWT_SECRET")
     )
     if not session_secret:
-        session_secret = secrets.token_hex(32)  # regenerated on restart if not set
-        log.warning(
-            "AUTH_SESSION_SECRET is not set; OAuth sessions will not survive "
-            "worker restarts or multi-worker routing"
-        )
+        if os.environ.get("AUTH_SESSION_SECRET_ALLOW_EPHEMERAL") == "true":
+            session_secret = secrets.token_hex(32)
+            log.warning(
+                "Neither AUTH_SESSION_SECRET, KORENET_SIGNING_KEY, nor KORENET_JWT_SECRET "
+                "is set and AUTH_SESSION_SECRET_ALLOW_EPHEMERAL=true — signing Flask "
+                "sessions with a per-process random key. OAuth state validation WILL "
+                "break under multi-replica deployments.",
+            )
+        else:
+            raise RuntimeError(
+                "AUTH_SESSION_SECRET is not set (and neither KORENET_SIGNING_KEY nor "
+                "KORENET_JWT_SECRET is available as a fallback). Refusing to start "
+                "with a per-pod random session key: this silently breaks OAuth state "
+                "validation under round-robin load balancing (manifests as 'State "
+                "mismatch — possible CSRF' on /auth/callback). Inject the shared "
+                "portal session secret (e.g. korenet-portal-auth:AUTH_SESSION_SECRET) "
+                "or set AUTH_SESSION_SECRET_ALLOW_EPHEMERAL=true for single-replica "
+                "dev environments.",
+            )
 
     extra_bypass_raw = os.environ.get("AUTH_BYPASS_PATHS", "")
     extra_bypass = {p.strip() for p in extra_bypass_raw.split(",") if p.strip()}

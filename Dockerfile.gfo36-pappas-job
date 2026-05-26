@@ -4,8 +4,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
     curl -sL https://aka.ms/InstallAzureCLIDeb | bash && \
     rm -rf /var/lib/apt/lists/*
 COPY deploy/korenet-prod/requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r /app/requirements.txt psycopg2-binary azure-identity azure-keyvault-secrets reportlab 2>/dev/null || \
-    pip install --no-cache-dir requests psycopg2-binary azure-identity azure-keyvault-secrets prometheus-client reportlab
+RUN pip install --no-cache-dir -r /app/requirements.txt psycopg2-binary asyncpg httpx azure-identity azure-keyvault-secrets reportlab fastapi 2>/dev/null || \
+    pip install --no-cache-dir requests psycopg2-binary asyncpg httpx azure-identity azure-keyvault-secrets prometheus-client reportlab fastapi
 COPY korenet_infrastructure /app/korenet_infrastructure
 COPY korenet_protocol /app/korenet_protocol
 COPY Scripts /app/Scripts

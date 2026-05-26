@@ -1,7 +1,7 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
   "manifestVersion": "1.19",
-  "version": "80.0.7",
+  "version": "80.0.15",
   "id": "d206ac20-ef6f-4245-b4ec-50c25aa1e7cd",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -10,12 +10,12 @@
     "termsOfUseUrl": "https://korenet.cloud/terms"
   },
   "name": {
-    "short": "Ananzi",
-    "full": "Ananzi - Resilience Engineer & Resilience Specialist"
+    "short": "KoreNet Resilience",
+    "full": "Ananzi - Resilience Engineer"
   },
   "description": {
-    "short": "Resilience engineering, resilience testing, and failure simulation",
-    "full": "Stress-tests systems before production incidents, ensuring resilience through controlled experiments. Ananzi spins webs of failure scenarios to test system resilience, network partitions, pod failures, and resource exhaustion. Master of resilience engineering and quantum-resistant security testing."
+    "short": "Resilience planning and availability validation for KoreNet",
+    "full": "KoreNet sovereign fleet agent for resilience planning, availability validation, and operational observability."
   },
   "icons": {
     "color": "color.png",
@@ -45,12 +45,8 @@
               "description": "Execute resilience engineering experiment"
             },
             {
-              "title": "stress",
-              "description": "Run failure simulation"
-            },
-            {
-              "title": "resilience",
-              "description": "Test system resilience"
+              "title": "loadtest",
+              "description": "Run approved load test scenario"
             },
             {
               "title": "recover",
