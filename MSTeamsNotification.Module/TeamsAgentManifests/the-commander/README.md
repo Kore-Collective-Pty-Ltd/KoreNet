@@ -1,9 +1,9 @@
 ﻿# The Commander  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.14
+**Version**: 80.0.16
 **Bot ID / App ID**: `f8b2d47c-39e1-4a6b-8c0f-5e92ad163b87`
 **Folder**: `the-commander`
-**Generated**: 20260526_101521
+**Generated**: 20260526_180005
 
 ## Endpoints
 
@@ -47,7 +47,7 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
-- GT training certificate: `GT-L0-THE-COMMANDER-20260509-1F4D7E8A` (100% manifest-complete attestation)
+- GT training certificate: `GT-L0-THE-COMMANDER-20260509-1F4D7E8A` (catalog-published package attestation)
 
 ## EventBus Topics
 

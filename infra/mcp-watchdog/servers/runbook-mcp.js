@@ -9,7 +9,9 @@
  */
 'use strict';
 const http = require('http');
+const path = require('path');
 const { randomUUID } = require('crypto');
+const { spawnSync } = require('child_process');
 
 const PORT = 9094;
 const SERVER_NAME = 'runbook-mcp';
@@ -85,6 +87,25 @@ const APPROVED_RUNBOOKS = [
     correlationIdAlias:'SOV-GFO36-KORE-COLLECTIVE-20260521',
     scriptPath:'execute_jpm_groth_iolta_600m_usd_final_pack_t0.py',
   },
+  {
+    id:'sovereign-cutover-v1',
+    name:'KoreNet Sovereign Cloud Cutover',
+    description:'Phase 0 LIFE ladder (L/I/F/E) + Phase 1 quorum seal + optional Phase 2 severance record. No payment execution. Fail-closed.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'GENESIS-07-SOVEREIGN-CUTOVER',
+    scriptPath:'Scripts/sovereign_cutover_v1_runbook.py',
+    parametersSchema: {
+      type:'object',
+      properties: {
+        phase0Only: { type:'boolean', default:false },
+        executePhase2: { type:'boolean', default:false },
+        ceoApproval: { type:'boolean', default:false },
+        cfoApproval: { type:'boolean', default:false },
+        genesisBlockHash: { type:'string' },
+      },
+    },
+  },
 ];
 
 /** Operator may confirm with runbookId or registered correlationId alias */
@@ -97,6 +118,7 @@ const CONFIRMATION_ALIASES = {
   'RB-CITI-MLG-WF-10M-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
   'RB-CITI-MLG-BOFA-10M-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
   'RB-JPM-GROTH-600M-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
+  'sovereign-cutover-v1': ['GENESIS-07-SOVEREIGN-CUTOVER'],
 };
 
 const TOOLS = [
@@ -174,7 +196,47 @@ function executeRunbook(args) {
   const execId = randomUUID().replace(/-/g,'').substring(0,16).toUpperCase();
   auditEntry('EXECUTE_APPROVED', runbookId, correlationId, 'APPROVED', `Runbook execution accepted. ExecId: ${execId}`, operatorId);
 
-  // Return execution receipt (actual execution requires cluster connectivity)
+  let scriptResult = null;
+  if (runbook.scriptPath) {
+    const repoRoot = process.env.KORENET_REPO_ROOT || path.resolve(__dirname, '../../..');
+    const scriptAbs = path.join(repoRoot, runbook.scriptPath);
+    const pyArgs = [
+      scriptAbs,
+      '--correlation-id', correlationId,
+      '--confirmation-phrase', confirmationPhrase,
+    ];
+    const p = parameters || {};
+    if (p.phase0Only) pyArgs.push('--phase0-only');
+    if (p.executePhase2) pyArgs.push('--execute-phase2');
+    if (p.ceoApproval) pyArgs.push('--ceo-approval');
+    if (p.cfoApproval) pyArgs.push('--cfo-approval');
+    if (p.genesisBlockHash) pyArgs.push('--genesis-block-hash', String(p.genesisBlockHash));
+    const proc = spawnSync('python', pyArgs, {
+      cwd: repoRoot,
+      encoding: 'utf8',
+      timeout: 600000,
+      env: { ...process.env, KORENET_SOVEREIGN_EVIDENCE_DIR: path.join(repoRoot, 'deployments/sovereign_evidence') },
+    });
+    scriptResult = {
+      exitCode: proc.status,
+      stdout: (proc.stdout || '').slice(-8000),
+      stderr: (proc.stderr || '').slice(-2000),
+    };
+    if (proc.status !== 0) {
+      auditEntry('EXECUTE_SCRIPT', runbookId, correlationId, 'FAILED', `Script exit ${proc.status}`, operatorId);
+      return {
+        success: false,
+        correlationId,
+        execId,
+        runbookId,
+        reason: 'Runbook script failed',
+        scriptResult,
+        requiresHumanReview: true,
+      };
+    }
+    auditEntry('EXECUTE_SCRIPT', runbookId, correlationId, 'COMPLETED', `Script exit 0. ExecId: ${execId}`, operatorId);
+  }
+
   return {
     success: true,
     correlationId,
@@ -182,10 +244,13 @@ function executeRunbook(args) {
     runbookId,
     runbookName: runbook.name,
     risk: runbook.risk,
-    status: 'SUBMITTED',
+    status: scriptResult ? 'COMPLETED' : 'SUBMITTED',
     timestamp: new Date().toISOString(),
     parameters: parameters || {},
-    note: 'Execution accepted. Requires AKS cluster connectivity to complete. Monitor via korenet.getSlaStatus.',
+    scriptResult,
+    note: runbook.scriptPath
+      ? 'Runbook script executed locally. Review evidence under deployments/sovereign_evidence.'
+      : 'Execution accepted. Requires AKS cluster connectivity to complete. Monitor via korenet.getSlaStatus.',
     auditTrail: AUDIT_LOG.filter(e => e.correlationId === correlationId)
   };
 }

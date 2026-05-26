@@ -1,7 +1,7 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
   "manifestVersion": "1.19",
-  "version": "80.0.14",
+  "version": "80.0.16",
   "id": "7bbd0e8d-0e7f-41e1-9cfa-641900ff8309",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -15,7 +15,7 @@
   },
   "description": {
     "short": "Predictive analytics, risk forecasting, and performance optimization",
-    "full": "The all-seeing eye of KoreNet. Provides predictive analytics, risk forecasting, and performance optimization through advanced ML models. The Oracle sees patterns others miss, predicts errors before they happen, and optimizes operations with quantum-ML capabilities."
+    "full": "The all-seeing eye of KoreNet. Provides predictive analytics, risk forecasting, and performance optimization through advanced ML models. The Oracle sees patterns others miss, predicts errors before they happen, and optimizes operations with advanced-ML capabilities."
   },
   "icons": {
     "color": "color.png",

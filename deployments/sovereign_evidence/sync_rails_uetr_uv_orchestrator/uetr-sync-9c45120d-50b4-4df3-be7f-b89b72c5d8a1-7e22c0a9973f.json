@@ -1,0 +1,9 @@
+{
+  "canonical_sha256": "7e22c0a9973f72aedc78990cd5e64e27fae7a38c3c04932ec2f765be8c08ca21",
+  "evidence": {
+    "status": "SYNCED",
+    "synced_at": "2026-05-26T13:22:18.245809+00:00",
+    "uetr": "9c45120d-50b4-4df3-be7f-b89b72c5d8a1"
+  },
+  "lick_signature_hex": "1da0562d4abeb253e5e1df5a94ad884ae8773defed087729b07f8af68fd3f57a"
+}

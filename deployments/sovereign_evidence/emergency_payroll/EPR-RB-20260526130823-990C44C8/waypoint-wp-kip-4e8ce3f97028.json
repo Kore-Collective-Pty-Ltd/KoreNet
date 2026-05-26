@@ -1,0 +1,19 @@
+{
+  "canonical_sha256": "4e8ce3f97028bd0bc4bf9a085d80ecba0c5afbce36df080a4d36f7552ebe9d9d",
+  "evidence": {
+    "agent": "KIP.Agent",
+    "api_response": {},
+    "api_step": "kip-onboarding",
+    "channel": "vault-channel",
+    "payload": {
+      "kip_session_id": "KIP-STD-20260526-564AD105",
+      "runbook_id": "EPR-RB-20260526130823-990C44C8",
+      "success": false
+    },
+    "phase": "KIP_ONBOARDING",
+    "success": true,
+    "timestamp": "2026-05-26T13:08:23.106935+00:00",
+    "waypoint_id": "WP-KIP"
+  },
+  "lick_signature_hex": "8a215b93036682026b3b0854096ccb4a99630493ea6f9f89a1843109ece3adaf"
+}

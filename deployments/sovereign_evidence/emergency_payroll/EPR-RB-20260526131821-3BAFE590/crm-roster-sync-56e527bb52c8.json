@@ -1,0 +1,10 @@
+{
+  "canonical_sha256": "56e527bb52c8b927278b1efdc347f5631155599f45b2949aef12bd1c464c3ec8",
+  "evidence": {
+    "crm_case_id": "EPR-RB-20260526131821-3BAFE590",
+    "detail": "CRM API failed - local evidence: {\"error\":\"emergency_payroll_case_failed\",\"message\":\"Database still initialising, please retry in a moment\"}\n",
+    "employees_synced": 180,
+    "mode": "LOCAL_FALLBACK"
+  },
+  "lick_signature_hex": "a3e0dacd436b58c63d142dd3a0815f244203a82901675f68cdd9233517f94e56"
+}

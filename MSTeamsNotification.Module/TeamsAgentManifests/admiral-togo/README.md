@@ -1,9 +1,9 @@
 ﻿# Admiral Togo  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.14
+**Version**: 80.0.16
 **Bot ID / App ID**: `ff90c742-8d2b-42bf-930a-c07b18136ffd`
 **Folder**: `admiral-togo`
-**Generated**: 20260526_101521
+**Generated**: 20260526_175939
 
 ## Endpoints
 
@@ -47,7 +47,7 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
-- GT training certificate: `GT-L0-ADMIRAL-TOGO-20260509-9F1A2B3C` (100% manifest-complete attestation)
+- GT training certificate: `GT-L0-ADMIRAL-TOGO-20260509-9F1A2B3C` (catalog-published package attestation)
 
 ## EventBus Topics
 

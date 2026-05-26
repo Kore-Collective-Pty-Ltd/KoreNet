@@ -1,9 +1,9 @@
 ﻿# Captain Balto  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.14
+**Version**: 80.0.16
 **Bot ID / App ID**: `a3f71c2e-85b4-4d9a-b6e3-721f08c94d5a`
 **Folder**: `captain-balto`
-**Generated**: 20260526_101521
+**Generated**: 20260526_175945
 
 ## Endpoints
 
@@ -47,7 +47,7 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
-- GT training certificate: `GT-L0-CAPTAIN-BALTO-20260509-7E3D4C5B` (100% manifest-complete attestation)
+- GT training certificate: `GT-L0-CAPTAIN-BALTO-20260509-7E3D4C5B` (catalog-published package attestation)
 
 ## EventBus Topics
 
