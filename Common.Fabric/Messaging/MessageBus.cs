@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric.Compliance;
@@ -22,49 +23,72 @@ namespace Common.Fabric.Messaging
         private readonly string _defaultTopicName;
         private readonly bool _isConnected;
 
-        public MessageBus(IConfiguration config, IEncryptionService encryption, IAuditTrail auditTrail, IRegulatoryComplianceService complianceService)
+        public MessageBus(IConfiguration config, IEncryptionService encryption, IAuditTrail auditTrail, IRegulatoryComplianceService complianceService, ILogger<MessageBus> logger)
         {
             _encryption = encryption;
             _auditTrail = auditTrail;
             _complianceService = complianceService;
             _defaultTopicName = config["MessageBus:TopicName"] ?? "korenet-events";
 
-            try
-            {
-                var connectionString = config["MessageBus:ServiceBusConnectionString"]
-                    ?? config["MessageBus:ConnectionString"]
-                    ?? config.GetConnectionString("ServiceBus")
-                    ?? config["ConnectionStrings:ServiceBus"]
-                    ?? config["Messaging:ServiceBus:ConnectionString"]
-                    ?? config["AzureServiceBus:ConnectionString"]
-                    ?? config["ServiceBus:ConnectionString"]
-                    ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING")
-                    ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
-                    ?? Environment.GetEnvironmentVariable("ConnectionStrings__ServiceBus")
-                    ?? Environment.GetEnvironmentVariable("ServiceBus__ConnectionString");
+            // Workload-Identity-first via Common.Fabric.Messaging.ServiceBusClientFactory.
+            //
+            // Configuration surface, in resolution order:
+            //   FQDN  (preferred):  MessageBus:NamespaceFqdn / ServiceBusNamespaceFqdn / Fqdn
+            //                       env SERVICE_BUS_NAMESPACE_FQDN / AZURE_SERVICEBUS_FQDN
+            //   Conn  (fallback):   MessageBus:ConnectionString (managed only)
+            //                       + all the legacy config keys that pre-Slice-G code
+            //                         resolved manually, passed via
+            //                         AdditionalConnectionStringConfigKeys so callers
+            //                         that still set them keep working
+            //                       env AZURE_SERVICEBUS_CONNECTION_STRING /
+            //                           SERVICEBUS_CONNECTION_STRING /
+            //                           MessageBus__ServiceBusConnectionString /
+            //                           ConnectionStrings__ServiceBus /
+            //                           ServiceBus__ConnectionString
+            //
+            // AzureServiceBusManagedPolicy filters out non-Azure endpoints AND
+            // placeholder strings (${...} / #{...} fail the managed-host check),
+            // so we no longer need to gate on those manually.
+            _serviceBusClient = ServiceBusClientFactory.Create(
+                config,
+                logger,
+                new ServiceBusClientFactoryOptions
+                {
+                    ConfigurationSection = "MessageBus",
+                    ClientLabel = "common-fabric-message-bus",
+                    AdditionalConnectionStringConfigKeys = new[]
+                    {
+                        "MessageBus:ServiceBusConnectionString",
+                        "ConnectionStrings:ServiceBus",
+                        "Messaging:ServiceBus:ConnectionString",
+                        "AzureServiceBus:ConnectionString",
+                        "ServiceBus:ConnectionString",
+                    },
+                    FqdnEnvVars = new[]
+                    {
+                        "SERVICE_BUS_NAMESPACE_FQDN",
+                        "AZURE_SERVICEBUS_FQDN",
+                    },
+                    ConnectionStringEnvVars = new[]
+                    {
+                        "AZURE_SERVICEBUS_CONNECTION_STRING",
+                        "SERVICEBUS_CONNECTION_STRING",
+                        "MessageBus__ServiceBusConnectionString",
+                        "ConnectionStrings__ServiceBus",
+                        "ServiceBus__ConnectionString",
+                    },
+                });
+            _isConnected = _serviceBusClient != null;
 
-                if (!string.IsNullOrWhiteSpace(connectionString)
-                    && !connectionString.Contains("${", StringComparison.Ordinal)
-                    && !connectionString.Contains("#{", StringComparison.Ordinal))
-                {
-                    _serviceBusClient = new ServiceBusClient(connectionString);
-                    _isConnected = true;
-                    Console.WriteLine("MessageBus: Connected to Azure Service Bus successfully");
-                }
-                else
-                {
-                    Console.WriteLine("MessageBus: No Azure Service Bus connection string found");
-                    Console.WriteLine("MessageBus: Running in offline mode for local development");
-                    _serviceBusClient = null;
-                    _isConnected = false;
-                }
-            }
-            catch (Exception ex)
+            if (_isConnected)
             {
-                Console.WriteLine($"MessageBus: Azure Service Bus connection failed: {ex.Message}");
-                Console.WriteLine("MessageBus: Running in offline mode for local development");
-                _serviceBusClient = null;
-                _isConnected = false;
+                logger.LogInformation("MessageBus: Connected to Azure Service Bus");
+            }
+            else
+            {
+                logger.LogWarning(
+                    "MessageBus: No Azure Service Bus FQDN or managed connection string configured; " +
+                    "running in offline mode (publish/subscribe are no-ops)");
             }
         }
 
@@ -81,7 +105,7 @@ namespace Common.Fabric.Messaging
             try
             {
                 // Get or create sender for this queue/topic
-                var sender = _senders.GetOrAdd(topic, queueName => 
+                var sender = _senders.GetOrAdd(topic, queueName =>
                     _serviceBusClient.CreateSender(queueName));
 
                 var messageBody = JsonSerializer.Serialize(message);

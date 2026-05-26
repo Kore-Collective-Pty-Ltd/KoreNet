@@ -25,6 +25,8 @@ paymentRails:
     enabled: true
   - type: "SWIFT"
     enabled: true
+  - type: "CHIPS"
+    enabled: true
 
 regulators:
   - "OCC"

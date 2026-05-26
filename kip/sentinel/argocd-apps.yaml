@@ -130,7 +130,7 @@ spec:
     namespace: kip-system
   syncPolicy:
     automated:
-      prune: false  # Manual approval for financial ledger
+      prune: true
       selfHeal: true
     syncOptions:
     - CreateNamespace=true

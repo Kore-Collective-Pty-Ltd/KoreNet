@@ -165,6 +165,42 @@ def _arm_sovereign_mtls() -> None:
     os.environ.setdefault("MORGAN_STANLEY_MTLS_REQUIRED", "1")
 
 
+def _rewrite_pg_host_for_cluster() -> None:
+    """Optional: route PG via in-cluster proxy only when explicitly requested."""
+    if not os.environ.get("KUBERNETES_SERVICE_HOST", "").strip():
+        return
+    cluster_host = os.environ.get("KORENET_PG_CLUSTER_HOST", "").strip()
+    if not cluster_host:
+        return
+    pg = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    if not pg:
+        return
+    public_host = "korenetprog.postgres.database.azure.com"
+    if public_host in pg:
+        pg = pg.replace(public_host, cluster_host)
+    lower = pg.lower()
+    if "pgbouncer" in lower and "ssl mode=require" in lower.replace("_", " "):
+        pg = (
+            pg.replace("SSL Mode=Require;", "SSL Mode=Disable;")
+            .replace("SSL Mode=require;", "SSL Mode=disable;")
+            .replace("sslmode=require", "sslmode=disable")
+        )
+    os.environ["KORENET_PG_CONNECTION_STRING"] = pg
+
+
+def _alias_legacy_citibank_env() -> None:
+    """Map gfo36-pappas-exec-env CITIBANK_* keys to MORGAN_STANLEY_* for MS rail."""
+    pairs = (
+        ("MORGAN_STANLEY_CLIENT_ID", "CITIBANK_CLIENT_ID"),
+        ("MORGAN_STANLEY_CLIENT_SECRET", "CITIBANK_CLIENT_SECRET"),
+        ("MORGAN_STANLEY_API_KEY", "CITIBANK_API_KEY"),
+        ("MORGAN_STANLEY_OPERATOR_APPROVAL_SECRET", "CITIBANK_OPERATOR_APPROVAL_SECRET"),
+    )
+    for ms_key, legacy_key in pairs:
+        if not os.environ.get(ms_key, "").strip() and os.environ.get(legacy_key, "").strip():
+            os.environ[ms_key] = os.environ[legacy_key]
+
+
 def _normalize_mtls_pems() -> bool:
     sys.path.insert(0, str(REPO_ROOT))
     try:
@@ -189,10 +225,13 @@ def _normalize_mtls_pems() -> bool:
 def apply_bootstrap() -> Dict[str, bool]:
     _load_prep_defaults()
     _arm_sovereign_mtls()
+    _alias_legacy_citibank_env()
     loaded: Dict[str, bool] = {}
     for env_key, names in KV_MAP.items():
         loaded[env_key] = _load_kv(env_key, names) is not None
+    _alias_legacy_citibank_env()
     _load_lick_shim()
+    _rewrite_pg_host_for_cluster()
     loaded["KORE_LICK_HMAC_KEY"] = bool(os.environ.get("KORE_LICK_HMAC_KEY", "").strip())
     pem_ok = _normalize_mtls_pems()
     loaded["KORENET_SUPERADMIN_MTLS_CERT"] = bool(

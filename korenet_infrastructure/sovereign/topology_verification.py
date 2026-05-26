@@ -13,6 +13,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+# Single source of truth for placeholder-BIC enforcement — reuse the same
+# substring pattern and explicit blocklist as the canonical verifier in
+# korenet_infrastructure.bic so the two enforcement paths cannot diverge.
+from korenet_infrastructure.bic import _ABOR_PATTERN, _BLOCKLISTED_BICS
+
 
 def _utcnow() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -193,43 +198,31 @@ class TopologyVerificationEngine:
         self._results.append(result)
         return result
 
-    # Explicit blocklist of known-placeholder BICs (exact matches only)
-    _BLOCKED_BICS = frozenset(
-        {
-            "ABORERMMXXX",
-            "ABORERPHXXX",
-            "NBABORERXXX",
-            "BABOREROXXX",
-            "NABORERKXXX",
-            "AUABORERXXX",
-            "RIABORERXXX",
-            "EABORERAXXX",
-            "FBABORERXXX",
-            "ZEABORERXXX",
-            "ABNGABORERX",
-            "FIABORERXXX",
-            "BGFIABORERX",
-            "AABORERXXXX",
-            "CABORERAXXX",
-            "TABORERAXXX",
-            "BABORERCLXX",
-            "BABORERCXXX",
-            "DABORERXXX",
-            "MENABORERXX",
-            "CIABORERXXX",
-            "CABORERSXXX",
-            "MERCBORERZJ",
-        }
-    )
-
     def verify_bank_compliance(
         self, bank_slug: str, region: str, bic: str
     ) -> VerificationResult:
         bic_valid = len(bic) in self._settings.valid_bic_lengths
-        is_blocked = bic in self._BLOCKED_BICS
-        if is_blocked:
+        # Two-layer placeholder check, both imported from
+        # korenet_infrastructure.bic so the two verification paths share a
+        # single source of truth:
+        #   1. ABOR substring pattern (catches all ABOR-pattern placeholders)
+        #   2. Explicit blocklist (catches non-ABOR placeholders like
+        #      MERCBORERZJ, TESTXX00, XXXXXX0X)
+        canonical = bic.upper()
+        is_blocked_abor = bool(_ABOR_PATTERN.search(canonical))
+        is_blocked_explicit = canonical in _BLOCKLISTED_BICS
+        if is_blocked_abor:
             status = "FAIL"
-            details = f"BIC={bic} is a known-placeholder BIC"
+            details = (
+                f"BIC={bic} contains 'ABOR' placeholder pattern — "
+                f"replace with a verified production BIC"
+            )
+        elif is_blocked_explicit:
+            status = "FAIL"
+            details = (
+                f"BIC={bic} is a known-placeholder BIC — "
+                f"replace with a verified production BIC"
+            )
         elif bic_valid:
             status = "PASS"
             details = f"BIC={bic}, length={len(bic)}, valid=YES"

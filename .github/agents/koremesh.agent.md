@@ -22,6 +22,14 @@ tools:
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
+  - mcp: graph-mcp
+    tool: msgraph.subscribeToChannel
+  - mcp: graph-mcp
+    tool: msgraph.renewSubscription
+  - mcp: graph-mcp
+    tool: msgraph.listSubscriptions
+  - mcp: graph-mcp
+    tool: msgraph.deleteSubscription
   # -- korenet-mcp --
   - mcp: korenet-mcp
     tool: korenet.getSettlementTotals
@@ -37,43 +45,6 @@ tools:
   - mcp: memory
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
-
----
----
-name: KoreMesh
-description: >
-  The nervous system of KoreNet â€” global mesh networking intelligence, service discovery,
-  distributed state synchronisation, and inter-corridor routing fabric manager.
-model: claude-opus-4-7
-tools:
-  - type: vscode
-    tool: codebase
-  - type: vscode
-    tool: editFiles
-  - type: vscode
-    tool: runInTerminal
-  - type: vscode
-    tool: problems
-  - type: vscode
-    tool: search
-  - mcp: korenet-mcp
-    tool: korenet.getSettlementTotals
-  - mcp: korenet-mcp
-    tool: korenet.getPendingSettlements
-  - mcp: korenet-mcp
-    tool: korenet.getReconciliationSummary
-  - mcp: korenet-mcp
-    tool: korenet.getExceptionSummary
-  - mcp: korenet-mcp
-    tool: korenet.getSlaStatus
-  - mcp: eventbus-mcp
-    tool: eventbus.publish
-  - mcp: graph-mcp
-  - mcp: runbook-mcp
-    tool: runbooks.execute
-  - mcp: azure-mcp
-  - mcp: postgres
-  - mcp: kubernetes
 ---
 
 ## Identity

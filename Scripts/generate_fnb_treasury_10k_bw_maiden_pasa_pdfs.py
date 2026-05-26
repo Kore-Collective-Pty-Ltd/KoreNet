@@ -9,6 +9,7 @@ No payment execution - document generation only.
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import sys
@@ -59,6 +60,7 @@ OUTPUT_ROOT = EVIDENCE_DIR / "pdfs"
 CORRELATION_ID = "SOV-FNB-BW-10K-PDF-PACK"
 PAYPACK_VERSION = "7.7.7"
 FNB_COLOR = "#00856A"
+SIMULATION_WATERMARK = "SIMULATED / NOT BANK ISSUED"
 
 
 def _load_json(name: str) -> Dict[str, Any]:
@@ -68,6 +70,38 @@ def _load_json(name: str) -> Dict[str, Any]:
 
 def _safe_slug(value: str) -> str:
     return value.replace("/", "-").replace("\\", "-").replace(" ", "_")
+
+
+def _truthy(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        return value.strip().lower() in {"1", "true", "yes", "on"}
+    return bool(value)
+
+
+def _resolve_evidence_gate(evidence: Dict[str, Any], executed: Dict[str, Any]) -> Dict[str, Any]:
+    gl_posted = _truthy(((executed.get("glPostedCheck") or {}).get("verified")))
+    if not gl_posted:
+        gl_posted = _truthy((evidence.get("outcome") or {}).get("glPosted"))
+    bank_connector_proof = _truthy(
+        executed.get("bankConnectorProof") or evidence.get("bankConnectorProof")
+    )
+    production_settlement_verified = _truthy(
+        executed.get("productionSettlementVerified")
+        or evidence.get("productionSettlementVerified")
+    )
+    synthetic_only = _truthy(executed.get("syntheticGodmode")) or (
+        str(((executed.get("pasaPayment") or {}).get("route", ""))).upper().find("GODMODE") >= 0
+    )
+    gate_passed = gl_posted or bank_connector_proof or production_settlement_verified
+    return {
+        "gatePassed": gate_passed,
+        "glPosted": gl_posted,
+        "bankConnectorProof": bank_connector_proof,
+        "productionSettlementVerified": production_settlement_verified,
+        "syntheticOnlyEvidence": synthetic_only and not gate_passed,
+    }
 
 
 def _build_tx(evidence: Dict[str, Any], executed: Dict[str, Any]) -> Dict[str, Any]:
@@ -136,7 +170,14 @@ def _build_tx(evidence: Dict[str, Any], executed: Dict[str, Any]) -> Dict[str, A
     }
 
 
-def _txt_to_pdf(txt_path: Path, pdf_path: Path, *, title: str, brand_color: str = FNB_COLOR) -> str:
+def _txt_to_pdf(
+    txt_path: Path,
+    pdf_path: Path,
+    *,
+    title: str,
+    brand_color: str = FNB_COLOR,
+    watermark: Optional[str] = None,
+) -> str:
     text = txt_path.read_text(encoding="utf-8")
     doc = SimpleDocTemplate(
         str(pdf_path),
@@ -163,6 +204,14 @@ def _txt_to_pdf(txt_path: Path, pdf_path: Path, *, title: str, brand_color: str 
         fontName="Courier",
     )
     story = [Paragraph(title.replace("<", "&lt;").replace(">", "&gt;"), title_style), Spacer(1, 6)]
+    if watermark:
+        watermark_style = ParagraphStyle(
+            f"Watermark_{suffix}",
+            parent=styles["Heading2"],
+            fontSize=11,
+            textColor=colors.red,
+        )
+        story.extend([Paragraph(watermark, watermark_style), Spacer(1, 6)])
     story.append(Preformatted(text[:50000], body_style))
     doc.build(story)
     return str(pdf_path.resolve())
@@ -205,9 +254,15 @@ def _bank_doc_base(tx: Dict[str, Any], *, side: str) -> Dict[str, Any]:
     }
 
 
-def _generate_core_dcs_pdfs(tx: Dict[str, Any], dcs_dir: Path) -> List[Tuple[str, str]]:
+def _generate_core_dcs_pdfs(
+    tx: Dict[str, Any],
+    dcs_dir: Path,
+    *,
+    watermark: Optional[str] = None,
+) -> List[Tuple[str, str]]:
     generated: List[Tuple[str, str]] = []
     ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    watermark_body = f"{watermark}\n\n" if watermark else ""
 
     mt103_path = dcs_dir / f"SWIFT_MT103_{ts}.txt"
     generate_mt103_standalone(tx, str(mt103_path))
@@ -225,7 +280,7 @@ def _generate_core_dcs_pdfs(tx: Dict[str, Any], dcs_dir: Path) -> List[Tuple[str
         output_path=pop_pdf,
         side="sender",
         copy_label="ORDERING BANK CUSTOMER COPY",
-        extra_body=mt103_path.read_text(encoding="utf-8"),
+        extra_body=watermark_body + mt103_path.read_text(encoding="utf-8"),
     )
     generated.append(("POP (Proof of Payment)", str(pop_pdf.resolve())))
 
@@ -239,7 +294,7 @@ def _generate_core_dcs_pdfs(tx: Dict[str, Any], dcs_dir: Path) -> List[Tuple[str
         output_path=mt910_pdf,
         side="receiver",
         copy_label="BENEFICIARY BANK CUSTOMER COPY",
-        extra_body=mt910_path.read_text(encoding="utf-8"),
+        extra_body=watermark_body + mt910_path.read_text(encoding="utf-8"),
     )
     generated.append(("MT910 Confirmation of Credit", str(mt910_pdf.resolve())))
 
@@ -251,7 +306,7 @@ def _generate_core_dcs_pdfs(tx: Dict[str, Any], dcs_dir: Path) -> List[Tuple[str
         output_path=mt103_pdf,
         side="sender",
         copy_label="ORDERING BANK CUSTOMER COPY",
-        extra_body=mt103_path.read_text(encoding="utf-8"),
+        extra_body=watermark_body + mt103_path.read_text(encoding="utf-8"),
     )
     generated.append(("MT103 SWIFT Confirmation", str(mt103_pdf.resolve())))
 
@@ -274,7 +329,7 @@ def _generate_core_dcs_pdfs(tx: Dict[str, Any], dcs_dir: Path) -> List[Tuple[str
             output_path=pdf_path,
             side=side,
             copy_label=copy,
-            extra_body=mt103_path.read_text(encoding="utf-8")[:8000],
+            extra_body=watermark_body + mt103_path.read_text(encoding="utf-8")[:8000],
         )
         generated.append((f"{label} ({side})", str(pdf_path.resolve())))
 
@@ -288,7 +343,7 @@ def _generate_core_dcs_pdfs(tx: Dict[str, Any], dcs_dir: Path) -> List[Tuple[str
         output_path=settlement_pdf,
         side="receiver",
         copy_label="BENEFICIARY BANK CUSTOMER COPY",
-        extra_body=settlement_path.read_text(encoding="utf-8"),
+        extra_body=watermark_body + settlement_path.read_text(encoding="utf-8"),
     )
     generated.append(("Inbound Settlement Confirmation", str(settlement_pdf.resolve())))
 
@@ -304,14 +359,19 @@ def _generate_core_dcs_pdfs(tx: Dict[str, Any], dcs_dir: Path) -> List[Tuple[str
         output_path=pacs_pdf,
         side="sender",
         copy_label="ORDERING BANK CUSTOMER COPY",
-        extra_body=pacs_data["iso20022Xml"],
+        extra_body=watermark_body + pacs_data["iso20022Xml"],
     )
     generated.append(("PACS.008 Instruction", str(pacs_pdf.resolve())))
 
     return generated
 
 
-def _generate_pasa_evidence_pdf(evidence: Dict[str, Any], out_path: Path) -> str:
+def _generate_pasa_evidence_pdf(
+    evidence: Dict[str, Any],
+    out_path: Path,
+    *,
+    watermark: Optional[str] = None,
+) -> str:
     doc = SimpleDocTemplate(
         str(out_path),
         pagesize=A4,
@@ -357,13 +417,63 @@ def _generate_pasa_evidence_pdf(evidence: Dict[str, Any], out_path: Path) -> str
         Paragraph("Identifiers", body),
         Preformatted(json.dumps(evidence.get("identifiers", {}), indent=2), mono),
     ]
+    if watermark:
+        story.insert(2, Paragraph(watermark, ParagraphStyle("W", parent=styles["Heading2"], textColor=colors.red)))
+        story.insert(3, Spacer(1, 6))
     doc.build(story)
     return str(out_path.resolve())
 
 
-def main() -> int:
+def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Operator override: allow generation when fail-gates block (watermarked output)",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    args = parse_args(argv)
     evidence = _load_json("PASA-EVIDENCE-PACK.json")
     executed = _load_json("SOV-FNB-BW-10K-RUNBOOK-EXEC-2-executed.json")
+    gate = _resolve_evidence_gate(evidence, executed)
+    watermark: Optional[str] = None
+    if not gate["gatePassed"]:
+        if gate["syntheticOnlyEvidence"]:
+            if not args.force:
+                print(
+                    json.dumps(
+                        {
+                            "success": False,
+                            "failGate": "SYNTHETIC_EVIDENCE_BLOCKED",
+                            "details": gate,
+                            "hint": "Use --force only for operator override; output will be watermarked.",
+                        },
+                        indent=2,
+                    )
+                )
+                return 2
+            watermark = SIMULATION_WATERMARK
+        else:
+            if not args.force:
+                print(
+                    json.dumps(
+                        {
+                            "success": False,
+                            "failGate": "BANK_SETTLEMENT_EVIDENCE_REQUIRED",
+                            "details": gate,
+                            "hint": "Require glPosted=true OR bankConnectorProof OR productionSettlementVerified.",
+                        },
+                        indent=2,
+                    )
+                )
+                return 2
+            watermark = SIMULATION_WATERMARK
+    elif args.force:
+        watermark = SIMULATION_WATERMARK
+
     tx = _build_tx(evidence, executed)
 
     ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
@@ -376,9 +486,21 @@ def main() -> int:
 
     manifest: List[Dict[str, str]] = []
 
+    if watermark:
+        print(f"[WARN] FORCE MODE ENABLED - Applying watermark: {watermark}")
+
     print("[1] Pay Pack v7.7.7 Final Pack PDF...")
     final_pack = generate_final_pack_for_transaction(tx, str(paypack_dir))
-    manifest.append({"docType": "Pay Pack v7.7.7 Final Pack (23 pages)", "path": str(Path(final_pack).resolve())})
+    manifest.append(
+        {
+            "docType": (
+                f"Pay Pack v7.7.7 Final Pack (23 pages) [{watermark}]"
+                if watermark
+                else "Pay Pack v7.7.7 Final Pack (23 pages)"
+            ),
+            "path": str(Path(final_pack).resolve()),
+        }
+    )
 
     print("[2] Bank-issued standalone documents (PDF)...")
     prefix = f"ZAR_10000_{_safe_slug(tx['beneficiary_name'])}"
@@ -395,17 +517,17 @@ def main() -> int:
         txt_path = bank_dir / fname
         fn(tx, str(txt_path), timestamp)
         pdf_path = txt_path.with_suffix(".pdf")
-        _txt_to_pdf(txt_path, pdf_path, title=label)
+        _txt_to_pdf(txt_path, pdf_path, title=label, watermark=watermark)
         manifest.append({"docType": label, "path": str(pdf_path.resolve())})
 
     pacs_xml = bank_dir / f"PACS008_{prefix}_{ts}.xml"
     generate_pacs008_standalone(tx, str(pacs_xml), timestamp)
     pacs_pdf = bank_dir / f"PACS008_{prefix}_{ts}.pdf"
-    _txt_to_pdf(pacs_xml, pacs_pdf, title="PACS.008 ISO 20022")
+    _txt_to_pdf(pacs_xml, pacs_pdf, title="PACS.008 ISO 20022", watermark=watermark)
     manifest.append({"docType": "PACS.008 ISO 20022", "path": str(pacs_pdf.resolve())})
 
     print("[3] Core bank DCS PDFs (stamped & sealed)...")
-    for label, path in _generate_core_dcs_pdfs(tx, dcs_dir):
+    for label, path in _generate_core_dcs_pdfs(tx, dcs_dir, watermark=watermark):
         manifest.append({"docType": f"DCS - {label}", "path": path})
 
     print("[4] PASA Evidence Pack PDF...")
@@ -413,7 +535,7 @@ def main() -> int:
     manifest.append(
         {
             "docType": "PASA Evidence Pack",
-            "path": _generate_pasa_evidence_pdf(evidence, pasa_pdf),
+            "path": _generate_pasa_evidence_pdf(evidence, pasa_pdf, watermark=watermark),
         }
     )
 
@@ -423,6 +545,9 @@ def main() -> int:
         "koreId": tx["kore_id"],
         "uetr": tx["uetr"],
         "payPackVersion": PAYPACK_VERSION,
+        "evidenceGate": gate,
+        "forceOverride": args.force,
+        "watermark": watermark,
         "outputRoot": str(OUTPUT_ROOT.resolve()),
         "pdfCount": len(manifest),
         "documents": manifest,

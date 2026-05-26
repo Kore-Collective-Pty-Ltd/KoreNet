@@ -219,6 +219,80 @@ const server = new McpServer({
   }
 );
 
+// --- korenet.getFleetTopology (Slice F) ---
+// Returns the fleet agent registry: agentId, shortName, displayName, status,
+// and the Service Bus error/domain topics each agent routes through.  Read-only.
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'korenet.getFleetTopology',
+  'List the KoreNet fleet agent registry with each agent\'s Service Bus error/domain topics. ' +
+    'Used by operational-intelligence agents to discover peer agents and the topic surface they consume. READ-ONLY.',
+  {
+    status: z
+      .enum(['active', 'inactive', 'all'])
+      .optional()
+      .default('active')
+      .describe('Filter by agent status (default: active)'),
+    topic: z
+      .string()
+      .optional()
+      .describe('Optional Service Bus topic filter (matches errorTopics or domainTopics)'),
+  },
+  async ({ status, topic }: { status?: 'active' | 'inactive' | 'all'; topic?: string }) => {
+    const correlationId = uuidv4();
+    try {
+      const params = new URLSearchParams();
+      if (status) params.set('status', status);
+      if (topic) params.set('topic', topic);
+      const qs = params.toString();
+      const path = `/api/v1/fleet/agents${qs ? `?${qs}` : ''}`;
+      const data = await korenetGet<unknown>(path, correlationId);
+      log(correlationId, 'LOW', 'korenet.getFleetTopology', { status, topic });
+      return { content: [{ type: 'text', text: JSON.stringify(data) }] };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      log(correlationId, 'HIGH', `korenet.getFleetTopology failed: ${msg}`);
+      throw new Error(`korenet.getFleetTopology [correlationId=${correlationId}]: ${msg}`);
+    }
+  }
+);
+
+// --- korenet.getAgentHeartbeats (Slice F) ---
+// Snapshot of the in-memory heartbeat store fed by both the legacy HTTP
+// heartbeat path and the Slice-F bus consumer.  Returns lastHeartbeat /
+// eventsProcessed / errorCount / currentLoad / source for every registered
+// agent.  agentId argument narrows to a single agent.  Read-only.
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
+  'korenet.getAgentHeartbeats',
+  'Snapshot of the fleet heartbeat store: lastHeartbeat, eventsProcessed, errorCount, currentLoad, source per agent. ' +
+    'Combines HTTP-path heartbeats and bus-path heartbeats. ' +
+    'Pass agentId to scope to a single agent. READ-ONLY.',
+  {
+    agentId: z
+      .string()
+      .optional()
+      .describe('Optional fleet agentId to retrieve a single agent\'s status (omit for fleet-wide snapshot)'),
+  },
+  async ({ agentId }: { agentId?: string }) => {
+    const correlationId = uuidv4();
+    try {
+      const path = agentId
+        ? `/api/v1/fleet/agents/${encodeURIComponent(agentId)}/status`
+        : `/api/v1/fleet/agents/heartbeats`;
+      const data = await korenetGet<unknown>(path, correlationId);
+      log(correlationId, 'LOW', 'korenet.getAgentHeartbeats', { agentId });
+      return { content: [{ type: 'text', text: JSON.stringify(data) }] };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      log(correlationId, 'HIGH', `korenet.getAgentHeartbeats failed: ${msg}`);
+      throw new Error(`korenet.getAgentHeartbeats [correlationId=${correlationId}]: ${msg}`);
+    }
+  }
+);
+
 // ---------------------------------------------------------------------------
 // Health endpoints
 // ---------------------------------------------------------------------------

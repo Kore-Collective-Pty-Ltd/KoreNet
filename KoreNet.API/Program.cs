@@ -13,6 +13,13 @@ using global::Common.Fabric.ULL;
 using Common.Fabric;
 using Common.Fabric.Middleware;
 using Common.Fabric.Security;
+// Disambiguate between Common.Fabric.Security.TeamsEmbedStaticPathPolicy
+// (older, narrow allowlist used by ZeroTrustMiddleware in Common.Fabric) and
+// KoreNet.API.Security.TeamsEmbedStaticPathPolicy (configurable allowlist that
+// matches the Teams app manifest's staticTabs / configurableTabs).  Program.cs
+// uses the policy in the static-file and authentication pipelines, both of
+// which need the configurable KoreNet.API.Security version.
+using TeamsEmbedStaticPathPolicy = KoreNet.API.Security.TeamsEmbedStaticPathPolicy;
 using Common.Fabric.Services;
 using global::Common.Fabric.Services.TreasuryTransfer;
 using global::Common.Fabric.Genesis.Reconcile;
@@ -42,6 +49,7 @@ using Rails.Module.Services;
 
 using KoreNet.Teams.Extensions;
 using KoreNet.Treasury.SA.Infrastructure;
+using KoreNet.API.Security;
 
 using NetEscapades.Configuration.Yaml;
 using global::Common.Fabric.Configuration;
@@ -1107,6 +1115,12 @@ builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, K
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFabricFleetRouteStore, KoreNet.API.Services.Fleet.FabricFleetRouteStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetCommunicationHealthService, KoreNet.API.Services.Fleet.FleetCommunicationHealthService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetManifestHealthService, KoreNet.API.Services.Fleet.FleetManifestHealthService>();
+
+// Slice F: bus-based heartbeat consumer (sentinel-events topic, agent.heartbeat subject)
+builder.Services.AddSingleton(sp =>
+    KoreNet.API.Services.Fleet.FleetHeartbeatBusConsumerOptions.FromConfiguration(
+        sp.GetRequiredService<IConfiguration>()));
+builder.Services.AddHostedService<KoreNet.API.Services.Fleet.FleetHeartbeatBusConsumerService>();
 
 builder.Services.AddSingleton<KoreNet.API.Messaging.IEventPublisher>(sp =>
 {

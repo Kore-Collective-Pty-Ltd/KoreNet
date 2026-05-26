@@ -1,34 +1,41 @@
 ﻿import hashlib
+import logging
 import os
+import uuid
 from datetime import datetime, timezone
 
 from flask import Flask, jsonify, render_template_string, request
 from flask_cors import CORS
 
-import logging
-import uuid
-
 logging.basicConfig(
-    format='%(asctime)s %(levelname)s %(message)s',
+    format="%(asctime)s %(levelname)s %(message)s",
     level=logging.INFO,
 )
 
-import sys as _sys
 import os as _os
+import sys as _sys
+
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
+
 from korenet_auth import register_auth  # noqa: E402
+
 app = Flask(__name__)
 CORS(app)
 
 # ─────────── Authentication ─────────────────────────────────────────────
 register_auth(app, service_name="Treasury Dashboard · treasury.korenet.cloud")
+register_ai_chat_popout(app, brand="Treasury", service="treasury-dashboard")
 
 # ─────────── Sovereign Observability ─────────────────────────────────────────
 try:
     from korenet_observability import KoreObservability
-    _obs = KoreObservability(service_name="treasury-dashboard", service_version="77.7.41")
+
+    _obs = KoreObservability(
+        service_name="treasury-dashboard", service_version="77.7.41"
+    )
     _obs.init_app(app)
 except Exception:
     pass
@@ -310,7 +317,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
       </table>
     </div>
   </div>
-  
+
   <div class="quantum-grid">
     <div class="quantum-card">
       <h3>QUANTUM AUDIT ENGINE <span class="badge-quantum">QUANTUM</span></h3>
@@ -431,6 +438,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
   </div>
 
 </div>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
 
@@ -447,11 +455,48 @@ def dashboard():
 
 def _sidebar(active=""):
     links = [
-        ("Overview", [("Dashboard", "/"), ("Positions", "/positions"), ("Liquidity", "/liquidity")]),
-        ("Operations", [("Cash Flows", "/flows"), ("FX Management", "/fx"), ("Nostro/Vostro", "/nostro"), ("Reserves", "/reserves")]),
-        ("Risk", [("Risk Dashboard", "/risk"), ("Limits", "/limits"), ("Hedging", "/hedging")]),
-        ("Instruments", [("Bonds", "/bonds"), ("Investments", "/investments"), ("Forecasting", "/forecasting")]),
-        ("Reports", [("Reporting", "/reporting"), ("Audit Trail", "/audit"), ("Assert Checks", "/assertions"), ("Compliance", "/compliance")]),
+        (
+            "Overview",
+            [
+                ("Dashboard", "/"),
+                ("Positions", "/positions"),
+                ("Liquidity", "/liquidity"),
+            ],
+        ),
+        (
+            "Operations",
+            [
+                ("Cash Flows", "/flows"),
+                ("FX Management", "/fx"),
+                ("Nostro/Vostro", "/nostro"),
+                ("Reserves", "/reserves"),
+            ],
+        ),
+        (
+            "Risk",
+            [
+                ("Risk Dashboard", "/risk"),
+                ("Limits", "/limits"),
+                ("Hedging", "/hedging"),
+            ],
+        ),
+        (
+            "Instruments",
+            [
+                ("Bonds", "/bonds"),
+                ("Investments", "/investments"),
+                ("Forecasting", "/forecasting"),
+            ],
+        ),
+        (
+            "Reports",
+            [
+                ("Reporting", "/reporting"),
+                ("Audit Trail", "/audit"),
+                ("Assert Checks", "/assertions"),
+                ("Compliance", "/compliance"),
+            ],
+        ),
     ]
     html = ""
     for section, items in links:
@@ -461,33 +506,33 @@ def _sidebar(active=""):
             html += f'<a href="{href}"{cls}>{label}</a>'
     html += '<div class="section" style="border-top:1px solid #1a3a6a;margin-top:10px;padding-top:4px">Ecosystem</div>'
     for _lbl, _url in [
-        ('SuperAdmin', 'https://superadmin.korenet.cloud'),
-        ('Command', 'https://command-dashboard.korenet.cloud'),
-        ('Payments', 'https://payments.korenet.cloud'),
-        ('Settlements', 'https://settlements.korenet.cloud'),
-        ('Treasury', 'https://treasury.korenet.cloud'),
-        ('Ledger', 'https://ledger.korenet.cloud'),
-        ('Exchange', 'https://exchange.korenet.cloud'),
-        ('DEX', 'https://dex.korenet.cloud'),
-        ('SWIFT', 'https://swift.korenet.cloud'),
-        ('GBCC', 'https://gbcc-dashboard.korenet.cloud'),
-        ('Sentinel', 'https://sentinel.korenet.cloud'),
-        ('Compliance', 'https://compliance-dashboard.korenet.cloud'),
-        ('Governance', 'https://governance-dashboard.korenet.cloud'),
-        ('Bank Rails', 'https://bank.korenet.cloud'),
-        ('LICK', 'https://lick.korenet.cloud'),
-        ('CRM', 'https://crm.korenet.cloud'),
-        ('NCD', 'https://ncd.korenet.cloud'),
-        ('Benjii AI', 'https://benjii.korenet.cloud'),
-        ('KoreOne', 'https://one.korenet.cloud'),
-        ('Auth', 'https://auth-dashboard.korenet.cloud'),
-        ('IRR', 'https://irr.korenet.cloud'),
-        ('Vault', 'https://vault.korenet.cloud'),
-        ('Portal', 'https://portal.korenet.cloud'),
-        ('KIP', 'https://kip.korenet.cloud'),
-        ('AILE', 'https://aile.korenet.cloud'),
-        ('Elite Bank', 'https://elite.korenet.cloud'),
-        ('Overdraft', 'https://overdraft.korenet.cloud'),
+        ("SuperAdmin", "https://superadmin.korenet.cloud"),
+        ("Command", "https://command-dashboard.korenet.cloud"),
+        ("Payments", "https://payments.korenet.cloud"),
+        ("Settlements", "https://settlements.korenet.cloud"),
+        ("Treasury", "https://treasury.korenet.cloud"),
+        ("Ledger", "https://ledger.korenet.cloud"),
+        ("Exchange", "https://exchange.korenet.cloud"),
+        ("DEX", "https://dex.korenet.cloud"),
+        ("SWIFT", "https://swift.korenet.cloud"),
+        ("GBCC", "https://gbcc-dashboard.korenet.cloud"),
+        ("Sentinel", "https://sentinel.korenet.cloud"),
+        ("Compliance", "https://compliance-dashboard.korenet.cloud"),
+        ("Governance", "https://governance-dashboard.korenet.cloud"),
+        ("Bank Rails", "https://bank.korenet.cloud"),
+        ("LICK", "https://lick.korenet.cloud"),
+        ("CRM", "https://crm.korenet.cloud"),
+        ("NCD", "https://ncd.korenet.cloud"),
+        ("Benjii AI", "https://benjii.korenet.cloud"),
+        ("KoreOne", "https://one.korenet.cloud"),
+        ("Auth", "https://auth-dashboard.korenet.cloud"),
+        ("IRR", "https://irr.korenet.cloud"),
+        ("Vault", "https://vault.korenet.cloud"),
+        ("Portal", "https://portal.korenet.cloud"),
+        ("KIP", "https://kip.korenet.cloud"),
+        ("AILE", "https://aile.korenet.cloud"),
+        ("Elite Bank", "https://elite.korenet.cloud"),
+        ("Overdraft", "https://overdraft.korenet.cloud"),
     ]:
         html += f'<a href="{_url}" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">{_lbl}</a>'
     return html
@@ -653,6 +698,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #161b22}
 <a class="kore-eo-card" href="https://one.korenet.cloud" target="_blank"><b>KoreOne</b><span>Platform hub</span></a>
 </div>
 </div>
+<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
 </html>"""
 
@@ -660,7 +706,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #161b22}
 # â”€â”€â”€â”€ Positions Page â”€â”€â”€â”€
 @app.route("/positions")
 def positions_page():
-    body = '''
+    body = """
     <div class="page-header">Currency Positions <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Total AUM</div><div class="value gold">$8.7B</div><div class="sub">Across all vaults</div></div>
@@ -692,14 +738,14 @@ def positions_page():
           <tr><td style="font-weight:600;color:#14f195">SOL</td><td>42,120</td><td style="color:#ffd700">$5.1M</td><td style="color:#3fb950">+120 SOL</td><td>3%</td><td><span class="dot dot-green"></span>Secured</td></tr>
         </tbody>
       </table>
-    </div>'''
+    </div>"""
     return _tpage("Positions", "/positions", body)
 
 
 # â”€â”€â”€â”€ Liquidity Page â”€â”€â”€â”€
 @app.route("/liquidity")
 def liquidity_page():
-    body = '''
+    body = """
     <div class="page-header">Liquidity Management <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Available Liquidity</div><div class="value green">$1.2B</div><div class="sub">Immediately accessible</div></div>
@@ -739,14 +785,14 @@ def liquidity_page():
         el.innerHTML = '<h3>Liquidity Injected</h3><div class="q-metric"><span class="q-label">Pool</span><span class="q-val q-gold">'+d.pool+'</span></div><div class="q-metric"><span class="q-label">Amount</span><span class="q-val q-green">'+d.amount+'</span></div><div class="q-metric"><span class="q-label">New Balance</span><span class="q-val q-gold">'+d.newBalance+'</span></div><div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">'+d.status+'</span></div>';
       });
     }
-    </script>'''
+    </script>"""
     return _tpage("Liquidity", "/liquidity", body)
 
 
 # â”€â”€â”€â”€ Cash Flows Page â”€â”€â”€â”€
 @app.route("/flows")
 def flows_page():
-    body = '''
+    body = """
     <div class="page-header">Cash Flow Management <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Daily Cash Flow</div><div class="value gold">$487M</div><div class="sub">Net inflow positive</div></div>
@@ -789,14 +835,14 @@ def flows_page():
         el.innerHTML = '<h3>Transfer Executed</h3><div class="q-metric"><span class="q-label">TXN ID</span><span class="q-val q-cyan">'+d.transactionId+'</span></div><div class="q-metric"><span class="q-label">Amount</span><span class="q-val q-gold">'+d.amount+' '+d.currency+'</span></div><div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">'+d.status+'</span></div><div class="q-metric"><span class="q-label">Settlement</span><span class="q-val q-green">'+d.settlement+'</span></div>';
       });
     }
-    </script>'''
+    </script>"""
     return _tpage("Cash Flows", "/flows", body)
 
 
 # â”€â”€â”€â”€ FX Management Page â”€â”€â”€â”€
 @app.route("/fx")
 def fx_page():
-    body = '''
+    body = """
     <div class="page-header">FX Management <span class="badge badge-live">14 Pairs</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">FX Exposure</div><div class="value gold">$340M</div><div class="sub">Net open position</div></div>
@@ -838,14 +884,14 @@ def fx_page():
         el.innerHTML = '<h3>FX Trade Executed</h3><div class="q-metric"><span class="q-label">Trade ID</span><span class="q-val q-cyan">'+d.tradeId+'</span></div><div class="q-metric"><span class="q-label">Buy</span><span class="q-val q-green">'+d.buyAmount+' '+d.buy+'</span></div><div class="q-metric"><span class="q-label">Sell</span><span class="q-val q-red">'+d.sellAmount+' '+d.sell+'</span></div><div class="q-metric"><span class="q-label">Rate</span><span class="q-val q-gold">'+d.rate+'</span></div><div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">'+d.status+'</span></div>';
       });
     }
-    </script>'''
+    </script>"""
     return _tpage("FX Management", "/fx", body)
 
 
 # â”€â”€â”€â”€ Nostro/Vostro Page â”€â”€â”€â”€
 @app.route("/nostro")
 def nostro_page():
-    body = '''
+    body = """
     <div class="page-header">Nostro/Vostro Accounts <span class="badge badge-live">6 Active</span></div>
     <div class="card">
       <h2>Nostro Accounts</h2>
@@ -876,14 +922,14 @@ def nostro_page():
         el.innerHTML = '<h3>Reconciliation Complete</h3><div class="q-metric"><span class="q-label">Account</span><span class="q-val q-gold">'+d.account+'</span></div><div class="q-metric"><span class="q-label">Book Balance</span><span class="q-val q-cyan">'+d.bookBalance+'</span></div><div class="q-metric"><span class="q-label">Bank Balance</span><span class="q-val q-cyan">'+d.bankBalance+'</span></div><div class="q-metric"><span class="q-label">Discrepancies</span><span class="q-val q-green">'+d.discrepancies+'</span></div><div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">'+d.status+'</span></div>';
       });
     }
-    </script>'''
+    </script>"""
     return _tpage("Nostro/Vostro", "/nostro", body)
 
 
 # â”€â”€â”€â”€ Reserves Page â”€â”€â”€â”€
 @app.route("/reserves")
 def reserves_page():
-    body = '''
+    body = """
     <div class="page-header">Reserve Management <span class="badge badge-live">Compliant</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Reserve Ratio</div><div class="value green">14.2%</div><div class="sub">SARB min: 12.5%</div></div>
@@ -902,14 +948,14 @@ def reserves_page():
           <tr><td style="font-weight:600">SARB Mandatory</td><td style="color:#ffd700">R2.4B</td><td>R2.0B</td><td>120%<div class="progress-bar" style="width:80px"><div class="fill fill-green" style="width:100%"></div></div></td><td><span class="dot dot-green"></span>Compliant</td></tr>
         </tbody>
       </table>
-    </div>'''
+    </div>"""
     return _tpage("Reserves", "/reserves", body)
 
 
 # â”€â”€â”€â”€ Risk Dashboard Page â”€â”€â”€â”€
 @app.route("/risk")
 def risk_page():
-    body = '''
+    body = """
     <div class="page-header">Risk Dashboard <span class="badge badge-live">LOW RISK</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">VaR (95%, 1D)</div><div class="value gold">$12.4M</div><div class="sub">Limit: $25M</div></div>
@@ -930,14 +976,14 @@ def risk_page():
           <tr><td style="font-weight:600">Interest Rate Risk</td><td>$8.2M</td><td>$20M</td><td>41.0%<div class="progress-bar" style="width:80px"><div class="fill fill-green" style="width:41%"></div></div></td><td><span class="dot dot-green"></span>OK</td></tr>
         </tbody>
       </table>
-    </div>'''
+    </div>"""
     return _tpage("Risk Dashboard", "/risk", body)
 
 
 # â”€â”€â”€â”€ Limits Page â”€â”€â”€â”€
 @app.route("/limits")
 def limits_page():
-    body = '''
+    body = """
     <div class="page-header">Limit Management</div>
     <div class="card">
       <h2>Active Limits</h2>
@@ -951,14 +997,14 @@ def limits_page():
           <tr><td style="font-weight:600">Settlement Intraday</td><td>RTGS</td><td>R890M</td><td>R2B</td><td>44.5%</td><td><span class="dot dot-green"></span>OK</td></tr>
         </tbody>
       </table>
-    </div>'''
+    </div>"""
     return _tpage("Limits", "/limits", body)
 
 
 # â”€â”€â”€â”€ Hedging Page â”€â”€â”€â”€
 @app.route("/hedging")
 def hedging_page():
-    body = '''
+    body = """
     <div class="page-header">Hedging Portfolio <span class="badge badge-live">12 Active</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Hedge Ratio</div><div class="value green">78%</div><div class="sub">Of FX exposure</div></div>
@@ -978,14 +1024,14 @@ def hedging_page():
           <tr><td style="color:#58a6ff">HDG-005</td><td>Option</td><td>EUR/ZAR</td><td>&euro;20M</td><td>20.00</td><td>2026-05-01</td><td style="color:#3fb950">+$340K</td><td><span class="dot dot-green"></span>Active</td></tr>
         </tbody>
       </table>
-    </div>'''
+    </div>"""
     return _tpage("Hedging", "/hedging", body)
 
 
 # â”€â”€â”€â”€ Bonds Page â”€â”€â”€â”€
 @app.route("/bonds")
 def bonds_page():
-    body = '''
+    body = """
     <div class="page-header">Bond Portfolio <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Portfolio Value</div><div class="value gold">$1.4B</div><div class="sub">Mark-to-market</div></div>
@@ -1026,14 +1072,14 @@ def bonds_page():
         el.innerHTML = '<h3>Bond Trade Executed</h3><div class="q-metric"><span class="q-label">Trade ID</span><span class="q-val q-cyan">'+d.tradeId+'</span></div><div class="q-metric"><span class="q-label">Action</span><span class="q-val q-gold">'+d.action+'</span></div><div class="q-metric"><span class="q-label">ISIN</span><span class="q-val q-cyan">'+d.isin+'</span></div><div class="q-metric"><span class="q-label">Settlement Value</span><span class="q-val q-gold">'+d.settlementValue+'</span></div><div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">'+d.status+'</span></div>';
       });
     }
-    </script>'''
+    </script>"""
     return _tpage("Bonds", "/bonds", body)
 
 
 # â”€â”€â”€â”€ Investments Page â”€â”€â”€â”€
 @app.route("/investments")
 def investments_page():
-    body = '''
+    body = """
     <div class="page-header">Investment Portfolio</div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Total Invested</div><div class="value gold">$2.4B</div><div class="sub">Across all classes</div></div>
@@ -1054,14 +1100,14 @@ def investments_page():
           <tr><td style="font-weight:600">Real Estate</td><td>8%<div class="progress-bar" style="width:120px"><div class="fill fill-green" style="width:8%"></div></div></td><td style="color:#ffd700">$192M</td><td style="color:#3fb950">+6.7%</td><td><span class="dot dot-green"></span>Target</td></tr>
         </tbody>
       </table>
-    </div>'''
+    </div>"""
     return _tpage("Investments", "/investments", body)
 
 
 # â”€â”€â”€â”€ Forecasting Page â”€â”€â”€â”€
 @app.route("/forecasting")
 def forecasting_page():
-    body = '''
+    body = """
     <div class="page-header">Cash Flow Forecasting <span class="badge badge-live">AI-Powered</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">7-Day Forecast</div><div class="value green">+$2.1B</div><div class="sub">Net inflow</div></div>
@@ -1089,14 +1135,14 @@ def forecasting_page():
         <div class="q-metric"><span class="q-label">Saturday</span><span class="q-val q-cyan">+$180M</span></div>
         <div class="q-metric"><span class="q-label">Sunday</span><span class="q-val q-cyan">+$83M</span></div>
       </div>
-    </div>'''
+    </div>"""
     return _tpage("Forecasting", "/forecasting", body)
 
 
 # â”€â”€â”€â”€ Reporting Page â”€â”€â”€â”€
 @app.route("/reporting")
 def reporting_page():
-    body = '''
+    body = """
     <div class="page-header">Treasury Reporting</div>
     <div class="card">
       <h2>Available Reports</h2>
@@ -1113,14 +1159,14 @@ def reporting_page():
           <tr><td style="font-weight:600;color:#e6edf3">Basel IV Capital Report</td><td>Quarterly</td><td>2026-01-15</td><td>PDF</td><td><span class="dot dot-green"></span>Filed</td></tr>
         </tbody>
       </table>
-    </div>'''
+    </div>"""
     return _tpage("Reporting", "/reporting", body)
 
 
 # â”€â”€â”€â”€ Audit Trail Page â”€â”€â”€â”€
 @app.route("/audit")
 def audit_page():
-    body = '''
+    body = """
     <div class="page-header">Audit Trail <span class="badge badge-live">Live</span></div>
     <div class="card">
       <h2>Treasury Audit Log</h2>
@@ -1143,14 +1189,14 @@ def audit_page():
       <div class="q-metric"><span class="q-label">Integrity</span><span class="q-val q-green">100% - No tampering detected</span></div>
       <div class="q-metric"><span class="q-label">Last Anchor</span><span class="q-val q-cyan">BTC block #881,247</span></div>
       <div class="q-metric"><span class="q-label">ZK Proof</span><span class="q-val q-green">Groth16 - VERIFIED</span></div>
-    </div>'''
+    </div>"""
     return _tpage("Audit Trail", "/audit", body)
 
 
 # â”€â”€â”€â”€ Assert Checks Page â”€â”€â”€â”€
 @app.route("/assertions")
 def assertions_page():
-    body = '''
+    body = """
     <div class="page-header">Assert Checks <span class="badge badge-live">All Pass</span></div>
     <div class="card">
       <h2>Balance Assertions</h2>
@@ -1167,14 +1213,14 @@ def assertions_page():
           <tr><td style="font-weight:600">Nostro recon = 0 breaks</td><td>0</td><td>0</td><td>0</td><td><span class="dot dot-green"></span>PASS</td></tr>
         </tbody>
       </table>
-    </div>'''
+    </div>"""
     return _tpage("Assert Checks", "/assertions", body)
 
 
 # â”€â”€â”€â”€ Compliance Page â”€â”€â”€â”€
 @app.route("/compliance")
 def compliance_page():
-    body = '''
+    body = """
     <div class="page-header">Compliance Dashboard <span class="badge badge-live">Compliant</span></div>
     <div class="grid">
       <div class="quantum-card">
@@ -1197,14 +1243,18 @@ def compliance_page():
         <div class="q-metric"><span class="q-label">SAR Filed (YTD)</span><span class="q-val q-green">0</span></div>
         <div class="q-metric"><span class="q-label">False Positives</span><span class="q-val q-green">0</span></div>
       </div>
-    </div>'''
+    </div>"""
     return _tpage("Compliance", "/compliance", body)
 
 
 # â”€â”€â”€â”€ Cash Management Page â”€â”€â”€â”€
 @app.route("/cash-management")
 def cash_management_page():
-    return _tpage("Cash Management", "/flows", '<div class="page-header">Cash Management</div><p style="color:#8b949e">Redirecting to Cash Flows...</p><script>window.location="/flows";</script>')
+    return _tpage(
+        "Cash Management",
+        "/flows",
+        '<div class="page-header">Cash Management</div><p style="color:#8b949e">Redirecting to Cash Flows...</p><script>window.location="/flows";</script>',
+    )
 
 
 # â”€â”€â”€â”€ API Endpoints â”€â”€â”€â”€
@@ -1213,54 +1263,73 @@ def api_liquidity():
     data = request.get_json() or {}
     pool = data.get("pool", "USD Pool")
     amount = data.get("amount", 50000000)
-    return jsonify({
-        "status": "INJECTED",
-        "pool": pool,
-        "amount": f"${amount:,.2f}",
-        "newBalance": f"${amount + 450000000:,.2f}",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    })
+    return jsonify(
+        {
+            "status": "INJECTED",
+            "pool": pool,
+            "amount": f"${amount:,.2f}",
+            "newBalance": f"${amount + 450000000:,.2f}",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
 
 
 @app.route("/api/v1/treasury/transfer", methods=["POST"])
 def api_transfer():
     data = request.get_json() or {}
     now = datetime.now(timezone.utc)
-    tx_hash = hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
+    tx_hash = (
+        hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
+    )
     suffix = hashlib.sha256(f"{now.timestamp()}".encode()).hexdigest()[:4].upper()
-    return jsonify({
-        "status": "EXECUTED",
-        "transactionId": f"KORE-TXN-{tx_hash}-{suffix}",
-        "amount": data.get("amount", 1000000),
-        "currency": data.get("currency", "ZAR"),
-        "from": data.get("from", "KoreVault Primary"),
-        "to": data.get("to", "USD Pool"),
-        "settlement": "T+0",
-        "timestamp": now.isoformat(),
-    })
+    return jsonify(
+        {
+            "status": "EXECUTED",
+            "transactionId": f"KORE-TXN-{tx_hash}-{suffix}",
+            "amount": data.get("amount", 1000000),
+            "currency": data.get("currency", "ZAR"),
+            "from": data.get("from", "KoreVault Primary"),
+            "to": data.get("to", "USD Pool"),
+            "settlement": "T+0",
+            "timestamp": now.isoformat(),
+        }
+    )
 
 
 @app.route("/api/v1/treasury/fx", methods=["POST"])
 def api_fx():
     data = request.get_json() or {}
     now = datetime.now(timezone.utc)
-    trade_hash = hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
+    trade_hash = (
+        hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
+    )
     amount = data.get("amount", 10000000)
     buy = data.get("buy", "USD")
     sell = data.get("sell", "ZAR")
-    rates = {"USD/ZAR": 18.42, "EUR/USD": 1.0842, "GBP/USD": 1.2645, "EUR/ZAR": 19.97, "GBP/ZAR": 23.29, "USD/QAR": 3.64}
+    rates = {
+        "USD/ZAR": 18.42,
+        "EUR/USD": 1.0842,
+        "GBP/USD": 1.2645,
+        "EUR/ZAR": 19.97,
+        "GBP/ZAR": 23.29,
+        "USD/QAR": 3.64,
+    }
     pair = f"{buy}/{sell}"
     rate = rates.get(pair, rates.get(f"{sell}/{buy}", 1.0))
-    return jsonify({
-        "status": "EXECUTED",
-        "tradeId": f"FX-{trade_hash}",
-        "buy": buy,
-        "sell": sell,
-        "buyAmount": f"{amount / rate:,.2f}" if pair in rates else f"{amount * rate:,.2f}",
-        "sellAmount": f"{amount:,.2f}",
-        "rate": str(rate),
-        "type": data.get("type", "Spot"),
-    })
+    return jsonify(
+        {
+            "status": "EXECUTED",
+            "tradeId": f"FX-{trade_hash}",
+            "buy": buy,
+            "sell": sell,
+            "buyAmount": (
+                f"{amount / rate:,.2f}" if pair in rates else f"{amount * rate:,.2f}"
+            ),
+            "sellAmount": f"{amount:,.2f}",
+            "rate": str(rate),
+            "type": data.get("type", "Spot"),
+        }
+    )
 
 
 @app.route("/api/v1/treasury/reconcile", methods=["POST"])
@@ -1276,38 +1345,80 @@ def api_reconcile():
         "QNB - Doha (QAR)": "QAR 180,000,000",
     }
     balance = balances.get(acct, "$0")
-    return jsonify({
-        "status": "RECONCILED",
-        "account": acct,
-        "bookBalance": balance,
-        "bankBalance": balance,
-        "discrepancies": "0",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    })
+    return jsonify(
+        {
+            "status": "RECONCILED",
+            "account": acct,
+            "bookBalance": balance,
+            "bankBalance": balance,
+            "discrepancies": "0",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
 
 
 @app.route("/api/v1/treasury/bonds", methods=["POST"])
 def api_bonds():
     data = request.get_json() or {}
     now = datetime.now(timezone.utc)
-    trade_hash = hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
+    trade_hash = (
+        hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
+    )
     face = data.get("faceValue", 10000000)
     price = data.get("price", 100)
-    return jsonify({
-        "status": "EXECUTED",
-        "tradeId": f"BND-{trade_hash}",
-        "action": data.get("action", "BUY"),
-        "isin": data.get("isin", "ZAG000106990"),
-        "faceValue": f"${face:,.2f}",
-        "price": f"{price}%",
-        "settlementValue": f"${face * price / 100:,.2f}",
-        "settlement": "T+2",
-    })
+    return jsonify(
+        {
+            "status": "EXECUTED",
+            "tradeId": f"BND-{trade_hash}",
+            "action": data.get("action", "BUY"),
+            "isin": data.get("isin", "ZAG000106990"),
+            "faceValue": f"${face:,.2f}",
+            "price": f"{price}%",
+            "settlementValue": f"${face * price / 100:,.2f}",
+            "settlement": "T+2",
+        }
+    )
 
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "healthy", "service": "treasury-dashboard", "version": "7.7.8", "tier": "world-expert-primeval-grandmaster-quantum-audit-global-apex-sovereign", "lick_variants": ["standard", "uv", "omni-view", "primeval-grandmaster", "celestial-sovereign-quantum", "genesis"], "orchestration": "active", "cross_integration": 28, "pages": ["dashboard", "positions", "liquidity", "flows", "fx", "nostro", "reserves", "risk", "limits", "hedging", "bonds", "investments", "forecasting", "reporting", "audit", "assertions", "compliance"]})
+    return jsonify(
+        {
+            "status": "healthy",
+            "service": "treasury-dashboard",
+            "version": "7.7.8",
+            "tier": "world-expert-primeval-grandmaster-quantum-audit-global-apex-sovereign",
+            "lick_variants": [
+                "standard",
+                "uv",
+                "omni-view",
+                "primeval-grandmaster",
+                "celestial-sovereign-quantum",
+                "genesis",
+            ],
+            "orchestration": "active",
+            "cross_integration": 28,
+            "pages": [
+                "dashboard",
+                "positions",
+                "liquidity",
+                "flows",
+                "fx",
+                "nostro",
+                "reserves",
+                "risk",
+                "limits",
+                "hedging",
+                "bonds",
+                "investments",
+                "forecasting",
+                "reporting",
+                "audit",
+                "assertions",
+                "compliance",
+            ],
+        }
+    )
 
 
 @app.route("/health/ready")
@@ -1315,21 +1426,25 @@ def ready():
     return jsonify({"status": "ready", "service": "treasury-dashboard"})
 
 
-
 @app.before_request
 def _before_req():
-    from flask import g, request as _req
+    from flask import g
+    from flask import request as _req
+
     g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
     if not _req.path.startswith("/health"):
         app.logger.info(
             "request method=%s path=%s rid=%s",
-            _req.method, _req.path, g.request_id,
+            _req.method,
+            _req.path,
+            g.request_id,
         )
 
 
 @app.after_request
 def add_security_headers(response):
     from flask import g
+
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-XSS-Protection"] = "1; mode=block"
@@ -1352,24 +1467,33 @@ def add_security_headers(response):
     return response
 
 
-
-
-
 @app.errorhandler(400)
 def bad_request(e):
     return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
 
 @app.errorhandler(404)
 def not_found(e):
     return jsonify({"error": "Not Found", "message": str(e)}), 404
 
+
 @app.errorhandler(405)
 def method_not_allowed(e):
     return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
 
+
 @app.errorhandler(500)
 def internal_error(e):
-    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
+    return (
+        jsonify(
+            {
+                "error": "Internal Server Error",
+                "message": "An unexpected error occurred",
+            }
+        ),
+        500,
+    )
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)
