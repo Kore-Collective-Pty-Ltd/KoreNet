@@ -6,15 +6,18 @@ public class FnbIso20022OrchestrationService : IFnbIso20022OrchestrationService
 {
     private readonly IFnbApiService _fnbApi;
     private readonly IFnbIso20022AckStore _ackStore;
+    private readonly IISO20022OrchestratorService _isoOrchestrator;
     private readonly ILogger<FnbIso20022OrchestrationService> _logger;
 
     public FnbIso20022OrchestrationService(
         IFnbApiService fnbApi,
         IFnbIso20022AckStore ackStore,
+        IISO20022OrchestratorService isoOrchestrator,
         ILogger<FnbIso20022OrchestrationService> logger)
     {
         _fnbApi = fnbApi;
         _ackStore = ackStore;
+        _isoOrchestrator = isoOrchestrator;
         _logger = logger;
     }
 
@@ -22,6 +25,41 @@ public class FnbIso20022OrchestrationService : IFnbIso20022OrchestrationService
         FnbIso20022InitiationRequest request,
         CancellationToken ct = default)
     {
+        if (string.IsNullOrWhiteSpace(request.Pain001Xml)
+            && request.Amount.GetValueOrDefault() > 0
+            && !string.IsNullOrWhiteSpace(request.Uetr))
+        {
+            var painReq = new ISO20022PaymentRequest
+            {
+                EndToEndId = request.KoreId ?? request.Uetr,
+                InstructionId = request.TransactionId ?? request.Uetr,
+                UETR = request.Uetr,
+                Amount = request.Amount!.Value,
+                Currency = request.Currency ?? "ZAR",
+                Debtor = new PartyDetails
+                {
+                    Name = "Kore Collective Pty Ltd",
+                    AccountNumber = request.SenderAccount ?? "",
+                    BIC = "FIRNZAJJ",
+                    Country = "ZA",
+                },
+                Creditor = new PartyDetails
+                {
+                    Name = request.BeneficiaryName ?? "",
+                    AccountNumber = request.BeneficiaryAccount ?? "",
+                    BIC = request.BeneficiaryBic ?? "FIRNZAJJ",
+                    Country = "ZA",
+                },
+                RemittanceInformation = request.RunbookId,
+            };
+            request.Pain001Xml = await _isoOrchestrator.GeneratePain001XmlAsync(painReq);
+            _logger.LogInformation(
+                "Generated pain.001 for UETR {Uetr} (Pacs008MessageId={Pacs008MessageId}, {Length} bytes)",
+                request.Uetr,
+                request.Pacs008MessageId,
+                request.Pain001Xml.Length);
+        }
+
         var result = await _fnbApi.SubmitCrossBorderPain001Async(request, ct);
         if (result.Success)
         {

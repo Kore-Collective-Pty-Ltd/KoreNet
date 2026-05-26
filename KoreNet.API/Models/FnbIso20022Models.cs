@@ -11,6 +11,10 @@ public class FnbIso20022InitiationRequest
     public string? IdempotencyKey { get; set; }
     public string OrderingAccountId { get; set; } = "KORE-FNB-NOSTRO-EUR-001";
     public string BeneficiaryBic { get; set; } = "LOYDGB2L";
+    public string? SenderAccount { get; set; }
+    public string? BeneficiaryAccount { get; set; }
+    public string? BeneficiaryName { get; set; }
+    public string? Pacs008MessageId { get; set; }
     public decimal? Amount { get; set; }
     public string Currency { get; set; } = "EUR";
 }

@@ -56,6 +56,44 @@ def test_jwt_token_prefers_korenet_prod_token(monkeypatch):
     assert runbook._jwt_token() == "prod-token-abc"
 
 
+def test_fnb_iso20022_uses_lick_and_jwt_headers(monkeypatch):
+    calls: list[tuple[bool, str]] = []
+
+    def fake_headers(correlation_id, token, *, allow_override=False):
+        assert token == "jwt-for-iso"
+        return {"Authorization": "Bearer jwt-for-iso", "X-Correlation-Id": correlation_id}
+
+    def fake_req(api_base, method, path, headers, body, use_lick=False):
+        calls.append((use_lick, path))
+        if path.endswith("/pacs008/generate"):
+            return {
+                "ok": True,
+                "status_code": 200,
+                "body": {"data": {"messageId": "m1", "xmlContent": "<pacs008/>"}},
+            }
+        if path.endswith("/rtc/submit"):
+            return {"ok": True, "status_code": 200, "body": {"success": True}}
+        if path.endswith("/iso20022/initiate"):
+            assert headers.get("Authorization") == "Bearer jwt-for-iso"
+            assert "pain001Xml" not in (body or {})
+            assert body.get("pacs008MessageId") == "m1"
+            return {"ok": True, "status_code": 200, "body": {"success": True}}
+        return {"ok": False, "status_code": 404, "body": {}}
+
+    monkeypatch.setattr(runbook, "_headers", fake_headers)
+    monkeypatch.setattr(runbook, "_jwt_token", lambda: "jwt-for-iso")
+    monkeypatch.setattr(runbook, "_req", fake_req)
+    runbook.process_pasa_rtc_bank_rail(
+        "https://api.korenet.cloud",
+        {},
+        kore_id="KORE-FNB-10K-TEST",
+        uetr="test-uetr",
+        correlation_id="cid-iso",
+    )
+    iso_calls = [c for c in calls if c[1].endswith("/iso20022/initiate")]
+    assert iso_calls == [(False, "/api/v1/fnb/iso20022/initiate")]
+
+
 def test_record_settlement_and_post_gl_calls_execute_then_post(monkeypatch):
     paths: list[str] = []
 
