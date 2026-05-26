@@ -124,7 +124,7 @@ jobs:
       matrix:
         include:
           - service: crm-portal
-            context: services/crm-portal
+            context: .
             dockerfile: services/crm-portal/Dockerfile
             image: crm-portal
           - service: ncd-portal
