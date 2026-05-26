@@ -1,9 +1,9 @@
 ﻿# The Jurist  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.7
+**Version**: 80.0.14
 **Bot ID / App ID**: `9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8`
 **Folder**: `the-jurist`
-**Generated**: 20260525_202741
+**Generated**: 20260526_101521
 
 ## Endpoints
 
@@ -51,7 +51,7 @@
 
 ## EventBus Topics
 
-### Error Routing (outbound  -  all failures)
+### Error Routing (outbound  -  all errors)
 - `korenet-compliance-errors`
 
 ### Domain Events (outbound  -  normal operations)

@@ -1,6 +1,6 @@
 bank:
   name: "Discovery Bank Limited"
-  swiftCode: "DABORAZJ"
+  swiftCode: "DISCZAJJ"
   branchCode: "679000"
   country: "ZA"
   currency: "ZAR"
@@ -8,7 +8,7 @@ bank:
   riskClass: "HIGH"
   slaPostingMaxHours: 2
   earlyEscalationEnabled: true
-  
+
 integration:
   apiEndpoint: "https://api.korenet.cloud"
   vaultType: "DIGITAL_RETAIL"
@@ -17,7 +17,7 @@ integration:
   dailyLimit: 25000000.00
   singleTransactionLimit: 5000000.00
   multiSigThreshold: 2
-  
+
 paymentRails:
   - type: "RTGS"
     enabled: true

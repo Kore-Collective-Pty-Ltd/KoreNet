@@ -1,9 +1,9 @@
 ﻿# Hummingbird  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.7
+**Version**: 80.0.14
 **Bot ID / App ID**: `4f057869-1c5c-4186-b116-658c6576bf17`
 **Folder**: `hummingbird`
-**Generated**: 20260525_202741
+**Generated**: 20260526_101521
 
 ## Endpoints
 
@@ -51,7 +51,7 @@
 
 ## EventBus Topics
 
-### Error Routing (outbound  -  all failures)
+### Error Routing (outbound  -  all errors)
 - `korenet-infrastructure-errors`
 
 ### Domain Events (outbound  -  normal operations)

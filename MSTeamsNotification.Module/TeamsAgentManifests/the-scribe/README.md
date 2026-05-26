@@ -1,9 +1,9 @@
 ﻿# The Scribe  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.7
+**Version**: 80.0.14
 **Bot ID / App ID**: `24168ede-0dcd-4775-8864-6aaecef9ddea`
 **Folder**: `the-scribe`
-**Generated**: 20260525_202741
+**Generated**: 20260526_101521
 
 ## Endpoints
 
@@ -51,7 +51,7 @@
 
 ## EventBus Topics
 
-### Error Routing (outbound  -  all failures)
+### Error Routing (outbound  -  all errors)
 - `korenet-compliance-errors`
 - `korenet-settlement-errors`
 

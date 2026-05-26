@@ -1,4 +1,6 @@
 ﻿using Azure.Messaging.ServiceBus;
+using Common.Fabric.Messaging;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Text.Json;
@@ -21,21 +23,32 @@ namespace KoreNet.API.Services
     {
         private readonly ILogger<EventPublishingService> _logger;
         private readonly ServiceBusClient? _client;
-        private readonly string _connectionString;
 
-        public EventPublishingService(ILogger<EventPublishingService> logger)
+        public EventPublishingService(IConfiguration configuration, ILogger<EventPublishingService> logger)
         {
             _logger = logger;
 
-            _connectionString = Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING")
-                ?? Environment.GetEnvironmentVariable("MessageBus__ServiceBusConnectionString")
-                ?? string.Empty;
-
-            if (!string.IsNullOrEmpty(_connectionString))
-            {
-                try
+            // (Slice G) Workload-Identity-first via ServiceBusClientFactory.  The factory
+            // resolves "Events:ServiceBus:NamespaceFqdn" / env SERVICE_BUS_NAMESPACE_FQDN /
+            // AZURE_SERVICEBUS_FQDN before falling back to any managed connection string.
+            // It returns null when neither is configured (fail-closed).
+            //
+            // Custom retry policy preserved from pre-Slice-G manual construction
+            // (MaxRetries=5, Delay=1s, MaxDelay=30s, explicit AmqpTcp transport).  Payment
+            // event publishing tolerates more retries than the SDK default of 3.
+            _client = ServiceBusClientFactory.Create(
+                configuration,
+                logger,
+                new ServiceBusClientFactoryOptions
                 {
-                    _client = new ServiceBusClient(_connectionString, new ServiceBusClientOptions
+                    ConfigurationSection = "Events:ServiceBus",
+                    ClientLabel = "event-publishing",
+                    AdditionalConnectionStringConfigKeys = new[]
+                    {
+                        "ServiceBus:ConnectionString",
+                        "MessageBus:ServiceBusConnectionString",
+                    },
+                    ClientOptions = new ServiceBusClientOptions
                     {
                         TransportType = ServiceBusTransportType.AmqpTcp,
                         RetryOptions = new ServiceBusRetryOptions
@@ -43,20 +56,16 @@ namespace KoreNet.API.Services
                             Mode = ServiceBusRetryMode.Exponential,
                             MaxRetries = 5,
                             Delay = TimeSpan.FromSeconds(1),
-                            MaxDelay = TimeSpan.FromSeconds(30)
-                        }
-                    });
-                    _logger.LogInformation("EventPublishingService: Connected to Azure Service Bus");
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "EventPublishingService: Failed to connect to Azure Service Bus");
-                    _client = null;
-                }
-            }
-            else
+                            MaxDelay = TimeSpan.FromSeconds(30),
+                        },
+                    },
+                });
+
+            if (_client is null)
             {
-                _logger.LogWarning("EventPublishingService: SERVICEBUS_CONNECTION_STRING not configured. Event publishing disabled.");
+                _logger.LogWarning(
+                    "EventPublishingService: No Workload-Identity FQDN and no managed connection string configured; " +
+                    "event publishing disabled (fail-closed).");
             }
         }
 
@@ -74,7 +83,7 @@ namespace KoreNet.API.Services
                 {
                     Success = false,
                     Tier = "AzureServiceBus",
-                    ErrorMessage = "Service Bus connection not available",
+                    ErrorMessage = "Service Bus connection not available (Workload Identity / managed connection string not configured)",
                     Timestamp = DateTime.UtcNow
                 };
             }

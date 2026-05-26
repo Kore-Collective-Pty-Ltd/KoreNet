@@ -5,7 +5,7 @@ metadata:
   namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-graph
-    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/version: "1.1.1"
     app.kubernetes.io/part-of: korenet-mcp
 spec:
   replicas: 2
@@ -30,7 +30,7 @@ spec:
 
       containers:
         - name: mcp-graph
-          image: "korenetsacr.azurecr.io/mcp/graph:1.1.0"
+          image: "korenetsacr.azurecr.io/mcp/graph:1.1.1"
           imagePullPolicy: Always
 
           ports:
@@ -55,6 +55,28 @@ spec:
                 configMapKeyRef:
                   name: mcp-graph-config
                   key: TEAMS_CHANNEL_ID
+                  optional: false
+            # Service Bus + Graph webhook config for Slice B (2-way Graph subscriptions).
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-common-config
+                  key: SERVICE_BUS_NAMESPACE_FQDN
+                  optional: false
+            - name: GRAPH_NOTIFICATION_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-graph-config
+                  key: GRAPH_NOTIFICATION_URL
+                  optional: false
+            # Pre-shared secret echoed back by Microsoft Graph in every webhook
+            # payload — used to authenticate inbound notifications. Sourced from
+            # Key Vault `koreconfigsa` via CSI; never a plaintext default.
+            - name: GRAPH_CLIENT_STATE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-graph-secrets
+                  key: GRAPH_CLIENT_STATE_SECRET
                   optional: false
 
           securityContext:

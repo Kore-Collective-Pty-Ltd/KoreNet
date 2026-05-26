@@ -1,9 +1,9 @@
 ﻿# Quantum Satellite Mesh  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.7
+**Version**: 80.0.14
 **Bot ID / App ID**: `0058e9ee-5f40-426f-aa42-79a0c638a668`
 **Folder**: `quantum-satellite-mesh`
-**Generated**: 20260525_202741
+**Generated**: 20260526_101521
 
 ## Endpoints
 
@@ -51,7 +51,7 @@
 
 ## EventBus Topics
 
-### Error Routing (outbound  -  all failures)
+### Error Routing (outbound  -  all errors)
 - `korenet-infrastructure-errors`
 
 ### Domain Events (outbound  -  normal operations)

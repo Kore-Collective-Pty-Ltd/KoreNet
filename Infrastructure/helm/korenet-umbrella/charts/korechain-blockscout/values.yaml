@@ -182,7 +182,7 @@ ingress:
   aliasHosts:
     - etherscan.korenet.cloud
   tls:
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   # Blockscout default routing: / -> frontend, /api|/graphql|/socket|/token-icons -> backend.
   apiPathPrefixes:
     - /api

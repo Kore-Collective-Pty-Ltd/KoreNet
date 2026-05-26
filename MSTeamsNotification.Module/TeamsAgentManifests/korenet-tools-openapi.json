@@ -131,7 +131,7 @@
             "description": "Target agent not found."
           },
           "500": {
-            "description": "Routing failed. Call publishError."
+            "description": "Routing error. Call publishError."
           }
         }
       }
@@ -140,7 +140,7 @@
       "post": {
         "operationId": "orchestrate",
         "summary": "Call KoreNet Orchestrator",
-        "description": "Submits a domain operation to the KoreNet Orchestrator API. On success, emits a domain event to the configured Service Bus topic. On failure, publishError must be called by the caller.",
+        "description": "Submits a domain operation to the KoreNet Orchestrator API. On success, emits a domain event to the configured Service Bus topic. On error, publishError must be called by the caller.",
         "requestBody": {
           "required": true,
           "content": {
@@ -166,7 +166,7 @@
             "description": "Invalid request. Call publishError with UNHANDLED_EXCEPTION."
           },
           "401": {
-            "description": "Auth failure. Verify Managed Identity assignment."
+            "description": "Auth error. Verify Managed Identity assignment."
           },
           "500": {
             "description": "Internal error. Call publishError with UNHANDLED_EXCEPTION."
@@ -204,7 +204,7 @@
             "description": "Invalid event envelope."
           },
           "500": {
-            "description": "Service Bus publish failure."
+            "description": "Service Bus publish error."
           }
         }
       }
@@ -213,7 +213,7 @@
       "post": {
         "operationId": "publishError",
         "summary": "Publish ErrorEvent to KoreNet EventBus",
-        "description": "MUST be called on any failure before returning. Publishes an ErrorEvent to the appropriate error topic based on errorCode prefix. Routes: ROUTING_*/LIQUIDITY_*/RESERVATION_* \u2192 korenet-settlement-errors; RECON_* \u2192 korenet-settlement-errors; BRIDGE_*/MINT_* \u2192 korenet-vault-errors; FINALITY_* \u2192 korenet-settlement-errors; BANK_* \u2192 korenet-payment-errors; UNHANDLED_EXCEPTION \u2192 korenet-infrastructure-errors.",
+        "description": "MUST be called on any error before returning. Publishes an ErrorEvent to the appropriate error topic based on errorCode prefix. Routes: ROUTING_*/LIQUIDITY_*/RESERVATION_* \u2192 korenet-settlement-errors; RECON_* \u2192 korenet-settlement-errors; BRIDGE_*/MINT_* \u2192 korenet-vault-errors; FINALITY_* \u2192 korenet-settlement-errors; BANK_* \u2192 korenet-payment-errors; UNHANDLED_EXCEPTION \u2192 korenet-infrastructure-errors.",
         "requestBody": {
           "required": true,
           "content": {
@@ -380,7 +380,7 @@
             "description": "Callback processed."
           },
           "500": {
-            "description": "Callback processing failed. ErrorEvent will be published."
+            "description": "Callback processing error. ErrorEvent will be published."
           }
         }
       }
@@ -486,7 +486,7 @@
       "get": {
         "operationId": "getAksStatus",
         "summary": "Get AKS cluster and node pool status",
-        "description": "Returns live AKS cluster health: node pools, pod counts per namespace, running/pending/failed breakdown, and recent events. Use before cluster-affecting operations.",
+        "description": "Returns live AKS cluster health: node pools, pod counts per namespace, running/pending/status distribution, and recent events. Use before cluster-affecting operations.",
         "parameters": [
           { "name": "namespace", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Filter by namespace (default: all)" }
         ],
@@ -556,7 +556,7 @@
       "post": {
         "operationId": "publishFanOut",
         "summary": "Publish an event to multiple topics (linear fan-out)",
-        "description": "Publishes one event envelope to an ordered list of Service Bus topics in sequence (linear fan-out). All topics must be reachable; partial failure is reported via publishError. Use for cross-domain notifications that must reach multiple consumers: e.g. payment.settled -> settlement, compliance, audit, CRM topics in order.",
+        "description": "Publishes one event envelope to an ordered list of Service Bus topics in sequence (linear fan-out). All topics must be reachable; partial completion issue is reported via publishError. Use for cross-domain notifications that must reach multiple consumers: e.g. payment.settled -> settlement, compliance, audit, CRM topics in order.",
         "requestBody": {
           "required": true,
           "content": { "application/json": { "schema": { "type": "object", "required": ["topics","event","correlationId","agentId"], "properties": { "topics": { "type": "array", "items": { "type": "string" }, "description": "Ordered list of Service Bus topics for linear fan-out" }, "event": { "type": "object", "description": "Event envelope (same schema as publishDomainEvent)" }, "correlationId": { "type": "string", "format": "uuid" }, "causationId": { "type": "string", "format": "uuid" }, "agentId": { "type": "string" }, "fanOutStrategy": { "type": "string", "enum": ["linear","parallel"], "default": "linear", "description": "linear = ordered sequential delivery; parallel = all topics simultaneously" } } } } }
@@ -593,7 +593,7 @@
       "post": {
         "operationId": "acknowledgeMessage",
         "summary": "Acknowledge (complete) a received EventBus message",
-        "description": "Completes a message received via receiveMessages using its lockToken. Must be called after processing to remove the message from the queue. On processing failure, do NOT ack â€” call publishError instead and let the message dead-letter.",
+        "description": "Completes a message received via receiveMessages using its lockToken. Must be called after processing to remove the message from the queue. On processing error, do NOT ack â€” call publishError instead and let the message dead-letter.",
         "requestBody": {
           "required": true,
           "content": { "application/json": { "schema": { "type": "object", "required": ["lockToken","agentId","topic"], "properties": { "lockToken": { "type": "string" }, "agentId": { "type": "string" }, "topic": { "type": "string" }, "correlationId": { "type": "string", "format": "uuid" } } } } }

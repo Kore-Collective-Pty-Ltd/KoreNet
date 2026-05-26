@@ -1,4 +1,5 @@
 using System;
+using Common.Fabric.Messaging;
 using Common.Fabric.RetroOps.Comms;
 using Common.Fabric.RetroOps.DLQ;
 using Common.Fabric.RetroOps.Guards;
@@ -58,26 +59,56 @@ namespace Common.Fabric.RetroOps
                     "Configure RetroOps:Sql:ConnectionString.");
             }
 
-            var serviceBusConnectionString = retroOpsConfig["ServiceBus:ConnectionString"];
             var dlqQueueName = retroOpsConfig["ServiceBus:DlqQueueName"] ?? "ops-retro-dlq";
             var dlqBasePath = retroOpsConfig["DLQ:BasePath"] ?? "/var/korenet/retro-ops/exceptions";
 
-            if (!string.IsNullOrEmpty(serviceBusConnectionString))
+            // Use the centralised Workload-Identity-first factory.  Scoped to
+            // the RetroOps:ServiceBus configuration section ONLY — the default
+            // global env vars (AZURE_SERVICEBUS_CONNECTION_STRING, etc.) point
+            // at the signal bus and must NOT be picked up for the RetroOps DLQ,
+            // which has its own queue (ops-retro-dlq).  Falling through to the
+            // signal-bus env vars would silently misroute DLQ writes — same
+            // class of bug as the Slice G bond-namespace regression.
+            //
+            // RetroOps-scoped env vars are accepted via the explicit list.
+            // When neither a managed FQDN nor a managed connection string is
+            // resolved, the factory returns null and we fall back to the
+            // file-backed DLQ writer (existing fail-soft behaviour).
+            services.AddSingleton<IDlqWriter>(sp =>
             {
-                services.AddSingleton<IDlqWriter>(sp =>
+                var sbusLogger = sp.GetRequiredService<ILogger<ServiceBusDlqWriter>>();
+                var client = ServiceBusClientFactory.Create(
+                    configuration,
+                    sbusLogger,
+                    new ServiceBusClientFactoryOptions
+                    {
+                        ConfigurationSection = "RetroOps:ServiceBus",
+                        ClientLabel = "retro-ops-dlq",
+                        // Scoped FQDN env vars only — must NOT fall through to
+                        // the signal-bus FQDN (SERVICE_BUS_NAMESPACE_FQDN /
+                        // AZURE_SERVICEBUS_FQDN), which would silently route
+                        // DLQ writes into the wrong namespace.
+                        FqdnEnvVars = new[]
+                        {
+                            "RETRO_OPS_SERVICEBUS_NAMESPACE_FQDN",
+                            "RETROOPS_SERVICEBUS_FQDN",
+                        },
+                        // Scoped connection-string env vars only.
+                        ConnectionStringEnvVars = new[]
+                        {
+                            "RETRO_OPS_SERVICEBUS_CONNECTION_STRING",
+                            "RETROOPS_SERVICEBUS_CONNECTION_STRING",
+                        },
+                    });
+
+                if (client is not null)
                 {
-                    var logger = sp.GetRequiredService<ILogger<ServiceBusDlqWriter>>();
-                    return new ServiceBusDlqWriter(serviceBusConnectionString, dlqQueueName, logger);
-                });
-            }
-            else
-            {
-                services.AddSingleton<IDlqWriter>(sp =>
-                {
-                    var logger = sp.GetRequiredService<ILogger<FileDlqWriter>>();
-                    return new FileDlqWriter(dlqBasePath, logger);
-                });
-            }
+                    return new ServiceBusDlqWriter(client, dlqQueueName, sbusLogger);
+                }
+
+                var fileLogger = sp.GetRequiredService<ILogger<FileDlqWriter>>();
+                return new FileDlqWriter(dlqBasePath, fileLogger);
+            });
 
             services.AddSingleton<IExceptionQuarantine, ExceptionQuarantine>();
 
