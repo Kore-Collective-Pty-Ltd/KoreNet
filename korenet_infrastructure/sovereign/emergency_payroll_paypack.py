@@ -16,6 +16,8 @@ import json
 
 import logging
 
+import os
+
 import re
 
 import uuid
@@ -29,18 +31,22 @@ from typing import Any, Dict, List, Optional, Tuple
 
 
 from korenet_infrastructure.sovereign.emergency_payroll_rails import (
+    resolve_payroll_destination_account,
+    resolve_payroll_source_account,
 
     RAIL_IBAN_AMD,
 
-    RAIL_PASA_199,
+    RAIL_SAMOS_RTGS,
 
     RAIL_SWIFT_MX,
 
     build_iban_amd_payload,
 
-    build_pasa_199_payload,
+    build_samos_rtgs_payload,
 
     build_swift_mx_payload,
+
+    is_za_domestic_rail,
 
     resolve_employee_iban,
 
@@ -65,6 +71,12 @@ from korenet_infrastructure.sovereign.fourone7_bank_document_pdfs import (
     generate_iso_message_pdf,
 
 )
+
+# Payroll SWIFT document types retrieved from receiving bank (stamped & sealed)
+_MT910_PAYROLL_ROUTE = "/BankBridge/payroll/mt910/retrieve"
+_MT950_PAYROLL_ROUTE = "/BankBridge/payroll/mt950/retrieve"
+_MT910_GENERIC_ROUTE = "/BankBridge/mt910/retrieve"
+_MT950_GENERIC_ROUTE = "/BankBridge/mt950/retrieve"
 
 from korenet_infrastructure.sovereign.emergency_payroll_welcome import (
 
@@ -102,7 +114,18 @@ KORE_COLLECTIVE_BRAND = {
 
     "regulator": "KoreNet Sovereign Payroll",
 
+    "registration": "2020/118214/07",
+
 }
+
+SOVEREIGN_SALARY_PURPOSE_CODE = "SOV-SALARY"
+
+KORE_COLLECTIVE_REG = "2020/118214/07"
+
+KORE_SOVEREIGN_REGISTRATION_NUMBER = os.environ.get(
+    "KORE_SOVEREIGN_REGISTRATION_NUMBER",
+    os.environ.get("KORE_SOVEREIGN_REG_NUMBER", "KORE-SOV-KC-2020-118214-07"),
+)
 
 
 
@@ -169,7 +192,59 @@ def _env_bool(env: Dict[str, str], key: str, default: bool = False) -> bool:
     return raw in ("1", "true", "yes", "on")
 
 
+class PayrollBankDocUnavailableError(RuntimeError):
+    """Raised when BankBridge cannot supply a required payroll document."""
 
+
+def _payroll_allow_synthetic_docs(env: Dict[str, str]) -> bool:
+    """Synthetic docs are opt-in only (tests, DR harness). Never default in production."""
+    if _env_bool(env, "PAYROLL_ALLOW_SYNTHETIC_DOCS", False):
+        return True
+    # Legacy harness toggle — prefer PAYROLL_ALLOW_SYNTHETIC_DOCS going forward.
+    if "PAYROLL_LIVE_BANK_DOCS" in env:
+        return not _env_bool(env, "PAYROLL_LIVE_BANK_DOCS", True)
+    return False
+
+
+def _payroll_live_bank_docs_enabled(env: Dict[str, str]) -> bool:
+    """True when paypack generation must call live BankBridge routes (fail-closed)."""
+    if _payroll_allow_synthetic_docs(env):
+        return False
+    if _env_bool(env, "NO_STUBS", False) or _env_bool(env, "PRODUCTION_MODE", False):
+        return True
+    return _env_bool(env, "PAYROLL_LIVE_BANK_DOCS", True)
+
+
+def _require_bank_doc(
+    routes: List[str],
+    payload: Dict[str, Any],
+    env: Dict[str, str],
+    phase: str,
+    *,
+    synthetic_builder=None,
+) -> Dict[str, Any]:
+    """Try BankBridge routes in order; fail closed unless synthetic docs are explicitly allowed."""
+    if _payroll_allow_synthetic_docs(env):
+        if synthetic_builder is not None:
+            return synthetic_builder()
+        route_list = ", ".join(routes)
+        raise PayrollBankDocUnavailableError(
+            f"Synthetic payroll docs disabled for phase={phase} routes=[{route_list}]"
+        )
+
+    for idx, route in enumerate(routes):
+        data = _fetch_live_bank_doc(
+            route,
+            payload,
+            env,
+            phase if idx == 0 else f"{phase}_alt{idx}",
+        )
+        if data:
+            return data
+    route_list = ", ".join(routes)
+    raise PayrollBankDocUnavailableError(
+        f"BankBridge returned no document for phase={phase} routes=[{route_list}]"
+    )
 
 
 def beneficiary_folder_name(emp: Dict[str, Any], used: Dict[str, int]) -> str:
@@ -269,6 +344,8 @@ def _payslip_qr_payload(
         "bankAck": pay_summary.get("bank_ack"),
 
         "korechainAnchor": korechain_anchor,
+
+        "purposeCode": SOVEREIGN_SALARY_PURPOSE_CODE,
 
     }
 
@@ -444,7 +521,15 @@ def generate_kore_collective_payslip_pdf(
 
     story.append(Paragraph("<b>Payment</b>", title))
 
+    to_acct = str(
+        resolve_employee_iban(emp) or emp.get("destinationAccountNumber") or ""
+    )
+
     pay_rows = [
+
+        ["Kore sovereign registration", KORE_SOVEREIGN_REGISTRATION_NUMBER],
+
+        ["Kore Collective registration", KORE_COLLECTIVE_REG],
 
         ["Net pay", f"{sym}{amount:,.2f} {ccy}"],
 
@@ -452,17 +537,23 @@ def generate_kore_collective_payslip_pdf(
 
         ["Status", str(pay.get("status", ""))],
 
+        ["Purpose code", SOVEREIGN_SALARY_PURPOSE_CODE],
+
+        ["Sovereign registration", KORE_COLLECTIVE_BRAND.get("registration", "2020/118214/07")],
+
         ["Payment reference", str(pay.get("eft_reference", ""))],
 
         ["Bank ACK", str(pay.get("bank_ack", ""))],
 
+        ["From account", primary_account or "N/A"],
+
+        ["To account", to_acct or "N/A"],
+
+        ["To account (masked)", _mask_account(to_acct)],
+
         ["Destination bank", str(emp.get("destinationBankName") or "N/A")],
 
-        ["Account", _mask_account(str(resolve_employee_iban(emp) or emp.get("destinationAccountNumber") or ""))],
-
         ["IBAN", resolve_employee_iban(emp) or "N/A"],
-
-        ["Sender account", primary_account or "N/A"],
 
         ["BIC / SWIFT", str(emp.get("bic") or "N/A")],
 
@@ -632,6 +723,8 @@ def _build_pacs008_xml(
 
     source_ssi: str,
 
+    source_account_number: str = "",
+
 ) -> str:
 
     ccy = str(emp.get("currency", "USD")).upper()
@@ -643,6 +736,34 @@ def _build_pacs008_xml(
     holder = str(emp.get("destinationAccountHolder") or emp.get("beneficiaryId", ""))
 
     ben_bic = str(emp.get("bic") or "CORRESPONDENT")
+
+    ben_acct = resolve_payroll_destination_account(emp)
+
+    from_acct, from_ssi = resolve_payroll_source_account(
+        emp, source_account_number=source_account_number, source_ssi=source_ssi
+    )
+
+    cdtr_acct_xml = ""
+
+    if ben_acct:
+
+        if len(ben_acct) >= 15 and ben_acct[:2].isalpha() and ben_acct[2:4].isdigit():
+
+            cdtr_acct_xml = f"      <CdtrAcct><Id><IBAN>{ben_acct}</IBAN></Id></CdtrAcct>\n"
+
+        else:
+
+            cdtr_acct_xml = (
+
+                f"      <CdtrAcct><Id><Othr><Id>{ben_acct}</Id></Othr></Id></CdtrAcct>\n"
+
+            )
+
+    dbtr_acct_xml = ""
+
+    if from_acct and not from_acct.upper().startswith("KORE-"):
+
+        dbtr_acct_xml = f"      <DbtrAcct><Id><Othr><Id>{from_acct}</Id></Othr></Id></DbtrAcct>\n"
 
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 
@@ -682,9 +803,9 @@ def _build_pacs008_xml(
 
       <Dbtr><Nm>{source_holder}</Nm></Dbtr>
 
-      <Cdtr><Nm>{holder}</Nm></Cdtr>
+{dbtr_acct_xml}      <Cdtr><Nm>{holder}</Nm></Cdtr>
 
-      <RmtInf><Ustrd>Emergency payroll {runbook_id}</Ustrd></RmtInf>
+{cdtr_acct_xml}      <RmtInf><Ustrd>Emergency payroll {runbook_id}</Ustrd></RmtInf>
 
     </CdtTrfTxInf>
 
@@ -728,6 +849,20 @@ def _stub_bank_doc(
 
     seal_hash = hashlib.sha256(json.dumps(local_seal, sort_keys=True).encode()).hexdigest()
 
+    to_acct = str(
+        rail_payload.get("beneficiaryAccount")
+        or rail_payload.get("beneficiaryAccountNumber")
+        or resolve_payroll_destination_account(emp)
+        or ""
+    )
+
+    from_acct = str(
+        rail_payload.get("senderAccountNumber")
+        or rail_payload.get("sourceAccountNumber")
+        or rail_payload.get("senderAccount")
+        or ""
+    )
+
     return {
 
         "success": True,
@@ -741,6 +876,14 @@ def _stub_bank_doc(
         "uetr": uetr,
 
         "koreId": rail_payload.get("koreId") or f"EPR-{runbook_id}-{bid}",
+
+        "senderAccount": from_acct,
+
+        "senderAccountNumber": from_acct,
+
+        "beneficiaryAccount": to_acct,
+
+        "beneficiaryAccountNumber": to_acct,
 
         "issuedBy": KORE_COLLECTIVE_BRAND["legal"],
 
@@ -782,6 +925,200 @@ def _stub_bank_doc(
 
 
 
+def _build_payroll_bank_bridge_payload(
+    *,
+    emp: Dict[str, Any],
+    pay: Dict[str, Any],
+    rail_payload: Dict[str, Any],
+    result: Any,
+    local_seal: Dict[str, Any],
+    from_acct: str,
+    to_acct: str,
+    env: Dict[str, str],
+) -> Dict[str, Any]:
+    """Build the base BankBridge request payload enriched with payroll fields."""
+    from korenet_infrastructure.sovereign.fourone7_bank_bridge import build_bank_bridge_payload
+    bid = str(emp.get("beneficiaryId", ""))
+    ccy = str(emp.get("currency", "ZAR")).upper()
+    amount = float(emp.get("amount", 0))
+    uetr = str(rail_payload.get("uetr") or uuid.uuid4())
+    kore_id = str(rail_payload.get("koreId") or result.runbook_id)
+    payload = build_bank_bridge_payload(
+        kore_id=kore_id,
+        uetr=uetr,
+        amount_eur=amount,
+        currency=ccy,
+        sender_bic=env.get("FNB_BIC", "FIRNZAJJ"),
+        receiver_bic=emp.get("bic") or "CORRESPONDENT",
+        sender_account=from_acct,
+        beneficiary_account=to_acct,
+    )
+    payload.update({
+        "beneficiaryName": emp.get("destinationAccountHolder") or bid,
+        "transactionRef": pay.get("eft_reference") or payload.get("transactionRef"),
+        "bankSide": "receiver",
+        "reference": f"EPR-{result.runbook_id}-{bid}",
+        "payrollRunbookId": result.runbook_id,
+        "employeeId": bid,
+        "payrollPurposeCode": "SOV-SALARY",
+        "employerOfRecord": "KORE COLLECTIVE (PTY) LTD",
+        "payrollPeriod": datetime.now(timezone.utc).strftime("%Y-%m"),
+        "t0Settlement": True,
+    })
+    return payload
+
+
+def _stub_mt910_payroll(
+    *,
+    emp: Dict[str, Any],
+    pay: Dict[str, Any],
+    runbook_id: str,
+    rail_payload: Dict[str, Any],
+    local_seal: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Sovereign-stack MT910 credit confirmation stub from receiving bank."""
+    bid = str(emp.get("beneficiaryId", ""))
+    ccy = str(emp.get("currency", "ZAR")).upper()
+    amount = float(emp.get("amount", 0))
+    uetr = str(rail_payload.get("uetr") or uuid.uuid4())
+    doc_id = f"MT910-PAY-{uuid.uuid4().hex[:8].upper()}"
+    seal_hash = hashlib.sha256(json.dumps(local_seal, sort_keys=True).encode()).hexdigest()
+    to_acct = str(
+        rail_payload.get("beneficiaryAccount")
+        or resolve_payroll_destination_account(emp)
+        or ""
+    )
+    ben_bic = str(emp.get("bic") or "CORRESPONDENT")
+    return {
+        "success": True,
+        "documentType": "MT910_CONFIRMATION_OF_CREDIT_PAYROLL",
+        "documentId": doc_id,
+        "bankSide": "receiver",
+        "uetr": uetr,
+        "koreId": rail_payload.get("koreId") or f"EPR-{runbook_id}-{bid}",
+        "messageType": "MT910",
+        "documentRole": "BENEFICIARY_CREDIT_PAYROLL",
+        "retrievalSource": "BANKBRIDGE_RETRIEVE_PAYROLL",
+        "issuedBy": str(emp.get("destinationBankName") or "Receiving Bank"),
+        "bankStamp": f"{emp.get('destinationBankName') or 'RECEIVING BANK'} - STAMPED AND SEALED",
+        "accountId": to_acct,
+        "accountName": emp.get("destinationAccountHolder") or bid,
+        "accountOwnerBic": ben_bic,
+        "entryDirection": "CREDIT",
+        "creditAmount": f"{amount:.2f}",
+        "debitAmount": "0.00",
+        "currency": ccy,
+        "valueDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "entryDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "senderReference": pay.get("eft_reference", ""),
+        "relatedReference": f"EPR-{runbook_id}-{bid}",
+        "payrollRunbookId": runbook_id,
+        "employeeId": bid,
+        "beneficiaryName": emp.get("destinationAccountHolder") or bid,
+        "beneficiaryAccount": to_acct,
+        "employerOfRecord": "KORE COLLECTIVE (PTY) LTD",
+        "payrollPurposeCode": "SOV-SALARY",
+        "payrollPeriod": datetime.now(timezone.utc).strftime("%Y-%m"),
+        "t0Settlement": True,
+        "settlementClass": "T+0 PAYROLL SOVEREIGN",
+        "status": "CREDIT_CONFIRMED_PAYROLL",
+        "sovereignMode": True,
+        "issuedAt": _utc_now(),
+        "service": "BankBridge",
+        "sovereignSeal": {
+            "sealId": f"SEAL-{doc_id}",
+            "authority": "KoreNet Sovereign Authority",
+            "status": "STAMPED_AND_SEALED",
+            "sealHash": seal_hash,
+            "lickVersion": "V6",
+            "quantumHandshake": "QU.E.S.T-v1.0.0",
+        },
+    }
+
+
+def _stub_mt950_payroll(
+    *,
+    emp: Dict[str, Any],
+    pay: Dict[str, Any],
+    runbook_id: str,
+    rail_payload: Dict[str, Any],
+    local_seal: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Sovereign-stack MT950 payroll statement stub from receiving bank."""
+    bid = str(emp.get("beneficiaryId", ""))
+    ccy = str(emp.get("currency", "ZAR")).upper()
+    amount = float(emp.get("amount", 0))
+    uetr = str(rail_payload.get("uetr") or uuid.uuid4())
+    doc_id = f"MT950-PAY-{uuid.uuid4().hex[:8].upper()}"
+    seal_hash = hashlib.sha256(json.dumps(local_seal, sort_keys=True).encode()).hexdigest()
+    to_acct = str(
+        rail_payload.get("beneficiaryAccount")
+        or resolve_payroll_destination_account(emp)
+        or ""
+    )
+    ben_bic = str(emp.get("bic") or "CORRESPONDENT")
+    value_date = datetime.now(timezone.utc).strftime("%y%m%d")
+    amount_field = f"{amount:,.2f}".replace(",", "").replace(".", ",")
+    ref = pay.get("eft_reference") or f"EPR-{runbook_id}-{bid}"
+    swift_fin = (
+        f":20:MT950-PAY-{uetr[:8].upper()}-RCVR\r\n"
+        f":25:{to_acct}\r\n"
+        ":28C:00001/001\r\n"
+        f":60F:C{ccy}0,00\r\n"
+        f":61:{value_date}C{amount_field}NTRFNONREF//{ref}\r\n"
+        f":86:/PURP/SOV-SALARY\r\n"
+        f"     /EMPR/KORE COLLECTIVE (PTY) LTD\r\n"
+        f"     /PERIOD/{datetime.now(timezone.utc).strftime('%Y-%m')}\r\n"
+        f"     /EMP/{bid}\r\n"
+        f"     /T0SETTL/CONFIRMED\r\n"
+        f":62F:C{ccy}{amount_field}\r\n"
+    )
+    return {
+        "success": True,
+        "documentType": "MT950_STATEMENT_PAYROLL",
+        "documentId": doc_id,
+        "bankSide": "receiver",
+        "uetr": uetr,
+        "koreId": rail_payload.get("koreId") or f"EPR-{runbook_id}-{bid}",
+        "messageType": "MT950",
+        "documentRole": "PAYROLL_STATEMENT",
+        "retrievalSource": "BANKBRIDGE_RETRIEVE_PAYROLL",
+        "issuedBy": str(emp.get("destinationBankName") or "Receiving Bank"),
+        "bankStamp": f"{emp.get('destinationBankName') or 'RECEIVING BANK'} - STAMPED AND SEALED",
+        "accountNumber": to_acct,
+        "accountName": emp.get("destinationAccountHolder") or bid,
+        "accountBic": ben_bic,
+        "currency": ccy,
+        "entryDirection": "CREDIT",
+        "statementNumber": f"STM950-PAY-{datetime.now(timezone.utc).strftime('%Y%m%d')}-RCVR",
+        "statementDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "swiftFinBlock": swift_fin,
+        "creditTotal": f"{amount:.2f}",
+        "debitTotal": "0.00",
+        "payrollRunbookId": runbook_id,
+        "employeeId": bid,
+        "beneficiaryName": emp.get("destinationAccountHolder") or bid,
+        "beneficiaryAccount": to_acct,
+        "employerOfRecord": "KORE COLLECTIVE (PTY) LTD",
+        "payrollPurposeCode": "SOV-SALARY",
+        "payrollPeriod": datetime.now(timezone.utc).strftime("%Y-%m"),
+        "t0Settlement": True,
+        "settlementClass": "T+0 PAYROLL SOVEREIGN",
+        "status": "STATEMENT_ISSUED_PAYROLL",
+        "sovereignMode": True,
+        "issuedAt": _utc_now(),
+        "service": "BankBridge",
+        "sovereignSeal": {
+            "sealId": f"SEAL-{doc_id}",
+            "authority": "KoreNet Sovereign Authority",
+            "status": "STAMPED_AND_SEALED",
+            "sealHash": seal_hash,
+            "lickVersion": "V6",
+            "quantumHandshake": "QU.E.S.T-v1.0.0",
+        },
+    }
+
+
 def _fetch_live_bank_doc(
 
     path: str,
@@ -807,6 +1144,25 @@ def _fetch_live_bank_doc(
         logger.warning("Live bank doc %s failed: %s", path, exc)
 
         return None
+
+
+def _retrieve_payroll_swift_doc(
+    *,
+    payroll_route: str,
+    generic_route: str,
+    payroll_payload: Dict[str, Any],
+    env: Dict[str, str],
+    phase: str,
+    stub_builder,
+) -> Dict[str, Any]:
+    """Payroll route -> generic BankBridge route -> optional synthetic fallback."""
+    return _require_bank_doc(
+        [payroll_route, generic_route],
+        payroll_payload,
+        env,
+        phase,
+        synthetic_builder=stub_builder,
+    )
 
 
 
@@ -922,7 +1278,7 @@ def write_payment_folder(
 
         result.pasa_batch_reference
 
-        if rail == RAIL_PASA_199
+        if is_za_domestic_rail(rail)
 
         else result.iban_amd_batch_reference
 
@@ -948,6 +1304,8 @@ def write_payment_folder(
 
             source_bic=env.get("FNB_BIC", "FIRNZAJJ"),
 
+            source_account_number=str(primary_account or ""),
+
         )
 
     elif rail == RAIL_IBAN_AMD:
@@ -972,7 +1330,7 @@ def write_payment_folder(
 
     else:
 
-        rail_payload = build_pasa_199_payload(
+        rail_payload = build_samos_rtgs_payload(
 
             emp,
 
@@ -1017,6 +1375,14 @@ def write_payment_folder(
         "korechainAnchor": result.korechain_anchor,
 
         "railPayload": rail_payload,
+
+        "payrollSwiftDocuments": {
+
+            "mt910PayrollConfirmation": True,
+
+            "mt950PayrollStatement": True,
+
+        },
 
     }
 
@@ -1066,62 +1432,48 @@ def write_payment_folder(
 
     doc_files: Dict[str, Dict[str, str]] = {}
 
-    live = _env_bool(env, "PAYROLL_LIVE_BANK_DOCS", False)
+    from korenet_infrastructure.sovereign.fourone7_bank_bridge import build_bank_bridge_payload
 
-    bank_payload = {
-
-        "koreId": rail_payload.get("koreId"),
-
-        "uetr": rail_payload.get("uetr"),
-
-        "amount": f"{float(emp.get('amount', 0)):.2f}",
-
-        "currency": str(emp.get("currency", "ZAR")).upper(),
-
-        "senderBic": env.get("FNB_BIC", "FIRNZAJJ"),
-
-        "receiverBic": emp.get("bic") or "CORRESPONDENT",
-
-        "beneficiaryName": emp.get("destinationAccountHolder") or bid,
-
-        "beneficiaryAccount": emp.get("destinationAccountNumber") or emp.get("ssiRef"),
-
-        "transactionRef": pay.get("eft_reference"),
-
-        "bankSide": "sender",
-
-        "reference": f"EPR-{result.runbook_id}-{bid}",
-
-    }
-
-
-
-    pop_data = (
-
-        _fetch_live_bank_doc("/BankBridge/pop/retrieve", bank_payload, env, f"epr_pop_{bid}")
-
-        if live
-
-        else None
-
+    from_acct, _from_ssi = resolve_payroll_source_account(
+        emp,
+        source_account_number=str(primary_account or ""),
+        source_ssi=str(primary_vault or ""),
+    )
+    to_acct = resolve_payroll_destination_account(emp) or str(
+        rail_payload.get("beneficiaryAccount") or ""
     )
 
-    pop_data = pop_data or _stub_bank_doc(
+    bank_payload = build_bank_bridge_payload(
+        kore_id=str(rail_payload.get("koreId") or result.runbook_id),
+        uetr=str(rail_payload.get("uetr") or bid),
+        amount_eur=float(emp.get("amount", 0)),
+        currency=str(emp.get("currency", "ZAR")).upper(),
+        sender_bic=env.get("FNB_BIC", "FIRNZAJJ"),
+        receiver_bic=emp.get("bic") or "CORRESPONDENT",
+        sender_account=from_acct or str(rail_payload.get("senderAccount") or ""),
+        beneficiary_account=to_acct,
+    )
+    bank_payload["beneficiaryName"] = emp.get("destinationAccountHolder") or bid
+    bank_payload["transactionRef"] = pay.get("eft_reference") or bank_payload.get("transactionRef")
+    bank_payload["bankSide"] = "sender"
+    bank_payload["reference"] = f"EPR-{result.runbook_id}-{bid}"
 
-        "PROOF_OF_PAYMENT",
 
-        doc_id_prefix="POP",
 
-        emp=emp,
-
-        pay=pay,
-
-        runbook_id=result.runbook_id,
-
-        rail_payload=rail_payload,
-
-        local_seal=local_seal,
-
+    pop_data = _require_bank_doc(
+        ["/BankBridge/pop/retrieve"],
+        bank_payload,
+        env,
+        f"epr_pop_{bid}",
+        synthetic_builder=lambda: _stub_bank_doc(
+            "PROOF_OF_PAYMENT",
+            doc_id_prefix="POP",
+            emp=emp,
+            pay=pay,
+            runbook_id=result.runbook_id,
+            rail_payload=rail_payload,
+            local_seal=local_seal,
+        ),
     )
 
     doc_files["proofOfPayment"] = _write_doc_artifacts(
@@ -1132,36 +1484,20 @@ def write_payment_folder(
 
 
 
-    slip_data = (
-
-        _fetch_live_bank_doc(
-
-            "/BankBridge/transfer-slip/retrieve", bank_payload, env, f"epr_slip_{bid}"
-
-        )
-
-        if live
-
-        else None
-
-    )
-
-    slip_data = slip_data or _stub_bank_doc(
-
-        "TRANSFER_SLIP",
-
-        doc_id_prefix="SLIP",
-
-        emp=emp,
-
-        pay=pay,
-
-        runbook_id=result.runbook_id,
-
-        rail_payload=rail_payload,
-
-        local_seal=local_seal,
-
+    slip_data = _require_bank_doc(
+        ["/BankBridge/transfer-slip/retrieve"],
+        bank_payload,
+        env,
+        f"epr_slip_{bid}",
+        synthetic_builder=lambda: _stub_bank_doc(
+            "TRANSFER_SLIP",
+            doc_id_prefix="SLIP",
+            emp=emp,
+            pay=pay,
+            runbook_id=result.runbook_id,
+            rail_payload=rail_payload,
+            local_seal=local_seal,
+        ),
     )
 
     doc_files["transferSlip"] = _write_doc_artifacts(
@@ -1204,49 +1540,33 @@ def write_payment_folder(
 
             source_ssi=primary_vault,
 
-        )
-
-        pacs_data = (
-
-            _fetch_live_bank_doc(
-
-                "/BankBridge/pacs008/retrieve", bank_payload, env, f"epr_pacs_{bid}"
-
-            )
-
-            if live
-
-            else None
+            source_account_number=str(primary_account or ""),
 
         )
 
-        if pacs_data and pacs_data.get("iso20022Xml"):
-
-            pacs_xml = str(pacs_data["iso20022Xml"])
-
-        elif not pacs_data:
-
-            pacs_data = _stub_bank_doc(
-
+        def _pacs_synthetic() -> Dict[str, Any]:
+            data = _stub_bank_doc(
                 "PACS008_FI_CREDIT_TRANSFER",
-
                 doc_id_prefix="PACS008",
-
                 emp=emp,
-
                 pay=pay,
-
                 runbook_id=result.runbook_id,
-
                 rail_payload=rail_payload,
-
                 local_seal=local_seal,
-
             )
+            data["iso20022Xml"] = pacs_xml
+            data["messageType"] = "pacs.008.001.08"
+            return data
 
-            pacs_data["iso20022Xml"] = pacs_xml
-
-            pacs_data["messageType"] = "pacs.008.001.08"
+        pacs_data = _require_bank_doc(
+            ["/BankBridge/pacs008/retrieve"],
+            bank_payload,
+            env,
+            f"epr_pacs_{bid}",
+            synthetic_builder=_pacs_synthetic,
+        )
+        if pacs_data.get("iso20022Xml"):
+            pacs_xml = str(pacs_data["iso20022Xml"])
 
         doc_files["pacs008"] = _write_doc_artifacts(
 
@@ -1304,25 +1624,26 @@ def write_payment_folder(
 
     else:
 
-        eft_data = _stub_bank_doc(
+        def _eft_synthetic() -> Dict[str, Any]:
+            data = _stub_bank_doc(
+                "RTGS_SAMOS_CONFIRMATION",
+                doc_id_prefix="EFT",
+                emp=emp,
+                pay=pay,
+                runbook_id=result.runbook_id,
+                rail_payload=rail_payload,
+                local_seal=local_seal,
+            )
+            data["messageType"] = "RTGS_SAMOS"
+            return data
 
-            "PASA_EFT_CONFIRMATION",
-
-            doc_id_prefix="EFT",
-
-            emp=emp,
-
-            pay=pay,
-
-            runbook_id=result.runbook_id,
-
-            rail_payload=rail_payload,
-
-            local_seal=local_seal,
-
+        eft_data = _require_bank_doc(
+            ["/BankBridge/settlement-confirmation/retrieve"],
+            bank_payload,
+            env,
+            f"epr_eft_{bid}",
+            synthetic_builder=_eft_synthetic,
         )
-
-        eft_data["messageType"] = "PASA_199"
 
         doc_files["eftConfirmation"] = _write_doc_artifacts(
 
@@ -1330,25 +1651,101 @@ def write_payment_folder(
 
             "EFT_Confirmation",
 
-            "PASA EFT Confirmation",
+            "RTGS over SAMOS Confirmation",
 
             eft_data,
 
             local_seal,
 
-            copy_label="PASA RTGS CONFIRMATION",
+            copy_label="RTGS over SAMOS CONFIRMATION",
 
         )
 
 
 
+    # ── MT910: Credit Confirmation from receiving bank (stamped & sealed) ──────
+    payroll_payload = _build_payroll_bank_bridge_payload(
+        emp=emp,
+        pay=pay,
+        rail_payload=rail_payload,
+        result=result,
+        local_seal=local_seal,
+        from_acct=from_acct or str(rail_payload.get("senderAccount") or ""),
+        to_acct=to_acct,
+        env=env,
+    )
+
+    mt910_data = _retrieve_payroll_swift_doc(
+        payroll_route=_MT910_PAYROLL_ROUTE,
+        generic_route=_MT910_GENERIC_ROUTE,
+        payroll_payload=payroll_payload,
+        env=env,
+        phase=f"epr_mt910_{bid}",
+        stub_builder=lambda: _stub_mt910_payroll(
+            emp=emp,
+            pay=pay,
+            runbook_id=result.runbook_id,
+            rail_payload=rail_payload,
+            local_seal=local_seal,
+        ),
+    )
+    doc_files["mt910PayrollConfirmation"] = _write_doc_artifacts(
+        folder,
+        "MT910_Payroll_Credit_Confirmation_STAMPED_SEALED",
+        CORE_DOC_LABELS["mt910PayrollConfirmation"],
+        mt910_data,
+        local_seal,
+        copy_label="MT910 CREDIT CONFIRMATION — RECEIVING BANK — STAMPED & SEALED",
+    )
+
+    # ── MT950: Statement message from receiving bank (stamped & sealed) ────────
+    mt950_data = _retrieve_payroll_swift_doc(
+        payroll_route=_MT950_PAYROLL_ROUTE,
+        generic_route=_MT950_GENERIC_ROUTE,
+        payroll_payload=payroll_payload,
+        env=env,
+        phase=f"epr_mt950_{bid}",
+        stub_builder=lambda: _stub_mt950_payroll(
+            emp=emp,
+            pay=pay,
+            runbook_id=result.runbook_id,
+            rail_payload=rail_payload,
+            local_seal=local_seal,
+        ),
+    )
+    doc_files["mt950PayrollStatement"] = _write_doc_artifacts(
+        folder,
+        "MT950_Payroll_Statement_STAMPED_SEALED",
+        CORE_DOC_LABELS["mt950PayrollStatement"],
+        mt950_data,
+        local_seal,
+        copy_label="MT950 STATEMENT — RECEIVING BANK — STAMPED & SEALED",
+    )
+    # Write the SWIFT FIN block as a plain text artifact for easy inspection
+    if mt950_data.get("swiftFinBlock"):
+        (folder / "MT950_Payroll_Statement_FIN.txt").write_text(
+            mt950_data["swiftFinBlock"], encoding="utf-8"
+        )
+        doc_files["mt950PayrollStatement"]["fin_txt"] = "MT950_Payroll_Statement_FIN.txt"
+
+    _swift_refs = {
+        "mt910Ref": mt910_data.get("documentId", "-"),
+        "mt910DocumentId": mt910_data.get("documentId", "-"),
+        "mt950Ref": mt950_data.get("documentId", "-"),
+        "mt950DocumentId": mt950_data.get("documentId", "-"),
+    }
+
     welcome_docs: Dict[str, str] = {}
     if profile is not None:
         bid_profile = enrich_profile_with_pan(profile, bid)
-        welcome_docs = write_welcome_letter_artifacts(folder, bid_profile, employee_id=bid)
+        welcome_docs = write_welcome_letter_artifacts(
+            folder, bid_profile, employee_id=bid, swift_refs=_swift_refs
+        )
     elif _env_bool(env, "PAYROLL_WELCOME_LETTERS", True):
         fallback = enrich_profile_with_pan(profile_from_roster_emp(emp), bid)
-        welcome_docs = write_welcome_letter_artifacts(folder, fallback, employee_id=bid)
+        welcome_docs = write_welcome_letter_artifacts(
+            folder, fallback, employee_id=bid, swift_refs=_swift_refs
+        )
 
 
 
@@ -1371,6 +1768,28 @@ def write_payment_folder(
         "welcomeLetter": welcome_docs,
 
         "generatedAtUtc": _utc_now(),
+
+        "mt910Ref": mt910_data.get("documentId"),
+
+        "mt950Ref": mt950_data.get("documentId"),
+
+        "payrollSwiftDocuments": _swift_refs,
+
+        "sovereignStackRefs": {
+
+            "payPackVersion": PAYPACK_VERSION,
+
+            "lickVersion": "V6",
+
+            "quantumHandshake": "QU.E.S.T-v1.0.0",
+
+            "authority": "KoreNet Sovereign Authority",
+
+            "status": "STAMPED_AND_SEALED",
+
+            **_swift_refs,
+
+        },
 
     }
 
@@ -1503,7 +1922,7 @@ def generate_per_payment_paypacks(
 
         )
 
-        return {
+        row: Dict[str, str] = {
 
             "beneficiaryId": bid,
 
@@ -1515,11 +1934,29 @@ def generate_per_payment_paypacks(
 
         }
 
+        manifest_path = Path(folder_path) / "manifest.json"
+
+        if manifest_path.is_file():
+
+            try:
+
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+                row["mt910Ref"] = str(manifest.get("mt910Ref") or "")
+
+                row["mt950Ref"] = str(manifest.get("mt950Ref") or "")
+
+            except (json.JSONDecodeError, OSError):
+
+                pass
+
+        return row
+
 
 
     workers = max(1, int(env.get("PAYROLL_PAYPACK_WORKERS", "12")))
 
-    if _env_bool(env, "PAYROLL_LIVE_BANK_DOCS", False):
+    if _payroll_live_bank_docs_enabled(env):
 
         workers = min(workers, int(env.get("PAYROLL_LIVE_BANK_DOCS_WORKERS", "6")))
 
