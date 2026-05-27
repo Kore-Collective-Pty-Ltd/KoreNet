@@ -41,6 +41,9 @@ import msal
 import requests
 
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+_app_dir = _os.path.dirname(__file__)
+if _app_dir not in _sys.path:
+    _sys.path.insert(0, _app_dir)
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
