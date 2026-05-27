@@ -49,6 +49,7 @@ if _shared not in _sys.path:
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from flask import Flask, g, jsonify, render_template, request, send_file
 from flask_cors import CORS
+from korenet_crypto_assets import get_supported_crypto_assets  # noqa: E402
 from reportlab.lib import colors as rl_colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.pagesizes import A4
@@ -64,7 +65,6 @@ from reportlab.platypus import (
 )
 
 from korenet_auth import register_auth, require_role  # noqa: E402
-from korenet_crypto_assets import get_supported_crypto_assets  # noqa: E402
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ App Setup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
@@ -96,7 +96,9 @@ except Exception:
 CRM_DSN = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING")
 
 
-def _parse_pg_connect_kwargs(raw: str, *, database: str | None = None) -> Dict[str, str]:
+def _parse_pg_connect_kwargs(
+    raw: str, *, database: str | None = None
+) -> Dict[str, str]:
     """Parse ADO-style or libpq connection strings for asyncpg."""
     from urllib.parse import parse_qs, unquote, urlparse
 
@@ -168,13 +170,39 @@ def _normalize_pg_dsn(raw: str, *, database: str | None = None) -> str:
     return raw
 
 
+def _env_first(*names: str) -> str:
+    for name in names:
+        value = os.environ.get(name, "").strip()
+        if value:
+            return value
+    return ""
+
+
 if CRM_DSN:
     CRM_DSN = _normalize_pg_dsn(CRM_DSN, database="korenet_crm")
 
 # Microsoft 365 / Graph API
-M365_TENANT_ID = os.environ.get("AZURE_TENANT_ID", "")
-M365_CLIENT_ID = os.environ.get("AZURE_CLIENT_ID", "")
-M365_CLIENT_SECRET = os.environ.get("AZURE_CLIENT_SECRET", "")
+M365_TENANT_ID = _env_first(
+    "AZURE_TENANT_ID",
+    "AzureAd__TenantId",
+    "MicrosoftGraph__TenantId",
+    "GRAPH_TENANT_ID",
+    "M365_TENANT_ID",
+)
+M365_CLIENT_ID = _env_first(
+    "AZURE_CLIENT_ID",
+    "AzureAd__ClientId",
+    "MicrosoftGraph__ClientId",
+    "GRAPH_CLIENT_ID",
+    "M365_CLIENT_ID",
+)
+M365_CLIENT_SECRET = _env_first(
+    "AZURE_CLIENT_SECRET",
+    "AzureAd__ClientSecret",
+    "MicrosoftGraph__ClientSecret",
+    "GRAPH_CLIENT_SECRET",
+    "M365_CLIENT_SECRET",
+)
 GRAPH_BASE = "https://graph.microsoft.com/v1.0"
 M365_HTTP_TIMEOUT_SECONDS = float(os.environ.get("M365_HTTP_TIMEOUT_SECONDS", "5"))
 M365_TOKEN_TIMEOUT_SECONDS = float(os.environ.get("M365_TOKEN_TIMEOUT_SECONDS", "8"))
@@ -3257,6 +3285,7 @@ def generate_black_screens(instrument_id):
         resp = requests.post(
             f"{_NCD_PORTAL_URL}/api/generate",
             json=ncd_payload,
+            headers=_crm_ncd_headers(),
             timeout=60,
         )
         if resp.ok:
@@ -4272,9 +4301,7 @@ def _reject_locked_payroll_overrides(body: dict) -> None:
         )
     template = str(body.get("payslip_template") or body.get("template") or "").strip()
     if template and template != "Payslip_Template.docx":
-        raise ValueError(
-            "payslip_template is locked to Payslip_Template.docx"
-        )
+        raise ValueError("payslip_template is locked to Payslip_Template.docx")
 
 
 @app.route("/api/payroll/config", methods=["GET"])
@@ -6724,7 +6751,9 @@ def _build_employee_profile_data(employee_id: str):
                 "payroll_context": {
                     "purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
                     "sovereign_registration": KORE_COLLECTIVE_REGISTRATION,
-                    "from_account": _payroll_source_account(emp_ccy, payroll_vault_dict),
+                    "from_account": _payroll_source_account(
+                        emp_ccy, payroll_vault_dict
+                    ),
                     "to_account": _payroll_destination_account(emp_dict),
                 },
             }
@@ -7359,7 +7388,9 @@ def _build_payslip_html(
 @app.route("/api/payroll/<employee_id>/payslip", methods=["GET"])
 def generate_payslip(employee_id: str):
     """Generate an HTML payslip for an employee, branded as Kore Collective."""
-    template_override = request.args.get("template") or request.args.get("payslip_template")
+    template_override = request.args.get("template") or request.args.get(
+        "payslip_template"
+    )
     if template_override and template_override != "Payslip_Template.docx":
         return (
             jsonify(
@@ -7448,7 +7479,10 @@ def _generate_payslip_files_for_profile(
     formats: tuple[str, ...] = ("html", "docx", "pdf"),
 ) -> dict[str, str]:
     """Write payslip artifacts for one employee; returns paths keyed by format."""
-    from kore_collective_payslip import generate_payslip_docx, generate_payslip_pdf_reportlab
+    from kore_collective_payslip import (
+        generate_payslip_docx,
+        generate_payslip_pdf_reportlab,
+    )
 
     emp = profile.get("employee") or {}
     employee_id = str(emp.get("employee_id") or "unknown")
@@ -7460,7 +7494,9 @@ def _generate_payslip_files_for_profile(
     paths: dict[str, str] = {}
     if "html" in formats:
         html_path = output_dir / f"Payslip_{safe_name}.html"
-        html_path.write_text(_build_payslip_html(profile, funding=funding), encoding="utf-8")
+        html_path.write_text(
+            _build_payslip_html(profile, funding=funding), encoding="utf-8"
+        )
         paths["html"] = str(html_path)
     if "docx" in formats:
         docx_path = output_dir / f"Payslip_{safe_name}.docx"
@@ -7552,7 +7588,9 @@ def generate_all_payslips():
         try:
             emp_dict, profile = _build_employee_profile_data(employee_id)
             if profile is None:
-                errors.append({"employee_id": employee_id, "error": "profile_not_found"})
+                errors.append(
+                    {"employee_id": employee_id, "error": "profile_not_found"}
+                )
                 continue
             paths = _generate_payslip_files_for_profile(
                 profile,
@@ -7560,7 +7598,13 @@ def generate_all_payslips():
                 funding=funding,
                 formats=formats,
             )
-            generated.append({"employee_id": employee_id, "full_name": emp_row.get("full_name"), "files": paths})
+            generated.append(
+                {
+                    "employee_id": employee_id,
+                    "full_name": emp_row.get("full_name"),
+                    "files": paths,
+                }
+            )
         except Exception as exc:
             log.exception("Payslip generation failed for %s", employee_id)
             errors.append({"employee_id": employee_id, "error": str(exc)})
@@ -14987,6 +15031,13 @@ _NCD_PORTAL_URL = os.environ.get("NCD_PORTAL_URL", "http://ncd-portal:8080")
 _NCD_PORTAL_PUBLIC_URL = os.environ.get(
     "NCD_PORTAL_PUBLIC_URL", "http://ncd-portal:8080"
 )
+_NCD_SERVICE_KEY = _env_first(
+    "KORENET_SERVICE_SECRET",
+    "KORENET_SERVICE_KEY",
+    "CRM_API_KEY",
+    "CRM_SERVICE_SECRET",
+    "CRM_PAYROLL_SERVICE_KEY",
+)
 _SOVEREIGN_SIGNING_KEY = os.environ.get(
     "SOVEREIGN_SIGNING_KEY", "kore-sovereign-omega777"
 )
@@ -15180,9 +15231,20 @@ def _crm_korenet_post(path: str, payload: dict, timeout: int = 8) -> dict:
     return {}
 
 
+def _crm_ncd_headers() -> dict[str, str]:
+    if not _NCD_SERVICE_KEY:
+        return {}
+    return {
+        "X-KoreNet-Service-Key": _NCD_SERVICE_KEY,
+        "X-KoreNet-Service-Caller": "crm-portal",
+    }
+
+
 def _crm_ncd_get(path: str, timeout: int = 6) -> dict:
     try:
-        resp = requests.get(f"{_NCD_PORTAL_URL}{path}", timeout=timeout)
+        resp = requests.get(
+            f"{_NCD_PORTAL_URL}{path}", headers=_crm_ncd_headers(), timeout=timeout
+        )
         if resp.ok:
             return resp.json()
     except Exception:
