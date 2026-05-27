@@ -385,6 +385,14 @@ def store_upload(
 
 
 def _list_files(sub: TenantSubmission) -> dict[str, list[UploadedFile]]:
+    """Build the per-section file listing for the dashboard / admin view.
+
+    The SHA-256, size and mime are taken from the append-only audit log
+    (which records them at upload time) rather than re-hashing every
+    file on disk on every page load. We fall back to ``os.stat`` for the
+    size only if no audit event is found — in that case the sha is left
+    empty so the UI clearly shows the file as un-audited.
+    """
     out: dict[str, list[UploadedFile]] = {k: [] for k in config.SECTION_KEYS}
     audit_index: dict[tuple[str, str], dict] = {}
     for event in read_audit(sub.slug):
@@ -400,15 +408,20 @@ def _list_files(sub: TenantSubmission) -> dict[str, list[UploadedFile]]:
         for path in sorted(sdir.iterdir()):
             if not path.is_file() or path.name.endswith(".bak"):
                 continue
-            data = path.read_bytes()
-            sha = hashlib.sha256(data).hexdigest()
             ev = audit_index.get((section, path.name), {})
+            sha = ev.get("sha256", "")
+            size = ev.get("size")
+            if size is None:
+                try:
+                    size = path.stat().st_size
+                except OSError:
+                    size = 0
             out[section].append(
                 UploadedFile(
                     section=section,
                     filename=path.name,
                     sha256=sha,
-                    size=len(data),
+                    size=int(size),
                     mime=ev.get("mime", "application/octet-stream"),
                     uploaded_at=ev.get("ts", ""),
                     uploaded_by=ev.get("actor", ""),
@@ -501,33 +514,43 @@ def _load_invitations() -> list[InvitationToken]:
     return out
 
 
-def _save_invitations(records: Iterable[InvitationToken]) -> None:
+def _save_invitations_locked(records: Iterable[InvitationToken]) -> None:
+    """Caller must hold ``_LOCK``."""
     tmp = config.TOKENS_DIR / "invitations.jsonl.tmp"
+    with tmp.open("w", encoding="utf-8") as fp:
+        for rec in records:
+            fp.write(json.dumps(rec.__dict__, sort_keys=True) + "\n")
+    tmp.replace(_tokens_path())
+
+
+def _save_invitations(records: Iterable[InvitationToken]) -> None:
     with _LOCK:
-        with tmp.open("w", encoding="utf-8") as fp:
-            for rec in records:
-                fp.write(json.dumps(rec.__dict__, sort_keys=True) + "\n")
-        tmp.replace(_tokens_path())
+        _save_invitations_locked(records)
 
 
 def consume_invitation(raw_token: str) -> Optional[InvitationToken]:
     """Look up a raw token (one-time). Returns the invitation record on
-    first use and marks it consumed; subsequent uses return ``None``."""
+    first use and marks it consumed; subsequent uses return ``None``.
+
+    The load → mutate → persist sequence runs under ``_LOCK`` so two
+    concurrent POSTs against the same raw token cannot both succeed.
+    """
     if not raw_token:
         return None
     token_hash = hashlib.sha256(raw_token.encode()).hexdigest()
-    records = _load_invitations()
-    out: Optional[InvitationToken] = None
-    for rec in records:
-        if hmac.compare_digest(rec.token_hash, token_hash):
-            if rec.consumed_at is not None:
-                return None
-            rec.consumed_at = _now()
-            out = rec
-            break
-    if out is None:
-        return None
-    _save_invitations(records)
+    with _LOCK:
+        records = _load_invitations()
+        out: Optional[InvitationToken] = None
+        for rec in records:
+            if hmac.compare_digest(rec.token_hash, token_hash):
+                if rec.consumed_at is not None:
+                    return None
+                rec.consumed_at = _now()
+                out = rec
+                break
+        if out is None:
+            return None
+        _save_invitations_locked(records)
     return out
 
 
