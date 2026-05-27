@@ -849,7 +849,18 @@ def generate_ncd_pack(params):
         or params.get("existing_ncd_id")
         or f"{swift_code[:4]}-{_instr_prefix}-{currency}-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     )
-    uetr = params.get("uetr") or str(uuid.uuid4())
+    _uetr_raw = (params.get("uetr") or "").strip()
+    if _uetr_raw:
+        try:
+            from korenet_infrastructure.uetr import canonical_uetr
+
+            uetr = canonical_uetr(_uetr_raw)
+        except ValueError as exc:
+            raise ValueError(f"Invalid UETR (UUIDv4 required): {exc}") from exc
+    else:
+        from korenet_infrastructure.uetr import new_uetr
+
+        uetr = new_uetr()
     trn = f"{swift_code[:4]}-{now.strftime('%Y%m%d')}"[:16]
     kore_id_ref = (
         params.get("kore_id_ref")
