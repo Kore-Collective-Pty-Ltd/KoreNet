@@ -110,8 +110,17 @@ spec:
               value: "/app/repo"
             - name: KORENET_API_URL
               value: "http://korenet-api.default.svc.cluster.local:8080"
+            - name: AUTH_SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_SIGNING_KEY
+            - name: AUTH_ALLOW_ALL_M365_USERS
+              value: "true"
+            - name: AUTH_REQUIRE_M365_DOMAIN
+              value: ""
             - name: AUTH_BYPASS_PATHS
-              value: "/,/api,/api/internal/migration"
+              value: "/api/internal/migration"
           livenessProbe:
             httpGet:
               path: /health

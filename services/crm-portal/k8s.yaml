@@ -66,6 +66,10 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: KORENET_SIGNING_KEY
+            - name: AUTH_ALLOW_ALL_M365_USERS
+              value: "true"
+            - name: AUTH_REQUIRE_M365_DOMAIN
+              value: ""
             - name: KORENET_SERVICE_SECRET
               valueFrom:
                 secretKeyRef:
