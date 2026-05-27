@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 
+import jwt
 import pytest
 from flask import Flask
 
@@ -29,15 +30,42 @@ def _load_auth_module(name: str, path: Path):
     return module
 
 
-@pytest.mark.parametrize(("module_name", "module_path"), _AUTH_MODULES)
-def test_portal_auth_defaults_to_all_m365_users(monkeypatch, module_name, module_path):
+def _clear_auth_env(monkeypatch):
     for env_name in (
-        "AZURE_TENANT_ID",
+        "AUTH_ALLOW_ALL_M365_USERS",
+        "AUTH_BYPASS_PATHS",
+        "AUTH_REQUIRE_M365_DOMAIN",
+        "AUTH_SESSION_SECRET",
         "AZURE_CLIENT_ID",
         "AZURE_CLIENT_SECRET",
-        "AUTH_ALLOW_ALL_M365_USERS",
+        "AZURE_TENANT_ID",
+        "AzureAd__ClientId",
+        "AzureAd__ClientSecret",
+        "AzureAd__TenantId",
+        "CRM_API_KEY",
+        "CRM_PAYROLL_SERVICE_KEY",
+        "CRM_SERVICE_SECRET",
+        "GRAPH_CLIENT_ID",
+        "GRAPH_CLIENT_SECRET",
+        "GRAPH_TENANT_ID",
+        "KORENET_JWT_SECRET",
+        "KORENET_SERVICE_KEY",
+        "KORENET_SERVICE_SECRET",
+        "KORENET_SIGNING_KEY",
+        "M365_CLIENT_ID",
+        "M365_CLIENT_SECRET",
+        "M365_TENANT_ID",
+        "MicrosoftGraph__ClientId",
+        "MicrosoftGraph__ClientSecret",
+        "MicrosoftGraph__TenantId",
+        "NCD_SERVICE_API_KEYS",
     ):
         monkeypatch.delenv(env_name, raising=False)
+
+
+@pytest.mark.parametrize(("module_name", "module_path"), _AUTH_MODULES)
+def test_portal_auth_defaults_to_all_m365_users(monkeypatch, module_name, module_path):
+    _clear_auth_env(monkeypatch)
     monkeypatch.setenv("AzureAd__TenantId", "tenant-from-azuread")
     monkeypatch.setenv("MicrosoftGraph__ClientId", "client-from-graph")
     monkeypatch.setenv("MicrosoftGraph__ClientSecret", "secret-from-graph")
@@ -66,6 +94,7 @@ def test_portal_auth_defaults_to_all_m365_users(monkeypatch, module_name, module
 def test_portal_auth_can_still_fail_closed_to_domain_when_explicitly_configured(
     monkeypatch, module_name, module_path
 ):
+    _clear_auth_env(monkeypatch)
     monkeypatch.setenv("AZURE_TENANT_ID", "tenant")
     monkeypatch.setenv("AZURE_CLIENT_ID", "client")
     monkeypatch.setenv("AZURE_CLIENT_SECRET", "secret")
@@ -84,3 +113,76 @@ def test_portal_auth_can_still_fail_closed_to_domain_when_explicitly_configured(
     assert data["allow_all_m365_users"] is False
     assert data["required_domain"] == "korenet.cloud"
     assert data["m365_configured"] is True
+
+
+@pytest.mark.parametrize(("module_name", "module_path"), _AUTH_MODULES)
+def test_portal_auth_uses_shared_session_secret_fallback(
+    monkeypatch, module_name, module_path
+):
+    _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("AZURE_TENANT_ID", "tenant")
+    monkeypatch.setenv("AZURE_CLIENT_ID", "client")
+    monkeypatch.setenv("AZURE_CLIENT_SECRET", "secret")
+    monkeypatch.setenv("KORENET_SIGNING_KEY", "shared-signing-key")
+
+    module = _load_auth_module(f"{module_name}_session_fallback", module_path)
+    app = Flask(f"{module_name}_session_fallback")
+    module.register_auth(app, service_name="Auth Config Test")
+
+    response = app.test_client().get("/auth/status")
+
+    assert response.status_code == 200
+    assert response.get_json()["m365_configured"] is True
+
+
+def test_ncd_auth_sanitizes_jwt_next_url(monkeypatch):
+    _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("KORENET_JWT_SECRET", "jwt-secret")
+
+    module = _load_auth_module(
+        "ncd_portal_safe_next",
+        REPO_ROOT / "services" / "ncd-portal" / "korenet_auth.py",
+    )
+    app = Flask("ncd_portal_safe_next")
+    module.register_auth(app, service_name="NCD Auth Config Test")
+    token = jwt.encode(
+        {"sub": "user-1", "name": "Test User", "email": "test@korenet.cloud"},
+        "jwt-secret",
+        algorithm="HS256",
+    )
+
+    response = app.test_client().post(
+        "/auth/jwt",
+        json={"token": token, "next": "https://evil.example/login"},
+    )
+
+    assert response.status_code == 200
+    assert response.get_json()["redirect"] == "/"
+
+
+def test_ncd_auth_accepts_crm_service_key_for_internal_callers(monkeypatch):
+    _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("AUTH_SESSION_SECRET", "test-session-secret")
+    monkeypatch.setenv("CRM_PAYROLL_SERVICE_KEY", "shared-service-key")
+
+    module = _load_auth_module(
+        "ncd_portal_crm_service_key",
+        REPO_ROOT / "services" / "ncd-portal" / "korenet_auth.py",
+    )
+    app = Flask("ncd_portal_crm_service_key")
+    module.register_auth(app, service_name="NCD Auth Config Test")
+
+    @app.route("/api/private")
+    def private_api():
+        return {"ok": True}
+
+    client = app.test_client()
+
+    assert client.get("/api/private").status_code == 401
+    response = client.get(
+        "/api/private",
+        headers={"X-KoreNet-Service-Key": "shared-service-key"},
+    )
+
+    assert response.status_code == 200
+    assert response.get_json() == {"ok": True}
