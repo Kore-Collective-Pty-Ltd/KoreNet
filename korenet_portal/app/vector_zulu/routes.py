@@ -22,7 +22,7 @@ from typing import Optional
 
 from app.vector_zulu import auth, config, credentials, intake, letter
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 
 log = logging.getLogger(__name__)
@@ -47,7 +47,39 @@ def init(templates: Jinja2Templates) -> APIRouter:
         # first-write time — the data dir is overridable via
         # ``KORENET_VECTOR_ZULU_DATA_DIR`` for those scenarios.
         log.warning("vector-zulu: cannot create data dir at startup: %s", exc)
+    _purge_legacy_reveal_dirs()
     return router
+
+
+def _purge_legacy_reveal_dirs() -> None:
+    """Remove any ``letters/<slug>/_reveal/`` directories left over from
+    an earlier build of the credential-reveal flow that wrote decrypted
+    bytes to disk. The current flow streams plaintext straight from
+    memory to the response, so the directory must never exist on a
+    running pod."""
+    import shutil
+
+    base = config.LETTERS_DIR
+    try:
+        if not base.exists():
+            return
+        for tenant in base.iterdir():
+            stale = tenant / "_reveal"
+            if stale.is_dir():
+                try:
+                    shutil.rmtree(stale)
+                    log.info(
+                        "vector-zulu: purged legacy reveal cache at %s",
+                        stale,
+                    )
+                except OSError as exc:
+                    log.warning(
+                        "vector-zulu: could not purge legacy reveal cache %s: %s",
+                        stale,
+                        exc,
+                    )
+    except OSError as exc:
+        log.warning("vector-zulu: legacy reveal scan failed: %s", exc)
 
 
 def _ctx(request: Request, **extra) -> dict:
@@ -73,12 +105,34 @@ def require_admin(request: Request, action: str = "view") -> auth.AdminUser:
     sess = _admin_session(request)
     if not sess:
         raise HTTPException(401, "Bank-side admin sign-in required")
-    user = auth.AdminUser(
-        username=sess["username"],
-        role=sess["role"],
-        password_hash="",  # not needed for ACL check
-        created_at=sess.get("created_at", ""),
-    )
+    # Re-validate the session against the persisted user store on every
+    # request: if the account was disabled or its role was changed after
+    # signin, the session must lose effect immediately rather than
+    # waiting for the ``max_age`` to expire.
+    sess_username = (sess.get("username") or "").strip()
+    live = auth.get_user(sess_username) if sess_username else None
+    if live is None:
+        # Honour an in-flight bootstrap session even after the user store
+        # has been seeded — only if the session still matches the
+        # bootstrap identity and bootstrap mode is still active.
+        if not (auth.is_bootstrap_session(sess_username, sess.get("role", ""))):
+            request.session.pop("vz_admin", None)
+            raise HTTPException(401, "Admin session is no longer valid")
+        user = auth.AdminUser(
+            username=sess_username,
+            role=sess["role"],
+            password_hash="",
+            created_at=sess.get("created_at", ""),
+        )
+    else:
+        if live.disabled:
+            request.session.pop("vz_admin", None)
+            raise HTTPException(403, "Admin account is disabled")
+        if live.role != sess.get("role"):
+            # Role changed under us — keep the session alive but use the
+            # current role so privilege escalation cannot persist.
+            sess["role"] = live.role
+        user = live
     if not auth.can(user, action):
         raise HTTPException(
             403,
@@ -400,14 +454,19 @@ def admin_home(request: Request):
                 bootstrap_username=config.BOOTSTRAP_ADMIN_USERNAME,
             ),
         )
+    # Re-validate the session against the live user store (handles the
+    # disabled-after-signin / role-changed-after-signin cases). Bubble
+    # the HTTPException up so callers see the same 401/403 they would
+    # get from any other admin endpoint.
+    user = require_admin(request, "view")
     submissions = intake.list_submissions()
     invitations = intake.list_invitations()
     return _templates.TemplateResponse(
         "vector_zulu/admin_dashboard.html",
         _ctx(
             request,
-            admin_username=sess["username"],
-            admin_role=sess["role"],
+            admin_username=user.username,
+            admin_role=user.role,
             submissions=submissions,
             invitations=invitations,
             environments=config.ENVIRONMENTS,
@@ -527,10 +586,17 @@ def admin_credential_reveal(
     except PermissionError as exc:
         raise HTTPException(403, str(exc))
     if rec.kind == "file":
-        return FileResponse(
-            path=_write_reveal_temp(plaintext, rec),
-            filename=rec.original_filename or rec.name,
+        # Stream the decrypted bytes straight back to the caller without
+        # ever writing them to disk — keeps the at-rest encryption
+        # guarantee intact. ``no-store`` discourages downstream caching.
+        fname = (rec.original_filename or rec.name).replace('"', "")
+        return Response(
+            content=plaintext,
             media_type=rec.mime or "application/octet-stream",
+            headers={
+                "content-disposition": f'attachment; filename="{fname}"',
+                "cache-control": "no-store",
+            },
         )
     # Pasted credentials are surfaced as a one-page HTML reveal with a
     # "copy" button — they are NEVER kept in the session.
@@ -547,33 +613,6 @@ def admin_credential_reveal(
             reason=reason,
         ),
     )
-
-
-def _write_reveal_temp(payload: bytes, rec: credentials.CredentialRecord) -> str:
-    """Write a one-shot tempfile holding revealed bytes for ``FileResponse``.
-
-    The path is wiped by FastAPI's ``FileResponse.background`` semantics —
-    we cannot easily attach a background task here without rewriting the
-    response, so the file is created inside the tenant's letters/reveal
-    directory and overwritten on the next reveal. This is acceptable
-    because:
-
-    1. The PVC is internal to the cluster and read-only to nothing else.
-    2. The audit event records the actor + ciphertext sha so any leak is
-       traceable.
-    3. The path is randomised per reveal.
-    """
-    import secrets
-    from pathlib import Path
-
-    out_dir = config.LETTERS_DIR / intake.slugify(rec.slug) / "_reveal"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    target = (
-        out_dir
-        / f"{rec.cid}-{secrets.token_hex(4)}-{rec.original_filename or rec.name}"
-    )
-    Path(target).write_bytes(payload)
-    return str(target)
 
 
 @router.post("/admin/tenant/{slug}/credential/{cid}/revoke")
@@ -606,11 +645,16 @@ def admin_tenant_audit_raw(request: Request, slug: str):
     if folder is None:
         raise HTTPException(404, "submission not found")
     path = folder / "audit.jsonl"
+    headers = {
+        "content-disposition": (f'attachment; filename="{sub.slug}-audit.jsonl"'),
+    }
     if not path.exists():
-        return FileResponse(
-            str(path),
+        # An empty audit log is a valid state for a brand-new tenant;
+        # ``FileResponse`` would 500 on the missing file.
+        return Response(
+            content=b"",
             media_type="application/jsonl",
-            filename=f"{sub.slug}-audit.jsonl",
+            headers=headers,
         )
     return FileResponse(
         str(path),

@@ -180,3 +180,73 @@ def test_invitation_token_is_one_use(vz_modules):
     assert consumed.slug == rec.slug
     # Second consumption must fail.
     assert intake.consume_invitation(raw) is None
+
+
+def test_consume_invitation_is_single_use_under_concurrency(vz_modules):
+    """Regression: ``consume_invitation`` must serialize load+save under
+    the lock so concurrent first-use requests for the same raw token
+    cannot both succeed."""
+    import threading
+
+    intake = vz_modules["intake"]
+    raw, _rec = intake.issue_invitation(
+        legal_name="Race Invite Co",
+        contact_email="ops@example",
+        environment="Test",
+        created_by="admin:test",
+    )
+    consumed_by: list[object] = []
+    barrier = threading.Barrier(8)
+
+    def worker():
+        barrier.wait()
+        out = intake.consume_invitation(raw)
+        if out is not None:
+            consumed_by.append(out)
+
+    threads = [threading.Thread(target=worker) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    assert (
+        len(consumed_by) == 1
+    ), f"invitation must be one-use; was consumed {len(consumed_by)} times"
+
+
+def test_list_files_uses_audit_sha_not_disk_rehash(vz_modules):
+    """``_list_files`` should NOT re-read every file from disk to compute
+    SHA-256 on each page load \u2014 it must take the sha from the audit log
+    (which records it at upload time)."""
+    intake = vz_modules["intake"]
+    sub = intake.create_submission(
+        legal_name="Hash Source Test",
+        contact_email="a@b.example",
+        environment="Test",
+        effective_date="2026-06-01",
+        created_by="test:fixture",
+    )
+    uf = intake.store_upload(
+        slug="hash-source-test",
+        section="01-institution-id",
+        submission_type="LEI cert",
+        filename="lei.pdf",
+        payload=b"%PDF-1.4 lei-fixture",
+        uploaded_by="tenant:abc",
+    )
+    real_sha = uf.sha256
+    file_path = sub.folder / "01-institution-id" / "lei.pdf"
+
+    # Tamper with the file on disk to verify the listing trusts the
+    # audit log (this is purely a test-only signal — the audit log is
+    # LICK-signed so this branch cannot be exploited in production).
+    file_path.write_bytes(b"tampered")
+
+    sub_after = intake.get_submission("hash-source-test")
+    listed = sub_after.files["01-institution-id"]
+    assert listed
+    assert listed[0].sha256 == real_sha, (
+        "listing must use the audit-recorded sha (immutable history), "
+        "not re-hash the on-disk bytes"
+    )
