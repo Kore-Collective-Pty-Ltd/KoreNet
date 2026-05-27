@@ -57,8 +57,9 @@ templates.env.filters["redact"] = redact
 templates.env.filters["humansize"] = lambda n: (f"{n/1024/1024:.1f} MB" if n else "—")
 
 # Vector Zulu tenant onboarding (credential intake + Word→PDF letter pack).
-# Lazy-imported so unrelated portal startup is unaffected if the optional
-# python-docx/cryptography deps ever fall out of the runtime image.
+# python-docx / docxtpl / cryptography / bcrypt are installed by the
+# portal Dockerfile and listed in pyproject.toml; the import is eager
+# and the portal will fail to start if those deps are missing.
 from app.vector_zulu import routes as _vz_routes  # noqa: E402
 
 app.include_router(_vz_routes.init(templates))
