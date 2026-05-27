@@ -234,3 +234,78 @@ def test_unknown_section_rejected(vz_modules):
             value="x",
             deposited_by="tenant:x",
         )
+
+
+def test_concurrent_revoke_and_deposit_do_not_lose_records(vz_modules):
+    """Regression: ``revoke()`` must hold the lock across load+save so a
+    concurrent ``deposit_paste`` on the same tenant slug cannot have its
+    index entry silently overwritten by a stale revoke save.
+
+    This is a probabilistic test \u2014 we run a tight loop of ``revoke``
+    and ``deposit_paste`` from different threads against the same slug
+    and assert that every deposit's cid is still present in the index
+    when both threads are done.
+    """
+    import threading
+
+    intake = vz_modules["intake"]
+    credentials = vz_modules["credentials"]
+    intake.create_submission(
+        legal_name="Race Test",
+        contact_email="a@b.example",
+        environment="Test",
+        effective_date="2026-06-01",
+        created_by="test:fixture",
+    )
+    slug = "race-test"
+    deposited_cids: list[str] = []
+    errors: list[BaseException] = []
+
+    def depositor():
+        try:
+            for i in range(50):
+                rec = credentials.deposit_paste(
+                    slug=slug,
+                    section="01-institution-id",
+                    name=f"dep-{i}",
+                    credential_type="api_key",
+                    value=f"value-{i}",
+                    deposited_by="tenant:race",
+                )
+                deposited_cids.append(rec.cid)
+        except BaseException as exc:  # noqa: BLE001
+            errors.append(exc)
+
+    def revoker():
+        try:
+            seed = credentials.deposit_paste(
+                slug=slug,
+                section="01-institution-id",
+                name="seed",
+                credential_type="api_key",
+                value="seed",
+                deposited_by="tenant:race",
+            )
+            deposited_cids.append(seed.cid)
+            for _ in range(50):
+                credentials.revoke(
+                    slug=slug,
+                    cid=seed.cid,
+                    actor="admin:race",
+                    actor_role="owner",
+                    reason="loop",
+                )
+        except BaseException as exc:  # noqa: BLE001
+            errors.append(exc)
+
+    t1 = threading.Thread(target=depositor)
+    t2 = threading.Thread(target=revoker)
+    t1.start()
+    t2.start()
+    t1.join()
+    t2.join()
+
+    assert not errors, f"race threw: {errors!r}"
+    listed = {rec.cid for rec in credentials.list_credentials(slug)}
+    for cid in deposited_cids:
+        assert cid in listed, f"cid {cid} silently dropped by concurrent revoke"
