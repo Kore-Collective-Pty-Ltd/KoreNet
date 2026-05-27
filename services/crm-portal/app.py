@@ -49,6 +49,7 @@ if _shared not in _sys.path:
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from flask import Flask, g, jsonify, render_template, request, send_file
 from flask_cors import CORS
+from korenet_crypto_assets import get_supported_crypto_assets  # noqa: E402
 from reportlab.lib import colors as rl_colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.pagesizes import A4
@@ -64,7 +65,6 @@ from reportlab.platypus import (
 )
 
 from korenet_auth import register_auth, require_role  # noqa: E402
-from korenet_crypto_assets import get_supported_crypto_assets  # noqa: E402
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ App Setup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
@@ -96,7 +96,9 @@ except Exception:
 CRM_DSN = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING")
 
 
-def _parse_pg_connect_kwargs(raw: str, *, database: str | None = None) -> Dict[str, str]:
+def _parse_pg_connect_kwargs(
+    raw: str, *, database: str | None = None
+) -> Dict[str, str]:
     """Parse ADO-style or libpq connection strings for asyncpg."""
     from urllib.parse import parse_qs, unquote, urlparse
 
@@ -172,9 +174,27 @@ if CRM_DSN:
     CRM_DSN = _normalize_pg_dsn(CRM_DSN, database="korenet_crm")
 
 # Microsoft 365 / Graph API
-M365_TENANT_ID = os.environ.get("AZURE_TENANT_ID", "")
-M365_CLIENT_ID = os.environ.get("AZURE_CLIENT_ID", "")
-M365_CLIENT_SECRET = os.environ.get("AZURE_CLIENT_SECRET", "")
+M365_TENANT_ID = (
+    os.environ.get("AZURE_TENANT_ID", "")
+    or os.environ.get("AzureAd__TenantId", "")
+    or os.environ.get("MicrosoftGraph__TenantId", "")
+    or os.environ.get("GRAPH_TENANT_ID", "")
+    or os.environ.get("M365_TENANT_ID", "")
+)
+M365_CLIENT_ID = (
+    os.environ.get("AZURE_CLIENT_ID", "")
+    or os.environ.get("AzureAd__ClientId", "")
+    or os.environ.get("MicrosoftGraph__ClientId", "")
+    or os.environ.get("GRAPH_CLIENT_ID", "")
+    or os.environ.get("M365_CLIENT_ID", "")
+)
+M365_CLIENT_SECRET = (
+    os.environ.get("AZURE_CLIENT_SECRET", "")
+    or os.environ.get("AzureAd__ClientSecret", "")
+    or os.environ.get("MicrosoftGraph__ClientSecret", "")
+    or os.environ.get("GRAPH_CLIENT_SECRET", "")
+    or os.environ.get("M365_CLIENT_SECRET", "")
+)
 GRAPH_BASE = "https://graph.microsoft.com/v1.0"
 M365_HTTP_TIMEOUT_SECONDS = float(os.environ.get("M365_HTTP_TIMEOUT_SECONDS", "5"))
 M365_TOKEN_TIMEOUT_SECONDS = float(os.environ.get("M365_TOKEN_TIMEOUT_SECONDS", "8"))
@@ -4272,9 +4292,7 @@ def _reject_locked_payroll_overrides(body: dict) -> None:
         )
     template = str(body.get("payslip_template") or body.get("template") or "").strip()
     if template and template != "Payslip_Template.docx":
-        raise ValueError(
-            "payslip_template is locked to Payslip_Template.docx"
-        )
+        raise ValueError("payslip_template is locked to Payslip_Template.docx")
 
 
 @app.route("/api/payroll/config", methods=["GET"])
@@ -6724,7 +6742,9 @@ def _build_employee_profile_data(employee_id: str):
                 "payroll_context": {
                     "purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
                     "sovereign_registration": KORE_COLLECTIVE_REGISTRATION,
-                    "from_account": _payroll_source_account(emp_ccy, payroll_vault_dict),
+                    "from_account": _payroll_source_account(
+                        emp_ccy, payroll_vault_dict
+                    ),
                     "to_account": _payroll_destination_account(emp_dict),
                 },
             }
@@ -7359,7 +7379,9 @@ def _build_payslip_html(
 @app.route("/api/payroll/<employee_id>/payslip", methods=["GET"])
 def generate_payslip(employee_id: str):
     """Generate an HTML payslip for an employee, branded as Kore Collective."""
-    template_override = request.args.get("template") or request.args.get("payslip_template")
+    template_override = request.args.get("template") or request.args.get(
+        "payslip_template"
+    )
     if template_override and template_override != "Payslip_Template.docx":
         return (
             jsonify(
@@ -7448,7 +7470,10 @@ def _generate_payslip_files_for_profile(
     formats: tuple[str, ...] = ("html", "docx", "pdf"),
 ) -> dict[str, str]:
     """Write payslip artifacts for one employee; returns paths keyed by format."""
-    from kore_collective_payslip import generate_payslip_docx, generate_payslip_pdf_reportlab
+    from kore_collective_payslip import (
+        generate_payslip_docx,
+        generate_payslip_pdf_reportlab,
+    )
 
     emp = profile.get("employee") or {}
     employee_id = str(emp.get("employee_id") or "unknown")
@@ -7460,7 +7485,9 @@ def _generate_payslip_files_for_profile(
     paths: dict[str, str] = {}
     if "html" in formats:
         html_path = output_dir / f"Payslip_{safe_name}.html"
-        html_path.write_text(_build_payslip_html(profile, funding=funding), encoding="utf-8")
+        html_path.write_text(
+            _build_payslip_html(profile, funding=funding), encoding="utf-8"
+        )
         paths["html"] = str(html_path)
     if "docx" in formats:
         docx_path = output_dir / f"Payslip_{safe_name}.docx"
@@ -7552,7 +7579,9 @@ def generate_all_payslips():
         try:
             emp_dict, profile = _build_employee_profile_data(employee_id)
             if profile is None:
-                errors.append({"employee_id": employee_id, "error": "profile_not_found"})
+                errors.append(
+                    {"employee_id": employee_id, "error": "profile_not_found"}
+                )
                 continue
             paths = _generate_payslip_files_for_profile(
                 profile,
@@ -7560,7 +7589,13 @@ def generate_all_payslips():
                 funding=funding,
                 formats=formats,
             )
-            generated.append({"employee_id": employee_id, "full_name": emp_row.get("full_name"), "files": paths})
+            generated.append(
+                {
+                    "employee_id": employee_id,
+                    "full_name": emp_row.get("full_name"),
+                    "files": paths,
+                }
+            )
         except Exception as exc:
             log.exception("Payslip generation failed for %s", employee_id)
             errors.append({"employee_id": employee_id, "error": str(exc)})
