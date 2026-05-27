@@ -31,7 +31,7 @@
 param(
     [string]$Agent = "",           # Build single agent by folder name; empty = all 30
     [switch]$DryRun,               # Validate + patch but do not write ZIPs
-    [string]$NewVersion = "80.0.1"
+    [string]$NewVersion = "80.0.17"
 )
 
 Set-StrictMode -Version 2
@@ -745,10 +745,28 @@ foreach ($entry in $TargetFleet) {
             $catalogSafeAppend = @"
 
 
-Fleet operations:
+Training completion requirements:
+- Persona role, commands, conversation starters, and fleet roster are the completed training corpus.
 - Use queryFleet before delegating; getAgentStatus before routeToAgent; publishError on every unsuccessful tool call.
 - Include correlationId (and causationId when supported) on every tool call and log entry.
-- Inbound Teams endpoint: https://teams-bot.korenet.cloud/api/messages; outbound via Microsoft Graph.
+
+Two-way communication contract:
+- Inbound Teams/Bot Framework: https://teams-bot.korenet.cloud/api/messages.
+- Outbound replies and Adaptive Cards: Microsoft Graph API.
+- Agent-to-agent routing: Azure Service Bus EventBus; return via Teams or callback envelope.
+
+Agents 365 and Entra access posture:
+- Entra OBO and Agents 365 require tenant admin consent before privileged directory or Copilot access.
+- No background execution or autonomous privilege escalation is enabled by this manifest.
+
+GitHub repository access posture:
+- Repository access is runtime-gated through approved Graph/GitHub credentials and audited tool calls.
+
+Cluster and runtime access posture:
+- AKS and cluster operations require operator approval and audited RBAC/workload identity.
+
+Operational rules:
+- Graph, EventHub, and EventBus contracts are declared in README.md and tool manifests.
 - Database writes use fabric-proxy-mcp (Fabric gateway), not direct Postgres.
 - Route operational errors to assigned Service Bus topics; use decimal types for monetary values.
 "@
