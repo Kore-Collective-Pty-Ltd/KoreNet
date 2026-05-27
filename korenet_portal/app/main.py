@@ -56,6 +56,13 @@ templates = Jinja2Templates(directory=str(BASE / "templates"))
 templates.env.filters["redact"] = redact
 templates.env.filters["humansize"] = lambda n: (f"{n/1024/1024:.1f} MB" if n else "—")
 
+# Vector Zulu tenant onboarding (credential intake + Word→PDF letter pack).
+# Lazy-imported so unrelated portal startup is unaffected if the optional
+# python-docx/cryptography deps ever fall out of the runtime image.
+from app.vector_zulu import routes as _vz_routes  # noqa: E402
+
+app.include_router(_vz_routes.init(templates))
+
 
 def current_tenant(request: Request) -> Optional[Tenant]:
     tid = request.session.get("tenant_id")
