@@ -77,6 +77,13 @@ class _UserStore:
 _STORE = _UserStore()
 _LOADED = False
 
+# Bootstrap hash is cached at first use so we don't run a fresh bcrypt
+# round (~100ms) on every login attempt against the bootstrap account.
+# That would be a small but real DoS amplification vector while the
+# portal is in bootstrap mode (i.e. before any real operator exists).
+_BOOTSTRAP_HASH: Optional[str] = None
+_BOOTSTRAP_LOCK = threading.Lock()
+
 
 def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -133,13 +140,51 @@ def verify_password(plain: str, hashed: str) -> bool:
 def _bootstrap_user() -> Optional[AdminUser]:
     if not config.BOOTSTRAP_ADMIN_PASSWORD:
         return None
+    global _BOOTSTRAP_HASH
+    with _BOOTSTRAP_LOCK:
+        if _BOOTSTRAP_HASH is None:
+            _BOOTSTRAP_HASH = hash_password(config.BOOTSTRAP_ADMIN_PASSWORD)
+        cached_hash = _BOOTSTRAP_HASH
     return AdminUser(
         username=config.BOOTSTRAP_ADMIN_USERNAME,
         role="owner",
-        password_hash=hash_password(config.BOOTSTRAP_ADMIN_PASSWORD),
+        password_hash=cached_hash,
         created_at=_now(),
         created_by="bootstrap",
     )
+
+
+def is_bootstrap_session(username: str, role: str) -> bool:
+    """Return True if ``(username, role)`` could only have come from the
+    bootstrap account *and* bootstrap mode is still active (i.e. the user
+    store is still empty). Used by the route layer so that a freshly
+    signed-in bootstrap session is not invalidated the moment the first
+    real operator is created during the same request cycle."""
+    if not config.BOOTSTRAP_ADMIN_PASSWORD:
+        return False
+    if role != "owner":
+        return False
+    _ensure_loaded()
+    with _LOCK:
+        if _STORE.users:
+            return False
+    return hmac.compare_digest(
+        (username or "").strip().lower(),
+        config.BOOTSTRAP_ADMIN_USERNAME.lower(),
+    )
+
+
+def get_user(username: str) -> Optional[AdminUser]:
+    """Return the persisted user record for ``username`` (or None).
+
+    Used by the route layer to re-validate a session's role / disabled
+    state on every request instead of trusting the session blob."""
+    _ensure_loaded()
+    key = (username or "").strip().lower()
+    if not key:
+        return None
+    with _LOCK:
+        return _STORE.users.get(key)
 
 
 def authenticate(username: str, password: str) -> Optional[AdminUser]:
