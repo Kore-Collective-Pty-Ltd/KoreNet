@@ -1,6 +1,6 @@
 [project]
 name = "korenet-portal"
-version = "7.7.7"
+version = "7.7.9"
 description = "KoreNet Tenant Portal — korenet.cloud"
 requires-python = ">=3.11"
 dependencies = [

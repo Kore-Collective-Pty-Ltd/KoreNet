@@ -36,10 +36,13 @@ COPY app /app/app
 COPY packs_meta /app/packs_meta
 
 # Pre-create the Vector Zulu data dir so the entry-point doesn't race the PVC
-# mount on first boot. The PVC overlays this in production.
+# mount on first boot. The PVC overlays this in production. The container
+# drops to uid=10001 at runtime, so we chown the tree here — otherwise the
+# portal cannot write tokens / letters / intake submissions.
 RUN mkdir -p /var/lib/korenet-portal/vector-zulu/intake \
              /var/lib/korenet-portal/vector-zulu/tokens \
-             /var/lib/korenet-portal/vector-zulu/letters
+             /var/lib/korenet-portal/vector-zulu/letters \
+ && chown -R 10001:0 /var/lib/korenet-portal
 
 EXPOSE 8080
 
