@@ -95,6 +95,82 @@ except Exception:
 
 CRM_DSN = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING")
 
+
+def _parse_pg_connect_kwargs(raw: str, *, database: str | None = None) -> Dict[str, str]:
+    """Parse ADO-style or libpq connection strings for asyncpg."""
+    from urllib.parse import parse_qs, unquote, urlparse
+
+    raw = (raw or "").strip()
+    params: Dict[str, str] = {}
+    if raw.startswith("postgresql://") or raw.startswith("postgres://"):
+        parsed = urlparse(raw)
+        if parsed.hostname:
+            params["host"] = parsed.hostname
+        params["port"] = str(parsed.port or 5432)
+        if parsed.username:
+            params["user"] = unquote(parsed.username)
+        if parsed.password is not None:
+            params["password"] = unquote(parsed.password)
+        path_db = (parsed.path or "").lstrip("/").split("/")[0]
+        if path_db:
+            params["dbname"] = path_db
+        qs = parse_qs(parsed.query)
+        if qs.get("sslmode"):
+            params["sslmode"] = qs["sslmode"][0]
+    else:
+        for pair in raw.split(";"):
+            pair = pair.strip()
+            if not pair or "=" not in pair:
+                continue
+            key, _, value = pair.partition("=")
+            key = key.strip().lower()
+            value = value.strip()
+            if key in ("server", "host"):
+                params["host"] = value
+            elif key in ("database", "initial catalog"):
+                params["dbname"] = value
+            elif key in ("username", "user id", "uid"):
+                params["user"] = value
+            elif key == "password":
+                params["password"] = value
+            elif key in ("ssl mode", "sslmode"):
+                params["sslmode"] = value.lower() if value else "require"
+            elif key == "port":
+                params["port"] = value
+    if database:
+        params["dbname"] = database
+    params.setdefault("sslmode", "require")
+    params.setdefault("port", "5432")
+    return params
+
+
+def _normalize_pg_dsn(raw: str, *, database: str | None = None) -> str:
+    """Convert ADO-style connection strings to asyncpg/libpq URIs."""
+    from urllib.parse import quote_plus
+
+    raw = (raw or "").strip()
+    if not raw:
+        return raw
+    kwargs = _parse_pg_connect_kwargs(raw, database=database)
+    host = kwargs.get("host", "")
+    user = kwargs.get("user", "")
+    password = kwargs.get("password", "")
+    dbname = kwargs.get("dbname", database or "korenet_crm")
+    port = kwargs.get("port", "5432")
+    sslmode = kwargs.get("sslmode", "require")
+    if host and user:
+        auth = (
+            f"{quote_plus(user)}:{quote_plus(password)}@"
+            if password
+            else f"{quote_plus(user)}@"
+        )
+        return f"postgresql://{auth}{host}:{port}/{dbname}?sslmode={sslmode}"
+    return raw
+
+
+if CRM_DSN:
+    CRM_DSN = _normalize_pg_dsn(CRM_DSN, database="korenet_crm")
+
 # Microsoft 365 / Graph API
 M365_TENANT_ID = os.environ.get("AZURE_TENANT_ID", "")
 M365_CLIENT_ID = os.environ.get("AZURE_CLIENT_ID", "")
@@ -8914,6 +8990,8 @@ def m365_groups():
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ KoreNet Data Import â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 KORENET_DSN = os.environ.get("KORENET_PG_CONNECTION_STRING")
+if KORENET_DSN:
+    KORENET_DSN = _normalize_pg_dsn(KORENET_DSN)
 
 
 @app.route("/api/import/korenet", methods=["POST"])
