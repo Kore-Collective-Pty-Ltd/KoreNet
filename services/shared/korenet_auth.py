@@ -354,9 +354,9 @@ def _build_msal_app(
 
 
 def _get_m365_scopes() -> list:
-    # MSAL auto-adds OIDC scopes (openid, profile, email, offline_access).
-    # Passing them explicitly triggers Microsoft "reserved scope" errors.
-    return ["User.Read"]
+    # MSAL adds openid/profile/offline_access automatically. Do not pass them
+    # explicitly — Microsoft rejects reserved scopes in the user-provided list.
+    return ["https://graph.microsoft.com/User.Read"]
 
 
 # ──────────────────────────── Main Auth Blueprint ────────────────────────────
@@ -485,20 +485,16 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             )
 
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
-        state = secrets.token_urlsafe(24)
-        session["auth_state"] = state
         session["auth_next"] = request.args.get("next", "/")
 
-        # Build callback URL — use current host
         callback_url = _get_callback_url(request)
-
-        auth_url = msal_app.get_authorization_request_url(
+        flow = msal_app.initiate_auth_code_flow(
             scopes=_get_m365_scopes(),
-            state=state,
             redirect_uri=callback_url,
             prompt="select_account",
         )
-        return redirect(auth_url)
+        session["auth_code_flow"] = flow
+        return redirect(flow["auth_uri"])
 
     @auth_bp.route("/callback")
     def oauth_callback():
@@ -508,28 +504,26 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             log.warning("OAuth callback error: %s", desc)
             return redirect(url_for("korenet_auth.login_page", error=desc[:120]))
 
-        state = request.args.get("state", "")
-        if state != session.get("auth_state", ""):
+        flow = session.pop("auth_code_flow", None)
+        if not flow:
             return redirect(
                 url_for(
-                    "korenet_auth.login_page", error="State mismatch — possible CSRF"
+                    "korenet_auth.login_page",
+                    error="OAuth session expired — please sign in again",
                 )
             )
 
-        code = request.args.get("code", "")
-        if not code:
-            return redirect(
-                url_for("korenet_auth.login_page", error="No authorization code")
-            )
-
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
-        callback_url = _get_callback_url(request)
-
-        result = msal_app.acquire_token_by_authorization_code(
-            code,
-            scopes=_get_m365_scopes(),
-            redirect_uri=callback_url,
-        )
+        try:
+            result = msal_app.acquire_token_by_auth_code_flow(flow, request.args)
+        except ValueError as exc:
+            log.warning("OAuth callback validation failed: %s", exc)
+            return redirect(
+                url_for(
+                    "korenet_auth.login_page",
+                    error="State mismatch — possible CSRF",
+                )
+            )
 
         if "error" in result:
             desc = result.get("error_description", result["error"])
