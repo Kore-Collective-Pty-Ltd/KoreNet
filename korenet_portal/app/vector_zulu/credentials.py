@@ -379,15 +379,19 @@ def revoke(
         raise PermissionError(
             f"role {actor_role!r} cannot revoke credentials; owner required"
         )
-    idx = _load_index(slug)
-    rec = idx.records.get(cid)
-    if not rec:
-        return False
-    blob_path = _vault_dir(slug) / f"{cid}.enc"
-    if blob_path.exists():
-        blob_path.unlink()
-    rec.notes = (rec.notes + f"\nREVOKED {_now()} by {actor}: {reason}").strip()
+    # Load + mutate + persist the index under the lock to avoid a race
+    # against a concurrent ``deposit_*`` on the same tenant slug — the
+    # deposits also hold ``_LOCK`` across their load/save pair, so this
+    # serialises all credential index mutations.
     with _LOCK:
+        idx = _load_index(slug)
+        rec = idx.records.get(cid)
+        if not rec:
+            return False
+        blob_path = _vault_dir(slug) / f"{cid}.enc"
+        if blob_path.exists():
+            blob_path.unlink()
+        rec.notes = (rec.notes + f"\nREVOKED {_now()} by {actor}: {reason}").strip()
         _save_index(slug, idx)
     _audit_event(
         slug,
