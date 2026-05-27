@@ -1,9 +1,9 @@
 ﻿# Eternal Dragon Kingdom  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.14
+**Version**: 80.0.17
 **Bot ID / App ID**: `6c72117b-24e4-41ce-b820-c4e571b71ecd`
 **Folder**: `eternal-dragon-kingdom`
-**Generated**: 20260526_101521
+**Generated**: 20260527_181502
 
 ## Endpoints
 
