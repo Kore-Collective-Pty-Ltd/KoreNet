@@ -103,6 +103,9 @@ abn_amro_*_results_*.json
 apk-builds/
 appsettings.Development.json
 bidvest_bca_vault_documents_*/
+sa_vault_packs_*/
+sa_vault_packs_*.zip
+sa_vaults.json
 blackstone_ncd_final_pack_4pack_*/
 bofa_treasury_10m_kairos_mx_t0_*/
 build/
