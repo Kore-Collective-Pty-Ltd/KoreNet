@@ -23,7 +23,6 @@ spec:
     - hosts:
         - korenet.cloud
         - www.korenet.cloud
-        - tenant.korenet.cloud
         - sarb.korenet.cloud
         - absa.korenet.cloud
         - investec.korenet.cloud
@@ -50,16 +49,9 @@ spec:
                 name: korenet-portal
                 port:
                   number: 80
-    - host: tenant.korenet.cloud
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: korenet-portal
-                port:
-                  number: 80
+    # tenant.korenet.cloud is intentionally NOT routed to korenet-portal —
+    # it is owned by the `ai-chat-tenant` ingress in the `default`
+    # namespace which serves the customer-portal frontend.
     - host: sarb.korenet.cloud
       http:
         paths:
