@@ -1,11 +1,11 @@
 ---
 name: testing-vault-pdfs
-description: Test vault PDF generation scripts and sovereign stack account confirmation generators. Use when verifying PDF output, branding, LICK/UV authentication tables, bank stamps, barcodes, and execution summaries.
+description: Test vault PDF generation scripts, sovereign stack account confirmation generators, and institutional wallet custody pack PDFs. Use when verifying PDF output, branding, LICK/UV authentication tables, bank stamps, redacted custody manifests, and execution summaries.
 ---
 
 # Testing Vault PDF Generation
 
-This skill covers testing the Kore Nation branded vault PDF generators and sovereign stack account confirmation scripts.
+This skill covers testing the Kore Nation branded vault PDF generators, sovereign stack account confirmation scripts, and institutional wallet custody pack PDFs.
 
 ## Overview
 
@@ -13,9 +13,15 @@ The repo has several PDF generation scripts:
 - `generate_bidvest_bca_vault_pdfs.py` — Generates consolidated PDFs for Bidvest Bank and BCA
 - `generate_global_central_bank_vault_pdfs.py` — Generates PDFs for 123 central banks worldwide, packaged into a ZIP
 - `generate_jukruti_account_confirmations_sovereign.py` — Generates ABSA-branded account confirmation PDFs with full sovereign stack
+- `scripts/generate_institutional_wallet_custody_pack.py` — Generates a redacted institutional wallet custody PDF with public deposit addresses and API access metadata
 - Other `generate_*` or `execute_*` scripts may produce PDF outputs
 
-Both vault scripts produce Kore Nation branded PDFs with header/footer, crest, seal, watermark, and the real Kore Collective stamp on every page. Sovereign stack scripts produce bank-branded PDFs (e.g., ABSA branding for ABSA accounts).
+Both vault scripts produce Kore Nation branded PDFs with header/footer, crest, seal, watermark, and the real Kore Collective stamp on every page. Sovereign stack scripts produce bank-branded PDFs (e.g., ABSA branding for ABSA accounts). The institutional wallet custody pack produces KoreNet-branded public custody documentation and must never expose private keys, seed phrases, encrypted ciphertext, API secrets, or bearer tokens in the public PDF/manifest.
+
+## Devin Secrets Needed
+
+- Azure service principal secrets may be needed when using the org-provided `$HOME/.korenet/load-koreconfigsa-secrets.sh` loader for production-like KoreNet runtime secrets.
+- For institutional custody pack testing, use a controlled non-production `LICK_HMAC_KEY` unless the user explicitly asks for production custody generation. Do not print or commit real `LICK_HMAC_KEY` values.
 
 ## Prerequisites
 
@@ -24,17 +30,74 @@ cd ~/repos/KoreNet
 source .venv/bin/activate
 ```
 
-Required packages: `reportlab`, `Pillow`, `qrcode`, `python-barcode` (all in the project's venv).
+Required packages for most PDF scripts: `reportlab`, `Pillow`, `qrcode`, `python-barcode` (usually in the project's venv).
 
 **Important**: `python-barcode` may not be installed in the default venv. Install it before testing scripts that generate barcodes:
 ```bash
 pip install python-barcode
 ```
 
-For PDF content text extraction during verification, install PyMuPDF:
+For PDF content text extraction during verification, install PyMuPDF if it is not already available:
 ```bash
 pip install PyMuPDF
 ```
+
+## Testing Procedure — Institutional Wallet Custody Pack
+
+Use this when validating `scripts/generate_institutional_wallet_custody_pack.py` or `korenet_infrastructure/koresafe/wallet_provisioner.py` changes.
+
+### 1. Generate the custody pack
+
+Use a controlled non-production authority environment. Keep output under `.tmp/` so generated keystores/manifests are not committed.
+
+```bash
+cd ~/repos/KoreNet
+OUT_DIR="$PWD/.tmp/institutional_wallet_e2e_$(date +%Y%m%d_%H%M%S)"
+export LICK_HMAC_KEY="0xabababababababababababababababababababababababababababababababab"
+export KORENET_SOVEREIGN_AUTHORITY="ASSERTED"
+export KORENET_GODMODE_TOGGLE="ON"
+export KORENET_MTLS_CLIENT_FINGERPRINT="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+export KORENET_MTLS_ALLOWED_FINGERPRINTS="$KORENET_MTLS_CLIENT_FINGERPRINT"
+export KORENET_JWT_SUPERADMIN_SUBJECT="bryan@korenet.cloud"
+export KORENET_JWT_SUPERADMIN_ALLOWLIST="bryan@korenet.cloud"
+export KORENET_QUANTUM_HANDSHAKE_NONCE="nonproduction-test-nonce-32-chars-minimum"
+export KORENET_SOVEREIGN_EVIDENCE_DIR="$OUT_DIR/evidence"
+.venv/bin/python scripts/generate_institutional_wallet_custody_pack.py --force --output-dir "$OUT_DIR" | tee "$OUT_DIR.stdout.json"
+```
+
+Verify stdout JSON contains `pdf_path`, `manifest_path`, `wallet_manifest_path`, `wallet_count`, and `pack_id`, and `wallet_count` is exactly `4`.
+
+### 2. Verify public manifests and keystore segregation
+
+Parse the generated custody manifest and wallet manifest. Expected public chains are exactly `BTC`, `ETH`, `KORECHAIN`, and `TRON`.
+
+Key checks:
+- BTC address starts with `bc1q` and has `address_type == "BTC_P2WPKH"`.
+- ETH address starts with `0x` and length is 42.
+- KORECHAIN address starts with `0x`, length is 42, and `chain_id == 7777`.
+- TRON address starts with `T` and length is 34.
+- Public custody manifest and wallet manifest do not contain forbidden tokens: `private_key`, `ciphertext_b64`, `seed phrase`, `api_secret`, `bearer token`, `encrypted_private_key`.
+- Adjacent `keystore.json` exists and contains `encrypted_private_key.ciphertext_b64` entries, with no top-level plaintext `private_key` / `priv_key` fields.
+- PDF bytes should not contain literal `<br/>` or `&lt;br/&gt;` text.
+
+### 3. Visual verification in Chrome
+
+Open the generated PDF in Chrome's built-in PDF viewer:
+
+```text
+file:///absolute/path/to/generated_custody_pack.pdf
+```
+
+If Chrome cannot open a PDF from a hidden `.tmp` path, copy that same PDF to `/home/ubuntu/` and open the copy. Keep the original `.tmp` artifact for scripted assertions.
+
+Verify visually:
+- Page 1 shows `Institutional Multi-Rail Wallet Custody Pack`.
+- Page 1 warning states no private keys, seed phrases, API secrets, bearer tokens, or decryptable credentials are contained in the PDF.
+- `Public Deposit Addresses` table contains `BTC`, `ETH`, `KORECHAIN`, and `TRON` rows.
+- Wallet evidence cells show `KOREID-...` and `SHA256 ...` on separate lines, with no visible literal `<br/>` or `&lt;br/&gt;`.
+- Page 2 shows `API Access Register` with `KORENET_INST_WALLET_READ`, `KORENET_INST_DEPOSIT_INITIATE`, and `KORENET_INST_TREASURY_APPROVER`.
+- API key IDs start with `ak_` and secret delivery text is redacted / secure-channel-only.
+- `Redacted Key Custody Attestation` says wallet private keys are encrypted in KoreSafe keystore and API secrets are redacted.
 
 ## Testing Procedure — Vault PDFs
 
@@ -106,7 +169,7 @@ Expect:
 - 1 bank stamp PNG per account
 - 1 barcode PNG per account (if python-barcode installed)
 - 1 `execution_summary_*.json`
-- PDFs should be > 10KB (not empty/corrupt)
+- PDFs should be non-empty/corrupt-free; prefer opening them visually over relying on arbitrary byte-size thresholds.
 
 ### 3. Validate Execution Summary JSON
 
@@ -131,50 +194,25 @@ assert len(data['digital_signatures']) == 4  # 4 authorized signatories
 ### 4. Validate API Verification Logic
 
 Check that the `api_verification` field in the JSON correctly classifies responses:
-- `VERIFIED` — only for HTTP 200-299 with no error field
-- `API_ERROR` — for HTTP 400+ responses (e.g., 404 when endpoint not provisioned)
-- `VERIFIED_LOCALLY` — when endpoint is completely unreachable
-- Should NEVER show `VERIFIED` for non-2xx responses
+- `VERIFIED` — only for successful API response AND required fields found
+- `CLIENT_ERROR` — 4xx HTTP responses
+- `SERVER_ERROR` — 5xx HTTP responses
+- `API_UNAVAILABLE` — timeouts/connection errors
 
-### 5. Validate PDF Content
+Important: Do NOT rely only on `api_verified: false`. Check the reason/status detail.
 
-Use PyMuPDF to extract text and verify key content:
+### 5. Visual Spot Check
 
-```python
-import fitz
-doc = fitz.open('<path_to_pdf>')
-text = ''.join(page.get_text() for page in doc)
-page_count = doc.page_count
-doc.close()
+Open PDFs and verify:
+- Bank branding/header matches the target script (Kore Nation vs bank-branded)
+- LICK and UV authentication tables are present
+- Barcodes render if expected
+- Bank stamps/signatures render and are legible
+- No placeholder text like `TODO`, `PLACEHOLDER`, `DUMMY`, or unresolved template variables remains
 
-# Check for bank branding, account details, sovereign stack markers,
-# signatory names, LICK/UV references, etc.
-assert 'ABSA Bank Limited' in text  # or relevant bank name
-assert '<account_number>' in text
-assert 'SOVEREIGN STACK VERIFIED' in text
-assert 'DIGITAL NOTARIZATION' in text
-```
+## Common Issues
 
-## Known Issues & Workarounds
-
-- **`python-barcode` not in default venv**: Install with `pip install python-barcode`. Scripts handle missing barcode gracefully (skip barcode image, use text reference instead).
-- **BankBridge API may return 404**: The BankBridge verify endpoint may not be provisioned in the current AKS deployment. Scripts handle this gracefully — verification falls back to API_ERROR or VERIFIED_LOCALLY status.
-- **Stamp positioning**: The stamp is placed at `(10mm, 16mm)` which is just above the footer bar. On pages with dense content near the bottom, the stamp may slightly overlap body text.
-- **Generated output directories are timestamped**: Each run creates a new directory. Old directories may accumulate — they are gitignored.
-- **Global ZIP is large (~233MB)**: The ZIP output from the global generator is gitignored. Run on demand.
-- **Exchange rates are hardcoded**: The `local_per_usd` values in the global generator will become stale over time.
-- **api_call_safe status_code preservation**: When `api_call_safe` returns a JSON response, the HTTP status_code must be explicitly appended to the result dict (`result['status_code'] = resp.status_code`) since `resp.json()` doesn't include it. Without this, `verify_account_via_api` defaults to status_code=0 and can't properly classify responses.
-
-## Branding Assets
-
-All branding images are stored in `assets/branding/`:
-- `korenation_crest.png` (519x567) — golden eagle crest
-- `korenation_seal.png` (469x496) — scales of justice seal  
-- `korelation_logo.png` (420x419) — KoreLation mark (used as watermark)
-- `kore_collective_stamp.png` (293x138) — official stamp with signature
-
-Note: Sovereign stack scripts use ABSA branding (color #AF0032) for ABSA accounts, NOT Kore Collective branding. Bank-specific branding should match the bank.
-
-## Devin Secrets Needed
-
-No secrets are required for PDF generation testing. The scripts run locally. API calls use JWT tokens generated from environment variables (fallback to development keys when env vars not set).
+- `python-barcode` missing: install with `pip install python-barcode`
+- PyMuPDF missing: install with `pip install PyMuPDF` if text extraction is required
+- Fonts/visual layout can differ slightly across environments; verify content and no overflow, not exact pixel matching
+- For any PDF opened from a hidden workspace path, Chrome might fail with `ERR_FILE_NOT_FOUND`; copying the same generated PDF to `/home/ubuntu/` can be a practical visual-inspection workaround
