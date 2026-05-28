@@ -18,14 +18,11 @@ from typing import Optional
 PACKS_META_DIR = Path(__file__).resolve().parent.parent / "packs_meta"
 
 
-# Pack ZIP sizes (bytes) — the ZIPs themselves live on the attachment CDN to
-# keep the deployed image lean. These sizes are displayed on the packs page.
-PACK_SIZES = {
-    "vector-zulu": 39436156,
-    "sarb": 39437180,
-    "absa": 39433833,
-    "investec": 39434362,
-}
+# Pack ZIP sizes (bytes) are derived at startup from the on-disk pack files
+# under ``korenet_portal/packs/`` so the /packs page always reflects what the
+# portal will actually serve. If a pack is absent (e.g. dev box without the
+# build step run), the size falls back to 0 and the download endpoint will
+# generate the pack on demand from welcome-packs/<tenant>/.
 
 
 @dataclass
@@ -79,6 +76,58 @@ def _kv(text: str, key: str) -> Optional[str]:
     return m.group(1).strip() if m else None
 
 
+def _yaml_str(text: str, *path: str) -> Optional[str]:
+    """Read a string scalar from a ``key1:`` / ``  key2: value`` block in a YAML
+    file. Hand-rolled to avoid pulling in PyYAML for a tiny lookup.
+
+    Walks the YAML by counting 2-space indentation and matching each path
+    segment in order. Returns ``None`` if not found.
+    """
+    lines = text.splitlines()
+    depth = 0
+    for segment in path:
+        prefix = "  " * depth + segment + ":"
+        for i, line in enumerate(lines):
+            if line.startswith(prefix):
+                rest = line[len(prefix) :].strip()
+                if rest:
+                    # leaf value at this depth
+                    return rest.strip(" \"'")
+                # nested block - descend into this slice
+                lines = lines[i + 1 :]
+                depth += 1
+                break
+        else:
+            return None
+    return None
+
+
+def _yaml_list(text: str, *path: str) -> list[str]:
+    """Read a YAML list of strings under the given key path. Returns ``[]`` if
+    no list is found."""
+    lines = text.splitlines()
+    depth = 0
+    for segment in path:
+        prefix = "  " * depth + segment + ":"
+        for i, line in enumerate(lines):
+            if line.startswith(prefix):
+                lines = lines[i + 1 :]
+                depth += 1
+                break
+        else:
+            return []
+    items: list[str] = []
+    item_prefix = "  " * depth + "- "
+    for line in lines:
+        if line.startswith(item_prefix):
+            items.append(line[len(item_prefix) :].strip().strip(" \"'"))
+            continue
+        # any non-list, non-empty line at this depth ends the block
+        if line.strip() and not line.startswith("  " * depth):
+            break
+    return items
+
+
 def _parse_pack(meta_dir: Path) -> Tenant:
     creds = (meta_dir / "CREDENTIALS.txt").read_text()
     cfg = (meta_dir / "client_config.yaml").read_text()
@@ -89,7 +138,7 @@ def _parse_pack(meta_dir: Path) -> Tenant:
         creds,
         re.M,
     )
-    jwt_token = jwt_token_match.group(0)
+    jwt_token = jwt_token_match.group(0) if jwt_token_match else ""
     payload = _decode_jwt_payload(jwt_token)
 
     client_id = _kv(creds, "client_id") or ""
@@ -102,10 +151,28 @@ def _parse_pack(meta_dir: Path) -> Tenant:
     )
     jwt_secret = m.group(1) if m else ""
 
-    tenant_id = payload.get("tenant", meta_dir.name)
-    display = payload.get("tenant_name", tenant_id.upper())
-    tenant_type = payload.get("tenant_type", "Rails Partner")
-    subdomain = payload.get("subdomain", f"{tenant_id}.korenet.cloud")
+    # client_config.yaml is the AUTHORITATIVE source for tenant identity.
+    # It is hand-curated per tenant and survives JWT-rotation, whereas the
+    # JWT payload is only available when a real token was minted.
+    yaml_tenant_id = _yaml_str(cfg, "tenant", "id")
+    yaml_name = _yaml_str(cfg, "tenant", "name")
+    yaml_type = _yaml_str(cfg, "tenant", "type")
+    yaml_subdomain = _yaml_str(cfg, "tenant", "subdomain")
+    yaml_swift = _yaml_str(cfg, "tenant", "swift_code")
+    yaml_branch = _yaml_str(cfg, "tenant", "branch_code")
+    yaml_jurisdiction = _yaml_str(cfg, "tenant", "jurisdiction")
+    yaml_reg_tier = _yaml_str(cfg, "tenant", "regulatory_tier")
+    yaml_weekly = _yaml_str(cfg, "tenant", "weekly_limit")
+    yaml_scope = _yaml_str(cfg, "oauth2", "scope")
+    yaml_sentinel = _yaml_str(cfg, "security", "sentinel_tier")
+    yaml_sigs = _yaml_str(cfg, "security", "signatories_required")
+
+    tenant_id = yaml_tenant_id or payload.get("tenant") or meta_dir.name
+    display = yaml_name or payload.get("tenant_name") or tenant_id.upper()
+    tenant_type = yaml_type or payload.get("tenant_type") or "Rails Partner"
+    subdomain = (
+        yaml_subdomain or payload.get("subdomain") or f"{tenant_id}.korenet.cloud"
+    )
 
     subject = _kv(creds, "Subject") or ""
     fp_sha256 = _kv(creds, "SHA-256 fingerprint") or payload.get("mtls_cert_sha256", "")
@@ -120,9 +187,26 @@ def _parse_pack(meta_dir: Path) -> Tenant:
     expires = expires_m.group(1).strip() if expires_m else valid_until
 
     sig_m = re.search(r"Sentinel Tier-([AB])", readme)
-    sentinel_tier = sig_m.group(1) if sig_m else "B"
+    sentinel_tier = yaml_sentinel or (sig_m.group(1) if sig_m else "B")
     sq = re.search(r"(\d)-Signatory Quorum", creds)
-    signatories = int(sq.group(1)) if sq else 2
+    signatories = (
+        int(yaml_sigs)
+        if yaml_sigs and yaml_sigs.isdigit()
+        else (int(sq.group(1)) if sq else 2)
+    )
+
+    scopes_source = payload.get("scope") or yaml_scope or ""
+    permissions_source = payload.get("permissions") or _yaml_list(
+        cfg, "oauth2", "permissions"
+    )
+    roles_source = payload.get("roles") or _yaml_list(cfg, "oauth2", "roles")
+
+    # Pack ZIP lives at packs/<tenant>-welcome-pack-v7.7.10.zip in the deployed
+    # image; size is read from disk at startup so the /packs page reflects
+    # exactly what /packs/<tid>/download will serve.
+    pack_zip_name = f"{meta_dir.name}-welcome-pack-v7.7.10.zip"
+    pack_zip_path = meta_dir.parent.parent / "packs" / pack_zip_name
+    pack_bytes = pack_zip_path.stat().st_size if pack_zip_path.exists() else 0
 
     return Tenant(
         tenant_id=tenant_id,
@@ -131,19 +215,23 @@ def _parse_pack(meta_dir: Path) -> Tenant:
         subdomain=subdomain,
         rails_url=f"https://{subdomain}",
         portal_url="https://korenet.cloud",
-        swift=payload.get("swift"),
-        branch_code=None,  # not in JWT; fine for display
-        jurisdiction=payload.get("jurisdiction"),
-        regulatory_tier=payload.get("regulatory_tier"),
-        weekly_limit=payload.get("weekly_limit"),
+        swift=yaml_swift or payload.get("swift"),
+        branch_code=yaml_branch,
+        jurisdiction=yaml_jurisdiction or payload.get("jurisdiction"),
+        regulatory_tier=yaml_reg_tier or payload.get("regulatory_tier"),
+        weekly_limit=yaml_weekly or payload.get("weekly_limit"),
         client_id=client_id,
         client_secret=client_secret,
         jwt_token=jwt_token,
         jwt_secret=jwt_secret,
         jwt_payload=payload,
-        scopes=payload.get("scope", "").split(),
-        permissions=payload.get("permissions", []),
-        roles=payload.get("roles", []),
+        scopes=(
+            scopes_source.split()
+            if isinstance(scopes_source, str)
+            else list(scopes_source)
+        ),
+        permissions=list(permissions_source),
+        roles=list(roles_source),
         cert_subject=subject,
         cert_sha256=fp_sha256,
         cert_sha1=fp_sha1,
@@ -152,8 +240,8 @@ def _parse_pack(meta_dir: Path) -> Tenant:
         pfx_passphrase=pfx_pass,
         issued=issued,
         expires=expires,
-        pack_zip=f"{meta_dir.name}-welcome-pack-v7.7.7.zip",
-        pack_bytes=PACK_SIZES.get(meta_dir.name, 0),
+        pack_zip=pack_zip_name,
+        pack_bytes=pack_bytes,
         sentinel_tier=sentinel_tier,
         signatories_required=signatories,
     )
