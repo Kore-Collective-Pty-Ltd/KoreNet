@@ -129,6 +129,16 @@ function pnrStateIsArmed(state: PnrStatus['state']): boolean {
   return false;
 }
 
+function pickStateField(body: PnrStatus): PnrStatus['state'] | undefined {
+  return body.state ?? body.State;
+}
+
+function pickKillSwitchArmedField(body: PnrStatus): boolean | undefined {
+  if (typeof body.killSwitchArmed === 'boolean') return body.killSwitchArmed;
+  if (typeof body.KillSwitchArmed === 'boolean') return body.KillSwitchArmed;
+  return undefined;
+}
+
 async function pnrPreflight(correlationId: string): Promise<void> {
   if (PNR_PREFLIGHT_DISABLED) {
     return;
@@ -148,14 +158,31 @@ async function pnrPreflight(correlationId: string): Promise<void> {
     if (!r.ok) {
       throw new Error(`PNR preflight HTTP ${r.status}`);
     }
-    const body = (await r.json()) as PnrStatus;
-    const stateField = body.state ?? body.State;
-    const killSwitchField = body.killSwitchArmed ?? body.KillSwitchArmed ?? false;
-    if (!pnrStateIsArmed(stateField)) {
-      throw new Error(`PNR not Armed (state=${String(stateField)})`);
+    const raw: unknown = await r.json();
+    if (raw === null || typeof raw !== 'object') {
+      throw new Error('PNR_PREFLIGHT_MALFORMED_RESPONSE: status response was not a JSON object');
+    }
+    const body = raw as PnrStatus;
+    const stateField = pickStateField(body);
+    const killSwitchField = pickKillSwitchArmedField(body);
+    // Fail-closed on malformed body: a PNR response that omits either field, or
+    // returns it with the wrong type, must be rejected — never inferred to be
+    // "safe". Mirrors Tools/runbook-executor/src/pnrPreflight.ts evaluator.
+    if (stateField === undefined || (typeof stateField !== 'string' && typeof stateField !== 'number')) {
+      throw new Error(
+        `PNR_PREFLIGHT_MALFORMED_RESPONSE: missing or invalid state (state=${String(stateField)})`,
+      );
+    }
+    if (typeof killSwitchField !== 'boolean') {
+      throw new Error(
+        `PNR_PREFLIGHT_MALFORMED_RESPONSE: missing or invalid killSwitchArmed (killSwitchArmed=${String(killSwitchField)})`,
+      );
     }
     if (killSwitchField === true) {
       throw new Error('PNR kill-switch armed — refusing to serve');
+    }
+    if (!pnrStateIsArmed(stateField)) {
+      throw new Error(`PNR not Armed (state=${String(stateField)})`);
     }
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
