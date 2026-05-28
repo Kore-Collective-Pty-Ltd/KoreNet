@@ -46,6 +46,7 @@ import { Client as GraphClient } from '@microsoft/microsoft-graph-client';
 import { TokenCredentialAuthenticationProvider } from '@microsoft/microsoft-graph-client/authProviders/azureTokenCredentials/index.js';
 import { ServiceBusClient } from '@azure/service-bus';
 import express from 'express';
+import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -60,6 +61,11 @@ import {
   type ChangeNotificationBatch,
 } from './subscriptions.js';
 
+
+type StatefulMcpSession = {
+  server: McpServer;
+  transport: StreamableHTTPServerTransport;
+};
 // ---------------------------------------------------------------------------
 // Structured logger
 // ---------------------------------------------------------------------------
@@ -141,10 +147,6 @@ const graphEventsSender = sbClient.createSender(GRAPH_EVENTS_TOPIC);
 // MCP Server
 // ---------------------------------------------------------------------------
 
-const server = new McpServer({
-  name: 'mcp-graph-server',
-  version: '1.1.1',
-});
 
 const SeverityColors: Record<string, string> = {
   LOW: '#6CB33F',
@@ -153,98 +155,6 @@ const SeverityColors: Record<string, string> = {
   CRITICAL: '#D13438',
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'msgraph.postTeamsMessage',
-  'Post a structured operational alert message to the configured KoreNet Teams channel.',
-  {
-    message: z.string().describe('Alert message body (plain text or Markdown)'),
-    correlationId: z.string().uuid().optional().describe('Correlation ID for tracing'),
-    severity: z
-      .enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'])
-      .default('MEDIUM')
-      .describe('Alert severity level'),
-    channelId: z
-      .string()
-      .optional()
-      .describe('Override channel ID (defaults to TEAMS_CHANNEL_ID env var)'),
-  },
-  async ({ message, correlationId, severity, channelId }: { message: string; correlationId?: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'; channelId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    const targetChannel = channelId ?? TEAMS_CHANNEL_ID!;
-    const color = SeverityColors[severity] ?? '#6CB33F';
-
-    const adaptiveCard = {
-      type: 'message',
-      attachments: [
-        {
-          contentType: 'application/vnd.microsoft.card.adaptive',
-          content: {
-            $schema: 'http://adaptivecards.io/schemas/adaptive-card.json',
-            type: 'AdaptiveCard',
-            version: '1.5',
-            body: [
-              {
-                type: 'Container',
-                style: 'emphasis',
-                items: [
-                  {
-                    type: 'TextBlock',
-                    text: `⚡ KoreNet Alert — ${severity}`,
-                    weight: 'Bolder',
-                    size: 'Medium',
-                    color: severity === 'CRITICAL' ? 'Attention' : severity === 'HIGH' ? 'Warning' : 'Default',
-                  },
-                  {
-                    type: 'TextBlock',
-                    text: message,
-                    wrap: true,
-                  },
-                  {
-                    type: 'FactSet',
-                    facts: [
-                      { title: 'Severity', value: severity },
-                      { title: 'CorrelationId', value: corrId },
-                      { title: 'Timestamp', value: new Date().toISOString() },
-                      { title: 'Source', value: 'mcp-graph-server' },
-                    ],
-                  },
-                ],
-              },
-            ],
-          },
-        },
-      ],
-    };
-
-    try {
-      await graphClient
-        .api(`/teams/${TEAMS_TEAM_ID}/channels/${targetChannel}/messages`)
-        .post(adaptiveCard);
-
-      log(corrId, severity, 'Teams message posted', { channelId: targetChannel });
-
-      return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify({
-              success: true,
-              correlationId: corrId,
-              channelId: targetChannel,
-              severity,
-              timestamp: new Date().toISOString(),
-            }),
-          },
-        ],
-      };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(corrId, 'CRITICAL', `msgraph.postTeamsMessage failed: ${msg}`);
-      throw new Error(`msgraph.postTeamsMessage [correlationId=${corrId}]: ${msg}`);
-    }
-  }
-);
 
 // ---------------------------------------------------------------------------
 // MCP tools: Graph subscription management
@@ -271,51 +181,6 @@ const SubscribeInputSchema = z.object({
   correlationId: z.string().uuid().optional(),
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'msgraph.subscribeToChannel',
-  'Create a Microsoft Graph change-notification subscription for a Teams channel\u2019s messages. Notifications are delivered to this server\u2019s /api/graph/notifications endpoint and re-published to the korenet-graph-events Service Bus topic.',
-  SubscribeInputSchema.shape,
-  async (input: z.infer<typeof SubscribeInputSchema>) => {
-    const corrId = input.correlationId ?? uuidv4();
-    try {
-      const body = buildCreateChannelSubscriptionRequest({
-        teamId: input.teamId,
-        channelId: input.channelId,
-        notificationUrl: GRAPH_NOTIFICATION_URL!,
-        clientState: GRAPH_CLIENT_STATE_SECRET!,
-        expirationMinutes: input.expirationMinutes,
-        changeType: input.changeType,
-      });
-      const created = await graphClient.api('/subscriptions').post(body);
-      log(corrId, 'LOW', 'Graph subscription created', {
-        subscriptionId: created.id,
-        resource: body.resource,
-        expirationDateTime: created.expirationDateTime,
-      });
-      return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify({
-              success: true,
-              correlationId: corrId,
-              subscriptionId: created.id,
-              expirationDateTime: created.expirationDateTime,
-              resource: body.resource,
-              changeType: body.changeType,
-              notificationUrl: body.notificationUrl,
-            }),
-          },
-        ],
-      };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(corrId, 'CRITICAL', `msgraph.subscribeToChannel failed: ${msg}`);
-      throw new Error(`msgraph.subscribeToChannel [correlationId=${corrId}]: ${msg}`);
-    }
-  }
-);
 
 // Graph subscription IDs are GUIDs. Enforce a UUID shape so the value can be
 // safely interpolated into the `/subscriptions/{id}` Graph URL without
@@ -336,121 +201,332 @@ const RenewInputSchema = z.object({
   correlationId: z.string().uuid().optional(),
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'msgraph.renewSubscription',
-  'Extend an existing Graph subscription\u2019s expirationDateTime. Channel/chat subscriptions cap at 60 minutes, so a renewal cadence below that is required for continuous delivery.',
-  RenewInputSchema.shape,
-  async (input: z.infer<typeof RenewInputSchema>) => {
-    const corrId = input.correlationId ?? uuidv4();
-    try {
-      const body = buildRenewSubscriptionRequest({
-        expirationMinutes: input.expirationMinutes,
-      });
-      const renewed = await graphClient.api(`/subscriptions/${input.subscriptionId}`).patch(body);
-      log(corrId, 'LOW', 'Graph subscription renewed', {
-        subscriptionId: input.subscriptionId,
-        expirationDateTime: renewed.expirationDateTime,
-      });
-      return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify({
-              success: true,
-              correlationId: corrId,
-              subscriptionId: input.subscriptionId,
-              expirationDateTime: renewed.expirationDateTime,
-            }),
-          },
-        ],
-      };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(corrId, 'CRITICAL', `msgraph.renewSubscription failed: ${msg}`);
-      throw new Error(`msgraph.renewSubscription [correlationId=${corrId}]: ${msg}`);
-    }
-  }
-);
 
 const ListInputSchema = z.object({
   correlationId: z.string().uuid().optional(),
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'msgraph.listSubscriptions',
-  'List the Graph subscriptions currently owned by this app registration. Useful for reconciling subscription state with what KoreNet expects to be active.',
-  ListInputSchema.shape,
-  async (input: z.infer<typeof ListInputSchema>) => {
-    const corrId = input.correlationId ?? uuidv4();
-    try {
-      const list = await graphClient.api('/subscriptions').get();
-      const subs = Array.isArray(list?.value) ? list.value : [];
-      return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify({
-              success: true,
-              correlationId: corrId,
-              count: subs.length,
-              // Strip clientState before returning — the secret never leaves the
-              // server, even on the read side.
-              subscriptions: subs.map((s: Record<string, unknown>) => {
-                const { clientState: _omit, ...rest } = s;
-                return rest;
-              }),
-            }),
-          },
-        ],
-      };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(corrId, 'CRITICAL', `msgraph.listSubscriptions failed: ${msg}`);
-      throw new Error(`msgraph.listSubscriptions [correlationId=${corrId}]: ${msg}`);
-    }
-  }
-);
 
 const DeleteInputSchema = z.object({
   subscriptionId: GraphSubscriptionIdSchema,
   correlationId: z.string().uuid().optional(),
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'msgraph.deleteSubscription',
-  'Delete a Graph subscription by id. Use this to cleanly tear down a channel webhook when the corresponding KoreNet consumer is no longer active.',
-  DeleteInputSchema.shape,
-  async (input: z.infer<typeof DeleteInputSchema>) => {
-    const corrId = input.correlationId ?? uuidv4();
-    try {
-      await graphClient.api(`/subscriptions/${input.subscriptionId}`).delete();
-      log(corrId, 'LOW', 'Graph subscription deleted', { subscriptionId: input.subscriptionId });
-      return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify({
-              success: true,
-              correlationId: corrId,
-              subscriptionId: input.subscriptionId,
-            }),
-          },
-        ],
-      };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(corrId, 'CRITICAL', `msgraph.deleteSubscription failed: ${msg}`);
-      throw new Error(`msgraph.deleteSubscription [correlationId=${corrId}]: ${msg}`);
-    }
-  }
-);
 
 // ---------------------------------------------------------------------------
 // Health endpoints
 // ---------------------------------------------------------------------------
+
+function createMcpServer(): McpServer {
+  const mcpServer = new McpServer({
+    name: 'mcp-graph-server',
+    version: '1.1.1',
+  });
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'msgraph.postTeamsMessage',
+    'Post a structured operational alert message to the configured KoreNet Teams channel.',
+    {
+      message: z.string().describe('Alert message body (plain text or Markdown)'),
+      correlationId: z.string().uuid().optional().describe('Correlation ID for tracing'),
+      severity: z
+        .enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'])
+        .default('MEDIUM')
+        .describe('Alert severity level'),
+      channelId: z
+        .string()
+        .optional()
+        .describe('Override channel ID (defaults to TEAMS_CHANNEL_ID env var)'),
+    },
+    async ({ message, correlationId, severity, channelId }: { message: string; correlationId?: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'; channelId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      const targetChannel = channelId ?? TEAMS_CHANNEL_ID!;
+      const color = SeverityColors[severity] ?? '#6CB33F';
+
+      const adaptiveCard = {
+        type: 'message',
+        attachments: [
+          {
+            contentType: 'application/vnd.microsoft.card.adaptive',
+            content: {
+              $schema: 'http://adaptivecards.io/schemas/adaptive-card.json',
+              type: 'AdaptiveCard',
+              version: '1.5',
+              body: [
+                {
+                  type: 'Container',
+                  style: 'emphasis',
+                  items: [
+                    {
+                      type: 'TextBlock',
+                      text: `⚡ KoreNet Alert — ${severity}`,
+                      weight: 'Bolder',
+                      size: 'Medium',
+                      color: severity === 'CRITICAL' ? 'Attention' : severity === 'HIGH' ? 'Warning' : 'Default',
+                    },
+                    {
+                      type: 'TextBlock',
+                      text: message,
+                      wrap: true,
+                    },
+                    {
+                      type: 'FactSet',
+                      facts: [
+                        { title: 'Severity', value: severity },
+                        { title: 'CorrelationId', value: corrId },
+                        { title: 'Timestamp', value: new Date().toISOString() },
+                        { title: 'Source', value: 'mcp-graph-server' },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        ],
+      };
+
+      try {
+        await graphClient
+          .api(`/teams/${TEAMS_TEAM_ID}/channels/${targetChannel}/messages`)
+          .post(adaptiveCard);
+
+        log(corrId, severity, 'Teams message posted', { channelId: targetChannel });
+
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                success: true,
+                correlationId: corrId,
+                channelId: targetChannel,
+                severity,
+                timestamp: new Date().toISOString(),
+              }),
+            },
+          ],
+        };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(corrId, 'CRITICAL', `msgraph.postTeamsMessage failed: ${msg}`);
+        throw new Error(`msgraph.postTeamsMessage [correlationId=${corrId}]: ${msg}`);
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'msgraph.subscribeToChannel',
+    'Create a Microsoft Graph change-notification subscription for a Teams channel\u2019s messages. Notifications are delivered to this server\u2019s /api/graph/notifications endpoint and re-published to the korenet-graph-events Service Bus topic.',
+    SubscribeInputSchema.shape,
+    async (input: z.infer<typeof SubscribeInputSchema>) => {
+      const corrId = input.correlationId ?? uuidv4();
+      try {
+        const body = buildCreateChannelSubscriptionRequest({
+          teamId: input.teamId,
+          channelId: input.channelId,
+          notificationUrl: GRAPH_NOTIFICATION_URL!,
+          clientState: GRAPH_CLIENT_STATE_SECRET!,
+          expirationMinutes: input.expirationMinutes,
+          changeType: input.changeType,
+        });
+        const created = await graphClient.api('/subscriptions').post(body);
+        log(corrId, 'LOW', 'Graph subscription created', {
+          subscriptionId: created.id,
+          resource: body.resource,
+          expirationDateTime: created.expirationDateTime,
+        });
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                success: true,
+                correlationId: corrId,
+                subscriptionId: created.id,
+                expirationDateTime: created.expirationDateTime,
+                resource: body.resource,
+                changeType: body.changeType,
+                notificationUrl: body.notificationUrl,
+              }),
+            },
+          ],
+        };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(corrId, 'CRITICAL', `msgraph.subscribeToChannel failed: ${msg}`);
+        throw new Error(`msgraph.subscribeToChannel [correlationId=${corrId}]: ${msg}`);
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'msgraph.renewSubscription',
+    'Extend an existing Graph subscription\u2019s expirationDateTime. Channel/chat subscriptions cap at 60 minutes, so a renewal cadence below that is required for continuous delivery.',
+    RenewInputSchema.shape,
+    async (input: z.infer<typeof RenewInputSchema>) => {
+      const corrId = input.correlationId ?? uuidv4();
+      try {
+        const body = buildRenewSubscriptionRequest({
+          expirationMinutes: input.expirationMinutes,
+        });
+        const renewed = await graphClient.api(`/subscriptions/${input.subscriptionId}`).patch(body);
+        log(corrId, 'LOW', 'Graph subscription renewed', {
+          subscriptionId: input.subscriptionId,
+          expirationDateTime: renewed.expirationDateTime,
+        });
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                success: true,
+                correlationId: corrId,
+                subscriptionId: input.subscriptionId,
+                expirationDateTime: renewed.expirationDateTime,
+              }),
+            },
+          ],
+        };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(corrId, 'CRITICAL', `msgraph.renewSubscription failed: ${msg}`);
+        throw new Error(`msgraph.renewSubscription [correlationId=${corrId}]: ${msg}`);
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'msgraph.listSubscriptions',
+    'List the Graph subscriptions currently owned by this app registration. Useful for reconciling subscription state with what KoreNet expects to be active.',
+    ListInputSchema.shape,
+    async (input: z.infer<typeof ListInputSchema>) => {
+      const corrId = input.correlationId ?? uuidv4();
+      try {
+        const list = await graphClient.api('/subscriptions').get();
+        const subs = Array.isArray(list?.value) ? list.value : [];
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                success: true,
+                correlationId: corrId,
+                count: subs.length,
+                // Strip clientState before returning — the secret never leaves the
+                // server, even on the read side.
+                subscriptions: subs.map((s: Record<string, unknown>) => {
+                  const { clientState: _omit, ...rest } = s;
+                  return rest;
+                }),
+              }),
+            },
+          ],
+        };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(corrId, 'CRITICAL', `msgraph.listSubscriptions failed: ${msg}`);
+        throw new Error(`msgraph.listSubscriptions [correlationId=${corrId}]: ${msg}`);
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'msgraph.deleteSubscription',
+    'Delete a Graph subscription by id. Use this to cleanly tear down a channel webhook when the corresponding KoreNet consumer is no longer active.',
+    DeleteInputSchema.shape,
+    async (input: z.infer<typeof DeleteInputSchema>) => {
+      const corrId = input.correlationId ?? uuidv4();
+      try {
+        await graphClient.api(`/subscriptions/${input.subscriptionId}`).delete();
+        log(corrId, 'LOW', 'Graph subscription deleted', { subscriptionId: input.subscriptionId });
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                success: true,
+                correlationId: corrId,
+                subscriptionId: input.subscriptionId,
+              }),
+            },
+          ],
+        };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(corrId, 'CRITICAL', `msgraph.deleteSubscription failed: ${msg}`);
+        throw new Error(`msgraph.deleteSubscription [correlationId=${corrId}]: ${msg}`);
+      }
+    }
+  );
+
+  return mcpServer;
+}
+
+function isInitializeRequestBody(body: unknown): boolean {
+  if (Array.isArray(body)) {
+    return body.some(isInitializeRequestBody);
+  }
+  if (body === null || typeof body !== 'object') {
+    return false;
+  }
+  return (body as { method?: unknown }).method === 'initialize';
+}
+
+async function handleMcpHttpRequest(
+  sessions: Map<string, StatefulMcpSession>,
+  req: Request,
+  res: Response
+): Promise<void> {
+  const sessionId = req.header('mcp-session-id');
+  let session: StatefulMcpSession | undefined;
+
+  if (sessionId) {
+    session = sessions.get(sessionId);
+    if (!session) {
+      res.status(404).json({
+        jsonrpc: '2.0',
+        error: { code: -32001, message: 'Session not found' },
+        id: null,
+      });
+      return;
+    }
+  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
+    const server = createMcpServer();
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => uuidv4(),
+      onsessioninitialized: (newSessionId) => {
+        sessions.set(newSessionId, { server, transport });
+      },
+      onsessionclosed: (closedSessionId) => {
+        sessions.delete(closedSessionId);
+      },
+    });
+
+    transport.onclose = () => {
+      if (transport.sessionId) {
+        sessions.delete(transport.sessionId);
+      }
+    };
+
+    session = { server, transport };
+    await server.connect(transport);
+  } else {
+    res.status(400).json({
+      jsonrpc: '2.0',
+      error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' },
+      id: null,
+    });
+    return;
+  }
+
+  await session.transport.handleRequest(req, res, req.body);
+}
 
 const app = express();
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
@@ -578,22 +654,16 @@ async function main(): Promise<void> {
 
   if (MCP_HTTP_ENABLED) {
     app.use(express.json());
-    app.post('/mcp', async (req, res) => {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
-      await server.connect(transport);
-      await transport.handleRequest(req, res, req.body);
-    });
-    app.get('/mcp', async (req, res) => {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
-      await server.connect(transport);
-      await transport.handleRequest(req, res);
-    });
-    app.delete('/mcp', async (req, res) => {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
-      await server.connect(transport);
-      await transport.handleRequest(req, res);
+    const sessions = new Map<string, StatefulMcpSession>();
+    app.all('/mcp', async (req, res, next) => {
+      try {
+        await handleMcpHttpRequest(sessions, req, res);
+      } catch (err: unknown) {
+        next(err);
+      }
     });
   } else {
+    const server = createMcpServer();
     const transport = new StdioServerTransport();
     await server.connect(transport);
   }

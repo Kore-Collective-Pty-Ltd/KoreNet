@@ -33,10 +33,16 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { DefaultAzureCredential } from '@azure/identity';
 import express from 'express';
+import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 import { createHmac, timingSafeEqual } from 'crypto';
 
+
+type StatefulMcpSession = {
+  server: McpServer;
+  transport: StreamableHTTPServerTransport;
+};
 // ---------------------------------------------------------------------------
 // Structured logger
 // ---------------------------------------------------------------------------
@@ -346,377 +352,454 @@ function applyMadFilter(samples: RawSample[], correlationId: string): CleanedFee
 // MCP Server
 // ---------------------------------------------------------------------------
 
-const server = new McpServer({
-  name: 'mcp-koreoracle-server',
-  version: '7.7.7',
-});
 
 // --- koreoracle.getPriceFeed ---
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'koreoracle.getPriceFeed',
-  'Read latest LICK-anchored price feed for an asset pair (e.g. ETH/USD). Returns MAD-filtered TWAP and evidence. READ-ONLY.',
-  {
-    assetPair: z.string().describe('Asset pair (e.g. "ETH/USD", "BTC/ZAR")'),
-  },
-  async ({ assetPair }: { assetPair: string }) => {
-    const correlationId = uuidv4();
-    try {
-      const raw = await oracleGet<{ samples: RawSample[] }>(
-        `/api/v1/price-feed/${encodeURIComponent(assetPair)}/samples`,
-        correlationId
-      );
-      const cleaned = applyMadFilter(raw.samples ?? [], correlationId);
-      log(correlationId, 'LOW', 'koreoracle.getPriceFeed', { assetPair });
-      return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify({ assetPair, ...cleaned, correlationId }),
-          },
-        ],
-      };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(correlationId, 'HIGH', `koreoracle.getPriceFeed failed: ${msg}`);
-      throw new Error(`koreoracle.getPriceFeed [correlationId=${correlationId}]: ${msg}`);
-    }
-  }
-);
 
 // --- koreoracle.getMultiplePriceFeeds ---
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'koreoracle.getMultiplePriceFeeds',
-  'Batch price feed lookup with shared LICK envelope; per-pair MAD filtering. READ-ONLY.',
-  {
-    assetPairs: z.array(z.string()).min(1).max(50).describe('Up to 50 asset pairs'),
-  },
-  async ({ assetPairs }: { assetPairs: string[] }) => {
-    const correlationId = uuidv4();
-    try {
-      const params = new URLSearchParams();
-      for (const p of assetPairs) params.append('pair', p);
-      const raw = await oracleGet<{ feeds: Record<string, { samples: RawSample[] }> }>(
-        `/api/v1/price-feed/batch?${params}`,
-        correlationId
-      );
-      const result: Record<string, unknown> = {};
-      for (const [pair, feed] of Object.entries(raw.feeds ?? {})) {
-        try {
-          result[pair] = applyMadFilter(feed.samples ?? [], correlationId);
-        } catch (e) {
-          result[pair] = { error: e instanceof Error ? e.message : String(e) };
-        }
-      }
-      log(correlationId, 'LOW', 'koreoracle.getMultiplePriceFeeds', { count: assetPairs.length });
-      return { content: [{ type: 'text', text: JSON.stringify({ feeds: result, correlationId }) }] };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(correlationId, 'HIGH', `koreoracle.getMultiplePriceFeeds failed: ${msg}`);
-      throw new Error(
-        `koreoracle.getMultiplePriceFeeds [correlationId=${correlationId}]: ${msg}`
-      );
-    }
-  }
-);
 
 // --- koreoracle.getHistoricalPrice ---
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'koreoracle.getHistoricalPrice',
-  'Historical price at an ISO timestamp for an asset pair. READ-ONLY.',
-  {
-    assetPair: z.string(),
-    timestamp: z.string().describe('ISO-8601 timestamp'),
-  },
-  async ({ assetPair, timestamp }: { assetPair: string; timestamp: string }) => {
-    const correlationId = uuidv4();
-    try {
-      const path = `/api/v1/price-feed/${encodeURIComponent(assetPair)}/historical?ts=${encodeURIComponent(timestamp)}`;
-      const data = await oracleGet<unknown>(path, correlationId);
-      log(correlationId, 'LOW', 'koreoracle.getHistoricalPrice', { assetPair, timestamp });
-      return { content: [{ type: 'text', text: JSON.stringify(data) }] };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(correlationId, 'HIGH', `koreoracle.getHistoricalPrice failed: ${msg}`);
-      throw new Error(`koreoracle.getHistoricalPrice [correlationId=${correlationId}]: ${msg}`);
-    }
-  }
-);
 
 // --- koreoracle.getExchangeRate ---
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'koreoracle.getExchangeRate',
-  'Exchange rate from currency A to currency B with LICK anchor. READ-ONLY.',
-  {
-    fromCurrency: z.string().length(3).describe('ISO-4217 currency (e.g. "ZAR")'),
-    toCurrency: z.string().length(3).describe('ISO-4217 currency (e.g. "USD")'),
-  },
-  async ({ fromCurrency, toCurrency }: { fromCurrency: string; toCurrency: string }) => {
-    const correlationId = uuidv4();
-    try {
-      const path = `/api/v1/fx/rate?from=${encodeURIComponent(fromCurrency)}&to=${encodeURIComponent(toCurrency)}`;
-      const data = await oracleGet<unknown>(path, correlationId);
-      log(correlationId, 'LOW', 'koreoracle.getExchangeRate', { fromCurrency, toCurrency });
-      return { content: [{ type: 'text', text: JSON.stringify(data) }] };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(correlationId, 'HIGH', `koreoracle.getExchangeRate failed: ${msg}`);
-      throw new Error(`koreoracle.getExchangeRate [correlationId=${correlationId}]: ${msg}`);
-    }
-  }
-);
 
 // --- koreoracle.getCrossRate ---
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'koreoracle.getCrossRate',
-  'Cross rates from one base currency to multiple targets. READ-ONLY.',
-  {
-    baseCurrency: z.string().length(3),
-    targetCurrencies: z.array(z.string().length(3)).min(1).max(20),
-  },
-  async ({
-    baseCurrency,
-    targetCurrencies,
-  }: {
-    baseCurrency: string;
-    targetCurrencies: string[];
-  }) => {
-    const correlationId = uuidv4();
-    try {
-      const params = new URLSearchParams({ base: baseCurrency });
-      for (const t of targetCurrencies) params.append('to', t);
-      const data = await oracleGet<unknown>(`/api/v1/fx/cross?${params}`, correlationId);
-      log(correlationId, 'LOW', 'koreoracle.getCrossRate', { baseCurrency, targetCurrencies });
-      return { content: [{ type: 'text', text: JSON.stringify(data) }] };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(correlationId, 'HIGH', `koreoracle.getCrossRate failed: ${msg}`);
-      throw new Error(`koreoracle.getCrossRate [correlationId=${correlationId}]: ${msg}`);
-    }
-  }
-);
 
 // --- koreoracle.getMarketData ---
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'koreoracle.getMarketData',
-  'Per-symbol market data (volume, depth, last). READ-ONLY.',
-  { symbol: z.string() },
-  async ({ symbol }: { symbol: string }) => {
-    const correlationId = uuidv4();
-    try {
-      const data = await oracleGet<unknown>(
-        `/api/v1/market/${encodeURIComponent(symbol)}`,
-        correlationId
-      );
-      log(correlationId, 'LOW', 'koreoracle.getMarketData', { symbol });
-      return { content: [{ type: 'text', text: JSON.stringify(data) }] };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(correlationId, 'HIGH', `koreoracle.getMarketData failed: ${msg}`);
-      throw new Error(`koreoracle.getMarketData [correlationId=${correlationId}]: ${msg}`);
-    }
-  }
-);
 
 // --- koreoracle.getMarketSummary ---
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'koreoracle.getMarketSummary',
-  'Multi-symbol market summary. READ-ONLY.',
-  { symbols: z.array(z.string()).min(1).max(100) },
-  async ({ symbols }: { symbols: string[] }) => {
-    const correlationId = uuidv4();
-    try {
-      const params = new URLSearchParams();
-      for (const s of symbols) params.append('symbol', s);
-      const data = await oracleGet<unknown>(`/api/v1/market/summary?${params}`, correlationId);
-      log(correlationId, 'LOW', 'koreoracle.getMarketSummary', { count: symbols.length });
-      return { content: [{ type: 'text', text: JSON.stringify(data) }] };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(correlationId, 'HIGH', `koreoracle.getMarketSummary failed: ${msg}`);
-      throw new Error(`koreoracle.getMarketSummary [correlationId=${correlationId}]: ${msg}`);
-    }
-  }
-);
 
 // --- koreoracle.getBlockchainData ---
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'koreoracle.getBlockchainData',
-  'Per-network blockchain data (block height, hash rate, fees). READ-ONLY.',
-  {
-    network: z.string().describe('e.g. "ethereum", "bitcoin", "tron"'),
-    dataType: z.string().describe('e.g. "block", "tx", "balance"'),
-  },
-  async ({ network, dataType }: { network: string; dataType: string }) => {
-    const correlationId = uuidv4();
-    try {
-      const data = await oracleGet<unknown>(
-        `/api/v1/chain/${encodeURIComponent(network)}/${encodeURIComponent(dataType)}`,
-        correlationId
-      );
-      log(correlationId, 'LOW', 'koreoracle.getBlockchainData', { network, dataType });
-      return { content: [{ type: 'text', text: JSON.stringify(data) }] };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(correlationId, 'HIGH', `koreoracle.getBlockchainData failed: ${msg}`);
-      throw new Error(`koreoracle.getBlockchainData [correlationId=${correlationId}]: ${msg}`);
-    }
-  }
-);
 
 // --- koreoracle.getGasPrice ---
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'koreoracle.getGasPrice',
-  'Per-network gas price for ULL cost forecasting. READ-ONLY.',
-  { network: z.string() },
-  async ({ network }: { network: string }) => {
-    const correlationId = uuidv4();
-    try {
-      const data = await oracleGet<unknown>(
-        `/api/v1/chain/${encodeURIComponent(network)}/gas`,
-        correlationId
-      );
-      log(correlationId, 'LOW', 'koreoracle.getGasPrice', { network });
-      return { content: [{ type: 'text', text: JSON.stringify(data) }] };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(correlationId, 'HIGH', `koreoracle.getGasPrice failed: ${msg}`);
-      throw new Error(`koreoracle.getGasPrice [correlationId=${correlationId}]: ${msg}`);
-    }
-  }
-);
 
 // --- koreoracle.verifyDataIntegrity ---
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'koreoracle.verifyDataIntegrity',
-  'Verify a data_id against an expected hash. Returns LICK-signed verification envelope. READ-ONLY.',
-  {
-    dataId: z.string(),
-    expectedHash: z.string(),
-  },
-  async ({ dataId, expectedHash }: { dataId: string; expectedHash: string }) => {
-    const correlationId = uuidv4();
-    try {
-      const path = `/api/v1/integrity/verify?id=${encodeURIComponent(dataId)}&hash=${encodeURIComponent(expectedHash)}`;
-      const data = await oracleGet<{ valid: boolean; signature?: string }>(path, correlationId);
-
-      // LICK signature must match LICK signature over dataId|expectedHash.
-      // Fail-closed: any mismatch, length divergence, or hex parse failure
-      // refuses to return potentially tampered data to the caller.
-      if (!data.signature) {
-        log(correlationId, 'CRITICAL', 'KoreOracle returned no LICK signature on integrity verify');
-        throw new Error('LICK signature missing on integrity verification (fail-closed)');
-      }
-      if (!KORE_LICK_HMAC_KEY) {
-        log(correlationId, 'CRITICAL', 'KORE_LICK_HMAC_KEY unset — cannot verify integrity');
-        throw new Error('KORE_LICK_HMAC_KEY unset — cannot verify integrity (fail-closed)');
-      }
-      const expected = createHmac('sha256', KORE_LICK_HMAC_KEY)
-        .update(`${dataId}|${expectedHash}`)
-        .digest('hex');
-      // Node's `Buffer.from(str, 'hex')` silently drops invalid hex pairs and
-      // returns the longest valid prefix — it does NOT throw. Detect malformed
-      // signatures explicitly by re-encoding the buffer back to hex and
-      // confirming round-trip equality (case-insensitive), and reject empty
-      // or length-mismatched buffers up-front.
-      const a = Buffer.from(data.signature, 'hex');
-      const b = Buffer.from(expected, 'hex');
-      const hexRoundTripOk =
-        a.toString('hex').toLowerCase() === data.signature.toLowerCase();
-      if (a.length === 0 || !hexRoundTripOk) {
-        log(correlationId, 'CRITICAL', 'LICK signature hex parse failure on integrity verify', {
-          dataId,
-          actualLength: a.length,
-          rawLength: data.signature.length,
-        });
-        throw new Error('LICK signature hex parse failed (fail-closed)');
-      }
-      if (a.length !== b.length || !timingSafeEqual(a, b)) {
-        log(correlationId, 'CRITICAL', 'LICK signature mismatch on integrity verify', {
-          dataId,
-          actualLength: a.length,
-          expectedLength: b.length,
-        });
-        throw new Error('LICK signature mismatch on integrity verification (fail-closed)');
-      }
-
-      log(correlationId, 'LOW', 'koreoracle.verifyDataIntegrity', { dataId });
-      return { content: [{ type: 'text', text: JSON.stringify(data) }] };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(correlationId, 'HIGH', `koreoracle.verifyDataIntegrity failed: ${msg}`);
-      throw new Error(`koreoracle.verifyDataIntegrity [correlationId=${correlationId}]: ${msg}`);
-    }
-  }
-);
 
 // --- koreoracle.getDataProvenance ---
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'koreoracle.getDataProvenance',
-  'Fetch the full provenance chain (source → ULL anchor → ledger proof) for a data_id. READ-ONLY.',
-  { dataId: z.string() },
-  async ({ dataId }: { dataId: string }) => {
-    const correlationId = uuidv4();
-    try {
-      const data = await oracleGet<unknown>(
-        `/api/v1/provenance/${encodeURIComponent(dataId)}`,
-        correlationId
-      );
-      log(correlationId, 'LOW', 'koreoracle.getDataProvenance', { dataId });
-      return { content: [{ type: 'text', text: JSON.stringify(data) }] };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(correlationId, 'HIGH', `koreoracle.getDataProvenance failed: ${msg}`);
-      throw new Error(`koreoracle.getDataProvenance [correlationId=${correlationId}]: ${msg}`);
-    }
-  }
-);
 
 // --- koreoracle.getHealth ---
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'koreoracle.getHealth',
-  'KoreOracle health snapshot — sources reachable, last-tick age, error counters. READ-ONLY.',
-  {},
-  async () => {
-    const correlationId = uuidv4();
-    try {
-      const data = await oracleGet<unknown>('/api/v1/health', correlationId);
-      log(correlationId, 'LOW', 'koreoracle.getHealth');
-      return { content: [{ type: 'text', text: JSON.stringify(data) }] };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(correlationId, 'HIGH', `koreoracle.getHealth failed: ${msg}`);
-      throw new Error(`koreoracle.getHealth [correlationId=${correlationId}]: ${msg}`);
-    }
-  }
-);
 
 // ---------------------------------------------------------------------------
 // Health endpoints
 // ---------------------------------------------------------------------------
+
+function createMcpServer(): McpServer {
+  const mcpServer = new McpServer({
+    name: 'mcp-koreoracle-server',
+    version: '7.7.7',
+  });
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'koreoracle.getPriceFeed',
+    'Read latest LICK-anchored price feed for an asset pair (e.g. ETH/USD). Returns MAD-filtered TWAP and evidence. READ-ONLY.',
+    {
+      assetPair: z.string().describe('Asset pair (e.g. "ETH/USD", "BTC/ZAR")'),
+    },
+    async ({ assetPair }: { assetPair: string }) => {
+      const correlationId = uuidv4();
+      try {
+        const raw = await oracleGet<{ samples: RawSample[] }>(
+          `/api/v1/price-feed/${encodeURIComponent(assetPair)}/samples`,
+          correlationId
+        );
+        const cleaned = applyMadFilter(raw.samples ?? [], correlationId);
+        log(correlationId, 'LOW', 'koreoracle.getPriceFeed', { assetPair });
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({ assetPair, ...cleaned, correlationId }),
+            },
+          ],
+        };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(correlationId, 'HIGH', `koreoracle.getPriceFeed failed: ${msg}`);
+        throw new Error(`koreoracle.getPriceFeed [correlationId=${correlationId}]: ${msg}`);
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'koreoracle.getMultiplePriceFeeds',
+    'Batch price feed lookup with shared LICK envelope; per-pair MAD filtering. READ-ONLY.',
+    {
+      assetPairs: z.array(z.string()).min(1).max(50).describe('Up to 50 asset pairs'),
+    },
+    async ({ assetPairs }: { assetPairs: string[] }) => {
+      const correlationId = uuidv4();
+      try {
+        const params = new URLSearchParams();
+        for (const p of assetPairs) params.append('pair', p);
+        const raw = await oracleGet<{ feeds: Record<string, { samples: RawSample[] }> }>(
+          `/api/v1/price-feed/batch?${params}`,
+          correlationId
+        );
+        const result: Record<string, unknown> = {};
+        for (const [pair, feed] of Object.entries(raw.feeds ?? {})) {
+          try {
+            result[pair] = applyMadFilter(feed.samples ?? [], correlationId);
+          } catch (e) {
+            result[pair] = { error: e instanceof Error ? e.message : String(e) };
+          }
+        }
+        log(correlationId, 'LOW', 'koreoracle.getMultiplePriceFeeds', { count: assetPairs.length });
+        return { content: [{ type: 'text', text: JSON.stringify({ feeds: result, correlationId }) }] };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(correlationId, 'HIGH', `koreoracle.getMultiplePriceFeeds failed: ${msg}`);
+        throw new Error(
+          `koreoracle.getMultiplePriceFeeds [correlationId=${correlationId}]: ${msg}`
+        );
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'koreoracle.getHistoricalPrice',
+    'Historical price at an ISO timestamp for an asset pair. READ-ONLY.',
+    {
+      assetPair: z.string(),
+      timestamp: z.string().describe('ISO-8601 timestamp'),
+    },
+    async ({ assetPair, timestamp }: { assetPair: string; timestamp: string }) => {
+      const correlationId = uuidv4();
+      try {
+        const path = `/api/v1/price-feed/${encodeURIComponent(assetPair)}/historical?ts=${encodeURIComponent(timestamp)}`;
+        const data = await oracleGet<unknown>(path, correlationId);
+        log(correlationId, 'LOW', 'koreoracle.getHistoricalPrice', { assetPair, timestamp });
+        return { content: [{ type: 'text', text: JSON.stringify(data) }] };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(correlationId, 'HIGH', `koreoracle.getHistoricalPrice failed: ${msg}`);
+        throw new Error(`koreoracle.getHistoricalPrice [correlationId=${correlationId}]: ${msg}`);
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'koreoracle.getExchangeRate',
+    'Exchange rate from currency A to currency B with LICK anchor. READ-ONLY.',
+    {
+      fromCurrency: z.string().length(3).describe('ISO-4217 currency (e.g. "ZAR")'),
+      toCurrency: z.string().length(3).describe('ISO-4217 currency (e.g. "USD")'),
+    },
+    async ({ fromCurrency, toCurrency }: { fromCurrency: string; toCurrency: string }) => {
+      const correlationId = uuidv4();
+      try {
+        const path = `/api/v1/fx/rate?from=${encodeURIComponent(fromCurrency)}&to=${encodeURIComponent(toCurrency)}`;
+        const data = await oracleGet<unknown>(path, correlationId);
+        log(correlationId, 'LOW', 'koreoracle.getExchangeRate', { fromCurrency, toCurrency });
+        return { content: [{ type: 'text', text: JSON.stringify(data) }] };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(correlationId, 'HIGH', `koreoracle.getExchangeRate failed: ${msg}`);
+        throw new Error(`koreoracle.getExchangeRate [correlationId=${correlationId}]: ${msg}`);
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'koreoracle.getCrossRate',
+    'Cross rates from one base currency to multiple targets. READ-ONLY.',
+    {
+      baseCurrency: z.string().length(3),
+      targetCurrencies: z.array(z.string().length(3)).min(1).max(20),
+    },
+    async ({
+      baseCurrency,
+      targetCurrencies,
+    }: {
+      baseCurrency: string;
+      targetCurrencies: string[];
+    }) => {
+      const correlationId = uuidv4();
+      try {
+        const params = new URLSearchParams({ base: baseCurrency });
+        for (const t of targetCurrencies) params.append('to', t);
+        const data = await oracleGet<unknown>(`/api/v1/fx/cross?${params}`, correlationId);
+        log(correlationId, 'LOW', 'koreoracle.getCrossRate', { baseCurrency, targetCurrencies });
+        return { content: [{ type: 'text', text: JSON.stringify(data) }] };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(correlationId, 'HIGH', `koreoracle.getCrossRate failed: ${msg}`);
+        throw new Error(`koreoracle.getCrossRate [correlationId=${correlationId}]: ${msg}`);
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'koreoracle.getMarketData',
+    'Per-symbol market data (volume, depth, last). READ-ONLY.',
+    { symbol: z.string() },
+    async ({ symbol }: { symbol: string }) => {
+      const correlationId = uuidv4();
+      try {
+        const data = await oracleGet<unknown>(
+          `/api/v1/market/${encodeURIComponent(symbol)}`,
+          correlationId
+        );
+        log(correlationId, 'LOW', 'koreoracle.getMarketData', { symbol });
+        return { content: [{ type: 'text', text: JSON.stringify(data) }] };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(correlationId, 'HIGH', `koreoracle.getMarketData failed: ${msg}`);
+        throw new Error(`koreoracle.getMarketData [correlationId=${correlationId}]: ${msg}`);
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'koreoracle.getMarketSummary',
+    'Multi-symbol market summary. READ-ONLY.',
+    { symbols: z.array(z.string()).min(1).max(100) },
+    async ({ symbols }: { symbols: string[] }) => {
+      const correlationId = uuidv4();
+      try {
+        const params = new URLSearchParams();
+        for (const s of symbols) params.append('symbol', s);
+        const data = await oracleGet<unknown>(`/api/v1/market/summary?${params}`, correlationId);
+        log(correlationId, 'LOW', 'koreoracle.getMarketSummary', { count: symbols.length });
+        return { content: [{ type: 'text', text: JSON.stringify(data) }] };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(correlationId, 'HIGH', `koreoracle.getMarketSummary failed: ${msg}`);
+        throw new Error(`koreoracle.getMarketSummary [correlationId=${correlationId}]: ${msg}`);
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'koreoracle.getBlockchainData',
+    'Per-network blockchain data (block height, hash rate, fees). READ-ONLY.',
+    {
+      network: z.string().describe('e.g. "ethereum", "bitcoin", "tron"'),
+      dataType: z.string().describe('e.g. "block", "tx", "balance"'),
+    },
+    async ({ network, dataType }: { network: string; dataType: string }) => {
+      const correlationId = uuidv4();
+      try {
+        const data = await oracleGet<unknown>(
+          `/api/v1/chain/${encodeURIComponent(network)}/${encodeURIComponent(dataType)}`,
+          correlationId
+        );
+        log(correlationId, 'LOW', 'koreoracle.getBlockchainData', { network, dataType });
+        return { content: [{ type: 'text', text: JSON.stringify(data) }] };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(correlationId, 'HIGH', `koreoracle.getBlockchainData failed: ${msg}`);
+        throw new Error(`koreoracle.getBlockchainData [correlationId=${correlationId}]: ${msg}`);
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'koreoracle.getGasPrice',
+    'Per-network gas price for ULL cost forecasting. READ-ONLY.',
+    { network: z.string() },
+    async ({ network }: { network: string }) => {
+      const correlationId = uuidv4();
+      try {
+        const data = await oracleGet<unknown>(
+          `/api/v1/chain/${encodeURIComponent(network)}/gas`,
+          correlationId
+        );
+        log(correlationId, 'LOW', 'koreoracle.getGasPrice', { network });
+        return { content: [{ type: 'text', text: JSON.stringify(data) }] };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(correlationId, 'HIGH', `koreoracle.getGasPrice failed: ${msg}`);
+        throw new Error(`koreoracle.getGasPrice [correlationId=${correlationId}]: ${msg}`);
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'koreoracle.verifyDataIntegrity',
+    'Verify a data_id against an expected hash. Returns LICK-signed verification envelope. READ-ONLY.',
+    {
+      dataId: z.string(),
+      expectedHash: z.string(),
+    },
+    async ({ dataId, expectedHash }: { dataId: string; expectedHash: string }) => {
+      const correlationId = uuidv4();
+      try {
+        const path = `/api/v1/integrity/verify?id=${encodeURIComponent(dataId)}&hash=${encodeURIComponent(expectedHash)}`;
+        const data = await oracleGet<{ valid: boolean; signature?: string }>(path, correlationId);
+
+        // LICK signature must match LICK signature over dataId|expectedHash.
+        // Fail-closed: any mismatch, length divergence, or hex parse failure
+        // refuses to return potentially tampered data to the caller.
+        if (!data.signature) {
+          log(correlationId, 'CRITICAL', 'KoreOracle returned no LICK signature on integrity verify');
+          throw new Error('LICK signature missing on integrity verification (fail-closed)');
+        }
+        if (!KORE_LICK_HMAC_KEY) {
+          log(correlationId, 'CRITICAL', 'KORE_LICK_HMAC_KEY unset — cannot verify integrity');
+          throw new Error('KORE_LICK_HMAC_KEY unset — cannot verify integrity (fail-closed)');
+        }
+        const expected = createHmac('sha256', KORE_LICK_HMAC_KEY)
+          .update(`${dataId}|${expectedHash}`)
+          .digest('hex');
+        // Node's `Buffer.from(str, 'hex')` silently drops invalid hex pairs and
+        // returns the longest valid prefix — it does NOT throw. Detect malformed
+        // signatures explicitly by re-encoding the buffer back to hex and
+        // confirming round-trip equality (case-insensitive), and reject empty
+        // or length-mismatched buffers up-front.
+        const a = Buffer.from(data.signature, 'hex');
+        const b = Buffer.from(expected, 'hex');
+        const hexRoundTripOk =
+          a.toString('hex').toLowerCase() === data.signature.toLowerCase();
+        if (a.length === 0 || !hexRoundTripOk) {
+          log(correlationId, 'CRITICAL', 'LICK signature hex parse failure on integrity verify', {
+            dataId,
+            actualLength: a.length,
+            rawLength: data.signature.length,
+          });
+          throw new Error('LICK signature hex parse failed (fail-closed)');
+        }
+        if (a.length !== b.length || !timingSafeEqual(a, b)) {
+          log(correlationId, 'CRITICAL', 'LICK signature mismatch on integrity verify', {
+            dataId,
+            actualLength: a.length,
+            expectedLength: b.length,
+          });
+          throw new Error('LICK signature mismatch on integrity verification (fail-closed)');
+        }
+
+        log(correlationId, 'LOW', 'koreoracle.verifyDataIntegrity', { dataId });
+        return { content: [{ type: 'text', text: JSON.stringify(data) }] };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(correlationId, 'HIGH', `koreoracle.verifyDataIntegrity failed: ${msg}`);
+        throw new Error(`koreoracle.verifyDataIntegrity [correlationId=${correlationId}]: ${msg}`);
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'koreoracle.getDataProvenance',
+    'Fetch the full provenance chain (source → ULL anchor → ledger proof) for a data_id. READ-ONLY.',
+    { dataId: z.string() },
+    async ({ dataId }: { dataId: string }) => {
+      const correlationId = uuidv4();
+      try {
+        const data = await oracleGet<unknown>(
+          `/api/v1/provenance/${encodeURIComponent(dataId)}`,
+          correlationId
+        );
+        log(correlationId, 'LOW', 'koreoracle.getDataProvenance', { dataId });
+        return { content: [{ type: 'text', text: JSON.stringify(data) }] };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(correlationId, 'HIGH', `koreoracle.getDataProvenance failed: ${msg}`);
+        throw new Error(`koreoracle.getDataProvenance [correlationId=${correlationId}]: ${msg}`);
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'koreoracle.getHealth',
+    'KoreOracle health snapshot — sources reachable, last-tick age, error counters. READ-ONLY.',
+    {},
+    async () => {
+      const correlationId = uuidv4();
+      try {
+        const data = await oracleGet<unknown>('/api/v1/health', correlationId);
+        log(correlationId, 'LOW', 'koreoracle.getHealth');
+        return { content: [{ type: 'text', text: JSON.stringify(data) }] };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(correlationId, 'HIGH', `koreoracle.getHealth failed: ${msg}`);
+        throw new Error(`koreoracle.getHealth [correlationId=${correlationId}]: ${msg}`);
+      }
+    }
+  );
+
+  return mcpServer;
+}
+
+function isInitializeRequestBody(body: unknown): boolean {
+  if (Array.isArray(body)) {
+    return body.some(isInitializeRequestBody);
+  }
+  if (body === null || typeof body !== 'object') {
+    return false;
+  }
+  return (body as { method?: unknown }).method === 'initialize';
+}
+
+async function handleMcpHttpRequest(
+  sessions: Map<string, StatefulMcpSession>,
+  req: Request,
+  res: Response
+): Promise<void> {
+  const sessionId = req.header('mcp-session-id');
+  let session: StatefulMcpSession | undefined;
+
+  if (sessionId) {
+    session = sessions.get(sessionId);
+    if (!session) {
+      res.status(404).json({
+        jsonrpc: '2.0',
+        error: { code: -32001, message: 'Session not found' },
+        id: null,
+      });
+      return;
+    }
+  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
+    const server = createMcpServer();
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => uuidv4(),
+      onsessioninitialized: (newSessionId) => {
+        sessions.set(newSessionId, { server, transport });
+      },
+      onsessionclosed: (closedSessionId) => {
+        sessions.delete(closedSessionId);
+      },
+    });
+
+    transport.onclose = () => {
+      if (transport.sessionId) {
+        sessions.delete(transport.sessionId);
+      }
+    };
+
+    session = { server, transport };
+    await server.connect(transport);
+  } else {
+    res.status(400).json({
+      jsonrpc: '2.0',
+      error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' },
+      id: null,
+    });
+    return;
+  }
+
+  await session.transport.handleRequest(req, res, req.body);
+}
 
 const app = express();
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
@@ -773,22 +856,16 @@ async function main(): Promise<void> {
 
   if (MCP_HTTP_ENABLED) {
     app.use(express.json());
-    app.post('/mcp', async (req, res) => {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
-      await server.connect(transport);
-      await transport.handleRequest(req, res, req.body);
-    });
-    app.get('/mcp', async (req, res) => {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
-      await server.connect(transport);
-      await transport.handleRequest(req, res);
-    });
-    app.delete('/mcp', async (req, res) => {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
-      await server.connect(transport);
-      await transport.handleRequest(req, res);
+    const sessions = new Map<string, StatefulMcpSession>();
+    app.all('/mcp', async (req, res, next) => {
+      try {
+        await handleMcpHttpRequest(sessions, req, res);
+      } catch (err: unknown) {
+        next(err);
+      }
     });
   } else {
+    const server = createMcpServer();
     const transport = new StdioServerTransport();
     await server.connect(transport);
   }
