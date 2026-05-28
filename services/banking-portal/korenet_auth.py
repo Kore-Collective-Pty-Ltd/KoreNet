@@ -114,6 +114,8 @@ _DEFAULT_BYPASS = {
     "/ai-chat/widget.js",
     "/ai-chat/api/personas",
     "/ai-chat/api/health",
+    "/login",
+    "/login/",
 }
 
 # ──────────────────────────── Login Page HTML ────────────────────────────────
