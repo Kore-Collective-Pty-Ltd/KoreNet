@@ -201,10 +201,10 @@ def _parse_pack(meta_dir: Path) -> Tenant:
     )
     roles_source = payload.get("roles") or _yaml_list(cfg, "oauth2", "roles")
 
-    # Pack ZIP lives at packs/<tenant>-welcome-pack-v7.7.10.zip in the deployed
+    # Pack ZIP lives at packs/<tenant>-welcome-pack-v7.7.11.zip in the deployed
     # image; size is read from disk at startup so the /packs page reflects
     # exactly what /packs/<tid>/download will serve.
-    pack_zip_name = f"{meta_dir.name}-welcome-pack-v7.7.10.zip"
+    pack_zip_name = f"{meta_dir.name}-welcome-pack-v7.7.11.zip"
     pack_zip_path = meta_dir.parent.parent / "packs" / pack_zip_name
     pack_bytes = pack_zip_path.stat().st_size if pack_zip_path.exists() else 0
 

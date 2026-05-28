@@ -489,3 +489,8 @@ artifacts/payroll_payslips/**
 !registries/**
 !Tools/
 !Tools/**
+
+# korenet-portal image build (welcome-packs + build script needed in context)
+!scripts/build_welcome_packs.py
+!welcome-packs/
+!welcome-packs/**
