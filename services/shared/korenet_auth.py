@@ -33,6 +33,10 @@ Configuration (environment variables):
                                (default: /health,/metrics,/auth,/static)
   AUTH_REQUIRE_M365_DOMAIN    If set (e.g. "korenet.cloud"), only allow users
                                whose UPN ends in that domain
+  AUTH_SUPERADMIN_EMAILS       Comma-separated M365 UPNs granted admin,
+                               superadmin, and portal_admin roles.
+  AUTH_SUPERADMIN_EXTRA_EMAILS Additional UPNs appended to the built-in
+                               superadmin list.
 """
 
 from __future__ import annotations
@@ -74,6 +78,30 @@ _AAD_JWKS_LOCK = threading.Lock()
 _JWKS_CACHE_TTL = 3600  # seconds
 
 _PUBLIC_METHODS = {"OPTIONS"}
+_DEFAULT_SUPERADMIN_EMAILS = {"bryan@korenet.cloud"}
+_SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
+_M365_USER_ROLES = ["m365_user"]
+
+
+def _parse_email_set(raw: str) -> set[str]:
+    return {item.strip().lower() for item in raw.split(",") if item.strip()}
+
+
+def _superadmin_emails_from_env() -> set[str]:
+    configured_admins = os.environ.get("AUTH_SUPERADMIN_EMAILS")
+    if configured_admins is not None:
+        return _parse_email_set(configured_admins)
+    return _DEFAULT_SUPERADMIN_EMAILS | _parse_email_set(
+        os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", "")
+    )
+
+
+def _grant_superadmin_roles(email: str, roles: list) -> list:
+    if email.lower() in _superadmin_emails_from_env():
+        return sorted(set(roles) | set(_SUPERADMIN_ROLES))
+    return roles
+
+
 _DEFAULT_BYPASS = {
     "/health",
     "/healthz",
@@ -439,28 +467,39 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
     # ── Helper: build identity dict from M365 claims ─────────────────────────
     def _m365_identity(claims: Dict) -> Dict:
+        email = claims.get(
+            "preferred_username", claims.get("email", claims.get("upn", ""))
+        )
+        roles = sorted(
+            set(_grant_superadmin_roles(email, list(claims.get("roles", []))))
+            | set(_M365_USER_ROLES)
+        )
         return {
             "sub": claims.get("oid", claims.get("sub", "")),
             "name": claims.get("name", claims.get("preferred_username", "")),
-            "email": claims.get(
-                "preferred_username", claims.get("email", claims.get("upn", ""))
-            ),
+            "email": email,
             "auth_method": "m365",
-            "roles": claims.get("roles", []),
+            "roles": roles,
             "tenant": claims.get("tid", tenant_id),
             "claims": claims,
         }
 
     # ── Helper: build identity dict from JWT claims ───────────────────────────
     def _jwt_identity(claims: Dict, method: str) -> Dict:
+        email = claims.get(
+            "email", claims.get("preferred_username", claims.get("upn", ""))
+        )
+        roles = list(claims.get("roles", []))
+        if method == "aad_jwt":
+            roles = sorted(
+                set(_grant_superadmin_roles(email, roles)) | set(_M365_USER_ROLES)
+            )
         return {
             "sub": claims.get("sub", claims.get("oid", "")),
             "name": claims.get("name", claims.get("sub", "")),
-            "email": claims.get(
-                "email", claims.get("preferred_username", claims.get("upn", ""))
-            ),
+            "email": email,
             "auth_method": method,
-            "roles": claims.get("roles", []),
+            "roles": roles,
             "claims": claims,
         }
 
