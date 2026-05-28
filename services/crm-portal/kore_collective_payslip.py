@@ -1072,9 +1072,29 @@ def generate_net_pay_payslip_artifacts(
         # was set to the legacy mandate doc.
         src = DEFAULT_TEMPLATE_PATH
 
+    # Filenames key off the employee's full name so the PDFs HR receives
+    # are human-readable (e.g. ``Antonio_M_F_Dos_Santos.pdf``) rather than
+    # opaque IDs.
     safe_id = re.sub(r"[^\w\-]", "_", str(employee_id) or "employee")
-    docx_path = output_dir / f"Payslip_{safe_id}.docx"
-    pdf_path = output_dir / f"Payslip_{safe_id}.pdf"
+    name_for_file = (full_name or "").strip()
+    if name_for_file:
+        base = re.sub(r"[\s.]+", "_", name_for_file)
+        base = re.sub(r"[^A-Za-z0-9_\-]", "", base)
+        base = re.sub(r"_+", "_", base).strip("_-")
+    else:
+        base = ""
+    if not base:
+        base = safe_id or "employee"
+    # Collision-proof on disk: when the new-hire backfill loop runs multiple
+    # employees through the same ``output_dir``, two people sharing a full
+    # name would otherwise produce the same path and the second invocation
+    # would silently overwrite the first. Suffix with ``safe_id`` on collision.
+    docx_path = output_dir / f"{base}.docx"
+    pdf_path = output_dir / f"{base}.pdf"
+    if (docx_path.exists() or pdf_path.exists()) and safe_id and safe_id not in base:
+        suffixed = f"{base}_{safe_id}"
+        docx_path = output_dir / f"{suffixed}.docx"
+        pdf_path = output_dir / f"{suffixed}.pdf"
 
     ccy = str(currency or "USD").upper()
     net = round(float(net_pay or 0), 2)
