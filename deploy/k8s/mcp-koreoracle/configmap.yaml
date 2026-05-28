@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mcp-koreoracle-config
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-koreoracle
+    app.kubernetes.io/part-of: korenet-mcp
+data:
+  # KoreOracle backend (in-cluster gRPC + HTTP service published on korenet.cloud)
+  KORE_ORACLE_ENDPOINT: "https://koreoracle.korenet.cloud"
+
+  # PNR preflight gate (Omega Ultra fail-closed).
+  # Set PNR_PREFLIGHT_DISABLED="true" only in non-production overlays.
+  PNR_PREFLIGHT_URL: "https://pnr.korenet.cloud"
+  PNR_PREFLIGHT_DISABLED: "false"
+
+  # MAD-robust outlier rejection + staleness cap (price feed integrity).
+  KORE_ORACLE_MAD_Z: "3.5"
+  KORE_ORACLE_MAX_STALENESS_S: "60"
+  KORE_ORACLE_MIN_SAMPLES: "3"
