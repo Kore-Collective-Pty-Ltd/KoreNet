@@ -1,6 +1,7 @@
-# KoreNet Rails — Vector Zulu Welcome Pack
+# KoreNet Rails — Vector Zulu LLC Welcome Pack
 
-**Kore Collective (Pty) Ltd**
+**Vector Zulu LLC** · KoreNet Sovereign Rails Tenant
+_Issued by Kore Collective (Pty) Ltd_
 Registration: 2020/118214/07
 Issued: April 30, 2026
 Expires: April 30, 2027

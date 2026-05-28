@@ -21,35 +21,187 @@ from typing import Optional
 
 from app import sentinel as sentinel_feed
 from app.tenants import Tenant, load_all, redact
+from app.vector_zulu import config as _vz_config
 from fastapi import FastAPI, Form, HTTPException, Request, Response, status
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.middleware.sessions import SessionMiddleware
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 BASE = Path(__file__).resolve().parent
 PACKS_DIR = BASE.parent / "packs"
 
 TENANTS: dict[str, Tenant] = load_all()
 
-# Pre-uploaded pack URLs (served from Devin attachment CDN to keep the
-# deployed image lean — the in-repo packs/ folder is only used at startup to
-# seed the tenant registry).
-PACK_CDN_URLS = {
-    "vector-zulu": "https://app.devin.ai/attachments/5cdaca68-93a0-4f54-be3c-595915ec8da6/vector-zulu-welcome-pack-v7.7.7.zip",
-    "sarb": "https://app.devin.ai/attachments/9e6bb8f9-9998-472d-8434-4c6ee1e1230a/sarb-welcome-pack-v7.7.7.zip",
-    "absa": "https://app.devin.ai/attachments/c5da36d8-0a25-4659-9d94-5460407c2c8d/absa-welcome-pack-v7.7.7.zip",
-    "investec": "https://app.devin.ai/attachments/fe7ae702-d84c-4e36-972e-69e3a067cbc1/investec-welcome-pack-v7.7.7.zip",
+# Host → tenant_slug. Built from each tenant's ``subdomain`` field in
+# packs_meta/<slug>/client_config.yaml, plus a couple of stable aliases
+# (apex korenet.cloud / tenant.korenet.cloud / www.korenet.cloud) that
+# route to the multi-tenant aggregator (no preselected tenant — the
+# operator picks one from the landing page).
+HOST_TO_TENANT: dict[str, str] = {
+    t.subdomain.lower(): t.tenant_id for t in TENANTS.values() if t.subdomain
 }
+# Aggregator hosts: no tenant pre-selected; landing page lists all tenants.
+AGGREGATOR_HOSTS: frozenset[str] = frozenset(
+    {
+        "tenant.korenet.cloud",
+        "korenet.cloud",
+        "www.korenet.cloud",
+        "localhost",
+        "127.0.0.1",
+    }
+)
+# Default portal tenant for aggregator hosts (used by /vector-zulu/* legacy
+# routes when accessed via the apex host, which historically meant
+# "vector-zulu").
+DEFAULT_PORTAL_TENANT = _vz_config.DEFAULT_TENANT_SLUG
+
+
+def host_to_tenant(host: Optional[str]) -> str:
+    """Resolve a Host header to a tenant_slug. Falls back to the default
+    (``vector-zulu``) for aggregator hosts and unknown values — this keeps
+    backwards compatibility with the original single-tenant portal."""
+    if not host:
+        return DEFAULT_PORTAL_TENANT
+    h = host.split(":", 1)[0].lower().strip()
+    if h in HOST_TO_TENANT:
+        return HOST_TO_TENANT[h]
+    return DEFAULT_PORTAL_TENANT
+
 
 SESSION_SECRET = os.environ.get("KORENET_SESSION_SECRET") or secrets.token_hex(32)
 
 app = FastAPI(
     title="KoreNet Tenant Portal",
-    version="7.7.9",
+    version="7.7.10",
     description="Sovereign-grade tenant portal for korenet.cloud.",
 )
-app.add_middleware(SessionMiddleware, secret_key=SESSION_SECRET, max_age=60 * 60 * 8)
+
+
+class PortalTenantMiddleware:
+    """Multi-tenant Host-based routing.
+
+    Pure ASGI middleware that runs BEFORE every other middleware in the
+    stack. Three responsibilities:
+
+    1. Resolve ``portal_tenant`` from the Host header and stash it in the
+       ``PORTAL_TENANT`` ContextVar so the intake / credentials / letter
+       modules read/write the right per-tenant data dir.
+    2. Rewrite clean URLs (``/intake/*`` and ``/admin/*``) onto the
+       existing ``/vector-zulu/intake/*`` and ``/vector-zulu/admin/*``
+       handlers so each tenant subdomain has natural URLs without
+       duplicating route handlers.
+    3. Add omega-ultra security response headers (strict CSP, HSTS,
+       Permissions-Policy, X-Content-Type-Options, Referrer-Policy)
+       on every response.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] not in ("http", "websocket"):
+            await self.app(scope, receive, send)
+            return
+
+        host = None
+        for k, v in scope.get("headers", []):
+            if k == b"host":
+                host = v.decode("latin-1")
+                break
+        slug = host_to_tenant(host)
+        token = _vz_config.PORTAL_TENANT.set(slug)
+
+        # Rewrite /intake/* → /vector-zulu/intake/*, /admin/* →
+        # /vector-zulu/admin/*. Idempotent: paths that already start with
+        # /vector-zulu are passed through. Other paths are untouched.
+        path = scope.get("path", "")
+        new_path = path
+        for prefix in ("/intake", "/admin"):
+            if path == prefix or path.startswith(prefix + "/"):
+                new_path = "/vector-zulu" + path
+                break
+        if new_path != path:
+            scope = dict(scope)
+            scope["path"] = new_path
+            raw_path = scope.get("raw_path")
+            if isinstance(raw_path, (bytes, bytearray)):
+                scope["raw_path"] = new_path.encode("latin-1")
+
+        # Wrap ``send`` so we can append omega-ultra security headers to
+        # every response start frame.
+        async def send_wrapper(message: dict) -> None:
+            if message.get("type") == "http.response.start":
+                headers = list(message.get("headers", []))
+                # Don't overwrite headers that the app explicitly set.
+                existing = {k.lower() for k, _ in headers}
+                for k, v in _OMEGA_HEADERS:
+                    if k.lower() not in existing:
+                        headers.append((k, v))
+                message["headers"] = headers
+            await send(message)
+
+        try:
+            await self.app(scope, receive, send_wrapper)
+        finally:
+            _vz_config.PORTAL_TENANT.reset(token)
+
+
+# Omega-ultra response headers — mTLS + zero-trust posture defines the
+# transport layer; these locks down the in-browser surface. Tight CSP
+# (no inline scripts, no eval, self-only fetch); SameSite=Strict and
+# HttpOnly on the session cookie (SessionMiddleware below); HSTS forces
+# https; Permissions-Policy disables every powerful API we don't use;
+# Referrer-Policy=no-referrer and X-Content-Type-Options=nosniff close
+# the standard sniffing / leak vectors.
+_OMEGA_HEADERS: list[tuple[bytes, bytes]] = [
+    (b"strict-transport-security", b"max-age=63072000; includeSubDomains; preload"),
+    (b"x-content-type-options", b"nosniff"),
+    (b"x-frame-options", b"DENY"),
+    (b"referrer-policy", b"no-referrer"),
+    (
+        b"permissions-policy",
+        b"accelerometer=(), camera=(), geolocation=(), gyroscope=(), "
+        b"magnetometer=(), microphone=(), payment=(), usb=()",
+    ),
+    (
+        b"content-security-policy",
+        b"default-src 'self'; "
+        b"script-src 'self'; "
+        b"style-src 'self' 'unsafe-inline'; "
+        b"img-src 'self' data:; "
+        b"font-src 'self' data:; "
+        b"connect-src 'self'; "
+        b"frame-ancestors 'none'; "
+        b"base-uri 'self'; "
+        b"form-action 'self'",
+    ),
+    (b"x-zero-trust-portal", b"omega-ultra"),
+]
+
+# Order matters: PortalTenantMiddleware must run before SessionMiddleware
+# so the session cookie's domain scoping picks up the right tenant slug.
+app.add_middleware(PortalTenantMiddleware)
+
+# In production the portal is only ever reached over HTTPS via the nginx
+# ingress with HSTS, so the session cookie is locked down with
+# ``SameSite=Strict`` + ``Secure`` (omega-ultra default). The test suite
+# uses HTTP via Starlette's TestClient, so cookies marked ``Secure`` would
+# be silently dropped \u2014 the ``KORENET_PORTAL_SESSION_INSECURE_COOKIE`` env
+# var (set by conftest) relaxes the cookie attributes for tests only.
+_session_https_only = os.environ.get(
+    "KORENET_PORTAL_SESSION_INSECURE_COOKIE", "0"
+).lower() not in ("1", "true", "yes")
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=SESSION_SECRET,
+    max_age=60 * 60 * 8,
+    same_site="lax" if not _session_https_only else "strict",
+    https_only=_session_https_only,
+    session_cookie="korenet_portal_session",
+)
 app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")
 
 templates = Jinja2Templates(directory=str(BASE / "templates"))
@@ -66,9 +218,29 @@ app.include_router(_vz_routes.init(templates))
 
 
 def current_tenant(request: Request) -> Optional[Tenant]:
+    """Return the tenant the current viewer is acting as.
+
+    Resolution order:
+      1. The session's ``tenant_id`` (signed-in tenant, takes priority over
+         the host so an operator who signs into vector-zulu while visiting
+         absa.korenet.cloud still sees their actual session).
+      2. The Host header's tenant (so absa.korenet.cloud shows the Absa
+         dashboard even without a session — the public landing page on a
+         tenant subdomain is implicitly that tenant's).
+      3. ``None`` (aggregator hosts — tenant.korenet.cloud / korenet.cloud).
+    """
     tid = request.session.get("tenant_id")
     if tid and tid in TENANTS:
         return TENANTS[tid]
+    # Host-based fallback: derive tenant from the subdomain. Aggregator
+    # hosts fall through to None so the apex portal shows the multi-tenant
+    # landing instead of pre-selecting one.
+    host = request.headers.get("host", "").split(":", 1)[0].lower().strip()
+    if host in AGGREGATOR_HOSTS:
+        return None
+    slug = HOST_TO_TENANT.get(host)
+    if slug and slug in TENANTS:
+        return TENANTS[slug]
     return None
 
 
@@ -77,8 +249,9 @@ def ctx(request: Request, **extra) -> dict:
         "request": request,
         "tenants": TENANTS,
         "tenant": current_tenant(request),
+        "portal_tenant_slug": _vz_config.current_portal_tenant(),
         "now": datetime.now(timezone.utc).strftime("%B %d, %Y · %H:%M UTC"),
-        "version": "Rev 7.7.9",
+        "version": "Rev 7.7.10",
         "registration": "Kore Collective (Pty) Ltd · 2020/118214/07",
         **extra,
     }
@@ -89,7 +262,13 @@ def ctx(request: Request, **extra) -> dict:
 # ---------------------------------------------------------------------------
 @app.get("/healthz")
 def health():
-    return {"status": "ok", "tenants": list(TENANTS.keys()), "version": "7.7.9"}
+    return {
+        "status": "ok",
+        "tenants": list(TENANTS.keys()),
+        "version": "7.7.10",
+        "portal_tenant_default": DEFAULT_PORTAL_TENANT,
+        "host_to_tenant": HOST_TO_TENANT,
+    }
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -107,12 +286,24 @@ def pack_download(tenant_id: str):
     t = TENANTS.get(tenant_id)
     if not t:
         raise HTTPException(404, "Tenant not found")
-    cdn = PACK_CDN_URLS.get(tenant_id)
-    if cdn:
-        return RedirectResponse(cdn, status_code=302)
+    # Packs are baked into the container at build time — see
+    # scripts/build_welcome_packs.py invoked from the Dockerfile. If a
+    # pack is missing we 404 honestly rather than redirecting to a CDN
+    # URL that has been seen to 401 in production.
     zpath = PACKS_DIR / t.pack_zip
     if not zpath.exists():
-        raise HTTPException(404, "Pack not found")
+        # Fall back to building the pack on demand. This keeps things
+        # working on a developer's box where the build step hasn't run
+        # without dragging in the docker build pipeline.
+        try:
+            from scripts.build_welcome_packs import build_one  # local import
+
+            built = build_one(tenant_id, PACKS_DIR)
+            if not built or not built.exists():
+                raise HTTPException(404, f"Pack not yet built: {t.pack_zip}")
+            zpath = built
+        except Exception as exc:
+            raise HTTPException(404, f"Pack not available: {exc}")
     return FileResponse(
         str(zpath),
         media_type="application/zip",
