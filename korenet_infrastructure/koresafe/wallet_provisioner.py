@@ -58,6 +58,8 @@ else:
 
 try:
     from cryptography.hazmat.primitives import hashes as _crypto_hashes  # type: ignore
+    from cryptography.hazmat.primitives import serialization  # type: ignore
+    from cryptography.hazmat.primitives.asymmetric import ec  # type: ignore
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # type: ignore
     from cryptography.hazmat.primitives.kdf.hkdf import HKDF  # type: ignore
 
@@ -84,10 +86,12 @@ from korenet_infrastructure.sovereign._evidence import (
 logger = logging.getLogger(__name__)
 
 __all__ = [
+    "DEFAULT_INSTITUTIONAL_EVM_CHAINS",
     "KoreSafeProvisioningError",
     "KoreSafeWallet",
     "KoreSafeWalletProvisioner",
     "ProvisionedWalletSet",
+    "derive_btc_bech32_address",
     "derive_tron_address",
 ]
 
@@ -112,13 +116,23 @@ DEFAULT_EVM_CHAINS: Dict[str, int] = {
     "AVALANCHE": 43114,
 }
 
+DEFAULT_INSTITUTIONAL_EVM_CHAINS: Dict[str, int] = {
+    "ETH": 1,
+    "KORECHAIN": 7777,
+}
+
 # TRON is not EVM but the bridge federation uses it for USDT-TRC20 inflows;
 # it ships its own address derivation (Base58Check over keccak256(pubkey)[12:]
 # prefixed with 0x41).
 DEFAULT_TRON_CHAIN = "TRON"
+DEFAULT_BTC_CHAIN = "BTC"
 
 
 _BASE58_ALPHABET = b"123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+_SECP256K1_ORDER = int(
+    "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141", 16
+)
+_BECH32_ALPHABET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
 
 
 def _b58encode(data: bytes) -> str:
@@ -167,6 +181,103 @@ def derive_tron_address(private_key_bytes: bytes) -> str:
     prefixed = b"\x41" + evm_bytes
     checksum = hashlib.sha256(hashlib.sha256(prefixed).digest()).digest()[:4]
     return _b58encode(prefixed + checksum)
+
+
+def _derive_uncompressed_public_key(private_key_bytes: bytes) -> bytes:
+    if len(private_key_bytes) != 32:
+        raise KoreSafeProvisioningError("secp256k1 derivation expects 32 bytes.")
+    scalar = int.from_bytes(private_key_bytes, "big")
+    if not 1 <= scalar < _SECP256K1_ORDER:
+        raise KoreSafeProvisioningError("secp256k1 private key is out of range.")
+    key = ec.derive_private_key(scalar, ec.SECP256K1())
+    return key.public_key().public_bytes(
+        serialization.Encoding.X962,
+        serialization.PublicFormat.UncompressedPoint,
+    )
+
+
+def _derive_compressed_public_key(private_key_bytes: bytes) -> bytes:
+    pub = _derive_uncompressed_public_key(private_key_bytes)
+    x = pub[1:33]
+    y = pub[33:65]
+    prefix = b"\x03" if int.from_bytes(y, "big") & 1 else b"\x02"
+    return prefix + x
+
+
+def _hash160(data: bytes) -> bytes:
+    sha = hashlib.sha256(data).digest()
+    try:
+        ripe = hashlib.new("ripemd160")
+    except ValueError:
+        try:
+            from Crypto.Hash import RIPEMD160  # type: ignore
+        except Exception as exc:
+            raise KoreSafeProvisioningError(
+                "BTC address derivation requires RIPEMD-160 support from OpenSSL "
+                "or pycryptodome."
+            ) from exc
+        h = RIPEMD160.new()
+        h.update(sha)
+        return h.digest()
+    ripe.update(sha)
+    return ripe.digest()
+
+
+def _bech32_polymod(values: List[int]) -> int:
+    generators = [0x3B6A57B2, 0x26508E6D, 0x1EA119FA, 0x3D4233DD, 0x2A1462B3]
+    chk = 1
+    for value in values:
+        top = chk >> 25
+        chk = ((chk & 0x1FFFFFF) << 5) ^ value
+        for i, generator in enumerate(generators):
+            if (top >> i) & 1:
+                chk ^= generator
+    return chk
+
+
+def _bech32_hrp_expand(hrp: str) -> List[int]:
+    return [ord(x) >> 5 for x in hrp] + [0] + [ord(x) & 31 for x in hrp]
+
+
+def _bech32_create_checksum(hrp: str, data: List[int]) -> List[int]:
+    values = _bech32_hrp_expand(hrp) + data
+    polymod = _bech32_polymod(values + [0, 0, 0, 0, 0, 0]) ^ 1
+    return [(polymod >> 5 * (5 - i)) & 31 for i in range(6)]
+
+
+def _convertbits(
+    data: bytes, frombits: int, tobits: int, pad: bool = True
+) -> List[int]:
+    acc = 0
+    bits = 0
+    ret: List[int] = []
+    maxv = (1 << tobits) - 1
+    max_acc = (1 << (frombits + tobits - 1)) - 1
+    for value in data:
+        if value < 0 or value >> frombits:
+            raise KoreSafeProvisioningError("invalid value during bech32 conversion.")
+        acc = ((acc << frombits) | value) & max_acc
+        bits += frombits
+        while bits >= tobits:
+            bits -= tobits
+            ret.append((acc >> bits) & maxv)
+    if pad and bits:
+        ret.append((acc << (tobits - bits)) & maxv)
+    elif bits >= frombits or ((acc << (tobits - bits)) & maxv):
+        raise KoreSafeProvisioningError("invalid padding during bech32 conversion.")
+    return ret
+
+
+def derive_btc_bech32_address(private_key_bytes: bytes, *, hrp: str = "bc") -> str:
+    """Derive a native SegWit P2WPKH BTC address from a secp256k1 key."""
+    if len(private_key_bytes) != 32:
+        raise KoreSafeProvisioningError(
+            "BTC derivation expects a 32-byte secp256k1 private key."
+        )
+    witness_program = _hash160(_derive_compressed_public_key(private_key_bytes))
+    data = [0] + _convertbits(witness_program, 8, 5)
+    combined = data + _bech32_create_checksum(hrp, data)
+    return hrp + "1" + "".join(_BECH32_ALPHABET[d] for d in combined)
 
 
 # --------------------------------------------------------------------------- #
@@ -297,7 +408,7 @@ class KoreSafeWallet:
     chain: str
     chain_id: Optional[int]
     address: str
-    address_type: str  # "EVM" or "TRON"
+    address_type: str  # "EVM", "TRON", or "BTC_P2WPKH"
     public_key_hex: str
     created_at: str
     evidence_sha256: str
@@ -340,6 +451,7 @@ class KoreSafeWalletProvisioner:
         *,
         evm_chains: Optional[Dict[str, int]] = None,
         include_tron: bool = True,
+        include_btc: bool = False,
         env: Optional[Dict[str, str]] = None,
         evidence_root: Optional[Path] = None,
     ) -> None:
@@ -349,6 +461,7 @@ class KoreSafeWalletProvisioner:
             )
         self._evm_chains = dict(evm_chains or DEFAULT_EVM_CHAINS)
         self._include_tron = include_tron
+        self._include_btc = include_btc
         self._env = dict(env) if env is not None else dict(os.environ)
         self._hmac_key = load_hmac_key_from_env(self._env)
         if not self._hmac_key:
@@ -391,6 +504,11 @@ class KoreSafeWalletProvisioner:
 
         if self._include_tron:
             wallet, keystore = self._provision_tron(created_at)
+            wallets.append(wallet)
+            keystore_entries.append(keystore)
+
+        if self._include_btc:
+            wallet, keystore = self._provision_btc(created_at)
             wallets.append(wallet)
             keystore_entries.append(keystore)
 
@@ -518,6 +636,8 @@ class KoreSafeWalletProvisioner:
         required = set(self._evm_chains.keys())
         if self._include_tron:
             required.add(DEFAULT_TRON_CHAIN)
+        if self._include_btc:
+            required.add(DEFAULT_BTC_CHAIN)
         if not required.issubset(existing_chains):
             logger.info(
                 "koresafe: existing keystore covers %s, required %s; "
@@ -682,6 +802,52 @@ class KoreSafeWalletProvisioner:
             "created_at": created_at,
         }
         logger.info("koresafe: provisioned TRON deployer %s", tron_address)
+        return wallet, keystore_entry
+
+    def _provision_btc(self, created_at: str) -> Tuple[KoreSafeWallet, Dict[str, Any]]:
+        account = _EthAccount.create()
+        private_bytes = bytes(account.key)
+        btc_address = derive_btc_bech32_address(private_bytes)
+        pub_hex = _derive_compressed_public_key(private_bytes).hex()
+        kore_id = f"KOREID-BTC-{uuid.uuid4().hex}"
+        evidence_payload = {
+            "address": btc_address,
+            "address_type": "BTC_P2WPKH",
+            "chain": DEFAULT_BTC_CHAIN,
+            "chain_id": None,
+            "created_at": created_at,
+            "kore_id": kore_id,
+            "public_key_hex": pub_hex,
+        }
+        ev_sha = canonical_sha256(evidence_payload)
+        ev_sig = lick_sign(self._hmac_key, ev_sha, evidence_payload)
+        wallet = KoreSafeWallet(
+            kore_id=kore_id,
+            chain=DEFAULT_BTC_CHAIN,
+            chain_id=None,
+            address=btc_address,
+            address_type="BTC_P2WPKH",
+            public_key_hex=pub_hex,
+            created_at=created_at,
+            evidence_sha256=ev_sha,
+            evidence_signature_hex=ev_sig,
+        )
+        info = f"koresafe/{DEFAULT_BTC_CHAIN}/{kore_id}".encode("utf-8")
+        keystore_entry = {
+            "chain": DEFAULT_BTC_CHAIN,
+            "chain_id": None,
+            "kore_id": kore_id,
+            "address": btc_address,
+            "address_type": "BTC_P2WPKH",
+            "public_key_hex": pub_hex,
+            "encrypted_private_key": _encrypt_private_key(
+                self._hmac_key, private_bytes, info
+            ),
+            "evidence_sha256": ev_sha,
+            "evidence_signature_hex": ev_sig,
+            "created_at": created_at,
+        }
+        logger.info("koresafe: provisioned BTC P2WPKH wallet %s", btc_address)
         return wallet, keystore_entry
 
     @staticmethod
