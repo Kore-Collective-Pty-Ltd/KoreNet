@@ -38,8 +38,27 @@ def test_orchestrator_parallel50_repeat5_success(tmp_path) -> None:
     assert report["repeat"] == 5
     assert report["cycles_completed"] == 5
     assert report["module_count"] >= 150
-    assert report["sovereign_stack_preflight"] is not None
-    assert len(report["sovereign_stack_preflight"]["phases"]) == 4
+    preflight = report["sovereign_stack_preflight"]
+    assert preflight is not None
+    assert len(preflight["phases"]) == 5
+    assert [phase["phase"] for phase in preflight["phases"]] == [
+        "PNR_PREFLIGHT",
+        "SOVEREIGN_DEPLOY",
+        "GENESIS",
+        "ARMING",
+        "AUTONOMY_VERIFY",
+    ]
+    governance = preflight["governance"]
+    assert governance["pnr_preflight_gate"] == {
+        "endpoint": "/api/v1/pnr/go-live/status",
+        "required_state": "Armed",
+        "kill_switch_must_be_armed": False,
+        "fail_closed": True,
+    }
+    assert governance["sentinel"] == {"required_state": "ACTIVE", "armed": True}
+    assert governance["gbcc"] == {"required_state": "ACTIVE", "armed": True}
+    assert governance["kors"] == {"required_state": "ACTIVE", "armed": True}
+    assert governance["global_autonomy_state"] == "ACTIVE"
     evidence_files = list(tmp_path.glob("OMEGA-ULTRA-*.json"))
     assert len(evidence_files) == 1
     assert report["master_lick_signature"]

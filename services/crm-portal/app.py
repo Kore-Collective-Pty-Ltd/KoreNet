@@ -170,13 +170,39 @@ def _normalize_pg_dsn(raw: str, *, database: str | None = None) -> str:
     return raw
 
 
+def _env_first(*names: str) -> str:
+    for name in names:
+        value = os.environ.get(name, "").strip()
+        if value:
+            return value
+    return ""
+
+
 if CRM_DSN:
     CRM_DSN = _normalize_pg_dsn(CRM_DSN, database="korenet_crm")
 
 # Microsoft 365 / Graph API
-M365_TENANT_ID = os.environ.get("AZURE_TENANT_ID", "")
-M365_CLIENT_ID = os.environ.get("AZURE_CLIENT_ID", "")
-M365_CLIENT_SECRET = os.environ.get("AZURE_CLIENT_SECRET", "")
+M365_TENANT_ID = _env_first(
+    "AZURE_TENANT_ID",
+    "AzureAd__TenantId",
+    "MicrosoftGraph__TenantId",
+    "GRAPH_TENANT_ID",
+    "M365_TENANT_ID",
+)
+M365_CLIENT_ID = _env_first(
+    "AZURE_CLIENT_ID",
+    "AzureAd__ClientId",
+    "MicrosoftGraph__ClientId",
+    "GRAPH_CLIENT_ID",
+    "M365_CLIENT_ID",
+)
+M365_CLIENT_SECRET = _env_first(
+    "AZURE_CLIENT_SECRET",
+    "AzureAd__ClientSecret",
+    "MicrosoftGraph__ClientSecret",
+    "GRAPH_CLIENT_SECRET",
+    "M365_CLIENT_SECRET",
+)
 GRAPH_BASE = "https://graph.microsoft.com/v1.0"
 M365_HTTP_TIMEOUT_SECONDS = float(os.environ.get("M365_HTTP_TIMEOUT_SECONDS", "5"))
 M365_TOKEN_TIMEOUT_SECONDS = float(os.environ.get("M365_TOKEN_TIMEOUT_SECONDS", "8"))
@@ -3261,6 +3287,7 @@ def generate_black_screens(instrument_id):
         resp = requests.post(
             f"{_NCD_PORTAL_URL}/api/generate",
             json=ncd_payload,
+            headers=_crm_ncd_headers(),
             timeout=60,
         )
         if resp.ok:
@@ -15424,6 +15451,13 @@ _NCD_PORTAL_URL = os.environ.get("NCD_PORTAL_URL", "http://ncd-portal:8080")
 _NCD_PORTAL_PUBLIC_URL = os.environ.get(
     "NCD_PORTAL_PUBLIC_URL", "http://ncd-portal:8080"
 )
+_NCD_SERVICE_KEY = _env_first(
+    "KORENET_SERVICE_SECRET",
+    "KORENET_SERVICE_KEY",
+    "CRM_API_KEY",
+    "CRM_SERVICE_SECRET",
+    "CRM_PAYROLL_SERVICE_KEY",
+)
 _SOVEREIGN_SIGNING_KEY = os.environ.get(
     "SOVEREIGN_SIGNING_KEY", "kore-sovereign-omega777"
 )
@@ -15617,9 +15651,20 @@ def _crm_korenet_post(path: str, payload: dict, timeout: int = 8) -> dict:
     return {}
 
 
+def _crm_ncd_headers() -> dict[str, str]:
+    if not _NCD_SERVICE_KEY:
+        return {}
+    return {
+        "X-KoreNet-Service-Key": _NCD_SERVICE_KEY,
+        "X-KoreNet-Service-Caller": "crm-portal",
+    }
+
+
 def _crm_ncd_get(path: str, timeout: int = 6) -> dict:
     try:
-        resp = requests.get(f"{_NCD_PORTAL_URL}{path}", timeout=timeout)
+        resp = requests.get(
+            f"{_NCD_PORTAL_URL}{path}", headers=_crm_ncd_headers(), timeout=timeout
+        )
         if resp.ok:
             return resp.json()
     except Exception:

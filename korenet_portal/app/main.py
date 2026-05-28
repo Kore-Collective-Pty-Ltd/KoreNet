@@ -46,7 +46,7 @@ SESSION_SECRET = os.environ.get("KORENET_SESSION_SECRET") or secrets.token_hex(3
 
 app = FastAPI(
     title="KoreNet Tenant Portal",
-    version="7.7.7",
+    version="7.7.9",
     description="Sovereign-grade tenant portal for korenet.cloud.",
 )
 app.add_middleware(SessionMiddleware, secret_key=SESSION_SECRET, max_age=60 * 60 * 8)
@@ -55,6 +55,14 @@ app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")
 templates = Jinja2Templates(directory=str(BASE / "templates"))
 templates.env.filters["redact"] = redact
 templates.env.filters["humansize"] = lambda n: (f"{n/1024/1024:.1f} MB" if n else "—")
+
+# Vector Zulu tenant onboarding (credential intake + Word→PDF letter pack).
+# python-docx / docxtpl / cryptography / bcrypt are installed by the
+# portal Dockerfile and listed in pyproject.toml; the import is eager
+# and the portal will fail to start if those deps are missing.
+from app.vector_zulu import routes as _vz_routes  # noqa: E402
+
+app.include_router(_vz_routes.init(templates))
 
 
 def current_tenant(request: Request) -> Optional[Tenant]:
@@ -70,7 +78,7 @@ def ctx(request: Request, **extra) -> dict:
         "tenants": TENANTS,
         "tenant": current_tenant(request),
         "now": datetime.now(timezone.utc).strftime("%B %d, %Y · %H:%M UTC"),
-        "version": "Rev 7.7.7",
+        "version": "Rev 7.7.9",
         "registration": "Kore Collective (Pty) Ltd · 2020/118214/07",
         **extra,
     }
@@ -81,7 +89,7 @@ def ctx(request: Request, **extra) -> dict:
 # ---------------------------------------------------------------------------
 @app.get("/healthz")
 def health():
-    return {"status": "ok", "tenants": list(TENANTS.keys()), "version": "7.7.7"}
+    return {"status": "ok", "tenants": list(TENANTS.keys()), "version": "7.7.9"}
 
 
 @app.get("/", response_class=HTMLResponse)
