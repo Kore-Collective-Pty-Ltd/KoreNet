@@ -11,9 +11,15 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
+import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 
+
+type StatefulMcpSession = {
+  server: McpServer;
+  transport: StreamableHTTPServerTransport;
+};
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 const SERVICE_NAME = 'mcp-escrow-smart-contracts-server';
@@ -72,149 +78,214 @@ async function readTool(tool: string, path: string, correlationId: string, conte
   }
 }
 
-const server = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'escrow.getContractStatus',
-  'Read escrow smart contract settlement status and hashes. READ-ONLY.',
-  { escrowId: z.string().min(1), correlationId: z.string().uuid().optional() },
-  async ({ escrowId, correlationId }: { escrowId: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('escrow.getContractStatus', `/api/escrow-db/settlement/status?escrowId=${encodeURIComponent(escrowId)}`, corrId, { escrowId });
+function createMcpServer(): McpServer {
+  const mcpServer = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'escrow.getContractStatus',
+    'Read escrow smart contract settlement status and hashes. READ-ONLY.',
+    { escrowId: z.string().min(1), correlationId: z.string().uuid().optional() },
+    async ({ escrowId, correlationId }: { escrowId: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('escrow.getContractStatus', `/api/escrow-db/settlement/status?escrowId=${encodeURIComponent(escrowId)}`, corrId, { escrowId });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'escrow.listContractStatuses',
+    'Read escrow smart contract settlement status page. READ-ONLY.',
+    {
+      page: z.number().int().min(0).default(0),
+      pageSize: z.number().int().min(1).max(200).default(50),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ page, pageSize, correlationId }: { page: number; pageSize: number; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('escrow.listContractStatuses', `/api/escrow-db/settlement/status/all?page=${page}&pageSize=${pageSize}`, corrId, { page, pageSize });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'escrow.getMetrics',
+    'Read escrow service metrics. READ-ONLY.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('escrow.getMetrics', '/api/escrow-db/metrics', corrId);
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'escrow.getEscrow',
+    'Read escrow record by escrowId. READ-ONLY.',
+    { escrowId: z.string().min(1), correlationId: z.string().uuid().optional() },
+    async ({ escrowId, correlationId }: { escrowId: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('escrow.getEscrow', `/api/Escrow/${encodeURIComponent(escrowId)}`, corrId, { escrowId });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'escrow.getStats',
+    'Read escrow aggregate stats. READ-ONLY.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('escrow.getStats', '/api/Escrow/stats', corrId);
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'escrow.getAuditTrail',
+    'Read escrow audit trail by escrowId. READ-ONLY.',
+    { escrowId: z.string().min(1), correlationId: z.string().uuid().optional() },
+    async ({ escrowId, correlationId }: { escrowId: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('escrow.getAuditTrail', `/api/Escrow/${encodeURIComponent(escrowId)}/audit-trail`, corrId, { escrowId });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'escrow.getSettlementPreview',
+    'Read escrow settlement preview by escrowId. READ-ONLY.',
+    { escrowId: z.string().min(1), correlationId: z.string().uuid().optional() },
+    async ({ escrowId, correlationId }: { escrowId: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('escrow.getSettlementPreview', `/api/Escrow/${encodeURIComponent(escrowId)}/settlement-preview`, corrId, { escrowId });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'escrow.monitorSettlement',
+    'Read escrow settlement monitor state by UETR. READ-ONLY.',
+    { uetr: z.string().uuid('UETR must be a lowercase UUID with hyphens'), correlationId: z.string().uuid().optional() },
+    async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('escrow.monitorSettlement', `/api/escrow/ops/settlement/monitor/${encodeURIComponent(uetr)}`, corrId, { uetr });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'escrow.getRuntimeEndpoint',
+    'Read escrow health/readiness/metrics endpoints. READ-ONLY.',
+    { component: z.enum(['escrow', 'escrowStatus']), endpoint: z.enum(['health', 'readiness', 'metrics']), correlationId: z.string().uuid().optional() },
+    async ({
+      component,
+      endpoint,
+      correlationId,
+    }: {
+      component: 'escrow' | 'escrowStatus';
+      endpoint: 'health' | 'readiness' | 'metrics';
+      correlationId?: string;
+    }) => {
+      const corrId = correlationId ?? uuidv4();
+      const paths = {
+        escrow: {
+          health: '/api/Escrow/health',
+          readiness: '/api/Escrow/readiness',
+          metrics: '/api/Escrow/metrics',
+        },
+        escrowStatus: {
+          health: '/api/escrow-db/health',
+          readiness: '/api/escrow-db/readiness',
+          metrics: '/api/escrow-db/metrics',
+        },
+      };
+      return readTool('escrow.getRuntimeEndpoint', paths[component][endpoint], corrId, { component, endpoint });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'escrow.getAnchoringPolicy',
+    'Return escrow anchoring posture for agents: KoreChain preferred, no external Ethereum RPC writes.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      const policy = {
+        anchor: 'KoreChain',
+        externalEthereumRpc: 'disabled',
+        writeOperations: 'not exposed by this MCP server',
+        failureMode: 'fail-closed',
+        correlationId: corrId,
+      };
+      log(corrId, 'LOW', 'escrow.getAnchoringPolicy', policy);
+      return { content: [{ type: 'text' as const, text: JSON.stringify(policy) }] };
+    }
+  );
+
+  return mcpServer;
+}
+
+function isInitializeRequestBody(body: unknown): boolean {
+  if (Array.isArray(body)) {
+    return body.some(isInitializeRequestBody);
   }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'escrow.listContractStatuses',
-  'Read escrow smart contract settlement status page. READ-ONLY.',
-  {
-    page: z.number().int().min(0).default(0),
-    pageSize: z.number().int().min(1).max(200).default(50),
-    correlationId: z.string().uuid().optional(),
-  },
-  async ({ page, pageSize, correlationId }: { page: number; pageSize: number; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('escrow.listContractStatuses', `/api/escrow-db/settlement/status/all?page=${page}&pageSize=${pageSize}`, corrId, { page, pageSize });
+  if (body === null || typeof body !== 'object') {
+    return false;
   }
-);
+  return (body as { method?: unknown }).method === 'initialize';
+}
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'escrow.getMetrics',
-  'Read escrow service metrics. READ-ONLY.',
-  { correlationId: z.string().uuid().optional() },
-  async ({ correlationId }: { correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('escrow.getMetrics', '/api/escrow-db/metrics', corrId);
-  }
-);
+async function handleMcpHttpRequest(
+  sessions: Map<string, StatefulMcpSession>,
+  req: Request,
+  res: Response
+): Promise<void> {
+  const sessionId = req.header('mcp-session-id');
+  let session: StatefulMcpSession | undefined;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'escrow.getEscrow',
-  'Read escrow record by escrowId. READ-ONLY.',
-  { escrowId: z.string().min(1), correlationId: z.string().uuid().optional() },
-  async ({ escrowId, correlationId }: { escrowId: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('escrow.getEscrow', `/api/Escrow/${encodeURIComponent(escrowId)}`, corrId, { escrowId });
-  }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'escrow.getStats',
-  'Read escrow aggregate stats. READ-ONLY.',
-  { correlationId: z.string().uuid().optional() },
-  async ({ correlationId }: { correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('escrow.getStats', '/api/Escrow/stats', corrId);
-  }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'escrow.getAuditTrail',
-  'Read escrow audit trail by escrowId. READ-ONLY.',
-  { escrowId: z.string().min(1), correlationId: z.string().uuid().optional() },
-  async ({ escrowId, correlationId }: { escrowId: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('escrow.getAuditTrail', `/api/Escrow/${encodeURIComponent(escrowId)}/audit-trail`, corrId, { escrowId });
-  }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'escrow.getSettlementPreview',
-  'Read escrow settlement preview by escrowId. READ-ONLY.',
-  { escrowId: z.string().min(1), correlationId: z.string().uuid().optional() },
-  async ({ escrowId, correlationId }: { escrowId: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('escrow.getSettlementPreview', `/api/Escrow/${encodeURIComponent(escrowId)}/settlement-preview`, corrId, { escrowId });
-  }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'escrow.monitorSettlement',
-  'Read escrow settlement monitor state by UETR. READ-ONLY.',
-  { uetr: z.string().uuid('UETR must be a lowercase UUID with hyphens'), correlationId: z.string().uuid().optional() },
-  async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('escrow.monitorSettlement', `/api/escrow/ops/settlement/monitor/${encodeURIComponent(uetr)}`, corrId, { uetr });
-  }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'escrow.getRuntimeEndpoint',
-  'Read escrow health/readiness/metrics endpoints. READ-ONLY.',
-  { component: z.enum(['escrow', 'escrowStatus']), endpoint: z.enum(['health', 'readiness', 'metrics']), correlationId: z.string().uuid().optional() },
-  async ({
-    component,
-    endpoint,
-    correlationId,
-  }: {
-    component: 'escrow' | 'escrowStatus';
-    endpoint: 'health' | 'readiness' | 'metrics';
-    correlationId?: string;
-  }) => {
-    const corrId = correlationId ?? uuidv4();
-    const paths = {
-      escrow: {
-        health: '/api/Escrow/health',
-        readiness: '/api/Escrow/readiness',
-        metrics: '/api/Escrow/metrics',
+  if (sessionId) {
+    session = sessions.get(sessionId);
+    if (!session) {
+      res.status(404).json({
+        jsonrpc: '2.0',
+        error: { code: -32001, message: 'Session not found' },
+        id: null,
+      });
+      return;
+    }
+  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
+    const server = createMcpServer();
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => uuidv4(),
+      onsessioninitialized: (newSessionId) => {
+        sessions.set(newSessionId, { server, transport });
       },
-      escrowStatus: {
-        health: '/api/escrow-db/health',
-        readiness: '/api/escrow-db/readiness',
-        metrics: '/api/escrow-db/metrics',
+      onsessionclosed: (closedSessionId) => {
+        sessions.delete(closedSessionId);
       },
-    };
-    return readTool('escrow.getRuntimeEndpoint', paths[component][endpoint], corrId, { component, endpoint });
-  }
-);
+    });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'escrow.getAnchoringPolicy',
-  'Return escrow anchoring posture for agents: KoreChain preferred, no external Ethereum RPC writes.',
-  { correlationId: z.string().uuid().optional() },
-  async ({ correlationId }: { correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    const policy = {
-      anchor: 'KoreChain',
-      externalEthereumRpc: 'disabled',
-      writeOperations: 'not exposed by this MCP server',
-      failureMode: 'fail-closed',
-      correlationId: corrId,
+    transport.onclose = () => {
+      if (transport.sessionId) {
+        sessions.delete(transport.sessionId);
+      }
     };
-    log(corrId, 'LOW', 'escrow.getAnchoringPolicy', policy);
-    return { content: [{ type: 'text' as const, text: JSON.stringify(policy) }] };
+
+    session = { server, transport };
+    await server.connect(transport);
+  } else {
+    res.status(400).json({
+      jsonrpc: '2.0',
+      error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' },
+      id: null,
+    });
+    return;
   }
-);
+
+  await session.transport.handleRequest(req, res, req.body);
+}
 
 const app = express();
 app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, timestamp: new Date().toISOString() }));
@@ -227,12 +298,16 @@ async function main(): Promise<void> {
   const httpEnabled = process.env['MCP_HTTP_ENABLED'] === 'true';
   if (httpEnabled) {
     app.use(express.json());
-    app.all('/mcp', async (req, res) => {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
-      await server.connect(transport);
-      await transport.handleRequest(req, res, req.body);
+    const sessions = new Map<string, StatefulMcpSession>();
+    app.all('/mcp', async (req, res, next) => {
+      try {
+        await handleMcpHttpRequest(sessions, req, res);
+      } catch (err: unknown) {
+        next(err);
+      }
     });
   } else {
+    const server = createMcpServer();
     await server.connect(new StdioServerTransport());
   }
   app.listen(PORT, () => log('startup', 'LOW', `Health server listening on :${PORT}${httpEnabled ? ' (MCP HTTP at /mcp)' : ''}`));
