@@ -30,6 +30,10 @@ def vz_env(tmp_path, monkeypatch):
         "test-lick-hmac-key-DO-NOT-USE-IN-PRODUCTION",
     )
     monkeypatch.delenv("KORENET_VECTOR_ZULU_CREDENTIAL_KEY", raising=False)
+    # TestClient uses HTTP \u2014 the production session cookie has Secure +
+    # SameSite=Strict which the client cannot store over HTTP. Flip the
+    # cookie attributes back to lax for the test transport.
+    monkeypatch.setenv("KORENET_PORTAL_SESSION_INSECURE_COOKIE", "1")
     # Re-import the module tree so the env vars above take effect.
     for name in [
         "app.vector_zulu",

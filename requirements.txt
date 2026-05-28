@@ -36,8 +36,11 @@ psycopg2-binary==2.9.9    # PostgreSQL (psycopg2 legacy driver)
 
 # SYMBOLIC System Dependencies - SA Financial Compliance
 cryptography>=41.0.0
+eth-account>=0.13.7
+eth-keys>=0.7.0
 fonttools>=4.43.0
 pillow>=10.3.0
+pycryptodome>=3.19.0
 pip>=24.0
 requests>=2.32.4
 setuptools>=78.1.1
