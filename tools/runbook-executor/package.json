@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@azure/identity": "^4.4.1",
+    "@azure/keyvault-secrets": "^4.11.2",
     "@azure/service-bus": "^7.9.5",
     "@modelcontextprotocol/sdk": "^1.10.2",
     "express": "^4.19.2",
