@@ -10,14 +10,16 @@ import sys
 import tempfile
 import zipfile
 from datetime import datetime, timezone
-from pathlib import Path
 from decimal import Decimal
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 _PORTAL_DIR = Path(__file__).resolve().parent
 PAYSLIP_TEMPLATE_FILENAME = "Payslip_Template.docx"
 DEFAULT_TEMPLATE_PATH = _PORTAL_DIR / "assets" / "templates" / PAYSLIP_TEMPLATE_FILENAME
-LEGACY_TEMPLATE_PATH = _PORTAL_DIR / "assets" / "templates" / "Kore_Collective_Template.docx"
+LEGACY_TEMPLATE_PATH = (
+    _PORTAL_DIR / "assets" / "templates" / "Kore_Collective_Template.docx"
+)
 
 KORE_COLLECTIVE_REG = os.environ.get("KORE_COLLECTIVE_REG", "2020/118214/07")
 KORE_SOVEREIGN_REGISTRATION_NUMBER = os.environ.get(
@@ -143,7 +145,10 @@ def convert_payslip_docx_to_pdf(docx_path: Path, pdf_path: Path) -> bool:
         if proc.returncode != 0:
             err = (proc.stderr or proc.stdout or "").strip()
             if err:
-                print(f"  WARN LibreOffice: {docx_path.name}: {err[:160]}", file=sys.stderr)
+                print(
+                    f"  WARN LibreOffice: {docx_path.name}: {err[:160]}",
+                    file=sys.stderr,
+                )
     use_word = os.environ.get("KORENET_PAYSLIP_PDF_USE_WORD", "").strip().lower() in (
         "1",
         "true",
@@ -198,9 +203,12 @@ def build_payslip_context(
     benefits = profile.get("benefits") or []
     ccy = (emp.get("currency") or "USD").upper()
     salary_raw = float(emp.get("salary_usd") or 0)
-    amount_to_payroll_currency, fmt_benefit_amount_display, fmt_local_amount, fx_disclosure_for_currency = (
-        _import_letter_fx()
-    )
+    (
+        amount_to_payroll_currency,
+        fmt_benefit_amount_display,
+        fmt_local_amount,
+        fx_disclosure_for_currency,
+    ) = _import_letter_fx()
     salary_local, _ = amount_to_payroll_currency(salary_raw, ccy)
     now = datetime.now(timezone.utc)
     period_label = (pay_run or {}).get("period_label") or now.strftime("%B %Y")
@@ -220,14 +228,19 @@ def build_payslip_context(
     total_benefits_local, _ = amount_to_payroll_currency(total_benefits, ccy)
     gross_local = salary_local + total_benefits_local
     tax_jurisdiction = str((pay_run or {}).get("tax_jurisdiction") or "")
-    if statutory_deductions is None and (pay_run or {}).get("statutory_deductions") is None:
+    if (
+        statutory_deductions is None
+        and (pay_run or {}).get("statutory_deductions") is None
+    ):
         try:
             from payroll_sovereign_policy import compute_payslip_statutory_deductions
 
             statutory_deductions, stat_summary = compute_payslip_statutory_deductions(
                 profile, funding_vault=funding
             )
-            tax_jurisdiction = str(stat_summary.get("tax_jurisdiction") or tax_jurisdiction)
+            tax_jurisdiction = str(
+                stat_summary.get("tax_jurisdiction") or tax_jurisdiction
+            )
         except Exception:
             statutory_deductions = []
     elif not tax_jurisdiction:
@@ -236,11 +249,14 @@ def build_payslip_context(
                 resolve_paying_account,
                 resolve_payslip_tax_jurisdiction,
             )
+
             paying = resolve_paying_account(funding or {})
             tax_jurisdiction = resolve_payslip_tax_jurisdiction(ccy, paying)
         except Exception:
             tax_jurisdiction = ""
-    deduction_rows = statutory_deductions or (pay_run or {}).get("statutory_deductions") or []
+    deduction_rows = (
+        statutory_deductions or (pay_run or {}).get("statutory_deductions") or []
+    )
     total_deductions_local = Decimal("0")
     deduction_lines: List[str] = []
     deduction_display: List[Dict[str, str]] = []
@@ -262,10 +278,10 @@ def build_payslip_context(
         select_payroll_currency_account,
     )
 
-    to_account = select_payroll_currency_account(
-        emp, emp.get("linked_accounts")
-    ) or resolve_payroll_destination_account(emp) or (
-        (pay_run or {}).get("beneficiary_account") or ""
+    to_account = (
+        select_payroll_currency_account(emp, emp.get("linked_accounts"))
+        or resolve_payroll_destination_account(emp)
+        or ((pay_run or {}).get("beneficiary_account") or "")
     )
     from_account = ""
     from_bank = ""
@@ -309,7 +325,9 @@ def build_payslip_context(
         val_local, _ = amount_to_payroll_currency(val, ccy)
         period = "year" if vtype == "ANNUAL_LUMP" else "month"
         amt_str = fmt_local_amount(ccy, val_local)
-        earnings_rows.append({"label": str(b.get("name") or "Benefit"), "amount": amt_str})
+        earnings_rows.append(
+            {"label": str(b.get("name") or "Benefit"), "amount": amt_str}
+        )
         ben_lines.append(
             f"{b.get('name', 'Benefit')}: {fmt_benefit_amount_display(val, ccy, period=period)}"
         )
@@ -334,7 +352,8 @@ def build_payslip_context(
         "position": str(emp.get("position") or ""),
         "department": str(emp.get("department") or "KoreNet"),
         "employer_of_record": employer,
-        "tax_jurisdiction": tax_jurisdiction or str((funding or {}).get("jurisdiction") or "ZA"),
+        "tax_jurisdiction": tax_jurisdiction
+        or str((funding or {}).get("jurisdiction") or "ZA"),
         "start_date": str(emp.get("start_date") or "—"),
         "earnings_rows": earnings_rows,
         "payroll_currency": ccy,
@@ -400,7 +419,9 @@ def _find_soffice_executable() -> Optional[str]:
     return None
 
 
-def render_payslip_html(ctx: Dict[str, Any], funding: Optional[Dict[str, Any]] = None) -> str:
+def render_payslip_html(
+    ctx: Dict[str, Any], funding: Optional[Dict[str, Any]] = None
+) -> str:
     """Branded HTML payslip (earnings, deductions, net pay sections)."""
     funding = funding or {}
     earnings = ctx.get("earnings_rows") or []
@@ -418,9 +439,7 @@ def render_payslip_html(ctx: Dict[str, Any], funding: Optional[Dict[str, Any]] =
             "<tr><td colspan='2' style='color:#94a3b8'>"
             "No statutory withholdings this period</td></tr>"
         )
-    fx_note = (
-        f"<br/><i>{ctx['fx_disclosure']}</i>" if ctx.get("fx_disclosure") else ""
-    )
+    fx_note = f"<br/><i>{ctx['fx_disclosure']}</i>" if ctx.get("fx_disclosure") else ""
     jurisdiction = ctx.get("tax_jurisdiction") or funding.get("jurisdiction") or "ZA"
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -585,6 +604,14 @@ def _patch_template_header_dates(docx_path: Path, pay_date_display: str) -> None
                         rf"\g<1>{pay_date_display}\g<2>",
                         xml,
                     )
+                    # Convert any live DATE field into a static QUOTE so the
+                    # renderer (LibreOffice / Word) does NOT replace the cached
+                    # text with today's date when opening the document.
+                    xml = re.sub(
+                        r"(<w:instrText[^>]*>)\s*DATE\s+[^<]*?(</w:instrText>)",
+                        rf'\g<1> QUOTE "{pay_date_display}" \g<2>',
+                        xml,
+                    )
                     data = _collapse_empty_top_level_paragraphs(xml).encode("utf-8")
                 zout.writestr(item, data)
     try:
@@ -693,7 +720,11 @@ def _docx_add_amounts_table(
         is_em = label in emphasis
         _docx_set_cell_text(row.cells[0], label, bold=is_em, size_pt=10 if is_em else 9)
         _docx_set_cell_text(
-            row.cells[1], amount, bold=is_em, align_right=True, size_pt=10 if is_em else 9
+            row.cells[1],
+            amount,
+            bold=is_em,
+            align_right=True,
+            size_pt=10 if is_em else 9,
         )
         if is_em:
             _docx_shade_cell(row.cells[0], "EFF6FF")
@@ -713,7 +744,10 @@ def _docx_add_info_grid(doc: Any, ctx: Dict[str, Any]) -> None:
             ("Position", f"{ctx['position']} · {ctx['department']}"),
         ],
         [
-            ("Employer", str(ctx.get("employer_of_record") or "KORE COLLECTIVE (PTY) LTD")),
+            (
+                "Employer",
+                str(ctx.get("employer_of_record") or "KORE COLLECTIVE (PTY) LTD"),
+            ),
             (
                 "Pay period",
                 f"{ctx['period_label']} · {ctx['pay_date_display']}",
@@ -832,7 +866,9 @@ def _apply_mandate_template_body(doc, ctx: Dict[str, str]) -> None:
     slot_count = max(0, body_end - body_start)
     for offset in range(slot_count):
         idx = body_start + offset
-        doc.paragraphs[idx].text = body_lines[offset] if offset < len(body_lines) else ""
+        doc.paragraphs[idx].text = (
+            body_lines[offset] if offset < len(body_lines) else ""
+        )
 
 
 def generate_payslip_docx(
@@ -928,12 +964,16 @@ def generate_payslip_pdf_reportlab(
         Spacer(1, 10),
     ]
 
-    def _amt_table(section: str, rows: List[List[str]], *, bold_last: bool = False) -> None:
+    def _amt_table(
+        section: str, rows: List[List[str]], *, bold_last: bool = False
+    ) -> None:
         story.append(Paragraph(f"<b>{section}</b>", title))
         data = [
             [
                 Paragraph(f"<b>{r[0]}</b>", cell),
-                Paragraph(f"<b>{r[1]}</b>" if bold_last and i == len(rows) - 1 else r[1], cell),
+                Paragraph(
+                    f"<b>{r[1]}</b>" if bold_last and i == len(rows) - 1 else r[1], cell
+                ),
             ]
             for i, r in enumerate(rows)
         ]
@@ -949,7 +989,8 @@ def generate_payslip_pdf_reportlab(
 
     earn = [
         [r["label"], r["amount"]]
-        for r in ctx.get("earnings_rows") or [{"label": "Basic salary", "amount": ctx["base_salary"]}]
+        for r in ctx.get("earnings_rows")
+        or [{"label": "Basic salary", "amount": ctx["base_salary"]}]
     ]
     earn.append(["Gross earnings", ctx["gross_total"]])
     _amt_table("Earnings", earn, bold_last=True)
@@ -960,9 +1001,144 @@ def generate_payslip_pdf_reportlab(
         ded = [["No statutory withholdings", "—"]]
     ded.append(["Total deductions", ctx["total_deductions"]])
     _amt_table("Deductions", ded, bold_last=True)
-    _amt_table("Net pay", [["Net pay (paid to employee)", ctx["net_pay"]]], bold_last=True)
+    _amt_table(
+        "Net pay", [["Net pay (paid to employee)", ctx["net_pay"]]], bold_last=True
+    )
     doc.build(story)
     return output_path
+
+
+def generate_net_pay_payslip_artifacts(
+    *,
+    output_dir: Path,
+    employee_id: str,
+    full_name: str,
+    position: str = "",
+    department: str = "",
+    email: str = "",
+    currency: str,
+    net_pay: float,
+    tax_rate: float = 0.50,
+    period_label: str,
+    pay_date: str,
+    employer_of_record: str = "KORE COLLECTIVE (PTY) LTD",
+    tax_jurisdiction: str = "ZA",
+    from_account: str = "",
+    from_bank: str = "",
+    to_account: str = "",
+    to_bank: str = "",
+    purpose_code: Optional[str] = None,
+    sovereign_registration_number: Optional[str] = None,
+    template: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Render a Kore Collective letterhead payslip where CRM net pay drives the math.
+
+    Layout matches the operator-issued ``Adv_R_Thulare.pdf`` reference:
+
+      - EARNINGS:   Net salary (CRM captured / paid) -> PAYE tax added to gross -> Gross earnings
+      - DEDUCTIONS: PAYE (employees tax added on nett) (PCT%) -> Total deductions
+      - NET PAY:    Net pay (paid to employee)
+      - PAYMENT:    Purpose | From (bank + masked account) | To (bank + masked account)
+
+    Currency formatting is driven by the employee's ``currency`` column (e.g. a
+    ZAR row renders as ``R 825,725.00 ZAR``, a USD row as ``$ 4,000.00 USD``).
+    """
+    from docx import Document
+
+    if not 0 < tax_rate < 1:
+        raise ValueError(f"tax_rate must be between 0 and 1, got {tax_rate}")
+
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    src = template or template_path()
+    if not src.is_file():
+        raise FileNotFoundError(f"Payslip template not found: {src}")
+    if not _is_urbun_payslip_template(src):
+        # Net-pay layout assumes the Urban Hub letterhead with the empty body
+        # slot. Fall back to the bundled template if KORE_PAYSLIP_TEMPLATE_PATH
+        # was set to the legacy mandate doc.
+        src = DEFAULT_TEMPLATE_PATH
+
+    safe_id = re.sub(r"[^\w\-]", "_", str(employee_id) or "employee")
+    docx_path = output_dir / f"Payslip_{safe_id}.docx"
+    pdf_path = output_dir / f"Payslip_{safe_id}.pdf"
+
+    ccy = str(currency or "USD").upper()
+    net = round(float(net_pay or 0), 2)
+    gross = round(net / (1.0 - tax_rate), 2)
+    tax_amount = round(gross - net, 2)
+    nett_pct = int(round(tax_amount * 100 / net)) if net else 0
+
+    _, _, fmt_local_amount_fn, _ = _import_letter_fx()
+
+    earnings_rows = [
+        {
+            "label": "Net salary (CRM captured / paid)",
+            "amount": fmt_local_amount_fn(ccy, net),
+        },
+        {
+            "label": "PAYE tax added to gross",
+            "amount": fmt_local_amount_fn(ccy, tax_amount),
+        },
+    ]
+    deduction_rows = [
+        {
+            "label": f"PAYE (employees tax added on nett) ({nett_pct}%)",
+            "amount": fmt_local_amount_fn(ccy, tax_amount),
+        },
+    ]
+
+    ctx: Dict[str, Any] = {
+        "employee_name": str(full_name or ""),
+        "employee_id": str(employee_id or ""),
+        "position": str(position or ""),
+        "department": str(department or "KoreNet"),
+        "employer_of_record": str(employer_of_record or "KORE COLLECTIVE (PTY) LTD"),
+        "tax_jurisdiction": str(tax_jurisdiction or "ZA"),
+        "payroll_currency": ccy,
+        "period_label": str(period_label or ""),
+        "pay_date": str(pay_date or ""),
+        "pay_date_display": _format_pay_date_display(str(pay_date or "")),
+        "base_salary": fmt_local_amount_fn(ccy, net),
+        "gross_total": fmt_local_amount_fn(ccy, gross),
+        "net_pay": fmt_local_amount_fn(ccy, net),
+        "total_deductions": fmt_local_amount_fn(ccy, tax_amount),
+        "earnings_rows": earnings_rows,
+        "deduction_rows": deduction_rows,
+        "purpose_code": str(purpose_code or SOVEREIGN_SALARY_PURPOSE_CODE),
+        "from_account": str(from_account or ""),
+        "from_account_masked": _mask_account(str(from_account or "")),
+        "from_bank": str(from_bank or "KORE COLLECTIVE (PTY) LTD"),
+        "to_account": str(to_account or ""),
+        "to_account_masked": _mask_account(str(to_account or "")),
+        "to_bank": str(to_bank or ""),
+        "kore_sovereign_registration_number": (
+            sovereign_registration_number or KORE_SOVEREIGN_REGISTRATION_NUMBER
+        ),
+        "kore_collective_registration": KORE_COLLECTIVE_REG,
+    }
+
+    shutil.copy2(src, docx_path)
+    doc = Document(str(docx_path))
+    _populate_payslip_template_body(doc, ctx)
+    doc.save(str(docx_path))
+    _patch_template_header_dates(docx_path, ctx["pay_date_display"])
+
+    pdf_ok = convert_payslip_docx_to_pdf(docx_path, pdf_path)
+
+    return {
+        "employee_id": str(employee_id or ""),
+        "full_name": str(full_name or ""),
+        "currency": ccy,
+        "net_pay": f"{net:.2f}",
+        "gross_pay": f"{gross:.2f}",
+        "tax_amount": f"{tax_amount:.2f}",
+        "tax_rate": f"{tax_rate:.2f}",
+        "tax_label_pct": f"{nett_pct}",
+        "docx": str(docx_path) if docx_path.is_file() else "",
+        "pdf": str(pdf_path) if (pdf_ok and pdf_path.is_file()) else "",
+    }
 
 
 def payslip_docx_bytes(
