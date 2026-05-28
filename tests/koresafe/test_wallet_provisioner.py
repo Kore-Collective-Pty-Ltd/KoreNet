@@ -13,10 +13,12 @@ from eth_account import Account
 
 from korenet_infrastructure.koresafe.wallet_provisioner import (
     DEFAULT_EVM_CHAINS,
+    DEFAULT_INSTITUTIONAL_EVM_CHAINS,
     KoreSafeProvisioningError,
     KoreSafeWallet,
     KoreSafeWalletProvisioner,
     ProvisionedWalletSet,
+    derive_btc_bech32_address,
     derive_tron_address,
 )
 
@@ -109,6 +111,40 @@ def test_tron_address_derivation_is_deterministic() -> None:
     assert addr1 == addr2
     assert addr1.startswith("T")
     assert len(addr1) == 34
+
+
+def test_institutional_wallet_set_covers_tron_eth_korechain_btc(
+    tmp_evidence: Path,
+) -> None:
+    env = _valid_env(tmp_evidence)
+    p = KoreSafeWalletProvisioner(
+        evm_chains=DEFAULT_INSTITUTIONAL_EVM_CHAINS,
+        include_btc=True,
+        env=env,
+    )
+    result = p.provision_all()
+
+    wallets_by_chain = {w.chain: w for w in result.wallets}
+    assert set(wallets_by_chain) == {"BTC", "ETH", "KORECHAIN", "TRON"}
+    assert wallets_by_chain["BTC"].address.startswith("bc1q")
+    assert wallets_by_chain["BTC"].address_type == "BTC_P2WPKH"
+    assert wallets_by_chain["KORECHAIN"].chain_id == 7777
+    assert wallets_by_chain["KORECHAIN"].address.startswith("0x")
+
+    manifest_text = Path(result.manifest_path).read_text()
+    assert "encrypted_private_key" not in manifest_text
+    assert "ciphertext_b64" not in manifest_text
+
+
+def test_btc_bech32_derivation_is_deterministic() -> None:
+    pk = bytes.fromhex(
+        "4c0883a69102937d6231471b5dbb6204fe5129617082792ae468d01a3f362318"
+    )
+    addr1 = derive_btc_bech32_address(pk)
+    addr2 = derive_btc_bech32_address(pk)
+    assert addr1 == addr2
+    assert addr1.startswith("bc1q")
+    assert len(addr1) == 42
 
 
 # --------------------------------------------------------------------------- #
