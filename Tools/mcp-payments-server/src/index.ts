@@ -11,9 +11,15 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
+import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 
+
+type StatefulMcpSession = {
+  server: McpServer;
+  transport: StreamableHTTPServerTransport;
+};
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 const SERVICE_NAME = 'mcp-payments-server';
@@ -105,238 +111,303 @@ async function readTool(tool: string, path: string, correlationId: string, conte
 
 const UetrSchema = z.string().uuid('UETR must be a lowercase UUID with hyphens');
 
-const server = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'payments.getPaymentStatus',
-  'Read payment status by paymentId or production UETR. READ-ONLY.',
-  {
-    paymentId: z.string().min(1).optional().describe('KoreNet payment ID'),
-    uetr: UetrSchema.optional().describe('Production UETR: lowercase UUID with hyphens'),
-    correlationId: z.string().uuid().optional(),
-  },
-  async ({ paymentId, uetr, correlationId }: { paymentId?: string; uetr?: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    if (!paymentId && !uetr) throw new Error('payments.getPaymentStatus requires paymentId or uetr');
-    const path = uetr
-      ? `/api/payments/search/uetr/${encodeURIComponent(uetr)}`
-      : `/api/PaymentExecution/status/${encodeURIComponent(paymentId!)}`;
-    return readTool('payments.getPaymentStatus', path, corrId, { paymentId, uetr });
-  }
-);
+function createMcpServer(): McpServer {
+  const mcpServer = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'payments.getPendingPayments',
-  'Read non-terminal or aging payment candidates with stuck-minute calculation. READ-ONLY.',
-  {
-    olderThanMinutes: z.number().int().min(1).max(10080).default(30),
-    limit: z.number().int().min(1).max(200).default(100),
-    status: z.string().optional(),
-    correlationId: z.string().uuid().optional(),
-  },
-  async ({ olderThanMinutes, limit, status, correlationId }: { olderThanMinutes: number; limit: number; status?: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    const params = new URLSearchParams({ olderThanMinutes: String(olderThanMinutes), limit: String(limit) });
-    if (status) params.set('status', status);
-    return readTool('payments.getPendingPayments', `/api/v1/payment-recovery/stuck-payments?${params}`, corrId, {
-      olderThanMinutes,
-      limit,
-      status,
-    });
-  }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'payments.getPaymentHistory',
-  'Read latest high-value non-terminal payment records for operational history. READ-ONLY.',
-  {
-    limit: z.number().int().min(1).max(200).default(20),
-    correlationId: z.string().uuid().optional(),
-  },
-  async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('payments.getPaymentHistory', `/api/v1/payment-recovery/top-payments-raw?limit=${limit}`, corrId, { limit });
-  }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'payments.getPaymentMetrics',
-  'Read payment metrics including status breakdowns, SA payment reconciliation metrics, and payment service counters. READ-ONLY.',
-  {
-    includePortfolio: z.boolean().default(true),
-    correlationId: z.string().uuid().optional(),
-  },
-  async ({ includePortfolio, correlationId }: { includePortfolio: boolean; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    try {
-      const [statusBreakdown, serviceMetrics, portfolioMetrics] = await Promise.all([
-        korenetGet('/api/v1/payment-recovery/db-status-audit', corrId),
-        korenetGet('/api/Payments/metrics', corrId),
-        includePortfolio ? korenetGet('/api/sa-reconciliation/metrics', corrId) : Promise.resolve(undefined),
-      ]);
-      const data = { statusBreakdown, serviceMetrics, ...(portfolioMetrics !== undefined ? { portfolioMetrics } : {}) };
-      log(corrId, 'LOW', 'payments.getPaymentMetrics', { includePortfolio });
-      return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
-      await routeError(corrId, 'PAYMENTS_GET_PAYMENT_METRICS_FAILED', `payments.getPaymentMetrics failed: ${message}`, {
-        includePortfolio,
-      });
-      throw new Error(`payments.getPaymentMetrics [correlationId=${corrId}]: ${message}`);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'payments.getPaymentStatus',
+    'Read payment status by paymentId or production UETR. READ-ONLY.',
+    {
+      paymentId: z.string().min(1).optional().describe('KoreNet payment ID'),
+      uetr: UetrSchema.optional().describe('Production UETR: lowercase UUID with hyphens'),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ paymentId, uetr, correlationId }: { paymentId?: string; uetr?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      if (!paymentId && !uetr) throw new Error('payments.getPaymentStatus requires paymentId or uetr');
+      const path = uetr
+        ? `/api/payments/search/uetr/${encodeURIComponent(uetr)}`
+        : `/api/PaymentExecution/status/${encodeURIComponent(paymentId!)}`;
+      return readTool('payments.getPaymentStatus', path, corrId, { paymentId, uetr });
     }
-  }
-);
+  );
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'payments.getPostSettlementStatus',
-  'Read post-settlement payment state, posting visibility, freeze, and rerun posture by KoreID/payment ID. READ-ONLY.',
-  { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
-  async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('payments.getPostSettlementStatus', `/api/payments/${encodeURIComponent(koreId)}/status`, corrId, { koreId });
-  }
-);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'payments.getPendingPayments',
+    'Read non-terminal or aging payment candidates with stuck-minute calculation. READ-ONLY.',
+    {
+      olderThanMinutes: z.number().int().min(1).max(10080).default(30),
+      limit: z.number().int().min(1).max(200).default(100),
+      status: z.string().optional(),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ olderThanMinutes, limit, status, correlationId }: { olderThanMinutes: number; limit: number; status?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      const params = new URLSearchParams({ olderThanMinutes: String(olderThanMinutes), limit: String(limit) });
+      if (status) params.set('status', status);
+      return readTool('payments.getPendingPayments', `/api/v1/payment-recovery/stuck-payments?${params}`, corrId, {
+        olderThanMinutes,
+        limit,
+        status,
+      });
+    }
+  );
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'payments.searchByUetr',
-  'Search payment and post-settlement records by production UETR. READ-ONLY.',
-  { uetr: UetrSchema, correlationId: z.string().uuid().optional() },
-  async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('payments.searchByUetr', `/api/payments/search/uetr/${encodeURIComponent(uetr)}`, corrId, { uetr });
-  }
-);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'payments.getPaymentHistory',
+    'Read latest high-value non-terminal payment records for operational history. READ-ONLY.',
+    {
+      limit: z.number().int().min(1).max(200).default(20),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('payments.getPaymentHistory', `/api/v1/payment-recovery/top-payments-raw?limit=${limit}`, corrId, { limit });
+    }
+  );
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'payments.getPostSettlementHistory',
-  'Read post-settlement payment history by KoreID/payment ID. READ-ONLY.',
-  { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
-  async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('payments.getPostSettlementHistory', `/api/payments/${encodeURIComponent(koreId)}/history`, corrId, { koreId });
-  }
-);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'payments.getPaymentMetrics',
+    'Read payment metrics including status breakdowns, SA payment reconciliation metrics, and payment service counters. READ-ONLY.',
+    {
+      includePortfolio: z.boolean().default(true),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ includePortfolio, correlationId }: { includePortfolio: boolean; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      try {
+        const [statusBreakdown, serviceMetrics, portfolioMetrics] = await Promise.all([
+          korenetGet('/api/v1/payment-recovery/db-status-audit', corrId),
+          korenetGet('/api/Payments/metrics', corrId),
+          includePortfolio ? korenetGet('/api/sa-reconciliation/metrics', corrId) : Promise.resolve(undefined),
+        ]);
+        const data = { statusBreakdown, serviceMetrics, ...(portfolioMetrics !== undefined ? { portfolioMetrics } : {}) };
+        log(corrId, 'LOW', 'payments.getPaymentMetrics', { includePortfolio });
+        return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        await routeError(corrId, 'PAYMENTS_GET_PAYMENT_METRICS_FAILED', `payments.getPaymentMetrics failed: ${message}`, {
+          includePortfolio,
+        });
+        throw new Error(`payments.getPaymentMetrics [correlationId=${corrId}]: ${message}`);
+      }
+    }
+  );
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'payments.getPostSettlementEvidence',
-  'Read post-settlement payment evidence artifacts by KoreID/payment ID. READ-ONLY.',
-  { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
-  async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('payments.getPostSettlementEvidence', `/api/payments/${encodeURIComponent(koreId)}/evidences`, corrId, { koreId });
-  }
-);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'payments.getPostSettlementStatus',
+    'Read post-settlement payment state, posting visibility, freeze, and rerun posture by KoreID/payment ID. READ-ONLY.',
+    { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
+    async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('payments.getPostSettlementStatus', `/api/payments/${encodeURIComponent(koreId)}/status`, corrId, { koreId });
+    }
+  );
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'payments.getPostCreditPendingQueue',
-  'Read payments pending post-credit confirmation and visibility posting. READ-ONLY.',
-  { limit: z.number().int().min(1).max(500).default(100), correlationId: z.string().uuid().optional() },
-  async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('payments.getPostCreditPendingQueue', `/api/payments/queue/post-credit-pending?limit=${limit}`, corrId, { limit });
-  }
-);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'payments.searchByUetr',
+    'Search payment and post-settlement records by production UETR. READ-ONLY.',
+    { uetr: UetrSchema, correlationId: z.string().uuid().optional() },
+    async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('payments.searchByUetr', `/api/payments/search/uetr/${encodeURIComponent(uetr)}`, corrId, { uetr });
+    }
+  );
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'payments.getActiveEscalations',
-  'Read active Sentinel escalations created by payment/post-settlement checks. READ-ONLY.',
-  { correlationId: z.string().uuid().optional() },
-  async ({ correlationId }: { correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('payments.getActiveEscalations', '/api/sentinel/escalations/active', corrId);
-  }
-);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'payments.getPostSettlementHistory',
+    'Read post-settlement payment history by KoreID/payment ID. READ-ONLY.',
+    { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
+    async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('payments.getPostSettlementHistory', `/api/payments/${encodeURIComponent(koreId)}/history`, corrId, { koreId });
+    }
+  );
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'payments.getRuntimeEndpoint',
-  'Read health/readiness/metrics/cross-integration endpoints for payment services. READ-ONLY.',
-  {
-    component: z.enum(['payments', 'paymentExecution', 'postSettlement', 'paymentOps', 'saReconciliation', 'paymentDocumentation']),
-    endpoint: z.enum(['health', 'readiness', 'metrics', 'crossIntegrationStatus']),
-    correlationId: z.string().uuid().optional(),
-  },
-  async ({
-    component,
-    endpoint,
-    correlationId,
-  }: {
-    component: 'payments' | 'paymentExecution' | 'postSettlement' | 'paymentOps' | 'saReconciliation' | 'paymentDocumentation';
-    endpoint: 'health' | 'readiness' | 'metrics' | 'crossIntegrationStatus';
-    correlationId?: string;
-  }) => {
-    const corrId = correlationId ?? uuidv4();
-    const paths: Record<string, Partial<Record<typeof endpoint, string>>> = {
-      payments: {
-        health: '/api/Payments/health',
-        readiness: '/api/Payments/readiness',
-        metrics: '/api/Payments/metrics',
-        crossIntegrationStatus: '/api/Payments/cross-integration/status',
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'payments.getPostSettlementEvidence',
+    'Read post-settlement payment evidence artifacts by KoreID/payment ID. READ-ONLY.',
+    { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
+    async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('payments.getPostSettlementEvidence', `/api/payments/${encodeURIComponent(koreId)}/evidences`, corrId, { koreId });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'payments.getPostCreditPendingQueue',
+    'Read payments pending post-credit confirmation and visibility posting. READ-ONLY.',
+    { limit: z.number().int().min(1).max(500).default(100), correlationId: z.string().uuid().optional() },
+    async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('payments.getPostCreditPendingQueue', `/api/payments/queue/post-credit-pending?limit=${limit}`, corrId, { limit });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'payments.getActiveEscalations',
+    'Read active Sentinel escalations created by payment/post-settlement checks. READ-ONLY.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('payments.getActiveEscalations', '/api/sentinel/escalations/active', corrId);
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'payments.getRuntimeEndpoint',
+    'Read health/readiness/metrics/cross-integration endpoints for payment services. READ-ONLY.',
+    {
+      component: z.enum(['payments', 'paymentExecution', 'postSettlement', 'paymentOps', 'saReconciliation', 'paymentDocumentation']),
+      endpoint: z.enum(['health', 'readiness', 'metrics', 'crossIntegrationStatus']),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({
+      component,
+      endpoint,
+      correlationId,
+    }: {
+      component: 'payments' | 'paymentExecution' | 'postSettlement' | 'paymentOps' | 'saReconciliation' | 'paymentDocumentation';
+      endpoint: 'health' | 'readiness' | 'metrics' | 'crossIntegrationStatus';
+      correlationId?: string;
+    }) => {
+      const corrId = correlationId ?? uuidv4();
+      const paths: Record<string, Partial<Record<typeof endpoint, string>>> = {
+        payments: {
+          health: '/api/Payments/health',
+          readiness: '/api/Payments/readiness',
+          metrics: '/api/Payments/metrics',
+          crossIntegrationStatus: '/api/Payments/cross-integration/status',
+        },
+        paymentExecution: {
+          health: '/api/v1/payment/health',
+          readiness: '/api/v1/payment/readiness',
+          metrics: '/api/v1/payment/metrics',
+          crossIntegrationStatus: '/api/v1/payment/cross-integration/status',
+        },
+        postSettlement: {
+          health: '/api/payments/health',
+          readiness: '/api/payments/readiness',
+          metrics: '/api/payments/metrics',
+        },
+        paymentOps: {
+          metrics: '/api/payment-ops/metrics',
+        },
+        saReconciliation: {
+          health: '/api/sa-reconciliation/health',
+          readiness: '/api/sa-reconciliation/readiness',
+          metrics: '/api/sa-reconciliation/metrics',
+        },
+        paymentDocumentation: {
+          health: '/api/payments/v1/health',
+        },
+      };
+      const path = paths[component][endpoint];
+      if (!path) throw new Error(`payments.getRuntimeEndpoint does not expose ${component}.${endpoint}`);
+      return readTool('payments.getRuntimeEndpoint', path, corrId, { component, endpoint });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'payments.proposeRunbook',
+    'Return the approved gated payment runbook and exact confirmation phrase. Does not execute anything.',
+    {
+      runbookId: z.enum(['RB-PAYMENT-HOLD-001', 'RB-PAYMENT-RELEASE-001']),
+      paymentId: z.string().min(1),
+      reason: z.string().min(1),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ runbookId, paymentId, reason, correlationId }: { runbookId: string; paymentId: string; reason: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      const proposal = {
+        runbookId,
+        parameters: { paymentId, reason },
+        expectedOutcome: runbookId === 'RB-PAYMENT-HOLD-001' ? 'Payment hold requested through gated runbook' : 'Payment release requested through gated runbook',
+        confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
+        executionTool: 'runbooks.execute',
+        note: 'This payments MCP server is read-only and never executes the runbook directly.',
+        correlationId: corrId,
+      };
+      log(corrId, 'MEDIUM', 'payments.proposeRunbook', proposal);
+      return { content: [{ type: 'text' as const, text: JSON.stringify(proposal) }] };
+    }
+  );
+
+  return mcpServer;
+}
+
+function isInitializeRequestBody(body: unknown): boolean {
+  if (Array.isArray(body)) {
+    return body.some(isInitializeRequestBody);
+  }
+  if (body === null || typeof body !== 'object') {
+    return false;
+  }
+  return (body as { method?: unknown }).method === 'initialize';
+}
+
+async function handleMcpHttpRequest(
+  sessions: Map<string, StatefulMcpSession>,
+  req: Request,
+  res: Response
+): Promise<void> {
+  const sessionId = req.header('mcp-session-id');
+  let session: StatefulMcpSession | undefined;
+
+  if (sessionId) {
+    session = sessions.get(sessionId);
+    if (!session) {
+      res.status(404).json({
+        jsonrpc: '2.0',
+        error: { code: -32001, message: 'Session not found' },
+        id: null,
+      });
+      return;
+    }
+  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
+    const server = createMcpServer();
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => uuidv4(),
+      onsessioninitialized: (newSessionId) => {
+        sessions.set(newSessionId, { server, transport });
       },
-      paymentExecution: {
-        health: '/api/v1/payment/health',
-        readiness: '/api/v1/payment/readiness',
-        metrics: '/api/v1/payment/metrics',
-        crossIntegrationStatus: '/api/v1/payment/cross-integration/status',
+      onsessionclosed: (closedSessionId) => {
+        sessions.delete(closedSessionId);
       },
-      postSettlement: {
-        health: '/api/payments/health',
-        readiness: '/api/payments/readiness',
-        metrics: '/api/payments/metrics',
-      },
-      paymentOps: {
-        metrics: '/api/payment-ops/metrics',
-      },
-      saReconciliation: {
-        health: '/api/sa-reconciliation/health',
-        readiness: '/api/sa-reconciliation/readiness',
-        metrics: '/api/sa-reconciliation/metrics',
-      },
-      paymentDocumentation: {
-        health: '/api/payments/v1/health',
-      },
+    });
+
+    transport.onclose = () => {
+      if (transport.sessionId) {
+        sessions.delete(transport.sessionId);
+      }
     };
-    const path = paths[component][endpoint];
-    if (!path) throw new Error(`payments.getRuntimeEndpoint does not expose ${component}.${endpoint}`);
-    return readTool('payments.getRuntimeEndpoint', path, corrId, { component, endpoint });
-  }
-);
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'payments.proposeRunbook',
-  'Return the approved gated payment runbook and exact confirmation phrase. Does not execute anything.',
-  {
-    runbookId: z.enum(['RB-PAYMENT-HOLD-001', 'RB-PAYMENT-RELEASE-001']),
-    paymentId: z.string().min(1),
-    reason: z.string().min(1),
-    correlationId: z.string().uuid().optional(),
-  },
-  async ({ runbookId, paymentId, reason, correlationId }: { runbookId: string; paymentId: string; reason: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    const proposal = {
-      runbookId,
-      parameters: { paymentId, reason },
-      expectedOutcome: runbookId === 'RB-PAYMENT-HOLD-001' ? 'Payment hold requested through gated runbook' : 'Payment release requested through gated runbook',
-      confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
-      executionTool: 'runbooks.execute',
-      note: 'This payments MCP server is read-only and never executes the runbook directly.',
-      correlationId: corrId,
-    };
-    log(corrId, 'MEDIUM', 'payments.proposeRunbook', proposal);
-    return { content: [{ type: 'text' as const, text: JSON.stringify(proposal) }] };
+    session = { server, transport };
+    await server.connect(transport);
+  } else {
+    res.status(400).json({
+      jsonrpc: '2.0',
+      error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' },
+      id: null,
+    });
+    return;
   }
-);
+
+  await session.transport.handleRequest(req, res, req.body);
+}
 
 const app = express();
 
@@ -353,12 +424,16 @@ async function main(): Promise<void> {
   const httpEnabled = process.env['MCP_HTTP_ENABLED'] === 'true';
   if (httpEnabled) {
     app.use(express.json());
-    app.all('/mcp', async (req, res) => {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
-      await server.connect(transport);
-      await transport.handleRequest(req, res, req.body);
+    const sessions = new Map<string, StatefulMcpSession>();
+    app.all('/mcp', async (req, res, next) => {
+      try {
+        await handleMcpHttpRequest(sessions, req, res);
+      } catch (err: unknown) {
+        next(err);
+      }
     });
   } else {
+    const server = createMcpServer();
     await server.connect(new StdioServerTransport());
   }
 
