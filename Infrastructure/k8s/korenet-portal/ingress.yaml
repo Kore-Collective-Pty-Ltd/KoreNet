@@ -58,6 +58,7 @@ spec:
         - stanbic-uganda.korenet.cloud
         - absa-uganda.korenet.cloud
         - ncba-uganda.korenet.cloud
+        - bankabc-zimbabwe.korenet.cloud
       secretName: wildcardcloudcert-fullchain
   rules:
     - host: korenet.cloud
@@ -170,6 +171,17 @@ spec:
                   number: 80
     # NCBA Bank Uganda Limited (Bank of Uganda jurisdiction, UGX).
     - host: ncba-uganda.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    # BancABC Zimbabwe Limited (RBZ jurisdiction, USD settlement).
+    - host: bankabc-zimbabwe.korenet.cloud
       http:
         paths:
           - path: /
