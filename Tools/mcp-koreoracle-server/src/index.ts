@@ -64,6 +64,7 @@ const KORE_ORACLE_ENDPOINT = process.env['KORE_ORACLE_ENDPOINT'];
 const KORE_LICK_HMAC_KEY = process.env['KORE_LICK_HMAC_KEY'];
 const PNR_PREFLIGHT_URL = process.env['PNR_PREFLIGHT_URL'];
 const PNR_PREFLIGHT_DISABLED = process.env['PNR_PREFLIGHT_DISABLED'] === 'true';
+const PNR_PREFLIGHT_TOKEN = process.env['PNR_PREFLIGHT_TOKEN'];
 const KORENET_API_BASE_URL = process.env['KORENET_API_BASE_URL'];
 const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? (KORENET_API_BASE_URL ? `${KORENET_API_BASE_URL}/.default` : '');
 const MAD_Z = Number(process.env['KORE_ORACLE_MAD_Z'] ?? '3.5');
@@ -113,8 +114,19 @@ function lickSign(payload: string): LickEnvelope {
 // ---------------------------------------------------------------------------
 
 interface PnrStatus {
-  state: 'Armed' | 'Disarmed' | string;
-  killSwitchArmed: boolean;
+  state?: 'Armed' | 'Disarmed' | string | number;
+  State?: 'Armed' | 'Disarmed' | string | number;
+  killSwitchArmed?: boolean;
+  KillSwitchArmed?: boolean;
+}
+
+// PnrGoLiveState C# enum: Disarmed=0, Armed=1, Revoked=2. The API may emit the
+// integer or the string form depending on JsonStringEnumConverter config, so
+// we normalize both. Anything other than 1/"Armed" is treated as not-armed.
+function pnrStateIsArmed(state: PnrStatus['state']): boolean {
+  if (typeof state === 'number') return state === 1;
+  if (typeof state === 'string') return state.toLowerCase() === 'armed' || state === '1';
+  return false;
 }
 
 async function pnrPreflight(correlationId: string): Promise<void> {
@@ -122,18 +134,27 @@ async function pnrPreflight(correlationId: string): Promise<void> {
     return;
   }
   try {
+    const headers: Record<string, string> = {
+      'x-correlation-id': correlationId,
+      Accept: 'application/json',
+    };
+    if (PNR_PREFLIGHT_TOKEN) {
+      headers['Authorization'] = `Bearer ${PNR_PREFLIGHT_TOKEN}`;
+    }
     const r = await fetch(`${PNR_PREFLIGHT_URL}/api/v1/pnr/go-live/status`, {
       method: 'GET',
-      headers: { 'x-correlation-id': correlationId, Accept: 'application/json' },
+      headers,
     });
     if (!r.ok) {
       throw new Error(`PNR preflight HTTP ${r.status}`);
     }
     const body = (await r.json()) as PnrStatus;
-    if (body.state !== 'Armed') {
-      throw new Error(`PNR not Armed (state=${body.state})`);
+    const stateField = body.state ?? body.State;
+    const killSwitchField = body.killSwitchArmed ?? body.KillSwitchArmed ?? false;
+    if (!pnrStateIsArmed(stateField)) {
+      throw new Error(`PNR not Armed (state=${String(stateField)})`);
     }
-    if (body.killSwitchArmed === true) {
+    if (killSwitchField === true) {
       throw new Error('PNR kill-switch armed — refusing to serve');
     }
   } catch (err) {

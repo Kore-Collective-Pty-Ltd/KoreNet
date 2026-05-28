@@ -50,6 +50,11 @@ spec:
                 secretKeyRef:
                   name: kore-lick-hmac
                   key: KORE_LICK_HMAC_KEY
+            - name: PNR_PREFLIGHT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: pnr-ops-auth
+                  key: SENTINEL_BEARER
 
           securityContext:
             allowPrivilegeEscalation: false
