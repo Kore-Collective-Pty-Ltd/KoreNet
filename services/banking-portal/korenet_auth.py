@@ -33,6 +33,10 @@ Configuration (environment variables):
                                (default: /health,/metrics,/auth,/static)
   AUTH_REQUIRE_M365_DOMAIN    If set (e.g. "korenet.cloud"), only allow users
                                whose UPN ends in that domain
+  AUTH_SUPERADMIN_EMAILS       Comma-separated M365 UPNs granted admin,
+                               superadmin, and portal_admin roles.
+  AUTH_SUPERADMIN_EXTRA_EMAILS Additional UPNs appended to the built-in
+                               superadmin list.
 """
 
 from __future__ import annotations
@@ -74,6 +78,30 @@ _AAD_JWKS_LOCK = threading.Lock()
 _JWKS_CACHE_TTL = 3600  # seconds
 
 _PUBLIC_METHODS = {"OPTIONS"}
+_DEFAULT_SUPERADMIN_EMAILS = {"bryan@korenet.cloud"}
+_SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
+_M365_USER_ROLES = ["m365_user"]
+
+
+def _parse_email_set(raw: str) -> set[str]:
+    return {item.strip().lower() for item in raw.split(",") if item.strip()}
+
+
+def _superadmin_emails_from_env() -> set[str]:
+    configured_admins = os.environ.get("AUTH_SUPERADMIN_EMAILS")
+    if configured_admins is not None:
+        return _parse_email_set(configured_admins)
+    return _DEFAULT_SUPERADMIN_EMAILS | _parse_email_set(
+        os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", "")
+    )
+
+
+def _grant_superadmin_roles(email: str, roles: list) -> list:
+    if email.lower() in _superadmin_emails_from_env():
+        return sorted(set(roles) | set(_SUPERADMIN_ROLES))
+    return roles
+
+
 _DEFAULT_BYPASS = {
     "/health",
     "/healthz",
@@ -82,8 +110,10 @@ _DEFAULT_BYPASS = {
     "/favicon.ico",
     "/static",
     "/auth",
-    "/login",
-    "/login/",
+    "/ai-chat/widget.css",
+    "/ai-chat/widget.js",
+    "/ai-chat/api/personas",
+    "/ai-chat/api/health",
 }
 
 # ──────────────────────────── Login Page HTML ────────────────────────────────
@@ -352,9 +382,9 @@ def _build_msal_app(
 
 
 def _get_m365_scopes() -> list:
-    # MSAL auto-adds the OIDC scopes (openid, profile, email, offline_access)
-    # and rejects them if passed explicitly. Only resource scopes belong here.
-    return ["User.Read"]
+    # MSAL adds openid/profile/offline_access automatically. Do not pass them
+    # explicitly — Microsoft rejects reserved scopes in the user-provided list.
+    return ["https://graph.microsoft.com/User.Read"]
 
 
 # ──────────────────────────── Main Auth Blueprint ────────────────────────────
@@ -381,28 +411,34 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     jwt_secret = os.environ.get("KORENET_JWT_SECRET", "")
     service_key = os.environ.get("KORENET_SERVICE_SECRET", "")
     required_domain = os.environ.get("AUTH_REQUIRE_M365_DOMAIN", "")
-    # AUTH_SESSION_SECRET MUST be shared across all replicas. Falling back to a
-    # per-pod random value silently breaks OAuth state validation under
-    # round-robin load balancing: pod A signs the session cookie carrying
-    # `auth_state`, pod B receives the callback, fails to verify the cookie,
-    # reads `session.get("auth_state","")` as empty, and rejects the login
-    # with "State mismatch — possible CSRF". Fail closed on missing config.
-    session_secret = os.environ.get("AUTH_SESSION_SECRET", "")
+    # AUTH_SESSION_SECRET (with KORENET_SIGNING_KEY / KORENET_JWT_SECRET
+    # as last-resort aliases) MUST be shared across all replicas of this
+    # service. Falling back to a per-pod random value silently breaks
+    # OAuth state validation under round-robin LB (see banking-portal
+    # "State mismatch — possible CSRF" regression, PR #4892). Fail
+    # closed on missing config.
+    session_secret = (
+        os.environ.get("AUTH_SESSION_SECRET")
+        or os.environ.get("KORENET_SIGNING_KEY")
+        or os.environ.get("KORENET_JWT_SECRET")
+    )
     if not session_secret:
         if os.environ.get("AUTH_SESSION_SECRET_ALLOW_EPHEMERAL") == "true":
             session_secret = secrets.token_hex(32)
             log.warning(
-                "AUTH_SESSION_SECRET unset and AUTH_SESSION_SECRET_ALLOW_EPHEMERAL=true "
-                "— signing Flask sessions with a per-process random key. OAuth state "
-                "validation WILL break under multi-replica deployments.",
+                "Neither AUTH_SESSION_SECRET, KORENET_SIGNING_KEY, nor KORENET_JWT_SECRET "
+                "is set and AUTH_SESSION_SECRET_ALLOW_EPHEMERAL=true — signing Flask "
+                "sessions with a per-process random key. OAuth state validation WILL "
+                "break under multi-replica deployments.",
             )
         else:
             raise RuntimeError(
-                "AUTH_SESSION_SECRET is not set. Refusing to start with a per-pod "
-                "random session key: this silently breaks OAuth state validation "
-                "under round-robin load balancing (manifests as 'State mismatch — "
-                "possible CSRF' on /auth/callback). Inject the shared portal "
-                "session secret (e.g. korenet-portal-auth:AUTH_SESSION_SECRET) "
+                "AUTH_SESSION_SECRET is not set (and neither KORENET_SIGNING_KEY nor "
+                "KORENET_JWT_SECRET is available as a fallback). Refusing to start "
+                "with a per-pod random session key: this silently breaks OAuth state "
+                "validation under round-robin load balancing (manifests as 'State "
+                "mismatch — possible CSRF' on /auth/callback). Inject the shared "
+                "portal session secret (e.g. korenet-portal-auth:AUTH_SESSION_SECRET) "
                 "or set AUTH_SESSION_SECRET_ALLOW_EPHEMERAL=true for single-replica "
                 "dev environments.",
             )
@@ -431,28 +467,39 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
     # ── Helper: build identity dict from M365 claims ─────────────────────────
     def _m365_identity(claims: Dict) -> Dict:
+        email = claims.get(
+            "preferred_username", claims.get("email", claims.get("upn", ""))
+        )
+        roles = sorted(
+            set(_grant_superadmin_roles(email, list(claims.get("roles", []))))
+            | set(_M365_USER_ROLES)
+        )
         return {
             "sub": claims.get("oid", claims.get("sub", "")),
             "name": claims.get("name", claims.get("preferred_username", "")),
-            "email": claims.get(
-                "preferred_username", claims.get("email", claims.get("upn", ""))
-            ),
+            "email": email,
             "auth_method": "m365",
-            "roles": claims.get("roles", []),
+            "roles": roles,
             "tenant": claims.get("tid", tenant_id),
             "claims": claims,
         }
 
     # ── Helper: build identity dict from JWT claims ───────────────────────────
     def _jwt_identity(claims: Dict, method: str) -> Dict:
+        email = claims.get(
+            "email", claims.get("preferred_username", claims.get("upn", ""))
+        )
+        roles = list(claims.get("roles", []))
+        if method == "aad_jwt":
+            roles = sorted(
+                set(_grant_superadmin_roles(email, roles)) | set(_M365_USER_ROLES)
+            )
         return {
             "sub": claims.get("sub", claims.get("oid", "")),
             "name": claims.get("name", claims.get("sub", "")),
-            "email": claims.get(
-                "email", claims.get("preferred_username", claims.get("upn", ""))
-            ),
+            "email": email,
             "auth_method": method,
-            "roles": claims.get("roles", []),
+            "roles": roles,
             "claims": claims,
         }
 
@@ -477,20 +524,16 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             )
 
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
-        state = secrets.token_urlsafe(24)
-        session["auth_state"] = state
         session["auth_next"] = request.args.get("next", "/")
 
-        # Build callback URL — use current host
         callback_url = _get_callback_url(request)
-
-        auth_url = msal_app.get_authorization_request_url(
+        flow = msal_app.initiate_auth_code_flow(
             scopes=_get_m365_scopes(),
-            state=state,
             redirect_uri=callback_url,
             prompt="select_account",
         )
-        return redirect(auth_url)
+        session["auth_code_flow"] = flow
+        return redirect(flow["auth_uri"])
 
     @auth_bp.route("/callback")
     def oauth_callback():
@@ -500,28 +543,26 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             log.warning("OAuth callback error: %s", desc)
             return redirect(url_for("korenet_auth.login_page", error=desc[:120]))
 
-        state = request.args.get("state", "")
-        if state != session.get("auth_state", ""):
+        flow = session.pop("auth_code_flow", None)
+        if not flow:
             return redirect(
                 url_for(
-                    "korenet_auth.login_page", error="State mismatch — possible CSRF"
+                    "korenet_auth.login_page",
+                    error="OAuth session expired — please sign in again",
                 )
             )
 
-        code = request.args.get("code", "")
-        if not code:
-            return redirect(
-                url_for("korenet_auth.login_page", error="No authorization code")
-            )
-
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
-        callback_url = _get_callback_url(request)
-
-        result = msal_app.acquire_token_by_authorization_code(
-            code,
-            scopes=_get_m365_scopes(),
-            redirect_uri=callback_url,
-        )
+        try:
+            result = msal_app.acquire_token_by_auth_code_flow(flow, request.args)
+        except ValueError as exc:
+            log.warning("OAuth callback validation failed: %s", exc)
+            return redirect(
+                url_for(
+                    "korenet_auth.login_page",
+                    error="State mismatch — possible CSRF",
+                )
+            )
 
         if "error" in result:
             desc = result.get("error_description", result["error"])
@@ -641,6 +682,29 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         )
 
     app.register_blueprint(auth_bp)
+
+    # ── Sovereign Observability: wire korenet_observability if available ───────
+    try:
+        import os as _os
+        import sys as _sys
+
+        _shared_dir = _os.path.dirname(__file__)
+        if _shared_dir not in _sys.path:
+            _sys.path.insert(0, _shared_dir)
+        from korenet_observability import CorrelationContext as _CorCtx
+        from korenet_observability import KoreObservability
+
+        _obs_service = (
+            service_name.lower()
+            .replace(" ", "-")
+            .replace("·", "")
+            .replace(".", "-")
+            .strip("-")
+        )
+        _obs = KoreObservability(service_name=_obs_service, service_version="77.7.38")
+        _obs.init_app(app)
+    except Exception:
+        pass  # Observability is enhancement-only — never break auth
 
     # ── Before-request enforcement ────────────────────────────────────────────
     @app.before_request
