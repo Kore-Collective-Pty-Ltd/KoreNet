@@ -8049,7 +8049,10 @@ def backfill_payslips_new_hires():
             for row in manifest_rows:
                 writer.writerow(row)
             zf.writestr("manifest.csv", buf.getvalue())
-        zip_url = f"/api/payroll/payslips/backfill-new-hires/zip?bundle={zip_path.name}"
+        zip_url = (
+            f"/api/payroll/payslips/backfill-new-hires/zip?bundle={zip_path.name}"
+            f"&period={period_label}"
+        )
     except Exception as zip_exc:
         log.exception("Failed to build new-hire payslip ZIP")
         zip_path = None
@@ -8111,6 +8114,8 @@ def download_backfill_new_hires_zip():
     period = request.args.get("period") or date.today().isoformat()[:7]
     if not bundle or "/" in bundle or "\\" in bundle or not bundle.endswith(".zip"):
         return jsonify({"error": "invalid_bundle"}), 400
+    if not re.match(r"^\d{4}-\d{2}$", period):
+        return jsonify({"error": "invalid_period"}), 400
     repo = Path(__file__).resolve().parents[2]
     candidate = repo / "artifacts" / "payroll_payslips" / f"{period}_new_hires" / bundle
     if not candidate.is_file():
