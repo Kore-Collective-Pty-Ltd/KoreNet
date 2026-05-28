@@ -131,6 +131,7 @@ investec_payment_documents_*/
 institutional_wallet_custody_packs/
 institutional_wallet_custody_packs_*/
 .tmp/institutional_wallet_demo*/
+.tmp/institutional_wallet_pack*/
 Kore_Collective_Bank_Windhoek_Reopen_Onboarding_*/
 Kore_Collective_Investec_Onboarding_*/
 Kore_Collective_Investec_Ops_Package_*/
