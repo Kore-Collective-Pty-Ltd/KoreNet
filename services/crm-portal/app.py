@@ -7893,6 +7893,8 @@ def backfill_payslips_new_hires():
     """
     body = request.get_json(force=True, silent=True) or {}
     period_label = body.get("period_label") or date.today().isoformat()[:7]
+    if not re.match(r"^\d{4}-\d{2}$", period_label):
+        return jsonify({"error": "invalid_period_label"}), 400
     pay_date = body.get("pay_date") or date.today().isoformat()
     try:
         tax_rate = float(body.get("tax_rate", 0.50))
