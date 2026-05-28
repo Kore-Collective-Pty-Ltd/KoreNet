@@ -126,40 +126,41 @@ def convert_payslip_docx_to_pdf(docx_path: Path, pdf_path: Path) -> bool:
         # registrymodifications, etc). The crm-portal container runtime user
         # (uid 1001) does not own /home/crm, so point UserInstallation at a
         # process-scoped temp dir to keep the conversion self-contained.
-        import tempfile
-
         lo_profile = Path(tempfile.mkdtemp(prefix="lo_profile_"))
-        env = os.environ.copy()
-        env["HOME"] = str(lo_profile)
-        proc = subprocess.run(
-            [
-                soffice,
-                f"-env:UserInstallation=file://{lo_profile}",
-                "--headless",
-                "--convert-to",
-                "pdf",
-                "--outdir",
-                str(pdf_path.parent),
-                str(docx_path.resolve()),
-            ],
-            capture_output=True,
-            text=True,
-            timeout=90,
-            env=env,
-        )
-        produced = pdf_path.parent / f"{docx_path.stem}.pdf"
-        if produced.is_file():
-            if produced.resolve() != pdf_path.resolve():
-                pdf_path.unlink(missing_ok=True)
-                produced.replace(pdf_path)
-            return pdf_path.is_file()
-        if proc.returncode != 0:
-            err = (proc.stderr or proc.stdout or "").strip()
-            if err:
-                print(
-                    f"  WARN LibreOffice: {docx_path.name}: {err[:160]}",
-                    file=sys.stderr,
-                )
+        try:
+            env = os.environ.copy()
+            env["HOME"] = str(lo_profile)
+            proc = subprocess.run(
+                [
+                    soffice,
+                    f"-env:UserInstallation=file://{lo_profile}",
+                    "--headless",
+                    "--convert-to",
+                    "pdf",
+                    "--outdir",
+                    str(pdf_path.parent),
+                    str(docx_path.resolve()),
+                ],
+                capture_output=True,
+                text=True,
+                timeout=90,
+                env=env,
+            )
+            produced = pdf_path.parent / f"{docx_path.stem}.pdf"
+            if produced.is_file():
+                if produced.resolve() != pdf_path.resolve():
+                    pdf_path.unlink(missing_ok=True)
+                    produced.replace(pdf_path)
+                return pdf_path.is_file()
+            if proc.returncode != 0:
+                err = (proc.stderr or proc.stdout or "").strip()
+                if err:
+                    print(
+                        f"  WARN LibreOffice: {docx_path.name}: {err[:160]}",
+                        file=sys.stderr,
+                    )
+        finally:
+            shutil.rmtree(lo_profile, ignore_errors=True)
     use_word = os.environ.get("KORENET_PAYSLIP_PDF_USE_WORD", "").strip().lower() in (
         "1",
         "true",
