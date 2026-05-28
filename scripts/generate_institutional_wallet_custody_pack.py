@@ -133,8 +133,15 @@ def _styles() -> Dict[str, ParagraphStyle]:
 
 
 def _p(text: Any, style: ParagraphStyle) -> Paragraph:
-    safe = str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    return Paragraph(safe, style)
+    return Paragraph(_escape(text), style)
+
+
+def _markup(text: str, style: ParagraphStyle) -> Paragraph:
+    return Paragraph(text, style)
+
+
+def _escape(text: Any) -> str:
+    return str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def _wallet_rows(wallet_set: ProvisionedWalletSet, styles: Dict[str, ParagraphStyle]):
@@ -152,8 +159,8 @@ def _wallet_rows(wallet_set: ProvisionedWalletSet, styles: Dict[str, ParagraphSt
                 _p(wallet.chain, styles["body"]),
                 _p(wallet.address, styles["mono"]),
                 _p(wallet.address_type, styles["body"]),
-                _p(
-                    f"{wallet.kore_id}<br/>SHA256 {wallet.evidence_sha256}",
+                _markup(
+                    f"{_escape(wallet.kore_id)}<br/>SHA256 {_escape(wallet.evidence_sha256)}",
                     styles["mono"],
                 ),
             ]
@@ -211,8 +218,8 @@ def _api_access_rows(styles: Dict[str, ParagraphStyle]) -> List[List[Any]]:
         key_id = f"ak_{uuid.uuid4().hex[:24]}"
         rows.append(
             [
-                _p(f"{name}<br/>{key_id}", styles["mono"]),
-                _p(f"{scopes}<br/>{purpose}", styles["small"]),
+                _markup(f"{_escape(name)}<br/>{_escape(key_id)}", styles["mono"]),
+                _markup(f"{_escape(scopes)}<br/>{_escape(purpose)}", styles["small"]),
                 _p(
                     "REDACTED — provision in Azure Key Vault / HSM and reveal once "
                     "through the approved secure channel.",
