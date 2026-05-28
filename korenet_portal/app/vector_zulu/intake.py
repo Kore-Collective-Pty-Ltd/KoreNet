@@ -114,7 +114,7 @@ class UploadedFile:
 def _tenant_dir(slug: str) -> Path:
     """Resolve the tenant folder and assert it is inside the intake root."""
     slug = slugify(slug)
-    root = config.INTAKE_DIR.resolve()
+    root = config.current_intake_dir().resolve()
     target = (root / slug).resolve()
     # Defensive: refuse anything that resolves outside INTAKE_DIR even if
     # ``slugify`` is bypassed.
@@ -251,7 +251,7 @@ def get_submission(slug: str) -> Optional[TenantSubmission]:
 
 
 def list_submissions() -> list[TenantSubmission]:
-    root = config.INTAKE_DIR
+    root = config.current_intake_dir()
     if not root.exists():
         return []
     out: list[TenantSubmission] = []
@@ -464,7 +464,7 @@ class InvitationToken:
 
 
 def _tokens_path() -> Path:
-    return config.TOKENS_DIR / "invitations.jsonl"
+    return config.current_tokens_dir() / "invitations.jsonl"
 
 
 def issue_invitation(
@@ -516,7 +516,7 @@ def _load_invitations() -> list[InvitationToken]:
 
 def _save_invitations_locked(records: Iterable[InvitationToken]) -> None:
     """Caller must hold ``_LOCK``."""
-    tmp = config.TOKENS_DIR / "invitations.jsonl.tmp"
+    tmp = config.current_tokens_dir() / "invitations.jsonl.tmp"
     with tmp.open("w", encoding="utf-8") as fp:
         for rec in records:
             fp.write(json.dumps(rec.__dict__, sort_keys=True) + "\n")
