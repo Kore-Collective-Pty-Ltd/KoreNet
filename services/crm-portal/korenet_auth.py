@@ -90,6 +90,7 @@ _DEFAULT_BYPASS = {
     "/auth",
 }
 _DEFAULT_CRM_ADMIN_EMAILS = {
+    "brett@korenet.cloud",
     "bryan@korenet.cloud",
     "buddyf@korenet.cloud",
     "guy@korenet.cloud",
