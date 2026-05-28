@@ -7302,20 +7302,25 @@ def _build_payslip_html(
     emp = profile["employee"]
     employee_id = str(emp.get("employee_id") or "")
     pay_run = dict(pay_run or {})
-    try:
-        from payroll_sovereign_policy import compute_payslip_statutory_deductions
+    # If the caller has pre-populated statutory_deductions (e.g. the new-hire
+    # 50% flat-tax payslip helper), trust them and skip the default statutory
+    # recompute — otherwise the HTML would silently disagree with the DOCX/PDF
+    # canonical artifacts that also use those caller-supplied deductions.
+    if not pay_run.get("statutory_deductions"):
+        try:
+            from payroll_sovereign_policy import compute_payslip_statutory_deductions
 
-        statutory_rows, pay_summary = compute_payslip_statutory_deductions(
-            profile, funding_vault=funding
-        )
-        pay_run["statutory_deductions"] = statutory_rows
-        pay_run["compliance_summary"] = pay_summary
-    except Exception as exc:
-        log.warning(
-            '{"event":"payslip_statutory_skipped","employee_id":"%s","error":"%s"}',
-            employee_id,
-            str(exc),
-        )
+            statutory_rows, pay_summary = compute_payslip_statutory_deductions(
+                profile, funding_vault=funding
+            )
+            pay_run["statutory_deductions"] = statutory_rows
+            pay_run["compliance_summary"] = pay_summary
+        except Exception as exc:
+            log.warning(
+                '{"event":"payslip_statutory_skipped","employee_id":"%s","error":"%s"}',
+                employee_id,
+                str(exc),
+            )
 
     ctx = build_payslip_context(
         profile,
@@ -7842,8 +7847,12 @@ def _generate_net_pay_payslip_for_profile(
 
     html_path = output_dir / f"Payslip_{safe_name}.html"
     try:
+        # Pass pay_run so the HTML preview shows the same 50% Income Tax line
+        # that the DOCX/PDF artifacts use. Without this, _build_payslip_html
+        # falls back to the default statutory engine (e.g. ZA 22% PAYE) and
+        # the HTML disagrees with the canonical PDF/DOCX.
         html_path.write_text(
-            _build_payslip_html(synthetic_profile, funding=funding),
+            _build_payslip_html(synthetic_profile, funding=funding, pay_run=pay_run),
             encoding="utf-8",
         )
         paths["html"] = str(html_path)
