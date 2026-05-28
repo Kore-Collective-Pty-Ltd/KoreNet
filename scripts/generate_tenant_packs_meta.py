@@ -145,6 +145,23 @@ TENANTS: list[TenantSpec] = [
         sentinel_tier="B",
         signatories=2,
     ),
+    TenantSpec(
+        slug="bankabc-zimbabwe",
+        name="BancABC Zimbabwe Limited",
+        type="Commercial Bank",
+        subdomain="bankabc-zimbabwe.korenet.cloud",
+        swift="BACZZWHA",
+        branch_code="040001",
+        country="ZW",
+        state="Harare",
+        city="Harare",
+        jurisdiction="RBZ",
+        regulatory_tier="TIER_1_INSTITUTIONAL",
+        weekly_limit="200000000.00",
+        currency="USD",
+        sentinel_tier="B",
+        signatories=2,
+    ),
 ]
 
 
