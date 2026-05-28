@@ -1,9 +1,9 @@
 ﻿# Benjii  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.14
+**Version**: 80.0.17
 **Bot ID / App ID**: `7178fbe6-a8a9-4637-b28b-89f55ee03307`
 **Folder**: `benjii`
-**Generated**: 20260526_101521
+**Generated**: 20260527_181502
 
 ## Endpoints
 
