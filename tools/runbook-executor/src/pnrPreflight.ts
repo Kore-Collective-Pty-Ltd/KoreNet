@@ -33,8 +33,8 @@ export type PreflightDecision =
     };
 
 export interface PnrGoLiveStatusLike {
-  state?: string;
-  State?: string;
+  state?: string | number;
+  State?: string | number;
   killSwitchArmed?: boolean;
   KillSwitchArmed?: boolean;
   armedAtUtc?: string | null;
@@ -81,7 +81,12 @@ export function loadPreflightConfigFromEnv(env: NodeJS.ProcessEnv = process.env)
 }
 
 function pickStateField(raw: PnrGoLiveStatusLike): string | undefined {
-  return raw.state ?? raw.State;
+  const state = raw.state ?? raw.State;
+  if (typeof state === 'string') return state;
+  if (state === 0) return 'NotArmed';
+  if (state === 1) return 'Armed';
+  if (state === 2) return 'Revoked';
+  return undefined;
 }
 
 function pickKillSwitchArmedField(raw: PnrGoLiveStatusLike): boolean | undefined {
