@@ -11,9 +11,15 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
+import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 
+
+type StatefulMcpSession = {
+  server: McpServer;
+  transport: StreamableHTTPServerTransport;
+};
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 const SERVICE_NAME = 'mcp-settlement-server';
@@ -72,142 +78,207 @@ async function readTool(tool: string, path: string, correlationId: string, conte
   }
 }
 
-const server = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'settlement.getTotals',
-  'Read settlement totals for a settlement window and optional corridor. READ-ONLY.',
-  { window: z.string().min(1), corridor: z.string().optional(), correlationId: z.string().uuid().optional() },
-  async ({ window, corridor, correlationId }: { window: string; corridor?: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    const params = new URLSearchParams({ window });
-    if (corridor) params.set('corridor', corridor);
-    return readTool('settlement.getTotals', `/api/v1/korenet/settlement/totals?${params}`, corrId, { window, corridor });
+function createMcpServer(): McpServer {
+  const mcpServer = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'settlement.getTotals',
+    'Read settlement totals for a settlement window and optional corridor. READ-ONLY.',
+    { window: z.string().min(1), corridor: z.string().optional(), correlationId: z.string().uuid().optional() },
+    async ({ window, corridor, correlationId }: { window: string; corridor?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      const params = new URLSearchParams({ window });
+      if (corridor) params.set('corridor', corridor);
+      return readTool('settlement.getTotals', `/api/v1/korenet/settlement/totals?${params}`, corrId, { window, corridor });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'settlement.getPending',
+    'Read pending settlement queue with aging buckets. READ-ONLY.',
+    { window: z.string().min(1), agingBuckets: z.boolean().default(true), correlationId: z.string().uuid().optional() },
+    async ({ window, agingBuckets, correlationId }: { window: string; agingBuckets: boolean; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      const params = new URLSearchParams({ window, agingBuckets: String(agingBuckets) });
+      return readTool('settlement.getPending', `/api/v1/korenet/settlement/pending?${params}`, corrId, { window, agingBuckets });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'settlement.getReconciliation',
+    'Read reconciliation summary for a settlement window. READ-ONLY.',
+    { window: z.string().min(1), correlationId: z.string().uuid().optional() },
+    async ({ window, correlationId }: { window: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('settlement.getReconciliation', `/api/v1/korenet/settlement/reconciliation/summary?window=${encodeURIComponent(window)}`, corrId, { window });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'settlement.getExceptions',
+    'Read settlement exception summary with optional type filter. READ-ONLY.',
+    { window: z.string().min(1), type: z.string().optional(), correlationId: z.string().uuid().optional() },
+    async ({ window, type, correlationId }: { window: string; type?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      const params = new URLSearchParams({ window });
+      if (type) params.set('type', type);
+      return readTool('settlement.getExceptions', `/api/v1/korenet/settlement/exceptions/summary?${params}`, corrId, { window, type });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'settlement.getSlaStatus',
+    'Read settlement SLA compliance metrics. READ-ONLY.',
+    { window: z.string().min(1), correlationId: z.string().uuid().optional() },
+    async ({ window, correlationId }: { window: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('settlement.getSlaStatus', `/api/v1/korenet/settlement/sla/status?window=${encodeURIComponent(window)}`, corrId, { window });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'settlement.getPendingForPost',
+    'Read settlement transactions pending customer/GL post. READ-ONLY.',
+    { limit: z.number().int().min(1).max(500).default(100), correlationId: z.string().uuid().optional() },
+    async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('settlement.getPendingForPost', `/v1/settlement/pending_for_post?limit=${limit}`, corrId, { limit });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'settlement.getReleasedToBeneficiary',
+    'Read transactions released to beneficiary ledger but not yet posted. READ-ONLY.',
+    { limit: z.number().int().min(1).max(500).default(100), correlationId: z.string().uuid().optional() },
+    async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('settlement.getReleasedToBeneficiary', `/api/treasury/booking/released-to-beneficiary?limit=${limit}`, corrId, { limit });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'settlement.getSettlementServiceMetrics',
+    'Read settlement service metrics. READ-ONLY.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('settlement.getSettlementServiceMetrics', '/api/settlement/metrics', corrId);
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'settlement.getUniversalRuntimeEndpoint',
+    'Read Universal Settlement health/readiness/metrics/cross-integration endpoints. READ-ONLY.',
+    { endpoint: z.enum(['health', 'readiness', 'metrics', 'crossIntegrationStatus']), correlationId: z.string().uuid().optional() },
+    async ({ endpoint, correlationId }: { endpoint: 'health' | 'readiness' | 'metrics' | 'crossIntegrationStatus'; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      const paths = {
+        health: '/api/universal/health',
+        readiness: '/api/universal/readiness',
+        metrics: '/api/universal/metrics',
+        crossIntegrationStatus: '/api/universal/cross-integration/status',
+      };
+      return readTool('settlement.getUniversalRuntimeEndpoint', paths[endpoint], corrId, { endpoint });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'settlement.proposeRunbook',
+    'Return an approved gated settlement runbook and exact confirmation phrase. Does not execute anything.',
+    {
+      runbookId: z.enum(['RB-SETTLEMENT-RETRY-001', 'RB-RECONCILIATION-FORCE-001', 'RB-EXCEPTION-CLEAR-001']),
+      parameters: z.object({}).passthrough().default({}),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ runbookId, parameters, correlationId }: { runbookId: string; parameters: Record<string, unknown>; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      const proposal = {
+        runbookId,
+        parameters,
+        expectedOutcome: 'Settlement operation submitted only through runbook-mcp after human confirmation',
+        confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
+        executionTool: 'runbooks.execute',
+        note: 'This settlement MCP server is observability-only and never executes state changes directly.',
+        correlationId: corrId,
+      };
+      log(corrId, 'MEDIUM', 'settlement.proposeRunbook', proposal);
+      return { content: [{ type: 'text' as const, text: JSON.stringify(proposal) }] };
+    }
+  );
+
+  return mcpServer;
+}
+
+function isInitializeRequestBody(body: unknown): boolean {
+  if (Array.isArray(body)) {
+    return body.some(isInitializeRequestBody);
   }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'settlement.getPending',
-  'Read pending settlement queue with aging buckets. READ-ONLY.',
-  { window: z.string().min(1), agingBuckets: z.boolean().default(true), correlationId: z.string().uuid().optional() },
-  async ({ window, agingBuckets, correlationId }: { window: string; agingBuckets: boolean; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    const params = new URLSearchParams({ window, agingBuckets: String(agingBuckets) });
-    return readTool('settlement.getPending', `/api/v1/korenet/settlement/pending?${params}`, corrId, { window, agingBuckets });
+  if (body === null || typeof body !== 'object') {
+    return false;
   }
-);
+  return (body as { method?: unknown }).method === 'initialize';
+}
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'settlement.getReconciliation',
-  'Read reconciliation summary for a settlement window. READ-ONLY.',
-  { window: z.string().min(1), correlationId: z.string().uuid().optional() },
-  async ({ window, correlationId }: { window: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('settlement.getReconciliation', `/api/v1/korenet/settlement/reconciliation/summary?window=${encodeURIComponent(window)}`, corrId, { window });
-  }
-);
+async function handleMcpHttpRequest(
+  sessions: Map<string, StatefulMcpSession>,
+  req: Request,
+  res: Response
+): Promise<void> {
+  const sessionId = req.header('mcp-session-id');
+  let session: StatefulMcpSession | undefined;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'settlement.getExceptions',
-  'Read settlement exception summary with optional type filter. READ-ONLY.',
-  { window: z.string().min(1), type: z.string().optional(), correlationId: z.string().uuid().optional() },
-  async ({ window, type, correlationId }: { window: string; type?: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    const params = new URLSearchParams({ window });
-    if (type) params.set('type', type);
-    return readTool('settlement.getExceptions', `/api/v1/korenet/settlement/exceptions/summary?${params}`, corrId, { window, type });
-  }
-);
+  if (sessionId) {
+    session = sessions.get(sessionId);
+    if (!session) {
+      res.status(404).json({
+        jsonrpc: '2.0',
+        error: { code: -32001, message: 'Session not found' },
+        id: null,
+      });
+      return;
+    }
+  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
+    const server = createMcpServer();
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => uuidv4(),
+      onsessioninitialized: (newSessionId) => {
+        sessions.set(newSessionId, { server, transport });
+      },
+      onsessionclosed: (closedSessionId) => {
+        sessions.delete(closedSessionId);
+      },
+    });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'settlement.getSlaStatus',
-  'Read settlement SLA compliance metrics. READ-ONLY.',
-  { window: z.string().min(1), correlationId: z.string().uuid().optional() },
-  async ({ window, correlationId }: { window: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('settlement.getSlaStatus', `/api/v1/korenet/settlement/sla/status?window=${encodeURIComponent(window)}`, corrId, { window });
-  }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'settlement.getPendingForPost',
-  'Read settlement transactions pending customer/GL post. READ-ONLY.',
-  { limit: z.number().int().min(1).max(500).default(100), correlationId: z.string().uuid().optional() },
-  async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('settlement.getPendingForPost', `/v1/settlement/pending_for_post?limit=${limit}`, corrId, { limit });
-  }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'settlement.getReleasedToBeneficiary',
-  'Read transactions released to beneficiary ledger but not yet posted. READ-ONLY.',
-  { limit: z.number().int().min(1).max(500).default(100), correlationId: z.string().uuid().optional() },
-  async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('settlement.getReleasedToBeneficiary', `/api/treasury/booking/released-to-beneficiary?limit=${limit}`, corrId, { limit });
-  }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'settlement.getSettlementServiceMetrics',
-  'Read settlement service metrics. READ-ONLY.',
-  { correlationId: z.string().uuid().optional() },
-  async ({ correlationId }: { correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('settlement.getSettlementServiceMetrics', '/api/settlement/metrics', corrId);
-  }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'settlement.getUniversalRuntimeEndpoint',
-  'Read Universal Settlement health/readiness/metrics/cross-integration endpoints. READ-ONLY.',
-  { endpoint: z.enum(['health', 'readiness', 'metrics', 'crossIntegrationStatus']), correlationId: z.string().uuid().optional() },
-  async ({ endpoint, correlationId }: { endpoint: 'health' | 'readiness' | 'metrics' | 'crossIntegrationStatus'; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    const paths = {
-      health: '/api/universal/health',
-      readiness: '/api/universal/readiness',
-      metrics: '/api/universal/metrics',
-      crossIntegrationStatus: '/api/universal/cross-integration/status',
+    transport.onclose = () => {
+      if (transport.sessionId) {
+        sessions.delete(transport.sessionId);
+      }
     };
-    return readTool('settlement.getUniversalRuntimeEndpoint', paths[endpoint], corrId, { endpoint });
-  }
-);
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'settlement.proposeRunbook',
-  'Return an approved gated settlement runbook and exact confirmation phrase. Does not execute anything.',
-  {
-    runbookId: z.enum(['RB-SETTLEMENT-RETRY-001', 'RB-RECONCILIATION-FORCE-001', 'RB-EXCEPTION-CLEAR-001']),
-    parameters: z.object({}).passthrough().default({}),
-    correlationId: z.string().uuid().optional(),
-  },
-  async ({ runbookId, parameters, correlationId }: { runbookId: string; parameters: Record<string, unknown>; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    const proposal = {
-      runbookId,
-      parameters,
-      expectedOutcome: 'Settlement operation submitted only through runbook-mcp after human confirmation',
-      confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
-      executionTool: 'runbooks.execute',
-      note: 'This settlement MCP server is observability-only and never executes state changes directly.',
-      correlationId: corrId,
-    };
-    log(corrId, 'MEDIUM', 'settlement.proposeRunbook', proposal);
-    return { content: [{ type: 'text' as const, text: JSON.stringify(proposal) }] };
+    session = { server, transport };
+    await server.connect(transport);
+  } else {
+    res.status(400).json({
+      jsonrpc: '2.0',
+      error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' },
+      id: null,
+    });
+    return;
   }
-);
+
+  await session.transport.handleRequest(req, res, req.body);
+}
 
 const app = express();
 app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, timestamp: new Date().toISOString() }));
@@ -220,12 +291,16 @@ async function main(): Promise<void> {
   const httpEnabled = process.env['MCP_HTTP_ENABLED'] === 'true';
   if (httpEnabled) {
     app.use(express.json());
-    app.all('/mcp', async (req, res) => {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
-      await server.connect(transport);
-      await transport.handleRequest(req, res, req.body);
+    const sessions = new Map<string, StatefulMcpSession>();
+    app.all('/mcp', async (req, res, next) => {
+      try {
+        await handleMcpHttpRequest(sessions, req, res);
+      } catch (err: unknown) {
+        next(err);
+      }
     });
   } else {
+    const server = createMcpServer();
     await server.connect(new StdioServerTransport());
   }
   app.listen(PORT, () => log('startup', 'LOW', `Health server listening on :${PORT}${httpEnabled ? ' (MCP HTTP at /mcp)' : ''}`));
