@@ -1,9 +1,9 @@
 ﻿# Ananzi  -  KoreNet Foundry Agent Manifest
 
-**Version**: 80.0.15
+**Version**: 80.0.17
 **Bot ID / App ID**: `d206ac20-ef6f-4245-b4ec-50c25aa1e7cd`
 **Folder**: `ananzi`
-**Generated**: 20260526_102818
+**Generated**: 20260527_181502
 
 ## Endpoints
 
