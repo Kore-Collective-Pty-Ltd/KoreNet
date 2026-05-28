@@ -16,7 +16,7 @@ For each ``korenet_portal/packs_meta/<slug>/`` directory this script bundles:
 * A ``MANIFEST.json`` with SHA-256 hashes of every file in the ZIP so
   the receiver can verify integrity.
 
-The output goes to ``korenet_portal/packs/<slug>-welcome-pack-v7.7.10.zip``.
+The output goes to ``korenet_portal/packs/<slug>-welcome-pack-v7.7.11.zip``.
 The portal's :func:`/packs/{tenant}/download` endpoint serves this ZIP
 directly — no CDN redirect, no expired auth tokens, no 401s.
 
@@ -42,7 +42,7 @@ PACKS_META_DIR = ROOT / "korenet_portal" / "packs_meta"
 WELCOME_PACKS_DIR = ROOT / "welcome-packs"
 OUTPUT_DIR = ROOT / "korenet_portal" / "packs"
 
-PACK_VERSION = "v7.7.10"
+PACK_VERSION = "v7.7.11"
 
 # Names in welcome-packs/ are sometimes longer ("absa-bank-uganda") than
 # the canonical packs_meta slug ("absa-uganda"). This table maps the
