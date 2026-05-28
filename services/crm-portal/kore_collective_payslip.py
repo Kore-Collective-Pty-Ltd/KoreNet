@@ -122,9 +122,19 @@ def convert_payslip_docx_to_pdf(docx_path: Path, pdf_path: Path) -> bool:
     pdf_path.parent.mkdir(parents=True, exist_ok=True)
     soffice = _find_soffice_executable()
     if soffice:
+        # LibreOffice needs a writable HOME for its per-user profile (dconf,
+        # registrymodifications, etc). The crm-portal container runtime user
+        # (uid 1001) does not own /home/crm, so point UserInstallation at a
+        # process-scoped temp dir to keep the conversion self-contained.
+        import tempfile
+
+        lo_profile = Path(tempfile.mkdtemp(prefix="lo_profile_"))
+        env = os.environ.copy()
+        env["HOME"] = str(lo_profile)
         proc = subprocess.run(
             [
                 soffice,
+                f"-env:UserInstallation=file://{lo_profile}",
                 "--headless",
                 "--convert-to",
                 "pdf",
@@ -135,6 +145,7 @@ def convert_payslip_docx_to_pdf(docx_path: Path, pdf_path: Path) -> bool:
             capture_output=True,
             text=True,
             timeout=90,
+            env=env,
         )
         produced = pdf_path.parent / f"{docx_path.stem}.pdf"
         if produced.is_file():
