@@ -94,8 +94,8 @@ def key_origin() -> str:
 # Storage layout
 # ---------------------------------------------------------------------------
 def _vault_dir(slug: str) -> Path:
-    base = (config.INTAKE_DIR / intake.slugify(slug)).resolve()
-    root = config.INTAKE_DIR.resolve()
+    base = (config.current_intake_dir() / intake.slugify(slug)).resolve()
+    root = config.current_intake_dir().resolve()
     if root not in base.parents and base != root:
         raise PermissionError(f"path escape blocked for slug={slug!r}")
     target = base / "_credentials"
