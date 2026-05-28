@@ -150,6 +150,24 @@ READ  : korenet.getExceptionSummary
 READ  : korenet.getSlaStatus
 READ  : korenet.getFleetTopology        (fleet registry + Service Bus topic routing)
 READ  : korenet.getAgentHeartbeats      (heartbeat snapshot; HTTP + bus paths)
+
+# KoreOracle (Omega Ultra) — read-only price feed, FX, market, blockchain and
+# data-provenance tools exposed by mcp-koreoracle-server. All calls are
+# LICK-HMAC signed outbound and PNR-preflight gated; the server refuses to
+# serve when killSwitchArmed=true. Authorized consumer agents listed below.
+READ  : koreoracle.getPriceFeed         (LICK-anchored, MAD-filtered TWAP)
+READ  : koreoracle.getMultiplePriceFeeds
+READ  : koreoracle.getHistoricalPrice
+READ  : koreoracle.getExchangeRate
+READ  : koreoracle.getCrossRate
+READ  : koreoracle.getMarketData
+READ  : koreoracle.getMarketSummary
+READ  : koreoracle.getBlockchainData
+READ  : koreoracle.getGasPrice          (ULL cost forecasting input)
+READ  : koreoracle.verifyDataIntegrity  (LICK signature verification)
+READ  : koreoracle.getDataProvenance    (source → ULL anchor → ledger proof)
+READ  : koreoracle.getHealth
+
 READ  : github.getRepo                  (App-installation token; only authorized agents)
 READ  : github.listPullRequests         (App-installation token; only authorized agents)
 READ  : github.listIssues               (App-installation token; only authorized agents)
@@ -300,6 +318,53 @@ Authorized agents:
 - MASS
 - Inspector Gadget
 - KoreNet Fleet Intel
+
+Any other agent that needs these tools must add them to its own `.agent.md`
+in a separate PR.
+
+---
+
+## KoreOracle MCP Tools (Omega Ultra)
+
+The `mcp-koreoracle-server` (`Tools/mcp-koreoracle-server`) exposes read-only
+KoreOracle observability over MCP. Every outbound call is **LICK-HMAC signed**
+(`X-Kore-LICK-Signature` / `Timestamp` / `Nonce`) and **PNR-preflight gated**
+— the server refuses to serve when `state != Armed` or `killSwitchArmed=true`,
+matching the same fail-closed contract as the runbook executor. Price-feed
+tools apply **MAD-robust outlier rejection** and a configurable **staleness
+cap** so feeds older than `KORE_ORACLE_MAX_STALENESS_S` (default 60s) raise
+rather than return.
+
+Sovereign-stack cross-integration:
+- **KoreOracle** — primary backend (gRPC + HTTPS at `koreoracle.korenet.cloud`)
+- **KoreLedger** — `koreoracle.getDataProvenance` returns the ULL → ledger
+  proof chain so callers can LICK-anchor consumed rates.
+- **KoreChain** — anchoring identifiers exposed via `getDataProvenance`.
+- **Sentinel** — failures publish to `korenet-infrastructure-errors`.
+- **PNR / GBCC / KORS** — `getHealth` reflects the upstream PNR + GBCC arming
+  state via the preflight gate.
+- **Fleet topology** — registers as `mcp-koreoracle` with `agent.heartbeat`
+  on the `sentinel-events` topic.
+
+### Authorized KoreOracle Consumer Agents
+
+The `koreoracle.*` READ tools are available to operational-intelligence and
+treasury-routing agents that consume rate / market / provenance data:
+
+- Sovereign Cloud
+- Copilot Prime
+- The Oracle           (primary persona; price + risk forecasting)
+- Sentinel             (rate-staleness + integrity surveillance)
+- Admiral Togo         (multi-rail routing — needs FX cross-rates)
+- Lord Vader           (nostro / treasury — needs spot + historical rates)
+- Captain Balto        (out-of-territory routing — needs cross-rates)
+- The Commander        (tactical orchestration)
+- KoreNet Fleet Intel  (SITREP — needs market-summary context)
+- Inspector Gadget     (provenance audit)
+- The Scribe           (immutable rate-evidence anchoring)
+- The Tart             (real-time analytics)
+- LiVinci Codex        (ML feature pipelines)
+- Benjii               (quantum financial architecture)
 
 Any other agent that needs these tools must add them to its own `.agent.md`
 in a separate PR.
