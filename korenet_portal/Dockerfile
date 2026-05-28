@@ -19,7 +19,16 @@ RUN apt-get update \
 
 WORKDIR /app
 
-COPY pyproject.toml /app/pyproject.toml
+# IMPORTANT: this Dockerfile expects ``docker build`` to be invoked with the
+# REPO ROOT as the build context, not ``korenet_portal/`` itself:
+#
+#   docker build -f korenet_portal/Dockerfile -t korenet-portal:7.7.10 .
+#
+# We need access to ``welcome-packs/`` and ``scripts/build_welcome_packs.py``
+# at build time so the per-tenant welcome-pack ZIPs can be assembled INSIDE
+# the container (rather than relying on a pre-build step that may not have
+# been run).
+COPY korenet_portal/pyproject.toml /app/pyproject.toml
 RUN pip install \
       "fastapi[standard]==0.115.2" \
       "uvicorn[standard]==0.32.0" \
@@ -32,17 +41,44 @@ RUN pip install \
       "bcrypt==4.2.0" \
       "cryptography==43.0.1"
 
-COPY app /app/app
-COPY packs_meta /app/packs_meta
+COPY korenet_portal/app /app/app
+COPY korenet_portal/packs_meta /app/packs_meta
+COPY welcome-packs /app/welcome-packs
+COPY scripts/build_welcome_packs.py /app/scripts/build_welcome_packs.py
 
-# Pre-create the Vector Zulu data dir so the entry-point doesn't race the PVC
-# mount on first boot. The PVC overlays this in production. The container
-# drops to uid=10001 at runtime, so we chown the tree here — otherwise the
-# portal cannot write tokens / letters / intake submissions.
-RUN mkdir -p /var/lib/korenet-portal/vector-zulu/intake \
-             /var/lib/korenet-portal/vector-zulu/tokens \
-             /var/lib/korenet-portal/vector-zulu/letters \
- && chown -R 10001:0 /var/lib/korenet-portal
+# Bake per-tenant welcome-pack ZIPs into the image. The build script reads
+# from /app/packs_meta + /app/welcome-packs and writes ZIPs to /app/packs.
+# Each tenant's pack is named <slug>-welcome-pack-v7.7.10.zip and contains
+# CREDENTIALS.txt, client_config.yaml, README.md, WELCOME_LETTER.txt, the
+# reference welcome-pack tree (if any), and a MANIFEST.json with SHA-256
+# hashes. The script reads PACKS_META_DIR / WELCOME_PACKS_DIR / OUTPUT_DIR
+# from compiled-in absolute paths relative to the repo root, so we
+# temporarily relocate the build script's view of the layout so it
+# resolves to /app instead of /app/korenet_portal.
+RUN cd / && mkdir -p /app/packs && \
+    PACKS_META_DIR=/app/packs_meta \
+    WELCOME_PACKS_DIR=/app/welcome-packs \
+    OUTPUT_DIR=/app/packs \
+    python3 -c "import sys, os, pathlib; sys.path.insert(0, '/app/scripts'); \
+import build_welcome_packs as b; \
+b.PACKS_META_DIR = pathlib.Path('/app/packs_meta'); \
+b.WELCOME_PACKS_DIR = pathlib.Path('/app/welcome-packs'); \
+b.OUTPUT_DIR = pathlib.Path('/app/packs'); \
+sys.exit(b.main())"
+
+# Pre-create data dirs for every tenant the portal knows about. In production
+# the PVC mounts at /var/lib/korenet-portal and overlays these; the dirs
+# themselves still exist on the underlying image so the container can write
+# on the very first request before the PVC has any tenant folders. The
+# container drops to uid=10001 at runtime, so we chown the tree here.
+RUN set -eux; \
+    for slug in vector-zulu absa investec sarb len24 stanbic-uganda absa-uganda ncba-uganda; do \
+      mkdir -p \
+        /var/lib/korenet-portal/$slug/intake \
+        /var/lib/korenet-portal/$slug/tokens \
+        /var/lib/korenet-portal/$slug/letters; \
+    done; \
+    chown -R 10001:0 /var/lib/korenet-portal
 
 EXPOSE 8080
 
