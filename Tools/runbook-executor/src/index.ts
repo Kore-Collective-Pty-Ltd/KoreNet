@@ -23,6 +23,10 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 import { checkPnrPreflight, loadPreflightConfigFromEnv } from './pnrPreflight';
+import {
+  executeInstitutionalWalletAccessRunbook,
+  INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID,
+} from './institutionalWalletAccessRunbook';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -280,12 +284,6 @@ function createMcpServer(): McpServer {
       throw new Error('[SECURITY] Emergency Payroll runbook is ARMED-eligible but execution-disabled.');
     }
 
-    // ------------------------------------------------------------------
-    // EXECUTION STUB
-    // Replace this section with actual runbook dispatch logic.
-    // The runbook registry should be loaded from a secured source (KV/config).
-    // ------------------------------------------------------------------
-
     log(corrId, severity, `Runbook execution AUTHORIZED: ${runbookId}`, { runbookId, parameters });
 
     // Publish audit event BEFORE execution (pre-execution record)
@@ -297,16 +295,20 @@ function createMcpServer(): McpServer {
       status: 'PENDING',
     });
 
-    // *** STUB: dispatch to actual runbook backend ***
-    // const result = await runbookBackend.execute(runbookId, parameters, corrId);
-
-    const result = {
-      status: 'STUB_SUCCESS',
-      message: `Runbook ${runbookId} execution stub completed. Wire to actual runbook backend.`,
-      runbookId,
-      correlationId: corrId,
-      executedAt: new Date().toISOString(),
-    };
+    const result =
+      runbookId === INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID
+        ? await executeInstitutionalWalletAccessRunbook({
+            parameters,
+            correlationId: corrId,
+            credential,
+          })
+        : {
+            status: 'STUB_SUCCESS',
+            message: `Runbook ${runbookId} execution stub completed. Wire to actual runbook backend.`,
+            runbookId,
+            correlationId: corrId,
+            executedAt: new Date().toISOString(),
+          };
 
     // Publish post-execution audit event
     await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
