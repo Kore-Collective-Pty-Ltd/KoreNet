@@ -19,9 +19,15 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { ServiceBusClient } from '@azure/service-bus';
 import { DefaultAzureCredential } from '@azure/identity';
 import express from 'express';
+import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 import { checkPnrPreflight, loadPreflightConfigFromEnv } from './pnrPreflight';
+
+type StatefulMcpSession = {
+  server: McpServer;
+  transport: StreamableHTTPServerTransport;
+};
 
 // ---------------------------------------------------------------------------
 // Structured logger
@@ -147,13 +153,14 @@ function validateConfirmationPhrase(runbookId: string, phrase: string): boolean 
 // MCP Server
 // ---------------------------------------------------------------------------
 
-const server = new McpServer({
-  name: 'runbook-executor',
-  version: '1.0.0',
-});
+function createMcpServer(): McpServer {
+  const mcpServer = new McpServer({
+    name: 'runbook-executor',
+    version: '1.0.0',
+  });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
   'runbooks.listRegistered',
   'List registered Emergency Payroll runbooks. Both are disabled for execution and observe-only until a later execution intent exists.',
   {},
@@ -167,8 +174,8 @@ const server = new McpServer({
   })
 );
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
   'runbooks.execute',
   [
     'Execute an approved KoreNet runbook.',
@@ -321,6 +328,72 @@ const server = new McpServer({
   }
 );
 
+  return mcpServer;
+}
+
+function isInitializeRequestBody(body: unknown): boolean {
+  if (Array.isArray(body)) {
+    return body.some(isInitializeRequestBody);
+  }
+  if (body === null || typeof body !== 'object') {
+    return false;
+  }
+  return (body as { method?: unknown }).method === 'initialize';
+}
+
+async function handleMcpHttpRequest(
+  sessions: Map<string, StatefulMcpSession>,
+  req: Request,
+  res: Response
+): Promise<void> {
+  const sessionId = req.header('mcp-session-id');
+  let session: StatefulMcpSession | undefined;
+
+  if (sessionId) {
+    session = sessions.get(sessionId);
+    if (!session) {
+      res.status(404).json({
+        jsonrpc: '2.0',
+        error: { code: -32001, message: 'Session not found' },
+        id: null,
+      });
+      return;
+    }
+  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
+    const server = createMcpServer();
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => uuidv4(),
+      onsessioninitialized: (newSessionId) => {
+        sessions.set(newSessionId, { server, transport });
+        log(newSessionId, 'LOW', 'MCP HTTP session initialized');
+      },
+      onsessionclosed: (closedSessionId) => {
+        sessions.delete(closedSessionId);
+        log(closedSessionId, 'LOW', 'MCP HTTP session closed');
+      },
+    });
+
+    transport.onclose = () => {
+      if (transport.sessionId) {
+        sessions.delete(transport.sessionId);
+        log(transport.sessionId, 'LOW', 'MCP HTTP transport closed');
+      }
+    };
+
+    session = { server, transport };
+    await server.connect(transport);
+  } else {
+    res.status(400).json({
+      jsonrpc: '2.0',
+      error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' },
+      id: null,
+    });
+    return;
+  }
+
+  await session.transport.handleRequest(req, res, req.body);
+}
+
 // ---------------------------------------------------------------------------
 // Health endpoints
 // ---------------------------------------------------------------------------
@@ -348,22 +421,18 @@ async function main(): Promise<void> {
 
   if (MCP_HTTP_ENABLED) {
     app.use(express.json());
-    app.post('/mcp', async (req, res) => {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
-      await server.connect(transport);
-      await transport.handleRequest(req, res, req.body);
-    });
-    app.get('/mcp', async (req, res) => {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
-      await server.connect(transport);
-      await transport.handleRequest(req, res);
-    });
-    app.delete('/mcp', async (req, res) => {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
-      await server.connect(transport);
-      await transport.handleRequest(req, res);
+    const sessions = new Map<string, StatefulMcpSession>();
+    app.all('/mcp', async (req, res, next) => {
+      try {
+        await handleMcpHttpRequest(sessions, req, res);
+      } catch (err: unknown) {
+        const correlationId = req.header('mcp-session-id') ?? 'mcp-http';
+        log(correlationId, 'CRITICAL', `MCP HTTP request failed: ${err instanceof Error ? err.message : String(err)}`);
+        next(err);
+      }
     });
   } else {
+    const server = createMcpServer();
     const transport = new StdioServerTransport();
     await server.connect(transport);
   }
