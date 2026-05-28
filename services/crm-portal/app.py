@@ -7783,23 +7783,21 @@ def _generate_net_pay_payslip_for_profile(
 ) -> dict[str, str]:
     """Generate payslip artifacts treating CRM ``salary_usd`` as NET pay.
 
-    Bryan's directive: for new hires beyond the original 200-employee cap,
-    render the payslip on the Kore Collective letterhead so that
+    Renders the operator-issued Kore Collective letterhead payslip
+    (``Adv_R_Thulare.pdf``-style layout) with these properties:
 
-        net pay = salary_usd (the amount captured on CRM)
-        tax (PAYE) = tax_rate * gross  (50% by default)
-        gross     = net / (1 - tax_rate)  =  2 * net at 50%
+        net pay = ``salary_usd`` (amount captured in CRM, in employee's currency)
+        tax (PAYE) = tax_rate * gross   (50% by default -> 100% of net)
+        gross     = net / (1 - tax_rate) (= 2 * net at 50%)
+        currency  = ``employee.currency`` (per-employee, NOT hardcoded)
 
-    Implementation: clone the employee profile, override ``salary_usd`` to be
-    the synthetic gross, blank out scheme benefits, and pass an explicit
-    ``statutory_deductions`` list through ``pay_run`` so the existing payslip
-    builder treats it as the only deduction line.
+    DOCX is built from ``Payslip_Template.docx`` and converted to PDF via
+    LibreOffice so the rendered branding (header, footer, tagline) matches
+    the reference exactly.
     """
-    import copy as _copy
-
     from kore_collective_payslip import (
-        generate_payslip_docx,
-        generate_payslip_pdf_reportlab,
+        KORE_PAYROLL_USD_SOURCE_ACCOUNT,
+        generate_net_pay_payslip_artifacts,
     )
 
     if not 0 < tax_rate < 1:
@@ -7807,90 +7805,72 @@ def _generate_net_pay_payslip_for_profile(
 
     emp = profile.get("employee") or {}
     employee_id = str(emp.get("employee_id") or "unknown")
-    safe_name = _re.sub(r"[^\w\-]", "_", employee_id)
-
+    full_name = str(emp.get("full_name") or "")
+    position = str(emp.get("position") or "")
+    department = str(emp.get("department") or "KoreNet")
+    email = str(emp.get("email") or emp.get("work_email") or "")
+    currency = str(emp.get("currency") or "USD").upper()
     net_pay = float(emp.get("salary_usd") or 0)
-    gross_pay = round(net_pay / (1.0 - tax_rate), 2)
-    tax_amount = round(gross_pay - net_pay, 2)
-    currency = (emp.get("currency") or "USD").upper()
 
-    synthetic_profile = _copy.deepcopy(profile)
-    synthetic_profile.setdefault("employee", {})["salary_usd"] = gross_pay
-    # Benefits would inflate gross beyond 2x net — clear them for this mode.
-    synthetic_profile["benefits"] = []
-
-    pay_run = {
-        "period_label": period_label,
-        "value_date": pay_date,
-        "statutory_deductions": [
-            {
-                "label": f"Income Tax ({int(tax_rate * 100)}%)",
-                "amount": tax_amount,
-                "tax_type": "INCOME_TAX",
-                "currency": currency,
-            }
-        ],
-        "tax_jurisdiction": "KORE_COLLECTIVE_FLAT_50",
-        "purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
-    }
-
-    output_dir = Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    paths: dict[str, str] = {
-        "net_pay": f"{net_pay:.2f}",
-        "gross_pay": f"{gross_pay:.2f}",
-        "tax_amount": f"{tax_amount:.2f}",
-        "currency": currency,
-        "tax_rate": f"{tax_rate:.2f}",
-    }
-
-    html_path = output_dir / f"Payslip_{safe_name}.html"
-    try:
-        # Pass pay_run so the HTML preview shows the same 50% Income Tax line
-        # that the DOCX/PDF artifacts use. Without this, _build_payslip_html
-        # falls back to the default statutory engine (e.g. ZA 22% PAYE) and
-        # the HTML disagrees with the canonical PDF/DOCX.
-        html_path.write_text(
-            _build_payslip_html(synthetic_profile, funding=funding, pay_run=pay_run),
-            encoding="utf-8",
+    # Resolve From / To accounts so the PAYMENT section matches the reference
+    # layout. Funding vault wins; otherwise fall back to the USD source for
+    # USD payroll or the env-configured treasury account for other rails.
+    if funding and funding.get("exists"):
+        from_account = str(
+            funding.get("account_number")
+            or funding.get("vault_id")
+            or funding.get("name")
+            or ""
         )
-        paths["html"] = str(html_path)
-    except Exception as exc:
-        paths["html_error"] = str(exc)
-
-    docx_path = output_dir / f"Payslip_{safe_name}.docx"
-    try:
-        generate_payslip_docx(
-            docx_path,
-            synthetic_profile,
-            funding=funding,
-            pay_run=pay_run,
-            sovereign_registration_number=_resolve_payslip_sovereign_registration(
-                employee_id
-            ),
+        from_bank = str(funding.get("name") or "Kore Collective Payroll Vault")
+    else:
+        if currency == "USD":
+            from_account = KORE_PAYROLL_USD_SOURCE_ACCOUNT
+        else:
+            from_account = os.environ.get(
+                "KORE_COLLECTIVE_PAYROLL_SOURCE_ACCOUNT",
+                "Kore Collective Treasury",
+            )
+        from_bank = os.environ.get(
+            "KORE_COLLECTIVE_PAYROLL_SOURCE_BANK", "KORE COLLECTIVE (PTY) LTD"
         )
-        paths["docx"] = str(docx_path)
-    except Exception as exc:
-        paths["docx_error"] = str(exc)
 
-    pdf_path = output_dir / f"Payslip_{safe_name}.pdf"
-    try:
-        result = generate_payslip_pdf_reportlab(
-            pdf_path,
-            synthetic_profile,
-            funding=funding,
-            pay_run=pay_run,
-            sovereign_registration_number=_resolve_payslip_sovereign_registration(
-                employee_id
-            ),
-        )
-        if result and pdf_path.is_file():
-            paths["pdf"] = str(pdf_path)
-    except Exception as exc:
-        paths["pdf_error"] = str(exc)
+    to_account = str(
+        emp.get("destination_account_number")
+        or emp.get("primary_account_number")
+        or emp.get("iban")
+        or ""
+    )
+    to_bank = str(emp.get("bank_name") or emp.get("destination_bank_name") or "")
 
-    return paths
+    tax_jurisdiction = str(
+        (funding or {}).get("jurisdiction")
+        or emp.get("tax_jurisdiction")
+        or ("ZA" if currency == "ZAR" else currency[:2])
+    )
+
+    result = generate_net_pay_payslip_artifacts(
+        output_dir=Path(output_dir),
+        employee_id=employee_id,
+        full_name=full_name,
+        position=position,
+        department=department,
+        email=email,
+        currency=currency,
+        net_pay=net_pay,
+        tax_rate=tax_rate,
+        period_label=period_label,
+        pay_date=pay_date,
+        tax_jurisdiction=tax_jurisdiction,
+        from_account=from_account,
+        from_bank=from_bank,
+        to_account=to_account,
+        to_bank=to_bank,
+        sovereign_registration_number=_resolve_payslip_sovereign_registration(
+            employee_id
+        ),
+    )
+    return result
 
 
 @app.route("/api/payroll/payslips/backfill-new-hires", methods=["POST"])
@@ -8015,6 +7995,67 @@ def backfill_payslips_new_hires():
             log.exception("New-hire payslip generation failed for %s", employee_id)
             errors.append({"employee_id": employee_id, "error": str(exc)})
 
+    # Bundle generated payslips into a single ZIP for download. Includes one
+    # PDF per employee plus a manifest.csv with the net/gross/tax summary.
+    zip_path = (
+        output_dir / f"payslips_new_hires_{period_label}_{correlation_id[:8]}.zip"
+    )
+    manifest_rows = [
+        [
+            "employee_id",
+            "full_name",
+            "currency",
+            "net_pay",
+            "gross_pay",
+            "tax_amount",
+            "tax_rate",
+            "tax_label_pct",
+            "pdf_filename",
+        ]
+    ]
+    try:
+        import csv
+        import io
+        import zipfile
+
+        buf = io.StringIO()
+        writer = csv.writer(buf)
+        with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+            for entry in generated:
+                files = entry.get("files") or {}
+                pdf_path_str = files.get("pdf") or ""
+                docx_path_str = files.get("docx") or ""
+                pdf_file = Path(pdf_path_str) if pdf_path_str else None
+                docx_file = Path(docx_path_str) if docx_path_str else None
+                pdf_name = ""
+                if pdf_file and pdf_file.is_file():
+                    pdf_name = pdf_file.name
+                    zf.write(pdf_file, arcname=pdf_name)
+                if docx_file and docx_file.is_file():
+                    zf.write(docx_file, arcname=docx_file.name)
+                manifest_rows.append(
+                    [
+                        entry.get("employee_id", ""),
+                        entry.get("full_name", "") or files.get("full_name", ""),
+                        files.get("currency", ""),
+                        files.get("net_pay", ""),
+                        files.get("gross_pay", ""),
+                        files.get("tax_amount", ""),
+                        files.get("tax_rate", ""),
+                        files.get("tax_label_pct", ""),
+                        pdf_name,
+                    ]
+                )
+            for row in manifest_rows:
+                writer.writerow(row)
+            zf.writestr("manifest.csv", buf.getvalue())
+        zip_url = f"/api/payroll/payslips/backfill-new-hires/zip?bundle={zip_path.name}"
+    except Exception as zip_exc:
+        log.exception("Failed to build new-hire payslip ZIP")
+        zip_path = None
+        zip_url = ""
+        errors.append({"employee_id": None, "error": f"zip_failed: {zip_exc}"})
+
     actor = request.remote_addr or "crm-portal"
     audit_entry = _crm_audit_log(
         event="PAYROLL_PAYSLIPS_BACKFILL_NEW_HIRES",
@@ -8029,6 +8070,7 @@ def backfill_payslips_new_hires():
             "generated": len(generated),
             "errors": len(errors),
             "output_dir": str(output_dir),
+            "zip": str(zip_path) if zip_path else "",
         },
     )
 
@@ -8046,12 +8088,38 @@ def backfill_payslips_new_hires():
             "pay_date": pay_date,
             "tax_rate": tax_rate,
             "output_dir": str(output_dir),
+            "zip_path": str(zip_path) if zip_path else "",
+            "zip_url": zip_url,
             "candidates": len(employees),
             "generated_count": len(generated),
             "error_count": len(errors),
             "generated": generated,
             "errors": errors,
         }
+    )
+
+
+@app.route("/api/payroll/payslips/backfill-new-hires/zip", methods=["GET"])
+@require_role("admin", "superadmin", "crm_admin")
+def download_backfill_new_hires_zip():
+    """Stream a previously-built new-hire payslip ZIP to the caller.
+
+    The ZIP is created by ``POST /api/payroll/payslips/backfill-new-hires`` and
+    written under ``artifacts/payroll_payslips/<period>_new_hires/``.
+    """
+    bundle = request.args.get("bundle") or ""
+    period = request.args.get("period") or date.today().isoformat()[:7]
+    if not bundle or "/" in bundle or "\\" in bundle or not bundle.endswith(".zip"):
+        return jsonify({"error": "invalid_bundle"}), 400
+    repo = Path(__file__).resolve().parents[2]
+    candidate = repo / "artifacts" / "payroll_payslips" / f"{period}_new_hires" / bundle
+    if not candidate.is_file():
+        return jsonify({"error": "bundle_not_found"}), 404
+    return send_file(
+        str(candidate),
+        mimetype="application/zip",
+        as_attachment=True,
+        download_name=bundle,
     )
 
 
