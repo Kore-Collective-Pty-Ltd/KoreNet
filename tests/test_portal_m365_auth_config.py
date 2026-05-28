@@ -294,6 +294,17 @@ def test_shared_auth_aad_jwt_grants_bryan_superadmin_roles(monkeypatch):
     assert {"admin", "superadmin", "portal_admin", "m365_user"}.issubset(roles)
 
 
+def test_banking_portal_keeps_legacy_login_routes_public(monkeypatch):
+    _clear_auth_env(monkeypatch)
+    module = _load_auth_module(
+        "banking_portal_login_bypass",
+        REPO_ROOT / "services" / "banking-portal" / "korenet_auth.py",
+    )
+
+    assert "/login" in module._DEFAULT_BYPASS
+    assert "/login/" in module._DEFAULT_BYPASS
+
+
 @pytest.mark.parametrize(("module_name", "module_path"), _CLUSTER_SITE_AUTH_MODULES)
 def test_cluster_site_auth_grants_bryan_superadmin_roles(
     monkeypatch, module_name, module_path
