@@ -33,6 +33,8 @@ service:
     targetPort: 8080
 ingress:
   enabled: true
+  sovereignExternal:
+    enabled: false
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
@@ -860,3 +862,15 @@ omniversalIntegration:
     grpc: true
     azureServiceBus: true
     redis: true
+
+# Feature flags below default to disabled here so `helm lint` succeeds out of the
+# box; per-cluster prod-values files override them where the feature is actually
+# wired (configmap-payroll-pairing.yaml and configmap-regional-edge-routing.yaml
+# guard their rendering on these flags; ingress.sovereignExternal.enabled defaults
+# alongside the existing ingress block above).
+emergencyPayrollPairing:
+  enabled: false
+regionalEdgeRouting:
+  enabled: false
+clientMtls:
+  enabled: false
