@@ -20,6 +20,14 @@ _AUTH_MODULES = [
         REPO_ROOT / "services" / "ncd-portal" / "korenet_auth.py",
     ),
 ]
+_CLUSTER_SITE_AUTH_MODULES = [
+    (
+        auth_path.parent.name.replace("-", "_") + "_auth_config",
+        auth_path,
+    )
+    for auth_path in sorted((REPO_ROOT / "services").glob("*/korenet_auth.py"))
+    if auth_path.parent.name not in {"crm-portal", "ncd-portal", "shared"}
+]
 
 
 def _load_auth_module(name: str, path: Path):
@@ -273,6 +281,53 @@ def test_shared_auth_aad_jwt_grants_bryan_superadmin_roles(monkeypatch):
     monkeypatch.setattr(module, "_validate_aad_jwt", mock_validate_aad_jwt)
     app = Flask("shared_portal_bryan_superadmin_aad")
     module.register_auth(app, service_name="Shared Auth Config Test")
+
+    client = app.test_client()
+    response = client.post(
+        "/auth/jwt",
+        json={"token": "aad-token"},
+        headers={"Authorization": "Bearer aad-token"},
+    )
+
+    assert response.status_code == 200
+    roles = client.get("/auth/me").get_json()["roles"]
+    assert {"admin", "superadmin", "portal_admin", "m365_user"}.issubset(roles)
+
+
+@pytest.mark.parametrize(("module_name", "module_path"), _CLUSTER_SITE_AUTH_MODULES)
+def test_cluster_site_auth_grants_bryan_superadmin_roles(
+    monkeypatch, module_name, module_path
+):
+    _clear_auth_env(monkeypatch)
+    module = _load_auth_module(module_name + "_bryan_superadmin", module_path)
+    roles = module._grant_superadmin_roles("bryan@korenet.cloud", [])
+
+    assert {"admin", "superadmin", "portal_admin"}.issubset(roles)
+
+
+@pytest.mark.parametrize(("module_name", "module_path"), _CLUSTER_SITE_AUTH_MODULES)
+def test_cluster_site_aad_jwt_grants_bryan_superadmin_roles(
+    monkeypatch, module_name, module_path
+):
+    _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("AZURE_TENANT_ID", "tenant")
+    monkeypatch.setenv("AZURE_CLIENT_ID", "client")
+    monkeypatch.setenv("AZURE_CLIENT_SECRET", "secret")
+    monkeypatch.setenv("AUTH_SESSION_SECRET", "test-session-secret")
+
+    module = _load_auth_module(module_name + "_bryan_superadmin_aad", module_path)
+
+    def mock_validate_aad_jwt(token, tenant_id, client_id):
+        return {
+            "sub": "user-1",
+            "name": "Bryan Maiden",
+            "email": "bryan@korenet.cloud",
+            "roles": [],
+        }
+
+    monkeypatch.setattr(module, "_validate_aad_jwt", mock_validate_aad_jwt)
+    app = Flask(module_name + "_bryan_superadmin_aad")
+    module.register_auth(app, service_name="Cluster Site Auth Config Test")
 
     client = app.test_client()
     response = client.post(
