@@ -1072,9 +1072,22 @@ def generate_net_pay_payslip_artifacts(
         # was set to the legacy mandate doc.
         src = DEFAULT_TEMPLATE_PATH
 
+    # Filenames key off the employee's full name so the PDFs HR receives
+    # are human-readable (e.g. ``Antonio_M_F_Dos_Santos.pdf``) rather than
+    # opaque IDs. The bundle/zip path in app.py handles same-name collisions
+    # by appending the ``employee_id`` suffix.
     safe_id = re.sub(r"[^\w\-]", "_", str(employee_id) or "employee")
-    docx_path = output_dir / f"Payslip_{safe_id}.docx"
-    pdf_path = output_dir / f"Payslip_{safe_id}.pdf"
+    name_for_file = (full_name or "").strip()
+    if name_for_file:
+        base = re.sub(r"[\s.]+", "_", name_for_file)
+        base = re.sub(r"[^A-Za-z0-9_\-]", "", base)
+        base = re.sub(r"_+", "_", base).strip("_-")
+    else:
+        base = ""
+    if not base:
+        base = safe_id or "employee"
+    docx_path = output_dir / f"{base}.docx"
+    pdf_path = output_dir / f"{base}.pdf"
 
     ccy = str(currency or "USD").upper()
     net = round(float(net_pay or 0), 2)
