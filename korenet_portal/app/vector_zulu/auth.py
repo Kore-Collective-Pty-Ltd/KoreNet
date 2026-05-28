@@ -90,7 +90,7 @@ def _now() -> str:
 
 
 def _users_file() -> Path:
-    return config.ADMIN_USERS_FILE
+    return config.current_admin_users_file()
 
 
 def _load_locked() -> None:
