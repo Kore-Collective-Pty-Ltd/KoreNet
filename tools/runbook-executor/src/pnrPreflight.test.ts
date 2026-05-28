@@ -22,6 +22,26 @@ describe('evaluatePreflightResponse', () => {
     expect(d.allowed).toBe(true);
   });
 
+  it('allows when System.Text.Json serializes Armed enum as numeric value', () => {
+    const d = evaluatePreflightResponse({
+      state: 1,
+      killSwitchArmed: false,
+    });
+    expect(d.allowed).toBe(true);
+  });
+
+  it('refuses when System.Text.Json serializes NotArmed enum as numeric value', () => {
+    const d = evaluatePreflightResponse({ state: 0, killSwitchArmed: false });
+    expect(d.allowed).toBe(false);
+    if (!d.allowed) expect(d.reason).toBe('PNR_GO_LIVE_NOT_ARMED');
+  });
+
+  it('refuses when System.Text.Json serializes Revoked enum as numeric value', () => {
+    const d = evaluatePreflightResponse({ state: 2, killSwitchArmed: false });
+    expect(d.allowed).toBe(false);
+    if (!d.allowed) expect(d.reason).toBe('PNR_GO_LIVE_NOT_ARMED');
+  });
+
   it('refuses when state is NotArmed', () => {
     const d = evaluatePreflightResponse({ state: 'NotArmed', killSwitchArmed: false });
     expect(d.allowed).toBe(false);
