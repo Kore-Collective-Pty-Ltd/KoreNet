@@ -816,6 +816,8 @@ DO $$ BEGIN
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS m365_object_id TEXT;
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS recovery_email TEXT;
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS physical_address TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS payslip_generated_at TIMESTAMPTZ;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS payslip_artifact_dir TEXT;
 END $$;
 
 -- Emergency payroll sovereign cases (PNR orchestration anchor)
@@ -4412,7 +4414,7 @@ def list_payroll_employees():
     status_filter = request.args.get("status", "")
     page = max(1, int(request.args.get("page", 1)))
     _limit = request.args.get("limit") or request.args.get("page_size", "100")
-    page_size = min(200, int(_limit))
+    page_size = min(PAYROLL_MAX_PAGE_SIZE, int(_limit))
     offset = (page - 1) * page_size
 
     async def _q():
@@ -4529,6 +4531,31 @@ def create_payroll_employee():
                 raw_name,
                 email,
             )
+            # Auto-enrol new ACTIVE employees in every ALL-eligibility benefit
+            # scheme and seed the standard $5M USD KoreOne Black card load so
+            # anyone added beyond the original 200-seed cap still receives the
+            # full Kore Collective benefits + card package.
+            if (row["status"] or "").upper() == "ACTIVE":
+                await conn.execute(
+                    """INSERT INTO crm_employee_benefits (employee_id, scheme_code)
+                       SELECT $1, s.scheme_code
+                       FROM crm_benefit_schemes s
+                       WHERE s.eligibility = 'ALL'
+                         AND s.status = 'ACTIVE'
+                       ON CONFLICT (employee_id, scheme_code) DO NOTHING""",
+                    row["employee_id"],
+                )
+                await conn.execute(
+                    """INSERT INTO crm_card_loads
+                           (load_ref, employee_id, card_scheme, amount_usd, currency,
+                            load_type, status, loaded_by, notes)
+                       VALUES ('LOAD-INIT-' || $1, $1, 'KOREONE-BLACK',
+                               5000000.00, 'USD', 'CREDIT', 'ACTIVE',
+                               'KoreNet Treasury',
+                               'Initial $5,000,000 USD sovereign credit allocation - Black Series Global KoreOne')
+                       ON CONFLICT (load_ref) DO NOTHING""",
+                    row["employee_id"],
+                )
         return _serialize_row(row)
 
     result = run_async(_q())
@@ -5225,7 +5252,9 @@ def approve_emergency_payroll_case(case_id: str):
 def export_payroll_roster_for_sovereign():
     """Machine export of ACTIVE payroll employees for sovereign emergency orchestration."""
     status_filter = request.args.get("status", "ACTIVE")
-    page_size = min(200, int(request.args.get("limit", 200)))
+    page_size = min(
+        PAYROLL_MAX_PAGE_SIZE, int(request.args.get("limit", PAYROLL_MAX_PAGE_SIZE))
+    )
     page = max(1, int(request.args.get("page", 1)))
     offset = (page - 1) * page_size
 
@@ -5251,6 +5280,118 @@ def export_payroll_roster_for_sovereign():
         }
 
     return jsonify(run_async(_q()))
+
+
+@app.route("/api/payroll/backfill/benefits-and-cards", methods=["POST"])
+@require_role("admin", "superadmin", "crm_admin")
+def backfill_payroll_benefits_and_cards():
+    """Repair ACTIVE employees missing ALL-eligibility benefits or the initial
+    KoreOne Black card load.
+
+    Idempotent: uses ``ON CONFLICT DO NOTHING`` so re-running is safe. Intended
+    to recover the cohort that was added after the original 200-employee seed
+    cap and therefore never received the auto-enrol step.
+    """
+    correlation_id = uuid.uuid4().hex
+    sovereign_stack = _payroll_sovereign_stack(correlation_id)
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            benefits_inserted = await conn.fetchval(
+                """WITH ins AS (
+                       INSERT INTO crm_employee_benefits (employee_id, scheme_code)
+                       SELECT e.employee_id, s.scheme_code
+                       FROM crm_payroll_employees e
+                       CROSS JOIN crm_benefit_schemes s
+                       WHERE s.eligibility = 'ALL'
+                         AND s.status = 'ACTIVE'
+                         AND e.status = 'ACTIVE'
+                       ON CONFLICT (employee_id, scheme_code) DO NOTHING
+                       RETURNING 1
+                   )
+                   SELECT COUNT(*)::int FROM ins"""
+            )
+            cards_inserted = await conn.fetchval(
+                """WITH ins AS (
+                       INSERT INTO crm_card_loads
+                           (load_ref, employee_id, card_scheme, amount_usd, currency,
+                            load_type, status, loaded_by, notes)
+                       SELECT
+                           'LOAD-INIT-' || e.employee_id,
+                           e.employee_id,
+                           'KOREONE-BLACK',
+                           5000000.00,
+                           'USD',
+                           'CREDIT',
+                           'ACTIVE',
+                           'KoreNet Treasury',
+                           'Initial $5,000,000 USD sovereign credit allocation - Black Series Global KoreOne'
+                       FROM crm_payroll_employees e
+                       WHERE e.status = 'ACTIVE'
+                       ON CONFLICT (load_ref) DO NOTHING
+                       RETURNING 1
+                   )
+                   SELECT COUNT(*)::int FROM ins"""
+            )
+            active_count = await conn.fetchval(
+                "SELECT COUNT(*)::int FROM crm_payroll_employees WHERE status='ACTIVE'"
+            )
+            still_missing_benefits = await conn.fetchval(
+                """SELECT COUNT(*)::int FROM crm_payroll_employees e
+                   WHERE e.status='ACTIVE'
+                     AND NOT EXISTS (
+                           SELECT 1 FROM crm_employee_benefits eb
+                           WHERE eb.employee_id = e.employee_id
+                             AND eb.status='ACTIVE'
+                       )"""
+            )
+            still_missing_cards = await conn.fetchval(
+                """SELECT COUNT(*)::int FROM crm_payroll_employees e
+                   WHERE e.status='ACTIVE'
+                     AND NOT EXISTS (
+                           SELECT 1 FROM crm_card_loads c
+                           WHERE c.employee_id = e.employee_id
+                             AND c.card_scheme = 'KOREONE-BLACK'
+                       )"""
+            )
+        return {
+            "active_employees": int(active_count or 0),
+            "benefit_enrolments_added": int(benefits_inserted or 0),
+            "card_loads_added": int(cards_inserted or 0),
+            "still_missing_benefits": int(still_missing_benefits or 0),
+            "still_missing_cards": int(still_missing_cards or 0),
+        }
+
+    try:
+        result = run_async(_q())
+    except Exception as exc:
+        log.exception("Payroll backfill failed")
+        return jsonify({"error": "backfill_failed", "message": str(exc)}), 500
+
+    actor = request.remote_addr or "crm-portal"
+    audit_entry = _crm_audit_log(
+        event="PAYROLL_BENEFITS_CARDS_BACKFILL",
+        actor=actor,
+        data={
+            "correlation_id": correlation_id,
+            "stack_ref": sovereign_stack["stack_ref"],
+            **result,
+        },
+    )
+
+    return jsonify(
+        {
+            "ok": True,
+            "correlation_id": correlation_id,
+            "sovereign_stack": sovereign_stack,
+            "audit": {
+                "event": audit_entry["event"],
+                "hash": audit_entry["hash"],
+                "timestamp": audit_entry["timestamp"],
+            },
+            **result,
+        }
+    )
 
 
 @app.route("/api/payroll/runs", methods=["GET"])
@@ -7619,6 +7760,285 @@ def generate_all_payslips():
             "jurisdiction": funding.get("jurisdiction"),
             "employer_of_record": funding.get("employer_of_record"),
             "paye_rate_hint": os.environ.get("KORENET_PAYROLL_ZA_PAYE_RATE", ""),
+            "generated": generated,
+            "errors": errors,
+        }
+    )
+
+
+def _generate_net_pay_payslip_for_profile(
+    profile: dict,
+    *,
+    output_dir: Path,
+    funding: dict | None,
+    period_label: str,
+    pay_date: str,
+    tax_rate: float = 0.50,
+) -> dict[str, str]:
+    """Generate payslip artifacts treating CRM ``salary_usd`` as NET pay.
+
+    Bryan's directive: for new hires beyond the original 200-employee cap,
+    render the payslip on the Kore Collective letterhead so that
+
+        net pay = salary_usd (the amount captured on CRM)
+        tax (PAYE) = tax_rate * gross  (50% by default)
+        gross     = net / (1 - tax_rate)  =  2 * net at 50%
+
+    Implementation: clone the employee profile, override ``salary_usd`` to be
+    the synthetic gross, blank out scheme benefits, and pass an explicit
+    ``statutory_deductions`` list through ``pay_run`` so the existing payslip
+    builder treats it as the only deduction line.
+    """
+    import copy as _copy
+
+    from kore_collective_payslip import (
+        generate_payslip_docx,
+        generate_payslip_pdf_reportlab,
+    )
+
+    if not 0 < tax_rate < 1:
+        raise ValueError(f"tax_rate must be between 0 and 1, got {tax_rate}")
+
+    emp = profile.get("employee") or {}
+    employee_id = str(emp.get("employee_id") or "unknown")
+    safe_name = _re.sub(r"[^\w\-]", "_", employee_id)
+
+    net_pay = float(emp.get("salary_usd") or 0)
+    gross_pay = round(net_pay / (1.0 - tax_rate), 2)
+    tax_amount = round(gross_pay - net_pay, 2)
+    currency = (emp.get("currency") or "USD").upper()
+
+    synthetic_profile = _copy.deepcopy(profile)
+    synthetic_profile.setdefault("employee", {})["salary_usd"] = gross_pay
+    # Benefits would inflate gross beyond 2x net — clear them for this mode.
+    synthetic_profile["benefits"] = []
+
+    pay_run = {
+        "period_label": period_label,
+        "value_date": pay_date,
+        "statutory_deductions": [
+            {
+                "label": f"Income Tax ({int(tax_rate * 100)}%)",
+                "amount": tax_amount,
+                "tax_type": "INCOME_TAX",
+                "currency": currency,
+            }
+        ],
+        "tax_jurisdiction": "KORE_COLLECTIVE_FLAT_50",
+        "purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
+    }
+
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    paths: dict[str, str] = {
+        "net_pay": f"{net_pay:.2f}",
+        "gross_pay": f"{gross_pay:.2f}",
+        "tax_amount": f"{tax_amount:.2f}",
+        "currency": currency,
+        "tax_rate": f"{tax_rate:.2f}",
+    }
+
+    html_path = output_dir / f"Payslip_{safe_name}.html"
+    try:
+        html_path.write_text(
+            _build_payslip_html(synthetic_profile, funding=funding),
+            encoding="utf-8",
+        )
+        paths["html"] = str(html_path)
+    except Exception as exc:
+        paths["html_error"] = str(exc)
+
+    docx_path = output_dir / f"Payslip_{safe_name}.docx"
+    try:
+        generate_payslip_docx(
+            docx_path,
+            synthetic_profile,
+            funding=funding,
+            pay_run=pay_run,
+            sovereign_registration_number=_resolve_payslip_sovereign_registration(
+                employee_id
+            ),
+        )
+        paths["docx"] = str(docx_path)
+    except Exception as exc:
+        paths["docx_error"] = str(exc)
+
+    pdf_path = output_dir / f"Payslip_{safe_name}.pdf"
+    try:
+        result = generate_payslip_pdf_reportlab(
+            pdf_path,
+            synthetic_profile,
+            funding=funding,
+            pay_run=pay_run,
+            sovereign_registration_number=_resolve_payslip_sovereign_registration(
+                employee_id
+            ),
+        )
+        if result and pdf_path.is_file():
+            paths["pdf"] = str(pdf_path)
+    except Exception as exc:
+        paths["pdf_error"] = str(exc)
+
+    return paths
+
+
+@app.route("/api/payroll/payslips/backfill-new-hires", methods=["POST"])
+@require_role("admin", "superadmin", "crm_admin")
+def backfill_payslips_new_hires():
+    """Render Kore Collective payslips for ACTIVE employees that have never had
+    one generated.
+
+    Mode: treats the CRM ``salary_usd`` as **net pay** and applies a flat 50%
+    income-tax deduction (gross = 2 x net). This is the format Bryan requested
+    for the new-hire cohort that came in beyond the original 200-employee cap.
+
+    Body (optional):
+        period_label: YYYY-MM  (default current month)
+        pay_date:     YYYY-MM-DD (default today)
+        tax_rate:     float in (0,1) (default 0.50)
+        employee_ids: limit to subset, otherwise all ACTIVE employees with
+                      payslip_generated_at IS NULL
+        force:        bool — when true regenerate even if already produced
+    """
+    body = request.get_json(force=True, silent=True) or {}
+    period_label = body.get("period_label") or date.today().isoformat()[:7]
+    pay_date = body.get("pay_date") or date.today().isoformat()
+    try:
+        tax_rate = float(body.get("tax_rate", 0.50))
+    except (TypeError, ValueError):
+        return jsonify({"error": "invalid_tax_rate"}), 400
+    if not 0 < tax_rate < 1:
+        return (
+            jsonify({"error": "tax_rate_out_of_range", "message": "0 < tax_rate < 1"}),
+            400,
+        )
+    filter_ids = body.get("employee_ids") or body.get("employeeIds")
+    force = bool(body.get("force", False))
+
+    repo = Path(__file__).resolve().parents[2]
+    out_rel = (
+        body.get("output_dir") or f"artifacts/payroll_payslips/{period_label}_new_hires"
+    )
+    output_dir = Path(out_rel)
+    if not output_dir.is_absolute():
+        output_dir = repo / out_rel
+
+    correlation_id = uuid.uuid4().hex
+    sovereign_stack = _payroll_sovereign_stack(correlation_id)
+
+    async def _employees():
+        async with _pool.acquire() as conn:
+            if filter_ids:
+                rows = await conn.fetch(
+                    """SELECT * FROM crm_payroll_employees
+                       WHERE status='ACTIVE' AND employee_id = ANY($1::text[])
+                       ORDER BY employee_id""",
+                    list(filter_ids),
+                )
+            elif force:
+                rows = await conn.fetch(
+                    "SELECT * FROM crm_payroll_employees WHERE status='ACTIVE' ORDER BY employee_id"
+                )
+            else:
+                rows = await conn.fetch(
+                    """SELECT * FROM crm_payroll_employees
+                       WHERE status='ACTIVE' AND payslip_generated_at IS NULL
+                       ORDER BY employee_id"""
+                )
+            return [dict(r) for r in rows]
+
+    try:
+        employees = run_async(_employees())
+    except Exception as exc:
+        return jsonify({"error": "payroll_db_unavailable", "message": str(exc)}), 503
+
+    funding = _fetch_payroll_funding_for_payslip()
+    generated: list[dict] = []
+    errors: list[dict] = []
+
+    async def _mark_generated(employee_id: str, artifact_dir: str) -> None:
+        async with _pool.acquire() as conn:
+            await conn.execute(
+                """UPDATE crm_payroll_employees
+                       SET payslip_generated_at = NOW(),
+                           payslip_artifact_dir = $2,
+                           updated_at = NOW()
+                   WHERE employee_id = $1""",
+                employee_id,
+                artifact_dir,
+            )
+
+    for emp_row in employees:
+        employee_id = emp_row.get("employee_id")
+        try:
+            _, profile = _build_employee_profile_data(employee_id)
+            if profile is None:
+                errors.append(
+                    {"employee_id": employee_id, "error": "profile_not_found"}
+                )
+                continue
+            paths = _generate_net_pay_payslip_for_profile(
+                profile,
+                output_dir=output_dir,
+                funding=funding,
+                period_label=period_label,
+                pay_date=pay_date,
+                tax_rate=tax_rate,
+            )
+            try:
+                run_async(_mark_generated(employee_id, str(output_dir)))
+            except Exception as mark_exc:
+                log.warning(
+                    "Could not record payslip_generated_at for %s: %s",
+                    employee_id,
+                    mark_exc,
+                )
+            generated.append(
+                {
+                    "employee_id": employee_id,
+                    "full_name": emp_row.get("full_name"),
+                    "files": paths,
+                }
+            )
+        except Exception as exc:
+            log.exception("New-hire payslip generation failed for %s", employee_id)
+            errors.append({"employee_id": employee_id, "error": str(exc)})
+
+    actor = request.remote_addr or "crm-portal"
+    audit_entry = _crm_audit_log(
+        event="PAYROLL_PAYSLIPS_BACKFILL_NEW_HIRES",
+        actor=actor,
+        data={
+            "correlation_id": correlation_id,
+            "stack_ref": sovereign_stack["stack_ref"],
+            "period_label": period_label,
+            "pay_date": pay_date,
+            "tax_rate": tax_rate,
+            "candidates": len(employees),
+            "generated": len(generated),
+            "errors": len(errors),
+            "output_dir": str(output_dir),
+        },
+    )
+
+    return jsonify(
+        {
+            "ok": True,
+            "correlation_id": correlation_id,
+            "sovereign_stack": sovereign_stack,
+            "audit": {
+                "event": audit_entry["event"],
+                "hash": audit_entry["hash"],
+                "timestamp": audit_entry["timestamp"],
+            },
+            "period_label": period_label,
+            "pay_date": pay_date,
+            "tax_rate": tax_rate,
+            "output_dir": str(output_dir),
+            "candidates": len(employees),
+            "generated_count": len(generated),
+            "error_count": len(errors),
             "generated": generated,
             "errors": errors,
         }
@@ -15266,6 +15686,10 @@ KORE_COLLECTIVE_REGISTRATION = os.environ.get(
 KORE_PAYROLL_USD_SOURCE_ACCOUNT = os.environ.get(
     "KORE_PAYROLL_USD_SOURCE_ACCOUNT", "62792142095"
 )
+
+# Max page size for payroll roster listings. Raised from 200 to 500 to support
+# the expanded Kore Collective headcount that exceeded the previous cap.
+PAYROLL_MAX_PAGE_SIZE = int(os.environ.get("KORENET_PAYROLL_MAX_PAGE_SIZE", "500"))
 _PAYROLL_SSI_PREFIXES = ("KORE-", "SSI-", "NOSTRO-", "VAULT-")
 
 
