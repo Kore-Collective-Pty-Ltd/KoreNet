@@ -119,6 +119,7 @@ async function publishAuditEvent(
   const sender = sbClient.createSender(topic);
   try {
     await sender.sendMessages({
+      messageId: `${correlationId}:${String(eventData['event'] ?? 'runbook-audit')}:${uuidv4()}`,
       body: {
         timestamp: new Date().toISOString(),
         source: 'runbook-executor',
