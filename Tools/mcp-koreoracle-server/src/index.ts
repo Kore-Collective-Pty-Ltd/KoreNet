@@ -251,6 +251,8 @@ function applyMadFilter(samples: RawSample[], correlationId: string): CleanedFee
   // The last sample's weight is the time from its timestamp to *now* — this
   // is the canonical TWAP semantic (each sample weighted by the duration it
   // remained the prevailing price, including the trailing window up to now).
+  // We capture `nowMs` once so the trailing-window weight and the staleness
+  // check below are computed against the same reference instant.
   kept.sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
   const nowMs = Date.now();
   let totalWeight = 0;
@@ -265,7 +267,7 @@ function applyMadFilter(samples: RawSample[], correlationId: string): CleanedFee
   const twap = weightedSum / totalWeight;
 
   const newest = kept[kept.length - 1];
-  const stalenessSeconds = (Date.now() - Date.parse(newest.timestamp)) / 1000;
+  const stalenessSeconds = (nowMs - Date.parse(newest.timestamp)) / 1000;
   if (stalenessSeconds > MAX_STALENESS_S) {
     throw new Error(
       `KoreOracle feed too stale: ${stalenessSeconds.toFixed(1)}s > ${MAX_STALENESS_S}s (fail-closed)`
@@ -583,13 +585,21 @@ const server = new McpServer({
       const expected = createHmac('sha256', KORE_LICK_HMAC_KEY)
         .update(`${dataId}|${expectedHash}`)
         .digest('hex');
-      let a: Buffer;
-      let b: Buffer;
-      try {
-        a = Buffer.from(data.signature, 'hex');
-        b = Buffer.from(expected, 'hex');
-      } catch (e) {
-        log(correlationId, 'CRITICAL', 'LICK signature hex parse failure on integrity verify');
+      // Node's `Buffer.from(str, 'hex')` silently drops invalid hex pairs and
+      // returns the longest valid prefix — it does NOT throw. Detect malformed
+      // signatures explicitly by re-encoding the buffer back to hex and
+      // confirming round-trip equality (case-insensitive), and reject empty
+      // or length-mismatched buffers up-front.
+      const a = Buffer.from(data.signature, 'hex');
+      const b = Buffer.from(expected, 'hex');
+      const hexRoundTripOk =
+        a.toString('hex').toLowerCase() === data.signature.toLowerCase();
+      if (a.length === 0 || !hexRoundTripOk) {
+        log(correlationId, 'CRITICAL', 'LICK signature hex parse failure on integrity verify', {
+          dataId,
+          actualLength: a.length,
+          rawLength: data.signature.length,
+        });
         throw new Error('LICK signature hex parse failed (fail-closed)');
       }
       if (a.length !== b.length || !timingSafeEqual(a, b)) {
@@ -691,12 +701,12 @@ app.get('/readyz', async (_req, res) => {
     return;
   }
   try {
-    await pnrPreflight(correlationId);
-    const r = await fetch(`${KORE_ORACLE_ENDPOINT}/api/v1/health`, {
-      method: 'GET',
-      headers: { 'x-correlation-id': correlationId, Accept: 'application/json' },
-    });
-    if (!r.ok) throw new Error(`oracle health HTTP ${r.status}`);
+    // Route the readiness oracle-health probe through `oracleGet` so it
+    // exercises the same PNR → Workload Identity token → LICK-HMAC → Bearer
+    // chain that production tool calls use. A break anywhere in that chain
+    // now correctly trips readiness instead of being silently masked by an
+    // unauthenticated /health fetch.
+    await oracleGet<unknown>('/api/v1/health', correlationId);
     readyzCache = { ts: Date.now(), correlationId };
     res.status(200).json({ status: 'ready', service: 'mcp-koreoracle-server', correlationId });
   } catch (err) {
