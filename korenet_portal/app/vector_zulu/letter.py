@@ -387,7 +387,7 @@ def render_letter(
     tpl_path = ensure_template()
     config.ensure_directories()
 
-    out_dir = config.LETTERS_DIR / submission.slug
+    out_dir = config.current_letters_dir() / submission.slug
     out_dir.mkdir(parents=True, exist_ok=True)
 
     ts = datetime.now(timezone.utc)
@@ -478,7 +478,7 @@ def list_letters(slug: str) -> list[dict]:
 def letter_path(slug: str, filename: str) -> Path:
     """Resolve a generated letter PDF, guarding against path traversal."""
     safe = intake.safe_filename(filename)
-    base = (config.LETTERS_DIR / intake.slugify(slug)).resolve()
+    base = (config.current_letters_dir() / intake.slugify(slug)).resolve()
     target = (base / safe).resolve()
     if base not in target.parents and target != base:
         raise PermissionError("path escape blocked")
