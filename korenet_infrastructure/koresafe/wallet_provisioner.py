@@ -184,6 +184,10 @@ def derive_tron_address(private_key_bytes: bytes) -> str:
 
 
 def _derive_uncompressed_public_key(private_key_bytes: bytes) -> bytes:
+    if not _HAVE_CRYPTOGRAPHY:
+        raise KoreSafeProvisioningError(
+            "BTC address derivation requires the cryptography package."
+        )
     if len(private_key_bytes) != 32:
         raise KoreSafeProvisioningError("secp256k1 derivation expects 32 bytes.")
     scalar = int.from_bytes(private_key_bytes, "big")
@@ -242,7 +246,7 @@ def _bech32_hrp_expand(hrp: str) -> List[int]:
 def _bech32_create_checksum(hrp: str, data: List[int]) -> List[int]:
     values = _bech32_hrp_expand(hrp) + data
     polymod = _bech32_polymod(values + [0, 0, 0, 0, 0, 0]) ^ 1
-    return [(polymod >> 5 * (5 - i)) & 31 for i in range(6)]
+    return [(polymod >> (5 * (5 - i))) & 31 for i in range(6)]
 
 
 def _convertbits(
