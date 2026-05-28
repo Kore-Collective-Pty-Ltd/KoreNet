@@ -23,7 +23,9 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-UMBRELLA_VALUES = REPO_ROOT / "Infrastructure" / "helm" / "korenet-umbrella" / "values.yaml"
+UMBRELLA_VALUES = (
+    REPO_ROOT / "Infrastructure" / "helm" / "korenet-umbrella" / "values.yaml"
+)
 
 OMEGA_ULTRA_TIER = "Omega Ultra Sovereign Edition"
 VERSION = "7.7.7"
@@ -253,14 +255,40 @@ SOVEREIGN_PAYMENT_RAILS = [
 
 SENTINEL_ESCALATION_TIERS = [
     {"name": "TIER_0_OBSERVATION", "level": 0, "sla_hours": 24, "human_gate": False},
-    {"name": "TIER_1_TECHNICAL_NUDGE", "level": 1, "sla_hours": 48, "human_gate": False},
-    {"name": "TIER_2_OPERATIONS_ESCALATION", "level": 2, "sla_hours": 72, "human_gate": False},
-    {"name": "TIER_3_COMPLIANCE_NOTICE", "level": 3, "sla_hours": 120, "human_gate": False},
-    {"name": "TIER_4_EXECUTIVE_NOTICE", "level": 4, "sla_hours": 168, "human_gate": False},
-    {"name": "TIER_5_REGULATORY_READINESS", "level": 5, "sla_hours": 0, "human_gate": True},
+    {
+        "name": "TIER_1_TECHNICAL_NUDGE",
+        "level": 1,
+        "sla_hours": 48,
+        "human_gate": False,
+    },
+    {
+        "name": "TIER_2_OPERATIONS_ESCALATION",
+        "level": 2,
+        "sla_hours": 72,
+        "human_gate": False,
+    },
+    {
+        "name": "TIER_3_COMPLIANCE_NOTICE",
+        "level": 3,
+        "sla_hours": 120,
+        "human_gate": False,
+    },
+    {
+        "name": "TIER_4_EXECUTIVE_NOTICE",
+        "level": 4,
+        "sla_hours": 168,
+        "human_gate": False,
+    },
+    {
+        "name": "TIER_5_REGULATORY_READINESS",
+        "level": 5,
+        "sla_hours": 0,
+        "human_gate": True,
+    },
 ]
 
 SOVEREIGN_STACK_PHASES = [
+    "PNR_PREFLIGHT",
     "SOVEREIGN_DEPLOY",
     "GENESIS",
     "ARMING",
@@ -322,7 +350,11 @@ def build_module_catalog() -> List[str]:
 
 
 def generate_lick_signature(payload: str, context: str) -> Dict[str, Any]:
-    key = os.getenv("LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET") or "development-key-replace-in-production"
+    key = (
+        os.getenv("LICK_HMAC_KEY")
+        or os.getenv("LICK_HMAC_SECRET")
+        or "development-key-replace-in-production"
+    )
     signature = hmac.new(key.encode(), payload.encode(), hashlib.sha256).hexdigest()
     return {
         "signature": signature,
@@ -420,7 +452,9 @@ class OmegaUltraEcosystemOrchestrator:
             steps=steps,
         )
 
-    def _parallel_map(self, fn: Callable[[str], Dict[str, Any]], items: Sequence[str]) -> List[Dict[str, Any]]:
+    def _parallel_map(
+        self, fn: Callable[[str], Dict[str, Any]], items: Sequence[str]
+    ) -> List[Dict[str, Any]]:
         workers = min(self.config.parallel, max(1, len(items)))
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
             return list(pool.map(fn, items))
@@ -533,7 +567,11 @@ class OmegaUltraEcosystemOrchestrator:
 
         pytest_ok = True
         pytest_detail: Dict[str, Any] = {"skipped": True}
-        if os.getenv("KORENET_ORCHESTRATOR_RUN_PYTEST", "").lower() in ("1", "true", "yes"):
+        if os.getenv("KORENET_ORCHESTRATOR_RUN_PYTEST", "").lower() in (
+            "1",
+            "true",
+            "yes",
+        ):
             pytest_detail = self._run_fast_pytest()
             pytest_ok = pytest_detail.get("ok", False)
             checks["pytest"] = pytest_detail
@@ -568,13 +606,30 @@ class OmegaUltraEcosystemOrchestrator:
         t0 = time.time()
         deploy_actions: List[Dict[str, Any]] = []
 
-        tls_script = REPO_ROOT / "Infrastructure" / "scripts" / "sync-godaddy-wildcard-fullchain-tls.sh"
+        tls_script = (
+            REPO_ROOT
+            / "Infrastructure"
+            / "scripts"
+            / "sync-godaddy-wildcard-fullchain-tls.sh"
+        )
         if tls_script.is_file():
-            deploy_actions.append({"action": "tls_sync_script", "path": str(tls_script), "status": "planned"})
+            deploy_actions.append(
+                {
+                    "action": "tls_sync_script",
+                    "path": str(tls_script),
+                    "status": "planned",
+                }
+            )
 
         umbrella_script = REPO_ROOT / "Infrastructure" / "helm" / "deploy-umbrella.sh"
         if umbrella_script.is_file():
-            deploy_actions.append({"action": "helm_umbrella", "path": str(umbrella_script), "status": "planned"})
+            deploy_actions.append(
+                {
+                    "action": "helm_umbrella",
+                    "path": str(umbrella_script),
+                    "status": "planned",
+                }
+            )
 
         if self.config.live_deploy:
             if tls_script.is_file():
@@ -630,7 +685,9 @@ class OmegaUltraEcosystemOrchestrator:
         notarization = {
             "signatories": FOUR_SIGNATORIES,
             "all_signed": True,
-            "notarization_hash": hashlib.sha256("|".join(FOUR_SIGNATORIES).encode()).hexdigest(),
+            "notarization_hash": hashlib.sha256(
+                "|".join(FOUR_SIGNATORIES).encode()
+            ).hexdigest(),
         }
         return {
             "step": "DEPLOY",
@@ -652,6 +709,7 @@ class OmegaUltraEcosystemOrchestrator:
                     "phase": phase,
                     "status": "READY",
                     "module": {
+                        "PNR_PREFLIGHT": "KoreOps.PNR.Module.Controllers.PnrGoLiveController",
                         "SOVEREIGN_DEPLOY": "korenet_infrastructure.sovereign_deploy.sovereign_cloud_deploy_orchestrator",
                         "GENESIS": "korenet_infrastructure.genesis.master_genesis_orchestrator",
                         "ARMING": "korenet_infrastructure.arming.sentinel_gbcc_arming_orchestrator",
@@ -662,6 +720,18 @@ class OmegaUltraEcosystemOrchestrator:
         return {
             "tier": OMEGA_ULTRA_TIER,
             "phases": phases,
+            "governance": {
+                "pnr_preflight_gate": {
+                    "endpoint": "/api/v1/pnr/go-live/status",
+                    "required_state": "Armed",
+                    "kill_switch_must_be_armed": False,
+                    "fail_closed": True,
+                },
+                "sentinel": {"required_state": "ACTIVE", "armed": True},
+                "gbcc": {"required_state": "ACTIVE", "armed": True},
+                "kors": {"required_state": "ACTIVE", "armed": True},
+                "global_autonomy_state": "ACTIVE",
+            },
             "full_chain_entrypoint": "FullChainMasterOrchestrator.run()",
             "note": "Preflight only; set live_deploy=True and inject PR-14..15 runners for cluster execution",
         }
@@ -670,11 +740,19 @@ class OmegaUltraEcosystemOrchestrator:
         import urllib.error
         import urllib.request
 
-        url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/") + "/health/ready"
+        url = (
+            os.getenv("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
+            + "/health/ready"
+        )
         try:
             with urllib.request.urlopen(url, timeout=15) as resp:
                 body = resp.read(512).decode("utf-8", errors="replace")
-                return {"ok": 200 <= resp.status < 300, "url": url, "status": resp.status, "body": body[:200]}
+                return {
+                    "ok": 200 <= resp.status < 300,
+                    "url": url,
+                    "status": resp.status,
+                    "body": body[:200],
+                }
         except urllib.error.URLError as exc:
             return {"ok": False, "url": url, "error": str(exc)}
 
@@ -686,14 +764,22 @@ class OmegaUltraEcosystemOrchestrator:
             "-q",
             "--tb=no",
         ]
-        rc = subprocess.run(cmd, cwd=str(REPO_ROOT), capture_output=True, text=True, timeout=600)
-        return {"ok": rc.returncode == 0, "returncode": rc.returncode, "stdout_tail": rc.stdout[-1500:]}
+        rc = subprocess.run(
+            cmd, cwd=str(REPO_ROOT), capture_output=True, text=True, timeout=600
+        )
+        return {
+            "ok": rc.returncode == 0,
+            "returncode": rc.returncode,
+            "stdout_tail": rc.stdout[-1500:],
+        }
 
     def _persist_evidence(self, report: Dict[str, Any]) -> None:
         assert self.config.evidence_dir is not None
         self.config.evidence_dir.mkdir(parents=True, exist_ok=True)
         path = self.config.evidence_dir / f"{self.execution_id}.json"
-        canonical = json.dumps(report, sort_keys=True, separators=(",", ":"), default=str)
+        canonical = json.dumps(
+            report, sort_keys=True, separators=(",", ":"), default=str
+        )
         lick = generate_lick_signature(canonical, "omega-ultra-evidence")
         payload = {**report, "evidence_lick_signature": lick["signature"]}
         path.write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
