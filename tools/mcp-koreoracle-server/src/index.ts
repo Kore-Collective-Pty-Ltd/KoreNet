@@ -152,13 +152,20 @@ const credential = new DefaultAzureCredential();
 async function oracleGet<T>(path: string, correlationId: string): Promise<T> {
   await pnrPreflight(correlationId);
 
-  // Workload Identity token (Entra ID) for cross-cluster oracle access
-  let bearer: string | undefined;
+  // Workload Identity token (Entra ID) for cross-cluster oracle access.
+  // Fail-closed: any token-acquisition failure aborts the request — we never
+  // call KoreOracle without a Bearer token. Matches sibling mcp-korenet-server.
+  let bearer: string;
   try {
     const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
-    bearer = tokenResponse?.token;
+    if (!tokenResponse?.token) {
+      throw new Error(`Workload Identity returned empty token for scope ${KORENET_API_SCOPE}`);
+    }
+    bearer = tokenResponse.token;
   } catch (err) {
-    log(correlationId, 'HIGH', `Token acquisition failed: ${err instanceof Error ? err.message : String(err)}`);
+    const msg = err instanceof Error ? err.message : String(err);
+    log(correlationId, 'CRITICAL', `Token acquisition failed (fail-closed): ${msg}`);
+    throw new Error(`Token acquisition failed (fail-closed): ${msg}`);
   }
 
   const lick = lickSign(`${correlationId}\n${path}`);
@@ -167,7 +174,7 @@ async function oracleGet<T>(path: string, correlationId: string): Promise<T> {
   const response = await fetch(url, {
     method: 'GET',
     headers: {
-      ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
+      Authorization: `Bearer ${bearer}`,
       'x-correlation-id': correlationId,
       'X-Kore-LICK-Signature': lick.signature,
       'X-Kore-LICK-Timestamp': lick.timestamp,
@@ -240,23 +247,27 @@ function applyMadFilter(samples: RawSample[], correlationId: string): CleanedFee
     );
   }
 
-  // Time-weighted average using oldest→newest spacing as weights
+  // Time-weighted average using oldest→newest spacing as weights.
+  // The last sample's weight is the time from its timestamp to *now* — this
+  // is the canonical TWAP semantic (each sample weighted by the duration it
+  // remained the prevailing price, including the trailing window up to now).
+  // We capture `nowMs` once so the trailing-window weight and the staleness
+  // check below are computed against the same reference instant.
   kept.sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
+  const nowMs = Date.now();
   let totalWeight = 0;
   let weightedSum = 0;
   for (let i = 0; i < kept.length; i++) {
-    const next = kept[i + 1] ?? kept[i];
-    const weight = Math.max(
-      1,
-      (Date.parse(next.timestamp) - Date.parse(kept[i].timestamp)) / 1000
-    );
+    const nextMs =
+      i + 1 < kept.length ? Date.parse(kept[i + 1].timestamp) : nowMs;
+    const weight = Math.max(1, (nextMs - Date.parse(kept[i].timestamp)) / 1000);
     totalWeight += weight;
     weightedSum += kept[i].price * weight;
   }
   const twap = weightedSum / totalWeight;
 
   const newest = kept[kept.length - 1];
-  const stalenessSeconds = (Date.now() - Date.parse(newest.timestamp)) / 1000;
+  const stalenessSeconds = (nowMs - Date.parse(newest.timestamp)) / 1000;
   if (stalenessSeconds > MAX_STALENESS_S) {
     throw new Error(
       `KoreOracle feed too stale: ${stalenessSeconds.toFixed(1)}s > ${MAX_STALENESS_S}s (fail-closed)`
@@ -560,20 +571,44 @@ const server = new McpServer({
       const path = `/api/v1/integrity/verify?id=${encodeURIComponent(dataId)}&hash=${encodeURIComponent(expectedHash)}`;
       const data = await oracleGet<{ valid: boolean; signature?: string }>(path, correlationId);
 
-      // Sanity: signature should match LICK signature over dataId|expectedHash
-      if (data.signature && KORE_LICK_HMAC_KEY) {
-        const expected = createHmac('sha256', KORE_LICK_HMAC_KEY)
-          .update(`${dataId}|${expectedHash}`)
-          .digest('hex');
-        try {
-          const a = Buffer.from(data.signature, 'hex');
-          const b = Buffer.from(expected, 'hex');
-          if (a.length === b.length && !timingSafeEqual(a, b)) {
-            log(correlationId, 'CRITICAL', 'LICK signature mismatch on integrity verify');
-          }
-        } catch {
-          /* ignore hex parse failures */
-        }
+      // LICK signature must match LICK signature over dataId|expectedHash.
+      // Fail-closed: any mismatch, length divergence, or hex parse failure
+      // refuses to return potentially tampered data to the caller.
+      if (!data.signature) {
+        log(correlationId, 'CRITICAL', 'KoreOracle returned no LICK signature on integrity verify');
+        throw new Error('LICK signature missing on integrity verification (fail-closed)');
+      }
+      if (!KORE_LICK_HMAC_KEY) {
+        log(correlationId, 'CRITICAL', 'KORE_LICK_HMAC_KEY unset — cannot verify integrity');
+        throw new Error('KORE_LICK_HMAC_KEY unset — cannot verify integrity (fail-closed)');
+      }
+      const expected = createHmac('sha256', KORE_LICK_HMAC_KEY)
+        .update(`${dataId}|${expectedHash}`)
+        .digest('hex');
+      // Node's `Buffer.from(str, 'hex')` silently drops invalid hex pairs and
+      // returns the longest valid prefix — it does NOT throw. Detect malformed
+      // signatures explicitly by re-encoding the buffer back to hex and
+      // confirming round-trip equality (case-insensitive), and reject empty
+      // or length-mismatched buffers up-front.
+      const a = Buffer.from(data.signature, 'hex');
+      const b = Buffer.from(expected, 'hex');
+      const hexRoundTripOk =
+        a.toString('hex').toLowerCase() === data.signature.toLowerCase();
+      if (a.length === 0 || !hexRoundTripOk) {
+        log(correlationId, 'CRITICAL', 'LICK signature hex parse failure on integrity verify', {
+          dataId,
+          actualLength: a.length,
+          rawLength: data.signature.length,
+        });
+        throw new Error('LICK signature hex parse failed (fail-closed)');
+      }
+      if (a.length !== b.length || !timingSafeEqual(a, b)) {
+        log(correlationId, 'CRITICAL', 'LICK signature mismatch on integrity verify', {
+          dataId,
+          actualLength: a.length,
+          expectedLength: b.length,
+        });
+        throw new Error('LICK signature mismatch on integrity verification (fail-closed)');
       }
 
       log(correlationId, 'LOW', 'koreoracle.verifyDataIntegrity', { dataId });
@@ -644,18 +679,38 @@ app.get('/healthz', (_req, res) => {
     .json({ status: 'ok', service: 'mcp-koreoracle-server', timestamp: new Date().toISOString() });
 });
 
+// Readiness probe runs on a tight kubelet schedule (every ~10s). We cache the
+// PNR preflight + oracle-health result for READYZ_CACHE_MS so a transient blip
+// on the PNR module doesn't toggle the pod ready/not-ready and disrupt routing.
+// Fail-closed: the cache only ever holds *positive* results — any failure is
+// surfaced immediately and is not cached, so a degraded PNR cannot be papered
+// over by a stale positive entry.
+const READYZ_CACHE_MS = parseInt(process.env['READYZ_CACHE_MS'] ?? '5000', 10);
+let readyzCache: { ts: number; correlationId: string } | undefined;
+
 app.get('/readyz', async (_req, res) => {
-  // Treat readiness as: env vars set, PNR preflight ok (or disabled), oracle reachable.
   const correlationId = uuidv4();
-  try {
-    await pnrPreflight(correlationId);
-    const r = await fetch(`${KORE_ORACLE_ENDPOINT}/api/v1/health`, {
-      method: 'GET',
-      headers: { 'x-correlation-id': correlationId, Accept: 'application/json' },
+  if (readyzCache && Date.now() - readyzCache.ts < READYZ_CACHE_MS) {
+    res.status(200).json({
+      status: 'ready',
+      service: 'mcp-koreoracle-server',
+      correlationId,
+      cached: true,
+      cachedAt: new Date(readyzCache.ts).toISOString(),
     });
-    if (!r.ok) throw new Error(`oracle health HTTP ${r.status}`);
+    return;
+  }
+  try {
+    // Route the readiness oracle-health probe through `oracleGet` so it
+    // exercises the same PNR → Workload Identity token → LICK-HMAC → Bearer
+    // chain that production tool calls use. A break anywhere in that chain
+    // now correctly trips readiness instead of being silently masked by an
+    // unauthenticated /health fetch.
+    await oracleGet<unknown>('/api/v1/health', correlationId);
+    readyzCache = { ts: Date.now(), correlationId };
     res.status(200).json({ status: 'ready', service: 'mcp-koreoracle-server', correlationId });
   } catch (err) {
+    readyzCache = undefined;
     const msg = err instanceof Error ? err.message : String(err);
     res.status(503).json({ status: 'not ready', reason: msg, correlationId });
   }
