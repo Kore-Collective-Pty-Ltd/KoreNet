@@ -53,13 +53,14 @@ Use a controlled non-production authority environment. Keep output under `.tmp/`
 ```bash
 cd ~/repos/KoreNet
 OUT_DIR="$PWD/.tmp/institutional_wallet_e2e_$(date +%Y%m%d_%H%M%S)"
+mkdir -p "$PWD/.tmp"
 export LICK_HMAC_KEY="0xabababababababababababababababababababababababababababababababab"
 export KORENET_SOVEREIGN_AUTHORITY="ASSERTED"
 export KORENET_GODMODE_TOGGLE="ON"
 export KORENET_MTLS_CLIENT_FINGERPRINT="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 export KORENET_MTLS_ALLOWED_FINGERPRINTS="$KORENET_MTLS_CLIENT_FINGERPRINT"
-export KORENET_JWT_SUPERADMIN_SUBJECT="bryan@korenet.cloud"
-export KORENET_JWT_SUPERADMIN_ALLOWLIST="bryan@korenet.cloud"
+export KORENET_JWT_SUPERADMIN_SUBJECT="sovereign-principal@example.invalid"
+export KORENET_JWT_SUPERADMIN_ALLOWLIST="sovereign-principal@example.invalid"
 export KORENET_QUANTUM_HANDSHAKE_NONCE="nonproduction-test-nonce-32-chars-minimum"
 export KORENET_SOVEREIGN_EVIDENCE_DIR="$OUT_DIR/evidence"
 .venv/bin/python scripts/generate_institutional_wallet_custody_pack.py --force --output-dir "$OUT_DIR" | tee "$OUT_DIR.stdout.json"
@@ -203,12 +204,35 @@ Important: Do NOT rely only on `api_verified: false`. Check the reason/status de
 
 ### 5. Visual Spot Check
 
+Use PyMuPDF for text extraction when validating generated account-confirmation PDFs:
+
+```python
+import fitz
+doc = fitz.open("<path_to_pdf>")
+text = "".join(page.get_text() for page in doc)
+page_count = doc.page_count
+doc.close()
+
+assert page_count >= 1
+assert "SOVEREIGN STACK VERIFIED" in text
+assert "DIGITAL NOTARIZATION" in text
+```
+
 Open PDFs and verify:
 - Bank branding/header matches the target script (Kore Nation vs bank-branded)
 - LICK and UV authentication tables are present
 - Barcodes render if expected
 - Bank stamps/signatures render and are legible
 - No placeholder text like `TODO`, `PLACEHOLDER`, `DUMMY`, or unresolved template variables remains
+
+## Known Issues & Workarounds
+
+- **`python-barcode` not in default venv**: Install with `pip install python-barcode`. Scripts handle missing barcode gracefully by rendering a text reference instead.
+- **BankBridge API may return 404**: Some verification endpoints may not be provisioned in the current environment. Check the exact `api_verification` reason/status instead of relying only on `api_verified: false`.
+- **Stamp positioning**: Dense PDFs can place body text near the stamp/footer area. Verify visually in Chrome after automated checks.
+- **Generated output directories are timestamped**: Old directories can accumulate, but generated `.tmp/institutional_wallet_e2e_*` custody-pack artifacts are gitignored.
+- **Global ZIP is large**: The global central-bank vault ZIP output is gitignored and should be generated on demand.
+- **Exchange rates are static in some generators**: Confirm current rates before using generated examples as live financial documentation.
 
 ## Common Issues
 
