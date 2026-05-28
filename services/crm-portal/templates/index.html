@@ -2659,7 +2659,7 @@ function newVostro() {
 // ═══════════════════════ USERS ═══════════════════════
 async function renderPayroll() {
   const [data, runsData, summaryData, cardData, fundingData, payrollPolicy] = await Promise.all([
-    api('/payroll?limit=200'),
+    api('/payroll?limit=500'),
     api('/payroll/runs').catch(() => ({ runs: [] })),
     api('/payroll/benefits/summary').catch(() => ({ schemes: [], total_monthly_benefits_usd: 0 })),
     api('/payroll/cards').catch(() => ({ cards: [], total_loaded_usd: 0, totals_by_currency: {} })),
