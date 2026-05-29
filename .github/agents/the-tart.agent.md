@@ -4,7 +4,7 @@ description: >
   Sharp data intelligence and real-time payment analytics agent for KoreNet.
   Cuts through noise to surface actionable operational telemetry insights across
   all payment flows, corridors, and fleet metrics.
-model: gpt-4o
+model: claude-opus-4-8
 tools:
   # -- VS Code built-in tools --
   - type: vscode

@@ -75,7 +75,7 @@ SESSION_SECRET = os.environ.get("KORENET_SESSION_SECRET") or secrets.token_hex(3
 
 app = FastAPI(
     title="KoreNet Tenant Portal",
-    version="7.7.11",
+    version="7.7.12",
     description="Sovereign-grade tenant portal for korenet.cloud.",
 )
 
@@ -251,7 +251,7 @@ def ctx(request: Request, **extra) -> dict:
         "tenant": current_tenant(request),
         "portal_tenant_slug": _vz_config.current_portal_tenant(),
         "now": datetime.now(timezone.utc).strftime("%B %d, %Y · %H:%M UTC"),
-        "version": "Rev 7.7.11",
+        "version": "Rev 7.7.12",
         "registration": "Kore Collective (Pty) Ltd · 2020/118214/07",
         **extra,
     }
@@ -265,7 +265,7 @@ def health():
     return {
         "status": "ok",
         "tenants": list(TENANTS.keys()),
-        "version": "7.7.11",
+        "version": "7.7.12",
         "portal_tenant_default": DEFAULT_PORTAL_TENANT,
         "host_to_tenant": HOST_TO_TENANT,
     }
