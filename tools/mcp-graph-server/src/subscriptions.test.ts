@@ -278,9 +278,12 @@ describe('buildCreateMailSubscriptionRequest', () => {
   });
 
   it('respects custom expirationMinutes within mail bounds', () => {
-    const req = buildCreateMailSubscriptionRequest({ ...baseInput, expirationMinutes: 60 });
+    const req = buildCreateMailSubscriptionRequest({
+      ...baseInput,
+      expirationMinutes: MAIL_SUBSCRIPTION_MAX_LIFETIME_MINUTES,
+    });
     expect(req.expirationDateTime).toBe(
-      new Date(baseInput.now.getTime() + 60 * 60_000).toISOString()
+      new Date(baseInput.now.getTime() + MAIL_SUBSCRIPTION_MAX_LIFETIME_MINUTES * 60_000).toISOString()
     );
   });
 
@@ -329,6 +332,28 @@ describe('buildRenewSubscriptionRequest', () => {
         expirationMinutes: CHANNEL_SUBSCRIPTION_MAX_LIFETIME_MINUTES + 1,
       })
     ).toThrow(/expirationMinutes must be in/);
+  });
+
+  it('supports mail renewal lifetimes up to the Graph mail cap', () => {
+    const req = buildRenewSubscriptionRequest({
+      resourceType: 'mail',
+      expirationMinutes: MAIL_SUBSCRIPTION_MAX_LIFETIME_MINUTES,
+      now: new Date('2025-01-01T00:00:00.000Z'),
+    });
+    expect(req.expirationDateTime).toBe('2025-01-03T22:30:00.000Z');
+  });
+
+  it('defaults mail renewal below the Graph max to leave a renewal buffer', () => {
+    const req = buildRenewSubscriptionRequest({
+      resourceType: 'mail',
+      now: new Date('2025-01-01T00:00:00.000Z'),
+    });
+    expect(req.expirationDateTime).toBe(
+      new Date(
+        new Date('2025-01-01T00:00:00.000Z').getTime() +
+          MAIL_SUBSCRIPTION_LIFETIME_MINUTES * 60_000
+      ).toISOString()
+    );
   });
 });
 
