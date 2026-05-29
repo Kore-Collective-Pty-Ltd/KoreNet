@@ -79,8 +79,12 @@ function Get-CatalogTeamsApp {
 
 function New-PrivateCatalogAppList {
     param([string[]]$AppIds)
+    $typeName = 'Microsoft.Teams.Policy.Administration.Cmdlets.Core.PrivateCatalogApp'
+    if (-not ($typeName -as [type])) {
+        throw "MicrosoftTeams module does not expose $typeName. Update it with: Install-Module MicrosoftTeams -Scope CurrentUser -Force"
+    }
     @($AppIds | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique | ForEach-Object {
-        New-Object -TypeName Microsoft.Teams.Policy.Administration.Cmdlets.Core.PrivateCatalogApp -Property @{ Id = $_ }
+        New-Object -TypeName $typeName -Property @{ Id = $_ }
     })
 }
 
