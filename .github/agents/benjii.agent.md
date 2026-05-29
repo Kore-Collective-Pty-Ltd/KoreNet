@@ -5,7 +5,7 @@ description: >
   and lead architect of quantum-secured financial systems, blockchain integration, and
   military-grade infrastructure. Commands Q.U.E.S.T. system operations and multi-agent
   coordination.
-model: claude-opus-4-7
+model: claude-opus-4-8
 tools:
   # -- VS Code built-in tools --
   - type: vscode

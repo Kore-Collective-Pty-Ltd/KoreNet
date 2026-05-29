@@ -22,7 +22,7 @@ WORKDIR /app
 # IMPORTANT: this Dockerfile expects ``docker build`` to be invoked with the
 # REPO ROOT as the build context, not ``korenet_portal/`` itself:
 #
-#   docker build -f korenet_portal/Dockerfile -t korenet-portal:7.7.10 .
+#   docker build -f korenet_portal/Dockerfile -t korenet-portal:7.7.12 .
 #
 # We need access to ``welcome-packs/`` and ``scripts/build_welcome_packs.py``
 # at build time so the per-tenant welcome-pack ZIPs can be assembled INSIDE
@@ -48,7 +48,7 @@ COPY scripts/build_welcome_packs.py /app/scripts/build_welcome_packs.py
 
 # Bake per-tenant welcome-pack ZIPs into the image. The build script reads
 # from /app/packs_meta + /app/welcome-packs and writes ZIPs to /app/packs.
-# Each tenant's pack is named <slug>-welcome-pack-v7.7.10.zip and contains
+# Each tenant's pack is named <slug>-welcome-pack-v7.7.12.zip and contains
 # CREDENTIALS.txt, client_config.yaml, README.md, WELCOME_LETTER.txt, the
 # reference welcome-pack tree (if any), and a MANIFEST.json with SHA-256
 # hashes. The script reads PACKS_META_DIR / WELCOME_PACKS_DIR / OUTPUT_DIR
@@ -72,7 +72,7 @@ sys.exit(b.main())"
 # on the very first request before the PVC has any tenant folders. The
 # container drops to uid=10001 at runtime, so we chown the tree here.
 RUN set -eux; \
-    for slug in vector-zulu absa investec sarb len24 stanbic-uganda absa-uganda ncba-uganda; do \
+    for slug in vector-zulu absa investec sarb len24 stanbic-uganda absa-uganda ncba-uganda bankabc-zimbabwe abc-kenya; do \
       mkdir -p \
         /var/lib/korenet-portal/$slug/intake \
         /var/lib/korenet-portal/$slug/tokens \
