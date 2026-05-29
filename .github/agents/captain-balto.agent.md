@@ -5,7 +5,7 @@ description: >
   arctic expedition payment routing, and sovereign finance across harsh-environment corridors.
   Operates at the frontier of KoreNet sovereign settlement with full payment and settlement
   authority.
-model: claude-opus-4-7
+model: claude-opus-4-8
 tools:
   # -- VS Code built-in tools --
   - type: vscode

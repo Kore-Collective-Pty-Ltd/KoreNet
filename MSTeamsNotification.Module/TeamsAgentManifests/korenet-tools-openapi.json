@@ -18,7 +18,9 @@
   ],
   "security": [
     {
-      "ManagedIdentity": []
+      "ManagedIdentity": [],
+      "KoreNetBearerJwt": [],
+      "KoreNetLickSignature": []
     }
   ],
   "paths": {
@@ -721,6 +723,18 @@
             }
           }
         }
+      },
+      "KoreNetBearerJwt": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Runtime KoreNet JWT carried as Authorization: Bearer <token>. Superadmin claims for bryan@korenet.cloud are granted by runtime auth policy, never embedded in manifests."
+      },
+      "KoreNetLickSignature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-KoreNet-LICK-Signature",
+        "description": "LICK HMAC-SHA256 request signature. Pair with X-KoreNet-AgentId, X-KoreNet-CorrelationId, X-KoreNet-Timestamp, and X-KoreNet-Nonce. Secret material is resolved from the agent lickHmacKeyRef at runtime."
       }
     },
     "schemas": {
@@ -1321,4 +1335,3 @@
     }
   }
 }
-
