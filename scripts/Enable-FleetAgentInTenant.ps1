@@ -77,6 +77,13 @@ function Get-CatalogTeamsApp {
     return $null
 }
 
+function New-PrivateCatalogAppList {
+    param([string[]]$AppIds)
+    @($AppIds | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique | ForEach-Object {
+        New-Object -TypeName Microsoft.Teams.Policy.Administration.Cmdlets.Core.PrivateCatalogApp -Property @{ Id = $_ }
+    })
+}
+
 function Add-AppToGlobalPermissionPolicy {
     param([string]$ManifestAppId)
     if (-not (Get-Module -ListAvailable MicrosoftTeams)) {
@@ -90,7 +97,7 @@ function Add-AppToGlobalPermissionPolicy {
         $session = Get-PSSession | Where-Object { $_.ConfigurationName -eq 'Microsoft.Exchange' -or $_.Name -match 'Teams' } | Select-Object -First 1
         if (-not $session) {
             Write-Host 'Connecting Microsoft Teams admin (same tenant as Graph)...' -ForegroundColor Gray
-            Connect-MicrosoftTeams -ErrorAction Stop | Out-Null
+            Connect-MicrosoftTeams -UseDeviceAuthentication -ErrorAction Stop | Out-Null
         }
     } catch {
         Write-Host "[WARN] Connect-MicrosoftTeams failed: $($_.Exception.Message)" -ForegroundColor Yellow
@@ -98,15 +105,16 @@ function Add-AppToGlobalPermissionPolicy {
     }
 
     $policy = Get-CsTeamsAppPermissionPolicy -Identity Global
-    $allowed = @($policy.AllowedApps)
+    $allowed = @($policy.PrivateCatalogApps | ForEach-Object { [string]$_.Id })
     if ($allowed -contains $ManifestAppId) {
-        Write-Host "  [OK] Global permission policy already allows $ManifestAppId" -ForegroundColor Green
+        Write-Host "  [OK] Global private catalog policy already allows $ManifestAppId" -ForegroundColor Green
         return $true
     }
 
-    $newAllowed = @($allowed + $ManifestAppId) | Select-Object -Unique
-    Set-CsTeamsAppPermissionPolicy -Identity Global -AllowedApps $newAllowed -ErrorAction Stop
-    Write-Host "  [OK] Added $ManifestAppId to Global Teams app permission policy ($($newAllowed.Count) allowed apps)" -ForegroundColor Green
+    $newAllowed = @($allowed + $ManifestAppId) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique
+    $apps = New-PrivateCatalogAppList -AppIds $newAllowed
+    Set-CsTeamsAppPermissionPolicy -Identity Global -PrivateCatalogAppsType AllowedAppList -PrivateCatalogApps $apps -ErrorAction Stop
+    Write-Host "  [OK] Added $ManifestAppId to Global private catalog app permission policy ($($newAllowed.Count) allowed apps)" -ForegroundColor Green
     return $true
 }
 
