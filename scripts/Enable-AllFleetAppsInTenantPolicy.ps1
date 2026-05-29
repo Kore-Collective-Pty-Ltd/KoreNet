@@ -12,13 +12,22 @@ $ids = Get-ChildItem $manifestRoot -Directory |
         (Get-Content (Join-Path $_.FullName 'manifest.json') -Raw -Encoding utf8 | ConvertFrom-Json).id
     } | Select-Object -Unique
 
+function New-PrivateCatalogAppList {
+    param([string[]]$AppIds)
+    @($AppIds | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique | ForEach-Object {
+        New-Object -TypeName Microsoft.Teams.Policy.Administration.Cmdlets.Core.PrivateCatalogApp -Property @{ Id = $_ }
+    })
+}
+
 if (-not (Get-Module -ListAvailable MicrosoftTeams)) {
     throw 'Install MicrosoftTeams: Install-Module MicrosoftTeams -Scope CurrentUser'
 }
 Import-Module MicrosoftTeams -ErrorAction Stop
-Connect-MicrosoftTeams -ErrorAction Stop | Out-Null
+Connect-MicrosoftTeams -UseDeviceAuthentication -ErrorAction Stop | Out-Null
 
 $policy = Get-CsTeamsAppPermissionPolicy -Identity Global
-$merged = @($policy.AllowedApps + $ids) | Select-Object -Unique
-Set-CsTeamsAppPermissionPolicy -Identity Global -AllowedApps $merged
-Write-Host "Global policy now allows $($merged.Count) apps (fleet production: $($ids.Count))" -ForegroundColor Green
+$existing = @($policy.PrivateCatalogApps | ForEach-Object { [string]$_.Id })
+$merged = @($existing + $ids) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique
+$apps = New-PrivateCatalogAppList -AppIds $merged
+Set-CsTeamsAppPermissionPolicy -Identity Global -PrivateCatalogAppsType AllowedAppList -PrivateCatalogApps $apps
+Write-Host "Global private catalog policy now allows $($merged.Count) apps (fleet production: $($ids.Count))" -ForegroundColor Green
