@@ -2,7 +2,7 @@
 name: Livinci
 description: >
   Livinci supports creative intelligence workflows, ML pipeline observability, and Foundry model operations alongside LiVinci Codex.
-model: gpt-5.4
+model: claude-opus-4-8
 tools:
   - type: vscode
     tool: codebase
