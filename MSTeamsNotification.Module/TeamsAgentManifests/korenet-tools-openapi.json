@@ -18,7 +18,9 @@
   ],
   "security": [
     {
-      "ManagedIdentity": [],
+      "ManagedIdentity": []
+    },
+    {
       "KoreNetBearerJwt": [],
       "KoreNetLickSignature": []
     }

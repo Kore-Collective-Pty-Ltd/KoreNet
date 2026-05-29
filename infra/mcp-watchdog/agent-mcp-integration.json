@@ -10,12 +10,55 @@
         "korenet.getPendingSettlements",
         "korenet.getReconciliationSummary",
         "korenet.getExceptionSummary",
-        "korenet.getSlaStatus",
+        "korenet.getSlaStatus"
+      ],
+      "healthEndpoint": "http://localhost:9091/health",
+      "applyToAgents": "all",
+      "authentication": {
+        "type": "jwt-bearer-and-lick-hmac",
+        "jwt": {
+          "header": "Authorization",
+          "scheme": "Bearer",
+          "tokenRef": "KORENET_MCP_JWT",
+          "audience": "api://api.korenet.cloud/.default",
+          "superadminPrincipal": "${KORENET_SUPERADMIN_PRINCIPAL:-bryan@korenet.cloud}"
+        },
+        "lick": {
+          "keyRefField": "lickHmacKeyRef",
+          "signatureHeader": "X-KoreNet-LICK-Signature",
+          "timestampHeader": "X-KoreNet-Timestamp",
+          "nonceHeader": "X-KoreNet-Nonce",
+          "algorithm": "HMAC-SHA256"
+        },
+        "requiredHeaders": [
+          "Authorization",
+          "X-KoreNet-AgentId",
+          "X-KoreNet-CorrelationId",
+          "X-KoreNet-LICK-Signature",
+          "X-KoreNet-Timestamp",
+          "X-KoreNet-Nonce"
+        ]
+      }
+    },
+    "korenet-fleet-topology-mcp": {
+      "url": "http://localhost:9091/mcp",
+      "tools": [
         "korenet.getFleetTopology",
         "korenet.getAgentHeartbeats"
       ],
       "healthEndpoint": "http://localhost:9091/health",
-      "applyToAgents": "all",
+      "applyToAgents": [
+        "sovereign-cloud",
+        "copilot-prime",
+        "sentinel",
+        "the-scribe",
+        "the-commander",
+        "admiral-togo",
+        "hachiko",
+        "mass",
+        "inspector-gadget",
+        "korenet-fleet"
+      ],
       "authentication": {
         "type": "jwt-bearer-and-lick-hmac",
         "jwt": {
