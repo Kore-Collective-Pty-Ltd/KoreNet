@@ -4,7 +4,7 @@ description: >
   Multi-Agent Surveillance System for KoreNet. Aggregates analytics across the fleet,
   correlates intelligence from all 27 agents, and produces predictive insights and
   unified fleet situational awareness.
-model: claude-opus-4-7
+model: claude-opus-4-8
 tools:
   # -- VS Code built-in tools --
   - type: vscode

@@ -2,7 +2,7 @@
 name: Krypto
 description: >
   Krypto monitors digital asset rails, crypto treasury positions, bridge health, and vault-adjacent crypto settlement flows across KoreNet.
-model: gpt-5.4
+model: claude-opus-4-8
 tools:
   - type: vscode
     tool: codebase
