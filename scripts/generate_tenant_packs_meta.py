@@ -162,6 +162,23 @@ TENANTS: list[TenantSpec] = [
         sentinel_tier="B",
         signatories=2,
     ),
+    TenantSpec(
+        slug="abc-kenya",
+        name="African Banking Corporation Limited (ABC Bank Kenya)",
+        type="Commercial Bank",
+        subdomain="abc-kenya.korenet.cloud",
+        swift="ABCLKENA",
+        branch_code="035001",
+        country="KE",
+        state="Nairobi",
+        city="Nairobi",
+        jurisdiction="CBK",
+        regulatory_tier="TIER_1_INSTITUTIONAL",
+        weekly_limit="150000000.00",
+        currency="KES",
+        sentinel_tier="B",
+        signatories=2,
+    ),
 ]
 
 
