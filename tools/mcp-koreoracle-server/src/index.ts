@@ -67,6 +67,7 @@ function log(correlationId: string, severity: Severity, message: string, data?: 
 // ---------------------------------------------------------------------------
 
 const KORE_ORACLE_ENDPOINT = process.env['KORE_ORACLE_ENDPOINT'];
+const KORE_ORACLE_HEALTH_PATH = process.env['KORE_ORACLE_HEALTH_PATH'] ?? '/api/v1/health';
 const KORE_LICK_HMAC_KEY = process.env['KORE_LICK_HMAC_KEY'];
 const PNR_PREFLIGHT_URL = process.env['PNR_PREFLIGHT_URL'];
 const PNR_PREFLIGHT_DISABLED = process.env['PNR_PREFLIGHT_DISABLED'] === 'true';
@@ -836,8 +837,10 @@ app.get('/readyz', async (_req, res) => {
     // exercises the same PNR → Workload Identity token → LICK-HMAC → Bearer
     // chain that production tool calls use. A break anywhere in that chain
     // now correctly trips readiness instead of being silently masked by an
-    // unauthenticated /health fetch.
-    await oracleGet<unknown>('/api/v1/health', correlationId);
+    // unauthenticated /health fetch. The probe path is configurable via
+    // KORE_ORACLE_HEALTH_PATH (default '/api/v1/health'); operators can
+    // point it at a different live-data endpoint without rebuilding.
+    await oracleGet<unknown>(KORE_ORACLE_HEALTH_PATH, correlationId);
     readyzCache = { ts: Date.now(), correlationId };
     res.status(200).json({ status: 'ready', service: 'mcp-koreoracle-server', correlationId });
   } catch (err) {
