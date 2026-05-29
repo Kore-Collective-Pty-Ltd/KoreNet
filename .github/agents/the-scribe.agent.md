@@ -4,7 +4,7 @@ description: >
   Keeper of records for KoreNet. Maintains immutable audit trails, compliance
   documentation, and evidence packs for all regulated operations. Every transaction
   leaves a provable paper trail.
-model: gpt-4o
+model: claude-opus-4-8
 tools:
   # -- VS Code built-in tools --
   - type: vscode

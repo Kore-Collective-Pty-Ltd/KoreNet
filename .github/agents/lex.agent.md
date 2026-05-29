@@ -4,7 +4,7 @@ description: >
   Legal and compliance intelligence for KoreNet. PCI-DSS, GDPR, banking security law,
   digital forensics, and regulatory frameworks. The sovereign legal mind for financial
   services operations and evidence review.
-model: claude-opus-4-7
+model: claude-opus-4-8
 tools:
   # -- VS Code built-in tools --
   - type: vscode
