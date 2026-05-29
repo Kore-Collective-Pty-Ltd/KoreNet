@@ -520,24 +520,36 @@ def build_bank_config_for_vault(vault: dict) -> tuple[str, dict]:
     # mirroring the current balance.
     daily_limit = float(vault.get("DailyLimit") or 0.0)
     weekly_limit = float(vault.get("WeeklyLimit") or 0.0)
-    capacity = max(balance, weekly_limit, daily_limit * 5.0, 1_000_000.0)
+    credit_line = float(vault.get("_credit_line_zar") or 0.0)
+    capacity = max(balance, weekly_limit, daily_limit * 5.0, credit_line, 1_000_000.0)
     # Surety amount = capacity (consistent with the existing Bidvest profile).
     surety_zar = capacity
     surety_usd = surety_zar * ZAR_TO_USD
 
-    # Pack id used as the unique filename key (collision-proof across vaults
-    # in the same bank).
-    bank_key = f"{bank}_{_safe_id(_vault_id_short(vault_id))}_{_safe_id(vault_id)[:20]}"
+    # Personal / corporate account holder name (resolves jonathan-gumbi ->
+    # "Jonathan Gumbi", strategic-five-pty-ltd -> "Strategic Five Pty Ltd",
+    # etc). Falls back to the vault id when there's no signer info.
+    account_holder = (vault.get("_account_holder") or vault_name or vault_id).strip()
+    holder_slug = _safe_id(account_holder).upper()[:40] or "VAULT"
 
-    paired_accounts = vault.get("PairedAccounts") or []  # not present
+    # Pack id used as the unique filename key (collision-proof across vaults
+    # in the same bank). Including the holder slug surfaces the named
+    # individual / entity directly in the PDF filename.
+    bank_key = (
+        f"{bank}_{holder_slug}_"
+        f"{_safe_id(_vault_id_short(vault_id))}_{_safe_id(vault_id)[:20]}"
+    )
+
     paired_wallets_raw = vault.get("PairedWallets") or []
     issued_cards_raw = vault.get("IssuedCards") or []
 
-    # Synthesize a coherent primary account number from the vault id when
-    # there isn't one on the row (the Vaults table doesn't carry the bank's
-    # paired account number; that lives in the BankAccountPairings table).
-    digits = "".join(ch for ch in vault_id if ch.isdigit()) or "000000000000"
-    account_number = (digits + "000000000000")[:12]
+    # Prefer the real paired bank account number from BankAccountPairings
+    # when we have it; otherwise synthesize a coherent number from the
+    # vault id digits.
+    account_number = vault.get("_account_number")
+    if not account_number:
+        digits = "".join(ch for ch in vault_id if ch.isdigit()) or "000000000000"
+        account_number = (digits + "000000000000")[:12]
 
     paired_accounts_list = [
         {
@@ -588,7 +600,7 @@ def build_bank_config_for_vault(vault: dict) -> tuple[str, dict]:
             "amount": surety_zar,
             "currency": "ZAR",
             "status": "ACTIVE",
-            "beneficiary": "Kore Collective Pty Ltd",
+            "beneficiary": account_holder,
         }
     ]
 
@@ -599,6 +611,8 @@ def build_bank_config_for_vault(vault: dict) -> tuple[str, dict]:
         "vault_name": vault_name,
         "vault_type_label": vault.get("_vault_type_label") or "STANDARD",
         "account_number": account_number,
+        "account_holder": account_holder,
+        "authorized_signers": vault.get("_signers") or [account_holder],
         "surety_amount_local": surety_zar,
         "surety_currency": "ZAR",
         "surety_amount_usd_equiv": surety_usd,
@@ -614,7 +628,7 @@ def build_bank_config_for_vault(vault: dict) -> tuple[str, dict]:
         "paired_wallets": paired_wallets_list,
         "paired_cards": paired_cards_list,
         "pacs008_debtor_agent_bic": profile["swift_code"],
-        "pacs008_creditor_name": "Kore Collective Pty Ltd",
+        "pacs008_creditor_name": account_holder,
         "pacs008_creditor_account": account_number,
         "pacs008_amount": surety_zar,
     }
@@ -661,7 +675,10 @@ def main() -> None:
         "generator": "generate_sa_vault_packs_all.py",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "format": "Consolidated SA vault pack PDF per vault (Surety + Bank Cert + KoreNation Cert + Summary + Ops Handbook + Black Screen + PACS.008)",
-        "filter": "Currency == ZAR",
+        "filter": (
+            "Currency=ZAR UNION SA-jurisdiction BankAccountPairings UNION "
+            "Investec onboarding roster UNION Strategic Five vault"
+        ),
         "total_vaults": len(vaults),
         "banks": {},
     }
@@ -702,6 +719,9 @@ def main() -> None:
                 "vault_id": vault["Id"],
                 "vault_name": vault.get("VaultName"),
                 "vault_type": vault.get("_vault_type_label"),
+                "account_holder": bank_config.get("account_holder"),
+                "signers": vault.get("_signers") or [],
+                "source": vault.get("_source"),
                 "balance_zar": float(vault.get("Balance") or 0.0),
                 "capacity_zar": float(bank_config["vault_capacity"]),
                 "pdf": os.path.relpath(pdf_path, out_root),
