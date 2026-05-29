@@ -26,6 +26,7 @@ import { checkPnrPreflight, loadPreflightConfigFromEnv } from './pnrPreflight';
 import {
   executeInstitutionalWalletAccessRunbook,
   INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID,
+  type InstitutionalWalletAccessResult,
 } from './institutionalWalletAccessRunbook';
 
 type StatefulMcpSession = {
@@ -47,6 +48,20 @@ type RunbookRegistration = {
   eligibleOnlyAfterArming: true;
   executionIntentRequired: true;
 };
+
+type RunbookExecutionResult =
+  | InstitutionalWalletAccessResult
+  | {
+      status: 'STUB_SUCCESS';
+      message: string;
+      runbookId: string;
+      correlationId: string;
+      executedAt: string;
+    };
+
+function isInstitutionalWalletAccessResult(result: RunbookExecutionResult): result is InstitutionalWalletAccessResult {
+  return result.runbookId === INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID;
+}
 
 const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
   {
@@ -95,6 +110,29 @@ function log(correlationId: string, severity: Severity, message: string, data?: 
       ...(data !== undefined ? { data } : {}),
     }) + '\n'
   );
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function runbookResultLogSummary(result: RunbookExecutionResult): Record<string, unknown> {
+  if (isInstitutionalWalletAccessResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      credentialCount: result.apiCredentials.length,
+      breakGlassStatus: result.breakGlassWalletExport.status,
+    };
+  }
+
+  return {
+    status: result.status,
+    runbookId: result.runbookId,
+    correlationId: result.correlationId,
+    executedAt: result.executedAt,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -295,39 +333,60 @@ function createMcpServer(): McpServer {
       status: 'PENDING',
     });
 
-    const result =
-      runbookId === INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID
-        ? await executeInstitutionalWalletAccessRunbook({
-            parameters,
-            correlationId: corrId,
-            credential,
-          })
-        : {
-            status: 'STUB_SUCCESS',
-            message: `Runbook ${runbookId} execution stub completed. Wire to actual runbook backend.`,
-            runbookId,
-            correlationId: corrId,
-            executedAt: new Date().toISOString(),
-          };
+    try {
+      const result: RunbookExecutionResult =
+        runbookId === INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID
+          ? await executeInstitutionalWalletAccessRunbook({
+              parameters,
+              correlationId: corrId,
+              credential,
+            })
+          : {
+              status: 'STUB_SUCCESS',
+              message: `Runbook ${runbookId} execution stub completed. Wire to actual runbook backend.`,
+              runbookId,
+              correlationId: corrId,
+              executedAt: new Date().toISOString(),
+            };
 
-    // Publish post-execution audit event
-    await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-      event: 'RUNBOOK_EXECUTION_COMPLETED',
-      runbookId,
-      severity,
-      status: result.status,
-    });
+      // Publish post-execution audit event
+      await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+        event: 'RUNBOOK_EXECUTION_COMPLETED',
+        runbookId,
+        severity,
+        status: result.status,
+      });
 
-    log(corrId, severity, `Runbook execution completed: ${runbookId}`, result);
+      log(corrId, severity, `Runbook execution completed: ${runbookId}`, runbookResultLogSummary(result));
 
-    return {
-      content: [
-        {
-          type: 'text',
-          text: JSON.stringify(result),
-        },
-      ],
-    };
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify(result),
+          },
+        ],
+      };
+    } catch (err: unknown) {
+      const failureMessage = errorMessage(err);
+      log(corrId, 'CRITICAL', `Runbook execution FAILED: ${runbookId}`, {
+        runbookId,
+        error: failureMessage,
+      });
+
+      await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+        event: 'RUNBOOK_EXECUTION_FAILED',
+        runbookId,
+        severity,
+        status: 'FAILED',
+        reason: 'DISPATCH_ERROR',
+        message: failureMessage,
+      }).catch((pubErr: unknown) => {
+        log(corrId, 'CRITICAL', `Failed to publish runbook failure audit event: ${errorMessage(pubErr)}`);
+      });
+
+      throw err;
+    }
   }
 );
 

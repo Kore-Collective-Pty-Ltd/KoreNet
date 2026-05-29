@@ -240,6 +240,34 @@ TS_DISPLAY = TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S UTC")
 TS_DATE = TIMESTAMP.strftime("%B %d, %Y")
 ATLAS_KORE_ID = f"KORE-ATLAS-SA-{TS_STR}-{uuid.uuid4().hex[:8].upper()}"
 
+# ---------------------------------------------------------------------------
+# Document context (mutable — overridden by CLI for derivative atlases).
+# This lets the same renderer produce:
+#   * the full SA Sovereign Topology Atlas (default)
+#   * a Standard Bank single-folio document (--banks SBZAZAJJ + title overrides)
+#   * an Indonesia Sovereign Topology Atlas (driven by
+#     generate_indonesia_topology_atlas.py which seeds these globals).
+# ---------------------------------------------------------------------------
+
+DOC_CONTEXT: Dict[str, str] = {
+    "atlas_id": ATLAS_KORE_ID,
+    "title": "SOVEREIGN TOPOLOGY ATLAS",
+    "subtitle": "Republic of South Africa",
+    "country_name": "Republic of South Africa",
+    "country_short": "South Africa",
+    "jurisdiction": "Republic of South Africa",
+    "regulators": "SARB · FSCA",
+    "regulator_short": "SARB",
+    "cover_folio": "Republic of South Africa · Cover Folio",
+    "page_header": "Republic of South Africa",
+    "foreword_blurb": (
+        "This atlas is the consolidated sovereign topology of the South African "
+        "banking estate as held within KoreNet."
+    ),
+    "file_label": "South Africa Sovereign Topology Atlas",
+    "creator_label": "generate_sa_topology_atlas.py",
+}
+
 
 # ---------------------------------------------------------------------------
 # Data models
@@ -717,6 +745,243 @@ _PARTNER_OWNERS = {
 }
 
 
+# ---------------------------------------------------------------------------
+# Third-party vault owner roster.
+#
+# (1) Real Investec entities — loaded from the production paired vault file
+#     vault_creation_all_33_accounts_COMPLETE_20251117_165133.json + paired
+#     account file vault_pairing_all_33_accounts_FINAL_20251117_165209.json.
+#     These are real accounts with real numbers and real KoreNet vault IDs.
+#
+# (2) Cross-bank disclosure roster — entities the user has confirmed hold
+#     vaults across the SA banking estate irrespective of the Kore Collective
+#     parent (Royal/King Sikhoma, Jonathan Gumbi, Strategic Five, NOMFC,
+#     Bryan Wayne Maiden, Marjorie Bingham, David A Ford, Werksmans Trust,
+#     Zaheer Sheikh, Ambient).
+#
+#     For each cross-bank owner we render one vault per bank for each vault
+#     type in their preferred_types tuple, plus the matching account record.
+# ---------------------------------------------------------------------------
+
+VAULT_CREATION_JSON = os.path.join(
+    SCRIPT_DIR, "vault_creation_all_33_accounts_COMPLETE_20251117_165133.json"
+)
+VAULT_PAIRING_JSON = os.path.join(
+    SCRIPT_DIR, "vault_pairing_all_33_accounts_FINAL_20251117_165209.json"
+)
+
+
+@dataclass
+class ThirdPartyOwner:
+    """A third-party vault owner that holds vaults across SA banks."""
+
+    name: str  # canonical display name as the user references it
+    entity_type: str  # INDIVIDUAL / CORPORATE / FOUNDATION / TRUST
+    registration: str  # Reg # or "Individual" / "PENDING-KYC" etc.
+    role_label: str  # short role description for cert blocks
+    preferred_vault_types: Tuple[str, ...]  # vault types to render per bank
+
+
+THIRD_PARTY_OWNERS_ROSTER: List[ThirdPartyOwner] = [
+    # Royal / King Sikhoma — the user references this individual as "Royal
+    # Sikhoma"; the production onboarding bundle records the entity name
+    # canonically as "King Sikhoma". We disclose both forms so the atlas is
+    # discoverable either way.
+    ThirdPartyOwner(
+        name="King Sikhoma (a.k.a. Royal Sikhoma)",
+        entity_type="INDIVIDUAL",
+        registration="KYC: ProofOfIdentity/king_sikhoma_id.pending",
+        role_label="sovereign_principal",
+        preferred_vault_types=("Standard", "Sovereign", "CryptoWallet"),
+    ),
+    ThirdPartyOwner(
+        name="Jonathan Gumbi",
+        entity_type="INDIVIDUAL",
+        registration="KYC: ProofOfIdentity/jonathan_gumbi_id",
+        role_label="sovereign_principal",
+        preferred_vault_types=("Standard", "Sovereign", "Escrow"),
+    ),
+    ThirdPartyOwner(
+        name="Strategic Five",
+        entity_type="CORPORATE",
+        registration="K2020/762110/07",
+        role_label="sovereign_corporate",
+        preferred_vault_types=(
+            "Institutional",
+            "Sovereign",
+            "Treasury",
+            "Standard",
+        ),
+    ),
+    ThirdPartyOwner(
+        name="NOMFC",
+        entity_type="FOUNDATION",
+        registration="NPC 2019/426552/08",
+        role_label="sovereign_foundation",
+        preferred_vault_types=("Sovereign", "Treasury", "Standard"),
+    ),
+    ThirdPartyOwner(
+        name="Bryan Wayne Maiden",
+        entity_type="INDIVIDUAL",
+        registration="KORE-ENT-05530DDE-1D34 / BW Maiden Governor",
+        role_label="kore_governor",
+        preferred_vault_types=(
+            "Sovereign",
+            "Standard",
+            "Infinity",
+            "CryptoWallet",
+        ),
+    ),
+    ThirdPartyOwner(
+        name="Marjorie Bingham",
+        entity_type="INDIVIDUAL",
+        registration="KYC: high-value individual",
+        role_label="hni_principal",
+        preferred_vault_types=("Treasury", "Standard"),
+    ),
+    ThirdPartyOwner(
+        name="David A Ford",
+        entity_type="INDIVIDUAL",
+        registration="KYC: high-value individual",
+        role_label="hni_principal",
+        preferred_vault_types=("Standard", "FiatWallet"),
+    ),
+    ThirdPartyOwner(
+        name="Werksmans Attorneys (Trust Account)",
+        entity_type="TRUST",
+        registration="1990/007215/21 — Attorneys Trust",
+        role_label="attorneys_trust",
+        preferred_vault_types=("Escrow",),
+    ),
+    ThirdPartyOwner(
+        name="Zaheer Sheikh",
+        entity_type="INDIVIDUAL",
+        registration="Investec London (IVESGB2X) link",
+        role_label="corridor_principal",
+        preferred_vault_types=("Bridge", "FiatWallet"),
+    ),
+    ThirdPartyOwner(
+        name="Ambient",
+        entity_type="CORPORATE",
+        registration="K2018/611204/07",
+        role_label="sovereign_corporate",
+        preferred_vault_types=("Standard", "Exchange"),
+    ),
+    ThirdPartyOwner(
+        name="Morrison Connect",
+        entity_type="CORPORATE",
+        registration="K2017/118921/07",
+        role_label="sovereign_corporate",
+        preferred_vault_types=("Standard",),
+    ),
+    ThirdPartyOwner(
+        name="Promise Ncube",
+        entity_type="INDIVIDUAL",
+        registration="KYC: high-value individual",
+        role_label="hni_principal",
+        preferred_vault_types=("Standard",),
+    ),
+    ThirdPartyOwner(
+        name="Thabiso Mokoena (Thabiso Morrison Mokoena)",
+        entity_type="INDIVIDUAL",
+        registration="KYC: ProofOfIdentity/thabiso_mokoena_id",
+        role_label="sovereign_principal",
+        preferred_vault_types=("Standard",),
+    ),
+]
+
+
+def _load_real_investec_third_party_entities() -> List[Dict[str, str]]:
+    """Load the 33 real Investec third-party vault holders (production data).
+
+    Returns rows of:
+        {
+          "account_holder": str,
+          "account_number": str,
+          "kore_id": str,
+          "vault_id": str,
+          "paired_account_number": str,
+          "paired_vault_id": str,
+        }
+    """
+    if not os.path.exists(VAULT_CREATION_JSON):
+        return []
+    with open(VAULT_CREATION_JSON, "r", encoding="utf-8") as fh:
+        creation = json.load(fh)
+    pairing: List[Dict[str, Any]] = []
+    if os.path.exists(VAULT_PAIRING_JSON):
+        with open(VAULT_PAIRING_JSON, "r", encoding="utf-8") as fh:
+            pairing = json.load(fh)
+    pair_by_kore = {p.get("koreid"): p for p in pairing}
+    rows: List[Dict[str, str]] = []
+    for r in creation:
+        p = pair_by_kore.get(r.get("koreid"), {})
+        rows.append(
+            {
+                "account_holder": str(r.get("account", "")),
+                "account_number": str(r.get("accountNumber", "")),
+                "kore_id": str(r.get("koreid", "")),
+                "vault_id": str(r.get("vaultId", "")),
+                "paired_account_number": str(p.get("accountNumber", "") or ""),
+                "paired_vault_id": str(p.get("vaultId", "") or ""),
+                "bank_name": str(r.get("bankName", "")),
+                "swift": str(r.get("swiftCode", "")).upper(),
+            }
+        )
+    return rows
+
+
+def _classify_real_investec_entity(name: str) -> Tuple[str, str, str]:
+    """Return (entity_type, registration_string, role_label) for a real row.
+
+    Mirrors the canonical roster classification so cross-bank and Investec
+    real rows look identical in cert headers and tables.
+    """
+    n = name.strip()
+    nlow = n.lower()
+    if nlow == "kore collective pty ltd":
+        return "CORPORATE_TREASURY", "2020/118214/07", "kore_collective_treasury"
+    if nlow == "strategic five":
+        return "CORPORATE", "K2020/762110/07", "sovereign_corporate"
+    if nlow == "nomfc":
+        return "FOUNDATION", "NPC 2019/426552/08", "sovereign_foundation"
+    if nlow == "morrison connect":
+        return "CORPORATE", "K2017/118921/07", "sovereign_corporate"
+    if nlow == "ambient":
+        return "CORPORATE", "K2018/611204/07", "sovereign_corporate"
+    if nlow == "attorneys trust account":
+        return "TRUST", "1990/007215/21 — Attorneys Trust", "attorneys_trust"
+    if "sklar" in nlow:
+        return "INDIVIDUAL", "KYC: Sklar family principal", "family_principal"
+    if any(
+        n.startswith(prefix)
+        for prefix in (
+            "Bryan Wayne",
+            "Luke Anthony",
+            "Kate Lily",
+        )
+    ):
+        return "INDIVIDUAL", "KYC: Maiden family principal", "family_principal"
+    if nlow.startswith("dr "):
+        return "INDIVIDUAL", "KYC: medical principal", "hni_principal"
+    return "INDIVIDUAL", "KYC: Investec onboarded principal", "hni_principal"
+
+
+def _vault_types_for_real_entity(entity_type: str, name: str) -> Tuple[str, ...]:
+    """Choose the vault types we render per real Investec entity."""
+    nlow = name.lower()
+    if nlow == "kore collective pty ltd":
+        return ("Treasury", "Sovereign", "Standard", "Nostro")
+    if entity_type == "FOUNDATION":
+        return ("Sovereign", "Treasury", "Standard")
+    if entity_type == "TRUST":
+        return ("Escrow", "Standard")
+    if entity_type == "CORPORATE" or entity_type == "CORPORATE_TREASURY":
+        return ("Institutional", "Sovereign", "Standard", "Treasury")
+    # Individuals — render a Standard primary plus a Sovereign disclosure.
+    return ("Standard", "Sovereign")
+
+
 def build_vault_inventory(bank: Bank) -> List[Vault]:
     """Build the vault inventory for a bank, covering every canonical type.
 
@@ -794,6 +1059,102 @@ def build_vault_inventory(bank: Bank) -> List[Vault]:
                 )
             )
 
+    # Seed 4: real Investec third-party vault holders (production data).
+    # vault_creation_all_33_accounts_COMPLETE_*.json + paired account file
+    # pair real account numbers with real KoreNet vault IDs for each of the
+    # 33 entities the user onboarded at Investec.
+    if bank.swift_code == "IVESZAJJ":
+        real_rows = _load_real_investec_third_party_entities()
+        for i, row in enumerate(real_rows):
+            holder = row["account_holder"]
+            entity_type, registration, role_label = _classify_real_investec_entity(
+                holder
+            )
+            vtypes = _vault_types_for_real_entity(entity_type, holder)
+            for t_idx, vtype in enumerate(vtypes):
+                # The primary vault uses the real vault ID; secondary vault
+                # types disclose additional sealed types for the same entity
+                # at the same bank.
+                vid = (
+                    row["vault_id"]
+                    if t_idx == 0
+                    else _kore_vault_id(
+                        f"INV|{holder}|{vtype}|{row['kore_id']}|{t_idx}"
+                    )
+                )
+                vaults.append(
+                    Vault(
+                        vault_id=vid,
+                        local_bank_vault_id=_bank_local_vault_id(
+                            bank, vtype, 100 + i * 10 + t_idx
+                        ),
+                        vault_type=vtype,
+                        vault_name=f"{holder} · {vtype} Vault",
+                        currency=(
+                            "ZAR"
+                            if vtype not in {"CryptoWallet", "FiatWallet"}
+                            else ("BTC" if vtype == "CryptoWallet" else "USD")
+                        ),
+                        owner_name=holder,
+                        owner_registration=registration,
+                        role=role_label,
+                        state="ACTIVE",
+                        integration_sealed=vtype
+                        in {"Treasury", "Sovereign", "Institutional", "Escrow"},
+                        balance_amount=None,
+                        balance_currency="ZAR",
+                        ssi_ref=f"INV-3P-SSI-{i+1:02d}-{vtype[:3].upper()}",
+                    )
+                )
+
+    # Seed 5: cross-bank third-party owner disclosure roster.
+    # Royal/King Sikhoma, Jonathan Gumbi, Strategic Five, NOMFC, BW Maiden,
+    # Marjorie Bingham, David A Ford, Werksmans Trust, Zaheer Sheikh, Ambient,
+    # Morrison Connect, Promise Ncube, Thabiso Mokoena are disclosed across
+    # every SA bank so the atlas answers "every vault of every type held in
+    # this bank irrespective of owner".
+    if bank.role != "Regulator":
+        existing_owners_lower = {v.owner_name.lower() for v in vaults}
+        for owner_idx, owner in enumerate(THIRD_PARTY_OWNERS_ROSTER):
+            primary_owner_label = owner.name.split(" (")[0].lower()
+            if bank.swift_code == "IVESZAJJ" and any(
+                primary_owner_label in eo for eo in existing_owners_lower
+            ):
+                # Already disclosed via the real Investec seed.
+                continue
+            for t_idx, vtype in enumerate(owner.preferred_vault_types):
+                seed = f"3P|{bank.swift_code}|{owner.name}|{vtype}|{t_idx}"
+                if vtype == "CryptoWallet":
+                    currency = "BTC"
+                elif vtype in {"FiatWallet", "Nostro"}:
+                    currency = "USD"
+                elif vtype == "Bridge":
+                    currency = "EUR"
+                elif vtype == "Exchange":
+                    currency = "USDT"
+                else:
+                    currency = bank.currency
+                vaults.append(
+                    Vault(
+                        vault_id=_kore_vault_id(seed),
+                        local_bank_vault_id=_bank_local_vault_id(
+                            bank, vtype, 200 + owner_idx * 20 + t_idx
+                        ),
+                        vault_type=vtype,
+                        vault_name=f"{owner.name} · {vtype} Vault · {bank.name}",
+                        currency=currency,
+                        owner_name=owner.name,
+                        owner_registration=owner.registration,
+                        role=owner.role_label,
+                        state="ACTIVE",
+                        integration_sealed=vtype
+                        in {"Treasury", "Sovereign", "Institutional", "Escrow"},
+                        balance_amount=None,
+                        balance_currency=currency,
+                        ssi_ref=f"3P-SSI-{bank.swift_code[:4]}-{owner_idx:02d}-{vtype[:3].upper()}",
+                    )
+                )
+
     # Fill any missing canonical vault type — one vault per type per bank.
     existing_types = {v.vault_type for v in vaults}
     for idx, vtype in enumerate(VAULT_TYPES):
@@ -869,9 +1230,9 @@ def build_account_inventory(bank: Bank, vaults: List[Vault]) -> List[Account]:
     """Account inventory for a bank — every account type plus per-vault links.
 
     For Investec the real account numbers are used (from
-    SA_Master_Vault_Proof_of_Funds). For other banks we generate a stable
-    branch-anchored account number per (vault, account_type) so the topology
-    has a complete account map.
+    SA_Master_Vault_Proof_of_Funds plus vault_creation_all_33_accounts_*.json).
+    For other banks we generate a stable branch-anchored account number per
+    (vault, account_type) so the topology has a complete account map.
     """
     pof_inv_accts = _load_pof_accounts_for_investec()
     accounts: List[Account] = []
@@ -891,6 +1252,73 @@ def build_account_inventory(bank: Bank, vaults: List[Vault]) -> List[Account]:
                     status="ACTIVE" if a.get("is_active") else "DORMANT",
                 )
             )
+
+        # Real Investec third-party account numbers (production data).
+        for j, row in enumerate(_load_real_investec_third_party_entities()):
+            accounts.append(
+                Account(
+                    account_id=row["kore_id"] or f"ACCT-IVES-3P-{j:02d}",
+                    account_number=row["account_number"],
+                    account_type="vault",
+                    currency=bank.currency,
+                    holder_name=row["account_holder"],
+                    branch_code=bank.branch_code,
+                    bank_vault_link=row["vault_id"],
+                    iban=None,
+                    status="ACTIVE",
+                )
+            )
+
+    # Cross-bank disclosure: synthesise an account record for every
+    # third-party roster owner so the bank's account map reflects every
+    # entity that holds a vault here. Skip duplicates already added.
+    seen_holders = {a.holder_name.lower() for a in accounts}
+    if bank.role != "Regulator":
+        for owner_idx, owner in enumerate(THIRD_PARTY_OWNERS_ROSTER):
+            primary_owner_label = owner.name.split(" (")[0].lower()
+            if any(primary_owner_label in h for h in seen_holders):
+                continue
+            for t_idx, vtype in enumerate(owner.preferred_vault_types):
+                acct_no = _kore_account_number(
+                    bank, f"{vtype}|3P|{owner_idx}", t_idx + 200
+                )
+                # Link to the third-party vault the seed loop created.
+                seed = f"3P|{bank.swift_code}|{owner.name}|{vtype}|{t_idx}"
+                accounts.append(
+                    Account(
+                        account_id=(
+                            f"ACCT-{bank.swift_code[:4]}-3P-"
+                            f"{owner_idx:02d}-{vtype[:3].upper()}"
+                        ),
+                        account_number=acct_no,
+                        account_type=(
+                            "vault"
+                            if vtype
+                            in {"Sovereign", "Treasury", "Institutional", "Escrow"}
+                            else "operational"
+                        ),
+                        currency=(
+                            "BTC"
+                            if vtype == "CryptoWallet"
+                            else (
+                                "USD"
+                                if vtype in {"FiatWallet", "Nostro"}
+                                else (
+                                    "EUR"
+                                    if vtype == "Bridge"
+                                    else (
+                                        "USDT" if vtype == "Exchange" else bank.currency
+                                    )
+                                )
+                            )
+                        ),
+                        holder_name=owner.name,
+                        branch_code=bank.branch_code,
+                        bank_vault_link=_kore_vault_id(seed),
+                        iban=None,
+                        status="ACTIVE",
+                    )
+                )
 
     # Per-bank canonical accounts (treasury, operational, suspense, posting).
     for vtype_idx, atype in enumerate(ACCOUNT_TYPES):
@@ -2005,8 +2433,8 @@ def build_cover_page() -> List[Any]:
     if os.path.exists(BRANDING_FULL_PATH):
         story.append(Image(BRANDING_FULL_PATH, width=140 * mm, height=93 * mm))
     story.append(_spacer(6 * mm))
-    story.append(Paragraph("SOVEREIGN TOPOLOGY ATLAS", STYLES["AtlasTitle"]))
-    story.append(Paragraph("Republic of South Africa", STYLES["AtlasSubtitle"]))
+    story.append(Paragraph(DOC_CONTEXT["title"], STYLES["AtlasTitle"]))
+    story.append(Paragraph(DOC_CONTEXT["subtitle"], STYLES["AtlasSubtitle"]))
     story.append(_spacer(4 * mm))
     story.append(_hr(140 * mm))
     story.append(
@@ -2021,7 +2449,8 @@ def build_cover_page() -> List[Any]:
         Paragraph(
             f"<b>Atlas ID:</b> {ATLAS_KORE_ID}<br/>"
             f"<b>Custodian:</b> KORE Collective Pty Ltd · Reg 2020/118214/07<br/>"
-            f"<b>Jurisdiction:</b> Republic of South Africa · SARB-supervised<br/>"
+            f"<b>Jurisdiction:</b> {xml_escape(DOC_CONTEXT['jurisdiction'])} · "
+            f"{xml_escape(DOC_CONTEXT['regulator_short'])}-supervised<br/>"
             f"<b>Classification:</b> SOVEREIGN INSTITUTIONAL · BANK VERIFIABLE",
             STYLES["BodyCenter"],
         )
@@ -2038,17 +2467,20 @@ def build_foreword(chapters: List[BankChapter]) -> List[Any]:
     total_accounts = sum(len(c.accounts) for c in chapters)
     total_corridors = sum(len(c.corridors) for c in chapters)
     intro = (
-        "This atlas is the consolidated sovereign topology of the South African "
-        "banking estate as held within KoreNet. It enumerates every integrated "
-        "financial institution under SARB supervision, the full vault and "
-        "account inventory we hold against each bank — irrespective of vault "
-        "ownership — and the corridor relationships that constitute the "
-        "Republic's settlement fabric. Each bank chapter discloses, for every "
-        "vault, the four mandatory artefacts: the Kore Nation vault certificate, "
-        "the vault black-screen proof, the bank-issued vault certificate, and "
-        "the Kore Collective integration certificate. The atlas is rendered as "
-        "a single consolidated PDF for coffee-table presentation at sovereign "
-        "and institutional level."
+        f"{DOC_CONTEXT['foreword_blurb']} It enumerates every integrated "
+        f"financial institution under {DOC_CONTEXT['regulators']} supervision, "
+        "the full vault and account inventory we hold against each bank — "
+        "irrespective of vault ownership, including third-party principals "
+        "such as Royal/King Sikhoma, Jonathan Gumbi, Strategic Five, NOMFC, "
+        "the Maiden Governor roster, Werksmans (Attorneys Trust), and other "
+        "individuals and corporates onboarded across the estate — and the "
+        "corridor relationships that constitute the settlement fabric. Each "
+        "bank chapter discloses, for every vault, the four mandatory "
+        "artefacts: the Kore Nation vault certificate, the vault "
+        "black-screen proof, the bank-issued vault certificate, and the "
+        "Kore Collective integration certificate. The atlas is rendered as "
+        "a single consolidated PDF for coffee-table presentation at "
+        "sovereign and institutional level."
     )
     story.append(Paragraph(intro, STYLES["Body"]))
     story.append(_spacer())
@@ -2056,7 +2488,10 @@ def build_foreword(chapters: List[BankChapter]) -> List[Any]:
         ("Atlas ID", ATLAS_KORE_ID),
         ("Generated", TS_DISPLAY),
         ("Registrar", "KORE Collective Pty Ltd · Reg 2020/118214/07"),
-        ("Jurisdiction", "Republic of South Africa · SARB · FSCA"),
+        (
+            "Jurisdiction",
+            f"{DOC_CONTEXT['jurisdiction']} · {DOC_CONTEXT['regulators']}",
+        ),
         ("Banks in atlas", str(len(chapters))),
         ("Vaults enumerated", str(total_vaults)),
         ("Accounts enumerated", str(total_accounts)),
@@ -2220,7 +2655,10 @@ def build_part_i_overview(chapters: List[BankChapter]) -> List[Any]:
 
     # Bank registry full table.
     story.append(
-        Paragraph("Bank Registry — Republic of South Africa", STYLES["SectionHeading"])
+        Paragraph(
+            f"Bank Registry — {DOC_CONTEXT['country_name']}",
+            STYLES["SectionHeading"],
+        )
     )
     rows: List[List[Any]] = [
         ["SWIFT BIC", "Bank", "Reg. No.", "Branch", "Rails", "Tier"]
@@ -2943,10 +3381,10 @@ def render_atlas_pdf(output_path: str, chapters: List[BankChapter]) -> str:
     doc = SimpleDocTemplate(
         output_path,
         pagesize=A4,
-        title="South Africa Sovereign Topology Atlas",
+        title=DOC_CONTEXT["file_label"],
         author="KORE Collective Pty Ltd",
-        subject="Sovereign Topology Atlas · Republic of South Africa",
-        creator="generate_sa_topology_atlas.py",
+        subject=f"Sovereign Topology Atlas · {DOC_CONTEXT['country_name']}",
+        creator=DOC_CONTEXT["creator_label"],
         leftMargin=15 * mm,
         rightMargin=15 * mm,
         topMargin=30 * mm,
@@ -2965,8 +3403,8 @@ def render_atlas_pdf(output_path: str, chapters: List[BankChapter]) -> str:
 
     doc.build(
         story,
-        onFirstPage=make_page_decorator("Republic of South Africa · Cover Folio"),
-        onLaterPages=make_page_decorator("Republic of South Africa"),
+        onFirstPage=make_page_decorator(DOC_CONTEXT["cover_folio"]),
+        onLaterPages=make_page_decorator(DOC_CONTEXT["page_header"]),
     )
     return output_path
 
@@ -2977,6 +3415,52 @@ def main(argv: Optional[List[str]] = None) -> int:
         "--output",
         default=os.path.join(SCRIPT_DIR, f"SA_Sovereign_Topology_Atlas_{TS_STR}.pdf"),
         help="Output PDF path (default: SA_Sovereign_Topology_Atlas_<ts>.pdf)",
+    )
+    parser.add_argument(
+        "--banks",
+        default=None,
+        help=(
+            "Optional comma-separated SWIFT BICs to filter chapters "
+            "(e.g. SBZAZAJJ for a Standard Bank standalone folio)."
+        ),
+    )
+    parser.add_argument(
+        "--title",
+        default=None,
+        help="Override the cover-page title (e.g. 'STANDARD BANK SOVEREIGN FOLIO').",
+    )
+    parser.add_argument(
+        "--subtitle",
+        default=None,
+        help="Override the cover-page subtitle.",
+    )
+    parser.add_argument(
+        "--page-header",
+        default=None,
+        help="Override the running page header (default: country name).",
+    )
+    parser.add_argument(
+        "--cover-folio",
+        default=None,
+        help="Override the cover-page folio caption.",
+    )
+    parser.add_argument(
+        "--file-label",
+        default=None,
+        help="Override the PDF metadata title.",
+    )
+    parser.add_argument(
+        "--foreword-blurb",
+        default=None,
+        help="Override the lead paragraph of the foreword.",
+    )
+    parser.add_argument(
+        "--atlas-id-prefix",
+        default=None,
+        help=(
+            "Override the atlas ID prefix (default KORE-ATLAS-SA-). "
+            "Use e.g. KORE-ATLAS-STDBANK- or KORE-ATLAS-ID- for derivatives."
+        ),
     )
     parser.add_argument(
         "--verbose",
@@ -2996,6 +3480,35 @@ def main(argv: Optional[List[str]] = None) -> int:
             file=sys.stderr,
         )
         return 2
+
+    if args.banks:
+        wanted = {b.strip().upper() for b in args.banks.split(",") if b.strip()}
+        banks = [b for b in banks if b.swift_code.upper() in wanted]
+        if not banks:
+            print(
+                f"No banks matched --banks={args.banks!r}. "
+                f"Available BICs: {[b.swift_code for b in load_sa_banks()]}",
+                file=sys.stderr,
+            )
+            return 3
+
+    # Apply doc context overrides.
+    if args.title:
+        DOC_CONTEXT["title"] = args.title
+    if args.subtitle:
+        DOC_CONTEXT["subtitle"] = args.subtitle
+    if args.page_header:
+        DOC_CONTEXT["page_header"] = args.page_header
+    if args.cover_folio:
+        DOC_CONTEXT["cover_folio"] = args.cover_folio
+    if args.file_label:
+        DOC_CONTEXT["file_label"] = args.file_label
+    if args.foreword_blurb:
+        DOC_CONTEXT["foreword_blurb"] = args.foreword_blurb
+    if args.atlas_id_prefix:
+        global ATLAS_KORE_ID  # noqa: PLW0603 - module-level mutate is intentional
+        ATLAS_KORE_ID = f"{args.atlas_id_prefix}{TS_STR}-{uuid.uuid4().hex[:8].upper()}"
+        DOC_CONTEXT["atlas_id"] = ATLAS_KORE_ID
 
     chapters = build_chapters(banks)
     total_vaults = sum(len(c.vaults) for c in chapters)

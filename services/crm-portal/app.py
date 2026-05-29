@@ -8022,8 +8022,26 @@ def backfill_payslips_new_hires():
 
         buf = io.StringIO()
         writer = csv.writer(buf)
+        # Collision-safe arcnames: filename-by-name can repeat when two
+        # employees share a full name. Track seen arcnames within the bundle
+        # and append the employee_id suffix on second occurrence so neither
+        # PDF/DOCX is silently overwritten in the ZIP.
+        seen_pdf_names: set[str] = set()
+        seen_docx_names: set[str] = set()
+
+        def _unique_arcname(orig: str, employee_id: str, seen: set[str]) -> str:
+            if orig not in seen:
+                seen.add(orig)
+                return orig
+            stem = Path(orig).stem
+            suffix = Path(orig).suffix
+            candidate = f"{stem}_{employee_id}{suffix}"
+            seen.add(candidate)
+            return candidate
+
         with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
             for entry in generated:
+                emp_for_collision = str(entry.get("employee_id") or "")
                 files = entry.get("files") or {}
                 pdf_path_str = files.get("pdf") or ""
                 docx_path_str = files.get("docx") or ""
@@ -8031,10 +8049,15 @@ def backfill_payslips_new_hires():
                 docx_file = Path(docx_path_str) if docx_path_str else None
                 pdf_name = ""
                 if pdf_file and pdf_file.is_file():
-                    pdf_name = pdf_file.name
+                    pdf_name = _unique_arcname(
+                        pdf_file.name, emp_for_collision, seen_pdf_names
+                    )
                     zf.write(pdf_file, arcname=pdf_name)
                 if docx_file and docx_file.is_file():
-                    zf.write(docx_file, arcname=docx_file.name)
+                    docx_name = _unique_arcname(
+                        docx_file.name, emp_for_collision, seen_docx_names
+                    )
+                    zf.write(docx_file, arcname=docx_name)
                 manifest_rows.append(
                     [
                         entry.get("employee_id", ""),

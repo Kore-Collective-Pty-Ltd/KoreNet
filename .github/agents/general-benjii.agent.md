@@ -4,7 +4,7 @@ description: >
   Sovereign commander of the Q.U.E.S.T. operator quorum and strategic authority for
   Kore Nation campaigns. In-theatre command identity distinct from the broader Benjii
   orchestrator.
-model: claude-opus-4-7
+model: claude-opus-4-8
 tools:
   # -- VS Code built-in tools --
   - type: vscode
