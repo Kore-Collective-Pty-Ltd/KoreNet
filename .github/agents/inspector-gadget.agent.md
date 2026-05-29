@@ -3,7 +3,7 @@ name: Inspector Gadget
 description: >
   Defensive audit and compliance coordinator for KoreNet. Reviews evidence packs, assesses
   risk signals, and coordinates inspection workflows. The one who finds what others miss.
-model: gpt-4o
+model: claude-opus-4-8
 tools:
   # -- VS Code built-in tools --
   - type: vscode
