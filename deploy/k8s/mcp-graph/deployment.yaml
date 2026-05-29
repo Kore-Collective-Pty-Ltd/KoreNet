@@ -86,7 +86,7 @@ spec:
                 configMapKeyRef:
                   name: mcp-graph-config
                   key: OPS_MAILBOX_UPN
-                  optional: true
+                  optional: false
 
           securityContext:
             allowPrivilegeEscalation: false
