@@ -270,7 +270,7 @@ if ($CopilotProduction) {
                 if ($_.Name -match '^(.+)-copilot-manifest-v') { $Matches[1] } else { $_.BaseName }
             } | ForEach-Object {
                 $slug = $_.Name
-                $manifestPath = Join-Path $moduleDir "TeamsAgentManifests\$slug\manifest.json"
+                $manifestPath = Join-Path $moduleDir "TeamsAgentManifests/$slug/manifest.json"
                 $preferredVersion = $null
                 if (Test-Path $manifestPath) {
                     try {
