@@ -40,10 +40,11 @@ Parse production agent directories only (exclude `production_zips/` and stub fol
 - All `manifestVersion` = `1.19`, all DA `version` = `v1.6`
 
 ### Test 2: ZIP Package Publishability
-Parse all `*-80.0.0.zip` (or current version) under `production_zips/`. Assert:
+Parse all current-version ZIPs under `production_zips/`. The generator names packages with a `v` prefix before the version, e.g. `*v80.0.17.zip`, not `*-80.0.17.zip`. Assert:
 - Exactly **37** ZIPs
 - Each ZIP contains: `manifest.json`, `declarative-agent-manifest.json`, `korenet-tools-plugin.json`, `korenet-tools-openapi.json`, `color.png`, `outline.png`, `README.md`
 - Zero non-schema custom fields inside ZIP JSONs
+- If validating newly generated packages locally, run the generator without `-DryRun` to create ZIPs, inspect them, then remove generated ZIP/build-registry files and restore generated tracked files before committing anything
 
 ### Test 3: Inspector Gadget RAI Regression
 Parse `inspector-gadget/declarative-agent-manifest.json`. Assert:
@@ -89,7 +90,12 @@ python Scripts/generate_agent_registry.py
 pwsh -NoProfile -File MSTeamsNotification.Module/Build-AgentManifests.ps1 -DryRun
 ```
 
-Expected: `Agents processed: 37, Succeeded: 37, Failed: 0`
+Expected summary lines include spacing from the PowerShell script:
+- `Agents processed : 37`
+- `Succeeded        : 37`
+- `Failed           : 0`
+
+`-DryRun` validates and reports where ZIPs would be written but intentionally writes no ZIP files. To inspect generated ZIP contents, run without `-DryRun`, inspect `MSTeamsNotification.Module/TeamsAgentManifests/production_zips/*v<version>.zip`, then clean up generated artifacts and verify `git status --short --untracked-files=all` is clean.
 
 ## Common Pitfalls
 
@@ -97,6 +103,8 @@ Expected: `Agents processed: 37, Succeeded: 37, Failed: 0`
 2. **RAI banned terms**: Microsoft filters agent descriptions/instructions for terms like `jailbreak`, `OSINT`, `forensics`, `exploit`, `offensive`, `threat intelligence`. Use defensive/compliance alternatives.
 3. **Generator idempotency**: The training append regex must handle variable newline counts; always strip existing training block then append normalized version.
 4. **Delegated-only Graph APIs**: Teams app publish/update is delegated-user only; app-only/service-principal tokens get 403 even with Global Admin role.
-5. **Stale tenant duplicates**: The tenant catalog may contain old app versions alongside new ones; test should find the valid v80.0.0 definition and report stale entries as warnings.
+5. **Stale tenant duplicates**: The tenant catalog may contain old app versions alongside new ones; test should find the valid current-version definition and report stale entries as warnings.
 6. **Stub vs production**: Do not fail production health checks because stub folders lack declarative manifests.
 7. **Postgres MCP**: Direct Postgres connection strings must not appear in MCP configs; use `fabric-proxy-mcp` for database access.
+8. **ZIP filename pattern**: Do not glob `*-<version>.zip`; use `*v<version>.zip` because the generator includes `v` before the version.
+9. **Generator cleanup**: A non-dry-run generator execution rewrites per-agent `manifest.json`, `declarative-agent-manifest.json`, `korenet-tools-plugin.json`, `korenet-tools-openapi.json`, and `README.md` files as well as git-ignored ZIP/build-registry artifacts. Clean up before reporting or committing.
