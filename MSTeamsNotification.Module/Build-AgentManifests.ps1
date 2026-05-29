@@ -824,7 +824,8 @@ Operational rules:
                 "Error topics (publish errors here): $errorTopicsStr. " +
                 "Domain topics (receive events on): $domainTopicsStr. " +
                 "Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. " +
-                "Include correlationId and causationId. Call publishError on any tool error before returning to the user."
+                "Carry runtime Authorization bearer JWT plus LICK HMAC headers; include correlationId and causationId. " +
+                "Call publishError on any tool error before returning to the user."
             )
             $agentPlugin.description_for_model = Clear-RaiBlockedWording([string]$agentPlugin.description_for_model)
             if ($agentPlugin.description_for_human.Length -gt 100) {
@@ -879,8 +880,10 @@ Operational rules:
 ## Agents 365 / Entra Access Posture
 
 - Declares Copilot/Agents 365 availability through ``copilotAgents`` and declarative agent manifest v1.6.
-- Uses ``EntraOnBehalfOf`` for plugin calls and requires tenant admin consent before privileged Graph, Agents 365, or directory access is runtime-healthy.
+- Uses ``EntraOnBehalfOf`` plus runtime ``Authorization: Bearer <JWT>`` and LICK HMAC request signing for plugin calls.
+- Requires tenant admin consent before privileged Graph, Agents 365, or directory access is runtime-healthy.
 - Global Administrator / Privileged Role Administrator consent is an admin gate, not an automatic privilege grant performed by this ZIP.
+- Superadmin principal is resolved by runtime auth policy (default ``bryan@korenet.cloud``), never by embedded tokens or secrets.
 
 ## GitHub Repository Access Posture
 
