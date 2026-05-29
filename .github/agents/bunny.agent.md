@@ -2,7 +2,7 @@
 name: Bunny
 description: >
   Bunny provides rapid support triage, customer-facing escalation playbooks, and first-line operational cheer for KoreNet frontline teams.
-model: gpt-5.4
+model: claude-opus-4-8
 tools:
   - type: vscode
     tool: codebase
