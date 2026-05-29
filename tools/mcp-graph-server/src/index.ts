@@ -14,7 +14,7 @@
  *                                        subscription for the ops mailbox Inbox.
  *     msgraph.renewSubscription        — PATCH an existing subscription with
  *                                        a new expirationDateTime so it
- *                                        survives the 60-minute cap.
+ *                                        survives the Graph resource cap.
  *     msgraph.deleteSubscription       — DELETE a subscription.
  *
  *   READ:
@@ -154,15 +154,6 @@ const graphEventsSender = sbClient.createSender(GRAPH_EVENTS_TOPIC);
 // MCP Server
 // ---------------------------------------------------------------------------
 
-
-const SeverityColors: Record<string, string> = {
-  LOW: '#6CB33F',
-  MEDIUM: '#F4AC45',
-  HIGH: '#E05A2B',
-  CRITICAL: '#D13438',
-};
-
-
 // ---------------------------------------------------------------------------
 // MCP tools: Graph subscription management
 // ---------------------------------------------------------------------------
@@ -219,11 +210,15 @@ const SubscribeMailInputSchema = z.object({
 
 const RenewInputSchema = z.object({
   subscriptionId: GraphSubscriptionIdSchema,
+  resourceType: z
+    .enum(['channel', 'mail'])
+    .default('channel')
+    .describe('Graph subscription resource type; channel/chat messages cap at 60 minutes, mail caps at 4230 minutes.'),
   expirationMinutes: z
     .number()
     .int()
     .min(1)
-    .max(CHANNEL_SUBSCRIPTION_MAX_LIFETIME_MINUTES)
+    .max(MAIL_SUBSCRIPTION_MAX_LIFETIME_MINUTES)
     .optional(),
   correlationId: z.string().uuid().optional(),
 });
@@ -269,8 +264,6 @@ function createMcpServer(): McpServer {
     async ({ message, correlationId, severity, channelId }: { message: string; correlationId?: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'; channelId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       const targetChannel = channelId ?? TEAMS_CHANNEL_ID!;
-      const color = SeverityColors[severity] ?? '#6CB33F';
-
       const adaptiveCard = {
         type: 'message',
         attachments: [
@@ -442,13 +435,14 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'msgraph.renewSubscription',
-    'Extend an existing Graph subscription\u2019s expirationDateTime. Channel/chat subscriptions cap at 60 minutes, so a renewal cadence below that is required for continuous delivery.',
+    'Extend an existing Graph subscription\u2019s expirationDateTime. Set resourceType=mail for ops mailbox subscriptions so the 4230-minute mail lifetime cap is used instead of the 60-minute channel/chat cap.',
     RenewInputSchema.shape,
     async (input: z.infer<typeof RenewInputSchema>) => {
       const corrId = input.correlationId ?? uuidv4();
       try {
         const body = buildRenewSubscriptionRequest({
           expirationMinutes: input.expirationMinutes,
+          resourceType: input.resourceType,
         });
         const renewed = await graphClient.api(`/subscriptions/${input.subscriptionId}`).patch(body);
         log(corrId, 'LOW', 'Graph subscription renewed', {
@@ -463,6 +457,7 @@ function createMcpServer(): McpServer {
                 success: true,
                 correlationId: corrId,
                 subscriptionId: input.subscriptionId,
+                resourceType: input.resourceType,
                 expirationDateTime: renewed.expirationDateTime,
               }),
             },
@@ -496,10 +491,9 @@ function createMcpServer(): McpServer {
                 count: subs.length,
                 // Strip clientState before returning — the secret never leaves the
                 // server, even on the read side.
-                subscriptions: subs.map((s: Record<string, unknown>) => {
-                  const { clientState: _omit, ...rest } = s;
-                  return rest;
-                }),
+                subscriptions: subs.map((s: Record<string, unknown>) =>
+                  Object.fromEntries(Object.entries(s).filter(([key]) => key !== 'clientState'))
+                ),
               }),
             },
           ],
@@ -620,6 +614,9 @@ app.get('/readyz', (_req, res) => {
     return res
       .status(503)
       .json({ status: 'not ready', reason: 'Service Bus / webhook env vars not set' });
+  }
+  if (!OPS_MAILBOX_UPN) {
+    return res.status(503).json({ status: 'not ready', reason: 'OPS_MAILBOX_UPN env var not set' });
   }
   return res.status(200).json({ status: 'ready', service: 'mcp-graph-server' });
 });
