@@ -174,6 +174,8 @@ export function buildBusEnvelope(
  */
 export const CHANNEL_SUBSCRIPTION_LIFETIME_MINUTES = 55;
 export const CHANNEL_SUBSCRIPTION_MAX_LIFETIME_MINUTES = 60;
+export const MAIL_SUBSCRIPTION_LIFETIME_MINUTES = 4_230;
+export const MAIL_SUBSCRIPTION_MAX_LIFETIME_MINUTES = 4_230;
 
 export interface CreateChannelSubscriptionInput {
   teamId: string;
@@ -186,6 +188,23 @@ export interface CreateChannelSubscriptionInput {
 }
 
 export interface CreateChannelSubscriptionRequest {
+  changeType: string;
+  notificationUrl: string;
+  resource: string;
+  expirationDateTime: string;
+  clientState: string;
+}
+
+export interface CreateMailSubscriptionInput {
+  mailboxUpn: string;
+  notificationUrl: string;
+  clientState: string;
+  expirationMinutes?: number;
+  changeType?: string;
+  now?: Date;
+}
+
+export interface CreateMailSubscriptionRequest {
   changeType: string;
   notificationUrl: string;
   resource: string;
@@ -214,6 +233,19 @@ export function assertValidGraphSubscriptionId(id: unknown): void {
   }
 }
 
+function assertGraphNotificationTarget(notificationUrl: string, clientState: string): void {
+  if (!/^https:\/\//.test(notificationUrl)) {
+    throw new Error(
+      `notificationUrl must be https:// — Graph rejects http endpoints (got '${notificationUrl}')`
+    );
+  }
+  if (typeof clientState !== 'string' || clientState.length < 16) {
+    throw new Error(
+      `clientState must be at least 16 chars (got length=${clientState?.length ?? 0})`
+    );
+  }
+}
+
 export function buildCreateChannelSubscriptionRequest(
   input: CreateChannelSubscriptionInput
 ): CreateChannelSubscriptionRequest {
@@ -226,16 +258,7 @@ export function buildCreateChannelSubscriptionRequest(
   if (!/^[A-Za-z0-9_:.@-]+$/.test(input.channelId)) {
     throw new Error(`invalid channelId '${input.channelId}'`);
   }
-  if (!/^https:\/\//.test(input.notificationUrl)) {
-    throw new Error(
-      `notificationUrl must be https:// — Graph rejects http endpoints (got '${input.notificationUrl}')`
-    );
-  }
-  if (typeof input.clientState !== 'string' || input.clientState.length < 16) {
-    throw new Error(
-      `clientState must be at least 16 chars (got length=${input.clientState?.length ?? 0})`
-    );
-  }
+  assertGraphNotificationTarget(input.notificationUrl, input.clientState);
   const minutes = input.expirationMinutes ?? CHANNEL_SUBSCRIPTION_LIFETIME_MINUTES;
   if (minutes < 1 || minutes > CHANNEL_SUBSCRIPTION_MAX_LIFETIME_MINUTES) {
     throw new Error(
@@ -248,6 +271,31 @@ export function buildCreateChannelSubscriptionRequest(
     changeType: input.changeType ?? 'created,updated',
     notificationUrl: input.notificationUrl,
     resource: `/teams/${input.teamId}/channels/${input.channelId}/messages`,
+    expirationDateTime,
+    clientState: input.clientState,
+  };
+}
+
+
+export function buildCreateMailSubscriptionRequest(
+  input: CreateMailSubscriptionInput
+): CreateMailSubscriptionRequest {
+  if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(input.mailboxUpn)) {
+    throw new Error(`invalid mailboxUpn '${input.mailboxUpn}'`);
+  }
+  assertGraphNotificationTarget(input.notificationUrl, input.clientState);
+  const minutes = input.expirationMinutes ?? MAIL_SUBSCRIPTION_LIFETIME_MINUTES;
+  if (minutes < 1 || minutes > MAIL_SUBSCRIPTION_MAX_LIFETIME_MINUTES) {
+    throw new Error(
+      `expirationMinutes must be in [1, ${MAIL_SUBSCRIPTION_MAX_LIFETIME_MINUTES}] for mail subscriptions (got ${minutes})`
+    );
+  }
+  const now = input.now ?? new Date();
+  const expirationDateTime = new Date(now.getTime() + minutes * 60_000).toISOString();
+  return {
+    changeType: input.changeType ?? 'created',
+    notificationUrl: input.notificationUrl,
+    resource: `/users/${input.mailboxUpn}/mailFolders('Inbox')/messages`,
     expirationDateTime,
     clientState: input.clientState,
   };

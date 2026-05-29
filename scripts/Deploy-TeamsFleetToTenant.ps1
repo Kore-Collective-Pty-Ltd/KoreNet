@@ -38,7 +38,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $moduleDir = Join-Path $root 'MSTeamsNotification.Module'
-$productionZips = Join-Path $moduleDir 'TeamsAgentManifests\production_zips'
+$productionZips = Join-Path $moduleDir 'TeamsAgentManifests/production_zips'
 $teamsAppPackages = Join-Path $moduleDir 'TeamsAppPackages'
 $mainZip = Join-Path $teamsAppPackages 'KoreNetTeamsIntegration.zip'
 
@@ -318,8 +318,8 @@ if ($fail -gt 0) {
 }
 
 Write-Host "`nFleet apps are in the tenant catalog (organization). Users still need policy + install to see them." -ForegroundColor Green
-Write-Host "  pwsh -File Scripts/Enable-FleetAgentInTenant.ps1 -Agent <slug>   # one agent" -ForegroundColor Gray
-Write-Host "  pwsh -File Scripts/Enable-AllFleetAppsInTenantPolicy.ps1       # all 37 in Global policy" -ForegroundColor Gray
+Write-Host "  pwsh -File scripts/Enable-FleetAgentInTenant.ps1 -Agent <slug>   # one agent" -ForegroundColor Gray
+Write-Host "  pwsh -File scripts/Enable-AllFleetAppsInTenantPolicy.ps1       # all 37 in Global policy" -ForegroundColor Gray
 
 if ($EnableInTenant -and $Agent -and $ok -gt 0) {
     $enableScript = Join-Path $PSScriptRoot 'Enable-FleetAgentInTenant.ps1'

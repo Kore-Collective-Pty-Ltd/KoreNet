@@ -10,6 +10,8 @@
  *                                        messages, with the inbound webhook
  *                                        pointed at this server's
  *                                        /api/graph/notifications endpoint.
+ *     msgraph.subscribeToOpsMailbox    — create a Graph change-notification
+ *                                        subscription for the ops mailbox Inbox.
  *     msgraph.renewSubscription        — PATCH an existing subscription with
  *                                        a new expirationDateTime so it
  *                                        survives the 60-minute cap.
@@ -28,8 +30,9 @@
  *                                        `korenet-graph-events`.
  *
  * Authentication: Workload Identity (DefaultAzureCredential). Graph requires
- * application permissions: ChannelMessage.Send + Subscription.ReadWrite.All
- * (admin consent). Service Bus requires Azure Service Bus Data Sender on the
+ * application permissions: ChannelMessage.Send + Mail.ReadWrite +
+ * Subscription.ReadWrite.All (admin consent). Service Bus requires Azure Service
+ * Bus Data Sender on the
  * `korenet-graph-events` topic.
  *
  * INVARIANT: This server only sends Teams messages and manages its own Graph
@@ -53,9 +56,12 @@ import { v4 as uuidv4 } from 'uuid';
 import {
   buildBusEnvelope,
   buildCreateChannelSubscriptionRequest,
+  buildCreateMailSubscriptionRequest,
   buildRenewSubscriptionRequest,
   CHANNEL_SUBSCRIPTION_LIFETIME_MINUTES,
   CHANNEL_SUBSCRIPTION_MAX_LIFETIME_MINUTES,
+  MAIL_SUBSCRIPTION_LIFETIME_MINUTES,
+  MAIL_SUBSCRIPTION_MAX_LIFETIME_MINUTES,
   classifyBatch,
   extractValidationToken,
   type ChangeNotificationBatch,
@@ -94,6 +100,7 @@ const TEAMS_CHANNEL_ID = process.env['TEAMS_CHANNEL_ID'];
 const SB_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
 const GRAPH_NOTIFICATION_URL = process.env['GRAPH_NOTIFICATION_URL'];
 const GRAPH_CLIENT_STATE_SECRET = process.env['GRAPH_CLIENT_STATE_SECRET'];
+const OPS_MAILBOX_UPN = process.env['OPS_MAILBOX_UPN'];
 const GRAPH_EVENTS_TOPIC = 'korenet-graph-events';
 
 if (!TEAMS_TEAM_ID || !TEAMS_CHANNEL_ID) {
@@ -164,7 +171,7 @@ const SeverityColors: Record<string, string> = {
 // the validation logic (https-only, lifetime cap, clientState length, etc.) is
 // exercised by unit tests without needing a live Graph client.
 
-const SubscribeInputSchema = z.object({
+const SubscribeChannelInputSchema = z.object({
   teamId: z.string().min(1).describe('Microsoft Teams team ID (GUID).'),
   channelId: z.string().min(1).describe('Channel ID within the team (e.g. 19:...@thread.tacv2).'),
   changeType: z
@@ -189,6 +196,26 @@ const SubscribeInputSchema = z.object({
 const GraphSubscriptionIdSchema = z
   .string()
   .uuid('subscriptionId must be a GUID');
+
+const SubscribeMailInputSchema = z.object({
+  mailboxUpn: z
+    .string()
+    .email()
+    .optional()
+    .describe('Mailbox UPN to subscribe to (defaults to OPS_MAILBOX_UPN env var).'),
+  changeType: z
+    .enum(['created', 'updated', 'deleted', 'created,updated', 'created,updated,deleted'])
+    .default('created')
+    .describe('Graph changeType to subscribe to.'),
+  expirationMinutes: z
+    .number()
+    .int()
+    .min(1)
+    .max(MAIL_SUBSCRIPTION_MAX_LIFETIME_MINUTES)
+    .optional()
+    .describe(`Subscription lifetime in minutes (max ${MAIL_SUBSCRIPTION_MAX_LIFETIME_MINUTES}; default ${MAIL_SUBSCRIPTION_LIFETIME_MINUTES}).`),
+  correlationId: z.string().uuid().optional(),
+});
 
 const RenewInputSchema = z.object({
   subscriptionId: GraphSubscriptionIdSchema,
@@ -320,8 +347,8 @@ function createMcpServer(): McpServer {
   (mcpServer.tool as any)(
     'msgraph.subscribeToChannel',
     'Create a Microsoft Graph change-notification subscription for a Teams channel\u2019s messages. Notifications are delivered to this server\u2019s /api/graph/notifications endpoint and re-published to the korenet-graph-events Service Bus topic.',
-    SubscribeInputSchema.shape,
-    async (input: z.infer<typeof SubscribeInputSchema>) => {
+    SubscribeChannelInputSchema.shape,
+    async (input: z.infer<typeof SubscribeChannelInputSchema>) => {
       const corrId = input.correlationId ?? uuidv4();
       try {
         const body = buildCreateChannelSubscriptionRequest({
@@ -358,6 +385,56 @@ function createMcpServer(): McpServer {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.subscribeToChannel failed: ${msg}`);
         throw new Error(`msgraph.subscribeToChannel [correlationId=${corrId}]: ${msg}`);
+      }
+    }
+  );
+
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'msgraph.subscribeToOpsMailbox',
+    'Create a Microsoft Graph change-notification subscription for the configured ops mailbox Inbox. Notifications are delivered to this server’s /api/graph/notifications endpoint and re-published to the korenet-graph-events Service Bus topic.',
+    SubscribeMailInputSchema.shape,
+    async (input: z.infer<typeof SubscribeMailInputSchema>) => {
+      const corrId = input.correlationId ?? uuidv4();
+      const mailboxUpn = input.mailboxUpn ?? OPS_MAILBOX_UPN;
+      if (!mailboxUpn) {
+        throw new Error(`msgraph.subscribeToOpsMailbox [correlationId=${corrId}]: OPS_MAILBOX_UPN env var is required when mailboxUpn is not provided`);
+      }
+      try {
+        const body = buildCreateMailSubscriptionRequest({
+          mailboxUpn,
+          notificationUrl: GRAPH_NOTIFICATION_URL!,
+          clientState: GRAPH_CLIENT_STATE_SECRET!,
+          expirationMinutes: input.expirationMinutes,
+          changeType: input.changeType,
+        });
+        const created = await graphClient.api('/subscriptions').post(body);
+        log(corrId, 'LOW', 'Graph ops mailbox subscription created', {
+          subscriptionId: created.id,
+          resource: body.resource,
+          expirationDateTime: created.expirationDateTime,
+        });
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                success: true,
+                correlationId: corrId,
+                subscriptionId: created.id,
+                expirationDateTime: created.expirationDateTime,
+                resource: body.resource,
+                changeType: body.changeType,
+                notificationUrl: body.notificationUrl,
+              }),
+            },
+          ],
+        };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(corrId, 'CRITICAL', `msgraph.subscribeToOpsMailbox failed: ${msg}`);
+        throw new Error(`msgraph.subscribeToOpsMailbox [correlationId=${corrId}]: ${msg}`);
       }
     }
   );
