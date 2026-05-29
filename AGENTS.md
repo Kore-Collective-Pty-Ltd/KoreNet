@@ -190,7 +190,8 @@ WRITE : runbooks.execute                (gated — requires confirmation phrase)
 # on the `korenet-graph-events` Service Bus topic and are consumed via the
 # eventbus.peek / receive / complete / abandon flow (Slice D).
 WRITE : msgraph.subscribeToChannel      (create a Graph webhook for a Teams channel)
-WRITE : msgraph.renewSubscription       (extend expirationDateTime before the 60-min cap)
+WRITE : msgraph.subscribeToOpsMailbox   (create a Graph webhook for the ops mailbox Inbox)
+WRITE : msgraph.renewSubscription       (extend expirationDateTime before the Graph resource cap)
 READ  : msgraph.listSubscriptions       (reconcile what we expect with what Graph has)
 WRITE : msgraph.deleteSubscription      (tear down a webhook cleanly)
 ```
@@ -198,7 +199,7 @@ WRITE : msgraph.deleteSubscription      (tear down a webhook cleanly)
 ### Authorized Graph Subscription Managers
 
 Subscription create / renew / delete is a privileged operation (anyone with
-this tool can subscribe Microsoft Graph to fire webhooks at our endpoint).
+these tools can subscribe Microsoft Graph to fire webhooks at our endpoint).
 Today granted to:
 
 - Sovereign Cloud, Copilot Prime — apex agents.
@@ -207,7 +208,7 @@ Today granted to:
 - KoreMesh — service discovery (subscribes to operational channels).
 
 Any agent can call `msgraph.postTeamsMessage` (preexisting); only the listed
-agents can manage subscriptions.
+agents can manage channel or ops mailbox subscriptions.
 
 ### Authorized Consumer Agents (eventbus.receive / complete / abandon / deadletter)
 
