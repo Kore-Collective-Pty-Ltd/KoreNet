@@ -174,8 +174,10 @@ export function buildBusEnvelope(
  */
 export const CHANNEL_SUBSCRIPTION_LIFETIME_MINUTES = 55;
 export const CHANNEL_SUBSCRIPTION_MAX_LIFETIME_MINUTES = 60;
-export const MAIL_SUBSCRIPTION_LIFETIME_MINUTES = 4_230;
+export const MAIL_SUBSCRIPTION_LIFETIME_MINUTES = 4_200;
 export const MAIL_SUBSCRIPTION_MAX_LIFETIME_MINUTES = 4_230;
+
+export type GraphSubscriptionResourceType = 'channel' | 'mail';
 
 export interface CreateChannelSubscriptionInput {
   teamId: string;
@@ -303,6 +305,7 @@ export function buildCreateMailSubscriptionRequest(
 
 export interface RenewSubscriptionInput {
   expirationMinutes?: number;
+  resourceType?: GraphSubscriptionResourceType;
   now?: Date;
 }
 
@@ -313,10 +316,19 @@ export interface RenewSubscriptionRequest {
 export function buildRenewSubscriptionRequest(
   input: RenewSubscriptionInput = {}
 ): RenewSubscriptionRequest {
-  const minutes = input.expirationMinutes ?? CHANNEL_SUBSCRIPTION_LIFETIME_MINUTES;
-  if (minutes < 1 || minutes > CHANNEL_SUBSCRIPTION_MAX_LIFETIME_MINUTES) {
+  const resourceType = input.resourceType ?? 'channel';
+  const maxMinutes =
+    resourceType === 'mail'
+      ? MAIL_SUBSCRIPTION_MAX_LIFETIME_MINUTES
+      : CHANNEL_SUBSCRIPTION_MAX_LIFETIME_MINUTES;
+  const defaultMinutes =
+    resourceType === 'mail'
+      ? MAIL_SUBSCRIPTION_LIFETIME_MINUTES
+      : CHANNEL_SUBSCRIPTION_LIFETIME_MINUTES;
+  const minutes = input.expirationMinutes ?? defaultMinutes;
+  if (minutes < 1 || minutes > maxMinutes) {
     throw new Error(
-      `expirationMinutes must be in [1, ${CHANNEL_SUBSCRIPTION_MAX_LIFETIME_MINUTES}] for channel subscriptions (got ${minutes})`
+      `expirationMinutes must be in [1, ${maxMinutes}] for ${resourceType} subscriptions (got ${minutes})`
     );
   }
   const now = input.now ?? new Date();
