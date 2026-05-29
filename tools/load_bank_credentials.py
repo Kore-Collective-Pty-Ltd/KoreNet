@@ -195,12 +195,12 @@ def _print_report(bank_key: str, results: List[LoadResult]) -> bool:
     return all_required_ok
 
 
-def _self_test(bank_key: str) -> int:
+def _self_test(bank_key: str, vault: str = DEFAULT_VAULT) -> int:
     spec = BANKS[bank_key]
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if repo_root not in sys.path:
         sys.path.insert(0, repo_root)
-    ensure_env(bank_key)
+    ensure_env(bank_key, vault=vault)
     try:
         module = __import__(spec.connector_module, fromlist=[spec.connector_class])
         connector_cls = getattr(module, spec.connector_class)
@@ -245,7 +245,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         rc = 0
         for bank_key in bank_keys:
             print(f"\n=== {BANKS[bank_key].display} self-test ===")
-            rc = _self_test(bank_key) or rc
+            rc = max(rc, _self_test(bank_key, vault=args.vault))
         return rc
 
     overall_ok = True
