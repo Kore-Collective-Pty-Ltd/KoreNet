@@ -89,7 +89,7 @@ function New-PrivateCatalogAppList {
 }
 
 function Add-AppToGlobalPermissionPolicy {
-    param([string]$ManifestAppId)
+    param([string]$CatalogAppId)
     if (-not (Get-Module -ListAvailable MicrosoftTeams)) {
         Write-Host '[WARN] MicrosoftTeams module not installed; skipping permission policy update.' -ForegroundColor Yellow
         Write-Host '       Install-Module MicrosoftTeams -Scope CurrentUser' -ForegroundColor DarkGray
@@ -110,15 +110,15 @@ function Add-AppToGlobalPermissionPolicy {
 
     $policy = Get-CsTeamsAppPermissionPolicy -Identity Global
     $allowed = @($policy.PrivateCatalogApps | ForEach-Object { [string]$_.Id })
-    if ($allowed -contains $ManifestAppId) {
-        Write-Host "  [OK] Global private catalog policy already allows $ManifestAppId" -ForegroundColor Green
+    if ($allowed -contains $CatalogAppId) {
+        Write-Host "  [OK] Global private catalog policy already allows $CatalogAppId" -ForegroundColor Green
         return $true
     }
 
-    $newAllowed = @($allowed + $ManifestAppId) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique
+    $newAllowed = @($allowed + $CatalogAppId) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique
     $apps = New-PrivateCatalogAppList -AppIds $newAllowed
     Set-CsTeamsAppPermissionPolicy -Identity Global -PrivateCatalogAppsType AllowedAppList -PrivateCatalogApps $apps -ErrorAction Stop
-    Write-Host "  [OK] Added $ManifestAppId to Global private catalog app permission policy ($($newAllowed.Count) allowed apps)" -ForegroundColor Green
+    Write-Host "  [OK] Added $CatalogAppId to Global private catalog app permission policy ($($newAllowed.Count) allowed apps)" -ForegroundColor Green
     return $true
 }
 
@@ -162,7 +162,7 @@ Write-Host "Published versions: $(@($pub.version) -join ', ')" -ForegroundColor 
 
 if (-not $SkipPolicy) {
     Write-Host "`n[1/2] Updating Global app permission policy..." -ForegroundColor Yellow
-    $null = Add-AppToGlobalPermissionPolicy -ManifestAppId $externalId
+    $null = Add-AppToGlobalPermissionPolicy -CatalogAppId $teamsAppId
 }
 
 if (-not $SkipInstall) {
