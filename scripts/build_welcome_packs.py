@@ -68,9 +68,13 @@ def _read_credentials(slug: str) -> dict:
     out["subdomain"] = kv("Subdomain", f"{slug}.korenet.cloud")
     out["generated"] = kv("Generated", "")
     out["jurisdiction"] = kv("Jurisdiction", "")
-    out["swift_code"] = kv("SWIFT/BIC", kv("SWIFT", ""))
-    out["weekly_limit"] = kv("Weekly limit", "")
-    out["currency"] = kv("Settlement currency", "")
+    # generate_tenant_packs_meta.py writes these keys verbatim into
+    # CREDENTIALS.txt (see scripts/generate_tenant_packs_meta.py). The
+    # historical "SWIFT/BIC"/"SWIFT"/"Weekly limit"/"Settlement currency"
+    # spellings never matched, so older tenants rendered "—" in the letter.
+    out["swift_code"] = kv("SWIFT Code", kv("SWIFT/BIC", kv("SWIFT", "")))
+    out["weekly_limit"] = kv("Weekly Limit", kv("Weekly limit", ""))
+    out["currency"] = kv("Settlement CCY", kv("Settlement currency", ""))
     return out
 
 
