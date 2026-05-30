@@ -19,6 +19,8 @@
 !Fabric.Data/
 !Common.Fabric/**
 !Fabric.Data/**
+!protos/
+!protos/**
 !KoreNet.Common/
 !KoreNet.Common/**
 !MSTeamsNotification.Module/
