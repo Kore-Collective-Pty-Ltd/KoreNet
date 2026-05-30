@@ -54,6 +54,8 @@ from reportlab.pdfgen import canvas as rl_canvas
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+<<<<<<< HEAD
+=======
 from identifier_registry import (  # noqa: E402
     IdentifierRegistry,
     generate_cins_default,
@@ -65,7 +67,25 @@ from portal_migration_orchestrator import (  # noqa: E402
     PortalMigrationOrchestrator,
 )
 
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 from korenet_auth import register_auth
+from identifier_registry import (  # noqa: E402
+    IdentifierRegistry,
+    generate_cins_default,
+    populate_anna_fields,
+)
+from ncd_final_pack_pdf import build_final_ncd_pack_pdfs  # noqa: E402
+from portal_migration_orchestrator import (  # noqa: E402
+    MigrationStep,
+    PortalMigrationOrchestrator,
+)
+from portal_sovereign_profile import (  # noqa: E402
+    build_sovereign_ui_config,
+    get_omega777_frameworks,
+    merge_health_payload,
+    render_ncd_tier_badges_html,
+    render_sovereign_banner_html,
+)
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(message)s",
@@ -94,7 +114,11 @@ register_auth(app, service_name="NCD Portal Â· ncd.korenet.cloud")
 try:
     from korenet_observability import KoreObservability
 
+<<<<<<< HEAD
+    _obs = KoreObservability(service_name="ncd-portal", service_version="77.7.62-ultra")
+=======
     _obs = KoreObservability(service_name="ncd-portal", service_version="77.7.60")
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     _obs.init_app(app)
 except Exception:
     pass
@@ -706,13 +730,16 @@ def validate_isin(isin: str) -> bool:
         return False
 
 
-def _isin_is_unique(isin: str) -> bool:
-    """Check that *isin* is not already used by any instrument in the registry."""
-    instruments = _load_registry()
-    for inst in instruments:
-        if inst.get("isin") == isin and inst.get("status") != "CANCELLED":
-            return False
-    return True
+def _isin_is_unique(isin: str, *, exclude_ncd_id: str = "") -> bool:
+    """Check that *isin* is not already used by any other instrument in the registry."""
+    needle = (isin or "").strip().upper()
+    if not needle:
+        return True
+    return _identifier_registry().is_unique(
+        "isin",
+        needle,
+        exclude_ncd_id=exclude_ncd_id,
+    )
 
 
 def generate_isin(country_code="FR"):
@@ -890,6 +917,16 @@ def generate_ncd_pack(params):
     amount_words = f"{currency} {float(amount):,.2f}"
 
     # Generate identifiers — search, validate, ANNA checks, resolution pipeline
+<<<<<<< HEAD
+    _country = (
+        bank_jurisdiction[:2].upper() if len(bank_jurisdiction) >= 2 else "FR"
+    )
+    _exclude_ncd = params.get("existing_ncd_id") or params.get("ncd_id") or ""
+    _id_flow = (params.get("identifier_flow") or "issue").lower()
+    _skip_resolve = bool(_exclude_ncd) and _coerce_bool(
+        params.get("isin_immutable"), True
+    ) and _coerce_bool(params.get("cusip_immutable"), True)
+=======
     _country = bank_jurisdiction[:2].upper() if len(bank_jurisdiction) >= 2 else "FR"
     _exclude_ncd = params.get("existing_ncd_id") or params.get("ncd_id") or ""
     _id_flow = (params.get("identifier_flow") or "issue").lower()
@@ -898,6 +935,7 @@ def generate_ncd_pack(params):
         and _coerce_bool(params.get("isin_immutable"), True)
         and _coerce_bool(params.get("cusip_immutable"), True)
     )
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     _anna_meta: dict = {}
     _resolved: dict = {}
     if _skip_resolve:
@@ -1093,9 +1131,7 @@ def generate_ncd_pack(params):
 
     # 5. Enhanced hi-res black screens (locked Final NCD Pack v2.0)
     _dest_bank = beneficiary_bank or bank_name
-    _dest_acct = (
-        beneficiary_account_number or f"{swift_code}-BENEFICIARY-{currency}-001"
-    )
+    _dest_acct = beneficiary_account_number or f"{swift_code}-BENEFICIARY-{currency}-001"
     _dest_name = beneficiary_name or "Kore Collective Pty Ltd"
     _src_acct = originating_account or f"{swift_code}-TREASURY-{currency}-001"
     _pacs_rail = "ISO 20022 PACS.008.001.09 Official Customer Copy"
@@ -2048,7 +2084,10 @@ def _instrument_deletable(inst: dict) -> tuple[bool, str]:
         )
     return False, f"Cannot delete instrument in {status} status"
 
+<<<<<<< HEAD
+=======
 
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 # Ensure persistent directories exist on startup
 os.makedirs(_DATA_DIR, exist_ok=True)
 os.makedirs(_PACKS_DIR, exist_ok=True)
@@ -2076,10 +2115,35 @@ def _load_registry() -> list:
     return []
 
 
+def _persist_instrument_identifiers(instrument: dict) -> None:
+    """Best-effort sync of UETR/ISIN/CUSIP/CINS into korenet_persistence."""
+    if not os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
+        return
+    try:
+        from korenet_infrastructure.persistence.identifier_schema import (
+            upsert_instrument_identifiers,
+        )
+
+        upsert_instrument_identifiers(instrument)
+    except Exception as _ex:
+        logging.warning(
+            json.dumps(
+                {
+                    "event": "identifier_persist_skipped",
+                    "ncd_id": instrument.get("ncd_id"),
+                    "error": str(_ex),
+                }
+            )
+        )
+
+
 def _save_registry(instruments: list) -> None:
     try:
         with open(_REGISTRY_FILE, "w") as _f:
             json.dump(instruments, _f, indent=2, default=str)
+        for _inst in instruments:
+            if isinstance(_inst, dict) and _inst.get("ncd_id"):
+                _persist_instrument_identifiers(_inst)
     except Exception as _e:
         logging.error(
             json.dumps(
@@ -2133,9 +2197,7 @@ def _append_instrument(manifest: dict) -> None:
     """Thread-safe append to the file-backed registry."""
     kid = (manifest.get("instrument_kore_id") or "").strip()
     if not kid:
-        raise ValueError(
-            "instrument_kore_id is required — KoreID is the mandatory primary key"
-        )
+        raise ValueError("instrument_kore_id is required — KoreID is the mandatory primary key")
     with _registry_lock:
         instruments = _load_registry()
         if any((i.get("instrument_kore_id") or "").strip() == kid for i in instruments):
@@ -2273,12 +2335,16 @@ def _ensure_global_registry_file() -> dict:
     try:
         os.makedirs(os.path.dirname(target) or _DATA_DIR, exist_ok=True)
     except OSError as exc:
+<<<<<<< HEAD
+        return {"ok": False, "action": "mkdir_failed", "error": str(exc), "path": target}
+=======
         return {
             "ok": False,
             "action": "mkdir_failed",
             "error": str(exc),
             "path": target,
         }
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
     if os.path.isfile(target):
         return {"ok": True, "action": "skipped", "reason": "exists", "path": target}
@@ -2645,7 +2711,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
     <h1>KORENET</h1>
     <span class="tier">NCD ISSUANCE</span>
     <span class="tier" style="background:linear-gradient(135deg,#a78bfa,#667eea);margin-left:6px">FINAL NCD TEMPLATE</span>
-    <span class="tier" style="background:linear-gradient(135deg,#0a0a1a,#05050f);color:#a78bfa;border:1px solid #3a2a6a;margin-left:6px">WORLD EXPERT SOVEREIGN QUANTUM APEX GLOBAL</span>
+    {{ sovereign_tier_badges }}
   </div>
   <div class="meta">
     <span>Mode: <span class="env">PRODUCTION</span></span>
@@ -2662,8 +2728,9 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Instrument Types</div><div style="font-size:22px;font-weight:700;color:#a78bfa">5</div><div style="font-size:10px;color:#8b949e">NCD/Surety/Bond/TBill</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">SWIFT Currencies</div><div style="font-size:22px;font-weight:700;color:#00d4ff">8</div><div style="font-size:10px;color:#8b949e">USD/EUR/GBP/ZAR+</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Compliance</div><div style="font-size:22px;font-weight:700;color:#3fb950">100%</div><div style="font-size:10px;color:#8b949e">SARB/FSCA/FCA</div></div>
-  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Platform Status</div><div style="font-size:22px;font-weight:700;color:#ffd700">APEX</div><div style="font-size:10px;color:#8b949e">Omega Prime sovereign</div></div>
+  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Platform Status</div><div style="font-size:22px;font-weight:700;color:#ffd700" id="kpi-apex-grade">{{ apex_grade_short }}</div><div style="font-size:10px;color:#8b949e">{{ apex_grade_sub }}</div></div>
 </div>
+{{ sovereign_banner_html }}
 <div class="tab-nav">
   <button class="tab-btn" id="tab-issue-btn" onclick="showTab('issue')">ISSUE INSTRUMENT</button>
   <button class="tab-btn active" id="tab-registry-btn" onclick="showTab('registry')">INSTRUMENT REGISTRY <span class="tab-badge" id="reg-badge">{{ registry_count }}</span></button>
@@ -3037,12 +3104,18 @@ var _instrBadge = {
   'PROMISSORY_BOND': 'bond', 'TREASURY_BILL': 'tbill'
 };
 var _registryData = [];
+<<<<<<< HEAD
+// Registry renders all rows (no client paging). Prior 60-row "Show more" batches avoided
+// multi-MB DOM freezes with 366+ instruments; full table is acceptable at current scale.
+var _registryFiltered = [];
+=======
 var _registryLoaded = false;
 // Registry renders all rows (no client paging). Prior 60-row "Show more" batches avoided
 // multi-MB DOM freezes with 366+ instruments; full table is acceptable at current scale.
 var _registryFiltered = [];
 var _registryColumnFilters = {};
 var _registrySort = { key: '', direction: 'asc' };
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 function packAgeSeconds(m) {
   var ts = m.pack_created_at;
   if (!ts) return 999999;
@@ -3073,8 +3146,14 @@ async function loadRegistry() {
       var total = _registryData.reduce(function(s,m){ return s + (parseFloat(m.amount)||0); }, 0);
       kpiNotional.textContent = total >= 1e9 ? '$' + (total/1e9).toFixed(1) + 'B' : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M' : '$' + total.toLocaleString();
     }
+<<<<<<< HEAD
+    var q = (document.getElementById('registry-search') || {}).value || '';
+    _registryFiltered = q ? _registryData.filter(function(m){ return matchesSearch(m, q.toLowerCase()); }) : _registryData;
+    renderRegistry(_registryFiltered);
+=======
     _registryLoaded = true;
     applyRegistryView();
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   } catch(err) {
     wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load registry: ' + escHtml(err.message) + '. Try Refresh or sign in again.</div>';
   }
@@ -3316,11 +3395,14 @@ function escHtml(str) {
 function _regOnclick(fn, eid) {
   return " onclick=\\"" + fn + "('" + eid + "')\\"";
 }
+<<<<<<< HEAD
+=======
 function _registryTh(key, label) {
   var active = _registrySort.key === key;
   var cls = active ? 'sort-' + _registrySort.direction : '';
   return '<th class="' + cls + '" onclick="sortRegistry(\\\'' + key + '\\\')" title="Sort by ' + escHtml(label) + '">' + escHtml(label) + '<span class="sa"></span></th>';
 }
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 function renderRegistry(instruments) {
   var wrap = document.getElementById('registry-content');
   if (!instruments || instruments.length === 0) {
@@ -3336,9 +3418,13 @@ function renderRegistry(instruments) {
   });
   var types = order.filter(function(t){ return visibleGrouped[t]; })
     .concat(Object.keys(visibleGrouped).filter(function(t){ return order.indexOf(t) < 0; }));
+<<<<<<< HEAD
+  var html = '<p style="color:#8b949e;font-size:12px;margin:0 0 12px 0">' + instruments.length + ' instrument' + (instruments.length === 1 ? '' : 's') + '</p>';
+=======
   var activeFilters = Object.keys(_registryColumnFilters).length + (((document.getElementById('registry-search') || {}).value || '').trim() ? 1 : 0);
   var sortText = _registrySort.key ? ' | Sorted ' + escHtml(_registrySort.key) + ' ' + escHtml(_registrySort.direction.toUpperCase()) : '';
   var html = '<p style="color:#8b949e;font-size:12px;margin:0 0 12px 0">' + instruments.length + ' instrument' + (instruments.length === 1 ? '' : 's') + (activeFilters ? ' | ' + activeFilters + ' active filter' + (activeFilters === 1 ? '' : 's') : '') + sortText + '</p>';
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   types.forEach(function(type) {
     var items = visibleGrouped[type];
     var label = _instrTypeLabels[type] || type;
@@ -4724,12 +4810,86 @@ def api_download(filename):
 def _internal_migration_authorized() -> bool:
     if not _PORTAL_MIGRATION_TOKEN:
         return True
+<<<<<<< HEAD
+    return (
+        request.headers.get("X-Portal-Migration-Token") == _PORTAL_MIGRATION_TOKEN
+    )
+=======
     return request.headers.get("X-Portal-Migration-Token") == _PORTAL_MIGRATION_TOKEN
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 
 @app.route("/health")
 def health():
+<<<<<<< HEAD
+    payload = merge_health_payload(
+        {"status": "healthy", "service": "ncd-portal"},
+        "ncd-portal",
+        public_url=os.environ.get("NCD_PORTAL_PUBLIC_URL", "https://ncd.korenet.cloud"),
+        peer_portal_url=os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+        korenet_api_url=os.environ.get("KORENET_API_URL", ""),
+    )
+    return jsonify(payload)
+
+
+@app.route("/api/ui-config")
+def api_ui_config():
+    profile = build_sovereign_ui_config(
+        "ncd-portal",
+        public_url=os.environ.get("NCD_PORTAL_PUBLIC_URL", "https://ncd.korenet.cloud"),
+        peer_portal_url=os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+        korenet_api_url=os.environ.get("KORENET_API_URL", ""),
+    )
+    return jsonify(
+        {
+            "crm_portal_public_url": profile["peer_portal_url"],
+            "ncd_portal_public_url": profile["public_url"],
+            "sovereign_profile": profile,
+            "sovereign_banner_html": render_sovereign_banner_html(profile),
+        }
+    )
+
+
+@app.route("/api/apex/integration-status")
+def api_apex_integration_status():
+    profile = build_sovereign_ui_config(
+        "ncd-portal",
+        public_url=os.environ.get("NCD_PORTAL_PUBLIC_URL", "https://ncd.korenet.cloud"),
+        peer_portal_url=os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+        korenet_api_url=os.environ.get("KORENET_API_URL", ""),
+    )
+    crm_peer = {}
+    if request.args.get("no_recurse") != "1":
+        crm_peer = _crm_api_get("/api/apex/integration-status?no_recurse=1", timeout=4)
+    if not crm_peer:
+        crm_peer = _crm_api_get("/health", timeout=4)
+    api_health = _korenet_api_get("/health", timeout=4)
+    with _registry_lock:
+        reg_count = len(_load_registry())
+    return jsonify(
+        {
+            "portal": "ncd-portal",
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "registry_instruments": reg_count,
+            "sovereign_profile": profile,
+            "peers": {
+                "crm_portal": {
+                    "url": profile["peer_portal_url"],
+                    "reachable": bool(crm_peer),
+                    "payload": crm_peer or {},
+                },
+                "korenet_api": {
+                    "url": profile["korenet_api_url"],
+                    "reachable": (api_health or {}).get("status") == "healthy",
+                    "payload": api_health or {},
+                },
+            },
+            "federation_grade": profile["apex_grade"],
+        }
+    )
+=======
     return jsonify({"status": "healthy", "service": "ncd-portal", "version": "77.7.60"})
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 
 @app.route("/ready")
@@ -4846,9 +5006,7 @@ def api_instrument_by_kore_id(kore_id):
     draft.setdefault("isin_immutable", True)
     draft.setdefault("cusip_immutable", True)
     draft.setdefault("cins_immutable", True)
-    return jsonify(
-        {"success": True, "instrument": draft, "instrument_kore_id": kore_id}
-    )
+    return jsonify({"success": True, "instrument": draft, "instrument_kore_id": kore_id})
 
 
 @app.route("/api/instruments/<ncd_id>", methods=["PUT"])
@@ -5130,6 +5288,23 @@ def api_identifiers_search():
     id_type = (request.args.get("type") or "all").lower()
     exclude = (request.args.get("exclude_ncd_id") or "").strip()
     if not q:
+<<<<<<< HEAD
+        return jsonify({"success": False, "error": "Query parameter 'q' is required"}), 400
+    idreg = _identifier_registry()
+    exclude_kore = (request.args.get("exclude_kore_id") or "").strip()
+    result = idreg.search(
+        q,
+        id_type,
+        exclude_ncd_id=exclude,
+        exclude_kore_id=exclude_kore,
+    )
+    if id_type == "isin" or (id_type == "all" and validate_isin(q)):
+        result["anna"] = idreg.check_anna(
+            q,
+            exclude_ncd_id=exclude,
+            exclude_kore_id=exclude_kore,
+        )
+=======
         return (
             jsonify({"success": False, "error": "Query parameter 'q' is required"}),
             400,
@@ -5138,6 +5313,7 @@ def api_identifiers_search():
     result = idreg.search(q, id_type, exclude_ncd_id=exclude)
     if id_type == "isin" or (id_type == "all" and validate_isin(q)):
         result["anna"] = idreg.check_anna(q)
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     return jsonify({"success": True, **result})
 
 
@@ -5176,12 +5352,16 @@ def api_repair_identifiers(ncd_id):
             return jsonify({"success": False, "error": "Instrument not found"}), 404
         if instrument.get("identifiers_locked"):
             return (
+<<<<<<< HEAD
+                jsonify({"success": False, "error": "Identifiers are locked — cannot repair"}),
+=======
                 jsonify(
                     {
                         "success": False,
                         "error": "Identifiers are locked — cannot repair",
                     }
                 ),
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
                 403,
             )
         body = request.get_json(silent=True) or {}
@@ -5196,9 +5376,13 @@ def api_repair_identifiers(ncd_id):
             country_code=country,
             swift_code=merged.get("swift_code", ""),
             generate_isin=lambda: generate_isin(country),
+<<<<<<< HEAD
+            generate_cusip=lambda: generate_cusip((merged.get("swift_code") or "XXXXXX")[:6]),
+=======
             generate_cusip=lambda: generate_cusip(
                 (merged.get("swift_code") or "XXXXXX")[:6]
             ),
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
             generate_cins=lambda: generate_cins_default(merged.get("swift_code", "")),
             exclude_ncd_id=ncd_id,
             exclude_kore_id=merged.get("instrument_kore_id", ""),
@@ -5216,20 +5400,29 @@ def api_repair_identifiers(ncd_id):
                             "anna_fallback": resolved.get("anna_fallback"),
                             "anna_registered": resolved.get("anna_registered", True),
                             "globally_searchable": True,
+<<<<<<< HEAD
+                            "registry_published": resolved.get("registry_published", True),
+                            "identifier_resolution_trace": resolved.get("resolution_trace", []),
+=======
                             "registry_published": resolved.get(
                                 "registry_published", True
                             ),
                             "identifier_resolution_trace": resolved.get(
                                 "resolution_trace", []
                             ),
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
                         }
                     )
                     populate_anna_fields(inst, portal_base_url=_PORTAL_BASE_URL)
                     break
             _save_registry(instruments)
+<<<<<<< HEAD
+        _publish_event("INSTRUMENT_IDENTIFIERS_REPAIRED", {"ncd_id": ncd_id, **resolved})
+=======
         _publish_event(
             "INSTRUMENT_IDENTIFIERS_REPAIRED", {"ncd_id": ncd_id, **resolved}
         )
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         return jsonify({"success": True, "ncd_id": ncd_id, **resolved})
     except Exception as exc:
         logging.exception(
@@ -5273,9 +5466,13 @@ def api_override_identifiers(ncd_id):
         country_code=country,
         swift_code=merged.get("swift_code", ""),
         generate_isin=lambda: generate_isin(country),
+<<<<<<< HEAD
+        generate_cusip=lambda: generate_cusip((merged.get("swift_code") or "XXXXXX")[:6]),
+=======
         generate_cusip=lambda: generate_cusip(
             (merged.get("swift_code") or "XXXXXX")[:6]
         ),
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         generate_cins=lambda: generate_cins_default(merged.get("swift_code", "")),
         exclude_ncd_id=ncd_id,
         exclude_kore_id=merged.get("instrument_kore_id", ""),
@@ -5291,9 +5488,13 @@ def api_override_identifiers(ncd_id):
                         "cins": resolved.get("cins") or inst.get("cins", ""),
                         "anna_registration": resolved.get("anna_registration"),
                         "anna_fallback": resolved.get("anna_fallback"),
+<<<<<<< HEAD
+                        "identifier_resolution_trace": resolved.get("resolution_trace", []),
+=======
                         "identifier_resolution_trace": resolved.get(
                             "resolution_trace", []
                         ),
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
                         "globally_searchable": True,
                         "registry_published": resolved.get("registry_published", True),
                     }
@@ -5375,15 +5576,7 @@ _CRM_PORTAL_URL = os.environ.get("CRM_PORTAL_URL", "http://crm-portal:8080")
 
 # â”€â”€ Omega777 Identity Stamp â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-OMEGA777_FRAMEWORKS = [
-    "OneKore Universal Sovereign Framework",
-    "Omega777 Quantum Identity Protocol",
-    "Omega Infinity Omniversal Ledger Standard",
-    "Quantum Global Apex Settlement Certification",
-    "Universal Symbolic Instrument Registry",
-    "Enterprise Passport Sovereign Authority",
-    "Apex Sovereign Audit Trail System",
-]
+OMEGA777_FRAMEWORKS = get_omega777_frameworks()
 
 
 def _omega_stamp(ncd_id: str, amount: float, currency: str, isin: str) -> dict:
@@ -6350,9 +6543,7 @@ def api_apex_report_pdf():
     cv.save()
     buf.seek(0)
     fname = f"Apex_Sovereign_Report_{report_id}.pdf"
-    return send_file(
-        buf, as_attachment=True, download_name=fname, mimetype="application/pdf"
-    )
+    return send_file(buf, as_attachment=True, download_name=fname, mimetype="application/pdf")
 
 
 @app.route("/api/crm/beneficiary-lookup")

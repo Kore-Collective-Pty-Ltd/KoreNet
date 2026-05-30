@@ -116,10 +116,8 @@ def _load_prep_defaults() -> None:
             "http://korenet-akskoreneet-vale.korenet.svc.cluster.local/citibank/oauth2/token",
         )
     else:
-        os.environ.setdefault(
-            "CITIBANK_API_BASE_URL", "https://api.citi.com/citiconnect/v1"
-        )
-        os.environ.setdefault("CITIBANK_AUTH_URL", "https://api.citi.com/oauth2/token")
+        os.environ["CITIBANK_API_BASE_URL"] = "https://api.citi.com/citiconnect/v1"
+        os.environ["CITIBANK_AUTH_URL"] = "https://api.citi.com/oauth2/token"
     os.environ.setdefault("CITIBANK_OPERATOR_APPROVAL_KEYVAULT_NAME", VAULT)
     os.environ.setdefault(
         "CITIBANK_OPERATOR_APPROVAL_SECRET_NAME", "CITIBANK-OPERATOR-APPROVAL-SECRET"
@@ -140,30 +138,24 @@ def _load_lick_shim() -> None:
         pass
 
 
-def _arm_sovereign_mtls() -> None:
-    os.environ.setdefault("KORENET_MTLS_SUPERADMIN_OVERRIDE", "1")
-    os.environ.setdefault("KORENET_SOVEREIGN_STACK_OVERRIDE", "1")
-    os.environ.setdefault("KORENET_QUANTUM_SOVEREIGN_OVERRIDE", "1")
-    os.environ.setdefault("CITIBANK_MTLS_REQUIRED", "1")
-
-
 def apply_bootstrap() -> Dict[str, bool]:
     _load_prep_defaults()
-    _arm_sovereign_mtls()
     loaded: Dict[str, bool] = {}
     for env_key, names in KV_MAP.items():
         loaded[env_key] = _load_kv(env_key, names) is not None
     _load_lick_shim()
+
+    _citibank_dir = Path(__file__).resolve().parent
+    if str(_citibank_dir) not in sys.path:
+        sys.path.insert(0, str(_citibank_dir))
+    from citibank_sovereign_stack import arm_full_sovereign_stack  # noqa: WPS433
+
+    sovereign = arm_full_sovereign_stack(load_mtls=True)
+    loaded["FULL_SOVEREIGN_STACK"] = bool(
+        (sovereign.get("sovereignStackOverride") or {}).get("sovereignStackOverride")
+    )
+    loaded["MTLS_SUPERADMIN_UNIVERSAL"] = bool(sovereign.get("mtlsSuperadminUniversal"))
     loaded["KORE_LICK_HMAC_KEY"] = bool(os.environ.get("KORE_LICK_HMAC_KEY", "").strip())
-    loaded["KORENET_SUPERADMIN_MTLS_CERT"] = bool(
-        os.environ.get("KORENET_SUPERADMIN_MTLS_CERT", "").strip()
-    )
-    loaded["KORENET_SUPERADMIN_MTLS_KEY"] = bool(
-        os.environ.get("KORENET_SUPERADMIN_MTLS_KEY", "").strip()
-    )
-    loaded["MTLS_SUPERADMIN_UNIVERSAL"] = (
-        loaded["KORENET_SUPERADMIN_MTLS_CERT"] and loaded["KORENET_SUPERADMIN_MTLS_KEY"]
-    )
     pg = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
     if pg and not os.environ.get("KORENET_DB_PERSISTENCE", "").strip():
         for pair in pg.split(";"):

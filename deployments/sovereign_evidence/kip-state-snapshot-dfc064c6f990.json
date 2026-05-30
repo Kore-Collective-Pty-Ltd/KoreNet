@@ -5,5 +5,9 @@
     "ssi_ref": "KORE-STD-SETTLEMENT-ZAR-001",
     "vault_id": "STANDBANK_ZAR_CORRIDOR"
   },
+<<<<<<< HEAD
+  "lick_signature_hex": "f7b7c770dce30ff70c83523827ff20c2a348a69025ead98be615e3827d0ee58f"
+=======
   "lick_signature_hex": "ea873033d37bdd287e2484e536343e0ac8550c6065e1c898b57424c2b83c5700"
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 }

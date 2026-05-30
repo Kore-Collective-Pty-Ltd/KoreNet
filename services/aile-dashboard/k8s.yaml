@@ -139,7 +139,6 @@ metadata:
   name: aile-dashboard
   namespace: default
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/proxy-body-size: "50m"
@@ -155,7 +154,11 @@ spec:
   tls:
     - hosts:
         - aile.korenet.cloud
+<<<<<<< HEAD
+      secretName: wildcardcloudcert
+=======
       secretName: wildcardcloudcert-fullchain
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   rules:
     - host: aile.korenet.cloud
       http:

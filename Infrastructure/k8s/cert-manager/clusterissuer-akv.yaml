@@ -1,3 +1,38 @@
+<<<<<<< HEAD
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: akv-wildcard-cert
+  namespace: korenet
+spec:
+  provider: azure
+  parameters:
+    keyvaultName: "korenet-kv"
+    useVMManagedIdentity: "false"
+    objects: |
+      array:
+        - |
+          objectName: korenetcloud
+          objectType: secret
+        - |
+          objectName: korenetvip
+          objectType: secret
+  secretObjects:
+    - secretName: wildcardcloudcert
+      type: kubernetes.io/tls
+      data:
+        - objectName: korenetcloud
+          key: tls.crt
+        - objectName: korenetcloud
+          key: tls.key
+    - secretName: korenet-vip-tls
+      type: kubernetes.io/tls
+      data:
+        - objectName: korenetvip
+          key: tls.crt
+        - objectName: korenetvip
+          key: tls.key
+=======
 apiVersion: secrets-store.csi.x-k8s.io/v1
 kind: SecretProviderClass
 metadata:
@@ -31,3 +66,4 @@ spec:
           key: tls.crt
         - objectName: korenetvip
           key: tls.key
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295

@@ -214,3 +214,11 @@ global_sovereign_binder_output/
 
 # Lloyds local book transfer execution output (generated on demand)
 lloyds_local_book_transfer_*/
+
+# Decoded Kubernetes Secret dumps — MUST NOT be committed.
+# Production secrets live in Azure Key Vault (koreconfigsa) and reach the
+# cluster via SecretProviderClass / ExternalSecret references, never plaintext.
+# (broad patterns cover dumps named *-secret.json, *_secrets_*.json, etc.)
+*secret*.json
+*secrets*.json
+secrets.json

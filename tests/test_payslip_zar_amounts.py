@@ -17,7 +17,7 @@ from payroll_sovereign_policy import compute_payslip_statutory_deductions  # noq
 
 def test_david_ford_scale_gross_not_99m(monkeypatch):
     monkeypatch.delenv("KORENET_PAYROLL_AMOUNTS_ARE_USD", raising=False)
-    monkeypatch.setenv("KORENET_PAYROLL_ZA_PAYE_RATE", "0.45")
+    monkeypatch.setenv("KORENET_PAYROLL_TAX_ON_NET_RATE", "1.00")
     profile = {
         "employee": {
             "employee_id": "EMP-002",
@@ -42,10 +42,12 @@ def test_david_ford_scale_gross_not_99m(monkeypatch):
     ctx = build_payslip_context(
         profile,
         funding={"exists": True, **funding},
-        pay_run={"statutory_deductions": rows},
+        pay_run={"statutory_deductions": rows, "compliance_summary": summary},
         statutory_deductions=rows,
     )
     gross = float(summary["gross_local"])
     assert gross < 20_000_000
     assert "99,156" not in ctx["gross_total"]
-    assert "5,885" in ctx["gross_total"] or "5,886" in ctx["gross_total"]
+    assert "10,701,540.00" in ctx["gross_total"]
+    assert "5,350,770.00" in ctx["net_pay"]
+    assert "5,350,770.00" in ctx["total_deductions"]

@@ -1,0 +1,83 @@
+{
+  "success": true,
+  "mode": "process-bank-rail",
+  "correlationId": "SOV-FNB-BW-10K-A75CC6F02774-BANK5",
+  "koreId": "KORE-FNB-10K-A0EAD0FBFF",
+  "uetr": "2e95ab24-459c-4914-b281-b3f828af3b89",
+  "apiBase": "https://api.korenet.cloud",
+  "apiProbe": {
+    "ok": false,
+    "status_code": 503,
+    "body": {
+      "raw": "<html>\r\n<head><title>503 Service Temporarily Unavailable</title></head>\r\n<body>\r\n<center><h1>503 Service Temporarily Unavailable</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    },
+    "server": ""
+  },
+  "bankRail": {
+    "pacs008": {
+      "httpStatus": 200,
+      "messageId": "PACS008-202605261406113120",
+      "xmlLengthBytes": 1409
+    },
+    "rtcSubmit": {
+      "httpStatus": 200,
+      "response": {
+        "success": true,
+        "data": {
+          "railReference": "RTC-202605261406116888",
+          "koreId": "KORE-FNB-10K-A0EAD0FBFF",
+          "uetr": "2e95ab24-459c-4914-b281-b3f828af3b89",
+          "status": "SUBMITTED",
+          "rail": "RTC",
+          "amount": 10000.0,
+          "currency": "ZAR",
+          "senderBic": "FIRNZAJJ",
+          "beneficiaryBic": "FIRNZAJJ",
+          "clearingType": "REAL_TIME",
+          "maxAmount": 5000000,
+          "pacs008Id": "PACS008-202605261406113120",
+          "submittedAt": "2026-05-26T14:06:11.6888549Z"
+        },
+        "service": "RTC",
+        "timestamp": "2026-05-26T14:06:11.6888549Z"
+      }
+    },
+    "fnbIso20022": {
+      "httpStatus": 502,
+      "ok": false,
+      "response": {
+        "success": false,
+        "fnbPaymentId": null,
+        "uetr": "2e95ab24-459c-4914-b281-b3f828af3b89",
+        "koreId": null,
+        "status": null,
+        "error": "An error occurred while sending the request.",
+        "channel": "FNB_H2H"
+      }
+    }
+  },
+  "glPostedCheck": {
+    "verified": true,
+    "attempts": 1,
+    "checks": [
+      {
+        "attempt": 1,
+        "ok": true,
+        "httpStatus": 200,
+        "found": true,
+        "glPosted": true,
+        "coreStatus": "POSTED",
+        "koreStatus": "POSTED"
+      }
+    ],
+    "last": {
+      "attempt": 1,
+      "ok": true,
+      "httpStatus": 200,
+      "found": true,
+      "glPosted": true,
+      "coreStatus": "POSTED",
+      "koreStatus": "POSTED"
+    }
+  }
+}

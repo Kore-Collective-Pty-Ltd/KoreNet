@@ -32,6 +32,14 @@ Usage:
   python Scripts/execute_emergency_payroll_sovereign_orchestration.py --readiness-only --parallel-tier PARALLEL_30
 
   # Full dispatch requires CEO/CFO approvals; do not run production payroll without quorum.
+
+Operator checklist (real settlement — see docs/emergency-payroll-real-settlement.md):
+  1. PAYROLL_CORRIDOR_BANK_ACK + PAYROLL_CORRIDOR_BANK_ACK_BY from Standard Bank MT199 channel
+  2. SENTINEL_BEARER from Key Vault (korenet-secrets)
+  3. LICK_HMAC_KEY, PAYROLL_VAULT_BALANCE_ZAR, KORENET_API_BASE=https://api.korenet.cloud
+  4. Preflight: --readiness-only (no quorum) then full run with --ceo-approval --cfo-approval
+  5. Do NOT set PAYROLL_ALLOW_SOVEREIGN_FALLBACK or PAYROLL_AUTO_COMPLETE for production
+  Missing required env exits with code 2 before orchestration starts.
 """
 
 from __future__ import annotations
@@ -64,6 +72,10 @@ from korenet_infrastructure.sovereign.emergency_payroll_orchestrator import (  #
     REQUIRED_APPROVAL_STATEMENT,
 )
 from korenet_infrastructure.sovereign.emergency_payroll_crm import warmup_crm_payroll_auth  # noqa: E402
+from korenet_infrastructure.sovereign.emergency_payroll_preflight import (  # noqa: E402
+    preflight_errors_json,
+    run_emergency_payroll_preflight,
+)
 
 
 def _utc_now() -> str:
@@ -238,6 +250,22 @@ def main() -> int:
             "WARNING: CRM service key not resolved — set CRM_API_KEY or ensure kubectl access to korenet-secrets",
             file=sys.stderr,
         )
+
+    preflight_ok, preflight_errors = run_emergency_payroll_preflight(
+        os.environ,
+        readiness_only=args.readiness_only,
+        require_corridor_ack=not args.allow_auto_complete,
+        probe_health=not args.allow_auto_complete,
+    )
+    if not preflight_ok:
+        print(preflight_errors_json(preflight_errors), file=sys.stderr)
+        for line in preflight_errors:
+            print(f"PREFLIGHT: {line}", file=sys.stderr)
+        print(
+            "Fix .env (see .env.example and docs/emergency-payroll-real-settlement.md), then re-run.",
+            file=sys.stderr,
+        )
+        return 2
 
     orchestrator = EmergencyPayrollOrchestrator(roster_path=args.roster)
     funds = args.payroll_funds_zar

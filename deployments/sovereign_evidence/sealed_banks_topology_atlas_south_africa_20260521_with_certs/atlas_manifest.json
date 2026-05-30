@@ -1,0 +1,540 @@
+{
+  "correlationId": "SOV-TOPOLOGY-ATLAS-ZA-CERTS-20260521",
+  "generatedAtUtc": "2026-05-26T13:09:35.667156+00:00",
+  "version": "7.7.7",
+  "liveStack": false,
+  "includeCertificates": true,
+  "countryFilter": "ZA",
+  "corridorCount": 9,
+  "renderedCount": 9,
+  "errorCount": 0,
+  "certificatesFound": 9,
+  "certificatesMissing": 0,
+  "pdf": "deployments\\sovereign_evidence\\sealed_banks_topology_atlas_south_africa_20260521_with_certs\\sealed_banks_topology_atlas.pdf",
+  "banks": [
+    {
+      "bank": "Standard Bank",
+      "swift": "SBZAZAJJ",
+      "currency": "ZAR",
+      "slug": "",
+      "edgeNodeId": "None",
+      "vaultId": "STANDBANK_ZAR_CORRIDOR",
+      "pairingId": "PAIR-SBZAZAJJ",
+      "poolId": "POOL-SBZAZAJJ",
+      "treasuryAccount": "421058796",
+      "unifiedTotal": 550000000.0,
+      "poolCapacity": 550000000.0,
+      "accountSource": "config_pairing",
+      "topologyPng": "deployments\\sovereign_evidence\\sealed_banks_topology_atlas_south_africa_20260521_with_certs\\per_bank\\_SBZAZAJJ_ZAR_topology.png",
+      "topologyBlock": {
+        "unifiedTotal": 550000000.0,
+        "poolCapacity": 550000000.0,
+        "currency": "ZAR",
+        "accounts": [
+          {
+            "accountNumber": "421058796",
+            "accountId": "SOV-SBZAZAJJ-421058796",
+            "role": "sovereign_treasury",
+            "accountClass": "TREASURY",
+            "unifiedBalance": 550000000.0
+          },
+          {
+            "accountNumber": "421058796",
+            "accountId": "",
+            "role": "settlement",
+            "accountClass": "SETTLEMENT",
+            "unifiedBalance": 82500000.0
+          },
+          {
+            "accountNumber": "421058796",
+            "accountId": "",
+            "role": "nostro",
+            "accountClass": "NOSTRO",
+            "unifiedBalance": 22000000.0
+          },
+          {
+            "accountNumber": "421058796",
+            "accountId": "",
+            "role": "vostro",
+            "accountClass": "VOSTRO",
+            "unifiedBalance": 16500000.0
+          }
+        ]
+      },
+      "hubVaultId": "",
+      "sovereignSeal": true,
+      "country": "ZA",
+      "certificateId": "INTCERT-SBZAZAJJ-20260525-C71C4662",
+      "certificateJson": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\SBZAZAJJ\\integration_certificate.json",
+      "certificateHtml": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\SBZAZAJJ\\integration_certificate.html",
+      "certificatePdf": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\SBZAZAJJ\\integration_certificate.pdf",
+      "certificateMissing": false
+    },
+    {
+      "bank": "First National Bank",
+      "swift": "FIRNZAJJ",
+      "currency": "ZAR",
+      "slug": "",
+      "edgeNodeId": "None",
+      "vaultId": "FIRNZAJJ_CORRIDOR",
+      "pairingId": "PAIR-FIRNZAJJ",
+      "poolId": "POOL-FIRNZAJJ",
+      "treasuryAccount": "62890547123",
+      "unifiedTotal": 550000000.0,
+      "poolCapacity": 550000000.0,
+      "accountSource": "config_pairing",
+      "topologyPng": "deployments\\sovereign_evidence\\sealed_banks_topology_atlas_south_africa_20260521_with_certs\\per_bank\\_FIRNZAJJ_ZAR_topology.png",
+      "topologyBlock": {
+        "unifiedTotal": 550000000.0,
+        "poolCapacity": 550000000.0,
+        "currency": "ZAR",
+        "accounts": [
+          {
+            "accountNumber": "62890547123",
+            "accountId": "SOV-FIRNZAJJ-62890547123",
+            "role": "sovereign_treasury",
+            "accountClass": "TREASURY",
+            "unifiedBalance": 550000000.0
+          },
+          {
+            "accountNumber": "62890547123",
+            "accountId": "",
+            "role": "settlement",
+            "accountClass": "SETTLEMENT",
+            "unifiedBalance": 82500000.0
+          },
+          {
+            "accountNumber": "62890547123",
+            "accountId": "",
+            "role": "nostro",
+            "accountClass": "NOSTRO",
+            "unifiedBalance": 22000000.0
+          },
+          {
+            "accountNumber": "62890547123",
+            "accountId": "",
+            "role": "vostro",
+            "accountClass": "VOSTRO",
+            "unifiedBalance": 16500000.0
+          }
+        ]
+      },
+      "hubVaultId": "",
+      "sovereignSeal": true,
+      "country": "ZA",
+      "certificateId": "INTCERT-FIRNZAJJ-20260525-AE764A73",
+      "certificateJson": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\FIRNZAJJ\\integration_certificate.json",
+      "certificateHtml": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\FIRNZAJJ\\integration_certificate.html",
+      "certificatePdf": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\FIRNZAJJ\\integration_certificate.pdf",
+      "certificateMissing": false
+    },
+    {
+      "bank": "Absa Bank",
+      "swift": "ABSAZAJJ",
+      "currency": "ZAR",
+      "slug": "",
+      "edgeNodeId": "None",
+      "vaultId": "ABSAZAJJ_CORRIDOR",
+      "pairingId": "PAIR-ABSAZAJJ",
+      "poolId": "POOL-ABSAZAJJ",
+      "treasuryAccount": "4089632001",
+      "unifiedTotal": 550000000.0,
+      "poolCapacity": 550000000.0,
+      "accountSource": "config_pairing",
+      "topologyPng": "deployments\\sovereign_evidence\\sealed_banks_topology_atlas_south_africa_20260521_with_certs\\per_bank\\_ABSAZAJJ_ZAR_topology.png",
+      "topologyBlock": {
+        "unifiedTotal": 550000000.0,
+        "poolCapacity": 550000000.0,
+        "currency": "ZAR",
+        "accounts": [
+          {
+            "accountNumber": "4089632001",
+            "accountId": "SOV-ABSAZAJJ-4110296083",
+            "role": "sovereign_treasury",
+            "accountClass": "TREASURY",
+            "unifiedBalance": 550000000.0
+          },
+          {
+            "accountNumber": "4089632001",
+            "accountId": "",
+            "role": "settlement",
+            "accountClass": "SETTLEMENT",
+            "unifiedBalance": 82500000.0
+          },
+          {
+            "accountNumber": "4089632001",
+            "accountId": "",
+            "role": "nostro",
+            "accountClass": "NOSTRO",
+            "unifiedBalance": 22000000.0
+          },
+          {
+            "accountNumber": "4089632001",
+            "accountId": "",
+            "role": "vostro",
+            "accountClass": "VOSTRO",
+            "unifiedBalance": 16500000.0
+          }
+        ]
+      },
+      "hubVaultId": "",
+      "sovereignSeal": true,
+      "country": "ZA",
+      "certificateId": "INTCERT-ABSAZAJJ-20260525-1CAE9DD9",
+      "certificateJson": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\ABSAZAJJ\\integration_certificate.json",
+      "certificateHtml": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\ABSAZAJJ\\integration_certificate.html",
+      "certificatePdf": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\ABSAZAJJ\\integration_certificate.pdf",
+      "certificateMissing": false
+    },
+    {
+      "bank": "Nedbank Limited",
+      "swift": "NEDSZAJJ",
+      "currency": "ZAR",
+      "slug": "",
+      "edgeNodeId": "None",
+      "vaultId": "NEDSZAJJ_CORRIDOR",
+      "pairingId": "PAIR-NEDSZAJJ",
+      "poolId": "POOL-NEDSZAJJ",
+      "treasuryAccount": "19870727451",
+      "unifiedTotal": 550000000.0,
+      "poolCapacity": 550000000.0,
+      "accountSource": "config_pairing",
+      "topologyPng": "deployments\\sovereign_evidence\\sealed_banks_topology_atlas_south_africa_20260521_with_certs\\per_bank\\_NEDSZAJJ_ZAR_topology.png",
+      "topologyBlock": {
+        "unifiedTotal": 550000000.0,
+        "poolCapacity": 550000000.0,
+        "currency": "ZAR",
+        "accounts": [
+          {
+            "accountNumber": "19870727451",
+            "accountId": "SOV-NEDSZAJJ-19870727451",
+            "role": "sovereign_treasury",
+            "accountClass": "TREASURY",
+            "unifiedBalance": 550000000.0
+          },
+          {
+            "accountNumber": "19870727451",
+            "accountId": "",
+            "role": "settlement",
+            "accountClass": "SETTLEMENT",
+            "unifiedBalance": 82500000.0
+          },
+          {
+            "accountNumber": "19870727451",
+            "accountId": "",
+            "role": "nostro",
+            "accountClass": "NOSTRO",
+            "unifiedBalance": 22000000.0
+          },
+          {
+            "accountNumber": "19870727451",
+            "accountId": "",
+            "role": "vostro",
+            "accountClass": "VOSTRO",
+            "unifiedBalance": 16500000.0
+          }
+        ]
+      },
+      "hubVaultId": "",
+      "sovereignSeal": true,
+      "country": "ZA",
+      "certificateId": "INTCERT-NEDSZAJJ-20260525-96857EF6",
+      "certificateJson": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\NEDSZAJJ\\integration_certificate.json",
+      "certificateHtml": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\NEDSZAJJ\\integration_certificate.html",
+      "certificatePdf": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\NEDSZAJJ\\integration_certificate.pdf",
+      "certificateMissing": false
+    },
+    {
+      "bank": "Investec Bank",
+      "swift": "IVESZAJJ",
+      "currency": "ZAR",
+      "slug": "",
+      "edgeNodeId": "None",
+      "vaultId": "IVESZAJJ_CORRIDOR",
+      "pairingId": "PAIR-IVESZAJJ",
+      "poolId": "POOL-IVESZAJJ",
+      "treasuryAccount": "50023258486",
+      "unifiedTotal": 550000000.0,
+      "poolCapacity": 550000000.0,
+      "accountSource": "config_pairing",
+      "topologyPng": "deployments\\sovereign_evidence\\sealed_banks_topology_atlas_south_africa_20260521_with_certs\\per_bank\\_IVESZAJJ_ZAR_topology.png",
+      "topologyBlock": {
+        "unifiedTotal": 550000000.0,
+        "poolCapacity": 550000000.0,
+        "currency": "ZAR",
+        "accounts": [
+          {
+            "accountNumber": "50023258486",
+            "accountId": "SOV-IVESZAJJ-50023258486",
+            "role": "sovereign_treasury",
+            "accountClass": "TREASURY",
+            "unifiedBalance": 550000000.0
+          },
+          {
+            "accountNumber": "50023258486",
+            "accountId": "",
+            "role": "settlement",
+            "accountClass": "SETTLEMENT",
+            "unifiedBalance": 82500000.0
+          },
+          {
+            "accountNumber": "50023258486",
+            "accountId": "",
+            "role": "nostro",
+            "accountClass": "NOSTRO",
+            "unifiedBalance": 22000000.0
+          },
+          {
+            "accountNumber": "50023258486",
+            "accountId": "",
+            "role": "vostro",
+            "accountClass": "VOSTRO",
+            "unifiedBalance": 16500000.0
+          }
+        ]
+      },
+      "hubVaultId": "",
+      "sovereignSeal": true,
+      "country": "ZA",
+      "certificateId": "INTCERT-IVESZAJJ-20260525-CF9E621F",
+      "certificateJson": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\IVESZAJJ\\integration_certificate.json",
+      "certificateHtml": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\IVESZAJJ\\integration_certificate.html",
+      "certificatePdf": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\IVESZAJJ\\integration_certificate.pdf",
+      "certificateMissing": false
+    },
+    {
+      "bank": "Capitec Bank Limited",
+      "swift": "CABLZAJJ",
+      "currency": "ZAR",
+      "slug": "",
+      "edgeNodeId": "None",
+      "vaultId": "CAPITEC_RETAIL_CORRIDOR",
+      "pairingId": "PAIR-CAPITEC-RETAIL",
+      "poolId": "POOL-CAPITEC-RETAIL",
+      "treasuryAccount": "1560706447",
+      "unifiedTotal": 550000000.0,
+      "poolCapacity": 550000000.0,
+      "accountSource": "config_pairing",
+      "topologyPng": "deployments\\sovereign_evidence\\sealed_banks_topology_atlas_south_africa_20260521_with_certs\\per_bank\\_CABLZAJJ_ZAR_topology.png",
+      "topologyBlock": {
+        "unifiedTotal": 550000000.0,
+        "poolCapacity": 550000000.0,
+        "currency": "ZAR",
+        "accounts": [
+          {
+            "accountNumber": "1560706447",
+            "accountId": "SOV-CAPITEC-RETAIL-1560706447",
+            "role": "sovereign_treasury",
+            "accountClass": "TREASURY",
+            "unifiedBalance": 550000000.0
+          },
+          {
+            "accountNumber": "1560706447",
+            "accountId": "",
+            "role": "settlement",
+            "accountClass": "SETTLEMENT",
+            "unifiedBalance": 82500000.0
+          },
+          {
+            "accountNumber": "1560706447",
+            "accountId": "",
+            "role": "nostro",
+            "accountClass": "NOSTRO",
+            "unifiedBalance": 22000000.0
+          },
+          {
+            "accountNumber": "1560706447",
+            "accountId": "",
+            "role": "vostro",
+            "accountClass": "VOSTRO",
+            "unifiedBalance": 16500000.0
+          }
+        ]
+      },
+      "hubVaultId": "",
+      "sovereignSeal": true,
+      "country": "ZA",
+      "certificateId": "INTCERT-CABLZAJJ-20260525-AC933BB4",
+      "certificateJson": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\CABLZAJJ\\integration_certificate.json",
+      "certificateHtml": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\CABLZAJJ\\integration_certificate.html",
+      "certificatePdf": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\CABLZAJJ\\integration_certificate.pdf",
+      "certificateMissing": false
+    },
+    {
+      "bank": "Rand Merchant Bank",
+      "swift": "FIRNZAJJ",
+      "currency": "ZAR",
+      "slug": "",
+      "edgeNodeId": "None",
+      "vaultId": "RMB_ZAR_CORRIDOR",
+      "pairingId": "PAIR-RMB-ZAR",
+      "poolId": "POOL-RMB-ZAR",
+      "treasuryAccount": "62890547123",
+      "unifiedTotal": 550000000.0,
+      "poolCapacity": 550000000.0,
+      "accountSource": "config_pairing",
+      "topologyPng": "deployments\\sovereign_evidence\\sealed_banks_topology_atlas_south_africa_20260521_with_certs\\per_bank\\_FIRNZAJJ_ZAR_topology.png",
+      "topologyBlock": {
+        "unifiedTotal": 550000000.0,
+        "poolCapacity": 550000000.0,
+        "currency": "ZAR",
+        "accounts": [
+          {
+            "accountNumber": "62890547123",
+            "accountId": "SOV-RMB-ZAR-62890547123",
+            "role": "sovereign_treasury",
+            "accountClass": "TREASURY",
+            "unifiedBalance": 550000000.0
+          },
+          {
+            "accountNumber": "62890547123",
+            "accountId": "",
+            "role": "settlement",
+            "accountClass": "SETTLEMENT",
+            "unifiedBalance": 82500000.0
+          },
+          {
+            "accountNumber": "62890547123",
+            "accountId": "",
+            "role": "nostro",
+            "accountClass": "NOSTRO",
+            "unifiedBalance": 22000000.0
+          },
+          {
+            "accountNumber": "62890547123",
+            "accountId": "",
+            "role": "vostro",
+            "accountClass": "VOSTRO",
+            "unifiedBalance": 16500000.0
+          }
+        ]
+      },
+      "hubVaultId": "",
+      "sovereignSeal": true,
+      "country": "ZA",
+      "certificateId": "INTCERT-FIRNZAJJ-20260525-AE764A73",
+      "certificateJson": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\FIRNZAJJ\\integration_certificate.json",
+      "certificateHtml": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\FIRNZAJJ\\integration_certificate.html",
+      "certificatePdf": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\FIRNZAJJ\\integration_certificate.pdf",
+      "certificateMissing": false
+    },
+    {
+      "bank": "ABNGZAJJ",
+      "swift": "ABNGZAJJ",
+      "currency": "ZAR",
+      "slug": "access-bank",
+      "edgeNodeId": "edge-access-bank-southafricanorth",
+      "vaultId": "ABNGZAJJ_CORRIDOR",
+      "pairingId": "PAIR-ABNGZAJJ",
+      "poolId": "POOL-ABNGZAJJ",
+      "treasuryAccount": "4105060001",
+      "unifiedTotal": 550000000.0,
+      "poolCapacity": 550000000.0,
+      "accountSource": "config_pairing",
+      "topologyPng": "deployments\\sovereign_evidence\\sealed_banks_topology_atlas_south_africa_20260521_with_certs\\per_bank\\access-bank_ABNGZAJJ_ZAR_topology.png",
+      "topologyBlock": {
+        "unifiedTotal": 550000000.0,
+        "poolCapacity": 550000000.0,
+        "currency": "ZAR",
+        "accounts": [
+          {
+            "accountNumber": "4105060001",
+            "accountId": "",
+            "role": "sovereign_treasury",
+            "accountClass": "TREASURY",
+            "unifiedBalance": 550000000.0
+          },
+          {
+            "accountNumber": "4105060001",
+            "accountId": "",
+            "role": "settlement",
+            "accountClass": "SETTLEMENT",
+            "unifiedBalance": 82500000.0
+          },
+          {
+            "accountNumber": "4105060001",
+            "accountId": "",
+            "role": "nostro",
+            "accountClass": "NOSTRO",
+            "unifiedBalance": 22000000.0
+          },
+          {
+            "accountNumber": "4105060001",
+            "accountId": "",
+            "role": "vostro",
+            "accountClass": "VOSTRO",
+            "unifiedBalance": 16500000.0
+          }
+        ]
+      },
+      "hubVaultId": "CITIUS33_USD_CORRIDOR",
+      "sovereignSeal": true,
+      "country": "ZA",
+      "certificateId": "INTCERT-ABNGZAJJ-20260521-E962428C",
+      "certificateJson": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\ABNGZAJJ\\integration_certificate.json",
+      "certificateHtml": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\ABNGZAJJ\\integration_certificate.html",
+      "certificatePdf": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\ABNGZAJJ\\integration_certificate.pdf",
+      "certificateMissing": false
+    },
+    {
+      "bank": "TymeBank Limited",
+      "swift": "CBZAZAJJ",
+      "currency": "ZAR",
+      "slug": "",
+      "edgeNodeId": "None",
+      "vaultId": "CBZAZAJJ_CORRIDOR",
+      "pairingId": "PAIR-CBZAZAJJ",
+      "poolId": "POOL-CBZAZAJJ",
+      "treasuryAccount": "6789101001",
+      "unifiedTotal": 550000000.0,
+      "poolCapacity": 550000000.0,
+      "accountSource": "config_pairing",
+      "topologyPng": "deployments\\sovereign_evidence\\sealed_banks_topology_atlas_south_africa_20260521_with_certs\\per_bank\\_CBZAZAJJ_ZAR_topology.png",
+      "topologyBlock": {
+        "unifiedTotal": 550000000.0,
+        "poolCapacity": 550000000.0,
+        "currency": "ZAR",
+        "accounts": [
+          {
+            "accountNumber": "6789101001",
+            "accountId": "",
+            "role": "sovereign_treasury",
+            "accountClass": "TREASURY",
+            "unifiedBalance": 550000000.0
+          },
+          {
+            "accountNumber": "6789101001",
+            "accountId": "",
+            "role": "settlement",
+            "accountClass": "SETTLEMENT",
+            "unifiedBalance": 82500000.0
+          },
+          {
+            "accountNumber": "6789101001",
+            "accountId": "",
+            "role": "nostro",
+            "accountClass": "NOSTRO",
+            "unifiedBalance": 22000000.0
+          },
+          {
+            "accountNumber": "6789101001",
+            "accountId": "",
+            "role": "vostro",
+            "accountClass": "VOSTRO",
+            "unifiedBalance": 16500000.0
+          }
+        ]
+      },
+      "hubVaultId": "CITIUS33_USD_CORRIDOR",
+      "sovereignSeal": true,
+      "country": "ZA",
+      "certificateId": "INTCERT-CBZAZAJJ-20260521-7C401A8B",
+      "certificateJson": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\CBZAZAJJ\\integration_certificate.json",
+      "certificateHtml": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\CBZAZAJJ\\integration_certificate.html",
+      "certificatePdf": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\CBZAZAJJ\\integration_certificate.pdf",
+      "certificateMissing": false
+    }
+  ],
+  "errors": [],
+  "balanceSourceNote": "Balances from sovereign evidence and pairing config unless --live-stack with KORENET_API_BASE configured (no secrets logged)."
+}

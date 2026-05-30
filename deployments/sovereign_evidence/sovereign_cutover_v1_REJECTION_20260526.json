@@ -1,0 +1,31 @@
+{
+  "eventType": "SOVEREIGN_CUTOVER_REJECTED",
+  "runbookId": "sovereign-cutover-v1",
+  "correlationId": "SOV-CUTOVER-REJECT-20260526T153500Z",
+  "timestampUtc": "2026-05-26T15:35:00Z",
+  "confirmationPhraseReceived": true,
+  "confirmationPhraseExact": "CONFIRM RUNBOOK EXECUTION: sovereign-cutover-v1",
+  "executionAttempted": false,
+  "failClosed": true,
+  "rejectionReason": "Phase 0 LIFE ladder not GREEN; runbook sovereign-cutover-v1 not registered in repository; no runbooks.execute MCP path available in agent session",
+  "lifeLadder": {
+    "L_liquidity": "RED",
+    "I_identity": "AMBER",
+    "F_finality": "AMBER",
+    "E_evidence": "RED"
+  },
+  "blockingFindings": [
+    "KIP_FAILED: No account attestation (readiness probe EPR-RB-20260526153233-DE418EEF)",
+    "Fleet governance DEGRADED; 37/37 agents inactive (no heartbeats)",
+    "Split ZeroTrust: korenet-api=true vs korenet-korenet-api=false",
+    "Multiple api.korenet.cloud ingress backends",
+    "26/302 AKS nodes not Ready"
+  ],
+  "auditTopic": "korenet-infrastructure-errors",
+  "nextSteps": [
+    "Remediate LIFE blockers per Phase 0 SITREP",
+    "Register or deploy sovereign-cutover-v1 runbook implementation",
+    "Re-run Phase 0 probes until all rungs GREEN",
+    "Re-submit exact confirmation phrase after GREEN attestation"
+  ]
+}

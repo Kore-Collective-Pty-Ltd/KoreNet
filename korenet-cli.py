@@ -53,7 +53,7 @@ class KoreNetCLI:
             payload = {
                 "sub": "superadmin",
                 "name": "KoreNet CLI Superadmin",
-                "email": os.getenv("KORENET_SUPERADMIN_EMAIL", "bryan@korechain.cloud"),
+                "email": os.getenv("KORENET_SUPERADMIN_EMAIL", "bryan@korenet.cloud"),
                 "role": "superadmin",
                 "roles": "korevault.write,transfers.read,transfers.write,blockchain:production,vault_admin:access",
                 "permissions": ["*"],

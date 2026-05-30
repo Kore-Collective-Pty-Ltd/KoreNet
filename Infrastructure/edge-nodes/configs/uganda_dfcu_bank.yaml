@@ -75,7 +75,7 @@ ingress:
     hosts:
     - dfcu-bank.edge.korenet.cloud
 database:
-  host: pg-korenet-edge-dfcu-bank.postgres.database.azure.com
+  host: korenetprog.postgres.database.azure.com
   name: db-edge-ledger-dfcu-bank
 resources:
   limits:

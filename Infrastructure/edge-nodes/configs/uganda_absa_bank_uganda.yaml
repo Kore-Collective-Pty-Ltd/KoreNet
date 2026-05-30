@@ -75,7 +75,7 @@ ingress:
     hosts:
     - absa-bank-uganda.edge.korenet.cloud
 database:
-  host: pg-korenet-edge-absa-bank-uganda.postgres.database.azure.com
+  host: korenetprog.postgres.database.azure.com
   name: db-edge-ledger-absa-bank-uganda
 resources:
   limits:

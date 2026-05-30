@@ -313,7 +313,11 @@ spec:
   tls:
   - hosts:
     - digital.korenet.cloud
+<<<<<<< HEAD
+    secretName: wildcardcloudcert
+=======
     secretName: wildcardcloudcert-fullchain
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   rules:
   - host: digital.korenet.cloud
     http:
@@ -347,7 +351,11 @@ spec:
   tls:
   - hosts:
     - grpc-digital.korenet.cloud
+<<<<<<< HEAD
+    secretName: wildcardcloudcert
+=======
     secretName: wildcardcloudcert-fullchain
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   rules:
   - host: grpc-digital.korenet.cloud
     http:

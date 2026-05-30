@@ -75,7 +75,7 @@ ingress:
     hosts:
     - united-bank-for-africa-uganda.edge.korenet.cloud
 database:
-  host: pg-korenet-edge-united-bank-for-africa-uganda.postgres.database.azure.com
+  host: korenetprog.postgres.database.azure.com
   name: db-edge-ledger-united-bank-for-africa-uganda
 resources:
   limits:
