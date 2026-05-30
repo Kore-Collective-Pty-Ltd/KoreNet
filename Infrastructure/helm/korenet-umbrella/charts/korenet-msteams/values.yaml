@@ -36,6 +36,8 @@ ingress:
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
+    korenet.cloud/integration-boundary: bot-framework-callback
   clientAuth:
     enabled: true
     verifyClient: optional
@@ -86,6 +88,8 @@ env:
     value: "true"
   - name: GRPC_ENABLED
     value: "true"
+  - name: SERVICE_BUS_NAMESPACE_FQDN
+    value: "korenet-bond-servicebus.servicebus.windows.net"
   - name: AZURE_OPENAI_ENDPOINT
     value: "https://korehubservices.cognitiveservices.azure.com/"
   - name: AzureOpenAI__Endpoint
@@ -195,6 +199,91 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: bot-secret-the-scribe
+  - name: BOT_SECRET_ANNA
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-anna
+  - name: BOT_SECRET_BUNNY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-bunny
+  - name: BOT_SECRET_CAPTAINBALTO
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-captain-balto
+  - name: BOT_SECRET_COPILOTPRIME
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-copilot-prime
+  - name: BOT_SECRET_ETERNALDRAGONKINGDOM
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-eternal-dragon-kingdom
+  - name: BOT_SECRET_FRONTLINERS
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-frontliners
+  - name: BOT_SECRET_HARDKORETEAM
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-hardkore-team
+  - name: BOT_SECRET_HUMMINGBIRD
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-hummingbird
+  - name: BOT_SECRET_KOREHQ
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-korehq
+  - name: BOT_SECRET_KORENETFLEET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-korenet-fleet
+  - name: BOT_SECRET_KRYPTO
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-krypto
+  - name: BOT_SECRET_LIVINCI
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-livinci
+  - name: BOT_SECRET_LIVINCICODEX
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-livinci-codex
+  - name: BOT_SECRET_QUANTUMSATELLITEMESH
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-quantum-satellite-mesh
+  - name: BOT_SECRET_SNIFFSNIFF
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-sniff-sniff
+  - name: BOT_SECRET_SOVEREIGNCLOUD
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-sovereign-cloud
+  - name: BOT_SECRET_THECOMMANDER
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-the-commander
 resources:
   limits:
     cpu: 1000m

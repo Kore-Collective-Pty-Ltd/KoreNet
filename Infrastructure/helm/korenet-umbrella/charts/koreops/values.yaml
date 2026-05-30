@@ -23,7 +23,7 @@ service:
   type: ClusterIP
   http:
     port: 80
-    targetPort: 8000
+    targetPort: 8080
   grpc:
     port: 50051
     targetPort: 50051
@@ -36,7 +36,17 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: ASPNETCORE_URLS
-    value: http://+:8000
+    value: http://+:8080
+  - name: SENTINEL_BEARER
+    valueFrom:
+      secretKeyRef:
+        name: pnr-ops-auth
+        key: SENTINEL_BEARER
+  - name: CRM_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: pnr-ops-auth
+        key: CRM_API_KEY
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: FLASHMINT_ENABLED

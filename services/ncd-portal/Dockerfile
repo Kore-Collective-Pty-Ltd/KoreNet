@@ -25,6 +25,12 @@ RUN pip install --no-cache-dir --upgrade pip \
 
 COPY services/ncd-portal/ .
 COPY services/shared/ /shared/
+<<<<<<< HEAD
+=======
+COPY korenet_infrastructure/__init__.py /app/korenet_infrastructure/__init__.py
+COPY korenet_infrastructure/uetr.py /app/korenet_infrastructure/uetr.py
+ENV PYTHONPATH=/app
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 RUN mkdir -p /app/assets
 COPY assets/korenation_crest.png assets/korenation_seal.png /app/assets/
 COPY config/banks/ /app/repo/config/banks/

@@ -37,7 +37,10 @@ namespace KoreNet.API.Controllers
         private readonly IAuditTrail _auditTrail;
         private readonly IConfiguration _configuration;
         private readonly IHostEnvironment _environment;
+<<<<<<< HEAD
         private readonly ISovereignBankBridgeOmegaUltraOrchestrator _omegaUltraOrchestrator;
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
         public SettlementMxUllOmniFinalController(
             ILogger<SettlementMxUllOmniFinalController> logger,
@@ -47,8 +50,12 @@ namespace KoreNet.API.Controllers
             IUniversalVisibilityService uvService,
             IAuditTrail auditTrail,
             IConfiguration configuration,
+<<<<<<< HEAD
             IHostEnvironment environment,
             ISovereignBankBridgeOmegaUltraOrchestrator omegaUltraOrchestrator)
+=======
+            IHostEnvironment environment)
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         {
             _logger = logger;
             _settlementRepo = settlementRepo;
@@ -58,7 +65,10 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
             _configuration = configuration;
             _environment = environment;
+<<<<<<< HEAD
             _omegaUltraOrchestrator = omegaUltraOrchestrator;
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         }
 
         private bool HasRailBackendConfiguration()

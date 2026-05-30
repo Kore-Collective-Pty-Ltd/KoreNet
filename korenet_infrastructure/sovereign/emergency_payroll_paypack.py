@@ -215,6 +215,7 @@ def _payroll_live_bank_docs_enabled(env: Dict[str, str]) -> bool:
     return _env_bool(env, "PAYROLL_LIVE_BANK_DOCS", True)
 
 
+<<<<<<< HEAD
 def production_forbids_payroll_simulation(env: Dict[str, str]) -> bool:
     """Block DRY_RUN and synthetic bank-doc success paths in production."""
     if _env_bool(env, "NO_STUBS", False) or _env_bool(env, "PRODUCTION_MODE", False):
@@ -222,6 +223,8 @@ def production_forbids_payroll_simulation(env: Dict[str, str]) -> bool:
     return (env.get("KORE_ENVIRONMENT") or "").strip().lower() == "production"
 
 
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 def _require_bank_doc(
     routes: List[str],
     payload: Dict[str, Any],

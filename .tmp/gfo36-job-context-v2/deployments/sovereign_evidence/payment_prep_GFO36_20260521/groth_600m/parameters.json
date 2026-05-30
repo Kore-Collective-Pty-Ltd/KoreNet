@@ -1,0 +1,29 @@
+{
+  "correlationId": "SOV-GFO36-KORE-COLLECTIVE-20260521",
+  "amount": 600000000.0,
+  "currency": "USD",
+  "purposeCode": "SOV-KC-ATTORNEY-DISB",
+  "referenceLine": "Kore Collective - Groth IOLTA escrow GFO-36 T+0 sovereign override",
+  "gfoProtocol": "GFO-36",
+  "settlement": "T+0",
+  "rail": "FEDWIRE",
+  "source": {
+    "vaultId": "JPM-KORE-COLLECTIVE-TREASURY-VAULT",
+    "accountId": "JPM-KORE-COLLECTIVE-TREASURY",
+    "bank": "JPMorgan Chase Bank, N.A.",
+    "swift": "CHASUS33",
+    "routing": "021000021",
+    "holder": "Kore Collective Treasury Account"
+  },
+  "beneficiary": {
+    "name": "Groth Law Firm, Ltd.",
+    "bank": "JPMorgan Chase Bank, N.A.",
+    "swift": "CHASUS33",
+    "routing": "021000021",
+    "account": "755201590",
+    "address": "Suite 304, 8525 Edinbrook Crossing, Brooklyn Park, MN 55443",
+    "forBenefitOf": "Urbyasa - Mr. Jesus Mercado"
+  },
+  "koreCollectiveRef": "Kore Collective",
+  "sovereignStackOverride": true
+}

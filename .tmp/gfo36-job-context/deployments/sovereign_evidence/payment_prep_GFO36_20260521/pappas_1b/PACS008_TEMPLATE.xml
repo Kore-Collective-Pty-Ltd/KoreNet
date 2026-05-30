@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PREP-PAPPAS_1B-20260525</MsgId>
+      <CreDtTm>2026-05-25T17:59:07.393588+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId><EndToEndId>PREP-PAPPAS_1B-20260525</EndToEndId><UETR>b269a26b47f24536956bd9825ec553e6</UETR></PmtId>
+      <IntrBkSttlmAmt Ccy="USD">1000000000.00</IntrBkSttlmAmt>
+      <Dbtr><Nm>Kore Collective - Citibank USD Treasury</Nm></Dbtr>
+      <DbtrAcct><Id><Othr><Id>1095827401</Id></Othr></Id></DbtrAcct>
+      <Cdtr><Nm>Elaine D Papa Attorney at Law</Nm></Cdtr>
+      <CdtrAcct><Id><Othr><Id><ELAINE_D_PAPA_ATTORNEY_ACCOUNT></Id></Othr></Id></CdtrAcct>
+      <RmtInf><Ustrd>Kore Collective - Attorney disbursement GFO-36 T+0</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

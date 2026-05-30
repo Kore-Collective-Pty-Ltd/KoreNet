@@ -54,6 +54,20 @@ from reportlab.pdfgen import canvas as rl_canvas
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+<<<<<<< HEAD
+=======
+from identifier_registry import (  # noqa: E402
+    IdentifierRegistry,
+    generate_cins_default,
+    populate_anna_fields,
+)
+from ncd_final_pack_pdf import build_final_ncd_pack_pdfs  # noqa: E402
+from portal_migration_orchestrator import (  # noqa: E402
+    MigrationStep,
+    PortalMigrationOrchestrator,
+)
+
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 from korenet_auth import register_auth
 from identifier_registry import (  # noqa: E402
     IdentifierRegistry,
@@ -100,7 +114,11 @@ register_auth(app, service_name="NCD Portal Â· ncd.korenet.cloud")
 try:
     from korenet_observability import KoreObservability
 
+<<<<<<< HEAD
     _obs = KoreObservability(service_name="ncd-portal", service_version="77.7.62-ultra")
+=======
+    _obs = KoreObservability(service_name="ncd-portal", service_version="77.7.60")
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     _obs.init_app(app)
 except Exception:
     pass
@@ -899,6 +917,7 @@ def generate_ncd_pack(params):
     amount_words = f"{currency} {float(amount):,.2f}"
 
     # Generate identifiers — search, validate, ANNA checks, resolution pipeline
+<<<<<<< HEAD
     _country = (
         bank_jurisdiction[:2].upper() if len(bank_jurisdiction) >= 2 else "FR"
     )
@@ -907,6 +926,16 @@ def generate_ncd_pack(params):
     _skip_resolve = bool(_exclude_ncd) and _coerce_bool(
         params.get("isin_immutable"), True
     ) and _coerce_bool(params.get("cusip_immutable"), True)
+=======
+    _country = bank_jurisdiction[:2].upper() if len(bank_jurisdiction) >= 2 else "FR"
+    _exclude_ncd = params.get("existing_ncd_id") or params.get("ncd_id") or ""
+    _id_flow = (params.get("identifier_flow") or "issue").lower()
+    _skip_resolve = (
+        bool(_exclude_ncd)
+        and _coerce_bool(params.get("isin_immutable"), True)
+        and _coerce_bool(params.get("cusip_immutable"), True)
+    )
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     _anna_meta: dict = {}
     _resolved: dict = {}
     if _skip_resolve:
@@ -2055,6 +2084,10 @@ def _instrument_deletable(inst: dict) -> tuple[bool, str]:
         )
     return False, f"Cannot delete instrument in {status} status"
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 # Ensure persistent directories exist on startup
 os.makedirs(_DATA_DIR, exist_ok=True)
 os.makedirs(_PACKS_DIR, exist_ok=True)
@@ -2302,7 +2335,16 @@ def _ensure_global_registry_file() -> dict:
     try:
         os.makedirs(os.path.dirname(target) or _DATA_DIR, exist_ok=True)
     except OSError as exc:
+<<<<<<< HEAD
         return {"ok": False, "action": "mkdir_failed", "error": str(exc), "path": target}
+=======
+        return {
+            "ok": False,
+            "action": "mkdir_failed",
+            "error": str(exc),
+            "path": target,
+        }
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
     if os.path.isfile(target):
         return {"ok": True, "action": "skipped", "reason": "exists", "path": target}
@@ -2627,6 +2669,9 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
 .filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
 .filter-bar input,.filter-bar select{background:#161b22;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 12px;font-size:13px;flex:1;min-width:150px}
 .filter-bar input:focus,.filter-bar select:focus{outline:none;border-color:#ffd700}
+.registry-filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px}
+.registry-filter-grid input{background:#161b22;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:12px}
+.registry-filter-grid input:focus{outline:none;border-color:#ffd700}
 .bulk-bar{background:#1a1a0a;border:1px solid #d29922;border-radius:8px;padding:10px 16px;display:none;align-items:center;gap:12px;margin-bottom:12px;font-size:13px;color:#d29922;flex-wrap:wrap}
 .bulk-bar.vis{display:flex}
 .copy-btn{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;background:none;border:1px solid #30363d;border-radius:3px;cursor:pointer;color:#484f58;font-size:9px;transition:all .15s;flex-shrink:0;margin-left:3px}
@@ -3059,9 +3104,18 @@ var _instrBadge = {
   'PROMISSORY_BOND': 'bond', 'TREASURY_BILL': 'tbill'
 };
 var _registryData = [];
+<<<<<<< HEAD
 // Registry renders all rows (no client paging). Prior 60-row "Show more" batches avoided
 // multi-MB DOM freezes with 366+ instruments; full table is acceptable at current scale.
 var _registryFiltered = [];
+=======
+var _registryLoaded = false;
+// Registry renders all rows (no client paging). Prior 60-row "Show more" batches avoided
+// multi-MB DOM freezes with 366+ instruments; full table is acceptable at current scale.
+var _registryFiltered = [];
+var _registryColumnFilters = {};
+var _registrySort = { key: '', direction: 'asc' };
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 function packAgeSeconds(m) {
   var ts = m.pack_created_at;
   if (!ts) return 999999;
@@ -3092,9 +3146,14 @@ async function loadRegistry() {
       var total = _registryData.reduce(function(s,m){ return s + (parseFloat(m.amount)||0); }, 0);
       kpiNotional.textContent = total >= 1e9 ? '$' + (total/1e9).toFixed(1) + 'B' : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M' : '$' + total.toLocaleString();
     }
+<<<<<<< HEAD
     var q = (document.getElementById('registry-search') || {}).value || '';
     _registryFiltered = q ? _registryData.filter(function(m){ return matchesSearch(m, q.toLowerCase()); }) : _registryData;
     renderRegistry(_registryFiltered);
+=======
+    _registryLoaded = true;
+    applyRegistryView();
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   } catch(err) {
     wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load registry: ' + escHtml(err.message) + '. Try Refresh or sign in again.</div>';
   }
@@ -3252,10 +3311,83 @@ function matchesSearch(m, q) {
   if (m.settle_standard_bank && 'standard bank'.indexOf(q) >= 0) return true;
   return false;
 }
-function filterRegistry(query) {
-  if (!_registryData.length) { loadRegistry(); return; }
-  var q = query.toLowerCase().trim();
-  renderRegistry(q ? _registryData.filter(function(m){ return matchesSearch(m, q); }) : _registryData);
+function registryColumnText(m, key) {
+  if (key === 'kore_id') return m.instrument_kore_id || '';
+  if (key === 'ncd_id') return (m.ncd_id || '') + ' ' + (m.uetr || '');
+  if (key === 'isin') return (m.isin || '') + ' ' + (m.binance_account_id || '') + ' ' + (m.okx_account_id || '') + ' ' + (m.bond_token_wallet || '') + (m.include_euroclear ? ' euroclear' : '') + (m.include_clearstream ? ' clearstream' : '') + (m.include_bloomberg ? ' bloomberg' : '') + (m.include_binance ? ' binance' : '') + ((m.register_okx || m.okx_account_id) ? ' okx' : '');
+  if (key === 'cusip') return (m.cusip || '') + ' ' + (m.cins || '');
+  if (key === 'issuer') return (m.bank_name || '') + ' ' + (m.beneficiary_name || '') + ' ' + (m.escrow_id || '') + ' ' + (m.transmission_status || '') + ' ' + (m.status || '');
+  if (key === 'amount') return (m.currency || '') + ' ' + (m.amount || '') + ' ' + (m.deposit_status || '');
+  if (key === 'issued') return m.issue_date || '';
+  if (key === 'delivery') return (m.delivery_method || 'SWIFT') + (m.settle_standard_bank ? ' standard bank' : '');
+  return '';
+}
+function registrySortValue(m, key) {
+  if (key === 'amount') return parseFloat(m.amount) || 0;
+  if (key === 'issued') {
+    var parsed = Date.parse(m.issue_date || '');
+    return isNaN(parsed) ? 0 : parsed;
+  }
+  return registryColumnText(m, key).toLowerCase();
+}
+function collectRegistryColumnFilters() {
+  var filters = {};
+  var inputs = document.querySelectorAll('[data-registry-filter]');
+  Array.prototype.forEach.call(inputs, function(el) {
+    var value = (el.value || '').toLowerCase().trim();
+    if (value) filters[el.getAttribute('data-registry-filter')] = value;
+  });
+  _registryColumnFilters = filters;
+  return filters;
+}
+function registryMatchesColumnFilters(m, filters) {
+  var keys = Object.keys(filters);
+  for (var i = 0; i < keys.length; i++) {
+    if (registryColumnText(m, keys[i]).toLowerCase().indexOf(filters[keys[i]]) < 0) return false;
+  }
+  return true;
+}
+function registryViewData() {
+  var q = ((document.getElementById('registry-search') || {}).value || '').toLowerCase().trim();
+  var filters = collectRegistryColumnFilters();
+  var rows = _registryData.filter(function(m) {
+    return (!q || matchesSearch(m, q)) && registryMatchesColumnFilters(m, filters);
+  });
+  if (_registrySort.key) {
+    rows = rows.map(function(m, i) { return { row: m, index: i }; }).sort(function(a, b) {
+      var av = registrySortValue(a.row, _registrySort.key);
+      var bv = registrySortValue(b.row, _registrySort.key);
+      if (av < bv) return _registrySort.direction === 'asc' ? -1 : 1;
+      if (av > bv) return _registrySort.direction === 'asc' ? 1 : -1;
+      return a.index - b.index;
+    }).map(function(x) { return x.row; });
+  }
+  return rows;
+}
+function applyRegistryView() {
+  if (!_registryLoaded) { loadRegistry(); return; }
+  _registryFiltered = registryViewData();
+  renderRegistry(_registryFiltered);
+}
+function filterRegistry() {
+  applyRegistryView();
+}
+function sortRegistry(key) {
+  if (_registrySort.key === key) {
+    _registrySort.direction = _registrySort.direction === 'asc' ? 'desc' : 'asc';
+  } else {
+    _registrySort.key = key;
+    _registrySort.direction = 'asc';
+  }
+  applyRegistryView();
+}
+function clearRegistryFilters() {
+  var search = document.getElementById('registry-search');
+  if (search) search.value = '';
+  var inputs = document.querySelectorAll('[data-registry-filter]');
+  Array.prototype.forEach.call(inputs, function(el) { el.value = ''; });
+  _registryColumnFilters = {};
+  applyRegistryView();
 }
 function escHtml(str) {
   return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -3263,6 +3395,14 @@ function escHtml(str) {
 function _regOnclick(fn, eid) {
   return " onclick=\\"" + fn + "('" + eid + "')\\"";
 }
+<<<<<<< HEAD
+=======
+function _registryTh(key, label) {
+  var active = _registrySort.key === key;
+  var cls = active ? 'sort-' + _registrySort.direction : '';
+  return '<th class="' + cls + '" onclick="sortRegistry(\\\'' + key + '\\\')" title="Sort by ' + escHtml(label) + '">' + escHtml(label) + '<span class="sa"></span></th>';
+}
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 function renderRegistry(instruments) {
   var wrap = document.getElementById('registry-content');
   if (!instruments || instruments.length === 0) {
@@ -3278,14 +3418,21 @@ function renderRegistry(instruments) {
   });
   var types = order.filter(function(t){ return visibleGrouped[t]; })
     .concat(Object.keys(visibleGrouped).filter(function(t){ return order.indexOf(t) < 0; }));
+<<<<<<< HEAD
   var html = '<p style="color:#8b949e;font-size:12px;margin:0 0 12px 0">' + instruments.length + ' instrument' + (instruments.length === 1 ? '' : 's') + '</p>';
+=======
+  var activeFilters = Object.keys(_registryColumnFilters).length + (((document.getElementById('registry-search') || {}).value || '').trim() ? 1 : 0);
+  var sortText = _registrySort.key ? ' | Sorted ' + escHtml(_registrySort.key) + ' ' + escHtml(_registrySort.direction.toUpperCase()) : '';
+  var html = '<p style="color:#8b949e;font-size:12px;margin:0 0 12px 0">' + instruments.length + ' instrument' + (instruments.length === 1 ? '' : 's') + (activeFilters ? ' | ' + activeFilters + ' active filter' + (activeFilters === 1 ? '' : 's') : '') + sortText + '</p>';
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   types.forEach(function(type) {
     var items = visibleGrouped[type];
     var label = _instrTypeLabels[type] || type;
     var badge = _instrBadge[type] || '';
     html += '<div class="registry-section"><h3><span class="type-badge ' + badge + '">' + label + '</span> <span class="reg-count">' + items.length + '</span></h3>';
-    html += '<table class="reg-table"><thead><tr><th>KoreID</th><th>ID</th><th>ISIN</th><th>CUSIP</th><th>Issuer</th><th>Amount</th><th>Issued</th><th>Delivery</th><th>Actions</th></tr></thead><tbody>';
-    items.slice().reverse().forEach(function(m) {
+    html += '<table class="reg-table"><thead><tr>' + _registryTh('kore_id','KoreID') + _registryTh('ncd_id','ID') + _registryTh('isin','ISIN') + _registryTh('cusip','CUSIP') + _registryTh('issuer','Issuer') + _registryTh('amount','Amount') + _registryTh('issued','Issued') + _registryTh('delivery','Delivery') + '<th>Actions</th></tr></thead><tbody>';
+    var displayItems = _registrySort.key ? items.slice() : items.slice().reverse();
+    displayItems.forEach(function(m) {
       var del = m.delivery_method || 'SWIFT';
       var cinsStr = m.cins ? '<br><span style="color:#58a6ff;font-size:10px">CINS: ' + m.cins + '</span>' : '';
       var amt = m.amount ? parseFloat(m.amount).toLocaleString() : '-';
@@ -4196,7 +4343,18 @@ async function loadDraft() {
     <button class="btn btn-secondary" onclick="loadRegistry()" style="padding:8px 16px;font-size:12px">&#8635; REFRESH</button>
   </div>
   <div style="margin-bottom:16px">
-    <input type="text" id="registry-search" placeholder="Search by KoreID, ISIN, CUSIP, NCD ID, bank name, beneficiary, or currency..." oninput="filterRegistry(this.value)" style="width:100%;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:10px 14px;font-size:13px;transition:border-color .2s" onfocus="this.style.borderColor='#ffd700'" onblur="this.style.borderColor='#30363d'">
+    <input type="text" id="registry-search" placeholder="Search by KoreID, ISIN, CUSIP, NCD ID, bank name, beneficiary, or currency..." oninput="filterRegistry()" style="width:100%;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:10px 14px;font-size:13px;transition:border-color .2s" onfocus="this.style.borderColor='#ffd700'" onblur="this.style.borderColor='#30363d'">
+    <div class="registry-filter-grid" aria-label="Column filters">
+      <input type="text" data-registry-filter="kore_id" placeholder="Filter KoreID" oninput="filterRegistry()">
+      <input type="text" data-registry-filter="ncd_id" placeholder="Filter ID / UETR" oninput="filterRegistry()">
+      <input type="text" data-registry-filter="isin" placeholder="Filter ISIN / exchange" oninput="filterRegistry()">
+      <input type="text" data-registry-filter="cusip" placeholder="Filter CUSIP / CINS" oninput="filterRegistry()">
+      <input type="text" data-registry-filter="issuer" placeholder="Filter issuer / status" oninput="filterRegistry()">
+      <input type="text" data-registry-filter="amount" placeholder="Filter amount / currency" oninput="filterRegistry()">
+      <input type="text" data-registry-filter="issued" placeholder="Filter issued date" oninput="filterRegistry()">
+      <input type="text" data-registry-filter="delivery" placeholder="Filter delivery" oninput="filterRegistry()">
+      <button type="button" class="btn btn-secondary" onclick="clearRegistryFilters()" style="padding:8px 14px;font-size:11px;justify-content:center">Clear filters</button>
+    </div>
   </div>
   <div id="registry-content"><div class="empty-registry">Switch to this tab to load instruments.</div></div>
 </div>
@@ -4652,13 +4810,18 @@ def api_download(filename):
 def _internal_migration_authorized() -> bool:
     if not _PORTAL_MIGRATION_TOKEN:
         return True
+<<<<<<< HEAD
     return (
         request.headers.get("X-Portal-Migration-Token") == _PORTAL_MIGRATION_TOKEN
     )
+=======
+    return request.headers.get("X-Portal-Migration-Token") == _PORTAL_MIGRATION_TOKEN
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 
 @app.route("/health")
 def health():
+<<<<<<< HEAD
     payload = merge_health_payload(
         {"status": "healthy", "service": "ncd-portal"},
         "ncd-portal",
@@ -4724,6 +4887,9 @@ def api_apex_integration_status():
             "federation_grade": profile["apex_grade"],
         }
     )
+=======
+    return jsonify({"status": "healthy", "service": "ncd-portal", "version": "77.7.60"})
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 
 @app.route("/ready")
@@ -5122,6 +5288,7 @@ def api_identifiers_search():
     id_type = (request.args.get("type") or "all").lower()
     exclude = (request.args.get("exclude_ncd_id") or "").strip()
     if not q:
+<<<<<<< HEAD
         return jsonify({"success": False, "error": "Query parameter 'q' is required"}), 400
     idreg = _identifier_registry()
     exclude_kore = (request.args.get("exclude_kore_id") or "").strip()
@@ -5137,6 +5304,16 @@ def api_identifiers_search():
             exclude_ncd_id=exclude,
             exclude_kore_id=exclude_kore,
         )
+=======
+        return (
+            jsonify({"success": False, "error": "Query parameter 'q' is required"}),
+            400,
+        )
+    idreg = _identifier_registry()
+    result = idreg.search(q, id_type, exclude_ncd_id=exclude)
+    if id_type == "isin" or (id_type == "all" and validate_isin(q)):
+        result["anna"] = idreg.check_anna(q)
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     return jsonify({"success": True, **result})
 
 
@@ -5175,7 +5352,16 @@ def api_repair_identifiers(ncd_id):
             return jsonify({"success": False, "error": "Instrument not found"}), 404
         if instrument.get("identifiers_locked"):
             return (
+<<<<<<< HEAD
                 jsonify({"success": False, "error": "Identifiers are locked — cannot repair"}),
+=======
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Identifiers are locked — cannot repair",
+                    }
+                ),
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
                 403,
             )
         body = request.get_json(silent=True) or {}
@@ -5190,7 +5376,13 @@ def api_repair_identifiers(ncd_id):
             country_code=country,
             swift_code=merged.get("swift_code", ""),
             generate_isin=lambda: generate_isin(country),
+<<<<<<< HEAD
             generate_cusip=lambda: generate_cusip((merged.get("swift_code") or "XXXXXX")[:6]),
+=======
+            generate_cusip=lambda: generate_cusip(
+                (merged.get("swift_code") or "XXXXXX")[:6]
+            ),
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
             generate_cins=lambda: generate_cins_default(merged.get("swift_code", "")),
             exclude_ncd_id=ncd_id,
             exclude_kore_id=merged.get("instrument_kore_id", ""),
@@ -5208,14 +5400,29 @@ def api_repair_identifiers(ncd_id):
                             "anna_fallback": resolved.get("anna_fallback"),
                             "anna_registered": resolved.get("anna_registered", True),
                             "globally_searchable": True,
+<<<<<<< HEAD
                             "registry_published": resolved.get("registry_published", True),
                             "identifier_resolution_trace": resolved.get("resolution_trace", []),
+=======
+                            "registry_published": resolved.get(
+                                "registry_published", True
+                            ),
+                            "identifier_resolution_trace": resolved.get(
+                                "resolution_trace", []
+                            ),
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
                         }
                     )
                     populate_anna_fields(inst, portal_base_url=_PORTAL_BASE_URL)
                     break
             _save_registry(instruments)
+<<<<<<< HEAD
         _publish_event("INSTRUMENT_IDENTIFIERS_REPAIRED", {"ncd_id": ncd_id, **resolved})
+=======
+        _publish_event(
+            "INSTRUMENT_IDENTIFIERS_REPAIRED", {"ncd_id": ncd_id, **resolved}
+        )
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         return jsonify({"success": True, "ncd_id": ncd_id, **resolved})
     except Exception as exc:
         logging.exception(
@@ -5259,7 +5466,13 @@ def api_override_identifiers(ncd_id):
         country_code=country,
         swift_code=merged.get("swift_code", ""),
         generate_isin=lambda: generate_isin(country),
+<<<<<<< HEAD
         generate_cusip=lambda: generate_cusip((merged.get("swift_code") or "XXXXXX")[:6]),
+=======
+        generate_cusip=lambda: generate_cusip(
+            (merged.get("swift_code") or "XXXXXX")[:6]
+        ),
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         generate_cins=lambda: generate_cins_default(merged.get("swift_code", "")),
         exclude_ncd_id=ncd_id,
         exclude_kore_id=merged.get("instrument_kore_id", ""),
@@ -5275,7 +5488,13 @@ def api_override_identifiers(ncd_id):
                         "cins": resolved.get("cins") or inst.get("cins", ""),
                         "anna_registration": resolved.get("anna_registration"),
                         "anna_fallback": resolved.get("anna_fallback"),
+<<<<<<< HEAD
                         "identifier_resolution_trace": resolved.get("resolution_trace", []),
+=======
+                        "identifier_resolution_trace": resolved.get(
+                            "resolution_trace", []
+                        ),
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
                         "globally_searchable": True,
                         "registry_published": resolved.get("registry_published", True),
                     }
