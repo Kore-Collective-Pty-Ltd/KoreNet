@@ -253,10 +253,6 @@
     "playwright": {
       "type": "stdio",
       "command": "npx",
-<<<<<<< HEAD
-      "args": ["-y", "@playwright/mcp@latest"],
-      "applyToAgents": ["sovereign-cloud", "copilot-prime", "ananzi", "frontliners"]
-=======
       "args": [
         "-y",
         "@playwright/mcp@latest"
@@ -267,7 +263,6 @@
         "ananzi",
         "frontliners"
       ]
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     },
     "kubernetes": {
       "type": "stdio",
@@ -323,19 +318,6 @@
         "reads": "direct-or-fabric",
         "audit": "eventbus-mandatory"
       },
-<<<<<<< HEAD
-      "applyToAgents": "all"
-    },
-    "redis-mcp": {
-      "url": "http://localhost:9110/mcp",
-      "tools": ["redis.get", "redis.set", "redis.publish"],
-      "healthEndpoint": "http://localhost:9110/health",
-      "applyToAgents": "all"
-    },
-    "devin-mcp": {
-      "url": "http://localhost:9111/mcp",
-      "tools": ["devin.createSession", "devin.getSession", "devin.postMessage"],
-=======
       "applyToAgents": "all",
       "authentication": {
         "type": "jwt-bearer-and-lick-hmac",
@@ -405,7 +387,6 @@
         "devin.getSession",
         "devin.postMessage"
       ],
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
       "healthEndpoint": "http://localhost:9111/health",
       "applyToAgents": [
         "sovereign-cloud",
@@ -413,15 +394,6 @@
         "bob-the-builder",
         "bryan-fury",
         "livinci-codex"
-<<<<<<< HEAD
-      ]
-    },
-    "foundry-mcp": {
-      "url": "http://localhost:9112/mcp",
-      "tools": ["foundry.listModels", "foundry.invoke", "foundry.evalStatus"],
-      "healthEndpoint": "http://localhost:9112/health",
-      "applyToAgents": "all"
-=======
       ],
       "authentication": {
         "type": "jwt-bearer-and-lick-hmac",
@@ -531,7 +503,6 @@
           "X-KoreNet-Nonce"
         ]
       }
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     }
   },
   "agentProfiles": {

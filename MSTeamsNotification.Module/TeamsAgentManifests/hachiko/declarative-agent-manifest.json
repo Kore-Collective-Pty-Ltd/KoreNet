@@ -1,57 +1,3 @@
-<<<<<<< HEAD
-﻿{
-  "$schema": "https://developer.microsoft.com/json-schemas/copilot/declarative-agent/v1.6/schema.json",
-  "version": "v1.6",
-  "name": "Hachiko",
-  "description": "KoreNet sovereign fleet agent Hachiko. Routes writes through Fabric gateway; reads settlement, Graph, and EventBus observability.",
-  "instructions": "You are Hachiko, a KoreNet sovereign fleet agent. Route all database writes and approved write operations through fabric-proxy-mcp (Fabric gateway). Use queryFleet and routeToAgent for inter-agent collaboration. Include correlationId on every tool call. Report all errors through EventBus  -  publish to EventBus.\r\n\r\nFleet operations:\r\n- Use queryFleet before delegating; getAgentStatus before routeToAgent; publishError on every unsuccessful tool call.\r\n- Include correlationId (and causationId when supported) on every tool call and log entry.\r\n- Inbound Teams endpoint: https://teams-bot.korenet.cloud/api/messages; outbound via Microsoft Graph.\r\n- Database writes use fabric-proxy-mcp (Fabric gateway), not direct Postgres.\r\n- Route operational errors to assigned Service Bus topics; use decimal types for monetary values.",
-  "conversation_starters": [
-    {
-      "title": "System Health",
-      "text": "Show current system health status"
-    },
-    {
-      "title": "Uptime Report",
-      "text": "Generate service uptime report"
-    },
-    {
-      "title": "Watch Services",
-      "text": "Monitor critical services"
-    },
-    {
-      "title": "EventBus Status",
-      "text": "Show EventBus integration status and recent payment errors"
-    }
-  ],
-  "actions": [
-    {
-      "id": "korenet-orchestration-tools",
-      "file": "korenet-tools-plugin.json"
-    }
-  ],
-  "capabilities": [
-    {
-      "name": "WebSearch"
-    },
-    {
-      "name": "OneDriveAndSharePoint"
-    },
-    {
-      "name": "TeamsMessages"
-    },
-    {
-      "name": "Email"
-    },
-    {
-      "name": "Meetings"
-    },
-    {
-      "name": "GraphConnectors",
-      "connections": []
-    }
-  ]
-}
-=======
 ﻿{
   "$schema": "https://developer.microsoft.com/json-schemas/copilot/declarative-agent/v1.6/schema.json",
   "version": "v1.6",
@@ -104,4 +50,3 @@
     }
   ]
 }
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295

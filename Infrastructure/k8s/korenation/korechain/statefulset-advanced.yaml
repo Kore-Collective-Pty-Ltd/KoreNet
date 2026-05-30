@@ -126,11 +126,7 @@ spec:
           name: kore-validator-config
       - name: tls-certs
         secret:
-<<<<<<< HEAD
-          secretName: wildcardcloudcert
-=======
           secretName: wildcardcloudcert-fullchain
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
       initContainers:
       - name: init-chown
         image: busybox:1.35

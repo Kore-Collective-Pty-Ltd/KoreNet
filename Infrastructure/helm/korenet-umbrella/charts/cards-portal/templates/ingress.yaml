@@ -26,11 +26,7 @@ spec:
         {{- range .hosts }}
         - {{ . | quote }}
         {{- end }}
-<<<<<<< HEAD
-      secretName: {{ .secretName | default "wildcardcloudcert" | quote }}
-=======
       secretName: {{ .secretName | default $.Values.global.tlsSecret | default "wildcardcloudcert-fullchain" | quote }}
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     {{- end }}
   {{- end }}
   rules:

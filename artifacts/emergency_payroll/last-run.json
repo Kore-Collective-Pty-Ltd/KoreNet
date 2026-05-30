@@ -6,15 +6,6 @@
     "EMPLOYEE_ACCOUNT"
   ],
   "3_standard_bank_vault_status": "KIP_SYNCED",
-<<<<<<< HEAD
-  "4_employee_payment_summary": [],
-  "5_evidence_pack": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\emergency_payroll\\EPR-RB-20260526131736-56446A44",
-  "6_runbook_id": "EPR-RB-20260526131736-56446A44",
-  "6_audit_reference": "4c3de9a1b159624ee849ae3f",
-  "blocked_reason": "CRM roster sync failed: {\"error\":\"emergency_payroll_case_failed\",\"message\":\"Database still initialising, please retry in a moment\"}\n",
-  "kip_session_id": "KIP-STD-20260526-ED07E6B8",
-  "korechain_anchor": "20057b4da782dc01f4c63ea950343f3b0ddbcf0c3b5af594313ea7ef2cec9ca7",
-=======
   "4_employee_payment_summary": [
     {
       "beneficiary_id": "EMP-001",
@@ -1150,31 +1141,10 @@
   "blocked_reason": null,
   "kip_session_id": "KIP-STD-20260521-2041C8E9",
   "korechain_anchor": "KORECHAIN-EPR-BF9FE41B42D1C10BB39B29019EBCB28C85AA2577",
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   "phases_completed": [
     "REGISTER",
     "KIP_ONBOARDING",
     "INITIATE",
-<<<<<<< HEAD
-    "CRM_ROSTER_SYNC"
-  ],
-  "waypoints_completed": [
-    "WP-KIP",
-    "WP-INIT"
-  ],
-  "human_bank_submission_required": false,
-  "eft_batch_reference": "",
-  "mt199_reference": "",
-  "parallel_tier": "PARALLEL_30",
-  "parallel_batch_id": "",
-  "crm_case_id": "EPR-RB-20260526131736-56446A44",
-  "crm_employees_synced": 180,
-  "crm_payroll_total": 180,
-  "crm_roster_source": "artifacts\\emergency_payroll\\roster-crm-active-full.json",
-  "pasa_batch_reference": "",
-  "swift_mx_batch_reference": "",
-  "iban_amd_batch_reference": ""
-=======
     "CRM_ROSTER_SYNC",
     "VALIDATE",
     "LOCK",
@@ -1218,5 +1188,4 @@
   "pasa_batch_reference": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E",
   "swift_mx_batch_reference": "SWIFT-MX-BATCH-EPR-RB-20260521055405-5067AE1E",
   "iban_amd_batch_reference": "IBAN-AMD-BATCH-EPR-RB-20260521055405-5067AE1E"
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 }

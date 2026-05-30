@@ -214,11 +214,7 @@ spec:
   tls:
   - hosts:
     - escrow.korenet.cloud
-<<<<<<< HEAD
-    secretName: wildcardcloudcert
-=======
     secretName: wildcardcloudcert-fullchain
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   rules:
   - host: escrow.korenet.cloud
     http:
@@ -254,11 +250,7 @@ spec:
   tls:
   - hosts:
     - escrow-grpc.korenet.cloud
-<<<<<<< HEAD
-    secretName: wildcardcloudcert
-=======
     secretName: wildcardcloudcert-fullchain
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   rules:
   - host: escrow-grpc.korenet.cloud
     http:

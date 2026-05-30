@@ -15,11 +15,7 @@ grafana:
     hosts:
       - grafana.korenet.cloud
     tls:
-<<<<<<< HEAD
-      - secretName: wildcardcloudcert
-=======
       - secretName: wildcardcloudcert-fullchain
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         hosts:
           - grafana.korenet.cloud
   datasources:
@@ -75,11 +71,7 @@ prometheus:
       hosts:
         - prometheus.korenet.cloud
       tls:
-<<<<<<< HEAD
-        - secretName: wildcardcloudcert
-=======
         - secretName: wildcardcloudcert-fullchain
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
           hosts:
             - prometheus.korenet.cloud
     extraScrapeConfigs: |
@@ -199,10 +191,6 @@ jaeger:
       hosts:
         - jaeger.korenet.cloud
       tls:
-<<<<<<< HEAD
-        - secretName: wildcardcloudcert
-=======
         - secretName: wildcardcloudcert-fullchain
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
           hosts:
             - jaeger.korenet.cloud
