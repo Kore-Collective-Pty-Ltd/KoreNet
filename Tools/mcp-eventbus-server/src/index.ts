@@ -36,11 +36,17 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { ServiceBusClient } from '@azure/service-bus';
 import { DefaultAzureCredential } from '@azure/identity';
 import express from 'express';
+import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 
 import { ReceiverRegistry, serializeMessage } from './receivers.js';
 
+
+type StatefulMcpSession = {
+  server: McpServer;
+  transport: StreamableHTTPServerTransport;
+};
 // ---------------------------------------------------------------------------
 // Structured logger (JSON, no console.log in production paths)
 // ---------------------------------------------------------------------------
@@ -102,10 +108,6 @@ const sbClient = new ServiceBusClient(SB_NAMESPACE_FQDN, credential);
 // MCP Server
 // ---------------------------------------------------------------------------
 
-const server = new McpServer({
-  name: 'mcp-eventbus-server',
-  version: '1.2.0',
-});
 
 const PublishInputSchema = z.object({
   topic: z.enum(KORENET_EVENT_TOPICS),
@@ -115,80 +117,6 @@ const PublishInputSchema = z.object({
   severity: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).default('MEDIUM'),
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'eventbus.publish',
-  'Publish a structured event/error to the specified KoreNet Service Bus topic.',
-  PublishInputSchema.shape,
-  async (input: z.infer<typeof PublishInputSchema>) => {
-    const correlationId = input.correlationId ?? uuidv4();
-    const causationId = input.causationId ?? correlationId;
-    if (!VALID_TOPICS.has(input.topic)) {
-      throw new Error(
-        `eventbus.publish rejected: topic '${input.topic}' is not in the KoreNet allowlist`
-      );
-    }
-    const sender = sbClient.createSender(input.topic);
-
-    const message = {
-      correlationId,
-      causationId,
-      severity: input.severity,
-      topic: input.topic,
-      source: 'mcp-eventbus-server',
-      timestamp: new Date().toISOString(),
-      ...input.payload,
-    };
-
-    try {
-      await sender.sendMessages({
-        body: message,
-        contentType: 'application/json',
-        correlationId,
-        applicationProperties: {
-          correlationId,
-          causationId,
-          severity: input.severity,
-          topic: input.topic,
-          source: 'mcp-eventbus-server',
-        },
-      });
-
-      log({
-        correlationId,
-        severity: input.severity,
-        message: `Published to ${input.topic}`,
-        data: { topic: input.topic },
-      });
-
-      return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify({
-              success: true,
-              correlationId,
-              topic: input.topic,
-              severity: input.severity,
-              timestamp: message.timestamp,
-            }),
-          },
-        ],
-      };
-    } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : String(err);
-      log({
-        correlationId,
-        severity: 'CRITICAL',
-        message: `Failed to publish to ${input.topic}: ${errorMessage}`,
-      });
-      // Surface error to caller — do not silence
-      throw new Error(`eventbus.publish failed [topic=${input.topic}, correlationId=${correlationId}]: ${errorMessage}`);
-    } finally {
-      await sender.close();
-    }
-  }
-);
 
 // ---------------------------------------------------------------------------
 // Receiver registry (see ./receivers.ts)
@@ -217,56 +145,6 @@ const PeekInputSchema = z.object({
   correlationId: z.string().uuid().optional(),
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'eventbus.peek',
-  'Non-destructively peek up to N messages from a KoreNet Service Bus subscription. Does not acquire a lock; messages remain visible to other consumers and to subsequent eventbus.receive calls.',
-  PeekInputSchema.shape,
-  async (input: z.infer<typeof PeekInputSchema>) => {
-    const correlationId = input.correlationId ?? uuidv4();
-    if (!VALID_TOPICS.has(input.topic)) {
-      throw new Error(
-        `eventbus.peek rejected: topic '${input.topic}' is not in the KoreNet allowlist`
-      );
-    }
-    const { receiver } = receiverRegistry.getOrCreate(input.topic, input.subscriptionName);
-    try {
-      const messages = await receiver.peekMessages(input.maxMessages);
-      const serialized = messages.map((m) => serializeMessage(m, { includeLockToken: false }));
-      log({
-        correlationId,
-        severity: 'LOW',
-        message: `Peeked ${messages.length} message(s) from ${input.topic}/${input.subscriptionName}`,
-        data: { topic: input.topic, subscriptionName: input.subscriptionName, count: messages.length },
-      });
-      return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify({
-              success: true,
-              correlationId,
-              topic: input.topic,
-              subscriptionName: input.subscriptionName,
-              messageCount: messages.length,
-              messages: serialized,
-            }),
-          },
-        ],
-      };
-    } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : String(err);
-      log({
-        correlationId,
-        severity: 'CRITICAL',
-        message: `eventbus.peek failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
-      });
-      throw new Error(
-        `eventbus.peek failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
-      );
-    }
-  }
-);
 
 // ---------------------------------------------------------------------------
 // eventbus.receive — peek-lock receive
@@ -280,59 +158,6 @@ const ReceiveInputSchema = z.object({
   correlationId: z.string().uuid().optional(),
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'eventbus.receive',
-  'Peek-lock receive up to N messages from a KoreNet Service Bus subscription. Each returned message carries a `lockToken` that the caller MUST pass to eventbus.complete (ack), eventbus.abandon (nack), or eventbus.deadletter (DLQ) within the lock duration. Lock duration is configured on the subscription itself (default 30s).',
-  ReceiveInputSchema.shape,
-  async (input: z.infer<typeof ReceiveInputSchema>) => {
-    const correlationId = input.correlationId ?? uuidv4();
-    if (!VALID_TOPICS.has(input.topic)) {
-      throw new Error(
-        `eventbus.receive rejected: topic '${input.topic}' is not in the KoreNet allowlist`
-      );
-    }
-    const state = receiverRegistry.getOrCreate(input.topic, input.subscriptionName);
-    try {
-      const messages = await state.receiver.receiveMessages(input.maxMessages, {
-        maxWaitTimeInMs: input.maxWaitMs,
-      });
-      receiverRegistry.registerLockedMessages(state, messages);
-      const serialized = messages.map((m) => serializeMessage(m, { includeLockToken: true }));
-      log({
-        correlationId,
-        severity: 'LOW',
-        message: `Received ${messages.length} message(s) from ${input.topic}/${input.subscriptionName}`,
-        data: { topic: input.topic, subscriptionName: input.subscriptionName, count: messages.length },
-      });
-      return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify({
-              success: true,
-              correlationId,
-              topic: input.topic,
-              subscriptionName: input.subscriptionName,
-              messageCount: messages.length,
-              messages: serialized,
-            }),
-          },
-        ],
-      };
-    } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : String(err);
-      log({
-        correlationId,
-        severity: 'CRITICAL',
-        message: `eventbus.receive failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
-      });
-      throw new Error(
-        `eventbus.receive failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
-      );
-    }
-  }
-);
 
 // ---------------------------------------------------------------------------
 // eventbus.complete — ack a peek-locked message
@@ -345,60 +170,6 @@ const CompleteInputSchema = z.object({
   correlationId: z.string().uuid().optional(),
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'eventbus.complete',
-  'Acknowledge (complete) a previously peek-locked message. The message will be removed from the subscription queue. The lockToken must match a message previously returned by eventbus.receive on this server instance.',
-  CompleteInputSchema.shape,
-  async (input: z.infer<typeof CompleteInputSchema>) => {
-    const correlationId = input.correlationId ?? uuidv4();
-    if (!VALID_TOPICS.has(input.topic)) {
-      throw new Error(
-        `eventbus.complete rejected: topic '${input.topic}' is not in the KoreNet allowlist`
-      );
-    }
-    const { state, message } = receiverRegistry.takeLockedMessage(
-      input.topic,
-      input.subscriptionName,
-      input.lockToken
-    );
-    try {
-      await state.receiver.completeMessage(message);
-      receiverRegistry.releaseLockedMessage(state, input.lockToken);
-      log({
-        correlationId,
-        severity: 'LOW',
-        message: `Completed message on ${input.topic}/${input.subscriptionName}`,
-        data: { topic: input.topic, subscriptionName: input.subscriptionName, lockToken: input.lockToken },
-      });
-      return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify({
-              success: true,
-              correlationId,
-              topic: input.topic,
-              subscriptionName: input.subscriptionName,
-              lockToken: input.lockToken,
-              action: 'completed',
-            }),
-          },
-        ],
-      };
-    } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : String(err);
-      log({
-        correlationId,
-        severity: 'CRITICAL',
-        message: `eventbus.complete failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
-      });
-      throw new Error(
-        `eventbus.complete failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
-      );
-    }
-  }
-);
 
 // ---------------------------------------------------------------------------
 // eventbus.abandon — nack a peek-locked message (returns to queue)
@@ -412,65 +183,6 @@ const AbandonInputSchema = z.object({
   correlationId: z.string().uuid().optional(),
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'eventbus.abandon',
-  'Abandon (nack) a previously peek-locked message. The message returns to the subscription queue and becomes immediately available to other consumers. Use this for transient/retryable failures.',
-  AbandonInputSchema.shape,
-  async (input: z.infer<typeof AbandonInputSchema>) => {
-    const correlationId = input.correlationId ?? uuidv4();
-    if (!VALID_TOPICS.has(input.topic)) {
-      throw new Error(
-        `eventbus.abandon rejected: topic '${input.topic}' is not in the KoreNet allowlist`
-      );
-    }
-    const { state, message } = receiverRegistry.takeLockedMessage(
-      input.topic,
-      input.subscriptionName,
-      input.lockToken
-    );
-    try {
-      if (input.reason) {
-        await state.receiver.abandonMessage(message, { abandonReason: input.reason });
-      } else {
-        await state.receiver.abandonMessage(message);
-      }
-      receiverRegistry.releaseLockedMessage(state, input.lockToken);
-      log({
-        correlationId,
-        severity: 'MEDIUM',
-        message: `Abandoned message on ${input.topic}/${input.subscriptionName}${input.reason ? `: ${input.reason}` : ''}`,
-        data: { topic: input.topic, subscriptionName: input.subscriptionName, lockToken: input.lockToken, reason: input.reason },
-      });
-      return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify({
-              success: true,
-              correlationId,
-              topic: input.topic,
-              subscriptionName: input.subscriptionName,
-              lockToken: input.lockToken,
-              action: 'abandoned',
-              reason: input.reason,
-            }),
-          },
-        ],
-      };
-    } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : String(err);
-      log({
-        correlationId,
-        severity: 'CRITICAL',
-        message: `eventbus.abandon failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
-      });
-      throw new Error(
-        `eventbus.abandon failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
-      );
-    }
-  }
-);
 
 // ---------------------------------------------------------------------------
 // eventbus.deadletter — explicit DLQ a peek-locked message (poison)
@@ -485,75 +197,440 @@ const DeadLetterInputSchema = z.object({
   correlationId: z.string().uuid().optional(),
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'eventbus.deadletter',
-  'Explicitly dead-letter a previously peek-locked message. The message moves to the subscription\'s DLQ and will NOT be redelivered. Use this for poison messages, schema violations, or any payload the consumer cannot ever process.',
-  DeadLetterInputSchema.shape,
-  async (input: z.infer<typeof DeadLetterInputSchema>) => {
-    const correlationId = input.correlationId ?? uuidv4();
-    if (!VALID_TOPICS.has(input.topic)) {
-      throw new Error(
-        `eventbus.deadletter rejected: topic '${input.topic}' is not in the KoreNet allowlist`
-      );
-    }
-    const { state, message } = receiverRegistry.takeLockedMessage(
-      input.topic,
-      input.subscriptionName,
-      input.lockToken
-    );
-    try {
-      await state.receiver.deadLetterMessage(message, {
-        deadLetterReason: input.reason,
-        deadLetterErrorDescription: input.description ?? '',
-      });
-      receiverRegistry.releaseLockedMessage(state, input.lockToken);
-      log({
-        correlationId,
-        severity: 'HIGH',
-        message: `Dead-lettered message on ${input.topic}/${input.subscriptionName}: ${input.reason}`,
-        data: {
-          topic: input.topic,
-          subscriptionName: input.subscriptionName,
-          lockToken: input.lockToken,
-          reason: input.reason,
-          description: input.description,
-        },
-      });
-      return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify({
-              success: true,
-              correlationId,
-              topic: input.topic,
-              subscriptionName: input.subscriptionName,
-              lockToken: input.lockToken,
-              action: 'dead-lettered',
-              reason: input.reason,
-              description: input.description,
-            }),
-          },
-        ],
-      };
-    } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : String(err);
-      log({
-        correlationId,
-        severity: 'CRITICAL',
-        message: `eventbus.deadletter failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
-      });
-      throw new Error(
-        `eventbus.deadletter failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
-      );
-    }
-  }
-);
 
 // ---------------------------------------------------------------------------
 // Health endpoint (for liveness/readiness probes)
 // ---------------------------------------------------------------------------
+
+function createMcpServer(): McpServer {
+  const mcpServer = new McpServer({
+    name: 'mcp-eventbus-server',
+    version: '1.2.0',
+  });
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'eventbus.publish',
+    'Publish a structured event/error to the specified KoreNet Service Bus topic.',
+    PublishInputSchema.shape,
+    async (input: z.infer<typeof PublishInputSchema>) => {
+      const correlationId = input.correlationId ?? uuidv4();
+      const causationId = input.causationId ?? correlationId;
+      if (!VALID_TOPICS.has(input.topic)) {
+        throw new Error(
+          `eventbus.publish rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+        );
+      }
+      const sender = sbClient.createSender(input.topic);
+
+      const message = {
+        correlationId,
+        causationId,
+        severity: input.severity,
+        topic: input.topic,
+        source: 'mcp-eventbus-server',
+        timestamp: new Date().toISOString(),
+        ...input.payload,
+      };
+
+      try {
+        await sender.sendMessages({
+          body: message,
+          contentType: 'application/json',
+          correlationId,
+          applicationProperties: {
+            correlationId,
+            causationId,
+            severity: input.severity,
+            topic: input.topic,
+            source: 'mcp-eventbus-server',
+          },
+        });
+
+        log({
+          correlationId,
+          severity: input.severity,
+          message: `Published to ${input.topic}`,
+          data: { topic: input.topic },
+        });
+
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                success: true,
+                correlationId,
+                topic: input.topic,
+                severity: input.severity,
+                timestamp: message.timestamp,
+              }),
+            },
+          ],
+        };
+      } catch (err: unknown) {
+        const errorMessage = err instanceof Error ? err.message : String(err);
+        log({
+          correlationId,
+          severity: 'CRITICAL',
+          message: `Failed to publish to ${input.topic}: ${errorMessage}`,
+        });
+        // Surface error to caller — do not silence
+        throw new Error(`eventbus.publish failed [topic=${input.topic}, correlationId=${correlationId}]: ${errorMessage}`);
+      } finally {
+        await sender.close();
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'eventbus.peek',
+    'Non-destructively peek up to N messages from a KoreNet Service Bus subscription. Does not acquire a lock; messages remain visible to other consumers and to subsequent eventbus.receive calls.',
+    PeekInputSchema.shape,
+    async (input: z.infer<typeof PeekInputSchema>) => {
+      const correlationId = input.correlationId ?? uuidv4();
+      if (!VALID_TOPICS.has(input.topic)) {
+        throw new Error(
+          `eventbus.peek rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+        );
+      }
+      const { receiver } = receiverRegistry.getOrCreate(input.topic, input.subscriptionName);
+      try {
+        const messages = await receiver.peekMessages(input.maxMessages);
+        const serialized = messages.map((m) => serializeMessage(m, { includeLockToken: false }));
+        log({
+          correlationId,
+          severity: 'LOW',
+          message: `Peeked ${messages.length} message(s) from ${input.topic}/${input.subscriptionName}`,
+          data: { topic: input.topic, subscriptionName: input.subscriptionName, count: messages.length },
+        });
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                success: true,
+                correlationId,
+                topic: input.topic,
+                subscriptionName: input.subscriptionName,
+                messageCount: messages.length,
+                messages: serialized,
+              }),
+            },
+          ],
+        };
+      } catch (err: unknown) {
+        const errorMessage = err instanceof Error ? err.message : String(err);
+        log({
+          correlationId,
+          severity: 'CRITICAL',
+          message: `eventbus.peek failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
+        });
+        throw new Error(
+          `eventbus.peek failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
+        );
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'eventbus.receive',
+    'Peek-lock receive up to N messages from a KoreNet Service Bus subscription. Each returned message carries a `lockToken` that the caller MUST pass to eventbus.complete (ack), eventbus.abandon (nack), or eventbus.deadletter (DLQ) within the lock duration. Lock duration is configured on the subscription itself (default 30s).',
+    ReceiveInputSchema.shape,
+    async (input: z.infer<typeof ReceiveInputSchema>) => {
+      const correlationId = input.correlationId ?? uuidv4();
+      if (!VALID_TOPICS.has(input.topic)) {
+        throw new Error(
+          `eventbus.receive rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+        );
+      }
+      const state = receiverRegistry.getOrCreate(input.topic, input.subscriptionName);
+      try {
+        const messages = await state.receiver.receiveMessages(input.maxMessages, {
+          maxWaitTimeInMs: input.maxWaitMs,
+        });
+        receiverRegistry.registerLockedMessages(state, messages);
+        const serialized = messages.map((m) => serializeMessage(m, { includeLockToken: true }));
+        log({
+          correlationId,
+          severity: 'LOW',
+          message: `Received ${messages.length} message(s) from ${input.topic}/${input.subscriptionName}`,
+          data: { topic: input.topic, subscriptionName: input.subscriptionName, count: messages.length },
+        });
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                success: true,
+                correlationId,
+                topic: input.topic,
+                subscriptionName: input.subscriptionName,
+                messageCount: messages.length,
+                messages: serialized,
+              }),
+            },
+          ],
+        };
+      } catch (err: unknown) {
+        const errorMessage = err instanceof Error ? err.message : String(err);
+        log({
+          correlationId,
+          severity: 'CRITICAL',
+          message: `eventbus.receive failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
+        });
+        throw new Error(
+          `eventbus.receive failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
+        );
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'eventbus.complete',
+    'Acknowledge (complete) a previously peek-locked message. The message will be removed from the subscription queue. The lockToken must match a message previously returned by eventbus.receive on this server instance.',
+    CompleteInputSchema.shape,
+    async (input: z.infer<typeof CompleteInputSchema>) => {
+      const correlationId = input.correlationId ?? uuidv4();
+      if (!VALID_TOPICS.has(input.topic)) {
+        throw new Error(
+          `eventbus.complete rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+        );
+      }
+      const { state, message } = receiverRegistry.takeLockedMessage(
+        input.topic,
+        input.subscriptionName,
+        input.lockToken
+      );
+      try {
+        await state.receiver.completeMessage(message);
+        receiverRegistry.releaseLockedMessage(state, input.lockToken);
+        log({
+          correlationId,
+          severity: 'LOW',
+          message: `Completed message on ${input.topic}/${input.subscriptionName}`,
+          data: { topic: input.topic, subscriptionName: input.subscriptionName, lockToken: input.lockToken },
+        });
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                success: true,
+                correlationId,
+                topic: input.topic,
+                subscriptionName: input.subscriptionName,
+                lockToken: input.lockToken,
+                action: 'completed',
+              }),
+            },
+          ],
+        };
+      } catch (err: unknown) {
+        const errorMessage = err instanceof Error ? err.message : String(err);
+        log({
+          correlationId,
+          severity: 'CRITICAL',
+          message: `eventbus.complete failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
+        });
+        throw new Error(
+          `eventbus.complete failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
+        );
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'eventbus.abandon',
+    'Abandon (nack) a previously peek-locked message. The message returns to the subscription queue and becomes immediately available to other consumers. Use this for transient/retryable failures.',
+    AbandonInputSchema.shape,
+    async (input: z.infer<typeof AbandonInputSchema>) => {
+      const correlationId = input.correlationId ?? uuidv4();
+      if (!VALID_TOPICS.has(input.topic)) {
+        throw new Error(
+          `eventbus.abandon rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+        );
+      }
+      const { state, message } = receiverRegistry.takeLockedMessage(
+        input.topic,
+        input.subscriptionName,
+        input.lockToken
+      );
+      try {
+        if (input.reason) {
+          await state.receiver.abandonMessage(message, { abandonReason: input.reason });
+        } else {
+          await state.receiver.abandonMessage(message);
+        }
+        receiverRegistry.releaseLockedMessage(state, input.lockToken);
+        log({
+          correlationId,
+          severity: 'MEDIUM',
+          message: `Abandoned message on ${input.topic}/${input.subscriptionName}${input.reason ? `: ${input.reason}` : ''}`,
+          data: { topic: input.topic, subscriptionName: input.subscriptionName, lockToken: input.lockToken, reason: input.reason },
+        });
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                success: true,
+                correlationId,
+                topic: input.topic,
+                subscriptionName: input.subscriptionName,
+                lockToken: input.lockToken,
+                action: 'abandoned',
+                reason: input.reason,
+              }),
+            },
+          ],
+        };
+      } catch (err: unknown) {
+        const errorMessage = err instanceof Error ? err.message : String(err);
+        log({
+          correlationId,
+          severity: 'CRITICAL',
+          message: `eventbus.abandon failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
+        });
+        throw new Error(
+          `eventbus.abandon failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
+        );
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'eventbus.deadletter',
+    'Explicitly dead-letter a previously peek-locked message. The message moves to the subscription\'s DLQ and will NOT be redelivered. Use this for poison messages, schema violations, or any payload the consumer cannot ever process.',
+    DeadLetterInputSchema.shape,
+    async (input: z.infer<typeof DeadLetterInputSchema>) => {
+      const correlationId = input.correlationId ?? uuidv4();
+      if (!VALID_TOPICS.has(input.topic)) {
+        throw new Error(
+          `eventbus.deadletter rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+        );
+      }
+      const { state, message } = receiverRegistry.takeLockedMessage(
+        input.topic,
+        input.subscriptionName,
+        input.lockToken
+      );
+      try {
+        await state.receiver.deadLetterMessage(message, {
+          deadLetterReason: input.reason,
+          deadLetterErrorDescription: input.description ?? '',
+        });
+        receiverRegistry.releaseLockedMessage(state, input.lockToken);
+        log({
+          correlationId,
+          severity: 'HIGH',
+          message: `Dead-lettered message on ${input.topic}/${input.subscriptionName}: ${input.reason}`,
+          data: {
+            topic: input.topic,
+            subscriptionName: input.subscriptionName,
+            lockToken: input.lockToken,
+            reason: input.reason,
+            description: input.description,
+          },
+        });
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                success: true,
+                correlationId,
+                topic: input.topic,
+                subscriptionName: input.subscriptionName,
+                lockToken: input.lockToken,
+                action: 'dead-lettered',
+                reason: input.reason,
+                description: input.description,
+              }),
+            },
+          ],
+        };
+      } catch (err: unknown) {
+        const errorMessage = err instanceof Error ? err.message : String(err);
+        log({
+          correlationId,
+          severity: 'CRITICAL',
+          message: `eventbus.deadletter failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
+        });
+        throw new Error(
+          `eventbus.deadletter failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
+        );
+      }
+    }
+  );
+
+  return mcpServer;
+}
+
+function isInitializeRequestBody(body: unknown): boolean {
+  if (Array.isArray(body)) {
+    return body.some(isInitializeRequestBody);
+  }
+  if (body === null || typeof body !== 'object') {
+    return false;
+  }
+  return (body as { method?: unknown }).method === 'initialize';
+}
+
+async function handleMcpHttpRequest(
+  sessions: Map<string, StatefulMcpSession>,
+  req: Request,
+  res: Response
+): Promise<void> {
+  const sessionId = req.header('mcp-session-id');
+  let session: StatefulMcpSession | undefined;
+
+  if (sessionId) {
+    session = sessions.get(sessionId);
+    if (!session) {
+      res.status(404).json({
+        jsonrpc: '2.0',
+        error: { code: -32001, message: 'Session not found' },
+        id: null,
+      });
+      return;
+    }
+  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
+    const server = createMcpServer();
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => uuidv4(),
+      onsessioninitialized: (newSessionId) => {
+        sessions.set(newSessionId, { server, transport });
+      },
+      onsessionclosed: (closedSessionId) => {
+        sessions.delete(closedSessionId);
+      },
+    });
+
+    transport.onclose = () => {
+      if (transport.sessionId) {
+        sessions.delete(transport.sessionId);
+      }
+    };
+
+    session = { server, transport };
+    await server.connect(transport);
+  } else {
+    res.status(400).json({
+      jsonrpc: '2.0',
+      error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' },
+      id: null,
+    });
+    return;
+  }
+
+  await session.transport.handleRequest(req, res, req.body);
+}
 
 const app = express();
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
@@ -579,22 +656,16 @@ async function main(): Promise<void> {
 
   if (MCP_HTTP_ENABLED) {
     app.use(express.json());
-    app.post('/mcp', async (req, res) => {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
-      await server.connect(transport);
-      await transport.handleRequest(req, res, req.body);
-    });
-    app.get('/mcp', async (req, res) => {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
-      await server.connect(transport);
-      await transport.handleRequest(req, res);
-    });
-    app.delete('/mcp', async (req, res) => {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
-      await server.connect(transport);
-      await transport.handleRequest(req, res);
+    const sessions = new Map<string, StatefulMcpSession>();
+    app.all('/mcp', async (req, res, next) => {
+      try {
+        await handleMcpHttpRequest(sessions, req, res);
+      } catch (err: unknown) {
+        next(err);
+      }
     });
   } else {
+    const server = createMcpServer();
     const transport = new StdioServerTransport();
     await server.connect(transport);
   }

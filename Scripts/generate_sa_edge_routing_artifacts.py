@@ -34,9 +34,12 @@ from korenet_infrastructure.sovereign.us_correspondent_edge_specs import (  # no
 from korenet_infrastructure.sovereign.emea_correspondent_edge_specs import (  # noqa: E402
     build_emea_correspondent_edge_specs,
 )
+<<<<<<< HEAD
 from korenet_infrastructure.sovereign.apac_correspondent_edge_specs import (  # noqa: E402
     build_apac_correspondent_edge_specs,
 )
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 
 def _nginx_conf(spec: dict, production_host: str | None = None) -> str:
@@ -310,6 +313,7 @@ def _routes_json() -> dict:
         "version": "7.7.7",
         "meshId": "regional-edge-mesh",
         "hubEdgeId": "edge-usa-eastus",
+<<<<<<< HEAD
         "regions": [
             "usa",
             "canada",
@@ -321,6 +325,9 @@ def _routes_json() -> dict:
             "emea",
         ],
         "apacCorrespondentBankCount": len(build_apac_correspondent_edge_specs()),
+=======
+        "regions": ["usa", "canada", "uae", "south_africa", "us_correspondent"],
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         "usCorrespondentBankCount": len(build_us_correspondent_edge_specs()),
         "southAfricaBankCount": len(build_sa_regional_edge_specs()),
         "nodes": nodes,
@@ -356,7 +363,10 @@ def main() -> int:
     sa_specs = [s for k, s in REGIONAL_EDGE_SPECS.items() if k.startswith("sa_")]
     us_specs = list(build_us_correspondent_edge_specs().values())
     emea_specs = list(build_emea_correspondent_edge_specs().values())
+<<<<<<< HEAD
     apac_specs = list(build_apac_correspondent_edge_specs().values())
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     EDGE_ROUTING.mkdir(parents=True, exist_ok=True)
     K8S_DEPLOY.mkdir(parents=True, exist_ok=True)
 
@@ -375,11 +385,14 @@ def main() -> int:
         conf_path = EDGE_ROUTING / f"nginx-edge-{slug}-emea.conf"
         conf_path.write_text(_nginx_conf(spec, spec["production_host"]), encoding="utf-8")
 
+<<<<<<< HEAD
     for spec in apac_specs:
         slug = spec["bank_slug"]
         conf_path = EDGE_ROUTING / f"nginx-edge-{slug}-apac.conf"
         conf_path.write_text(_nginx_conf(spec, spec["production_host"]), encoding="utf-8")
 
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     docker_header = """# Local regional edge gateways - USA / Canada / UAE + 18 SA banks
 # Proxies to production API hosts; run: docker compose -f docker-compose.regional-edge.yml up -d
 
@@ -421,9 +434,14 @@ services:
     docker_us = "".join(_docker_service(s, "us") for s in us_specs)
     docker_sa = "".join(_docker_service(s, "sa") for s in sa_specs)
     docker_emea = "".join(_docker_service(s, "emea") for s in emea_specs)
+<<<<<<< HEAD
     docker_apac = "".join(_docker_service(s, "apac") for s in apac_specs)
     (REPO_ROOT / "docker-compose.regional-edge.yml").write_text(
         docker_header + docker_base + docker_us + docker_sa + docker_emea + docker_apac,
+=======
+    (REPO_ROOT / "docker-compose.regional-edge.yml").write_text(
+        docker_header + docker_base + docker_us + docker_sa + docker_emea,
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         encoding="utf-8",
     )
 
@@ -491,6 +509,7 @@ data:
     k8s_us_path = K8S_DEPLOY / "local-edge-nodes-us-correspondents.yaml"
     k8s_us_path.write_text("".join(k8s_us_parts), encoding="utf-8")
 
+<<<<<<< HEAD
     k8s_apac_parts = [
         "---\n# APAC / Canada / MENA correspondent LOCAL_EDGE gateways\n"
         "# kubectl apply -f k8s-deploy/local-edge-nodes-apac-correspondents.yaml -n korenet\n",
@@ -547,6 +566,8 @@ data:
     k8s_emea_path = K8S_DEPLOY / "local-edge-nodes-emea-correspondents.yaml"
     k8s_emea_path.write_text("".join(k8s_emea_parts), encoding="utf-8")
 
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     k8s_path = K8S_DEPLOY / "local-edge-nodes-southafrica-banks.yaml"
     k8s_path.write_text("".join(k8s_parts), encoding="utf-8")
 
@@ -561,12 +582,18 @@ data:
                 "saBankEdges": len(sa_specs),
                 "usCorrespondentEdges": len(us_specs),
                 "emeaCorrespondentEdges": len(emea_specs),
+<<<<<<< HEAD
                 "apacCorrespondentEdges": len(apac_specs),
                 "nginxConfigs": len(sa_specs) + len(us_specs) + len(emea_specs) + len(apac_specs),
                 "k8sManifestSa": str(k8s_path),
                 "k8sManifestUs": str(k8s_us_path),
                 "k8sManifestApac": str(k8s_apac_path),
                 "k8sManifestEmea": str(k8s_emea_path),
+=======
+                "nginxConfigs": len(sa_specs) + len(us_specs) + len(emea_specs),
+                "k8sManifestSa": str(k8s_path),
+                "k8sManifestUs": str(k8s_us_path),
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
                 "routesJson": str(routes_path),
                 "dockerCompose": str(REPO_ROOT / "docker-compose.regional-edge.yml"),
             }

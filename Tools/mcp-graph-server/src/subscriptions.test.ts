@@ -8,9 +8,12 @@ import {
   assertValidGraphSubscriptionId,
   buildBusEnvelope,
   buildCreateChannelSubscriptionRequest,
+  buildCreateMailSubscriptionRequest,
   buildRenewSubscriptionRequest,
   CHANNEL_SUBSCRIPTION_LIFETIME_MINUTES,
   CHANNEL_SUBSCRIPTION_MAX_LIFETIME_MINUTES,
+  MAIL_SUBSCRIPTION_LIFETIME_MINUTES,
+  MAIL_SUBSCRIPTION_MAX_LIFETIME_MINUTES,
   classifyBatch,
   clientStateMatches,
   extractValidationToken,
@@ -250,6 +253,53 @@ describe('buildCreateChannelSubscriptionRequest', () => {
   });
 });
 
+
+// ---------------------------------------------------------------------------
+// buildCreateMailSubscriptionRequest
+// ---------------------------------------------------------------------------
+
+describe('buildCreateMailSubscriptionRequest', () => {
+  const baseInput = {
+    mailboxUpn: 'acbops@korenet.cloud',
+    notificationUrl: 'https://mcp-graph.korenet.cloud/api/graph/notifications',
+    clientState: 'shared-secret-1234',
+    now: new Date('2025-01-01T00:00:00.000Z'),
+  };
+
+  it('builds a valid Inbox subscription request body with default lifetime', () => {
+    const req = buildCreateMailSubscriptionRequest(baseInput);
+    expect(req.changeType).toBe('created');
+    expect(req.notificationUrl).toBe(baseInput.notificationUrl);
+    expect(req.resource).toBe("/users/acbops@korenet.cloud/mailFolders('Inbox')/messages");
+    expect(req.clientState).toBe(baseInput.clientState);
+    expect(req.expirationDateTime).toBe(
+      new Date(baseInput.now.getTime() + MAIL_SUBSCRIPTION_LIFETIME_MINUTES * 60_000).toISOString()
+    );
+  });
+
+  it('respects custom expirationMinutes within mail bounds', () => {
+    const req = buildCreateMailSubscriptionRequest({
+      ...baseInput,
+      expirationMinutes: MAIL_SUBSCRIPTION_MAX_LIFETIME_MINUTES,
+    });
+    expect(req.expirationDateTime).toBe(
+      new Date(baseInput.now.getTime() + MAIL_SUBSCRIPTION_MAX_LIFETIME_MINUTES * 60_000).toISOString()
+    );
+  });
+
+  it('rejects invalid mailbox UPN and out-of-range lifetime', () => {
+    expect(() =>
+      buildCreateMailSubscriptionRequest({ ...baseInput, mailboxUpn: 'not a mailbox' })
+    ).toThrow(/invalid mailboxUpn/);
+    expect(() =>
+      buildCreateMailSubscriptionRequest({
+        ...baseInput,
+        expirationMinutes: MAIL_SUBSCRIPTION_MAX_LIFETIME_MINUTES + 1,
+      })
+    ).toThrow(/expirationMinutes must be in/);
+  });
+});
+
 // ---------------------------------------------------------------------------
 // buildRenewSubscriptionRequest
 // ---------------------------------------------------------------------------
@@ -282,6 +332,28 @@ describe('buildRenewSubscriptionRequest', () => {
         expirationMinutes: CHANNEL_SUBSCRIPTION_MAX_LIFETIME_MINUTES + 1,
       })
     ).toThrow(/expirationMinutes must be in/);
+  });
+
+  it('supports mail renewal lifetimes up to the Graph mail cap', () => {
+    const req = buildRenewSubscriptionRequest({
+      resourceType: 'mail',
+      expirationMinutes: MAIL_SUBSCRIPTION_MAX_LIFETIME_MINUTES,
+      now: new Date('2025-01-01T00:00:00.000Z'),
+    });
+    expect(req.expirationDateTime).toBe('2025-01-03T22:30:00.000Z');
+  });
+
+  it('defaults mail renewal below the Graph max to leave a renewal buffer', () => {
+    const req = buildRenewSubscriptionRequest({
+      resourceType: 'mail',
+      now: new Date('2025-01-01T00:00:00.000Z'),
+    });
+    expect(req.expirationDateTime).toBe(
+      new Date(
+        new Date('2025-01-01T00:00:00.000Z').getTime() +
+          MAIL_SUBSCRIPTION_LIFETIME_MINUTES * 60_000
+      ).toISOString()
+    );
   });
 });
 

@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import os
+<<<<<<< HEAD
 import re
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 SYNC_LEDGER_MIGRATION_ID = "20260525_sync_ledger_gates"
 
@@ -123,6 +126,7 @@ DEFAULT_RAILS = (
 CITIBANK_PACS008_SERVICE = "citibank-pacs008-sovereign-stack"
 MORGAN_STANLEY_PACS008_SERVICE = "morgan-stanley-pacs008-sovereign-stack"
 
+<<<<<<< HEAD
 KORENET_PROG_HOST = "korenetprog.postgres.database.azure.com"
 
 _LEGACY_PG_HOST_MARKERS = (
@@ -159,6 +163,8 @@ def normalize_pg_connection_string(raw: str, *, database: str | None = None) -> 
         return raw
     return normalize_pg_dsn(raw, database=database)
 
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 def sync_ledger_database_name() -> str:
     """Database hosting uetr_sync_ledger and related gate tables (always persistence)."""
@@ -212,12 +218,16 @@ def parse_pg_connect_kwargs(raw: str, *, database: str | None = None) -> dict[st
                 params["port"] = value
     if database:
         params["dbname"] = database
+<<<<<<< HEAD
     params["host"] = normalize_pg_host(params.get("host", ""))
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     params.setdefault("sslmode", "require")
     params.setdefault("port", "5432")
     return params
 
 
+<<<<<<< HEAD
 def format_ado_pg_connection_string(raw: str, *, database: str | None = None) -> str:
     """Rebuild ADO.NET PG connection string with korenetprog host (K8s secrets / .NET)."""
     kwargs = parse_pg_connect_kwargs(raw, database=database)
@@ -245,6 +255,8 @@ def format_ado_pg_connection_string(raw: str, *, database: str | None = None) ->
     )
 
 
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 def normalize_pg_dsn(raw: str, *, database: str | None = None) -> str:
     """Convert ADO-style connection strings to libpq/asyncpg DSN (password URL-encoded)."""
     from urllib.parse import quote_plus
@@ -335,7 +347,10 @@ def psycopg2_connect(raw: str, *, database: str | None = None):
     import psycopg2
 
     db = database or sync_ledger_database_name()
+<<<<<<< HEAD
     raw = normalize_pg_connection_string(raw, database=db)
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     kwargs = parse_pg_connect_kwargs(raw, database=db)
     connect_kwargs = {
         "host": kwargs["host"],
@@ -353,7 +368,10 @@ async def asyncpg_connect(raw: str, *, database: str | None = None, timeout: flo
     import asyncpg
 
     db = database or sync_ledger_database_name()
+<<<<<<< HEAD
     raw = normalize_pg_connection_string(raw, database=db)
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     kwargs = parse_pg_connect_kwargs(raw, database=db)
     sslmode = kwargs.get("sslmode", "require")
     ssl: str | bool = (
