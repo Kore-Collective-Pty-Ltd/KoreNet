@@ -1,0 +1,36 @@
+{
+  "canonical_sha256": "d3950e21b96617adafdd85ac4d46473eda556e53b85fdd2c2ec10b148a1459b6",
+  "evidence": {
+    "agent": "KIP.Agent",
+    "api_response": {
+      "ack_reference": "MT199-ACK-EPR-RB-20260521050407-F37A237D",
+      "failGate": true,
+      "failGated": true,
+      "hash": "ab5cedf63a2f1a60c5d5f7c9f662cbce",
+      "kipSessionId": "KIP-20260526131823-C6EEA1C6",
+      "koreId": "STANDBANK_ZAR_CORRIDOR",
+      "sovereignMode": true,
+      "status": "SYNCED",
+      "step": "ack-chain-validate",
+      "success": true,
+      "timestamp": "2026-05-26T13:18:23.5157171Z",
+      "transferId": "EPR-RB-20260526131821-3BAFE590",
+      "uetr": "EPR-RB-20260526131821-3BAFE590"
+    },
+    "api_step": "ack-chain-validate",
+    "channel": "settlement-channel",
+    "payload": {
+      "ack_reference": "MT199-ACK-EPR-RB-20260521050407-F37A237D",
+      "corridor_vault_id": "STANDBANK_ZAR_CORRIDOR",
+      "mt199_reference": "MT199-EPR-RB-20260526131821-3BAFE590",
+      "receiver_bic": "SBZAZAJJ",
+      "runbook_id": "EPR-RB-20260526131821-3BAFE590",
+      "sender_bic": "FIRNZAJJ"
+    },
+    "phase": "BANK_CHANNEL_ACK",
+    "success": true,
+    "timestamp": "2026-05-26T13:18:23.520482+00:00",
+    "waypoint_id": "WP-BANK-ACK"
+  },
+  "lick_signature_hex": "01fbbdfa4095bcc387a754c32c4bf22fe1b78593e92da9e7fc780d15cbe83ff7"
+}

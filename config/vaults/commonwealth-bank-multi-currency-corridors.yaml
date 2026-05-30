@@ -1,0 +1,35 @@
+version: 1.0.0
+pairingId: PAIR-CTBAAU2S-MULTI
+bic: CTBAAU2S
+bank: Commonwealth Bank of Australia
+jurisdictionLabel: AU
+edgeNodeId: edge-commonwealth-bank-australiaeast
+azureRegion: australiaeast
+hubVaultId: CITIUS33_USD_CORRIDOR
+hubBic: CITIUS33
+vaultPairingConfig: config/vaults/commonwealth-bank-treasury-vault-pairing.yaml
+corridors:
+- currency: AUD
+  vault_id: CTBAAU2S_AUD_CORRIDOR
+  account_ref: '0620001234'
+  treasury_account_id: SOV-CTBAAU2S-AUD-TREASURY
+  settlement_account_id: SOV-CTBAAU2S-AUD-SETTLEMENT
+  nostro_account_id: SOV-CTBAAU2S-AUD-0620001234
+  vostro_account_id: SOV-CTBAAU2S-AUD-VOSTRO
+  liquidity_pool_id: POOL-CTBAAU2S-AUD
+  bank_pairing_id: PAIR-CTBAAU2S-AUD
+  rtgs: NPP
+  state: ACTIVE
+  peer_edge_id: edge-commonwealth-bank-australiaeast
+- currency: USD
+  vault_id: CTBAAU2S_USD_CORRIDOR
+  account_ref: '0620001235'
+  treasury_account_id: SOV-CTBAAU2S-USD-TREASURY
+  settlement_account_id: SOV-CTBAAU2S-USD-SETTLEMENT
+  nostro_account_id: SOV-CTBAAU2S-USD-0620001235
+  vostro_account_id: SOV-CTBAAU2S-USD-VOSTRO
+  liquidity_pool_id: POOL-CTBAAU2S-USD
+  bank_pairing_id: PAIR-CTBAAU2S-USD
+  rtgs: SWIFT
+  state: ACTIVE
+  peer_edge_id: edge-commonwealth-bank-australiaeast

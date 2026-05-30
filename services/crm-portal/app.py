@@ -41,6 +41,8 @@ import asyncpg
 import msal
 import requests
 
+from korenet_auth import register_auth, require_role  # noqa: E402 — local module before shared/
+
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 _app_dir = _os.path.dirname(__file__)
 if _app_dir not in _sys.path:
@@ -64,8 +66,13 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
-
-from korenet_auth import register_auth, require_role  # noqa: E402
+from korenet_crypto_assets import get_supported_crypto_assets  # noqa: E402
+from portal_sovereign_profile import (  # noqa: E402
+    build_sovereign_ui_config,
+    get_omega777_frameworks,
+    merge_health_payload,
+    render_sovereign_banner_html,
+)
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ App Setup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
@@ -94,7 +101,39 @@ except Exception:
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Configuration â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-CRM_DSN = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING")
+def _crm_pg_dsn_from_env() -> Optional[str]:
+    """Normalize KORENET_CRM_PG_CONNECTION_STRING (ADO or libpq) for asyncpg."""
+    raw = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", "").strip()
+    if not raw:
+        return None
+    if raw.startswith(("postgresql://", "postgres://")):
+        return raw
+    from urllib.parse import quote_plus
+
+    params: dict[str, str] = {}
+    for pair in raw.split(";"):
+        pair = pair.strip()
+        if not pair or "=" not in pair:
+            continue
+        key, _, value = pair.partition("=")
+        params[key.strip().lower()] = value.strip()
+    host = params.get("host") or params.get("server", "")
+    user = params.get("username") or params.get("user id") or params.get("user", "")
+    password = params.get("password", "")
+    dbname = params.get("database") or params.get("dbname") or "korenet_crm"
+    port = params.get("port", "5432")
+    sslmode = (params.get("ssl mode") or params.get("sslmode") or "require").lower()
+    if not host or not user:
+        return raw
+    auth = (
+        f"{quote_plus(user)}:{quote_plus(password)}@"
+        if password
+        else f"{quote_plus(user)}@"
+    )
+    return f"postgresql://{auth}{host}:{port}/{dbname}?sslmode={sslmode}"
+
+
+CRM_DSN = _crm_pg_dsn_from_env()
 
 
 def _parse_pg_connect_kwargs(
@@ -1892,15 +1931,75 @@ def index(_=None):
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "healthy", "service": "crm-portal", "db": "korenet_crm"})
+    payload = merge_health_payload(
+        {"status": "healthy", "service": "crm-portal", "db": "korenet_crm"},
+        "crm-portal",
+        public_url=os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+        peer_portal_url=os.environ.get(
+            "NCD_PORTAL_PUBLIC_URL",
+            os.environ.get("NCD_PORTAL_URL", "https://ncd.korenet.cloud"),
+        ),
+        korenet_api_url=os.environ.get("KORENET_API_URL", ""),
+    )
+    return jsonify(payload)
 
 
 @app.route("/api/ui-config")
 def ui_config():
     """Return frontend configuration values (non-secret)."""
+    ncd_public = os.environ.get(
+        "NCD_PORTAL_PUBLIC_URL",
+        os.environ.get("NCD_PORTAL_URL", "https://ncd.korenet.cloud"),
+    )
+    profile = build_sovereign_ui_config(
+        "crm-portal",
+        public_url=os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+        peer_portal_url=ncd_public,
+        korenet_api_url=os.environ.get("KORENET_API_URL", ""),
+    )
     return jsonify(
         {
-            "ncd_portal_public_url": _NCD_PORTAL_PUBLIC_URL,
+            "ncd_portal_public_url": ncd_public,
+            "crm_portal_public_url": profile["public_url"],
+            "sovereign_profile": profile,
+            "sovereign_banner_html": render_sovereign_banner_html(profile),
+        }
+    )
+
+
+@app.route("/api/apex/integration-status")
+def api_apex_integration_status():
+    """Cross-portal Omega Ultra integration health (CRM <-> NCD <-> KoreNet API)."""
+    ncd_public = os.environ.get(
+        "NCD_PORTAL_PUBLIC_URL",
+        os.environ.get("NCD_PORTAL_URL", "http://ncd-portal:8080"),
+    )
+    profile = build_sovereign_ui_config(
+        "crm-portal",
+        public_url=os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+        peer_portal_url=ncd_public,
+        korenet_api_url=os.environ.get("KORENET_API_URL", ""),
+    )
+    ncd_peer = {}
+    if request.args.get("no_recurse") != "1":
+        ncd_peer = _crm_ncd_get("/api/apex/integration-status?no_recurse=1", timeout=4)
+    if not ncd_peer:
+        ncd_peer = _crm_ncd_get("/ready", timeout=4)
+    api_health = _crm_korenet_get("/health", timeout=4)
+    return jsonify(
+        {
+            "portal": "crm-portal",
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "sovereign_profile": profile,
+            "peers": {
+                "ncd_portal": {"url": ncd_public, "reachable": bool(ncd_peer), "payload": ncd_peer or {}},
+                "korenet_api": {
+                    "url": os.environ.get("KORENET_API_URL", ""),
+                    "reachable": api_health.get("status") == "healthy",
+                    "payload": api_health or {},
+                },
+            },
+            "federation_grade": profile["apex_grade"],
         }
     )
 
@@ -4283,6 +4382,10 @@ def _payroll_locked_policy_response() -> dict:
             "sovereign_salary_purpose_code_locked": True,
             "sovereign_salary_purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
             "payslip_template": "Payslip_Template.docx",
+            "payslip_calculation_basis": "crm_captured_net_tax_on_top",
+            "payslip_tax_on_net_rate": os.environ.get(
+                "KORENET_PAYROLL_TAX_ON_NET_RATE", "1.00"
+            ),
             "kore_sovereign_registration_number": os.environ.get(
                 "KORE_SOVEREIGN_REGISTRATION_NUMBER",
                 f"SOV-REG-KC-{KORE_COLLECTIVE_REGISTRATION}",
@@ -4304,7 +4407,13 @@ def _reject_locked_payroll_overrides(body: dict) -> None:
         )
     template = str(body.get("payslip_template") or body.get("template") or "").strip()
     if template and template != "Payslip_Template.docx":
+<<<<<<< HEAD
+        raise ValueError(
+            "payslip_template is locked to Payslip_Template.docx"
+        )
+=======
         raise ValueError("payslip_template is locked to Payslip_Template.docx")
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 
 @app.route("/api/payroll/config", methods=["GET"])
@@ -6893,9 +7002,13 @@ def _build_employee_profile_data(employee_id: str):
                 "payroll_context": {
                     "purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
                     "sovereign_registration": KORE_COLLECTIVE_REGISTRATION,
+<<<<<<< HEAD
+                    "from_account": _payroll_source_account(emp_ccy, payroll_vault_dict),
+=======
                     "from_account": _payroll_source_account(
                         emp_ccy, payroll_vault_dict
                     ),
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
                     "to_account": _payroll_destination_account(emp_dict),
                 },
             }
@@ -7302,6 +7415,22 @@ def _build_payslip_html(
     emp = profile["employee"]
     employee_id = str(emp.get("employee_id") or "")
     pay_run = dict(pay_run or {})
+<<<<<<< HEAD
+    try:
+        from payroll_sovereign_policy import compute_payslip_statutory_deductions
+
+        statutory_rows, pay_summary = compute_payslip_statutory_deductions(
+            profile, funding_vault=funding
+        )
+        pay_run["statutory_deductions"] = statutory_rows
+        pay_run["compliance_summary"] = pay_summary
+    except Exception as exc:
+        log.warning(
+            '{"event":"payslip_statutory_skipped","employee_id":"%s","error":"%s"}',
+            employee_id,
+            str(exc),
+        )
+=======
     # If the caller has pre-populated statutory_deductions (e.g. the new-hire
     # 50% flat-tax payslip helper), trust them and skip the default statutory
     # recompute — otherwise the HTML would silently disagree with the DOCX/PDF
@@ -7321,6 +7450,7 @@ def _build_payslip_html(
                 employee_id,
                 str(exc),
             )
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
     ctx = build_payslip_context(
         profile,
@@ -7362,16 +7492,23 @@ def _build_payslip_html(
     token_benefits = [b for b in benefits if b.get("value_type") == "TOKEN_GRANT"]
 
     ben_rows_html = ""
-    for b in cash_benefits:
-        vtype = b.get("value_type") or ""
-        period = "year" if vtype == "ANNUAL_LUMP" else "month"
-        val_display = fmt_benefit_amount_display(
-            float(b.get("effective_value_usd") or 0), payroll_ccy, period=period
-        )
-        ben_rows_html += (
-            f"<tr><td>{b.get('name','')}</td>"
-            f"<td style='text-align:right'>{val_display}</td></tr>"
-        )
+    if ctx.get("earnings_rows"):
+        for row in ctx["earnings_rows"]:
+            ben_rows_html += (
+                f"<tr><td>{row.get('label','')}</td>"
+                f"<td style='text-align:right'>{row.get('amount','')}</td></tr>"
+            )
+    else:
+        for b in cash_benefits:
+            vtype = b.get("value_type") or ""
+            period = "year" if vtype == "ANNUAL_LUMP" else "month"
+            val_display = fmt_benefit_amount_display(
+                float(b.get("effective_value_usd") or 0), payroll_ccy, period=period
+            )
+            ben_rows_html += (
+                f"<tr><td>{b.get('name','')}</td>"
+                f"<td style='text-align:right'>{val_display}</td></tr>"
+            )
     for b in service_benefits:
         ben_rows_html += f"<tr><td>{b.get('name','')} <em style='color:#888;font-size:11px'>(non-cash)</em></td><td style='text-align:right;color:#888'>Included</td></tr>"
     for b in token_benefits:
@@ -7492,7 +7629,6 @@ def _build_payslip_html(
     <table>
       <thead><tr><th>Earnings</th><th style="text-align:right">Amount</th></tr></thead>
       <tbody>
-        <tr><td>Base Salary</td><td style="text-align:right">{ctx['base_salary']}</td></tr>
         {ben_rows_html}
       </tbody>
       <tfoot>
@@ -7535,9 +7671,13 @@ def _build_payslip_html(
 @app.route("/api/payroll/<employee_id>/payslip", methods=["GET"])
 def generate_payslip(employee_id: str):
     """Generate an HTML payslip for an employee, branded as Kore Collective."""
+<<<<<<< HEAD
+    template_override = request.args.get("template") or request.args.get("payslip_template")
+=======
     template_override = request.args.get("template") or request.args.get(
         "payslip_template"
     )
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     if template_override and template_override != "Payslip_Template.docx":
         return (
             jsonify(
@@ -7626,10 +7766,14 @@ def _generate_payslip_files_for_profile(
     formats: tuple[str, ...] = ("html", "docx", "pdf"),
 ) -> dict[str, str]:
     """Write payslip artifacts for one employee; returns paths keyed by format."""
+<<<<<<< HEAD
+    from kore_collective_payslip import generate_payslip_docx, generate_payslip_pdf_reportlab
+=======
     from kore_collective_payslip import (
         generate_payslip_docx,
         generate_payslip_pdf_reportlab,
     )
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
     emp = profile.get("employee") or {}
     employee_id = str(emp.get("employee_id") or "unknown")
@@ -7641,9 +7785,13 @@ def _generate_payslip_files_for_profile(
     paths: dict[str, str] = {}
     if "html" in formats:
         html_path = output_dir / f"Payslip_{safe_name}.html"
+<<<<<<< HEAD
+        html_path.write_text(_build_payslip_html(profile, funding=funding), encoding="utf-8")
+=======
         html_path.write_text(
             _build_payslip_html(profile, funding=funding), encoding="utf-8"
         )
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         paths["html"] = str(html_path)
     if "docx" in formats:
         docx_path = output_dir / f"Payslip_{safe_name}.docx"
@@ -7735,9 +7883,13 @@ def generate_all_payslips():
         try:
             emp_dict, profile = _build_employee_profile_data(employee_id)
             if profile is None:
+<<<<<<< HEAD
+                errors.append({"employee_id": employee_id, "error": "profile_not_found"})
+=======
                 errors.append(
                     {"employee_id": employee_id, "error": "profile_not_found"}
                 )
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
                 continue
             paths = _generate_payslip_files_for_profile(
                 profile,
@@ -7745,6 +7897,9 @@ def generate_all_payslips():
                 funding=funding,
                 formats=formats,
             )
+<<<<<<< HEAD
+            generated.append({"employee_id": employee_id, "full_name": emp_row.get("full_name"), "files": paths})
+=======
             generated.append(
                 {
                     "employee_id": employee_id,
@@ -7752,6 +7907,7 @@ def generate_all_payslips():
                     "files": paths,
                 }
             )
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         except Exception as exc:
             log.exception("Payslip generation failed for %s", employee_id)
             errors.append({"employee_id": employee_id, "error": str(exc)})
@@ -7765,13 +7921,16 @@ def generate_all_payslips():
             "error_count": len(errors),
             "jurisdiction": funding.get("jurisdiction"),
             "employer_of_record": funding.get("employer_of_record"),
-            "paye_rate_hint": os.environ.get("KORENET_PAYROLL_ZA_PAYE_RATE", ""),
+            "payslip_calculation_basis": "crm_captured_net_tax_on_top",
+            "tax_on_net_rate": os.environ.get("KORENET_PAYROLL_TAX_ON_NET_RATE", "1.00"),
             "generated": generated,
             "errors": errors,
         }
     )
 
 
+<<<<<<< HEAD
+=======
 def _generate_net_pay_payslip_for_profile(
     profile: dict,
     *,
@@ -8153,6 +8312,7 @@ def download_backfill_new_hires_zip():
     )
 
 
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 @app.route("/api/payroll/<employee_id>/send-payslip", methods=["POST"])
 def send_payslip_email(employee_id: str):
     """Email payslip HTML to the employee recovery email (or work email fallback)."""
@@ -12517,6 +12677,22 @@ UPDATE crm_payments p
 
 ALTER TABLE crm_payments
     ALTER COLUMN purpose_code SET DEFAULT 'SOV-SALARY';
+<<<<<<< HEAD
+
+-- EMP-001 (Bryan Wayne Maiden): KoreOne PHYSICAL/VIRTUAL under FIRNZAJJ sovereign signoff.
+-- Idempotent backfill when activate-all has not yet stamped sovereign_stack_ref.
+UPDATE crm_card_loads
+   SET status = 'ACTIVE',
+       activated_at = COALESCE(activated_at, NOW()),
+       activated_by = COALESCE(activated_by, 'sovereign-stack-backfill'),
+       sovereign_stack_ref = COALESCE(
+           sovereign_stack_ref, 'SOV-SIGNOFF-STACK-FIRNZAJJ-20260525'),
+       sovereign_lick_signature = COALESCE(
+           sovereign_lick_signature, 'SOV-SIGNOFF-STACK-FIRNZAJJ-20260525')
+ WHERE employee_id = 'EMP-001'
+   AND load_ref IN ('PROV-PHYS-EMP-001', 'PROV-VIRT-EMP-001');
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 """
 
 
@@ -15572,15 +15748,7 @@ _SOVEREIGN_SIGNING_KEY = os.environ.get(
 _korenet_jwt_token: str = ""
 _korenet_jwt_expiry: float = 0.0
 
-OMEGA777_FRAMEWORKS = [
-    "OneKore Universal Sovereign Framework",
-    "Omega777 Quantum Identity Protocol",
-    "Omega Infinity Omniversal Ledger Standard",
-    "Quantum Global Apex Settlement Certification",
-    "Universal Symbolic Instrument Registry",
-    "Enterprise Passport Sovereign Authority",
-    "Apex Sovereign Audit Trail System",
-]
+OMEGA777_FRAMEWORKS = get_omega777_frameworks()
 
 # â”€â”€ LICK Variants (all 8 classes) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CRM_LICK_VARIANTS = {
@@ -15794,10 +15962,13 @@ KORE_COLLECTIVE_REGISTRATION = os.environ.get(
 KORE_PAYROLL_USD_SOURCE_ACCOUNT = os.environ.get(
     "KORE_PAYROLL_USD_SOURCE_ACCOUNT", "62792142095"
 )
+<<<<<<< HEAD
+=======
 
 # Max page size for payroll roster listings. Raised from 200 to 500 to support
 # the expanded Kore Collective headcount that exceeded the previous cap.
 PAYROLL_MAX_PAGE_SIZE = int(os.environ.get("KORENET_PAYROLL_MAX_PAGE_SIZE", "500"))
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 _PAYROLL_SSI_PREFIXES = ("KORE-", "SSI-", "NOSTRO-", "VAULT-")
 
 
@@ -17228,7 +17399,8 @@ def api_apex_dashboard():
                 },
             },
             "onekore_network": "ACTIVE",
-            "sovereign_apex_grade": "SOVEREIGN_APEX",
+            "sovereign_apex_grade": build_sovereign_ui_config("crm-portal")["apex_grade"],
+            "sovereign_profile": build_sovereign_ui_config("crm-portal"),
         }
     )
 

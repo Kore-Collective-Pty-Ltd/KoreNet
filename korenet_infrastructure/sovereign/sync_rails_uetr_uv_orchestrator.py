@@ -1,4 +1,4 @@
-"""SyncRailsUETRUVOrchestrator — real LICK-anchored rails/UETR/UV sync orchestrator."""
+"""SyncRailsUETRUVOrchestrator - real LICK-anchored rails/UETR/UV sync orchestrator."""
 
 from __future__ import annotations
 
@@ -169,3 +169,61 @@ class SyncRailsUETRUVOrchestrator:
     @property
     def heartbeats(self) -> List[KeepAliveHeartbeat]:
         return list(self._heartbeats)
+
+    def sync_payment_bundle(
+        self,
+        *,
+        uetr: str,
+        transaction_id: str,
+        rails: Optional[List[str]] = None,
+        uetr_status: str = "SYNCED",
+        uv_state: str = "SPENDABLE",
+    ) -> Dict[str, Any]:
+        """LICK-seal rail + UETR + UV sync evidence for one payment leg."""
+        rail_list = rails or ["SWIFT", "SWIFT_PACS008"]
+        rail_recs = [self.sync_rail(r, "SYNCED") for r in rail_list]
+        uetr_rec = self.sync_uetr(uetr, uetr_status)
+        uv_rec = self.sync_uv(transaction_id, uv_state)
+        return {
+            "uetr": uetr,
+            "transactionId": transaction_id,
+            "rails": [asdict(r) for r in rail_recs],
+            "uetrRecord": asdict(uetr_rec),
+            "uvRecord": asdict(uv_rec),
+        }
+
+    def run_full_sync(
+        self,
+        *,
+        rails: Optional[List[str]] = None,
+        payment_bundles: Optional[List[Dict[str, str]]] = None,
+    ) -> Dict[str, Any]:
+        """Sync all configured rails; optionally seal per-payment UETR/UV bundles."""
+        from korenet_infrastructure.persistence.sync_ledger_schema import DEFAULT_RAILS
+
+        rail_list = list(rails if rails is not None else DEFAULT_RAILS)
+        for rail in rail_list:
+            self.sync_rail(rail, "SYNCED")
+
+        bundles: List[Dict[str, Any]] = []
+        for bundle in payment_bundles or []:
+            bundles.append(
+                self.sync_payment_bundle(
+                    uetr=bundle["uetr"],
+                    transaction_id=bundle["transactionId"],
+                    rails=bundle.get("rails"),
+                    uetr_status=bundle.get("uetrStatus", "SYNCED"),
+                    uv_state=bundle.get("uvState", "SPENDABLE"),
+                )
+            )
+
+        hb = self.heartbeat()
+        return {
+            "status": "FULL_SYNC_COMPLETE",
+            "rails_synced": len(self._rails),
+            "uetrs_synced": len(self._uetrs),
+            "uvs_synced": len(self._uvs),
+            "payment_bundles": len(bundles),
+            "heartbeat": asdict(hb),
+            "completed_at": utcnow(),
+        }

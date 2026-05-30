@@ -23,8 +23,11 @@ sys.modules["korenet_infrastructure.sovereign"] = _sovereign
 
 from korenet_infrastructure.sovereign.bank_channel_ack import (  # noqa: E402
     CORRIDOR_ACK_FILENAME,
+    allow_payroll_synthetic_completion,
     assert_corridor_bank_channel_ack,
+    is_api_transport_failure,
     is_payment_bank_ack_satisfied,
+    is_synthetic_ack_reference,
     is_valid_ack_reference,
     record_corridor_bank_channel_ack,
     resolve_corridor_bank_channel_ack,
@@ -45,6 +48,20 @@ def test_valid_ack_reference_prefixes():
     assert is_valid_ack_reference("ACK-CHANNEL-001")
     assert not is_valid_ack_reference("short")
     assert not is_valid_ack_reference("ACK-SOVEREIGN-OVERRIDE-DEV")
+    assert not is_valid_ack_reference("ACK-AUTO-EPR-RB-TEST-EMP1")
+    assert is_synthetic_ack_reference("ACK-AUTO-batch-1")
+
+
+def test_transport_failure_blocks_synthetic_completion():
+    detail = "[WinError 10061] No connection could be made because the target machine actively refused it"
+    assert is_api_transport_failure(detail)
+    env = {"PAYROLL_AUTO_COMPLETE": "1", "PAYROLL_ALLOW_SOVEREIGN_FALLBACK": "1"}
+    assert not allow_payroll_synthetic_completion(env, detail)
+
+
+def test_synthetic_payment_ack_not_settled_without_harness():
+    env = {"PAYROLL_REQUIRE_PAYMENT_BANK_ACK": "1"}
+    assert not is_payment_bank_ack_satisfied("ACK-AUTO-EPR-1", env)
 
 
 def test_missing_corridor_ack_blocks_dispatch():
@@ -107,6 +124,27 @@ def test_payment_ack_distinct_from_corridor():
     assert is_payment_bank_ack_satisfied("ACK-EFT-12345", {"PAYROLL_REQUIRE_PAYMENT_BANK_ACK": "1"})
     assert not is_payment_bank_ack_satisfied("", {"PAYROLL_REQUIRE_PAYMENT_BANK_ACK": "1"})
     assert is_payment_bank_ack_satisfied("", {"PAYROLL_REQUIRE_PAYMENT_BANK_ACK": "0"})
+
+
+def test_preflight_requires_ack_and_bearer():
+    from korenet_infrastructure.sovereign.emergency_payroll_preflight import (
+        run_emergency_payroll_preflight,
+    )
+
+    ok, errors = run_emergency_payroll_preflight({})
+    assert not ok
+    assert any("PAYROLL_CORRIDOR_BANK_ACK" in e for e in errors)
+    assert any("SENTINEL_BEARER" in e for e in errors)
+
+
+def test_preflight_readiness_skips_ack_and_bearer():
+    from korenet_infrastructure.sovereign.emergency_payroll_preflight import (
+        run_emergency_payroll_preflight,
+    )
+
+    ok, errors = run_emergency_payroll_preflight({}, readiness_only=True, probe_health=False)
+    assert ok
+    assert errors == []
 
 
 def test_config_loads_bank_ack_waypoint():

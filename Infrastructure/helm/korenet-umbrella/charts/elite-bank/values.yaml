@@ -76,8 +76,16 @@ env:
         key: UNIVERSAL_LICK_HMAC_KEY
   - name: PORT
     value: '8080'
+  - name: ELITE_AUTHORIZED_EMAILS
+    value: admin@korenet.cloud,bryan@korenet.cloud
   - name: KORENET_API_URL
     value: https://api.korenet.cloud/api/v1
+  - name: FNB_PORTAL_CREDENTIALS_UPLOAD_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: FNB-PORTAL-CREDENTIALS-UPLOAD-TOKEN
+        optional: true
   - name: LICK_HMAC_KEY
     valueFrom:
       secretKeyRef:

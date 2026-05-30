@@ -75,7 +75,7 @@ ingress:
     hosts:
     - ecobank-uganda.edge.korenet.cloud
 database:
-  host: pg-korenet-edge-ecobank-uganda.postgres.database.azure.com
+  host: korenetprog.postgres.database.azure.com
   name: db-edge-ledger-ecobank-uganda
 resources:
   limits:

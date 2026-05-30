@@ -27,6 +27,7 @@ import hmac
 import json
 import logging
 import os
+import secrets
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -111,6 +112,7 @@ API_BASE_URL       = os.environ["KORENET_API_URL"].rstrip("/")
 LICK_HMAC_KEY      = os.environ["LICK_HMAC_KEY"]
 JWT_SECRET         = os.environ["JWT_SECRET_KEY"]
 INTERNAL_API_TOKEN = os.environ["ELITE_INTERNAL_TOKEN"]
+FNB_PORTAL_UPLOAD_TOKEN = os.environ.get("FNB_PORTAL_CREDENTIALS_UPLOAD_TOKEN", "").strip()
 JWT_ISSUER         = os.getenv("JWT_ISSUER",   "korenet.cloud")
 JWT_AUDIENCE       = os.getenv("JWT_AUDIENCE", "api.korenet.cloud")
 
@@ -218,11 +220,20 @@ class KoreNetClient:
             )
         return resp.json()
 
-    def post(self, path: str, *, payload: dict, correlation_id: str = "") -> dict:
+    def post(
+        self,
+        path: str,
+        *,
+        payload: dict,
+        correlation_id: str = "",
+        extra_headers: dict[str, str] | None = None,
+    ) -> dict:
         url  = f"{API_BASE_URL}{path}"
         body = json.dumps(payload, separators=(",", ":"), sort_keys=True)
         headers = self._build_headers(body=body, correlation_id=correlation_id)
         headers["Content-Type"] = "application/json"
+        if extra_headers:
+            headers.update(extra_headers)
         try:
             resp = self._session.post(url, headers=headers, data=body, timeout=30)
         except requests.exceptions.RequestException as exc:
@@ -574,10 +585,177 @@ _NAV_TOPBAR = """<div class="topbar">
 _NAV_TABS = """<div class="nav-tabs">
   <a href="/" {% if active=='dashboard' %}class="active"{% endif %}>Dashboard</a>
   <a href="/rails" {% if active=='rails' %}class="active"{% endif %}>Payment Rails</a>
+  <a href="/integration" {% if active=='integration' %}class="active"{% endif %}>FNB Integration</a>
+  <a href="/omega-ultra" {% if active=='omega-ultra' %}class="active"{% endif %}>Omega Ultra</a>
   <a href="/api-keys" {% if active=='api-keys' %}class="active"{% endif %}>API Keys</a>
   <a href="/liquidity" {% if active=='liquidity' %}class="active"{% endif %}>Liquidity</a>
   <a href="/settlements" {% if active=='settlements' %}class="active"{% endif %}>Settlements</a>
 </div>"""
+
+_FNB_INTEGRATION_TEMPLATE = """<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FNB Rails — KoreNet Integration</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0a1628;color:#e8eef5;margin:0;padding:24px}
+.wrap{max-width:960px;margin:0 auto}
+h1{color:#00a651;font-size:28px;margin-bottom:8px}
+h2{color:#7eb8ff;font-size:16px;margin:28px 0 12px;border-bottom:1px solid #1e3a5f;padding-bottom:8px}
+.card{background:#111d33;border:1px solid #1e3a5f;border-radius:10px;padding:20px;margin-bottom:16px}
+code,pre{background:#0a0e17;padding:2px 6px;border-radius:4px;font-size:13px;word-break:break-all}
+ul{line-height:1.8}
+a{color:#4da6ff}
+.note{color:#9ab;font-size:14px}
+</style></head><body><div class="wrap">
+<h1>FNB Payment Rails Portal</h1>
+<p class="note">Public integration reference for FNB relationship teams. No client secrets are shown on this page.</p>
+{% if pack.error %}<div class="card"><strong>API pack unavailable:</strong> {{ pack.error }}</div>{% endif %}
+<div class="card"><h2>Portals</h2><ul>
+<li>Operator portal: <a href="https://fnb.korenet.cloud">https://fnb.korenet.cloud</a></li>
+<li>KoreNet API: <code>{{ pack.korenet.apiBase or 'https://api.korenet.cloud' }}</code></li>
+<li>Regional edge: <code>{{ pack.korenet.regionalEdge or 'https://fnb.edge.korenet.cloud' }}</code></li>
+</ul></div>
+<div class="card"><h2>FNB OAuth (issued by FNB Integration Channel)</h2>
+<p class="note">{{ pack.oauth.note or 'Register at FNB Integration Channel; store credentials in KoreNet Key Vault only.' }}</p>
+<ul>
+<li>Token URL: <code>{{ pack.oauth.fnbTokenUrl or 'https://api.fnb.co.za/auth/oauth2/token' }}</code></li>
+<li>Scope: <code>{{ pack.oauth.scope or 'cross_border_payment iso20022' }}</code></li>
+</ul>
+{% if pack.oauth.fnbRegistrationLinks %}<p>FNB registration:</p><ul>{% for link in pack.oauth.fnbRegistrationLinks %}<li><a href="{{ link }}">{{ link }}</a></li>{% endfor %}</ul>{% endif %}
+</div>
+<div class="card"><h2>ISO20022 &amp; webhooks (KoreNet hosts)</h2><ul>
+<li>Initiate: <code>{{ pack.iso20022.initiate or 'https://api.korenet.cloud/api/v1/fnb/iso20022/initiate' }}</code></li>
+<li>pain.002 webhook: <code>{{ pack.webhooks.pain002 }}</code></li>
+<li>pacs.002 webhook: <code>{{ pack.webhooks.pacs002 }}</code></li>
+</ul></div>
+<div class="card"><h2>Omega Ultra orchestration</h2>
+<ul>
+<li>Portal orchestrate: <code>{{ pack.omegaUltra.orchestrateEndpoint or 'https://api.korenet.cloud/api/v1/fnb/portal/omega-ultra/ecosystem' }}</code></li>
+<li>Bank bridge: <code>{{ pack.omegaUltra.bankBridgeEcosystem or 'https://api.korenet.cloud/api/v1/sovereign/bankbridge/omega-ultra/ecosystem' }}</code></li>
+<li>Dashboard: <code>{{ pack.omegaUltra.dashboard or 'https://api.korenet.cloud/api/omega-ultra/dashboard' }}</code></li>
+</ul>
+<p><a href="/omega-ultra">Open Omega Ultra console</a> (operator login required)</p>
+</div>
+<div class="card"><h2>JSON integration pack</h2>
+<p><a href="https://api.korenet.cloud/api/v1/fnb/portal/integration">https://api.korenet.cloud/api/v1/fnb/portal/integration</a></p>
+</div>
+<p class="note"><a href="/fnb-credentials">Submit FNB OAuth credentials</a> · <a href="/login">Operator login</a> · <a href="/rails">Payment rails</a> · <a href="/omega-ultra">Omega Ultra orchestration</a></p>
+</div></body></html>"""
+
+_FNB_CREDENTIALS_TEMPLATE = """<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FNB OAuth — Secure Upload</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0a1628;color:#e8eef5;margin:0;padding:24px}
+.wrap{max-width:640px;margin:0 auto}
+h1{color:#00a651;font-size:26px}
+.card{background:#111d33;border:1px solid #1e3a5f;border-radius:10px;padding:20px;margin:16px 0}
+label{display:block;font-size:13px;color:#9ab;margin:12px 0 6px}
+input,textarea{width:100%;padding:10px;background:#0a0e17;border:1px solid #1e3a5f;border-radius:6px;color:#fff;font-size:15px}
+button{margin-top:16px;padding:12px 20px;background:#00a651;border:none;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;width:100%}
+.note{color:#9ab;font-size:13px;line-height:1.5}
+.ok{color:#6f6}.err{color:#f88}
+pre{background:#0a0e17;padding:12px;border-radius:8px;font-size:12px;overflow:auto}
+</style></head><body><div class="wrap">
+<h1>FNB OAuth credential upload</h1>
+<p class="note">Values are written to KoreNet Key Vault only. They are never shown again after submit. Requires upload access token{% if operator_authenticated %} (operator session){% endif %}.</p>
+<div class="card">
+  <p class="note">Status: clientId <strong>{{ 'SET' if cred_status.get('clientIdConfigured') else 'MISSING' }}</strong> ·
+  clientSecret <strong>{{ 'SET' if cred_status.get('clientSecretConfigured') else 'MISSING' }}</strong></p>
+  <label>Upload access token</label>
+  <input id="uploadToken" type="password" value="{{ upload_token }}" placeholder="Paste token from KoreNet operator" autocomplete="off">
+  <label>FNB client_id</label>
+  <input id="clientId" autocomplete="off">
+  <label>FNB client_secret</label>
+  <input id="clientSecret" type="password" autocomplete="off">
+  <label>FNB API base URL (optional)</label>
+  <input id="baseUrl" value="https://api.fnb.co.za">
+  <label>Confirmation phrase (exact)</label>
+  <input id="confirmPhrase" value="CONFIRM FNB PORTAL CREDENTIALS">
+  <button type="button" onclick="submitCreds()">Store in Key Vault</button>
+  <pre id="result"></pre>
+</div>
+<p class="note"><a href="/integration">← Integration reference</a></p>
+</div>
+<script>
+async function submitCreds() {
+  const el = document.getElementById('result');
+  el.textContent = 'Submitting…';
+  const token = document.getElementById('uploadToken').value.trim();
+  const body = {
+    clientId: document.getElementById('clientId').value.trim(),
+    clientSecret: document.getElementById('clientSecret').value.trim(),
+    baseUrl: document.getElementById('baseUrl').value.trim(),
+    confirmationPhrase: document.getElementById('confirmPhrase').value.trim()
+  };
+  const r = await fetch('/api/fnb-portal/credentials', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Fnb-Portal-Credential-Token': token
+    },
+    body: JSON.stringify(body)
+  });
+  const j = await r.json().catch(() => ({}));
+  el.textContent = JSON.stringify(j, null, 2);
+  el.className = r.ok ? 'ok' : 'err';
+  if (r.ok) {
+    document.getElementById('clientId').value = '';
+    document.getElementById('clientSecret').value = '';
+  }
+}
+</script>
+</body></html>"""
+
+_OMEGA_ULTRA_TEMPLATE = _BASE_STYLE + """
+<div class="topbar">
+  <div class="brand"><h1>FNB RAILS</h1><span class="badge">OMEGA ULTRA</span></div>
+  <div class="user-info"><span>{{ user_email }}</span><a href="/logout">Logout</a></div>
+</div>
+<div class="container">
+""" + _NAV_TABS + """
+<div class="card">
+  <h2>FNB Portal → Omega Ultra Ecosystem</h2>
+  <p style="color:#7a8ba8;font-size:14px;margin-bottom:16px">
+    Runs ENHANCE → INTEGRATE → CROSS_INTEGRATE → ORCHESTRATE (sovereign stack + bank bridge + OmniFinal phases).
+  </p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+    <label>Kore ID <input id="koreId" value="{{ kore_id }}" style="width:100%;padding:8px;background:#0a0e17;border:1px solid #1e3a5f;color:#fff;border-radius:6px"></label>
+    <label>UETR <input id="uetr" value="{{ uetr }}" style="width:100%;padding:8px;background:#0a0e17;border:1px solid #1e3a5f;color:#fff;border-radius:6px"></label>
+  </div>
+  <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+    <input type="checkbox" id="includeBankRail"> Include FNB ISO20022 bank rail (requires OAuth creds)
+  </label>
+  <button class="btn btn-gold" onclick="runOmegaUltra()">Orchestrate Omega Ultra</button>
+  <pre id="result" style="margin-top:16px;background:#0a0e17;padding:12px;border-radius:8px;font-size:12px;max-height:400px;overflow:auto"></pre>
+</div>
+</div>
+<script>
+async function runOmegaUltra() {
+  const el = document.getElementById('result');
+  el.textContent = 'Running...';
+  const body = {
+    koreId: document.getElementById('koreId').value,
+    uetr: document.getElementById('uetr').value,
+    swiftCode: 'FIRNZAJJ',
+    includeBankRail: document.getElementById('includeBankRail').checked,
+    includeOmegaUltraEcosystem: true
+  };
+  const r = await fetch('/api/fnb-portal/omega-ultra/ecosystem', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body)
+  });
+  el.textContent = await r.text();
+}
+</script>
+</body></html>"""
+
+
+def _is_fnb_portal_host() -> bool:
+    host = (request.host or "").split(":")[0].lower()
+    return host in ("fnb.korenet.cloud",)
 
 DASHBOARD_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
@@ -1257,9 +1435,191 @@ def api_get_whitelist():
 # Health & Readiness
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
+@app.route("/omega-ultra")
+@require_auth
+def fnb_omega_ultra_portal():
+    return render_template_string(
+        _OMEGA_ULTRA_TEMPLATE,
+        active="omega-ultra",
+        user_email=request.user_email,
+        auth_method=request.auth_method,
+        kore_id=request.args.get("koreId", "KORE-FNB-10K-A0EAD0FBFF"),
+        uetr=request.args.get("uetr", "2e95ab24-459c-4914-b281-b3f828af3b89"),
+    )
+
+
+@app.route("/api/fnb-portal/omega-ultra/ecosystem", methods=["POST"])
+@require_auth
+def api_fnb_portal_omega_ultra():
+    correlation_id = g.get("correlation_id", str(uuid.uuid4()))
+    body = request.get_json(silent=True) or {}
+    try:
+        result = _api.post(
+            "/fnb/portal/omega-ultra/ecosystem",
+            payload=body,
+            correlation_id=correlation_id,
+        )
+    except KoreNetAPIError as exc:
+        return _api_error(exc)
+    return jsonify({"success": True, **result})
+
+
+def _fnb_integration_pack_fallback(error: str | None = None) -> dict:
+    """Minimal pack shape for the integration template when the API is unreachable."""
+    return {
+        "portal": "https://fnb.korenet.cloud",
+        "error": error,
+        "korenet": {
+            "apiBase": "https://api.korenet.cloud",
+            "regionalEdge": "https://fnb.edge.korenet.cloud",
+        },
+        "oauth": {
+            "note": "Register at FNB Integration Channel; store credentials in KoreNet Key Vault only.",
+            "fnbTokenUrl": "https://api.fnb.co.za/auth/oauth2/token",
+            "scope": "cross_border_payment iso20022",
+            "fnbRegistrationLinks": [
+                "https://www.fnb.co.za/integration-channel/index.html",
+                "https://www.fnb.co.za/api/index.html",
+            ],
+        },
+        "iso20022": {
+            "initiate": "https://api.korenet.cloud/api/v1/fnb/iso20022/initiate",
+        },
+        "webhooks": {
+            "pain002": "https://api.korenet.cloud/api/v1/fnb/iso20022/inbound/pain002",
+            "pacs002": "https://api.korenet.cloud/api/v1/fnb/iso20022/inbound/pacs002",
+        },
+        "omegaUltra": {
+            "orchestrateEndpoint": "https://api.korenet.cloud/api/v1/fnb/portal/omega-ultra/ecosystem",
+            "bankBridgeEcosystem": "https://api.korenet.cloud/api/v1/sovereign/bankbridge/omega-ultra/ecosystem",
+            "dashboard": "https://api.korenet.cloud/api/omega-ultra/dashboard",
+        },
+    }
+
+
+def _load_fnb_integration_pack() -> dict:
+    """Load integration metadata from the KoreNet API (cluster URL first)."""
+    sources = [
+        f"{API_BASE_URL}/api/v1/fnb/portal/integration",
+        "https://api.korenet.cloud/api/v1/fnb/portal/integration",
+    ]
+    last_error: str | None = None
+    for url in sources:
+        try:
+            resp = requests.get(url, timeout=15)
+            if resp.ok:
+                return resp.json()
+            last_error = f"HTTP {resp.status_code} from {url}"
+        except Exception as exc:
+            last_error = f"{exc} ({url})"
+    return _fnb_integration_pack_fallback(last_error)
+
+
+def _fnb_upload_token_from_request() -> str:
+    token = (
+        request.args.get("token", "").strip()
+        or request.cookies.get("fnb_cred_token", "").strip()
+        or request.headers.get("X-Fnb-Portal-Credential-Token", "").strip()
+    )
+    if FNB_PORTAL_UPLOAD_TOKEN and token and secrets.compare_digest(FNB_PORTAL_UPLOAD_TOKEN, token):
+        return token
+    return ""
+
+
+def _fnb_credentials_status() -> dict:
+    try:
+        return _api.get("/fnb/portal/credentials/status", correlation_id=g.get("correlation_id", ""))
+    except KoreNetAPIError:
+        return {"status": {"clientIdConfigured": False, "clientSecretConfigured": False}}
+
+
+@app.route("/fnb-credentials")
+def fnb_credentials_portal():
+    """Secure FNB OAuth upload for relationship teams (upload token) or operators (JWT)."""
+    upload_token = _fnb_upload_token_from_request()
+    operator_authenticated = False
+    user_email = "fnb-relationship-upload"
+
+    if not upload_token:
+        token = request.cookies.get("elite_token", "")
+        if not token:
+            auth_header = request.headers.get("Authorization", "")
+            if auth_header.startswith("Bearer "):
+                token = auth_header[7:]
+        if token:
+            payload = validate_token(token)
+            if payload:
+                email = payload.get("email", payload.get("sub", "")).lower()
+                if email in AUTHORIZED_EMAILS:
+                    operator_authenticated = True
+                    user_email = email
+                    upload_token = FNB_PORTAL_UPLOAD_TOKEN
+        if not upload_token and not operator_authenticated:
+            preset = request.args.get("token", "").strip()
+            if preset:
+                return redirect("/login?error=invalid_upload_token")
+            return redirect("/login?next=/fnb-credentials")
+
+    status_payload = _fnb_credentials_status()
+    cred_status = status_payload.get("status", status_payload)
+    resp = make_response(
+        render_template_string(
+            _FNB_CREDENTIALS_TEMPLATE,
+            upload_token=upload_token or "",
+            operator_authenticated=operator_authenticated,
+            cred_status=cred_status,
+            user_email=user_email,
+        )
+    )
+    if request.args.get("token", "").strip() and upload_token:
+        resp.set_cookie(
+            "fnb_cred_token",
+            upload_token,
+            httponly=True,
+            secure=request.is_secure,
+            samesite="Strict",
+            max_age=3600,
+        )
+    return resp
+
+
+@app.route("/api/fnb-portal/credentials", methods=["POST"])
+def api_fnb_portal_credentials():
+    correlation_id = g.get("correlation_id", str(uuid.uuid4()))
+    body = dict(request.get_json(silent=True) or {})
+    body.pop("uploadToken", None)
+    upload_token = (
+        request.headers.get("X-Fnb-Portal-Credential-Token", "").strip()
+        or _fnb_upload_token_from_request()
+    )
+    if not upload_token and FNB_PORTAL_UPLOAD_TOKEN:
+        return jsonify({"success": False, "error": "Upload token required"}), 401
+    extra: dict[str, str] = {}
+    if upload_token:
+        extra["X-Fnb-Portal-Credential-Token"] = upload_token
+    try:
+        result = _api.post(
+            "/fnb/portal/credentials",
+            payload=body,
+            correlation_id=correlation_id,
+            extra_headers=extra or None,
+        )
+    except KoreNetAPIError as exc:
+        return _api_error(exc)
+    return jsonify(result)
+
+
+@app.route("/integration")
+def fnb_integration_portal():
+    """Public FNB rail integration reference (URLs only — no secrets)."""
+    pack = _load_fnb_integration_pack()
+    return render_template_string(_FNB_INTEGRATION_TEMPLATE, pack=pack, active="integration")
+
+
 @app.route("/health")
 def health():
-    return jsonify({"status": "healthy", "service": "elite-bank"}), 200
+    service = "fnb-rails-portal" if _is_fnb_portal_host() else "elite-bank"
+    return jsonify({"status": "healthy", "service": service, "host": request.host}), 200
 
 
 @app.route("/ready")

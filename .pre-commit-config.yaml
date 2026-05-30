@@ -27,3 +27,23 @@ repos:
     rev: 5.12.0
     hooks:
       - id: isort
+
+  # Secret scanning — block plaintext credentials from being committed.
+  # Production secrets must live in Azure Key Vault (koreconfigsa), not in git.
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.18.4
+    hooks:
+      - id: gitleaks
+
+  # gitleaks does not flag base64-encoded k8s Secret `data:` blobs, which is
+  # exactly how the leaked dumps were stored. This guard blocks committing a
+  # JSON file that is (or contains) a core/v1 Secret with populated data.
+  - repo: local
+    hooks:
+      - id: no-plaintext-k8s-secrets-json
+        name: Block plaintext Kubernetes Secret JSON dumps
+        language: python
+        entry: python Scripts/ci/check_no_plaintext_k8s_secrets.py
+        additional_dependencies: ['pyyaml']
+        files: '\.json$'
+        pass_filenames: true

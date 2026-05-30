@@ -140,7 +140,11 @@ customer-portal:
           - path: /
             pathType: Prefix
     tls:
+<<<<<<< HEAD
+      - secretName: wildcardcloudcert
+=======
       - secretName: wildcardcloudcert-fullchain
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         hosts:
           - portal.korenet.cloud
 
@@ -395,7 +399,11 @@ treasury:
           - path: /
             pathType: Prefix
     tls:
+<<<<<<< HEAD
+      - secretName: wildcardcloudcert
+=======
       - secretName: wildcardcloudcert-fullchain
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         hosts:
           - koretreasury.korenet.cloud
 
@@ -430,7 +438,11 @@ licksovereign:
           - path: /
             pathType: Prefix
     tls:
+<<<<<<< HEAD
+      - secretName: wildcardcloudcert
+=======
       - secretName: wildcardcloudcert-fullchain
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         hosts:
           - sovereign.korenet.cloud
   env:
@@ -533,7 +545,8 @@ kbtcnode:
     enabled: true
     threshold: 2
     totalKeys: 3
-    pubkeysSecret: kbtcnode-federation
+  # Canonical: korebtc-federation (alias kbtcnode-federation synced by Scripts/Sync-KbtcFederationSecret.ps1)
+    pubkeysSecret: korebtc-federation
     pubkeysKey: KOREBTC_FEDERATION_PUBKEYS
     skipChallenge: "false"
   service:
@@ -686,7 +699,11 @@ bitcoin-service:
           - path: /
             pathType: Prefix
     tls:
+<<<<<<< HEAD
+      - secretName: wildcardcloudcert
+=======
       - secretName: wildcardcloudcert-fullchain
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         hosts:
           - bitcoin.korenet.cloud
 
@@ -715,7 +732,11 @@ cryptohost-service:
           - path: /
             pathType: Prefix
     tls:
+<<<<<<< HEAD
+      - secretName: wildcardcloudcert
+=======
       - secretName: wildcardcloudcert-fullchain
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         hosts:
           - btc.korenet.cloud
   resources:
@@ -765,7 +786,11 @@ kores2siban:
           - path: /
             pathType: Prefix
     tls:
+<<<<<<< HEAD
+      - secretName: wildcardcloudcert
+=======
       - secretName: wildcardcloudcert-fullchain
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         hosts:
           - s2siban.korenet.cloud
   env:
@@ -831,7 +856,11 @@ korecard:
           - path: /
             pathType: Prefix
     tls:
+<<<<<<< HEAD
+      - secretName: wildcardcloudcert
+=======
       - secretName: wildcardcloudcert-fullchain
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         hosts:
           - korecard.korenet.cloud
   env:
@@ -894,7 +923,11 @@ korecardgateway:
           - path: /
             pathType: Prefix
     tls:
+<<<<<<< HEAD
+      - secretName: wildcardcloudcert
+=======
       - secretName: wildcardcloudcert-fullchain
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         hosts:
           - cardgateway.korenet.cloud
   resources:
@@ -1076,7 +1109,11 @@ cardportal:
           - path: /
             pathType: Prefix
     tls:
+<<<<<<< HEAD
+      - secretName: wildcardcloudcert
+=======
       - secretName: wildcardcloudcert-fullchain
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         hosts:
           - cards.korenet.cloud
   resources:

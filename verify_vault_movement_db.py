@@ -17,7 +17,7 @@ except ImportError:
     from psycopg2.extras import RealDictCursor
 
 # Database connection details from AKS secrets
-DB_HOST = os.getenv("POSTGRES_HOST", "postgresql")
+DB_HOST = os.getenv("KORENET_PG_HOST", os.getenv("POSTGRES_HOST", "korenetprog.postgres.database.azure.com"))
 DB_PORT = os.getenv("POSTGRES_PORT", "5432")
 DB_NAME = os.getenv("POSTGRES_DB", "korenet_fabric")
 DB_USER = os.getenv("POSTGRES_USER", "korenet")

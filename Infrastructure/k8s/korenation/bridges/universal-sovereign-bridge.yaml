@@ -278,7 +278,11 @@ spec:
   tls:
   - hosts:
     - sovereign.korenet.cloud
+<<<<<<< HEAD
+    secretName: wildcardcloudcert
+=======
     secretName: wildcardcloudcert-fullchain
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   rules:
   - host: sovereign.korenet.cloud
     http:
@@ -312,7 +316,11 @@ spec:
   tls:
   - hosts:
     - grpc-sovereign.korenet.cloud
+<<<<<<< HEAD
+    secretName: wildcardcloudcert
+=======
     secretName: wildcardcloudcert-fullchain
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   rules:
   - host: grpc-sovereign.korenet.cloud
     http:

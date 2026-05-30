@@ -1,6 +1,6 @@
 // =============================================================================
 // Module: servicebus.bicep
-// Provisions Service Bus namespace + all 5 mandatory KoreNet error topics.
+// Provisions Service Bus namespace + mandatory KoreNet operational topics.
 // =============================================================================
 
 @description('Service Bus namespace name.')
@@ -36,15 +36,20 @@ resource sbNamespace 'Microsoft.ServiceBus/namespaces@2022-10-01-preview' = {
 }
 
 // ---------------------------------------------------------------------------
-// Mandatory KoreNet error topics
+// Mandatory KoreNet operational topics
 // ---------------------------------------------------------------------------
 
 var topicNames = [
+  'quest-decision-log'
+  'quest-campaign-events'
   'korenet-payment-errors'
   'korenet-settlement-errors'
   'korenet-compliance-errors'
   'korenet-infrastructure-errors'
   'korenet-vault-errors'
+  'sentinel-events'
+  'korenet-graph-events'
+  'korenet-github-events'
 ]
 
 resource sbTopics 'Microsoft.ServiceBus/namespaces/topics@2022-10-01-preview' = [for t in topicNames: {
@@ -67,6 +72,9 @@ resource sbTopics 'Microsoft.ServiceBus/namespaces/topics@2022-10-01-preview' = 
 
 @description('Service Bus namespace resource ID.')
 output namespaceId string = sbNamespace.id
+
+@description('Service Bus namespace name.')
+output namespaceName string = sbNamespace.name
 
 @description('Service Bus namespace FQDN.')
 output namespaceFqdn string = '${namespaceName}.servicebus.windows.net'

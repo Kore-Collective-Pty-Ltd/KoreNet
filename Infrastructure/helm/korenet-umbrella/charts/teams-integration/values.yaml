@@ -45,6 +45,8 @@ ingress:
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
+    korenet.cloud/integration-boundary: bot-framework-callback
   hosts:
   - host: teams.korenet.cloud
     paths:
@@ -179,6 +181,8 @@ env:
     value: '120'
   - name: Fleet__HeartbeatReporterEnabled
     value: 'true'
+  - name: SERVICE_BUS_NAMESPACE_FQDN
+    value: "korenet-bond-servicebus.servicebus.windows.net"
   - name: REDIS_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
