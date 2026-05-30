@@ -466,7 +466,10 @@ namespace KoreNet.API.Controllers
                     new Claim("auth_time", DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()),
                     new Claim("mfa_verified", "true"),
                     new Claim("role", "SuperAdmin"),
-                    new Claim("roles", "superadmin,vault.read,vault.write,accounts.read,accounts.write,transfers.read,transfers.write,cards.read,cards.write,korepulse.read,koreid.read,ai.read,monitoring.read,orchestration.read,koredoctor.read,koredoctor.write,bankbridge.read,bankbridge.write,treasury.read,treasury.write,escrow.read,escrow.write,settlement.read,settlement.write,compliance.read,compliance.write,admin.full")
+                    new Claim(ClaimTypes.Role, "superadmin"),
+                    new Claim(ClaimTypes.Role, "fnb_superadmin"),
+                    new Claim(ClaimTypes.Role, "credit_authority"),
+                    new Claim("roles", "superadmin,fnb_superadmin,credit_authority,vault.read,vault.write,accounts.read,accounts.write,transfers.read,transfers.write,cards.read,cards.write,korepulse.read,koreid.read,ai.read,monitoring.read,orchestration.read,koredoctor.read,koredoctor.write,bankbridge.read,bankbridge.write,treasury.read,treasury.write,escrow.read,escrow.write,settlement.read,settlement.write,compliance.read,compliance.write,admin.full,fnb.portal.write,fnb.oauth.write")
                 }),
                 Expires = DateTime.UtcNow.AddDays(365),
                 Issuer = issuer,

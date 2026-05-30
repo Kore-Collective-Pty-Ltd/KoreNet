@@ -1,5 +1,5 @@
-﻿using System.Text;
-
+﻿using System.Net.Http.Headers;
+using System.Text;
 using System.Text.Json;
 
 using KoreNet.API.Models;
@@ -447,50 +447,231 @@ namespace KoreNet.API.Services
             };
         }
 
-        private async Task<string> GetAccessTokenAsync(string scope = "internal_transfer")
+        public Task<FnbPaymentResult> SubmitRtcPaymentAsync(FnbRtcPaymentRequest request, CancellationToken cancellationToken = default) =>
+            SubmitDomesticPaymentAsync(request, "RtcPaymentPath", "/payments/rtc", "FNB_RTC", cancellationToken);
 
+        public Task<FnbPaymentResult> SubmitImmediatePaymentAsync(FnbRtcPaymentRequest request, CancellationToken cancellationToken = default) =>
+            SubmitDomesticPaymentAsync(request, "ImmediatePaymentPath", "/payments/immediate", "FNB_IMMEDIATE", cancellationToken);
+
+        public Task<FnbPaymentResult> SubmitEftPaymentAsync(FnbRtcPaymentRequest request, CancellationToken cancellationToken = default) =>
+            SubmitDomesticPaymentAsync(request, "EftPaymentPath", "/eft/payments", "FNB_EFT", cancellationToken);
+
+        public Task<FnbPaymentResult> GetPaymentStatusAsync(string instructionId, CancellationToken cancellationToken = default)
         {
-
-            var clientId = _configuration["FnbApi:ClientId"];
-
-            var clientSecret = _configuration["FnbApi:ClientSecret"];
-
-
-
-            var tokenRequest = new FormUrlEncodedContent(new[]
-
-            {
-
-                new KeyValuePair<string, string>("grant_type", "client_credentials"),
-
-                new KeyValuePair<string, string>("client_id", clientId),
-
-                new KeyValuePair<string, string>("client_secret", clientSecret),
-
-                new KeyValuePair<string, string>("scope", scope)
-
-            });
-
-
-
-            var tokenClient = new HttpClient();
-
-            tokenClient.BaseAddress = new Uri(_configuration["FnbApi:BaseUrl"] ?? "https://api.fnb.co.za");
-
-            var response = await tokenClient.PostAsync("/auth/oauth2/token", tokenRequest);
-
-            response.EnsureSuccessStatusCode();
-
-
-
-            var content = await response.Content.ReadAsStringAsync();
-
-            var tokenResponse = JsonSerializer.Deserialize<JsonElement>(content);
-
-            return tokenResponse.GetProperty("access_token").GetString() ?? throw new InvalidOperationException("Failed to get access token");
-
+            FnbApiCredentialResolver.EnsureOAuthConfigured(_configuration);
+            var scope = ResolveDomesticOAuthScope();
+            return GetPaymentStatusCoreAsync(instructionId, scope, cancellationToken);
         }
 
-    }
+        public Task<FnbPaymentResult> GetPaymentHistoryAsync(
+            string? accountNumber,
+            DateTime? from,
+            DateTime? to,
+            CancellationToken cancellationToken = default)
+        {
+            FnbApiCredentialResolver.EnsureOAuthConfigured(_configuration);
+            var scope = ResolveDomesticOAuthScope();
+            return GetPaymentHistoryCoreAsync(accountNumber, from, to, scope, cancellationToken);
+        }
 
+        private async Task<FnbPaymentResult> GetPaymentStatusCoreAsync(
+            string instructionId,
+            string scope,
+            CancellationToken cancellationToken)
+        {
+            var token = await GetAccessTokenAsync(scope, cancellationToken);
+            var pathTemplate = _configuration["FnbApi:PaymentStatusPath"] ?? "/payments/status/{instructionId}";
+            var path = pathTemplate.Replace("{instructionId}", Uri.EscapeDataString(instructionId), StringComparison.Ordinal);
+            return await SendDomesticAsync(HttpMethod.Get, path, null, instructionId, "FNB_STATUS", token, cancellationToken);
+        }
+
+        private async Task<FnbPaymentResult> GetPaymentHistoryCoreAsync(
+            string? accountNumber,
+            DateTime? from,
+            DateTime? to,
+            string scope,
+            CancellationToken cancellationToken)
+        {
+            var token = await GetAccessTokenAsync(scope, cancellationToken);
+            var path = _configuration["FnbApi:PaymentHistoryPath"] ?? "/payments/history";
+            var query = new List<string>();
+            if (!string.IsNullOrWhiteSpace(accountNumber))
+            {
+                query.Add($"accountNumber={Uri.EscapeDataString(accountNumber)}");
+            }
+            if (from.HasValue)
+            {
+                query.Add($"from={Uri.EscapeDataString(from.Value.ToString("O"))}");
+            }
+            if (to.HasValue)
+            {
+                query.Add($"to={Uri.EscapeDataString(to.Value.ToString("O"))}");
+            }
+            if (query.Count > 0)
+            {
+                path += "?" + string.Join("&", query);
+            }
+
+            return await SendDomesticAsync(HttpMethod.Get, path, null, null, "FNB_HISTORY", token, cancellationToken);
+        }
+
+        private async Task<FnbPaymentResult> SubmitDomesticPaymentAsync(
+            FnbRtcPaymentRequest request,
+            string pathConfigKey,
+            string defaultPath,
+            string channel,
+            CancellationToken cancellationToken)
+        {
+            FnbApiCredentialResolver.EnsureOAuthConfigured(_configuration);
+            var scope = ResolveDomesticOAuthScope();
+            var token = await GetAccessTokenAsync(scope, cancellationToken);
+            var instructionId = request.InstructionId
+                ?? request.Uetr
+                ?? Guid.NewGuid().ToString("N");
+            var path = _configuration[$"FnbApi:{pathConfigKey}"] ?? defaultPath;
+            var payload = new
+            {
+                instructionId,
+                debtorAccount = request.SenderAccount,
+                creditorAccount = request.BeneficiaryAccount,
+                creditorName = request.BeneficiaryName,
+                amount = request.Amount,
+                currency = request.Currency,
+                reference = request.Reference,
+                endToEndId = request.Uetr,
+                koreId = request.KoreId,
+                correlationId = request.CorrelationId
+            };
+
+            return await SendDomesticAsync(HttpMethod.Post, path, payload, instructionId, channel, token, cancellationToken);
+        }
+
+        private async Task<FnbPaymentResult> SendDomesticAsync(
+            HttpMethod method,
+            string path,
+            object? payload,
+            string? instructionId,
+            string channel,
+            string token,
+            CancellationToken cancellationToken)
+        {
+            var baseUrl = FnbApiCredentialResolver.ResolveRtcBaseUrl(_configuration).TrimEnd('/');
+            using var request = new HttpRequestMessage(method, new Uri($"{baseUrl}{path}"));
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            if (payload is not null)
+            {
+                request.Content = new StringContent(
+                    JsonSerializer.Serialize(payload),
+                    Encoding.UTF8,
+                    "application/json");
+            }
+
+            var response = await _httpClient.SendAsync(request, cancellationToken);
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            object? raw = null;
+            try
+            {
+                raw = JsonSerializer.Deserialize<JsonElement>(body);
+            }
+            catch
+            {
+                raw = body;
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning(
+                    "[FNB:{Channel}] HTTP {Status} path={Path} instructionId={InstructionId}",
+                    channel, (int)response.StatusCode, path, instructionId);
+                return new FnbPaymentResult
+                {
+                    Success = false,
+                    InstructionId = instructionId,
+                    Status = response.StatusCode.ToString(),
+                    Error = body,
+                    Channel = channel,
+                    HttpStatus = (int)response.StatusCode,
+                    Raw = raw
+                };
+            }
+
+            var status = ExtractStatus(raw);
+            return new FnbPaymentResult
+            {
+                Success = true,
+                InstructionId = instructionId ?? ExtractInstructionId(raw),
+                Status = status ?? "SUBMITTED",
+                Channel = channel,
+                HttpStatus = (int)response.StatusCode,
+                Raw = raw
+            };
+        }
+
+        private string ResolveDomesticOAuthScope() =>
+            _configuration["FnbApi:RtcOAuthScope"]
+            ?? _configuration["FnbApi:OAuthScope"]
+            ?? "payments rtc payshap";
+
+        private static string? ExtractStatus(object? raw)
+        {
+            if (raw is not JsonElement node)
+            {
+                return null;
+            }
+
+            foreach (var key in new[] { "status", "paymentStatus", "transactionStatus", "groupStatus" })
+            {
+                if (node.TryGetProperty(key, out var prop) && prop.ValueKind == JsonValueKind.String)
+                {
+                    return prop.GetString();
+                }
+            }
+
+            return null;
+        }
+
+        private static string? ExtractInstructionId(object? raw)
+        {
+            if (raw is not JsonElement node)
+            {
+                return null;
+            }
+
+            foreach (var key in new[] { "instructionId", "instruction_id", "paymentId", "id" })
+            {
+                if (node.TryGetProperty(key, out var prop) && prop.ValueKind == JsonValueKind.String)
+                {
+                    return prop.GetString();
+                }
+            }
+
+            return null;
+        }
+
+        private async Task<string> GetAccessTokenAsync(string scope = "internal_transfer", CancellationToken cancellationToken = default)
+        {
+            FnbApiCredentialResolver.EnsureOAuthConfigured(_configuration);
+            var clientId = FnbApiCredentialResolver.ResolveClientId(_configuration)!;
+            var clientSecret = FnbApiCredentialResolver.ResolveClientSecret(_configuration)!;
+
+            var tokenRequest = new FormUrlEncodedContent(new[]
+            {
+                new KeyValuePair<string, string>("grant_type", "client_credentials"),
+                new KeyValuePair<string, string>("client_id", clientId),
+                new KeyValuePair<string, string>("client_secret", clientSecret),
+                new KeyValuePair<string, string>("scope", scope)
+            });
+
+            var tokenPath = _configuration["FnbApi:OAuthTokenPath"] ?? "/auth/oauth2/token";
+            var baseUrl = FnbApiCredentialResolver.ResolveBaseUrl(_configuration).TrimEnd('/');
+            using var tokenClient = new HttpClient { BaseAddress = new Uri(baseUrl) };
+            var response = await tokenClient.PostAsync(tokenPath, tokenRequest, cancellationToken);
+            response.EnsureSuccessStatusCode();
+
+            var content = await response.Content.ReadAsStringAsync(cancellationToken);
+            var tokenResponse = JsonSerializer.Deserialize<JsonElement>(content);
+            return tokenResponse.GetProperty("access_token").GetString()
+                ?? throw new InvalidOperationException("Failed to get access token");
+        }
+    }
 }

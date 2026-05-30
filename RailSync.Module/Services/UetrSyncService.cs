@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 
 namespace RailSync.Module.Services
 {
@@ -47,13 +48,15 @@ namespace RailSync.Module.Services
     public class UetrSyncService : IUetrSyncService
     {
         private readonly ILogger<UetrSyncService> _logger;
+        private readonly ISwiftGpiExternalTracker _gpiTracker;
         private static readonly ConcurrentDictionary<Guid, UetrStatusRecord> _uetrRecords = new();
         private static readonly ConcurrentDictionary<string, Guid> _koreIdToUetr = new();
         private static readonly ConcurrentDictionary<string, Guid> _externalRefToUetr = new();
 
-        public UetrSyncService(ILogger<UetrSyncService> logger)
+        public UetrSyncService(ILogger<UetrSyncService> logger, ISwiftGpiExternalTracker gpiTracker)
         {
             _logger = logger;
+            _gpiTracker = gpiTracker;
         }
 
         public async Task<UetrSyncResult> SyncUetrAsync(Guid uetr, UetrSyncContext context, CancellationToken ct = default)
@@ -347,49 +350,122 @@ namespace RailSync.Module.Services
             return result;
         }
 
-        public Task<UetrTrackerStatus> QueryExternalTrackerAsync(Guid uetr, string rail, CancellationToken ct = default)
+        public async Task<UetrTrackerStatus> QueryExternalTrackerAsync(Guid uetr, string rail, CancellationToken ct = default)
         {
-            var status = new UetrTrackerStatus
-            {
-                Uetr = uetr,
-                Rail = rail,
-                QueriedAt = DateTime.UtcNow
-            };
+            var status = await _gpiTracker.QueryAsync(uetr, rail, ct).ConfigureAwait(false);
+            status.IsSimulated = false;
 
-            switch (rail.ToUpperInvariant())
+            var platform = await TryLoadPlatformTransactionAsync(uetr, ct).ConfigureAwait(false);
+            status.PlatformRecordFound = platform != null;
+            if (platform != null)
             {
-                case "SWIFT":
-                    status.Status = "ACSC";
-                    status.Description = "Accepted Settlement Completed";
-                    status.LastUpdated = DateTime.UtcNow.AddMinutes(-5);
-                    status.TrackerSource = "SWIFT_GPI_TRACKER";
-                    break;
-                case "FEDWIRE":
-                    status.Status = "SETTLED";
-                    status.Description = "Fedwire settlement confirmed";
-                    status.LastUpdated = DateTime.UtcNow.AddMinutes(-2);
-                    status.TrackerSource = "FEDWIRE_TRACKER";
-                    break;
-                case "SEPA":
-                    status.Status = "ACCP";
-                    status.Description = "Accepted Customer Profile";
-                    status.LastUpdated = DateTime.UtcNow.AddMinutes(-10);
-                    status.TrackerSource = "SEPA_TRACKER";
-                    break;
-                case "RTGS":
-                    status.Status = "COMPLETED";
-                    status.Description = "RTGS settlement completed";
-                    status.LastUpdated = DateTime.UtcNow.AddMinutes(-3);
-                    status.TrackerSource = "RTGS_TRACKER";
-                    break;
-                default:
-                    status.Status = "UNKNOWN";
-                    status.Description = "Unknown rail";
-                    status.TrackerSource = "INTERNAL";
-                    break;
+                status.KoreId = platform.KoreId;
+                status.CoreStatus = platform.CoreStatus;
+                status.KoreStatus = platform.KoreStatus;
+                status.SenderBic = platform.SenderBic;
+                status.Amount = platform.Amount;
+                status.Currency = platform.Currency;
+                HydrateInMemoryRecord(uetr, rail, platform);
+
+                var gpiUnavailable = status.Status is "NOT_CONFIGURED"
+                    or "GPI_QUERY_FAILED"
+                    or "GPI_QUERY_ERROR";
+
+                if (gpiUnavailable)
+                {
+                    status.Found = true;
+                    status.Description =
+                        $"KoreNet platform record ({platform.CoreStatus}/{platform.KoreStatus}); "
+                        + $"external GPI: {status.Status}. "
+                        + "Bank GPI visibility requires live SWIFT network submission with canonical UETR in pacs.008 PmtId.UETR.";
+                    status.TrackerSource = IsCitibankSender(platform.SenderBic)
+                        ? "KORENET_PLATFORM_CITIBANK"
+                        : "KORENET_PLATFORM";
+                    if (string.Equals(platform.CoreStatus, "POSTED", StringComparison.OrdinalIgnoreCase)
+                        && string.Equals(platform.KoreStatus, "SYNCED", StringComparison.OrdinalIgnoreCase))
+                    {
+                        status.Status = "PLATFORM_POSTED";
+                    }
+                }
+                else
+                {
+                    status.Found = true;
+                }
             }
 
-            return Task.FromResult(status); // Production: sync result wrapped
+            return status;
+        }
+
+        private static bool IsCitibankSender(string? senderBic) =>
+            !string.IsNullOrWhiteSpace(senderBic)
+            && senderBic.StartsWith("CITI", StringComparison.OrdinalIgnoreCase);
+
+        private void HydrateInMemoryRecord(Guid uetr, string rail, PlatformTransactionRow platform)
+        {
+            if (_uetrRecords.ContainsKey(uetr))
+                return;
+
+            var record = new UetrStatusRecord
+            {
+                Id = Guid.NewGuid(),
+                Uetr = uetr,
+                KoreId = platform.KoreId,
+                CreatedAt = DateTime.UtcNow,
+                Status = UetrStatus.INITIATED,
+                Rail = rail,
+                CorrelatedReferences = new List<UetrCorrelatedReference>(),
+            };
+            _uetrRecords[uetr] = record;
+            if (!string.IsNullOrEmpty(platform.KoreId))
+                _koreIdToUetr[platform.KoreId] = uetr;
+        }
+
+        private static async Task<PlatformTransactionRow?> TryLoadPlatformTransactionAsync(
+            Guid uetr,
+            CancellationToken ct)
+        {
+            var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING");
+            if (string.IsNullOrWhiteSpace(connectionString))
+                return null;
+
+            try
+            {
+                await using var conn = new NpgsqlConnection(connectionString);
+                await conn.OpenAsync(ct).ConfigureAwait(false);
+                await using var cmd = conn.CreateCommand();
+                cmd.CommandText = @"SELECT kore_id, core_status, kore_status, amount, currency, sender_bic
+                                    FROM transactions
+                                    WHERE uetr = @uetr
+                                    LIMIT 1";
+                cmd.Parameters.AddWithValue("uetr", uetr.ToString());
+                await using var reader = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
+                if (!await reader.ReadAsync(ct).ConfigureAwait(false))
+                    return null;
+
+                return new PlatformTransactionRow
+                {
+                    KoreId = reader.IsDBNull(0) ? null : reader.GetString(0),
+                    CoreStatus = reader.IsDBNull(1) ? null : reader.GetString(1),
+                    KoreStatus = reader.IsDBNull(2) ? null : reader.GetString(2),
+                    Amount = reader.IsDBNull(3) ? null : reader.GetDecimal(3),
+                    Currency = reader.IsDBNull(4) ? null : reader.GetString(4),
+                    SenderBic = reader.IsDBNull(5) ? null : reader.GetString(5),
+                };
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        private sealed class PlatformTransactionRow
+        {
+            public string? KoreId { get; init; }
+            public string? CoreStatus { get; init; }
+            public string? KoreStatus { get; init; }
+            public decimal? Amount { get; init; }
+            public string? Currency { get; init; }
+            public string? SenderBic { get; init; }
         }
 
         public Task<UetrAnchorResult> AnchorUetrToReconciliationAsync(Guid uetr, string reconciliationRef, CancellationToken ct = default)
@@ -444,6 +520,8 @@ namespace RailSync.Module.Services
                 return UetrStatus.GL_POSTED;
             if (record.NostroConfirmed)
                 return UetrStatus.NOSTRO_CONFIRMED;
+            if (externalStatus.Status == "PLATFORM_POSTED")
+                return UetrStatus.IN_PROGRESS;
             if (externalStatus.Status == "ACSC" || externalStatus.Status == "SETTLED" || externalStatus.Status == "COMPLETED")
                 return UetrStatus.SETTLED;
             if (externalStatus.Status == "ACCP" || externalStatus.Status == "ACSP")
@@ -455,6 +533,9 @@ namespace RailSync.Module.Services
 
         private UetrDivergence? DetectDivergence(UetrStatusRecord record, UetrTrackerStatus externalStatus)
         {
+            if (externalStatus.Status is "NOT_CONFIGURED" or "GPI_QUERY_FAILED" or "GPI_QUERY_ERROR" or "PLATFORM_POSTED")
+                return null;
+
             if ((externalStatus.Status == "ACSC" || externalStatus.Status == "SETTLED") && !record.NostroConfirmed)
             {
                 return new UetrDivergence
@@ -617,6 +698,16 @@ namespace RailSync.Module.Services
         public DateTime? LastUpdated { get; set; }
         public string? TrackerSource { get; set; }
         public DateTime QueriedAt { get; set; }
+        public bool IsSimulated { get; set; }
+        public bool TrackerAvailable { get; set; }
+        public bool Found { get; set; }
+        public bool PlatformRecordFound { get; set; }
+        public string? KoreId { get; set; }
+        public string? CoreStatus { get; set; }
+        public string? KoreStatus { get; set; }
+        public string? SenderBic { get; set; }
+        public decimal? Amount { get; set; }
+        public string? Currency { get; set; }
     }
 
     public class UetrDivergence
