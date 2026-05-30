@@ -130,6 +130,7 @@ class IdentifierRegistry:
             pass
         return []
 
+<<<<<<< HEAD
     @staticmethod
     def _global_record_ncd_id(rec: dict) -> str:
         return _clean(
@@ -138,6 +139,8 @@ class IdentifierRegistry:
             or ""
         )
 
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     def _load_global_isins(self) -> Dict[str, dict]:
         path = self.global_registry_path
         if not path or not os.path.exists(path):
@@ -193,6 +196,7 @@ class IdentifierRegistry:
 
         global_isins = self._load_global_isins()
         for isin_key, rec in global_isins.items():
+<<<<<<< HEAD
             if exclude_ncd_id and self._global_record_ncd_id(rec) == _clean(exclude_ncd_id):
                 continue
             if exclude_kore_id:
@@ -204,6 +208,8 @@ class IdentifierRegistry:
                 )
                 if rec_kid == _clean(exclude_kore_id):
                     continue
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
             si = rec.get("searchable_identifiers") or {}
             candidates = [
                 _clean(isin_key),
@@ -255,6 +261,7 @@ class IdentifierRegistry:
                 return False
             if id_type == "cins" and _clean(inst.get("cins")) == val:
                 return False
+<<<<<<< HEAD
 
         global_isins = self._load_global_isins()
         for isin_key, rec in global_isins.items():
@@ -276,6 +283,11 @@ class IdentifierRegistry:
         exclude_ncd_id: str = "",
         exclude_kore_id: str = "",
     ) -> dict:
+=======
+        return True
+
+    def check_anna(self, isin: str) -> dict:
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         """SNAA / ANNA: value must be searchable, unique, registered on ANNA."""
         isin_clean = _clean(isin)
         if not validate_isin_format(isin_clean):
@@ -286,6 +298,7 @@ class IdentifierRegistry:
                 "anna_registered": False,
                 "reason": "invalid_isin_format",
             }
+<<<<<<< HEAD
         search = self.search(
             isin_clean,
             "isin",
@@ -298,6 +311,10 @@ class IdentifierRegistry:
             exclude_ncd_id=exclude_ncd_id,
             exclude_kore_id=exclude_kore_id,
         )
+=======
+        search = self.search(isin_clean, "isin")
+        unique = self.is_unique("isin", isin_clean)
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         global_hit = self._load_global_isins().get(isin_clean)
         si = (global_hit or {}).get("searchable_identifiers") or {}
         anna_reg = _clean(
@@ -438,11 +455,15 @@ class IdentifierRegistry:
                     return value
 
                 if id_type == "isin":
+<<<<<<< HEAD
                     anna = self.check_anna(
                         value,
                         exclude_ncd_id=exclude_ncd_id,
                         exclude_kore_id=exclude_kore_id,
                     )
+=======
+                    anna = self.check_anna(value)
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
                     if not anna.get("ok"):
                         pub = self.publish_public(id_type, value, params)
                         if not pub.get("ok"):
@@ -478,11 +499,15 @@ class IdentifierRegistry:
             validate_cins_format,
         )
 
+<<<<<<< HEAD
         anna = self.check_anna(
             isin,
             exclude_ncd_id=exclude_ncd_id,
             exclude_kore_id=exclude_kore_id,
         )
+=======
+        anna = self.check_anna(isin)
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         result = {
             "isin": isin,
             "cusip": cusip,

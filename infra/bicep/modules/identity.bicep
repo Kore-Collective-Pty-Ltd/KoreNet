@@ -9,8 +9,8 @@ param prefix string
 @description('Azure region.')
 param location string
 
-@description('Service Bus namespace resource ID for RBAC assignment.')
-param serviceBusNamespaceId string
+@description('Service Bus namespace name for RBAC assignment.')
+param serviceBusNamespaceName string
 
 @description('Resource tags.')
 param tags object
@@ -37,22 +37,77 @@ resource uamiGraph 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31'
   tags: tags
 }
 
+resource uamiGithub 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
+  name: 'uami-mcp-github-${prefix}'
+  location: location
+  tags: tags
+}
+
+resource uamiKoreoracle 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
+  name: 'uami-mcp-koreoracle-${prefix}'
+  location: location
+  tags: tags
+}
+
+resource serviceBusNamespace 'Microsoft.ServiceBus/namespaces@2022-10-01-preview' existing = {
+  name: serviceBusNamespaceName
+}
+
 // ---------------------------------------------------------------------------
-// RBAC: Service Bus Data Sender → uami-mcp-eventbus (scoped to namespace)
+// RBAC: Service Bus Data Sender/Receiver → MCP workloads (scoped to namespace)
 // Role ID: 69a216fc-b8fb-44d8-bc22-1f3c2cd27a39
+// Role ID: 4f6d3b9b-027b-4f4c-9142-0e5a2a2247e0
 // ---------------------------------------------------------------------------
 
-resource sbSenderRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(serviceBusNamespaceId, uamiEventbus.id, 'sb-data-sender')
-  scope: resourceGroup() // must be assigned at namespace scope; using resourceGroup as parent
+var sbDataSenderRoleId = '69a216fc-b8fb-44d8-bc22-1f3c2cd27a39'
+var sbDataReceiverRoleId = '4f6d3b9b-027b-4f4c-9142-0e5a2a2247e0'
+
+var senderIdentityIds = [
+  uamiEventbus.id
+  uamiGraph.id
+  uamiGithub.id
+  uamiKoreoracle.id
+]
+
+var senderPrincipalIds = [
+  uamiEventbus.properties.principalId
+  uamiGraph.properties.principalId
+  uamiGithub.properties.principalId
+  uamiKoreoracle.properties.principalId
+]
+
+var senderDescriptions = [
+  'MCP eventbus server: Service Bus Data Sender'
+  'MCP graph server: Service Bus Data Sender for Graph webhook fan-out'
+  'MCP GitHub server: Service Bus Data Sender for GitHub webhook fan-out'
+  'MCP KoreOracle server: Service Bus Data Sender for Sentinel heartbeat/error events'
+]
+
+resource sbSenderRoles 'Microsoft.Authorization/roleAssignments@2022-04-01' = [for i in range(0, length(senderIdentityIds)): {
+  name: guid(serviceBusNamespace.id, senderIdentityIds[i], 'sb-data-sender')
+  scope: serviceBusNamespace
   properties: {
     roleDefinitionId: subscriptionResourceId(
       'Microsoft.Authorization/roleDefinitions',
-      '69a216fc-b8fb-44d8-bc22-1f3c2cd27a39'
+      sbDataSenderRoleId
+    )
+    principalId: senderPrincipalIds[i]
+    principalType: 'ServicePrincipal'
+    description: senderDescriptions[i]
+  }
+}]
+
+resource sbEventbusReceiverRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(serviceBusNamespace.id, uamiEventbus.id, 'sb-data-receiver')
+  scope: serviceBusNamespace
+  properties: {
+    roleDefinitionId: subscriptionResourceId(
+      'Microsoft.Authorization/roleDefinitions',
+      sbDataReceiverRoleId
     )
     principalId: uamiEventbus.properties.principalId
     principalType: 'ServicePrincipal'
-    description: 'MCP eventbus server: Service Bus Data Sender'
+    description: 'MCP eventbus server: Service Bus Data Receiver for peek-lock consumers'
   }
 }
 
@@ -86,3 +141,21 @@ output mcpGraphPrincipalId string = uamiGraph.properties.principalId
 
 @description('Resource ID of uami-mcp-graph.')
 output mcpGraphResourceId string = uamiGraph.id
+
+@description('Client ID of uami-mcp-github.')
+output mcpGithubClientId string = uamiGithub.properties.clientId
+
+@description('Principal ID of uami-mcp-github.')
+output mcpGithubPrincipalId string = uamiGithub.properties.principalId
+
+@description('Resource ID of uami-mcp-github.')
+output mcpGithubResourceId string = uamiGithub.id
+
+@description('Client ID of uami-mcp-koreoracle.')
+output mcpKoreoracleClientId string = uamiKoreoracle.properties.clientId
+
+@description('Principal ID of uami-mcp-koreoracle.')
+output mcpKoreoraclePrincipalId string = uamiKoreoracle.properties.principalId
+
+@description('Resource ID of uami-mcp-koreoracle.')
+output mcpKoreoracleResourceId string = uamiKoreoracle.id

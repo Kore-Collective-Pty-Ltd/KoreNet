@@ -49,6 +49,11 @@ import {
   verifyGitHubSignature,
 } from './webhook.js';
 
+
+type StatefulMcpSession = {
+  server: McpServer;
+  transport: StreamableHTTPServerTransport;
+};
 // ---------------------------------------------------------------------------
 // Structured logger
 // ---------------------------------------------------------------------------
@@ -121,10 +126,6 @@ const octokit = new Octokit({
 // MCP Server
 // ---------------------------------------------------------------------------
 
-const server = new McpServer({
-  name: 'mcp-github-server',
-  version: '1.0.0',
-});
 
 // Repo path validation: `owner/repo`. The same character class GitHub itself
 // enforces. Reject anything that would let a caller pivot the URL path.
@@ -147,42 +148,6 @@ const GetRepoInputSchema = z.object({
   correlationId: z.string().uuid().optional(),
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'github.getRepo',
-  'Fetch metadata for a single repository the GitHub App is installed on. Returns owner, default branch, visibility, archived state, and the latest commit on the default branch.',
-  GetRepoInputSchema.shape,
-  async (input: z.infer<typeof GetRepoInputSchema>) => {
-    const corrId = input.correlationId ?? uuidv4();
-    try {
-      const { owner, name } = splitRepo(input.repo);
-      const { data } = await octokit.repos.get({ owner, repo: name });
-      return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify({
-              success: true,
-              correlationId: corrId,
-              repo: {
-                fullName: data.full_name,
-                private: data.private,
-                defaultBranch: data.default_branch,
-                archived: data.archived,
-                disabled: data.disabled,
-                pushedAt: data.pushed_at,
-              },
-            }),
-          },
-        ],
-      };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(corrId, 'HIGH', `github.getRepo failed: ${msg}`);
-      throw new Error(`github.getRepo [correlationId=${corrId}]: ${msg}`);
-    }
-  }
-);
 
 // ---------------------------------------------------------------------------
 // github.listPullRequests
@@ -195,51 +160,6 @@ const ListPullRequestsInputSchema = z.object({
   correlationId: z.string().uuid().optional(),
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'github.listPullRequests',
-  'List pull requests on a repository the GitHub App is installed on. Returns minimal PR metadata (number, title, state, head/base, author).',
-  ListPullRequestsInputSchema.shape,
-  async (input: z.infer<typeof ListPullRequestsInputSchema>) => {
-    const corrId = input.correlationId ?? uuidv4();
-    try {
-      const { owner, name } = splitRepo(input.repo);
-      const { data } = await octokit.pulls.list({
-        owner,
-        repo: name,
-        state: input.state,
-        per_page: input.perPage,
-      });
-      return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify({
-              success: true,
-              correlationId: corrId,
-              count: data.length,
-              pulls: data.map((pr) => ({
-                number: pr.number,
-                title: pr.title,
-                state: pr.state,
-                draft: pr.draft,
-                user: pr.user?.login,
-                headRef: pr.head?.ref,
-                baseRef: pr.base?.ref,
-                createdAt: pr.created_at,
-                updatedAt: pr.updated_at,
-              })),
-            }),
-          },
-        ],
-      };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(corrId, 'HIGH', `github.listPullRequests failed: ${msg}`);
-      throw new Error(`github.listPullRequests [correlationId=${corrId}]: ${msg}`);
-    }
-  }
-);
 
 // ---------------------------------------------------------------------------
 // github.listIssues
@@ -252,59 +172,6 @@ const ListIssuesInputSchema = z.object({
   correlationId: z.string().uuid().optional(),
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'github.listIssues',
-  'List issues on a repository the GitHub App is installed on. Pull requests are filtered out (Octokit returns both).',
-  ListIssuesInputSchema.shape,
-  async (input: z.infer<typeof ListIssuesInputSchema>) => {
-    const corrId = input.correlationId ?? uuidv4();
-    try {
-      const { owner, name } = splitRepo(input.repo);
-      const { data } = await octokit.issues.listForRepo({
-        owner,
-        repo: name,
-        state: input.state,
-        per_page: input.perPage,
-      });
-      // pull_request is set when Octokit emits a PR as an issue; filter
-      // those out so this tool returns true issues only. `count` must
-      // reflect the filtered length so consuming agents (SITREP, audit)
-      // see a number that matches `issues.length` — otherwise they would
-      // overcount any repo that has open PRs.
-      const issues = data
-        .filter((i) => !i.pull_request)
-        .map((i) => ({
-          number: i.number,
-          title: i.title,
-          state: i.state,
-          user: i.user?.login,
-          labels: Array.isArray(i.labels)
-            ? i.labels.map((l) => (typeof l === 'string' ? l : l.name)).filter(Boolean)
-            : [],
-          createdAt: i.created_at,
-          updatedAt: i.updated_at,
-        }));
-      return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify({
-              success: true,
-              correlationId: corrId,
-              count: issues.length,
-              issues,
-            }),
-          },
-        ],
-      };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(corrId, 'HIGH', `github.listIssues failed: ${msg}`);
-      throw new Error(`github.listIssues [correlationId=${corrId}]: ${msg}`);
-    }
-  }
-);
 
 // ---------------------------------------------------------------------------
 // github.listWorkflowRuns
@@ -319,55 +186,6 @@ const ListWorkflowRunsInputSchema = z.object({
   correlationId: z.string().uuid().optional(),
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'github.listWorkflowRuns',
-  'List recent GitHub Actions workflow runs on a repository. Useful for the operational SITREP agents to correlate CI failures with bus events.',
-  ListWorkflowRunsInputSchema.shape,
-  async (input: z.infer<typeof ListWorkflowRunsInputSchema>) => {
-    const corrId = input.correlationId ?? uuidv4();
-    try {
-      const { owner, name } = splitRepo(input.repo);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const opts: Record<string, unknown> = {
-        owner,
-        repo: name,
-        per_page: input.perPage,
-      };
-      if (input.status) {
-        opts['status'] = input.status;
-      }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data } = await octokit.actions.listWorkflowRunsForRepo(opts as any);
-      return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify({
-              success: true,
-              correlationId: corrId,
-              count: data.total_count,
-              runs: data.workflow_runs.slice(0, input.perPage).map((r) => ({
-                id: r.id,
-                name: r.name,
-                status: r.status,
-                conclusion: r.conclusion,
-                headBranch: r.head_branch,
-                event: r.event,
-                createdAt: r.created_at,
-                htmlUrl: r.html_url,
-              })),
-            }),
-          },
-        ],
-      };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(corrId, 'HIGH', `github.listWorkflowRuns failed: ${msg}`);
-      throw new Error(`github.listWorkflowRuns [correlationId=${corrId}]: ${msg}`);
-    }
-  }
-);
 
 // ---------------------------------------------------------------------------
 // github.commentOnIssue (WRITE; gated to scribe / runbook agents only)
@@ -380,50 +198,307 @@ const CommentOnIssueInputSchema = z.object({
   correlationId: z.string().uuid().optional(),
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'github.commentOnIssue',
-  'Post a comment on an issue or PR (issues and PRs share the same comment endpoint). GATED \u2014 only the scribe / runbook agents should declare this tool; AGENTS.md lists the authorized set.',
-  CommentOnIssueInputSchema.shape,
-  async (input: z.infer<typeof CommentOnIssueInputSchema>) => {
-    const corrId = input.correlationId ?? uuidv4();
-    try {
-      const { owner, name } = splitRepo(input.repo);
-      const { data } = await octokit.issues.createComment({
-        owner,
-        repo: name,
-        issue_number: input.issueNumber,
-        body: input.body,
-      });
-      log(corrId, 'LOW', 'GitHub comment posted', {
-        repo: input.repo,
-        issueNumber: input.issueNumber,
-        commentId: data.id,
-      });
-      return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify({
-              success: true,
-              correlationId: corrId,
-              commentId: data.id,
-              htmlUrl: data.html_url,
-            }),
-          },
-        ],
-      };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      log(corrId, 'CRITICAL', `github.commentOnIssue failed: ${msg}`);
-      throw new Error(`github.commentOnIssue [correlationId=${corrId}]: ${msg}`);
-    }
-  }
-);
 
 // ---------------------------------------------------------------------------
 // Health + webhook endpoints
 // ---------------------------------------------------------------------------
+
+function createMcpServer(): McpServer {
+  const mcpServer = new McpServer({
+    name: 'mcp-github-server',
+    version: '1.0.0',
+  });
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'github.getRepo',
+    'Fetch metadata for a single repository the GitHub App is installed on. Returns owner, default branch, visibility, archived state, and the latest commit on the default branch.',
+    GetRepoInputSchema.shape,
+    async (input: z.infer<typeof GetRepoInputSchema>) => {
+      const corrId = input.correlationId ?? uuidv4();
+      try {
+        const { owner, name } = splitRepo(input.repo);
+        const { data } = await octokit.repos.get({ owner, repo: name });
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                success: true,
+                correlationId: corrId,
+                repo: {
+                  fullName: data.full_name,
+                  private: data.private,
+                  defaultBranch: data.default_branch,
+                  archived: data.archived,
+                  disabled: data.disabled,
+                  pushedAt: data.pushed_at,
+                },
+              }),
+            },
+          ],
+        };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(corrId, 'HIGH', `github.getRepo failed: ${msg}`);
+        throw new Error(`github.getRepo [correlationId=${corrId}]: ${msg}`);
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'github.listPullRequests',
+    'List pull requests on a repository the GitHub App is installed on. Returns minimal PR metadata (number, title, state, head/base, author).',
+    ListPullRequestsInputSchema.shape,
+    async (input: z.infer<typeof ListPullRequestsInputSchema>) => {
+      const corrId = input.correlationId ?? uuidv4();
+      try {
+        const { owner, name } = splitRepo(input.repo);
+        const { data } = await octokit.pulls.list({
+          owner,
+          repo: name,
+          state: input.state,
+          per_page: input.perPage,
+        });
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                success: true,
+                correlationId: corrId,
+                count: data.length,
+                pulls: data.map((pr) => ({
+                  number: pr.number,
+                  title: pr.title,
+                  state: pr.state,
+                  draft: pr.draft,
+                  user: pr.user?.login,
+                  headRef: pr.head?.ref,
+                  baseRef: pr.base?.ref,
+                  createdAt: pr.created_at,
+                  updatedAt: pr.updated_at,
+                })),
+              }),
+            },
+          ],
+        };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(corrId, 'HIGH', `github.listPullRequests failed: ${msg}`);
+        throw new Error(`github.listPullRequests [correlationId=${corrId}]: ${msg}`);
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'github.listIssues',
+    'List issues on a repository the GitHub App is installed on. Pull requests are filtered out (Octokit returns both).',
+    ListIssuesInputSchema.shape,
+    async (input: z.infer<typeof ListIssuesInputSchema>) => {
+      const corrId = input.correlationId ?? uuidv4();
+      try {
+        const { owner, name } = splitRepo(input.repo);
+        const { data } = await octokit.issues.listForRepo({
+          owner,
+          repo: name,
+          state: input.state,
+          per_page: input.perPage,
+        });
+        // pull_request is set when Octokit emits a PR as an issue; filter
+        // those out so this tool returns true issues only. `count` must
+        // reflect the filtered length so consuming agents (SITREP, audit)
+        // see a number that matches `issues.length` — otherwise they would
+        // overcount any repo that has open PRs.
+        const issues = data
+          .filter((i) => !i.pull_request)
+          .map((i) => ({
+            number: i.number,
+            title: i.title,
+            state: i.state,
+            user: i.user?.login,
+            labels: Array.isArray(i.labels)
+              ? i.labels.map((l) => (typeof l === 'string' ? l : l.name)).filter(Boolean)
+              : [],
+            createdAt: i.created_at,
+            updatedAt: i.updated_at,
+          }));
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                success: true,
+                correlationId: corrId,
+                count: issues.length,
+                issues,
+              }),
+            },
+          ],
+        };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(corrId, 'HIGH', `github.listIssues failed: ${msg}`);
+        throw new Error(`github.listIssues [correlationId=${corrId}]: ${msg}`);
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'github.listWorkflowRuns',
+    'List recent GitHub Actions workflow runs on a repository. Useful for the operational SITREP agents to correlate CI failures with bus events.',
+    ListWorkflowRunsInputSchema.shape,
+    async (input: z.infer<typeof ListWorkflowRunsInputSchema>) => {
+      const corrId = input.correlationId ?? uuidv4();
+      try {
+        const { owner, name } = splitRepo(input.repo);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const opts: Record<string, unknown> = {
+          owner,
+          repo: name,
+          per_page: input.perPage,
+        };
+        if (input.status) {
+          opts['status'] = input.status;
+        }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const { data } = await octokit.actions.listWorkflowRunsForRepo(opts as any);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                success: true,
+                correlationId: corrId,
+                count: data.total_count,
+                runs: data.workflow_runs.slice(0, input.perPage).map((r) => ({
+                  id: r.id,
+                  name: r.name,
+                  status: r.status,
+                  conclusion: r.conclusion,
+                  headBranch: r.head_branch,
+                  event: r.event,
+                  createdAt: r.created_at,
+                  htmlUrl: r.html_url,
+                })),
+              }),
+            },
+          ],
+        };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(corrId, 'HIGH', `github.listWorkflowRuns failed: ${msg}`);
+        throw new Error(`github.listWorkflowRuns [correlationId=${corrId}]: ${msg}`);
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'github.commentOnIssue',
+    'Post a comment on an issue or PR (issues and PRs share the same comment endpoint). GATED \u2014 only the scribe / runbook agents should declare this tool; AGENTS.md lists the authorized set.',
+    CommentOnIssueInputSchema.shape,
+    async (input: z.infer<typeof CommentOnIssueInputSchema>) => {
+      const corrId = input.correlationId ?? uuidv4();
+      try {
+        const { owner, name } = splitRepo(input.repo);
+        const { data } = await octokit.issues.createComment({
+          owner,
+          repo: name,
+          issue_number: input.issueNumber,
+          body: input.body,
+        });
+        log(corrId, 'LOW', 'GitHub comment posted', {
+          repo: input.repo,
+          issueNumber: input.issueNumber,
+          commentId: data.id,
+        });
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                success: true,
+                correlationId: corrId,
+                commentId: data.id,
+                htmlUrl: data.html_url,
+              }),
+            },
+          ],
+        };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(corrId, 'CRITICAL', `github.commentOnIssue failed: ${msg}`);
+        throw new Error(`github.commentOnIssue [correlationId=${corrId}]: ${msg}`);
+      }
+    }
+  );
+
+  return mcpServer;
+}
+
+function isInitializeRequestBody(body: unknown): boolean {
+  if (Array.isArray(body)) {
+    return body.some(isInitializeRequestBody);
+  }
+  if (body === null || typeof body !== 'object') {
+    return false;
+  }
+  return (body as { method?: unknown }).method === 'initialize';
+}
+
+async function handleMcpHttpRequest(
+  sessions: Map<string, StatefulMcpSession>,
+  req: Request,
+  res: Response
+): Promise<void> {
+  const sessionId = req.header('mcp-session-id');
+  let session: StatefulMcpSession | undefined;
+
+  if (sessionId) {
+    session = sessions.get(sessionId);
+    if (!session) {
+      res.status(404).json({
+        jsonrpc: '2.0',
+        error: { code: -32001, message: 'Session not found' },
+        id: null,
+      });
+      return;
+    }
+  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
+    const server = createMcpServer();
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => uuidv4(),
+      onsessioninitialized: (newSessionId) => {
+        sessions.set(newSessionId, { server, transport });
+      },
+      onsessionclosed: (closedSessionId) => {
+        sessions.delete(closedSessionId);
+      },
+    });
+
+    transport.onclose = () => {
+      if (transport.sessionId) {
+        sessions.delete(transport.sessionId);
+      }
+    };
+
+    session = { server, transport };
+    await server.connect(transport);
+  } else {
+    res.status(400).json({
+      jsonrpc: '2.0',
+      error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' },
+      id: null,
+    });
+    return;
+  }
+
+  await session.transport.handleRequest(req, res, req.body);
+}
 
 const app = express();
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
@@ -578,22 +653,16 @@ async function main(): Promise<void> {
     // routes use express.json() which is safe to register globally here
     // because the webhook route is matched first by path.
     app.use(express.json());
-    app.post('/mcp', async (req, res) => {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
-      await server.connect(transport);
-      await transport.handleRequest(req, res, req.body);
-    });
-    app.get('/mcp', async (req, res) => {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
-      await server.connect(transport);
-      await transport.handleRequest(req, res);
-    });
-    app.delete('/mcp', async (req, res) => {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
-      await server.connect(transport);
-      await transport.handleRequest(req, res);
+    const sessions = new Map<string, StatefulMcpSession>();
+    app.all('/mcp', async (req, res, next) => {
+      try {
+        await handleMcpHttpRequest(sessions, req, res);
+      } catch (err: unknown) {
+        next(err);
+      }
     });
   } else {
+    const server = createMcpServer();
     const transport = new StdioServerTransport();
     await server.connect(transport);
   }

@@ -87,6 +87,7 @@ const APPROVED_RUNBOOKS = [
     correlationIdAlias:'SOV-GFO36-KORE-COLLECTIVE-20260521',
     scriptPath:'execute_jpm_groth_iolta_600m_usd_final_pack_t0.py',
   },
+<<<<<<< HEAD
   {
     id:'sovereign-cutover-v1',
     name:'KoreNet Sovereign Cloud Cutover',
@@ -106,6 +107,8 @@ const APPROVED_RUNBOOKS = [
       },
     },
   },
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 ];
 
 /** Operator may confirm with runbookId or registered correlationId alias */
@@ -118,7 +121,10 @@ const CONFIRMATION_ALIASES = {
   'RB-CITI-MLG-WF-10M-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
   'RB-CITI-MLG-BOFA-10M-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
   'RB-JPM-GROTH-600M-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
+<<<<<<< HEAD
   'sovereign-cutover-v1': ['GENESIS-07-SOVEREIGN-CUTOVER'],
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 };
 
 const TOOLS = [

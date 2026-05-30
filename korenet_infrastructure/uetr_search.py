@@ -16,12 +16,16 @@ logger = logging.getLogger(__name__)
 
 
 def _pg_connection_string() -> str:
+<<<<<<< HEAD
     raw = os.getenv("KORENET_PG_CONNECTION_STRING", "").strip()
     if raw:
         return raw
     if (os.getenv("KORE_ENVIRONMENT") or "").lower() == "production":
         return ""
     return (
+=======
+    return os.getenv("KORENET_PG_CONNECTION_STRING", "").strip() or (
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         "postgresql://bryanadmin@korenetprog.postgres.database.azure.com/korenet_persistence?sslmode=require"
     )
 

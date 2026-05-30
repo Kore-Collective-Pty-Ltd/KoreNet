@@ -1,6 +1,7 @@
 using KoreNet.PostGenesisVerification.Host;
 using KoreNet.Payments.SA.Application;
 using KoreNet.Payments.SA.Infrastructure.Extensions;
+using KoreNet.Payments.SA.Integration.Extensions;
 using KoreNet.Bankserv.SA.Application;
 using KoreNet.Bankserv.SA.Infrastructure;
 using KoreNet.Clearing.SA.Infrastructure;
@@ -24,6 +25,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddPaymentsSaApplication();
 builder.Services.AddPaymentsSAInfrastructure(builder.Configuration);
+builder.Services.AddPaymentsSAIntegration(builder.Configuration);
 builder.Services.AddBankservSaApplication();
 builder.Services.AddBankservSaInfrastructure(builder.Configuration);
 builder.Services.AddClearingSaInfrastructure(builder.Configuration);

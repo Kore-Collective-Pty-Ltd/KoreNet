@@ -487,7 +487,9 @@ async function api(path, opts={}, timeoutMs=30000) {
     _pendingCtrls.delete(ctrl);
     if (!res.ok) {
       const err = await res.json().catch(() => ({error: res.statusText}));
-      throw new Error(err.message || err.error || res.statusText);
+      const msg = new Error(err.message || err.error || res.statusText);
+      if (err.hint) msg.hint = err.hint;
+      throw msg;
     }
     return await res.json();
   } catch(e) {
@@ -717,7 +719,7 @@ async function renderDashboard() {
           ${statusRow('Flask API', 'Running', 'green')}
           ${statusRow('M365 Graph', 'Configured', 'yellow')}
           ${statusRow('Ingress', 'crm.korenet.cloud', 'green')}
-          ${statusRow('TLS', 'wildcard-korenet-cloud-tls', 'green')}
+          ${statusRow('TLS', 'wildcardcloudcert-fullchain', 'green')}
           ${statusRow('Nostro Coverage', nostros.length + ' accounts', nostros.length>0?'green':'yellow')}
           ${statusRow('Vault Pairs', pairedVaults.length+'/'+vaults.length+' paired', pairedVaults.length>0?'green':'yellow')}
           ${statusRow('Quantum Audit', 'Active', 'green')}
@@ -2670,7 +2672,11 @@ function newVostro() {
 // ═══════════════════════ USERS ═══════════════════════
 async function renderPayroll() {
   const [data, runsData, summaryData, cardData, fundingData, payrollPolicy] = await Promise.all([
+<<<<<<< HEAD
     api('/payroll?limit=200'),
+=======
+    api('/payroll?limit=500'),
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     api('/payroll/runs').catch(() => ({ runs: [] })),
     api('/payroll/benefits/summary').catch(() => ({ schemes: [], total_monthly_benefits_usd: 0 })),
     api('/payroll/cards').catch(() => ({ cards: [], total_loaded_usd: 0, totals_by_currency: {} })),
@@ -3629,7 +3635,10 @@ async function syncM365() {
     const r = await api('/users/sync-m365', {method:'POST'});
     toast(`Synced ${r.synced||0} users`, 'success');
     renderPage('users');
-  } catch(e) { /* toast already shown */ }
+  } catch(e) {
+    const hint = e.hint ? ` — ${e.hint}` : '';
+    if (hint && e.message) toast(`${e.message}${hint}`, 'error');
+  }
 }
 
 // ═══════════════════════ M365 SUITE ═══════════════════════

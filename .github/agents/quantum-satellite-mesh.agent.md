@@ -4,7 +4,7 @@ description: >
   Sovereign out-of-band relay for KoreNet. Manages quantum-resistant key exchange,
   satellite mesh routing, and disaster continuity operations when terrestrial
   infrastructure is unavailable.
-model: claude-opus-4-7
+model: claude-opus-4-8
 tools:
   # -- VS Code built-in tools --
   - type: vscode

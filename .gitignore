@@ -103,6 +103,9 @@ abn_amro_*_results_*.json
 apk-builds/
 appsettings.Development.json
 bidvest_bca_vault_documents_*/
+sa_vault_packs_*/
+sa_vault_packs_*.zip
+sa_vaults.json
 blackstone_ncd_final_pack_4pack_*/
 bofa_treasury_10m_kairos_mx_t0_*/
 build/
@@ -125,6 +128,12 @@ frontend/build/
 global_central_bank_vault_documents_*/
 genesis_master_output/
 investec_payment_documents_*/
+institutional_wallet_custody_packs/
+institutional_wallet_custody_packs_*/
+.tmp/institutional_wallet_demo*/
+.tmp/institutional_wallet_e2e_*/
+.tmp/institutional_wallet_e2e_*.stdout.json
+.tmp/institutional_wallet_pack*/
 Kore_Collective_Bank_Windhoek_Reopen_Onboarding_*/
 Kore_Collective_Investec_Onboarding_*/
 Kore_Collective_Investec_Ops_Package_*/

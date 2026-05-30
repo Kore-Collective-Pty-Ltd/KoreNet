@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PREP-MLG_BOFA_10M-20260525</MsgId>
+      <CreDtTm>2026-05-25T17:59:08.611649+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId><EndToEndId>PREP-MLG_BOFA_10M-20260525</EndToEndId><UETR>b5578d295c3146a18ad92432d69aa78f</UETR></PmtId>
+      <IntrBkSttlmAmt Ccy="USD">10000000.00</IntrBkSttlmAmt>
+      <Dbtr><Nm>Kore Collective - Citibank USD Treasury</Nm></Dbtr>
+      <DbtrAcct><Id><Othr><Id>1095827401</Id></Othr></Id></DbtrAcct>
+      <Cdtr><Nm>Media Law Group IOLTA Account</Nm></Cdtr>
+      <CdtrAcct><Id><Othr><Id>138135116634</Id></Othr></Id></CdtrAcct>
+      <RmtInf><Ustrd>Kore Collective - MLG IOLTA BoA GFO-36 T+0</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

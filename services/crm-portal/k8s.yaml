@@ -88,6 +88,10 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: KORENET_SIGNING_KEY
+            - name: AUTH_ALLOW_ALL_M365_USERS
+              value: "true"
+            - name: AUTH_REQUIRE_M365_DOMAIN
+              value: ""
             - name: KORENET_SERVICE_SECRET
               valueFrom:
                 secretKeyRef:
@@ -241,6 +245,7 @@ metadata:
   name: crm-portal
   namespace: default
   annotations:
+    korenet.io/tls-source: godaddy-wildcard-fullchain
     korenet.io/canonical-route: ingress-nginx-controller-172.191.98.135
     korenet.io/retired-routes: app-routing-system-nginx-51.8.44.138,korecrm-helm-ingress
     korenet.io/guardrail: single-crm-route-only
@@ -257,7 +262,11 @@ spec:
   tls:
     - hosts:
         - crm.korenet.cloud
+<<<<<<< HEAD
       secretName: wildcardcloudcert
+=======
+      secretName: wildcardcloudcert-fullchain
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   rules:
     - host: crm.korenet.cloud
       http:

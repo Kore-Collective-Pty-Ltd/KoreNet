@@ -77,8 +77,19 @@ function Get-CatalogTeamsApp {
     return $null
 }
 
+function New-PrivateCatalogAppList {
+    param([string[]]$AppIds)
+    $typeName = 'Microsoft.Teams.Policy.Administration.Cmdlets.Core.PrivateCatalogApp'
+    if (-not ($typeName -as [type])) {
+        throw "MicrosoftTeams module does not expose $typeName. Update it with: Install-Module MicrosoftTeams -Scope CurrentUser -Force"
+    }
+    @($AppIds | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique | ForEach-Object {
+        New-Object -TypeName $typeName -Property @{ Id = $_ }
+    })
+}
+
 function Add-AppToGlobalPermissionPolicy {
-    param([string]$ManifestAppId)
+    param([string]$CatalogAppId)
     if (-not (Get-Module -ListAvailable MicrosoftTeams)) {
         Write-Host '[WARN] MicrosoftTeams module not installed; skipping permission policy update.' -ForegroundColor Yellow
         Write-Host '       Install-Module MicrosoftTeams -Scope CurrentUser' -ForegroundColor DarkGray
@@ -90,7 +101,7 @@ function Add-AppToGlobalPermissionPolicy {
         $session = Get-PSSession | Where-Object { $_.ConfigurationName -eq 'Microsoft.Exchange' -or $_.Name -match 'Teams' } | Select-Object -First 1
         if (-not $session) {
             Write-Host 'Connecting Microsoft Teams admin (same tenant as Graph)...' -ForegroundColor Gray
-            Connect-MicrosoftTeams -ErrorAction Stop | Out-Null
+            Connect-MicrosoftTeams -UseDeviceAuthentication -ErrorAction Stop | Out-Null
         }
     } catch {
         Write-Host "[WARN] Connect-MicrosoftTeams failed: $($_.Exception.Message)" -ForegroundColor Yellow
@@ -98,15 +109,16 @@ function Add-AppToGlobalPermissionPolicy {
     }
 
     $policy = Get-CsTeamsAppPermissionPolicy -Identity Global
-    $allowed = @($policy.AllowedApps)
-    if ($allowed -contains $ManifestAppId) {
-        Write-Host "  [OK] Global permission policy already allows $ManifestAppId" -ForegroundColor Green
+    $allowed = @($policy.PrivateCatalogApps | ForEach-Object { [string]$_.Id })
+    if ($allowed -contains $CatalogAppId) {
+        Write-Host "  [OK] Global private catalog policy already allows $CatalogAppId" -ForegroundColor Green
         return $true
     }
 
-    $newAllowed = @($allowed + $ManifestAppId) | Select-Object -Unique
-    Set-CsTeamsAppPermissionPolicy -Identity Global -AllowedApps $newAllowed -ErrorAction Stop
-    Write-Host "  [OK] Added $ManifestAppId to Global Teams app permission policy ($($newAllowed.Count) allowed apps)" -ForegroundColor Green
+    $newAllowed = @($allowed + $CatalogAppId) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique
+    $apps = New-PrivateCatalogAppList -AppIds $newAllowed
+    Set-CsTeamsAppPermissionPolicy -Identity Global -PrivateCatalogAppsType AllowedAppList -PrivateCatalogApps $apps -ErrorAction Stop
+    Write-Host "  [OK] Added $CatalogAppId to Global private catalog app permission policy ($($newAllowed.Count) allowed apps)" -ForegroundColor Green
     return $true
 }
 
@@ -150,7 +162,7 @@ Write-Host "Published versions: $(@($pub.version) -join ', ')" -ForegroundColor 
 
 if (-not $SkipPolicy) {
     Write-Host "`n[1/2] Updating Global app permission policy..." -ForegroundColor Yellow
-    $null = Add-AppToGlobalPermissionPolicy -ManifestAppId $externalId
+    $null = Add-AppToGlobalPermissionPolicy -CatalogAppId $teamsAppId
 }
 
 if (-not $SkipInstall) {

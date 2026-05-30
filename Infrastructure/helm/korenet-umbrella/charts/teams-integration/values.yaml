@@ -45,6 +45,8 @@ ingress:
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
+    korenet.cloud/integration-boundary: bot-framework-callback
   hosts:
   - host: teams.korenet.cloud
     paths:
@@ -179,6 +181,8 @@ env:
     value: '120'
   - name: Fleet__HeartbeatReporterEnabled
     value: 'true'
+  - name: SERVICE_BUS_NAMESPACE_FQDN
+    value: "korenet-bond-servicebus.servicebus.windows.net"
   - name: REDIS_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
@@ -282,7 +286,12 @@ env:
         name: teams-secrets
         key: bot-app-password
         optional: true
-  # Bot agent credentials - 28 agent personas (passwords from Key Vault via teams-bot-agents secret)
+  # Bot agent credentials - 37 agent personas (passwords from Key Vault via teams-bot-agents secret).
+  # Each AppId matches an entry under botAgents.agents below; the SecretProviderClass
+  # mounts koreconfigsa secret "teams-bot-<slug>-secret" as the matching key in the
+  # teams-bot-agents K8s secret, which is then exposed via BotAgents__N__AppPassword.
+  # MultiBotAuthentication registers a bot only when both AppId AND AppPassword are non-empty,
+  # so every persona must have a corresponding entry here AND under botAgents.agents.
   - name: BotAgents__0__AppId
     value: 7178fbe6-a8a9-4637-b28b-89f55ee03307
   - name: BotAgents__0__AppPassword
@@ -506,6 +515,78 @@ env:
       secretKeyRef:
         name: teams-bot-agents
         key: the-commander-secret
+        optional: true
+  - name: BotAgents__28__AppId
+    value: 5b263293-e22b-42ae-8fa0-64e29c765b1c
+  - name: BotAgents__28__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: anna-secret
+        optional: true
+  - name: BotAgents__29__AppId
+    value: 7432b262-e0b0-4e5e-9116-f932e20dbb62
+  - name: BotAgents__29__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: bunny-secret
+        optional: true
+  - name: BotAgents__30__AppId
+    value: 4f057869-1c5c-4186-b116-658c6576bf17
+  - name: BotAgents__30__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: hummingbird-secret
+        optional: true
+  - name: BotAgents__31__AppId
+    value: 2a711324-b907-4c32-a794-05716a312528
+  - name: BotAgents__31__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: korehq-secret
+        optional: true
+  - name: BotAgents__32__AppId
+    value: 22db0c7d-6204-4c83-b06f-c972cc12dbf2
+  - name: BotAgents__32__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: korenet-fleet-secret
+        optional: true
+  - name: BotAgents__33__AppId
+    value: dc26128c-8652-449b-8ae0-c8a96da59f10
+  - name: BotAgents__33__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: krypto-secret
+        optional: true
+  - name: BotAgents__34__AppId
+    value: fde76c51-a003-4ab3-8396-f5b6f2a78c68
+  - name: BotAgents__34__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: livinci-secret
+        optional: true
+  - name: BotAgents__35__AppId
+    value: f974d3d5-87d9-451f-aba8-a8f32d641619
+  - name: BotAgents__35__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: sniff-sniff-secret
+        optional: true
+  - name: BotAgents__36__AppId
+    value: f57bb68d-3c80-47d4-8bf8-67f41acdb7fa
+  - name: BotAgents__36__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: sovereign-cloud-secret
         optional: true
   - name: Teams__CardSecurity__HmacSecret
     valueFrom:
@@ -1030,52 +1111,157 @@ botAgents:
     keyVaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
     clientID: e824a6cc-047e-4c01-93ca-43c75759a40a
+  # Full 37-bot fleet. Every entry MUST set teamsBotSecret: true so the SPC
+  # actually fetches the bot's client secret from koreconfigsa (Key Vault) and
+  # materialises it under the matching key in the teams-bot-agents K8s secret.
+  # Without teamsBotSecret: true, MultiBotAuthentication sees an empty AppPassword
+  # and silently skips registering the bot, killing 2-way comms for that persona.
   agents:
-    - slug: general-benjii
-      name: GeneralBenjii
-      appId: dbaca42b-7731-49d7-a7f9-9a7f594e5443
     - slug: admiral-togo
       name: AdmiralTogo
       appId: ff90c742-8d2b-42bf-930a-c07b18136ffd
-    - slug: captain-benton
-      name: CaptainBenton
-      appId: 7fe6e5bd-446a-489b-ad75-c446ddbdba99
-    - slug: king-kong
-      name: KingKong
-      appId: 2d8aff90-9a6d-4392-96d9-64a1a1a90f5e
-    - slug: hachiko
-      name: Hachiko
-      appId: d1a90a20-592f-4c7b-887c-48c8b7cc8ebc
-    - slug: sentinel
-      name: Sentinel
-      appId: 84e75303-7f8d-4f02-8f2d-09617fb86ac5
-    - slug: koremesh
-      name: KoreMesh
-      appId: bc9df930-089b-42ac-8eff-587c4005fcc9
-    - slug: mass
-      name: MASS
-      appId: 90719879-0221-4dfa-a94e-77c815b60b17
+      teamsBotSecret: true
     - slug: ananzi
       name: Ananzi
       appId: d206ac20-ef6f-4245-b4ec-50c25aa1e7cd
-    - slug: the-dominatrix
-      name: TheDominatrix
-      appId: 09f910fc-1190-45da-854f-573fd9894c8d
-    - slug: the-oracle
-      name: TheOracle
-      appId: 7bbd0e8d-0e7f-41e1-9cfa-641900ff8309
-    - slug: inspector-gadget
-      name: InspectorGadget
-      appId: cef5ab42-f3da-429e-b6d4-593c69a9946b
-    - slug: the-jurist
-      name: TheJurist
-      appId: 9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8
+      teamsBotSecret: true
+    - slug: anna
+      name: Anna
+      appId: 5b263293-e22b-42ae-8fa0-64e29c765b1c
+      teamsBotSecret: true
+    - slug: benjii
+      name: Benjii
+      appId: 7178fbe6-a8a9-4637-b28b-89f55ee03307
+      teamsBotSecret: true
     - slug: bob-the-builder
       name: BobTheBuilder
       appId: 8c8a3bd1-bb93-45a6-a495-380783e62b49
-    - slug: lex
-      name: Lex
-      appId: 9f15c904-0b62-4a46-94c6-02f7bf7b84a0
+      teamsBotSecret: true
     - slug: bryan-fury
       name: BryanFury
       appId: 4d21fe5a-6067-4915-b4f3-e51970bb85a5
+      teamsBotSecret: true
+    - slug: bunny
+      name: Bunny
+      appId: 7432b262-e0b0-4e5e-9116-f932e20dbb62
+      teamsBotSecret: true
+    - slug: captain-balto
+      name: CaptainBalto
+      appId: a3f71c2e-85b4-4d9a-b6e3-721f08c94d5a
+      teamsBotSecret: true
+    - slug: captain-benton
+      name: CaptainBenton
+      appId: 7fe6e5bd-446a-489b-ad75-c446ddbdba99
+      teamsBotSecret: true
+    - slug: copilot-prime
+      name: CopilotPrime
+      appId: e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b
+      teamsBotSecret: true
+    - slug: eternal-dragon-kingdom
+      name: EternalDragonKingdom
+      appId: 6c72117b-24e4-41ce-b820-c4e571b71ecd
+      teamsBotSecret: true
+    - slug: frontliners
+      name: Frontliners
+      appId: dcbe7b37-fc2f-43ed-84d0-a76f07442697
+      teamsBotSecret: true
+    - slug: general-benjii
+      name: GeneralBenjii
+      appId: dbaca42b-7731-49d7-a7f9-9a7f594e5443
+      teamsBotSecret: true
+    - slug: hachiko
+      name: Hachiko
+      appId: d1a90a20-592f-4c7b-887c-48c8b7cc8ebc
+      teamsBotSecret: true
+    - slug: hardkore-team
+      name: HardKoreTeam
+      appId: d6652e3d-9d78-4efd-b8a4-31233ba14c84
+      teamsBotSecret: true
+    - slug: hummingbird
+      name: Hummingbird
+      appId: 4f057869-1c5c-4186-b116-658c6576bf17
+      teamsBotSecret: true
+    - slug: inspector-gadget
+      name: InspectorGadget
+      appId: cef5ab42-f3da-429e-b6d4-593c69a9946b
+      teamsBotSecret: true
+    - slug: king-kong
+      name: KingKong
+      appId: 2d8aff90-9a6d-4392-96d9-64a1a1a90f5e
+      teamsBotSecret: true
+    - slug: korehq
+      name: KoreHQ
+      appId: 2a711324-b907-4c32-a794-05716a312528
+      teamsBotSecret: true
+    - slug: koremesh
+      name: KoreMesh
+      appId: bc9df930-089b-42ac-8eff-587c4005fcc9
+      teamsBotSecret: true
+    - slug: korenet-fleet
+      name: KoreNetFleet
+      appId: 22db0c7d-6204-4c83-b06f-c972cc12dbf2
+      teamsBotSecret: true
+    - slug: krypto
+      name: Krypto
+      appId: dc26128c-8652-449b-8ae0-c8a96da59f10
+      teamsBotSecret: true
+    - slug: lex
+      name: Lex
+      appId: 9f15c904-0b62-4a46-94c6-02f7bf7b84a0
+      teamsBotSecret: true
+    - slug: livinci
+      name: Livinci
+      appId: fde76c51-a003-4ab3-8396-f5b6f2a78c68
+      teamsBotSecret: true
+    - slug: livinci-codex
+      name: LiVinciCodex
+      appId: d5e29a3f-7c14-4b8e-a9f1-623d08b47e5c
+      teamsBotSecret: true
+    - slug: lord-vader
+      name: LordVader
+      appId: 2873d0d6-d8d5-4ef6-8ed7-5fadf627659d
+      teamsBotSecret: true
+    - slug: mass
+      name: MASS
+      appId: 90719879-0221-4dfa-a94e-77c815b60b17
+      teamsBotSecret: true
+    - slug: quantum-satellite-mesh
+      name: QuantumSatelliteMesh
+      appId: 0058e9ee-5f40-426f-aa42-79a0c638a668
+      teamsBotSecret: true
+    - slug: sentinel
+      name: Sentinel
+      appId: 84e75303-7f8d-4f02-8f2d-09617fb86ac5
+      teamsBotSecret: true
+    - slug: sniff-sniff
+      name: SniffSniff
+      appId: f974d3d5-87d9-451f-aba8-a8f32d641619
+      teamsBotSecret: true
+    - slug: sovereign-cloud
+      name: SovereignCloud
+      appId: f57bb68d-3c80-47d4-8bf8-67f41acdb7fa
+      teamsBotSecret: true
+    - slug: the-commander
+      name: TheCommander
+      appId: f8b2d47c-39e1-4a6b-8c0f-5e92ad163b87
+      teamsBotSecret: true
+    - slug: the-dominatrix
+      name: TheDominatrix
+      appId: 09f910fc-1190-45da-854f-573fd9894c8d
+      teamsBotSecret: true
+    - slug: the-jurist
+      name: TheJurist
+      appId: 9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8
+      teamsBotSecret: true
+    - slug: the-oracle
+      name: TheOracle
+      appId: 7bbd0e8d-0e7f-41e1-9cfa-641900ff8309
+      teamsBotSecret: true
+    - slug: the-scribe
+      name: TheScribe
+      appId: 24168ede-0dcd-4775-8864-6aaecef9ddea
+      teamsBotSecret: true
+    - slug: the-tart
+      name: TheTart
+      appId: d8abfd49-8e59-4786-9dc5-326e63a60a85
+      teamsBotSecret: true

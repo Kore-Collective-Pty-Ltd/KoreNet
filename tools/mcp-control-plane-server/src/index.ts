@@ -11,9 +11,15 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
+import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 
+
+type StatefulMcpSession = {
+  server: McpServer;
+  transport: StreamableHTTPServerTransport;
+};
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 const SERVICE_NAME = 'mcp-control-plane-server';
@@ -72,160 +78,225 @@ async function readTool(tool: string, path: string, correlationId: string, conte
   }
 }
 
-const server = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'controlPlane.getStatus',
-  'Read KoreNet control-plane watchdog status. READ-ONLY.',
-  { correlationId: z.string().uuid().optional() },
-  async ({ correlationId }: { correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('controlPlane.getStatus', '/api/Watchdog/status', corrId);
+function createMcpServer(): McpServer {
+  const mcpServer = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'controlPlane.getStatus',
+    'Read KoreNet control-plane watchdog status. READ-ONLY.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('controlPlane.getStatus', '/api/Watchdog/status', corrId);
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'controlPlane.listServices',
+    'Read control-plane monitored services. READ-ONLY.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('controlPlane.listServices', '/api/Watchdog/services', corrId);
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'controlPlane.getMetrics',
+    'Read watchdog/control-plane metrics for an optional time range. READ-ONLY.',
+    { from: z.string().datetime().optional(), to: z.string().datetime().optional(), correlationId: z.string().uuid().optional() },
+    async ({ from, to, correlationId }: { from?: string; to?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      const params = new URLSearchParams();
+      if (from) params.set('from', from);
+      if (to) params.set('to', to);
+      const query = params.toString();
+      return readTool('controlPlane.getMetrics', `/api/Watchdog/metrics${query ? `?${query}` : ''}`, corrId, { from, to });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'controlPlane.checkServiceHealth',
+    'Read one control-plane service health state. READ-ONLY.',
+    { serviceId: z.string().min(1), correlationId: z.string().uuid().optional() },
+    async ({ serviceId, correlationId }: { serviceId: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('controlPlane.checkServiceHealth', `/api/Watchdog/services/${encodeURIComponent(serviceId)}/health`, corrId, { serviceId });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'controlPlane.checkAllServiceHealth',
+    'Read all monitored control-plane service health states. READ-ONLY.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('controlPlane.checkAllServiceHealth', '/api/Watchdog/services/health', corrId);
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'controlPlane.getActiveAlerts',
+    'Read active watchdog alerts with optional severity filter. READ-ONLY.',
+    { severity: z.string().optional(), limit: z.number().int().min(1).max(500).default(50), correlationId: z.string().uuid().optional() },
+    async ({ severity, limit, correlationId }: { severity?: string; limit: number; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      const params = new URLSearchParams({ limit: String(limit) });
+      if (severity) params.set('severity', severity);
+      return readTool('controlPlane.getActiveAlerts', `/api/Watchdog/alerts?${params}`, corrId, { severity, limit });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'controlPlane.getIncidentHistory',
+    'Read watchdog incident history for an optional time range. READ-ONLY.',
+    { from: z.string().datetime().optional(), to: z.string().datetime().optional(), correlationId: z.string().uuid().optional() },
+    async ({ from, to, correlationId }: { from?: string; to?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      const params = new URLSearchParams();
+      if (from) params.set('from', from);
+      if (to) params.set('to', to);
+      const query = params.toString();
+      return readTool('controlPlane.getIncidentHistory', `/api/Watchdog/incidents${query ? `?${query}` : ''}`, corrId, { from, to });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'controlPlane.getRecoveryActions',
+    'Read available recovery actions for a monitored service. READ-ONLY.',
+    { serviceId: z.string().min(1), correlationId: z.string().uuid().optional() },
+    async ({ serviceId, correlationId }: { serviceId: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('controlPlane.getRecoveryActions', `/api/Watchdog/services/${encodeURIComponent(serviceId)}/recovery-actions`, corrId, { serviceId });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'controlPlane.getSystemHealth',
+    'Read full monitoring system health report. READ-ONLY.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('controlPlane.getSystemHealth', '/api/Watchdog/system/health', corrId);
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'controlPlane.getSystemServices',
+    'Read monitoring-engine service status inventory. READ-ONLY.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('controlPlane.getSystemServices', '/api/Watchdog/system/services', corrId);
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'controlPlane.getSystemMetricsSnapshot',
+    'Read current monitoring metrics snapshot. READ-ONLY.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('controlPlane.getSystemMetricsSnapshot', '/api/Watchdog/system/metrics/snapshot', corrId);
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'controlPlane.proposeRestartRunbook',
+    'Return the gated service restart runbook and exact confirmation phrase. Does not restart anything.',
+    { serviceId: z.string().min(1), reason: z.string().min(1), correlationId: z.string().uuid().optional() },
+    async ({ serviceId, reason, correlationId }: { serviceId: string; reason: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      const runbookId = 'RB-HEALTH-RESTART-001';
+      const proposal = {
+        runbookId,
+        parameters: { serviceId, reason },
+        expectedOutcome: 'Rolling restart requested only through runbook-mcp after human confirmation',
+        confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
+        executionTool: 'runbooks.execute',
+        note: 'This control-plane MCP server never calls restart endpoints directly.',
+        correlationId: corrId,
+      };
+      log(corrId, 'MEDIUM', 'controlPlane.proposeRestartRunbook', proposal);
+      return { content: [{ type: 'text' as const, text: JSON.stringify(proposal) }] };
+    }
+  );
+
+  return mcpServer;
+}
+
+function isInitializeRequestBody(body: unknown): boolean {
+  if (Array.isArray(body)) {
+    return body.some(isInitializeRequestBody);
   }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'controlPlane.listServices',
-  'Read control-plane monitored services. READ-ONLY.',
-  { correlationId: z.string().uuid().optional() },
-  async ({ correlationId }: { correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('controlPlane.listServices', '/api/Watchdog/services', corrId);
+  if (body === null || typeof body !== 'object') {
+    return false;
   }
-);
+  return (body as { method?: unknown }).method === 'initialize';
+}
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'controlPlane.getMetrics',
-  'Read watchdog/control-plane metrics for an optional time range. READ-ONLY.',
-  { from: z.string().datetime().optional(), to: z.string().datetime().optional(), correlationId: z.string().uuid().optional() },
-  async ({ from, to, correlationId }: { from?: string; to?: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    const params = new URLSearchParams();
-    if (from) params.set('from', from);
-    if (to) params.set('to', to);
-    const query = params.toString();
-    return readTool('controlPlane.getMetrics', `/api/Watchdog/metrics${query ? `?${query}` : ''}`, corrId, { from, to });
-  }
-);
+async function handleMcpHttpRequest(
+  sessions: Map<string, StatefulMcpSession>,
+  req: Request,
+  res: Response
+): Promise<void> {
+  const sessionId = req.header('mcp-session-id');
+  let session: StatefulMcpSession | undefined;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'controlPlane.checkServiceHealth',
-  'Read one control-plane service health state. READ-ONLY.',
-  { serviceId: z.string().min(1), correlationId: z.string().uuid().optional() },
-  async ({ serviceId, correlationId }: { serviceId: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('controlPlane.checkServiceHealth', `/api/Watchdog/services/${encodeURIComponent(serviceId)}/health`, corrId, { serviceId });
-  }
-);
+  if (sessionId) {
+    session = sessions.get(sessionId);
+    if (!session) {
+      res.status(404).json({
+        jsonrpc: '2.0',
+        error: { code: -32001, message: 'Session not found' },
+        id: null,
+      });
+      return;
+    }
+  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
+    const server = createMcpServer();
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => uuidv4(),
+      onsessioninitialized: (newSessionId) => {
+        sessions.set(newSessionId, { server, transport });
+      },
+      onsessionclosed: (closedSessionId) => {
+        sessions.delete(closedSessionId);
+      },
+    });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'controlPlane.checkAllServiceHealth',
-  'Read all monitored control-plane service health states. READ-ONLY.',
-  { correlationId: z.string().uuid().optional() },
-  async ({ correlationId }: { correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('controlPlane.checkAllServiceHealth', '/api/Watchdog/services/health', corrId);
-  }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'controlPlane.getActiveAlerts',
-  'Read active watchdog alerts with optional severity filter. READ-ONLY.',
-  { severity: z.string().optional(), limit: z.number().int().min(1).max(500).default(50), correlationId: z.string().uuid().optional() },
-  async ({ severity, limit, correlationId }: { severity?: string; limit: number; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    const params = new URLSearchParams({ limit: String(limit) });
-    if (severity) params.set('severity', severity);
-    return readTool('controlPlane.getActiveAlerts', `/api/Watchdog/alerts?${params}`, corrId, { severity, limit });
-  }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'controlPlane.getIncidentHistory',
-  'Read watchdog incident history for an optional time range. READ-ONLY.',
-  { from: z.string().datetime().optional(), to: z.string().datetime().optional(), correlationId: z.string().uuid().optional() },
-  async ({ from, to, correlationId }: { from?: string; to?: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    const params = new URLSearchParams();
-    if (from) params.set('from', from);
-    if (to) params.set('to', to);
-    const query = params.toString();
-    return readTool('controlPlane.getIncidentHistory', `/api/Watchdog/incidents${query ? `?${query}` : ''}`, corrId, { from, to });
-  }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'controlPlane.getRecoveryActions',
-  'Read available recovery actions for a monitored service. READ-ONLY.',
-  { serviceId: z.string().min(1), correlationId: z.string().uuid().optional() },
-  async ({ serviceId, correlationId }: { serviceId: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('controlPlane.getRecoveryActions', `/api/Watchdog/services/${encodeURIComponent(serviceId)}/recovery-actions`, corrId, { serviceId });
-  }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'controlPlane.getSystemHealth',
-  'Read full monitoring system health report. READ-ONLY.',
-  { correlationId: z.string().uuid().optional() },
-  async ({ correlationId }: { correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('controlPlane.getSystemHealth', '/api/Watchdog/system/health', corrId);
-  }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'controlPlane.getSystemServices',
-  'Read monitoring-engine service status inventory. READ-ONLY.',
-  { correlationId: z.string().uuid().optional() },
-  async ({ correlationId }: { correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('controlPlane.getSystemServices', '/api/Watchdog/system/services', corrId);
-  }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'controlPlane.getSystemMetricsSnapshot',
-  'Read current monitoring metrics snapshot. READ-ONLY.',
-  { correlationId: z.string().uuid().optional() },
-  async ({ correlationId }: { correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('controlPlane.getSystemMetricsSnapshot', '/api/Watchdog/system/metrics/snapshot', corrId);
-  }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'controlPlane.proposeRestartRunbook',
-  'Return the gated service restart runbook and exact confirmation phrase. Does not restart anything.',
-  { serviceId: z.string().min(1), reason: z.string().min(1), correlationId: z.string().uuid().optional() },
-  async ({ serviceId, reason, correlationId }: { serviceId: string; reason: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    const runbookId = 'RB-HEALTH-RESTART-001';
-    const proposal = {
-      runbookId,
-      parameters: { serviceId, reason },
-      expectedOutcome: 'Rolling restart requested only through runbook-mcp after human confirmation',
-      confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
-      executionTool: 'runbooks.execute',
-      note: 'This control-plane MCP server never calls restart endpoints directly.',
-      correlationId: corrId,
+    transport.onclose = () => {
+      if (transport.sessionId) {
+        sessions.delete(transport.sessionId);
+      }
     };
-    log(corrId, 'MEDIUM', 'controlPlane.proposeRestartRunbook', proposal);
-    return { content: [{ type: 'text' as const, text: JSON.stringify(proposal) }] };
+
+    session = { server, transport };
+    await server.connect(transport);
+  } else {
+    res.status(400).json({
+      jsonrpc: '2.0',
+      error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' },
+      id: null,
+    });
+    return;
   }
-);
+
+  await session.transport.handleRequest(req, res, req.body);
+}
 
 const app = express();
 app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, timestamp: new Date().toISOString() }));
@@ -238,12 +309,16 @@ async function main(): Promise<void> {
   const httpEnabled = process.env['MCP_HTTP_ENABLED'] === 'true';
   if (httpEnabled) {
     app.use(express.json());
-    app.all('/mcp', async (req, res) => {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
-      await server.connect(transport);
-      await transport.handleRequest(req, res, req.body);
+    const sessions = new Map<string, StatefulMcpSession>();
+    app.all('/mcp', async (req, res, next) => {
+      try {
+        await handleMcpHttpRequest(sessions, req, res);
+      } catch (err: unknown) {
+        next(err);
+      }
     });
   } else {
+    const server = createMcpServer();
     await server.connect(new StdioServerTransport());
   }
   app.listen(PORT, () => log('startup', 'LOW', `Health server listening on :${PORT}${httpEnabled ? ' (MCP HTTP at /mcp)' : ''}`));
