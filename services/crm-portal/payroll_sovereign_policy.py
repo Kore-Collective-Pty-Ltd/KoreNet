@@ -7,6 +7,7 @@ Enforced on every payroll run, payment record, and payslip generation.
 from __future__ import annotations
 
 import os
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any
 
@@ -20,7 +21,6 @@ PAYSLIP_TEMPLATE_FILENAME = "Payslip_Template.docx"
 PAYSLIP_TEMPLATE_LOCKED = True
 SOVEREIGN_SALARY_PURPOSE_CODE_LOCKED = True
 PAYROLL_CONFIG_LOCKED = True
-
 KORE_SOVEREIGN_REGISTRATION_NUMBER = os.environ.get(
     "KORE_SOVEREIGN_REGISTRATION_NUMBER",
     "SOV-REG-KC-2020/118214/07",
@@ -48,6 +48,8 @@ def payroll_policy_snapshot() -> dict[str, Any]:
         "payslip_template_exists": PAYSLIP_TEMPLATE_PATH.is_file(),
         "kore_sovereign_registration_number": KORE_SOVEREIGN_REGISTRATION_NUMBER,
         "kore_collective_company_registration": KORE_COLLECTIVE_COMPANY_REG,
+        "payslip_calculation_basis": "crm_captured_net_tax_on_top",
+        "payslip_tax_on_net_rate": str(payslip_tax_on_net_rate()),
         "currency_routing_policy": (
             "Route to employee payroll currency account; never default UGX when currency is USD"
         ),
@@ -263,6 +265,23 @@ def _payslip_gross_payroll(emp: dict[str, Any], benefits: list[dict[str, Any]] |
     return salary + cash_benefits
 
 
+def _money(value: Decimal | float | str) -> Decimal:
+    return Decimal(str(value or "0")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+def payslip_tax_on_net_rate() -> Decimal:
+    return Decimal(os.environ.get("KORENET_PAYROLL_TAX_ON_NET_RATE", "1.00")).quantize(
+        Decimal("0.0001")
+    )
+
+
+def _tax_on_net_values(net_pay: Decimal | float | str) -> tuple[Decimal, Decimal, Decimal]:
+    net = _money(net_pay)
+    tax = _money(net * payslip_tax_on_net_rate())
+    gross = _money(net + tax)
+    return net, tax, gross
+
+
 def compute_payslip_statutory_deductions(
     profile: dict[str, Any],
     *,
@@ -274,27 +293,22 @@ def compute_payslip_statutory_deductions(
     Returns (deduction_rows for display, summary with gross/net in local currency).
     """
     import sys
-    from decimal import Decimal
     from pathlib import Path
 
     repo = Path(__file__).resolve().parents[2]
     if str(repo) not in sys.path:
         sys.path.insert(0, str(repo))
     from korenet_infrastructure.sovereign.payroll_compliance_settlement import (
-        EmployeePayrollLine,
-        PayingAccount,
-        apply_jurisdiction_withholding_overrides,
-        calculate_employee_statutory,
         resolve_paying_account,
         resolve_payslip_tax_jurisdiction,
     )
     from korenet_infrastructure.sovereign.payroll_letter_fx import amount_to_payroll_currency
 
     emp = profile.get("employee") or {}
-    benefits = profile.get("benefits") or []
     ccy = str(emp.get("currency") or "USD").strip().upper()
-    gross_payroll = _payslip_gross_payroll(emp, benefits)
-    gross_local, _ = amount_to_payroll_currency(gross_payroll, ccy)
+    captured_net_pay = float(emp.get("salary_usd") or emp.get("net_pay") or 0)
+    net_local_raw, _ = amount_to_payroll_currency(captured_net_pay, ccy)
+    net_local, tax_local, gross_local = _tax_on_net_values(net_local_raw)
 
     funding = dict(funding_vault or {})
     if not funding.get("jurisdiction"):
@@ -305,63 +319,24 @@ def compute_payslip_statutory_deductions(
         )
     paying = resolve_paying_account(funding)
     tax_jurisdiction = resolve_payslip_tax_jurisdiction(ccy, paying)
-    tax_paying = PayingAccount(
-        account_id=paying.account_id,
-        employer_of_record=paying.employer_of_record,
-        jurisdiction=tax_jurisdiction,
-        currency=ccy,
-        account_number=paying.account_number,
-    )
-
-    overrides, applied_rates = apply_jurisdiction_withholding_overrides(
-        tax_jurisdiction,
-        gross_local,
-        _parse_employee_tax_overrides(emp),
-    )
-
-    line = EmployeePayrollLine(
-        employee_id=str(emp.get("employee_id") or ""),
-        full_name=str(emp.get("full_name") or ""),
-        gross_earnings=Decimal(str(gross_local)),
-        currency=ccy,
-        tax_overrides=overrides,
-    )
-    deductions = calculate_employee_statutory(line, tax_paying)
-    rows: list[dict[str, str]] = []
-    withheld = Decimal("0")
-    for d in deductions:
-        if d.reduces_net_pay and d.amount > 0:
-            withheld += d.amount
-            rows.append(
-                {
-                    "tax_type": d.tax_type,
-                    "label": d.tax_type.replace("_", " "),
-                    "amount": str(d.amount),
-                }
-            )
-    # Enrich labels
-    try:
-        from korenet_infrastructure.sovereign.payroll_compliance_settlement import (
-            _deduction_label,
-        )
-
-        for row in rows:
-            row["label"] = _deduction_label(row["tax_type"])
-            rate = applied_rates.get(row["tax_type"])
-            if rate is not None and rate > 0:
-                pct = float(rate) * 100
-                pct_str = f"{pct:.1f}".rstrip("0").rstrip(".")
-                row["label"] = f"{row['label']} ({pct_str}%)"
-    except Exception:
-        pass
-
-    net_local = float(Decimal(str(gross_local)) - withheld)
+    rate = payslip_tax_on_net_rate()
+    pct = float(rate * Decimal("100"))
+    pct_str = f"{pct:.1f}".rstrip("0").rstrip(".")
+    rows = [
+        {
+            "tax_type": "PAYE",
+            "label": f"PAYE (employees tax added on nett) ({pct_str}%)",
+            "amount": str(tax_local),
+        }
+    ]
     summary = {
-        "gross_local": gross_local,
-        "net_local": max(0.0, net_local),
-        "total_withheld_local": float(withheld),
+        "calculation_basis": "crm_captured_net_tax_on_top",
+        "captured_net_local": float(net_local),
+        "gross_local": float(gross_local),
+        "net_local": float(net_local),
+        "total_withheld_local": float(tax_local),
         "tax_jurisdiction": tax_jurisdiction,
-        "applied_withholding_rates": {k: float(v) for k, v in applied_rates.items()},
+        "applied_withholding_rates": {"PAYE": float(rate)},
         "jurisdiction": paying.jurisdiction,
         "employer_of_record": paying.employer_of_record,
     }
@@ -408,8 +383,8 @@ def build_compliance_settlement_for_run(
         emp201 = Emp201Reference(prn=emp201_prn.strip(), period=period_label)
     lines = []
     for emp in employees:
-        gross = float(emp.get("salary_usd") or emp.get("gross_earnings") or 0)
-        overrides = emp.get("tax_overrides") or emp.get("statutory_overrides") or {}
+        captured_net = emp.get("salary_usd") or emp.get("net_pay") or 0
+        net_pay, tax_amount, gross = _tax_on_net_values(captured_net)
         lines.append(
             {
                 "employee_id": emp.get("employee_id"),
@@ -417,7 +392,8 @@ def build_compliance_settlement_for_run(
                 "gross_earnings": gross,
                 "currency": emp.get("currency") or paying.currency,
                 "destination_account": emp.get("account_number") or emp.get("iban"),
-                "tax_overrides": overrides,
+                "tax_overrides": {"PAYE": tax_amount},
+                "captured_net_pay": net_pay,
             }
         )
     result = build_payroll_settlement(

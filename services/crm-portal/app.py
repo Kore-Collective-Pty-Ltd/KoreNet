@@ -4152,6 +4152,10 @@ def _payroll_locked_policy_response() -> dict:
             "sovereign_salary_purpose_code_locked": True,
             "sovereign_salary_purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
             "payslip_template": "Payslip_Template.docx",
+            "payslip_calculation_basis": "crm_captured_net_tax_on_top",
+            "payslip_tax_on_net_rate": os.environ.get(
+                "KORENET_PAYROLL_TAX_ON_NET_RATE", "1.00"
+            ),
             "kore_sovereign_registration_number": os.environ.get(
                 "KORE_SOVEREIGN_REGISTRATION_NUMBER",
                 f"SOV-REG-KC-{KORE_COLLECTIVE_REGISTRATION}",
@@ -7087,16 +7091,23 @@ def _build_payslip_html(
     token_benefits = [b for b in benefits if b.get("value_type") == "TOKEN_GRANT"]
 
     ben_rows_html = ""
-    for b in cash_benefits:
-        vtype = b.get("value_type") or ""
-        period = "year" if vtype == "ANNUAL_LUMP" else "month"
-        val_display = fmt_benefit_amount_display(
-            float(b.get("effective_value_usd") or 0), payroll_ccy, period=period
-        )
-        ben_rows_html += (
-            f"<tr><td>{b.get('name','')}</td>"
-            f"<td style='text-align:right'>{val_display}</td></tr>"
-        )
+    if ctx.get("earnings_rows"):
+        for row in ctx["earnings_rows"]:
+            ben_rows_html += (
+                f"<tr><td>{row.get('label','')}</td>"
+                f"<td style='text-align:right'>{row.get('amount','')}</td></tr>"
+            )
+    else:
+        for b in cash_benefits:
+            vtype = b.get("value_type") or ""
+            period = "year" if vtype == "ANNUAL_LUMP" else "month"
+            val_display = fmt_benefit_amount_display(
+                float(b.get("effective_value_usd") or 0), payroll_ccy, period=period
+            )
+            ben_rows_html += (
+                f"<tr><td>{b.get('name','')}</td>"
+                f"<td style='text-align:right'>{val_display}</td></tr>"
+            )
     for b in service_benefits:
         ben_rows_html += f"<tr><td>{b.get('name','')} <em style='color:#888;font-size:11px'>(non-cash)</em></td><td style='text-align:right;color:#888'>Included</td></tr>"
     for b in token_benefits:
@@ -7217,7 +7228,6 @@ def _build_payslip_html(
     <table>
       <thead><tr><th>Earnings</th><th style="text-align:right">Amount</th></tr></thead>
       <tbody>
-        <tr><td>Base Salary</td><td style="text-align:right">{ctx['base_salary']}</td></tr>
         {ben_rows_html}
       </tbody>
       <tfoot>
@@ -7475,7 +7485,8 @@ def generate_all_payslips():
             "error_count": len(errors),
             "jurisdiction": funding.get("jurisdiction"),
             "employer_of_record": funding.get("employer_of_record"),
-            "paye_rate_hint": os.environ.get("KORENET_PAYROLL_ZA_PAYE_RATE", ""),
+            "payslip_calculation_basis": "crm_captured_net_tax_on_top",
+            "tax_on_net_rate": os.environ.get("KORENET_PAYROLL_TAX_ON_NET_RATE", "1.00"),
             "generated": generated,
             "errors": errors,
         }

@@ -47,6 +47,7 @@ def generate_agent_jwt_token(
     subject = f"agent:{agent_slug}@{JWT_ISSUER}"
     name = display_name or agent_slug
     role = fleet_role or agent_slug
+    operator_email = bot_id if "@" in bot_id else f"{agent_slug}@agents.korenet.cloud"
     payload = {
         "iss": JWT_ISSUER,
         "aud": jwt_audience or JWT_AUDIENCE,
@@ -54,14 +55,16 @@ def generate_agent_jwt_token(
         "iat": now,
         "sub": subject,
         "name": name,
-        "username": subject,
-        "email": f"{agent_slug}@agents.korenet.cloud",
+        "username": operator_email,
+        "email": operator_email,
+        "preferred_username": operator_email,
         "role": "superadmin",
         "agentId": bot_id,
         "agentSlug": agent_slug,
         "fleetRole": role,
-        "roles": "korevault.write,transfers.read,transfers.write,pdf.view,korevault.read,blockchain:production,vault_admin:access",
-        "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access",
+        "roles": "superadmin,fnb_superadmin,credit_authority,korevault.write,transfers.read,transfers.write,pdf.view,korevault.read,blockchain:production,vault_admin:access,fnb.portal.write,fnb.oauth.write",
+        "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access,fnb.portal.write,fnb.oauth.write,credit.authority",
+        "http://schemas.microsoft.com/ws/2008/06/identity/claims/role": "superadmin,fnb_superadmin,credit_authority",
         "vault_access": ["*"],
         "blockchain_mode": "PRODUCTION",
         "bridge_access": True,

@@ -24,7 +24,6 @@ spec:
         app: ncd-portal
         app.kubernetes.io/name: ncd-portal
         app.kubernetes.io/part-of: korenet
-        azure.workload.identity/use: "true"
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "8080"
@@ -112,6 +111,21 @@ spec:
               value: "http://korenet-api.default.svc.cluster.local:8080"
             - name: AUTH_BYPASS_PATHS
               value: "/,/api,/api/internal/migration"
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: AZURE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
           livenessProbe:
             httpGet:
               path: /health
@@ -186,8 +200,6 @@ metadata:
   labels:
     app.kubernetes.io/name: ncd-portal
     app.kubernetes.io/part-of: korenet
-  annotations:
-    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
 ---
 apiVersion: v1
 kind: Service
@@ -215,7 +227,6 @@ metadata:
   namespace: default
   annotations:
     korenet.io/canonical-route: ingress-nginx-controller
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/proxy-body-size: "100m"
     # Timeout annotations are required because NCD generation (LibreOffice + PDF merge + ZIP)

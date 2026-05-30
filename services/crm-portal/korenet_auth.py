@@ -417,9 +417,19 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     """
 
     # ── Config ────────────────────────────────────────────────────────────────
-    tenant_id = os.environ.get("AZURE_TENANT_ID", "")
-    client_id = os.environ.get("AZURE_CLIENT_ID", "")
-    client_secret = os.environ.get("AZURE_CLIENT_SECRET", "")
+    def _oauth_env(name: str, *fallback_keys: str) -> str:
+        val = os.environ.get(name, "")
+        if val and not val.startswith("${"):
+            return val
+        for key in fallback_keys:
+            alt = os.environ.get(key, "")
+            if alt and not alt.startswith("${"):
+                return alt
+        return val
+
+    tenant_id = _oauth_env("AZURE_TENANT_ID", "azure-tenant-id", "M365_TENANT_ID")
+    client_id = _oauth_env("AZURE_CLIENT_ID", "azure-client-id", "M365_CLIENT_ID")
+    client_secret = _oauth_env("AZURE_CLIENT_SECRET", "azure-client-secret", "M365_CLIENT_SECRET")
     jwt_secret = os.environ.get("KORENET_JWT_SECRET", "")
     service_key = os.environ.get("KORENET_SERVICE_SECRET", "")
     required_domain = os.environ.get("AUTH_REQUIRE_M365_DOMAIN", "")
