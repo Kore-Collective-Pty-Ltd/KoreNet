@@ -175,7 +175,11 @@ spec:
   tls:
     - hosts:
         - sentinel-krpt.korenet.cloud
+<<<<<<< HEAD
+      secretName: wildcardcloudcert
+=======
       secretName: wildcardcloudcert-fullchain
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   rules:
     - host: sentinel-krpt.korenet.cloud
       http:

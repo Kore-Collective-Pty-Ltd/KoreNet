@@ -1,5 +1,7 @@
 #!/usr/bin/env pwsh
-# Patch CRM payroll service key into korenet-secrets and crm-portal deployment.
+# Patch CRM payroll service key into korenet-secrets and restart crm-portal.
+# Keys with $ must be passed in single quotes, e.g. -ServiceKey 'NotMyCircu$_NotMyMonkey$'
+# (double-quoted strings expand $_ and corrupt the key).
 param(
     [Parameter(Mandatory = $true)]
     [string]$ServiceKey,
@@ -24,11 +26,18 @@ $patch = @{
     }
 } | ConvertTo-Json -Compress
 
-kubectl patch secret $SecretName -n $Namespace --type merge -p $patch
-kubectl set env "deployment/$DeploymentName" -n $Namespace `
-    "KORENET_SERVICE_SECRET=$ServiceKey" `
-    "CRM_API_KEY=$ServiceKey"
+$patchFile = [System.IO.Path]::GetTempFileName()
+try {
+    Set-Content -LiteralPath $patchFile -Value $patch -Encoding utf8NoBOM
+    kubectl patch secret $SecretName -n $Namespace --type merge --patch-file $patchFile
+} finally {
+    Remove-Item -LiteralPath $patchFile -Force -ErrorAction SilentlyContinue
+}
+
+# Do not kubectl set env with interpolated strings — $_ in keys breaks under double quotes.
+# crm-portal reads CRM_API_KEY via secretKeyRef in services/crm-portal/k8s.yaml.
 kubectl rollout restart "deployment/$DeploymentName" -n $Namespace
 kubectl rollout status "deployment/$DeploymentName" -n $Namespace --timeout=180s
 
-Write-Host "CRM service key configured. Deploy updated crm-portal image for /api/payroll/emergency-case routes." -ForegroundColor Green
+Write-Host "CRM service key configured (secret-only; no kubectl set env literals)." -ForegroundColor Green
+Write-Host "Use header X-API-Key or X-KoreNet-Service-Key after crm-portal image >= 77.7.63-ultra." -ForegroundColor Green

@@ -163,11 +163,12 @@ namespace KoreNet.API.Controllers
                     success = true,
                     paymentId,
                     uetr,
-                    status = "ACSC",
-                    statusDescription = "AcceptedSettlementCompleted",
+                    status = "POSTED",
+                    statusDescription = "Platform ledger posted — SWIFT GPI settlement not implied",
+                    isSimulated = false,
                     amount,
                     currency,
-                    settledAt = DateTime.UtcNow.ToString("O")
+                    postedAt = DateTime.UtcNow.ToString("O")
                 });
             }
             catch (Exception ex)

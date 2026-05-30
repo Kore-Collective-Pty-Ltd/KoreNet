@@ -39,7 +39,11 @@ spec:
     - qhs.korenet.cloud
     - api.qhs.korenet.cloud
     - freedom.qhs.korenet.cloud
+<<<<<<< HEAD
+    secretName: wildcardcloudcert
+=======
     secretName: wildcardcloudcert-fullchain
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   rules:
   - host: api.qhs.korenet.cloud
     http:

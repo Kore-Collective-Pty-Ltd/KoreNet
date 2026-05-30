@@ -18,8 +18,8 @@ from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E40
     SYNC_LEDGER_UPGRADE,
     SYNC_LEDGER_MIGRATION_ID,
     TRANSACTIONS_UETR_SEARCH_ALTER,
+    normalize_pg_dsn,
     seed_service_sync_gates_sql,
-    sync_ledger_database_name,
 )
 
 MIGRATION_SQL = REPO_ROOT / "db" / "migrations" / "20260525_sync_ledger_gates.sql"
@@ -68,7 +68,7 @@ def apply(use_file: bool = True, seed_citibank: bool = True) -> dict:
     os.environ["KORENET_PG_CONNECTION_STRING"] = conn_str
     from korenet_infrastructure.persistence.sync_ledger_schema import psycopg2_connect
 
-    db = sync_ledger_database_name()
+    db = os.environ.get("KORENET_DB_PERSISTENCE") or None
     conn = psycopg2_connect(conn_str, database=db)
 
     conn.autocommit = False

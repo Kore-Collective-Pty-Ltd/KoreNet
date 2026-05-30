@@ -126,12 +126,14 @@ async def _run(period: str, output_dir: Path) -> dict:
                 if not profile:
                     errors.append({"employee_id": eid, "error": "not_found"})
                     continue
-                statutory_rows, _ = compute_payslip_statutory_deductions(
+                statutory_rows, stat_summary = compute_payslip_statutory_deductions(
                     profile, funding_vault=funding
                 )
                 pay_run = {
                     "period_label": period,
                     "statutory_deductions": statutory_rows,
+                    "compliance_summary": stat_summary,
+                    "tax_jurisdiction": stat_summary.get("tax_jurisdiction"),
                 }
                 ctx = build_payslip_context(
                     profile,

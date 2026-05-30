@@ -107,7 +107,7 @@ public class MASSSATService
         _logger.LogInformation("MASS_SAT initialized with 3.3 second sync cycle");
     }
     
-    private async void SyncSatelliteData(object state)
+    private async void SyncSatelliteData(object? state)
     {
         try
         {

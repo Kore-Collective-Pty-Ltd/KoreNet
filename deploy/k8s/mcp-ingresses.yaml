@@ -25,6 +25,8 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "machine-to-machine"
 spec:
   ingressClassName: nginx
   tls:
@@ -55,6 +57,8 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "microsoft-graph-webhook"
 spec:
   ingressClassName: nginx
   tls:
@@ -85,6 +89,8 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "korenet-tools"
 spec:
   ingressClassName: nginx
   tls:
@@ -115,6 +121,8 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "runbook-mcp"
 spec:
   ingressClassName: nginx
   tls:
@@ -145,6 +153,8 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "settlement-mcp"
 spec:
   ingressClassName: nginx
   tls:
@@ -175,6 +185,8 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "control-plane-mcp"
 spec:
   ingressClassName: nginx
   tls:
@@ -205,6 +217,8 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "escrow-mcp"
 spec:
   ingressClassName: nginx
   tls:
@@ -235,6 +249,8 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "github-webhook"
 spec:
   ingressClassName: nginx
   tls:
@@ -265,6 +281,8 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "payment-mcp"
 spec:
   ingressClassName: nginx
   tls:
@@ -295,6 +313,8 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "settlement-mcp"
 spec:
   ingressClassName: nginx
   tls:
@@ -325,6 +345,8 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "ull-mcp"
 spec:
   ingressClassName: nginx
   tls:
@@ -355,6 +377,8 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "koreoracle-mcp"
 spec:
   ingressClassName: nginx
   tls:

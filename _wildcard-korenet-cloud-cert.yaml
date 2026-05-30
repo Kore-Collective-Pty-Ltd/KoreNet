@@ -4,7 +4,11 @@ metadata:
   name: wildcard-korenet-cloud-tls
   namespace: default
 spec:
+<<<<<<< HEAD
+  secretName: wildcardcloudcert
+=======
   secretName: wildcardcloudcert-fullchain
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   issuerRef:
     name: azure-sp-issuer
     kind: ClusterIssuer

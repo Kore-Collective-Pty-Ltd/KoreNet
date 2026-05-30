@@ -1,0 +1,21 @@
+{
+  "correlationId": "SOV-GFO36-KORE-COLLECTIVE-20260521",
+  "paymentKey": "groth_600m",
+  "collectedAtUtc": "2026-05-26T12:12:18.493018+00:00",
+  "sourceDir": "jpm_groth_iolta_600m_1779796640",
+  "files": [
+    "deployments\\sovereign_evidence\\payment_execution_GFO36_20260521\\groth_600m\\pdfs\\JPM_GROTH_IOLTA_600M_USD_KIP_20260526_115720.json",
+    "deployments\\sovereign_evidence\\payment_execution_GFO36_20260521\\groth_600m\\pdfs\\JPM_GROTH_IOLTA_600M_USD_FINAL_PACK_20260526_115720.pdf",
+    "deployments\\sovereign_evidence\\payment_execution_GFO36_20260521\\groth_600m\\pdfs\\PACS008_PAY-20260526-FD5D6ADC_20260526_115720.xml",
+    "deployments\\sovereign_evidence\\payment_execution_GFO36_20260521\\groth_600m\\pdfs\\MT103_PAY-20260526-FD5D6ADC_20260526_115720.txt"
+  ],
+  "identifiers": {
+    "uetr": "fb5ac38a-f355-4998-a015-22b7507edff6",
+    "koreId": "KORE-TXN-26052611-21F0CCA0",
+    "trn": "PAY-20260526-FD5D6ADC"
+  },
+  "payPackV777": {
+    "ok": true,
+    "pdf": "deployments\\sovereign_evidence\\payment_execution_GFO36_20260521\\groth_600m\\pdfs\\pay_pack_v777\\FINAL_PACK_600000000_0_USD_GROTH_LAW_FIRM_LTD._20260526_121218.pdf"
+  }
+}
