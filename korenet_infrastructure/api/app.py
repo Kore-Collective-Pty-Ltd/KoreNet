@@ -2051,9 +2051,25 @@ def _agent_manifest_stub_folders() -> frozenset[str]:
     try:
         import yaml
 
+<<<<<<< HEAD
         data = yaml.safe_load(AGENT_REGISTRY_YAML.read_text(encoding="utf-8"))
         slugs = [entry.get("slug") for entry in data.get("stubManifests", []) if entry.get("slug")]
         return frozenset(slugs) if slugs else AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
+=======
+        data = yaml.safe_load(AGENT_REGISTRY_YAML.read_text(encoding="utf-8")) or {}
+        if isinstance(data, dict) and "stubManifests" in data:
+            stub_entries = data.get("stubManifests") or []
+            slugs = []
+            for entry in stub_entries:
+                if isinstance(entry, dict):
+                    slug = entry.get("slug")
+                else:
+                    slug = entry
+                if slug:
+                    slugs.append(str(slug))
+            return frozenset(slugs)
+        return AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     except Exception:
         return AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
 
@@ -2214,7 +2230,13 @@ def _agent_manifest_registry() -> Dict[str, Any]:
         "productionAgentCount": len(production_agents),
         "stubAgentCount": len(stub_folders),
         "stubFolders": sorted(stub_folders),
+<<<<<<< HEAD
         "healthyCount": sum(1 for agent in production_agents if agent["health"]["healthy"]),
+=======
+        "healthyCount": sum(
+            1 for agent in production_agents if agent["health"]["healthy"]
+        ),
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         "unhealthyCount": sum(
             1 for agent in production_agents if not agent["health"]["healthy"]
         ),
@@ -17232,7 +17254,11 @@ async def create_beneficiary(request: Request):
             if b.account_number == acct and b.bic == bic:
                 return b.to_dict()
         # Fallback: return minimal accepted response
-        return {"beneficiary_id": body.get("beneficiary_id", ""), "name": body.get("name", ""), "status": "existing"}
+        return {
+            "beneficiary_id": body.get("beneficiary_id", ""),
+            "name": body.get("name", ""),
+            "status": "existing",
+        }
 
 
 @app.get("/api/v1/settlement-netting/dashboard")

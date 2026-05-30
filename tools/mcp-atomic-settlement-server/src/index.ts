@@ -11,9 +11,15 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
+import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 
+
+type StatefulMcpSession = {
+  server: McpServer;
+  transport: StreamableHTTPServerTransport;
+};
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 const SERVICE_NAME = 'mcp-atomic-settlement-server';
@@ -72,118 +78,183 @@ async function readTool(tool: string, path: string, correlationId: string, conte
   }
 }
 
-const server = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'atomicSettlement.getMetrics',
-  'Read atomic settlement service metrics and capabilities. READ-ONLY.',
-  { correlationId: z.string().uuid().optional() },
-  async ({ correlationId }: { correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('atomicSettlement.getMetrics', '/api/AtomicSettlement/metrics', corrId);
+function createMcpServer(): McpServer {
+  const mcpServer = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'atomicSettlement.getMetrics',
+    'Read atomic settlement service metrics and capabilities. READ-ONLY.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('atomicSettlement.getMetrics', '/api/AtomicSettlement/metrics', corrId);
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'atomicSettlement.getCrossIntegrationStatus',
+    'Read atomic settlement cross-integration status. READ-ONLY.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('atomicSettlement.getCrossIntegrationStatus', '/api/AtomicSettlement/cross-integration/status', corrId);
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'atomicSettlement.getDocumentStatus',
+    'Read generated atomic settlement document artifact by type. READ-ONLY.',
+    {
+      artifactType: z.enum(['settlement', 'batch', 'remediation']),
+      artifactId: z.string().min(1),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ artifactType, artifactId, correlationId }: { artifactType: 'settlement' | 'batch' | 'remediation'; artifactId: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('atomicSettlement.getDocumentStatus', `/api/AtomicSettlement/documents/${artifactType}/${encodeURIComponent(artifactId)}`, corrId, { artifactType, artifactId });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'atomicSettlement.getRuntimeEndpoint',
+    'Read atomic settlement health/readiness/cross-integration endpoints. READ-ONLY.',
+    { endpoint: z.enum(['health', 'readiness', 'crossIntegrationStatus']), correlationId: z.string().uuid().optional() },
+    async ({ endpoint, correlationId }: { endpoint: 'health' | 'readiness' | 'crossIntegrationStatus'; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      const paths = {
+        health: '/api/AtomicSettlement/health',
+        readiness: '/api/AtomicSettlement/readiness',
+        crossIntegrationStatus: '/api/AtomicSettlement/cross-integration/status',
+      };
+      return readTool('atomicSettlement.getRuntimeEndpoint', paths[endpoint], corrId, { endpoint });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'atomicSettlement.getSwap',
+    'Read atomic swap state by swapId from the v1 atomic module. READ-ONLY.',
+    { swapId: z.string().min(1), correlationId: z.string().uuid().optional() },
+    async ({ swapId, correlationId }: { swapId: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('atomicSettlement.getSwap', `/api/v1/atomic/swaps/${encodeURIComponent(swapId)}`, corrId, { swapId });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'atomicSettlement.getActiveSwaps',
+    'Read active atomic swaps from the v1 atomic module. READ-ONLY.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('atomicSettlement.getActiveSwaps', '/api/v1/atomic/swaps/active', corrId);
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'atomicSettlement.getAtomicModuleHealth',
+    'Read v1 atomic module health. READ-ONLY.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('atomicSettlement.getAtomicModuleHealth', '/api/v1/atomic/health', corrId);
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'atomicSettlement.proposeRunbook',
+    'Return a gated atomic settlement runbook proposal. Does not execute anything.',
+    {
+      runbookId: z.enum(['RB-SETTLEMENT-RETRY-001', 'RB-RECONCILIATION-FORCE-001']),
+      parameters: z.object({}).passthrough().default({}),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ runbookId, parameters, correlationId }: { runbookId: string; parameters: Record<string, unknown>; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      const proposal = {
+        runbookId,
+        parameters,
+        expectedOutcome: 'Atomic settlement remediation/retry is submitted only through runbook-mcp after human confirmation',
+        confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
+        executionTool: 'runbooks.execute',
+        note: 'This atomic settlement MCP server does not expose settlement execution endpoints.',
+        correlationId: corrId,
+      };
+      log(corrId, 'MEDIUM', 'atomicSettlement.proposeRunbook', proposal);
+      return { content: [{ type: 'text' as const, text: JSON.stringify(proposal) }] };
+    }
+  );
+
+  return mcpServer;
+}
+
+function isInitializeRequestBody(body: unknown): boolean {
+  if (Array.isArray(body)) {
+    return body.some(isInitializeRequestBody);
   }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'atomicSettlement.getCrossIntegrationStatus',
-  'Read atomic settlement cross-integration status. READ-ONLY.',
-  { correlationId: z.string().uuid().optional() },
-  async ({ correlationId }: { correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('atomicSettlement.getCrossIntegrationStatus', '/api/AtomicSettlement/cross-integration/status', corrId);
+  if (body === null || typeof body !== 'object') {
+    return false;
   }
-);
+  return (body as { method?: unknown }).method === 'initialize';
+}
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'atomicSettlement.getDocumentStatus',
-  'Read generated atomic settlement document artifact by type. READ-ONLY.',
-  {
-    artifactType: z.enum(['settlement', 'batch', 'remediation']),
-    artifactId: z.string().min(1),
-    correlationId: z.string().uuid().optional(),
-  },
-  async ({ artifactType, artifactId, correlationId }: { artifactType: 'settlement' | 'batch' | 'remediation'; artifactId: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('atomicSettlement.getDocumentStatus', `/api/AtomicSettlement/documents/${artifactType}/${encodeURIComponent(artifactId)}`, corrId, { artifactType, artifactId });
-  }
-);
+async function handleMcpHttpRequest(
+  sessions: Map<string, StatefulMcpSession>,
+  req: Request,
+  res: Response
+): Promise<void> {
+  const sessionId = req.header('mcp-session-id');
+  let session: StatefulMcpSession | undefined;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'atomicSettlement.getRuntimeEndpoint',
-  'Read atomic settlement health/readiness/cross-integration endpoints. READ-ONLY.',
-  { endpoint: z.enum(['health', 'readiness', 'crossIntegrationStatus']), correlationId: z.string().uuid().optional() },
-  async ({ endpoint, correlationId }: { endpoint: 'health' | 'readiness' | 'crossIntegrationStatus'; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    const paths = {
-      health: '/api/AtomicSettlement/health',
-      readiness: '/api/AtomicSettlement/readiness',
-      crossIntegrationStatus: '/api/AtomicSettlement/cross-integration/status',
+  if (sessionId) {
+    session = sessions.get(sessionId);
+    if (!session) {
+      res.status(404).json({
+        jsonrpc: '2.0',
+        error: { code: -32001, message: 'Session not found' },
+        id: null,
+      });
+      return;
+    }
+  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
+    const server = createMcpServer();
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => uuidv4(),
+      onsessioninitialized: (newSessionId) => {
+        sessions.set(newSessionId, { server, transport });
+      },
+      onsessionclosed: (closedSessionId) => {
+        sessions.delete(closedSessionId);
+      },
+    });
+
+    transport.onclose = () => {
+      if (transport.sessionId) {
+        sessions.delete(transport.sessionId);
+      }
     };
-    return readTool('atomicSettlement.getRuntimeEndpoint', paths[endpoint], corrId, { endpoint });
-  }
-);
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'atomicSettlement.getSwap',
-  'Read atomic swap state by swapId from the v1 atomic module. READ-ONLY.',
-  { swapId: z.string().min(1), correlationId: z.string().uuid().optional() },
-  async ({ swapId, correlationId }: { swapId: string; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('atomicSettlement.getSwap', `/api/v1/atomic/swaps/${encodeURIComponent(swapId)}`, corrId, { swapId });
+    session = { server, transport };
+    await server.connect(transport);
+  } else {
+    res.status(400).json({
+      jsonrpc: '2.0',
+      error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' },
+      id: null,
+    });
+    return;
   }
-);
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'atomicSettlement.getActiveSwaps',
-  'Read active atomic swaps from the v1 atomic module. READ-ONLY.',
-  { correlationId: z.string().uuid().optional() },
-  async ({ correlationId }: { correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('atomicSettlement.getActiveSwaps', '/api/v1/atomic/swaps/active', corrId);
-  }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'atomicSettlement.getAtomicModuleHealth',
-  'Read v1 atomic module health. READ-ONLY.',
-  { correlationId: z.string().uuid().optional() },
-  async ({ correlationId }: { correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    return readTool('atomicSettlement.getAtomicModuleHealth', '/api/v1/atomic/health', corrId);
-  }
-);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(server.tool as any)(
-  'atomicSettlement.proposeRunbook',
-  'Return a gated atomic settlement runbook proposal. Does not execute anything.',
-  {
-    runbookId: z.enum(['RB-SETTLEMENT-RETRY-001', 'RB-RECONCILIATION-FORCE-001']),
-    parameters: z.object({}).passthrough().default({}),
-    correlationId: z.string().uuid().optional(),
-  },
-  async ({ runbookId, parameters, correlationId }: { runbookId: string; parameters: Record<string, unknown>; correlationId?: string }) => {
-    const corrId = correlationId ?? uuidv4();
-    const proposal = {
-      runbookId,
-      parameters,
-      expectedOutcome: 'Atomic settlement remediation/retry is submitted only through runbook-mcp after human confirmation',
-      confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
-      executionTool: 'runbooks.execute',
-      note: 'This atomic settlement MCP server does not expose settlement execution endpoints.',
-      correlationId: corrId,
-    };
-    log(corrId, 'MEDIUM', 'atomicSettlement.proposeRunbook', proposal);
-    return { content: [{ type: 'text' as const, text: JSON.stringify(proposal) }] };
-  }
-);
+  await session.transport.handleRequest(req, res, req.body);
+}
 
 const app = express();
 app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, timestamp: new Date().toISOString() }));
@@ -196,12 +267,16 @@ async function main(): Promise<void> {
   const httpEnabled = process.env['MCP_HTTP_ENABLED'] === 'true';
   if (httpEnabled) {
     app.use(express.json());
-    app.all('/mcp', async (req, res) => {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
-      await server.connect(transport);
-      await transport.handleRequest(req, res, req.body);
+    const sessions = new Map<string, StatefulMcpSession>();
+    app.all('/mcp', async (req, res, next) => {
+      try {
+        await handleMcpHttpRequest(sessions, req, res);
+      } catch (err: unknown) {
+        next(err);
+      }
     });
   } else {
+    const server = createMcpServer();
     await server.connect(new StdioServerTransport());
   }
   app.listen(PORT, () => log('startup', 'LOW', `Health server listening on :${PORT}${httpEnabled ? ' (MCP HTTP at /mcp)' : ''}`));

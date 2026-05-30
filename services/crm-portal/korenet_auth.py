@@ -31,8 +31,11 @@ Configuration (environment variables):
                               single-replica dev environments only.
   AUTH_BYPASS_PATHS           Comma-separated path prefixes that skip auth
                                (default: /health,/metrics,/auth,/static)
-  AUTH_REQUIRE_M365_DOMAIN    If set (e.g. "korenet.cloud"), only allow users
+  AUTH_REQUIRE_M365_DOMAIN    If set (e.g. "korenet.cloud") and
+                               AUTH_ALLOW_ALL_M365_USERS=false, only allow users
                                whose UPN ends in that domain
+  AUTH_ALLOW_ALL_M365_USERS   Defaults true: any valid M365/Entra user in the
+                               configured tenant can access the portal.
   CRM_ADMIN_EMAILS            Comma-separated M365 UPNs granted CRM admin roles;
                                replaces the built-in CRM default list when set
   CRM_ADMIN_EXTRA_EMAILS      Comma-separated M365 UPNs added to default admins
@@ -87,12 +90,14 @@ _DEFAULT_BYPASS = {
     "/auth",
 }
 _DEFAULT_CRM_ADMIN_EMAILS = {
+    "brett@korenet.cloud",
     "bryan@korenet.cloud",
     "buddyf@korenet.cloud",
     "guy@korenet.cloud",
     "millicent@korenet.cloud",
 }
 _CRM_ADMIN_ROLES = ["admin", "superadmin", "crm_admin"]
+_M365_USER_ROLES = ["m365_user"]
 
 
 def _parse_email_set(raw: str) -> set[str]:
@@ -106,6 +111,18 @@ def _crm_admin_emails_from_env() -> set[str]:
     return _DEFAULT_CRM_ADMIN_EMAILS | _parse_email_set(
         os.environ.get("CRM_ADMIN_EXTRA_EMAILS", "")
     )
+
+
+def _env_first(*names: str) -> str:
+    for name in names:
+        value = os.environ.get(name, "").strip()
+        if value:
+            return value
+    return ""
+
+
+def _truthy(value: str) -> bool:
+    return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
 # ──────────────────────────── Login Page HTML ────────────────────────────────
@@ -396,7 +413,9 @@ def _build_msal_app(
 
 
 def _get_m365_scopes() -> list:
-    return ["User.Read"]
+    # MSAL adds openid/profile/offline_access automatically. Do not pass them
+    # explicitly — Microsoft rejects reserved scopes in the user-provided list.
+    return ["https://graph.microsoft.com/User.Read"]
 
 
 # ──────────────────────────── Main Auth Blueprint ────────────────────────────
@@ -417,12 +436,33 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     """
 
     # ── Config ────────────────────────────────────────────────────────────────
-    tenant_id = os.environ.get("AZURE_TENANT_ID", "")
-    client_id = os.environ.get("AZURE_CLIENT_ID", "")
-    client_secret = os.environ.get("AZURE_CLIENT_SECRET", "")
+    tenant_id = _env_first(
+        "AZURE_TENANT_ID",
+        "AzureAd__TenantId",
+        "MicrosoftGraph__TenantId",
+        "GRAPH_TENANT_ID",
+        "M365_TENANT_ID",
+    )
+    client_id = _env_first(
+        "AZURE_CLIENT_ID",
+        "AzureAd__ClientId",
+        "MicrosoftGraph__ClientId",
+        "GRAPH_CLIENT_ID",
+        "M365_CLIENT_ID",
+    )
+    client_secret = _env_first(
+        "AZURE_CLIENT_SECRET",
+        "AzureAd__ClientSecret",
+        "MicrosoftGraph__ClientSecret",
+        "GRAPH_CLIENT_SECRET",
+        "M365_CLIENT_SECRET",
+    )
     jwt_secret = os.environ.get("KORENET_JWT_SECRET", "")
     service_key = os.environ.get("KORENET_SERVICE_SECRET", "")
-    required_domain = os.environ.get("AUTH_REQUIRE_M365_DOMAIN", "")
+    allow_all_m365_users = _truthy(os.environ.get("AUTH_ALLOW_ALL_M365_USERS", "true"))
+    required_domain = (
+        "" if allow_all_m365_users else os.environ.get("AUTH_REQUIRE_M365_DOMAIN", "")
+    )
     crm_admin_emails = _crm_admin_emails_from_env()
     # AUTH_SESSION_SECRET (with KORENET_SIGNING_KEY / KORENET_JWT_SECRET
     # as last-resort aliases) MUST be shared across all replicas of this
@@ -501,7 +541,10 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         email = claims.get(
             "preferred_username", claims.get("email", claims.get("upn", ""))
         )
-        roles = _grant_crm_admin_roles(email, list(claims.get("roles", [])))
+        roles = sorted(
+            set(_grant_crm_admin_roles(email, list(claims.get("roles", []))))
+            | set(_M365_USER_ROLES)
+        )
         return {
             "sub": claims.get("oid", claims.get("sub", "")),
             "name": claims.get("name", claims.get("preferred_username", "")),
@@ -519,7 +562,9 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         )
         roles = list(claims.get("roles", []))
         if method == "aad_jwt":
-            roles = _grant_crm_admin_roles(email, roles)
+            roles = sorted(
+                set(_grant_crm_admin_roles(email, roles)) | set(_M365_USER_ROLES)
+            )
         return {
             "sub": claims.get("sub", claims.get("oid", "")),
             "name": claims.get("name", claims.get("sub", "")),
@@ -550,20 +595,16 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             )
 
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
-        state = secrets.token_urlsafe(24)
-        session["auth_state"] = state
         session["auth_next"] = _safe_ui_next_url(request.args.get("next", "/"))
 
-        # Build callback URL — use current host
         callback_url = _get_callback_url(request)
-
-        auth_url = msal_app.get_authorization_request_url(
+        flow = msal_app.initiate_auth_code_flow(
             scopes=_get_m365_scopes(),
-            state=state,
             redirect_uri=callback_url,
             prompt="select_account",
         )
-        return redirect(auth_url)
+        session["auth_code_flow"] = flow
+        return redirect(flow["auth_uri"])
 
     @auth_bp.route("/callback")
     def oauth_callback():
@@ -573,28 +614,26 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             log.warning("OAuth callback error: %s", desc)
             return redirect(url_for("korenet_auth.login_page", error=desc[:120]))
 
-        state = request.args.get("state", "")
-        if state != session.get("auth_state", ""):
+        flow = session.pop("auth_code_flow", None)
+        if not flow:
             return redirect(
                 url_for(
-                    "korenet_auth.login_page", error="State mismatch — possible CSRF"
+                    "korenet_auth.login_page",
+                    error="OAuth session expired — please sign in again",
                 )
             )
 
-        code = request.args.get("code", "")
-        if not code:
-            return redirect(
-                url_for("korenet_auth.login_page", error="No authorization code")
-            )
-
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
-        callback_url = _get_callback_url(request)
-
-        result = msal_app.acquire_token_by_authorization_code(
-            code,
-            scopes=_get_m365_scopes(),
-            redirect_uri=callback_url,
-        )
+        try:
+            result = msal_app.acquire_token_by_auth_code_flow(flow, request.args)
+        except ValueError as exc:
+            log.warning("OAuth callback validation failed: %s", exc)
+            return redirect(
+                url_for(
+                    "korenet_auth.login_page",
+                    error="State mismatch — possible CSRF",
+                )
+            )
 
         if "error" in result:
             desc = result.get("error_description", result["error"])
@@ -616,7 +655,6 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
         identity = _m365_identity(id_token_claims)
         session["user"] = identity
-        session.pop("auth_state", None)
 
         next_url = _safe_ui_next_url(session.pop("auth_next", "/"))
         log.info(
@@ -708,6 +746,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 "m365_configured": bool(tenant_id and client_id and client_secret),
                 "jwt_configured": bool(jwt_secret),
                 "service_key_configured": bool(service_key),
+                "allow_all_m365_users": allow_all_m365_users,
                 "required_domain": required_domain or None,
                 "tenant_id": tenant_id or None,
             }

@@ -6,7 +6,11 @@ Runs full sovereign stack orchestrate-all + key phases for the 10 corridors:
   CHASUS33, CITIUS33, HSBCHKHH, BARCGB22, BKCHCNBJ,
   IVESZAJJ, CABLZAJJ, EABORAED, BPMOIT22, ABNGZAJJ
 
+<<<<<<< HEAD
 Merges static TARGET_CORRIDORS with all sealed primaryCorridors / multi-currency rows from registry.
+=======
+Skips: SBZAZAJJ (done), FIRNZAJJ/FNB (in-flight), ABSAZAJJ/ABSA (in-flight)
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 Usage:
     python Scripts/run_targeted_corridor_activations.py [--mode all] [--dry-run]
@@ -42,10 +46,14 @@ TARGET_CORRIDORS: List[Dict[str, str]] = [
     {"bank": "Citibank NY",            "swift": "CITIUS33", "currency": "EUR", "account": "1095827502",                  "bank_officer": "Jennifer Lee"},
     {"bank": "Citibank NY",            "swift": "CITIUS33", "currency": "GBP", "account": "1095827503",                  "bank_officer": "Jennifer Lee"},
     {"bank": "Morgan Stanley",         "swift": "MSNYUS33", "currency": "USD", "account": "9401238847",                  "bank_officer": "Alexandra Sterling"},
+<<<<<<< HEAD
     {"bank": "Standard Bank",          "swift": "SBZAZAJJ", "currency": "ZAR", "account": "421058796",                 "bank_officer": "Thandiwe Nkosi"},
     {"bank": "FNB",                    "swift": "FIRNZAJJ", "currency": "ZAR", "account": "62890547123",               "bank_officer": "Lerato Mokoena"},
     {"bank": "Absa Bank",              "swift": "ABSAZAJJ", "currency": "ZAR", "account": "4110296083",                "bank_officer": "Nomsa Dlamini"},
     {"bank": "Nedbank Limited",        "swift": "NEDSZAJJ", "currency": "ZAR", "account": "19870727451",               "bank_officer": "Pieter van Wyk"},
+=======
+    {"bank": "FNB",                    "swift": "FIRNZAJJ", "currency": "ZAR", "account": "62890547123",               "bank_officer": "Lerato Mokoena"},
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     {"bank": "HSBC Hong Kong",         "swift": "HSBCHKHH", "currency": "HKD", "account": "124410986388",                "bank_officer": "Emily Tan"},
     {"bank": "Barclays UK",            "swift": "BARCGB22", "currency": "GBP", "account": "20456789",                    "bank_officer": "Amanda Clarke"},
     {"bank": "Bank of China",          "swift": "BKCHCNBJ", "currency": "CNY", "account": "1560706447",                  "bank_officer": "Li Ming"},
@@ -87,6 +95,7 @@ def _headers(correlation_id: str, token: Optional[str]) -> Dict[str, str]:
 
 
 def _vault_id(swift: str, currency: str = "") -> str:
+<<<<<<< HEAD
     from korenet_infrastructure.sovereign.sealed_bank_registry import vault_id_for
 
     return vault_id_for(swift, currency)
@@ -119,6 +128,28 @@ def effective_target_corridors() -> List[Dict[str, str]]:
 def _swift_currency_count(corridors: List[Dict[str, str]], swift: str) -> int:
     swift_u = swift.upper()
     return len({c["currency"].upper() for c in corridors if c["swift"].upper() == swift_u})
+=======
+    if swift.upper() == "SBZAZAJJ":
+        return "STANDBANK_ZAR_CORRIDOR"
+    if swift.upper() == "CITIUS33" and currency:
+        ccy = currency.upper()
+        if ccy == "USD":
+            return "CITIUS33_USD_CORRIDOR"
+        return f"CITIUS33_{ccy}_CORRIDOR"
+    return f"{swift}_CORRIDOR"
+
+
+def _pool_id(swift: str, currency: str = "") -> str:
+    if swift.upper() == "CITIUS33" and currency:
+        return f"POOL-CITIUS33-{currency.upper()}"
+    return f"POOL-{swift.upper()}"
+
+
+def _pairing_id(swift: str, currency: str = "") -> str:
+    if swift.upper() == "CITIUS33" and currency:
+        return f"PAIR-CITIUS33-{currency.upper()}"
+    return f"PAIR-{swift}"
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 
 def _req(
@@ -206,10 +237,16 @@ def activate_corridor(
     currency = acct["currency"]
     bank_name = acct["bank"]
     vault_id = _vault_id(swift, currency)
+<<<<<<< HEAD
     ccy_u = currency.upper()
     app_id = f"BANK-ONBOARD-{swift}"
     if swift.upper() == "CITIUS33" or vault_id.endswith(f"_{ccy_u}_CORRIDOR"):
         app_id = f"BANK-ONBOARD-{swift}-{ccy_u}"
+=======
+    app_id = f"BANK-ONBOARD-{swift}"
+    if swift.upper() == "CITIUS33":
+        app_id = f"BANK-ONBOARD-{swift}-{currency.upper()}"
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     entity_id = vault_id
     uetr = f"SOV-{correlation_id}-{swift}-{currency.upper()}"
 
@@ -519,7 +556,11 @@ def main() -> int:
     if args.swift_filter.strip():
         swift_filter = {s.strip().upper() for s in args.swift_filter.split(",") if s.strip()}
 
+<<<<<<< HEAD
     corridors = effective_target_corridors()
+=======
+    corridors = TARGET_CORRIDORS
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     if swift_filter:
         corridors = [c for c in corridors if c["swift"].upper() in swift_filter]
 
@@ -537,21 +578,29 @@ def main() -> int:
     for idx, acct in enumerate(corridors, 1):
         swift = acct["swift"]
         currency = acct["currency"]
+<<<<<<< HEAD
         label = (
             f"{swift} {currency}"
             if _swift_currency_count(corridors, swift) > 1
             else swift
         )
+=======
+        label = f"{swift} {currency}" if swift.upper() == "CITIUS33" else swift
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         print(f"\n[{idx}/{len(corridors)}] Activating {label} ({acct['bank']}) ...", flush=True)
         result = activate_corridor(acct, base_headers, master_correlation_id)
         results.append(result)
 
         # write per-corridor evidence
+<<<<<<< HEAD
         evidence_suffix = (
             f"{swift}-{currency.upper()}"
             if _swift_currency_count(corridors, swift) > 1
             else swift
         )
+=======
+        evidence_suffix = f"{swift}-{currency.upper()}" if swift.upper() == "CITIUS33" else swift
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         evidence_path = EVIDENCE_ROOT / f"{evidence_suffix}-SOV-FULL-STACK-{TIMESTAMP}-GLOBAL.json"
         evidence_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
         result["evidencePath"] = str(evidence_path)

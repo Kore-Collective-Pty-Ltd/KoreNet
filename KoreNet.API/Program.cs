@@ -62,6 +62,7 @@ using Microsoft.AspNetCore.Authentication.Certificate;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using Microsoft.Extensions.FileProviders;
@@ -112,6 +113,82 @@ static string? GetFirstReal(params string?[] candidates)
     foreach (var v in candidates)
         if (!IsMissingOrPlaceholder(v)) return v;
     return null;
+}
+
+static async Task WriteSwaggerOpenApiJsonAsync(HttpContext context, string fastApiUpstream, bool openBankingOnly)
+{
+    var upstreamUri = new Uri(new Uri(fastApiUpstream), "/openapi.json");
+    var clientFactory = context.RequestServices.GetRequiredService<IHttpClientFactory>();
+    var client = clientFactory.CreateClient();
+    using var response = await client.GetAsync(upstreamUri, context.RequestAborted);
+
+    response.EnsureSuccessStatusCode();
+    var payload = await response.Content.ReadAsStringAsync(context.RequestAborted);
+    var root = JsonNode.Parse(payload)!.AsObject();
+
+    context.Response.StatusCode = StatusCodes.Status200OK;
+    context.Response.ContentType = "application/json; charset=utf-8";
+    root["openapi"] = "3.0.3";
+    if (openBankingOnly)
+    {
+        root["info"] = new JsonObject
+        {
+            ["title"] = "KoreNet Open Banking API",
+            ["version"] = "v1",
+            ["description"] = "Open Banking API with regional compliance and settlement message relay"
+        };
+    }
+
+    var components = root["components"]?.AsObject();
+    if (components is null)
+    {
+        components = new JsonObject();
+        root["components"] = components;
+    }
+
+    var securitySchemes = components["securitySchemes"]?.AsObject();
+    if (securitySchemes is null)
+    {
+        securitySchemes = new JsonObject();
+        components["securitySchemes"] = securitySchemes;
+    }
+
+    securitySchemes["Bearer"] = new JsonObject
+    {
+        ["type"] = "apiKey",
+        ["in"] = "header",
+        ["name"] = "Authorization",
+        ["description"] = "JWT Authorization header using the Bearer scheme. Example: \"Authorization: Bearer {token}\""
+    };
+    securitySchemes["LICKSignature"] = new JsonObject
+    {
+        ["type"] = "apiKey",
+        ["in"] = "header",
+        ["name"] = "X-KoreNet-LICK-Signature",
+        ["description"] = "LICK HMAC SHA-256 signature over the request timestamp and body."
+    };
+    securitySchemes["LICKTimestamp"] = new JsonObject
+    {
+        ["type"] = "apiKey",
+        ["in"] = "header",
+        ["name"] = "X-KoreNet-LICK-Timestamp",
+        ["description"] = "LICK signing timestamp paired with X-KoreNet-LICK-Signature."
+    };
+
+    var security = root["security"] as JsonArray;
+    if (security is null)
+    {
+        security = new JsonArray();
+        root["security"] = security;
+    }
+    security.Add(new JsonObject { ["Bearer"] = new JsonArray() });
+    security.Add(new JsonObject
+    {
+        ["LICKSignature"] = new JsonArray(),
+        ["LICKTimestamp"] = new JsonArray()
+    });
+
+    await context.Response.WriteAsync(root.ToJsonString(), context.RequestAborted);
 }
 
 var sentinelConfigBasePath = builder.Configuration["Sentinel:ConfigBasePath"];
@@ -384,10 +461,13 @@ builder.Services.AddScoped<KoreNet.API.Onboarding.Services.IOnboardingCaseServic
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignStackOverrideService, KoreNet.API.Services.Sovereign.SovereignStackOverrideService>();
 builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignSignoffOverrideService, KoreNet.API.Services.Sovereign.SovereignSignoffOverrideService>();
+<<<<<<< HEAD
 builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignBankBridgeOmegaUltraOrchestrator, KoreNet.API.Services.Sovereign.SovereignBankBridgeOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalOmegaUltraOrchestrator, KoreNet.API.Services.Fnb.FnbPortalOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalCredentialsService, KoreNet.API.Services.Fnb.FnbPortalCredentialsService>();
 builder.Services.AddHttpClient("KoreNetInternal");
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 builder.Services.AddSingleton<KoreNet.API.Services.FabricGatewayAccountCatalog>();
 builder.Services.AddScoped<KoreNet.API.Services.BankBridgeAccountDetailsService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantIdentityService, KoreNet.API.Services.CorePlatform.TenantIdentityService>();
@@ -1224,10 +1304,35 @@ builder.Services.AddSwaggerGen(c =>
         Type = SecuritySchemeType.ApiKey,
         Scheme = "Bearer"
     });
+    c.AddSecurityDefinition("LICKSignature", new OpenApiSecurityScheme
+    {
+        Description = "LICK HMAC SHA-256 signature over the request timestamp and body.",
+        Name = "X-KoreNet-LICK-Signature",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.ApiKey
+    });
+    c.AddSecurityDefinition("LICKTimestamp", new OpenApiSecurityScheme
+    {
+        Description = "LICK signing timestamp paired with X-KoreNet-LICK-Signature.",
+        Name = "X-KoreNet-LICK-Timestamp",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.ApiKey
+    });
     c.AddSecurityRequirement(document => new OpenApiSecurityRequirement
     {
         {
             new OpenApiSecuritySchemeReference("Bearer"),
+            new List<string>()
+        }
+    });
+    c.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecuritySchemeReference("LICKSignature"),
+            new List<string>()
+        },
+        {
+            new OpenApiSecuritySchemeReference("LICKTimestamp"),
             new List<string>()
         }
     });
@@ -2384,6 +2489,20 @@ builder.Services.Replace(ServiceDescriptor.Scoped<
 
 var app = builder.Build();
 
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path.Value;
+    if (HttpMethods.IsGet(context.Request.Method) &&
+        (string.Equals(path, "/swagger/v1/swagger.json", StringComparison.OrdinalIgnoreCase) ||
+         string.Equals(path, "/swagger/openbanking/swagger.json", StringComparison.OrdinalIgnoreCase)))
+    {
+        await WriteSwaggerOpenApiJsonAsync(context, fastApiUpstream, path.Contains("openbanking", StringComparison.OrdinalIgnoreCase));
+        return;
+    }
+
+    await next();
+});
+
 app.UseSwagger(c =>
 {
     c.RouteTemplate = "swagger/{documentName}/swagger.json";
@@ -2545,6 +2664,7 @@ app.Use(async (context, next) =>
             }
         }
 
+<<<<<<< HEAD
         await next();
         return;
     }
@@ -2555,6 +2675,8 @@ app.Use(async (context, next) =>
         && !string.IsNullOrEmpty(fnbBearer)
         && fnbBearer.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
     {
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         await next();
         return;
     }

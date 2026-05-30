@@ -1,12 +1,12 @@
 # KoreNet Rails — Tenant Configuration
-# Tenant: Vector Zulu
+# Tenant: Vector Zulu LLC
 # Subdomain: vector.korenet.cloud
 # Generated: April 30, 2026
 # Classification: SOVEREIGN · INSTITUTIONAL GRADE · LICK-SIGNED · FAIL-CLOSED
 
 tenant:
   id: vector-zulu
-  name: "Vector Zulu"
+  name: "Vector Zulu LLC"
   subdomain: vector.korenet.cloud
   registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
   admin_level: FULL_ADMIN

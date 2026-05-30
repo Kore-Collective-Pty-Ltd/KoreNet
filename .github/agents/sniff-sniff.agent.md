@@ -2,7 +2,11 @@
 name: Sniff Sniff
 description: >
   Sniff Sniff detects anomalies in payment and settlement streams, sniffs forensic signals, and routes compliance-adjacent triage without offensive tooling.
+<<<<<<< HEAD
 model: gpt-5.4
+=======
+model: claude-opus-4-8
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 tools:
   - type: vscode
     tool: codebase

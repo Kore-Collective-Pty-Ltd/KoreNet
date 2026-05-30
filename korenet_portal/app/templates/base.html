@@ -230,6 +230,7 @@
     <nav>
       <a href="/" class="{% if request.url.path == '/' %}active{% endif %}">Home</a>
       <a href="/packs" class="{% if request.url.path.startswith('/packs') %}active{% endif %}">Welcome Packs</a>
+      <a href="/vector-zulu" class="{% if request.url.path.startswith('/vector-zulu') %}active{% endif %}">Vector Zulu</a>
       {% if tenant %}
         <a href="/dashboard" class="{% if request.url.path == '/dashboard' %}active{% endif %}">Dashboard</a>
         <a href="/credentials" class="{% if request.url.path == '/credentials' %}active{% endif %}">Credentials</a>

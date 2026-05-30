@@ -89,7 +89,7 @@ spec:
   tls:
   - hosts:
     - absa-vault.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: absa-vault.korenet.cloud
     http:

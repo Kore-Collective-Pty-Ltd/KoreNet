@@ -1,4 +1,4 @@
-﻿apiVersion: apps/v1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: mcp-graph
@@ -77,6 +77,15 @@ spec:
                 secretKeyRef:
                   name: mcp-graph-secrets
                   key: GRAPH_CLIENT_STATE_SECRET
+                  optional: false
+            # Ops mailbox Graph subscriptions use the same app-only Graph credentials.
+            # Mail.ReadWrite is admin-consented for KoreNet-Deploy; notifications are
+            # delivered to the same webhook and republished to korenet-graph-events.
+            - name: OPS_MAILBOX_UPN
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-graph-config
+                  key: OPS_MAILBOX_UPN
                   optional: false
 
           securityContext:
