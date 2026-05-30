@@ -54,20 +54,6 @@ from reportlab.pdfgen import canvas as rl_canvas
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
-<<<<<<< HEAD
-=======
-from identifier_registry import (  # noqa: E402
-    IdentifierRegistry,
-    generate_cins_default,
-    populate_anna_fields,
-)
-from ncd_final_pack_pdf import build_final_ncd_pack_pdfs  # noqa: E402
-from portal_migration_orchestrator import (  # noqa: E402
-    MigrationStep,
-    PortalMigrationOrchestrator,
-)
-
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 from korenet_auth import register_auth
 from identifier_registry import (  # noqa: E402
     IdentifierRegistry,
@@ -114,11 +100,7 @@ register_auth(app, service_name="NCD Portal Â· ncd.korenet.cloud")
 try:
     from korenet_observability import KoreObservability
 
-<<<<<<< HEAD
     _obs = KoreObservability(service_name="ncd-portal", service_version="77.7.62-ultra")
-=======
-    _obs = KoreObservability(service_name="ncd-portal", service_version="77.7.60")
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     _obs.init_app(app)
 except Exception:
     pass
@@ -917,7 +899,6 @@ def generate_ncd_pack(params):
     amount_words = f"{currency} {float(amount):,.2f}"
 
     # Generate identifiers — search, validate, ANNA checks, resolution pipeline
-<<<<<<< HEAD
     _country = (
         bank_jurisdiction[:2].upper() if len(bank_jurisdiction) >= 2 else "FR"
     )
@@ -926,16 +907,6 @@ def generate_ncd_pack(params):
     _skip_resolve = bool(_exclude_ncd) and _coerce_bool(
         params.get("isin_immutable"), True
     ) and _coerce_bool(params.get("cusip_immutable"), True)
-=======
-    _country = bank_jurisdiction[:2].upper() if len(bank_jurisdiction) >= 2 else "FR"
-    _exclude_ncd = params.get("existing_ncd_id") or params.get("ncd_id") or ""
-    _id_flow = (params.get("identifier_flow") or "issue").lower()
-    _skip_resolve = (
-        bool(_exclude_ncd)
-        and _coerce_bool(params.get("isin_immutable"), True)
-        and _coerce_bool(params.get("cusip_immutable"), True)
-    )
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     _anna_meta: dict = {}
     _resolved: dict = {}
     if _skip_resolve:
@@ -2084,10 +2055,6 @@ def _instrument_deletable(inst: dict) -> tuple[bool, str]:
         )
     return False, f"Cannot delete instrument in {status} status"
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 # Ensure persistent directories exist on startup
 os.makedirs(_DATA_DIR, exist_ok=True)
 os.makedirs(_PACKS_DIR, exist_ok=True)
@@ -2335,16 +2302,7 @@ def _ensure_global_registry_file() -> dict:
     try:
         os.makedirs(os.path.dirname(target) or _DATA_DIR, exist_ok=True)
     except OSError as exc:
-<<<<<<< HEAD
         return {"ok": False, "action": "mkdir_failed", "error": str(exc), "path": target}
-=======
-        return {
-            "ok": False,
-            "action": "mkdir_failed",
-            "error": str(exc),
-            "path": target,
-        }
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
     if os.path.isfile(target):
         return {"ok": True, "action": "skipped", "reason": "exists", "path": target}
@@ -3104,18 +3062,9 @@ var _instrBadge = {
   'PROMISSORY_BOND': 'bond', 'TREASURY_BILL': 'tbill'
 };
 var _registryData = [];
-<<<<<<< HEAD
 // Registry renders all rows (no client paging). Prior 60-row "Show more" batches avoided
 // multi-MB DOM freezes with 366+ instruments; full table is acceptable at current scale.
 var _registryFiltered = [];
-=======
-var _registryLoaded = false;
-// Registry renders all rows (no client paging). Prior 60-row "Show more" batches avoided
-// multi-MB DOM freezes with 366+ instruments; full table is acceptable at current scale.
-var _registryFiltered = [];
-var _registryColumnFilters = {};
-var _registrySort = { key: '', direction: 'asc' };
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 function packAgeSeconds(m) {
   var ts = m.pack_created_at;
   if (!ts) return 999999;
@@ -3146,14 +3095,9 @@ async function loadRegistry() {
       var total = _registryData.reduce(function(s,m){ return s + (parseFloat(m.amount)||0); }, 0);
       kpiNotional.textContent = total >= 1e9 ? '$' + (total/1e9).toFixed(1) + 'B' : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M' : '$' + total.toLocaleString();
     }
-<<<<<<< HEAD
     var q = (document.getElementById('registry-search') || {}).value || '';
     _registryFiltered = q ? _registryData.filter(function(m){ return matchesSearch(m, q.toLowerCase()); }) : _registryData;
     renderRegistry(_registryFiltered);
-=======
-    _registryLoaded = true;
-    applyRegistryView();
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   } catch(err) {
     wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load registry: ' + escHtml(err.message) + '. Try Refresh or sign in again.</div>';
   }
@@ -3395,14 +3339,6 @@ function escHtml(str) {
 function _regOnclick(fn, eid) {
   return " onclick=\\"" + fn + "('" + eid + "')\\"";
 }
-<<<<<<< HEAD
-=======
-function _registryTh(key, label) {
-  var active = _registrySort.key === key;
-  var cls = active ? 'sort-' + _registrySort.direction : '';
-  return '<th class="' + cls + '" onclick="sortRegistry(\\\'' + key + '\\\')" title="Sort by ' + escHtml(label) + '">' + escHtml(label) + '<span class="sa"></span></th>';
-}
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 function renderRegistry(instruments) {
   var wrap = document.getElementById('registry-content');
   if (!instruments || instruments.length === 0) {
@@ -3418,13 +3354,7 @@ function renderRegistry(instruments) {
   });
   var types = order.filter(function(t){ return visibleGrouped[t]; })
     .concat(Object.keys(visibleGrouped).filter(function(t){ return order.indexOf(t) < 0; }));
-<<<<<<< HEAD
   var html = '<p style="color:#8b949e;font-size:12px;margin:0 0 12px 0">' + instruments.length + ' instrument' + (instruments.length === 1 ? '' : 's') + '</p>';
-=======
-  var activeFilters = Object.keys(_registryColumnFilters).length + (((document.getElementById('registry-search') || {}).value || '').trim() ? 1 : 0);
-  var sortText = _registrySort.key ? ' | Sorted ' + escHtml(_registrySort.key) + ' ' + escHtml(_registrySort.direction.toUpperCase()) : '';
-  var html = '<p style="color:#8b949e;font-size:12px;margin:0 0 12px 0">' + instruments.length + ' instrument' + (instruments.length === 1 ? '' : 's') + (activeFilters ? ' | ' + activeFilters + ' active filter' + (activeFilters === 1 ? '' : 's') : '') + sortText + '</p>';
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   types.forEach(function(type) {
     var items = visibleGrouped[type];
     var label = _instrTypeLabels[type] || type;
@@ -4810,18 +4740,13 @@ def api_download(filename):
 def _internal_migration_authorized() -> bool:
     if not _PORTAL_MIGRATION_TOKEN:
         return True
-<<<<<<< HEAD
     return (
         request.headers.get("X-Portal-Migration-Token") == _PORTAL_MIGRATION_TOKEN
     )
-=======
-    return request.headers.get("X-Portal-Migration-Token") == _PORTAL_MIGRATION_TOKEN
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 
 @app.route("/health")
 def health():
-<<<<<<< HEAD
     payload = merge_health_payload(
         {"status": "healthy", "service": "ncd-portal"},
         "ncd-portal",
@@ -4887,9 +4812,6 @@ def api_apex_integration_status():
             "federation_grade": profile["apex_grade"],
         }
     )
-=======
-    return jsonify({"status": "healthy", "service": "ncd-portal", "version": "77.7.60"})
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 
 @app.route("/ready")
@@ -5288,7 +5210,6 @@ def api_identifiers_search():
     id_type = (request.args.get("type") or "all").lower()
     exclude = (request.args.get("exclude_ncd_id") or "").strip()
     if not q:
-<<<<<<< HEAD
         return jsonify({"success": False, "error": "Query parameter 'q' is required"}), 400
     idreg = _identifier_registry()
     exclude_kore = (request.args.get("exclude_kore_id") or "").strip()
@@ -5304,16 +5225,6 @@ def api_identifiers_search():
             exclude_ncd_id=exclude,
             exclude_kore_id=exclude_kore,
         )
-=======
-        return (
-            jsonify({"success": False, "error": "Query parameter 'q' is required"}),
-            400,
-        )
-    idreg = _identifier_registry()
-    result = idreg.search(q, id_type, exclude_ncd_id=exclude)
-    if id_type == "isin" or (id_type == "all" and validate_isin(q)):
-        result["anna"] = idreg.check_anna(q)
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     return jsonify({"success": True, **result})
 
 
@@ -5352,16 +5263,7 @@ def api_repair_identifiers(ncd_id):
             return jsonify({"success": False, "error": "Instrument not found"}), 404
         if instrument.get("identifiers_locked"):
             return (
-<<<<<<< HEAD
                 jsonify({"success": False, "error": "Identifiers are locked — cannot repair"}),
-=======
-                jsonify(
-                    {
-                        "success": False,
-                        "error": "Identifiers are locked — cannot repair",
-                    }
-                ),
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
                 403,
             )
         body = request.get_json(silent=True) or {}
@@ -5376,13 +5278,7 @@ def api_repair_identifiers(ncd_id):
             country_code=country,
             swift_code=merged.get("swift_code", ""),
             generate_isin=lambda: generate_isin(country),
-<<<<<<< HEAD
             generate_cusip=lambda: generate_cusip((merged.get("swift_code") or "XXXXXX")[:6]),
-=======
-            generate_cusip=lambda: generate_cusip(
-                (merged.get("swift_code") or "XXXXXX")[:6]
-            ),
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
             generate_cins=lambda: generate_cins_default(merged.get("swift_code", "")),
             exclude_ncd_id=ncd_id,
             exclude_kore_id=merged.get("instrument_kore_id", ""),
@@ -5400,29 +5296,14 @@ def api_repair_identifiers(ncd_id):
                             "anna_fallback": resolved.get("anna_fallback"),
                             "anna_registered": resolved.get("anna_registered", True),
                             "globally_searchable": True,
-<<<<<<< HEAD
                             "registry_published": resolved.get("registry_published", True),
                             "identifier_resolution_trace": resolved.get("resolution_trace", []),
-=======
-                            "registry_published": resolved.get(
-                                "registry_published", True
-                            ),
-                            "identifier_resolution_trace": resolved.get(
-                                "resolution_trace", []
-                            ),
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
                         }
                     )
                     populate_anna_fields(inst, portal_base_url=_PORTAL_BASE_URL)
                     break
             _save_registry(instruments)
-<<<<<<< HEAD
         _publish_event("INSTRUMENT_IDENTIFIERS_REPAIRED", {"ncd_id": ncd_id, **resolved})
-=======
-        _publish_event(
-            "INSTRUMENT_IDENTIFIERS_REPAIRED", {"ncd_id": ncd_id, **resolved}
-        )
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         return jsonify({"success": True, "ncd_id": ncd_id, **resolved})
     except Exception as exc:
         logging.exception(
@@ -5466,13 +5347,7 @@ def api_override_identifiers(ncd_id):
         country_code=country,
         swift_code=merged.get("swift_code", ""),
         generate_isin=lambda: generate_isin(country),
-<<<<<<< HEAD
         generate_cusip=lambda: generate_cusip((merged.get("swift_code") or "XXXXXX")[:6]),
-=======
-        generate_cusip=lambda: generate_cusip(
-            (merged.get("swift_code") or "XXXXXX")[:6]
-        ),
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         generate_cins=lambda: generate_cins_default(merged.get("swift_code", "")),
         exclude_ncd_id=ncd_id,
         exclude_kore_id=merged.get("instrument_kore_id", ""),
@@ -5488,13 +5363,7 @@ def api_override_identifiers(ncd_id):
                         "cins": resolved.get("cins") or inst.get("cins", ""),
                         "anna_registration": resolved.get("anna_registration"),
                         "anna_fallback": resolved.get("anna_fallback"),
-<<<<<<< HEAD
                         "identifier_resolution_trace": resolved.get("resolution_trace", []),
-=======
-                        "identifier_resolution_trace": resolved.get(
-                            "resolution_trace", []
-                        ),
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
                         "globally_searchable": True,
                         "registry_published": resolved.get("registry_published", True),
                     }
