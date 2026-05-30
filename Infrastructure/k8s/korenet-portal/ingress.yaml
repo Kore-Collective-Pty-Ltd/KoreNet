@@ -54,17 +54,7 @@ spec:
         - absa.korenet.cloud
         - investec.korenet.cloud
         - vector.korenet.cloud
-<<<<<<< HEAD
       secretName: wildcardcloudcert
-=======
-        - len24.korenet.cloud
-        - stanbic-uganda.korenet.cloud
-        - absa-uganda.korenet.cloud
-        - ncba-uganda.korenet.cloud
-        - bankabc-zimbabwe.korenet.cloud
-        - abc-kenya.korenet.cloud
-      secretName: wildcardcloudcert-fullchain
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   rules:
     - host: korenet.cloud
       http:

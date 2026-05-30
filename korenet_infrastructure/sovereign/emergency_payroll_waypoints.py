@@ -288,13 +288,9 @@ class EmergencyPayrollWaypointRunner:
             bid = payload.get("beneficiary_id", "EMP")
             ref = f"{payload.get('batch_ref')}-{bid}"
             return True, {"rtgsReference": ref, "eftReference": ref, "mode": "DRY_RUN"}, "DRY_RUN"
-<<<<<<< HEAD
         if allow_payroll_synthetic_completion(self._env, detail) and (
             self._allow_api_failure_fallback(detail) or not require_api
         ):
-=======
-        if self._env_bool("PAYROLL_AUTO_COMPLETE") and (self._allow_sovereign_fallback() or not require_api):
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
             bid = payload.get("beneficiary_id", "EMP")
             ref = f"{payload.get('batch_ref')}-{bid}"
             return True, {

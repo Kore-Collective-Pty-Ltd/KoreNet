@@ -654,11 +654,7 @@ korenet-api:
 
     tls:
 
-<<<<<<< HEAD
       - secretName: wildcardcloudcert
-=======
-      - secretName: wildcardcloudcert-fullchain
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
         hosts:
 
@@ -718,11 +714,7 @@ globalmeshDashboard:
 
     tls:
 
-<<<<<<< HEAD
       - secretName: wildcardcloudcert
-=======
-      - secretName: wildcardcloudcert-fullchain
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
         hosts:
 
@@ -2197,11 +2189,7 @@ korevault-module:
 
     tls:
 
-<<<<<<< HEAD
       - secretName: wildcardcloudcert
-=======
-      - secretName: wildcardcloudcert-fullchain
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
         hosts:
 
@@ -2439,11 +2427,7 @@ stripe-webhook:
 
     tls:
 
-<<<<<<< HEAD
       - secretName: wildcardcloudcert
-=======
-      - secretName: wildcardcloudcert-fullchain
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
         hosts:
 
