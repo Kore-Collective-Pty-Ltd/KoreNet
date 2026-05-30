@@ -1,0 +1,65 @@
+{
+  "correlationId": "SOV-TOPOLOGY-ATLAS-ABSA-20260521",
+  "generatedAtUtc": "2026-05-26T12:33:57.982100+00:00",
+  "version": "7.7.7",
+  "liveStack": false,
+  "corridorCount": 1,
+  "renderedCount": 1,
+  "errorCount": 0,
+  "pdf": "deployments\\sovereign_evidence\\sealed_banks_topology_atlas_ABSA_20260521\\sealed_banks_topology_atlas.pdf",
+  "banks": [
+    {
+      "bank": "Absa Bank",
+      "swift": "ABSAZAJJ",
+      "currency": "ZAR",
+      "slug": "",
+      "edgeNodeId": "None",
+      "vaultId": "ABSAZAJJ_CORRIDOR",
+      "pairingId": "PAIR-ABSAZAJJ",
+      "poolId": "POOL-ABSAZAJJ",
+      "treasuryAccount": "4089632001",
+      "unifiedTotal": 1000000000.0,
+      "poolCapacity": 1000000000.0,
+      "accountSource": "config_pairing",
+      "topologyPng": "deployments\\sovereign_evidence\\sealed_banks_topology_atlas_ABSA_20260521\\per_bank\\_ABSAZAJJ_ZAR_topology.png",
+      "topologyBlock": {
+        "unifiedTotal": 1000000000.0,
+        "poolCapacity": 1000000000.0,
+        "currency": "ZAR",
+        "accounts": [
+          {
+            "accountNumber": "4089632001",
+            "accountId": "SOV-ABSAZAJJ-4110296083",
+            "role": "sovereign_treasury",
+            "accountClass": "TREASURY",
+            "unifiedBalance": 550000000.0
+          },
+          {
+            "accountNumber": "4089632001",
+            "accountId": "",
+            "role": "settlement",
+            "accountClass": "SETTLEMENT",
+            "unifiedBalance": 150000000.0
+          },
+          {
+            "accountNumber": "4089632001",
+            "accountId": "",
+            "role": "nostro",
+            "accountClass": "NOSTRO",
+            "unifiedBalance": 40000000.0
+          },
+          {
+            "accountNumber": "4089632001",
+            "accountId": "",
+            "role": "vostro",
+            "accountClass": "VOSTRO",
+            "unifiedBalance": 30000000.0
+          }
+        ]
+      },
+      "hubVaultId": "",
+      "sovereignSeal": true
+    }
+  ],
+  "errors": []
+}

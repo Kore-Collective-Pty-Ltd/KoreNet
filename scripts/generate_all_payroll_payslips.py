@@ -7,7 +7,7 @@ Requires PostgreSQL (CRM_DATABASE_URL or DATABASE_URL).
 
 Example:
   set CRM_DATABASE_URL=postgresql://...
-  set KORENET_PAYROLL_ZA_PAYE_RATE=0.45
+  set KORENET_PAYROLL_TAX_ON_NET_RATE=1.00
   python Scripts/generate_all_payroll_payslips.py --period 2026-05
 """
 
@@ -192,9 +192,6 @@ async def _run(args: argparse.Namespace) -> dict:
         _clear_payslip_output_dir(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    if args.default_paye_rate and not os.environ.get("KORENET_PAYROLL_ZA_PAYE_RATE"):
-        os.environ["KORENET_PAYROLL_ZA_PAYE_RATE"] = str(args.default_paye_rate)
-
     funding = _funding_vault()
     generated = []
     errors = []
@@ -234,6 +231,7 @@ async def _run(args: argparse.Namespace) -> dict:
                     pay_run = {
                         "period_label": args.period,
                         "statutory_deductions": statutory_rows,
+                        "compliance_summary": stat_summary,
                         "tax_jurisdiction": stat_summary.get("tax_jurisdiction"),
                     }
                     ctx = build_payslip_context(
@@ -415,8 +413,11 @@ def main() -> int:
     parser.add_argument(
         "--default-paye-rate",
         type=float,
-        default=0.0,
-        help="Decimal fraction of gross (0.45 = 45%% PAYE)",
+        default=1.00,
+        help=(
+            "Tax-on-net rate for payslips (1.00 = tax equals CRM captured "
+            "nett pay, so gross = nett * 2)"
+        ),
     )
     parser.add_argument(
         "--clear-output",
@@ -432,6 +433,8 @@ def main() -> int:
     args = parser.parse_args()
     if not args.output_dir:
         args.output_dir = f"artifacts/payroll_payslips/{args.period}"
+    if args.default_paye_rate and not os.environ.get("KORENET_PAYROLL_TAX_ON_NET_RATE"):
+        os.environ["KORENET_PAYROLL_TAX_ON_NET_RATE"] = str(args.default_paye_rate)
     summary = asyncio.run(_run(args))
     print(
         json.dumps(

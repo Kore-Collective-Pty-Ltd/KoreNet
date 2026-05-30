@@ -60,11 +60,11 @@ korenet-api:
     clientAuth:
       enabled: true
       verifyClient: optional
-      secretName: korenet-client-mtls
+      secretName: korenetcloud
       verifyDepth: 1
       passCertToUpstream: true
     tls:
-      - secretName: wildcardcloudcert-fullchain
+      - secretName: korenetcloud
         hosts:
           - api.korenet.cloud
           - hooks.korenet.cloud

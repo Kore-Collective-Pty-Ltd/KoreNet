@@ -47,13 +47,17 @@ namespace RailSync.Module.Services
     public class UetrSyncService : IUetrSyncService
     {
         private readonly ILogger<UetrSyncService> _logger;
+        private readonly ISwiftGpiExternalTracker _gpiTracker;
         private static readonly ConcurrentDictionary<Guid, UetrStatusRecord> _uetrRecords = new();
         private static readonly ConcurrentDictionary<string, Guid> _koreIdToUetr = new();
         private static readonly ConcurrentDictionary<string, Guid> _externalRefToUetr = new();
 
-        public UetrSyncService(ILogger<UetrSyncService> logger)
+        public UetrSyncService(
+            ILogger<UetrSyncService> logger,
+            ISwiftGpiExternalTracker? gpiTracker = null)
         {
             _logger = logger;
+            _gpiTracker = gpiTracker ?? new NoOpSwiftGpiExternalTracker();
         }
 
         public async Task<UetrSyncResult> SyncUetrAsync(Guid uetr, UetrSyncContext context, CancellationToken ct = default)
@@ -349,47 +353,7 @@ namespace RailSync.Module.Services
 
         public Task<UetrTrackerStatus> QueryExternalTrackerAsync(Guid uetr, string rail, CancellationToken ct = default)
         {
-            var status = new UetrTrackerStatus
-            {
-                Uetr = uetr,
-                Rail = rail,
-                QueriedAt = DateTime.UtcNow
-            };
-
-            switch (rail.ToUpperInvariant())
-            {
-                case "SWIFT":
-                    status.Status = "ACSC";
-                    status.Description = "Accepted Settlement Completed";
-                    status.LastUpdated = DateTime.UtcNow.AddMinutes(-5);
-                    status.TrackerSource = "SWIFT_GPI_TRACKER";
-                    break;
-                case "FEDWIRE":
-                    status.Status = "SETTLED";
-                    status.Description = "Fedwire settlement confirmed";
-                    status.LastUpdated = DateTime.UtcNow.AddMinutes(-2);
-                    status.TrackerSource = "FEDWIRE_TRACKER";
-                    break;
-                case "SEPA":
-                    status.Status = "ACCP";
-                    status.Description = "Accepted Customer Profile";
-                    status.LastUpdated = DateTime.UtcNow.AddMinutes(-10);
-                    status.TrackerSource = "SEPA_TRACKER";
-                    break;
-                case "RTGS":
-                    status.Status = "COMPLETED";
-                    status.Description = "RTGS settlement completed";
-                    status.LastUpdated = DateTime.UtcNow.AddMinutes(-3);
-                    status.TrackerSource = "RTGS_TRACKER";
-                    break;
-                default:
-                    status.Status = "UNKNOWN";
-                    status.Description = "Unknown rail";
-                    status.TrackerSource = "INTERNAL";
-                    break;
-            }
-
-            return Task.FromResult(status); // Production: sync result wrapped
+            return _gpiTracker.QueryAsync(uetr, rail, ct);
         }
 
         public Task<UetrAnchorResult> AnchorUetrToReconciliationAsync(Guid uetr, string reconciliationRef, CancellationToken ct = default)
@@ -617,6 +581,9 @@ namespace RailSync.Module.Services
         public DateTime? LastUpdated { get; set; }
         public string? TrackerSource { get; set; }
         public DateTime QueriedAt { get; set; }
+        /// <summary>False when status comes from live GPI or explicit NOT_CONFIGURED (never stubbed ACSC).</summary>
+        public bool IsSimulated { get; set; }
+        public bool TrackerAvailable { get; set; }
     }
 
     public class UetrDivergence

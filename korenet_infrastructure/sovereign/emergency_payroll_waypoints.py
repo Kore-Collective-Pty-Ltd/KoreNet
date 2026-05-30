@@ -12,9 +12,16 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 from korenet_infrastructure.sovereign._evidence import seal_phase, utcnow
+from korenet_infrastructure.sovereign.bank_channel_ack import (
+    allow_payroll_synthetic_completion,
+    is_api_transport_failure,
+)
 from korenet_infrastructure.sovereign.emergency_payroll_config import (
     EmergencyPayrollConfig,
     WaypointDefinition,
+)
+from korenet_infrastructure.sovereign.emergency_payroll_paypack import (
+    production_forbids_payroll_simulation,
 )
 
 logger = logging.getLogger("KoreNet.Sovereign.EmergencyPayrollWaypoints")
@@ -204,7 +211,7 @@ class EmergencyPayrollWaypointRunner:
             return True, data, detail
         if require_api:
             return False, data, detail
-        if self._allow_sovereign_fallback():
+        if self._allow_api_failure_fallback(detail):
             return True, {"mode": "SOVEREIGN_LOCAL"}, f"SOVEREIGN_FALLBACK:{detail}"
         return False, data, detail or "vault_pairing_verify_failed"
 
@@ -225,7 +232,7 @@ class EmergencyPayrollWaypointRunner:
             return True, {**data, "ack_reference": ack_ref}, detail
         if require_api:
             return False, data, detail
-        if self._allow_sovereign_fallback():
+        if self._allow_api_failure_fallback(detail):
             return True, {"mode": "SOVEREIGN_LOCAL", "ack_reference": ack_ref}, f"SOVEREIGN_FALLBACK:{detail}"
         return False, data, detail or "ack_chain_validate_failed"
 
@@ -242,7 +249,9 @@ class EmergencyPayrollWaypointRunner:
         ok, data, detail = self._http_post("/api/v1/swift-pacs/mt199/generate", body)
         if ok:
             return True, data, detail
-        if self._env_bool("PAYROLL_SKIP_MT199_API") or self._allow_sovereign_fallback():
+        if self._env_bool("PAYROLL_SKIP_MT199_API"):
+            return True, {"mt199Reference": mt199_ref, "mode": "SOVEREIGN_LOCAL"}, f"SOVEREIGN_MT199:{detail}"
+        if self._allow_api_failure_fallback(detail):
             return True, {"mt199Reference": mt199_ref, "mode": "SOVEREIGN_LOCAL"}, f"SOVEREIGN_MT199:{detail}"
         return False, data, detail or "mt199_failed"
 
@@ -279,7 +288,13 @@ class EmergencyPayrollWaypointRunner:
             bid = payload.get("beneficiary_id", "EMP")
             ref = f"{payload.get('batch_ref')}-{bid}"
             return True, {"rtgsReference": ref, "eftReference": ref, "mode": "DRY_RUN"}, "DRY_RUN"
+<<<<<<< HEAD
+        if allow_payroll_synthetic_completion(self._env, detail) and (
+            self._allow_api_failure_fallback(detail) or not require_api
+        ):
+=======
         if self._env_bool("PAYROLL_AUTO_COMPLETE") and (self._allow_sovereign_fallback() or not require_api):
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
             bid = payload.get("beneficiary_id", "EMP")
             ref = f"{payload.get('batch_ref')}-{bid}"
             return True, {
@@ -297,9 +312,13 @@ class EmergencyPayrollWaypointRunner:
         if ok:
             return True, data, detail
         if self._env_bool("PAYROLL_DRY_RUN"):
+            if production_forbids_payroll_simulation(self._env):
+                return False, {}, "DRY_RUN_BLOCKED_IN_PRODUCTION"
             bid = payload.get("beneficiary_id", "EMP")
             return True, {"uetr": f"UETR-DRY-{bid}", "mode": "DRY_RUN"}, "DRY_RUN"
-        if self._env_bool("PAYROLL_AUTO_COMPLETE") and (self._allow_sovereign_fallback() or not require_api):
+        if allow_payroll_synthetic_completion(self._env, detail) and (
+            self._allow_api_failure_fallback(detail) or not require_api
+        ):
             bid = payload.get("beneficiary_id", "EMP")
             ref = f"UETR-AUTO-{bid}"
             return True, {"uetr": ref, "bankAck": f"ACK-AUTO-{ref}", "mode": "SOVEREIGN_AUTO"}, detail
@@ -326,7 +345,9 @@ class EmergencyPayrollWaypointRunner:
         if self._env_bool("PAYROLL_DRY_RUN"):
             bid = payload.get("beneficiary_id", "EMP")
             return True, {"transactionId": f"IBAN-AMD-DRY-{bid}", "mode": "DRY_RUN"}, "DRY_RUN"
-        if self._env_bool("PAYROLL_AUTO_COMPLETE") and (self._allow_sovereign_fallback() or not require_api):
+        if allow_payroll_synthetic_completion(self._env, detail) and (
+            self._allow_api_failure_fallback(detail) or not require_api
+        ):
             bid = payload.get("beneficiary_id", "EMP")
             ref = f"IBAN-AMD-AUTO-{bid}"
             return True, {
@@ -358,7 +379,9 @@ class EmergencyPayrollWaypointRunner:
             ok, data, detail = self._http_post(f"/api/v1/kip/{step}", body, timeout=15)
             results[step] = {"success": ok, "detail": detail, "data": data}
             if not ok and require_api:
-                if self._env_bool("PAYROLL_AUTO_COMPLETE") and self._allow_sovereign_fallback():
+                if allow_payroll_synthetic_completion(self._env, detail) and self._allow_api_failure_fallback(
+                    detail
+                ):
                     results[step]["mode"] = "SOVEREIGN_FALLBACK"
                     continue
                 return False, results, f"KIP {step} failed: {detail}"
@@ -374,7 +397,9 @@ class EmergencyPayrollWaypointRunner:
         ok, data, detail = self._http_post("/api/korechain/v1/anchor", body)
         if ok and data.get("anchorHash"):
             return True, data, detail
-        if self._allow_sovereign_fallback() or (not require_api and self._env_bool("PAYROLL_AUTO_COMPLETE")):
+        if self._allow_api_failure_fallback(detail) or (
+            not require_api and allow_payroll_synthetic_completion(self._env, detail)
+        ):
             anchor = payload.get("local_anchor", "")
             if anchor:
                 return True, {"anchorHash": anchor, "mode": "SOVEREIGN_LOCAL"}, "SOVEREIGN_ANCHOR"
@@ -389,3 +414,9 @@ class EmergencyPayrollWaypointRunner:
     def _allow_sovereign_fallback(self) -> bool:
         """Explicit opt-in only — never default success when live API is down."""
         return self._env_bool("PAYROLL_ALLOW_SOVEREIGN_FALLBACK") or self._env_bool("PAYROLL_DRY_RUN")
+
+    def _allow_api_failure_fallback(self, detail: str) -> bool:
+        """Sovereign fallback after a non-transport API failure (never on connection refused)."""
+        if is_api_transport_failure(detail):
+            return False
+        return self._allow_sovereign_fallback()

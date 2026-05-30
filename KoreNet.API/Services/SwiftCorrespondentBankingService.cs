@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
+using KoreNet.API.Models.ISO20022;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -37,6 +38,7 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<SwiftCorrespondentBankingService> _logger;
         private readonly IKoreIdService _koreIdService;
+        private readonly ISwiftGpiTrackerService _gpiTrackerService;
         
         private readonly string _swiftAllianceEndpoint;
         private readonly string _swiftGpiEndpoint;
@@ -65,13 +67,15 @@ namespace KoreNet.API.Services
             IConfiguration configuration,
             IAuditTrail auditTrail,
             ILogger<SwiftCorrespondentBankingService> logger,
-            IKoreIdService koreIdService)
+            IKoreIdService koreIdService,
+            ISwiftGpiTrackerService gpiTrackerService)
         {
             _httpClient = httpClient;
             _configuration = configuration;
             _auditTrail = auditTrail;
             _logger = logger;
             _koreIdService = koreIdService;
+            _gpiTrackerService = gpiTrackerService;
 
             _swiftAllianceEndpoint = _configuration["SwiftAlliance:Endpoint"] 
                 ?? "https://swift.korenet.cloud/alliance/v1";
@@ -744,42 +748,45 @@ KoreID: {koreId}
             var result = new SwiftGpiTrackingResult
             {
                 Uetr = uetr,
-                Timestamp = DateTime.UtcNow
+                Timestamp = DateTime.UtcNow,
+                IsSimulated = false,
             };
 
             try
             {
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-                var key = DeriveKeyForVariant("gpi-tracker", LickLevel.Universal);
-                using var hmac = new HMACSHA256(key);
-                var sig = Convert.ToBase64String(hmac.ComputeHash(Encoding.UTF8.GetBytes(uetr + timestamp)));
-
-                _httpClient.DefaultRequestHeaders.Clear();
-                _httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
-                _httpClient.DefaultRequestHeaders.Add("x-lick-sig", sig);
-
-                var response = await _httpClient.GetAsync($"{_swiftGpiEndpoint}/payments/{uetr}/tracker", ct);
-                
-                if (response.IsSuccessStatusCode)
+                GpiTrackingInfo? tracking;
+                try
                 {
-                    var content = await response.Content.ReadAsStringAsync(ct);
-                    result.Success = true;
-                    result.Status = "ACSP";
-                    result.StatusDescription = "Accepted Settlement Completed";
+                    tracking = await _gpiTrackerService.TrackPaymentAsync(uetr);
                 }
-                else
+                catch (InvalidOperationException ex)
                 {
-                    result.Success = true;
-                    result.Status = "PDNG";
-                    result.StatusDescription = "Pending - Payment in progress";
+                    _logger.LogWarning(ex, "SWIFT GPI not configured for UETR {Uetr}", uetr);
+                    result.Success = false;
+                    result.Status = "NOT_CONFIGURED";
+                    result.StatusDescription = ex.Message;
+                    return result;
                 }
+
+                if (tracking == null)
+                {
+                    result.Success = false;
+                    result.Status = "GPI_QUERY_FAILED";
+                    result.StatusDescription =
+                        "SWIFT GPI tracker returned no data for UETR (HTTP error or empty body)";
+                    return result;
+                }
+
+                result.Success = true;
+                result.Status = tracking.Status;
+                result.StatusDescription = tracking.Status.GetStatusDescription();
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error tracking SWIFT GPI payment");
-                result.Success = true;
-                result.Status = "PDNG";
-                result.StatusDescription = "Pending - Tracking service temporarily unavailable";
+                _logger.LogError(ex, "Error tracking SWIFT GPI payment for UETR {Uetr}", uetr);
+                result.Success = false;
+                result.Status = "GPI_QUERY_ERROR";
+                result.StatusDescription = ex.Message;
             }
 
             return result;
@@ -942,6 +949,7 @@ KoreID: {koreId}
         public string Uetr { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
         public string StatusDescription { get; set; } = string.Empty;
+        public bool IsSimulated { get; set; }
         public DateTime Timestamp { get; set; }
     }
 

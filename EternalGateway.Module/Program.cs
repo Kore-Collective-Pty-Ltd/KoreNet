@@ -38,6 +38,21 @@ builder.Services.AddHealthChecks()
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<EternalGatewayDbContext>();
+    var migrateLogger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("EternalGateway.Migrate");
+    try
+    {
+        db.Database.Migrate();
+        migrateLogger.LogInformation("Eternal Gateway database migration completed.");
+    }
+    catch (Exception ex)
+    {
+        migrateLogger.LogError(ex, "Eternal Gateway database migration failed; continuing startup.");
+    }
+}
+
 app.UseRouting();
 app.UseMiddleware<TreatyValidationMiddleware>();
 app.MapControllers();

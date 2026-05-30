@@ -10,16 +10,25 @@ import sys
 import tempfile
 import zipfile
 from datetime import datetime, timezone
+<<<<<<< HEAD
+from pathlib import Path
+from decimal import Decimal
+=======
 from decimal import Decimal
 from pathlib import Path
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 from typing import Any, Dict, List, Optional, Tuple
 
 _PORTAL_DIR = Path(__file__).resolve().parent
 PAYSLIP_TEMPLATE_FILENAME = "Payslip_Template.docx"
 DEFAULT_TEMPLATE_PATH = _PORTAL_DIR / "assets" / "templates" / PAYSLIP_TEMPLATE_FILENAME
+<<<<<<< HEAD
+LEGACY_TEMPLATE_PATH = _PORTAL_DIR / "assets" / "templates" / "Kore_Collective_Template.docx"
+=======
 LEGACY_TEMPLATE_PATH = (
     _PORTAL_DIR / "assets" / "templates" / "Kore_Collective_Template.docx"
 )
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 KORE_COLLECTIVE_REG = os.environ.get("KORE_COLLECTIVE_REG", "2020/118214/07")
 KORE_SOVEREIGN_REGISTRATION_NUMBER = os.environ.get(
@@ -122,6 +131,32 @@ def convert_payslip_docx_to_pdf(docx_path: Path, pdf_path: Path) -> bool:
     pdf_path.parent.mkdir(parents=True, exist_ok=True)
     soffice = _find_soffice_executable()
     if soffice:
+<<<<<<< HEAD
+        proc = subprocess.run(
+            [
+                soffice,
+                "--headless",
+                "--convert-to",
+                "pdf",
+                "--outdir",
+                str(pdf_path.parent),
+                str(docx_path.resolve()),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=90,
+        )
+        produced = pdf_path.parent / f"{docx_path.stem}.pdf"
+        if produced.is_file():
+            if produced.resolve() != pdf_path.resolve():
+                pdf_path.unlink(missing_ok=True)
+                produced.replace(pdf_path)
+            return pdf_path.is_file()
+        if proc.returncode != 0:
+            err = (proc.stderr or proc.stdout or "").strip()
+            if err:
+                print(f"  WARN LibreOffice: {docx_path.name}: {err[:160]}", file=sys.stderr)
+=======
         # LibreOffice needs a writable HOME for its per-user profile (dconf,
         # registrymodifications, etc). The crm-portal container runtime user
         # (uid 1001) does not own /home/crm, so point UserInstallation at a
@@ -161,6 +196,7 @@ def convert_payslip_docx_to_pdf(docx_path: Path, pdf_path: Path) -> bool:
                     )
         finally:
             shutil.rmtree(lo_profile, ignore_errors=True)
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     use_word = os.environ.get("KORENET_PAYSLIP_PDF_USE_WORD", "").strip().lower() in (
         "1",
         "true",
@@ -215,12 +251,18 @@ def build_payslip_context(
     benefits = profile.get("benefits") or []
     ccy = (emp.get("currency") or "USD").upper()
     salary_raw = float(emp.get("salary_usd") or 0)
+<<<<<<< HEAD
+    amount_to_payroll_currency, fmt_benefit_amount_display, fmt_local_amount, fx_disclosure_for_currency = (
+        _import_letter_fx()
+    )
+=======
     (
         amount_to_payroll_currency,
         fmt_benefit_amount_display,
         fmt_local_amount,
         fx_disclosure_for_currency,
     ) = _import_letter_fx()
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     salary_local, _ = amount_to_payroll_currency(salary_raw, ccy)
     now = datetime.now(timezone.utc)
     period_label = (pay_run or {}).get("period_label") or now.strftime("%B %Y")
@@ -238,34 +280,104 @@ def build_payslip_context(
         else:
             total_benefits += float(b.get("effective_value_usd") or 0)
     total_benefits_local, _ = amount_to_payroll_currency(total_benefits, ccy)
+<<<<<<< HEAD
+    tax_jurisdiction = str((pay_run or {}).get("tax_jurisdiction") or "")
+    stat_summary: Dict[str, Any] = dict((pay_run or {}).get("statutory_summary") or {})
+    if statutory_deductions is None and (pay_run or {}).get("statutory_deductions") is None:
+=======
     gross_local = salary_local + total_benefits_local
     tax_jurisdiction = str((pay_run or {}).get("tax_jurisdiction") or "")
     if (
         statutory_deductions is None
         and (pay_run or {}).get("statutory_deductions") is None
     ):
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         try:
             from payroll_sovereign_policy import compute_payslip_statutory_deductions
 
             statutory_deductions, stat_summary = compute_payslip_statutory_deductions(
                 profile, funding_vault=funding
             )
+<<<<<<< HEAD
+            tax_jurisdiction = str(stat_summary.get("tax_jurisdiction") or tax_jurisdiction)
+        except Exception:
+            statutory_deductions = []
+            stat_summary = {}
+=======
             tax_jurisdiction = str(
                 stat_summary.get("tax_jurisdiction") or tax_jurisdiction
             )
         except Exception:
             statutory_deductions = []
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     elif not tax_jurisdiction:
         try:
             from korenet_infrastructure.sovereign.payroll_compliance_settlement import (
                 resolve_paying_account,
                 resolve_payslip_tax_jurisdiction,
             )
+<<<<<<< HEAD
+=======
 
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
             paying = resolve_paying_account(funding or {})
             tax_jurisdiction = resolve_payslip_tax_jurisdiction(ccy, paying)
         except Exception:
             tax_jurisdiction = ""
+<<<<<<< HEAD
+    from payroll_sovereign_policy import (
+        payslip_withhold_at_source,
+        resolve_payslip_disbursement_local,
+    )
+
+    withhold = payslip_withhold_at_source()
+    deduction_rows = statutory_deductions or (pay_run or {}).get("statutory_deductions") or []
+    gross_additive = bool(stat_summary.get("gross_additive")) or any(
+        str(r.get("additive") or "").lower() in ("1", "true", "yes")
+        for r in deduction_rows
+    )
+    if not gross_additive and deduction_rows and not withhold:
+        gross_additive = True
+
+    total_deductions_local = Decimal("0")
+    total_tax_added_local = Decimal("0")
+    deduction_lines: List[str] = []
+    deduction_display: List[Dict[str, str]] = []
+    tax_addition_display: List[Dict[str, str]] = []
+    for row in deduction_rows:
+        amt = Decimal(str(row.get("amount") or 0))
+        label = str(row.get("label") or row.get("tax_type") or "Deduction")
+        amt_fmt = fmt_local_amount(ccy, float(amt))
+        if gross_additive and not withhold:
+            total_tax_added_local += amt
+            tax_addition_display.append({"label": label, "amount": amt_fmt})
+            deduction_lines.append(f"{label} (on net): {amt_fmt}")
+        else:
+            total_deductions_local += amt
+            deduction_lines.append(f"{label}: {amt_fmt}")
+            if amt > 0:
+                deduction_display.append({"label": label, "amount": amt_fmt})
+
+    disbursement_local = resolve_payslip_disbursement_local(
+        emp,
+        pay_run=pay_run,
+        amount_to_payroll_currency=amount_to_payroll_currency,
+    )
+    if withhold:
+        gross_local = salary_local + total_benefits_local
+        net_local = gross_local - float(total_deductions_local)
+        if net_local < 0:
+            net_local = 0.0
+    elif gross_additive:
+        net_local = disbursement_local
+        if stat_summary.get("gross_local") is not None:
+            gross_local = float(stat_summary["gross_local"])
+        else:
+            gross_local = net_local + float(total_tax_added_local)
+    else:
+        gross_local = disbursement_local
+        net_local = disbursement_local
+=======
     deduction_rows = (
         statutory_deductions or (pay_run or {}).get("statutory_deductions") or []
     )
@@ -283,6 +395,7 @@ def build_payslip_context(
     net_local = gross_local - float(total_deductions_local)
     if net_local < 0:
         net_local = 0.0
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     fx_disclosure = fx_disclosure_for_currency(ccy)
 
     from payroll_sovereign_policy import (
@@ -290,10 +403,17 @@ def build_payslip_context(
         select_payroll_currency_account,
     )
 
+<<<<<<< HEAD
+    to_account = select_payroll_currency_account(
+        emp, emp.get("linked_accounts")
+    ) or resolve_payroll_destination_account(emp) or (
+        (pay_run or {}).get("beneficiary_account") or ""
+=======
     to_account = (
         select_payroll_currency_account(emp, emp.get("linked_accounts"))
         or resolve_payroll_destination_account(emp)
         or ((pay_run or {}).get("beneficiary_account") or "")
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     )
     from_account = ""
     from_bank = ""
@@ -324,9 +444,19 @@ def build_payslip_context(
 
     sov_reg = sovereign_registration_number or KORE_SOVEREIGN_REGISTRATION_NUMBER
 
+<<<<<<< HEAD
+    salary_label = "Net salary (as paid)" if not withhold else "Basic salary"
+    primary_earnings = disbursement_local if not withhold else salary_local
+    earnings_rows: List[Dict[str, str]] = [
+        {"label": salary_label, "amount": fmt_local_amount(ccy, primary_earnings)},
+    ]
+    if gross_additive and not withhold:
+        earnings_rows.extend(tax_addition_display)
+=======
     earnings_rows: List[Dict[str, str]] = [
         {"label": "Basic salary", "amount": fmt_local_amount(ccy, salary_local)},
     ]
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     ben_lines: List[str] = []
     for b in cash_benefits:
         vtype = b.get("value_type") or ""
@@ -337,9 +467,14 @@ def build_payslip_context(
         val_local, _ = amount_to_payroll_currency(val, ccy)
         period = "year" if vtype == "ANNUAL_LUMP" else "month"
         amt_str = fmt_local_amount(ccy, val_local)
+<<<<<<< HEAD
+        if withhold:
+            earnings_rows.append({"label": str(b.get("name") or "Benefit"), "amount": amt_str})
+=======
         earnings_rows.append(
             {"label": str(b.get("name") or "Benefit"), "amount": amt_str}
         )
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         ben_lines.append(
             f"{b.get('name', 'Benefit')}: {fmt_benefit_amount_display(val, ccy, period=period)}"
         )
@@ -364,8 +499,12 @@ def build_payslip_context(
         "position": str(emp.get("position") or ""),
         "department": str(emp.get("department") or "KoreNet"),
         "employer_of_record": employer,
+<<<<<<< HEAD
+        "tax_jurisdiction": tax_jurisdiction or str((funding or {}).get("jurisdiction") or "ZA"),
+=======
         "tax_jurisdiction": tax_jurisdiction
         or str((funding or {}).get("jurisdiction") or "ZA"),
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         "start_date": str(emp.get("start_date") or "—"),
         "earnings_rows": earnings_rows,
         "payroll_currency": ccy,
@@ -374,10 +513,23 @@ def build_payslip_context(
         "pay_date_display": pay_date_display,
         "base_salary": fmt_local_amount(ccy, salary_local),
         "gross_total": fmt_local_amount(ccy, gross_local),
+<<<<<<< HEAD
+        "gross_total_label": (
+            "Gross (net + tax)" if gross_additive and not withhold else "Gross earnings"
+        ),
+        "net_pay": fmt_local_amount(ccy, net_local),
+        "total_deductions": fmt_local_amount(ccy, float(total_deductions_local)),
+        "total_tax_added": fmt_local_amount(ccy, float(total_tax_added_local)),
+        "gross_additive": gross_additive and not withhold,
+        "deductions_summary": "\n".join(deduction_lines) if deduction_lines else "None",
+        "deduction_rows": deduction_display,
+        "tax_addition_rows": tax_addition_display,
+=======
         "net_pay": fmt_local_amount(ccy, net_local),
         "total_deductions": fmt_local_amount(ccy, float(total_deductions_local)),
         "deductions_summary": "\n".join(deduction_lines) if deduction_lines else "None",
         "deduction_rows": deduction_display,
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         "benefits_summary": "\n".join(ben_lines) if ben_lines else "None",
         "fx_disclosure": fx_disclosure,
         "from_account": str(from_account),
@@ -431,9 +583,13 @@ def _find_soffice_executable() -> Optional[str]:
     return None
 
 
+<<<<<<< HEAD
+def render_payslip_html(ctx: Dict[str, Any], funding: Optional[Dict[str, Any]] = None) -> str:
+=======
 def render_payslip_html(
     ctx: Dict[str, Any], funding: Optional[Dict[str, Any]] = None
 ) -> str:
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     """Branded HTML payslip (earnings, deductions, net pay sections)."""
     funding = funding or {}
     earnings = ctx.get("earnings_rows") or []
@@ -446,12 +602,27 @@ def render_payslip_html(
         f"<td style='text-align:right'>{r.get('amount','')}</td></tr>"
         for r in ctx.get("deduction_rows") or []
     )
+<<<<<<< HEAD
+    if ctx.get("gross_additive"):
+        for r in ctx.get("tax_addition_rows") or []:
+            ded_html += (
+                f"<tr><td>{r.get('label','')}</td>"
+                f"<td style='text-align:right'>{r.get('amount','')}</td></tr>"
+            )
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     if not ded_html:
         ded_html = (
             "<tr><td colspan='2' style='color:#94a3b8'>"
             "No statutory withholdings this period</td></tr>"
         )
+<<<<<<< HEAD
+    fx_note = (
+        f"<br/><i>{ctx['fx_disclosure']}</i>" if ctx.get("fx_disclosure") else ""
+    )
+=======
     fx_note = f"<br/><i>{ctx['fx_disclosure']}</i>" if ctx.get("fx_disclosure") else ""
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     jurisdiction = ctx.get("tax_jurisdiction") or funding.get("jurisdiction") or "ZA"
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -515,7 +686,11 @@ def render_payslip_html(
     <table>
       <thead><tr><th>Description</th><th class="amt">Amount</th></tr></thead>
       <tbody>{earn_html}
+<<<<<<< HEAD
+        <tr class="gross"><td>{ctx.get('gross_total_label', 'Gross earnings')}</td><td class="amt">{ctx['gross_total']}</td></tr>
+=======
         <tr class="gross"><td>Gross earnings</td><td class="amt">{ctx['gross_total']}</td></tr>
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
       </tbody>
     </table>
 
@@ -543,8 +718,15 @@ def render_payslip_html(
       </tbody>
     </table>
     <p style="font-size:8px;color:#94a3b8;margin-top:6px">
+<<<<<<< HEAD
+      <i>{"Net pay is the amount paid. Gross = net + statutory tax (tax on top of net). "
+      if ctx.get("gross_additive") else
+      "Net pay = gross earnings minus statutory withholdings. "}
+      Jurisdiction: {jurisdiction}. Employee disbursement is net pay only.</i>{fx_note}
+=======
       <i>Net pay = gross earnings minus statutory withholdings. Jurisdiction: {jurisdiction}.
       Employee disbursement is net pay only; authority remittances are separate.</i>{fx_note}
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     </p>
   </div>
   <div class="footer">
@@ -616,6 +798,8 @@ def _patch_template_header_dates(docx_path: Path, pay_date_display: str) -> None
                         rf"\g<1>{pay_date_display}\g<2>",
                         xml,
                     )
+<<<<<<< HEAD
+=======
                     # Convert any live DATE field into a static QUOTE so the
                     # renderer (LibreOffice / Word) does NOT replace the cached
                     # text with today's date when opening the document.
@@ -624,6 +808,7 @@ def _patch_template_header_dates(docx_path: Path, pay_date_display: str) -> None
                         rf'\g<1> QUOTE "{pay_date_display}" \g<2>',
                         xml,
                     )
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
                     data = _collapse_empty_top_level_paragraphs(xml).encode("utf-8")
                 zout.writestr(item, data)
     try:
@@ -732,11 +917,15 @@ def _docx_add_amounts_table(
         is_em = label in emphasis
         _docx_set_cell_text(row.cells[0], label, bold=is_em, size_pt=10 if is_em else 9)
         _docx_set_cell_text(
+<<<<<<< HEAD
+            row.cells[1], amount, bold=is_em, align_right=True, size_pt=10 if is_em else 9
+=======
             row.cells[1],
             amount,
             bold=is_em,
             align_right=True,
             size_pt=10 if is_em else 9,
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         )
         if is_em:
             _docx_shade_cell(row.cells[0], "EFF6FF")
@@ -756,10 +945,14 @@ def _docx_add_info_grid(doc: Any, ctx: Dict[str, Any]) -> None:
             ("Position", f"{ctx['position']} · {ctx['department']}"),
         ],
         [
+<<<<<<< HEAD
+            ("Employer", str(ctx.get("employer_of_record") or "KORE COLLECTIVE (PTY) LTD")),
+=======
             (
                 "Employer",
                 str(ctx.get("employer_of_record") or "KORE COLLECTIVE (PTY) LTD"),
             ),
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
             (
                 "Pay period",
                 f"{ctx['period_label']} · {ctx['pay_date_display']}",
@@ -799,12 +992,43 @@ def _populate_payslip_template_body(doc: Any, ctx: Dict[str, Any]) -> None:
     ]
     if not earn_rows:
         earn_rows = [("Basic salary", ctx["base_salary"])]
+<<<<<<< HEAD
+    gross_label = str(ctx.get("gross_total_label") or "Gross earnings")
+    earn_rows.append((gross_label, ctx["gross_total"]))
+=======
     earn_rows.append(("Gross earnings", ctx["gross_total"]))
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     _docx_add_section_heading(doc, "Earnings")
     _docx_add_amounts_table(
         doc,
         ("Description", "Amount"),
         earn_rows,
+<<<<<<< HEAD
+        emphasis={gross_label},
+    )
+
+    if ctx.get("gross_additive"):
+        ded_rows = [
+            (str(r.get("label") or "Tax"), str(r.get("amount") or ""))
+            for r in ctx.get("tax_addition_rows") or []
+        ]
+        if not ded_rows:
+            ded_rows = [("Statutory tax (on net)", "—")]
+        ded_rows.append(("Total tax (added to net)", ctx["total_tax_added"]))
+        ded_heading = "Statutory tax (on net)"
+        ded_emphasis = {"Total tax (added to net)"}
+    else:
+        ded_rows = [
+            (str(r.get("label") or "Deduction"), str(r.get("amount") or ""))
+            for r in ctx.get("deduction_rows") or []
+        ]
+        if not ded_rows:
+            ded_rows = [("No statutory withholdings", "—")]
+        ded_rows.append(("Total deductions", ctx["total_deductions"]))
+        ded_heading = "Deductions"
+        ded_emphasis = {"Total deductions"}
+    _docx_add_section_heading(doc, ded_heading)
+=======
         emphasis={"Gross earnings"},
     )
 
@@ -816,11 +1040,16 @@ def _populate_payslip_template_body(doc: Any, ctx: Dict[str, Any]) -> None:
         ded_rows = [("No statutory withholdings", "—")]
     ded_rows.append(("Total deductions", ctx["total_deductions"]))
     _docx_add_section_heading(doc, "Deductions")
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     _docx_add_amounts_table(
         doc,
         ("Description", "Amount"),
         ded_rows,
+<<<<<<< HEAD
+        emphasis=ded_emphasis,
+=======
         emphasis={"Total deductions"},
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     )
 
     _docx_add_section_heading(doc, "Net pay")
@@ -841,10 +1070,24 @@ def _populate_payslip_template_body(doc: Any, ctx: Dict[str, Any]) -> None:
 
     note = doc.add_paragraph()
     note.paragraph_format.space_before = Pt(2)
+<<<<<<< HEAD
+    if ctx.get("gross_additive"):
+        note_text = (
+            "Net pay is amount paid. Gross = net + statutory tax (tax on top of net). "
+            f"Jurisdiction: {ctx.get('tax_jurisdiction') or '—'}."
+        )
+    else:
+        note_text = (
+            "Net pay = gross minus statutory withholdings (jurisdiction: "
+            f"{ctx.get('tax_jurisdiction') or '—'}). Employee paid net only."
+        )
+    nrun = note.add_run(note_text)
+=======
     nrun = note.add_run(
         "Net pay = gross minus statutory withholdings (jurisdiction: "
         f"{ctx.get('tax_jurisdiction') or '—'}). Employee paid net only."
     )
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     nrun.font.size = Pt(7)
     _docx_insert_before_footer(doc, note._p)
 
@@ -878,9 +1121,13 @@ def _apply_mandate_template_body(doc, ctx: Dict[str, str]) -> None:
     slot_count = max(0, body_end - body_start)
     for offset in range(slot_count):
         idx = body_start + offset
+<<<<<<< HEAD
+        doc.paragraphs[idx].text = body_lines[offset] if offset < len(body_lines) else ""
+=======
         doc.paragraphs[idx].text = (
             body_lines[offset] if offset < len(body_lines) else ""
         )
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 
 def generate_payslip_docx(
@@ -976,16 +1223,24 @@ def generate_payslip_pdf_reportlab(
         Spacer(1, 10),
     ]
 
+<<<<<<< HEAD
+    def _amt_table(section: str, rows: List[List[str]], *, bold_last: bool = False) -> None:
+=======
     def _amt_table(
         section: str, rows: List[List[str]], *, bold_last: bool = False
     ) -> None:
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         story.append(Paragraph(f"<b>{section}</b>", title))
         data = [
             [
                 Paragraph(f"<b>{r[0]}</b>", cell),
+<<<<<<< HEAD
+                Paragraph(f"<b>{r[1]}</b>" if bold_last and i == len(rows) - 1 else r[1], cell),
+=======
                 Paragraph(
                     f"<b>{r[1]}</b>" if bold_last and i == len(rows) - 1 else r[1], cell
                 ),
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
             ]
             for i, r in enumerate(rows)
         ]
@@ -1001,6 +1256,27 @@ def generate_payslip_pdf_reportlab(
 
     earn = [
         [r["label"], r["amount"]]
+<<<<<<< HEAD
+        for r in ctx.get("earnings_rows") or [{"label": "Basic salary", "amount": ctx["base_salary"]}]
+    ]
+    earn.append([ctx.get("gross_total_label", "Gross earnings"), ctx["gross_total"]])
+    _amt_table("Earnings", earn, bold_last=True)
+
+    if ctx.get("gross_additive"):
+        ded = [[r.get("label", ""), r.get("amount", "")] for r in ctx.get("tax_addition_rows") or []]
+        if not ded:
+            ded = [["Statutory tax (on net)", "—"]]
+        ded.append(["Total tax (added to net)", ctx["total_tax_added"]])
+        _amt_table("Statutory tax (on net)", ded, bold_last=True)
+    else:
+        if ctx.get("deduction_rows"):
+            ded = [[r.get("label", ""), r.get("amount", "")] for r in ctx["deduction_rows"]]
+        else:
+            ded = [["No statutory withholdings", "—"]]
+        ded.append(["Total deductions", ctx["total_deductions"]])
+        _amt_table("Deductions", ded, bold_last=True)
+    _amt_table("Net pay", [["Net pay (paid to employee)", ctx["net_pay"]]], bold_last=True)
+=======
         for r in ctx.get("earnings_rows")
         or [{"label": "Basic salary", "amount": ctx["base_salary"]}]
     ]
@@ -1016,10 +1292,13 @@ def generate_payslip_pdf_reportlab(
     _amt_table(
         "Net pay", [["Net pay (paid to employee)", ctx["net_pay"]]], bold_last=True
     )
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     doc.build(story)
     return output_path
 
 
+<<<<<<< HEAD
+=======
 def generate_net_pay_payslip_artifacts(
     *,
     output_dir: Path,
@@ -1173,6 +1452,7 @@ def generate_net_pay_payslip_artifacts(
     }
 
 
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 def payslip_docx_bytes(
     profile: Dict[str, Any],
     **kwargs: Any,

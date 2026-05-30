@@ -25,6 +25,34 @@ from korenet_infrastructure.sovereign.sovereign_stack_override import evaluate_s
 
 CORRIDOR_ACK_FILENAME = "corridor-bank-channel-ack.json"
 VALID_ACK_PREFIXES = ("ACK-", "ACCP", "ACSC", "ACSP", "MT199-ACK", "BANK-CHANNEL-ACK")
+SYNTHETIC_ACK_PREFIXES = (
+    "ACK-AUTO",
+    "ACK-DRY",
+    "ACK-SOVEREIGN",
+    "SOVEREIGN_AUTO",
+    "UETR-AUTO",
+    "UETR-DRY",
+    "IBAN-AMD-AUTO",
+    "IBAN-AMD-DRY",
+)
+_TRANSPORT_FAILURE_MARKERS = (
+    "connection refused",
+    "connection reset",
+    "timed out",
+    "timeout",
+    "name or service not known",
+    "getaddrinfo failed",
+    "network is unreachable",
+    "no route to host",
+    "10061",
+    "10060",
+    "errno 111",
+    "unexpected eof",
+    "temporary failure in name resolution",
+    "failed to establish a new connection",
+    "max retries exceeded",
+    "urlopen error",
+)
 
 
 @dataclass
@@ -50,11 +78,38 @@ def corridor_ack_required(config: EmergencyPayrollConfig, corridor: VaultConfigE
     return True
 
 
+def is_synthetic_ack_reference(ack_reference: str) -> bool:
+    ref = (ack_reference or "").strip().upper()
+    if not ref:
+        return False
+    return any(ref.startswith(p) for p in SYNTHETIC_ACK_PREFIXES)
+
+
+def is_api_transport_failure(detail: str) -> bool:
+    d = (detail or "").lower()
+    return any(marker in d for marker in _TRANSPORT_FAILURE_MARKERS)
+
+
+def allow_payroll_synthetic_completion(env: Dict[str, str], detail: str) -> bool:
+    """Dev/harness only — never synthesize settlement when the API is unreachable."""
+    if is_api_transport_failure(detail):
+        return False
+    auto = env.get("PAYROLL_AUTO_COMPLETE", "").lower() in ("1", "true", "yes")
+    fallback = env.get("PAYROLL_ALLOW_SOVEREIGN_FALLBACK", "").lower() in (
+        "1",
+        "true",
+        "yes",
+    ) or env.get("PAYROLL_DRY_RUN", "").lower() in ("1", "true", "yes")
+    return auto and fallback
+
+
 def is_valid_ack_reference(ack_reference: str) -> bool:
     ref = (ack_reference or "").strip().upper()
     if not ref or len(ref) < 6:
         return False
     if ref.startswith("ACK-SOVEREIGN-OVERRIDE"):
+        return False
+    if is_synthetic_ack_reference(ref):
         return False
     return any(ref.startswith(p.upper()) for p in VALID_ACK_PREFIXES) or ref.startswith("ACK")
 
@@ -206,12 +261,17 @@ def is_payment_bank_ack_satisfied(bank_ack: str, env: Dict[str, str]) -> bool:
     ack = (bank_ack or "").strip()
     if not ack:
         return False
-    ack_upper = ack.upper()
-    if ack_upper.startswith("ACK-SOVEREIGN") or ack_upper.startswith("ACK-AUTO"):
-        if env.get("PAYROLL_AUTO_COMPLETE", "").lower() in ("1", "true", "yes"):
+    if is_synthetic_ack_reference(ack):
+        if env.get("PAYROLL_DRY_RUN", "").lower() in ("1", "true", "yes") and ack.upper().startswith("ACK-DRY"):
+            return True
+        if allow_payroll_synthetic_completion(env, ""):
             return True
         override = evaluate_sovereign_stack_override(env)
-        if override.active and env.get("PAYROLL_SOVEREIGN_OVERRIDE_ACKS", "0").lower() in ("1", "true", "yes"):
+        if override.active and env.get("PAYROLL_SOVEREIGN_OVERRIDE_ACKS", "0").lower() in (
+            "1",
+            "true",
+            "yes",
+        ):
             return True
         return False
     return is_valid_ack_reference(ack)

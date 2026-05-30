@@ -1,0 +1,39 @@
+
+==============================================================================
+        STANDARD BANK TREASURY - LEDGER DEPOSIT AND MERGE INSTRUCTIONS        
+==============================================================================
+
+KORE ID: KORE-LEDGER-SB-MARINEF-5BUSD-20260526-805D7C5F  |  MERGE REF: MERGE-SMBC-4108061-20260526-805D7C5F  |  AMOUNT: $ 5,000,000,000.00 USD
+MANUAL: Present ledger_deposit_manual_merge.json / .xml at Standard Bank Treasury and SMBC to complete international ledger deposit and merge.
+------------------------------------------------------------------------------
+SECTION A - STANDARD BANK TREASURY (ORIGINATOR)
+1. Verify Standard Bank Treasury authorization for USD 5,000,000,000.00 system ledger release.
+2. Confirm corridor ZA-USD-INTL-LEDGER-DEPOSIT and ledger pool KORENET-SYS-LEDGER-USD-POOL.
+3. Post system ledger debit with reference LPOST-SB-5BUSD-20260526-805D7C5F and TRN SB-TREASURY-5BUSD-20260526-805D7C5F.
+4. Route via nostro corridor STANDBANK-USD-TREASURY?SMBC-JPY-USD-CROSS toward beneficiary BIC SMBCJPJT.
+5. Attach UETR 64251382-011e-454e-b048-ef2ddc4c2d11 to SWIFT MT103/MT202 cover payment chain.
+------------------------------------------------------------------------------
+SECTION B - SMBC / MARINE FOUNDATION (BENEFICIARY CREDIT)
+1. Verify account name Marine Foundation matches exactly.
+2. Verify account 4108061 at branch 200 (Head Office).
+3. Present certificate, proof-of-reserves blackscreen, and merge ref MERGE-SMBC-4108061-20260526-805D7C5F.
+4. Credit USD 5,000,000,000.00 (or JPY equivalent per treasury FX policy) to beneficiary account.
+5. Confirm merge to available balance; obtain deposit confirmation and statement line.
+------------------------------------------------------------------------------
+SECTION C - PROOF OF RESERVES / VERIFICATION
+- Match amount $ 5,000,000,000.00, beneficiary account, UETR 64251382-011e-454e-b048-ef2ddc4c2d11.
+- Verification SHA-256: 67ec2e283445f84a87c4575671cf2d0664be5585e4664cef229d819c5c8402b8
+- Blockchain anchor: d1c4ac57fac433e11c85c89f0c57dbc391ad13595cae97ee57e491ff9943f577
+- KoreNet verify: recompute SHA-256 over canonical string documented in JSON pack.
+------------------------------------------------------------------------------
+SECTION D - INTERNATIONAL SWIFT (IF BANK REQUIRES FUNDS MOVEMENT)
+Ordering Institution:    Standard Bank of South Africa Limited (SBZAZAJJ)
+Beneficiary:             Marine Foundation
+Beneficiary Bank:        Sumitomo Mitsui Banking Corporation (SMBC) (SMBCJPJT)
+Beneficiary Account:     4108061
+Branch:                  200  -  Head Office
+Amount:                  USD 5,000,000,000.00
+Reference:               SB-TREASURY-5BUSD-20260526-805D7C5F
+UETR:                    64251382-011e-454e-b048-ef2ddc4c2d11
+Remittance Info:         SYSTEM LEDGER DEPOSIT  -  MARINE FOUNDATION  -  MERGE-SMBC-4108061-20260526-805D7C5F
+==============================================================================

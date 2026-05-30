@@ -75,7 +75,7 @@ ingress:
     hosts:
     - tropical-bank.edge.korenet.cloud
 database:
-  host: pg-korenet-edge-tropical-bank.postgres.database.azure.com
+  host: korenetprog.postgres.database.azure.com
   name: db-edge-ledger-tropical-bank
 resources:
   limits:
