@@ -70,7 +70,7 @@ spec:
   tls:
     - hosts:
         - api.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: api.korenet.cloud
       http:

@@ -99,7 +99,7 @@ spec:
   tls:
   - hosts:
     - wcf.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: wcf.korenet.cloud
     http:

@@ -13,7 +13,19 @@ LABEL org.opencontainers.image.title="KoreNet CRM Portal" \
 
 RUN groupadd -r korenet && useradd -r -g korenet -u 1001 crm
 
+<<<<<<< HEAD
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
+=======
+# LibreOffice (core + writer) is required so the new-hire payslip backfill can
+# convert the Kore Collective DOCX template to PDF on-pod. fonts-liberation
+# keeps the rendered output substituting cleanly when the template references
+# Microsoft fonts.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        curl \
+        libreoffice-core \
+        libreoffice-writer \
+        fonts-liberation \
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages

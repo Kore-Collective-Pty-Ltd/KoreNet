@@ -22,7 +22,10 @@ from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E40
 
 FLEET_SERVICES = [
     "citibank-pacs008-sovereign-stack",
+<<<<<<< HEAD
     "morgan-stanley-pacs008-sovereign-stack",
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     "engines_router",
     "KoreOrchestrator",
     "KoreSettlement",
@@ -72,6 +75,7 @@ def populate(services: list[str] | None = None) -> dict:
     if CITIBANK_PACS008_SERVICE not in services:
         services = [CITIBANK_PACS008_SERVICE, *services]
 
+<<<<<<< HEAD
     from korenet_infrastructure.persistence.sync_ledger_schema import (
         normalize_pg_connection_string,
         sync_ledger_database_name,
@@ -80,6 +84,9 @@ def populate(services: list[str] | None = None) -> dict:
     pg = normalize_pg_connection_string(_load_pg())
     os.environ["KORENET_PG_CONNECTION_STRING"] = pg
     conn = psycopg2_connect(pg, database=sync_ledger_database_name())
+=======
+    conn = psycopg2_connect(_load_pg(), database=os.environ.get("KORENET_DB_PERSISTENCE") or None)
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     conn.autocommit = True
     cur = conn.cursor()
     cur.execute(SYNC_LEDGER_FULL_DDL)

@@ -25,6 +25,7 @@ def _get_secret() -> str:
 
 
 def generate_superadmin_jwt_token(expiration_hours: int = 24) -> str:
+<<<<<<< HEAD
     """JWT for global superadmin (bryan@korenet.cloud) — matches AuthController /api/auth/superadmin/token."""
     secret = _get_secret()
     now = datetime.datetime.now(datetime.timezone.utc)
@@ -57,6 +58,14 @@ def generate_superadmin_jwt_token(expiration_hours: int = 24) -> str:
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": subject,
     }
     return jwt.encode(payload, secret, algorithm="HS256")
+=======
+    return generate_agent_jwt_token(
+        agent_slug="superadmin",
+        bot_id="bryan@korenet.cloud",
+        display_name="bryan@korenet.cloud",
+        expiration_hours=expiration_hours,
+    )
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 
 def generate_agent_jwt_token(

@@ -2,7 +2,11 @@ KORE COLLECTIVE (PTY) LTD - KORENET
 EMPLOYEE WELCOME LETTER
 ============================================================
 
+<<<<<<< HEAD
 Dear EMP-267344,
+=======
+Dear Nthabiseng D Mashego,
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 Welcome to KoreNet. This letter confirms your onboarding access,
 employee benefits, and your KoreOne Black sovereign card pair
@@ -10,11 +14,19 @@ employee benefits, and your KoreOne Black sovereign card pair
 
 EMPLOYMENT
   Employee ID:    EMP-267344
+<<<<<<< HEAD
   Role:           KoreNet Team Member
   Department:     KoreNet
   Start Date:     Immediate
   KoreNet Email:  -
   Recovery Email: -
+=======
+  Role:           Consultant
+  Department:     Sales
+  Start Date:     Immediate
+  KoreNet Email:  nthabiseng.d.mashego@korenet.cloud
+  Recovery Email: nthabiseng.d.mashego@korenet.cloud
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
   Card Number:    4916 5105 2988 1495
@@ -33,6 +45,34 @@ KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
 The virtual card is available immediately in banking.korenet.cloud.
 Physical black titanium card ships within 7-10 business days.
 
+<<<<<<< HEAD
+=======
+PAYROLL BANKING
+  IBAN:           -
+  Account:        1151854091
+  Bank:           Capitec Bank
+
+SOVEREIGN SWIFT SETTLEMENT DOCUMENTS
+----------------------------------------
+Your payroll payment is supported by the following SWIFT
+documents retrieved from the receiving bank — stamped and sealed
+under the KoreNet Sovereign Stack (full T+0 settlement):
+
+  MT910 Credit Confirmation (Receiving Bank):
+    Document ID:  MT910-PAY-403487ED
+    Purpose:      CREDIT_CONFIRMED_PAYROLL — T+0 Sovereign Settlement
+    File:         MT910_Payroll_Credit_Confirmation_STAMPED_SEALED.pdf
+
+  MT950 Statement Message (Receiving Bank):
+    Document ID:  MT950-PAY-CEC9456F
+    Purpose:      STATEMENT_ISSUED_PAYROLL — T+0 Balance Confirmation
+    File:         MT950_Payroll_Statement_STAMPED_SEALED.pdf
+    SWIFT FIN:    MT950_Payroll_Statement_FIN.txt
+
+These documents are included in your PayPack folder and are
+immutably anchored to the KoreNet sovereign evidence chain.
+
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 SIGN-IN PORTALS
   - Microsoft 365 / Teams: https://office.com
   - CRM Portal:            https://crm.korenet.cloud

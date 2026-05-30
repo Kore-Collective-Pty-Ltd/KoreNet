@@ -1,0 +1,30 @@
+{
+  "correlationId": "SOV-GFO36-KORE-COLLECTIVE-20260521",
+  "amount": 10000000.0,
+  "currency": "USD",
+  "purposeCode": "SOV-KC-LEGAL-TRUST-IOLTA",
+  "referenceLine": "Kore Collective - MLG IOLTA BoA GFO-36 T+0",
+  "gfoProtocol": "GFO-36",
+  "settlement": "T+0",
+  "rail": "BOFA_FEDWIRE",
+  "source": {
+    "accountId": "CITIUS33-TREASURY-OPERATIONAL",
+    "sovereignAccountId": "SOV-CITIUS33-USD-TREASURY",
+    "bank": "Citibank, N.A.",
+    "swift": "CITIUS33",
+    "routing": "021000089",
+    "hostAccountNumber": "1095827401",
+    "holder": "Kore Collective - Citibank USD Treasury",
+    "edgeNodeId": "edge-citibank-ny-eastus"
+  },
+  "beneficiary": {
+    "name": "Media Law Group IOLTA Account",
+    "bank": "Bank of America, N.A.",
+    "swift": "BOFAUS3N",
+    "routing": "026009593",
+    "account": "138135116634",
+    "altAccountFromRerun": "334067891245",
+    "attention": "Laura Ann Lavi, Esq."
+  },
+  "koreCollectiveRef": "Kore Collective"
+}
