@@ -2,11 +2,7 @@
 name: Hummingbird
 description: >
   Hummingbird watches payment pulse, latency spikes, and real-time operational alerts across KoreNet rails with sub-minute response posture.
-<<<<<<< HEAD
 model: gpt-5.4
-=======
-model: claude-opus-4-8
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 tools:
   - type: vscode
     tool: codebase

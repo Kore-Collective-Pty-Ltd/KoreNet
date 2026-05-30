@@ -253,21 +253,8 @@
     "playwright": {
       "type": "stdio",
       "command": "npx",
-<<<<<<< HEAD
       "args": ["-y", "@playwright/mcp@latest"],
       "applyToAgents": ["sovereign-cloud", "copilot-prime", "ananzi", "frontliners"]
-=======
-      "args": [
-        "-y",
-        "@playwright/mcp@latest"
-      ],
-      "applyToAgents": [
-        "sovereign-cloud",
-        "copilot-prime",
-        "ananzi",
-        "frontliners"
-      ]
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     },
     "kubernetes": {
       "type": "stdio",
@@ -323,7 +310,6 @@
         "reads": "direct-or-fabric",
         "audit": "eventbus-mandatory"
       },
-<<<<<<< HEAD
       "applyToAgents": "all"
     },
     "redis-mcp": {
@@ -335,77 +321,6 @@
     "devin-mcp": {
       "url": "http://localhost:9111/mcp",
       "tools": ["devin.createSession", "devin.getSession", "devin.postMessage"],
-=======
-      "applyToAgents": "all",
-      "authentication": {
-        "type": "jwt-bearer-and-lick-hmac",
-        "jwt": {
-          "header": "Authorization",
-          "scheme": "Bearer",
-          "tokenRef": "KORENET_MCP_JWT",
-          "audience": "api://api.korenet.cloud/.default",
-          "superadminPrincipal": "${KORENET_SUPERADMIN_PRINCIPAL:-bryan@korenet.cloud}"
-        },
-        "lick": {
-          "keyRefField": "lickHmacKeyRef",
-          "signatureHeader": "X-KoreNet-LICK-Signature",
-          "timestampHeader": "X-KoreNet-Timestamp",
-          "nonceHeader": "X-KoreNet-Nonce",
-          "algorithm": "HMAC-SHA256"
-        },
-        "requiredHeaders": [
-          "Authorization",
-          "X-KoreNet-AgentId",
-          "X-KoreNet-CorrelationId",
-          "X-KoreNet-LICK-Signature",
-          "X-KoreNet-Timestamp",
-          "X-KoreNet-Nonce"
-        ]
-      }
-    },
-    "redis-mcp": {
-      "url": "http://localhost:9110/mcp",
-      "tools": [
-        "redis.get",
-        "redis.set",
-        "redis.publish"
-      ],
-      "healthEndpoint": "http://localhost:9110/health",
-      "applyToAgents": "all",
-      "authentication": {
-        "type": "jwt-bearer-and-lick-hmac",
-        "jwt": {
-          "header": "Authorization",
-          "scheme": "Bearer",
-          "tokenRef": "KORENET_MCP_JWT",
-          "audience": "api://api.korenet.cloud/.default",
-          "superadminPrincipal": "${KORENET_SUPERADMIN_PRINCIPAL:-bryan@korenet.cloud}"
-        },
-        "lick": {
-          "keyRefField": "lickHmacKeyRef",
-          "signatureHeader": "X-KoreNet-LICK-Signature",
-          "timestampHeader": "X-KoreNet-Timestamp",
-          "nonceHeader": "X-KoreNet-Nonce",
-          "algorithm": "HMAC-SHA256"
-        },
-        "requiredHeaders": [
-          "Authorization",
-          "X-KoreNet-AgentId",
-          "X-KoreNet-CorrelationId",
-          "X-KoreNet-LICK-Signature",
-          "X-KoreNet-Timestamp",
-          "X-KoreNet-Nonce"
-        ]
-      }
-    },
-    "devin-mcp": {
-      "url": "http://localhost:9111/mcp",
-      "tools": [
-        "devin.createSession",
-        "devin.getSession",
-        "devin.postMessage"
-      ],
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
       "healthEndpoint": "http://localhost:9111/health",
       "applyToAgents": [
         "sovereign-cloud",
@@ -413,7 +328,6 @@
         "bob-the-builder",
         "bryan-fury",
         "livinci-codex"
-<<<<<<< HEAD
       ]
     },
     "foundry-mcp": {
@@ -421,117 +335,6 @@
       "tools": ["foundry.listModels", "foundry.invoke", "foundry.evalStatus"],
       "healthEndpoint": "http://localhost:9112/health",
       "applyToAgents": "all"
-=======
-      ],
-      "authentication": {
-        "type": "jwt-bearer-and-lick-hmac",
-        "jwt": {
-          "header": "Authorization",
-          "scheme": "Bearer",
-          "tokenRef": "KORENET_MCP_JWT",
-          "audience": "api://api.korenet.cloud/.default",
-          "superadminPrincipal": "${KORENET_SUPERADMIN_PRINCIPAL:-bryan@korenet.cloud}"
-        },
-        "lick": {
-          "keyRefField": "lickHmacKeyRef",
-          "signatureHeader": "X-KoreNet-LICK-Signature",
-          "timestampHeader": "X-KoreNet-Timestamp",
-          "nonceHeader": "X-KoreNet-Nonce",
-          "algorithm": "HMAC-SHA256"
-        },
-        "requiredHeaders": [
-          "Authorization",
-          "X-KoreNet-AgentId",
-          "X-KoreNet-CorrelationId",
-          "X-KoreNet-LICK-Signature",
-          "X-KoreNet-Timestamp",
-          "X-KoreNet-Nonce"
-        ]
-      }
-    },
-    "foundry-mcp": {
-      "url": "http://localhost:9112/mcp",
-      "tools": [
-        "foundry.listModels",
-        "foundry.invoke",
-        "foundry.evalStatus"
-      ],
-      "healthEndpoint": "http://localhost:9112/health",
-      "applyToAgents": "all",
-      "authentication": {
-        "type": "jwt-bearer-and-lick-hmac",
-        "jwt": {
-          "header": "Authorization",
-          "scheme": "Bearer",
-          "tokenRef": "KORENET_MCP_JWT",
-          "audience": "api://api.korenet.cloud/.default",
-          "superadminPrincipal": "${KORENET_SUPERADMIN_PRINCIPAL:-bryan@korenet.cloud}"
-        },
-        "lick": {
-          "keyRefField": "lickHmacKeyRef",
-          "signatureHeader": "X-KoreNet-LICK-Signature",
-          "timestampHeader": "X-KoreNet-Timestamp",
-          "nonceHeader": "X-KoreNet-Nonce",
-          "algorithm": "HMAC-SHA256"
-        },
-        "requiredHeaders": [
-          "Authorization",
-          "X-KoreNet-AgentId",
-          "X-KoreNet-CorrelationId",
-          "X-KoreNet-LICK-Signature",
-          "X-KoreNet-Timestamp",
-          "X-KoreNet-Nonce"
-        ]
-      }
-    },
-    "eventbus-consumer-mcp": {
-      "url": "http://localhost:9092/mcp",
-      "tools": [
-        "eventbus.peek",
-        "eventbus.receive",
-        "eventbus.complete",
-        "eventbus.abandon",
-        "eventbus.deadletter"
-      ],
-      "healthEndpoint": "http://localhost:9092/health",
-      "applyToAgents": [
-        "sovereign-cloud",
-        "copilot-prime",
-        "sentinel",
-        "the-scribe",
-        "the-commander",
-        "admiral-togo",
-        "hachiko",
-        "mass",
-        "inspector-gadget",
-        "korenet-fleet"
-      ],
-      "authentication": {
-        "type": "jwt-bearer-and-lick-hmac",
-        "jwt": {
-          "header": "Authorization",
-          "scheme": "Bearer",
-          "tokenRef": "KORENET_MCP_JWT",
-          "audience": "api://api.korenet.cloud/.default",
-          "superadminPrincipal": "${KORENET_SUPERADMIN_PRINCIPAL:-bryan@korenet.cloud}"
-        },
-        "lick": {
-          "keyRefField": "lickHmacKeyRef",
-          "signatureHeader": "X-KoreNet-LICK-Signature",
-          "timestampHeader": "X-KoreNet-Timestamp",
-          "nonceHeader": "X-KoreNet-Nonce",
-          "algorithm": "HMAC-SHA256"
-        },
-        "requiredHeaders": [
-          "Authorization",
-          "X-KoreNet-AgentId",
-          "X-KoreNet-CorrelationId",
-          "X-KoreNet-LICK-Signature",
-          "X-KoreNet-Timestamp",
-          "X-KoreNet-Nonce"
-        ]
-      }
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     }
   },
   "agentProfiles": {
