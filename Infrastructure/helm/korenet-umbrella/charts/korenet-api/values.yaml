@@ -451,6 +451,30 @@ env:
     value: 'true'
   - name: FnbApi__BaseUrl
     value: https://api.fnb.co.za
+  - name: FnbApi__ConnectBaseUrl
+    value: https://api.fnbconnect.co.za
+  - name: FnbApi__IntegrationBaseUrl
+    value: https://integration.fnb.co.za
+  - name: FnbApi__RtcBaseUrl
+    value: https://api.fnbconnect.co.za
+  - name: FnbApi__RtcLive
+    value: 'true'
+  - name: FnbApi__OAuthScope
+    value: payments rtc payshap
+  - name: FnbApi__RtcOAuthScope
+    value: payments rtc payshap
+  - name: FnbApi__RtcPaymentPath
+    value: /payments/rtc
+  - name: FnbApi__ImmediatePaymentPath
+    value: /payments/immediate
+  - name: FnbApi__EftPaymentPath
+    value: /eft/payments
+  - name: FnbApi__PaymentStatusPath
+    value: /payments/status/{instructionId}
+  - name: FnbApi__PaymentHistoryPath
+    value: /payments/history
+  - name: FNB_API_BASE
+    value: https://api.fnb.co.za
   - name: FnbApi__Iso20022Scope
     value: cross_border_payment iso20022
   - name: FnbApi__Iso20022InitiatePath

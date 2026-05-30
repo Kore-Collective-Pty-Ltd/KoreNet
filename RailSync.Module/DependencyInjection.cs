@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
@@ -47,6 +48,17 @@ namespace RailSync.Module
             services.AddScoped<IEvidenceBundleService, EvidenceBundleService>();
 
             services.AddScoped<IEscalationService, AzureServiceBusEscalationService>();
+
+            services.AddHttpClient("SwiftGpi", (sp, client) =>
+            {
+                var config = sp.GetService<IConfiguration>();
+                var gpiUrl = config?["SwiftGpi:ApiUrl"]
+                    ?? Environment.GetEnvironmentVariable("SWIFT_GPI_API_URL");
+                if (!string.IsNullOrWhiteSpace(gpiUrl))
+                    client.BaseAddress = new Uri(gpiUrl.TrimEnd('/') + "/");
+                client.Timeout = TimeSpan.FromSeconds(30);
+            });
+            services.AddScoped<ISwiftGpiExternalTracker, SwiftGpiExternalTracker>();
 
             // UETR Sync service
             services.AddScoped<IUetrSyncService, UetrSyncService>();
