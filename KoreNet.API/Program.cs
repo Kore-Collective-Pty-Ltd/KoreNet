@@ -461,13 +461,10 @@ builder.Services.AddScoped<KoreNet.API.Onboarding.Services.IOnboardingCaseServic
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignStackOverrideService, KoreNet.API.Services.Sovereign.SovereignStackOverrideService>();
 builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignSignoffOverrideService, KoreNet.API.Services.Sovereign.SovereignSignoffOverrideService>();
-<<<<<<< HEAD
 builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignBankBridgeOmegaUltraOrchestrator, KoreNet.API.Services.Sovereign.SovereignBankBridgeOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalOmegaUltraOrchestrator, KoreNet.API.Services.Fnb.FnbPortalOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalCredentialsService, KoreNet.API.Services.Fnb.FnbPortalCredentialsService>();
 builder.Services.AddHttpClient("KoreNetInternal");
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 builder.Services.AddSingleton<KoreNet.API.Services.FabricGatewayAccountCatalog>();
 builder.Services.AddScoped<KoreNet.API.Services.BankBridgeAccountDetailsService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantIdentityService, KoreNet.API.Services.CorePlatform.TenantIdentityService>();
@@ -2670,7 +2667,6 @@ app.Use(async (context, next) =>
             }
         }
 
-<<<<<<< HEAD
         await next();
         return;
     }
@@ -2681,8 +2677,6 @@ app.Use(async (context, next) =>
         && !string.IsNullOrEmpty(fnbBearer)
         && fnbBearer.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
     {
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         await next();
         return;
     }
