@@ -289,6 +289,12 @@ async def collect_sync_gates() -> List[GateResult]:
 
 
 def connect_citibank() -> CitibankConnector:
+    _citibank_dir = Path(__file__).resolve().parent
+    if str(_citibank_dir) not in sys.path:
+        sys.path.insert(0, str(_citibank_dir))
+    from citibank_sovereign_stack import arm_full_sovereign_stack  # noqa: WPS433
+
+    arm_full_sovereign_stack(load_mtls=True)
     connector = CitibankConnector(rail_type=BankingRailType.SWIFT_PACS008)
     creds: Dict[str, Any] = {
         "citibank_client_id": require_env("CITIBANK_CLIENT_ID"),
@@ -382,19 +388,19 @@ def build_payment_request(kore_id: str, uetr: str) -> PaymentRequest:
 
 async def execute() -> ExecutionReport:
     require_env("KORE_LICK_HMAC_KEY")
-    require_env("KORENET_SUPERADMIN_MTLS_CERT")
-    require_env("KORENET_SUPERADMIN_MTLS_KEY")
-    from korenet_infrastructure.sovereign.sovereign_stack_override import (
-        evaluate_sovereign_stack_override,
-        sovereign_override_payload,
-    )
+    _citibank_dir = Path(__file__).resolve().parent
+    if str(_citibank_dir) not in sys.path:
+        sys.path.insert(0, str(_citibank_dir))
+    from citibank_sovereign_stack import arm_full_sovereign_stack  # noqa: WPS433
 
-    override = evaluate_sovereign_stack_override(mtls_superadmin_hint=True)
-    if not override.active:
+    sovereign = arm_full_sovereign_stack(load_mtls=True)
+    if not sovereign.get("mtlsSuperadminUniversal"):
         fail_gate(
-            "sovereign stack override with mTLS superadmin universal not armed",
-            sovereign_override_payload(override),
+            "mTLS superadmin universal not loaded",
+            sovereign,
         )
+    if not (sovereign.get("sovereignStackOverride") or {}).get("sovereignStackOverride"):
+        fail_gate("full sovereign stack override not armed", sovereign)
     require_postgres()
     from korenet_infrastructure.uetr_search import search_by_uetr
 

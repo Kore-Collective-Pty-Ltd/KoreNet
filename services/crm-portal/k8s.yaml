@@ -26,7 +26,6 @@ spec:
         app: crm-portal
         app.kubernetes.io/name: crm-portal
         app.kubernetes.io/part-of: korenet
-        azure.workload.identity/use: "true"
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "8080"
@@ -78,6 +77,23 @@ spec:
                   name: korenet-secrets
                   key: CRM_PAYROLL_SERVICE_KEY
                   optional: true
+            # M365 OAuth app registration (not workload-identity UAMI). WI webhook
+            # overwrites AZURE_CLIENT_ID when azure.workload.identity/use is set.
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: AZURE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
           resources:
             requests:
               cpu: "200m"
@@ -124,8 +140,6 @@ metadata:
   labels:
     app.kubernetes.io/name: crm-portal
     app.kubernetes.io/part-of: korenet
-  annotations:
-    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
 ---
 apiVersion: v1
 kind: Service
@@ -222,6 +236,8 @@ metadata:
     korenet.io/canonical-route: ingress-nginx-controller-172.191.98.135
     korenet.io/retired-routes: app-routing-system-nginx-51.8.44.138,korecrm-helm-ingress
     korenet.io/guardrail: single-crm-route-only
+    korenet.io/tls-secret-locked: crm-portal-godaddy-tls
+    korenet.io/tls-source: godaddy-manual
     kubernetes.io/ingress.class: nginx
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
@@ -235,7 +251,7 @@ spec:
   tls:
     - hosts:
         - crm.korenet.cloud
-      secretName: wildcardcloudcert-fullchain
+      secretName: crm-portal-godaddy-tls
   rules:
     - host: crm.korenet.cloud
       http:

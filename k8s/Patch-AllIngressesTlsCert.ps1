@@ -75,6 +75,13 @@ foreach ($ing in $items.items) {
     $name = $ing.metadata.name
     if (-not $ing.spec.tls) { $skipped++; continue }
 
+    $locked = $ing.metadata.annotations.'korenet.io/tls-secret-locked'
+    if ($locked) {
+        Write-Host "SKIP $ns/$name (tls-secret-locked=$locked)" -ForegroundColor DarkGray
+        $skipped++
+        continue
+    }
+
     $ops = [System.Collections.Generic.List[string]]::new()
     for ($i = 0; $i -lt $ing.spec.tls.Count; $i++) {
         $tlsEntry = $ing.spec.tls[$i]
@@ -90,7 +97,7 @@ foreach ($ing in $items.items) {
         }
 
         if ($current -notin $LegacySecrets -and $current -ne $target) {
-            Write-Host "WARN $ns/$name tls[$i] uses non-legacy secret '$current' ù leaving unchanged" -ForegroundColor Yellow
+            Write-Host "WARN $ns/$name tls[$i] uses non-legacy secret '$current' ÔøΩ leaving unchanged" -ForegroundColor Yellow
             continue
         }
 
@@ -121,4 +128,4 @@ foreach ($ing in $items.items) {
     }
 }
 
-Write-Host "`nDone ù patched: $patched | skipped: $skipped | errors: $errors" -ForegroundColor Cyan
+Write-Host "`nDone ÔøΩ patched: $patched | skipped: $skipped | errors: $errors" -ForegroundColor Cyan
