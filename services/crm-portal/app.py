@@ -4407,13 +4407,9 @@ def _reject_locked_payroll_overrides(body: dict) -> None:
         )
     template = str(body.get("payslip_template") or body.get("template") or "").strip()
     if template and template != "Payslip_Template.docx":
-<<<<<<< HEAD
         raise ValueError(
             "payslip_template is locked to Payslip_Template.docx"
         )
-=======
-        raise ValueError("payslip_template is locked to Payslip_Template.docx")
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 
 @app.route("/api/payroll/config", methods=["GET"])
@@ -7002,13 +6998,7 @@ def _build_employee_profile_data(employee_id: str):
                 "payroll_context": {
                     "purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
                     "sovereign_registration": KORE_COLLECTIVE_REGISTRATION,
-<<<<<<< HEAD
                     "from_account": _payroll_source_account(emp_ccy, payroll_vault_dict),
-=======
-                    "from_account": _payroll_source_account(
-                        emp_ccy, payroll_vault_dict
-                    ),
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
                     "to_account": _payroll_destination_account(emp_dict),
                 },
             }
@@ -7415,7 +7405,6 @@ def _build_payslip_html(
     emp = profile["employee"]
     employee_id = str(emp.get("employee_id") or "")
     pay_run = dict(pay_run or {})
-<<<<<<< HEAD
     try:
         from payroll_sovereign_policy import compute_payslip_statutory_deductions
 
@@ -7430,27 +7419,6 @@ def _build_payslip_html(
             employee_id,
             str(exc),
         )
-=======
-    # If the caller has pre-populated statutory_deductions (e.g. the new-hire
-    # 50% flat-tax payslip helper), trust them and skip the default statutory
-    # recompute — otherwise the HTML would silently disagree with the DOCX/PDF
-    # canonical artifacts that also use those caller-supplied deductions.
-    if not pay_run.get("statutory_deductions"):
-        try:
-            from payroll_sovereign_policy import compute_payslip_statutory_deductions
-
-            statutory_rows, pay_summary = compute_payslip_statutory_deductions(
-                profile, funding_vault=funding
-            )
-            pay_run["statutory_deductions"] = statutory_rows
-            pay_run["compliance_summary"] = pay_summary
-        except Exception as exc:
-            log.warning(
-                '{"event":"payslip_statutory_skipped","employee_id":"%s","error":"%s"}',
-                employee_id,
-                str(exc),
-            )
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
     ctx = build_payslip_context(
         profile,
@@ -7671,13 +7639,7 @@ def _build_payslip_html(
 @app.route("/api/payroll/<employee_id>/payslip", methods=["GET"])
 def generate_payslip(employee_id: str):
     """Generate an HTML payslip for an employee, branded as Kore Collective."""
-<<<<<<< HEAD
     template_override = request.args.get("template") or request.args.get("payslip_template")
-=======
-    template_override = request.args.get("template") or request.args.get(
-        "payslip_template"
-    )
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     if template_override and template_override != "Payslip_Template.docx":
         return (
             jsonify(
@@ -7766,14 +7728,7 @@ def _generate_payslip_files_for_profile(
     formats: tuple[str, ...] = ("html", "docx", "pdf"),
 ) -> dict[str, str]:
     """Write payslip artifacts for one employee; returns paths keyed by format."""
-<<<<<<< HEAD
     from kore_collective_payslip import generate_payslip_docx, generate_payslip_pdf_reportlab
-=======
-    from kore_collective_payslip import (
-        generate_payslip_docx,
-        generate_payslip_pdf_reportlab,
-    )
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
     emp = profile.get("employee") or {}
     employee_id = str(emp.get("employee_id") or "unknown")
@@ -7785,13 +7740,7 @@ def _generate_payslip_files_for_profile(
     paths: dict[str, str] = {}
     if "html" in formats:
         html_path = output_dir / f"Payslip_{safe_name}.html"
-<<<<<<< HEAD
         html_path.write_text(_build_payslip_html(profile, funding=funding), encoding="utf-8")
-=======
-        html_path.write_text(
-            _build_payslip_html(profile, funding=funding), encoding="utf-8"
-        )
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         paths["html"] = str(html_path)
     if "docx" in formats:
         docx_path = output_dir / f"Payslip_{safe_name}.docx"
@@ -7883,13 +7832,7 @@ def generate_all_payslips():
         try:
             emp_dict, profile = _build_employee_profile_data(employee_id)
             if profile is None:
-<<<<<<< HEAD
                 errors.append({"employee_id": employee_id, "error": "profile_not_found"})
-=======
-                errors.append(
-                    {"employee_id": employee_id, "error": "profile_not_found"}
-                )
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
                 continue
             paths = _generate_payslip_files_for_profile(
                 profile,
@@ -7897,17 +7840,7 @@ def generate_all_payslips():
                 funding=funding,
                 formats=formats,
             )
-<<<<<<< HEAD
             generated.append({"employee_id": employee_id, "full_name": emp_row.get("full_name"), "files": paths})
-=======
-            generated.append(
-                {
-                    "employee_id": employee_id,
-                    "full_name": emp_row.get("full_name"),
-                    "files": paths,
-                }
-            )
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         except Exception as exc:
             log.exception("Payslip generation failed for %s", employee_id)
             errors.append({"employee_id": employee_id, "error": str(exc)})
@@ -7929,390 +7862,6 @@ def generate_all_payslips():
     )
 
 
-<<<<<<< HEAD
-=======
-def _generate_net_pay_payslip_for_profile(
-    profile: dict,
-    *,
-    output_dir: Path,
-    funding: dict | None,
-    period_label: str,
-    pay_date: str,
-    tax_rate: float = 0.50,
-) -> dict[str, str]:
-    """Generate payslip artifacts treating CRM ``salary_usd`` as NET pay.
-
-    Renders the operator-issued Kore Collective letterhead payslip
-    (``Adv_R_Thulare.pdf``-style layout) with these properties:
-
-        net pay = ``salary_usd`` (amount captured in CRM, in employee's currency)
-        tax (PAYE) = tax_rate * gross   (50% by default -> 100% of net)
-        gross     = net / (1 - tax_rate) (= 2 * net at 50%)
-        currency  = ``employee.currency`` (per-employee, NOT hardcoded)
-
-    DOCX is built from ``Payslip_Template.docx`` and converted to PDF via
-    LibreOffice so the rendered branding (header, footer, tagline) matches
-    the reference exactly.
-    """
-    from kore_collective_payslip import (
-        KORE_PAYROLL_USD_SOURCE_ACCOUNT,
-        generate_net_pay_payslip_artifacts,
-    )
-
-    if not 0 < tax_rate < 1:
-        raise ValueError(f"tax_rate must be between 0 and 1, got {tax_rate}")
-
-    emp = profile.get("employee") or {}
-    employee_id = str(emp.get("employee_id") or "unknown")
-    full_name = str(emp.get("full_name") or "")
-    position = str(emp.get("position") or "")
-    department = str(emp.get("department") or "KoreNet")
-    email = str(emp.get("email") or emp.get("work_email") or "")
-    currency = str(emp.get("currency") or "USD").upper()
-    net_pay = float(emp.get("salary_usd") or 0)
-
-    # Resolve From / To accounts so the PAYMENT section matches the reference
-    # layout. Funding vault wins; otherwise fall back to the USD source for
-    # USD payroll or the env-configured treasury account for other rails.
-    if funding and funding.get("exists"):
-        from_account = str(
-            funding.get("account_number")
-            or funding.get("vault_id")
-            or funding.get("name")
-            or ""
-        )
-        from_bank = str(funding.get("name") or "Kore Collective Payroll Vault")
-    else:
-        if currency == "USD":
-            from_account = KORE_PAYROLL_USD_SOURCE_ACCOUNT
-        else:
-            from_account = os.environ.get(
-                "KORE_COLLECTIVE_PAYROLL_SOURCE_ACCOUNT",
-                "Kore Collective Treasury",
-            )
-        from_bank = os.environ.get(
-            "KORE_COLLECTIVE_PAYROLL_SOURCE_BANK", "KORE COLLECTIVE (PTY) LTD"
-        )
-
-    to_account = str(
-        emp.get("destination_account_number")
-        or emp.get("primary_account_number")
-        or emp.get("iban")
-        or ""
-    )
-    to_bank = str(emp.get("bank_name") or emp.get("destination_bank_name") or "")
-
-    tax_jurisdiction = str(
-        (funding or {}).get("jurisdiction")
-        or emp.get("tax_jurisdiction")
-        or ("ZA" if currency == "ZAR" else currency[:2])
-    )
-
-    result = generate_net_pay_payslip_artifacts(
-        output_dir=Path(output_dir),
-        employee_id=employee_id,
-        full_name=full_name,
-        position=position,
-        department=department,
-        email=email,
-        currency=currency,
-        net_pay=net_pay,
-        tax_rate=tax_rate,
-        period_label=period_label,
-        pay_date=pay_date,
-        tax_jurisdiction=tax_jurisdiction,
-        from_account=from_account,
-        from_bank=from_bank,
-        to_account=to_account,
-        to_bank=to_bank,
-        sovereign_registration_number=_resolve_payslip_sovereign_registration(
-            employee_id
-        ),
-    )
-    return result
-
-
-@app.route("/api/payroll/payslips/backfill-new-hires", methods=["POST"])
-@require_role("admin", "superadmin", "crm_admin")
-def backfill_payslips_new_hires():
-    """Render Kore Collective payslips for ACTIVE employees that have never had
-    one generated.
-
-    Mode: treats the CRM ``salary_usd`` as **net pay** and applies a flat 50%
-    income-tax deduction (gross = 2 x net). This is the format Bryan requested
-    for the new-hire cohort that came in beyond the original 200-employee cap.
-
-    Body (optional):
-        period_label: YYYY-MM  (default current month)
-        pay_date:     YYYY-MM-DD (default today)
-        tax_rate:     float in (0,1) (default 0.50)
-        employee_ids: limit to subset, otherwise all ACTIVE employees with
-                      payslip_generated_at IS NULL
-        force:        bool — when true regenerate even if already produced
-    """
-    body = request.get_json(force=True, silent=True) or {}
-    period_label = body.get("period_label") or date.today().isoformat()[:7]
-    if not re.match(r"^\d{4}-\d{2}$", period_label):
-        return jsonify({"error": "invalid_period_label"}), 400
-    pay_date = body.get("pay_date") or date.today().isoformat()
-    try:
-        tax_rate = float(body.get("tax_rate", 0.50))
-    except (TypeError, ValueError):
-        return jsonify({"error": "invalid_tax_rate"}), 400
-    if not 0 < tax_rate < 1:
-        return (
-            jsonify({"error": "tax_rate_out_of_range", "message": "0 < tax_rate < 1"}),
-            400,
-        )
-    filter_ids = body.get("employee_ids") or body.get("employeeIds")
-    force = bool(body.get("force", False))
-
-    repo = Path(__file__).resolve().parents[2]
-    out_rel = (
-        body.get("output_dir") or f"artifacts/payroll_payslips/{period_label}_new_hires"
-    )
-    output_dir = Path(out_rel)
-    if not output_dir.is_absolute():
-        output_dir = repo / out_rel
-
-    correlation_id = uuid.uuid4().hex
-    sovereign_stack = _payroll_sovereign_stack(correlation_id)
-
-    async def _employees():
-        async with _pool.acquire() as conn:
-            if filter_ids:
-                rows = await conn.fetch(
-                    """SELECT * FROM crm_payroll_employees
-                       WHERE status='ACTIVE' AND employee_id = ANY($1::text[])
-                       ORDER BY employee_id""",
-                    list(filter_ids),
-                )
-            elif force:
-                rows = await conn.fetch(
-                    "SELECT * FROM crm_payroll_employees WHERE status='ACTIVE' ORDER BY employee_id"
-                )
-            else:
-                rows = await conn.fetch(
-                    """SELECT * FROM crm_payroll_employees
-                       WHERE status='ACTIVE' AND payslip_generated_at IS NULL
-                       ORDER BY employee_id"""
-                )
-            return [dict(r) for r in rows]
-
-    try:
-        employees = run_async(_employees())
-    except Exception as exc:
-        return jsonify({"error": "payroll_db_unavailable", "message": str(exc)}), 503
-
-    funding = _fetch_payroll_funding_for_payslip()
-    generated: list[dict] = []
-    errors: list[dict] = []
-
-    async def _mark_generated(employee_id: str, artifact_dir: str) -> None:
-        async with _pool.acquire() as conn:
-            await conn.execute(
-                """UPDATE crm_payroll_employees
-                       SET payslip_generated_at = NOW(),
-                           payslip_artifact_dir = $2,
-                           updated_at = NOW()
-                   WHERE employee_id = $1""",
-                employee_id,
-                artifact_dir,
-            )
-
-    for emp_row in employees:
-        employee_id = emp_row.get("employee_id")
-        try:
-            _, profile = _build_employee_profile_data(employee_id)
-            if profile is None:
-                errors.append(
-                    {"employee_id": employee_id, "error": "profile_not_found"}
-                )
-                continue
-            paths = _generate_net_pay_payslip_for_profile(
-                profile,
-                output_dir=output_dir,
-                funding=funding,
-                period_label=period_label,
-                pay_date=pay_date,
-                tax_rate=tax_rate,
-            )
-            try:
-                run_async(_mark_generated(employee_id, str(output_dir)))
-            except Exception as mark_exc:
-                log.warning(
-                    "Could not record payslip_generated_at for %s: %s",
-                    employee_id,
-                    mark_exc,
-                )
-            generated.append(
-                {
-                    "employee_id": employee_id,
-                    "full_name": emp_row.get("full_name"),
-                    "files": paths,
-                }
-            )
-        except Exception as exc:
-            log.exception("New-hire payslip generation failed for %s", employee_id)
-            errors.append({"employee_id": employee_id, "error": str(exc)})
-
-    # Bundle generated payslips into a single ZIP for download. Includes one
-    # PDF per employee plus a manifest.csv with the net/gross/tax summary.
-    zip_path = (
-        output_dir / f"payslips_new_hires_{period_label}_{correlation_id[:8]}.zip"
-    )
-    manifest_rows = [
-        [
-            "employee_id",
-            "full_name",
-            "currency",
-            "net_pay",
-            "gross_pay",
-            "tax_amount",
-            "tax_rate",
-            "tax_label_pct",
-            "pdf_filename",
-        ]
-    ]
-    try:
-        import csv
-        import io
-        import zipfile
-
-        buf = io.StringIO()
-        writer = csv.writer(buf)
-        # Collision-safe arcnames: filename-by-name can repeat when two
-        # employees share a full name. Track seen arcnames within the bundle
-        # and append the employee_id suffix on second occurrence so neither
-        # PDF/DOCX is silently overwritten in the ZIP.
-        seen_pdf_names: set[str] = set()
-        seen_docx_names: set[str] = set()
-
-        def _unique_arcname(orig: str, employee_id: str, seen: set[str]) -> str:
-            if orig not in seen:
-                seen.add(orig)
-                return orig
-            stem = Path(orig).stem
-            suffix = Path(orig).suffix
-            candidate = f"{stem}_{employee_id}{suffix}"
-            seen.add(candidate)
-            return candidate
-
-        with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-            for entry in generated:
-                emp_for_collision = str(entry.get("employee_id") or "")
-                files = entry.get("files") or {}
-                pdf_path_str = files.get("pdf") or ""
-                docx_path_str = files.get("docx") or ""
-                pdf_file = Path(pdf_path_str) if pdf_path_str else None
-                docx_file = Path(docx_path_str) if docx_path_str else None
-                pdf_name = ""
-                if pdf_file and pdf_file.is_file():
-                    pdf_name = _unique_arcname(
-                        pdf_file.name, emp_for_collision, seen_pdf_names
-                    )
-                    zf.write(pdf_file, arcname=pdf_name)
-                if docx_file and docx_file.is_file():
-                    docx_name = _unique_arcname(
-                        docx_file.name, emp_for_collision, seen_docx_names
-                    )
-                    zf.write(docx_file, arcname=docx_name)
-                manifest_rows.append(
-                    [
-                        entry.get("employee_id", ""),
-                        entry.get("full_name", "") or files.get("full_name", ""),
-                        files.get("currency", ""),
-                        files.get("net_pay", ""),
-                        files.get("gross_pay", ""),
-                        files.get("tax_amount", ""),
-                        files.get("tax_rate", ""),
-                        files.get("tax_label_pct", ""),
-                        pdf_name,
-                    ]
-                )
-            for row in manifest_rows:
-                writer.writerow(row)
-            zf.writestr("manifest.csv", buf.getvalue())
-        zip_url = (
-            f"/api/payroll/payslips/backfill-new-hires/zip?bundle={zip_path.name}"
-            f"&period={period_label}"
-        )
-    except Exception as zip_exc:
-        log.exception("Failed to build new-hire payslip ZIP")
-        zip_path = None
-        zip_url = ""
-        errors.append({"employee_id": None, "error": f"zip_failed: {zip_exc}"})
-
-    actor = request.remote_addr or "crm-portal"
-    audit_entry = _crm_audit_log(
-        event="PAYROLL_PAYSLIPS_BACKFILL_NEW_HIRES",
-        actor=actor,
-        data={
-            "correlation_id": correlation_id,
-            "stack_ref": sovereign_stack["stack_ref"],
-            "period_label": period_label,
-            "pay_date": pay_date,
-            "tax_rate": tax_rate,
-            "candidates": len(employees),
-            "generated": len(generated),
-            "errors": len(errors),
-            "output_dir": str(output_dir),
-            "zip": str(zip_path) if zip_path else "",
-        },
-    )
-
-    return jsonify(
-        {
-            "ok": True,
-            "correlation_id": correlation_id,
-            "sovereign_stack": sovereign_stack,
-            "audit": {
-                "event": audit_entry["event"],
-                "hash": audit_entry["hash"],
-                "timestamp": audit_entry["timestamp"],
-            },
-            "period_label": period_label,
-            "pay_date": pay_date,
-            "tax_rate": tax_rate,
-            "output_dir": str(output_dir),
-            "zip_path": str(zip_path) if zip_path else "",
-            "zip_url": zip_url,
-            "candidates": len(employees),
-            "generated_count": len(generated),
-            "error_count": len(errors),
-            "generated": generated,
-            "errors": errors,
-        }
-    )
-
-
-@app.route("/api/payroll/payslips/backfill-new-hires/zip", methods=["GET"])
-@require_role("admin", "superadmin", "crm_admin")
-def download_backfill_new_hires_zip():
-    """Stream a previously-built new-hire payslip ZIP to the caller.
-
-    The ZIP is created by ``POST /api/payroll/payslips/backfill-new-hires`` and
-    written under ``artifacts/payroll_payslips/<period>_new_hires/``.
-    """
-    bundle = request.args.get("bundle") or ""
-    period = request.args.get("period") or date.today().isoformat()[:7]
-    if not bundle or "/" in bundle or "\\" in bundle or not bundle.endswith(".zip"):
-        return jsonify({"error": "invalid_bundle"}), 400
-    if not re.match(r"^\d{4}-\d{2}$", period):
-        return jsonify({"error": "invalid_period"}), 400
-    repo = Path(__file__).resolve().parents[2]
-    candidate = repo / "artifacts" / "payroll_payslips" / f"{period}_new_hires" / bundle
-    if not candidate.is_file():
-        return jsonify({"error": "bundle_not_found"}), 404
-    return send_file(
-        str(candidate),
-        mimetype="application/zip",
-        as_attachment=True,
-        download_name=bundle,
-    )
-
-
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 @app.route("/api/payroll/<employee_id>/send-payslip", methods=["POST"])
 def send_payslip_email(employee_id: str):
     """Email payslip HTML to the employee recovery email (or work email fallback)."""
@@ -12677,7 +12226,6 @@ UPDATE crm_payments p
 
 ALTER TABLE crm_payments
     ALTER COLUMN purpose_code SET DEFAULT 'SOV-SALARY';
-<<<<<<< HEAD
 
 -- EMP-001 (Bryan Wayne Maiden): KoreOne PHYSICAL/VIRTUAL under FIRNZAJJ sovereign signoff.
 -- Idempotent backfill when activate-all has not yet stamped sovereign_stack_ref.
@@ -12691,8 +12239,6 @@ UPDATE crm_card_loads
            sovereign_lick_signature, 'SOV-SIGNOFF-STACK-FIRNZAJJ-20260525')
  WHERE employee_id = 'EMP-001'
    AND load_ref IN ('PROV-PHYS-EMP-001', 'PROV-VIRT-EMP-001');
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 """
 
 
@@ -15962,13 +15508,6 @@ KORE_COLLECTIVE_REGISTRATION = os.environ.get(
 KORE_PAYROLL_USD_SOURCE_ACCOUNT = os.environ.get(
     "KORE_PAYROLL_USD_SOURCE_ACCOUNT", "62792142095"
 )
-<<<<<<< HEAD
-=======
-
-# Max page size for payroll roster listings. Raised from 200 to 500 to support
-# the expanded Kore Collective headcount that exceeded the previous cap.
-PAYROLL_MAX_PAGE_SIZE = int(os.environ.get("KORENET_PAYROLL_MAX_PAGE_SIZE", "500"))
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 _PAYROLL_SSI_PREFIXES = ("KORE-", "SSI-", "NOSTRO-", "VAULT-")
 
 
