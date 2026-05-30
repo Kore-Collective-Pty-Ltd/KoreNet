@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-05-26T19:11:30.423302+00:00",
+  "amountUSD": "5000000000.00",
+  "originator": {
+    "bank_name": "Standard Bank of South Africa Limited",
+    "bank_legal": "The Standard Bank of South Africa Limited",
+    "swift_bic": "SBZAZAJJ",
+    "swift_bic_11": "SBZAZAJJXXX",
+    "branch_code": "051001",
+    "branch_name": "Standard Bank Corporate / Treasury",
+    "branch_address": "Johannesburg, South Africa",
+    "treasury_desk": "Standard Bank Treasury",
+    "registration": "1962/000738/06"
+  },
+  "beneficiary": {
+    "account_name": "Marine Foundation",
+    "account_number": "4108061",
+    "branch_number": "200",
+    "branch_name": "Head Office",
+    "swift_bic": "SMBCJPJT",
+    "swift_bic_11": "SMBCJPJTXXX",
+    "bank_name": "Sumitomo Mitsui Banking Corporation (SMBC)",
+    "branch_address": "1-1-2 Marunouchi, Chiyoda-ku, Tokyo, Japan",
+    "organization_website": "https://marinef.org",
+    "contact_email": "chairman@marinef.org",
+    "deposit_note": "This bank account is exclusively reserved for international transfers originating from anywhere in the world."
+  },
+  "koreId": "KORE-LEDGER-SB-MARINEF-5BUSD-20260526-FEAF508C",
+  "uetr": "beffb187-92e4-492a-abe5-05d88050681a",
+  "verificationHash": "34b02b20815c79f556d4b0fb3c608e49ccb6a3c9b2625b9ec6b7625c1ce145ed",
+  "autoPack": "C:\\Code\\KoreNetFinal\\KoreNet\\docs\\ledger_deposits\\standard_bank_marine_foundation_5b_usd_20260526_191130\\01_AUTO_DEPOSITED_MERGED",
+  "manualPack": "C:\\Code\\KoreNetFinal\\KoreNet\\docs\\ledger_deposits\\standard_bank_marine_foundation_5b_usd_20260526_191130\\02_ON_FILE_MANUAL_DEPOSIT",
+  "disclaimer": "Documentation artifacts only. No bank execution or settlement performed."
+}
