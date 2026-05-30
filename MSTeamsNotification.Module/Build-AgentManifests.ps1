@@ -719,10 +719,11 @@ foreach ($entry in $TargetFleet) {
             )
         }
 
-        # 2c. Normalize webApplicationInfo.resource URL
+        # 2c. Normalize webApplicationInfo id + resource URL (must equal manifest.id == bots[0].botId)
         if ($manifest.PSObject.Properties.Name -contains 'webApplicationInfo') {
+            $manifest.webApplicationInfo.id = $entry.BotId
             $manifest.webApplicationInfo.resource = "api://teams-bot.korenet.cloud/$($entry.BotId)"
-            Write-Ok "webApplicationInfo.resource normalized"
+            Write-Ok "webApplicationInfo.id + resource normalized"
         }
 
         # 2d. Enhance authorization.permissions.resourceSpecific
@@ -838,9 +839,17 @@ foreach ($entry in $TargetFleet) {
 Fleet operations:
 - Use queryFleet before delegating; getAgentStatus before routeToAgent; publishError on every unsuccessful tool call.
 - Include correlationId (and causationId when supported) on every tool call and log entry.
-- Inbound Teams endpoint: https://teams-bot.korenet.cloud/api/messages; outbound via Microsoft Graph.
+- Inbound Teams endpoint: https://teams-bot.korenet.cloud/api/messages; outbound via the Microsoft Graph API.
 - Database writes use fabric-proxy-mcp (Fabric gateway), not direct Postgres.
 - Route operational errors to assigned Service Bus topics; use decimal types for monetary values.
+
+Training completion requirements:
+- Two-way communication contract: inbound channel messages arrive on the bot messaging endpoint (ChannelMessage.Read.Group) and outbound replies are sent through the Microsoft Graph API (ChannelMessage.Send.Group), each carrying correlationId.
+- Microsoft Graph API: used to post Adaptive Cards and channel messages, and to manage channel subscriptions for inbound delivery.
+- EventHub: downstream telemetry/event bus for agentResponse and errorEvent envelopes; never used for agent discovery.
+- GitHub repository access posture: admin-consented, read-scoped repository access for operational context only.
+- Cluster and runtime access posture: approval-required, audited read access to cluster and runtime state; no direct workload mutation.
+- Agents 365 and Entra access posture: admin-consented Agents 365 and Entra access, not auto-assigned by agents.
 "@
 
             $maxInstructionChars = 8000
