@@ -10,6 +10,7 @@ using global::Common.Fabric.ULL;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using KoreNet.API.Services;
+using KoreNet.API.Services.Sovereign;
 using KoreNet.API.Models.ISO20022;
 using Fabric.Data.Repositories;
 using Fabric.Data.Entities;
@@ -36,6 +37,10 @@ namespace KoreNet.API.Controllers
         private readonly IAuditTrail _auditTrail;
         private readonly IConfiguration _configuration;
         private readonly IHostEnvironment _environment;
+<<<<<<< HEAD
+        private readonly ISovereignBankBridgeOmegaUltraOrchestrator _omegaUltraOrchestrator;
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
         public SettlementMxUllOmniFinalController(
             ILogger<SettlementMxUllOmniFinalController> logger,
@@ -45,7 +50,12 @@ namespace KoreNet.API.Controllers
             IUniversalVisibilityService uvService,
             IAuditTrail auditTrail,
             IConfiguration configuration,
+<<<<<<< HEAD
+            IHostEnvironment environment,
+            ISovereignBankBridgeOmegaUltraOrchestrator omegaUltraOrchestrator)
+=======
             IHostEnvironment environment)
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         {
             _logger = logger;
             _settlementRepo = settlementRepo;
@@ -55,6 +65,10 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
             _configuration = configuration;
             _environment = environment;
+<<<<<<< HEAD
+            _omegaUltraOrchestrator = omegaUltraOrchestrator;
+=======
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         }
 
         private bool HasRailBackendConfiguration()
@@ -712,6 +726,39 @@ namespace KoreNet.API.Controllers
         [HttpGet("api/v1/omnifinal/health")]
         [AllowAnonymous]
         public IActionResult OmniFinalHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+
+        [HttpPost("api/v1/omnifinal/enhance")]
+        public Task<IActionResult> OmniFinalEnhance([FromBody] OmniFinalRequest request, CancellationToken ct) =>
+            OmniFinalPhaseAsync("ENHANCE", request, ct);
+
+        [HttpPost("api/v1/omnifinal/integrate")]
+        public Task<IActionResult> OmniFinalIntegrate([FromBody] OmniFinalRequest request, CancellationToken ct) =>
+            OmniFinalPhaseAsync("INTEGRATE", request, ct);
+
+        [HttpPost("api/v1/omnifinal/cross-integrate")]
+        public Task<IActionResult> OmniFinalCrossIntegrate([FromBody] OmniFinalRequest request, CancellationToken ct) =>
+            OmniFinalPhaseAsync("CROSS_INTEGRATE", request, ct);
+
+        [HttpPost("api/v1/omnifinal/validate")]
+        public Task<IActionResult> OmniFinalValidate([FromBody] OmniFinalRequest request, CancellationToken ct) =>
+            OmniFinalPhaseAsync("VALIDATE", request, ct);
+
+        [HttpPost("api/v1/omnifinal/monitor")]
+        public Task<IActionResult> OmniFinalMonitor([FromBody] OmniFinalRequest request, CancellationToken ct) =>
+            OmniFinalPhaseAsync("MONITOR", request, ct);
+
+        private async Task<IActionResult> OmniFinalPhaseAsync(string phase, OmniFinalRequest request, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(request.KoreId) || string.IsNullOrWhiteSpace(request.Uetr))
+                return BadRequest(new { error = "KoreId and Uetr are required" });
+            var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
+            var swift = Request.Headers["X-Swift-Code"].FirstOrDefault() ?? "FIRNZAJJ";
+            var result = await _omegaUltraOrchestrator.RunSingleOmniFinalPhaseAsync(
+                phase, request.KoreId, request.Uetr, swift, correlationId, ct);
+            if (result.Status != "COMPLETED")
+                return StatusCode(result.HttpStatus ?? 422, new { success = false, phase = result.Phase, detail = result.Detail });
+            return Ok(new { success = true, phase = result.Phase, tier = "SOVEREIGN_OMEGA_ULTRA", detail = result.Detail, correlationId });
+        }
     }
 
     public class SettlementExecuteRequest

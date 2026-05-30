@@ -75,7 +75,7 @@ ingress:
     hosts:
     - bank-of-africa-uganda.edge.korenet.cloud
 database:
-  host: pg-korenet-edge-bank-of-africa-uganda.postgres.database.azure.com
+  host: korenetprog.postgres.database.azure.com
   name: db-edge-ledger-bank-of-africa-uganda
 resources:
   limits:

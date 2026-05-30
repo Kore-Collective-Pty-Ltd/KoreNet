@@ -323,34 +323,9 @@ public class VaultManagementService : IVaultManagementService
     {
         try
         {
-            
-            var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_PRODUCTION_MODE");
-            if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
-            {
-                _logger.LogWarning("Production approval query blocked: KORENET_PRODUCTION_MODE not set to 'yes'.");
-                throw new InvalidOperationException(
-                    "Production approval queries require explicit acknowledgement. " +
-                    "Set KORENET_PRODUCTION_MODE=yes environment variable to enable simulation mode, " +
-                    "or implement real approval database integration.");
-            }
-
-            _logger.LogWarning("PRODUCTION MODE - Returning simulated pending approvals");
-            
-            var result = new List<PaymentApproval>
-            {
-                new PaymentApproval
-                {
-                    PaymentId = "payment-001",
-                    Amount = 1000.00m,
-                    Currency = "USD",
-                    Status = "Pending",
-                    RequiredSignatures = 2,
-                    CurrentSignatures = 1,
-                    CreatedDate = DateTime.UtcNow.AddHours(-1),
-                    ExpiryDate = DateTime.UtcNow.AddHours(23)
-                }
-            };
-            return result;
+            _logger.LogWarning(
+                "Pending approval query not configured — returning empty list (NOT_CONFIGURED, no simulation)");
+            return new List<PaymentApproval>();
         }
         catch (Exception ex)
         {

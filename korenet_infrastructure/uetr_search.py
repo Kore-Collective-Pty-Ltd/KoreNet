@@ -16,7 +16,16 @@ logger = logging.getLogger(__name__)
 
 
 def _pg_connection_string() -> str:
+<<<<<<< HEAD
+    raw = os.getenv("KORENET_PG_CONNECTION_STRING", "").strip()
+    if raw:
+        return raw
+    if (os.getenv("KORE_ENVIRONMENT") or "").lower() == "production":
+        return ""
+    return (
+=======
     return os.getenv("KORENET_PG_CONNECTION_STRING", "").strip() or (
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         "postgresql://bryanadmin@korenetprog.postgres.database.azure.com/korenet_persistence?sslmode=require"
     )
 
@@ -171,6 +180,19 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
     Search by UETR across transaction store, Graph API, and EventBus.
     This is the compulsory UETR search function.
     """
+    from korenet_infrastructure.uetr import canonical_uetr
+
+    try:
+        uetr = canonical_uetr(uetr)
+    except ValueError as exc:
+        logger.error("%s SearchByUetr: invalid UETR %r: %s", source, uetr, exc)
+        return UetrSearchResult(
+            success=False,
+            uetr=uetr or "",
+            source=source,
+            additional_data={"error": str(exc), "reason": "invalid_uetr_uuidv4"},
+        )
+
     logger.info("%s SearchByUetr: searching for UETR %s", source, uetr)
 
     # Publish search event to EventBus
@@ -333,17 +355,22 @@ async def get_uv_sync_status(service_name: str) -> dict:
         conn = await _pg_connect()
         try:
             row = await conn.fetchrow(
-                """SELECT current_state, COUNT(*) FILTER (WHERE current_state != 'SETTLED') as pending
-                   FROM uv_sync_ledger WHERE service_name = $1 GROUP BY current_state LIMIT 1""",
+                """SELECT
+                    COUNT(*) AS total_rows,
+                    COUNT(*) FILTER (WHERE current_state != 'SETTLED') AS pending,
+                    MAX(current_state) FILTER (WHERE current_state != 'SETTLED') AS blocking_state
+                   FROM uv_sync_ledger WHERE service_name = $1""",
                 service_name,
             )
-            if row:
+            if row and (row["total_rows"] or 0) > 0:
+                pending = row["pending"] or 0
+                is_synced = pending == 0
                 return {
                     "serviceName": service_name,
-                    "isSynced": (row["pending"] or 0) == 0,
-                    "currentState": row["current_state"] or "UNKNOWN",
-                    "pendingTransitions": row["pending"] or 0,
-                    "status": "SYNCED" if (row["pending"] or 0) == 0 else "PENDING",
+                    "isSynced": is_synced,
+                    "currentState": row["blocking_state"] or "SETTLED",
+                    "pendingTransitions": pending,
+                    "status": "SYNCED" if is_synced else "PENDING",
                 }
         finally:
             await conn.close()

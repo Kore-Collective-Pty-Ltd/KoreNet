@@ -135,12 +135,18 @@ var _instrBadge = {
   'PROMISSORY_BOND': 'bond', 'TREASURY_BILL': 'tbill'
 };
 var _registryData = [];
+<<<<<<< HEAD
+// Registry renders all rows (no client paging). Prior 60-row "Show more" batches avoided
+// multi-MB DOM freezes with 366+ instruments; full table is acceptable at current scale.
+var _registryFiltered = [];
+=======
 var _registryLoaded = false;
 // Registry renders all rows (no client paging). Prior 60-row "Show more" batches avoided
 // multi-MB DOM freezes with 366+ instruments; full table is acceptable at current scale.
 var _registryFiltered = [];
 var _registryColumnFilters = {};
 var _registrySort = { key: '', direction: 'asc' };
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 function packAgeSeconds(m) {
   var ts = m.pack_created_at;
   if (!ts) return 999999;
@@ -171,8 +177,14 @@ async function loadRegistry() {
       var total = _registryData.reduce(function(s,m){ return s + (parseFloat(m.amount)||0); }, 0);
       kpiNotional.textContent = total >= 1e9 ? '$' + (total/1e9).toFixed(1) + 'B' : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M' : '$' + total.toLocaleString();
     }
+<<<<<<< HEAD
+    var q = (document.getElementById('registry-search') || {}).value || '';
+    _registryFiltered = q ? _registryData.filter(function(m){ return matchesSearch(m, q.toLowerCase()); }) : _registryData;
+    renderRegistry(_registryFiltered);
+=======
     _registryLoaded = true;
     applyRegistryView();
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   } catch(err) {
     wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load registry: ' + escHtml(err.message) + '. Try Refresh or sign in again.</div>';
   }
@@ -330,6 +342,12 @@ function matchesSearch(m, q) {
   if (m.settle_standard_bank && 'standard bank'.indexOf(q) >= 0) return true;
   return false;
 }
+<<<<<<< HEAD
+function filterRegistry(query) {
+  if (!_registryData.length) { loadRegistry(); return; }
+  var q = query.toLowerCase().trim();
+  renderRegistry(q ? _registryData.filter(function(m){ return matchesSearch(m, q); }) : _registryData);
+=======
 function registryColumnText(m, key) {
   if (key === 'kore_id') return m.instrument_kore_id || '';
   if (key === 'ncd_id') return (m.ncd_id || '') + ' ' + (m.uetr || '');
@@ -407,6 +425,7 @@ function clearRegistryFilters() {
   Array.prototype.forEach.call(inputs, function(el) { el.value = ''; });
   _registryColumnFilters = {};
   applyRegistryView();
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 }
 function escHtml(str) {
   return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -414,11 +433,14 @@ function escHtml(str) {
 function _regOnclick(fn, eid) {
   return " onclick=\"" + fn + "('" + eid + "')\"";
 }
+<<<<<<< HEAD
+=======
 function _registryTh(key, label) {
   var active = _registrySort.key === key;
   var cls = active ? 'sort-' + _registrySort.direction : '';
   return '<th class="' + cls + '" onclick="sortRegistry(\'' + key + '\')" title="Sort by ' + escHtml(label) + '">' + escHtml(label) + '<span class="sa"></span></th>';
 }
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 function renderRegistry(instruments) {
   var wrap = document.getElementById('registry-content');
   if (!instruments || instruments.length === 0) {
@@ -434,17 +456,26 @@ function renderRegistry(instruments) {
   });
   var types = order.filter(function(t){ return visibleGrouped[t]; })
     .concat(Object.keys(visibleGrouped).filter(function(t){ return order.indexOf(t) < 0; }));
+<<<<<<< HEAD
+  var html = '<p style="color:#8b949e;font-size:12px;margin:0 0 12px 0">' + instruments.length + ' instrument' + (instruments.length === 1 ? '' : 's') + '</p>';
+=======
   var activeFilters = Object.keys(_registryColumnFilters).length + (((document.getElementById('registry-search') || {}).value || '').trim() ? 1 : 0);
   var sortText = _registrySort.key ? ' | Sorted ' + escHtml(_registrySort.key) + ' ' + escHtml(_registrySort.direction.toUpperCase()) : '';
   var html = '<p style="color:#8b949e;font-size:12px;margin:0 0 12px 0">' + instruments.length + ' instrument' + (instruments.length === 1 ? '' : 's') + (activeFilters ? ' | ' + activeFilters + ' active filter' + (activeFilters === 1 ? '' : 's') : '') + sortText + '</p>';
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   types.forEach(function(type) {
     var items = visibleGrouped[type];
     var label = _instrTypeLabels[type] || type;
     var badge = _instrBadge[type] || '';
     html += '<div class="registry-section"><h3><span class="type-badge ' + badge + '">' + label + '</span> <span class="reg-count">' + items.length + '</span></h3>';
+<<<<<<< HEAD
+    html += '<table class="reg-table"><thead><tr><th>KoreID</th><th>ID</th><th>ISIN</th><th>CUSIP</th><th>Issuer</th><th>Amount</th><th>Issued</th><th>Delivery</th><th>Actions</th></tr></thead><tbody>';
+    items.slice().reverse().forEach(function(m) {
+=======
     html += '<table class="reg-table"><thead><tr>' + _registryTh('kore_id','KoreID') + _registryTh('ncd_id','ID') + _registryTh('isin','ISIN') + _registryTh('cusip','CUSIP') + _registryTh('issuer','Issuer') + _registryTh('amount','Amount') + _registryTh('issued','Issued') + _registryTh('delivery','Delivery') + '<th>Actions</th></tr></thead><tbody>';
     var displayItems = _registrySort.key ? items.slice() : items.slice().reverse();
     displayItems.forEach(function(m) {
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
       var del = m.delivery_method || 'SWIFT';
       var cinsStr = m.cins ? '<br><span style="color:#58a6ff;font-size:10px">CINS: ' + m.cins + '</span>' : '';
       var amt = m.amount ? parseFloat(m.amount).toLocaleString() : '-';

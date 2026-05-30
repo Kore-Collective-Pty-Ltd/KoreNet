@@ -1,0 +1,16 @@
+{
+  "correlationId": "SOV-FNB-BW-10K-H2H-RETRY-20260526",
+  "koreId": "KORE-FNB-10K-A0EAD0FBFF",
+  "uetr": "2e95ab24-459c-4914-b281-b3f828af3b89",
+  "httpStatus": 502,
+  "ok": false,
+  "body": {
+    "success": false,
+    "fnbPaymentId": null,
+    "uetr": "2e95ab24-459c-4914-b281-b3f828af3b89",
+    "koreId": null,
+    "status": null,
+    "error": "FNB OAuth credentials are not configured. Mount sovereign-stack secrets (FNB-CLIENT-ID / FNB-CLIENT-SECRET or bank-fnb-client-id / bank-fnb-client-secret from koreconfigsa or kv-edge-fnb) as FnbApi__ClientId and FnbApi__ClientSecret.",
+    "channel": "FNB_H2H"
+  }
+}

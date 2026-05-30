@@ -828,7 +828,9 @@ def build_pg_dsn_from_env(env: Optional[Mapping[str, str]] = None) -> str:
     explicit = (env.get("ARMING_PG_DSN") or "").strip()
     if explicit:
         return explicit
-    host = (env.get("ARMING_PG_HOST") or "").strip()
+    from korenet_infrastructure.persistence.sync_ledger_schema import normalize_pg_host
+
+    host = normalize_pg_host((env.get("ARMING_PG_HOST") or "").strip())
     db = (env.get("ARMING_PG_DATABASE") or "").strip()
     user = (env.get("ARMING_PG_USER") or "").strip()
     password = (env.get("ARMING_PG_PASSWORD") or "").strip()

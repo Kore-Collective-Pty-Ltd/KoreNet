@@ -38,8 +38,8 @@ public class SniffSniffDetector : ISniffSniffDetector
 
             if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
             {
-                _logger.LogDebug("SniffSniffEndpoint not configured, using simulation mode");
-                return await SimulateAnomalyDetection();
+                _logger.LogWarning("SniffSniffEndpoint not configured — returning no anomalies (NOT_CONFIGURED)");
+                return new List<Anomaly>();
             }
 
             var scanRequest = new
@@ -48,12 +48,6 @@ public class SniffSniffDetector : ISniffSniffDetector
                 ScanTypes = new[] { "performance", "security", "behavior" },
                 Threshold = 0.7
             };
-
-            if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
-            {
-                _logger.LogDebug("SniffSniffEndpoint not configured, using simulation mode");
-                return await SimulateAnomalyDetection();
-            }
 
             var response = await _httpClient.PostAsJsonAsync(
                 $"{_config.SniffSniffEndpoint}/scan-telemetry",
@@ -71,12 +65,13 @@ public class SniffSniffDetector : ISniffSniffDetector
                 }
             }
 
-            return await SimulateAnomalyDetection();
+            _logger.LogWarning("SniffSniff scan-telemetry failed — returning no anomalies (NOT_CONFIGURED)");
+            return new List<Anomaly>();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error scanning telemetry");
-            return await SimulateAnomalyDetection();
+            _logger.LogError(ex, "Error scanning telemetry — returning no anomalies");
+            return new List<Anomaly>();
         }
     }
 
@@ -88,8 +83,8 @@ public class SniffSniffDetector : ISniffSniffDetector
 
             if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
             {
-                _logger.LogDebug("SniffSniffEndpoint not configured, using simulation mode");
-                return await SimulateBehaviorAnalysis(trigger);
+                _logger.LogWarning("SniffSniffEndpoint not configured — behavior analysis skipped (NOT_CONFIGURED)");
+                return true;
             }
 
             var behaviorAnalysis = new
@@ -100,12 +95,6 @@ public class SniffSniffDetector : ISniffSniffDetector
                 PayloadPattern = AnalyzePayloadPattern(trigger.Payload),
                 Timestamp = trigger.Timestamp
             };
-
-            if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
-            {
-                _logger.LogDebug("SniffSniffEndpoint not configured, using simulation mode");
-                return await SimulateBehaviorAnalysis(trigger);
-            }
 
             var response = await _httpClient.PostAsJsonAsync(
                 $"{_config.SniffSniffEndpoint}/analyze-behavior",
@@ -118,12 +107,13 @@ public class SniffSniffDetector : ISniffSniffDetector
                 return result?.IsSuspicious == false;
             }
 
-            return await SimulateBehaviorAnalysis(trigger);
+            _logger.LogWarning("SniffSniff analyze-behavior failed — assuming not suspicious (NOT_CONFIGURED)");
+            return true;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error analyzing trigger behavior");
-            return await SimulateBehaviorAnalysis(trigger);
+            _logger.LogError(ex, "Error analyzing trigger behavior — assuming not suspicious");
+            return true;
         }
     }
 
@@ -221,8 +211,22 @@ public class SniffSniffDetector : ISniffSniffDetector
                     };
                 }
                 
-                _logger.LogWarning("PRODUCTION MODE - SniffSniffEndpoint not configured, generating simulated report");
-                return GenerateSimulatedReport(period);
+                _logger.LogWarning(
+                    "SniffSniffEndpoint not configured — returning empty telemetry report (NOT_CONFIGURED, no simulation)");
+                return new TelemetryReport
+                {
+                    Period = period,
+                    GeneratedAt = DateTime.UtcNow,
+                    TotalTriggers = 0,
+                    AnomaliesDetected = 0,
+                    ActiveAlerts = 0,
+                    SystemHealth = 0,
+                    Metrics = new Dictionary<string, object>
+                    {
+                        ["status"] = "NOT_CONFIGURED",
+                        ["isSimulated"] = false
+                    }
+                };
             }
 
             var reportRequest = new
@@ -260,8 +264,21 @@ public class SniffSniffDetector : ISniffSniffDetector
                 };
             }
             
-            _logger.LogWarning("PRODUCTION MODE - SniffSniff API failed, generating simulated report");
-            return GenerateSimulatedReport(period);
+            _logger.LogError("SniffSniff API call failed — returning empty telemetry report (NOT_CONFIGURED, no simulation)");
+            return new TelemetryReport
+            {
+                Period = period,
+                GeneratedAt = DateTime.UtcNow,
+                TotalTriggers = 0,
+                AnomaliesDetected = 0,
+                ActiveAlerts = 0,
+                SystemHealth = 0,
+                Metrics = new Dictionary<string, object>
+                {
+                    ["status"] = "NOT_CONFIGURED",
+                    ["isSimulated"] = false
+                }
+            };
         }
         catch (Exception ex)
         {
@@ -282,8 +299,21 @@ public class SniffSniffDetector : ISniffSniffDetector
                 };
             }
             
-            _logger.LogWarning("PRODUCTION MODE - Exception occurred, generating simulated report");
-            return GenerateSimulatedReport(period);
+            _logger.LogError(ex, "SniffSniff telemetry report failed — returning empty report (NOT_CONFIGURED, no simulation)");
+            return new TelemetryReport
+            {
+                Period = period,
+                GeneratedAt = DateTime.UtcNow,
+                TotalTriggers = 0,
+                AnomaliesDetected = 0,
+                ActiveAlerts = 0,
+                SystemHealth = 0,
+                Metrics = new Dictionary<string, object>
+                {
+                    ["status"] = "NOT_CONFIGURED",
+                    ["isSimulated"] = false
+                }
+            };
         }
     }
 
@@ -348,26 +378,6 @@ public class SniffSniffDetector : ISniffSniffDetector
         }
     }
 
-    private async Task<List<Anomaly>> SimulateAnomalyDetection()
-    {
-        // Anomaly detection: returning empty list
-        return new List<Anomaly>(); // Production: empty list return
-    }
-
-    private async Task<bool> SimulateBehaviorAnalysis(KrptTrigger trigger)
-    {
-        
-        var suspiciousFactors = 0;
-        
-        if (trigger.Type == "payment_instruction" && trigger.Payload.GetRawText()?.Contains("large_amount") == true)
-            suspiciousFactors++;
-            
-        if (DateTime.UtcNow - trigger.Timestamp > TimeSpan.FromHours(1))
-            suspiciousFactors++;
-            
-        return suspiciousFactors < 2; // Not suspicious if less than 2 factors
-    }
-
     private string AnalyzePayloadPattern(JsonElement payload)
     {
         var payloadText = payload.GetRawText() ?? "";
@@ -382,25 +392,6 @@ public class SniffSniffDetector : ISniffSniffDetector
         return "unknown";
     }
 
-    private TelemetryReport GenerateSimulatedReport(TimeSpan period)
-    {
-        // Production implementation with fail-safe pattern
-        return new TelemetryReport
-        {
-            Period = period,
-            GeneratedAt = DateTime.UtcNow,
-            TotalTriggers = 0, // Production implementation with fail-safe pattern
-            AnomaliesDetected = _detectedAnomalies.Count,
-            ActiveAlerts = _activeAlerts.Count(a => a.IsActive),
-            SystemHealth = 1.0, // Production implementation with fail-safe pattern
-            Metrics = new Dictionary<string, object>
-            {
-                ["AvgResponseTime"] = 0, // Production implementation with fail-safe pattern
-                ["ThroughputPerSecond"] = 0, // Production implementation with fail-safe pattern
-                ["ErrorRate"] = 0.0 // Production implementation with fail-safe pattern
-            }
-        };
-    }
 }
 
 public class BehaviorAnalysisResult

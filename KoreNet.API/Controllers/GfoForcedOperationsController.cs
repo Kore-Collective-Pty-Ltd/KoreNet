@@ -210,34 +210,31 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-        /// <summary>POST /api/v1/payments/promote-to-live - Promote simulation transactions to live</summary>
+        /// <summary>POST /api/v1/payments/promote-to-live — requires live payment promotion backend (no synthetic success).</summary>
         [HttpPost("/api/v1/payments/promote-to-live")]
         public async Task<IActionResult> PromoteToLive([FromBody] JsonElement request)
         {
             var operationId = GenerateOperationId("PROMOTE");
-            _logger.LogInformation("[GFO-PROMOTE] Promoting transaction to live. OperationId: {OperationId}", operationId);
+            _logger.LogWarning(
+                "[GFO-PROMOTE] NOT_IMPLEMENTED — promote-to-live rejected. OperationId: {OperationId}",
+                operationId);
 
-            var lickResult = await _lickService.GenerateLickSignatureAsync(
-                $"PROMOTE_TO_LIVE:{operationId}:{DateTime.UtcNow:O}",
-                "gfo-ops",
-                HttpContext.RequestAborted);
-
-            await _auditTrail.LogAsync("GFO.PromoteToLive", new
+            await _auditTrail.LogAsync("GFO.PromoteToLive.Rejected", new
             {
                 operationId,
-                lickAuthenticated = lickResult.Success,
+                reason = "NOT_IMPLEMENTED",
+                isSimulated = false,
                 timestamp = DateTime.UtcNow
             });
 
-            return Ok(new
+            return StatusCode(503, new
             {
-                success = true,
+                success = false,
                 operationId,
                 operation = "PROMOTE_TO_LIVE",
-                status = "PROMOTED",
-                lickAuthenticated = lickResult.Success,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                status = "NOT_IMPLEMENTED",
+                error = "Live payment promotion is not wired. Synthetic promote-to-live responses are disabled.",
+                isSimulated = false,
                 timestamp = DateTime.UtcNow
             });
         }

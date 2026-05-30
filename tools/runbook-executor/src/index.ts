@@ -21,6 +21,9 @@ import { DefaultAzureCredential } from '@azure/identity';
 import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { v4 as uuidv4 } from 'uuid';
 import { checkPnrPreflight, loadPreflightConfigFromEnv } from './pnrPreflight';
 import {
@@ -33,6 +36,58 @@ type StatefulMcpSession = {
   server: McpServer;
   transport: StreamableHTTPServerTransport;
 };
+
+const REPO_ROOT = path.resolve(
+  fileURLToPath(new URL('.', import.meta.url)),
+  '../../..'
+);
+
+type SovereignCutoverParams = {
+  phase0Only?: boolean;
+  executePhase2?: boolean;
+  ceoApproval?: boolean;
+  cfoApproval?: boolean;
+  genesisBlockHash?: string;
+};
+
+function dispatchSovereignCutoverV1(
+  correlationId: string,
+  confirmationPhrase: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'sovereign_cutover_v1_runbook.py');
+  const p = parameters as SovereignCutoverParams;
+  const args = [
+    scriptPath,
+    '--correlation-id',
+    correlationId,
+    '--confirmation-phrase',
+    confirmationPhrase,
+  ];
+  if (p.phase0Only) args.push('--phase0-only');
+  if (p.executePhase2) args.push('--execute-phase2');
+  if (p.ceoApproval) args.push('--ceo-approval');
+  if (p.cfoApproval) args.push('--cfo-approval');
+  if (p.genesisBlockHash) args.push('--genesis-block-hash', String(p.genesisBlockHash));
+
+  const proc = spawnSync('python', args, {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 600_000,
+    env: {
+      ...process.env,
+      KORENET_SOVEREIGN_EVIDENCE_DIR: path.join(REPO_ROOT, 'deployments', 'sovereign_evidence'),
+      REPO_ROOT,
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-2000),
+  };
+}
 
 // ---------------------------------------------------------------------------
 // Structured logger
@@ -333,6 +388,47 @@ function createMcpServer(): McpServer {
       status: 'PENDING',
     });
 
+<<<<<<< HEAD
+    let result: Record<string, unknown>;
+    if (runbookId === 'sovereign-cutover-v1') {
+      const dispatched = dispatchSovereignCutoverV1(corrId, confirmationPhrase, parameters);
+      result = {
+        status: dispatched.status,
+        message:
+          dispatched.status === 'COMPLETED'
+            ? 'sovereign-cutover-v1 script completed'
+            : 'sovereign-cutover-v1 script failed (see stdout/stderr)',
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] sovereign-cutover-v1 failed (exit ${dispatched.exitCode}). ` +
+            `Review evidence under deployments/sovereign_evidence.`
+        );
+      }
+    } else {
+      await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+        event: 'RUNBOOK_EXECUTION_NOT_IMPLEMENTED',
+        runbookId,
+        severity,
+        status: 'NOT_IMPLEMENTED',
+      });
+      throw new Error(
+        `[RUNBOOK] No dispatcher for runbookId=${runbookId}. ` +
+          `Simulated/stub execution is disabled — wire a real backend handler.`
+      );
+    }
+=======
     try {
       const result: RunbookExecutionResult =
         runbookId === INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID
@@ -356,6 +452,7 @@ function createMcpServer(): McpServer {
         severity,
         status: result.status,
       });
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
       log(corrId, severity, `Runbook execution completed: ${runbookId}`, runbookResultLogSummary(result));
 

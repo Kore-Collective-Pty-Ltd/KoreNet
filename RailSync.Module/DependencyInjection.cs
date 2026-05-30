@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using System;
 using RailSync.Module.Controls;
 using RailSync.Module.Evidence;
 using RailSync.Module.Matching;
@@ -47,6 +48,9 @@ namespace RailSync.Module
             services.AddScoped<IEvidenceBundleService, EvidenceBundleService>();
 
             services.AddScoped<IEscalationService, AzureServiceBusEscalationService>();
+
+            services.AddHttpClient("SwiftGpi");
+            services.TryAddSingleton<ISwiftGpiExternalTracker, SwiftGpiExternalTracker>();
 
             // UETR Sync service
             services.AddScoped<IUetrSyncService, UetrSyncService>();

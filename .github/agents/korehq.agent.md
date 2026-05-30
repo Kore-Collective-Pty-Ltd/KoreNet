@@ -2,7 +2,11 @@
 name: KoreHQ
 description: >
   KoreHQ is the executive command center persona for KoreNet - cross-fleet orchestration, HQ dashboards, and strategic operational summaries.
+<<<<<<< HEAD
+model: gpt-5.4
+=======
 model: claude-opus-4-8
+>>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 tools:
   - type: vscode
     tool: codebase

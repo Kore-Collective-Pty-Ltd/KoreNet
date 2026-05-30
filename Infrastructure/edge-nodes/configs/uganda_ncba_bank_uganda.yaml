@@ -75,7 +75,7 @@ ingress:
     hosts:
     - ncba-bank-uganda.edge.korenet.cloud
 database:
-  host: pg-korenet-edge-ncba-bank-uganda.postgres.database.azure.com
+  host: korenetprog.postgres.database.azure.com
   name: db-edge-ledger-ncba-bank-uganda
 resources:
   limits:

@@ -28,7 +28,7 @@ param acrName string = 'acrkorenet'
 param createAcr bool = true
 
 @description('Service Bus namespace name.')
-param serviceBusNamespaceName string = 'sb-korenet-prod'
+param serviceBusNamespaceName string = 'korenet-bond-servicebus'
 
 @description('Service Bus SKU.')
 @allowed(['Basic', 'Standard', 'Premium'])
@@ -77,7 +77,7 @@ module identity 'modules/identity.bicep' = {
   params: {
     prefix: prefix
     location: location
-    serviceBusNamespaceId: serviceBus.outputs.namespaceId
+    serviceBusNamespaceName: serviceBus.outputs.namespaceName
     tags: tags
   }
 }
@@ -117,6 +117,12 @@ output mcpKorenetClientId string = identity.outputs.mcpKorenetClientId
 @description('Client ID of uami-mcp-graph.')
 output mcpGraphClientId string = identity.outputs.mcpGraphClientId
 
+@description('Client ID of uami-mcp-github.')
+output mcpGithubClientId string = identity.outputs.mcpGithubClientId
+
+@description('Client ID of uami-mcp-koreoracle.')
+output mcpKoreoracleClientId string = identity.outputs.mcpKoreoracleClientId
+
 @description('Principal ID of uami-mcp-eventbus.')
 output mcpEventbusPrincipalId string = identity.outputs.mcpEventbusPrincipalId
 
@@ -125,6 +131,12 @@ output mcpKorenetPrincipalId string = identity.outputs.mcpKorenetPrincipalId
 
 @description('Principal ID of uami-mcp-graph.')
 output mcpGraphPrincipalId string = identity.outputs.mcpGraphPrincipalId
+
+@description('Principal ID of uami-mcp-github.')
+output mcpGithubPrincipalId string = identity.outputs.mcpGithubPrincipalId
+
+@description('Principal ID of uami-mcp-koreoracle.')
+output mcpKoreoraclePrincipalId string = identity.outputs.mcpKoreoraclePrincipalId
 
 @description('Command to retrieve AKS OIDC issuer URL for Workload Identity federation.')
 output aksOidcIssuerCommand string = 'az aks show --name ${aksClusterName} --resource-group ${existingAksResourceGroup} --subscription ${existingAksSubscriptionId} --query "oidcIssuerProfile.issuerUrl" -o tsv'
