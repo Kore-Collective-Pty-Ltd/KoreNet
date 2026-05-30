@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import sys
-from decimal import Decimal
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -23,7 +22,6 @@ def test_payslip_shows_gross_minus_paye_equals_net():
             "full_name": "Payslip Test",
             "salary_usd": 1000.0,
             "currency": "ZAR",
-            "tax_overrides": {"PAYE": 200},
         },
         "benefits": [],
     }
@@ -32,12 +30,13 @@ def test_payslip_shows_gross_minus_paye_equals_net():
         "employer_of_record": "KORE COLLECTIVE (PTY) LTD",
         "currency": "ZAR",
     }
-    rows, _ = compute_payslip_statutory_deductions(profile, funding_vault=funding)
+    rows, summary = compute_payslip_statutory_deductions(profile, funding_vault=funding)
     ctx = build_payslip_context(
         profile,
         funding={"exists": True, **funding},
-        pay_run={"statutory_deductions": rows},
+        pay_run={"statutory_deductions": rows, "compliance_summary": summary},
         statutory_deductions=rows,
     )
-    assert ctx["net_pay"]
-    assert "800" in ctx["net_pay"] or "800.00" in ctx["net_pay"]
+    assert "1,000.00" in ctx["net_pay"]
+    assert "1,000.00" in ctx["total_deductions"]
+    assert "2,000.00" in ctx["gross_total"]

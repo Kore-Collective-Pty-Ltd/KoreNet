@@ -355,17 +355,22 @@ async def get_uv_sync_status(service_name: str) -> dict:
         conn = await _pg_connect()
         try:
             row = await conn.fetchrow(
-                """SELECT current_state, COUNT(*) FILTER (WHERE current_state != 'SETTLED') as pending
-                   FROM uv_sync_ledger WHERE service_name = $1 GROUP BY current_state LIMIT 1""",
+                """SELECT
+                    COUNT(*) AS total_rows,
+                    COUNT(*) FILTER (WHERE current_state != 'SETTLED') AS pending,
+                    MAX(current_state) FILTER (WHERE current_state != 'SETTLED') AS blocking_state
+                   FROM uv_sync_ledger WHERE service_name = $1""",
                 service_name,
             )
-            if row:
+            if row and (row["total_rows"] or 0) > 0:
+                pending = row["pending"] or 0
+                is_synced = pending == 0
                 return {
                     "serviceName": service_name,
-                    "isSynced": (row["pending"] or 0) == 0,
-                    "currentState": row["current_state"] or "UNKNOWN",
-                    "pendingTransitions": row["pending"] or 0,
-                    "status": "SYNCED" if (row["pending"] or 0) == 0 else "PENDING",
+                    "isSynced": is_synced,
+                    "currentState": row["blocking_state"] or "SETTLED",
+                    "pendingTransitions": pending,
+                    "status": "SYNCED" if is_synced else "PENDING",
                 }
         finally:
             await conn.close()
