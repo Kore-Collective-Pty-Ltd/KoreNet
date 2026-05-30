@@ -30,7 +30,6 @@ def test_sovereign_override_headers_blocked_by_default():
     headers = runbook._headers("cid-test", None, allow_override=False)
     assert "X-KoreNet-Sovereign-Override" not in headers
     assert headers["X-Runbook-Id"] == runbook.RUNBOOK_ID
-<<<<<<< HEAD
 
 
 def test_poll_gl_posted_uses_lick_signed_post(monkeypatch):
@@ -132,5 +131,3 @@ def test_production_auth_env_status_without_secrets(monkeypatch):
     status = runbook.production_auth_env_status()
     assert status["lickKeyConfigured"] is False
     assert status["jwtAvailable"] is False
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295

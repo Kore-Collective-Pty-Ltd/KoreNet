@@ -46,11 +46,7 @@ spec:
   tls:
     - hosts:
         - teams.korenet.cloud
-<<<<<<< HEAD
       secretName: wildcardcloudcert
-=======
-      secretName: wildcardcloudcert-fullchain
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   rules:
     - host: teams.korenet.cloud
       http:
@@ -80,11 +76,7 @@ spec:
   tls:
     - hosts:
         - teams-bot.korenet.cloud
-<<<<<<< HEAD
       secretName: wildcardcloudcert
-=======
-      secretName: wildcardcloudcert-fullchain
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   rules:
     - host: teams-bot.korenet.cloud
       http:
@@ -114,11 +106,7 @@ spec:
   tls:
     - hosts:
         - koreops.korenet.cloud
-<<<<<<< HEAD
       secretName: wildcardcloudcert
-=======
-      secretName: wildcardcloudcert-fullchain
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   rules:
     - host: koreops.korenet.cloud
       http:
