@@ -119,6 +119,10 @@
 !KorePaymentMirror.Module/**
 !KoreTradeX.Module/
 !KoreTradeX.Module/**
+!KoreChain.Orchestration.Module/
+!KoreChain.Orchestration.Module/**
+!SettlementClearing.Module/
+!SettlementClearing.Module/**
 !PayLocksX.Module/
 !PayLocksX.Module/**
 !PaymentDiagnostics.Module/
