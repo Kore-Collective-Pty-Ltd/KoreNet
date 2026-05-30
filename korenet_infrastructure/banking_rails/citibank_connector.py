@@ -41,15 +41,17 @@ from .base import (
 
 logger = logging.getLogger("KoreNet.BankingRails.Citibank")
 
-# Citibank configuration — environment-overridable for production
-CITI_API_BASE = os.environ.get(
-    "CITIBANK_API_BASE_URL",
-    "https://citiconnect.citigroup.com/api/v2",
-)
-CITI_AUTH_URL = os.environ.get(
-    "CITIBANK_AUTH_URL",
-    "https://citiconnect.citigroup.com/oauth2/token",
-)
+# Citibank configuration — read at connect time; api.citi.com is the resolvable CitiConnect edge.
+CITI_API_BASE_DEFAULT = "https://api.citi.com/citiconnect/v1"
+CITI_AUTH_URL_DEFAULT = "https://api.citi.com/oauth2/token"
+
+
+def _citi_api_base() -> str:
+    return os.environ.get("CITIBANK_API_BASE_URL", CITI_API_BASE_DEFAULT).strip()
+
+
+def _citi_auth_url() -> str:
+    return os.environ.get("CITIBANK_AUTH_URL", CITI_AUTH_URL_DEFAULT).strip()
 CITI_BIC = "CITIUS33XXX"
 CITI_ABA_ROUTING = "021000089"
 CITI_CHIPS_UID = "0008"
@@ -110,8 +112,8 @@ class CitibankConnector(BankingRailConnector):
             rail_type=rail_type,
         )
         self._supported_rails = list(ALLOWED_RAILS)
-        self._api_base_url = CITI_API_BASE
-        self._auth_url = CITI_AUTH_URL
+        self._api_base_url = _citi_api_base()
+        self._auth_url = _citi_auth_url()
         self._channel = "API_GATEWAY"
         self._oauth_token: str = ""
         self._token_expiry: Optional[datetime] = None
@@ -130,11 +132,38 @@ class CitibankConnector(BankingRailConnector):
 
     def _mtls_required(self) -> bool:
         truthy = ("1", "true", "yes", "on")
-        return (
+        if (
             os.environ.get("CITIBANK_MTLS_REQUIRED", "").strip().lower() in truthy
             or os.environ.get("KORENET_MTLS_SUPERADMIN_OVERRIDE", "").strip().lower()
             in truthy
-        )
+            or os.environ.get("KORENET_SOVEREIGN_STACK_OVERRIDE", "").strip().lower()
+            in truthy
+        ):
+            return True
+        if os.environ.get("KORENET_SUPERADMIN_MTLS_CERT", "").strip() and os.environ.get(
+            "KORENET_SUPERADMIN_MTLS_KEY", ""
+        ).strip():
+            return True
+        return False
+
+    def _bootstrap_superadmin_mtls(self) -> None:
+        """Load universal SUPERADMIN mTLS from Key Vault when env PEM is absent."""
+        if os.environ.get("KORENET_SUPERADMIN_MTLS_CERT", "").strip() and os.environ.get(
+            "KORENET_SUPERADMIN_MTLS_KEY", ""
+        ).strip():
+            return
+        repo_root = Path(__file__).resolve().parents[2]
+        if str(repo_root) not in sys.path:
+            sys.path.insert(0, str(repo_root))
+        try:
+            from korenet_mtls_config import load_superadmin_mtls_into_environ  # noqa: WPS433
+
+            if load_superadmin_mtls_into_environ():
+                logger.info(
+                    "Citibank: SUPERADMIN universal mTLS loaded from Key Vault"
+                )
+        except Exception as exc:
+            logger.warning("Citibank: SUPERADMIN mTLS Key Vault bootstrap failed: %s", exc)
 
     def _tls_verify(self) -> bool:
         return os.environ.get("KORENET_VERIFY_SSL", "1").strip().lower() not in (
@@ -274,10 +303,14 @@ class CitibankConnector(BankingRailConnector):
             "operator_approval_secret", ""
         ) or os.environ.get("CITIBANK_OPERATOR_APPROVAL_SECRET", "")
 
-        if "api_base_url" in credentials:
+        if credentials.get("api_base_url"):
             self._api_base_url = credentials["api_base_url"]
-        if "auth_url" in credentials:
+        else:
+            self._api_base_url = _citi_api_base()
+        if credentials.get("auth_url"):
             self._auth_url = credentials["auth_url"]
+        else:
+            self._auth_url = _citi_auth_url()
 
         # Optional file-based mTLS (Citi CSR path) plus superadmin universal session.
         self._mtls_client_cert_path = credentials.get(
@@ -289,6 +322,14 @@ class CitibankConnector(BankingRailConnector):
         self._tls_ca_bundle = credentials.get(
             "citibank_tls_ca_bundle", ""
         ) or os.environ.get("CITIBANK_TLS_CA_BUNDLE", "")
+        os.environ.setdefault("CITIBANK_MTLS_REQUIRED", "1")
+        os.environ.setdefault("KORENET_MTLS_SUPERADMIN_OVERRIDE", "1")
+        os.environ.setdefault("KORENET_SOVEREIGN_STACK_OVERRIDE", "1")
+        self._bootstrap_superadmin_mtls()
+        # Prefer universal SUPERADMIN PEM; file paths often cause PEM lib errors when malformed.
+        if self._mtls_required():
+            self._mtls_client_cert_path = ""
+            self._mtls_client_key_path = ""
         try:
             self._ensure_mtls_session()
         except ConnectionError:
@@ -451,14 +492,24 @@ class CitibankConnector(BankingRailConnector):
         presentation outside the connector (e.g. a sidecar proxy).
         """
         kwargs: Dict[str, Any] = {
-            "verify": self._tls_ca_bundle if self._tls_ca_bundle else True,
+            "verify": self._tls_ca_bundle if self._tls_ca_bundle else self._tls_verify(),
         }
+        if self._mtls_loaded:
+            return kwargs
         if self._mtls_client_cert_path and self._mtls_client_key_path:
             kwargs["cert"] = (
                 self._mtls_client_cert_path,
                 self._mtls_client_key_path,
             )
         return kwargs
+
+    def _request_kwargs_for_session(self, session) -> Dict[str, Any]:
+        """TLS kwargs for requests: use session.cert when SUPERADMIN mTLS is armed."""
+        if getattr(session, "cert", None):
+            return {
+                "verify": self._tls_ca_bundle if self._tls_ca_bundle else self._tls_verify(),
+            }
+        return self._tls_request_kwargs()
 
     def _http_post_form(self, url: str, form_data: dict, timeout: int = 10) -> dict:
         """HTTP POST with form-encoded body. No fallback."""
@@ -476,7 +527,7 @@ class CitibankConnector(BankingRailConnector):
                 data=form_data,
                 headers=headers,
                 timeout=timeout,
-                verify=self._tls_verify(),
+                **self._request_kwargs_for_session(session),
             )
             try:
                 body = resp.json()
@@ -514,7 +565,7 @@ class CitibankConnector(BankingRailConnector):
                 json=payload,
                 headers=headers,
                 timeout=timeout,
-                verify=self._tls_verify(),
+                **self._request_kwargs_for_session(session),
             )
             try:
                 body = resp.json()
@@ -1254,8 +1305,26 @@ class CitibankConnector(BankingRailConnector):
         }
         return fee_schedule.get(rail, 35.00)
 
+    def _mtls_superadmin_active(self) -> bool:
+        if self._mtls_loaded:
+            return True
+        if not self._mtls_required():
+            return False
+        try:
+            repo_root = Path(__file__).resolve().parents[2]
+            if str(repo_root) not in sys.path:
+                sys.path.insert(0, str(repo_root))
+            from korenet_mtls_config import get_mtls_manager  # noqa: WPS433
+
+            return get_mtls_manager().is_loaded
+        except Exception:
+            return False
+
     def health_check(self) -> Dict[str, Any]:
         base = super().health_check()
+        sovereign_armed = os.environ.get(
+            "KORENET_SOVEREIGN_STACK_OVERRIDE", ""
+        ).strip().lower() in ("1", "true", "yes", "on")
         base.update(
             {
                 "channel": CITI_CHANNELS.get(self._channel, self._channel),
@@ -1276,8 +1345,13 @@ class CitibankConnector(BankingRailConnector):
                     and self._token_expiry
                     and datetime.now(timezone.utc) < self._token_expiry
                 ),
-                "mtls_superadmin_universal": self._mtls_loaded,
+                "mtls_superadmin_universal": self._mtls_superadmin_active(),
                 "mtls_required": self._mtls_required(),
+                "sovereign_stack_override": sovereign_armed,
+                "mtls_superadmin_override": os.environ.get(
+                    "KORENET_MTLS_SUPERADMIN_OVERRIDE", ""
+                ).strip().lower()
+                in ("1", "true", "yes", "on"),
             }
         )
         return base

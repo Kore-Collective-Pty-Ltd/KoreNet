@@ -220,13 +220,15 @@ def build_payslip_context(
     total_benefits_local, _ = amount_to_payroll_currency(total_benefits, ccy)
     gross_local = salary_local + total_benefits_local
     tax_jurisdiction = str((pay_run or {}).get("tax_jurisdiction") or "")
+    stat_summary: Dict[str, Any] = dict((pay_run or {}).get("compliance_summary") or {})
     if statutory_deductions is None and (pay_run or {}).get("statutory_deductions") is None:
         try:
             from payroll_sovereign_policy import compute_payslip_statutory_deductions
 
-            statutory_deductions, stat_summary = compute_payslip_statutory_deductions(
+            statutory_deductions, computed_summary = compute_payslip_statutory_deductions(
                 profile, funding_vault=funding
             )
+            stat_summary = dict(computed_summary or {})
             tax_jurisdiction = str(stat_summary.get("tax_jurisdiction") or tax_jurisdiction)
         except Exception:
             statutory_deductions = []
@@ -252,7 +254,14 @@ def build_payslip_context(
         deduction_lines.append(f"{label}: {amt_fmt}")
         if amt > 0:
             deduction_display.append({"label": label, "amount": amt_fmt})
-    net_local = gross_local - float(total_deductions_local)
+    tax_on_net = stat_summary.get("calculation_basis") == "crm_captured_net_tax_on_top"
+    if tax_on_net:
+        net_local = float(stat_summary.get("net_local") or salary_local)
+        gross_local = float(stat_summary.get("gross_local") or (net_local + float(total_deductions_local)))
+        salary_local = net_local
+        total_benefits_local = max(0.0, gross_local - net_local)
+    else:
+        net_local = gross_local - float(total_deductions_local)
     if net_local < 0:
         net_local = 0.0
     fx_disclosure = fx_disclosure_for_currency(ccy)
@@ -296,23 +305,36 @@ def build_payslip_context(
 
     sov_reg = sovereign_registration_number or KORE_SOVEREIGN_REGISTRATION_NUMBER
 
-    earnings_rows: List[Dict[str, str]] = [
-        {"label": "Basic salary", "amount": fmt_local_amount(ccy, salary_local)},
-    ]
+    if tax_on_net:
+        earnings_rows: List[Dict[str, str]] = [
+            {
+                "label": "Net salary (CRM captured / paid)",
+                "amount": fmt_local_amount(ccy, salary_local),
+            },
+            {
+                "label": "PAYE tax added to gross",
+                "amount": fmt_local_amount(ccy, float(total_deductions_local)),
+            },
+        ]
+    else:
+        earnings_rows = [
+            {"label": "Basic salary", "amount": fmt_local_amount(ccy, salary_local)},
+        ]
     ben_lines: List[str] = []
-    for b in cash_benefits:
-        vtype = b.get("value_type") or ""
-        if vtype == "PCT_SALARY":
-            val = round(salary_raw * float(b.get("pct_salary") or 0) / 100, 2)
-        else:
-            val = float(b.get("effective_value_usd") or 0)
-        val_local, _ = amount_to_payroll_currency(val, ccy)
-        period = "year" if vtype == "ANNUAL_LUMP" else "month"
-        amt_str = fmt_local_amount(ccy, val_local)
-        earnings_rows.append({"label": str(b.get("name") or "Benefit"), "amount": amt_str})
-        ben_lines.append(
-            f"{b.get('name', 'Benefit')}: {fmt_benefit_amount_display(val, ccy, period=period)}"
-        )
+    if not tax_on_net:
+        for b in cash_benefits:
+            vtype = b.get("value_type") or ""
+            if vtype == "PCT_SALARY":
+                val = round(salary_raw * float(b.get("pct_salary") or 0) / 100, 2)
+            else:
+                val = float(b.get("effective_value_usd") or 0)
+            val_local, _ = amount_to_payroll_currency(val, ccy)
+            period = "year" if vtype == "ANNUAL_LUMP" else "month"
+            amt_str = fmt_local_amount(ccy, val_local)
+            earnings_rows.append({"label": str(b.get("name") or "Benefit"), "amount": amt_str})
+            ben_lines.append(
+                f"{b.get('name', 'Benefit')}: {fmt_benefit_amount_display(val, ccy, period=period)}"
+            )
     for b in benefits:
         if b.get("value_type") == "SERVICE":
             ben_lines.append(f"{b.get('name', 'Service')}: Included (non-cash)")
