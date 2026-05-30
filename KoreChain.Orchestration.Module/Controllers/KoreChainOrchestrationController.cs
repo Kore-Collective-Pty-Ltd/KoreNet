@@ -47,9 +47,9 @@ public class KoreChainOrchestrationController : ControllerBase
     }
 
     [HttpPost("contracts/execute")]
-    public async Task<IActionResult> ExecuteSmartContractAsync(string? contractAddress = null, string? method = null, string? parameters = null, string? chain = null, string? lickSignature = null)
+    public async Task<IActionResult> ExecuteSmartContractAsync(string? contractAddress = null, string? method = null, [FromBody] Dictionary<string, object>? parameters = null, string? chain = null, string? lickSignature = null)
     {
-        var result = await _service.ExecuteSmartContractAsync(contractAddress, method, parameters, chain, lickSignature);
+        var result = await _service.ExecuteSmartContractAsync(contractAddress ?? string.Empty, method ?? string.Empty, parameters ?? new Dictionary<string, object>(), chain ?? string.Empty, lickSignature ?? string.Empty);
         return Ok(result);
     }
 
