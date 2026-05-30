@@ -312,11 +312,7 @@ spec:
           name: korepulse-config
       - name: tls-certs
         secret:
-<<<<<<< HEAD
           secretName: wildcardcloudcert
-=======
-          secretName: wildcardcloudcert-fullchain
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
       - name: cache
         emptyDir:
           sizeLimit: 5Gi
@@ -377,11 +373,7 @@ spec:
   tls:
   - hosts:
     - pulse.korenet.cloud
-<<<<<<< HEAD
     secretName: wildcardcloudcert
-=======
-    secretName: wildcardcloudcert-fullchain
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   rules:
   - host: pulse.korenet.cloud
     http:
