@@ -11,8 +11,17 @@
 @description('Name of the existing Service Bus namespace')
 param serviceBusNamespaceName string = 'korenet-bond-servicebus'
 
-@description('Principal ID of the managed identity that needs send+receive access')
+@description('Principal ID of the managed identity that needs publish access')
 param controlPlaneManagedIdentityPrincipalId string
+
+@description('Principal ID of the MCP Graph managed identity that publishes Microsoft Graph notifications to Service Bus. Leave empty to skip.')
+param mcpGraphManagedIdentityPrincipalId string = ''
+
+@description('Principal ID of the MCP GitHub managed identity that publishes GitHub webhook events to Service Bus. Leave empty to skip.')
+param mcpGithubManagedIdentityPrincipalId string = ''
+
+@description('Principal ID of the MCP EventBus managed identity that receives/acks events for fleet consumers. Leave empty to skip.')
+param mcpEventbusManagedIdentityPrincipalId string = ''
 
 @description('Default message time-to-live for decision log topics (ISO 8601)')
 param decisionLogTtl string = 'P7D'
@@ -30,6 +39,7 @@ param maxDeliveryCount int = 10
 // Azure Service Bus Data Sender (publish-only). Corrected from an invalid/non-catalog
 // UUID (69a216f6-b8a1-4f2d-8e37-df2d28e59b50) that would fail role assignment at deploy.
 var sbDataSenderRoleId = '69a216fc-b8fb-44d8-bc22-1f3c2cd27a39'
+var sbDataReceiverRoleId = '4f6d3b9b-027b-4f4c-9142-0e5a2a2247e0'
 
 // ── Existing namespace reference ─────────────────────────────
 resource sbNamespace 'Microsoft.ServiceBus/namespaces@2022-10-01-preview' existing = {
@@ -45,6 +55,9 @@ var topics = [
   { name: 'korenet-compliance-errors',   ttl: errorTopicTtl,   description: 'Compliance domain error routing' }
   { name: 'korenet-infrastructure-errors', ttl: errorTopicTtl, description: 'Infrastructure domain error routing' }
   { name: 'korenet-vault-errors',        ttl: errorTopicTtl,   description: 'Vault and auth domain error routing' }
+  { name: 'sentinel-events',             ttl: decisionLogTtl,  description: 'Sentinel, GBCC, fleet heartbeat, and governance telemetry' }
+  { name: 'korenet-graph-events',        ttl: decisionLogTtl,  description: 'Inbound Microsoft Graph Teams and ops mailbox notifications' }
+  { name: 'korenet-github-events',       ttl: decisionLogTtl,  description: 'Inbound GitHub webhook deliveries after HMAC verification' }
 ]
 
 // ── Topic resources ───────────────────────────────────────────
@@ -112,8 +125,145 @@ resource logicAppErrorSubscription 'Microsoft.ServiceBus/namespaces/topics/subsc
   }
 }
 
+resource sentinelOpsSubscription 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2022-10-01-preview' = {
+  parent: sbTopics[7] // sentinel-events
+  name: 'ops-integration'
+  properties: {
+    lockDuration: lockDuration
+    requiresSession: false
+    defaultMessageTimeToLive: decisionLogTtl
+    deadLetteringOnMessageExpiration: true
+    deadLetteringOnFilterEvaluationExceptions: true
+    maxDeliveryCount: maxDeliveryCount
+    enableBatchedOperations: true
+    autoDeleteOnIdle: 'P10675199DT2H48M5.4775807S'
+  }
+}
+
+resource sentinelGbccSubscription 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2022-10-01-preview' = {
+  parent: sbTopics[7] // sentinel-events
+  name: 'gbcc-integration'
+  properties: {
+    lockDuration: lockDuration
+    requiresSession: false
+    defaultMessageTimeToLive: decisionLogTtl
+    deadLetteringOnMessageExpiration: true
+    deadLetteringOnFilterEvaluationExceptions: true
+    maxDeliveryCount: maxDeliveryCount
+    enableBatchedOperations: true
+    autoDeleteOnIdle: 'P10675199DT2H48M5.4775807S'
+  }
+}
+
+resource sentinelFleetHeartbeatSubscription 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2022-10-01-preview' = {
+  parent: sbTopics[7] // sentinel-events
+  name: 'korenet-fleet-heartbeat-consumer'
+  properties: {
+    lockDuration: lockDuration
+    requiresSession: false
+    defaultMessageTimeToLive: decisionLogTtl
+    deadLetteringOnMessageExpiration: true
+    deadLetteringOnFilterEvaluationExceptions: true
+    maxDeliveryCount: maxDeliveryCount
+    enableBatchedOperations: true
+    autoDeleteOnIdle: 'P10675199DT2H48M5.4775807S'
+  }
+}
+
+resource graphOpsSubscription 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2022-10-01-preview' = {
+  parent: sbTopics[8] // korenet-graph-events
+  name: 'ops-integration'
+  properties: {
+    lockDuration: lockDuration
+    requiresSession: false
+    defaultMessageTimeToLive: decisionLogTtl
+    deadLetteringOnMessageExpiration: true
+    deadLetteringOnFilterEvaluationExceptions: true
+    maxDeliveryCount: maxDeliveryCount
+    enableBatchedOperations: true
+    autoDeleteOnIdle: 'P10675199DT2H48M5.4775807S'
+  }
+}
+
+resource graphSentinelSubscription 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2022-10-01-preview' = {
+  parent: sbTopics[8] // korenet-graph-events
+  name: 'sentinel-integration'
+  properties: {
+    lockDuration: lockDuration
+    requiresSession: false
+    defaultMessageTimeToLive: decisionLogTtl
+    deadLetteringOnMessageExpiration: true
+    deadLetteringOnFilterEvaluationExceptions: true
+    maxDeliveryCount: maxDeliveryCount
+    enableBatchedOperations: true
+    autoDeleteOnIdle: 'P10675199DT2H48M5.4775807S'
+  }
+}
+
+resource graphGbccSubscription 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2022-10-01-preview' = {
+  parent: sbTopics[8] // korenet-graph-events
+  name: 'gbcc-integration'
+  properties: {
+    lockDuration: lockDuration
+    requiresSession: false
+    defaultMessageTimeToLive: decisionLogTtl
+    deadLetteringOnMessageExpiration: true
+    deadLetteringOnFilterEvaluationExceptions: true
+    maxDeliveryCount: maxDeliveryCount
+    enableBatchedOperations: true
+    autoDeleteOnIdle: 'P10675199DT2H48M5.4775807S'
+  }
+}
+
+resource githubOpsSubscription 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2022-10-01-preview' = {
+  parent: sbTopics[9] // korenet-github-events
+  name: 'ops-integration'
+  properties: {
+    lockDuration: lockDuration
+    requiresSession: false
+    defaultMessageTimeToLive: decisionLogTtl
+    deadLetteringOnMessageExpiration: true
+    deadLetteringOnFilterEvaluationExceptions: true
+    maxDeliveryCount: maxDeliveryCount
+    enableBatchedOperations: true
+    autoDeleteOnIdle: 'P10675199DT2H48M5.4775807S'
+  }
+}
+
+resource githubSentinelSubscription 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2022-10-01-preview' = {
+  parent: sbTopics[9] // korenet-github-events
+  name: 'sentinel-integration'
+  properties: {
+    lockDuration: lockDuration
+    requiresSession: false
+    defaultMessageTimeToLive: decisionLogTtl
+    deadLetteringOnMessageExpiration: true
+    deadLetteringOnFilterEvaluationExceptions: true
+    maxDeliveryCount: maxDeliveryCount
+    enableBatchedOperations: true
+    autoDeleteOnIdle: 'P10675199DT2H48M5.4775807S'
+  }
+}
+
+resource githubGbccSubscription 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2022-10-01-preview' = {
+  parent: sbTopics[9] // korenet-github-events
+  name: 'gbcc-integration'
+  properties: {
+    lockDuration: lockDuration
+    requiresSession: false
+    defaultMessageTimeToLive: decisionLogTtl
+    deadLetteringOnMessageExpiration: true
+    deadLetteringOnFilterEvaluationExceptions: true
+    maxDeliveryCount: maxDeliveryCount
+    enableBatchedOperations: true
+    autoDeleteOnIdle: 'P10675199DT2H48M5.4775807S'
+  }
+}
+
 // ── RBAC: Managed Identity → Azure Service Bus Data Sender (least privilege) ────
-resource sbRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+var controlPlaneSenderEnabled = !empty(controlPlaneManagedIdentityPrincipalId)
+
+resource sbRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (controlPlaneSenderEnabled) {
   name: guid(sbNamespace.id, controlPlaneManagedIdentityPrincipalId, sbDataSenderRoleId)
   scope: sbNamespace
   properties: {
@@ -121,6 +271,43 @@ resource sbRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' =
     principalId: controlPlaneManagedIdentityPrincipalId
     principalType: 'ServicePrincipal'
     description: 'KoreNet control plane managed identity — Service Bus Data Sender (publish-only)'
+  }
+}
+
+var graphSenderEnabled = !empty(mcpGraphManagedIdentityPrincipalId)
+var githubSenderEnabled = !empty(mcpGithubManagedIdentityPrincipalId)
+var eventbusReceiverEnabled = !empty(mcpEventbusManagedIdentityPrincipalId)
+
+resource mcpGraphSenderRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (graphSenderEnabled) {
+  name: guid(sbNamespace.id, mcpGraphManagedIdentityPrincipalId, sbDataSenderRoleId)
+  scope: sbNamespace
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', sbDataSenderRoleId)
+    principalId: mcpGraphManagedIdentityPrincipalId
+    principalType: 'ServicePrincipal'
+    description: 'MCP Graph managed identity — Service Bus Data Sender for Graph webhook notifications'
+  }
+}
+
+resource mcpGithubSenderRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (githubSenderEnabled) {
+  name: guid(sbNamespace.id, mcpGithubManagedIdentityPrincipalId, sbDataSenderRoleId)
+  scope: sbNamespace
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', sbDataSenderRoleId)
+    principalId: mcpGithubManagedIdentityPrincipalId
+    principalType: 'ServicePrincipal'
+    description: 'MCP GitHub managed identity — Service Bus Data Sender for webhook deliveries'
+  }
+}
+
+resource mcpEventbusReceiverRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (eventbusReceiverEnabled) {
+  name: guid(sbNamespace.id, mcpEventbusManagedIdentityPrincipalId, sbDataReceiverRoleId)
+  scope: sbNamespace
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', sbDataReceiverRoleId)
+    principalId: mcpEventbusManagedIdentityPrincipalId
+    principalType: 'ServicePrincipal'
+    description: 'MCP EventBus managed identity — Service Bus Data Receiver for peek-lock fleet consumers'
   }
 }
 
