@@ -217,7 +217,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: KRAKEN_API_SECRET
-<<<<<<< HEAD
             {{- if .Values.fnbBankCredentials.enabled }}
             {{- $fnbCredSecret := .Values.fnbBankCredentials.secretName }}
             {{- $fnbClientIdKey := "FnbApi__ClientId" }}
@@ -260,8 +259,6 @@ spec:
                   optional: true
             {{- end }}
             {{- end }}
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
             - name: INFURA_API_KEY
               valueFrom:
                 secretKeyRef:
@@ -386,14 +383,11 @@ spec:
               mountPath: {{ .Values.clientMtls.mountPath }}
               readOnly: true
             {{- end }}
-<<<<<<< HEAD
             {{- if and .Values.fnbBankCredentials.enabled .Values.fnbBankCredentials.useKeyVaultCsi }}
             - name: fnb-credentials-store
               mountPath: /mnt/fnb-credentials
               readOnly: true
             {{- end }}
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
       volumes:
         - name: krpt-config
           configMap:
@@ -429,7 +423,6 @@ spec:
           secret:
             secretName: {{ .Values.clientMtls.secretName }}
         {{- end }}
-<<<<<<< HEAD
         {{- if and .Values.fnbBankCredentials.enabled .Values.fnbBankCredentials.useKeyVaultCsi }}
         - name: fnb-credentials-store
           csi:
@@ -438,8 +431,6 @@ spec:
             volumeAttributes:
               secretProviderClass: {{ include "korenet-api.fullname" . }}-fnb-credentials
         {{- end }}
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

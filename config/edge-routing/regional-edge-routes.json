@@ -7,17 +7,12 @@
     "canada",
     "uae",
     "south_africa",
-<<<<<<< HEAD
     "us_correspondent",
     "apac",
     "middle_east",
     "emea"
   ],
   "apacCorrespondentBankCount": 13,
-=======
-    "us_correspondent"
-  ],
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
   "usCorrespondentBankCount": 6,
   "southAfricaBankCount": 18,
   "nodes": [
@@ -391,7 +386,6 @@
       ]
     },
     {
-<<<<<<< HEAD
       "edgeId": "edge-hsbc-hong-kong-eastasia",
       "region": "apac",
       "azureRegion": "eastasia",
@@ -708,8 +702,6 @@
       ]
     },
     {
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
       "edgeId": "edge-standardbank-southafricanorth",
       "region": "south_africa",
       "azureRegion": "southafricanorth",
@@ -2063,7 +2055,6 @@
       "vaultId": "ZKBKCHZZ_CORRIDOR",
       "bic": "ZKBKCHZZ",
       "latencyTargetMs": 200
-<<<<<<< HEAD
     },
     {
       "from": "edge-usa-eastus",
@@ -2246,8 +2237,6 @@
       "corridor": "APAC-US",
       "rail": "SWIFT",
       "latencyTargetMs": 200
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     }
   ]
 }

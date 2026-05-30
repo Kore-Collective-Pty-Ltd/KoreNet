@@ -2,21 +2,15 @@
 Locked sovereign salary payroll policy for KoreNet CRM Portal.
 
 Enforced on every payroll run, payment record, and payslip generation.
-<<<<<<< HEAD
 
 CRM ``crm_payroll_employees.salary_usd`` stores **net pay** (the amount
 disbursed via emergency payroll / roster ``amount``), not taxable gross.
 Benefits are informational on payslips unless withhold-at-source mode is on.
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 """
 
 from __future__ import annotations
 
-<<<<<<< HEAD
 import json
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 import os
 from pathlib import Path
 from typing import Any
@@ -159,10 +153,7 @@ def build_payroll_payment_context(
     if not to_account:
         to_account = resolve_payroll_destination_account(emp)
     from_account, from_label = resolve_payroll_from_account(funding)
-<<<<<<< HEAD
     # salary_usd is net pay (disbursement amount), not pre-tax gross.
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     salary = float(amount if amount is not None else emp.get("salary_usd") or 0)
     return {
         "purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
@@ -261,7 +252,6 @@ def _parse_employee_tax_overrides(emp: dict[str, Any]) -> dict[str, float]:
     return {}
 
 
-<<<<<<< HEAD
 def payslip_withhold_at_source() -> bool:
     """
     When false (default), payslip net pay matches emergency payroll disbursement
@@ -469,9 +459,6 @@ def _payslip_taxable_gross_payroll(
     emp: dict[str, Any], benefits: list[dict[str, Any]] | None
 ) -> float:
     """Taxable gross for withhold-at-source mode only (salary + cash benefits)."""
-=======
-def _payslip_gross_payroll(emp: dict[str, Any], benefits: list[dict[str, Any]] | None) -> float:
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     salary = float(emp.get("salary_usd") or 0)
     cash_benefits = 0.0
     for b in benefits or []:
@@ -518,7 +505,6 @@ def compute_payslip_statutory_deductions(
     emp = profile.get("employee") or {}
     benefits = profile.get("benefits") or []
     ccy = str(emp.get("currency") or "USD").strip().upper()
-<<<<<<< HEAD
     disbursement_local = resolve_payslip_disbursement_local(
         emp, amount_to_payroll_currency=amount_to_payroll_currency
     )
@@ -527,10 +513,6 @@ def compute_payslip_statutory_deductions(
         gross_local, _ = amount_to_payroll_currency(gross_payroll, ccy)
     else:
         gross_local = disbursement_local
-=======
-    gross_payroll = _payslip_gross_payroll(emp, benefits)
-    gross_local, _ = amount_to_payroll_currency(gross_payroll, ccy)
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
     funding = dict(funding_vault or {})
     if not funding.get("jurisdiction"):
@@ -549,7 +531,6 @@ def compute_payslip_statutory_deductions(
         account_number=paying.account_number,
     )
 
-<<<<<<< HEAD
     rows: list[dict[str, str]] = []
     withheld = Decimal("0")
     tax_added = Decimal("0")
@@ -615,55 +596,6 @@ def compute_payslip_statutory_deductions(
         "total_withheld_local": float(withheld),
         "total_tax_added_local": float(tax_added),
         "gross_additive": gross_additive,
-=======
-    overrides, applied_rates = apply_jurisdiction_withholding_overrides(
-        tax_jurisdiction,
-        gross_local,
-        _parse_employee_tax_overrides(emp),
-    )
-
-    line = EmployeePayrollLine(
-        employee_id=str(emp.get("employee_id") or ""),
-        full_name=str(emp.get("full_name") or ""),
-        gross_earnings=Decimal(str(gross_local)),
-        currency=ccy,
-        tax_overrides=overrides,
-    )
-    deductions = calculate_employee_statutory(line, tax_paying)
-    rows: list[dict[str, str]] = []
-    withheld = Decimal("0")
-    for d in deductions:
-        if d.reduces_net_pay and d.amount > 0:
-            withheld += d.amount
-            rows.append(
-                {
-                    "tax_type": d.tax_type,
-                    "label": d.tax_type.replace("_", " "),
-                    "amount": str(d.amount),
-                }
-            )
-    # Enrich labels
-    try:
-        from korenet_infrastructure.sovereign.payroll_compliance_settlement import (
-            _deduction_label,
-        )
-
-        for row in rows:
-            row["label"] = _deduction_label(row["tax_type"])
-            rate = applied_rates.get(row["tax_type"])
-            if rate is not None and rate > 0:
-                pct = float(rate) * 100
-                pct_str = f"{pct:.1f}".rstrip("0").rstrip(".")
-                row["label"] = f"{row['label']} ({pct_str}%)"
-    except Exception:
-        pass
-
-    net_local = float(Decimal(str(gross_local)) - withheld)
-    summary = {
-        "gross_local": gross_local,
-        "net_local": max(0.0, net_local),
-        "total_withheld_local": float(withheld),
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         "tax_jurisdiction": tax_jurisdiction,
         "applied_withholding_rates": {k: float(v) for k, v in applied_rates.items()},
         "jurisdiction": paying.jurisdiction,
