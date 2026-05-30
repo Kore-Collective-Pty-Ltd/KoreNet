@@ -7,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient();
 builder.Services.AddKoreNetJwtAuthentication(builder.Configuration);
+builder.Services.AddAuthorization();
 builder.Services.AddCardCorrespondence();
 builder.Services.AddScoped<ICardCorrespondenceService, CardCorrespondenceService>();
 
