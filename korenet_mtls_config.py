@@ -579,43 +579,53 @@ class KoreNetMtlsCertificateManager:
                 logger.info(f"mTLS SUPERADMIN certificate loaded from filesystem: {cert_path}")
                 return
 
-        # Source 3: Azure Key Vault (attempt via az CLI)
-        try:
-            import subprocess
-            result = subprocess.run(
-                ["az", "keyvault", "secret", "show",
-                 "--vault-name", "korenet-kv",
-                 "--name", "superadmin-mtls-cert",
-                 "--query", "value", "-o", "tsv"],
-                capture_output=True, text=True, timeout=10
-            )
-            if result.returncode == 0 and result.stdout.strip():
-                self._cert_pem = result.stdout.strip()
-                result_key = subprocess.run(
-                    ["az", "keyvault", "secret", "show",
-                     "--vault-name", "korenet-kv",
-                     "--name", "superadmin-mtls-key",
-                     "--query", "value", "-o", "tsv"],
-                    capture_output=True, text=True, timeout=10
-                )
-                if result_key.returncode == 0 and result_key.stdout.strip():
-                    self._cert_pem = normalize_pem_material(self._cert_pem or "")
-                    self._key_pem = normalize_pem_material(result_key.stdout.strip())
-                    if mtls_pems_loadable(self._cert_pem, self._key_pem):
-                        self._write_temp_files()
-                        self._loaded = True
-                        logger.info("mTLS SUPERADMIN certificate loaded from Azure Key Vault (korenet-kv)")
-                        return
-                    self._cert_pem = None
-                    self._key_pem = None
-        except Exception as e:
-            logger.debug(f"Azure Key Vault lookup failed: {e}")
+        # Source 3: Azure Key Vault (koreconfigsa / korenet-kv via az CLI)
+        if self._try_load_from_key_vault():
+            return
 
         logger.warning(
             "mTLS SUPERADMIN certificate not found. "
             "Set KORENET_SUPERADMIN_MTLS_CERT and KORENET_SUPERADMIN_MTLS_KEY environment variables, "
             "or place cert at /etc/korenet/certs/superadmin.pem"
         )
+
+    def _try_load_from_key_vault(self) -> bool:
+        """Load SUPERADMIN PEM from Azure Key Vault (no secret values logged)."""
+        vault = os.getenv("KORENET_MTLS_KEYVAULT_NAME", "koreconfigsa").strip()
+        cert_name = os.getenv(
+            "KORENET_SUPERADMIN_MTLS_CERT_SECRET",
+            "bryan-korenet-superadmin-mtls-cert",
+        ).strip()
+        key_name = os.getenv(
+            "KORENET_SUPERADMIN_MTLS_KEY_SECRET",
+            "bryan-korenet-superadmin-mtls-key",
+        ).strip()
+        fallbacks = [
+            (vault, cert_name, key_name),
+            ("korenet-kv", "superadmin-mtls-cert", "superadmin-mtls-key"),
+        ]
+        seen: set[tuple[str, str, str]] = set()
+        for v_name, c_name, k_name in fallbacks:
+            key = (v_name, c_name, k_name)
+            if key in seen or not v_name or not c_name or not k_name:
+                continue
+            seen.add(key)
+            cert_pem, key_pem = _fetch_keyvault_pem_pair(v_name, c_name, k_name)
+            if not cert_pem or not key_pem:
+                continue
+            cert_pem = normalize_pem_material(cert_pem)
+            key_pem = normalize_pem_material(key_pem)
+            if mtls_pems_loadable(cert_pem, key_pem):
+                self._cert_pem = cert_pem
+                self._key_pem = key_pem
+                self._write_temp_files()
+                self._loaded = True
+                logger.info(
+                    "mTLS SUPERADMIN certificate loaded from Azure Key Vault (%s)",
+                    v_name,
+                )
+                return True
+        return False
 
     def _write_temp_files(self):
         """Write PEM content to secure temp files for requests library"""
@@ -765,7 +775,92 @@ class KoreNetMtlsCertificateManager:
 # SINGLETON INSTANCE
 # =============================================================================
 
+def _fetch_keyvault_pem_pair(
+    vault_name: str, cert_secret: str, key_secret: str
+) -> Tuple[str, str]:
+    """Return (cert_pem, key_pem) from Key Vault or empty strings on failure."""
+    import subprocess
+
+    az = os.environ.get(
+        "AZURE_CLI_PATH",
+        r"C:\Program Files (x86)\Microsoft SDKs\Azure\CLI2\wbin\az.cmd",
+    )
+    if not Path(az).is_file():
+        az = "az"
+
+    def _show(name: str) -> str:
+        proc = subprocess.run(
+            [
+                az,
+                "keyvault",
+                "secret",
+                "show",
+                "--vault-name",
+                vault_name,
+                "--name",
+                name,
+                "--query",
+                "value",
+                "-o",
+                "tsv",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        if proc.returncode != 0:
+            return ""
+        return proc.stdout.strip()
+
+    return _show(cert_secret), _show(key_secret)
+
+
+def load_superadmin_mtls_into_environ(
+    *,
+    vault_name: Optional[str] = None,
+    cert_secret: Optional[str] = None,
+    key_secret: Optional[str] = None,
+) -> bool:
+    """
+    Fetch SUPERADMIN mTLS PEM from Key Vault into process env and reload manager.
+    Returns True when cert/key are loadable. Does not log secret material.
+    """
+    vault = (vault_name or os.getenv("KORENET_MTLS_KEYVAULT_NAME", "koreconfigsa")).strip()
+    c_name = (
+        cert_secret
+        or os.getenv("KORENET_SUPERADMIN_MTLS_CERT_SECRET", "bryan-korenet-superadmin-mtls-cert")
+    ).strip()
+    k_name = (
+        key_secret
+        or os.getenv("KORENET_SUPERADMIN_MTLS_KEY_SECRET", "bryan-korenet-superadmin-mtls-key")
+    ).strip()
+    cert_pem, key_pem = _fetch_keyvault_pem_pair(vault, c_name, k_name)
+    if not cert_pem or not key_pem:
+        return False
+    cert_pem = normalize_pem_material(cert_pem)
+    key_pem = normalize_pem_material(key_pem)
+    if not mtls_pems_loadable(cert_pem, key_pem):
+        return False
+    os.environ["KORENET_SUPERADMIN_MTLS_CERT"] = cert_pem
+    os.environ["KORENET_SUPERADMIN_MTLS_KEY"] = key_pem
+    os.environ.setdefault("CITIBANK_MTLS_REQUIRED", "1")
+    os.environ.setdefault("KORENET_MTLS_SUPERADMIN_OVERRIDE", "1")
+    os.environ.setdefault("KORENET_SOVEREIGN_STACK_OVERRIDE", "1")
+    reload_mtls_manager()
+    return get_mtls_manager().is_loaded
+
+
 _manager: Optional[KoreNetMtlsCertificateManager] = None
+
+
+def reload_mtls_manager() -> KoreNetMtlsCertificateManager:
+    """Drop cached manager and reload certificate material (after env/KV bootstrap)."""
+    global _manager
+    if _manager is not None:
+        _manager._cleanup_temp_files()
+        _manager._sessions.clear()
+    _manager = KoreNetMtlsCertificateManager()
+    return _manager
 
 
 def get_mtls_manager() -> KoreNetMtlsCertificateManager:
