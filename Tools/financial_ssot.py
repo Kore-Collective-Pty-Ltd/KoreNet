@@ -23,14 +23,11 @@ from urllib.parse import urlparse, urlunparse
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_SQL = REPO_ROOT / "db" / "migrations" / "20260524_financial_ssot.sql"
 
-<<<<<<< HEAD
 import sys
 
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 try:
     from dotenv import load_dotenv
 
@@ -80,35 +77,14 @@ def _resolve_connection_string() -> str:
 
 
 def _ensure_crm_database(conn_str: str) -> str:
-<<<<<<< HEAD
     from korenet_infrastructure.persistence.sync_ledger_schema import (
         normalize_pg_connection_string,
     )
 
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     conn_str = conn_str.strip()
     if conn_str.startswith("postgresql://") or conn_str.startswith("postgres://"):
         base = conn_str.split(";")[0]
         parsed = urlparse(base)
-<<<<<<< HEAD
-        out = urlunparse((parsed.scheme, parsed.netloc, "/korenet_crm", "", "", ""))
-    else:
-        parts = [p.strip() for p in conn_str.split(";") if p.strip()]
-        out_parts: List[str] = []
-        replaced = False
-        for part in parts:
-            lower = part.lower()
-            if lower.startswith("database=") or lower.startswith("dbname="):
-                out_parts.append("Database=korenet_crm")
-                replaced = True
-            else:
-                out_parts.append(part)
-        if not replaced:
-            out_parts.append("Database=korenet_crm")
-        out = ";".join(out_parts)
-    return normalize_pg_connection_string(out)
-=======
         return urlunparse((parsed.scheme, parsed.netloc, "/korenet_crm", "", "", ""))
 
     parts = [p.strip() for p in conn_str.split(";") if p.strip()]
@@ -124,7 +100,6 @@ def _ensure_crm_database(conn_str: str) -> str:
     if not replaced:
         out.append("Database=korenet_crm")
     return ";".join(out)
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 
 def _parse_dsn(dsn: str) -> Dict[str, Any]:

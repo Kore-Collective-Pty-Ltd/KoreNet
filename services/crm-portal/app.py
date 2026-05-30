@@ -4407,13 +4407,7 @@ def _reject_locked_payroll_overrides(body: dict) -> None:
         )
     template = str(body.get("payslip_template") or body.get("template") or "").strip()
     if template and template != "Payslip_Template.docx":
-<<<<<<< HEAD
-        raise ValueError(
-            "payslip_template is locked to Payslip_Template.docx"
-        )
-=======
         raise ValueError("payslip_template is locked to Payslip_Template.docx")
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 
 @app.route("/api/payroll/config", methods=["GET"])
@@ -7002,13 +6996,9 @@ def _build_employee_profile_data(employee_id: str):
                 "payroll_context": {
                     "purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
                     "sovereign_registration": KORE_COLLECTIVE_REGISTRATION,
-<<<<<<< HEAD
-                    "from_account": _payroll_source_account(emp_ccy, payroll_vault_dict),
-=======
                     "from_account": _payroll_source_account(
                         emp_ccy, payroll_vault_dict
                     ),
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
                     "to_account": _payroll_destination_account(emp_dict),
                 },
             }
@@ -7415,22 +7405,6 @@ def _build_payslip_html(
     emp = profile["employee"]
     employee_id = str(emp.get("employee_id") or "")
     pay_run = dict(pay_run or {})
-<<<<<<< HEAD
-    try:
-        from payroll_sovereign_policy import compute_payslip_statutory_deductions
-
-        statutory_rows, pay_summary = compute_payslip_statutory_deductions(
-            profile, funding_vault=funding
-        )
-        pay_run["statutory_deductions"] = statutory_rows
-        pay_run["compliance_summary"] = pay_summary
-    except Exception as exc:
-        log.warning(
-            '{"event":"payslip_statutory_skipped","employee_id":"%s","error":"%s"}',
-            employee_id,
-            str(exc),
-        )
-=======
     # If the caller has pre-populated statutory_deductions (e.g. the new-hire
     # 50% flat-tax payslip helper), trust them and skip the default statutory
     # recompute — otherwise the HTML would silently disagree with the DOCX/PDF
@@ -7450,7 +7424,6 @@ def _build_payslip_html(
                 employee_id,
                 str(exc),
             )
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
     ctx = build_payslip_context(
         profile,
@@ -7671,13 +7644,9 @@ def _build_payslip_html(
 @app.route("/api/payroll/<employee_id>/payslip", methods=["GET"])
 def generate_payslip(employee_id: str):
     """Generate an HTML payslip for an employee, branded as Kore Collective."""
-<<<<<<< HEAD
-    template_override = request.args.get("template") or request.args.get("payslip_template")
-=======
     template_override = request.args.get("template") or request.args.get(
         "payslip_template"
     )
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     if template_override and template_override != "Payslip_Template.docx":
         return (
             jsonify(
@@ -7766,14 +7735,10 @@ def _generate_payslip_files_for_profile(
     formats: tuple[str, ...] = ("html", "docx", "pdf"),
 ) -> dict[str, str]:
     """Write payslip artifacts for one employee; returns paths keyed by format."""
-<<<<<<< HEAD
-    from kore_collective_payslip import generate_payslip_docx, generate_payslip_pdf_reportlab
-=======
     from kore_collective_payslip import (
         generate_payslip_docx,
         generate_payslip_pdf_reportlab,
     )
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
     emp = profile.get("employee") or {}
     employee_id = str(emp.get("employee_id") or "unknown")
@@ -7785,13 +7750,9 @@ def _generate_payslip_files_for_profile(
     paths: dict[str, str] = {}
     if "html" in formats:
         html_path = output_dir / f"Payslip_{safe_name}.html"
-<<<<<<< HEAD
-        html_path.write_text(_build_payslip_html(profile, funding=funding), encoding="utf-8")
-=======
         html_path.write_text(
             _build_payslip_html(profile, funding=funding), encoding="utf-8"
         )
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         paths["html"] = str(html_path)
     if "docx" in formats:
         docx_path = output_dir / f"Payslip_{safe_name}.docx"
@@ -7883,13 +7844,9 @@ def generate_all_payslips():
         try:
             emp_dict, profile = _build_employee_profile_data(employee_id)
             if profile is None:
-<<<<<<< HEAD
-                errors.append({"employee_id": employee_id, "error": "profile_not_found"})
-=======
                 errors.append(
                     {"employee_id": employee_id, "error": "profile_not_found"}
                 )
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
                 continue
             paths = _generate_payslip_files_for_profile(
                 profile,
@@ -7897,9 +7854,6 @@ def generate_all_payslips():
                 funding=funding,
                 formats=formats,
             )
-<<<<<<< HEAD
-            generated.append({"employee_id": employee_id, "full_name": emp_row.get("full_name"), "files": paths})
-=======
             generated.append(
                 {
                     "employee_id": employee_id,
@@ -7907,7 +7861,6 @@ def generate_all_payslips():
                     "files": paths,
                 }
             )
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         except Exception as exc:
             log.exception("Payslip generation failed for %s", employee_id)
             errors.append({"employee_id": employee_id, "error": str(exc)})
@@ -7929,8 +7882,6 @@ def generate_all_payslips():
     )
 
 
-<<<<<<< HEAD
-=======
 def _generate_net_pay_payslip_for_profile(
     profile: dict,
     *,
@@ -8312,7 +8263,6 @@ def download_backfill_new_hires_zip():
     )
 
 
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 @app.route("/api/payroll/<employee_id>/send-payslip", methods=["POST"])
 def send_payslip_email(employee_id: str):
     """Email payslip HTML to the employee recovery email (or work email fallback)."""
@@ -12677,7 +12627,6 @@ UPDATE crm_payments p
 
 ALTER TABLE crm_payments
     ALTER COLUMN purpose_code SET DEFAULT 'SOV-SALARY';
-<<<<<<< HEAD
 
 -- EMP-001 (Bryan Wayne Maiden): KoreOne PHYSICAL/VIRTUAL under FIRNZAJJ sovereign signoff.
 -- Idempotent backfill when activate-all has not yet stamped sovereign_stack_ref.
@@ -12691,8 +12640,6 @@ UPDATE crm_card_loads
            sovereign_lick_signature, 'SOV-SIGNOFF-STACK-FIRNZAJJ-20260525')
  WHERE employee_id = 'EMP-001'
    AND load_ref IN ('PROV-PHYS-EMP-001', 'PROV-VIRT-EMP-001');
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 """
 
 
@@ -15962,13 +15909,10 @@ KORE_COLLECTIVE_REGISTRATION = os.environ.get(
 KORE_PAYROLL_USD_SOURCE_ACCOUNT = os.environ.get(
     "KORE_PAYROLL_USD_SOURCE_ACCOUNT", "62792142095"
 )
-<<<<<<< HEAD
-=======
 
 # Max page size for payroll roster listings. Raised from 200 to 500 to support
 # the expanded Kore Collective headcount that exceeded the previous cap.
 PAYROLL_MAX_PAGE_SIZE = int(os.environ.get("KORENET_PAYROLL_MAX_PAGE_SIZE", "500"))
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 _PAYROLL_SSI_PREFIXES = ("KORE-", "SSI-", "NOSTRO-", "VAULT-")
 
 

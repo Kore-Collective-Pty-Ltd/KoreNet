@@ -388,47 +388,6 @@ function createMcpServer(): McpServer {
       status: 'PENDING',
     });
 
-<<<<<<< HEAD
-    let result: Record<string, unknown>;
-    if (runbookId === 'sovereign-cutover-v1') {
-      const dispatched = dispatchSovereignCutoverV1(corrId, confirmationPhrase, parameters);
-      result = {
-        status: dispatched.status,
-        message:
-          dispatched.status === 'COMPLETED'
-            ? 'sovereign-cutover-v1 script completed'
-            : 'sovereign-cutover-v1 script failed (see stdout/stderr)',
-        runbookId,
-        correlationId: corrId,
-        executedAt: new Date().toISOString(),
-        script: dispatched,
-      };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED',
-          runbookId,
-          severity,
-          status: dispatched.status,
-          script: dispatched,
-        });
-        throw new Error(
-          `[RUNBOOK] sovereign-cutover-v1 failed (exit ${dispatched.exitCode}). ` +
-            `Review evidence under deployments/sovereign_evidence.`
-        );
-      }
-    } else {
-      await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-        event: 'RUNBOOK_EXECUTION_NOT_IMPLEMENTED',
-        runbookId,
-        severity,
-        status: 'NOT_IMPLEMENTED',
-      });
-      throw new Error(
-        `[RUNBOOK] No dispatcher for runbookId=${runbookId}. ` +
-          `Simulated/stub execution is disabled — wire a real backend handler.`
-      );
-    }
-=======
     try {
       const result: RunbookExecutionResult =
         runbookId === INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID
@@ -452,7 +411,6 @@ function createMcpServer(): McpServer {
         severity,
         status: result.status,
       });
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
       log(corrId, severity, `Runbook execution completed: ${runbookId}`, runbookResultLogSummary(result));
 

@@ -1,14 +1,5 @@
 <#
 .SYNOPSIS
-<<<<<<< HEAD
-    Patches ALL nginx Ingress resources to use the canonical wildcardcloudcert TLS secret.
-
-.DESCRIPTION
-    Ensures every *.korenet.cloud ingress references the Azure Key Vault wildcard
-    certificate secret (wildcardcloudcert) synced by tlsSync / SecretProviderClass.
-
-    Idempotent: skips ingresses already on wildcardcloudcert or wildcardvipcert.
-=======
     Patches ALL nginx Ingress resources to use the canonical wildcardcloudcert-fullchain TLS secret.
 
 .DESCRIPTION
@@ -16,7 +7,6 @@
     (wildcardcloudcert-fullchain: leaf + Go Daddy Secure Certificate Authority - G2).
 
     Idempotent: skips ingresses already on wildcardcloudcert-fullchain or wildcardvipcert.
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     Requires kubectl authenticated to the target AKS cluster.
 
 .PARAMETER DryRun
@@ -37,12 +27,6 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-<<<<<<< HEAD
-$TargetCloudSecret = "wildcardcloudcert"
-$TargetVipSecret   = "wildcardvipcert"
-$LegacySecrets = @(
-    "wildcard-korenet-cloud-tls",
-=======
 $TargetCloudSecret = "wildcardcloudcert-fullchain"
 $TargetVipSecret   = "wildcardvipcert"
 $LegacySecrets = @(
@@ -50,7 +34,6 @@ $LegacySecrets = @(
     "wildcard-korenet-cloud-tls",
     "crm-portal-tls",
     "ncd-portal-tls",
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     "korenet-wildcard-cloud-tls",
     "korenet-api-tls",
     "korenet-api-wildcard-tls",

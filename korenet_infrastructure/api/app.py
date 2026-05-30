@@ -2051,11 +2051,6 @@ def _agent_manifest_stub_folders() -> frozenset[str]:
     try:
         import yaml
 
-<<<<<<< HEAD
-        data = yaml.safe_load(AGENT_REGISTRY_YAML.read_text(encoding="utf-8"))
-        slugs = [entry.get("slug") for entry in data.get("stubManifests", []) if entry.get("slug")]
-        return frozenset(slugs) if slugs else AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
-=======
         data = yaml.safe_load(AGENT_REGISTRY_YAML.read_text(encoding="utf-8")) or {}
         if isinstance(data, dict) and "stubManifests" in data:
             stub_entries = data.get("stubManifests") or []
@@ -2069,7 +2064,6 @@ def _agent_manifest_stub_folders() -> frozenset[str]:
                     slugs.append(str(slug))
             return frozenset(slugs)
         return AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     except Exception:
         return AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
 
@@ -2230,13 +2224,9 @@ def _agent_manifest_registry() -> Dict[str, Any]:
         "productionAgentCount": len(production_agents),
         "stubAgentCount": len(stub_folders),
         "stubFolders": sorted(stub_folders),
-<<<<<<< HEAD
-        "healthyCount": sum(1 for agent in production_agents if agent["health"]["healthy"]),
-=======
         "healthyCount": sum(
             1 for agent in production_agents if agent["health"]["healthy"]
         ),
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         "unhealthyCount": sum(
             1 for agent in production_agents if not agent["health"]["healthy"]
         ),

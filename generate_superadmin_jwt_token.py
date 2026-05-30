@@ -25,47 +25,12 @@ def _get_secret() -> str:
 
 
 def generate_superadmin_jwt_token(expiration_hours: int = 24) -> str:
-<<<<<<< HEAD
-    """JWT for global superadmin (bryan@korenet.cloud) — matches AuthController /api/auth/superadmin/token."""
-    secret = _get_secret()
-    now = datetime.datetime.now(datetime.timezone.utc)
-    email = (
-        os.getenv("KORENET_SUPERADMIN_EMAIL")
-        or os.getenv("SUPERADMIN_EMAIL")
-        or "bryan@korenet.cloud"
-    ).lower()
-    subject = email
-    payload = {
-        "iss": JWT_ISSUER,
-        "aud": JWT_AUDIENCE,
-        "exp": now + datetime.timedelta(hours=expiration_hours),
-        "iat": now,
-        "sub": subject,
-        "name": email,
-        "username": email,
-        "email": email,
-        "preferred_username": email,
-        "purpose": "superadmin",
-        "role": "superadmin",
-        "roles": "superadmin,vault.read,vault.write,accounts.read,accounts.write,transfers.read,transfers.write,cards.read,cards.write,korepulse.read,koreid.read,ai.read,monitoring.read,orchestration.read,koredoctor.read,koredoctor.write,bankbridge.read,bankbridge.write,treasury.read,treasury.write,escrow.read,escrow.write,settlement.read,settlement.write,compliance.read,compliance.write,admin.full",
-        "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access",
-        "vault_access": ["*"],
-        "blockchain_mode": "PRODUCTION",
-        "bridge_access": True,
-        "wise_integration": True,
-        "lick_capability": "universalLick",
-        "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": email,
-        "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": subject,
-    }
-    return jwt.encode(payload, secret, algorithm="HS256")
-=======
     return generate_agent_jwt_token(
         agent_slug="superadmin",
         bot_id="bryan@korenet.cloud",
         display_name="bryan@korenet.cloud",
         expiration_hours=expiration_hours,
     )
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 
 def generate_agent_jwt_token(

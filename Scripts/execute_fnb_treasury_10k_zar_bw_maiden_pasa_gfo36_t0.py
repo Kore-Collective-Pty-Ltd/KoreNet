@@ -13,19 +13,8 @@ Production real-bank requirements:
 - KORENET_PRODUCTION_MODE=1 (or --production)
 - --api-base https://api.korenet.cloud (no localhost unless KORENET_ALLOW_LOCALHOST=1)
 - Valid FNB connector credentials (FNB_CLIENT_ID/FNB_CLIENT_SECRET, LICK/JWT as required)
-<<<<<<< HEAD
-- LICK HMAC: KORE_LICK_HMAC_KEY / LICK_HMAC_KEY (or Key Vault fetch via try_load_production_lick_key)
-- JWT for [Authorize] routes: KORENET_PROD_TOKEN / KORENET_JWT_TOKEN / JWT_BEARER, or
-  KORENET_JWT_SECRET / JWT_SECRET for generate_superadmin_jwt_token
-- payments/initiate and settlement/search-uetr require LICK-signed POST + Bearer JWT
-- fnb/iso20022/initiate uses Bearer JWT only (server generates pain.001 from amount/accounts)
 - No sovereign override headers unless KORENET_SOVEREIGN_OVERRIDE_ALLOWED=1
 - glPosted must become true before runbook reports success
-- After payments/initiate, runbook records settlement (execute) and posts GL (transfers/post)
-=======
-- No sovereign override headers unless KORENET_SOVEREIGN_OVERRIDE_ALLOWED=1
-- glPosted must become true before runbook reports success
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 Default mode is dry-run (no fund movement). Use --execute with confirmation phrase.
 Synthetic godmode is blocked unless --godmode-synthetic is explicitly passed.
@@ -132,54 +121,13 @@ def _confirmation_ok(phrase: Optional[str]) -> bool:
     return phrase.strip() in _accepted_confirmations()
 
 
-<<<<<<< HEAD
-def _jwt_token_from_env() -> Optional[str]:
-    for name in ("KORENET_PROD_TOKEN", "KORENET_JWT_TOKEN", "JWT_BEARER"):
-        raw = os.getenv(name, "").strip()
-        if raw:
-            return raw.removeprefix("Bearer ").strip()
-    return None
-
-
-def _jwt_secret_configured() -> bool:
-    return bool(os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET"))
-
-
 def _jwt_token() -> Optional[str]:
-    env_token = _jwt_token_from_env()
-    if env_token:
-        return env_token
-    if not _jwt_secret_configured():
-        return None
-=======
-def _jwt_token() -> Optional[str]:
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     try:
         from generate_superadmin_jwt_token import generate_superadmin_jwt_token
 
         return generate_superadmin_jwt_token()
     except Exception:
-<<<<<<< HEAD
-        return None
-
-
-def production_auth_env_status() -> Dict[str, bool]:
-    """Non-secret booleans for dry-run preflight (no token values returned)."""
-    lick_ok = False
-    try:
-        from korenet_lick_client import load_lick_hmac_key
-
-        load_lick_hmac_key()
-        lick_ok = True
-    except Exception:
-        pass
-    return {
-        "lickKeyConfigured": lick_ok,
-        "jwtAvailable": bool(_jwt_token_from_env() or _jwt_secret_configured()),
-    }
-=======
         return os.getenv("KORENET_JWT_TOKEN") or os.getenv("JWT_BEARER")
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 
 
 def _headers(correlation_id: str, token: Optional[str], *, allow_override: bool) -> Dict[str, str]:
@@ -433,11 +381,7 @@ def run_pasa_payment_via_api(
         "/api/v1/payments/initiate",
         headers,
         payload,
-<<<<<<< HEAD
-        use_lick=True,
-=======
         use_lick=False,
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     )
     body = resp.get("body") if isinstance(resp.get("body"), dict) else {}
     data = body.get("data") if isinstance(body, dict) else {}
@@ -470,11 +414,7 @@ def poll_gl_posted(
             "/api/v1/settlement/search-uetr",
             headers,
             {"uetr": uetr},
-<<<<<<< HEAD
-            use_lick=True,
-=======
             use_lick=False,
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         )
         body = resp.get("body") if isinstance(resp.get("body"), dict) else {}
         check = {
@@ -504,7 +444,6 @@ def poll_gl_posted(
     }
 
 
-<<<<<<< HEAD
 def process_pasa_rtc_bank_rail(
     api_base: str,
     headers: Dict[str, str],
@@ -757,8 +696,6 @@ def record_settlement_and_post_gl(
     }
 
 
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
 def run_kip_workflow(
     api_base: str,
     headers: Dict[str, str],
@@ -854,19 +791,7 @@ def build_report(
 
 
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
-<<<<<<< HEAD
-    parser = argparse.ArgumentParser(
-        description=__doc__,
-        epilog=(
-            "Production auth (execute + --production): LICK key (KORE_LICK_HMAC_KEY) and "
-            "JWT (KORENET_PROD_TOKEN or KORENET_JWT_SECRET). "
-            "search-uetr and payments/initiate use LICK-signed POST + Authorization Bearer."
-        ),
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-    )
-=======
     parser = argparse.ArgumentParser(description=__doc__)
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     parser.add_argument(
         "--execute",
         action="store_true",
@@ -897,7 +822,6 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         action="store_true",
         help="Allow synthetic godmode payment path (non-production only)",
     )
-<<<<<<< HEAD
     parser.add_argument(
         "--process-bank-rail",
         action="store_true",
@@ -908,8 +832,6 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         action="store_true",
         help="Arm sovereign stack override headers and probe override status before bank rail",
     )
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
     return parser.parse_args(argv)
 
 
@@ -925,7 +847,6 @@ def main(argv: Optional[List[str]] = None) -> int:
                 rectify_argv.extend(["--api-base", args.api_base])
             return rectify_main(rectify_argv)
 
-<<<<<<< HEAD
         if args.process_bank_rail:
             if not args.kore_id or not args.uetr:
                 fail_gate(
@@ -985,8 +906,6 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(json.dumps(report, indent=2))
             return 0 if report.get("success") else 1
 
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         dry_run = not args.execute
         production_mode = args.production or _env_truthy("KORENET_PRODUCTION_MODE")
         correlation_id = _correlation_id(args.correlation_id)
@@ -1023,7 +942,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         load_dotenv(REPO_ROOT)
         try_load_production_lick_key(REPO_ROOT)
 
-<<<<<<< HEAD
         if production_mode and args.execute:
             auth_status = production_auth_env_status()
             if not auth_status["lickKeyConfigured"]:
@@ -1053,8 +971,6 @@ def main(argv: Optional[List[str]] = None) -> int:
                     },
                 )
 
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         token = _jwt_token()
         headers = _headers(
             correlation_id,
@@ -1108,7 +1024,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
 
         if not dry_run:
-<<<<<<< HEAD
             pasa_status = (pasa or {}).get("status", "")
             if pasa_status == "FAILED":
                 fail_gate(
@@ -1126,19 +1041,14 @@ def main(argv: Optional[List[str]] = None) -> int:
                 report["settlementGl"] = record_settlement_and_post_gl(
                     api_base, headers, kore_id=kore_id, uetr=uetr
                 )
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
             gl_check = poll_gl_posted(api_base, headers, uetr=uetr)
             report["glPostedCheck"] = gl_check
             if not gl_check.get("verified"):
                 fail_gate(
                     "GL_POSTED_REQUIRED",
                     {
-<<<<<<< HEAD
                         "correlationId": correlation_id,
                         "koreId": kore_id,
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
                         "uetr": uetr,
                         "checks": gl_check.get("checks", []),
                     },
@@ -1151,10 +1061,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         else:
             report["success"] = True
             report["blocked"] = "DRY_RUN_NO_FUND_MOVEMENT"
-<<<<<<< HEAD
             report["authPreflight"] = production_auth_env_status()
-=======
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
             report["nextStep"] = {
                 "confirmationPhrase": CONFIRMATION_PHRASE,
                 "powershell": (

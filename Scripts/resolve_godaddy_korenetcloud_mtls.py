@@ -81,10 +81,6 @@ def _from_kv() -> tuple[Path, Path] | None:
     return _write_pair(cert_pem, key_pem)
 
 
-<<<<<<< HEAD
-def resolve(refresh: bool = False) -> tuple[Path, Path]:
-    if not refresh and CERT_PATH.exists() and KEY_PATH.exists():
-=======
 def _assert_godaddy_leaf(cert_pem: bytes) -> None:
     from cryptography import x509
     from cryptography.hazmat.backends import default_backend
@@ -102,7 +98,6 @@ def resolve(refresh: bool = False) -> tuple[Path, Path]:
     if not refresh and CERT_PATH.exists() and KEY_PATH.exists():
         leaf = CHAIN_PATH.read_bytes() if CHAIN_PATH.exists() else CERT_PATH.read_bytes()
         _assert_godaddy_leaf(leaf.split(b"-----END CERTIFICATE-----")[0] + b"-----END CERTIFICATE-----\n")
->>>>>>> 989f7404b28e7ebc0364227178245b80884a3295
         return CERT_PATH, KEY_PATH
 
     pair = _from_kv()
