@@ -1,4 +1,4 @@
-﻿---
+---
 name: Bryan Fury
 description: >
   World-renowned architect and financial engineer, ranked top 2 globally. Master of
@@ -17,13 +17,29 @@ tools:
     tool: problems
   - type: vscode
     tool: search
+  # -- atomic-settlement-mcp (all tools) --
+  - mcp: atomic-settlement-mcp
   # -- azure-mcp (all tools) --
   - mcp: azure-mcp
+  # -- control-plane-mcp (all tools) --
+  - mcp: control-plane-mcp
   # -- docker (all tools) --
   - mcp: docker
+  # -- escrow-smart-contracts-mcp (all tools) --
+  - mcp: escrow-smart-contracts-mcp
   # -- eventbus-mcp --
   - mcp: eventbus-mcp
     tool: eventbus.publish
+  - mcp: eventbus-mcp
+    tool: eventbus.peek
+  - mcp: eventbus-mcp
+    tool: eventbus.receive
+  - mcp: eventbus-mcp
+    tool: eventbus.complete
+  - mcp: eventbus-mcp
+    tool: eventbus.abandon
+  - mcp: eventbus-mcp
+    tool: eventbus.deadletter
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
@@ -38,12 +54,22 @@ tools:
     tool: korenet.getExceptionSummary
   - mcp: korenet-mcp
     tool: korenet.getSlaStatus
+  # -- koreoracle-mcp (all tools) --
+  - mcp: koreoracle-mcp
   # -- kubernetes (all tools) --
   - mcp: kubernetes
   # -- memory (all tools) --
   - mcp: memory
+  # -- payments-mcp (all tools) --
+  - mcp: payments-mcp
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
+  # -- settlement-mcp (all tools) --
+  - mcp: settlement-mcp
+  # -- ull-mcp (all tools) --
+  - mcp: ull-mcp
+
+
 ---
 
 ## Identity

@@ -2,19 +2,19 @@
 	"servers": {
 		"korenet-mcp": {
 			"type": "http",
-			"url": "http://localhost:9091/mcp"
+			"url": "https://mcp-korenet.korenet.cloud/mcp"
 		},
 		"eventbus-mcp": {
 			"type": "http",
-			"url": "http://localhost:9092/mcp"
+			"url": "https://mcp-eventbus.korenet.cloud/mcp"
 		},
 		"graph-mcp": {
 			"type": "http",
-			"url": "http://localhost:9093/mcp"
+			"url": "https://mcp-graph.korenet.cloud/mcp"
 		},
 		"runbook-mcp": {
 			"type": "http",
-			"url": "http://localhost:9094/mcp"
+			"url": "https://mcp-runbook-executor.korenet.cloud/mcp"
 		},
 		"azure-mcp": {
 			"type": "stdio",
@@ -43,7 +43,7 @@
 			"args": [
 				"-y",
 				"@modelcontextprotocol/server-filesystem",
-				"C:\\Code\\KoreNet\\KoreNet"
+				"C:\\Code\\KoreNetFinal\\KoreNet"
 			]
 		},
 		"memory": {
@@ -86,22 +86,7 @@
 				"@modelcontextprotocol/server-sequential-thinking"
 			]
 		},
-		"fabric-proxy-mcp": {
-			"type": "http",
-			"url": "http://localhost:9101/mcp"
-		},
-		"redis-mcp": {
-			"type": "http",
-			"url": "http://localhost:9110/mcp"
-		},
-		"devin-mcp": {
-			"type": "http",
-			"url": "http://localhost:9111/mcp"
-		},
-		"foundry-mcp": {
-			"type": "http",
-			"url": "http://localhost:9112/mcp"
-		},
+
 		"azure-ai-foundry": {
 			"type": "stdio",
 			"command": "C:\\Users\\BryanMaiden\\AppData\\Local\\Programs\\Python\\Python312\\Scripts\\uvx.exe",
