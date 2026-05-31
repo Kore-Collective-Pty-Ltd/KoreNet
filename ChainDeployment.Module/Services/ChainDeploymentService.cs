@@ -56,7 +56,7 @@ public class ChainDeploymentService : IChainDeploymentService, IDisposable
         });
         await Task.WhenAll(tasks);
         await _auditTrail.LogAsync("Chain.AllNodes.Deployed", new { batchId, chainCount = SupportedChains.Length });
-        return new ChainDeployResult(true, batchId, "AllDeployed", null, DateTime.UtcNow, null, chainNodes);
+        return new ChainDeployResult(true, batchId, "AllDeployed", null, DateTime.UtcNow, null, new Dictionary<string, string>(chainNodes));
     }
 
     public async Task<ChainDeployResult> ConfigureChainAsync(string chain, Dictionary<string, object> config, string lickSignature, CancellationToken ct = default)
