@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 /**
  * KoreNet EventBus MCP Server — port 9092
- * Publishes audit/alert events to Azure Service Bus topics.
+ * Publishes audit/alert events to the KoreNet error-event API (which fans out to
+ * the Azure Service Bus topics). Fails closed: the tool only reports
+ * published:true after the API confirms a 2xx; a connectivity error or non-2xx
+ * status surfaces as a real error instead of an unconditional success.
  * Tools: eventbus.publish
  */
 'use strict';
@@ -11,7 +14,9 @@ const { randomUUID } = require('crypto');
 
 const PORT = 9092;
 const SERVER_NAME = 'eventbus-mcp';
-const SERVER_VERSION = '1.0.0';
+const SERVER_VERSION = '1.1.0';
+const API_BASE = (process.env.KORENET_API_URL || process.env.KORENET_API_BASE_URL || 'https://api.korenet.cloud').replace(/\/+$/, '');
+const EVENTBUS_TIMEOUT_MS = Number(process.env.EVENTBUS_TIMEOUT_MS || 8000);
 
 const TOPICS = ['korenet-payment-errors','korenet-settlement-errors','korenet-compliance-errors','korenet-infrastructure-errors','korenet-vault-errors'];
 
@@ -35,7 +40,37 @@ const TOOLS = [
   }
 ];
 
-function publishEvent(args) {
+function apiPost(path, body, correlationId) {
+  return new Promise((resolve, reject) => {
+    const urlObj = new URL(`${API_BASE}${path}`);
+    const mod = urlObj.protocol === 'https:' ? https : http;
+    const payload = JSON.stringify(body);
+    const req = mod.request({
+      hostname: urlObj.hostname, port: urlObj.port || (urlObj.protocol === 'https:' ? 443 : 80),
+      path: urlObj.pathname, method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'Content-Length': Buffer.byteLength(payload), 'x-correlation-id': correlationId },
+      timeout: EVENTBUS_TIMEOUT_MS
+    }, (res) => {
+      let data = '';
+      res.on('data', (c) => { data += c; });
+      res.on('end', () => {
+        if (res.statusCode < 200 || res.statusCode >= 300) { reject(new Error(`EventBus API error ${res.statusCode} for ${path}: ${data.slice(0, 300)}`)); return; }
+        try { resolve(data ? JSON.parse(data) : {}); } catch (_) { resolve({ raw: data }); }
+      });
+    });
+    req.on('error', reject);
+    req.on('timeout', () => { req.destroy(); reject(new Error('EventBus API timeout')); });
+    req.write(payload); req.end();
+  });
+}
+
+async function publishEvent(args) {
+  if (!args.topic) throw new Error('topic is required');
+  if (!TOPICS.includes(args.topic)) throw new Error(`Unknown topic: ${args.topic}`);
+  if (!args.severity) throw new Error('severity is required');
+  if (!args.errorCode) throw new Error('errorCode is required');
+  if (!args.message) throw new Error('message is required');
+
   const correlationId = args.correlationId || randomUUID().replace(/-/g,'').substring(0,12).toUpperCase();
   const ts = new Date().toISOString();
   const event = {
@@ -48,22 +83,12 @@ function publishEvent(args) {
     context: args.context || {}
   };
 
-  // Log to stdout (always)
+  // Structured log (always)
   console.log(JSON.stringify({ level: args.severity, ...event }));
 
-  // Attempt to POST to KoreNet API if reachable (fire and forget)
-  const payload = JSON.stringify(event);
-  try {
-    const apiUrl = process.env.KORENET_API_URL || 'https://api.korenet.cloud';
-    const urlObj = new URL(`${apiUrl}/api/v1/events/error`);
-    const mod = urlObj.protocol === 'https:' ? https : http;
-    const req = mod.request({ hostname: urlObj.hostname, port: urlObj.port || (urlObj.protocol==='https:'?443:80), path: urlObj.pathname, method:'POST', headers:{'Content-Type':'application/json','Content-Length':Buffer.byteLength(payload)}, timeout: 3000 });
-    req.on('error', () => {}); // silently ignore connectivity errors
-    req.write(payload);
-    req.end();
-  } catch(_) {}
-
-  return { correlationId, topic: args.topic, severity: args.severity, published: true, timestamp: ts };
+  // Publish to the KoreNet error-event API and surface the real outcome.
+  const apiResponse = await apiPost('/api/v1/events/error', event, correlationId);
+  return { correlationId, topic: args.topic, severity: args.severity, published: true, apiResponse, timestamp: ts };
 }
 
 function mcpDispatch(req) {
@@ -79,8 +104,9 @@ function mcpDispatch(req) {
     if (method === 'notifications/initialized') return null;
     if (method === 'tools/list') return { jsonrpc:'2.0', id, result: { tools: TOOLS } };
     if (method === 'tools/call') {
-      const result = publishEvent(params.arguments || {});
-      return { jsonrpc:'2.0', id, result: { content: [{ type:'text', text: JSON.stringify(result, null, 2) }] } };
+      return publishEvent(params.arguments || {})
+        .then((result) => ({ jsonrpc:'2.0', id, result: { content: [{ type:'text', text: JSON.stringify(result, null, 2) }] } }))
+        .catch((e) => ({ jsonrpc:'2.0', id, error: { code:-32603, message: e.message } }));
     }
     if (method === 'ping') return { jsonrpc:'2.0', id, result: {} };
     return { jsonrpc:'2.0', id, error: { code:-32601, message:`Method not found: ${method}` } };
@@ -100,11 +126,12 @@ const server = http.createServer((req, res) => {
   if (req.url === '/mcp' && req.method === 'POST') {
     let body = '';
     req.on('data', d => body += d);
-    req.on('end', () => {
+    req.on('end', async () => {
       try {
         const msg = JSON.parse(body);
         const isArray = Array.isArray(msg);
-        const responses = (isArray ? msg : [msg]).map(mcpDispatch).filter(Boolean);
+        const dispatch = async (m) => { const out = mcpDispatch(m); return out && typeof out.then === 'function' ? await out : out; };
+        const responses = (await Promise.all((isArray ? msg : [msg]).map(dispatch))).filter(Boolean);
         const out = isArray ? responses : responses[0];
         if (!out) { res.writeHead(204, cors); res.end(); return; }
         res.writeHead(200, { ...cors, 'Content-Type':'application/json' });
