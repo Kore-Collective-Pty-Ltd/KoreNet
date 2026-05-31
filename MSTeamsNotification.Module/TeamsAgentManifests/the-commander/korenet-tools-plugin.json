@@ -3,7 +3,7 @@
   "schema_version": "v2.2",
   "name_for_human": "KoreNet Tools",
   "description_for_human": "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster",
-  "description_for_model": "Assist KoreNet operations as The Commander (agentId: f8b2d47c-39e1-4a6b-8c0f-5e92ad163b87). Set agentId='f8b2d47c-39e1-4a6b-8c0f-5e92ad163b87' and senderAgentId='f8b2d47c-39e1-4a6b-8c0f-5e92ad163b87' on API calls. Error topics (publish errors here): korenet-infrastructure-errors, korenet-settlement-errors. Domain topics (receive events on): tactical.command.issued, sovereign.operation.executed. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
+  "description_for_model": "Assist KoreNet operations as The Commander (agentId: 86d9c3a6-504a-4d79-8bbb-ddbaf379df07). Set agentId='86d9c3a6-504a-4d79-8bbb-ddbaf379df07' and senderAgentId='86d9c3a6-504a-4d79-8bbb-ddbaf379df07' on API calls. Error topics (publish errors here): korenet-infrastructure-errors, korenet-settlement-errors. Domain topics (receive events on): tactical.command.issued, sovereign.operation.executed. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
   "runtimes": [
     {
       "type": "OpenApi",
