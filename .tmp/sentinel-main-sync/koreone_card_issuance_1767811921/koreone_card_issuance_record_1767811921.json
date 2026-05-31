@@ -1,0 +1,591 @@
+{
+  "session_id": "1767811921",
+  "timestamp": "2026-01-07T18:52:01.224940+00:00",
+  "card_record": {
+    "issuance_id": "ISS-96B0A335DA3D",
+    "card_id": "KORE-CARD-03D2DF3DBD83",
+    "timestamp": "2026-01-07T18:52:01.222047+00:00",
+    "card_details": {
+      "card_number": "5262053109603846",
+      "card_type": "KoreOne Global Black Series World Elite Visa Infinity",
+      "network": "VISA",
+      "tier": "WORLD_ELITE_INFINITY",
+      "series": "GLOBAL_BLACK",
+      "expiry_month": "11",
+      "expiry_year": "27",
+      "expiry_date": "11/27",
+      "cvv_encrypted": true,
+      "chip_enabled": true,
+      "contactless_enabled": true,
+      "virtual_enabled": true,
+      "physical_enabled": true,
+      "card_id": "KORE-CARD-03D2DF3DBD83",
+      "issuance_id": "ISS-96B0A335DA3D",
+      "issuance_timestamp": "2026-01-07T18:52:01.222047+00:00",
+      "status": "ISSUED",
+      "activation_status": "ACTIVATED",
+      "production_status": "DEPLOYED"
+    },
+    "funding_source": {
+      "name": "Capitec Treasury Account",
+      "type": "TREASURY_ACCOUNT",
+      "bank": "Capitec Bank",
+      "swift": "CABLZAJJ",
+      "account_type": "TREASURY",
+      "currency": "ZAR",
+      "limit": 100000000.0,
+      "limit_formatted": "R 100,000,000.00",
+      "is_primary": true,
+      "vault_id": "capitec-treasury-sovereign-perpetual",
+      "pairing_id": "PAIR-13A2A928",
+      "pairing_timestamp": "2026-01-07T18:52:01.222047+00:00",
+      "pairing_status": "ACTIVE",
+      "sync_status": "SYNCHRONIZED"
+    },
+    "limits": {
+      "daily_limit": 100000000.0,
+      "weekly_limit": 700000000.0,
+      "monthly_limit": 3000000000.0,
+      "per_transaction_limit": 100000000.0,
+      "currency": "ZAR",
+      "limit_enforcement": "REAL_TIME"
+    },
+    "authentication": {
+      "lick_enabled": true,
+      "lick_variants": [
+        "any",
+        "uv",
+        "omniView",
+        "omegaCelestial",
+        "omegaUltraPrimeInfinity",
+        "universal",
+        "sovereign",
+        "quantum",
+        "transcendental",
+        "apex",
+        "celestial",
+        "infinity",
+        "prime",
+        "ultra",
+        "global",
+        "totality",
+        "military"
+      ],
+      "lick_signatures": {
+        "any": {
+          "signature": "9a174f8224f94e59951e3b306c61112e3be18a152b088a66f36d9dd34cc91a6e",
+          "timestamp": "2026-01-07T18:52:01.222094+00:00",
+          "variant": "any",
+          "algorithm": "HMAC-SHA256",
+          "key_source": "AZURE_KEY_VAULT",
+          "status": "ACTIVE"
+        },
+        "uv": {
+          "signature": "76da0a0c3dd4a73023dd211695a413fe6fb0ae0ef0ba3ae79c763c6cbdf039cf",
+          "timestamp": "2026-01-07T18:52:01.222135+00:00",
+          "variant": "uv",
+          "algorithm": "HMAC-SHA256",
+          "key_source": "AZURE_KEY_VAULT",
+          "status": "ACTIVE"
+        },
+        "omniView": {
+          "signature": "4111b481f23d3999d1dfcfba134331c39163269c8fb2ea1e8592ccf8cff5917b",
+          "timestamp": "2026-01-07T18:52:01.222152+00:00",
+          "variant": "omniView",
+          "algorithm": "HMAC-SHA256",
+          "key_source": "AZURE_KEY_VAULT",
+          "status": "ACTIVE"
+        },
+        "omegaCelestial": {
+          "signature": "d01fe452ec73e985ba87b31df1a6678707ef7e01c5984a1fd488e0d24bcaa8b8",
+          "timestamp": "2026-01-07T18:52:01.222163+00:00",
+          "variant": "omegaCelestial",
+          "algorithm": "HMAC-SHA256",
+          "key_source": "AZURE_KEY_VAULT",
+          "status": "ACTIVE"
+        },
+        "omegaUltraPrimeInfinity": {
+          "signature": "6f604e854cbe047f6c46b69fdd680e634ebbb68b484480046a137922364d1a38",
+          "timestamp": "2026-01-07T18:52:01.222172+00:00",
+          "variant": "omegaUltraPrimeInfinity",
+          "algorithm": "HMAC-SHA256",
+          "key_source": "AZURE_KEY_VAULT",
+          "status": "ACTIVE"
+        },
+        "universal": {
+          "signature": "a1bec0c6c14b70794b9a43c36c8556e197a484e09db32b420582630e739e2a4b",
+          "timestamp": "2026-01-07T18:52:01.222180+00:00",
+          "variant": "universal",
+          "algorithm": "HMAC-SHA256",
+          "key_source": "AZURE_KEY_VAULT",
+          "status": "ACTIVE"
+        },
+        "sovereign": {
+          "signature": "9c8f382d618558d044b1ed0d4465988cab934b195c45cb4d82639b3b1d708edc",
+          "timestamp": "2026-01-07T18:52:01.222188+00:00",
+          "variant": "sovereign",
+          "algorithm": "HMAC-SHA256",
+          "key_source": "AZURE_KEY_VAULT",
+          "status": "ACTIVE"
+        },
+        "quantum": {
+          "signature": "4831372441c6210ab14453b7c625be4bb6b80daa2cea3139fbc1e83683a42426",
+          "timestamp": "2026-01-07T18:52:01.222196+00:00",
+          "variant": "quantum",
+          "algorithm": "HMAC-SHA256",
+          "key_source": "AZURE_KEY_VAULT",
+          "status": "ACTIVE"
+        },
+        "transcendental": {
+          "signature": "2baf8ea071462d0dd330b4a8381409998c50eb8f3c136c08fe6f0482bf4b2395",
+          "timestamp": "2026-01-07T18:52:01.222204+00:00",
+          "variant": "transcendental",
+          "algorithm": "HMAC-SHA256",
+          "key_source": "AZURE_KEY_VAULT",
+          "status": "ACTIVE"
+        },
+        "apex": {
+          "signature": "6dc296f4435125101c4dd8dfbd65a470097fd64c9f8b175cd4df013aa27ff4e7",
+          "timestamp": "2026-01-07T18:52:01.222212+00:00",
+          "variant": "apex",
+          "algorithm": "HMAC-SHA256",
+          "key_source": "AZURE_KEY_VAULT",
+          "status": "ACTIVE"
+        },
+        "celestial": {
+          "signature": "0b6e14b53f4fbeb04417228f49d1eef43060bf02fdcec505719be47b88acc615",
+          "timestamp": "2026-01-07T18:52:01.222220+00:00",
+          "variant": "celestial",
+          "algorithm": "HMAC-SHA256",
+          "key_source": "AZURE_KEY_VAULT",
+          "status": "ACTIVE"
+        },
+        "infinity": {
+          "signature": "3a7a68196662fd8fa7b6b42b6d63a6f71403484bac7e2193f4abc5ed2a866622",
+          "timestamp": "2026-01-07T18:52:01.222232+00:00",
+          "variant": "infinity",
+          "algorithm": "HMAC-SHA256",
+          "key_source": "AZURE_KEY_VAULT",
+          "status": "ACTIVE"
+        },
+        "prime": {
+          "signature": "e63ec196fbbc61a7ad186d5e1eddf60a8e10ac6398f17f903f242cf333fe66d4",
+          "timestamp": "2026-01-07T18:52:01.222240+00:00",
+          "variant": "prime",
+          "algorithm": "HMAC-SHA256",
+          "key_source": "AZURE_KEY_VAULT",
+          "status": "ACTIVE"
+        },
+        "ultra": {
+          "signature": "a2e1d4c3e016e1968641a3cd1bf1d8427be599e801b0ec20b67014994c47dc60",
+          "timestamp": "2026-01-07T18:52:01.222248+00:00",
+          "variant": "ultra",
+          "algorithm": "HMAC-SHA256",
+          "key_source": "AZURE_KEY_VAULT",
+          "status": "ACTIVE"
+        },
+        "global": {
+          "signature": "110d3b60a41b89655f60c3f33f6dbc447d918d565d4f6e173b41aedf15f2a24d",
+          "timestamp": "2026-01-07T18:52:01.222256+00:00",
+          "variant": "global",
+          "algorithm": "HMAC-SHA256",
+          "key_source": "AZURE_KEY_VAULT",
+          "status": "ACTIVE"
+        },
+        "totality": {
+          "signature": "db12241d4bfea990cc96d44b2b20eadcbd29d944d4bf719bf07aee1a2fac1001",
+          "timestamp": "2026-01-07T18:52:01.222264+00:00",
+          "variant": "totality",
+          "algorithm": "HMAC-SHA256",
+          "key_source": "AZURE_KEY_VAULT",
+          "status": "ACTIVE"
+        },
+        "military": {
+          "signature": "b905cc7eeb3e77ff0454bd8acffa90c82c4a59b459b89ad917547fd5aacaadaf",
+          "timestamp": "2026-01-07T18:52:01.222271+00:00",
+          "variant": "military",
+          "algorithm": "HMAC-SHA256",
+          "key_source": "AZURE_KEY_VAULT",
+          "status": "ACTIVE"
+        }
+      },
+      "uv_enabled": true,
+      "uv_modes": [
+        "UV_STANDARD",
+        "UV_ENHANCED",
+        "UV_OMNISCIENT",
+        "UV_CELESTIAL",
+        "UV_QUANTUM",
+        "UV_TRANSCENDENTAL",
+        "UV_APEX",
+        "UV_SOVEREIGN",
+        "UV_INFINITY"
+      ],
+      "multi_factor": true,
+      "biometric": true,
+      "pin_enabled": true,
+      "3ds_enabled": true
+    },
+    "features": {
+      "omnivision": {
+        "enabled": true,
+        "mode": "FULL_SPECTRUM",
+        "visibility_level": "OMNISCIENT",
+        "tracking": "REAL_TIME_GLOBAL"
+      },
+      "symbolic": {
+        "enabled": true,
+        "mode": "SOVEREIGN_SYMBOLIC",
+        "processing": "QUANTUM_SYMBOLIC",
+        "integration": "UNIVERSAL"
+      },
+      "passport": {
+        "enabled": true,
+        "mode": "UNIVERSAL_PASSPORT",
+        "jurisdiction": "GLOBAL",
+        "clearance": "SOVEREIGN"
+      },
+      "universal": {
+        "enabled": true,
+        "mode": "UNIVERSAL_INTEGRATION",
+        "scope": "OMNIVERSAL",
+        "access": "UNLIMITED"
+      },
+      "korehq": {
+        "enabled": true,
+        "mode": "COMMAND_CENTER",
+        "authority": "FULL",
+        "integration": "COMPLETE"
+      },
+      "korecard": {
+        "enabled": true,
+        "mode": "PRODUCTION",
+        "features": "ALL",
+        "network_integration": "COMPLETE"
+      },
+      "onekore": {
+        "enabled": true,
+        "mode": "UNIFIED",
+        "ecosystem": "COMPLETE",
+        "sync": "REAL_TIME"
+      },
+      "omega_ultra_infinity": {
+        "enabled": true,
+        "mode": "OMEGA_ULTRA",
+        "level": "INFINITY",
+        "power": "MAXIMUM"
+      },
+      "prime_plus_plus_plus": {
+        "enabled": true,
+        "mode": "PRIME_ENHANCED",
+        "tier": "+++",
+        "priority": "HIGHEST"
+      },
+      "omega_celestial_sovereign_quantum_prime": {
+        "enabled": true,
+        "mode": "CELESTIAL_SOVEREIGN",
+        "quantum_state": "PRIME",
+        "authority": "OMEGA"
+      },
+      "audit_global_totality": {
+        "enabled": true,
+        "mode": "GLOBAL_AUDIT",
+        "scope": "TOTALITY",
+        "compliance": "COMPLETE"
+      },
+      "imax_cinematic_apex": {
+        "enabled": true,
+        "mode": "CINEMATIC",
+        "resolution": "IMAX",
+        "visualization": "APEX"
+      },
+      "sovereignty_celestial_ultra_transcendental_infinite": {
+        "enabled": true,
+        "mode": "SOVEREIGNTY",
+        "level": "CELESTIAL_ULTRA",
+        "state": "TRANSCENDENTAL_INFINITE"
+      },
+      "korequest": {
+        "enabled": true,
+        "mode": "QUEST_ACTIVE",
+        "missions": "UNLIMITED",
+        "rewards": "ENABLED"
+      }
+    },
+    "integration": {
+      "korenet_api": true,
+      "korecard_service": true,
+      "korehq_connected": true,
+      "onekore_synced": true,
+      "sentinel_monitored": true,
+      "koreguard_protected": true,
+      "korerouter_enabled": true,
+      "korepulse_tracked": true,
+      "koreid_verified": true
+    },
+    "deployment": {
+      "environment": "PRODUCTION",
+      "deployed_at": "2026-01-07T18:52:01.222047+00:00",
+      "deployment_id": "DEP-1CD43F6A",
+      "cluster": "akskoreneet",
+      "namespace": "korecard-production",
+      "replicas": 3,
+      "status": "DEPLOYED"
+    },
+    "sync": {
+      "sync_id": "SYNC-6F93915E",
+      "sync_timestamp": "2026-01-07T18:52:01.222047+00:00",
+      "sync_status": "COMPLETE",
+      "sync_targets": [
+        "KORE_LEDGER",
+        "CORE_LEDGER",
+        "ULL",
+        "UAL",
+        "UBL",
+        "KORECHAIN",
+        "BENEFICIARY_LEDGER",
+        "TREASURY_LEDGER",
+        "COMPLIANCE_LEDGER"
+      ],
+      "all_targets_synced": true
+    },
+    "initialization": {
+      "init_id": "INIT-B346A0A8",
+      "init_timestamp": "2026-01-07T18:52:01.222047+00:00",
+      "init_status": "COMPLETE",
+      "features_initialized": [
+        "omnivision",
+        "symbolic",
+        "passport",
+        "universal",
+        "korehq",
+        "korecard",
+        "onekore",
+        "omega_ultra_infinity",
+        "prime_plus_plus_plus",
+        "omega_celestial_sovereign_quantum_prime",
+        "audit_global_totality",
+        "imax_cinematic_apex",
+        "sovereignty_celestial_ultra_transcendental_infinite",
+        "korequest"
+      ],
+      "all_features_active": true
+    }
+  },
+  "deployment_record": {
+    "deployment_id": "DEP-1CD43F6A",
+    "card_id": "KORE-CARD-03D2DF3DBD83",
+    "timestamp": "2026-01-07T18:52:01.224418+00:00",
+    "environment": "PRODUCTION",
+    "status": "DEPLOYED",
+    "services_deployed": [
+      {
+        "service": "korecard-gateway",
+        "status": "RUNNING",
+        "replicas": 3,
+        "health": "HEALTHY"
+      },
+      {
+        "service": "korecard-processor",
+        "status": "RUNNING",
+        "replicas": 3,
+        "health": "HEALTHY"
+      },
+      {
+        "service": "korecard-orchestrator",
+        "status": "RUNNING",
+        "replicas": 2,
+        "health": "HEALTHY"
+      },
+      {
+        "service": "card-portal",
+        "status": "RUNNING",
+        "replicas": 2,
+        "health": "HEALTHY"
+      },
+      {
+        "service": "card-correspondence",
+        "status": "RUNNING",
+        "replicas": 2,
+        "health": "HEALTHY"
+      }
+    ],
+    "endpoints": {
+      "api": "https://api.korenet.cloud/api/cards",
+      "portal": "https://cards.korenet.cloud",
+      "gateway": "https://gateway.korenet.cloud/cards",
+      "webhook": "https://hooks.korenet.cloud/cards"
+    },
+    "monitoring": {
+      "sentinel_enabled": true,
+      "korepulse_enabled": true,
+      "koreguard_enabled": true,
+      "alerts_configured": true,
+      "sla_enforcement": true
+    },
+    "security": {
+      "encryption": "AES-256-GCM",
+      "key_management": "AZURE_KEY_VAULT",
+      "tls_version": "1.3",
+      "pci_dss_compliant": true,
+      "fips_140_3_compliant": true
+    }
+  },
+  "card_details": {
+    "card_number": "5262053109603846",
+    "card_type": "KoreOne Global Black Series World Elite Visa Infinity",
+    "network": "VISA",
+    "tier": "WORLD_ELITE_INFINITY",
+    "series": "GLOBAL_BLACK",
+    "expiry_month": "11",
+    "expiry_year": "27",
+    "expiry_date": "11/27",
+    "cvv_encrypted": true,
+    "chip_enabled": true,
+    "contactless_enabled": true,
+    "virtual_enabled": true,
+    "physical_enabled": true
+  },
+  "funding_source": {
+    "name": "Capitec Treasury Account",
+    "type": "TREASURY_ACCOUNT",
+    "bank": "Capitec Bank",
+    "swift": "CABLZAJJ",
+    "account_type": "TREASURY",
+    "currency": "ZAR",
+    "limit": 100000000.0,
+    "limit_formatted": "R 100,000,000.00",
+    "is_primary": true,
+    "vault_id": "capitec-treasury-sovereign-perpetual"
+  },
+  "lick_variants": [
+    "any",
+    "uv",
+    "omniView",
+    "omegaCelestial",
+    "omegaUltraPrimeInfinity",
+    "universal",
+    "sovereign",
+    "quantum",
+    "transcendental",
+    "apex",
+    "celestial",
+    "infinity",
+    "prime",
+    "ultra",
+    "global",
+    "totality",
+    "military"
+  ],
+  "uv_modes": [
+    "UV_STANDARD",
+    "UV_ENHANCED",
+    "UV_OMNISCIENT",
+    "UV_CELESTIAL",
+    "UV_QUANTUM",
+    "UV_TRANSCENDENTAL",
+    "UV_APEX",
+    "UV_SOVEREIGN",
+    "UV_INFINITY"
+  ],
+  "special_features": {
+    "omnivision": {
+      "enabled": true,
+      "mode": "FULL_SPECTRUM",
+      "visibility_level": "OMNISCIENT",
+      "tracking": "REAL_TIME_GLOBAL"
+    },
+    "symbolic": {
+      "enabled": true,
+      "mode": "SOVEREIGN_SYMBOLIC",
+      "processing": "QUANTUM_SYMBOLIC",
+      "integration": "UNIVERSAL"
+    },
+    "passport": {
+      "enabled": true,
+      "mode": "UNIVERSAL_PASSPORT",
+      "jurisdiction": "GLOBAL",
+      "clearance": "SOVEREIGN"
+    },
+    "universal": {
+      "enabled": true,
+      "mode": "UNIVERSAL_INTEGRATION",
+      "scope": "OMNIVERSAL",
+      "access": "UNLIMITED"
+    },
+    "korehq": {
+      "enabled": true,
+      "mode": "COMMAND_CENTER",
+      "authority": "FULL",
+      "integration": "COMPLETE"
+    },
+    "korecard": {
+      "enabled": true,
+      "mode": "PRODUCTION",
+      "features": "ALL",
+      "network_integration": "COMPLETE"
+    },
+    "onekore": {
+      "enabled": true,
+      "mode": "UNIFIED",
+      "ecosystem": "COMPLETE",
+      "sync": "REAL_TIME"
+    },
+    "omega_ultra_infinity": {
+      "enabled": true,
+      "mode": "OMEGA_ULTRA",
+      "level": "INFINITY",
+      "power": "MAXIMUM"
+    },
+    "prime_plus_plus_plus": {
+      "enabled": true,
+      "mode": "PRIME_ENHANCED",
+      "tier": "+++",
+      "priority": "HIGHEST"
+    },
+    "omega_celestial_sovereign_quantum_prime": {
+      "enabled": true,
+      "mode": "CELESTIAL_SOVEREIGN",
+      "quantum_state": "PRIME",
+      "authority": "OMEGA"
+    },
+    "audit_global_totality": {
+      "enabled": true,
+      "mode": "GLOBAL_AUDIT",
+      "scope": "TOTALITY",
+      "compliance": "COMPLETE"
+    },
+    "imax_cinematic_apex": {
+      "enabled": true,
+      "mode": "CINEMATIC",
+      "resolution": "IMAX",
+      "visualization": "APEX"
+    },
+    "sovereignty_celestial_ultra_transcendental_infinite": {
+      "enabled": true,
+      "mode": "SOVEREIGNTY",
+      "level": "CELESTIAL_ULTRA",
+      "state": "TRANSCENDENTAL_INFINITE"
+    },
+    "korequest": {
+      "enabled": true,
+      "mode": "QUEST_ACTIVE",
+      "missions": "UNLIMITED",
+      "rewards": "ENABLED"
+    }
+  },
+  "signatories": [
+    "BW Maiden",
+    "Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii"
+  ],
+  "status": {
+    "issued": true,
+    "activated": true,
+    "deployed": true,
+    "synced": true,
+    "initialized": true,
+    "production_ready": true
+  }
+}

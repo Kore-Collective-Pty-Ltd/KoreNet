@@ -1,0 +1,286 @@
+{
+  "transfer": {
+    "transfer_id": "1912402786",
+    "uetr": "407b85c9-7c2a-42a5-8d99-d41ca36da1de",
+    "trn": "TRN-20260109-2753C177",
+    "kore_id": "KORE-TXN-EE0709FD-6208",
+    "quote_id": "8fc9bc69-16b6-4f99-b6f7-18abec2a5bed",
+    "recipient_id": 1314990636,
+    "reference": "KORENET-KINGSQUEENS-SHARONREA-59000GBP",
+    "status": "EXECUTED",
+    "executed_at": "2026-01-09T14:12:43.707714+00:00"
+  },
+  "escrow": {
+    "escrow_id": "KESF-20260109-c1bd5dc2-a9d8-4728-af09-31a78b43fbac",
+    "contract_hash": "eb45b62c011712af7277c4a71b834aa6c1c06ad71fa687173c38688aae515ac7",
+    "platform": "KoreNet Escrow Framework",
+    "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+    "amount": "59000.00",
+    "currency": "GBP",
+    "beneficiary": "Sharon Colette Fitzgerald Rea",
+    "settlement_policy": "T+0 FPS (Faster Payments)",
+    "required_signers": [
+      "BW Maiden Governor"
+    ],
+    "release_conditions": [
+      "fps_credit_confirmation_received",
+      "treasury_release_approved",
+      "client_portal_visibility_flag_set"
+    ],
+    "dispute_window": "24 hours",
+    "audit_trail": "always-on, immutable, LICK signature",
+    "created_at": "2026-01-09T14:12:40.313116+00:00",
+    "status": "ACTIVE"
+  },
+  "route": {
+    "route_id": "ROUTE-726101E26D15",
+    "source": "Kings and Queens TV Ltd",
+    "destination_account": "39217100",
+    "amount": "59000.00",
+    "currency": "GBP",
+    "route_type": "WISE_GBP_FPS",
+    "rail": "UK Faster Payments (FPS)",
+    "intermediaries": [],
+    "estimated_time": "T+0 (Immediate - within 2 hours)",
+    "fees": "0.00",
+    "calculated_at": "2026-01-09T14:12:40.313269+00:00"
+  },
+  "monitoring": {
+    "monitor_id": "PSM-20260109141243-8BCA4353",
+    "transfer_id": "1912402786",
+    "uetr": "407b85c9-7c2a-42a5-8d99-d41ca36da1de",
+    "kore_id": "KORE-TXN-EE0709FD-6208",
+    "current_tier": 0,
+    "current_tier_name": "OBSERVATION",
+    "escalation_tiers": [
+      {
+        "tier": 0,
+        "name": "OBSERVATION",
+        "timeout_minutes": 30
+      },
+      {
+        "tier": 1,
+        "name": "TECHNICAL_NUDGE",
+        "timeout_minutes": 60
+      },
+      {
+        "tier": 2,
+        "name": "OPERATIONS_ESCALATION",
+        "timeout_minutes": 120
+      },
+      {
+        "tier": 3,
+        "name": "MANAGEMENT_ALERT",
+        "timeout_minutes": 240
+      },
+      {
+        "tier": 4,
+        "name": "EXECUTIVE_ESCALATION",
+        "timeout_minutes": 480
+      },
+      {
+        "tier": 5,
+        "name": "REGULATORY_READINESS",
+        "timeout_minutes": 1440
+      }
+    ],
+    "status": "ACTIVE",
+    "started_at": "2026-01-09T14:12:43.710706+00:00",
+    "expected_settlement": "T+0 (within 2 hours via FPS)"
+  },
+  "workflow": {
+    "workflow_id": "ORCH-20260109141240-1A4651AF",
+    "total_stages": 7,
+    "stages": [
+      {
+        "stage": "ESCROW_CONTRACT_CREATED",
+        "status": "SUCCESS",
+        "timestamp": "2026-01-09T14:12:40.313126+00:00",
+        "details": {
+          "escrow_id": "KESF-20260109-c1bd5dc2-a9d8-4728-af09-31a78b43fbac",
+          "contract_hash": "eb45b62c011712af7277c4a71b834aa6c1c06ad71fa687173c38688aae515ac7",
+          "platform": "KoreNet Escrow Framework",
+          "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+          "amount": "59000.00",
+          "currency": "GBP",
+          "beneficiary": "Sharon Colette Fitzgerald Rea",
+          "settlement_policy": "T+0 FPS (Faster Payments)",
+          "required_signers": [
+            "BW Maiden Governor"
+          ],
+          "release_conditions": [
+            "fps_credit_confirmation_received",
+            "treasury_release_approved",
+            "client_portal_visibility_flag_set"
+          ],
+          "dispute_window": "24 hours",
+          "audit_trail": "always-on, immutable, LICK signature",
+          "created_at": "2026-01-09T14:12:40.313116+00:00",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "stage": "ROUTE_CALCULATED",
+        "status": "SUCCESS",
+        "timestamp": "2026-01-09T14:12:40.313276+00:00",
+        "details": {
+          "route_id": "ROUTE-726101E26D15",
+          "source": "Kings and Queens TV Ltd",
+          "destination_account": "39217100",
+          "amount": "59000.00",
+          "currency": "GBP",
+          "route_type": "WISE_GBP_FPS",
+          "rail": "UK Faster Payments (FPS)",
+          "intermediaries": [],
+          "estimated_time": "T+0 (Immediate - within 2 hours)",
+          "fees": "0.00",
+          "calculated_at": "2026-01-09T14:12:40.313269+00:00"
+        }
+      },
+      {
+        "stage": "WISE_QUOTE_CREATED",
+        "status": "SUCCESS",
+        "timestamp": "2026-01-09T14:12:40.987988+00:00",
+        "details": {
+          "quote_id": "8fc9bc69-16b6-4f99-b6f7-18abec2a5bed",
+          "amount": "59000.00",
+          "currency": "GBP",
+          "status": "CREATED",
+          "created_at": "2026-01-09T14:12:40.987972+00:00"
+        }
+      },
+      {
+        "stage": "WISE_RECIPIENT_CREATED",
+        "status": "SUCCESS",
+        "timestamp": "2026-01-09T14:12:41.711804+00:00",
+        "details": {
+          "recipient_id": 1314990636,
+          "beneficiary_name": "Sharon Colette Fitzgerald Rea",
+          "sort_code": "23-14-70",
+          "account_number": "39217100",
+          "currency": "GBP",
+          "status": "CREATED",
+          "created_at": "2026-01-09T14:12:41.711786+00:00"
+        }
+      },
+      {
+        "stage": "WISE_TRANSFER_EXECUTED",
+        "status": "SUCCESS",
+        "timestamp": "2026-01-09T14:12:43.707763+00:00",
+        "details": {
+          "transfer_id": "1912402786",
+          "uetr": "407b85c9-7c2a-42a5-8d99-d41ca36da1de",
+          "trn": "TRN-20260109-2753C177",
+          "kore_id": "KORE-TXN-EE0709FD-6208",
+          "quote_id": "8fc9bc69-16b6-4f99-b6f7-18abec2a5bed",
+          "recipient_id": 1314990636,
+          "reference": "KORENET-KINGSQUEENS-SHARONREA-59000GBP",
+          "status": "EXECUTED",
+          "executed_at": "2026-01-09T14:12:43.707714+00:00"
+        }
+      },
+      {
+        "stage": "ESCROW_RELEASED",
+        "status": "SUCCESS",
+        "timestamp": "2026-01-09T14:12:43.710542+00:00",
+        "details": {
+          "escrow_id": "KESF-20260109-c1bd5dc2-a9d8-4728-af09-31a78b43fbac",
+          "release_id": "REL-20260109141243",
+          "status": "RELEASED",
+          "released_at": "2026-01-09T14:12:43.710531+00:00",
+          "bank_confirmation": "RECEIVED",
+          "multisig_approval": "COMPLETED"
+        }
+      },
+      {
+        "stage": "SENTINEL_MONITORING_INITIALIZED",
+        "status": "SUCCESS",
+        "timestamp": "2026-01-09T14:12:43.710712+00:00",
+        "details": {
+          "monitor_id": "PSM-20260109141243-8BCA4353",
+          "transfer_id": "1912402786",
+          "uetr": "407b85c9-7c2a-42a5-8d99-d41ca36da1de",
+          "kore_id": "KORE-TXN-EE0709FD-6208",
+          "current_tier": 0,
+          "current_tier_name": "OBSERVATION",
+          "escalation_tiers": [
+            {
+              "tier": 0,
+              "name": "OBSERVATION",
+              "timeout_minutes": 30
+            },
+            {
+              "tier": 1,
+              "name": "TECHNICAL_NUDGE",
+              "timeout_minutes": 60
+            },
+            {
+              "tier": 2,
+              "name": "OPERATIONS_ESCALATION",
+              "timeout_minutes": 120
+            },
+            {
+              "tier": 3,
+              "name": "MANAGEMENT_ALERT",
+              "timeout_minutes": 240
+            },
+            {
+              "tier": 4,
+              "name": "EXECUTIVE_ESCALATION",
+              "timeout_minutes": 480
+            },
+            {
+              "tier": 5,
+              "name": "REGULATORY_READINESS",
+              "timeout_minutes": 1440
+            }
+          ],
+          "status": "ACTIVE",
+          "started_at": "2026-01-09T14:12:43.710706+00:00",
+          "expected_settlement": "T+0 (within 2 hours via FPS)"
+        }
+      }
+    ],
+    "status": "COMPLETED"
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:34.622944+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:34.622954+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:34.622958+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:34.622962+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:34.622962+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:34.622962+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:34.622962+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:34.622962+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:34.622962+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:34.622962+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

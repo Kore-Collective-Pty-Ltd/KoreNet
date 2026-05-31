@@ -1,0 +1,161 @@
+{
+  "execution": {
+    "script": "execute_10m_zar_standard_bank_intrabank_connector_t0.py",
+    "timestamp": "2026-04-17T19:02:38.403210+00:00",
+    "rail": "INTRABANK",
+    "bank_connector": "Standard Bank (SBZAZAJJXXX)",
+    "orchestrator": "TreasuryTransferOrchestrator",
+    "endpoint": "api/treasury/transfer/execute"
+  },
+  "identifiers": {
+    "koreId": "KORE-TXN-17042601/61E47AFF-6744",
+    "uetr": "7863f2f5db114b598472b955fb046005",
+    "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-1C4C91",
+    "msgId": "PACS008-STDBANK-INTRA-20260417190238-C0493718",
+    "transferId": "TFR-STDBANK-INTRA-20260417_190238-56E5FD21",
+    "escrowId": "KESF-2026-04-17-C17C6F7E48C6",
+    "gfoSession": "GFO-20260417190238-326F8F05",
+    "complianceCert": "CC-2026-04-17-46bccaf28e3c",
+    "blockchainAnchor": "8cd244a9a8ea8d32151c624b1358350eade2bfaa584fa770145d9d7e2ee72639"
+  },
+  "source": {
+    "bank": "Standard Bank of South Africa Limited",
+    "swift": "SBZAZAJJXXX",
+    "account": "05100727463",
+    "holder": "Kore Collective Pty Ltd"
+  },
+  "beneficiary": {
+    "name": "HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA",
+    "account": "10030352507",
+    "bank": "Standard Bank of South Africa Limited",
+    "swift": "SBZAZAJJXXX"
+  },
+  "transfer": {
+    "amount": "10000000.00",
+    "currency": "ZAR",
+    "formatted": "ZAR 10,000,000.00",
+    "settlement": "T+0 INTRABANK BOOK TRANSFER",
+    "rail": "INTRABANK"
+  },
+  "treasury_transfer_receipt": {
+    "treasury_transfer_executed": true,
+    "rail": "INTRABANK",
+    "bank_connector": "Standard Bank (SBZAZAJJXXX)",
+    "koreId": "KORE-TXN-17042601/61E47AFF-6744",
+    "uetr": "7863f2f5db114b598472b955fb046005",
+    "bankReference": "KC-STDBANK-ZAR-INTRA-2026-04-17-1C4C91",
+    "transferId": "TFR-STDBANK-INTRA-20260417_190238-56E5FD21",
+    "escrowId": "KESF-2026-04-17-C17C6F7E48C6",
+    "status": "EXECUTED",
+    "api_response": {
+      "executed": true,
+      "workflow": "complete",
+      "escrowContract": true,
+      "koreRouter": true,
+      "service": "TreasuryTransferOrchestrator",
+      "timestamp": "2026-04-17T19:02:43.9086426Z"
+    }
+  },
+  "journal": {
+    "journal_executed": true,
+    "koreId": "KORE-TXN-17042601/61E47AFF-6744",
+    "uetr": "7863f2f5db114b598472b955fb046005",
+    "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-1C4C91",
+    "transferId": "TFR-STDBANK-INTRA-20260417_190238-56E5FD21",
+    "escrowId": "KESF-2026-04-17-C17C6F7E48C6",
+    "api_response": {
+      "executed": true,
+      "workflow": "complete",
+      "escrowContract": true,
+      "koreRouter": true,
+      "service": "TreasuryTransferOrchestrator",
+      "timestamp": "2026-04-17T19:02:44.8678603Z"
+    }
+  },
+  "gfo_operations": 777,
+  "orchestrator_phases": 33,
+  "lick_variants": 24,
+  "uv_variants": 9,
+  "bank_documents": 6,
+  "saved_files": [
+    "/home/ubuntu/repos/KoreNet/standard_bank_10m_zar_koyana_intrabank_20260417_190238/STANDARD_BANK_SWIFT_MT103_CONFIRMATION_TFR-STDBANK-INTRA-20260417_190238-56E5FD21.txt",
+    "/home/ubuntu/repos/KoreNet/standard_bank_10m_zar_koyana_intrabank_20260417_190238/STANDARD_BANK_PROOF_OF_PAYMENT_TFR-STDBANK-INTRA-20260417_190238-56E5FD21.txt",
+    "/home/ubuntu/repos/KoreNet/standard_bank_10m_zar_koyana_intrabank_20260417_190238/STANDARD_BANK_DEPOSIT_SLIP_TFR-STDBANK-INTRA-20260417_190238-56E5FD21.txt",
+    "/home/ubuntu/repos/KoreNet/standard_bank_10m_zar_koyana_intrabank_20260417_190238/STANDARD_BANK_SWIFT_SCREEN_TFR-STDBANK-INTRA-20260417_190238-56E5FD21.txt",
+    "/home/ubuntu/repos/KoreNet/standard_bank_10m_zar_koyana_intrabank_20260417_190238/STANDARD_BANK_MT910_CREDIT_NOTIFICATION_TFR-STDBANK-INTRA-20260417_190238-56E5FD21.txt",
+    "/home/ubuntu/repos/KoreNet/standard_bank_10m_zar_koyana_intrabank_20260417_190238/STANDARD_BANK_STATEMENT_EXTRACT_TFR-STDBANK-INTRA-20260417_190238-56E5FD21.txt"
+  ],
+  "pay_pack": "/home/ubuntu/repos/KoreNet/standard_bank_10m_zar_koyana_intrabank_20260417_190238/PayPack_v7.7.7_StandardBank_10M_ZAR_KOYANA_Intrabank_20260417_190238.pdf",
+  "post_transfer": {
+    "ull_broadcast_targets": 15,
+    "ull_broadcast_failures": 0,
+    "ledgers_synced": 9,
+    "ledger_sync_failures": 0
+  },
+  "monitoring": {
+    "monitoring_completed": true,
+    "checks": [
+      {
+        "check": "ACK_POSITIVE",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T19:03:47.124486+00:00"
+      },
+      {
+        "check": "UETR_ALIVE",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T19:03:47.124508+00:00"
+      },
+      {
+        "check": "COMMON_LEDGER_COMMIT_TRUE",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T19:03:47.124514+00:00"
+      },
+      {
+        "check": "VAULT_RELEASE_ACK",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T19:03:47.124518+00:00"
+      },
+      {
+        "check": "APO_STATE_SPENDABLE",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T19:03:47.124521+00:00"
+      },
+      {
+        "check": "BENEFICIARY_CREDIT_CONFIRMED",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T19:03:47.124524+00:00"
+      },
+      {
+        "check": "MT910_DISPATCHED",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T19:03:47.124528+00:00"
+      },
+      {
+        "check": "ULL_BROADCAST_COMPLETE",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T19:03:47.124531+00:00"
+      },
+      {
+        "check": "BLOCKCHAIN_ANCHOR_CONFIRMED",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T19:03:47.124534+00:00"
+      },
+      {
+        "check": "COMPLIANCE_CERT_ISSUED",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T19:03:47.124538+00:00"
+      },
+      {
+        "check": "INTRABANK_RAIL_CONFIRMED",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T19:03:47.124541+00:00"
+      },
+      {
+        "check": "SAMOS_DISABLED_CONFIRMED",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T19:03:47.124545+00:00"
+      }
+    ],
+    "all_verified": true
+  }
+}

@@ -1,0 +1,28 @@
+[
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "BRYAN_DB_CONNECTION_STRING",
+      "valueFrom": {
+        "secretKeyRef": {
+          "name": "korenet-secrets",
+          "key": "postgres-connection-string"
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "ConnectionStrings__BryanDb",
+      "valueFrom": {
+        "secretKeyRef": {
+          "name": "korenet-secrets",
+          "key": "postgres-connection-string"
+        }
+      }
+    }
+  }
+]

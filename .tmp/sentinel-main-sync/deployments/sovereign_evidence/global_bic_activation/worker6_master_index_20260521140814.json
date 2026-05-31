@@ -1,0 +1,2576 @@
+{
+  "title": "Global BIC orchestrator - worker 6/10 master index",
+  "worker": "6/10",
+  "runId": "SOV-W6-GLOBAL-20260521",
+  "generatedAt": "2026-05-21T14:08:14.089717+00:00",
+  "apiBase": "https://api.korenet.cloud",
+  "parallelMaxWorkers": 10,
+  "elapsedSeconds": 3.69,
+  "sources": [
+    "bic_directory_raw.json",
+    "CoreLedger",
+    "welcome-packs",
+    "global_activations_nostro"
+  ],
+  "excludedWorkers1to5": [
+    "ABNGZAJJ",
+    "ABSAZAJJ",
+    "BARCGB22",
+    "BKCHCNBJ",
+    "BPMOIT22",
+    "CABLZAJJ",
+    "CHASUS33",
+    "CITIUS33",
+    "EABORAED",
+    "FIRNZAJJ",
+    "HSBCHKHH",
+    "IVESZAJJ",
+    "MSNYUS33",
+    "NEDSZAJJ",
+    "NEDZAZAJJ",
+    "REVO*",
+    "SBZAZAJJ",
+    "TRWI*"
+  ],
+  "bankCount": 21,
+  "banksOk": 0,
+  "banksFailed": 21,
+  "matrix": {
+    "ABNANL2A": {
+      "bank": "ABN AMRO Bank N.V.",
+      "corridor": "ABNANL2A_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": true,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\ABNANL2A\\worker6_activation.json"
+    },
+    "AFBOZAJJ": {
+      "bank": "African Bank Limited",
+      "corridor": "AFBOZAJJ_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": false,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\AFBOZAJJ\\worker6_activation.json"
+    },
+    "BABORAZJ": {
+      "bank": "Barclays Bank PLC",
+      "corridor": "BABORAZJ_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": false,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\BABORAZJ\\worker6_activation.json"
+    },
+    "BIDVZAJJ": {
+      "bank": "Bidvest Bank Limited",
+      "corridor": "BIDVZAJJ_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": false,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\BIDVZAJJ\\worker6_activation.json"
+    },
+    "BNPAFRPP": {
+      "bank": "BNP Paribas S.A.",
+      "corridor": "BNPAFRPP_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": true,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\BNPAFRPP\\worker6_activation.json"
+    },
+    "BOFAUS3N": {
+      "bank": "Bank of America, N.A.",
+      "corridor": "BOFAUS3N_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": true,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\BOFAUS3N\\worker6_activation.json"
+    },
+    "DABORAZJ": {
+      "bank": "Discovery Bank Limited",
+      "corridor": "DABORAZJ_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": false,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\DABORAZJ\\worker6_activation.json"
+    },
+    "DEUTDEFF": {
+      "bank": "Deutsche Bank AG",
+      "corridor": "DEUTDEFF_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": true,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\DEUTDEFF\\worker6_activation.json"
+    },
+    "EABORAZJ": {
+      "bank": "Emirates NBD Bank PJSC",
+      "corridor": "EABORAZJ_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": false,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\EABORAZJ\\worker6_activation.json"
+    },
+    "GRINZAJJ": {
+      "bank": "Grindrod Bank Limited",
+      "corridor": "GRINZAJJ_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": false,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\GRINZAJJ\\worker6_activation.json"
+    },
+    "INGBNL2A": {
+      "bank": "ING Bank N.V.",
+      "corridor": "INGBNL2A_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": true,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\INGBNL2A\\worker6_activation.json"
+    },
+    "INVLZAJJ": {
+      "bank": "Investec Bank Limited",
+      "corridor": "INVLZAJJ_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": false,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\INVLZAJJ\\worker6_activation.json"
+    },
+    "LBAMZAJJ": {
+      "bank": "STANLIB Asset Management",
+      "corridor": "LBAMZAJJ_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": true,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\LBAMZAJJ\\worker6_activation.json"
+    },
+    "LISAZAJJ": {
+      "bank": "Mercantile Bank Limited",
+      "corridor": "LISAZAJJ_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": false,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\LISAZAJJ\\worker6_activation.json"
+    },
+    "RABONL2U": {
+      "bank": "Cooperatieve Rabobank U.A.",
+      "corridor": "RABONL2U_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": true,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\RABONL2U\\worker6_activation.json"
+    },
+    "SABORAZJ": {
+      "bank": "Truist Bank",
+      "corridor": "SABORAZJ_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": false,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\SABORAZJ\\worker6_activation.json"
+    },
+    "SASFZAJJ": {
+      "bank": "Sasfin Bank Limited",
+      "corridor": "SASFZAJJ_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": true,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\SASFZAJJ\\worker6_activation.json"
+    },
+    "SBICUGKX": {
+      "bank": "Stanbic Bank",
+      "corridor": "SBICUGKX_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": true,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\SBICUGKX\\worker6_activation.json"
+    },
+    "TABORAZJ": {
+      "bank": "TymeBank Limited",
+      "corridor": "TABORAZJ_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": false,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\TABORAZJ\\worker6_activation.json"
+    },
+    "VECTORZU": {
+      "bank": "vector-zulu",
+      "corridor": "VECTORZU_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": false,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\VECTORZU\\worker6_activation.json"
+    },
+    "WFBIUS6S": {
+      "bank": "Wells Fargo Bank, N.A.",
+      "corridor": "WFBIUS6S_CORRIDOR",
+      "bicValid": true,
+      "inSwiftRefRepo": true,
+      "provisionGlobal": 403,
+      "signoffBatch": 403,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "blockers": 3,
+      "ok": false,
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_bic_activation\\WFBIUS6S\\worker6_activation.json"
+    }
+  },
+  "banks": [
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "ABN AMRO Bank N.V.",
+      "swift": "ABNANL2A",
+      "swiftVariants": [
+        "ABNANL2A"
+      ],
+      "corridor": "ABNANL2A_CORRIDOR",
+      "correlationId": "SOV-W6-ABNANL2A-57DE4B1B510C",
+      "timestamp": "2026-05-21T14:08:10.397194+00:00",
+      "sources": [
+        "welcome-pack"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": true,
+        "swiftRefName": "ABN AMRO BANK N.V",
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "ABNANL2A_CORRIDOR",
+        "entityId": "ABNANL2A_CORRIDOR",
+        "koreId": "ABNANL2A_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/ABNANL2A",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/ABNANL2A/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/ABNANL2A",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    },
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "African Bank Limited",
+      "swift": "AFBOZAJJ",
+      "swiftVariants": [
+        "AFBOZAJJ"
+      ],
+      "corridor": "AFBOZAJJ_CORRIDOR",
+      "correlationId": "SOV-W6-AFBOZAJJ-E6315E68BC98",
+      "timestamp": "2026-05-21T14:08:10.398083+00:00",
+      "sources": [
+        "welcome-pack"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": false,
+        "swiftRefName": null,
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "AFBOZAJJ_CORRIDOR",
+        "entityId": "AFBOZAJJ_CORRIDOR",
+        "koreId": "AFBOZAJJ_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/AFBOZAJJ",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/AFBOZAJJ/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/AFBOZAJJ",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    },
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "Barclays Bank PLC",
+      "swift": "BABORAZJ",
+      "swiftVariants": [
+        "BABORAZJ"
+      ],
+      "corridor": "BABORAZJ_CORRIDOR",
+      "correlationId": "SOV-W6-BABORAZJ-D6A09154377F",
+      "timestamp": "2026-05-21T14:08:10.398880+00:00",
+      "sources": [
+        "welcome-pack"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": false,
+        "swiftRefName": null,
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "BABORAZJ_CORRIDOR",
+        "entityId": "BABORAZJ_CORRIDOR",
+        "koreId": "BABORAZJ_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/BABORAZJ",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/BABORAZJ/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/BABORAZJ",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    },
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "Bidvest Bank Limited",
+      "swift": "BIDVZAJJ",
+      "swiftVariants": [
+        "BIDVZAJJ"
+      ],
+      "corridor": "BIDVZAJJ_CORRIDOR",
+      "correlationId": "SOV-W6-BIDVZAJJ-1BE84B50466F",
+      "timestamp": "2026-05-21T14:08:10.399464+00:00",
+      "sources": [
+        "welcome-pack"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": false,
+        "swiftRefName": null,
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "BIDVZAJJ_CORRIDOR",
+        "entityId": "BIDVZAJJ_CORRIDOR",
+        "koreId": "BIDVZAJJ_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/BIDVZAJJ",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/BIDVZAJJ/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/BIDVZAJJ",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    },
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "BNP Paribas S.A.",
+      "swift": "BNPAFRPP",
+      "swiftVariants": [
+        "BNPAFRPP"
+      ],
+      "corridor": "BNPAFRPP_CORRIDOR",
+      "correlationId": "SOV-W6-BNPAFRPP-35A7E85101F8",
+      "timestamp": "2026-05-21T14:08:10.400416+00:00",
+      "sources": [
+        "welcome-pack"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": true,
+        "swiftRefName": "BNP PARIBAS",
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "BNPAFRPP_CORRIDOR",
+        "entityId": "BNPAFRPP_CORRIDOR",
+        "koreId": "BNPAFRPP_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/BNPAFRPP",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/BNPAFRPP/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/BNPAFRPP",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    },
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "Bank of America, N.A.",
+      "swift": "BOFAUS3N",
+      "swiftVariants": [
+        "BOFAUS3N"
+      ],
+      "corridor": "BOFAUS3N_CORRIDOR",
+      "correlationId": "SOV-W6-BOFAUS3N-AD613A1ACCBD",
+      "timestamp": "2026-05-21T14:08:10.401139+00:00",
+      "sources": [
+        "welcome-pack"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": true,
+        "swiftRefName": "BANK OF AMERICA, N.A",
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "BOFAUS3N_CORRIDOR",
+        "entityId": "BOFAUS3N_CORRIDOR",
+        "koreId": "BOFAUS3N_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/BOFAUS3N",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/BOFAUS3N/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/BOFAUS3N",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    },
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "Discovery Bank Limited",
+      "swift": "DABORAZJ",
+      "swiftVariants": [
+        "DABORAZJ"
+      ],
+      "corridor": "DABORAZJ_CORRIDOR",
+      "correlationId": "SOV-W6-DABORAZJ-BF0AD2E3E2A3",
+      "timestamp": "2026-05-21T14:08:10.403529+00:00",
+      "sources": [
+        "welcome-pack"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": false,
+        "swiftRefName": null,
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "DABORAZJ_CORRIDOR",
+        "entityId": "DABORAZJ_CORRIDOR",
+        "koreId": "DABORAZJ_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/DABORAZJ",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/DABORAZJ/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/DABORAZJ",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    },
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "Deutsche Bank AG",
+      "swift": "DEUTDEFF",
+      "swiftVariants": [
+        "DEUTDEFF"
+      ],
+      "corridor": "DEUTDEFF_CORRIDOR",
+      "correlationId": "SOV-W6-DEUTDEFF-3B2EAB94E25F",
+      "timestamp": "2026-05-21T14:08:10.407604+00:00",
+      "sources": [
+        "welcome-pack"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": true,
+        "swiftRefName": "DEUTSCHE BANK AG",
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "DEUTDEFF_CORRIDOR",
+        "entityId": "DEUTDEFF_CORRIDOR",
+        "koreId": "DEUTDEFF_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/DEUTDEFF",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/DEUTDEFF/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/DEUTDEFF",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    },
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "Emirates NBD Bank PJSC",
+      "swift": "EABORAZJ",
+      "swiftVariants": [
+        "EABORAZJ"
+      ],
+      "corridor": "EABORAZJ_CORRIDOR",
+      "correlationId": "SOV-W6-EABORAZJ-C7DF8E636F78",
+      "timestamp": "2026-05-21T14:08:10.409826+00:00",
+      "sources": [
+        "welcome-pack"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": false,
+        "swiftRefName": null,
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "EABORAZJ_CORRIDOR",
+        "entityId": "EABORAZJ_CORRIDOR",
+        "koreId": "EABORAZJ_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/EABORAZJ",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/EABORAZJ/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/EABORAZJ",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    },
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "Grindrod Bank Limited",
+      "swift": "GRINZAJJ",
+      "swiftVariants": [
+        "GRINZAJJ"
+      ],
+      "corridor": "GRINZAJJ_CORRIDOR",
+      "correlationId": "SOV-W6-GRINZAJJ-2712AF2486F4",
+      "timestamp": "2026-05-21T14:08:10.411514+00:00",
+      "sources": [
+        "welcome-pack"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": false,
+        "swiftRefName": null,
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "GRINZAJJ_CORRIDOR",
+        "entityId": "GRINZAJJ_CORRIDOR",
+        "koreId": "GRINZAJJ_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/GRINZAJJ",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/GRINZAJJ/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/GRINZAJJ",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    },
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "ING Bank N.V.",
+      "swift": "INGBNL2A",
+      "swiftVariants": [
+        "INGBNL2A"
+      ],
+      "corridor": "INGBNL2A_CORRIDOR",
+      "correlationId": "SOV-W6-INGBNL2A-739A6C923412",
+      "timestamp": "2026-05-21T14:08:11.970347+00:00",
+      "sources": [
+        "welcome-pack"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": true,
+        "swiftRefName": "ING BANK N.V.",
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "INGBNL2A_CORRIDOR",
+        "entityId": "INGBNL2A_CORRIDOR",
+        "koreId": "INGBNL2A_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/INGBNL2A",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/INGBNL2A/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/INGBNL2A",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    },
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "Investec Bank Limited",
+      "swift": "INVLZAJJ",
+      "swiftVariants": [
+        "INVLZAJJ"
+      ],
+      "corridor": "INVLZAJJ_CORRIDOR",
+      "correlationId": "SOV-W6-INVLZAJJ-2FE974B8CBF3",
+      "timestamp": "2026-05-21T14:08:11.972604+00:00",
+      "sources": [
+        "welcome-pack"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": false,
+        "swiftRefName": null,
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "INVLZAJJ_CORRIDOR",
+        "entityId": "INVLZAJJ_CORRIDOR",
+        "koreId": "INVLZAJJ_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/INVLZAJJ",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/INVLZAJJ/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/INVLZAJJ",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    },
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "STANLIB Asset Management",
+      "swift": "LBAMZAJJ",
+      "swiftVariants": [
+        "LBAMZAJJ"
+      ],
+      "corridor": "LBAMZAJJ_CORRIDOR",
+      "correlationId": "SOV-W6-LBAMZAJJ-BE9F9F27E7EA",
+      "timestamp": "2026-05-21T14:08:11.974597+00:00",
+      "sources": [
+        "CoreLedger"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": true,
+        "swiftRefName": "STANLIB ASSET MANAGEMENT (PTY) LTD",
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "LBAMZAJJ_CORRIDOR",
+        "entityId": "LBAMZAJJ_CORRIDOR",
+        "koreId": "LBAMZAJJ_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/LBAMZAJJ",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/LBAMZAJJ/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/LBAMZAJJ",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "openBankingAccounts": {
+        "path": "/api/v1/open-banking/institution/LBAMZAJJ/accounts",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    },
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "Mercantile Bank Limited",
+      "swift": "LISAZAJJ",
+      "swiftVariants": [
+        "LISAZAJJ"
+      ],
+      "corridor": "LISAZAJJ_CORRIDOR",
+      "correlationId": "SOV-W6-LISAZAJJ-5F822895856F",
+      "timestamp": "2026-05-21T14:08:11.974879+00:00",
+      "sources": [
+        "welcome-pack"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": false,
+        "swiftRefName": null,
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "LISAZAJJ_CORRIDOR",
+        "entityId": "LISAZAJJ_CORRIDOR",
+        "koreId": "LISAZAJJ_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/LISAZAJJ",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/LISAZAJJ/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/LISAZAJJ",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    },
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "Cooperatieve Rabobank U.A.",
+      "swift": "RABONL2U",
+      "swiftVariants": [
+        "RABONL2U"
+      ],
+      "corridor": "RABONL2U_CORRIDOR",
+      "correlationId": "SOV-W6-RABONL2U-7B54D11AF0D4",
+      "timestamp": "2026-05-21T14:08:11.975979+00:00",
+      "sources": [
+        "welcome-pack"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": true,
+        "swiftRefName": "COOPERATIEVE RABOBANK U.A.",
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "RABONL2U_CORRIDOR",
+        "entityId": "RABONL2U_CORRIDOR",
+        "koreId": "RABONL2U_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/RABONL2U",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/RABONL2U/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/RABONL2U",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    },
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "Truist Bank",
+      "swift": "SABORAZJ",
+      "swiftVariants": [
+        "SABORAZJ"
+      ],
+      "corridor": "SABORAZJ_CORRIDOR",
+      "correlationId": "SOV-W6-SABORAZJ-0727E3622756",
+      "timestamp": "2026-05-21T14:08:11.976310+00:00",
+      "sources": [
+        "welcome-pack"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": false,
+        "swiftRefName": null,
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "SABORAZJ_CORRIDOR",
+        "entityId": "SABORAZJ_CORRIDOR",
+        "koreId": "SABORAZJ_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/SABORAZJ",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/SABORAZJ/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/SABORAZJ",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    },
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "Sasfin Bank Limited",
+      "swift": "SASFZAJJ",
+      "swiftVariants": [
+        "SASFZAJJ"
+      ],
+      "corridor": "SASFZAJJ_CORRIDOR",
+      "correlationId": "SOV-W6-SASFZAJJ-875B3D82D759",
+      "timestamp": "2026-05-21T14:08:11.985173+00:00",
+      "sources": [
+        "welcome-pack"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": true,
+        "swiftRefName": "SASFIN BANK LIMITED",
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "SASFZAJJ_CORRIDOR",
+        "entityId": "SASFZAJJ_CORRIDOR",
+        "koreId": "SASFZAJJ_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/SASFZAJJ",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/SASFZAJJ/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/SASFZAJJ",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    },
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "Stanbic Bank",
+      "swift": "SBICUGKX",
+      "swiftVariants": [
+        "SBICUGKX"
+      ],
+      "corridor": "SBICUGKX_CORRIDOR",
+      "correlationId": "SOV-W6-SBICUGKX-811AB773AFF4",
+      "timestamp": "2026-05-21T14:08:11.986084+00:00",
+      "sources": [
+        "CoreLedger"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": true,
+        "swiftRefName": "STANBIC BANK UGANDA LIMITED",
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "SBICUGKX_CORRIDOR",
+        "entityId": "SBICUGKX_CORRIDOR",
+        "koreId": "SBICUGKX_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/SBICUGKX",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/SBICUGKX/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/SBICUGKX",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "openBankingAccounts": {
+        "path": "/api/v1/open-banking/institution/SBICUGKX/accounts",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    },
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "TymeBank Limited",
+      "swift": "TABORAZJ",
+      "swiftVariants": [
+        "TABORAZJ"
+      ],
+      "corridor": "TABORAZJ_CORRIDOR",
+      "correlationId": "SOV-W6-TABORAZJ-3A4871FDF780",
+      "timestamp": "2026-05-21T14:08:12.202578+00:00",
+      "sources": [
+        "welcome-pack"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": false,
+        "swiftRefName": null,
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "TABORAZJ_CORRIDOR",
+        "entityId": "TABORAZJ_CORRIDOR",
+        "koreId": "TABORAZJ_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/TABORAZJ",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/TABORAZJ/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/TABORAZJ",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    },
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "vector-zulu",
+      "swift": "VECTORZU",
+      "swiftVariants": [
+        "VECTORZULU"
+      ],
+      "corridor": "VECTORZU_CORRIDOR",
+      "correlationId": "SOV-W6-VECTORZU-C837AFFBD426",
+      "timestamp": "2026-05-21T14:08:12.203894+00:00",
+      "sources": [
+        "welcome-pack"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": false,
+        "swiftRefName": null,
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "VECTORZU_CORRIDOR",
+        "entityId": "VECTORZU_CORRIDOR",
+        "koreId": "VECTORZU_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/VECTORZU",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/VECTORZU/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/VECTORZU",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    },
+    {
+      "worker": "6/10",
+      "runId": "SOV-W6-GLOBAL-20260521",
+      "bank": "Wells Fargo Bank, N.A.",
+      "swift": "WFBIUS6S",
+      "swiftVariants": [
+        "WFBIUS6S",
+        "WFBIUS6SXXX"
+      ],
+      "corridor": "WFBIUS6S_CORRIDOR",
+      "correlationId": "SOV-W6-WFBIUS6S-B4879F07EE60",
+      "timestamp": "2026-05-21T14:08:13.565683+00:00",
+      "sources": [
+        "CoreLedger",
+        "welcome-pack"
+      ],
+      "bicValidation": {
+        "localFormatOk": true,
+        "inSwiftRefRepo": true,
+        "swiftRefName": "WELLS FARGO BANK, N.A.",
+        "apiValidate": {
+          "path": "/api/Validation/swift-bic",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        "apiValid": false
+      },
+      "corridorEntity": {
+        "corridorId": "WFBIUS6S_CORRIDOR",
+        "entityId": "WFBIUS6S_CORRIDOR",
+        "koreId": "WFBIUS6S_CORRIDOR",
+        "signoffProbe": {
+          "path": "/api/v1/sovereign/signoff/WFBIUS6S",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      },
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/WFBIUS6S/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "phaseMatrix": {},
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/WFBIUS6S",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "openBankingAccounts": {
+        "path": "/api/v1/open-banking/institution/WFBIUS6S/accounts",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "blockers": [
+        {
+          "step": "provisionGlobal",
+          "http": 403
+        },
+        {
+          "step": "signoffCount",
+          "count": 0
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "ok": false
+    }
+  ],
+  "apiTransport": {
+    "verifySsl": false,
+    "nginx403Forbidden": true,
+    "note": "All sovereign endpoints returned nginx 403 from this host; same as worker1 probe. Re-run with KORENET_VERIFY_SSL=0 when ingress allows."
+  },
+  "bicValidationSummary": {
+    "localFormatOk": 21,
+    "inSwiftRefRepo": 10
+  }
+}

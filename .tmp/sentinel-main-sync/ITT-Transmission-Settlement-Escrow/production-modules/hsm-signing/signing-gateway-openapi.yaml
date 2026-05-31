@@ -1,0 +1,664 @@
+openapi: 3.0.3
+info:
+  title: KoreNet Signing Gateway API
+  version: 1.0.0
+  description: |
+    Internal Signing Gateway for KoreNet. Exposes minimal signing operations backed by HSM (PKCS#11).
+    Strict mTLS + Bearer token auth required. Keys never leave the HSM.
+    
+    ## Security
+    - All endpoints require mTLS client certificates
+    - Bearer token authentication with JWT
+    - Rate limiting: 100 requests per minute per client
+    - Audit logging for all operations
+    
+    ## Key Management
+    - Keys are managed within the HSM and never exposed
+    - Key rotation is supported with proper authorization
+    - Each key has specific purposes (DIT, BLOCKROOT, ORACLE_ATTEST)
+    
+    ## Operational Notes
+    - Enforce strict TLS ciphers, HSTS, mTLS validation and JWT audience checks
+    - Audit every sign request to immutable store; anchor auditRef to KoreChain
+    - Limit payload size (only hashes allowed). Do not accept raw payloads
+  contact:
+    name: KoreNet Operations
+    email: ops@kore.korenet.cloud
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: https://signing-gw.internal.korenet/v1
+    description: Internal mTLS endpoint
+  - url: https://signing-gw-staging.internal.korenet/v1
+    description: Staging environment
+
+components:
+  securitySchemes:
+    mTLS:
+      type: mutualTLS
+      description: Client certificate authentication
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT Bearer token authentication
+  
+  schemas:
+    SignRequest:
+      type: object
+      required: [key_id, algo, data_hash_hex, purpose]
+      properties:
+        key_id:
+          type: string
+          description: HSM key label / alias
+          example: "kore-dit-001"
+          minLength: 1
+          maxLength: 50
+        algo:
+          type: string
+          enum: ["ECDSA-secp256k1", "ECDSA-p256", "ECDSA-p384", "RSA-2048", "RSA-4096"]
+          description: Signing algorithm
+          example: "ECDSA-secp256k1"
+        data_hash_hex:
+          type: string
+          description: SHA-256 digest hex (lowercase, no 0x prefix)
+          pattern: "^[a-f0-9]{64}$"
+          example: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        purpose:
+          type: string
+          enum: ["DIT", "BLOCKROOT", "ORACLE_ATTEST", "GENERAL"]
+          description: Signing purpose for audit and authorization
+          example: "DIT"
+      additionalProperties: false
+    
+    SignResponse:
+      type: object
+      required: [key_id, signature_hex, algo, signed_at, signature_format, audit_ref]
+      properties:
+        key_id:
+          type: string
+          description: HSM key identifier used for signing
+          example: "kore-dit-001"
+        signature_hex:
+          type: string
+          description: hex-encoded signature (DER or compact depending on policy)
+          example: "3045022100a1b2c3d4e5f6789012345678901234567890abcdef1234567890abcdef1234567890022001234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef"
+        algo:
+          type: string
+          description: Algorithm used for signing
+          example: "ECDSA-secp256k1"
+        signed_at:
+          type: string
+          format: date-time
+          description: ISO 8601 timestamp when signature was created
+          example: "2025-01-19T12:34:56.789Z"
+        signature_format:
+          type: string
+          enum: ["DER", "COMPACT"]
+          description: Signature format
+          example: "DER"
+        audit_ref:
+          type: string
+          description: Unique audit reference for this signing operation
+          example: "sgw-20250119-123456-abc123"
+      additionalProperties: false
+    
+    PubKeyRequest:
+      type: object
+      required: [key_id]
+      properties:
+        key_id:
+          type: string
+          description: HSM key identifier
+          example: "kore-dit-001"
+      additionalProperties: false
+    
+    PubKeyResponse:
+      type: object
+      required: [key_id, public_key_pem, algo]
+      properties:
+        key_id:
+          type: string
+          description: HSM key identifier
+          example: "kore-dit-001"
+        public_key_pem:
+          type: string
+          description: Public key in PEM format
+          example: |
+            -----BEGIN PUBLIC KEY-----
+            MFYwEAYHKoZIzj0CAQYFK4EEAAoDQgAE...
+            -----END PUBLIC KEY-----
+        cert_chain_pems:
+          type: array
+          items:
+            type: string
+          description: Certificate chain in PEM format
+          example: ["-----BEGIN CERTIFICATE-----\nMIIC...\n-----END CERTIFICATE-----"]
+        algo:
+          type: string
+          description: Key algorithm
+          example: "ECDSA-secp256k1"
+        created_at:
+          type: string
+          format: date-time
+          description: Key creation timestamp
+          example: "2025-01-19T06:00:00.000Z"
+        expires_at:
+          type: string
+          format: date-time
+          description: Key expiration timestamp (if applicable)
+          example: "2026-01-19T06:00:00.000Z"
+      additionalProperties: false
+    
+    RotateKeyRequest:
+      type: object
+      required: [key_id]
+      properties:
+        key_id:
+          type: string
+          description: HSM key identifier to rotate
+          example: "kore-dit-001"
+        rotate_to:
+          type: string
+          description: New key identifier (optional, auto-generated if not provided)
+          example: "kore-dit-002"
+      additionalProperties: false
+    
+    RotateKeyResponse:
+      type: object
+      required: [old_key_id, new_key_id, status]
+      properties:
+        old_key_id:
+          type: string
+          description: Original key identifier
+          example: "kore-dit-001"
+        new_key_id:
+          type: string
+          description: New key identifier
+          example: "kore-dit-002"
+        status:
+          type: string
+          enum: ["rotated", "pending"]
+          description: Rotation status
+          example: "rotated"
+        rotated_at:
+          type: string
+          format: date-time
+          description: Rotation timestamp
+          example: "2025-01-19T12:34:56.789Z"
+      additionalProperties: false
+    
+    ErrorResponse:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          description: Error code
+          example: "INVALID_REQUEST"
+        message:
+          type: string
+          description: Human-readable error message
+          example: "Invalid hash format"
+        details:
+          type: object
+          description: Additional error details
+        timestamp:
+          type: string
+          format: date-time
+          description: Error timestamp
+          example: "2025-01-19T12:34:56.789Z"
+        request_id:
+          type: string
+          description: Request identifier for tracking
+          example: "req-123456789"
+      additionalProperties: false
+    
+    HealthResponse:
+      type: object
+      required: [status, timestamp, version]
+      properties:
+        status:
+          type: string
+          enum: ["healthy", "degraded", "unhealthy"]
+          description: Service health status
+          example: "healthy"
+        timestamp:
+          type: string
+          format: date-time
+          description: Health check timestamp
+          example: "2025-01-19T12:34:56.789Z"
+        version:
+          type: string
+          description: Service version
+          example: "1.0.0"
+        hsm_status:
+          type: string
+          enum: ["connected", "disconnected", "error"]
+          description: HSM connection status
+          example: "connected"
+        uptime:
+          type: integer
+          description: Service uptime in seconds
+          example: 86400
+      additionalProperties: false
+
+paths:
+  /health:
+    get:
+      summary: Health check endpoint
+      description: Returns the health status of the signing gateway and HSM connection
+      tags:
+        - Health
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: Service is unhealthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+  /sign:
+    post:
+      summary: Sign a SHA-256 hash using HSM key
+      description: |
+        Signs a SHA-256 hash using the specified HSM key. The hash must be provided in lowercase hex format without 0x prefix.
+        
+        ## Security
+        - Requires mTLS client certificate
+        - Requires valid JWT bearer token
+        - Rate limited to 100 requests per minute
+        - All operations are audited
+        
+        ## Key Purposes
+        - **DIT**: Dispatch Integrity Token signing
+        - **BLOCKROOT**: Block root hash signing
+        - **ORACLE_ATTEST**: Oracle attestation signing
+        - **GENERAL**: General purpose signing
+      tags:
+        - Signing
+      security:
+        - mTLS: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignRequest'
+            examples:
+              dit_signing:
+                summary: DIT Signing Example
+                value:
+                  key_id: "kore-dit-001"
+                  algo: "ECDSA-secp256k1"
+                  data_hash_hex: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                  purpose: "DIT"
+              blockroot_signing:
+                summary: Block Root Signing Example
+                value:
+                  key_id: "kore-block-001"
+                  algo: "ECDSA-secp256k1"
+                  data_hash_hex: "a1b2c3d4e5f6789012345678901234567890abcdef1234567890abcdef1234567890"
+                  purpose: "BLOCKROOT"
+      responses:
+        '200':
+          description: Signature produced successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignResponse'
+              examples:
+                success:
+                  summary: Successful Signing
+                  value:
+                    key_id: "kore-dit-001"
+                    signature_hex: "3045022100a1b2c3d4e5f6789012345678901234567890abcdef1234567890abcdef1234567890022001234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef"
+                    algo: "ECDSA-secp256k1"
+                    signed_at: "2025-01-19T12:34:56.789Z"
+                    signature_format: "DER"
+                    audit_ref: "sgw-20250119-123456-abc123"
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_hash:
+                  summary: Invalid Hash Format
+                  value:
+                    error: "INVALID_REQUEST"
+                    message: "Invalid hash format"
+                    details:
+                      field: "data_hash_hex"
+                      expected: "64 character hex string"
+                unsupported_algorithm:
+                  summary: Unsupported Algorithm
+                  value:
+                    error: "UNSUPPORTED_ALGORITHM"
+                    message: "Algorithm not supported"
+                    details:
+                      algorithm: "RSA-1024"
+                      supported: ["ECDSA-secp256k1", "ECDSA-p256", "ECDSA-p384", "RSA-2048", "RSA-4096"]
+        '401':
+          description: Unauthorized - missing or invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missing_auth:
+                  summary: Missing Authentication
+                  value:
+                    error: "UNAUTHORIZED"
+                    message: "Missing or invalid authentication"
+                invalid_token:
+                  summary: Invalid Token
+                  value:
+                    error: "UNAUTHORIZED"
+                    message: "Invalid JWT token"
+        '403':
+          description: Forbidden - key not permitted for purpose or insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                key_not_permitted:
+                  summary: Key Not Permitted for Purpose
+                  value:
+                    error: "FORBIDDEN"
+                    message: "Key not permitted for specified purpose"
+                    details:
+                      key_id: "kore-dit-001"
+                      purpose: "ORACLE_ATTEST"
+                      allowed_purposes: ["DIT"]
+        '404':
+          description: Key not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                key_not_found:
+                  summary: Key Not Found
+                  value:
+                    error: "KEY_NOT_FOUND"
+                    message: "Key not found"
+                    details:
+                      key_id: "invalid-key-001"
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                rate_limit:
+                  summary: Rate Limit Exceeded
+                  value:
+                    error: "RATE_LIMIT_EXCEEDED"
+                    message: "Rate limit exceeded"
+                    details:
+                      limit: 100
+                      window: "1 minute"
+                      retry_after: 30
+        '500':
+          description: HSM or internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                hsm_error:
+                  summary: HSM Error
+                  value:
+                    error: "HSM_ERROR"
+                    message: "HSM operation failed"
+                    details:
+                      hsm_error: "PKCS11_CKR_DEVICE_ERROR"
+                      retry_after: 60
+
+  /public-key:
+    post:
+      summary: Retrieve public key / certificate metadata
+      description: |
+        Retrieves the public key and certificate chain for the specified HSM key.
+        No private key material is ever returned.
+      tags:
+        - Key Management
+      security:
+        - mTLS: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PubKeyRequest'
+            examples:
+              get_public_key:
+                summary: Get Public Key
+                value:
+                  key_id: "kore-dit-001"
+      responses:
+        '200':
+          description: Public key retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PubKeyResponse'
+              examples:
+                success:
+                  summary: Public Key Response
+                  value:
+                    key_id: "kore-dit-001"
+                    public_key_pem: |
+                      -----BEGIN PUBLIC KEY-----
+                      MFYwEAYHKoZIzj0CAQYFK4EEAAoDQgAE...
+                      -----END PUBLIC KEY-----
+                    cert_chain_pems: ["-----BEGIN CERTIFICATE-----\nMIIC...\n-----END CERTIFICATE-----"]
+                    algo: "ECDSA-secp256k1"
+                    created_at: "2025-01-19T06:00:00.000Z"
+        '404':
+          description: Key not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /rotate-key:
+    post:
+      summary: Initiate key rotation (admin only)
+      description: |
+        Initiates key rotation for the specified HSM key. This operation:
+        1. Creates a new key pair in the HSM
+        2. Marks the old key as archived
+        3. Updates key mappings
+        4. Emits rotation events
+        
+        **Admin access required**
+      tags:
+        - Key Management
+      security:
+        - mTLS: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RotateKeyRequest'
+            examples:
+              rotate_key:
+                summary: Rotate Key
+                value:
+                  key_id: "kore-dit-001"
+                  rotate_to: "kore-dit-002"
+      responses:
+        '200':
+          description: Key rotation initiated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RotateKeyResponse'
+              examples:
+                success:
+                  summary: Key Rotation Success
+                  value:
+                    old_key_id: "kore-dit-001"
+                    new_key_id: "kore-dit-002"
+                    status: "rotated"
+                    rotated_at: "2025-01-19T12:34:56.789Z"
+        '403':
+          description: Forbidden - admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Key not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /audit:
+    get:
+      summary: Retrieve audit log
+      description: |
+        Retrieves the audit log for signing operations. Supports pagination and filtering.
+        
+        **Admin access required**
+      tags:
+        - Audit
+      security:
+        - mTLS: []
+        - bearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          description: Maximum number of entries to return
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+        - name: offset
+          in: query
+          description: Number of entries to skip
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: event_type
+          in: query
+          description: Filter by event type
+          required: false
+          schema:
+            type: string
+            enum: ["SIGNING_OPERATION", "KEY_CREATION", "KEY_ROTATION", "AUTHENTICATION"]
+        - name: key_id
+          in: query
+          description: Filter by key ID
+          required: false
+          schema:
+            type: string
+        - name: start_date
+          in: query
+          description: Start date for filtering (ISO 8601)
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: end_date
+          in: query
+          description: End date for filtering (ISO 8601)
+          required: false
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Audit log retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [audit_log, total, limit, offset]
+                properties:
+                  audit_log:
+                    type: array
+                    items:
+                      type: object
+                      required: [timestamp, event_type, details]
+                      properties:
+                        timestamp:
+                          type: string
+                          format: date-time
+                        event_type:
+                          type: string
+                        details:
+                          type: object
+                        request_id:
+                          type: string
+                        key_id:
+                          type: string
+                  total:
+                    type: integer
+                    description: Total number of audit entries
+                  limit:
+                    type: integer
+                    description: Requested limit
+                  offset:
+                    type: integer
+                    description: Requested offset
+        '403':
+          description: Forbidden - admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+security:
+  - mTLS: []
+  - bearerAuth: []
+
+tags:
+  - name: Health
+    description: Health check operations
+  - name: Signing
+    description: HSM-backed signing operations
+  - name: Key Management
+    description: Key management operations
+  - name: Audit
+    description: Audit and logging operations

@@ -1,0 +1,153 @@
+{
+  "correlationId": "SOV-USDT-DB-ULL-KRAKEN-20260521-RETRY",
+  "priorCorrelationId": "SOV-USDT-DB-ULL-KRAKEN-20260521",
+  "runbookId": "RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001",
+  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001",
+  "paymentId": "RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001-SOV-USDT-DB-ULL-KRAKEN-20260521-RETRY",
+  "koreId": "KORE-TXN-SOVUSDTDBULLRETRY",
+  "executedAt": "2026-05-24T19:58:31Z",
+  "operatorId": "bryan@korenet.cloud",
+  "execution_complete": false,
+  "execution_status": "failed",
+  "vaultDrawSkipped": true,
+  "priorVaultTransfers": [
+    "TX-202605210445242278",
+    "TX-202605210446005152"
+  ],
+  "ullAnchorHash": "0xff3fb4fda611733ad90b0febaa8231e92237603db77a07e94215f612b005e541",
+  "ullAnchorTxId": "0x545cd95b98c795528bcb14e9296492b2405592a1ef46eedc68ccf3c9ff667d8c",
+  "ullShadowEntryId": "ULB-a96163d13894b4db51b410f1",
+  "liquidityBridgeTransferId": null,
+  "liquidityBridgeBlockchainTxId": null,
+  "onChainKrakenDepositConfirmed": false,
+  "krakenCreditVerified": false,
+  "krakenBefore": {},
+  "krakenAfter": {},
+  "phases": {
+    "phase1_evidence": {
+      "status": "success",
+      "boardSignoff": "deployments/sovereign_evidence/full_bank_onboarding/board_signoffs/deutsche-bank-SOV-RESUME-ALL-20260521.json",
+      "globalActivation": "deployments/sovereign_evidence/global_activations/global-SOV-RESUME-ALL-20260521.json"
+    },
+    "phase2_ull_preflight": {
+      "status": "success",
+      "health": 200,
+      "readiness": 200,
+      "ullDeploy": "1/1 ready (default/ull)",
+      "ullReachable": true
+    },
+    "phase3_vault_balance": {
+      "status": "success",
+      "aggregatedUsdt": 20000000000,
+      "preflightMet": true,
+      "note": "fabric-data gRPC restored vs prior run"
+    },
+    "phase4_kraken_baseline": {
+      "status": "partial",
+      "httpStatus": 200,
+      "balances": {},
+      "note": "KrakenService.GetBalanceAsync was stub (empty dict); real API wiring added in-repo, requires redeploy"
+    },
+    "phase5_seed_shadow": {
+      "status": "success",
+      "created": false,
+      "entryId": "ULB-a96163d13894b4db51b410f1"
+    },
+    "phase6_confirmation": {
+      "status": "success",
+      "phrase": "CONFIRM RUNBOOK EXECUTION: RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001"
+    },
+    "phase7_vault_draw": {
+      "status": "skipped",
+      "reason": "idempotent retry - prior duplicate transfer-usdt already recorded",
+      "priorTransferIds": [
+        "TX-202605210445242278",
+        "TX-202605210446005152"
+      ]
+    },
+    "phase8_ull_bridge": {
+      "status": "partial",
+      "anchor": {
+        "status": 200,
+        "anchorHash": "0xff3fb4fda611733ad90b0febaa8231e92237603db77a07e94215f612b005e541",
+        "txId": "0x545cd95b98c795528bcb14e9296492b2405592a1ef46eedc68ccf3c9ff667d8c"
+      },
+      "sync": {
+        "status": 502,
+        "failGate": "BLOCKCHAIN_LEDGER_SYNC_FAILED",
+        "error": "An error occurred while sending the request."
+      },
+      "run_all": {
+        "status": 502,
+        "failGate": "RUN_ALL_FAILED"
+      },
+      "broadcast": {
+        "status": 200,
+        "targetsBroadcast": 7
+      }
+    },
+    "phase9_liquidity_bridge": {
+      "status": "fail",
+      "httpStatus": 500,
+      "body": "",
+      "diagnosis": "Unhandled exception in CreateDirectUsdtErc20TransferAsync; Web3 Infura/Ethereum keys exist in koreconfigsa but may not be mounted on korenet-api pod"
+    },
+    "phase9_crypto_transfer_legacy": {
+      "status": "fail",
+      "httpStatus": 400,
+      "failGate": "REDIS_WRONGPASS",
+      "error": "korenet-redis.redis.cache.windows.net:6380 WRONGPASS invalid username-password pair"
+    },
+    "phase10_kraken_postflight": {
+      "status": "partial",
+      "httpStatus": 200,
+      "balances": {},
+      "crossIntegrationSync": {
+        "status": 200,
+        "synced": true,
+        "targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "ULL",
+          "MasterVault"
+        ]
+      }
+    }
+  },
+  "onChainVsLedger": {
+    "ledgerVaultBalanceUsdt": 20000000000,
+    "ledgerVaultDebitsThisRetry": 0,
+    "ledgerVaultDebitsPriorRun": 20000,
+    "onChainErc20ToKrakenDeposit": "not confirmed",
+    "ullKorechainAnchor": "confirmed (korechain-mainnet anchor hash recorded)",
+    "ullSyncToEthereumMainnet": "failed BLOCKCHAIN_LEDGER_SYNC_FAILED"
+  },
+  "blockers": [
+    "BlockchainOrchestrator.SyncLedgerAsync targets korenet-blockchainmonitor (empty reply); blockchainmonitor svc responds OK — fix in Common.Fabric/Services/BlockchainOrchestrator.cs (pending deploy)",
+    "liquidity-bridge-crypto-transfer HTTP 500 — Web3 execution path throws; ProductionBlockchainService + TransferController error surfacing fixed in-repo (pending deploy)",
+    "Kraken balance endpoint returns empty stub — KrakenService.GetBalanceAsync wired to private API in-repo (pending deploy); KRAKEN-API-KEY/SECRET in koreconfigsa",
+    "crypto-transfer-legacy blocked by Azure Redis WRONGPASS on korenet-redis",
+    "default/vale scaled 0/0 (korenet-akskoreneet-vale 1/1 in korenet ns) — not blocking direct ERC20 path but corridor Vale routing degraded"
+  ],
+  "inRepoFixes": [
+    "Common.Fabric/Services/BlockchainOrchestrator.cs — sync base URL http://blockchainmonitor",
+    "KoreNet.API/Services/KrakenService.cs — real /0/private/Balance call",
+    "KoreNet.API/Services/ProductionBlockchainService.cs — catch Web3 errors instead of throw",
+    "KoreNet.API/Controllers/TransferController.cs — liquidity bridge returns JSON error body on 500"
+  ],
+  "remainingOps": [
+    "Build/push korenet-api image with in-repo fixes; roll default/korenet-api",
+    "Mount INFURA-API-KEY + ETHEREUM-PRIVATE-KEY from koreconfigsa into korenet-api (Key Vault refs)",
+    "Rotate/fix REDIS_CONNECTION_STRING for korenet-redis WRONGPASS",
+    "Re-run RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001 with new correlationId after deploy — do NOT re-call transfer-usdt"
+  ],
+  "apiAccess": "kubectl port-forward -n default svc/korenet-api 18080:8080 (public api.korenet.cloud SSL unreachable from operator host)",
+  "errorRouting": {
+    "payment": "korenet-payment-errors",
+    "infrastructure": "korenet-infrastructure-errors",
+    "vault": "korenet-vault-errors"
+  }
+}

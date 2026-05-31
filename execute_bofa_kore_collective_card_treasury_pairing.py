@@ -126,7 +126,7 @@ def generate_lick_signature(payload_json: str, hmac_key: str, timestamp: int) ->
 def get_production_jwt_token() -> str:
     """Get production JWT token from environment or Azure Key Vault"""
     # First try environment variable
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if token:
         return token
 

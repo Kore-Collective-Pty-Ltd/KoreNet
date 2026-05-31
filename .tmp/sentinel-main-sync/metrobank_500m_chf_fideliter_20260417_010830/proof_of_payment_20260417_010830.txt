@@ -1,0 +1,72 @@
+==============================================================================
+PROOF OF PAYMENT - BANK ISSUED
+==============================================================================
+
+BANK: Metropolitan Bank and Trust Company
+SWIFT: MBTCPHMMXXX
+DATE: 17/04/2026
+TIME: 01:08:30 UTC
+
+PAYMENT DETAILS
+------------------------------------------------------------------------------
+Payment Reference    : KC-METROBANK-CHF-2026-04-17-024BB7
+UETR                 : 2e321374c55e4b9e81cb599bc6ea3a7a
+KoreID               : KORE-TXN-17042601/41B5FA4F-5D4A
+Payment Type         : LOCAL BOOK TRANSFER (T+0)
+Status               : COMPLETED - SETTLED
+
+SENDER DETAILS
+------------------------------------------------------------------------------
+Account Name         : Kore Collective Pty Ltd
+Account Number       : METROBANK-TREASURY-OPS-CHF
+Bank                 : Metropolitan Bank and Trust Company
+SWIFT                : MBTCPHMMXXX
+Branch               : 292
+
+BENEFICIARY DETAILS
+------------------------------------------------------------------------------
+Account Name         : First Fideliter Holdings Inc
+Account Number       : 292-2-9200896-6
+Bank                 : Metropolitan Bank and Trust Company
+SWIFT                : MBTCPHMMXXX
+Branch               : 292
+Bank Officer         : CHESKA BUAN
+
+AMOUNT
+------------------------------------------------------------------------------
+Currency             : CHF (Swiss Franc)
+Amount               : CHF 500,000,000.00
+Amount in Words      : FIVE HUNDRED MILLION SWISS FRANCS AND ZERO CENTIMES
+Charges              : OUR (All charges borne by sender)
+
+REFERENCE
+------------------------------------------------------------------------------
+Purpose              : Payment for purchase of securities
+Purpose Code         : 6110
+
+FIELD 72 INSTRUCTIONS
+------------------------------------------------------------------------------
+PLEASE RECEIVE AND APPLY FUNDS IN CHF.
+NO AUTOMATIC FOREIGN EXCHANGE CONVERSION IS AUTHORIZED.
+UPON RECEIPT, KINDLY NOTIFY THE BENEFICIARY TO PROVIDE FX CONVERSION
+OR FURTHER DISPOSITION INSTRUCTIONS.
+FUNDS MUST REMAIN IN CHF UNTIL BENEFICIARY CONFIRMATION IS OBTAINED.
+
+SETTLEMENT
+------------------------------------------------------------------------------
+Settlement Type      : T+0 LOCAL BOOK TRANSFER
+Settlement Date      : 2026-04-17
+Settlement Status    : SETTLED
+APO State            : SPENDABLE (FINAL)
+
+VERIFICATION
+------------------------------------------------------------------------------
+Verification Hash    : f159b2f6f08a3ce6d735065817c7acc2
+Blockchain Anchor    : bf1ab83dd7f6904654eb5918d442115d
+Compliance Cert      : CC-2026-04-17-26b67de96e90
+
+This is a bank-issued Proof of Payment confirming the successful
+execution and settlement of the above transaction.
+
+Bank Officer: CHESKA BUAN - Corporate Banking
+==============================================================================

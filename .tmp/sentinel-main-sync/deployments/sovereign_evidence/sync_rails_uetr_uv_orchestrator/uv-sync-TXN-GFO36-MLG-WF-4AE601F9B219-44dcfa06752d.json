@@ -1,0 +1,9 @@
+{
+  "canonical_sha256": "44dcfa06752d2b997a8cb4ca7f210618d17613dbf23a3a2aff59ea7b05fd3b2e",
+  "evidence": {
+    "state": "SPENDABLE",
+    "synced_at": "2026-05-26T13:22:18.308028+00:00",
+    "uv_id": "TXN-GFO36-MLG-WF-4AE601F9B219"
+  },
+  "lick_signature_hex": "33201a57b7e051dce430ad7ee9b1364b65e9c625bc4203c698f5f4f8207f07a4"
+}

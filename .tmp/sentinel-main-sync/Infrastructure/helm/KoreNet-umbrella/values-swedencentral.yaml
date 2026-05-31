@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "swedencentral"
+  imageTag: "7.7.7"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hostMap:
+    api: "api-swedencentral.korenet.cloud"
+    command: "command-swedencentral.korenet.cloud"
+    treasury: "treasury-swedencentral.korenet.cloud"
+    vault: "vault-swedencentral.korenet.cloud"
+    settlement: "settlement-swedencentral.korenet.cloud"
+    openbanking: "openbanking-swedencentral.korenet.cloud"
+    bond: "bond-swedencentral.korenet.cloud"
+    crypto: "crypto-swedencentral.korenet.cloud"
+    one: "one-swedencentral.korenet.cloud"
+    globalmesh: "globalmesh-swedencentral.korenet.cloud"
+    governance: "governance-swedencentral.korenet.cloud"
+    compliance: "compliance-swedencentral.korenet.cloud"
+    security: "security-swedencentral.korenet.cloud"

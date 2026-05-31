@@ -1,0 +1,16 @@
+{
+  "id": 5,
+  "name": "Millicent Bozeman",
+  "bank": "Hancock Whitney Bank",
+  "account": "0072493438",
+  "bic": "WHITUS44",
+  "from": "Citibank",
+  "type": "FED WIRE",
+  "amount": 90000,
+  "currency": "USD",
+  "uetr": "7c0bdb51-9ae8-4755-af14-5ee84b883f39",
+  "trn": "FDW-20260115-ADE3",
+  "koreid": "KORE-20260115094100-C8432AAD",
+  "status": "EXECUTED",
+  "settlement": "T+0 MX INSTANT"
+}

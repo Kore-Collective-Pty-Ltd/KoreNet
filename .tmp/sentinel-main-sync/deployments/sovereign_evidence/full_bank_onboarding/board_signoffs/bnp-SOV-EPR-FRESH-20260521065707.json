@@ -1,0 +1,27 @@
+{
+  "correlationId": "SOV-EPR-FRESH-20260521065707",
+  "bankSlug": "bnp",
+  "swiftBic": "BNPAFRPP",
+  "institutionName": "BNP Paribas S.A.",
+  "boardResolutionType": "TREASURY_AND_CORRIDOR_ONBOARDING",
+  "signatories": [
+    {
+      "role": "chair",
+      "name": "Board Chair",
+      "signedAt": "2026-05-21T05:24:38.878124+00:00"
+    },
+    {
+      "role": "cfo",
+      "name": "Chief Financial Officer",
+      "signedAt": "2026-05-21T05:24:38.878139+00:00"
+    },
+    {
+      "role": "ceo",
+      "name": "Chief Executive Officer",
+      "signedAt": "2026-05-21T05:24:38.878142+00:00"
+    }
+  ],
+  "sovereignStackOverride": true,
+  "adminApprovalBypass": true,
+  "notes": "Sovereign stack override board attestation for automated corridor onboarding"
+}

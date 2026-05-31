@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-4BC6BEFA",
+  "bankSide": "sender",
+  "uetr": "ad894adc-eb13-4388-91ad-ea9f50151409",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-649117",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "62743344830",
+  "beneficiaryAccountNumber": "62743344830",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "821438.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Wakhe Mahamba",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-649117",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:58Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-4BC6BEFA",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "653742bfbaab9b477780a4bcaf6f7230807a12873763d835a07825d2e4bdf73c",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

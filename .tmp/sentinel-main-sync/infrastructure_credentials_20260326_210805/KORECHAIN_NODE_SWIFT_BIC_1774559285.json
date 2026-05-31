@@ -1,0 +1,26 @@
+{
+  "bic_code": "KOREZACAXXX",
+  "entity_id": "KORECHAIN_NODE",
+  "entity_name": "KoreChain Primary Node",
+  "institution_code": "KORE",
+  "country_code": "ZA",
+  "location_code": "CA",
+  "branch_code": "XXX",
+  "full_bic_11": "KOREZACAXXX",
+  "full_bic_8": "KOREZACA",
+  "issuing_authority": "Society for Worldwide Interbank Financial Telecommunication (SWIFT)",
+  "issuance_date": "2026-03-26T21:08:05.005367+00:00",
+  "effective_date": "2026-03-26T21:08:05.005367+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "SWIFT-HMAC-9232CFAFF8524A2C1AB4ADE755E293BEA01BF5BF6EF90BBB429551BEB575CA48",
+  "swift_reference": "SWIFT/BIC/2026/8A53DA5BB90D",
+  "swift_services": [
+    "FIN - Financial Messaging",
+    "FileAct - File Transfer",
+    "InterAct - Real-time Messages",
+    "Swift.Net - Network Services",
+    "Sanctions Screening",
+    "KYC Registry",
+    "gpi Tracker - Payment Tracking"
+  ]
+}

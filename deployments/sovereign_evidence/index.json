@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "generatedAtUtc": "2026-05-31T07:46:37.267407+00:00",
+  "latest": {
+    "wiseRevolut": {
+      "status": "PASS",
+      "generatedAtUtc": "2026-05-21T14:49:16.090912+00:00",
+      "combinedEvidence": "deployments/sovereign_evidence/wise_revolut_repair/wise-revolut-repair-20260521144916.json",
+      "sitrepMarkdown": "deployments/sovereign_evidence/wise_revolut_repair/SITREP-wise-revolut-20260521-144916.md",
+      "sitrepJson": "deployments/sovereign_evidence/wise_revolut_repair/SITREP-wise-revolut-20260521-144916.json",
+      "latestPointers": {
+        "markdown": "deployments/sovereign_evidence/wise_revolut_repair/LATEST-SITREP-wise-revolut.md",
+        "json": "deployments/sovereign_evidence/wise_revolut_repair/LATEST-SITREP-wise-revolut.json"
+      },
+      "correlationIds": {
+        "REVOGB21": "SOV-WISE-REVO-REVOGB21-62181218E5EF",
+        "TRWIGB22": "SOV-WISE-REVO-TRWIGB22-12488B4EADC2"
+      }
+    }
+  }
+}

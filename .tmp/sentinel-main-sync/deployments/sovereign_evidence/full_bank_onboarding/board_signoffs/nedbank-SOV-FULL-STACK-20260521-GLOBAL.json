@@ -1,0 +1,27 @@
+{
+  "correlationId": "SOV-FULL-STACK-20260521-GLOBAL",
+  "bankSlug": "nedbank",
+  "swiftBic": "NEDSZAJJ",
+  "institutionName": "Nedbank Limited",
+  "boardResolutionType": "TREASURY_AND_CORRIDOR_ONBOARDING",
+  "signatories": [
+    {
+      "role": "chair",
+      "name": "Board Chair",
+      "signedAt": "2026-05-21T11:05:01.181755+00:00"
+    },
+    {
+      "role": "cfo",
+      "name": "Chief Financial Officer",
+      "signedAt": "2026-05-21T11:05:01.181804+00:00"
+    },
+    {
+      "role": "ceo",
+      "name": "Chief Executive Officer",
+      "signedAt": "2026-05-21T11:05:01.181808+00:00"
+    }
+  ],
+  "sovereignStackOverride": true,
+  "adminApprovalBypass": true,
+  "notes": "Sovereign stack override board attestation for automated corridor onboarding"
+}

@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: sentinel-cm-debug
+  namespace: korenet
+spec:
+  restartPolicy: Never
+  containers:
+  - name: debug
+    image: busybox
+    command: ["sh", "-c", "echo '=SENTINEL KEYS='; ls -la /config/sentinel/; echo '=KRPT KEYS='; ls -la /config/krpt/; echo '=DONE='"]
+    volumeMounts:
+    - name: sentinel-config
+      mountPath: /config/sentinel
+      readOnly: true
+    - name: krpt-config
+      mountPath: /config/krpt
+      readOnly: true
+  volumes:
+  - name: sentinel-config
+    configMap:
+      name: korenet-sentinel-yaml
+  - name: krpt-config
+    configMap:
+      name: korenet-krpt-yaml

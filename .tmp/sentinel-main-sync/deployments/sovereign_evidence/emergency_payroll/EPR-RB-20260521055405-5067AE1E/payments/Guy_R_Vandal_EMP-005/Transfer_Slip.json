@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-1B2D170B",
+  "uetr": "7a0ef850-3b7d-4872-8d9a-6122f74b00e0",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-005",
+  "slipNumber": "TRF-20260521-TS-1B2D170B",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Guy R Vandal",
+  "beneficiaryAccount": "GB20TRWI23147081475767",
+  "amount": "215501.00",
+  "currency": "GBP",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-005",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:54:48.8856204Z",
+  "service": "BankBridge"
+}

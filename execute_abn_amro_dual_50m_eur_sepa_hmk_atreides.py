@@ -349,7 +349,7 @@ class ABNAMRODual50MSEPAWorkflow:
             "x-production-mode": "true",
         }
 
-        jwt_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+        jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
         if jwt_token:
             headers["Authorization"] = f"Bearer {jwt_token}"
 

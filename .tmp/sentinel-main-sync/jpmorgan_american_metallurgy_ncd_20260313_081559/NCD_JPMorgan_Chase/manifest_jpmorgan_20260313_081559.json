@@ -1,0 +1,221 @@
+{
+  "pack_type": "KORE_ECOSYSTEM_JPMORGAN_NCD_FINAL_PACK",
+  "template": "Final NCD v2",
+  "generation_timestamp": "2026-03-13T08:15:59.150233+00:00",
+  "output_directory": "/home/ubuntu/repos/KoreNet/jpmorgan_american_metallurgy_ncd_20260313_081559/NCD_JPMorgan_Chase",
+  "ncd_details": {
+    "ncd_id": "JPM-NCD-26BUSD-5Y-20260313-E35D9547",
+    "issuer": "JPMorgan Chase Bank, N.A.",
+    "issuer_entity": "JPMorgan Chase",
+    "issuer_swift": "CHASUS33XXX",
+    "isin": "US46625H4E71",
+    "cusip": "46625H4E7",
+    "coreledger_isin": "CLBK20260313C684B2",
+    "instrument_kore_id": "KORE-NCD-16D6FFF0-EA7C",
+    "principal": 26000000000.0,
+    "currency": "USD",
+    "interest_rate": 5.0,
+    "term_years": 5,
+    "issue_date": "2026-03-13",
+    "maturity_date": "2031-03-13",
+    "immediately_callable": true,
+    "immediately_puttable": true,
+    "uetr": "40a5de5c-f2db-4732-bec3-4fe5270d1950",
+    "kore_id_ref": "KORE-TXN-JPM-20260313081559-45F48345"
+  },
+  "registrations": {
+    "isin": "US46625H4E71",
+    "cusip": "46625H4E7",
+    "clearstream": "CLR-JPM-NCD-26BUSD-5Y-20260313-E35D9547",
+    "euroclear": "EUR-JPM-NCD-26BUSD-5Y-20260313-E35D9547",
+    "binance_ref": "BNB-JPM-NCD-26BUSD-5Y-20260313-E35D9547",
+    "binance_asset_id": "BNB-NCD-107A3CF929B2",
+    "binance_listing_id": "BNB-LIST-6610A4ED",
+    "nexus": "SEARCHABLE",
+    "globally_searchable": true
+  },
+  "holder": {
+    "entity_name": "AMERICAN METALLURGY DE M\u00c9XICO, S.A. DE C.V.",
+    "registration_number": "AMM-MX-RFC-2020",
+    "jurisdiction": "Mexico",
+    "kore_id": "KORE-AMM-MX-SACV-001",
+    "address": "Av. Paseo de la Reforma 505, Cuauht\u00e9moc, 06500, Ciudad de M\u00e9xico, Mexico",
+    "registration_ref": "AMM-MX-RFC-2020",
+    "swift_code": "CHASUS33XXX"
+  },
+  "issuer": {
+    "entity_name": "JPMorgan Chase",
+    "legal_name": "JPMorgan Chase Bank, N.A.",
+    "swift_code": "CHASUS33XXX",
+    "jurisdiction": "United States of America",
+    "regulator": "Office of the Comptroller of the Currency (OCC), United States",
+    "address": "383 Madison Avenue, New York, NY 10179, United States",
+    "treasury_account": "JPMORGAN-TREASURY-USD-NCD-001",
+    "country_code": "US",
+    "cusip_prefix": "46625H"
+  },
+  "isin_registration": {
+    "isin": "US46625H4E71",
+    "coreledger_isin": "CLBK20260313C684B2",
+    "registration_id": "ISIN-REG-B18BF87C2978",
+    "instrument_type": "NCD",
+    "issuer": "JPMorgan Chase Bank, N.A.",
+    "holder": "AMERICAN METALLURGY DE M\u00c9XICO, S.A. DE C.V.",
+    "principal": 26000000000.0,
+    "currency": "USD",
+    "issue_date": "2026-03-13",
+    "maturity_date": "2031-03-13",
+    "ncd_id": "JPM-NCD-26BUSD-5Y-20260313-E35D9547",
+    "coreledger_ref": "CLBK202603138FAE8B",
+    "deposit_reference": "CLEARSTREAM-JPM-NCD-26BUSD-5Y-20260313-E35D9547",
+    "registration_timestamp": "2026-03-13T08:15:59.154816+00:00",
+    "status": "REGISTERED",
+    "registry": "KoreNet ISIN Registry",
+    "registry_bank": "CoreLedger Bank AG",
+    "registry_swift": "CLBKCHZZ",
+    "validation": {
+      "isin_valid": true,
+      "check_digit": "1",
+      "country_code": "US"
+    },
+    "blockchain_anchor": "40415f249680f53258d4713e056b67868668d9a83c649387ed2b8c5bddbae694",
+    "additional_data": {
+      "cusip": "46625H4E7",
+      "listing": "Clearstream Banking S.A.",
+      "euroclear_listing": "Euroclear Bank SA/NV",
+      "binance_listing": "Binance Exchange",
+      "depository_code": "CEDELULLXXX",
+      "euroclear_code": "MGTCBEBEECL",
+      "term_years": 5,
+      "interest_rate": 5.0,
+      "day_count": "ACT/360",
+      "payment_frequency": "SEMI_ANNUAL",
+      "instrument_kore_id": "KORE-NCD-16D6FFF0-EA7C",
+      "uetr": "40a5de5c-f2db-4732-bec3-4fe5270d1950",
+      "escrow_id": "KESF-JPM-20260313-a739ecd8",
+      "immediately_callable": true,
+      "immediately_puttable": true,
+      "coupon_rate": "5.00%",
+      "issuer_entity": "JPMorgan Chase",
+      "funds_location": "On balance sheet at JPMorgan Chase Bank, N.A."
+    },
+    "externally_provided": true
+  },
+  "documents": [
+    {
+      "type": "table_of_contents",
+      "filename": "JPMorgan Chase_Table_of_Contents_20260313_081559.pdf"
+    },
+    {
+      "type": "ncd_long_form_certificate",
+      "filename": "JPMorgan Chase_NCD_Long_Form_Certificate_20260313_081559.pdf"
+    },
+    {
+      "type": "ownership_certificate",
+      "filename": "JPMorgan Chase_NCD_Ownership_Certificate_20260313_081559.pdf"
+    },
+    {
+      "type": "pacs008_customer_copy",
+      "filename": "JPMorgan Chase_PACS008_Customer_Copy_20260313_081559.pdf"
+    },
+    {
+      "type": "mt103_customer_copy",
+      "filename": "JPMorgan Chase_MT103_Customer_Copy_20260313_081559.pdf"
+    },
+    {
+      "type": "balance_sheet_location_guide",
+      "filename": "JPMorgan Chase_Balance_Sheet_Location_Guide_20260313_081559.pdf"
+    },
+    {
+      "type": "black_screen",
+      "filename": "BlackScreen_jpmorgan_JPM-NCD-26BUSD-5Y-20260313-E35D9547_20260313_081559.png"
+    },
+    {
+      "type": "black_screen_pdf",
+      "filename": "BlackScreen_jpmorgan_JPM-NCD-26BUSD-5Y-20260313-E35D9547_20260313_081559.pdf"
+    },
+    {
+      "type": "isin_cusip_registration",
+      "filename": "JPMorgan Chase_ISIN_CUSIP_Registration_20260313_081559.pdf"
+    },
+    {
+      "type": "clearstream_registration",
+      "filename": "JPMorgan Chase_Clearstream_Registration_20260313_081559.pdf"
+    },
+    {
+      "type": "clearstream_screenshot",
+      "filename": "Clearstream_Screenshot_jpmorgan_20260313_081559.png"
+    },
+    {
+      "type": "clearstream_screenshot_pdf",
+      "filename": "Clearstream_Screenshot_jpmorgan_20260313_081559.pdf"
+    },
+    {
+      "type": "euroclear_registration",
+      "filename": "JPMorgan Chase_Euroclear_Registration_20260313_081559.pdf"
+    },
+    {
+      "type": "euroclear_screenshot",
+      "filename": "Euroclear_Screenshot_jpmorgan_20260313_081559.png"
+    },
+    {
+      "type": "euroclear_screenshot_pdf",
+      "filename": "Euroclear_Screenshot_jpmorgan_20260313_081559.pdf"
+    },
+    {
+      "type": "binance_registration",
+      "filename": "JPMorgan Chase_Binance_Registration_20260313_081559.pdf"
+    },
+    {
+      "type": "binance_screenshot",
+      "filename": "Binance_Screenshot_jpmorgan_20260313_081559.png"
+    },
+    {
+      "type": "binance_screenshot_pdf",
+      "filename": "Binance_Screenshot_jpmorgan_20260313_081559.pdf"
+    }
+  ],
+  "contacts": {
+    "clearstream": {
+      "department": "Clearstream Banking S.A.",
+      "contact_name": "Client Services",
+      "phone": "+352 243-0",
+      "email": "client.services@clearstream.com",
+      "swift": "CEDELULLXXX",
+      "address": "42 Avenue JF Kennedy, L-1855 Luxembourg"
+    },
+    "euroclear": {
+      "department": "Euroclear Bank SA/NV",
+      "contact_name": "Client Services",
+      "phone": "+32 2 326 1211",
+      "email": "client.services@euroclear.com",
+      "swift": "MGTCBEBEECL",
+      "address": "1 Boulevard du Roi Albert II, 1210 Brussels, Belgium"
+    },
+    "korenet_treasury": {
+      "department": "KoreNet Treasury Operations",
+      "contact_name": "Treasury Desk",
+      "email": "treasury@korenet.cloud",
+      "phone": "+27 11 000 0000"
+    }
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "role": "Primary Authorizer"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign Authority"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary Authorizer"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal Notarization"
+    }
+  ],
+  "full_pack_pdf": "/home/ubuntu/repos/KoreNet/jpmorgan_american_metallurgy_ncd_20260313_081559/JPMorgan_Chase_NCD_Full_Pack.pdf"
+}

@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-D4C0868B",
+  "bankSide": "sender",
+  "uetr": "ce0dab02-1242-4a20-96ca-a2d9f693e67d",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-987497",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "821174.36",
+  "currency": "ZAR",
+  "beneficiaryName": "Naledi Boltina",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:16Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-D4C0868B",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "e47a7fa12c48a031d2d8c830d29f5ff00445b312e868faed4e1e22370f7c9a9c",
+    "lickVersion": "V6"
+  }
+}

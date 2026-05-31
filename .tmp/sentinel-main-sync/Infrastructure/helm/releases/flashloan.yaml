@@ -1,0 +1,3 @@
+enabled: true
+helmInstance: korenet-akskoreneet
+fullnameOverride: korenet-akskoreneet-flashloan

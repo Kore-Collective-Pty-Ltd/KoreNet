@@ -1,0 +1,31 @@
+{
+  "canonical_sha256": "1a6badcd4b4520ed342a566e71c5cfd87ab7a8fb8d483774b00bf7861a88073b",
+  "evidence": {
+    "agent": "PayrollOrchestrator.Agent",
+    "api_response": {
+      "bankAck": "ACK-AUTO-None-EMP",
+      "eftReference": "None-EMP",
+      "mode": "SOVEREIGN_AUTO",
+      "rtgsReference": "None-EMP"
+    },
+    "api_step": "rtgs-samos",
+    "channel": "settlement-channel",
+    "payload": {
+      "iban_amd_batch_ref": "IBAN-AMD-BATCH-EPR-RB-20260525115928-F30766E6",
+      "iban_amd_count": 1,
+      "intl_count": 0,
+      "parallel_batch_id": "PB-1B5EC6DA81",
+      "parallel_tier": "PARALLEL_30",
+      "pasa_batch_ref": "RTGS-SAMOS-BATCH-EPR-RB-20260525115928-F30766E6",
+      "payment_count": 4,
+      "runbook_id": "EPR-RB-20260525115928-F30766E6",
+      "swift_mx_batch_ref": "SWIFT-MX-BATCH-EPR-RB-20260525115928-F30766E6",
+      "za_count": 3
+    },
+    "phase": "DISPATCH",
+    "success": true,
+    "timestamp": "2026-05-25T11:59:29.438801+00:00",
+    "waypoint_id": "WP-DISP"
+  },
+  "lick_signature_hex": "33c81b931126dd12646e2aa0d4f8ab55457bd11820532e0cee270d0e7b4a82e0"
+}

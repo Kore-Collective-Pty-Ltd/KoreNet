@@ -1,0 +1,52 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-connector-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: korenet
+    component: connector-config
+data:
+  # -------------------------------------------------------------------
+  # Oracle FLEXCUBE Universal Banking  [ConnectorId: FLEXCUBE]
+  # IConfiguration key: CoreBanking:Flexcube:GatewayUrl
+  # -------------------------------------------------------------------
+  FLEXCUBE_GATEWAY_URL: {{ required "connectors.flexcube.gatewayUrl is required" .Values.connectors.flexcube.gatewayUrl | quote }}
+  FLEXCUBE_BRANCH_PREFIX: {{ .Values.connectors.flexcube.branchPrefix | default "001" | quote }}
+  # -------------------------------------------------------------------
+  # Hogan Core Banking System  [ConnectorId: HOGAN]
+  # IConfiguration key: CoreBanking:Hogan:GatewayUrl
+  # -------------------------------------------------------------------
+  HOGAN_GATEWAY_URL: {{ required "connectors.hogan.gatewayUrl is required" .Values.connectors.hogan.gatewayUrl | quote }}
+  # -------------------------------------------------------------------
+  # Infosys Finacle  [ConnectorId: FINACLE]
+  # IConfiguration key: CoreBanking:Finacle:GatewayUrl
+  # -------------------------------------------------------------------
+  FINACLE_GATEWAY_URL: {{ required "connectors.finacle.gatewayUrl is required" .Values.connectors.finacle.gatewayUrl | quote }}
+  # -------------------------------------------------------------------
+  # Temenos T24/Transact  [ConnectorId: TEMENOS_T24]
+  # IConfiguration key: CoreBanking:Temenos:GatewayUrl
+  # -------------------------------------------------------------------
+  TEMENOS_GATEWAY_URL: {{ required "connectors.temenos.gatewayUrl is required" .Values.connectors.temenos.gatewayUrl | quote }}
+  # -------------------------------------------------------------------
+  # SAP Banking Services  [ConnectorId: SAP_BANKING]
+  # IConfiguration key: CoreBanking:SAPBanking:GatewayUrl
+  # values.yaml key: connectors.sapBanking (camelCase)
+  # -------------------------------------------------------------------
+  SAP_BANKING_GATEWAY_URL: {{ required "connectors.sapBanking.gatewayUrl is required" .Values.connectors.sapBanking.gatewayUrl | quote }}
+  # -------------------------------------------------------------------
+  # Mambu Cloud Banking Platform  [ConnectorId: MAMBU]
+  # IConfiguration key: CoreBanking:Mambu:GatewayUrl
+  # -------------------------------------------------------------------
+  MAMBU_GATEWAY_URL: {{ required "connectors.mambu.gatewayUrl is required" .Values.connectors.mambu.gatewayUrl | quote }}
+  # -------------------------------------------------------------------
+  # FIS Modern Banking Platform  [ConnectorId: FIS_MODERN]
+  # IConfiguration key: CoreBanking:FIS:GatewayUrl  (NOT FIS_MODERN)
+  # Env var: FIS_GATEWAY_URL  (NOT FIS_MODERN_GATEWAY_URL)
+  # -------------------------------------------------------------------
+  FIS_GATEWAY_URL: {{ required "connectors.fis.gatewayUrl is required" .Values.connectors.fis.gatewayUrl | quote }}
+  # -------------------------------------------------------------------
+  # Fiserv DNA/Precision  [ConnectorId: FISERV]
+  # IConfiguration key: CoreBanking:Fiserv:GatewayUrl
+  # -------------------------------------------------------------------
+  FISERV_GATEWAY_URL: {{ required "connectors.fiserv.gatewayUrl is required" .Values.connectors.fiserv.gatewayUrl | quote }}

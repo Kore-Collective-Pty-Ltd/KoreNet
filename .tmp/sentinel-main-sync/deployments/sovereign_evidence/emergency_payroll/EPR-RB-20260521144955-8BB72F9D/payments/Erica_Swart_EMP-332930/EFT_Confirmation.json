@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-A8138644",
+  "bankSide": "sender",
+  "uetr": "aad0eb6e-713b-4435-a8fd-d09fe5bf30f0",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-332930",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "NL37ABNA0125412649",
+  "beneficiaryAccountNumber": "NL37ABNA0125412649",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "52350.00",
+  "currency": "EUR",
+  "beneficiaryName": "Erica Swart",
+  "transactionRef": "IBAN-AMD-AUTO-EMP-332930",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:40Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-A8138644",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "3e929a995499428c3fa536115f4291362844fc5915dbecd8aa7d2520b0455be4",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

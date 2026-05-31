@@ -1,0 +1,137 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "opsTeamsChannelId": {
+      "type": "string",
+      "metadata": { "description": "Teams channel ID for Ops alerts — sourced from koreconfigsa secret ops-teams-channel-id" }
+    },
+    "opsTeamsGroupId": {
+      "type": "string",
+      "metadata": { "description": "Teams group ID for Ops alerts — sourced from koreconfigsa secret ops-teams-group-id" }
+    }
+  },
+  "triggers": {
+    "When_infrastructure_error_received": {
+      "type": "ServiceBusTopic",
+      "inputs": {
+        "parameters": {
+          "topicName": "korenet-infrastructure-errors",
+          "subscriptionName": "logicapp-alert-router"
+        }
+      },
+      "recurrence": { "frequency": "Second", "interval": 30 },
+      "splitOn": "@triggerBody()"
+    }
+  },
+  "actions": {
+    "Parse_Error_Envelope": {
+      "type": "ParseJson",
+      "inputs": {
+        "content": "@{base64ToString(triggerBody()?['ContentData'])}",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "correlationId": { "type": "string" },
+            "severity": { "type": "string" },
+            "topic": { "type": "string" },
+            "source": { "type": "string" },
+            "timestamp": { "type": "string" },
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": { "type": "string" },
+                "message": { "type": "string" },
+                "category": { "type": "string" }
+              }
+            },
+            "context": { "type": "object" }
+          }
+        }
+      },
+      "runAfter": {}
+    },
+    "Check_Severity": {
+      "type": "Switch",
+      "expression": "@body('Parse_Error_Envelope')?['severity']",
+      "cases": {
+        "CRITICAL": {
+          "case": "CRITICAL",
+          "actions": {
+            "Post_Critical_Teams_Alert": {
+              "type": "ApiConnection",
+              "inputs": {
+                "host": { "connection": { "name": "@parameters('$connections')['teams']['connectionId']" } },
+                "method": "post",
+                "path": "/v1.0/teams/@{encodeURIComponent(parameters('opsTeamsGroupId'))}/channels/@{encodeURIComponent(parameters('opsTeamsChannelId'))}/messages",
+                "body": {
+                  "body": {
+                    "contentType": "html",
+                    "content": "<h2>&#x1F6A8; CRITICAL KoreNet Error</h2><p><strong>Source:</strong> @{body('Parse_Error_Envelope')?['source']}</p><p><strong>Code:</strong> @{body('Parse_Error_Envelope')?['error']?['code']}</p><p><strong>Message:</strong> @{body('Parse_Error_Envelope')?['error']?['message']}</p><p><strong>CorrelationId:</strong> @{body('Parse_Error_Envelope')?['correlationId']}</p><p><strong>Timestamp:</strong> @{body('Parse_Error_Envelope')?['timestamp']}</p><p><em>Fail-closed enforcement active. Immediate triage required.</em></p>"
+                  }
+                }
+              }
+            },
+            "Trigger_SAFE_Mode_Check": {
+              "type": "Http",
+              "inputs": {
+                "method": "POST",
+                "uri": "https://sentinel.korenet.cloud/api/safe/evaluate",
+                "headers": { "Content-Type": "application/json" },
+                "body": {
+                  "correlationId": "@body('Parse_Error_Envelope')?['correlationId']",
+                  "trigger": "CRITICAL_ERROR",
+                  "source": "@body('Parse_Error_Envelope')?['source']",
+                  "timestamp": "@utcNow()"
+                },
+                "retryPolicy": { "type": "exponential", "count": 3, "interval": "PT5S", "maximumInterval": "PT1M" }
+              },
+              "runAfter": { "Post_Critical_Teams_Alert": ["Succeeded"] }
+            }
+          }
+        },
+        "HIGH": {
+          "case": "HIGH",
+          "actions": {
+            "Post_High_Teams_Alert": {
+              "type": "ApiConnection",
+              "inputs": {
+                "host": { "connection": { "name": "@parameters('$connections')['teams']['connectionId']" } },
+                "method": "post",
+                "path": "/v1.0/teams/@{encodeURIComponent(parameters('opsTeamsGroupId'))}/channels/@{encodeURIComponent(parameters('opsTeamsChannelId'))}/messages",
+                "body": {
+                  "body": {
+                    "contentType": "html",
+                    "content": "<h3>&#x26A0; HIGH Severity KoreNet Error</h3><p><strong>Source:</strong> @{body('Parse_Error_Envelope')?['source']}</p><p><strong>Code:</strong> @{body('Parse_Error_Envelope')?['error']?['code']}</p><p><strong>CorrelationId:</strong> @{body('Parse_Error_Envelope')?['correlationId']}</p>"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "default": { "actions": {} },
+      "runAfter": { "Parse_Error_Envelope": ["Succeeded"] }
+    },
+    "Complete_Message": {
+      "type": "ServiceBus",
+      "inputs": {
+        "host": { "connection": { "name": "@parameters('$connections')['servicebus']['connectionId']" } },
+        "method": "delete",
+        "path": "/@{encodeURIComponent(encodeURIComponent('korenet-infrastructure-errors'))}/subscriptions/@{encodeURIComponent('logicapp-alert-router')}/messages/head",
+        "queries": { "lockToken": "@triggerBody()?['LockToken']" }
+      },
+      "runAfter": { "Check_Severity": ["Succeeded"] }
+    },
+    "Handle_Processing_Error": {
+      "type": "ServiceBus",
+      "inputs": {
+        "host": { "connection": { "name": "@parameters('$connections')['servicebus']['connectionId']" } },
+        "method": "post",
+        "path": "/@{encodeURIComponent(encodeURIComponent('korenet-infrastructure-errors'))}/messages/deadletter",
+        "queries": { "lockToken": "@triggerBody()?['LockToken']" }
+      },
+      "runAfter": { "Check_Severity": ["Failed", "TimedOut"] }
+    }
+  }
+}

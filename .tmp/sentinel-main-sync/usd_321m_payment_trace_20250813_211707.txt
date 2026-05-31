@@ -1,0 +1,21 @@
+
+USD 321M PAYMENT DEEP TRACE ANALYSIS
+
+TRACE IDENTIFICATION:
+--------------------
+Trace ID: USD321M_PACS008_TRACE_20250813_211707
+KoreID: 13082502/01140001-840f-0a20-03ed-00010f5267b5
+Analysis Type: HIGH-VALUE DEEP TRACE
+Timestamp: 2025-08-13 21:17:07 UTC
+
+TRANSFER OVERVIEW:
+-----------------
+Amount: USD 321,000,000.00
+Message Type: PACS.008.001.08 (Customer Credit Transfer - High Value)
+Beneficiary Bank: METROPOLITAN BANK & TRUST COMPANY (MBTCPHMMXXX)
+Routing Bank: FIRSTRAND BANK LTD (FIRNZAJJ)
+Purpose: Proceeds of equity investments (Code: 6110)
+Classification: HIGH-VALUE TRANSFER (>USD 250M)
+
+ROUTING TRACE ANALYSIS:
+----------------------

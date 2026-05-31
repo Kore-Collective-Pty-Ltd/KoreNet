@@ -1,0 +1,220 @@
+================================================================================
+  K  O  R  E     N  A  T  I  O  N
+================================================================================
+  KORE NATION - TREASURY OPERATIONS - TREASURY BILL BLACKSCREEN
+================================================================================
+
+SYSTEM:       KoreNet Sovereign Treasury v7.7.7 Omega Ultra
+TERMINAL:     KORE-TREASURY-ZA-TERMINAL-001
+OPERATOR:     BW Maiden Governor
+SESSION:      2026-03-25T12:00:00.000000+00:00
+STATUS:       LIVE | PRODUCTION | FINAL
+
+================================================================================
+              TREASURY BILL SUMMARY - EMPRESA DURESE, S.A.
+================================================================================
+
+BATCH ID:     KORE-TBILL-GS-20260325-25B
+INSTRUMENT:   Treasury Bill (Coupon Bearing)
+ISSUER:       Kore Collective Pty Ltd (Kore Nation)
+HOLDER:       Empresa Durese, S.A.
+QUANTITY:     1 Bill
+DENOMINATION: USD 25,000,000,000.00
+TOTAL VALUE:  USD 25,000,000,000.00 (Twenty-Five Billion US Dollars)
+COUPON:       7.5% per annum (Fixed)
+
++----------------+--------------------------------------------------+
+| IDENTIFIER     | VALUE                                            |
++----------------+--------------------------------------------------+
+| ISIN           | ZA38141GKN30                                     |
+| CUSIP          | 38141GKN3                                        |
+| CINS           | S3814GK29                                        |
+| USI            | KORECOLLNCD20260325KN2TBIL                       |
+| ETR            | kore-tbill-20260325-25busd-gs-kn2tbill           |
+| CoreLedger     | CLBK20260325KN2TBIL                              |
+| SEDOL          | KOREGS1                                          |
+| Bloomberg      | KORETBILLGS Corp                                 |
+| Reuters RIC    | KORETBILLGS.JO                                   |
+| FIGI           | BBGKN2TBIGSUS                                    |
+| Kore ID        | 06122501/69936189-C860-4D4C-9B19-E4A4            |
++----------------+--------------------------------------------------+
+
+================================================================================
+              PRINCIPAL & INTEREST
+================================================================================
+
+DENOMINATION:   USD 25,000,000,000.00
+CURRENCY:       United States Dollar (USD)
+INTEREST RATE:  7.5% per annum (Fixed)
+DAY COUNT:      ACT/365
+PAYMENT FREQ:   Annual
+ANNUAL INT:     USD 1,875,000,000.00
+TOTAL INT:      USD 18,750,000,000.00
+MATURITY VALUE: USD 43,750,000,000.00
+
+ISSUE DATE:     2026-03-25
+MATURITY DATE:  2036-03-24
+TERM:           10 Years (3652 Days)
+
+================================================================================
+              BILL SCHEDULE
+================================================================================
+
++--------+----------------------------------------+----------------------+------------+
+| BILL   | BILL ID                                | UETR                 | STATUS     |
++--------+----------------------------------------+----------------------+------------+
+|    1   | KORE-TBILL-GS-001-20260325             | 4184ddca-6a54-5d67-8 | ISSUED     |
++--------+----------------------------------------+----------------------+------------+
+
+================================================================================
+              ISSUER
+================================================================================
+
+ENTITY:         Kore Collective Pty Ltd
+TRADING AS:     Kore Nation
+REGISTRATION:   2020/118214/07
+JURISDICTION:   South Africa
+ADDRESS:        Johannesburg, Gauteng, South Africa
+SWIFT BIC:      ABORJJXX
+LEI:            549300KORE2020118214
+REGULATOR:      South African Reserve Bank (SARB) / Financial Sector Conduct Authority (FSCA)
+KORE ID:        06122501/69936189-C860-4D4C-9B19-E4A4
+
+================================================================================
+              HOLDER
+================================================================================
+
+ENTITY:         Empresa Durese, S.A.
+JURISDICTION:   Spain
+LEI:            959800EDSA2026041800
+SWIFT BIC:      EDURSAESXXX
+ADDRESS:        Paseo de la Castellana 259, 28046 Madrid, Spain
+REGISTRATION:   CIF A-28000001
+
+================================================================================
+              DEPOSITORY STATUS
+================================================================================
+
++--------------------+--------------+----------+------------+-------------+
+| DEPOSITORY         | STATUS       | LISTED   | ELIGIBLE   | CLAIMABLE   |
++--------------------+--------------+----------+------------+-------------+
+| Clearstream        | REGISTERED   | YES      | YES        | YES         |
+| Euroclear          | REGISTERED   | YES      | YES        | YES         |
+| Binance Custody    | REGISTERED   | YES      | YES        | YES         |
++--------------------+--------------+----------+------------+-------------+
+
+CLEARSTREAM REF:  CLR-TBILL-001-USD-KORE-KN2TBIL
+EUROCLEAR REF:    EUR-TBILL-001-USD-KORE-KN2TBIL
+BINANCE REF:      BNC-TBILL-001-USD-KORE-KN2TBIL
+
+
+================================================================================
+              CUSTODIAL & DEPOSITORY
+================================================================================
+
+CUSTODIAN:      Banco Santander, S.A.
+SWIFT/BIC:      BSCHESMMXXX
+LEI:            5493006QMFDDMYWIAM13
+ADDRESS:        Ciudad Grupo Santander, 28660 Boadilla del Monte, Madrid, Spain
+JURISDICTION:   Spain
+REGULATOR:      Banco de Espana / CNMV
+CUSTODY STATUS: ACTIVE
+CUSTODY TYPE:   FULL_CUSTODY_AND_DEPOSITORY
+DEPOSITORY ACC: SANT-CUST-EDSA-TBILL-25B-001
+================================================================================
+              GLOBAL DATABASE VISIBILITY
+================================================================================
+
+  [REGISTERED] Bloomberg Terminal
+  [REGISTERED] Reuters/Refinitiv Eikon
+  [REGISTERED] Clearstream Xact
+  [REGISTERED] Euroclear Bank
+  [REGISTERED] Binance Custody (Ceffu)
+  [REGISTERED] DTCC Global Trade Repository
+  [REGISTERED] ANNA DSB
+  [REGISTERED] LSE Market Data
+  [REGISTERED] ICE Data Services
+  [REGISTERED] Morningstar
+  [REGISTERED] Fitch Connect
+  [REGISTERED] S&P Capital IQ
+  [REGISTERED] SWIFT GPI
+  [REGISTERED] LexisNexis
+  [REGISTERED] KoreNet ISIN Registry
+  [REGISTERED] CoreLedger Bank AG
+  [REGISTERED] STRATE
+  [REGISTERED] JSE Securities Exchange
+  [REGISTERED] Bank of England Securities Database
+  [REGISTERED] FCA Register
+  [REGISTERED] OpenFIGI
+
+ALL DATABASES: SYNCED | SEARCHABLE | VISIBLE | CLAIMABLE | TRANSFERABLE
+
+================================================================================
+              VISIBILITY PIPELINE
+================================================================================
+
+APO STATE:  VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
+CURRENT:    [SPENDABLE]
+
++----------------+----------------+
+| STATE          | STATUS         |
++----------------+----------------+
+| VISIBLE        | CONFIRMED      |
+| DEPENDABLE     | CONFIRMED      |
+| AVAILABLE      | CONFIRMED      |
+| SPENDABLE      | CONFIRMED      |
++----------------+----------------+
+
+CREDITED:           YES
+RELEASED:           YES
+SPENDABLE:          YES
+SETTLEMENT CONFIRMED: YES
+
+================================================================================
+              BLOCKCHAIN & SECURITY
+================================================================================
+
+BLOCKCHAIN ANCHOR:  67fe653a22a83a91429471f73f1c9718be171cd3a54f23a6214233f63c5988be
+BATCH UETR:         fac909e5-f16c-5c65-a77f-119f14209b67
+ESCROW ID:          KESF-TBILL-001-5f245efd
+
+RELEASE CODES:
+  Certificate Hash: 042275b937e613651acfab9a7a3a1829e6bb78b3309927af737a69063cd81cb1
+  Verification:     286650d8ee7b6c707b08636f3210c96adadf3dc057fb7998897b361fda7493f4
+
+================================================================================
+              CROSS-REFERENCE VALIDATION
+================================================================================
+
+ISIN <-> CUSIP:     VALID
+ISIN <-> USI:       VALID
+ISIN <-> ETR:       VALID
+CUSIP <-> ETR:      VALID
+ETR lowercase:      VALID
+ETR contains '-':   VALID
+CUSIP in ISIN:      VALID (chars 3-11)
+ISIN check digit:   0 (VALID)
+CUSIP check digit:  3 (VALID)
+CINS check digit:   9 (VALID)
+ALL CROSS-REFS:     VALID
+
+================================================================================
+              SIGNATORIES
+================================================================================
+
+  [SIGNED] BW Maiden Governor         - Primary Authorizer
+  [SIGNED] Kore Society Sovereign DAO  - Sovereign Authority
+  [SIGNED] General Benjii              - Secondary Authorizer
+  [SIGNED] Notary Public               - Legal Notarization
+
+================================================================================
+BALANCE SHEET STATUS: ON BALANCE SHEET - KORE COLLECTIVE PTY LTD
+NODE DESK:         FINAL
+LEDGER MERGE:      CONSENSUS
+SWEEP STATUS:      SWEPT
+GFO STATUS:        COMPLETED
+LAST MILE:         CLOSED
+TRUTHFUL PIPELINE: TRUE
+================================================================================
+BLACKSCREEN CAPTURE COMPLETE | 2026-03-25T12:00:00.000000+00:00
+================================================================================

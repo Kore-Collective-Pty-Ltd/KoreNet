@@ -1,0 +1,16 @@
+{
+  "canonical_sha256": "e8185d85734ec2d53927566d0ac6ee60e0b1ef6288d55022a5c90bb098826973",
+  "evidence": {
+    "channel": "compliance-channel",
+    "mode": "EVIDENCE_ONLY",
+    "payload": {
+      "agent": "Compliance.Agent",
+      "detail": "OK",
+      "event": "emergency_payroll.validate",
+      "runbook_id": "EPR-RB-20260519160231-FE3297FD",
+      "success": true,
+      "waypoint_id": "WP-COMP"
+    }
+  },
+  "lick_signature_hex": "7f4c31dbbd324a63ccc06f4722e4f345ac8709948caceb88e431c67a91b864a9"
+}

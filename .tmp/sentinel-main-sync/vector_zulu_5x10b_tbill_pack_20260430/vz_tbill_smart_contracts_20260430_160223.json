@@ -1,0 +1,73 @@
+{
+  "smart_contracts_manifest": {
+    "batch_id": "VZ-TBILL-BATCH-20260430-5x10B",
+    "total_contracts": 5,
+    "platform": "KoreNet Escrow Framework v7.7.7",
+    "token_standard": "ERC-3643",
+    "chain": "Ethereum Mainnet",
+    "all_deployed": true,
+    "all_active": true
+  },
+  "contracts": [
+    {
+      "bill_number": 1,
+      "isin": "ZA1394203223",
+      "cusip": "139420327",
+      "escrow_id": "ESC-TBILL-VZ-001-821868AC",
+      "contract_address": "0xc9780a52fd154c65b3a59d313e357af9f66aa899",
+      "token_symbol": "VZTBILL01",
+      "callable": true,
+      "puttable": true,
+      "korechain_anchor": "a414320c757d17e99ec781da70c5d6fff4f04e3fde6debbdd14c892018b4ad65",
+      "status": "DEPLOYED_AND_ACTIVE"
+    },
+    {
+      "bill_number": 2,
+      "isin": "ZA3251983640",
+      "cusip": "325198364",
+      "escrow_id": "ESC-TBILL-VZ-002-C85C8AC8",
+      "contract_address": "0xd0ce20a7ed3b4f4bb81a399043788931ca4305bb",
+      "token_symbol": "VZTBILL02",
+      "callable": true,
+      "puttable": true,
+      "korechain_anchor": "8a4d0f1813390bfbc737c965fd2dc72c0c16459d4bc5889d4df67d94bcc7d0bc",
+      "status": "DEPLOYED_AND_ACTIVE"
+    },
+    {
+      "bill_number": 3,
+      "isin": "ZA1094573628",
+      "cusip": "109457366",
+      "escrow_id": "ESC-TBILL-VZ-003-E906EDA4",
+      "contract_address": "0x0d3a58fdd2c64bea80cc77da596e23f432aa4e96",
+      "token_symbol": "VZTBILL03",
+      "callable": true,
+      "puttable": true,
+      "korechain_anchor": "4840c8bf3593846e7f48a668e2783bf9c1d215970f55392bf247dff1b1a696b6",
+      "status": "DEPLOYED_AND_ACTIVE"
+    },
+    {
+      "bill_number": 4,
+      "isin": "ZA1819367785",
+      "cusip": "181936774",
+      "escrow_id": "ESC-TBILL-VZ-004-123179E5",
+      "contract_address": "0xcba0ee11358d44ae824a4f1b974af2e96addf063",
+      "token_symbol": "VZTBILL04",
+      "callable": true,
+      "puttable": true,
+      "korechain_anchor": "33a6fbfd4e4bc11e4e63934ff344d75e6974fa3a1997b261182cf68f485d41a2",
+      "status": "DEPLOYED_AND_ACTIVE"
+    },
+    {
+      "bill_number": 5,
+      "isin": "ZA2683378460",
+      "cusip": "268337847",
+      "escrow_id": "ESC-TBILL-VZ-005-C3C06BC2",
+      "contract_address": "0x876fc5a18d72407b9b153ece5c44d4a20b241109",
+      "token_symbol": "VZTBILL05",
+      "callable": true,
+      "puttable": true,
+      "korechain_anchor": "0c0c3e37b25a4267fc8362fdea2dee02bb25c89870ba0fc4ca2f6fd2d537b955",
+      "status": "DEPLOYED_AND_ACTIVE"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "canonical_sha256": "f23b7106fd73498997d1cebe544ec427c9453119f42ab05436e3df7284089118",
+  "evidence": {
+    "agent": "PayrollOrchestrator.Agent",
+    "api_response": {
+      "eftReference": "None-EMP",
+      "mode": "SOVEREIGN_AUTO"
+    },
+    "api_step": "pasa-199",
+    "channel": "settlement-channel",
+    "payload": {
+      "intl_count": 1,
+      "parallel_batch_id": "PB-D6778EB8F8",
+      "parallel_tier": "PARALLEL_40",
+      "pasa_batch_ref": "PASA-BATCH-EPR-RB-20260519141040-49FC77BF",
+      "payment_count": 0,
+      "runbook_id": "EPR-RB-20260519141040-49FC77BF",
+      "swift_mx_batch_ref": "SWIFT-MX-BATCH-EPR-RB-20260519141040-49FC77BF",
+      "za_count": 1
+    },
+    "phase": "DISPATCH",
+    "success": true,
+    "timestamp": "2026-05-19T14:10:50.991422+00:00",
+    "waypoint_id": "WP-DISP"
+  },
+  "lick_signature_hex": "cf4739c36baf47a95e3307054aa3a28fa5a22b8a887f498682d7c705ec936bcd"
+}

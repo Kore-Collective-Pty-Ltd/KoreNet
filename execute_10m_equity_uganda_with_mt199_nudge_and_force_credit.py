@@ -40,7 +40,7 @@ logging.basicConfig(
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 JWT_SECRET = os.environ["JWT_SECRET"]
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 
 EQUITY_UGANDA_ACCOUNT = {
     "bank_name": "EQUITY BANK UGANDA",

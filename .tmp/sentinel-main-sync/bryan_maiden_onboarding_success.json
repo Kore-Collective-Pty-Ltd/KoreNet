@@ -1,0 +1,43 @@
+{
+  "success": true,
+  "userId": "KORE-ENT-05D01CA4-0961",
+  "koreId": "KORE-ENT-03FE14E5-1D92",
+  "email": "bryan@korecollective.co.za",
+  "activationToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJLT1JFLUVOVC0wNUQwMUNBNC0wOTYxIiwiZW1haWwiOiJicnlhbkBrb3JlY29sbGVjdGl2ZS5jby56YSIsInB1cnBvc2UiOiJhY3RpdmF0ZV91c2VyIiwianRpIjoiS09SRS1FTlQtMDRGMzJFNDQtMjE1QiIsIm5iZiI6MTc2MzYwNTU3MSwiZXhwIjoxNzYzNjkxOTcxLCJpYXQiOjE3NjM2MDU1NzEsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCJ9.1vXwUpanApK3Tq_TNXZ0TZ3qandILKB-OWJS2z6r4Pc",
+  "tokenExpiresAt": "2025-11-21T02:26:11.9338283Z",
+  "activationUrl": "https://cards.korenet.cloud/activate?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJLT1JFLUVOVC0wNUQwMUNBNC0wOTYxIiwiZW1haWwiOiJicnlhbkBrb3JlY29sbGVjdGl2ZS5jby56YSIsInB1cnBvc2UiOiJhY3RpdmF0ZV91c2VyIiwianRpIjoiS09SRS1FTlQtMDRGMzJFNDQtMjE1QiIsIm5iZiI6MTc2MzYwNTU3MSwiZXhwIjoxNzYzNjkxOTcxLCJpYXQiOjE3NjM2MDU1NzEsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCJ9.1vXwUpanApK3Tq_TNXZ0TZ3qandILKB-OWJS2z6r4Pc",
+  "linkedAccounts": [
+    {
+      "bank": "HSBC UK Bank plc",
+      "accountNumber": "64704371",
+      "currency": "USD",
+      "role": "AccountOwner",
+      "linkId": "KORE-ENT-0576B789-1C79"
+    },
+    {
+      "bank": "Barclays Plc London",
+      "accountNumber": "42622661",
+      "currency": "GBP",
+      "role": "AccountOwner",
+      "linkId": "KORE-ENT-056CA133-1C76"
+    },
+    {
+      "bank": "JP Morgan Private Bank",
+      "accountNumber": "820251115",
+      "currency": "USD",
+      "role": "AccountOwner",
+      "linkId": "KORE-ENT-04D27565-0CA8"
+    },
+    {
+      "bank": "Investec Bank Limited",
+      "accountNumber": "50023258486",
+      "currency": "ZAR",
+      "role": "AccountOwner",
+      "linkId": "KORE-ENT-01B6C513-1232"
+    }
+  ],
+  "assignedRoles": [
+    "vault.read"
+  ],
+  "message": "Bank account owner profile created successfully. Activation email sent to bryan@korecollective.co.za. The activation link is valid for 24 hours."
+}

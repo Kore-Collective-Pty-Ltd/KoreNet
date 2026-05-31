@@ -15,7 +15,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert-fullchain
+  - secretName: wildcardcloudcert
     hosts:
     - koretreasury.korenet.cloud
 helmInstance: korenet-akskoreneet

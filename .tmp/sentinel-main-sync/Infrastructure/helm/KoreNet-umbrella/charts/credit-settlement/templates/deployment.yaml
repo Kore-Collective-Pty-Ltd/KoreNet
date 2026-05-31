@@ -1,0 +1,67 @@
+{{- if .Values.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "credit-settlement.fullname" . }}
+  labels: {{ include "credit-settlement.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels: {{ include "credit-settlement.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{ include "credit-settlement.labels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "credit-settlement.serviceAccountName" . }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.http.targetPort }}
+              protocol: TCP
+          env:
+            {{- if and .Values.env (kindIs "slice" .Values.env) }}
+            {{- toYaml .Values.env | nindent 12 }}
+            {{- end }}
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ConnectionStrings__PostgresConnection
+            - name: ConnectionStrings__ServiceBus
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ConnectionStrings__ServiceBus
+            - name: JWT__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: JWT__SecretKey
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: false
+          volumeMounts:
+            - name: sentinel-config
+              mountPath: /app/config/sentinel
+            - name: krpt-config
+              mountPath: /app/config/krpt
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
+{{- end }}

@@ -1,0 +1,26 @@
+{
+  "payment_request": {
+    "vaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "bankAccountId": "070940010",
+    "amount": 30752.16,
+    "currency": "ZAR",
+    "reference": "6007850337394215",
+    "swiftCode": "SBZAZAJJ",
+    "beneficiaryName": "Woolworths InStore Card",
+    "bypassSignatures": true,
+    "autoApprove": true,
+    "superadminOverride": true,
+    "signers": [
+      "bryan@korenet.cloud"
+    ]
+  },
+  "payment_response": {
+    "transferId": "b64d8a08-6662-4d24-801e-7ccefd7227d7",
+    "status": "initiated",
+    "amount": 30752.16,
+    "currency": "ZAR",
+    "destination": "070940010"
+  },
+  "timestamp": "20251125_023507",
+  "endpoint": "https://api.korenet.cloud/api/transfer/vault-to-bank"
+}

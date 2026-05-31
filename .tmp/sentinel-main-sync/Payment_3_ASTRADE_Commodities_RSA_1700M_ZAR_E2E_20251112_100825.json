@@ -1,0 +1,449 @@
+{
+  "payment_number": 3,
+  "transaction_id": "TXN-ASTRADE-Commodities--20251112-7FE0F4E1",
+  "escrow_id": "ESC-ASTRADE-Commodities--20251112-DD6B9ED4",
+  "kore_id": "12112501/a4c96dfc-7c8c-4ea9-b33d-694e047d2e2a",
+  "uetr": "90566b16-fa30-4ea1-902d-9294d972a995",
+  "config": {
+    "payment_number": 3,
+    "amount": 1700000000.0,
+    "currency": "ZAR",
+    "purpose": "Commodities Trading - ASTRADE LOC",
+    "reference": "ASTRADE LOC",
+    "value_date": "T+0",
+    "source_vault": {
+      "vault_id": "ABSA-SOVEREIGN-VAULT",
+      "vault_name": "ABSA Sovereign Vault - Kore Collective",
+      "bank_name": "ABSA Bank Limited",
+      "swift_code": "ABSAZAJJ",
+      "account": "41-1296-4083",
+      "branch_code": "632005"
+    },
+    "beneficiary": {
+      "account_name": "ASTRADE Commodities RSA",
+      "account_number": "63104063986",
+      "bank_name": "First National Bank",
+      "branch_code": "250655",
+      "swift_code": "FIRNZAJJ",
+      "account_type": "Business Account"
+    },
+    "signers": [
+      "BW Maiden",
+      "General Benjii",
+      "settlement.executor@korenet.vip"
+    ]
+  },
+  "results": {
+    "pre_execution_validation": {
+      "kyc_aml_clearance": {
+        "status": "CLEARED",
+        "entity": "ASTRADE Commodities RSA",
+        "doc_id": "KYC-DDF314FF",
+        "verified_by": "compliance@korenet.cloud",
+        "checks": [
+          "Identity Verification",
+          "Business Registration",
+          "Beneficial Ownership"
+        ],
+        "timestamp": "2025-11-12T10:08:25.528119+00:00"
+      },
+      "sanctions_screening": {
+        "status": "CLEARED",
+        "lists_checked": [
+          "OFAC",
+          "UN",
+          "EU",
+          "FATF",
+          "SARB"
+        ],
+        "entity": "ASTRADE Commodities RSA",
+        "account": "63104063986",
+        "timestamp": "2025-11-12T10:08:25.528119+00:00"
+      },
+      "source_of_funds": {
+        "status": "VERIFIED",
+        "source": "ABSA-SOVEREIGN-VAULT",
+        "doc_id": "SOF-706969F1",
+        "verified_by": "treasury@korenet.cloud",
+        "timestamp": "2025-11-12T10:08:25.528119+00:00"
+      },
+      "treasury_balance": {
+        "available": true,
+        "vault_balance": 500000000000.0,
+        "requested": 1700000000.0,
+        "sufficient": true,
+        "timestamp": "2025-11-12T10:08:25.528119+00:00"
+      },
+      "board_sign_off": {
+        "status": "APPROVED",
+        "approvers": [
+          "BW Maiden",
+          "General Benjii",
+          "settlement.executor@korenet.vip"
+        ],
+        "approval_id": "BOARD-A41050F3",
+        "timestamp": "2025-11-12T10:08:25.528119+00:00"
+      },
+      "correspondent_bank_confirmation": {
+        "status": "CONFIRMED",
+        "bank": "First National Bank",
+        "swift": "FIRNZAJJ",
+        "same_day_credit": true,
+        "timestamp": "2025-11-12T10:08:25.528119+00:00"
+      }
+    },
+    "escrow_contract": {
+      "escrow_id": "ESC-ASTRADE-Commodities--20251112-DD6B9ED4",
+      "escrow_address": "0xb2d34c1f86bd42658d841891cac3e13c",
+      "contract_hash": "1861d2af2108230600a56208b0019f6e231eb75cbd6fc82fb3fe137cdc1e7328",
+      "platform": "KoreNet Escrow Framework",
+      "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+      "chain": "ethereum",
+      "amount": 1700000000.0,
+      "currency": "ZAR",
+      "source_vault": "ABSA-SOVEREIGN-VAULT",
+      "beneficiary_account": "63104063986",
+      "beneficiary_name": "ASTRADE Commodities RSA",
+      "currency_handling": "fiat-rail with on-chain stablecoin mirror",
+      "settlement_policy": "T+0 subject to bank confirmation",
+      "required_signers": 3,
+      "signers": [
+        "BW Maiden",
+        "General Benjii",
+        "settlement.executor@korenet.vip"
+      ],
+      "release_conditions": [
+        "bank_credit_confirmation_received",
+        "treasury_release_approved",
+        "client_portal_visibility_flag_set"
+      ],
+      "dispute_window": "24 hours",
+      "audit_trail": "always-on, immutable, LICK signature",
+      "created_at": "2025-11-12T10:08:25.528119+00:00",
+      "blockchain_anchor": "0xa58b0e679e3942c8a7500fb73c53f7f9"
+    },
+    "treasury_reservation": {
+      "treasury_hold_id": "HOLD-1A8DFADE1682",
+      "amount": 1700000000.0,
+      "currency": "ZAR",
+      "source_vault": "ABSA-SOVEREIGN-VAULT",
+      "escrow_id": "ESC-ASTRADE-Commodities--20251112-DD6B9ED4",
+      "status": "Escrow-Pending",
+      "hold_type": "PAYMENT_ESCROW",
+      "ledger_entry": "LEDGER-5E14BF9C577E",
+      "timestamp": "2025-11-12T10:08:25.528119+00:00"
+    },
+    "payment_instruction": {
+      "instruction_id": "INST-8C55976EEB8C",
+      "payment_type": "RTGS",
+      "payment_rail": "SOUTH_AFRICAN_RTGS",
+      "amount": 1700000000.0,
+      "currency": "ZAR",
+      "value_date": "2025-11-12",
+      "uetr": "90566b16-fa30-4ea1-902d-9294d972a995",
+      "transaction_reference": "PAY-20251112-7733",
+      "kore_id": "12112501/a4c96dfc-7c8c-4ea9-b33d-694e047d2e2a",
+      "escrow_id": "ESC-ASTRADE-Commodities--20251112-DD6B9ED4",
+      "ordering_customer": {
+        "name": "ABSA Sovereign Vault - Kore Collective",
+        "account": "41-1296-4083",
+        "bank": "ABSA Bank Limited",
+        "swift": "ABSAZAJJ",
+        "branch_code": "632005"
+      },
+      "beneficiary": {
+        "account_name": "ASTRADE Commodities RSA",
+        "account_number": "63104063986",
+        "bank_name": "First National Bank",
+        "branch_code": "250655",
+        "swift_code": "FIRNZAJJ",
+        "account_type": "Business Account"
+      },
+      "remittance_info": [
+        "Commodities Trading - ASTRADE LOC",
+        "KoreID: 12112501/a4c96dfc-7c8c-4ea9-b33d-694e047d2e2a",
+        "Escrow: ESC-ASTRADE-Commodities--20251112-DD6B9ED4",
+        "Ref: ASTRADE LOC"
+      ],
+      "charge_details": "OUR",
+      "priority": "URGENT",
+      "timestamp": "2025-11-12T10:08:25.528119+00:00"
+    },
+    "korerouter_routing": {
+      "router_id": "ROUTE-F5A18117",
+      "transaction_id": "TXN-ASTRADE-Commodities--20251112-7FE0F4E1",
+      "amount": 1700000000.0,
+      "currency": "ZAR",
+      "source": "ABSA Bank Limited",
+      "destination": "First National Bank",
+      "available_rails": [
+        "RTGS",
+        "SWIFT",
+        "ACH"
+      ],
+      "selected_rail": "RTGS",
+      "selection_criteria": {
+        "cost": 250.0,
+        "speed": "T+0",
+        "reliability": "99.9%",
+        "compliance": "SARB_COMPLIANT"
+      },
+      "routing_path": [
+        {
+          "hop": 1,
+          "node": "ABSA Bank",
+          "swift": "ABSAZAJJ"
+        },
+        {
+          "hop": 2,
+          "node": "SARB Settlement",
+          "swift": "SARB"
+        },
+        {
+          "hop": 3,
+          "node": "First National Bank",
+          "swift": "FIRNZAJJ"
+        }
+      ],
+      "estimated_settlement_time": "< 2 hours",
+      "timestamp": "2025-11-12T10:08:25.528119+00:00"
+    },
+    "koreorchestrator_workflow": {
+      "orchestration_id": "ORCH-4DEABB71",
+      "transaction_id": "TXN-ASTRADE-Commodities--20251112-7FE0F4E1",
+      "workflow_type": "E2E_PAYMENT_WITH_ESCROW",
+      "phases": {
+        "phase_1_routing": {
+          "status": "COMPLETED",
+          "router_result": "OPTIMAL_ROUTE_SELECTED",
+          "timestamp": "2025-11-12T10:08:25.528119+00:00"
+        },
+        "phase_2_symbolic": {
+          "status": "COMPLETED",
+          "universal_symbolic": "SEMANTIC_MAPPING_COMPLETE",
+          "passport_one": "IDENTITY_VERIFIED",
+          "timestamp": "2025-11-12T10:08:25.528119+00:00"
+        },
+        "phase_3_korenow": {
+          "status": "COMPLETED",
+          "real_time_processing": "ACTIVE",
+          "timestamp": "2025-11-12T10:08:25.528119+00:00"
+        },
+        "phase_4_e2e_workflow": {
+          "status": "COMPLETED",
+          "steps": [
+            "INITIATE",
+            "VALIDATE",
+            "AUTHORIZE",
+            "EXECUTE"
+          ],
+          "timestamp": "2025-11-12T10:08:25.528119+00:00"
+        },
+        "phase_5_escrow": {
+          "status": "COMPLETED",
+          "contract_deployed": true,
+          "escrow_id": "ESC-ASTRADE-Commodities--20251112-DD6B9ED4",
+          "timestamp": "2025-11-12T10:08:25.528119+00:00"
+        },
+        "phase_6_ml_ai": {
+          "status": "COMPLETED",
+          "fraud_detection": "PASSED",
+          "risk_assessment": "LOW_RISK",
+          "ai_personas": [
+            "diagnostic",
+            "compliance",
+            "settlement"
+          ],
+          "timestamp": "2025-11-12T10:08:25.528119+00:00"
+        },
+        "phase_7_settlement": {
+          "status": "IN_PROGRESS",
+          "mode": "T+0",
+          "timestamp": "2025-11-12T10:08:25.528119+00:00"
+        },
+        "phase_8_validation": {
+          "status": "PENDING",
+          "modules": [
+            "KorePulse",
+            "KoreLedger",
+            "KoreVault",
+            "Compliance"
+          ],
+          "timestamp": "2025-11-12T10:08:25.528119+00:00"
+        }
+      },
+      "overall_status": "IN_PROGRESS",
+      "timestamp": "2025-11-12T10:08:25.528119+00:00"
+    },
+    "treasury_dispatch": {
+      "dispatch_id": "DISP-3DFA8E9E",
+      "transaction_id": "TXN-ASTRADE-Commodities--20251112-7FE0F4E1",
+      "escrow_id": "ESC-ASTRADE-Commodities--20251112-DD6B9ED4",
+      "queue": "treasury_operator_queue",
+      "priority": "HIGH",
+      "dual_sign_off": {
+        "treasury_signer": {
+          "name": "BW Maiden",
+          "signed": true,
+          "timestamp": "2025-11-12T10:08:25.528119+00:00"
+        },
+        "legal_signer": {
+          "name": "General Benjii",
+          "signed": true,
+          "timestamp": "2025-11-12T10:08:25.528119+00:00"
+        }
+      },
+      "swift_dispatch": {
+        "status": "DISPATCHED",
+        "message_type": "RTGS",
+        "uetr": "90566b16-fa30-4ea1-902d-9294d972a995",
+        "timestamp": "2025-11-12T10:08:25.528119+00:00"
+      },
+      "timestamp": "2025-11-12T10:08:25.528119+00:00"
+    },
+    "audit_update": {
+      "audit_id": "AUDIT-391675A8",
+      "escrow_id": "ESC-ASTRADE-Commodities--20251112-DD6B9ED4",
+      "uetr": "90566b16-fa30-4ea1-902d-9294d972a995",
+      "transaction_id": "TXN-ASTRADE-Commodities--20251112-7FE0F4E1",
+      "lick_signature": "da53532a92b974efeb6938434bccaa3b77405d74c0f75fba11b238c2d5f400b1",
+      "blockchain_anchor": "0x982a7590b4c240f39e90ac7ea5f4eed5",
+      "audit_trail": {
+        "action": "UETR_ATTACHED",
+        "timestamp": "2025-11-12T10:08:25.528119+00:00",
+        "operator": "system"
+      },
+      "timestamp": "2025-11-12T10:08:25.528119+00:00"
+    },
+    "bank_confirmation": {
+      "confirmation_id": "CONF-6BD839CB",
+      "transaction_id": "TXN-ASTRADE-Commodities--20251112-7FE0F4E1",
+      "uetr": "90566b16-fa30-4ea1-902d-9294d972a995",
+      "status": "CONFIRMED",
+      "bank": "First National Bank",
+      "account": "63104063986",
+      "confirmation_time_minutes": 67,
+      "credit_posted": true,
+      "timestamp": "2025-11-12T10:08:25.528119+00:00"
+    },
+    "multisig_release": {
+      "release_id": "REL-00C6BBE1",
+      "escrow_id": "ESC-ASTRADE-Commodities--20251112-DD6B9ED4",
+      "transaction_id": "TXN-ASTRADE-Commodities--20251112-7FE0F4E1",
+      "required_signatures": 3,
+      "signatures_collected": 3,
+      "signatures": [
+        {
+          "signer": "BW Maiden",
+          "signature": "784b2773c4672b95d2f48bab215bf65b137085eb26ffc3410609d6965401f264",
+          "timestamp": "2025-11-12T10:08:25.528119+00:00"
+        },
+        {
+          "signer": "General Benjii",
+          "signature": "6468605ef5d7eedc3c514715ffd21ba651e8c23b950ede0a7e46daa023da601b",
+          "timestamp": "2025-11-12T10:08:25.528119+00:00"
+        },
+        {
+          "signer": "settlement.executor@korenet.vip",
+          "signature": "43903760b6f694d1d8674aa8e2878bff2d7abda4e2a798f3234f4ef2dff4f480",
+          "timestamp": "2025-11-12T10:08:25.528119+00:00"
+        }
+      ],
+      "release_status": "APPROVED",
+      "funds_visible": true,
+      "funds_spendable": true,
+      "client_portal_updated": true,
+      "timestamp": "2025-11-12T10:08:25.528119+00:00"
+    },
+    "release_workflow": {
+      "workflow_id": "RELWF-47B0A806",
+      "transaction_id": "TXN-ASTRADE-Commodities--20251112-7FE0F4E1",
+      "escrow_id": "ESC-ASTRADE-Commodities--20251112-DD6B9ED4",
+      "steps": {
+        "step_1_fund_release": {
+          "status": "COMPLETED",
+          "vault": "ABSA-SOVEREIGN-VAULT",
+          "amount": 1700000000.0,
+          "timestamp": "2025-11-12T10:08:25.528119+00:00"
+        },
+        "step_2_pairing_dissolution": {
+          "status": "COMPLETED",
+          "preserved_accounts": [
+            "INVESTEC-NOSTRO-MARJORIE-20B",
+            "BOC-ESCROW-20B-USD"
+          ],
+          "timestamp": "2025-11-12T10:08:25.528119+00:00"
+        },
+        "step_3_master_vault_sync": {
+          "status": "COMPLETED",
+          "sync_targets": [
+            "KoreVault",
+            "KoreLedger",
+            "KorePulse"
+          ],
+          "timestamp": "2025-11-12T10:08:25.528119+00:00"
+        },
+        "step_4_ull_broadcast": {
+          "status": "COMPLETED",
+          "broadcast_targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement"
+          ],
+          "transaction_hash": "0xb06e56065a6b49d5822bf8778bb0f317",
+          "timestamp": "2025-11-12T10:08:25.528119+00:00"
+        },
+        "step_5_pairing_reinstatement": {
+          "status": "COMPLETED",
+          "reinstated_pairings": "ALL",
+          "timestamp": "2025-11-12T10:08:25.528119+00:00"
+        },
+        "step_6_final_ull_sync": {
+          "status": "COMPLETED",
+          "sync_complete": true,
+          "timestamp": "2025-11-12T10:08:25.528119+00:00"
+        }
+      },
+      "overall_status": "COMPLETED",
+      "timestamp": "2025-11-12T10:08:25.528119+00:00"
+    }
+  },
+  "timestamp": "2025-11-12T10:08:25.528119+00:00",
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.172811+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.577852+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.894092+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.577852+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.577852+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.577852+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.577852+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

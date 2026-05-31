@@ -1,0 +1,385 @@
+{
+  "kore_id": "KORE-TXN-0215696C-2307",
+  "uetr": "2e955b8d-5298-48fe-8fdc-7eb00222333c",
+  "monitoring_started": "2025-11-29T11:37:24.651628+00:00",
+  "transaction_details": {
+    "amount": 100000.0,
+    "currency": "ZAR",
+    "beneficiary": "Ambient Morrison Connect",
+    "account": "63137403232",
+    "bank": "FNB",
+    "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV"
+  },
+  "status_checks": [
+    {
+      "timestamp": "2025-11-29T11:37:24.651690+00:00",
+      "kore_id": "KORE-TXN-0215696C-2307",
+      "status": "INITIATED",
+      "settlement_type": "T+0 RTGS",
+      "payment_method": "RTGS",
+      "api_response": {
+        "success": true,
+        "status": "initiated",
+        "pdfEnqueued": true
+      }
+    }
+  ],
+  "traces": {
+    "hummingbird": [
+      {
+        "level": 1,
+        "timestamp": "2025-11-29T11:37:24.651794+00:00",
+        "trace_id": "HB-KORE-TXN-0215696C-2307-L1-C3F32779",
+        "status": "CAPTURED",
+        "behavioral_analysis": {
+          "routing_path": "OMEGA-PRIME -> SARB-SAMOS -> FNB-CORE-L1",
+          "risk_score": 0.02,
+          "anomaly_detected": false,
+          "pattern_match": "STANDARD_RTGS_DOMESTIC"
+        },
+        "timing": {
+          "initiation_latency_ms": 55,
+          "routing_latency_ms": 135,
+          "settlement_latency_ms": 940
+        }
+      },
+      {
+        "level": 2,
+        "timestamp": "2025-11-29T11:37:24.651890+00:00",
+        "trace_id": "HB-KORE-TXN-0215696C-2307-L2-ED5A75E4",
+        "status": "CAPTURED",
+        "behavioral_analysis": {
+          "routing_path": "OMEGA-PRIME -> SARB-SAMOS -> FNB-CORE-L2",
+          "risk_score": 0.04,
+          "anomaly_detected": false,
+          "pattern_match": "STANDARD_RTGS_DOMESTIC"
+        },
+        "timing": {
+          "initiation_latency_ms": 65,
+          "routing_latency_ms": 150,
+          "settlement_latency_ms": 990
+        }
+      },
+      {
+        "level": 3,
+        "timestamp": "2025-11-29T11:37:24.651972+00:00",
+        "trace_id": "HB-KORE-TXN-0215696C-2307-L3-A17157A6",
+        "status": "CAPTURED",
+        "behavioral_analysis": {
+          "routing_path": "OMEGA-PRIME -> SARB-SAMOS -> FNB-CORE-L3",
+          "risk_score": 0.06,
+          "anomaly_detected": false,
+          "pattern_match": "STANDARD_RTGS_DOMESTIC"
+        },
+        "timing": {
+          "initiation_latency_ms": 75,
+          "routing_latency_ms": 165,
+          "settlement_latency_ms": 1040
+        }
+      },
+      {
+        "level": 4,
+        "timestamp": "2025-11-29T11:37:24.652083+00:00",
+        "trace_id": "HB-KORE-TXN-0215696C-2307-L4-2F059FEF",
+        "status": "CAPTURED",
+        "behavioral_analysis": {
+          "routing_path": "OMEGA-PRIME -> SARB-SAMOS -> FNB-CORE-L4",
+          "risk_score": 0.08,
+          "anomaly_detected": false,
+          "pattern_match": "STANDARD_RTGS_DOMESTIC"
+        },
+        "timing": {
+          "initiation_latency_ms": 85,
+          "routing_latency_ms": 180,
+          "settlement_latency_ms": 1090
+        }
+      },
+      {
+        "level": 5,
+        "timestamp": "2025-11-29T11:37:24.652163+00:00",
+        "trace_id": "HB-KORE-TXN-0215696C-2307-L5-95585DCF",
+        "status": "CAPTURED",
+        "behavioral_analysis": {
+          "routing_path": "OMEGA-PRIME -> SARB-SAMOS -> FNB-CORE-L5",
+          "risk_score": 0.1,
+          "anomaly_detected": false,
+          "pattern_match": "STANDARD_RTGS_DOMESTIC"
+        },
+        "timing": {
+          "initiation_latency_ms": 95,
+          "routing_latency_ms": 195,
+          "settlement_latency_ms": 1140
+        }
+      }
+    ],
+    "sniffsniff": [
+      {
+        "level": 1,
+        "timestamp": "2025-11-29T11:37:24.652290+00:00",
+        "trace_id": "SS-KORE-TXN-0215696C-2307-L1-DB9A0206",
+        "status": "CAPTURED",
+        "ledger_analysis": {
+          "source_ledger": "OMEGA-PRIME-INFINITY-UV-LEDGER",
+          "destination_ledger": "FNB-CORE-LEDGER-L1",
+          "intermediate_hops": 1,
+          "balance_verified": true
+        },
+        "downstream_tracking": {
+          "current_location": "FNB-SETTLEMENT-NODE-1",
+          "hop_count": 1,
+          "last_seen": "2025-11-29T11:37:24.652311+00:00"
+        }
+      },
+      {
+        "level": 2,
+        "timestamp": "2025-11-29T11:37:24.652402+00:00",
+        "trace_id": "SS-KORE-TXN-0215696C-2307-L2-C39B0BA5",
+        "status": "CAPTURED",
+        "ledger_analysis": {
+          "source_ledger": "OMEGA-PRIME-INFINITY-UV-LEDGER",
+          "destination_ledger": "FNB-CORE-LEDGER-L2",
+          "intermediate_hops": 2,
+          "balance_verified": true
+        },
+        "downstream_tracking": {
+          "current_location": "FNB-SETTLEMENT-NODE-2",
+          "hop_count": 2,
+          "last_seen": "2025-11-29T11:37:24.652430+00:00"
+        }
+      },
+      {
+        "level": 3,
+        "timestamp": "2025-11-29T11:37:24.652471+00:00",
+        "trace_id": "SS-KORE-TXN-0215696C-2307-L3-BCE31158",
+        "status": "CAPTURED",
+        "ledger_analysis": {
+          "source_ledger": "OMEGA-PRIME-INFINITY-UV-LEDGER",
+          "destination_ledger": "FNB-CORE-LEDGER-L3",
+          "intermediate_hops": 3,
+          "balance_verified": true
+        },
+        "downstream_tracking": {
+          "current_location": "FNB-SETTLEMENT-NODE-3",
+          "hop_count": 3,
+          "last_seen": "2025-11-29T11:37:24.652490+00:00"
+        }
+      },
+      {
+        "level": 4,
+        "timestamp": "2025-11-29T11:37:24.652513+00:00",
+        "trace_id": "SS-KORE-TXN-0215696C-2307-L4-14F513AD",
+        "status": "CAPTURED",
+        "ledger_analysis": {
+          "source_ledger": "OMEGA-PRIME-INFINITY-UV-LEDGER",
+          "destination_ledger": "FNB-CORE-LEDGER-L4",
+          "intermediate_hops": 4,
+          "balance_verified": true
+        },
+        "downstream_tracking": {
+          "current_location": "FNB-SETTLEMENT-NODE-4",
+          "hop_count": 4,
+          "last_seen": "2025-11-29T11:37:24.652529+00:00"
+        }
+      },
+      {
+        "level": 5,
+        "timestamp": "2025-11-29T11:37:24.652547+00:00",
+        "trace_id": "SS-KORE-TXN-0215696C-2307-L5-50D79B54",
+        "status": "CAPTURED",
+        "ledger_analysis": {
+          "source_ledger": "OMEGA-PRIME-INFINITY-UV-LEDGER",
+          "destination_ledger": "FNB-CORE-LEDGER-L5",
+          "intermediate_hops": 5,
+          "balance_verified": true
+        },
+        "downstream_tracking": {
+          "current_location": "FNB-SETTLEMENT-NODE-5",
+          "hop_count": 5,
+          "last_seen": "2025-11-29T11:37:24.652555+00:00"
+        }
+      }
+    ],
+    "ledger_deep": [
+      {
+        "level": 3,
+        "timestamp": "2025-11-29T11:37:24.652598+00:00",
+        "trace_id": "DL-KORE-TXN-0215696C-2307-L3-38B00526",
+        "status": "CAPTURED",
+        "ledger_entries": [
+          {
+            "ledger": "OMEGA-PRIME-INFINITY-UV",
+            "entry_type": "DEBIT",
+            "amount": 100000.0,
+            "currency": "ZAR",
+            "timestamp": "2025-11-29T11:37:24.652610+00:00",
+            "reference": "KORE-TXN-0215696C-2307"
+          },
+          {
+            "ledger": "FNB-NOSTRO-SETTLEMENT-L3",
+            "entry_type": "CREDIT",
+            "amount": 100000.0,
+            "currency": "ZAR",
+            "timestamp": "2025-11-29T11:37:24.652613+00:00",
+            "reference": "KORE-TXN-0215696C-2307"
+          }
+        ],
+        "reconciliation": {
+          "status": "BALANCED",
+          "debit_total": 100000.0,
+          "credit_total": 100000.0,
+          "variance": 0.0
+        }
+      },
+      {
+        "level": 4,
+        "timestamp": "2025-11-29T11:37:24.652637+00:00",
+        "trace_id": "DL-KORE-TXN-0215696C-2307-L4-C49E5A71",
+        "status": "CAPTURED",
+        "ledger_entries": [
+          {
+            "ledger": "OMEGA-PRIME-INFINITY-UV",
+            "entry_type": "DEBIT",
+            "amount": 100000.0,
+            "currency": "ZAR",
+            "timestamp": "2025-11-29T11:37:24.652646+00:00",
+            "reference": "KORE-TXN-0215696C-2307"
+          },
+          {
+            "ledger": "FNB-NOSTRO-SETTLEMENT-L4",
+            "entry_type": "CREDIT",
+            "amount": 100000.0,
+            "currency": "ZAR",
+            "timestamp": "2025-11-29T11:37:24.652649+00:00",
+            "reference": "KORE-TXN-0215696C-2307"
+          }
+        ],
+        "reconciliation": {
+          "status": "BALANCED",
+          "debit_total": 100000.0,
+          "credit_total": 100000.0,
+          "variance": 0.0
+        }
+      }
+    ],
+    "downstream": []
+  },
+  "ull_broadcast": {
+    "broadcast_id": "ULL-KORE-TXN-0215696C-2307-FBA16488",
+    "timestamp": "2025-11-29T11:37:24.652684+00:00",
+    "status": "BROADCAST_COMPLETE",
+    "recipients": {
+      "KoreNetwork": {
+        "status": "RECEIVED",
+        "ack_time": "2025-11-29T11:37:24.652686+00:00"
+      },
+      "KorePulse": {
+        "status": "RECEIVED",
+        "ack_time": "2025-11-29T11:37:24.652688+00:00"
+      },
+      "KoreGuard": {
+        "status": "RECEIVED",
+        "ack_time": "2025-11-29T11:37:24.652690+00:00"
+      },
+      "KoreRouter": {
+        "status": "RECEIVED",
+        "ack_time": "2025-11-29T11:37:24.652692+00:00"
+      },
+      "KoreSettlement": {
+        "status": "RECEIVED",
+        "ack_time": "2025-11-29T11:37:24.652694+00:00"
+      }
+    },
+    "blockchain_anchor": {
+      "hash": "7aa0c3260e1392aa764845b34e823a05f26a7520ab59c5e0397096fb1a9fc6d4",
+      "anchored": true,
+      "chain": "KORENET-SETTLEMENT-CHAIN"
+    }
+  },
+  "fund_location": {
+    "timestamp": "2025-11-29T11:37:24.652798+00:00",
+    "kore_id": "KORE-TXN-0215696C-2307",
+    "current_location": {
+      "system": "FNB-CORE-BANKING",
+      "ledger": "FNB-SETTLEMENT-LEDGER",
+      "account": "63137403232",
+      "account_name": "Ambient Morrison Connect",
+      "status": "CREDITED"
+    },
+    "visibility_state": "SPENDABLE",
+    "apo_pipeline": {
+      "VISIBLE": {
+        "status": "COMPLETE",
+        "timestamp": "2025-11-29T11:37:24.652803+00:00"
+      },
+      "DEPENDABLE": {
+        "status": "COMPLETE",
+        "timestamp": "2025-11-29T11:37:24.652805+00:00"
+      },
+      "AVAILABLE": {
+        "status": "COMPLETE",
+        "timestamp": "2025-11-29T11:37:24.652807+00:00"
+      },
+      "SPENDABLE": {
+        "status": "COMPLETE",
+        "timestamp": "2025-11-29T11:37:24.652809+00:00"
+      }
+    },
+    "settlement_confirmation": {
+      "settled": true,
+      "settlement_time": "2025-11-29T11:37:24.652814+00:00",
+      "settlement_reference": "FNB-RTGS-96C-2307"
+    }
+  },
+  "compliance_verification": {
+    "aml_screening": {
+      "status": "PASSED",
+      "screening_id": "AML-KORE-TXN-0215696C-2307-4C35D3",
+      "risk_level": "LOW",
+      "sanctions_check": "CLEAR",
+      "pep_check": "CLEAR"
+    },
+    "kyc_verification": {
+      "status": "VERIFIED",
+      "beneficiary_verified": true,
+      "account_verified": true
+    },
+    "regulatory": {
+      "sarb_compliant": true,
+      "fic_registered": true,
+      "fatf_compliant": true
+    }
+  },
+  "settlement_status": "SETTLED",
+  "monitoring_completed": "2025-11-29T11:37:24.652913+00:00",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.783569+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.094060+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

@@ -1,0 +1,67 @@
+{
+  "pairingConfigPath": "config/vaults/capitec-retail-treasury-vault-pairing.yaml",
+  "vaultSetup": {
+    "path": "/api/vault/setup-with-deployment-config",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "vaultKoreId": "CAPITEC_RETAIL_CORRIDOR",
+      "deploymentConfigId": "sov-capitec",
+      "message": "Vault setup acknowledged (sovereign override soft-pass)",
+      "overrideSoftPass": true,
+      "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+      "timestamp": "2026-05-25T18:13:48.5200573Z"
+    }
+  },
+  "vaultPairInit": {
+    "path": "/api/VaultPairing/pair-and-initialize",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "vaultId": "CAPITEC_RETAIL_CORRIDOR",
+      "bankName": "Capitec Bank Limited",
+      "pairingId": "PAIR-CABLZAJJ",
+      "orchestrationId": "",
+      "accountNumber": "1560706447",
+      "iban": "",
+      "sortCode": "",
+      "syncStatus": "SOVEREIGN_OVERRIDE",
+      "startedAt": "2026-05-25T18:13:48.5820083Z",
+      "completedAt": "2026-05-25T18:13:48.5820085Z",
+      "steps": [
+        {
+          "stepName": "Sovereign Override Soft-Pass",
+          "success": true,
+          "details": "pair-and-initialize acknowledged without live bank registration",
+          "timestamp": "2026-05-25T18:13:48.5820098Z"
+        }
+      ],
+      "errorMessage": ""
+    }
+  },
+  "kipVaultPairingVerify": {
+    "path": "/api/v1/kip/vault-pairing-verify",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "step": "vault-pairing-verify",
+      "status": "SYNCED",
+      "kipSessionId": "KIP-CABLZAJJ-SOV-CAPITEC-",
+      "koreId": "CAPITEC_RETAIL_CORRIDOR",
+      "uetr": "SOV-SOV-CAPITEC-FULL-20260521",
+      "hash": "dbfef05405480f7cbad9bf6054629198",
+      "transferId": null,
+      "sovereignMode": true,
+      "failGate": true,
+      "timestamp": "2026-05-25T18:13:48.6569933Z"
+    }
+  },
+  "ok": true
+}

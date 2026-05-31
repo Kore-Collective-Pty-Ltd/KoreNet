@@ -1,0 +1,69 @@
+replicaCount: 1
+
+image:
+  repository: korenetsacr.azurecr.io/correspondent-api
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: acr-secret
+
+serviceAccount:
+  create: false
+  name: "Korenet-deploy"
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/http2-push-preload: "true"
+  hosts:
+    - host: correspondent.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: wildcardcloudcert-fullchain
+      hosts:
+        - correspondent.korenet.cloud
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+env:
+  Bus__FullyQualifiedNamespace: ""
+  Bus__TopicEvents: "korenet.events"
+  KeyVault__VaultUri: ""
+  Policy__MinCorridorScore: "70"
+  Policy__MinConnectorScore: "80"
+  Policy__MinRollingSla: "70"
+  Policy__GlobalMinCorridorTrustScore: "70"
+
+secretEnv:
+  - name: Data__PostgresConnectionString
+    secretName: korenet-correspondent-secrets
+    secretKey: postgres-connection-string
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 80
+  initialDelaySeconds: 15
+  periodSeconds: 30
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 80
+  initialDelaySeconds: 5
+  periodSeconds: 10

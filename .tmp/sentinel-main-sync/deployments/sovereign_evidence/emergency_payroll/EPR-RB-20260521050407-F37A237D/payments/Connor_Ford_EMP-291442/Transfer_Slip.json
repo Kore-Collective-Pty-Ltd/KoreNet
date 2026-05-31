@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-DF461EAA",
+  "bankSide": "sender",
+  "uetr": "18424e37-7562-4518-bec4-f28f69230b3a",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-291442",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "421150.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Connor Ford",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:52Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-DF461EAA",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "05e9ed3d60cfe68a58b4000f5ed8ab647e7ef678f2bd2524e9b1292e13a680a7",
+    "lickVersion": "V6"
+  }
+}

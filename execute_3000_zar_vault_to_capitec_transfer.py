@@ -26,7 +26,7 @@ class InternalCapitecTransfer:
         self.amount = 3000.00
         self.currency = "ZAR"
 
-        self.jwt_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+        self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
         self.lick_key = None
 
     def fetch_lick_key_from_azure(self):

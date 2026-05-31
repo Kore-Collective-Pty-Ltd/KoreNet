@@ -1,0 +1,16 @@
+{
+  "canonical_sha256": "048fb8bd9a9bee4bff5b3c1e0e35eb98aa340fb26036b9b3c0c2bffbf40a5840",
+  "evidence": {
+    "channel": "payroll-channel",
+    "mode": "EVIDENCE_ONLY",
+    "payload": {
+      "agent": "PayrollOrchestrator.Agent",
+      "detail": "OK",
+      "event": "emergency_payroll.initiate",
+      "runbook_id": "EPR-RB-20260519132954-F5946E45",
+      "success": true,
+      "waypoint_id": "WP-INIT"
+    }
+  },
+  "lick_signature_hex": "fe8dc0095ed74bf209d9040470aa64dbd10073c44e8e061c514361bcb8d31b0e"
+}

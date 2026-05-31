@@ -1,0 +1,189 @@
+{
+  "certificate_type": "TREASURY_BILL",
+  "certificate_subtype": "COUPON_BEARING",
+  "instrument_class": "SOVEREIGN_TREASURY_BILL",
+  "document_id": "TBILL-CERT-010-1ED361E2E4D1",
+  "tbill_id": "KORE-TBILL-010-20260317",
+  "batch_id": "KORE-TBILL-BATCH-20260317-10x100M",
+  "bill_number": 10,
+  "total_bills_in_batch": 10,
+  "isin": "ZAKN1TBILL40",
+  "cusip": "KN1TBILL4",
+  "usi": "KORECOLLNCD20260317KN1TBI",
+  "etr": "kore-tbill-20260317-100mgbp-kn1tbill",
+  "coreledger_isin": "CLBK20260317KN1TBI",
+  "issue_number": "KORE-TBILL-20260317-010",
+  "instrument_kore_id": "KORE-TBILL-010-D60B69D0",
+  "title": "TREASURY BILL",
+  "subtitle": "Kore Nation - GBP 100,000,000 - Bill 10 of 10 - 5 Year Term",
+  "issuer": {
+    "legal_name": "Kore Collective Pty Ltd",
+    "trading_name": "Kore Nation",
+    "jurisdiction": "South Africa",
+    "registration_number": "2020/118214/07",
+    "address": "Johannesburg, Gauteng, South Africa",
+    "swift_bic": "ABORJJXX",
+    "lei": "549300KORE2020118214",
+    "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4",
+    "regulator": "South African Reserve Bank (SARB) / Financial Sector Conduct Authority (FSCA)",
+    "fsca_reference": "FSP-2020-118214",
+    "treasury_account": "KORE-TREASURY-GBP-TBILL",
+    "vault_id": "KORE-SOVEREIGN-VAULT-ZA-KN1TBI"
+  },
+  "holder": {
+    "name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "jurisdiction": "South Africa",
+    "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4",
+    "lei": "549300KORE2020118214"
+  },
+  "instrument_details": {
+    "principal_amount": 100000000,
+    "principal_formatted": "GBP 100,000,000.00 (One Hundred Million Pounds Sterling)",
+    "batch_total_amount": 1000000000,
+    "batch_total_formatted": "GBP 1,000,000,000.00 (One Billion Pounds Sterling)",
+    "currency": "GBP",
+    "issue_date": "2026-03-17",
+    "maturity_date": "2031-03-16",
+    "term_years": 5,
+    "term_days": 1825,
+    "interest_rate": 7.5,
+    "interest_rate_formatted": "7.5% per annum, fixed",
+    "day_count_convention": "ACT/365",
+    "payment_frequency": "ANNUAL",
+    "annual_interest": 7500000.0,
+    "total_interest": 37500000.0,
+    "maturity_value": 137500000.0,
+    "redemption_type": "BULLET_MATURITY",
+    "early_redemption": "NOT_PERMITTED"
+  },
+  "global_identifiers": {
+    "isin": "ZAKN1TBILL40",
+    "cusip": "KN1TBILL4",
+    "usi": "KORECOLLNCD20260317KN1TBI",
+    "etr": "kore-tbill-20260317-100mgbp-kn1tbill",
+    "coreledger_isin": "CLBK20260317KN1TBI",
+    "sedol": "KOREKN1",
+    "bloomberg_id": "KORETBILL10 Corp",
+    "reuters_ric": "KORETBILL10.JO",
+    "figi": "BBGKN1TBITBILL"
+  },
+  "depository_registrations": {
+    "clearstream": {
+      "depository": "Clearstream Banking S.A.",
+      "depository_code": "CEDELULLXXX",
+      "location": "42 Avenue JF Kennedy, L-1855 Luxembourg",
+      "reference": "CLR-TBILL-010-GBP-KORE-KN1TBI",
+      "registration_status": "REGISTERED",
+      "listing_status": "LISTED",
+      "settlement_eligibility": "ELIGIBLE",
+      "claimable": true,
+      "transferable": true,
+      "account_type": "SECURITIES_ACCOUNT",
+      "settlement_system": "TARGET2_SECURITIES"
+    },
+    "euroclear": {
+      "depository": "Euroclear Bank SA/NV",
+      "depository_code": "MABORBEBBRU",
+      "location": "1 Boulevard du Roi Albert II, B-1210 Brussels, Belgium",
+      "reference": "EUR-TBILL-010-GBP-KORE-KN1TBI",
+      "registration_status": "REGISTERED",
+      "listing_status": "LISTED",
+      "settlement_eligibility": "ELIGIBLE",
+      "claimable": true,
+      "transferable": true,
+      "account_type": "SECURITIES_ACCOUNT",
+      "settlement_system": "EUROCLEAR_SYSTEM"
+    },
+    "binance": {
+      "exchange": "Binance Holdings Ltd",
+      "platform": "Binance Custody (Ceffu)",
+      "reference": "BNC-TBILL-010-GBP-KORE-KN1TBI",
+      "registration_status": "REGISTERED",
+      "custody_status": "ACTIVE",
+      "asset_class": "FIXED_INCOME_TREASURY_BILL",
+      "claimable": true,
+      "transferable": true,
+      "tokenized": true,
+      "token_standard": "ERC-3643",
+      "chain": "Ethereum Mainnet",
+      "contract_address": "0x151c3026cb9ffa73fc94adc45b0fba426aaa6e9f"
+    }
+  },
+  "negotiability": {
+    "type": "FREELY_NEGOTIABLE",
+    "form": "BEARER_INSTRUMENT",
+    "transferability": "UNRESTRICTED",
+    "secondary_market": "ELIGIBLE"
+  },
+  "status": {
+    "registration_status": "REGISTERED",
+    "clearstream_status": "ACTIVE",
+    "euroclear_status": "ACTIVE",
+    "binance_status": "ACTIVE",
+    "settlement_status": "SETTLED",
+    "custody_status": "IN_CUSTODY"
+  },
+  "release_codes": {
+    "certificate_hash": "4896afb593bd11fecc1c4b3cdf0471f167b9133ce5d17a3a2775e52b75df514f",
+    "settlement_transaction_id": "KESF-TBILL-SETTLE-010-7e8d9c6e",
+    "release_id": "REL-TBILL-010-002ceb52",
+    "compliance_certificate_number": "CC-TBILL-010-a4177d76",
+    "pid_primary": "PID-TBILL-010-PRIMARY",
+    "pid_secondary": "PID-TBILL-010-SECONDARY",
+    "verification_hash": "81737c2339e548a3934e882d0a86797dfb652e9fcc408db5b80836d4cd04a1c5"
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "role": "Primary_Authorizer",
+      "status": "SIGNED",
+      "date": "2026-03-17"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign_Authority",
+      "status": "SIGNED",
+      "date": "2026-03-17"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary_Authorizer",
+      "status": "SIGNED",
+      "date": "2026-03-17"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal_Notarization",
+      "status": "SIGNED",
+      "date": "2026-03-17"
+    }
+  ],
+  "blockchain_anchor": "73d55bb80db674c2a86c94b485f4dc53186cfc32965daa5c83e2d739c729626c",
+  "uetr": "43d26be6-da89-5609-8bb3-ab1faac196ec",
+  "batch_uetr": "f9cc1f8c-dac3-5ff9-96f4-8ca1cfd1a4fe",
+  "escrow_id": "KESF-TBILL-010-99d92ac2",
+  "validation": {
+    "isin_valid": true,
+    "isin_format": "ISO 6166 Compliant",
+    "cusip_valid": true,
+    "cusip_format": "CUSIP Compliant",
+    "usi_valid": true,
+    "usi_format": "CFTC Compliant",
+    "etr_valid": true,
+    "etr_format": "Lowercase with hyphen separator",
+    "check_digit_isin": "0",
+    "check_digit_cusip": "4",
+    "country_code": "ZA",
+    "isin_cusip_cross_reference": "VALID",
+    "cusip_embedded_in_isin": true
+  },
+  "created_at": "2026-03-17T15:00:00.000000+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

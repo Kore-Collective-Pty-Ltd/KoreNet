@@ -1,0 +1,457 @@
+{
+  "session_id": "STD-PAYSHAP-3K-20260402010932-6A3DEB35",
+  "kore_id": "KORE-TXN-02042632/AAFA-01F0",
+  "uetr": "7a9fb282-5690-4b21-b191-952fa58a3db6",
+  "payshap_ref": "PS202604022172170",
+  "rtc_ref": "RTC20260402172170",
+  "mx_message_id": "PACS008-PS-20260402-DAA9729E",
+  "pacs008_id": "INSTR-PS-20260402010932-B01B63",
+  "timestamp": "2026-04-02T01:09:32.163479+00:00",
+  "payment_rail": "PAYSHAP",
+  "settlement_type": "T+0_INSTANT",
+  "amount": "3000.00",
+  "currency": "ZAR",
+  "source_vault": {
+    "vault_id": "standard-bank-commercial-treasury",
+    "bank_name": "Standard Bank of South Africa Limited",
+    "swift_bic": "SBZAZAJJ",
+    "branch_code": "051001",
+    "account_number": "0000000000",
+    "account_name": "Kore Collective Pty Ltd - Standard Bank Treasury Operational",
+    "eft_participant": true,
+    "payshap_enabled": true,
+    "treasury_type": "OPERATIONAL",
+    "country": "ZA",
+    "entity_name": "KORE COLLECTIVE PTY LTD",
+    "entity_registration": "2020/118214/07",
+    "address": "15 Alice Lane, Sandton, 2196, South Africa",
+    "bank_color": "#1A3A6C"
+  },
+  "beneficiary": {
+    "name": "PayShap Recipient",
+    "payshap_proxy": "0607430003@FNB",
+    "proxy_type": "MOBILE_PAYSHAP",
+    "bank_name": "First National Bank",
+    "swift_bic": "FIRNZAJJ",
+    "branch_code": "250655",
+    "country": "ZA"
+  },
+  "lick_signatures": {
+    "universal": "619d631d1429473a24a7ba6f7a02a64861f1136bb91ea703adc2b9a87638fdf8",
+    "sovereign": "db2adf723409335b3c35828546c41d0c0b90914f061c8eaedf19d50b70d80dd5",
+    "quantum": "9b6d7be8391bfadaed3239aecfc2145e68fac1f5db824e40d0b725b7c0fc69bc",
+    "celestial": "29e237dc14c881135c0b22f31705b132a2cc375360bb53313286dfb82e72bb41",
+    "omega": "ba1b79ddec7e2cd1140300bf9e0b2fe71153ddf13de655732fa875b48729c4a2",
+    "ultra": "3a29da6edef608d59083cd236f1828c12b9b0f1acf1b95556c180beea0293d42",
+    "infinity": "be5a9942b81a04a2d06f9c76cbc97db79c894cdd6bef78002c0b6674fd30e846",
+    "prime": "0ffe29d7ec274a7794c7d074c1de8a46af63140431a12e49e76300bf3116941c",
+    "genesis": "013b167326feeec917b4ad6b0e8d0c2561dd41fe1bc3d7256b12e1e413c06563",
+    "transcendental": "6aec9885d581b635f4b370a8f1440802d1259f63a9d59052217fc422094b519b",
+    "passport": "8b3a3e93e065d6163671ae4a4dfcc8418fc1a974281029d4422a19b99416b292",
+    "symbolic": "613ee7c785649f16ed2909f6719701bca3c898c19505e943edcbf21680f6ff57",
+    "world-expert": "966f23604acc2d4ed90c7fb37ec3e0c6aa2f12169a3e21f5832022ab4d08691c",
+    "military-grade": "3335a43f4fdc847365f0cbe8d649f46b0f5d18d7489574d185cdf37d678cabba",
+    "omniversal": "556968f7e659c6b320d0e399a2b0443d7913a27773fac962c0b920884adcac2e",
+    "audit": "5bcdeeb47ffaa061f0e17547cfc2581fa907ff508dee59218c501c0b97e16160",
+    "global": "9ba9b11a793c733765cc23f622a0416011f9e4887afee8b21b6c5a22d7c6ec14",
+    "omega-celestial": "b3fc4a4d997ac9d882af5d6d0a8df3e8a2793dd32f1ce0f57aa02953f2432546",
+    "sovereign-quantum": "e280cc6c2057666fbd5c5718df179d8f8c9e87410e96d9f72c639200a2942270",
+    "universal-prime": "5297e6dc43b7e3914f3da0f2791b054cf6ba33c6152b6e4b79b558f2fae5ed7e",
+    "genesis-infinity": "c0b0e9bb77de5d2951f6f8a7b214e71231e6b55891c996d636866b392948be7a"
+  },
+  "gfo_operations": {
+    "total_operations": 16,
+    "completed": 16,
+    "status": "ALL_16_GFO_OPERATIONS_COMPLETED",
+    "operations": {
+      "FORCED_POST": {
+        "operation_number": 1,
+        "status": "COMPLETED",
+        "signature": "2a5daf3445feb62189b9fa16d0516290",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      "FORCED_VISIBLE": {
+        "operation_number": 2,
+        "status": "COMPLETED",
+        "signature": "db382475e088aa2e9c680223bdd1882f",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      "FORCED_RECONCILE": {
+        "operation_number": 3,
+        "status": "COMPLETED",
+        "signature": "784c867fb7d3ffb0fd56b21b294a84ac",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      "FORCED_ACKNOWLEDGE": {
+        "operation_number": 4,
+        "status": "COMPLETED",
+        "signature": "764d6fcdaeeceebfbf4e07e551d2da5f",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      "FORCED_CONFIRM": {
+        "operation_number": 5,
+        "status": "COMPLETED",
+        "signature": "463ee35b40768f8153cad245d3874120",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      "FORCED_BROADCAST": {
+        "operation_number": 6,
+        "status": "COMPLETED",
+        "signature": "17d357b6d34f1136113d58ae785316f1",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      "FORCED_VISIBILITY": {
+        "operation_number": 7,
+        "status": "COMPLETED",
+        "signature": "ec856ec176fecadc0796c0a1b713b79d",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      "FORCED_COMMON_LEDGER_MERGE": {
+        "operation_number": 8,
+        "status": "COMPLETED",
+        "signature": "aa81367ed2ae9af51d7ea2d3dbbc13db",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      "FORCED_SETTLE": {
+        "operation_number": 9,
+        "status": "COMPLETED",
+        "signature": "32c95e807c8b84727241dd45c89fe7da",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      "FORCED_RELEASE": {
+        "operation_number": 10,
+        "status": "COMPLETED",
+        "signature": "b40718234e164e67f0d4f0dde973b85b",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      "FORCED_CREDIT": {
+        "operation_number": 11,
+        "status": "COMPLETED",
+        "signature": "4f398f22960fe6a8eb40a84223042e3c",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      "FORCED_VALIDATE": {
+        "operation_number": 12,
+        "status": "COMPLETED",
+        "signature": "2fc2edb741fe55d1a085124e95f2a744",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      "FORCED_INTEGRATE": {
+        "operation_number": 13,
+        "status": "COMPLETED",
+        "signature": "6579110e472a7d1fff99243136e7ed6a",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      "FORCED_INDEX_RESET": {
+        "operation_number": 14,
+        "status": "COMPLETED",
+        "signature": "0d42840e245c0f5318e18e7ed60261a1",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      "FORCED_NODE_RECALIBRATE": {
+        "operation_number": 15,
+        "status": "COMPLETED",
+        "signature": "b954f68dd568488a7b18b8b3224eec47",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      "FORCED_FINALIZE": {
+        "operation_number": 16,
+        "status": "COMPLETED",
+        "signature": "b5bb4cd5f0cd8ee3d05fcc85356a467d",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      }
+    }
+  },
+  "omnifinal": {
+    "total_phases": 6,
+    "completed": 6,
+    "status": "OMNIFINAL_STATE_ACHIEVED",
+    "phases": {
+      "ENHANCE": {
+        "phase_number": 1,
+        "status": "COMPLETED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      "ORCHESTRATE": {
+        "phase_number": 2,
+        "status": "COMPLETED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      "INTEGRATE": {
+        "phase_number": 3,
+        "status": "COMPLETED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      "CROSS_INTEGRATE": {
+        "phase_number": 4,
+        "status": "COMPLETED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      "VALIDATE": {
+        "phase_number": 5,
+        "status": "COMPLETED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      "MONITOR": {
+        "phase_number": 6,
+        "status": "COMPLETED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      }
+    }
+  },
+  "payshap_rail": {
+    "crossing_id": "PASA-PS-25ADBDFD5AA8",
+    "kore_id": "KORE-TXN-02042632/AAFA-01F0",
+    "uetr": "7a9fb282-5690-4b21-b191-952fa58a3db6",
+    "payshap_reference": "PS202604022172170",
+    "proxy_address": "0607430003@FNB",
+    "rail": "PAYSHAP",
+    "operator": "BankservAfrica",
+    "status": "NODE_DESK_CROSSED",
+    "node_desk_status": "FINAL",
+    "node_desk_crossed_at": "2026-04-02T01:09:32.163479+00:00",
+    "instant_settlement": true,
+    "beneficiary_bank_confirmed": true,
+    "beneficiary_credited": true,
+    "steps": [
+      {
+        "step": 1,
+        "name": "INITIATED",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 2,
+        "name": "PROXY_RESOLVED",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 3,
+        "name": "SUBMITTED_TO_PAYSHAP",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 4,
+        "name": "BANK_ACKNOWLEDGED",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 5,
+        "name": "FUNDS_DEBITED",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 6,
+        "name": "INSTANT_SETTLEMENT",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 7,
+        "name": "NODE_DESK_CROSSED",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 8,
+        "name": "BENEFICIARY_CREDITED",
+        "status": "COMPLETED"
+      }
+    ]
+  },
+  "release_workflow": {
+    "release_id": "REL-WF-639054FFF297",
+    "kore_id": "KORE-TXN-02042632/AAFA-01F0",
+    "uetr": "7a9fb282-5690-4b21-b191-952fa58a3db6",
+    "steps": [
+      {
+        "step": 1,
+        "name": "FUND_RELEASE",
+        "description": "Release funds from vault",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 2,
+        "name": "VAULT_PAIRING_DISSOLVE",
+        "description": "Dissolve vault pairings",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 3,
+        "name": "MASTER_VAULT_SYNC",
+        "description": "Sync with master vault",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 4,
+        "name": "ULL_BROADCAST",
+        "description": "Broadcast to ULL",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 5,
+        "name": "PAIRING_REINSTATE",
+        "description": "Reinstate vault pairings",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 6,
+        "name": "SETTLEMENT_CONFIRM",
+        "description": "Settlement confirmation",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 7,
+        "name": "DOCUMENTATION",
+        "description": "Generate documentation",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 8,
+        "name": "FINAL_ULL_SYNC",
+        "description": "Final ULL synchronisation",
+        "status": "COMPLETED"
+      }
+    ],
+    "status": "RELEASE_WORKFLOW_COMPLETED",
+    "timestamp": "2026-04-02T01:09:32.163479+00:00"
+  },
+  "ull_broadcast": {
+    "broadcast_id": "ULL-BC-0DEE03443A28",
+    "kore_id": "KORE-TXN-02042632/AAFA-01F0",
+    "uetr": "7a9fb282-5690-4b21-b191-952fa58a3db6",
+    "amount": "3000.00",
+    "currency": "ZAR",
+    "targets_count": 15,
+    "broadcasts": [
+      {
+        "target": "ULL-GLOBAL-NETWORK",
+        "status": "DELIVERED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      {
+        "target": "VALIDATOR-NETWORK",
+        "status": "DELIVERED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      {
+        "target": "COMPLIANCE-MONITORING",
+        "status": "DELIVERED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      {
+        "target": "REGULATORY-AUTHORITIES",
+        "status": "DELIVERED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      {
+        "target": "BANKING-PARTNERS",
+        "status": "DELIVERED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      {
+        "target": "KoreNetwork",
+        "status": "DELIVERED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      {
+        "target": "KorePulse",
+        "status": "DELIVERED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      {
+        "target": "KoreGuard",
+        "status": "DELIVERED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      {
+        "target": "KoreRouter",
+        "status": "DELIVERED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      {
+        "target": "KoreSettlement",
+        "status": "DELIVERED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      {
+        "target": "BALKC",
+        "status": "DELIVERED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      {
+        "target": "MasterVault",
+        "status": "DELIVERED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      {
+        "target": "KoreLedger",
+        "status": "DELIVERED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      {
+        "target": "KoreOracle",
+        "status": "DELIVERED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      {
+        "target": "KoreOrchestrator",
+        "status": "DELIVERED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      }
+    ],
+    "status": "ALL_TARGETS_NOTIFIED",
+    "timestamp": "2026-04-02T01:09:32.163479+00:00"
+  },
+  "release_codes": {
+    "certificate_hash": "fffa9663695f86c3ae2f422ad9d08743",
+    "settlement_txn_id": "KESF-PS-20260402-f2ad4fe88add",
+    "release_id": "REL-20260402010932-FC3522F1",
+    "compliance_cert": "CC-20260402-a4799bbf",
+    "primary_pid": "PID-02042632",
+    "secondary_pid": "PID2-7a9fb282",
+    "verification_hash": "9ab58cf72fa932d246c93e518fd5725ea1a7949da77aaef7ea812c179b2cfe42",
+    "blockchain_anchor": "d73f692af5053de6ba3697fda4593b8d45d70c520ea72945545377d8de33ebec"
+  },
+  "digital_signatures": {
+    "notarization_id": "DN-7B432B59258A",
+    "signers": [
+      {
+        "name": "BW Maiden",
+        "role": "Governor",
+        "signature": "1f8d97c54ce39e97b0137a3c7a1029ace07f397080717c67f06a123e8bae9015",
+        "status": "SIGNED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      {
+        "name": "General Benjii",
+        "role": "Military Signatory",
+        "signature": "916cadf9461cadd79c5acaebf600bd6bcafac4be7980e0ffe919ecccada142ed",
+        "status": "SIGNED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      },
+      {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "role": "DAO Authority",
+        "signature": "8c325acacb3ac9248fdbc238557efc6114a27ea8dc6af5330cc4d67371dd77f0",
+        "status": "SIGNED",
+        "timestamp": "2026-04-02T01:09:32.163479+00:00"
+      }
+    ],
+    "blockchain_anchor": {
+      "chain": "KoreChain",
+      "block_hash": "257e41c705d2cab1fc7195b9441ab3832b5365bb45f96332d92dcb76444c96fe",
+      "status": "ANCHORED"
+    },
+    "status": "DIGITALLY_NOTARIZED",
+    "timestamp": "2026-04-02T01:09:32.163479+00:00"
+  },
+  "status": "COMPLETED",
+  "final_state": {
+    "debited": true,
+    "instant_settled": true,
+    "beneficiary_credited": true,
+    "spendable": true,
+    "node_desk_status": "FINAL",
+    "visibility_state": "SPENDABLE"
+  },
+  "jwt_token_used": "fallback-jwt-STD-PAY\u2026",
+  "pacs008_xml_path": "standardbank_treasury_3k_payshap_20260402_010932\\pacs008_payshap_20260402_010932.xml"
+}

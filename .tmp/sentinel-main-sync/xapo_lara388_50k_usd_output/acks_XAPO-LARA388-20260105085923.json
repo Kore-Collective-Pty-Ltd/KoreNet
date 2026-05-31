@@ -1,0 +1,44 @@
+{
+  "swift_ack": {
+    "type": "SWIFT_ACK",
+    "reference": "ACK-SWIFT-0BB401F9",
+    "status": "ACKNOWLEDGED",
+    "timestamp": "2026-01-05T08:59:23.150754+00:00Z"
+  },
+  "settlement_ack": {
+    "type": "SETTLEMENT_ACK",
+    "reference": "ACK-SET-C1C29B69",
+    "status": "ACKNOWLEDGED",
+    "timestamp": "2026-01-05T08:59:23.150764+00:00Z"
+  },
+  "mt910_ack": {
+    "type": "MT910_ACK",
+    "reference": "ACK-MT910-4011F3A0",
+    "status": "ACKNOWLEDGED",
+    "timestamp": "2026-01-05T08:59:23.150772+00:00Z"
+  },
+  "dynamics_ack": {
+    "type": "DYNAMICS_ACK",
+    "reference": "ACK-DYN-F64298EB",
+    "status": "ACKNOWLEDGED",
+    "timestamp": "2026-01-05T08:59:23.150779+00:00Z"
+  },
+  "ull_ack": {
+    "type": "ULL_ACK",
+    "reference": "ACK-ULL-0F679866",
+    "status": "ACKNOWLEDGED",
+    "timestamp": "2026-01-05T08:59:23.150786+00:00Z"
+  },
+  "beneficiary_ledger_ack": {
+    "type": "BENEFICIARY_LEDGER_ACK",
+    "reference": "ACK-BL-FD791996",
+    "status": "ACKNOWLEDGED",
+    "timestamp": "2026-01-05T08:59:23.150793+00:00Z"
+  },
+  "override_auth_ack_global": {
+    "type": "OVERRIDE_AUTH_ACK_GLOBAL",
+    "reference": "ACK-OVERRIDE-25D95A94",
+    "status": "ACKNOWLEDGED",
+    "timestamp": "2026-01-05T08:59:23.150800+00:00Z"
+  }
+}

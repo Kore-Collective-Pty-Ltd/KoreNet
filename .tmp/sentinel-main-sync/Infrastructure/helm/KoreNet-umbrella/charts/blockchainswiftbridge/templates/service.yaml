@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "blockchainswiftbridge.fullname" . }}
+  labels: {{ include "blockchainswiftbridge.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: {{ .Values.service.targetPort }}
+      protocol: TCP
+      name: http
+  selector: {{ include "blockchainswiftbridge.selectorLabels" . | nindent 4 }}

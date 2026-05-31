@@ -1,0 +1,502 @@
+---
+# ============================================================
+# KoreNet Control Plane — AKS Namespace + RBAC + Workloads
+# Namespace: korenet, Cluster: akskoreneet, RG: korenetprod
+# No privileged containers, read-only root FS where possible
+# All secrets via Workload Identity + Key Vault CSI driver
+# ============================================================
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: korenet
+  labels:
+    app.kubernetes.io/managed-by: korenet-iac
+    korenet.io/governance: sovereign
+    korenet.io/tier: control-plane
+
+---
+# ── KORS.GoLive Service Account (Workload Identity) ──────────
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kors-golive-sa
+  namespace: korenet
+  annotations:
+    azure.workload.identity/client-id: "71c4bcf4-51e2-4e26-8880-f6b46372644a"
+  labels:
+    azure.workload.identity/use: "true"
+    korenet.io/component: kors-golive
+
+---
+# ── Sentinel Service Account (Workload Identity) ──────────────
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sentinel-sa
+  namespace: korenet
+  annotations:
+    azure.workload.identity/client-id: "d887a2c2-7276-41ea-a925-b099512ae2f1"
+  labels:
+    azure.workload.identity/use: "true"
+    korenet.io/component: sentinel
+
+---
+# ── Orchestrator Service Account (Workload Identity) ──────────
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kore-orchestrator-sa
+  namespace: korenet
+  annotations:
+    azure.workload.identity/client-id: "a71064f6-2198-4e05-9f28-9b58c29a4834"
+  labels:
+    azure.workload.identity/use: "true"
+    korenet.io/component: orchestrator
+
+---
+# ── Key Vault SecretProviderClass — KORS.GoLive ───────────────
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: kors-golive-kv-secrets
+  namespace: korenet
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "false"
+    clientID: "71c4bcf4-51e2-4e26-8880-f6b46372644a"
+    keyvaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    objects: |
+      array:
+        - |
+          objectName: sb-connection-string
+          objectType: secret
+        - |
+          objectName: graph-client-secret
+          objectType: secret
+        - |
+          objectName: lick-signing-key
+          objectType: secret
+        - |
+          objectName: jwt-hmac-key
+          objectType: secret
+  secretObjects:
+    - secretName: kors-golive-secrets
+      type: Opaque
+      data:
+        - objectName: sb-connection-string
+          key: SERVICE_BUS_CONNECTION_STRING
+        - objectName: graph-client-secret
+          key: GRAPH_CLIENT_SECRET
+        - objectName: lick-signing-key
+          key: LICK_SIGNING_KEY
+        - objectName: jwt-hmac-key
+          key: JWT_HMAC_KEY
+
+---
+# ── Key Vault SecretProviderClass — Sentinel ──────────────────
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: sentinel-kv-secrets
+  namespace: korenet
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "false"
+    clientID: "d887a2c2-7276-41ea-a925-b099512ae2f1"
+    keyvaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    objects: |
+      array:
+        - |
+          objectName: sb-connection-string
+          objectType: secret
+        - |
+          objectName: lick-signing-key
+          objectType: secret
+        - |
+          objectName: jwt-hmac-key
+          objectType: secret
+  secretObjects:
+    - secretName: sentinel-secrets
+      type: Opaque
+      data:
+        - objectName: sb-connection-string
+          key: SERVICE_BUS_CONNECTION_STRING
+        - objectName: lick-signing-key
+          key: LICK_SIGNING_KEY
+        - objectName: jwt-hmac-key
+          key: JWT_HMAC_KEY
+
+---
+# ── Key Vault SecretProviderClass — Orchestrator ──────────────
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: orchestrator-kv-secrets
+  namespace: korenet
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "false"
+    clientID: "a71064f6-2198-4e05-9f28-9b58c29a4834"
+    keyvaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    objects: |
+      array:
+        - |
+          objectName: sb-connection-string
+          objectType: secret
+        - |
+          objectName: jwt-hmac-key
+          objectType: secret
+  secretObjects:
+    - secretName: orchestrator-secrets
+      type: Opaque
+      data:
+        - objectName: sb-connection-string
+          key: SERVICE_BUS_CONNECTION_STRING
+        - objectName: jwt-hmac-key
+          key: JWT_HMAC_KEY
+
+---
+# ── KORS.GoLive Deployment ────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kors-golive
+  namespace: korenet
+  labels:
+    app: kors-golive
+    korenet.io/component: kors-golive
+    korenet.io/version: "7.7.7"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: kors-golive
+  template:
+    metadata:
+      labels:
+        app: kors-golive
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: kors-golive-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: kors-golive
+          image: korenetsacr.azurecr.io/korenet/kors-golive:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          env:
+            - name: SERVICE_BUS_NAMESPACE
+              value: "korenet-bond-servicebus.servicebus.windows.net"
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: CORRELATION_ID_HEADER
+              value: "X-Correlation-Id"
+          envFrom:
+            - secretRef:
+                name: kors-golive-secrets
+          volumeMounts:
+            - name: kv-secrets
+              mountPath: "/mnt/secrets-store"
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            - name: logs
+              mountPath: /app/logs
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+      volumes:
+        - name: kv-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: kors-golive-kv-secrets
+        - name: tmp
+          emptyDir: {}
+        - name: logs
+          emptyDir: {}
+
+---
+# ── KORS.GoLive Service ───────────────────────────────────────
+apiVersion: v1
+kind: Service
+metadata:
+  name: kors-golive-svc
+  namespace: korenet
+  labels:
+    app: kors-golive
+spec:
+  selector:
+    app: kors-golive
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+  type: ClusterIP
+
+---
+# ── Sentinel Deployment ───────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentinel
+  namespace: korenet
+  labels:
+    app: sentinel
+    korenet.io/component: sentinel
+    korenet.io/version: "7.7.7"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sentinel
+  template:
+    metadata:
+      labels:
+        app: sentinel
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: sentinel-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: sentinel
+          image: korenetsacr.azurecr.io/korenet/sentinel:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5000
+              name: http
+            - containerPort: 50051
+              name: grpc
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: SERVICE_BUS_NAMESPACE
+              value: "korenet-bond-servicebus.servicebus.windows.net"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 30
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: logs
+              mountPath: /app/logs
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: logs
+          emptyDir: {}
+
+---
+# ── Sentinel Service (gRPC + REST) ───────────────────────────
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinel-svc
+  namespace: korenet
+  labels:
+    app: sentinel
+spec:
+  selector:
+    app: sentinel
+  ports:
+    - name: http
+      port: 80
+      targetPort: 5000
+    - name: grpc
+      port: 50051
+      targetPort: 50051
+  type: ClusterIP
+
+---
+# ── Agent Heartbeat Deployment ────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-heartbeat
+  namespace: korenet
+  labels:
+    app: agent-heartbeat
+    korenet.io/component: agent-runtime
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agent-heartbeat
+  template:
+    metadata:
+      labels:
+        app: agent-heartbeat
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: kore-orchestrator-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1002
+        runAsGroup: 1002
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent-heartbeat
+          image: korenetsacr.azurecr.io/korenet/agent-heartbeat:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8090
+              name: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /heartbeat
+              port: 8090
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+
+---
+# ── Agent Heartbeat Service ───────────────────────────────────
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-heartbeat-svc
+  namespace: korenet
+spec:
+  selector:
+    app: agent-heartbeat
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8090
+  type: ClusterIP
+
+---
+# ── NetworkPolicy: default-deny + allow within korenet ───────
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: korenet
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-intra-namespace
+  namespace: korenet
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: korenet
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: korenet
+    - to:  # Allow DNS
+        - namespaceSelector: {}
+      ports:
+        - protocol: UDP
+          port: 53
+    - to:  # Allow Azure APIs (Service Bus, Key Vault, Graph)
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443

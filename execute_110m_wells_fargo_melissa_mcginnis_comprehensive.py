@@ -149,7 +149,7 @@ class WellsFargoComprehensivePaymentProcessor:
             logger.error(f"❌ Failed to fetch Azure secrets: {e}")
             logger.warning("⚠️  Using environment variable fallback")
 
-            jwt_token_env = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+            jwt_token_env = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
             if jwt_token_env:
                 self.jwt_token = jwt_token_env
                 logger.info("✅ Using KORENET_PROD_TOKEN from environment")

@@ -1,0 +1,17 @@
+<?xml version="1.0" ?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.09">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-MSNY-PROM-USD-20260521-70ABB937-20260521_145553</MsgId>
+      <CreDtTm>2026-05-21T14:55:53</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <EndToEndId>7a10158a-88f8-4193-acaf-7da95576d1c7</EndToEndId>
+        <UETR>7a10158a-88f8-4193-acaf-7da95576d1c7</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">1000000000</IntrBkSttlmAmt>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

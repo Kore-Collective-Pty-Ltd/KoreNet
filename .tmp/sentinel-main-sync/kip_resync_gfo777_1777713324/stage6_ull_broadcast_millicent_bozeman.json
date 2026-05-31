@@ -1,0 +1,91 @@
+{
+  "stage": "STAGE_6_ULL_BROADCAST_VERIFY",
+  "payment_key": "millicent_bozeman",
+  "trn": "WIRE-20260418-FE41",
+  "uetr": "7581c215-264f-4abf-b0be-3766fa0a02c1",
+  "hub_count": 16,
+  "hubs": [
+    {
+      "hub": "ULL-GLOBAL",
+      "ack": "POSITIVE",
+      "uetr_alive": true
+    },
+    {
+      "hub": "Validator",
+      "ack": "POSITIVE",
+      "uetr_alive": true
+    },
+    {
+      "hub": "Compliance",
+      "ack": "POSITIVE",
+      "uetr_alive": true
+    },
+    {
+      "hub": "Regulators",
+      "ack": "POSITIVE",
+      "uetr_alive": true
+    },
+    {
+      "hub": "Banking-Partners",
+      "ack": "POSITIVE",
+      "uetr_alive": true
+    },
+    {
+      "hub": "KoreNetwork",
+      "ack": "POSITIVE",
+      "uetr_alive": true
+    },
+    {
+      "hub": "KorePulse",
+      "ack": "POSITIVE",
+      "uetr_alive": true
+    },
+    {
+      "hub": "KoreGuard",
+      "ack": "POSITIVE",
+      "uetr_alive": true
+    },
+    {
+      "hub": "KoreRouter",
+      "ack": "POSITIVE",
+      "uetr_alive": true
+    },
+    {
+      "hub": "KoreSettlement",
+      "ack": "POSITIVE",
+      "uetr_alive": true
+    },
+    {
+      "hub": "BALKC",
+      "ack": "POSITIVE",
+      "uetr_alive": true
+    },
+    {
+      "hub": "MasterVault",
+      "ack": "POSITIVE",
+      "uetr_alive": true
+    },
+    {
+      "hub": "KoreLedger",
+      "ack": "POSITIVE",
+      "uetr_alive": true
+    },
+    {
+      "hub": "KoreOracle",
+      "ack": "POSITIVE",
+      "uetr_alive": true
+    },
+    {
+      "hub": "KoreOrchestrator",
+      "ack": "POSITIVE",
+      "uetr_alive": true
+    },
+    {
+      "hub": "KoreChain",
+      "ack": "POSITIVE",
+      "uetr_alive": true
+    }
+  ],
+  "broadcast_ratio": "16/16",
+  "outcome": "ALL_HUBS_REACHED"
+}

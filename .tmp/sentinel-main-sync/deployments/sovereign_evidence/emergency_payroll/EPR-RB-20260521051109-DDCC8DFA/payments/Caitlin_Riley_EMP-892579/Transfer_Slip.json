@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-F2185027",
+  "bankSide": "sender",
+  "uetr": "505d7ae8-695e-4162-9bd2-5d2c44dc5eda",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-892579",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "49869.00",
+  "currency": "USD",
+  "beneficiaryName": "Caitlin Riley",
+  "transactionRef": "UETR-AUTO-EMP-892579",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:13:01Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-F2185027",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "fecb3300f89b4365425e4acaf3df89d88a98e56dfc90d9e72253e7213e7cd046",
+    "lickVersion": "V6"
+  }
+}
