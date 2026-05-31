@@ -36,7 +36,7 @@ type StatefulMcpSession = {
   transport: StreamableHTTPServerTransport;
 };
 
-const REPO_ROOT = path.resolve(__dirname, '../../..');
+const REPO_ROOT = process.env['REPO_ROOT'] ?? process.cwd();
 
 const SOVEREIGN_CUTOVER_RUNBOOK_ID = 'sovereign-cutover-v1';
 const FORCE_LIQUIDITY_LIFT_RUNBOOK_ID = 'RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001';
