@@ -1,21 +1,21 @@
 {
-  "correlationId": "SOV-INVESTEC-IVESZAJJ-04B9A34168CC",
+  "correlationId": "SOV-INVESTEC-IVESZAJJ-65A8B1A31F90",
   "orchestrateAll": {
-    "status": null,
-    "phasesOk": 0
+    "status": 200,
+    "phasesOk": 10
   },
   "runAll": {
-    "status": null
+    "status": 200
   },
-  "allHumanSigned": null,
+  "allHumanSigned": true,
   "gateMatrix": {
-    "bank_operations": 0,
-    "bank_signatories": 0,
-    "regulatory_sarb": 0,
-    "korenet_treasury_process_ack": 0,
-    "admin_approval": 0,
-    "ceo_cfo_quorum": 0,
-    "four_signatory": 0,
-    "bank_officers_2ofn": 0
+    "admin_approval": 200,
+    "bank_operations": 200,
+    "bank_signatories": 200,
+    "regulatory_sarb": 200,
+    "korenet_treasury_process_ack": 200,
+    "ceo_cfo_quorum": 200,
+    "four_signatory": 200,
+    "bank_officers_2ofn": 200
   }
 }

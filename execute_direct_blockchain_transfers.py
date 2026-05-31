@@ -21,7 +21,7 @@ def get_ovex_jwt_token():
 
 def get_superadmin_token():
     """Get the superadmin JWT token"""
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     return token
 
 

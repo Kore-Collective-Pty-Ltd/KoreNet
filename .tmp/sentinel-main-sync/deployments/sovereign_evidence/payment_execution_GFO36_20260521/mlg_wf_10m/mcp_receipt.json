@@ -1,0 +1,6 @@
+{
+  "success": false,
+  "correlationId": "SOV-GFO36-KORE-COLLECTIVE-20260521",
+  "reason": "Runbook not found: RB-CITI-MLG-WF-10M-USD-GFO36-T0",
+  "requiresHumanReview": true
+}

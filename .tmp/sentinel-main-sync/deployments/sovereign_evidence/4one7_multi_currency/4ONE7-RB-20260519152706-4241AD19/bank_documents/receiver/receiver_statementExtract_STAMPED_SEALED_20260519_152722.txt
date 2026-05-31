@@ -1,0 +1,18 @@
+==============================================================================
+STATEMENT_EXTRACT - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : STX-RECEIVER-4E413543
+Bank Side     : receiver
+KoreID        : KORE-TXN-190526/45362728-8B8A
+UETR          : 036334D8-F7AE-4796-B65A-DE1EA521F958
+Issued By     : Lloyds Banking Group
+Bank Stamp    : LLOYDS BANKING GROUP PLC - AUTHORIZED
+Connector     : LLOYDS-UK-EU
+Status        : EXTRACTED
+Issued At     : 2026-05-19T15:27:22Z
+Stmt Line     : CREDIT EUR 70000000.00 REF 4ONE7-EUR-CORRIDOR-KORE-TXN-190526/45362728-8B8A
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-F2CCFD11F95E
+API Seal      : SEAL-20260519152722-D0132E23
+==============================================================================

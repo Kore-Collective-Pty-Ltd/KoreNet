@@ -1,0 +1,172 @@
+{
+  "success": true,
+  "results": [
+    {
+      "success": true,
+      "bank": "HSBC UK Bank plc",
+      "accountNumber": "64704371",
+      "creditLineAmount": 1000000000,
+      "currency": "USD",
+      "activationId": "CREDIT-ACTIVATION-20251120-8D5418E2",
+      "bankSideStatus": "PENDING_BANK_ACTIVATION",
+      "koreNetSideStatus": "ENABLED",
+      "universalLickSignature": "/Abz3O6QIVwb0RT0Mk9ZMFz79e5kTwnrNKwFgznH7WI=",
+      "sovereignLickSignature": "cae6aec30bba57ac4522225115dc5efc8068b38761a71e629f7b9929fe73fd3e",
+      "timestamp": "2025-11-20T02:06:42.1383340Z",
+      "metadata": {
+        "bank_info": {
+          "bank": "HSBC UK Bank plc",
+          "accountNumber": "64704371",
+          "sortCode": "400516",
+          "iban": "GB78HBUK40051664704371",
+          "swift": "HBUKGB4B",
+          "accountType": "Premiere Corporate",
+          "currency": "USD",
+          "creditLine": 1000000000,
+          "relationshipManager": "Victoria Ashford",
+          "bankOfficer": "James Thornbury",
+          "status": "ACTIVE"
+        }
+      }
+    },
+    {
+      "success": true,
+      "bank": "Barclays Plc London",
+      "accountNumber": "42622661",
+      "creditLineAmount": 1000000000000,
+      "currency": "GBP",
+      "activationId": "CREDIT-ACTIVATION-20251120-50A60222",
+      "bankSideStatus": "PENDING_BANK_ACTIVATION",
+      "koreNetSideStatus": "ENABLED",
+      "universalLickSignature": "GjY1+PE7uG6Nk46Kn9u0eCYj+uaNSyVHzGlEPteE8kA=",
+      "sovereignLickSignature": "6dad9e14a22793e5b2f8a3545c2d20f1f3e18cdbf2059a83a5677a89a2918f20",
+      "timestamp": "2025-11-20T02:06:42.1860080Z",
+      "metadata": {
+        "bank_info": {
+          "bank": "Barclays Plc London",
+          "accountNumber": "42622661",
+          "sortCode": "201806",
+          "iban": "GB20BARC20180642622661",
+          "swift": "BARCGB22",
+          "accountType": "Elite Corporate",
+          "currency": "GBP",
+          "creditLine": 1000000000000,
+          "relationshipManager": "Elizabeth Montgomery",
+          "bankOfficer": "Sir Richard Pemberton",
+          "vaultId": "VAULT-BARCLAYS-5E9B82BA23C2",
+          "pairingId": "PAIR-BARCLAYS-D69626B6CF99",
+          "status": "ACTIVE"
+        }
+      }
+    },
+    {
+      "success": true,
+      "bank": "JP Morgan Private Bank",
+      "accountNumber": "820251115",
+      "creditLineAmount": 1000000000,
+      "currency": "USD",
+      "activationId": "CREDIT-ACTIVATION-20251120-285B9CE5",
+      "bankSideStatus": "PENDING_BANK_ACTIVATION",
+      "koreNetSideStatus": "ENABLED",
+      "universalLickSignature": "m4y2A/R8tVQ5V7NVN60VtG1TpRLswzdSjX+/Ymtdxes=",
+      "sovereignLickSignature": "b9b33ab12dc85bb7f73ca47da425c61d0c9070796019fce21c82d34d549bfae1",
+      "timestamp": "2025-11-20T02:06:42.2408184Z",
+      "metadata": {
+        "bank_info": {
+          "bank": "JP Morgan Private Bank",
+          "accountNumber": "820251115",
+          "swift": "CHASUS33",
+          "routingNumber": "021000021",
+          "accountType": "Private Corporate",
+          "currency": "USD",
+          "creditLine": 1000000000,
+          "relationshipManager": "Alexandra Sterling",
+          "bankOfficer": "Michael Rothschild",
+          "vaultId": "VAULT-JPMORGAN-7C4852147B49",
+          "pairingId": "PAIR-JPMORGAN-98063EAAE22A",
+          "status": "ACTIVE"
+        }
+      }
+    },
+    {
+      "success": true,
+      "bank": "Investec Bank Limited",
+      "accountNumber": "50023258486",
+      "creditLineAmount": 10000000000,
+      "currency": "ZAR",
+      "activationId": "CREDIT-ACTIVATION-20251120-94071D35",
+      "bankSideStatus": "PENDING_BANK_ACTIVATION",
+      "koreNetSideStatus": "ENABLED",
+      "universalLickSignature": "cNwZqKy85BiLWJohLqxNtqJLBhTFN5m8iNHMwzoy4VE=",
+      "sovereignLickSignature": "ba598d1a8762fa172937e8e78987ff8522b82071741b3eff99782aac95c8e09b",
+      "timestamp": "2025-11-20T02:06:42.2745046Z",
+      "metadata": {
+        "bank_info": {
+          "bank": "Investec Bank Limited",
+          "accountNumber": "50023258486",
+          "swift": "IVESZAJJXXX",
+          "accountType": "Corporate Nostro",
+          "currency": "ZAR",
+          "creditLine": 10000000000,
+          "relationshipManager": "TBD",
+          "bankOfficer": "TBD",
+          "status": "ACTIVE"
+        }
+      }
+    }
+  ],
+  "consolidatedActivationId": "BULK-CREDIT-ACTIVATION-20251120-7F185446",
+  "timestamp": "2025-11-20T02:06:42.2765379Z",
+  "summary": {
+    "total_banks": 4,
+    "success_count": 4,
+    "failure_count": 0,
+    "banks_activated": [
+      "HSBC UK Bank plc",
+      "Barclays Plc London",
+      "JP Morgan Private Bank",
+      "Investec Bank Limited"
+    ],
+    "banks_failed": []
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.445748+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.445757+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.445760+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.445763+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.445763+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.445763+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.445763+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.445763+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.445763+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.445763+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

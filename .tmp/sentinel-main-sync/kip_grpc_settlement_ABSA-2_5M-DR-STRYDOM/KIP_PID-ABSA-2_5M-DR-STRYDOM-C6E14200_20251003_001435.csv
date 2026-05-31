@@ -1,0 +1,18 @@
+section,key,value
+transaction_core,pid,PID-ABSA-2_5M-DR-STRYDOM-C6E14200
+transaction_core,uetr,21bdc2c5-24d0-4ca6-a4cc-b7066042988e
+transaction_core,trn,TRN-20251003001435
+transaction_core,amount,"ZAR 2,500,000.00"
+transaction_core,beneficiary,DR LI STRYDOM
+transaction_core,beneficiary_account,4051895797
+transaction_core,risk_classification,domestic
+vault_evidence,certificate_hash,CC-20251003-E218CB
+vault_evidence,settlement_tx_id,KESF-20251003-D511FAC3
+compliance,certificate,CC-20251003-E218CB
+compliance,status,PASSED
+ledgers,sender_gl,debit applied
+ledgers,receiver_gl,credit applied
+confirmations,wire_confirmation,generated
+confirmations,remittance_id,KORE-TXN-F17A8748-B3B7
+assurance,release_id,REL-20251003001435
+assurance,verification_hash,e403863cb161f747aba5e5c569663f61068ac55421153e84b25b9fa58d79479c

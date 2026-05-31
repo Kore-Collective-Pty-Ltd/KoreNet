@@ -1,0 +1,11 @@
+{
+  "canonical_sha256": "fa8a3b8a4fef9903d88b5b74609e6ac51da505a7f55cda0d1eea68f5856b5209",
+  "evidence": {
+    "ack_reference": "MT199-ACK-EPR-FRESH-20260521164946",
+    "acknowledged_by": "environment",
+    "channel": "sovereign-override",
+    "detail": "corridor ACK via sovereign override",
+    "source": "SOVEREIGN_OVERRIDE"
+  },
+  "lick_signature_hex": "b1366daca17d56b958277bcb7fc4df64c907db76d0fce35cad8c64eccc8ebf01"
+}

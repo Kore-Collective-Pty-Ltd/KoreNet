@@ -1,0 +1,543 @@
+{
+  "processed": {
+    "ABBLBDDH": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:07.695478+00:00",
+      "failures": []
+    },
+    "ABBAZMLU": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:07.723913+00:00",
+      "failures": []
+    },
+    "ABAOAU41": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:07.885347+00:00",
+      "failures": []
+    },
+    "AAMNAU21": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:07.914697+00:00",
+      "failures": []
+    },
+    "AARMYESA": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:08.006669+00:00",
+      "failures": []
+    },
+    "AASVIND1": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:08.010100+00:00",
+      "failures": []
+    },
+    "AALLSOSG": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:08.111686+00:00",
+      "failures": []
+    },
+    "AASHMUM1": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:08.286682+00:00",
+      "failures": []
+    },
+    "AARPAEAA": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:08.406866+00:00",
+      "failures": []
+    },
+    "ABAYETAA": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:08.611625+00:00",
+      "failures": []
+    },
+    "AAACKWKW": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:08.985639+00:00",
+      "failures": []
+    },
+    "ABCBBRSP": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:09.198653+00:00",
+      "failures": []
+    },
+    "ABBGBHBM": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:09.210993+00:00",
+      "failures": []
+    },
+    "AAVLCLR9": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:09.316946+00:00",
+      "failures": []
+    },
+    "AACLZAJJ": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:09.320708+00:00",
+      "failures": []
+    },
+    "ABBLINBB": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:09.380966+00:00",
+      "failures": []
+    },
+    "ABBRRWRW": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:09.383846+00:00",
+      "failures": []
+    },
+    "ABBMMAMC": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:10.995412+00:00",
+      "failures": []
+    },
+    "AAIBIQBA": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:11.108756+00:00",
+      "failures": []
+    },
+    "AASRDZA1": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:13.978016+00:00",
+      "failures": []
+    },
+    "ABCBKYKX": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:33.588359+00:00",
+      "failures": []
+    },
+    "ABCJJOAM": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:33.592390+00:00",
+      "failures": []
+    },
+    "ABCIBHBM": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:33.704545+00:00",
+      "failures": []
+    },
+    "ABCFUGKA": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:33.777817+00:00",
+      "failures": []
+    },
+    "ABCNLYLT": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:33.903830+00:00",
+      "failures": []
+    },
+    "ABCLKENA": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:34.243226+00:00",
+      "failures": []
+    },
+    "ABCODZAL": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:34.247134+00:00",
+      "failures": []
+    },
+    "ABCKMUMU": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:34.250338+00:00",
+      "failures": []
+    },
+    "ABCOBHBM": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:34.278425+00:00",
+      "failures": []
+    },
+    "ABDIAEAA": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:36.078320+00:00",
+      "failures": []
+    },
+    "ABDIEGCA": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:36.199097+00:00",
+      "failures": []
+    },
+    "ABDIQAQA": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:38.898848+00:00",
+      "failures": []
+    },
+    "ABDIIQBA": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:38.901565+00:00",
+      "failures": []
+    },
+    "ABCVJOA1": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:38.905021+00:00",
+      "failures": []
+    },
+    "ABCOTNTT": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:39.078840+00:00",
+      "failures": []
+    },
+    "ABCOIQB1": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:39.479253+00:00",
+      "failures": []
+    },
+    "ABDIAEAD": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:40.809367+00:00",
+      "failures": []
+    },
+    "ABEASDKH": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:43.417676+00:00",
+      "failures": []
+    },
+    "ABDISDKH": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:43.498045+00:00",
+      "failures": []
+    },
+    "ABEMAU21": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:47.381856+00:00",
+      "failures": []
+    },
+    "ABHRDOSD": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:53.498189+00:00",
+      "failures": []
+    },
+    "ABFKKYKY": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:57.281873+00:00",
+      "failures": []
+    },
+    "ABHPDOS1": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:57.394778+00:00",
+      "failures": []
+    },
+    "ABIIYESA": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:58.994016+00:00",
+      "failures": []
+    },
+    "ABIBBHBM": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:51:59.687731+00:00",
+      "failures": []
+    },
+    "ABINAEAA": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:01.888174+00:00",
+      "failures": []
+    },
+    "ABKKAEA2": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:01.891158+00:00",
+      "failures": []
+    },
+    "ABFTKYKY": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:02.389740+00:00",
+      "failures": []
+    },
+    "ABMZMZMA": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:02.681086+00:00",
+      "failures": []
+    },
+    "ABIVZAJ1": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:02.697262+00:00",
+      "failures": []
+    },
+    "ABLWBHBM": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:04.080946+00:00",
+      "failures": []
+    },
+    "ABKKKWKW": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:04.393387+00:00",
+      "failures": []
+    },
+    "ABKKAEAD": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:05.098599+00:00",
+      "failures": []
+    },
+    "ABMGMGMG": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:05.585186+00:00",
+      "failures": []
+    },
+    "ABKKKYKY": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:08.101384+00:00",
+      "failures": []
+    },
+    "ABMDTRI1": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:09.301991+00:00",
+      "failures": []
+    },
+    "ABKKAEAA": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:10.289989+00:00",
+      "failures": []
+    },
+    "ABNAINBB": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:11.392376+00:00",
+      "failures": []
+    },
+    "ABNABRSP": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:17.580445+00:00",
+      "failures": []
+    },
+    "ABNGCDKI": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:18.285269+00:00",
+      "failures": []
+    },
+    "ABNGGHAC": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:20.687019+00:00",
+      "failures": []
+    },
+    "ABNGCMCX": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:20.689188+00:00",
+      "failures": []
+    },
+    "ABNGGNGN": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:20.788904+00:00",
+      "failures": []
+    },
+    "ABNGNGLA": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:20.900113+00:00",
+      "failures": []
+    },
+    "ABNGMZMA": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:20.975652+00:00",
+      "failures": []
+    },
+    "ABNGKENA": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:20.979536+00:00",
+      "failures": []
+    },
+    "ABNKKYK1": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:22.790927+00:00",
+      "failures": []
+    },
+    "ABOCAEAA": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:24.287784+00:00",
+      "failures": []
+    },
+    "ABOXJOA1": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:24.428993+00:00",
+      "failures": []
+    },
+    "ABOCAU2S": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:24.625189+00:00",
+      "failures": []
+    },
+    "ABOMILI2": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:24.827650+00:00",
+      "failures": []
+    },
+    "ABOCRUMM": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:24.893102+00:00",
+      "failures": []
+    },
+    "ABNNSVS2": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:25.015895+00:00",
+      "failures": []
+    },
+    "ABOCAEAD": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:25.082701+00:00",
+      "failures": []
+    },
+    "ABORAEAD": {
+      "activated": true,
+      "ok8of8": true,
+      "skipped": false,
+      "timestamp": "2026-05-21T19:52:25.137661+00:00",
+      "failures": []
+    }
+  },
+  "runs": [
+    {
+      "startedAt": "2026-05-21T19:50:39.459664+00:00",
+      "targeted": 75,
+      "apiBase": "http://127.0.0.1:18081"
+    }
+  ],
+  "updatedAt": "2026-05-21T19:52:25.150301+00:00",
+  "lastRun": {
+    "masterEvidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\bic_directory_activation\\bic_directory_activation_20260521195225.json",
+    "activated": 75,
+    "failed": 0,
+    "elapsedSeconds": 105.68
+  }
+}

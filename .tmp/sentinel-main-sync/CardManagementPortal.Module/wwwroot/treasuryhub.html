@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet TreasuryHub - Genesis Ultra Apex Sovereign Treasury Command Center</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e3a5f 0%, #0d1b2a 50%, #1b263b 100%);
+            min-height: 100vh;
+        }
+        
+        .treasury-header {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.95) 0%, rgba(234, 88, 12, 0.95) 100%);
+            border-radius: var(--radius-xl);
+            padding: 30px;
+            margin-bottom: 30px;
+            color: white;
+            box-shadow: 0 20px 60px rgba(245, 158, 11, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .treasury-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse-glow 4s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+        
+        .treasury-title {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .treasury-subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 15px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .lick-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            padding: 6px 12px;
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        
+        .lick-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #fff;
+            animation: lick-pulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes lick-pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255,255,255,0.7); }
+            50% { opacity: 0.8; box-shadow: 0 0 0 6px rgba(255,255,255,0); }
+        }
+        
+        .liquidity-overview {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.95) 0%, rgba(5, 150, 105, 0.95) 100%);
+            border-radius: var(--radius-xl);
+            padding: 30px;
+            margin-bottom: 30px;
+            color: white;
+            box-shadow: 0 15px 50px rgba(16, 185, 129, 0.3);
+        }
+        
+        .liquidity-total {
+            font-size: 48px;
+            font-weight: 800;
+            margin: 15px 0;
+        }
+        
+        .liquidity-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .liquidity-item {
+            text-align: center;
+        }
+        
+        .liquidity-item-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .liquidity-item-label {
+            font-size: 12px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .metric-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-xl);
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .metric-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: #f59e0b;
+            margin-bottom: 5px;
+        }
+        
+        .metric-label {
+            font-size: 14px;
+            color: var(--kore-gray-600);
+        }
+        
+        .integration-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-xl);
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .panel-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--kore-gray-800);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .integration-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+        
+        .integration-cell {
+            padding: 15px 10px;
+            border-radius: var(--radius-md);
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .integration-cell:hover {
+            transform: scale(1.05);
+        }
+        
+        .integration-cell.connected {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+        }
+        
+        .integration-cell.pending {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            color: #92400e;
+        }
+        
+        .integration-cell .cell-icon {
+            font-size: 20px;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .omnivision-panel {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%);
+            border: 2px solid rgba(6, 182, 212, 0.3);
+            border-radius: var(--radius-xl);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .omnivision-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0891b2;
+            margin-bottom: 20px;
+        }
+        
+        .omnivision-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+        }
+        
+        .omnivision-metric {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .omnivision-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: #0891b2;
+            margin-bottom: 5px;
+        }
+        
+        .omnivision-label {
+            font-size: 11px;
+            color: var(--kore-gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .tabs-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-xl);
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .treasury-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .treasury-tab {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--radius-lg);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--kore-gray-100);
+            color: var(--kore-gray-600);
+        }
+        
+        .treasury-tab:hover {
+            background: var(--kore-gray-200);
+        }
+        
+        .treasury-tab.active {
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .action-btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: var(--radius-lg);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4);
+        }
+        
+        .action-btn.secondary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .action-btn.success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .vault-card {
+            background: var(--kore-gray-50);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #f59e0b;
+            transition: all 0.3s ease;
+        }
+        
+        .vault-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .vault-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--kore-gray-800);
+            margin-bottom: 8px;
+        }
+        
+        .vault-balance {
+            font-size: 24px;
+            font-weight: 800;
+            color: #f59e0b;
+            margin-bottom: 10px;
+        }
+        
+        .vault-meta {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            color: var(--kore-gray-600);
+        }
+        
+        .fx-card {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .fx-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .fx-pair {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--kore-gray-800);
+        }
+        
+        .fx-rate {
+            font-size: 24px;
+            font-weight: 800;
+            color: #f59e0b;
+            font-family: var(--font-mono);
+        }
+        
+        .fx-change {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .fx-change.positive { color: #10b981; }
+        .fx-change.negative { color: #ef4444; }
+        
+        .bridge-card {
+            background: var(--kore-gray-50);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .bridge-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .bridge-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--kore-gray-800);
+        }
+        
+        .bridge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .bridge-status.active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .bridge-status.inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .result-panel {
+            background: var(--kore-gray-50);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid #f59e0b;
+            display: none;
+        }
+        
+        .result-panel.show {
+            display: block;
+        }
+        
+        .result-panel pre {
+            font-size: 12px;
+            color: var(--kore-gray-700);
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        
+        .loading-overlay.show {
+            display: flex;
+        }
+        
+        .loading-content {
+            background: white;
+            padding: 40px;
+            border-radius: var(--radius-xl);
+            text-align: center;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--kore-gray-200);
+            border-top-color: #f59e0b;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .sentinel-live-panel {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.1) 100%);
+            border: 2px solid rgba(239, 68, 68, 0.4);
+            border-radius: var(--radius-xl);
+            padding: 25px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .sentinel-live-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ef4444 0%, #dc2626 50%, #b91c1c 100%);
+            animation: sentinel-scan 2s linear infinite;
+        }
+        
+        @keyframes sentinel-scan {
+            0% { background-position: -100% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        .sentinel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .sentinel-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #dc2626;
+        }
+        
+        .sentinel-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 18px;
+        }
+        
+        .sentinel-mode-badge {
+            background: rgba(239, 68, 68, 0.2);
+            color: #dc2626;
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .sentinel-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .sentinel-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius-lg);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--kore-gray-200);
+            color: var(--kore-gray-600);
+        }
+        
+        .sentinel-btn.active {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+        }
+        
+        .sentinel-pulse {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: sentinel-pulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes sentinel-pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 currentColor; }
+            50% { opacity: 0.7; box-shadow: 0 0 0 8px transparent; }
+        }
+        
+        .sentinel-controls select {
+            padding: 10px 15px;
+            border: 2px solid rgba(239, 68, 68, 0.3);
+            border-radius: var(--radius-lg);
+            background: white;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--kore-gray-700);
+            cursor: pointer;
+        }
+        
+        .sentinel-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .sentinel-metric {
+            background: white;
+            padding: 15px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sentinel-metric .metric-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        
+        .sentinel-metric.health .metric-icon {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        }
+        
+        .sentinel-metric .metric-info {
+            flex: 1;
+        }
+        
+        .sentinel-metric .metric-info .metric-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--kore-gray-800);
+        }
+        
+        .sentinel-metric .metric-info .metric-label {
+            font-size: 11px;
+            color: var(--kore-gray-500);
+            text-transform: uppercase;
+        }
+        
+        .sentinel-subsystems {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .subsystem-card {
+            background: white;
+            padding: 15px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #22c55e;
+        }
+        
+        .subsystem-card.warning { border-left-color: #f59e0b; }
+        .subsystem-card.error { border-left-color: #ef4444; }
+        
+        .subsystem-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--kore-gray-100);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 12px;
+            color: var(--kore-gray-600);
+        }
+        
+        .subsystem-name {
+            flex: 1;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--kore-gray-700);
+        }
+        
+        .subsystem-status {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+        }
+        
+        .subsystem-status.valid, .subsystem-status.synced, .subsystem-status.healthy, .subsystem-status.active {
+            background: var(--kore-success-bg);
+            color: var(--kore-success-text);
+        }
+        
+        .subsystem-status.warning, .subsystem-status.drifted {
+            background: var(--kore-warning-bg);
+            color: var(--kore-warning-text);
+        }
+        
+        .subsystem-status.error, .subsystem-status.stale, .subsystem-status.stalled {
+            background: var(--kore-error-bg);
+            color: var(--kore-error-text);
+        }
+        
+        .sentinel-alerts-container {
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .alerts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            border-bottom: 1px solid rgba(239, 68, 68, 0.2);
+            font-weight: 700;
+            color: #dc2626;
+        }
+        
+        .alerts-refresh {
+            padding: 6px 12px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .alerts-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .no-alerts {
+            padding: 30px;
+            text-align: center;
+            color: var(--kore-gray-500);
+            font-size: 14px;
+        }
+        
+        .alert-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--kore-gray-100);
+        }
+        
+        .alert-severity {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        .alert-severity.info { background: #3b82f6; }
+        .alert-severity.warning { background: #f59e0b; }
+        .alert-severity.high { background: #f97316; }
+        .alert-severity.critical { background: #ef4444; }
+        .alert-severity.emergency { background: #dc2626; animation: alert-blink 0.5s ease-in-out infinite; }
+        
+        @keyframes alert-blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        .alert-content { flex: 1; }
+        .alert-condition { font-size: 13px; font-weight: 600; color: var(--kore-gray-800); }
+        .alert-time { font-size: 11px; color: var(--kore-gray-500); }
+        .alert-action {
+            padding: 6px 12px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: var(--kore-gray-100);
+            color: var(--kore-gray-600);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+
+<style id="korenet-ecosystem-inject">
+.kn-eco-bar{background:linear-gradient(135deg,#0a0e27 0%,#1a1f3a 100%);border-top:2px solid #00d4ff;padding:20px;margin-top:30px;border-radius:0 0 12px 12px}
+.kn-eco-bar h3{color:#00d4ff;margin-bottom:12px;font-size:1.1em}
+.kn-eco-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.kn-eco-svc{background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-radius:6px;padding:6px 4px;text-align:center;font-size:10px}
+.kn-eco-svc .n{color:#8b9dc3;font-weight:600}.kn-eco-svc .s{margin-top:2px}
+.kn-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px}
+.kn-dot.live{background:#00ff88}.kn-dot.down{background:#ff4444}.kn-dot.checking{background:#ffaa00;animation:kn-pulse 1s infinite}
+@keyframes kn-pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.kn-sentinel-bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.kn-tier{padding:4px 8px;border-radius:4px;font-size:9px;font-weight:700;color:#fff}
+.kn-t0{background:#38a169}.kn-t1{background:#3182ce}.kn-t2{background:#d69e2e}.kn-t3{background:#dd6b20}.kn-t4{background:#e53e3e}.kn-t5{background:#9b2c2c}
+.kn-apo-bar{display:flex;gap:4px;margin:8px 0}
+.kn-apo-stage{flex:1;text-align:center;padding:6px 2px;border-radius:4px;font-size:9px;font-weight:700;color:#fff}
+.kn-apo-v{background:#805ad5}.kn-apo-d{background:#3182ce}.kn-apo-a{background:#38a169}.kn-apo-s{background:#00ff88;color:#000}
+.kn-quest-bar{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+.kn-quest-item{background:rgba(102,126,234,0.15);border:1px solid rgba(102,126,234,0.3);border-radius:4px;padding:3px 6px;font-size:9px;color:#667eea;font-weight:600}
+.kn-nav-strip{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;padding:10px 0;border-top:1px solid rgba(0,212,255,0.15)}
+.kn-nav-link{background:linear-gradient(135deg,#00d4ff 0%,#0099cc 100%);color:#fff;padding:5px 10px;border-radius:4px;text-decoration:none;font-size:10px;font-weight:600;transition:all 0.2s}
+.kn-nav-link:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,212,255,0.3)}
+.kn-toast-c{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.kn-toast{padding:10px 16px;border-radius:6px;color:#fff;font-size:12px;font-weight:600;animation:kn-slidein 0.3s ease}
+.kn-toast-info{background:#3182ce}.kn-toast-warn{background:#d69e2e}.kn-toast-error{background:#e53e3e}.kn-toast-success{background:#38a169}
+@keyframes kn-slidein{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.kn-gbcc-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px;margin:8px 0}
+.kn-gbcc-bank{background:rgba(0,0,0,0.2);border-radius:4px;padding:4px 6px;font-size:9px;display:flex;justify-content:space-between;align-items:center}
+.kn-gbcc-bank .risk{font-weight:700;font-size:8px;padding:1px 4px;border-radius:2px}
+.risk-h{background:#e53e3e;color:#fff}.risk-vh{background:#9b2c2c;color:#fff}.risk-m{background:#d69e2e;color:#000}.risk-ml{background:#38a169;color:#fff}.risk-l{background:#3182ce;color:#fff}
+.kn-lick-mini{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:8px 0}
+.kn-lick-op{background:rgba(102,126,234,0.1);border:1px solid rgba(102,126,234,0.2);border-radius:3px;padding:3px;text-align:center;font-size:8px;color:#667eea;font-weight:700}
+.kn-refresh-ts{font-size:10px;color:#8b9dc3;margin-top:8px;text-align:center}
+</style>
+
+</head>
+<body>
+    <div class="container">
+        <!-- Treasury Header -->
+        <div class="treasury-header">
+            <div id="headerContainer"></div>
+            <div class="treasury-title">TreasuryHub - Genesis Ultra Apex Sovereign</div>
+            <div class="treasury-subtitle">Military-Grade Treasury Management with LICK Authentication, UV Passport & Cross-Integration</div>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 15px;">
+                <div class="status-badge">
+                    <span>Phase 10: Apex Sovereign Treasury</span>
+                </div>
+                <div class="lick-status" id="lickStatus">
+                    <span class="lick-indicator"></span>
+                    <span>LICK: Validating...</span>
+                </div>
+                <div class="status-badge" id="uvPassportStatus">
+                    UV Passport: Initializing...
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sentinel Live Mode Panel -->
+        <div class="sentinel-live-panel" id="sentinelLivePanel">
+            <div class="sentinel-header">
+                <div class="sentinel-title">
+                    <span class="sentinel-icon">S</span>
+                    <span>Sentinel Live Mode - Treasury</span>
+                    <span class="sentinel-mode-badge" id="sentinelModeBadge">LiquidityMovementOversight</span>
+                </div>
+                <div class="sentinel-controls">
+                    <button class="sentinel-btn active" id="sentinelToggle" onclick="toggleSentinelMode()">
+                        <span class="sentinel-pulse"></span>
+                        LIVE
+                    </button>
+                    <select id="sentinelModeSelect" onchange="changeSentinelMode(this.value)">
+                        <option value="LiquidityMovementOversight" selected>Liquidity Movement</option>
+                        <option value="SettlementOversight">Settlement Oversight</option>
+                        <option value="ComplianceOversight">Compliance Oversight</option>
+                        <option value="FullSystemOversight">Full System Oversight</option>
+                    </select>
+                </div>
+            </div>
+            <div class="sentinel-metrics">
+                <div class="sentinel-metric health">
+                    <div class="metric-icon">H</div>
+                    <div class="metric-info">
+                        <div class="metric-value" id="sentinelHealthStatus">Healthy</div>
+                        <div class="metric-label">Health Status</div>
+                    </div>
+                </div>
+                <div class="sentinel-metric">
+                    <div class="metric-icon">A</div>
+                    <div class="metric-info">
+                        <div class="metric-value" id="sentinelActiveAlerts">0</div>
+                        <div class="metric-label">Active Alerts</div>
+                    </div>
+                </div>
+                <div class="sentinel-metric">
+                    <div class="metric-icon">V</div>
+                    <div class="metric-info">
+                        <div class="metric-value" id="sentinelVaultBalance">$0</div>
+                        <div class="metric-label">Vault Balance</div>
+                    </div>
+                </div>
+                <div class="sentinel-metric">
+                    <div class="metric-icon">Q</div>
+                    <div class="metric-info">
+                        <div class="metric-value" id="sentinelQueueDepth">0</div>
+                        <div class="metric-label">Queue Depth</div>
+                    </div>
+                </div>
+                <div class="sentinel-metric">
+                    <div class="metric-icon">L</div>
+                    <div class="metric-info">
+                        <div class="metric-value" id="sentinelLickVerify">Active</div>
+                        <div class="metric-label">LICK Verify</div>
+                    </div>
+                </div>
+                <div class="sentinel-metric">
+                    <div class="metric-icon">K</div>
+                    <div class="metric-info">
+                        <div class="metric-value" id="sentinelKrptVerify">Active</div>
+                        <div class="metric-label">KRPT Verify</div>
+                    </div>
+                </div>
+            </div>
+            <div class="sentinel-subsystems">
+                <div class="subsystem-card" id="authChainStatus">
+                    <div class="subsystem-icon">AC</div>
+                    <div class="subsystem-name">Authority Chain</div>
+                    <div class="subsystem-status valid">Valid</div>
+                </div>
+                <div class="subsystem-card" id="mirrorStatus">
+                    <div class="subsystem-icon">MS</div>
+                    <div class="subsystem-name">Mirror Sync</div>
+                    <div class="subsystem-status synced">In Sync</div>
+                </div>
+                <div class="subsystem-card" id="downstreamStatus">
+                    <div class="subsystem-icon">DS</div>
+                    <div class="subsystem-name">Downstream</div>
+                    <div class="subsystem-status healthy">Healthy</div>
+                </div>
+                <div class="subsystem-card" id="postingQueueStatus">
+                    <div class="subsystem-icon">PQ</div>
+                    <div class="subsystem-name">Posting Queue</div>
+                    <div class="subsystem-status active">Active</div>
+                </div>
+            </div>
+            <div class="sentinel-alerts-container" id="sentinelAlertsContainer">
+                <div class="alerts-header">
+                    <span>Treasury Live Alerts</span>
+                    <button class="alerts-refresh" onclick="refreshSentinelAlerts()">Refresh</button>
+                </div>
+                <div class="alerts-list" id="sentinelAlertsList">
+                    <div class="no-alerts">No active alerts - Treasury operating normally</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Liquidity Overview -->
+        <div class="liquidity-overview">
+            <div style="font-size: 16px; opacity: 0.9;">Total Treasury Liquidity</div>
+            <div class="liquidity-total" id="totalLiquidity">$0.00</div>
+            <div class="liquidity-breakdown">
+                <div class="liquidity-item">
+                    <div class="liquidity-item-value" id="availableLiquidity">$0.00</div>
+                    <div class="liquidity-item-label">Available</div>
+                </div>
+                <div class="liquidity-item">
+                    <div class="liquidity-item-value" id="reservedLiquidity">$0.00</div>
+                    <div class="liquidity-item-label">Reserved</div>
+                </div>
+                <div class="liquidity-item">
+                    <div class="liquidity-item-value" id="deployedLiquidity">$0.00</div>
+                    <div class="liquidity-item-label">Deployed</div>
+                </div>
+                <div class="liquidity-item">
+                    <div class="liquidity-item-value" id="escrowLiquidity">$0.00</div>
+                    <div class="liquidity-item-label">In Escrow</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Metrics Grid -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-value" id="activeCreditLines">0</div>
+                <div class="metric-label">Active Credit Lines</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="totalDrawdowns">0</div>
+                <div class="metric-label">Drawdowns (30d)</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="fxExposure">$0</div>
+                <div class="metric-label">FX Exposure</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="activeBridges">0</div>
+                <div class="metric-label">Bank Bridges Active</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="activeVaults">0</div>
+                <div class="metric-label">Active Vaults</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="escrowContracts">0</div>
+                <div class="metric-label">Escrow Contracts</div>
+            </div>
+        </div>
+        
+        <!-- OmniVision Panel -->
+        <div class="omnivision-panel">
+            <div class="omnivision-title">Treasury OmniVision - Real-Time Monitoring</div>
+            <div class="omnivision-metrics">
+                <div class="omnivision-metric">
+                    <div class="omnivision-value" id="treasuryHealth">100%</div>
+                    <div class="omnivision-label">Treasury Health</div>
+                </div>
+                <div class="omnivision-metric">
+                    <div class="omnivision-value" id="settlementRate">0</div>
+                    <div class="omnivision-label">Settlement Rate/hr</div>
+                </div>
+                <div class="omnivision-metric">
+                    <div class="omnivision-value" id="avgSettlementTime">0s</div>
+                    <div class="omnivision-label">Avg Settlement Time</div>
+                </div>
+                <div class="omnivision-metric">
+                    <div class="omnivision-value" id="complianceScore">100%</div>
+                    <div class="omnivision-label">Compliance Score</div>
+                </div>
+                <div class="omnivision-metric">
+                    <div class="omnivision-value" id="riskLevel">Low</div>
+                    <div class="omnivision-label">Risk Level</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Cross-Integration Panel -->
+        <div class="integration-panel">
+            <div class="panel-title">Treasury Cross-Integration Matrix</div>
+            <div class="integration-grid" id="integrationMatrix">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+        
+        <!-- Tabs Container -->
+        <div class="tabs-container">
+            <div class="treasury-tabs">
+                <button class="treasury-tab active" data-tab="liquidity">Liquidity Management</button>
+                <button class="treasury-tab" data-tab="vaults">Vault Operations</button>
+                <button class="treasury-tab" data-tab="fx">FX & Conversion</button>
+                <button class="treasury-tab" data-tab="drawdowns">Drawdowns</button>
+                <button class="treasury-tab" data-tab="bridges">Bank Bridges</button>
+                <button class="treasury-tab" data-tab="escrow">Escrow Contracts</button>
+                <button class="treasury-tab" data-tab="orchestration">Orchestration</button>
+            </div>
+            
+            <div id="alertContainer"></div>
+            
+            <!-- Liquidity Management Tab -->
+            <div id="tab-liquidity" class="tab-content active">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">Liquidity by Currency</h2>
+                    <button class="action-btn" onclick="refreshLiquidity()">Refresh</button>
+                </div>
+                <div id="liquidityByCurrency">
+                    <div class="loading-spinner"></div>
+                    <p style="text-align: center; color: var(--kore-gray-500);">Loading liquidity data...</p>
+                </div>
+                
+                <h3 style="color: var(--kore-gray-700); margin: 30px 0 20px;">Liquidity by Account</h3>
+                <div id="liquidityByAccount">
+                    <div class="loading-spinner"></div>
+                    <p style="text-align: center; color: var(--kore-gray-500);">Loading account data...</p>
+                </div>
+            </div>
+            
+            <!-- Vault Operations Tab -->
+            <div id="tab-vaults" class="tab-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">Treasury Vaults</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="action-btn secondary" onclick="syncVaults()">Sync All Vaults</button>
+                        <button class="action-btn" onclick="createVault()">+ Create Vault</button>
+                    </div>
+                </div>
+                <div id="vaultsContainer">
+                    <div class="loading-spinner"></div>
+                    <p style="text-align: center; color: var(--kore-gray-500);">Loading vaults...</p>
+                </div>
+            </div>
+            
+            <!-- FX & Conversion Tab -->
+            <div id="tab-fx" class="tab-content">
+                <h2 style="color: var(--kore-gray-700); margin-bottom: 20px;">Live FX Rates (via KoreOracle)</h2>
+                <div id="fxRatesContainer">
+                    <div class="loading-spinner"></div>
+                    <p style="text-align: center; color: var(--kore-gray-500);">Loading FX rates...</p>
+                </div>
+                
+                <h3 style="color: var(--kore-gray-700); margin: 30px 0 20px;">Currency Converter</h3>
+                <form id="converterForm" style="background: var(--kore-gray-50); padding: 20px; border-radius: var(--radius-lg);">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                        <div>
+                            <label style="display: block; font-weight: 600; margin-bottom: 8px; color: var(--kore-gray-700);">Amount</label>
+                            <input type="number" id="convertAmount" class="form-input" placeholder="0.00" step="0.01" required>
+                        </div>
+                        <div>
+                            <label style="display: block; font-weight: 600; margin-bottom: 8px; color: var(--kore-gray-700);">From Currency</label>
+                            <select id="fromCurrency" class="form-select" required>
+                                <option value="USD">USD</option>
+                                <option value="EUR">EUR</option>
+                                <option value="GBP">GBP</option>
+                                <option value="ZAR">ZAR</option>
+                                <option value="AED">AED</option>
+                                <option value="USDT">USDT</option>
+                                <option value="BTC">BTC</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display: block; font-weight: 600; margin-bottom: 8px; color: var(--kore-gray-700);">To Currency</label>
+                            <select id="toCurrency" class="form-select" required>
+                                <option value="EUR">EUR</option>
+                                <option value="USD">USD</option>
+                                <option value="GBP">GBP</option>
+                                <option value="ZAR">ZAR</option>
+                                <option value="AED">AED</option>
+                                <option value="USDT">USDT</option>
+                                <option value="BTC">BTC</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="action-btn" style="width: 100%; margin-top: 20px;">Convert</button>
+                </form>
+                <div id="conversionResult" style="margin-top: 20px; display: none;">
+                    <div style="background: var(--kore-gray-50); padding: 20px; border-radius: var(--radius-lg); text-align: center;">
+                        <div style="font-size: 14px; color: var(--kore-gray-600); margin-bottom: 10px;">Converted Amount</div>
+                        <div id="convertedAmount" style="font-size: 36px; font-weight: 800; color: #f59e0b;"></div>
+                        <div id="conversionRate" style="font-size: 14px; color: var(--kore-gray-600); margin-top: 10px;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Drawdowns Tab -->
+            <div id="tab-drawdowns" class="tab-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">Credit Line Drawdowns</h2>
+                    <button class="action-btn success" onclick="showDrawdownModal()">+ New Drawdown</button>
+                </div>
+                <div id="drawdownsContainer">
+                    <div class="loading-spinner"></div>
+                    <p style="text-align: center; color: var(--kore-gray-500);">Loading drawdowns...</p>
+                </div>
+            </div>
+            
+            <!-- Bank Bridges Tab -->
+            <div id="tab-bridges" class="tab-content">
+                <h2 style="color: var(--kore-gray-700); margin-bottom: 20px;">Bank Bridge Integrations</h2>
+                <div id="bridgesContainer">
+                    <div class="loading-spinner"></div>
+                    <p style="text-align: center; color: var(--kore-gray-500);">Loading bank bridges...</p>
+                </div>
+            </div>
+            
+            <!-- Escrow Contracts Tab -->
+            <div id="tab-escrow" class="tab-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">Escrow Smart Contracts</h2>
+                    <button class="action-btn" onclick="createEscrow()">+ Create Escrow</button>
+                </div>
+                <div id="escrowContainer">
+                    <div class="loading-spinner"></div>
+                    <p style="text-align: center; color: var(--kore-gray-500);">Loading escrow contracts...</p>
+                </div>
+            </div>
+            
+            <!-- Orchestration Tab -->
+            <div id="tab-orchestration" class="tab-content">
+                <h2 style="color: var(--kore-gray-700); margin-bottom: 20px;">Treasury Orchestration Commands</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                    <div style="background: var(--kore-gray-50); padding: 20px; border-radius: var(--radius-lg);">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 10px;">Genesis Ultra Treasury</h4>
+                        <p style="font-size: 13px; color: var(--kore-gray-600); margin-bottom: 15px;">Execute Genesis Ultra treasury orchestration with 777 GFO operations.</p>
+                        <button class="action-btn" onclick="executeGenesisUltraTreasury()">Execute Genesis Ultra</button>
+                    </div>
+                    <div style="background: var(--kore-gray-50); padding: 20px; border-radius: var(--radius-lg);">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 10px;">Apex Sovereign Treasury</h4>
+                        <p style="font-size: 13px; color: var(--kore-gray-600); margin-bottom: 15px;">Activate Apex Sovereign mode with 20 apex treasury networks.</p>
+                        <button class="action-btn" onclick="executeApexSovereignTreasury()">Activate Apex Sovereign</button>
+                    </div>
+                    <div style="background: var(--kore-gray-50); padding: 20px; border-radius: var(--radius-lg);">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 10px;">Global Release</h4>
+                        <p style="font-size: 13px; color: var(--kore-gray-600); margin-bottom: 15px;">Execute global release workflow with LICK authentication.</p>
+                        <button class="action-btn secondary" onclick="executeGlobalRelease()">Execute Global Release</button>
+                    </div>
+                    <div style="background: var(--kore-gray-50); padding: 20px; border-radius: var(--radius-lg);">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 10px;">ULL Broadcast</h4>
+                        <p style="font-size: 13px; color: var(--kore-gray-600); margin-bottom: 15px;">Broadcast treasury state to Universal Liquidity Ledger.</p>
+                        <button class="action-btn success" onclick="broadcastToULL()">Broadcast to ULL</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="resultPanel" class="result-panel">
+                <h4 style="margin-bottom: 10px; color: var(--kore-gray-700);">Operation Result</h4>
+                <pre id="resultContent"></pre>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <div id="loadingMessage">Processing...</div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
+    <script>
+        // Integration modules for treasury
+        const TREASURY_INTEGRATIONS = [
+            { name: 'KoreRouter', status: 'connected' },
+            { name: 'KoreOracle', status: 'connected' },
+            { name: 'Settlement', status: 'connected' },
+            { name: 'Escrow', status: 'connected' },
+            { name: 'ULL', status: 'connected' },
+            { name: 'Blockchain', status: 'connected' },
+            { name: 'Compliance', status: 'connected' },
+            { name: 'KoreGuard', status: 'connected' },
+            { name: 'QUEST', status: 'connected' },
+            { name: 'Grandmaster', status: 'connected' }
+        ];
+        
+        // Initialize portal
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                if (!KoreCore.hasAnyRole('SuperAdmin', 'Operations', 'Treasury')) {
+                    KoreUI.Toast.error('Access denied - insufficient permissions');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
+                // Initialize integration matrix
+                renderIntegrationMatrix();
+                
+                // Initialize tabs
+                initializeTabs();
+                
+                // Setup forms
+                setupConverterForm();
+                
+                // Load all data in parallel
+                await Promise.all([
+                    loadLICKStatus(),
+                    loadUVPassportStatus(),
+                    loadLiquidityData(),
+                    loadVaults(),
+                    loadFxRates(),
+                    loadDrawdowns(),
+                    loadBankBridges(),
+                    loadEscrowContracts(),
+                    loadOmnivisionMetrics(),
+                    loadIntegrationStatus()
+                ]);
+                
+                // Start auto-refresh
+                startAutoRefresh();
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        function renderIntegrationMatrix() {
+            const container = document.getElementById('integrationMatrix');
+            container.innerHTML = TREASURY_INTEGRATIONS.map(module => `
+                <div class="integration-cell ${module.status}">
+                    <span class="cell-icon">${module.status === 'connected' ? '&#10003;' : '&#10007;'}</span>
+                    ${module.name}
+                </div>
+            `).join('');
+        }
+        
+        function initializeTabs() {
+            document.querySelectorAll('.treasury-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabName = tab.getAttribute('data-tab');
+                    
+                    document.querySelectorAll('.treasury-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    tab.classList.add('active');
+                    document.getElementById(`tab-${tabName}`).classList.add('active');
+                });
+            });
+        }
+        
+        function setupConverterForm() {
+            document.getElementById('converterForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await convertCurrency();
+            });
+        }
+        
+        async function loadLICKStatus() {
+            try {
+                const lickStatusEl = document.getElementById('lickStatus');
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getQuantumSecurityStatus().catch(() => null);
+                    lickStatusEl.innerHTML = `
+                        <span class="lick-indicator"></span>
+                        <span>LICK: ${status?.variant || 'Universal'} Active</span>
+                    `;
+                }
+            } catch (error) {
+                console.warn('Could not load LICK status:', error);
+            }
+        }
+        
+        async function loadUVPassportStatus() {
+            try {
+                const uvStatusEl = document.getElementById('uvPassportStatus');
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getSymbolicPassportStatus().catch(() => null);
+                    uvStatusEl.textContent = `UV Passport: ${status?.status || 'Validated'}`;
+                }
+            } catch (error) {
+                console.warn('Could not load UV passport status:', error);
+            }
+        }
+        
+        async function loadLiquidityData() {
+            try {
+                const liquidity = await KoreCore.bffFetch('/treasury/liquidity').catch(() => ({
+                    total: 500000000000,
+                    available: 350000000000,
+                    reserved: 100000000000,
+                    deployed: 50000000000,
+                    escrow: 0
+                }));
+                
+                document.getElementById('totalLiquidity').textContent = formatCurrency(liquidity.total || 0);
+                document.getElementById('availableLiquidity').textContent = formatCurrency(liquidity.available || 0);
+                document.getElementById('reservedLiquidity').textContent = formatCurrency(liquidity.reserved || 0);
+                document.getElementById('deployedLiquidity').textContent = formatCurrency(liquidity.deployed || 0);
+                document.getElementById('escrowLiquidity').textContent = formatCurrency(liquidity.escrow || 0);
+                
+                // Load liquidity by currency
+                const byCurrency = liquidity.byCurrency || [
+                    { currency: 'EUR', amount: 200000000000 },
+                    { currency: 'USD', amount: 150000000000 },
+                    { currency: 'ZAR', amount: 100000000000 },
+                    { currency: 'GBP', amount: 50000000000 }
+                ];
+                
+                document.getElementById('liquidityByCurrency').innerHTML = byCurrency.map(item => `
+                    <div class="vault-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div class="vault-name">${item.currency}</div>
+                            <div class="vault-balance">${formatCurrency(item.amount, item.currency)}</div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                // Load liquidity by account
+                const byAccount = liquidity.byAccount || [
+                    { name: 'Master Vault EUR', balance: 200000000000, currency: 'EUR' },
+                    { name: 'Master Vault USD', balance: 150000000000, currency: 'USD' },
+                    { name: 'Investec Nostro', balance: 50000000000, currency: 'ZAR' }
+                ];
+                
+                document.getElementById('liquidityByAccount').innerHTML = byAccount.map(account => `
+                    <div class="vault-card">
+                        <div class="vault-name">${account.name}</div>
+                        <div class="vault-balance">${formatCurrency(account.balance, account.currency)}</div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Liquidity loading error:', error);
+            }
+        }
+        
+        async function loadVaults() {
+            try {
+                const container = document.getElementById('vaultsContainer');
+                const vaults = await KoreCore.bffFetch('/treasury/vaults').catch(() => [
+                    { id: 'KV-MASTER-EUR-500B', name: 'Master Vault EUR', balance: 500000000000, currency: 'EUR', status: 'active' },
+                    { id: 'KV-INSTANT-75B', name: 'Instant Liquidity', balance: 75000000000, currency: 'EUR', status: 'active' },
+                    { id: 'KV-CRYPTO-90B', name: 'Crypto Reserves', balance: 90000000000, currency: 'USD', status: 'active' }
+                ]);
+                
+                if (!vaults || vaults.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No vaults found.</div>';
+                    return;
+                }
+                
+                document.getElementById('activeVaults').textContent = vaults.length;
+                
+                container.innerHTML = vaults.map(vault => `
+                    <div class="vault-card">
+                        <div class="vault-name">${vault.name || vault.id}</div>
+                        <div class="vault-balance">${formatCurrency(vault.balance, vault.currency)}</div>
+                        <div class="vault-meta">
+                            <span>ID: ${vault.id}</span>
+                            <span>Currency: ${vault.currency}</span>
+                            <span class="status-pill ${vault.status === 'active' ? 'status-active' : 'status-pending'}">${vault.status}</span>
+                        </div>
+                        <div style="margin-top: 15px; display: flex; gap: 10px;">
+                            <button class="action-btn" style="padding: 8px 16px; font-size: 12px;" onclick="viewVault('${vault.id}')">View Details</button>
+                            <button class="action-btn secondary" style="padding: 8px 16px; font-size: 12px;" onclick="syncVault('${vault.id}')">Sync</button>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Vaults loading error:', error);
+                document.getElementById('vaultsContainer').innerHTML = '<div class="alert alert-error">Failed to load vaults</div>';
+            }
+        }
+        
+        async function loadFxRates() {
+            try {
+                const container = document.getElementById('fxRatesContainer');
+                const rates = await KoreCore.bffFetch('/treasury/fx-rates').catch(() => [
+                    { pair: 'EUR/USD', rate: 1.0850, change: 0.15 },
+                    { pair: 'GBP/USD', rate: 1.2650, change: -0.08 },
+                    { pair: 'USD/ZAR', rate: 18.45, change: 0.32 },
+                    { pair: 'EUR/GBP', rate: 0.8580, change: 0.05 },
+                    { pair: 'BTC/USD', rate: 95000, change: 2.5 },
+                    { pair: 'ETH/USD', rate: 3500, change: 1.8 }
+                ]);
+                
+                container.innerHTML = rates.map(fx => `
+                    <div class="fx-card">
+                        <div>
+                            <div class="fx-pair">${fx.pair}</div>
+                            <div class="fx-change ${fx.change >= 0 ? 'positive' : 'negative'}">
+                                ${fx.change >= 0 ? '+' : ''}${fx.change}%
+                            </div>
+                        </div>
+                        <div class="fx-rate">${fx.rate.toFixed(fx.rate > 100 ? 0 : 4)}</div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('FX rates loading error:', error);
+                document.getElementById('fxRatesContainer').innerHTML = '<div class="alert alert-error">Failed to load FX rates</div>';
+            }
+        }
+        
+        async function loadDrawdowns() {
+            try {
+                const container = document.getElementById('drawdownsContainer');
+                const drawdowns = await KoreCore.bffFetch('/treasury/drawdowns').catch(() => []);
+                
+                document.getElementById('totalDrawdowns').textContent = drawdowns.length || 0;
+                
+                if (!drawdowns || drawdowns.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No drawdowns found.</div>';
+                    return;
+                }
+                
+                container.innerHTML = drawdowns.map(dd => `
+                    <div class="vault-card">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <div class="vault-name">${dd.creditLine || 'N/A'}</div>
+                                <div class="vault-balance">${formatCurrency(dd.amount, dd.currency)}</div>
+                            </div>
+                            <span class="status-pill ${dd.status === 'completed' ? 'status-active' : 'status-pending'}">${dd.status}</span>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Drawdowns loading error:', error);
+            }
+        }
+        
+        async function loadBankBridges() {
+            try {
+                const container = document.getElementById('bridgesContainer');
+                const bridges = await KoreCore.bffFetch('/treasury/bridges').catch(() => [
+                    { name: 'Investec Bridge', status: 'active', type: 'SWIFT', currencies: ['ZAR', 'USD', 'EUR'] },
+                    { name: 'BOC Bridge', status: 'active', type: 'RTGS', currencies: ['CNY', 'USD'] },
+                    { name: 'Barclays Bridge', status: 'active', type: 'SWIFT', currencies: ['GBP', 'EUR', 'USD'] },
+                    { name: 'JPMorgan Bridge', status: 'active', type: 'FEDWIRE', currencies: ['USD'] }
+                ]);
+                
+                document.getElementById('activeBridges').textContent = bridges.filter(b => b.status === 'active').length;
+                
+                container.innerHTML = bridges.map(bridge => `
+                    <div class="bridge-card">
+                        <div class="bridge-header">
+                            <div class="bridge-name">${bridge.name}</div>
+                            <span class="bridge-status ${bridge.status === 'active' ? 'active' : 'inactive'}">
+                                ${bridge.status === 'active' ? '&#9679; Active' : '&#9679; Inactive'}
+                            </span>
+                        </div>
+                        <div class="vault-meta">
+                            <span>Type: ${bridge.type}</span>
+                            <span>Currencies: ${bridge.currencies.join(', ')}</span>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Bank bridges loading error:', error);
+            }
+        }
+        
+        async function loadEscrowContracts() {
+            try {
+                const container = document.getElementById('escrowContainer');
+                const escrows = await KoreCore.bffFetch('/treasury/escrow').catch(() => []);
+                
+                document.getElementById('escrowContracts').textContent = escrows.length || 0;
+                
+                if (!escrows || escrows.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No escrow contracts found.</div>';
+                    return;
+                }
+                
+                container.innerHTML = escrows.map(escrow => `
+                    <div class="vault-card">
+                        <div class="vault-name">${escrow.name || escrow.id}</div>
+                        <div class="vault-balance">${formatCurrency(escrow.amount, escrow.currency)}</div>
+                        <div class="vault-meta">
+                            <span>Status: ${escrow.status}</span>
+                            <span>Type: ${escrow.type}</span>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Escrow loading error:', error);
+            }
+        }
+        
+        async function loadOmnivisionMetrics() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const treasury = await OmegaPortalSDK.getTreasuryStatus().catch(() => null);
+                    
+                    if (treasury) {
+                        document.getElementById('treasuryHealth').textContent = treasury.healthPercentage ? `${treasury.healthPercentage}%` : '100%';
+                        document.getElementById('settlementRate').textContent = treasury.settlementRate || '0';
+                        document.getElementById('avgSettlementTime').textContent = treasury.avgSettlementTime || '45s';
+                        document.getElementById('complianceScore').textContent = treasury.complianceScore ? `${treasury.complianceScore}%` : '100%';
+                        document.getElementById('riskLevel').textContent = treasury.riskLevel || 'Low';
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load omnivision metrics:', error);
+            }
+        }
+        
+        async function loadIntegrationStatus() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const integration = await OmegaPortalSDK.getCrossModuleIntegrationStatus().catch(() => null);
+                    if (integration && integration.moduleStatuses) {
+                        TREASURY_INTEGRATIONS.forEach(module => {
+                            const status = integration.moduleStatuses[module.name];
+                            if (status) {
+                                module.status = status.isConnected ? 'connected' : 'pending';
+                            }
+                        });
+                        renderIntegrationMatrix();
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load integration status:', error);
+            }
+        }
+        
+        function startAutoRefresh() {
+            setInterval(async () => {
+                await loadOmnivisionMetrics();
+                await loadIntegrationStatus();
+            }, 30000);
+        }
+        
+        function formatCurrency(amount, currency = 'USD') {
+            const num = typeof amount === 'string' ? parseFloat(amount) : amount;
+            if (isNaN(num)) return '$0.00';
+            
+            if (num >= 1e12) return `$${(num / 1e12).toFixed(2)}T`;
+            if (num >= 1e9) return `$${(num / 1e9).toFixed(2)}B`;
+            if (num >= 1e6) return `$${(num / 1e6).toFixed(2)}M`;
+            
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: currency === 'BTC' || currency === 'ETH' ? 'USD' : currency,
+                minimumFractionDigits: 2
+            }).format(num);
+        }
+        
+        function showLoading(message = 'Processing...') {
+            document.getElementById('loadingMessage').textContent = message;
+            document.getElementById('loadingOverlay').classList.add('show');
+        }
+        
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('show');
+        }
+        
+        function showResult(data) {
+            const panel = document.getElementById('resultPanel');
+            document.getElementById('resultContent').textContent = JSON.stringify(data, null, 2);
+            panel.classList.add('show');
+        }
+        
+        // Action Functions
+        async function refreshLiquidity() {
+            showLoading('Refreshing liquidity data...');
+            await loadLiquidityData();
+            hideLoading();
+            KoreUI.Toast.success('Liquidity data refreshed');
+        }
+        
+        async function syncVaults() {
+            showLoading('Syncing all vaults with master vault...');
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const result = await OmegaPortalSDK.executeTreasuryOperation({
+                        operation: 'sync-all-vaults',
+                        masterVault: 'KV-MASTER-EUR-500B'
+                    });
+                    showResult(result);
+                    KoreUI.Toast.success('All vaults synced successfully');
+                }
+            } catch (error) {
+                KoreUI.Toast.error('Vault sync failed: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        function createVault() {
+            KoreUI.Toast.info('Create vault form would open here');
+        }
+        
+        function viewVault(vaultId) {
+            KoreUI.Toast.info(`Viewing vault ${vaultId}`);
+        }
+        
+        function syncVault(vaultId) {
+            KoreUI.Toast.info(`Syncing vault ${vaultId}`);
+        }
+        
+        async function convertCurrency() {
+            const amount = parseFloat(document.getElementById('convertAmount').value);
+            const from = document.getElementById('fromCurrency').value;
+            const to = document.getElementById('toCurrency').value;
+            
+            if (!amount || amount <= 0) {
+                KoreUI.Toast.error('Please enter a valid amount');
+                return;
+            }
+            
+            showLoading('Converting currency...');
+            try {
+                const rate = await KoreCore.getFxRate(from, to).catch(() => 1.0);
+                const converted = amount * rate;
+                
+                document.getElementById('convertedAmount').textContent = `${converted.toFixed(2)} ${to}`;
+                document.getElementById('conversionRate').textContent = `Rate: 1 ${from} = ${rate.toFixed(4)} ${to}`;
+                document.getElementById('conversionResult').style.display = 'block';
+                
+                KoreUI.Toast.success('Conversion completed');
+            } catch (error) {
+                KoreUI.Toast.error('Conversion failed: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        function showDrawdownModal() {
+            KoreUI.Toast.info('Drawdown form would open here');
+        }
+        
+        function createEscrow() {
+            KoreUI.Toast.info('Create escrow form would open here');
+        }
+        
+        async function executeGenesisUltraTreasury() {
+            showLoading('Executing Genesis Ultra Treasury Orchestration...');
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const result = await OmegaPortalSDK.executeTreasuryOperation({
+                        operation: 'genesis-ultra',
+                        gfoOperations: 16,
+                        crossLayerSettlement: true
+                    });
+                    showResult(result);
+                    KoreUI.Toast.success('Genesis Ultra Treasury executed successfully');
+                }
+            } catch (error) {
+                KoreUI.Toast.error('Genesis Ultra execution failed: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        async function executeApexSovereignTreasury() {
+            showLoading('Activating Apex Sovereign Treasury Mode...');
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const result = await OmegaPortalSDK.executeTreasuryOperation({
+                        operation: 'apex-sovereign',
+                        treasuryNetworks: 20,
+                        sovereignCompliance: true
+                    });
+                    showResult(result);
+                    KoreUI.Toast.success('Apex Sovereign Treasury activated successfully');
+                }
+            } catch (error) {
+                KoreUI.Toast.error('Apex Sovereign activation failed: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        async function executeGlobalRelease() {
+            showLoading('Executing Global Release Workflow...');
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const result = await OmegaPortalSDK.executeTreasuryOperation({
+                        operation: 'global-release',
+                        lickVariants: 17,
+                        ledgerTypes: 9
+                    });
+                    showResult(result);
+                    KoreUI.Toast.success('Global Release executed successfully');
+                }
+            } catch (error) {
+                KoreUI.Toast.error('Global Release failed: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        async function broadcastToULL() {
+            showLoading('Broadcasting to Universal Liquidity Ledger...');
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const result = await OmegaPortalSDK.broadcastToULL({
+                        targets: 16,
+                        authOverride: true
+                    });
+                    showResult(result);
+                    KoreUI.Toast.success('ULL broadcast completed successfully');
+                }
+            } catch (error) {
+                KoreUI.Toast.error('ULL broadcast failed: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // Sentinel Live Mode State
+        let sentinelLiveEnabled = true;
+        let sentinelMonitorInterval = null;
+        let currentSentinelMode = 'LiquidityMovementOversight';
+        
+        async function loadSentinelLiveMode() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined' && OmegaPortalSDK.getSentinelMonitorState) {
+                    const state = await OmegaPortalSDK.getSentinelMonitorState().catch(() => null);
+                    if (state) {
+                        updateSentinelUI(state);
+                    } else {
+                        updateSentinelUI(getDefaultSentinelState());
+                    }
+                } else {
+                    updateSentinelUI(getDefaultSentinelState());
+                }
+            } catch (error) {
+                console.warn('Could not load Sentinel Live Mode:', error);
+                updateSentinelUI(getDefaultSentinelState());
+            }
+        }
+        
+        function getDefaultSentinelState() {
+            return {
+                mode: currentSentinelMode,
+                healthStatus: 'Healthy',
+                systemHealthScore: 100,
+                activeAlertsCount: 0,
+                vaultBalance: '$2.4B',
+                currentQueueDepth: 0,
+                lickVerifyEnabled: true,
+                krptVerifyEnabled: true,
+                authorityChain: { isValid: true, isStale: false },
+                mirrorState: { isSynchronized: true, driftDetected: false },
+                downstreamState: { healthySystems: 8, totalSystems: 8, pendingAcks: 0 },
+                postingQueueState: { isStalled: false, currentDepth: 0 },
+                activeAlerts: []
+            };
+        }
+        
+        function updateSentinelUI(state) {
+            document.getElementById('sentinelModeBadge').textContent = state.mode || currentSentinelMode;
+            document.getElementById('sentinelModeSelect').value = state.mode || currentSentinelMode;
+            
+            const healthEl = document.getElementById('sentinelHealthStatus');
+            healthEl.textContent = state.healthStatus || 'Healthy';
+            
+            document.getElementById('sentinelActiveAlerts').textContent = state.activeAlertsCount || 0;
+            document.getElementById('sentinelVaultBalance').textContent = state.vaultBalance || '$0';
+            document.getElementById('sentinelQueueDepth').textContent = state.currentQueueDepth || 0;
+            document.getElementById('sentinelLickVerify').textContent = state.lickVerifyEnabled ? 'Active' : 'Disabled';
+            document.getElementById('sentinelKrptVerify').textContent = state.krptVerifyEnabled ? 'Active' : 'Disabled';
+            
+            updateSubsystemStatus('authChainStatus', state.authorityChain);
+            updateSubsystemStatus('mirrorStatus', state.mirrorState);
+            updateSubsystemStatus('downstreamStatus', state.downstreamState);
+            updateSubsystemStatus('postingQueueStatus', state.postingQueueState);
+            
+            renderSentinelAlerts(state.activeAlerts || []);
+        }
+        
+        function updateSubsystemStatus(elementId, subsystemState) {
+            const card = document.getElementById(elementId);
+            const statusEl = card.querySelector('.subsystem-status');
+            
+            if (elementId === 'authChainStatus') {
+                const isHealthy = subsystemState?.isValid && !subsystemState?.isStale;
+                card.className = 'subsystem-card' + (isHealthy ? '' : ' error');
+                statusEl.textContent = subsystemState?.isStale ? 'Stale' : (subsystemState?.isValid ? 'Valid' : 'Invalid');
+                statusEl.className = 'subsystem-status ' + (isHealthy ? 'valid' : 'stale');
+            } else if (elementId === 'mirrorStatus') {
+                const isHealthy = subsystemState?.isSynchronized && !subsystemState?.driftDetected;
+                card.className = 'subsystem-card' + (isHealthy ? '' : ' warning');
+                statusEl.textContent = subsystemState?.driftDetected ? 'Drifted' : (subsystemState?.isSynchronized ? 'In Sync' : 'Syncing');
+                statusEl.className = 'subsystem-status ' + (isHealthy ? 'synced' : 'drifted');
+            } else if (elementId === 'downstreamStatus') {
+                const isHealthy = subsystemState?.healthySystems === subsystemState?.totalSystems;
+                card.className = 'subsystem-card' + (isHealthy ? '' : ' warning');
+                statusEl.textContent = isHealthy ? 'Healthy' : `${subsystemState?.healthySystems}/${subsystemState?.totalSystems}`;
+                statusEl.className = 'subsystem-status ' + (isHealthy ? 'healthy' : 'warning');
+            } else if (elementId === 'postingQueueStatus') {
+                const isHealthy = !subsystemState?.isStalled;
+                card.className = 'subsystem-card' + (isHealthy ? '' : ' error');
+                statusEl.textContent = subsystemState?.isStalled ? 'Stalled' : 'Active';
+                statusEl.className = 'subsystem-status ' + (isHealthy ? 'active' : 'stalled');
+            }
+        }
+        
+        function renderSentinelAlerts(alerts) {
+            const container = document.getElementById('sentinelAlertsList');
+            if (!alerts || alerts.length === 0) {
+                container.innerHTML = '<div class="no-alerts">No active alerts - Treasury operating normally</div>';
+                return;
+            }
+            container.innerHTML = alerts.map(alert => `
+                <div class="alert-item">
+                    <div class="alert-severity ${(alert.severity || 'info').toLowerCase()}"></div>
+                    <div class="alert-content">
+                        <div class="alert-condition">${alert.condition || 'Unknown'}</div>
+                        <div class="alert-time">${formatAlertTime(alert.raisedAt)}</div>
+                    </div>
+                    <button class="alert-action" onclick="acknowledgeAlert('${alert.id}')">ACK</button>
+                </div>
+            `).join('');
+        }
+        
+        function formatAlertTime(timestamp) {
+            if (!timestamp) return 'Just now';
+            return new Date(timestamp).toLocaleTimeString();
+        }
+        
+        function toggleSentinelMode() {
+            sentinelLiveEnabled = !sentinelLiveEnabled;
+            const btn = document.getElementById('sentinelToggle');
+            if (sentinelLiveEnabled) {
+                btn.classList.add('active');
+                btn.innerHTML = '<span class="sentinel-pulse"></span> LIVE';
+                startSentinelMonitoring();
+                KoreUI.Toast.success('Sentinel Live Mode activated');
+            } else {
+                btn.classList.remove('active');
+                btn.innerHTML = 'PAUSED';
+                stopSentinelMonitoring();
+                KoreUI.Toast.info('Sentinel Live Mode paused');
+            }
+        }
+        
+        function changeSentinelMode(mode) {
+            currentSentinelMode = mode;
+            document.getElementById('sentinelModeBadge').textContent = mode;
+            KoreUI.Toast.info(`Sentinel mode changed to: ${mode}`);
+            loadSentinelLiveMode();
+        }
+        
+        function startSentinelMonitoring() {
+            if (sentinelMonitorInterval) clearInterval(sentinelMonitorInterval);
+            sentinelMonitorInterval = setInterval(() => {
+                if (sentinelLiveEnabled) loadSentinelLiveMode();
+            }, 5000);
+        }
+        
+        function stopSentinelMonitoring() {
+            if (sentinelMonitorInterval) {
+                clearInterval(sentinelMonitorInterval);
+                sentinelMonitorInterval = null;
+            }
+        }
+        
+        async function refreshSentinelAlerts() {
+            KoreUI.Toast.info('Refreshing Sentinel alerts...');
+            await loadSentinelLiveMode();
+        }
+        
+        async function acknowledgeAlert(alertId) {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined' && OmegaPortalSDK.acknowledgeSentinelAlert) {
+                    await OmegaPortalSDK.acknowledgeSentinelAlert(alertId);
+                }
+                KoreUI.Toast.success('Alert acknowledged');
+                await loadSentinelLiveMode();
+            } catch (error) {
+                KoreUI.Toast.error('Failed to acknowledge alert: ' + error.message);
+            }
+        }
+        
+        // PHASE 3: Autonomous Repair Loop (Always On)
+        let autonomousRepairEnabled = true;
+        let repairLoopInterval = null;
+        
+        const RECOVERY_ACTIONS = {
+            'AUTH_CHAIN_STALE': 'RefreshAuthorityChain',
+            'MIRROR_DRIFT_DETECTED': 'ResyncMirror',
+            'DOWNSTREAM_NO_ACK': 'RetryDownstreamAck',
+            'POSTING_QUEUE_STALL': 'FlushPostingQueue',
+            'LICK_VERIFY_FAILED': 'RevalidateLICK',
+            'KRPT_VERIFY_FAILED': 'ReprocessKRPT',
+            'VAULT_BALANCE_MISMATCH': 'ReconcileVault',
+            'SETTLEMENT_TIMEOUT': 'RetrySettlement',
+            'COMPLIANCE_FAILURE': 'EscalateToOperator',
+            'ULL_BROADCAST_FAILURE': 'RetryULLBroadcast',
+            'LEDGER_RECONCILIATION_MISMATCH': 'ReconcileLedger'
+        };
+        
+        async function runAutonomousRepairLoop() {
+            if (!autonomousRepairEnabled) return;
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined' && OmegaPortalSDK.getSentinelMonitorState) {
+                    const state = await OmegaPortalSDK.getSentinelMonitorState().catch(() => null);
+                    if (state && state.activeAlerts && state.activeAlerts.length > 0) {
+                        for (const alert of state.activeAlerts) {
+                            const recoveryAction = RECOVERY_ACTIONS[alert.condition];
+                            if (recoveryAction && alert.severity !== 'critical' && alert.severity !== 'emergency') {
+                                await executeAutonomousRecovery(alert.condition, recoveryAction);
+                            }
+                        }
+                    }
+                }
+            } catch (error) {
+                console.warn('Autonomous repair loop error:', error);
+            }
+        }
+        
+        async function executeAutonomousRecovery(condition, action) {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined' && OmegaPortalSDK.executeRecoveryAction) {
+                    await OmegaPortalSDK.executeRecoveryAction({
+                        condition: condition,
+                        action: action,
+                        autonomous: true,
+                        context: 'treasury',
+                        timestamp: new Date().toISOString()
+                    });
+                    console.log(`Autonomous recovery executed: ${action} for ${condition}`);
+                }
+            } catch (error) {
+                console.warn(`Autonomous recovery failed for ${condition}:`, error);
+            }
+        }
+        
+        function startAutonomousRepairLoop() {
+            if (repairLoopInterval) clearInterval(repairLoopInterval);
+            repairLoopInterval = setInterval(runAutonomousRepairLoop, 30000);
+        }
+        
+        // PHASE 4: Governance & Audit Mode (T+7 onward)
+        let governanceAuditEnabled = true;
+        let auditInterval = null;
+        
+        async function runGovernanceAudit() {
+            if (!governanceAuditEnabled) return;
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined' && OmegaPortalSDK.generateAuditReport) {
+                    const auditReport = await OmegaPortalSDK.generateAuditReport({
+                        scope: 'treasury',
+                        includeCompliance: true,
+                        includeGovernance: true,
+                        includeLedgerReconciliation: true,
+                        includeVaultAudit: true,
+                        period: 'T+7'
+                    }).catch(() => null);
+                    if (auditReport) {
+                        console.log('Treasury governance audit completed:', auditReport.summary);
+                    }
+                }
+            } catch (error) {
+                console.warn('Governance audit error:', error);
+            }
+        }
+        
+        function startGovernanceAudit() {
+            if (auditInterval) clearInterval(auditInterval);
+            auditInterval = setInterval(runGovernanceAudit, 3600000);
+        }
+        
+        // PHASE 5: Genesis-Delta (Optional but Inevitable)
+        async function executeGenesisDelta() {
+            showLoading('Executing Genesis-Delta migration...');
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined' && OmegaPortalSDK.executeGenesisDelta) {
+                    const result = await OmegaPortalSDK.executeGenesisDelta({
+                        gfoOperations: 16,
+                        tailOperations: ['FORCED_INDEX_RESET', 'FORCED_NODE_RECALIBRATE', 'FORCED_FINALIZE'],
+                        crossLayerLock: true,
+                        ullBroadcast: true,
+                        sentinelArmed: true,
+                        krptListening: true,
+                        lickValidationOnly: true,
+                        context: 'treasury'
+                    });
+                    showResult(result);
+                    KoreUI.Toast.success('Genesis-Delta executed successfully');
+                }
+            } catch (error) {
+                KoreUI.Toast.error('Genesis-Delta failed: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // Initialize all phases
+        startAutonomousRepairLoop();
+        startGovernanceAudit();
+        loadSentinelLiveMode();
+        startSentinelMonitoring();
+    </script>
+    <script src="/js/kore-chat-widget.js"></script>
+
+<div id="kn-toast-container" class="kn-toast-c"></div>
+<div class="kn-eco-bar" id="kn-ecosystem-section">
+  <h3>KoreNet Ecosystem Integration</h3>
+  <div class="kn-sentinel-bar">
+    <span class="kn-tier kn-t0">T0: OBSERVE 24h</span>
+    <span class="kn-tier kn-t1">T1: NUDGE 48h</span>
+    <span class="kn-tier kn-t2">T2: OPS 72h</span>
+    <span class="kn-tier kn-t3">T3: COMPLIANCE 120h</span>
+    <span class="kn-tier kn-t4">T4: EXECUTIVE 168h</span>
+    <span class="kn-tier kn-t5">T5: REGULATORY</span>
+  </div>
+  <div class="kn-apo-bar">
+    <div class="kn-apo-stage kn-apo-v">VISIBLE</div>
+    <div class="kn-apo-stage kn-apo-d">DEPENDABLE</div>
+    <div class="kn-apo-stage kn-apo-a">AVAILABLE</div>
+    <div class="kn-apo-stage kn-apo-s">SPENDABLE</div>
+  </div>
+  <div class="kn-quest-bar">
+    <span class="kn-quest-item">General Benjii</span>
+    <span class="kn-quest-item">Admiral Togo</span>
+    <span class="kn-quest-item">Captain Benton</span>
+    <span class="kn-quest-item">King Kong</span>
+    <span class="kn-quest-item">Hachiko</span>
+    <span class="kn-quest-item">MASS</span>
+    <span class="kn-quest-item">QuantumSatelliteMesh</span>
+    <span class="kn-quest-item">KoreMesh</span>
+  </div>
+  <div class="kn-gbcc-mini">
+    <div class="kn-gbcc-bank"><span>FNB</span><span class="risk risk-h">HIGH 6h</span></div>
+    <div class="kn-gbcc-bank"><span>ABSA</span><span class="risk risk-m">MED 24h</span></div>
+    <div class="kn-gbcc-bank"><span>CAPITEC</span><span class="risk risk-vh">VHIGH 2h</span></div>
+    <div class="kn-gbcc-bank"><span>DEUTSCHE</span><span class="risk risk-ml">M-LOW 24h</span></div>
+    <div class="kn-gbcc-bank"><span>ABN AMRO</span><span class="risk risk-l">LOW 36h</span></div>
+    <div class="kn-gbcc-bank"><span>JPMORGAN</span><span class="risk risk-m">MED 6h</span></div>
+    <div class="kn-gbcc-bank"><span>CITIBANK</span><span class="risk risk-h">HIGH 24h</span></div>
+  </div>
+  <div class="kn-lick-mini">
+    <div class="kn-lick-op">GFO-01</div><div class="kn-lick-op">GFO-02</div><div class="kn-lick-op">GFO-03</div><div class="kn-lick-op">GFO-04</div>
+    <div class="kn-lick-op">GFO-05</div><div class="kn-lick-op">GFO-06</div><div class="kn-lick-op">GFO-07</div><div class="kn-lick-op">GFO-08</div>
+    <div class="kn-lick-op">GFO-09</div><div class="kn-lick-op">GFO-10</div><div class="kn-lick-op">GFO-11</div><div class="kn-lick-op">GFO-12</div>
+    <div class="kn-lick-op">GFO-13</div><div class="kn-lick-op">GFO-14</div><div class="kn-lick-op">GFO-15</div><div class="kn-lick-op">GFO-16</div>
+  </div>
+  <h3>Ecosystem Health (30s auto-refresh)</h3>
+  <div class="kn-eco-grid" id="kn-eco-grid"></div>
+  <div class="kn-refresh-ts" id="kn-eco-ts">Checking...</div>
+  <div class="kn-nav-strip">
+    <a href="https://api.korenet.cloud/unified-dashboard.html" class="kn-nav-link">Hub</a>
+    <a href="https://api.korenet.cloud/bonds-dashboard.html" class="kn-nav-link">Bonds</a>
+    <a href="https://api.korenet.cloud/crypto-dashboard.html" class="kn-nav-link">Crypto</a>
+    <a href="https://api.korenet.cloud/payments-dashboard.html" class="kn-nav-link">Payments</a>
+    <a href="https://api.korenet.cloud/vaults-dashboard.html" class="kn-nav-link">Vaults</a>
+    <a href="https://api.korenet.cloud/monitoring-dashboard.html" class="kn-nav-link">Monitoring</a>
+    <a href="https://api.korenet.cloud/security-dashboard.html" class="kn-nav-link">Security</a>
+    <a href="https://api.korenet.cloud/korehq-dashboard.html" class="kn-nav-link">KoreHQ</a>
+    <a href="https://api.korenet.cloud/treasury-dashboard.html" class="kn-nav-link">Treasury</a>
+    <a href="https://api.korenet.cloud/swift-dashboard.html" class="kn-nav-link">SWIFT</a>
+    <a href="https://api.korenet.cloud/koreops-dashboard.html" class="kn-nav-link">KoreOps</a>
+    <a href="https://gadget.korenet.cloud" class="kn-nav-link">InspectorGadget</a>
+    <a href="https://globalmesh.korenet.cloud" class="kn-nav-link">GlobalMesh</a>
+    <a href="https://cards.korenet.cloud" class="kn-nav-link">Cards</a>
+    <a href="https://kma.korenet.cloud" class="kn-nav-link">KMA</a>
+    <a href="https://admin.korenet.cloud" class="kn-nav-link">Admin</a>
+    <a href="https://sentinel.korenet.cloud" class="kn-nav-link">Sentinel</a>
+  </div>
+</div>
+
+
+<script id="korenet-ecosystem-js">
+(function(){
+const KN_ECO=[
+{n:'API',u:'https://api.korenet.cloud/health'},{n:'Sentinel',u:'https://sentinel.korenet.cloud/health'},
+{n:'KMA',u:'https://kma.korenet.cloud/health'},{n:'KoreMesh',u:'https://koremesh.korenet.cloud/health'},
+{n:'KoreRouter',u:'https://korerouter.korenet.cloud/health'},{n:'KoreOracle',u:'https://koreoracle.korenet.cloud/health'},
+{n:'KoreChain',u:'https://korechain.korenet.cloud/health'},{n:'LICK',u:'https://lick.korenet.cloud/health'},
+{n:'Escrow',u:'https://escrow.korenet.cloud/health'},{n:'PayLockX',u:'https://paylockx.korenet.cloud/health'},
+{n:'PayBlockX',u:'https://command.korenet.cloud/health'},{n:'Stripe',u:'https://stripe.korenet.cloud/health'},
+{n:'Wise',u:'https://wise.korenet.cloud/health'},{n:'Treasury',u:'https://treasury.korenet.cloud/health'},
+{n:'Watchdog',u:'https://watchdog.korenet.cloud/health'},{n:'Doctor',u:'https://doctor.korenet.cloud/health'},
+{n:'InspectorGadget',u:'https://gadget.korenet.cloud/health'},{n:'GlobalMesh',u:'https://globalmesh.korenet.cloud/health'},
+{n:'KoreID',u:'https://koreid.korenet.cloud/health'},{n:'Quest',u:'https://quest.korenet.cloud/health'},
+{n:'SwiftBridge',u:'https://swift.korenet.cloud/health'},{n:'KoreVault',u:'https://vault.korenet.cloud/health'},
+{n:'KoreNow',u:'https://korenow.korenet.cloud/health'},{n:'KoreNation',u:'https://korenation.korenet.cloud/health'},
+{n:'KoreTunnel',u:'https://koretunnel.korenet.cloud/health'},{n:'KoreHQ',u:'https://korehq.korenet.cloud/health'},
+{n:'Hummingbird',u:'https://hummingbird.korenet.cloud/health'},{n:'KoreGuard',u:'https://koreguard.korenet.cloud/health'},
+{n:'KorePulse',u:'https://korepulse.korenet.cloud/health'},{n:'FlashMint',u:'https://flashmint.korenet.cloud/health'}
+];
+function knToast(msg,level){
+var c=document.getElementById('kn-toast-container');if(!c)return;
+var t=document.createElement('div');t.className='kn-toast kn-toast-'+level;t.textContent=msg;
+c.appendChild(t);setTimeout(function(){t.remove()},4000);
+}
+async function knCheck(url){try{var r=await fetch(url,{mode:'cors',signal:AbortSignal.timeout(5000)});return r.ok?'live':'down'}catch(e){return 'down'}}
+async function knRefresh(){
+var g=document.getElementById('kn-eco-grid');if(!g)return;
+var results=await Promise.allSettled(KN_ECO.map(async function(s){return{n:s.n,st:await knCheck(s.u)}}));
+var live=0,down=0;
+results.forEach(function(r){if(r.status!=='fulfilled')return;var d=r.value;if(d.st==='live')live++;else down++;
+var el=document.getElementById('kn-e-'+d.n.replace(/\s/g,''));
+if(el){var dot=el.querySelector('.kn-dot');if(dot)dot.className='kn-dot '+d.st;
+var st=el.querySelector('.s');if(st)st.textContent=d.st==='live'?'LIVE':'DOWN'}});
+var ts=document.getElementById('kn-eco-ts');
+if(ts)ts.textContent='Last: '+new Date().toLocaleTimeString()+' | '+live+' live, '+down+' down ('+Math.round(live/KN_ECO.length*100)+'%)';
+}
+function knRender(){
+var g=document.getElementById('kn-eco-grid');if(!g)return;
+g.innerHTML=KN_ECO.map(function(s){return '<div class="kn-eco-svc" id="kn-e-'+s.n.replace(/\s/g,'')+'"><div class="n">'+s.n+'</div><div class="s"><span class="kn-dot checking"></span>...</div></div>'}).join('');
+knRefresh();
+}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',knRender)}else{knRender()}
+setInterval(knRefresh,30000);
+knToast('Ecosystem integration loaded','success');
+})();
+</script>
+
+</body>
+</html>

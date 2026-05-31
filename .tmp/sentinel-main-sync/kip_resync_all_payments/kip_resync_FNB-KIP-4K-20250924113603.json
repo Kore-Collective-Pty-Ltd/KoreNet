@@ -1,0 +1,102 @@
+{
+  "kip_context": {
+    "payment_id": "FNB-KIP-4K-20250924113603",
+    "kip_resync_timestamp": "2025-09-25T13:52:06.574276+00:00",
+    "original_payment": {
+      "payment_id": "FNB-KIP-4K-20250924113603",
+      "amount": 4000.0,
+      "currency": "ZAR",
+      "beneficiary_account": "63046711809",
+      "beneficiary_name": "FNB Account Holder",
+      "bank": "FNB",
+      "swift_code": "FIRNZAJJ",
+      "branch_code": "250655",
+      "payment_type": "KIP_ENABLED",
+      "status": "EXECUTED",
+      "execution_date": "2025-09-24T11:36:03Z"
+    },
+    "kip_protocol_version": "2.1",
+    "resync_mode": "COMPREHENSIVE",
+    "documentation_level": "INSTITUTIONAL_GRADE"
+  },
+  "mt103_message": {
+    "message_type": "MT103",
+    "sender_bic": "KORENETZ",
+    "receiver_bic": "FIRNZAJJ",
+    "transaction_reference": "FNB250925113603",
+    "bank_operation_code": "CRED",
+    "instructed_amount": {
+      "currency": "ZAR",
+      "amount": "4000.00"
+    },
+    "sender_correspondent": {
+      "account": "/D/KORENET-VAULT-MAIN",
+      "name": "KORENET ENTERPRISE"
+    },
+    "receiver_correspondent": {
+      "account": "/D/63046711809",
+      "name": "FNB Account Holder"
+    },
+    "beneficiary_bank": {
+      "bic": "FIRNZAJJ",
+      "name": "FNB",
+      "country": "ZA"
+    },
+    "remittance_information": "KIP RESYNC - KIP_ENABLED",
+    "regulatory_reporting": "SARB_COMPLIANT",
+    "charges": "OUR",
+    "generated_at": "2025-09-25T13:52:06.575659+00:00",
+    "kip_protocol_version": "2.1"
+  },
+  "payment_confirmation": {
+    "confirmation_id": "CONF-FNB-KIP-4K-20250924113603-KIP",
+    "payment_details": {
+      "payment_id": "FNB-KIP-4K-20250924113603",
+      "amount": 4000.0,
+      "currency": "ZAR",
+      "beneficiary_account": "63046711809",
+      "beneficiary_name": "FNB Account Holder",
+      "bank": "FNB",
+      "swift_code": "FIRNZAJJ",
+      "branch_code": "250655",
+      "payment_type": "KIP_ENABLED",
+      "status": "EXECUTED",
+      "execution_date": "2025-09-24T11:36:03Z"
+    },
+    "confirmation_timestamp": "2025-09-25T13:52:06.575685+00:00",
+    "status": "CONFIRMED_KIP_RESYNC",
+    "authorization": {
+      "authorized_by": "KIP Resync System",
+      "authorization_level": "SYSTEM_AUTOMATED",
+      "multi_sig_compliance": true
+    },
+    "settlement_confirmation": {
+      "settlement_network": "FNB",
+      "settlement_reference": "FNB-KIP-4K-20250924113603",
+      "estimated_settlement": "T+0"
+    },
+    "kip_metadata": {
+      "protocol_version": "2.1",
+      "resync_mode": "COMPREHENSIVE",
+      "documentation_complete": true
+    }
+  },
+  "compliance_verification": {
+    "sarb_compliant": true,
+    "aml_checked": true,
+    "kyc_verified": true,
+    "regulatory_reporting": "SARB_COMPLIANT",
+    "purpose_code": "SUPP"
+  },
+  "settlement_details": {
+    "settlement_mode": "T+0",
+    "correspondent_bank": "FIRNZAJJ",
+    "routing_instructions": "Via FNB correspondent network"
+  },
+  "technical_metadata": {
+    "generated_at": "2025-09-25T13:52:06.575714+00:00",
+    "generator": "KoreNet KIP Resync v2.1",
+    "workspace_mode": "COMPREHENSIVE_RESYNC",
+    "validation_status": "COMPLETE"
+  }
+}

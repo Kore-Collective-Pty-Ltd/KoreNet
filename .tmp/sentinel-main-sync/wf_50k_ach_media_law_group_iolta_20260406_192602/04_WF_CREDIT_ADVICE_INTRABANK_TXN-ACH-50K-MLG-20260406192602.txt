@@ -1,0 +1,24 @@
+================================================================================
+WELLS FARGO BANK — INTRA-BANK CREDIT ADVICE / DEPOSIT CONFIRMATION
+================================================================================
+
+Date:                  April 06, 2026 19:27:47 UTC
+Credit Reference:      WF-CR-69F4C89D
+Originating Account:   Bryan Maiden
+ACH Trace:             121000243562161
+
+CREDITED TO:
+  Account Name:        Media Law Group IOLTA Account
+  Account Holder:      Laura Ann Lavi, Esq.
+  Account Number:      2861998850
+  Account Type:        ATTORNEY TRUST ACCOUNT (IOLTA)
+  Bank:                Wells Fargo Bank, N.A.
+  Branch:              Lake City Branch
+  Branch Address:      12739 Lake City Way NE, Seattle, WA 98125
+  SWIFT/BIC:           WFBIUS6S
+
+CREDIT AMOUNT:         $50,000.00 USD
+VALUE DATE:            2026-04-06
+REFERENCE:             Kore Collective
+STATUS:                CREDITED
+================================================================================

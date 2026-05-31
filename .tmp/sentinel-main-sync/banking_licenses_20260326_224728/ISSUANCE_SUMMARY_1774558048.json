@@ -1,0 +1,99 @@
+{
+  "session_id": "1774558048",
+  "issuance_timestamp": "2026-03-26T20:47:28.616364+00:00",
+  "regulatory_authority": "South African Reserve Bank (SARB)",
+  "licenses_issued": [
+    {
+      "entity": "KoreNation",
+      "license_id": "BL-KORENATION-BL-2026-001-825F6484",
+      "sarb_reference": "SARB/PA/BL/2026/E9296B1CC82B",
+      "status": "ACTIVE"
+    },
+    {
+      "entity": "Kore Collective",
+      "license_id": "BL-KORE-COLLECTIVE-BL-2026-002-6B0F4CE9",
+      "sarb_reference": "SARB/PA/BL/2026/F84CC6CA99C9",
+      "status": "ACTIVE"
+    },
+    {
+      "entity": "KoreNet",
+      "license_id": "BL-KORENET-BL-2026-003-1FA9471F",
+      "sarb_reference": "SARB/PA/BL/2026/043394F77434",
+      "status": "ACTIVE"
+    },
+    {
+      "entity": "KoreChain",
+      "license_id": "BL-KORECHAIN-BL-2026-004-C979F770",
+      "sarb_reference": "SARB/PA/BL/2026/F2C0A80CC678",
+      "status": "ACTIVE"
+    },
+    {
+      "entity": "Morrison Bank",
+      "license_id": "BL-MORRISON-BANK-BL-2026-005-8D42F9D5",
+      "sarb_reference": "SARB/PA/BL/2026/2C1A07635673",
+      "status": "ACTIVE"
+    },
+    {
+      "entity": "African Central Bank (ACB)",
+      "license_id": "BL-ACB-CBL-2026-006-72A6F263",
+      "sarb_reference": "SARB/PA/BL/2026/A0C3F5802058",
+      "status": "ACTIVE"
+    },
+    {
+      "entity": "African Financial Regulatory Authority (AFRA)",
+      "license_id": "BL-AFRA-FRA-2026-007-9C4952B2",
+      "sarb_reference": "SARB/PA/BL/2026/82AA3635BD2D",
+      "status": "ACTIVE"
+    },
+    {
+      "entity": "Ithala Development Finance Corporation",
+      "license_id": "BL-ITHALA-BL-2026-008-78CEA8B7",
+      "sarb_reference": "SARB/PA/BL/2026/79A6CBD55646",
+      "status": "ACTIVE"
+    },
+    {
+      "entity": "The Vault",
+      "license_id": "BL-THE-VAULT-LONDON-BL-2026-009-B4750C53",
+      "sarb_reference": "SARB/PA/BL/2026/895A827236A6",
+      "status": "ACTIVE"
+    },
+    {
+      "entity": "The Vaults",
+      "license_id": "BL-THE-VAULTS-BL-2026-010-8CD8FE79",
+      "sarb_reference": "SARB/PA/BL/2026/183519B265BB",
+      "status": "ACTIVE"
+    },
+    {
+      "entity": "Royal Sikhomo Bank of Africa",
+      "license_id": "BL-ROYAL-SIKHOMO-BANK-BL-2026-011-80621757",
+      "sarb_reference": "SARB/PA/BL/2026/3F3CAD4B651D",
+      "status": "ACTIVE"
+    }
+  ],
+  "pdf_files": [
+    "banking_licenses_20260326_224728\\KoreNation_Banking_License_1774558048.pdf",
+    "banking_licenses_20260326_224728\\Kore_Collective_Banking_License_1774558048.pdf",
+    "banking_licenses_20260326_224728\\KoreNet_Banking_License_1774558048.pdf",
+    "banking_licenses_20260326_224728\\KoreChain_Banking_License_1774558048.pdf",
+    "banking_licenses_20260326_224728\\Morrison_Bank_Banking_License_1774558048.pdf",
+    "banking_licenses_20260326_224728\\African_Central_Bank_(ACB)_Banking_License_1774558048.pdf",
+    "banking_licenses_20260326_224728\\African_Financial_Regulatory_Authority_(AFRA)_Banking_License_1774558048.pdf",
+    "banking_licenses_20260326_224728\\Ithala_Development_Finance_Corporation_Banking_License_1774558048.pdf",
+    "banking_licenses_20260326_224728\\The_Vault_Banking_License_1774558048.pdf",
+    "banking_licenses_20260326_224728\\The_Vaults_Banking_License_1774558048.pdf",
+    "banking_licenses_20260326_224728\\Royal_Sikhomo_Bank_of_Africa_Banking_License_1774558048.pdf"
+  ],
+  "json_files": [
+    "banking_licenses_20260326_224728\\KoreNation_Banking_License_1774558048.json",
+    "banking_licenses_20260326_224728\\Kore_Collective_Banking_License_1774558048.json",
+    "banking_licenses_20260326_224728\\KoreNet_Banking_License_1774558048.json",
+    "banking_licenses_20260326_224728\\KoreChain_Banking_License_1774558048.json",
+    "banking_licenses_20260326_224728\\Morrison_Bank_Banking_License_1774558048.json",
+    "banking_licenses_20260326_224728\\African_Central_Bank_(ACB)_Banking_License_1774558048.json",
+    "banking_licenses_20260326_224728\\African_Financial_Regulatory_Authority_(AFRA)_Banking_License_1774558048.json",
+    "banking_licenses_20260326_224728\\Ithala_Development_Finance_Corporation_Banking_License_1774558048.json",
+    "banking_licenses_20260326_224728\\The_Vault_Banking_License_1774558048.json",
+    "banking_licenses_20260326_224728\\The_Vaults_Banking_License_1774558048.json",
+    "banking_licenses_20260326_224728\\Royal_Sikhomo_Bank_of_Africa_Banking_License_1774558048.json"
+  ]
+}

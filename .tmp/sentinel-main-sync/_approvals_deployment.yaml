@@ -1,0 +1,207 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-approvals
+  namespace: default
+  labels:
+    app: korenet-approvals
+    orchestration: military
+    category: financial
+    app.kubernetes.io/name: approvals
+    app.kubernetes.io/instance: korenet
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: korenet-approvals
+  template:
+    metadata:
+      labels:
+        app: korenet-approvals
+        orchestration: military
+        app.kubernetes.io/name: approvals
+        app.kubernetes.io/instance: korenet
+    spec:
+      serviceAccountName: korenet-deploy
+      volumes:
+      - name: krpt-config
+        configMap:
+          name: korenet-krpt-yaml
+      - name: sentinel-config
+        configMap:
+          name: korenet-sentinel-yaml
+      - name: secrets-store
+        csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: korenet-approvals-spc
+      containers:
+      - name: approvals
+        image: korenetsacr.azurecr.io/korenet/approvals:20260512-live1
+        imagePullPolicy: Always
+        ports:
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+        env:
+          - name: LICK__HmacKey
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: UNIVERSAL_LICK_HMAC_KEY
+          - name: ASPNETCORE_ENVIRONMENT
+            value: Production
+          - name: BLOCKCHAIN_MODE
+            value: PRODUCTION
+          - name: NO_MOCKS
+            value: 'true'
+          - name: NO_STUBS
+            value: 'true'
+          - name: NO_SIMULATION
+            value: 'true'
+          - name: PRODUCTION_MODE
+            value: 'true'
+          - name: ORCHESTRATION_LEVEL
+            value: Military
+          - name: SERVICEBUS_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-servicebus-connection-string
+          - name: AZURE_SERVICEBUS_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-servicebus-connection-string
+          - name: AZURE_TENANT_ID
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-tenant-id
+          - name: AZURE_CLIENT_ID
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-id
+          - name: AZURE_CLIENT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-secret
+          - name: ConnectionStrings__ServiceBus
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: ConnectionStrings__ServiceBus
+          - name: JWT__SecretKey
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: jwt-secret
+          - name: DATABASE_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: database-connection-string
+          - name: ConnectionStrings__FabricDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: database-connection-string
+          - name: POSTGRES_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
+          - name: ENCRYPTION_KEY
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: encryption-key
+          - name: HMAC_KEY
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: UNIVERSAL_LICK_HMAC_KEY
+          - name: AzureServiceBus__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-servicebus-connection-string
+          - name: MicrosoftGraph__TenantId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-tenant-id
+          - name: MicrosoftGraph__ClientId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-id
+          - name: MicrosoftGraph__ClientSecret
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-secret
+          - name: Azure__Storage__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: storage-connection-string
+        envFrom:
+          - secretRef:
+              name: korenet-approvals-env
+              optional: true
+          - configMapRef:
+              name: korenet-topology-hydration
+          - configMapRef:
+              name: korenet-uv-hydration
+        volumeMounts:
+          - name: krpt-config
+            mountPath: /config/krpt
+            readOnly: true
+          - name: sentinel-config
+            mountPath: /config/sentinel
+            readOnly: true
+          - name: secrets-store
+            mountPath: /mnt/secrets-store
+            readOnly: true
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 4Gi
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 15
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-approvals
+  namespace: default
+  labels:
+    app: korenet-approvals
+    app.kubernetes.io/name: approvals
+    app.kubernetes.io/instance: korenet
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+  selector:
+    app: korenet-approvals

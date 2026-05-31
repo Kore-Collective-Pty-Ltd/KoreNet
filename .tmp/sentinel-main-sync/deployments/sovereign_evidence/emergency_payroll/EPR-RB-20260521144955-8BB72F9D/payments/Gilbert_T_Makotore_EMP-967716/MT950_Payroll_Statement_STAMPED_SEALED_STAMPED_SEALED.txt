@@ -1,0 +1,35 @@
+==============================================================================
+MT950 STATEMENT MESSAGE — PAYROLL T+0 (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-PAY-55706DD8
+Message Type  : MT950
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-967716
+UETR          : bf274025-e2a4-46fe-b6c9-9a216c945ebe
+To Account    : 200997388813
+Issued By     : African Bank
+Bank Stamp    : African Bank - STAMPED AND SEALED
+Connector     : 
+Status        : STATEMENT_ISSUED_PAYROLL
+Issued At     : 2026-05-21T14:52:28Z
+Entry Dir     : CREDIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-PAY-BF274025-RCVR
+:25:200997388813
+:28C:00001/001
+:60F:CZAR0,00
+:61:260521C798700,00NTRFNONREF//RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-967716
+:86:/PURP/SOV-SALARY
+     /EMPR/KORE COLLECTIVE (PTY) LTD
+     /PERIOD/2026-05
+     /EMP/EMP-967716
+     /T0SETTL/CONFIRMED
+:62F:CZAR798700,00
+
+Statement No  : STM950-PAY-20260521-RCVR
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-EB529DEE7AEE
+API Seal      : SEAL-MT950-PAY-55706DD8
+==============================================================================

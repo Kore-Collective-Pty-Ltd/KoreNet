@@ -1,0 +1,53 @@
+global:
+  korenet:
+    hosts:
+      api: "api.korenet.cloud"
+      koretreasury: "koretreasury.korenet.cloud"
+
+korenet-api:
+  enabled: true
+  replicaCount: 1
+
+treasury:
+  enabled: true
+  replicaCount: 1
+
+# Disable ALL resource-intensive services temporarily
+# In-cluster services disabled - using Azure managed services
+# Azure PostgreSQL: korenetprog.postgres.database.azure.com
+# Azure Redis Cache: korenet-redis.redis.cache.windows.net
+# Azure Service Bus: korenet-servicebus.servicebus.windows.net
+postgresql:
+  enabled: false
+redis:
+  enabled: false
+rabbitmq:
+  enabled: false
+bitcoin-node:
+  enabled: true
+monitoring:
+  enabled: true
+fabric-data:
+  enabled: true
+controlcenter:
+  enabled: true
+koreid:
+  enabled: true
+korepulse:
+  enabled: true
+korevalues:
+  enabled: true
+lick:
+  enabled: true
+stablecoin:
+  enabled: true
+koredoctor:
+  enabled: true
+koreoracle:
+  enabled: true
+korebridge:
+  enabled: true
+korerouter:
+  enabled: true
+paylockx-monitor:
+  enabled: true

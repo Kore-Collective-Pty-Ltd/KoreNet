@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-5A3A3F93",
+  "uetr": "c8ddc1b3-17dd-4432-a5c7-10453b677701",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-776165",
+  "slipNumber": "TRF-20260521-TS-5A3A3F93",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Jan Willem de Boer",
+  "beneficiaryAccount": "NL27RABO0353021660",
+  "amount": "52334.00",
+  "currency": "EUR",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-776165",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:41.4133001Z",
+  "service": "BankBridge"
+}

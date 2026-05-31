@@ -1,0 +1,105 @@
+
+═══════════════════════════════════════════════════════════════
+                   PAYMENT CONFIRMATION
+                    KORE COLLECTIVE PTY LTD
+                 Emirates Islamic Bank Transfer
+═══════════════════════════════════════════════════════════════
+
+PAYMENT SUCCESSFULLY COMPLETED
+
+Transaction Reference: PAY-20251010-4B571379
+KoreID: KORE-TXN-1760054642-2A81
+UETR: 9f89d096-cb82-46c8-aff5-9696106115ed
+Date/Time: 2025-10-10T00:04:02.116024+00:00Z
+
+═══════════════════════════════════════════════════════════════
+PAYMENT DETAILS
+═══════════════════════════════════════════════════════════════
+
+From: KoreNet INF-01-SOV Vault Custody
+      KoreNet Primary Settlement Node
+
+To: KHADIJA ISLAM PERFUME TRADING L.L.C
+    Account: 3708501517102
+    IBAN: AE100340003708501517102
+
+Amount: USD 400,000,000.00
+Purpose: USD T+0 Flash Settlement - 400M
+
+═══════════════════════════════════════════════════════════════
+BANK DETAILS
+═══════════════════════════════════════════════════════════════
+
+Bank Name: EMIRATES ISLAMIC BANK (P.J.S.C)
+SWIFT Code: MEBLAEADXXX
+Country: United Arab Emirates
+City: Dubai
+
+═══════════════════════════════════════════════════════════════
+SETTLEMENT DETAILS
+═══════════════════════════════════════════════════════════════
+
+Settlement Mode: T+0 (Same Day Value)
+Processing Status: COMPLETED
+SWIFT Status: CONFIRMED
+Settlement Time: 2025-10-10T00:04:02.116024+00:00Z
+Value Date: 2025-10-10
+
+═══════════════════════════════════════════════════════════════
+CONFIRMATION DETAILS
+═══════════════════════════════════════════════════════════════
+
+MT103 Reference: PAY-20251010-4B571379
+PACS.008 Message ID: PAY-20251010-4B571379
+MT910 Confirmation: RECEIVED
+Settlement Webhook: PROCESSED
+ULL Broadcast: COMPLETED (5/5 systems)
+
+═══════════════════════════════════════════════════════════════
+COMPLIANCE VERIFICATION
+═══════════════════════════════════════════════════════════════
+
+AML Screening: PASSED
+KYC Verification: COMPLETED
+Sanctions Check: CLEAR
+Risk Assessment: LOW
+Compliance Officer: settlement.executor@korenet.vip
+
+Regulatory Frameworks:
+✓ UAE Central Bank Regulations
+✓ AAOIFI Sharia Compliance
+✓ Basel III Banking Standards
+✓ FATF Recommendations
+
+═══════════════════════════════════════════════════════════════
+DIGITAL SIGNATURES
+═══════════════════════════════════════════════════════════════
+
+This payment has been successfully processed and settled.
+All compliance and regulatory requirements have been met.
+
+Digitally Confirmed By:
+
+Primary Authority: General Benjii
+Title: Chief Compliance Officer
+Signature: LICK-2AC6C5F235AD4A49
+Timestamp: 2025-10-10T00:04:02.116024+00:00Z
+
+Secondary Authority: BW Maiden
+Title: Governor
+Signature: LICK-BF3F694574864D3C
+Timestamp: 2025-10-10T00:04:02.116024+00:00Z
+
+System Authority: settlement.executor@korenet.vip
+Title: Settlement Executor
+Signature: AUTO-4B06740A256147D1
+Timestamp: 2025-10-10T00:04:02.116024+00:00Z
+
+Confirmation Hash: e732069ec11345a59d491f47608408c4
+Blockchain Anchor: 628d4957e45645a0bd1e19fb2c8da909
+
+═══════════════════════════════════════════════════════════════
+                 END OF PAYMENT CONFIRMATION
+                    KORE COLLECTIVE PTY LTD
+                 For inquiries: bryan@korenet.cloud
+═══════════════════════════════════════════════════════════════

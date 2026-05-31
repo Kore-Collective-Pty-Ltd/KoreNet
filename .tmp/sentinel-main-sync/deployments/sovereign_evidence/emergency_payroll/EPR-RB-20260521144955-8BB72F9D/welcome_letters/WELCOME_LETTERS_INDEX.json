@@ -1,0 +1,1878 @@
+{
+  "mode": "all-crm",
+  "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+  "outputRoot": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\emergency_payroll\\EPR-RB-20260521144955-8BB72F9D\\welcome_letters",
+  "welcomeLettersWritten": 170,
+  "employees": [
+    {
+      "employeeId": "EMP-001",
+      "name": "Bryan Wayne Maiden",
+      "folder": "Bryan_Wayne_Maiden_EMP-001",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-002",
+      "name": "David Andrew Ford",
+      "folder": "David_Andrew_Ford_EMP-002",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-003",
+      "name": "Zaheer Mohammed Sheikh",
+      "folder": "Zaheer_Mohammed_Sheikh_EMP-003",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-004",
+      "name": "Lara Lavi",
+      "folder": "Lara_Lavi_EMP-004",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-005",
+      "name": "Guy R Vandal",
+      "folder": "Guy_R_Vandal_EMP-005",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-006",
+      "name": "Thabiso Morrison Mokoena",
+      "folder": "Thabiso_Morrison_Mokoena_EMP-006",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-007",
+      "name": "Brett Riley",
+      "folder": "Brett_Riley_EMP-007",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-008",
+      "name": "Millicent E Bozeman",
+      "folder": "Millicent_E_Bozeman_EMP-008",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-009",
+      "name": "Etienne Dundee Walters-Du Plooy",
+      "folder": "Etienne_Dundee_Walters-Du_Plooy_EMP-009",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-010",
+      "name": "Robert Duran",
+      "folder": "Robert_Duran_EMP-010",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-011",
+      "name": "Albert P Vandal",
+      "folder": "Albert_P_Vandal_EMP-011",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-012",
+      "name": "Robert Terhune III",
+      "folder": "Robert_Terhune_III_EMP-012",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-013",
+      "name": "Sarah Thompson",
+      "folder": "Sarah_Thompson_EMP-013",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-014",
+      "name": "Kris William Barrett",
+      "folder": "Kris_William_Barrett_EMP-014",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-015",
+      "name": "Michael Joseph Iuliuicci",
+      "folder": "Michael_Joseph_Iuliuicci_EMP-015",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-106523",
+      "name": "Shani Naidoo",
+      "folder": "Shani_Naidoo_EMP-106523",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-110028",
+      "name": "Deon Nico Strydom",
+      "folder": "Deon_Nico_Strydom_EMP-110028",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-110513",
+      "name": "Daniel Venges",
+      "folder": "Daniel_Venges_EMP-110513",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-117433",
+      "name": "Leon Perumal",
+      "folder": "Leon_Perumal_EMP-117433",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-128622",
+      "name": "Ernest Saunders",
+      "folder": "Ernest_Saunders_EMP-128622",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-132681",
+      "name": "Mfundo Nela",
+      "folder": "Mfundo_Nela_EMP-132681",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-143105",
+      "name": "Moegammad Zieyaad Hattas",
+      "folder": "Moegammad_Zieyaad_Hattas_EMP-143105",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-159104",
+      "name": "Monyameli Mosoeu",
+      "folder": "Monyameli_Mosoeu_EMP-159104",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-160975",
+      "name": "Wouterus Wilhelmus Maria van den Bedem",
+      "folder": "Wouterus_Wilhelmus_Maria_van_den_Bedem_EMP-160975",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-163941",
+      "name": "Luke Maiden",
+      "folder": "Luke_Maiden_EMP-163941",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-170543",
+      "name": "Evelyn Nompumelelo Kunene",
+      "folder": "Evelyn_Nompumelelo_Kunene_EMP-170543",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-179450",
+      "name": "Mthunzi Zazu Mthimkhulu",
+      "folder": "Mthunzi_Zazu_Mthimkhulu_EMP-179450",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-180054",
+      "name": "Odwa Oscar Gxumisa",
+      "folder": "Odwa_Oscar_Gxumisa_EMP-180054",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-181911",
+      "name": "Kathleen-Ann Mariano",
+      "folder": "Kathleen-Ann_Mariano_EMP-181911",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-185581",
+      "name": "Jonathan Mduduzi Gumbi",
+      "folder": "Jonathan_Mduduzi_Gumbi_EMP-185581",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-190564",
+      "name": "Wakhe Mahamba",
+      "folder": "Wakhe_Mahamba_EMP-190564",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-199932",
+      "name": "HKK Nkuna",
+      "folder": "HKK_Nkuna_EMP-199932",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-201436",
+      "name": "Simphwevi Vilakazi",
+      "folder": "Simphwevi_Vilakazi_EMP-201436",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-206049",
+      "name": "Jabulani J Dhludhlu",
+      "folder": "Jabulani_J_Dhludhlu_EMP-206049",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-209706",
+      "name": "Andrea Marie Rahme",
+      "folder": "Andrea_Marie_Rahme_EMP-209706",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-217511",
+      "name": "Nomfefe Zintle Mokoena",
+      "folder": "Nomfefe_Zintle_Mokoena_EMP-217511",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-231181",
+      "name": "Promise Ncube",
+      "folder": "Promise_Ncube_EMP-231181",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-236355",
+      "name": "Rueben Martin",
+      "folder": "Rueben_Martin_EMP-236355",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-237221",
+      "name": "Zia  Mohammed Sheik",
+      "folder": "Zia_Mohammed_Sheik_EMP-237221",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-238490",
+      "name": "Princess Majali",
+      "folder": "Princess_Majali_EMP-238490",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-243160",
+      "name": "Tiffani Terhune",
+      "folder": "Tiffani_Terhune_EMP-243160",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-258069",
+      "name": "Hlanganisile A Ngwenya",
+      "folder": "Hlanganisile_A_Ngwenya_EMP-258069",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-264795",
+      "name": "JM Wilken",
+      "folder": "JM_Wilken_EMP-264795",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-268769",
+      "name": "Shela FM Moyo",
+      "folder": "Shela_FM_Moyo_EMP-268769",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-276770",
+      "name": "Linh Pham",
+      "folder": "Linh_Pham_EMP-276770",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-279075",
+      "name": "Manuel Portes Medina",
+      "folder": "Manuel_Portes_Medina_EMP-279075",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-282783",
+      "name": "Eugene Joubert",
+      "folder": "Eugene_Joubert_EMP-282783",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-291442",
+      "name": "Connor Ford",
+      "folder": "Connor_Ford_EMP-291442",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-299451",
+      "name": "Lucas Ebersohn",
+      "folder": "Lucas_Ebersohn_EMP-299451",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-308736",
+      "name": "Jesse Brookes",
+      "folder": "Jesse_Brookes_EMP-308736",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-308924",
+      "name": "Christopher Smith",
+      "folder": "Christopher_Smith_EMP-308924",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-311256",
+      "name": "Quyen Huynh",
+      "folder": "Quyen_Huynh_EMP-311256",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-311660",
+      "name": "Johan Nicolaas Bouwer",
+      "folder": "Johan_Nicolaas_Bouwer_EMP-311660",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-321908",
+      "name": "AJC Wilken",
+      "folder": "AJC_Wilken_EMP-321908",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-322473",
+      "name": "Anastasia Alexander",
+      "folder": "Anastasia_Alexander_EMP-322473",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-328366",
+      "name": "Corne Van Tonder",
+      "folder": "Corne_Van_Tonder_EMP-328366",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-332930",
+      "name": "Erica Swart",
+      "folder": "Erica_Swart_EMP-332930",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-333910",
+      "name": "Mounkala Nkatansi Las Rudolph Steiner",
+      "folder": "Mounkala_Nkatansi_Las_Rudolph_Steiner_EMP-333910",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-374197",
+      "name": "Moeketsi Valashiya",
+      "folder": "Moeketsi_Valashiya_EMP-374197",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-381933",
+      "name": "John A. Goldring",
+      "folder": "John_A._Goldring_EMP-381933",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-382517",
+      "name": "Jody Bloch",
+      "folder": "Jody_Bloch_EMP-382517",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-388448",
+      "name": "Oath Bonkolo",
+      "folder": "Oath_Bonkolo_EMP-388448",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-388952",
+      "name": "Robert Beringer",
+      "folder": "Robert_Beringer_EMP-388952",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-396062",
+      "name": "Silumko Bushula",
+      "folder": "Silumko_Bushula_EMP-396062",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-398832",
+      "name": "Jemayne Andrews",
+      "folder": "Jemayne_Andrews_EMP-398832",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-406077",
+      "name": "Joy I Hughes",
+      "folder": "Joy_I_Hughes_EMP-406077",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-420258",
+      "name": "Tahlia Torcat Iannucci",
+      "folder": "Tahlia_Torcat_Iannucci_EMP-420258",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-435922",
+      "name": "Christo Sean Visser",
+      "folder": "Christo_Sean_Visser_EMP-435922",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-444615",
+      "name": "Francis Hendrika Van Heerden",
+      "folder": "Francis_Hendrika_Van_Heerden_EMP-444615",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-455192",
+      "name": "Jackie Van Tonder",
+      "folder": "Jackie_Van_Tonder_EMP-455192",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-457020",
+      "name": "April Peebles",
+      "folder": "April_Peebles_EMP-457020",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-457485",
+      "name": "Johannes P Jordaan",
+      "folder": "Johannes_P_Jordaan_EMP-457485",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-457552",
+      "name": "Deuron Ntshingila",
+      "folder": "Deuron_Ntshingila_EMP-457552",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-466482",
+      "name": "LMA Badenhorst",
+      "folder": "LMA_Badenhorst_EMP-466482",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-476040",
+      "name": "Ms Monjenverley Mcs Van Heerden",
+      "folder": "Ms_Monjenverley_Mcs_Van_Heerden_EMP-476040",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-483642",
+      "name": "Sheree Carla Lavin",
+      "folder": "Sheree_Carla_Lavin_EMP-483642",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-484172",
+      "name": "Kate Maiden",
+      "folder": "Kate_Maiden_EMP-484172",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-488431",
+      "name": "Naledi Bolita",
+      "folder": "Naledi_Bolita_EMP-488431",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-494692",
+      "name": "Smith Phillippus Lodewyk Jacobus",
+      "folder": "Smith_Phillippus_Lodewyk_Jacobus_EMP-494692",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-500204",
+      "name": "Mazhar Iqbal",
+      "folder": "Mazhar_Iqbal_EMP-500204",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-509702",
+      "name": "Antonia Maria van den Bedem (Lois)",
+      "folder": "Antonia_Maria_van_den_Bedem_(Lois)_EMP-509702",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-516825",
+      "name": "CBB Mahlati",
+      "folder": "CBB_Mahlati_EMP-516825",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-518112",
+      "name": "Arista Williams",
+      "folder": "Arista_Williams_EMP-518112",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-518510",
+      "name": "Robert Terhune IV",
+      "folder": "Robert_Terhune_IV_EMP-518510",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-523141",
+      "name": "Dan Plato",
+      "folder": "Dan_Plato_EMP-523141",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-523696",
+      "name": "Ashley Stringer",
+      "folder": "Ashley_Stringer_EMP-523696",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-547289",
+      "name": "Neliswa Sobukwe",
+      "folder": "Neliswa_Sobukwe_EMP-547289",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-547711",
+      "name": "Dr. Thele L N Moema",
+      "folder": "Dr._Thele_L_N_Moema_EMP-547711",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-557505",
+      "name": "Willem Jan Scheele",
+      "folder": "Willem_Jan_Scheele_EMP-557505",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-565211",
+      "name": "Leslie Peck Vierheilig",
+      "folder": "Leslie_Peck_Vierheilig_EMP-565211",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-569101",
+      "name": "Innocent Mabaso",
+      "folder": "Innocent_Mabaso_EMP-569101",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-583352",
+      "name": "Mbulelo Mfuku",
+      "folder": "Mbulelo_Mfuku_EMP-583352",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-589181",
+      "name": "Donna Riley",
+      "folder": "Donna_Riley_EMP-589181",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-589457",
+      "name": "Katrina Giebelhaus",
+      "folder": "Katrina_Giebelhaus_EMP-589457",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-600634",
+      "name": "Phillip Vandal",
+      "folder": "Phillip_Vandal_EMP-600634",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-608725",
+      "name": "Zelmari Botha",
+      "folder": "Zelmari_Botha_EMP-608725",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-612512",
+      "name": "Monjenverley Mcs Van Heerden",
+      "folder": "Monjenverley_Mcs_Van_Heerden_EMP-612512",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-638081",
+      "name": "Asindile E Sipungu",
+      "folder": "Asindile_E_Sipungu_EMP-638081",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-640177",
+      "name": "Thabani Mabizela",
+      "folder": "Thabani_Mabizela_EMP-640177",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-642968",
+      "name": "GS Zwane",
+      "folder": "GS_Zwane_EMP-642968",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-649117",
+      "name": "Wakhe Mahamba",
+      "folder": "Wakhe_Mahamba_EMP-649117",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-651474",
+      "name": "Mandisa Sibongile Mashego",
+      "folder": "Mandisa_Sibongile_Mashego_EMP-651474",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-651744",
+      "name": "A Nkosi",
+      "folder": "A_Nkosi_EMP-651744",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-653293",
+      "name": "Jeffrey Pey",
+      "folder": "Jeffrey_Pey_EMP-653293",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-656468",
+      "name": "Linda Madikizela",
+      "folder": "Linda_Madikizela_EMP-656468",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-659993",
+      "name": "Rabichunderan Selvanathan",
+      "folder": "Rabichunderan_Selvanathan_EMP-659993",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-660774",
+      "name": "Ike Olekaibe",
+      "folder": "Ike_Olekaibe_EMP-660774",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-660782",
+      "name": "Khutjo Kevin Moloto",
+      "folder": "Khutjo_Kevin_Moloto_EMP-660782",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-660964",
+      "name": "Grant Hudson Veale",
+      "folder": "Grant_Hudson_Veale_EMP-660964",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-663215",
+      "name": "James S Chapman",
+      "folder": "James_S_Chapman_EMP-663215",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-668960",
+      "name": "Rita Joliceour",
+      "folder": "Rita_Joliceour_EMP-668960",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-670742",
+      "name": "Awanyo Mensah Vovo",
+      "folder": "Awanyo_Mensah_Vovo_EMP-670742",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-671624",
+      "name": "Victor Mudau",
+      "folder": "Victor_Mudau_EMP-671624",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-673441",
+      "name": "Monique Mulder",
+      "folder": "Monique_Mulder_EMP-673441",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-674114",
+      "name": "Max Macauley",
+      "folder": "Max_Macauley_EMP-674114",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-682523",
+      "name": "Manasvi Atrey",
+      "folder": "Manasvi_Atrey_EMP-682523",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-685119",
+      "name": "Mazwi Lunga Genius Gono",
+      "folder": "Mazwi_Lunga_Genius_Gono_EMP-685119",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-696850",
+      "name": "Zethu Damane",
+      "folder": "Zethu_Damane_EMP-696850",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-704462",
+      "name": "Nadia Tetrault",
+      "folder": "Nadia_Tetrault_EMP-704462",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-717931",
+      "name": "Evette Nareen De Beer",
+      "folder": "Evette_Nareen_De_Beer_EMP-717931",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-720997",
+      "name": "Basmah Rakad Abdelhadi Aldairiah",
+      "folder": "Basmah_Rakad_Abdelhadi_Aldairiah_EMP-720997",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-726869",
+      "name": "Steve Crawford",
+      "folder": "Steve_Crawford_EMP-726869",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-732172",
+      "name": "Suzanne Juliet Felix",
+      "folder": "Suzanne_Juliet_Felix_EMP-732172",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-735074",
+      "name": "Timothy Siganga",
+      "folder": "Timothy_Siganga_EMP-735074",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-748726",
+      "name": "Maruma Holdings Ltd",
+      "folder": "Maruma_Holdings_Ltd_EMP-748726",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-753139",
+      "name": "Abigail C Bozeman",
+      "folder": "Abigail_C_Bozeman_EMP-753139",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-759150",
+      "name": "Adv R Thulare",
+      "folder": "Adv_R_Thulare_EMP-759150",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-761967",
+      "name": "M Ngoasheng",
+      "folder": "M_Ngoasheng_EMP-761967",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-772411",
+      "name": "Erwin Mulder",
+      "folder": "Erwin_Mulder_EMP-772411",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-776165",
+      "name": "Jan Willem de Boer",
+      "folder": "Jan_Willem_de_Boer_EMP-776165",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-778718",
+      "name": "Muhammad Bilal",
+      "folder": "Muhammad_Bilal_EMP-778718",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-783484",
+      "name": "William Bozeman III",
+      "folder": "William_Bozeman_III_EMP-783484",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-784656",
+      "name": "Richard Rudolf Ruijtenbeek",
+      "folder": "Richard_Rudolf_Ruijtenbeek_EMP-784656",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-790746",
+      "name": "Max Dino Salazar",
+      "folder": "Max_Dino_Salazar_EMP-790746",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-790816",
+      "name": "Leslie Loggenberg",
+      "folder": "Leslie_Loggenberg_EMP-790816",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-805272",
+      "name": "Zain Sheikh",
+      "folder": "Zain_Sheikh_EMP-805272",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-809316",
+      "name": "EC Smith",
+      "folder": "EC_Smith_EMP-809316",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-810285",
+      "name": "Cameron Lavi-Jones",
+      "folder": "Cameron_Lavi-Jones_EMP-810285",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-810945",
+      "name": "Zaib Mohammed Sheikh",
+      "folder": "Zaib_Mohammed_Sheikh_EMP-810945",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-811549",
+      "name": "Latham William Dixon",
+      "folder": "Latham_William_Dixon_EMP-811549",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-816729",
+      "name": "Winny WM Ramoloto",
+      "folder": "Winny_WM_Ramoloto_EMP-816729",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-829087",
+      "name": "Chen Wei",
+      "folder": "Chen_Wei_EMP-829087",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-839218",
+      "name": "Elise Tshilumba",
+      "folder": "Elise_Tshilumba_EMP-839218",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-842947",
+      "name": "Dr Gloria Neo Coangae",
+      "folder": "Dr_Gloria_Neo_Coangae_EMP-842947",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-844692",
+      "name": "Nene  Reginald",
+      "folder": "Nene_Reginald_EMP-844692",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-846649",
+      "name": "Marcus van Nierop",
+      "folder": "Marcus_van_Nierop_EMP-846649",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-854309",
+      "name": "Peter Nienaber",
+      "folder": "Peter_Nienaber_EMP-854309",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-855182",
+      "name": "Dawn Ford",
+      "folder": "Dawn_Ford_EMP-855182",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-866958",
+      "name": "Cornelius T Hlatsiwayo",
+      "folder": "Cornelius_T_Hlatsiwayo_EMP-866958",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-867624",
+      "name": "Sikhumbuzo Bhekinkosi Renold Kunene",
+      "folder": "Sikhumbuzo_Bhekinkosi_Renold_Kunene_EMP-867624",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-868882",
+      "name": "Corn\u00e9 Kotze",
+      "folder": "Corn\u00e9_Kotze_EMP-868882",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-882899",
+      "name": "Nhlanhla Xakaza",
+      "folder": "Nhlanhla_Xakaza_EMP-882899",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-885943",
+      "name": "Daniel Sekudu",
+      "folder": "Daniel_Sekudu_EMP-885943",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-889662",
+      "name": "King Dwafiba Ongama Koyana",
+      "folder": "King_Dwafiba_Ongama_Koyana_EMP-889662",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-892579",
+      "name": "Caitlin Riley",
+      "folder": "Caitlin_Riley_EMP-892579",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-893038",
+      "name": "Christiaan Sklar",
+      "folder": "Christiaan_Sklar_EMP-893038",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-893130",
+      "name": "Johannes Michael Wilken",
+      "folder": "Johannes_Michael_Wilken_EMP-893130",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-902618",
+      "name": "Thato Nono Motswetla",
+      "folder": "Thato_Nono_Motswetla_EMP-902618",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-919906",
+      "name": "L Shabalala",
+      "folder": "L_Shabalala_EMP-919906",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-937760",
+      "name": "Samuel Fidelis",
+      "folder": "Samuel_Fidelis_EMP-937760",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-945150",
+      "name": "Neville S Peterson",
+      "folder": "Neville_S_Peterson_EMP-945150",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-951788",
+      "name": "Liezl Saunders",
+      "folder": "Liezl_Saunders_EMP-951788",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-951812",
+      "name": "Frans M.J. van Rijn",
+      "folder": "Frans_M.J._van_Rijn_EMP-951812",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-954948",
+      "name": "Tandeka Toni",
+      "folder": "Tandeka_Toni_EMP-954948",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-964152",
+      "name": "Matthew C Long",
+      "folder": "Matthew_C_Long_EMP-964152",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-967716",
+      "name": "Gilbert T Makotore",
+      "folder": "Gilbert_T_Makotore_EMP-967716",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-982501",
+      "name": "Talitha Roxanne Du Rand",
+      "folder": "Talitha_Roxanne_Du_Rand_EMP-982501",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-987497",
+      "name": "Naledi Boltina",
+      "folder": "Naledi_Boltina_EMP-987497",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-988624",
+      "name": "Janine Lynn Moulton",
+      "folder": "Janine_Lynn_Moulton_EMP-988624",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    },
+    {
+      "employeeId": "EMP-996444",
+      "name": "S.E Dawkins",
+      "folder": "S.E_Dawkins_EMP-996444",
+      "welcomeLetter": {
+        "welcomeLetterTxt": "Welcome_Letter.txt",
+        "welcomeLetterHtml": "Welcome_Letter.html",
+        "cardDetailsJson": "KoreOne_Card_Details.json",
+        "welcomeLetterPdf": "Welcome_Letter.pdf"
+      }
+    }
+  ]
+}

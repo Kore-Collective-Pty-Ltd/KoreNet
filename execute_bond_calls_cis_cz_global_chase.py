@@ -43,7 +43,7 @@ WELLS_FARGO_VAULT = "wells-fargo-institutional-vault-10b"
 
 def get_auth_headers():
     """Get authentication headers for KoreNet API"""
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     return {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",

@@ -1,0 +1,21 @@
+/home/ubuntu/repos/KoreNet/execute_20b_fund_release_operations.py:680: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+2025-09-09 15:00:26,484 - INFO - 🔍 IDENTIFYING 20B VAULTS WITH FUND HOLDS
+2025-09-09 15:00:26,484 - INFO - ================================================================================
+/home/ubuntu/.pyenv/versions/3.12.8/lib/python3.12/site-packages/urllib3/connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+  warnings.warn(
+2025-09-09 15:00:27,788 - ERROR - ❌ Failed to retrieve vaults: 401
+2025-09-09 15:00:27,788 - INFO - 🔄 Attempting alternative vault listing endpoint...
+/home/ubuntu/.pyenv/versions/3.12.8/lib/python3.12/site-packages/urllib3/connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+  warnings.warn(
+2025-09-09 15:00:28,076 - ERROR - ❌ Both vault listing endpoints failed
+🚀 EXECUTING 20B FUND RELEASE OPERATIONS
+Timestamp: 2025-09-09T15:00:26.484018Z
+Master Vault: korenet-master-vault
+Wise Card Exclusion: SARAH BETH THOMPSON (****0366)
+Investec Escrow Exclusion: Marjorie Bingham Escrow Account - 20B USD
+BOC Escrow Exclusion: KoreNet Escrow Account - 20B USD
+
+🔍 STEP 1: Identifying 20B vaults with holds...
+
+⚪ No 20B vaults with holds found. Operations complete.

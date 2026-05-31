@@ -1,0 +1,93 @@
+{
+  "transferDetails": {
+    "koreId": "12122522/73F0708D-90EB",
+    "uetr": "1266610b-df42-4928-87f3-36eaf2ce7b1c",
+    "trn": "FNB-EFT-20251212-9994",
+    "amount": 300000000,
+    "currency": "ZAR",
+    "transferType": "DOMESTIC_EFT",
+    "settlementType": "T+0",
+    "valueDate": "2025-12-12",
+    "executionTimestamp": "2025-12-12T22:31:31.250Z"
+  },
+  "sourceAccount": {
+    "accountName": "Kore Collective FNB Treasury",
+    "accountNumber": "62792142095",
+    "bankName": "First National Bank",
+    "bankCode": "250655",
+    "branchCode": "250655",
+    "swiftBic": "FIRNZAJJ",
+    "vaultId": "FNB-TREASURY-62792142095"
+  },
+  "beneficiary": {
+    "accountName": "Banyan IB Advisory",
+    "accountNumber": "63068578039",
+    "bankName": "First National Bank",
+    "bankCode": "250655",
+    "branchCode": "250655",
+    "swiftBic": "FIRNZAJJ",
+    "vaultId": "BANYAN-IB-63068578039"
+  },
+  "authorization": {
+    "primaryAuthorizer": "Bryan Wayne Maiden",
+    "email": "bryan@korecollective.co.za",
+    "kycStatus": "VERIFIED",
+    "passportVerified": true,
+    "authorizationTimestamp": "2025-12-12T22:31:31.250Z"
+  },
+  "orchestration": {
+    "orchestratorUrl": "https://orchestrator.korenet.cloud",
+    "apiBaseUrl": "https://api.korenet.cloud",
+    "fabricGrpcUrl": "fabric.korenet.cloud:443",
+    "settlementService": "korenet-koresettlement",
+    "paymentService": "korenet-korepay"
+  },
+  "compliance": {
+    "kycCleared": true,
+    "amlCleared": true,
+    "sanctionsCleared": true,
+    "sourceOfFundsVerified": true,
+    "riskAssessment": "domestic"
+  },
+  "status": {
+    "initiationStatus": "COMPLETED",
+    "settlementStatus": "PENDING_BANK_CONFIRMATION",
+    "webhookStatus": "AWAITING_CALLBACK",
+    "note": "Transfer initiated via KoreNet orchestration. Actual fund movement via FNB banking rails. Webhook will update status upon bank confirmation."
+  },
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.192859+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.580596+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.948175+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.580596+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.580596+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.580596+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.580596+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

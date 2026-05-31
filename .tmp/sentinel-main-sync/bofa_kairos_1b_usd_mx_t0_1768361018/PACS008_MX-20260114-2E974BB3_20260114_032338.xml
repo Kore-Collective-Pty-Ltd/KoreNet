@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>MX-20260114-2E974BB3</MsgId>
+      <CreDtTm>2026-01-14T03:23:38.870019+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <TtlIntrBkSttlmAmt Ccy="USD">1000000000.00</TtlIntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-01-14</IntrBkSttlmDt>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+        <ClrSys>
+          <Cd>FDW</Cd>
+        </ClrSys>
+      </SttlmInf>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>KORENETVXXX</BICFI>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>BOFAUS3N</BICFI>
+        </FinInstnId>
+      </InstdAgt>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>MX-20260114-2E974BB3</InstrId>
+        <EndToEndId>KORE-TXN-70A90F00-26011403</EndToEndId>
+        <UETR>4e5ca594-9f08-4b2c-b735-95d1edc1d90e</UETR>
+        <TxId>MX-20260114-2E974BB3</TxId>
+      </PmtId>
+      <PmtTpInf>
+        <InstrPrty>HIGH</InstrPrty>
+        <SvcLvl>
+          <Cd>URGP</Cd>
+        </SvcLvl>
+        <LclInstrm>
+          <Cd>INST</Cd>
+        </LclInstrm>
+        <CtgyPurp>
+          <Cd>CASH</Cd>
+        </CtgyPurp>
+      </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="USD">1000000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-01-14</IntrBkSttlmDt>
+      <ChrgBr>SHAR</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>KORENETVXXX</BICFI>
+          <Nm>KoreNet Settlement Node</Nm>
+          <PstlAdr>
+            <Ctry>ZA</Ctry>
+            <AdrLine>70 Kruger St, President Park AH, Midrand, 1685</AdrLine>
+          </PstlAdr>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>BOFAUS3N</BICFI>
+          <Nm>Bank of America, N.A.</Nm>
+          <PstlAdr>
+            <Ctry>US</Ctry>
+            <AdrLine>Bank of America, N.A., Charlotte, NC, USA</AdrLine>
+          </PstlAdr>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>Kore Collective Pty Ltd</Nm>
+        <PstlAdr>
+          <StrtNm>70 Kruger St, President Park AH</StrtNm>
+          <PstCd>1685</PstCd>
+          <TwnNm>Midrand</TwnNm>
+          <Ctry>ZA</Ctry>
+        </PstlAdr>
+        <Id>
+          <OrgId>
+            <Othr>
+              <Id>2020/118214/07</Id>
+              <SchmeNm>
+                <Cd>CUST</Cd>
+              </SchmeNm>
+            </Othr>
+          </OrgId>
+        </Id>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>INVESTEC-NOSTRO-MARJORIE-20B</Id>
+          </Othr>
+        </Id>
+        <Nm>KoreNet INF-01-SOV Vault Custody</Nm>
+        <Tp>
+          <Cd>CACC</Cd>
+        </Tp>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>ABORNETVXXX</BICFI>
+          <Nm>Investec Bank Limited</Nm>
+          <PstlAdr>
+            <Ctry>ZA</Ctry>
+            <AdrLine>70 Kruger St, President Park AH, Midrand, 1685</AdrLine>
+          </PstlAdr>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>BOFAUS3N</BICFI>
+          <Nm>Bank of America, N.A.</Nm>
+          <PstlAdr>
+            <Ctry>US</Ctry>
+            <AdrLine>Bank of America, N.A., Charlotte, NC, USA</AdrLine>
+          </PstlAdr>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Kairos Solutions, Inc</Nm>
+        <PstlAdr>
+          <TwnNm>Charlotte</TwnNm>
+          <Ctry>US</Ctry>
+          <AdrLine>29 Strathmore, Ladera Ranch, CA 92694</AdrLine>
+        </PstlAdr>
+        <Id>
+          <OrgId>
+            <Othr>
+              <Id>KAIROS-SOLUTIONS-INC</Id>
+              <SchmeNm>
+                <Cd>CUST</Cd>
+              </SchmeNm>
+            </Othr>
+          </OrgId>
+        </Id>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>325187123637</Id>
+          </Othr>
+        </Id>
+        <Nm>Kairos Solutions, Inc</Nm>
+        <Tp>
+          <Cd>CACC</Cd>
+        </Tp>
+      </CdtrAcct>
+      <Purp>
+        <Cd>CASH</Cd>
+      </Purp>
+      <RmtInf>
+        <Ustrd>BOFA-KAIROS-1B-MX-T0 - KoreID: KORE-TXN-70A90F00-26011403 - Treasury Settlement Transfer</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

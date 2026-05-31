@@ -1,0 +1,7 @@
+apiVersion: v2
+name: nomfc-community
+description: NOMFC Community - #NOMFC Community Platform
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+category: clientfacing

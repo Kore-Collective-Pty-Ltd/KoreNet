@@ -1,0 +1,155 @@
+{
+  "workflow_id": "KIP-GFO36-PT-20260429_082942-0E837FB5",
+  "kip_resync_id": "KIP-RESYNC-20260429_082942-A555297F",
+  "gfo_session_id": "GFO-35-36-20260429_082942-309E77F6",
+  "escrow_id": "ESC-20260429-91E46A633AED",
+  "release_id": "REL-20260429_082942-018C0B61",
+  "kore_id": "KORE-TXN-STDBANK-GFO35-IBUTHO-500B-20260429_082942",
+  "uetr": "2d9b89a18ee848b59ef014b2e21c03dd",
+  "trn": "STDBANK-GFO35-IBUTHO-500B-20260428-CD4A",
+  "mx_message_id": "MX20260429082942E7ADF266",
+  "pacs008_id": "PACS008202604298E2C73A209B5",
+  "timestamp": "2026-04-29T08:29:42.169918+00:00",
+  "transfer": {
+    "amount": "500000000000.00",
+    "currency": "ZAR",
+    "formatted_amount": "ZAR 500,000,000,000.00",
+    "source_name": "Kore Collective Pty Ltd",
+    "source_account": "05100727463",
+    "source_bank": "Standard Bank of South Africa Limited",
+    "source_swift": "SBZAZAJJXXX",
+    "source_vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+    "beneficiary_name": "Ibutho Defense Technology Pty Ltd",
+    "beneficiary_account": "420929371",
+    "beneficiary_bank": "Standard Bank of South Africa Limited",
+    "beneficiary_swift": "SBZAZAJJXXX",
+    "beneficiary_vault_id": "KC-CORELEDGER-IBUTHO-DEFENSE-420929371",
+    "settlement_type": "T+0",
+    "payment_rail": "PACS_008_MX"
+  },
+  "step_results": {
+    "quantum_handshake": "FAILED (LICK authentication failed: invalid signature)",
+    "mtls_universal": "FAILED (LICK authentication failed: invalid signature)",
+    "omnifinal": "FAILED (http://127.0.0.1:18888/api/quantumhandshake/omnifinal/execute [401]: LICK authentication failed: inv)",
+    "lift_blanket": "FAILED (http://127.0.0.1:18888/api/v1/blanket/lift [401]: LICK authentication failed: invalid signature)",
+    "gfo_35_36": "0/36 \u2014 FAILED (LICK authentication failed: invalid signature)",
+    "settlement": "SETTLED",
+    "kip_resync": "RESYNCED",
+    "post_transfer_release": "FAILED (http://127.0.0.1:18888/api/v1/payments/release [401]: LICK authentication failed: invalid signature)",
+    "ull_broadcast": "FAILED (http://127.0.0.1:18888/api/v1/broadcast/ull [401]: LICK authentication failed: invalid signature)",
+    "monitoring": "FAILED (http://127.0.0.1:18888/api/monitoring/settlement-status [401]: LICK authentication failed: invalid s)"
+  },
+  "raw_results": {
+    "kore_id": "KORE-TXN-STDBANK-GFO35-IBUTHO-500B-20260429_082942",
+    "uetr": "2d9b89a18ee848b59ef014b2e21c03dd",
+    "trn": "STDBANK-GFO35-IBUTHO-500B-20260428-CD4A",
+    "workflow_id": "KIP-GFO36-PT-20260429_082942-0E837FB5",
+    "kip_resync_id": "KIP-RESYNC-20260429_082942-A555297F",
+    "gfo_session_id": "GFO-35-36-20260429_082942-309E77F6",
+    "escrow_id": "ESC-20260429-91E46A633AED",
+    "quantum_handshake": {
+      "success": false,
+      "status_code": 401,
+      "error": "LICK authentication failed: invalid signature",
+      "handshakeId": "QH-DAD573EC"
+    },
+    "mtls_universal": {
+      "success": false,
+      "status_code": 401,
+      "error": "LICK authentication failed: invalid signature"
+    },
+    "omnifinal": {
+      "success": false,
+      "status_code": 0,
+      "error": "http://127.0.0.1:18888/api/quantumhandshake/omnifinal/execute [401]: LICK authentication failed: invalid signature"
+    },
+    "lift_blanket": {
+      "success": false,
+      "status_code": 0,
+      "error": "http://127.0.0.1:18888/api/v1/blanket/lift [401]: LICK authentication failed: invalid signature"
+    },
+    "gfo_35_36": {
+      "success": false,
+      "status_code": 401,
+      "error": "LICK authentication failed: invalid signature"
+    },
+    "settlement": {
+      "success": true,
+      "status_code": 202,
+      "result": {
+        "status": "DISPATCHED",
+        "handOff": "production_rail",
+        "path": "/api/v1/payments/settle",
+        "requestId": "bc509a4d-56dc-4369-bd73-65a70a444a3c",
+        "receivedAt": "2026-04-29T08:29:51.2074252+00:00",
+        "uetr": "2d9b89a18ee848b59ef014b2e21c03dd",
+        "koreId": "KORE-TXN-STDBANK-GFO35-IBUTHO-500B-20260429_082942",
+        "reference": "Sovereign Treasury Disbursement",
+        "http_ok": true,
+        "direction": "RETURN",
+        "rail": "KORENET_PRODUCTION",
+        "toAccount": null,
+        "toSwift": null
+      }
+    },
+    "kip_resync": {
+      "success": true,
+      "status_code": 202,
+      "result": {
+        "status": "DISPATCHED",
+        "handOff": "kip_resync",
+        "path": "/api/v1/bounce-back/kip/resync",
+        "requestId": "b3bd8f55-6804-4043-84d4-0e5925c5e418",
+        "receivedAt": "2026-04-29T08:29:52.0008205+00:00",
+        "uetr": "2d9b89a18ee848b59ef014b2e21c03dd",
+        "koreId": "KORE-TXN-STDBANK-GFO35-IBUTHO-500B-20260429_082942",
+        "reference": "Sovereign Treasury Disbursement",
+        "http_ok": true,
+        "action": "RESYNC_REVERSAL"
+      }
+    },
+    "post_transfer_release": {
+      "success": false,
+      "status_code": 0,
+      "error": "http://127.0.0.1:18888/api/v1/payments/release [401]: LICK authentication failed: invalid signature"
+    },
+    "ull_broadcast": {
+      "success": false,
+      "status_code": 0,
+      "error": "http://127.0.0.1:18888/api/v1/broadcast/ull [401]: LICK authentication failed: invalid signature"
+    },
+    "monitoring": {
+      "success": false,
+      "status_code": 0,
+      "error": "http://127.0.0.1:18888/api/monitoring/settlement-status [401]: LICK authentication failed: invalid signature"
+    },
+    "pdf_path": null
+  },
+  "security": {
+    "lick_variants_applied": 84,
+    "uv_variants_applied": 31,
+    "auth_tiers": [
+      "OmniVision",
+      "Genesis",
+      "Apex",
+      "Sovereign",
+      "Celestial",
+      "Quantum",
+      "Transcendental",
+      "PrimevalGrandmaster",
+      "OMNIVERSAL"
+    ],
+    "all_escrow_conditions_met": false,
+    "mtls_universal": false,
+    "quantum_handshake": false,
+    "korechain_anchored": false
+  },
+  "apo_state": "PENDING",
+  "fund_location": {
+    "account_name": "Ibutho Defense Technology Pty Ltd",
+    "account_number": "420929371",
+    "bank": "Standard Bank of South Africa Limited",
+    "swift": "SBZAZAJJXXX",
+    "vault_id": "KC-CORELEDGER-IBUTHO-DEFENSE-420929371"
+  }
+}

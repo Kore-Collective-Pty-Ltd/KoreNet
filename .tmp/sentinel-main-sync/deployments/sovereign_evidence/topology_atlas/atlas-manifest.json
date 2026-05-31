@@ -1,0 +1,19 @@
+{
+  "atlasVersion": "1.0",
+  "hubEdgeId": "edge-usa-eastus",
+  "outputs": {
+    "global": "deployments/sovereign_evidence/topology_atlas/korenet-global-topology-atlas.png",
+    "africa": "deployments/sovereign_evidence/topology_atlas/korenet-topology-africa.png",
+    "americas": "deployments/sovereign_evidence/topology_atlas/korenet-topology-americas.png",
+    "europe": "deployments/sovereign_evidence/topology_atlas/korenet-topology-europe.png",
+    "asia_pacific": "deployments/sovereign_evidence/topology_atlas/korenet-topology-asia_pacific.png",
+    "middle_east": "deployments/sovereign_evidence/topology_atlas/korenet-topology-middle_east.png"
+  },
+  "continentLabels": {
+    "africa": "Africa",
+    "americas": "Americas",
+    "europe": "Europe",
+    "asia_pacific": "Asia-Pacific",
+    "middle_east": "Middle East"
+  }
+}

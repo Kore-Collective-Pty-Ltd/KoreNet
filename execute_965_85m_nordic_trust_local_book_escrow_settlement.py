@@ -535,7 +535,7 @@ class NordicTrustEscrowSettlement:
         print("⏳ Monitoring T+0 bank posting confirmation via gpi tracker...")
 
         api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+        token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 
         headers = {
             "Authorization": f"Bearer {token}",

@@ -1,0 +1,244 @@
+{
+  "transfer": {
+    "transferId": "KORE-S2S-1.7T-EUR-20251029015900",
+    "uetr": "25e7d08c-5e7a-4948-93e6-579edb7a9718",
+    "status": "S2S_TRANSFER_INITIATED",
+    "timestamp": "2025-10-29T01:59:00.494079+00:00",
+    "serverResponse": {
+      "serverId": "FinanceServemuntaha",
+      "serverIp": "65.109.233.89",
+      "acknowledgment": "RECEIVED",
+      "settlementStatus": "PROCESSING"
+    }
+  },
+  "release": {
+    "releaseId": "RELEASE-20251029015900",
+    "vaultId": "KORE-VAULT-MASTER-001",
+    "amount": 1700000000000.0,
+    "currency": "EUR",
+    "steps": [
+      {
+        "step": "Fund release from KORE-VAULT-MASTER-001",
+        "status": "COMPLETED",
+        "timestamp": "2025-10-29T01:59:00.494209+00:00"
+      },
+      {
+        "step": "Dissolve temporary vault pairings",
+        "status": "COMPLETED",
+        "timestamp": "2025-10-29T01:59:00.494226+00:00"
+      },
+      {
+        "step": "Preserve essential account pairings",
+        "status": "COMPLETED",
+        "timestamp": "2025-10-29T01:59:00.494239+00:00"
+      },
+      {
+        "step": "Master vault synchronization",
+        "status": "COMPLETED",
+        "timestamp": "2025-10-29T01:59:00.494248+00:00"
+      },
+      {
+        "step": "Release confirmation generation",
+        "status": "COMPLETED",
+        "timestamp": "2025-10-29T01:59:00.494265+00:00"
+      }
+    ]
+  },
+  "settlement": {
+    "settlementId": "SETTLE-20251029015900",
+    "amount": 1700000000000.0,
+    "currency": "EUR",
+    "receiver": "GB91HBUK40362272831125",
+    "steps": [
+      {
+        "step": "Initiate settlement sequence",
+        "status": "COMPLETED",
+        "timestamp": "2025-10-29T01:59:00.494388+00:00"
+      },
+      {
+        "step": "Verify receiver account readiness",
+        "status": "COMPLETED",
+        "timestamp": "2025-10-29T01:59:00.494416+00:00"
+      },
+      {
+        "step": "Execute atomic settlement",
+        "status": "COMPLETED",
+        "timestamp": "2025-10-29T01:59:00.494427+00:00"
+      },
+      {
+        "step": "Generate settlement confirmation",
+        "status": "COMPLETED",
+        "timestamp": "2025-10-29T01:59:00.494437+00:00"
+      },
+      {
+        "step": "Update settlement ledgers",
+        "status": "COMPLETED",
+        "timestamp": "2025-10-29T01:59:00.494460+00:00"
+      }
+    ]
+  },
+  "broadcast": {
+    "broadcastId": "BROADCAST-20251029015900",
+    "ledgers": [
+      {
+        "ledger": "KORE_MASTER_LEDGER",
+        "status": "BROADCASTED",
+        "timestamp": "2025-10-29T01:59:00.494569+00:00",
+        "confirmationHash": "7568f757b19ab642c3219f4190764b8c32f67ce6e81d41caa70ac0029bf19780"
+      },
+      {
+        "ledger": "HSBC_UK_LEDGER",
+        "status": "BROADCASTED",
+        "timestamp": "2025-10-29T01:59:00.494617+00:00",
+        "confirmationHash": "c5c1de2244b11c63e06715e77bcbb4a8cdbc2076c59e84f82c744bfe3792c72f"
+      },
+      {
+        "ledger": "SWIFT_LEDGER",
+        "status": "BROADCASTED",
+        "timestamp": "2025-10-29T01:59:00.494632+00:00",
+        "confirmationHash": "ef96daab5bc8a0a8190cb4733e7c027eb9fcb18582a1e9eb9f7891a1a1a2f775"
+      },
+      {
+        "ledger": "BLOCKCHAIN_ANCHOR_LEDGER",
+        "status": "BROADCASTED",
+        "timestamp": "2025-10-29T01:59:00.494645+00:00",
+        "confirmationHash": "44bd6161e2371d261e8e5a84ace4cce28b316a7f3b46081e6df0eb23c4f6be24"
+      },
+      {
+        "ledger": "COMPLIANCE_LEDGER",
+        "status": "BROADCASTED",
+        "timestamp": "2025-10-29T01:59:00.494656+00:00",
+        "confirmationHash": "c96e6a40fe85c2729095248e3c98f9da34a80d9811a1512577079b3a8cf759e8"
+      },
+      {
+        "ledger": "AUDIT_LEDGER",
+        "status": "BROADCASTED",
+        "timestamp": "2025-10-29T01:59:00.494666+00:00",
+        "confirmationHash": "f1c44caaeeb2eae204bad97c73de4c5dc9d77494b323b77d33131442e17d5222"
+      }
+    ]
+  },
+  "ull_sync": {
+    "syncId": "ULL-SYNC-20251029015900",
+    "operations": [
+      {
+        "operation": "ULL transaction registration",
+        "status": "SYNCED",
+        "timestamp": "2025-10-29T01:59:00.494810+00:00"
+      },
+      {
+        "operation": "ULL vault state update",
+        "status": "SYNCED",
+        "timestamp": "2025-10-29T01:59:00.494849+00:00"
+      },
+      {
+        "operation": "ULL ledger synchronization",
+        "status": "SYNCED",
+        "timestamp": "2025-10-29T01:59:00.494862+00:00"
+      },
+      {
+        "operation": "ULL compliance record update",
+        "status": "SYNCED",
+        "timestamp": "2025-10-29T01:59:00.494872+00:00"
+      },
+      {
+        "operation": "ULL audit trail finalization",
+        "status": "SYNCED",
+        "timestamp": "2025-10-29T01:59:00.494886+00:00"
+      },
+      {
+        "operation": "ULL cross-system verification",
+        "status": "SYNCED",
+        "timestamp": "2025-10-29T01:59:00.494897+00:00"
+      }
+    ]
+  },
+  "visibility": {
+    "visibilityId": "VISIBLE-20251029015900",
+    "transferId": "KORE-S2S-1.7T-EUR-20251029015900",
+    "uetr": "25e7d08c-5e7a-4948-93e6-579edb7a9718",
+    "operations": [
+      {
+        "operation": "Remove transfer obfuscation layer",
+        "status": "ENABLED",
+        "timestamp": "2025-10-29T01:59:00.495005+00:00"
+      },
+      {
+        "operation": "Enable HSBC UK visibility flags",
+        "status": "ENABLED",
+        "timestamp": "2025-10-29T01:59:00.495018+00:00"
+      },
+      {
+        "operation": "Broadcast to HSBC UK systems",
+        "status": "ENABLED",
+        "timestamp": "2025-10-29T01:59:00.495028+00:00"
+      },
+      {
+        "operation": "Enable SWIFT network visibility",
+        "status": "ENABLED",
+        "timestamp": "2025-10-29T01:59:00.495039+00:00"
+      },
+      {
+        "operation": "Activate receiver notifications",
+        "status": "ENABLED",
+        "timestamp": "2025-10-29T01:59:00.495049+00:00"
+      },
+      {
+        "operation": "Enable account balance updates",
+        "status": "ENABLED",
+        "timestamp": "2025-10-29T01:59:00.495060+00:00"
+      },
+      {
+        "operation": "Publish to HSBC UK ledger",
+        "status": "ENABLED",
+        "timestamp": "2025-10-29T01:59:00.495069+00:00"
+      },
+      {
+        "operation": "Enable customer portal visibility",
+        "status": "ENABLED",
+        "timestamp": "2025-10-29T01:59:00.495095+00:00"
+      }
+    ]
+  },
+  "executionTimestamp": "2025-10-29T01:59:00.495477+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.071301+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.071309+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.071312+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.071315+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.071315+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.071315+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.071315+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.071315+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.071315+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.071315+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

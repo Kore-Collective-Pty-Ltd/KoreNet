@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PAY-20260114-C994</MsgId>
+      <CreDtTm>2026-01-14T11:06:10.320446+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>PAY-20260114-C994</InstrId>
+        <EndToEndId>1F1DD23B-2FEB-48AB-9C05-B7CA456A4FA6</EndToEndId>
+        <TxId>14012602/002fe828-4e4c-0252-d533-da179d892909</TxId>
+        <UETR>1F1DD23B-2FEB-48AB-9C05-B7CA456A4FA6</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="ZAR">500000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-01-14</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>IVESZAJJXXX</BICFI>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>ABSAZAJJ</BICFI>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>MARJORIE BINGHAM TRUST</Nm>
+        <PstlAdr>
+          <Ctry>ZA</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>50023258486</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>IVESZAJJXXX</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>ABSAZAJJ</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Marjorie Bingham Trust</Nm>
+        <PstlAdr>
+          <Ctry>SOUTH AFRICA</Ctry>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>4073903162</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>Marjorie Bingham Trust | KoreID: 14012602/002fe828-4e4c-0252-d533-da179d892909</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

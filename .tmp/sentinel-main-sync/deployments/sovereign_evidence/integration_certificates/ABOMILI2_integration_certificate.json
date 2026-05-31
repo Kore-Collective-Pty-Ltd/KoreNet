@@ -1,0 +1,11 @@
+{
+  "certificateId": "INT-CERT-ABOMILI2-82B9A674",
+  "swiftCode": "ABOMILI2",
+  "institutionName": "ALBERCOM LTD",
+  "generatedAt": "2026-05-21T19:52:24.821036+00:00",
+  "ok8of8": true,
+  "gatesSignedCount": 8,
+  "correlationId": "SOV-BICDIR-ABOMILI2-64BDE7CC6773",
+  "stub": true,
+  "note": "Integration certificate stub \u2014 run generate_integration_certificates for full HTML"
+}

@@ -1,0 +1,11 @@
+{
+  "canonical_sha256": "f527f53125d4c7ee8d7caa00d630ba9b7bafbccc46db6d8ddb45fa4ed37525e2",
+  "evidence": {
+    "account_ref": "62792142095",
+    "ssi_ref": "KORE-FNB-TREASURY-ZAR-001",
+    "total_locked_zar": 1.0,
+    "vault": "FNB_ZAR_NOMFC_PRIMARY",
+    "vault_label": "The 4one7 Movement NPO (FNB)"
+  },
+  "lick_signature_hex": "122f878946bc5a5d35de44c24a2b37c549432d9bd7ab5f83109b970d9a68d5c3"
+}

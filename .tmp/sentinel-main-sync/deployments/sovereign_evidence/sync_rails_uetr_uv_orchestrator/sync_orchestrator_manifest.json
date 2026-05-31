@@ -1,0 +1,22 @@
+{
+  "correlationId": "SOV-GFO36-KORE-COLLECTIVE-20260521",
+  "orchestrator": "SyncRailsUETRUVOrchestrator",
+  "completedAtUtc": "2026-05-26T14:11:04.627113+00:00",
+  "evidenceRoot": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\sync_rails_uetr_uv_orchestrator",
+  "lickSealed": {
+    "status": "FULL_SYNC_COMPLETE",
+    "rails_synced": 9,
+    "uetrs_synced": 0,
+    "uvs_synced": 0,
+    "payment_bundles": 0,
+    "heartbeat": {
+      "heartbeat_id": "HB-BAD539A0D6",
+      "tick": 1,
+      "emitted_at": "2026-05-26T14:11:04.627052+00:00",
+      "canonical_sha256": "03a82622c1a0b32c7d28a0cc5b985c4d020b11ae8314a8504002ccdfb36112a9",
+      "lick_signature_hex": "5d7a311ad320c59350d352e3e72e02fe21e6680007ef8731a922a831c45fc87d",
+      "evidence_path": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\sync_rails_uetr_uv_orchestrator\\sync-heartbeat-1-03a82622c1a0.json"
+    },
+    "completed_at": "2026-05-26T14:11:04.627106+00:00"
+  }
+}

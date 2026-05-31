@@ -1,0 +1,9 @@
+{
+  "correlationId": "SOV-GFO36-KORE-COLLECTIVE-20260521",
+  "uetr": "b5578d295c3146a18ad92432d69aa78f",
+  "trn": "PREP-MLG_BOFA_10M-20260525",
+  "purposeCode": "SOV-KC-LEGAL-TRUST-IOLTA",
+  "reference": "Kore Collective - MLG IOLTA BoA GFO-36 T+0",
+  "dryRun": true,
+  "dispatchAttempted": false
+}

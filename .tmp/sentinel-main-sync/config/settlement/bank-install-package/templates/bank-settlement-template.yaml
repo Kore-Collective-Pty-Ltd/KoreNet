@@ -1,0 +1,170 @@
+# KoreNet Bank Settlement Configuration Template
+# Version: 1.0.0
+#
+# Instructions:
+# 1. Copy this file and rename to: your-bank-settlement.yaml
+# 2. Replace all placeholder values (marked with YOUR_*)
+# 3. Configure posting rules for each payment rail your bank supports
+# 4. Set appropriate thresholds for your bank's risk appetite
+# 5. Validate using: korenet-cli validate-settlement-config your-bank-settlement.yaml
+# 6. Deploy to KoreNet via API or Partner Portal
+
+# =============================================================================
+# BANK IDENTITY
+# =============================================================================
+
+bankCode: YOUR_BANK_CODE          # e.g., "FNB", "CITI", "BARCLAYS" (uppercase, no spaces)
+bankName: "Your Bank Legal Name"  # Full legal name as registered
+swiftCode: YOUR_SWIFT_CODE        # 8 or 11 character SWIFT/BIC code
+
+description: |
+  Brief description of your bank's KoreNet integration.
+  Include any special requirements or notes for the integration team.
+
+# =============================================================================
+# POSTING CONFIGURATION
+# =============================================================================
+
+# Primary posting mode for this bank
+# Options: AUTOMATED, MANUAL, HYBRID
+#   AUTOMATED - Straight-through processing via API (requires full API integration)
+#   MANUAL    - Requires human intervention at node desk (correspondent banking)
+#   HYBRID    - Automated for standard transactions, manual for exceptions
+postingMode: MANUAL
+
+# Default settlement type
+# Options: REAL_TIME, SAME_DAY, T_PLUS_1, T_PLUS_2, BATCH
+settlementType: T_PLUS_1
+
+# =============================================================================
+# CAPABILITIES
+# =============================================================================
+
+capabilities:
+  apiIntegration: false       # Set true if your bank supports API-based integration
+  swiftGpi: false             # Set true if your bank supports SWIFT gpi tracking
+  realTimeClearing: false     # Set true if your bank supports real-time clearing
+  batchProcessing: true       # Set true if your bank supports batch processing
+  correspondentBanking: false # Set true if your bank acts as correspondent
+
+# =============================================================================
+# POSTING RULES
+# =============================================================================
+
+postingRules:
+  # Domestic Payment Rails
+  domestic:
+    # Electronic Funds Transfer (EFT)
+    eft:
+      mode: MANUAL              # AUTOMATED, MANUAL, or HYBRID
+      settlementType: SAME_DAY  # REAL_TIME, SAME_DAY, T_PLUS_1, T_PLUS_2, BATCH
+      cutoffTime: "16:00"       # Daily cutoff time (local timezone)
+      maxAmount: 50000000       # Maximum transaction amount (optional)
+
+    # Real-Time Gross Settlement (RTGS)
+    rtgs:
+      mode: MANUAL
+      settlementType: REAL_TIME
+      cutoffTime: "17:00"
+
+    # Real-Time Clearing (if supported)
+    # rtc:
+    #   mode: AUTOMATED
+    #   settlementType: REAL_TIME
+    #   cutoffTime: "23:59"
+
+  # International Payment Rails
+  international:
+    # SWIFT MT103
+    swift:
+      mode: MANUAL
+      settlementType: T_PLUS_1
+      cutoffTime: "14:00"
+
+    # SWIFT gpi (if supported)
+    # swiftGpi:
+    #   mode: AUTOMATED
+    #   settlementType: SAME_DAY
+    #   cutoffTime: "16:00"
+
+# =============================================================================
+# THRESHOLDS
+# =============================================================================
+
+thresholds:
+  # Maximum amount for automatic posting (in base currency units)
+  # Transactions below this amount will be auto-posted if postingMode is AUTOMATED
+  autoPostingLimit: 50000000
+
+  # Amount triggering manual review
+  # Transactions above this amount require manual review regardless of posting mode
+  manualReviewThreshold: 150000000
+
+  # Amount requiring dual approval
+  # Transactions above this amount require two approvers
+  requiresDualApproval: 500000000
+
+# =============================================================================
+# PASA INTEGRATION (SOUTH AFRICA ONLY)
+# =============================================================================
+# Remove this section if your bank is not in South Africa
+
+pasaIntegration:
+  enabled: false              # Set true for South African banks
+  nodeDeskRequired: true      # PASA rails must cross node desk before credit
+  autoConfirmation: false     # Auto-confirm after PASA crossing
+
+# =============================================================================
+# HUB NODE CONFIGURATION
+# =============================================================================
+# Required for UETR tracking and credit/debit visibility
+
+hubNodeConfig:
+  enabled: true               # Hub node connectivity for UETR approval
+  uetrTracking: true          # Enable UETR tracking for payments
+  creditVisibility: true      # UETR system can see incoming credits
+  debitVisibility: true       # UETR system can see outgoing debits
+
+# =============================================================================
+# LEDGER SYNC CONFIGURATION
+# =============================================================================
+# Required for proper settlement processing
+
+ledgerSyncConfig:
+  ullSync: true               # Sync with Universal Ledger Layer
+  balkSync: true              # Sync with BALKC systems
+  masterVaultSync: true       # Sync with Master Vault
+  ledgerInventoryRouting: true # Route funds to correct ledger inventory layers
+
+# =============================================================================
+# APO STATE TRANSITIONS
+# =============================================================================
+# Defines how funds transition through availability states
+
+apoStateConfig:
+  # VISIBLE: Funds are visible in the system but not yet confirmed
+  visibleOnReceipt: true
+  
+  # DEPENDABLE: Funds are confirmed but not yet available for use
+  dependableAfterConfirmation: true
+  
+  # AVAILABLE: Funds are available for use but not yet spendable
+  availableAfterClearing: true
+  
+  # SPENDABLE: Funds are fully cleared and spendable
+  spendableAfterSettlement: true
+
+# =============================================================================
+# CONTACT INFORMATION
+# =============================================================================
+
+contacts:
+  technical:
+    name: "Your Technical Contact Name"
+    email: "technical@yourbank.com"
+    phone: "+XX XXX XXX XXXX"
+  
+  operations:
+    name: "Your Operations Contact Name"
+    email: "operations@yourbank.com"
+    phone: "+XX XXX XXX XXXX"

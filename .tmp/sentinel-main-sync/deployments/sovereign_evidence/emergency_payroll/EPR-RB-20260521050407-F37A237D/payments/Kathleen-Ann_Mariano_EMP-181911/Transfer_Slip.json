@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-CC77A853",
+  "bankSide": "sender",
+  "uetr": "8ba034d4-5568-4cd3-8585-a7252adaedbf",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-181911",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "34275.72",
+  "currency": "CAD",
+  "beneficiaryName": "Kathleen-Ann Mariano",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:49Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-CC77A853",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "a414ea1e52fee227588669c5da1d024c8b544e2ac26f3fb7c11f33e24370c41c",
+    "lickVersion": "V6"
+  }
+}

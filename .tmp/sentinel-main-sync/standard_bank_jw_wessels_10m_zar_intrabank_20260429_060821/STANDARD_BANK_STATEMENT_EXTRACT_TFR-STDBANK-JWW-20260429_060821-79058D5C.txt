@@ -1,0 +1,25 @@
+==============================================================================
+STATEMENT EXTRACT — BANK ISSUED
+==============================================================================
+
+BANK: Standard Bank of South Africa Limited
+SWIFT: SBZAZAJJXXX
+STATEMENT DATE: 29/04/2026
+
+ACCOUNT: 012563749
+ACCOUNT NAME: JW Wessels en Vennote Ingelyf
+  (also known as): JW Wessels and Partners
+
+DATE       | REF                  | DESCRIPTION                      | CREDIT
+------------------------------------------------------------------------------
+29/04/2026 | KC-STDBANK-ZAR-INTRA | INTRABANK TRANSFER — ZAR         | ZAR 10,000,000.00
+           |                      | FROM: Kore Collective Pty Ltd
+           |                      | REF: Intrabank treasury transfer to JW W
+           |                      | UETR: b5ae8b12bdba43a4a88cf62369a3daa0
+           |                      | STATUS: POSTED — SPENDABLE
+           |                      | RAIL: INTRABANK (Standard Bank Internal)
+
+NOTES:
+— Intrabank book transfer — no external clearing used
+— Funds immediately available (T+0 settlement)
+==============================================================================

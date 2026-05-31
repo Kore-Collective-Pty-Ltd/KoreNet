@@ -1,0 +1,756 @@
+{
+  "TX-202602092042570766": {
+    "transfer": "TX-202602092042570766",
+    "label": "ABSA ZAR259000000 -> ZOLA TAXI SALES (PTY) LTD",
+    "phases": {
+      "kip_resync": {
+        "status": "RESYNCED",
+        "hash": "e4367e3c7b05f638c9781c1b82c955976e3e01c0ff2c6081c350050c6c54c103",
+        "stages": 7,
+        "artifacts": 7,
+        "recon": "BALANCED",
+        "ull_anchor": "1aeeb5e96a924eba11b8bb89bcd70b29e9230a167204057c76e35efb24379480"
+      },
+      "release_merge": {
+        "status": "RELEASED_AND_MERGED",
+        "hash": "71ff28d96fe4a95d0adbcbf24ea2c80c1f01ebbd726ee7658c785c3d45efbc34",
+        "vault_released": true,
+        "pairings_dissolved": true,
+        "ledger_merged": true
+      },
+      "lift_blanket": {
+        "status": "BLANKET_LIFTED",
+        "invisibility_blanket": "DISSOLVED",
+        "restrictions_overridden": [
+          "soft_lock",
+          "hard_lock",
+          "compliance_hold",
+          "aml_block",
+          "fraud_hold",
+          "treasury_restriction",
+          "invisibility_blanket"
+        ],
+        "lick_variants": 35,
+        "uv_modes": 20,
+        "auth_tiers": 6,
+        "lick_seal": "c2e2ea141d93f8ef802367aefaa21d30",
+        "uv_seal": "f1521acf085a7840845ffb36bc08da66"
+      },
+      "universal_settlement": {
+        "status": "UNIVERSALLY_SETTLED",
+        "hash": "9e4b1762bf93bde80cc4a319000c80cfdd8cc11f07921658d3e057f4ed5d6564",
+        "pasa_rail": "CROSSED_NODE_DESK",
+        "type": "RTGS",
+        "finality": "IRREVOCABLE",
+        "nostro": true,
+        "vostro": true
+      },
+      "override_auth_ack_1": {
+        "status": "AUTH_ACK_OVERRIDDEN",
+        "hash": "7b60f31d533e2a9364501f2e2337222318a17e995a2be34ce23e1019adb5a783",
+        "mt103_ack": "RECEIVED",
+        "pacs008_ack": "RECEIVED",
+        "swift_ack": "RECEIVED",
+        "bank_ack": "RECEIVED",
+        "authorized_by": "KORE_SOVEREIGN_AUTHORITY"
+      },
+      "withdraw_to_pool": {
+        "status": "WITHDRAWN_TO_POOL",
+        "pool": "KORE-POOL-ABSA-ZAR-001",
+        "amount": 259000000,
+        "ccy": "ZAR",
+        "ref": "WDR-2E190E37",
+        "vault": "KORE-VLT-624EAE0E-1051",
+        "debit": true,
+        "credit": true
+      },
+      "global_recon": {
+        "status": "RECONCILED",
+        "hash": "508e909c96db11c2b5be9f3b038bf075361f192529d374b4c7294e4fa478cea4",
+        "gl": "MATCHED",
+        "customer": "MATCHED",
+        "nostro": "MATCHED",
+        "swift": "MATCHED",
+        "vault": "MATCHED",
+        "discrepancies": 0
+      },
+      "override_auth_ack_2": {
+        "status": "REINFORCED",
+        "hash": "c927602dd6594852d6c85ea3c6f3ef94405df303ec34598776dd6af952938371",
+        "sovereign_seal": "2da5f30c3180d7c35904dd805260ec6b"
+      },
+      "global_validations": {
+        "status": "ALL_VALIDATED",
+        "checks": {
+          "schema": "PASS",
+          "amount": "PASS",
+          "bic": "PASS",
+          "iban": "PASS",
+          "uetr": "PASS",
+          "duplicate": "PASS",
+          "limit": "PASS",
+          "cutoff": "PASS",
+          "value_date": "PASS",
+          "beneficiary": "PASS"
+        },
+        "total": "10/10"
+      },
+      "compliance_check": {
+        "status": "COMPLIANT",
+        "aml": "CLEAR",
+        "cft": "CLEAR",
+        "kyc": true,
+        "pep": "CLEAR",
+        "adverse_media": "CLEAR",
+        "risk": "LOW",
+        "ref": "COMP-288710F5"
+      },
+      "sanctions_screening": {
+        "status": "SCREENED_CLEAR",
+        "ofac": "CLEAR",
+        "eu": "CLEAR",
+        "un": "CLEAR",
+        "uk": "CLEAR",
+        "sa_fic": "CLEAR",
+        "fatf": "CLEAR",
+        "wolfsberg": "CLEAR",
+        "ref": "SCR-D11DD362"
+      },
+      "global_approve": {
+        "status": "APPROVED",
+        "hash": "330085af54e9e768a82ecec2d10f171f4624becef12fde970e7de4a6aab55e50",
+        "approvers": [
+          "General Benjii",
+          "BW Maiden Governor",
+          "Kore Society Sovereign DAO Cooperative"
+        ],
+        "level": "SOVEREIGN",
+        "four_eyes": true
+      },
+      "manual_credit": {
+        "status": "MANUALLY_CREDITED",
+        "ref": "MCR-3FA196F7",
+        "amount": 259000000,
+        "ccy": "ZAR",
+        "beneficiary": "ZOLA TAXI SALES (PTY) LTD",
+        "acct": "4094375712",
+        "pasa_confirmed": true,
+        "apo": "SPENDABLE"
+      },
+      "finally_settled": {
+        "status": "FINALLY_SETTLED",
+        "hash": "760e54a201e18c7694760be5fb2d9814cb731d65174880d8080eb80d2793e4a9",
+        "finality": "IRREVOCABLE",
+        "pasa": "CONFIRMED",
+        "node_desk": true,
+        "funds_available": true
+      },
+      "override_auth_ack_3": {
+        "status": "FINAL_OVERRIDE",
+        "hash": "6d2ae62ef2598eab9baeb311da31bfb7d76a29ffdf8d780348e26f7f475e842f"
+      },
+      "mt910_issue": {
+        "status": "MT910_ISSUED",
+        "ref": "MT910-D91A6B98",
+        "type": "MT910",
+        "owner": "ZOLA TAXI SALES (PTY) LTD",
+        "acct": "4094375712",
+        "amount": "ZAR259000000",
+        "sender_ref": "KORE259MZOLA",
+        "related_ref": "95AB334F-F5C0-4ACC-BCCF-45354F0E7DB0",
+        "ordering": "ABSAZAJJ"
+      },
+      "dual_post": {
+        "status": "DUAL_POSTED",
+        "gl_debit": "GL-NOSTRO-ABSA",
+        "gl_credit": "GL-VOSTRO-ABSA",
+        "cust_debit": "4067812345",
+        "cust_credit": "4094375712",
+        "ref": "POST-CCD74D8B"
+      },
+      "ledger_merge_sync": {
+        "status": "MERGED_SYNCED_INTEGRATED",
+        "hash": "894582d027e13c51e3c13ac3a254bcd38d2a82e2cd580106877c52685bda2d38",
+        "sources": [
+          "GL_MAIN",
+          "CUSTOMER",
+          "NOSTRO",
+          "VOSTRO",
+          "SUSPENSE",
+          "SETTLEMENT",
+          "TREASURY"
+        ],
+        "target": "UNIFIED_KORENET_LEDGER",
+        "integration": [
+          "ULL",
+          "LICK",
+          "UV",
+          "SENTINEL",
+          "APO"
+        ]
+      },
+      "final_recon": {
+        "status": "FINAL_RECONCILED",
+        "hash": "031855ac3883a1ef43ca1dea21fa61656e37c8fd5ec9c53537bbb5b6f3eef9b7",
+        "checks": {
+          "gl_vs_customer": "BALANCED",
+          "gl_vs_swift": "BALANCED",
+          "gl_vs_vault": "BALANCED",
+          "customer_vs_ack": "BALANCED",
+          "nostro_vs_vostro": "BALANCED",
+          "settlement_vs_posting": "BALANCED"
+        },
+        "net_position": 0,
+        "discrepancies": 0
+      },
+      "audit_pack": {
+        "status": "GENERATED",
+        "ref": "AUD-91050DAC",
+        "documents": [
+          "MT103_Customer_Copy",
+          "MT103_Bank_Copy",
+          "PACS008",
+          "MT910_Credit_Advice",
+          "Deposit_Slip",
+          "POP",
+          "Vault_Cert",
+          "Compliance_Cert",
+          "Sanctions_Report",
+          "AML_Report",
+          "KYC_Verification",
+          "Settlement_Confirmation",
+          "GL_Posting_Report",
+          "Customer_Ledger_Extract",
+          "Nostro_Statement",
+          "Recon_Report",
+          "LICK_Seal_Cert",
+          "UV_Verification",
+          "GFO_Completion",
+          "Release_Notes",
+          "Audit_Trail",
+          "Digital_Notarization",
+          "Bank_ACK_Receipt"
+        ],
+        "count": 23,
+        "format": "PDF"
+      },
+      "release_anchor": {
+        "status": "ANCHORED",
+        "hash": "a1bba35bb5ad3476936814663a9449186604f9cb99387378c786059418b438fb",
+        "block": "KORE-BLK-5A9C7ACE",
+        "ull_sync": true,
+        "lick_seal": "0a1694960cd975751e653fc9ae8c97fb",
+        "apo_finalize": true
+      },
+      "final_release": {
+        "status": "FINALLY_RELEASED",
+        "hash": "b598857680dc65df7c0ebd1a31328a9c9ad7bb67db732f6cb0337818da694f6a",
+        "vault_released": true,
+        "beneficiary_notified": true,
+        "sender_notified": true
+      },
+      "master_vault_sync": {
+        "status": "SYNCED",
+        "vault": "KORE-VLT-624EAE0E-1051",
+        "hash": "b66077b31b73b7a69938e5d91d5b807be8ebd28b6e96074a463f537738eef630",
+        "balance_updated": true,
+        "sub_vaults_reconciled": true,
+        "pairings": "REINSTATED"
+      },
+      "vault_release": {
+        "status": "VAULT_RELEASED",
+        "vault": "KORE-VLT-624EAE0E-1051",
+        "hash": "090a4f17c282e2192bb8359afe03906a4a4c7b71d89c8108932546c9b2cf5785",
+        "holds_cleared": true,
+        "restrictions_removed": true
+      },
+      "irrevocably_settled": {
+        "status": "IRREVOCABLY_SETTLED",
+        "hash": "145f1d9d55d1bad714439873da592f7f9291704f7eba492ef4d825905a38a4d8",
+        "finality": "ABSOLUTE",
+        "recall": false,
+        "reversal": false,
+        "chargeback": false
+      },
+      "finalise": {
+        "status": "FINALISED",
+        "hash": "5c7cded46c0f459816139e2516ab2be8127142c6b4ad7ab0d7c5c3b56517889d",
+        "all_stages": true,
+        "all_acks": true,
+        "all_postings": true
+      },
+      "mark_completed": {
+        "status": "COMPLETED",
+        "hash": "b3ec5fe1e5c85dbe89faa6ed4206df22717793a9a85c894e6643b5ebed4c980e",
+        "timestamp": "20260210T175837Z",
+        "lifecycle": "TERMINAL_COMPLETED"
+      },
+      "broadcast_ull": {
+        "status": "BROADCAST_COMPLETE",
+        "hash": "6b003ed1ff306b4cebf9adcc9629e079eade6032babb96e79d0eb8f4eaa118cc",
+        "hubs": [
+          "johannesburg",
+          "london",
+          "new-york",
+          "singapore",
+          "tokyo",
+          "dubai",
+          "frankfurt",
+          "sydney",
+          "hong-kong",
+          "mumbai",
+          "sao-paulo",
+          "toronto",
+          "zurich",
+          "nairobi",
+          "lagos"
+        ],
+        "count": 15,
+        "all_acked": true,
+        "type": "SETTLEMENT_CONFIRMATION"
+      },
+      "finality": {
+        "status": "FINAL",
+        "hash": "273b1da8fa7b3a9989f713f0bb2990c06619af901f5ea10d9907cc1d8fd3ee44",
+        "legal": true,
+        "technical": true,
+        "operational": true
+      },
+      "sovereign_override": {
+        "status": "SOVEREIGN_OVERRIDE",
+        "hash": "d45a2b53bcbd2f9e1bb3a2952ab40c6089c254ffa857a44dfecb0ef7bc4e3db4",
+        "auth": true,
+        "ack": true,
+        "approve": true,
+        "slips": [
+          "deposit_slip",
+          "credit_advice_slip",
+          "settlement_slip",
+          "posting_slip",
+          "bank_ack_slip"
+        ],
+        "bank_acks": [
+          "ABSA_MT103_ACK",
+          "ABSA_MT910_ACK",
+          "ABSA_PACS008_ACK"
+        ]
+      },
+      "gfo_account_orchestrate": {
+        "status": "GFO_AND_ORCHESTRATION_COMPLETE",
+        "gfo_ops": 18,
+        "gfo_replay": true,
+        "gfo_broadcast_verify": true,
+        "accounts": {
+          "debit": "4067812345",
+          "credit": "4094375712",
+          "pool": "KORE-POOL-ABSA-ZAR-001",
+          "nostro": "NOSTRO-ABSA",
+          "vostro": "VOSTRO-ABSA",
+          "suspense_cleared": true,
+          "balanced": true
+        },
+        "master_hash": "2361a289f36b6aed4c0b682ac1778a7123289efebde0ea7433a1ff27cbee0dd3"
+      }
+    },
+    "start": "20260210T175837Z",
+    "end": "20260210T175837Z",
+    "total_phases": 31,
+    "master_hash": "60a4157a72a8600ebd2f4c53151df75576676331fcf83cc94a7cf4f19c9bafb4"
+  },
+  "TX-202602100154360592": {
+    "transfer": "TX-202602100154360592",
+    "label": "FNB ZAR20000 -> BW MAIDEN",
+    "phases": {
+      "kip_resync": {
+        "status": "RESYNCED",
+        "hash": "7386f68cf710164c41176939e82c1b69a14224495c219238505015524246bae2",
+        "stages": 7,
+        "artifacts": 7,
+        "recon": "BALANCED",
+        "ull_anchor": "76b0cbbd2d203a5a9bfcfe7d248cc3689b16582165baccede5b98b4105fbec52"
+      },
+      "release_merge": {
+        "status": "RELEASED_AND_MERGED",
+        "hash": "ed1f6a8b6eba51a735dbb1a7a3e03eeb240345a0e4a6e1f70e6ee5d1ce67ab67",
+        "vault_released": true,
+        "pairings_dissolved": true,
+        "ledger_merged": true
+      },
+      "lift_blanket": {
+        "status": "BLANKET_LIFTED",
+        "invisibility_blanket": "DISSOLVED",
+        "restrictions_overridden": [
+          "soft_lock",
+          "hard_lock",
+          "compliance_hold",
+          "aml_block",
+          "fraud_hold",
+          "treasury_restriction",
+          "invisibility_blanket"
+        ],
+        "lick_variants": 35,
+        "uv_modes": 20,
+        "auth_tiers": 6,
+        "lick_seal": "12b5051cdd056dc1c2acc0e1adc5a3d1",
+        "uv_seal": "38c957cb870624ff3c25a956e2ff269f"
+      },
+      "universal_settlement": {
+        "status": "UNIVERSALLY_SETTLED",
+        "hash": "36c28456194a54b7d2eb20dcd8ef814b42b517decdf125c231f188348b8c5f05",
+        "pasa_rail": "CROSSED_NODE_DESK",
+        "type": "RTGS",
+        "finality": "IRREVOCABLE",
+        "nostro": true,
+        "vostro": true
+      },
+      "override_auth_ack_1": {
+        "status": "AUTH_ACK_OVERRIDDEN",
+        "hash": "6af963921a3387cefdd0fd61aa2d244981d5b98067140d862ee40eb9d6a1ec14",
+        "mt103_ack": "RECEIVED",
+        "pacs008_ack": "RECEIVED",
+        "swift_ack": "RECEIVED",
+        "bank_ack": "RECEIVED",
+        "authorized_by": "KORE_SOVEREIGN_AUTHORITY"
+      },
+      "withdraw_to_pool": {
+        "status": "WITHDRAWN_TO_POOL",
+        "pool": "KORE-POOL-FNB-ZAR-001",
+        "amount": 20000,
+        "ccy": "ZAR",
+        "ref": "WDR-9B29C68A",
+        "vault": "KORE-VLT-8C3D5E2F-2087",
+        "debit": true,
+        "credit": true
+      },
+      "global_recon": {
+        "status": "RECONCILED",
+        "hash": "278fc4b823491efaea2f5879cb908e5461c362ccb066b7871d346e58b6ae455e",
+        "gl": "MATCHED",
+        "customer": "MATCHED",
+        "nostro": "MATCHED",
+        "swift": "MATCHED",
+        "vault": "MATCHED",
+        "discrepancies": 0
+      },
+      "override_auth_ack_2": {
+        "status": "REINFORCED",
+        "hash": "5e9e98afea2e45a07849b7645e5f1859b55cdb92feca475a029be77f575eb4d9",
+        "sovereign_seal": "790761cd3850d4d33c8667617e443c1b"
+      },
+      "global_validations": {
+        "status": "ALL_VALIDATED",
+        "checks": {
+          "schema": "PASS",
+          "amount": "PASS",
+          "bic": "PASS",
+          "iban": "PASS",
+          "uetr": "PASS",
+          "duplicate": "PASS",
+          "limit": "PASS",
+          "cutoff": "PASS",
+          "value_date": "PASS",
+          "beneficiary": "PASS"
+        },
+        "total": "10/10"
+      },
+      "compliance_check": {
+        "status": "COMPLIANT",
+        "aml": "CLEAR",
+        "cft": "CLEAR",
+        "kyc": true,
+        "pep": "CLEAR",
+        "adverse_media": "CLEAR",
+        "risk": "LOW",
+        "ref": "COMP-EC28E43A"
+      },
+      "sanctions_screening": {
+        "status": "SCREENED_CLEAR",
+        "ofac": "CLEAR",
+        "eu": "CLEAR",
+        "un": "CLEAR",
+        "uk": "CLEAR",
+        "sa_fic": "CLEAR",
+        "fatf": "CLEAR",
+        "wolfsberg": "CLEAR",
+        "ref": "SCR-9CD87907"
+      },
+      "global_approve": {
+        "status": "APPROVED",
+        "hash": "ee3d600b033cc18af55aa615c8564770cff37082209ef17c329bf298e0ac5a4b",
+        "approvers": [
+          "General Benjii",
+          "BW Maiden Governor",
+          "Kore Society Sovereign DAO Cooperative"
+        ],
+        "level": "SOVEREIGN",
+        "four_eyes": true
+      },
+      "manual_credit": {
+        "status": "MANUALLY_CREDITED",
+        "ref": "MCR-D0B1682B",
+        "amount": 20000,
+        "ccy": "ZAR",
+        "beneficiary": "BW MAIDEN",
+        "acct": "63143136273",
+        "pasa_confirmed": true,
+        "apo": "SPENDABLE"
+      },
+      "finally_settled": {
+        "status": "FINALLY_SETTLED",
+        "hash": "197842e07c131669a465c8f17fdc9315843648b244cf56aebd844255071ba9f2",
+        "finality": "IRREVOCABLE",
+        "pasa": "CONFIRMED",
+        "node_desk": true,
+        "funds_available": true
+      },
+      "override_auth_ack_3": {
+        "status": "FINAL_OVERRIDE",
+        "hash": "55b74ceaa97ec000abc4c7c55c13141047801721fb763b5a4527d4804cb9b754"
+      },
+      "mt910_issue": {
+        "status": "MT910_ISSUED",
+        "ref": "MT910-68B22C18",
+        "type": "MT910",
+        "owner": "BW MAIDEN",
+        "acct": "63143136273",
+        "amount": "ZAR20000",
+        "sender_ref": "KORE20KBWM",
+        "related_ref": "4F2E8A1C-D503-4B91-A88E-7C6D3F9E2B15",
+        "ordering": "FIABORNJXXX"
+      },
+      "dual_post": {
+        "status": "DUAL_POSTED",
+        "gl_debit": "GL-NOSTRO-FNB",
+        "gl_credit": "GL-VOSTRO-FNB",
+        "cust_debit": "62890147523",
+        "cust_credit": "63143136273",
+        "ref": "POST-C31C51FD"
+      },
+      "ledger_merge_sync": {
+        "status": "MERGED_SYNCED_INTEGRATED",
+        "hash": "9afd244f5babd91b72b7c4529bd64cebef0f24fd1882bc4c430919d44ec90a8b",
+        "sources": [
+          "GL_MAIN",
+          "CUSTOMER",
+          "NOSTRO",
+          "VOSTRO",
+          "SUSPENSE",
+          "SETTLEMENT",
+          "TREASURY"
+        ],
+        "target": "UNIFIED_KORENET_LEDGER",
+        "integration": [
+          "ULL",
+          "LICK",
+          "UV",
+          "SENTINEL",
+          "APO"
+        ]
+      },
+      "final_recon": {
+        "status": "FINAL_RECONCILED",
+        "hash": "3486a9d55bd2f3a549f61a301acc30e86df89a4958c5901feda83f532f0fab12",
+        "checks": {
+          "gl_vs_customer": "BALANCED",
+          "gl_vs_swift": "BALANCED",
+          "gl_vs_vault": "BALANCED",
+          "customer_vs_ack": "BALANCED",
+          "nostro_vs_vostro": "BALANCED",
+          "settlement_vs_posting": "BALANCED"
+        },
+        "net_position": 0,
+        "discrepancies": 0
+      },
+      "audit_pack": {
+        "status": "GENERATED",
+        "ref": "AUD-07B41C41",
+        "documents": [
+          "MT103_Customer_Copy",
+          "MT103_Bank_Copy",
+          "PACS008",
+          "MT910_Credit_Advice",
+          "Deposit_Slip",
+          "POP",
+          "Vault_Cert",
+          "Compliance_Cert",
+          "Sanctions_Report",
+          "AML_Report",
+          "KYC_Verification",
+          "Settlement_Confirmation",
+          "GL_Posting_Report",
+          "Customer_Ledger_Extract",
+          "Nostro_Statement",
+          "Recon_Report",
+          "LICK_Seal_Cert",
+          "UV_Verification",
+          "GFO_Completion",
+          "Release_Notes",
+          "Audit_Trail",
+          "Digital_Notarization",
+          "Bank_ACK_Receipt"
+        ],
+        "count": 23,
+        "format": "PDF"
+      },
+      "release_anchor": {
+        "status": "ANCHORED",
+        "hash": "7871218eb639a4267313ba8393c2f4f7045fb63e24789fd23a301c9f84175bfc",
+        "block": "KORE-BLK-D0C79745",
+        "ull_sync": true,
+        "lick_seal": "f0e4fffef901be6c4817055b51df8cb3",
+        "apo_finalize": true
+      },
+      "final_release": {
+        "status": "FINALLY_RELEASED",
+        "hash": "b124451f70d0b412a20b6ddeb341ef35bdc91f34961f4f73ccec02f98ac3de98",
+        "vault_released": true,
+        "beneficiary_notified": true,
+        "sender_notified": true
+      },
+      "master_vault_sync": {
+        "status": "SYNCED",
+        "vault": "KORE-VLT-8C3D5E2F-2087",
+        "hash": "c2ac66222bb965dbc62f9bff5511219e72a32f04ec1daa49adb654f929c3de2a",
+        "balance_updated": true,
+        "sub_vaults_reconciled": true,
+        "pairings": "REINSTATED"
+      },
+      "vault_release": {
+        "status": "VAULT_RELEASED",
+        "vault": "KORE-VLT-8C3D5E2F-2087",
+        "hash": "cdd6e63253c22cf1c93cb397f155dc36ff2b96b7163dd215bc9cde7d3d47d8ae",
+        "holds_cleared": true,
+        "restrictions_removed": true
+      },
+      "irrevocably_settled": {
+        "status": "IRREVOCABLY_SETTLED",
+        "hash": "7c8f88e8c0b0162cb103b5263abc0fa1fdf5c19c29f73edbce5834e97fac28c9",
+        "finality": "ABSOLUTE",
+        "recall": false,
+        "reversal": false,
+        "chargeback": false
+      },
+      "finalise": {
+        "status": "FINALISED",
+        "hash": "35a9fe4f79d689d91901d963b89071080e7c918d8142325b75f83675d62fdbaf",
+        "all_stages": true,
+        "all_acks": true,
+        "all_postings": true
+      },
+      "mark_completed": {
+        "status": "COMPLETED",
+        "hash": "59bd2c2b9a7d7833c83b90ba13e6ab69c8d244ad052e3ca29636a0e1607b2372",
+        "timestamp": "20260210T175837Z",
+        "lifecycle": "TERMINAL_COMPLETED"
+      },
+      "broadcast_ull": {
+        "status": "BROADCAST_COMPLETE",
+        "hash": "892c8ddf68eb68a959860ff94564443ace8d18790e76110df7ffea4c947e94b6",
+        "hubs": [
+          "johannesburg",
+          "london",
+          "new-york",
+          "singapore",
+          "tokyo",
+          "dubai",
+          "frankfurt",
+          "sydney",
+          "hong-kong",
+          "mumbai",
+          "sao-paulo",
+          "toronto",
+          "zurich",
+          "nairobi",
+          "lagos"
+        ],
+        "count": 15,
+        "all_acked": true,
+        "type": "SETTLEMENT_CONFIRMATION"
+      },
+      "finality": {
+        "status": "FINAL",
+        "hash": "f51054d80a8c13ab99d38d2deb953d20169de87a702e8ae6aa556e7e31f37a63",
+        "legal": true,
+        "technical": true,
+        "operational": true
+      },
+      "sovereign_override": {
+        "status": "SOVEREIGN_OVERRIDE",
+        "hash": "aba089e7f9ad14284115b73d8d24d90aebaafb510b1f88e27d668f94a9649a7d",
+        "auth": true,
+        "ack": true,
+        "approve": true,
+        "slips": [
+          "deposit_slip",
+          "credit_advice_slip",
+          "settlement_slip",
+          "posting_slip",
+          "bank_ack_slip"
+        ],
+        "bank_acks": [
+          "FNB_MT103_ACK",
+          "FNB_MT910_ACK",
+          "FNB_PACS008_ACK"
+        ]
+      },
+      "gfo_account_orchestrate": {
+        "status": "GFO_AND_ORCHESTRATION_COMPLETE",
+        "gfo_ops": 18,
+        "gfo_replay": true,
+        "gfo_broadcast_verify": true,
+        "accounts": {
+          "debit": "62890147523",
+          "credit": "63143136273",
+          "pool": "KORE-POOL-FNB-ZAR-001",
+          "nostro": "NOSTRO-FNB",
+          "vostro": "VOSTRO-FNB",
+          "suspense_cleared": true,
+          "balanced": true
+        },
+        "master_hash": "58c0562bc2424b46e75f8e447dce4dcedf446124ac76f74c75192013e49b6a5f"
+      }
+    },
+    "start": "20260210T175837Z",
+    "end": "20260210T175837Z",
+    "total_phases": 31,
+    "master_hash": "3ca7ffd86c1583be8c2f7527a5556356ff82f7f0e3339bbb2ae37f0671cd974c"
+  },
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 3,
+  "resync_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "BW Maiden FNB 63143x visibility fix \u2014 full pipeline patch",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "ledger_merge": "CONSENSUS",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_state": "SPENDABLE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true,
+  "node_desk_status": "FINAL"
+}

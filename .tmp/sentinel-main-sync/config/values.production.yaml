@@ -1,0 +1,6 @@
+global:
+  imageTag: "7.7.7"
+
+korenet-api:
+  image:
+    tag: "7.7.7"

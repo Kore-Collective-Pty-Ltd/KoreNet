@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-928855E3",
+  "bankSide": "sender",
+  "uetr": "be842cfb-544b-482c-8c5d-5e2555c42b05",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-013",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "76087.00",
+  "currency": "USD",
+  "beneficiaryName": "Sarah Thompson",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:45Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-928855E3",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "de8c7d032a004e4cc2139d0f5aeb65c516aaeea78811c733c47cd4411029cbde",
+    "lickVersion": "V6"
+  }
+}

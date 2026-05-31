@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-BAE9B1D7",
+  "bankSide": "sender",
+  "uetr": "0f6b1b6c-3a84-4cea-adf0-fd257f5516e6",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-761967",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "744098.00",
+  "currency": "ZAR",
+  "beneficiaryName": "M Ngoasheng",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-761967",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:52Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-BAE9B1D7",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "1ea7212630af69c1202387d874b37ab9786bc81852647f148b5271c630c6a956",
+    "lickVersion": "V6"
+  }
+}

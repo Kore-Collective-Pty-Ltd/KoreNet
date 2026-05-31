@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-9761AFC9",
+  "bankSide": "sender",
+  "uetr": "94e6c4e4-f8b1-4f34-bccf-e7a0a24010ae",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-937760",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "876090.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Samuel Fidelis",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-937760",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:53Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-9761AFC9",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "29be04ca480023f884884b1e82f009418ccb48acbe052071a14390a0ad202ab0",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

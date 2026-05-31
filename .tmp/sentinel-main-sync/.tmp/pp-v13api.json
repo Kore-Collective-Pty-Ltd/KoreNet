@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"v13api","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

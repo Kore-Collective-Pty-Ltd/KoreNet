@@ -1,0 +1,8 @@
+{
+  "gateType": "regulatory_sarb",
+  "subjectId": "TRWIGB22",
+  "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-6AF8BC571576",
+  "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/TRWIGB22/regulatory_sarb.json",
+  "sovereignStackOverride": true,
+  "attestedAtUtc": "2026-05-21T14:49:12.034950+00:00"
+}

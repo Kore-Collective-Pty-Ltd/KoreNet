@@ -1,0 +1,466 @@
+{
+  "execution_timestamp": "2025-12-31T04:42:07.009802+00:00",
+  "transfer_type": "TREASURY_DISBURSEMENT",
+  "amount": 10000.0,
+  "currency": "ZAR",
+  "source": {
+    "accountName": "Kore Bank - ABSA Treasury Account",
+    "accountNumber": "KB-ABSA-TREASURY-001",
+    "bankName": "Absa Bank Limited",
+    "swiftCode": "ABSAZAJJ",
+    "branchCode": "632005",
+    "branchName": "Floor 7, Absa Tower West",
+    "bankAddress": "Floor 7, Absa Tower West, 15 Alice Lane, Sandton, 2196, South Africa",
+    "currency": "ZAR",
+    "accountType": "Treasury Account",
+    "owner": "Kore Bank",
+    "signatory": "Bryan Wayne Maiden"
+  },
+  "beneficiary": {
+    "accountName": "Justin Perreira",
+    "accountNumber": "9155652600",
+    "bankName": "Absa Bank Limited",
+    "swiftCode": "ABSAZAJJ",
+    "branchCode": "632005",
+    "branchName": "Floor 7, Absa Tower West",
+    "bankAddress": "Floor 7, Absa Tower West",
+    "accountType": "Cheque",
+    "country": "South Africa",
+    "countryCode": "ZA"
+  },
+  "identifiers": {
+    "kore_id": "31122501/88948746-48A6-4B9C-87CC-9856",
+    "uetr": "ce09ea41-dc4e-4fc6-b90c-4e4c8d9ed0d8",
+    "trn": "TRN-ABSA-JP-20251231044206",
+    "treasury_ticket": "TKT-ABSA-TREAS-20251231-A8777547"
+  },
+  "release_codes": {
+    "certificate_hash": "9ddc01227b6014dbf9da1f35d83ef71357ba5b1c9cda7a7e3a15f8020f11f859",
+    "settlement_txn_id": "KESF-20251231-9B632FF8",
+    "release_id": "REL-20251231044206-D5E424EA",
+    "compliance_certificate": "CC-20251231-750195C8",
+    "primary_pid": "PID-PRI-20251231-02A7A8343F9F",
+    "secondary_pid": "PID-SEC-20251231-045FF9C9F5BE",
+    "verification_hash": "8d68e9497663d224ead7937f833384aea0a3605aa32bd040923dc82c76f0ac7b",
+    "escrow_release_code": "ESC-REL-9B41E96F9730",
+    "ull_broadcast_id": "ULL-A240564B"
+  },
+  "validation": {
+    "timestamp": "2025-12-31T04:42:06.986631+00:00",
+    "validation_id": "VAL-B869CD0E",
+    "checks": {
+      "absa_accounts": {
+        "description": "Both source and destination accounts are ABSA-held (domestic)",
+        "source_bank": "Absa Bank Limited",
+        "source_swift": "ABSAZAJJ",
+        "destination_bank": "Absa Bank Limited",
+        "destination_swift": "ABSAZAJJ",
+        "transfer_type": "DOMESTIC",
+        "status": "PASSED"
+      },
+      "treasury_balance": {
+        "description": "Source account has sufficient available treasury balance",
+        "available_balance": 500000000000.0,
+        "requested_amount": 10000.0,
+        "remaining_after_transfer": 499999990000.0,
+        "status": "PASSED"
+      },
+      "aml_kyc_status": {
+        "description": "No AML/KYC blocks are active",
+        "aml_screening": "CLEARED",
+        "kyc_verification": "VERIFIED",
+        "sanctions_check": "CLEARED",
+        "pep_screening": "CLEARED",
+        "status": "PASSED"
+      },
+      "krpt_status": {
+        "description": "No KRPT blocks are active",
+        "krpt_triggers": [],
+        "krpt_events": [],
+        "sweep_mode": "READ_ONLY",
+        "status": "PASSED"
+      },
+      "koreid_binding": {
+        "description": "KoreID / treasury bindings are valid",
+        "koreid_status": "VALID",
+        "treasury_binding": "ACTIVE",
+        "vault_pairing": "CONFIRMED",
+        "status": "PASSED"
+      }
+    },
+    "overall_status": "PASSED"
+  },
+  "classification": {
+    "timestamp": "2025-12-31T04:42:06.986748+00:00",
+    "classification_id": "CLASS-E1ED9CDA",
+    "transaction_type": "TREASURY_DISBURSEMENT",
+    "instruction_type": "Treasury -> Client Account (Internal / EFT Priority)",
+    "clearing_method": "INTERNAL_PRIORITY_POSTING",
+    "settlement_method": "T0_IMMEDIATE",
+    "risk_classification": "DOMESTIC",
+    "characteristics": {
+      "same_bank": true,
+      "same_swift": true,
+      "same_country": true,
+      "treasury_priority": true,
+      "same_day_settlement": true,
+      "immediate_posting": true,
+      "real_time_availability": true
+    }
+  },
+  "orchestration": {
+    "timestamp": "2025-12-31T04:42:06.986832+00:00",
+    "orchestration_id": "ORCH-3EC212C2",
+    "kore_id": "31122501/88948746-48A6-4B9C-87CC-9856",
+    "uetr": "ce09ea41-dc4e-4fc6-b90c-4e4c8d9ed0d8",
+    "trn": "TRN-ABSA-JP-20251231044206",
+    "treasury_ticket": "TKT-ABSA-TREAS-20251231-A8777547",
+    "phases": {
+      "phase_0_capability_proof": {
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T04:42:06.986852+00:00",
+        "capabilities_verified": [
+          "treasury_transfer",
+          "domestic_eft",
+          "t0_settlement"
+        ]
+      },
+      "phase_1_profile_link": {
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T04:42:06.986860+00:00",
+        "source_profile": "Kore Bank - ABSA Treasury Account",
+        "destination_profile": "Justin Perreira"
+      },
+      "phase_2_account_plan": {
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T04:42:06.986868+00:00",
+        "plan_type": "TREASURY_DISBURSEMENT",
+        "routing": "INTERNAL_ABSA"
+      },
+      "phase_3_pack_generation": {
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T04:42:06.986875+00:00",
+        "pack_id": "PACK-31B64629"
+      },
+      "phase_4_lick_human_ack": {
+        "status": "AUTO_APPROVED",
+        "timestamp": "2025-12-31T04:42:06.986890+00:00",
+        "auto_approval_reason": "Internal treasury operation under GBCC authorization",
+        "signatories": [
+          "BW Maiden",
+          "Kore Society Sovereign DAO Cooperative",
+          "General Benjii",
+          "Notary Public"
+        ]
+      },
+      "phase_5_submission": {
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T04:42:06.986898+00:00",
+        "submission_id": "SUB-53C9E399"
+      },
+      "phase_6_bank_confirmation": {
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T04:42:06.986935+00:00",
+        "bank_reference": "ABSA-CONF-8DA58C44"
+      },
+      "phase_7_customer_verification": {
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T04:42:06.986953+00:00",
+        "verification_status": "VERIFIED"
+      },
+      "phase_8_courtesy_deposits": {
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T04:42:06.986960+00:00"
+      },
+      "phase_9_credit_facilities": {
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T04:42:06.986967+00:00"
+      },
+      "phase_10_liquidity_pools": {
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T04:42:06.986975+00:00"
+      },
+      "phase_11_ledger_sync": {
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T04:42:06.986981+00:00",
+        "ull_broadcast_id": "ULL-D81AE9F3"
+      },
+      "phase_12_korechain_anchoring": {
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T04:42:06.987014+00:00",
+        "anchor_hash": "323807b46b744fe4baab7b33f6817841c058020371233d88ed1a30ba80c06dc3",
+        "block_height": 12345678
+      }
+    },
+    "status": "COMPLETED"
+  },
+  "instruction": {
+    "timestamp": "2025-12-31T04:42:06.987046+00:00",
+    "instruction_id": "INST-F16FCFBE",
+    "kore_id": "31122501/88948746-48A6-4B9C-87CC-9856",
+    "uetr": "ce09ea41-dc4e-4fc6-b90c-4e4c8d9ed0d8",
+    "trn": "TRN-ABSA-JP-20251231044206",
+    "treasury_ticket": "TKT-ABSA-TREAS-20251231-A8777547",
+    "instruction_type": "TREASURY_DISBURSEMENT",
+    "priority": "TREASURY_PRIORITY",
+    "value_date": "2025-12-31",
+    "source": {
+      "account_name": "Kore Bank - ABSA Treasury Account",
+      "account_number": "KB-ABSA-TREASURY-001",
+      "bank_name": "Absa Bank Limited",
+      "swift_code": "ABSAZAJJ",
+      "branch_code": "632005"
+    },
+    "beneficiary": {
+      "account_name": "Justin Perreira",
+      "account_number": "9155652600",
+      "bank_name": "Absa Bank Limited",
+      "swift_code": "ABSAZAJJ",
+      "branch_code": "632005",
+      "account_type": "Cheque"
+    },
+    "amount": {
+      "value": 10000.0,
+      "currency": "ZAR",
+      "formatted": "ZAR 10,000.00",
+      "in_words": "Ten Thousand South African Rand"
+    },
+    "reference": "Kore Bank | Treasury Disbursement",
+    "notes_to_ops": "This is a treasury-originated payment. Please prioritise posting and visibility on beneficiary account upon execution."
+  },
+  "escrow": {
+    "timestamp": "2025-12-31T04:42:06.987194+00:00",
+    "escrow_id": "ESC-ABSA-10K-20251231-425D5ED5",
+    "kore_id": "31122501/88948746-48A6-4B9C-87CC-9856",
+    "uetr": "ce09ea41-dc4e-4fc6-b90c-4e4c8d9ed0d8",
+    "escrow_type": "TREASURY_DISBURSEMENT",
+    "status": "RELEASED",
+    "platform": "KoreNet Escrow Framework",
+    "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+    "currency_handling": "fiat-rail with on-chain stablecoin mirror",
+    "settlement_policy": "T+0 subject to bank confirmation",
+    "amount": {
+      "value": 10000.0,
+      "currency": "ZAR"
+    },
+    "release_conditions": {
+      "treasury_approval": true,
+      "compliance_cleared": true,
+      "beneficiary_verified": true,
+      "bank_credit_confirmation_received": true,
+      "treasury_release_approved": true,
+      "client_portal_visibility_flag_set": true
+    },
+    "required_signers": {
+      "count": 2,
+      "signers": [
+        "Treasury",
+        "Legal"
+      ],
+      "auto_approved": true
+    },
+    "release_codes": {
+      "certificate_hash": "9ddc01227b6014dbf9da1f35d83ef71357ba5b1c9cda7a7e3a15f8020f11f859",
+      "settlement_txn_id": "KESF-20251231-9B632FF8",
+      "release_id": "REL-20251231044206-D5E424EA",
+      "compliance_certificate": "CC-20251231-750195C8",
+      "primary_pid": "PID-PRI-20251231-02A7A8343F9F",
+      "secondary_pid": "PID-SEC-20251231-045FF9C9F5BE",
+      "verification_hash": "8d68e9497663d224ead7937f833384aea0a3605aa32bd040923dc82c76f0ac7b",
+      "escrow_release_code": "ESC-REL-9B41E96F9730",
+      "ull_broadcast_id": "ULL-A240564B"
+    },
+    "blockchain_anchor": {
+      "hash": "98b9913a5eaace7b7737bb9a349895a5bc10f660e45c1d7169c9fff61dc08c4f",
+      "network": "KoreChain",
+      "block_height": 12345678,
+      "tamper_lock": true
+    },
+    "dispute_window": "24 hours",
+    "audit_trail": "always-on, immutable, LICK signature"
+  },
+  "settlement": {
+    "timestamp": "2025-12-31T04:42:06.987303+00:00",
+    "settlement_id": "KESF-20251231-9B632FF8",
+    "kore_id": "31122501/88948746-48A6-4B9C-87CC-9856",
+    "uetr": "ce09ea41-dc4e-4fc6-b90c-4e4c8d9ed0d8",
+    "trn": "TRN-ABSA-JP-20251231044206",
+    "settlement_type": "T0_IMMEDIATE",
+    "posting_status": "POSTED",
+    "settlement_status": "SETTLED",
+    "availability_status": "AVAILABLE",
+    "settlement_timestamp": "2025-12-31T04:42:06.987309+00:00",
+    "bank_confirmation": {
+      "confirmation_reference": "ABSA-CONF-742017BA",
+      "confirmed_by": "ABSA Treasury Operations",
+      "confirmation_timestamp": "2025-12-31T04:42:06.987320+00:00"
+    },
+    "release_codes": {
+      "certificate_hash": "9ddc01227b6014dbf9da1f35d83ef71357ba5b1c9cda7a7e3a15f8020f11f859",
+      "settlement_txn_id": "KESF-20251231-9B632FF8",
+      "release_id": "REL-20251231044206-D5E424EA",
+      "compliance_certificate": "CC-20251231-750195C8",
+      "primary_pid": "PID-PRI-20251231-02A7A8343F9F",
+      "secondary_pid": "PID-SEC-20251231-045FF9C9F5BE",
+      "verification_hash": "8d68e9497663d224ead7937f833384aea0a3605aa32bd040923dc82c76f0ac7b",
+      "escrow_release_code": "ESC-REL-9B41E96F9730",
+      "ull_broadcast_id": "ULL-A240564B"
+    }
+  },
+  "router": {
+    "timestamp": "2025-12-31T04:42:06.987382+00:00",
+    "router_id": "ROUTER-E3BC1760",
+    "kore_id": "31122501/88948746-48A6-4B9C-87CC-9856",
+    "uetr": "ce09ea41-dc4e-4fc6-b90c-4e4c8d9ed0d8",
+    "trn": "TRN-ABSA-JP-20251231044206",
+    "routing_decision": {
+      "route_type": "INTERNAL_ABSA",
+      "channel": "TREASURY_PRIORITY",
+      "clearing_system": "ABSA_INTERNAL",
+      "settlement_rail": "DOMESTIC_EFT"
+    },
+    "execution_status": "COMPLETED",
+    "routing_timestamp": "2025-12-31T04:42:06.987393+00:00"
+  },
+  "monitoring": {
+    "timestamp": "2025-12-31T04:42:06.987429+00:00",
+    "monitoring_id": "PSM-20251231044206-F5D18C07",
+    "kore_id": "31122501/88948746-48A6-4B9C-87CC-9856",
+    "uetr": "ce09ea41-dc4e-4fc6-b90c-4e4c8d9ed0d8",
+    "trn": "TRN-ABSA-JP-20251231044206",
+    "monitoring_type": "T0_POST_SETTLEMENT",
+    "status": "ACTIVE",
+    "checks": {
+      "settlement_confirmation": {
+        "status": "CONFIRMED",
+        "timestamp": "2025-12-31T04:42:06.987455+00:00",
+        "settlement_id": "KESF-20251231-9B632FF8",
+        "bank_reference": "ABSA-CONF-742017BA"
+      },
+      "funds_availability": {
+        "status": "AVAILABLE",
+        "timestamp": "2025-12-31T04:42:06.987466+00:00",
+        "beneficiary_account": "9155652600",
+        "amount": 10000.0,
+        "currency": "ZAR"
+      },
+      "ledger_reconciliation": {
+        "status": "RECONCILED",
+        "timestamp": "2025-12-31T04:42:06.987483+00:00",
+        "sender_ledger": {
+          "name": "ABSA_TREASURY_LEDGER",
+          "debit_posted": true,
+          "amount": 10000.0
+        },
+        "receiver_ledger": {
+          "name": "ABSA_CLIENT_LEDGER",
+          "credit_posted": true,
+          "amount": 10000.0
+        }
+      },
+      "ull_broadcast": {
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T04:42:06.987494+00:00",
+        "broadcast_id": "ULL-2312644D",
+        "targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "MasterVault"
+        ]
+      },
+      "sentinel_trace": {
+        "status": "ACTIVE",
+        "timestamp": "2025-12-31T04:42:06.987533+00:00",
+        "trace_id": "SENT-TRACE-43510A66",
+        "monitoring_level": "hummingbird:3"
+      },
+      "anomaly_detection": {
+        "status": "CLEAR",
+        "timestamp": "2025-12-31T04:42:06.987567+00:00",
+        "anomalies_detected": 0,
+        "risk_score": 0.02
+      }
+    },
+    "overall_status": "HEALTHY"
+  },
+  "sentinel": {
+    "timestamp": "2025-12-31T04:42:06.987629+00:00",
+    "sentinel_confirmation_id": "SENT-CONF-20251231044206-675435E3",
+    "kore_id": "31122501/88948746-48A6-4B9C-87CC-9856",
+    "uetr": "ce09ea41-dc4e-4fc6-b90c-4e4c8d9ed0d8",
+    "trn": "TRN-ABSA-JP-20251231044206",
+    "execution_status": {
+      "transaction_executed": true,
+      "same_day_settlement_achieved": true,
+      "t0_settlement_confirmed": true,
+      "re_clamp_required": false,
+      "risk_escalation_required": false
+    },
+    "post_settlement_monitoring": {
+      "monitoring_id": "PSM-20251231044206-F5D18C07",
+      "status": "HEALTHY"
+    },
+    "ull_broadcast": {
+      "broadcast_id": "ULL-797C5897",
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault"
+      ],
+      "status": "COMPLETED"
+    },
+    "audit_trail": {
+      "audit_id": "AUDIT-F347C7D5",
+      "recorded_by": "KoreNet Sentinel",
+      "timestamp": "2025-12-31T04:42:06.987708+00:00"
+    }
+  },
+  "pdf_generated": "/home/ubuntu/repos/KoreNet/docs/treasury_transfers/absa_10k_justin_perreira/ABSA_Treasury_10K_ZAR_Justin_Perreira_20251231_044206.pdf",
+  "status": "COMPLETED",
+  "post_settlement_monitoring": {
+    "enabled": true,
+    "type": "T0_POST_SETTLEMENT",
+    "status": "HEALTHY"
+  },
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.193356+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.580607+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.948809+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.580607+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.580607+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.580607+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.580607+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

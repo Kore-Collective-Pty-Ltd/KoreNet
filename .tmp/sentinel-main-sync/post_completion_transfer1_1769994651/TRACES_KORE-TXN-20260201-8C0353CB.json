@@ -1,0 +1,91 @@
+{
+  "deep_ledger": {
+    "level_3": {
+      "trace_id": "DLT-L3-KORE-TXN-20260201-8C0353CB",
+      "ledger": "KORE-COLLECTIVE-OPERATING-USD",
+      "server": "korenet-ledger-primary",
+      "status": "POSTED",
+      "amount": 24000000000
+    },
+    "level_4": {
+      "trace_id": "DLT-L4-KORE-TXN-20260201-8C0353CB",
+      "routing": [
+        "schwab-gateway",
+        "korenet-router",
+        "korenet-settlement"
+      ],
+      "settlement": "T+0",
+      "compliance": "PASSED"
+    },
+    "level_5": {
+      "trace_id": "DLT-L5-KORE-TXN-20260201-8C0353CB",
+      "blockchain": "KoreChain",
+      "block": 8847291,
+      "ull_sync": "5/5"
+    }
+  },
+  "hummingbird": {
+    "level_1": {
+      "trace_id": "HB-L1-KORE-TXN-20260201-8C0353CB",
+      "component": "INIT",
+      "status": "COMPLETED"
+    },
+    "level_2": {
+      "trace_id": "HB-L2-KORE-TXN-20260201-8C0353CB",
+      "component": "VALID",
+      "status": "COMPLETED"
+    },
+    "level_3": {
+      "trace_id": "HB-L3-KORE-TXN-20260201-8C0353CB",
+      "component": "ROUTE",
+      "status": "COMPLETED"
+    },
+    "level_4": {
+      "trace_id": "HB-L4-KORE-TXN-20260201-8C0353CB",
+      "component": "SETTLE",
+      "status": "COMPLETED"
+    },
+    "level_5": {
+      "trace_id": "HB-L5-KORE-TXN-20260201-8C0353CB",
+      "component": "POST",
+      "status": "COMPLETED"
+    },
+    "level_6": {
+      "trace_id": "HB-L6-KORE-TXN-20260201-8C0353CB",
+      "component": "CONFIRM",
+      "status": "COMPLETED"
+    }
+  },
+  "sniffsniff": {
+    "level_1": {
+      "trace_id": "SS-L1-KORE-TXN-20260201-8C0353CB",
+      "detection": "PATTERN",
+      "result": "CLEAR"
+    },
+    "level_2": {
+      "trace_id": "SS-L2-KORE-TXN-20260201-8C0353CB",
+      "detection": "ANOMALY",
+      "result": "CLEAR"
+    },
+    "level_3": {
+      "trace_id": "SS-L3-KORE-TXN-20260201-8C0353CB",
+      "detection": "COMPLIANCE",
+      "result": "CLEAR"
+    },
+    "level_4": {
+      "trace_id": "SS-L4-KORE-TXN-20260201-8C0353CB",
+      "detection": "FRAUD",
+      "result": "CLEAR"
+    },
+    "level_5": {
+      "trace_id": "SS-L5-KORE-TXN-20260201-8C0353CB",
+      "detection": "SANCTIONS",
+      "result": "CLEAR"
+    },
+    "level_6": {
+      "trace_id": "SS-L6-KORE-TXN-20260201-8C0353CB",
+      "detection": "BEHAVIORAL",
+      "result": "CLEAR"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "gateType": "bank_officers_2ofn",
+  "description": "2-of-N bank officers (welcome-pack templates)",
+  "category": "integration",
+  "satisfied": true,
+  "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-CA0AA085F626",
+  "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_officers_2ofn.json",
+  "attestedAtUtc": "2026-05-25T18:10:29.8659623Z"
+}

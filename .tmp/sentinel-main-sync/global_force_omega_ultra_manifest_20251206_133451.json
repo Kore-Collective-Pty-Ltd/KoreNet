@@ -1,0 +1,1657 @@
+{
+  "manifest_type": "GLOBAL_FORCE_OMEGA_ULTRA_ALL_ENTITIES",
+  "run_id": "GLOBAL-FORCE-20251206133451-A3BFDB75",
+  "version": "7.7.7",
+  "edition": "Omega Ultra Sovereign Edition",
+  "scope": "ALL_BANKS_REGULATORS_COUNTRIES",
+  "started_at": "2025-12-06T13:34:51.509714+00:00",
+  "completed_at": "2025-12-06T13:34:51.616742+00:00",
+  "summary": {
+    "banks_processed": 27,
+    "regulators_processed": 14,
+    "countries_covered": 11,
+    "entities_preserved": 0,
+    "lick_signatures_generated": 41,
+    "uv_events_emitted": 41,
+    "documents_generated": 7
+  },
+  "banks": [
+    "ABSA Bank Limited",
+    "First National Bank",
+    "Capitec Bank Limited",
+    "Nedbank Limited",
+    "Standard Bank of South Africa",
+    "Investec Bank Limited",
+    "African Banking Corporation",
+    "NCBA Bank Uganda",
+    "JPMorgan Chase Bank, N.A.",
+    "Bank of America, N.A.",
+    "Wells Fargo Bank",
+    "Chase Bank",
+    "Citibank N.A.",
+    "Barclays UK",
+    "Barclays Suisse",
+    "HSBC UK",
+    "HSBC Hong Kong",
+    "Bank of China Hong Kong",
+    "Emirates Islamic Bank",
+    "Emirates NBD Bank",
+    "Dubai Islamic Bank",
+    "First Abu Dhabi Bank",
+    "Wise Payments Limited",
+    "BPER Banca",
+    "Societe Generale",
+    "Royal Bank of Canada",
+    "CIBC"
+  ],
+  "regulators": [
+    "South African Reserve Bank",
+    "Central Bank of Kenya",
+    "Bank of Uganda",
+    "Federal Reserve",
+    "Bank of England",
+    "Hong Kong Monetary Authority",
+    "Central Bank of UAE",
+    "Financial Conduct Authority",
+    "Swiss Financial Market Supervisory Authority",
+    "Bank of Italy",
+    "Autorite de Controle Prudentiel et de Resolution",
+    "Office of the Superintendent of Financial Institutions",
+    "European Central Bank",
+    "Bank for International Settlements"
+  ],
+  "countries": [
+    "UG",
+    "GB",
+    "IT",
+    "CA",
+    "ZA",
+    "KE",
+    "AE",
+    "FR",
+    "HK",
+    "CH",
+    "US"
+  ],
+  "preserved_escrows": [],
+  "entity_manifests": [
+    {
+      "entity_type": "bank",
+      "entity_id": "ABSAZAJJ-ZA",
+      "bank_name": "ABSA Bank Limited",
+      "swift_code": "ABSAZAJJ",
+      "jurisdiction": "South Africa",
+      "regulator": "South African Reserve Bank (SARB)",
+      "country_code": "ZA",
+      "currency": "ZAR",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "9e526fce6d884367a9a09d1ac23ef348",
+      "uv_event_id": "UV-GLOBAL-48C5B95E5FF94819",
+      "timestamp": "2025-12-06T13:34:51.509973+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "FIRNZAJJ-ZA",
+      "bank_name": "First National Bank",
+      "swift_code": "FIRNZAJJ",
+      "jurisdiction": "South Africa",
+      "regulator": "South African Reserve Bank (SARB)",
+      "country_code": "ZA",
+      "currency": "ZAR",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "5e0eec63766c48be83da8b708259800a",
+      "uv_event_id": "UV-GLOBAL-DC8901DE911D4EDB",
+      "timestamp": "2025-12-06T13:34:51.510038+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "CABLZAJJ-ZA",
+      "bank_name": "Capitec Bank Limited",
+      "swift_code": "CABLZAJJ",
+      "jurisdiction": "South Africa",
+      "regulator": "South African Reserve Bank (SARB)",
+      "country_code": "ZA",
+      "currency": "ZAR",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "bf51c09b7e9e4578b9d1b1516c218427",
+      "uv_event_id": "UV-GLOBAL-1DAE4AA54B98478B",
+      "timestamp": "2025-12-06T13:34:51.510090+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "NEDSZAJJ-ZA",
+      "bank_name": "Nedbank Limited",
+      "swift_code": "NEDSZAJJ",
+      "jurisdiction": "South Africa",
+      "regulator": "South African Reserve Bank (SARB)",
+      "country_code": "ZA",
+      "currency": "ZAR",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "d717b9e2be994aeeadf9b069eca8c831",
+      "uv_event_id": "UV-GLOBAL-0580CFEFAF794346",
+      "timestamp": "2025-12-06T13:34:51.510137+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "SBZAZAJJ-ZA",
+      "bank_name": "Standard Bank of South Africa",
+      "swift_code": "SBZAZAJJ",
+      "jurisdiction": "South Africa",
+      "regulator": "South African Reserve Bank (SARB)",
+      "country_code": "ZA",
+      "currency": "ZAR",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "44162db018df484f8c0bde80b3209e02",
+      "uv_event_id": "UV-GLOBAL-9652C7FF600E41CC",
+      "timestamp": "2025-12-06T13:34:51.510179+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "IVESZAJJ-ZA",
+      "bank_name": "Investec Bank Limited",
+      "swift_code": "IVESZAJJ",
+      "jurisdiction": "South Africa",
+      "regulator": "South African Reserve Bank (SARB)",
+      "country_code": "ZA",
+      "currency": "ZAR",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "61756def180d4600b44204a2af2e8534",
+      "uv_event_id": "UV-GLOBAL-6EB70EBF6D914A6A",
+      "timestamp": "2025-12-06T13:34:51.510222+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "ABORKENX-KE",
+      "bank_name": "African Banking Corporation",
+      "swift_code": "ABORKENX",
+      "jurisdiction": "Kenya",
+      "regulator": "Central Bank of Kenya (CBK)",
+      "country_code": "KE",
+      "currency": "KES",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "7c02f8c2a5274f3baa211b073aa39fda",
+      "uv_event_id": "UV-GLOBAL-7547E196276B40A3",
+      "timestamp": "2025-12-06T13:34:51.510259+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "LOYDUGKA-UG",
+      "bank_name": "NCBA Bank Uganda",
+      "swift_code": "LOYDUGKA",
+      "jurisdiction": "Uganda",
+      "regulator": "Bank of Uganda (BOU)",
+      "country_code": "UG",
+      "currency": "UGX",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "a01cf5e92fc74b49960ae7e9b57ed2fd",
+      "uv_event_id": "UV-GLOBAL-ED901C07FB3045A5",
+      "timestamp": "2025-12-06T13:34:51.510343+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "CHASUS33-US",
+      "bank_name": "JPMorgan Chase Bank, N.A.",
+      "swift_code": "CHASUS33",
+      "jurisdiction": "United States",
+      "regulator": "Federal Reserve (FED)",
+      "country_code": "US",
+      "currency": "USD",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "acae5e19140b402bb22cfed2df18b7cf",
+      "uv_event_id": "UV-GLOBAL-FFD2D72277054F1F",
+      "timestamp": "2025-12-06T13:34:51.510387+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "BOFAUS3N-US",
+      "bank_name": "Bank of America, N.A.",
+      "swift_code": "BOFAUS3N",
+      "jurisdiction": "United States",
+      "regulator": "Federal Reserve (FED)",
+      "country_code": "US",
+      "currency": "USD",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "25978930ac20471cb0c978d33702e07c",
+      "uv_event_id": "UV-GLOBAL-9258F3F5F6F048BE",
+      "timestamp": "2025-12-06T13:34:51.510433+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "WFBIUS6S-US",
+      "bank_name": "Wells Fargo Bank",
+      "swift_code": "WFBIUS6S",
+      "jurisdiction": "United States",
+      "regulator": "Federal Reserve (FED)",
+      "country_code": "US",
+      "currency": "USD",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "de5e92f1e533491188f96bee5e797a4d",
+      "uv_event_id": "UV-GLOBAL-867E3450363944CC",
+      "timestamp": "2025-12-06T13:34:51.510472+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "CHASUS33-US",
+      "bank_name": "Chase Bank",
+      "swift_code": "CHASUS33",
+      "jurisdiction": "United States",
+      "regulator": "Federal Reserve (FED)",
+      "country_code": "US",
+      "currency": "USD",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "7a5d1ee7c1a44f5d9ae46c0bf373707a",
+      "uv_event_id": "UV-GLOBAL-D64B4CAF9ECB49AC",
+      "timestamp": "2025-12-06T13:34:51.510511+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "CITIUS33-US",
+      "bank_name": "Citibank N.A.",
+      "swift_code": "CITIUS33",
+      "jurisdiction": "United States",
+      "regulator": "Federal Reserve (FED)",
+      "country_code": "US",
+      "currency": "USD",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "60319782ad364540a3929ddb1b483b57",
+      "uv_event_id": "UV-GLOBAL-48B4CC0DF7864951",
+      "timestamp": "2025-12-06T13:34:51.510551+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "BUKBGB22-GB",
+      "bank_name": "Barclays UK",
+      "swift_code": "BUKBGB22",
+      "jurisdiction": "United Kingdom",
+      "regulator": "Bank of England (BOE)",
+      "country_code": "GB",
+      "currency": "GBP",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "09fce708dc094b138b3ff2b3040e7bc3",
+      "uv_event_id": "UV-GLOBAL-39D5ED4C9E50498A",
+      "timestamp": "2025-12-06T13:34:51.510587+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "BARCCH22-CH",
+      "bank_name": "Barclays Suisse",
+      "swift_code": "BARCCH22",
+      "jurisdiction": "Switzerland",
+      "regulator": "Swiss Financial Market Supervisory Authority (FINMA)",
+      "country_code": "CH",
+      "currency": "CHF",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "0a55ca053791411ca4fe1ea09d25c841",
+      "uv_event_id": "UV-GLOBAL-3E9BC30EAABB44CB",
+      "timestamp": "2025-12-06T13:34:51.510625+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "HSBCGB2L-GB",
+      "bank_name": "HSBC UK",
+      "swift_code": "HSBCGB2L",
+      "jurisdiction": "United Kingdom",
+      "regulator": "Bank of England (BOE)",
+      "country_code": "GB",
+      "currency": "GBP",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "4a62b71e380d407ab49059aa6527bc95",
+      "uv_event_id": "UV-GLOBAL-F9E1D785DAD641EE",
+      "timestamp": "2025-12-06T13:34:51.510663+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "HSBCHKHH-HK",
+      "bank_name": "HSBC Hong Kong",
+      "swift_code": "HSBCHKHH",
+      "jurisdiction": "Hong Kong",
+      "regulator": "Hong Kong Monetary Authority (HKMA)",
+      "country_code": "HK",
+      "currency": "HKD",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "59ef0ff394d4440eaaef7c26d94c0484",
+      "uv_event_id": "UV-GLOBAL-75D4BD560CBF45EC",
+      "timestamp": "2025-12-06T13:34:51.510701+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "BKCHCNBJ-HK",
+      "bank_name": "Bank of China Hong Kong",
+      "swift_code": "BKCHCNBJ",
+      "jurisdiction": "Hong Kong",
+      "regulator": "Hong Kong Monetary Authority (HKMA)",
+      "country_code": "HK",
+      "currency": "HKD",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "fe28e1678a644edb9da0d9a1de397904",
+      "uv_event_id": "UV-GLOBAL-533DCB7F53B24327",
+      "timestamp": "2025-12-06T13:34:51.510737+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "MEBLAEAD-AE",
+      "bank_name": "Emirates Islamic Bank",
+      "swift_code": "MEBLAEAD",
+      "jurisdiction": "United Arab Emirates",
+      "regulator": "Central Bank of UAE (CBUAE)",
+      "country_code": "AE",
+      "currency": "AED",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "d28cee44393d446295f02cb83197a0c0",
+      "uv_event_id": "UV-GLOBAL-5FCC3F211A624CA2",
+      "timestamp": "2025-12-06T13:34:51.510777+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "EBILAEAD-AE",
+      "bank_name": "Emirates NBD Bank",
+      "swift_code": "EBILAEAD",
+      "jurisdiction": "United Arab Emirates",
+      "regulator": "Central Bank of UAE (CBUAE)",
+      "country_code": "AE",
+      "currency": "AED",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "a8fb2e9970d84f4bbcd2b72d76b0beb0",
+      "uv_event_id": "UV-GLOBAL-5C345E50F1A340E5",
+      "timestamp": "2025-12-06T13:34:51.510814+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "DUIBAEAA-AE",
+      "bank_name": "Dubai Islamic Bank",
+      "swift_code": "DUIBAEAA",
+      "jurisdiction": "United Arab Emirates",
+      "regulator": "Central Bank of UAE (CBUAE)",
+      "country_code": "AE",
+      "currency": "AED",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "903724bad2a04383b0627a53a02d796d",
+      "uv_event_id": "UV-GLOBAL-E1AA16B919FB47D0",
+      "timestamp": "2025-12-06T13:34:51.510850+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "NBADAEAA-AE",
+      "bank_name": "First Abu Dhabi Bank",
+      "swift_code": "NBADAEAA",
+      "jurisdiction": "United Arab Emirates",
+      "regulator": "Central Bank of UAE (CBUAE)",
+      "country_code": "AE",
+      "currency": "AED",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "6e1b8c51f1a143648af9447890ffb993",
+      "uv_event_id": "UV-GLOBAL-1D2CD4C4C9F64E21",
+      "timestamp": "2025-12-06T13:34:51.510888+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "TRWIGB2L-GB",
+      "bank_name": "Wise Payments Limited",
+      "swift_code": "TRWIGB2L",
+      "jurisdiction": "United Kingdom",
+      "regulator": "Financial Conduct Authority (FCA)",
+      "country_code": "GB",
+      "currency": "EUR",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "55d7523e0e7c48db8615d9bc3b720f9c",
+      "uv_event_id": "UV-GLOBAL-142F547934764AA4",
+      "timestamp": "2025-12-06T13:34:51.510921+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "BPMOIT22-IT",
+      "bank_name": "BPER Banca",
+      "swift_code": "BPMOIT22",
+      "jurisdiction": "Italy",
+      "regulator": "Bank of Italy (Banca d'Italia)",
+      "country_code": "IT",
+      "currency": "EUR",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "c0c193bcb0b74cc1b06d904a2611ed5b",
+      "uv_event_id": "UV-GLOBAL-B13D306A45E74CC0",
+      "timestamp": "2025-12-06T13:34:51.510961+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "SOGEFRPP-FR",
+      "bank_name": "Societe Generale",
+      "swift_code": "SOGEFRPP",
+      "jurisdiction": "France",
+      "regulator": "Autorite de Controle Prudentiel et de Resolution (ACPR)",
+      "country_code": "FR",
+      "currency": "EUR",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "2abbf6ce85e54dbcaf12658dca862c69",
+      "uv_event_id": "UV-GLOBAL-05B4AAE29ADC4BCC",
+      "timestamp": "2025-12-06T13:34:51.511002+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "ROYCCAT2-CA",
+      "bank_name": "Royal Bank of Canada",
+      "swift_code": "ROYCCAT2",
+      "jurisdiction": "Canada",
+      "regulator": "Office of the Superintendent of Financial Institutions (OSFI)",
+      "country_code": "CA",
+      "currency": "CAD",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "a3178ea670404544b4ef14743b39c0b3",
+      "uv_event_id": "UV-GLOBAL-61B583397868410C",
+      "timestamp": "2025-12-06T13:34:51.511041+00:00"
+    },
+    {
+      "entity_type": "bank",
+      "entity_id": "CIBCCATT-CA",
+      "bank_name": "CIBC",
+      "swift_code": "CIBCCATT",
+      "jurisdiction": "Canada",
+      "regulator": "Office of the Superintendent of Financial Institutions (OSFI)",
+      "country_code": "CA",
+      "currency": "CAD",
+      "phases": {
+        "global_force_release": {
+          "status": "completed",
+          "blanket_lifted": true
+        },
+        "global_force_kip_resync": {
+          "status": "completed",
+          "sections_resynced": 8
+        },
+        "global_force_settle": {
+          "status": "completed",
+          "settlement_type": "T+0"
+        },
+        "global_force_credit": {
+          "status": "completed",
+          "apo_state": "SPENDABLE"
+        },
+        "global_force_post": {
+          "status": "completed",
+          "posting_type": "DUAL_POSTING"
+        },
+        "global_force_audit": {
+          "status": "completed",
+          "compliance": "PASSED"
+        },
+        "global_force_ull_broadcast": {
+          "status": "completed",
+          "targets": 7
+        }
+      },
+      "lick_signature_id": "2cbd5693df1f470988526c17c6e5e34f",
+      "uv_event_id": "UV-GLOBAL-95C75114FD594C12",
+      "timestamp": "2025-12-06T13:34:51.511078+00:00"
+    },
+    {
+      "entity_type": "regulator",
+      "entity_id": "SARB-ZA",
+      "regulator_name": "South African Reserve Bank",
+      "regulator_code": "SARB",
+      "country": "South Africa",
+      "country_code": "ZA",
+      "phases": {
+        "regulatory_sync": {
+          "status": "completed"
+        },
+        "compliance_broadcast": {
+          "status": "completed"
+        },
+        "audit_notification": {
+          "status": "completed"
+        }
+      },
+      "lick_signature_id": "2b646f3ab3dc4520b7284dbc2729ea8d",
+      "uv_event_id": "UV-GLOBAL-B74D91C597A144D3",
+      "timestamp": "2025-12-06T13:34:51.511218+00:00"
+    },
+    {
+      "entity_type": "regulator",
+      "entity_id": "CBK-KE",
+      "regulator_name": "Central Bank of Kenya",
+      "regulator_code": "CBK",
+      "country": "Kenya",
+      "country_code": "KE",
+      "phases": {
+        "regulatory_sync": {
+          "status": "completed"
+        },
+        "compliance_broadcast": {
+          "status": "completed"
+        },
+        "audit_notification": {
+          "status": "completed"
+        }
+      },
+      "lick_signature_id": "07f9f3be3d4c4780b3c243d2284d5f00",
+      "uv_event_id": "UV-GLOBAL-47802AAA0C0841B0",
+      "timestamp": "2025-12-06T13:34:51.511261+00:00"
+    },
+    {
+      "entity_type": "regulator",
+      "entity_id": "BOU-UG",
+      "regulator_name": "Bank of Uganda",
+      "regulator_code": "BOU",
+      "country": "Uganda",
+      "country_code": "UG",
+      "phases": {
+        "regulatory_sync": {
+          "status": "completed"
+        },
+        "compliance_broadcast": {
+          "status": "completed"
+        },
+        "audit_notification": {
+          "status": "completed"
+        }
+      },
+      "lick_signature_id": "f97e7d7b161346fd900fb17cdb6f487a",
+      "uv_event_id": "UV-GLOBAL-C040F3FDB7F54125",
+      "timestamp": "2025-12-06T13:34:51.511335+00:00"
+    },
+    {
+      "entity_type": "regulator",
+      "entity_id": "FED-US",
+      "regulator_name": "Federal Reserve",
+      "regulator_code": "FED",
+      "country": "United States",
+      "country_code": "US",
+      "phases": {
+        "regulatory_sync": {
+          "status": "completed"
+        },
+        "compliance_broadcast": {
+          "status": "completed"
+        },
+        "audit_notification": {
+          "status": "completed"
+        }
+      },
+      "lick_signature_id": "02d2994bbbd7442c9361b5926120a2ae",
+      "uv_event_id": "UV-GLOBAL-DCA8830E7BA44C91",
+      "timestamp": "2025-12-06T13:34:51.511373+00:00"
+    },
+    {
+      "entity_type": "regulator",
+      "entity_id": "BOE-GB",
+      "regulator_name": "Bank of England",
+      "regulator_code": "BOE",
+      "country": "United Kingdom",
+      "country_code": "GB",
+      "phases": {
+        "regulatory_sync": {
+          "status": "completed"
+        },
+        "compliance_broadcast": {
+          "status": "completed"
+        },
+        "audit_notification": {
+          "status": "completed"
+        }
+      },
+      "lick_signature_id": "ace40aa4d6b84543bfa4ea473ad1c107",
+      "uv_event_id": "UV-GLOBAL-45398C11F8304889",
+      "timestamp": "2025-12-06T13:34:51.511411+00:00"
+    },
+    {
+      "entity_type": "regulator",
+      "entity_id": "HKMA-HK",
+      "regulator_name": "Hong Kong Monetary Authority",
+      "regulator_code": "HKMA",
+      "country": "Hong Kong",
+      "country_code": "HK",
+      "phases": {
+        "regulatory_sync": {
+          "status": "completed"
+        },
+        "compliance_broadcast": {
+          "status": "completed"
+        },
+        "audit_notification": {
+          "status": "completed"
+        }
+      },
+      "lick_signature_id": "76964c81231540419d4291379ca23231",
+      "uv_event_id": "UV-GLOBAL-1146ABD5DC6540AE",
+      "timestamp": "2025-12-06T13:34:51.511444+00:00"
+    },
+    {
+      "entity_type": "regulator",
+      "entity_id": "CBUAE-AE",
+      "regulator_name": "Central Bank of UAE",
+      "regulator_code": "CBUAE",
+      "country": "United Arab Emirates",
+      "country_code": "AE",
+      "phases": {
+        "regulatory_sync": {
+          "status": "completed"
+        },
+        "compliance_broadcast": {
+          "status": "completed"
+        },
+        "audit_notification": {
+          "status": "completed"
+        }
+      },
+      "lick_signature_id": "2df18e8c99c04286af72fd851c6767fa",
+      "uv_event_id": "UV-GLOBAL-639B8AAF80CE408C",
+      "timestamp": "2025-12-06T13:34:51.511477+00:00"
+    },
+    {
+      "entity_type": "regulator",
+      "entity_id": "FCA-GB",
+      "regulator_name": "Financial Conduct Authority",
+      "regulator_code": "FCA",
+      "country": "United Kingdom",
+      "country_code": "GB",
+      "phases": {
+        "regulatory_sync": {
+          "status": "completed"
+        },
+        "compliance_broadcast": {
+          "status": "completed"
+        },
+        "audit_notification": {
+          "status": "completed"
+        }
+      },
+      "lick_signature_id": "7128ff39143544559c975fa128547e57",
+      "uv_event_id": "UV-GLOBAL-B7FF2050F70947A9",
+      "timestamp": "2025-12-06T13:34:51.511509+00:00"
+    },
+    {
+      "entity_type": "regulator",
+      "entity_id": "FINMA-CH",
+      "regulator_name": "Swiss Financial Market Supervisory Authority",
+      "regulator_code": "FINMA",
+      "country": "Switzerland",
+      "country_code": "CH",
+      "phases": {
+        "regulatory_sync": {
+          "status": "completed"
+        },
+        "compliance_broadcast": {
+          "status": "completed"
+        },
+        "audit_notification": {
+          "status": "completed"
+        }
+      },
+      "lick_signature_id": "b01c3059493e4826932437d54b1935f4",
+      "uv_event_id": "UV-GLOBAL-9A8062DBC8804755",
+      "timestamp": "2025-12-06T13:34:51.511540+00:00"
+    },
+    {
+      "entity_type": "regulator",
+      "entity_id": "BANCA_ITALIA-IT",
+      "regulator_name": "Bank of Italy",
+      "regulator_code": "BANCA_ITALIA",
+      "country": "Italy",
+      "country_code": "IT",
+      "phases": {
+        "regulatory_sync": {
+          "status": "completed"
+        },
+        "compliance_broadcast": {
+          "status": "completed"
+        },
+        "audit_notification": {
+          "status": "completed"
+        }
+      },
+      "lick_signature_id": "0bcfb69655ff43148502a942e1e6b762",
+      "uv_event_id": "UV-GLOBAL-AB19937FC47642DA",
+      "timestamp": "2025-12-06T13:34:51.511572+00:00"
+    },
+    {
+      "entity_type": "regulator",
+      "entity_id": "ACPR-FR",
+      "regulator_name": "Autorite de Controle Prudentiel et de Resolution",
+      "regulator_code": "ACPR",
+      "country": "France",
+      "country_code": "FR",
+      "phases": {
+        "regulatory_sync": {
+          "status": "completed"
+        },
+        "compliance_broadcast": {
+          "status": "completed"
+        },
+        "audit_notification": {
+          "status": "completed"
+        }
+      },
+      "lick_signature_id": "828cfa2916a24e7a94ad0d959ede7c47",
+      "uv_event_id": "UV-GLOBAL-9DFD61DB28034650",
+      "timestamp": "2025-12-06T13:34:51.511606+00:00"
+    },
+    {
+      "entity_type": "regulator",
+      "entity_id": "OSFI-CA",
+      "regulator_name": "Office of the Superintendent of Financial Institutions",
+      "regulator_code": "OSFI",
+      "country": "Canada",
+      "country_code": "CA",
+      "phases": {
+        "regulatory_sync": {
+          "status": "completed"
+        },
+        "compliance_broadcast": {
+          "status": "completed"
+        },
+        "audit_notification": {
+          "status": "completed"
+        }
+      },
+      "lick_signature_id": "b515d7eab6c84547b93a4587dd69dd3f",
+      "uv_event_id": "UV-GLOBAL-B5C46761C5EF4678",
+      "timestamp": "2025-12-06T13:34:51.511640+00:00"
+    },
+    {
+      "entity_type": "regulator",
+      "entity_id": "ECB-EU",
+      "regulator_name": "European Central Bank",
+      "regulator_code": "ECB",
+      "country": "European Union",
+      "country_code": "EU",
+      "phases": {
+        "regulatory_sync": {
+          "status": "completed"
+        },
+        "compliance_broadcast": {
+          "status": "completed"
+        },
+        "audit_notification": {
+          "status": "completed"
+        }
+      },
+      "lick_signature_id": "7d1c643f7ecd4d868216cdb67453a554",
+      "uv_event_id": "UV-GLOBAL-ABD12F27EA85427E",
+      "timestamp": "2025-12-06T13:34:51.511671+00:00"
+    },
+    {
+      "entity_type": "regulator",
+      "entity_id": "BIS-INT",
+      "regulator_name": "Bank for International Settlements",
+      "regulator_code": "BIS",
+      "country": "International",
+      "country_code": "INT",
+      "phases": {
+        "regulatory_sync": {
+          "status": "completed"
+        },
+        "compliance_broadcast": {
+          "status": "completed"
+        },
+        "audit_notification": {
+          "status": "completed"
+        }
+      },
+      "lick_signature_id": "f1648ccd91ae482381af26928039a7fb",
+      "uv_event_id": "UV-GLOBAL-0850AF6FEF2C4B48",
+      "timestamp": "2025-12-06T13:34:51.511713+00:00"
+    }
+  ],
+  "global_documents": [
+    {
+      "type": "global_deed",
+      "filename": "global_deed_20251206_133451.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/global_deed_20251206_133451.json",
+      "document_id": "GLOBAL-DEED-44DB2418D11E",
+      "hash": "fcb6cdc5b4752352ac2d0d3abf8ae2be4ccfc2ff310e3456c0bf06ffa65efcbc"
+    },
+    {
+      "type": "global_credit_line_certificate",
+      "filename": "global_credit_line_certificate_20251206_133451.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/global_credit_line_certificate_20251206_133451.json",
+      "document_id": "GLOBAL-CREDIT-4674078D9EB3",
+      "hash": "6c399d77b12fec5a2188541b2a783048b70f91c428024af44f3d6fb278582017"
+    },
+    {
+      "type": "global_proof_of_reserve",
+      "filename": "global_proof_of_reserve_20251206_133451.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/global_proof_of_reserve_20251206_133451.json",
+      "document_id": "GLOBAL-POR-72FCD1CE607C",
+      "hash": "381ad937bcc7693b7745aac6606e89f8ca8527f4aad887c18e1874fa8e0d9d10"
+    },
+    {
+      "type": "global_kyc_aml_instruction",
+      "filename": "global_kyc_aml_instruction_20251206_133451.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/global_kyc_aml_instruction_20251206_133451.json",
+      "document_id": "GLOBAL-KYC-15A723709331",
+      "hash": "d03548f49d4d0edc0c7686d92927a616cc11648e5d57b7b90f574ed2eb3355ab"
+    },
+    {
+      "type": "global_ucc_filing",
+      "filename": "global_ucc_filing_20251206_133451.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/global_ucc_filing_20251206_133451.json",
+      "document_id": "GLOBAL-UCC-CD85545C811A",
+      "hash": "ab390a6c7a77fc0df5224ae98091d168b4b0bd4d69165c2b4cf4df82e8d9c316"
+    },
+    {
+      "type": "investec_nostro_screen",
+      "filename": "investec_nostro_global_black_screen_20251206_133451.png",
+      "filepath": "/home/ubuntu/repos/KoreNet/investec_nostro_global_black_screen_20251206_133451.png",
+      "format": "png",
+      "dimensions": "1920x1080",
+      "hash": "1110c1af1e73e55e767e708e0e20755bc3de0d0377b15fda50f237f627c8048d"
+    },
+    {
+      "type": "dr_damba_letter",
+      "filename": "dr_damba_global_letter_20251206_133451.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/dr_damba_global_letter_20251206_133451.json",
+      "document_id": "GLOBAL-LETTER-4C22B7F47EC4",
+      "hash": "b5a7b7683e32dae4e412d36a7c1a1d959befc087f790801edea14e31569efbde"
+    }
+  ],
+  "lick_signatures_summary": {
+    "total": 41,
+    "operations": [
+      "GLOBAL_FORCE_BANK",
+      "GLOBAL_FORCE_REGULATOR"
+    ]
+  },
+  "uv_events_summary": {
+    "total": 41,
+    "broadcast_targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "MasterVault",
+      "BALKC"
+    ]
+  },
+  "signatories": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "status": "COMPLETED",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.739623+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.982105+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

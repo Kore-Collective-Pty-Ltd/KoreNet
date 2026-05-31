@@ -1,0 +1,306 @@
+{
+  "transaction_id": "TXN-ACH-30K-REG-20260417004755",
+  "kore_id": "KORE-ACH-04172655/FFFB-65BB",
+  "uetr": "902a8028-da65-4c57-b514-524a2c4ff3d5",
+  "ach_trace_number": "121000246875775",
+  "fed_reference": "FED20260417875775",
+  "payment_rail": "ACH_DEBIT",
+  "settlement_type": "T+0",
+  "amount": 30000.0,
+  "currency": "USD",
+  "reference": "607 N Coyle Street, Pensacola, FL 32501",
+  "status": "INITIATED",
+  "settlement_time": "2026-04-17T00:47:56.634605+00:00",
+  "monitoring_id": "MON-TXN-ACH-30K-REG-20260417004755",
+  "source": {
+    "account_holder": "Bryan Maiden",
+    "account_type": "OPERATIONAL",
+    "bank_name": "Wells Fargo Bank, N.A.",
+    "swift_bic": "WFBIUS6S",
+    "routing_number": "121000248",
+    "country": "US",
+    "currency": "USD",
+    "treasury_type": "OPERATIONAL_ACCOUNT",
+    "hq_address": "420 Montgomery Street, San Francisco, CA 94104, USA",
+    "fdic_certificate": "3511"
+  },
+  "recipient": {
+    "name": "Leslie Peck Vierheilig",
+    "account_number": "0213393650",
+    "bank_name": "Regions Bank",
+    "swift_bic": "UPNBUS44",
+    "routing_number": "062005690",
+    "bank_address": "1900 Fifth Avenue North, Birmingham, AL 35203",
+    "recipient_address": "2448 Whaley Avenue, Pensacola FL 32503",
+    "country": "US",
+    "currency": "USD",
+    "account_type": "CHECKING"
+  },
+  "signers": [
+    "bryan-maiden",
+    "general-benjii"
+  ],
+  "authentication": {
+    "mtls": {
+      "cert_path": "/opt/korenet/certs/client.crt",
+      "type": "universal_mtls_certificate"
+    },
+    "lick_all_forms": {
+      "classic": {
+        "form": "classic",
+        "algorithm": "HMAC-SHA256",
+        "signature": "79833998491efa37d1ddf9eae4f47b46c63a29f6ccdf419cd911b40a8e73ac40",
+        "timestamp": 1776386876,
+        "nonce": null,
+        "signer_id": null,
+        "additional_signers": null
+      },
+      "universal": {
+        "form": "universal",
+        "algorithm": "HMAC-SHA256",
+        "signature": "QB9zAcmtDY0wL8FApteio4Tqsd8rKfmmFpj+zYvWVy8=",
+        "timestamp": 1776386876,
+        "nonce": "7350c8e951144fbd9a7255f82b4bf99a",
+        "signer_id": "korenet-wf-ach-30k-regions-leslie-vierheilig",
+        "additional_signers": null
+      },
+      "dual_sign": {
+        "form": "dual_sign",
+        "algorithm": "HMAC-SHA512",
+        "signature": "0Q2Awg7l/GZYJ6VLJGWNOv6DhTA74ZCJY2hmDlWKlJfWwsmk5LOjXliTEwl3IEcQZmJIRnAgjtuurcXwYAJUuw==",
+        "timestamp": 1776386876,
+        "nonce": null,
+        "signer_id": null,
+        "additional_signers": {
+          "BWM": "0Q2Awg7l/GZYJ6VLJGWNOv6DhTA74ZCJY2hmDlWKlJfWwsmk5LOjXliTEwl3IEcQ...",
+          "BENJII": "qAUZkscGlOHEykbPsoCUQMF0NE+Ai0rWV0is+KSQtZ34JdEF3jUwq/6KTqOS5GUu..."
+        }
+      },
+      "sovereign": {
+        "form": "sovereign",
+        "algorithm": "HMAC-SHA256",
+        "signature": "54769ec10fab9a1e87c728feb3ac09307d196a5040dfb0118a8e9bf02c9d46d2",
+        "timestamp": 1776386876,
+        "nonce": "ad3a9b3b9bf945eba24ac81c1aae4431",
+        "signer_id": "korenet-sovereign",
+        "additional_signers": {
+          "sovereign": "54769ec10fab9a1e87c728feb3ac09307d196a5040dfb0118a8e9bf02c9d46d2",
+          "universal": "413cbec4c2a04f4e0ff7626ec0258bbadec58baba1b73475f5fb4fc9df6635f5",
+          "standard": "d851a608e9edf27d79af97aa04d79c8edf1602a9664cc41fe0ed3952640264a9"
+        }
+      },
+      "envelope": {
+        "form": "envelope",
+        "algorithm": "HMAC-SHA256+SHA512",
+        "signature": "17da9fed14f0510e69c20088faf21b573b23e28fad95d2e9b571845450b937bb",
+        "timestamp": 1776386876,
+        "nonce": null,
+        "signer_id": null,
+        "additional_signers": {
+          "KoreNet-Classic": "79833998491efa37d1ddf9eae4f47b46...",
+          "B.W. Maiden": "0Q2Awg7l/GZYJ6VLJGWNOv6DhTA74ZCJ...",
+          "General Benjii": "qAUZkscGlOHEykbPsoCUQMF0NE+Ai0rW..."
+        }
+      },
+      "dissolution": {
+        "form": "dissolution",
+        "algorithm": "HMAC-SHA256",
+        "signature": "bdcd0b326b15bd08607f319f87d2f862ae89f38fad4b09d70f11b29d38b75e0f",
+        "timestamp": 1776386876,
+        "nonce": null,
+        "signer_id": null,
+        "additional_signers": {
+          "authorized_by": "B.W. Maiden",
+          "transaction_count": "1"
+        }
+      }
+    },
+    "quantum_lick_signature": {
+      "signature": "ba100fa88a3f7eb041c0d807179cdd58b0ae5dacfaa14cb9bfa9cca90fa07143",
+      "keyId": "qk-4cbf741521ed",
+      "algorithm": "QKD-BB84-SHA256",
+      "status": "signed"
+    },
+    "uv_enforcement": {
+      "enabled": true,
+      "visibility_status": "ENFORCED",
+      "apo_state": "SPENDABLE",
+      "omniview_status": "ACTIVE",
+      "repair_plan_status": "NONE_REQUIRED"
+    },
+    "omniview_integration": {
+      "features_enabled": {
+        "ai_ml_fraud_detection": true,
+        "ai_ml_anomaly_detection": true,
+        "omniversal_orchestration": true,
+        "quest_integration": true,
+        "onekore_integration": true,
+        "korehq_integration": true,
+        "universal_monitoring": true,
+        "korepulse_integration": true,
+        "koreguard_integration": true,
+        "zero_trust_enforcement": true,
+        "lick_authentication": true,
+        "jwt_authentication": true,
+        "koreid_universal": true,
+        "ull_broadcasting": true,
+        "cross_module_integration": true,
+        "quantum_handshake": true
+      },
+      "components_enhanced": 53,
+      "tier_level": "omniversal"
+    },
+    "quantum_handshake": {
+      "handshake_id": "hs-013b3082d9d54e8c8e51e449eb4efb38",
+      "status": "Completed",
+      "channel_id": "qch-069604bacb81",
+      "key_id": "qk-4cbf741521ed",
+      "protocol": "BB84",
+      "initiated_at": "2026-04-17T00:47:55.776559+00:00",
+      "completed_at": "2026-04-17T00:47:55.776559+00:00",
+      "security_level": "Quantum-Safe"
+    }
+  },
+  "golive_orchestration": {
+    "status": "ORCHESTRATION_INITIATED",
+    "autonomy_state": "ACTIVE",
+    "sentinel_state": "ACTIVE",
+    "gbcc_state": "ACTIVE",
+    "kors_state": "ACTIVE"
+  },
+  "anchoring": {
+    "esc_anchor": {
+      "esc_addr": "ESC-ACH-30K-REG-TXN-ACH--71293d21734e3b9e",
+      "settlement_hash": "71293d21734e3b9e5d06bae28c3f4f34de42ca50423f1af17dd875be4f5e8c2d",
+      "korechain_anchor_hash": "b26f4e8d908de9f4af078eb875b23e75fbd6e3f0aba7cfd58bf88716d60248df",
+      "posting_hash": "00dd863ad8f5888a710462108bd21385aebca16d15ca6594761c0cd9ad1a0e27",
+      "visibility_anchor_hash": "5cb029f6f42ef806f67d8022b512f02419c22bfa5cff0ee61f91fd20c9898fe048ca8b42b52a09dadd75b91c169ff17893ab11d62b97b0ac4dfbaaec449b2706",
+      "anchor_timestamp": "2026-04-17T00:47:56.405427+00:00",
+      "block_number": 1776386876
+    },
+    "ull_broadcast": {
+      "ull_rid": "ULL-RID-ACH-30K-REG-TXN-ACH--eb283963",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "BALKC",
+        "MasterVault",
+        "CoreLedger",
+        "KoreChain",
+        "Sentinel",
+        "GBCC",
+        "OmniView",
+        "KoreOrchestrator"
+      ],
+      "broadcast_timestamp": "2026-04-17T00:47:56.406018+00:00",
+      "broadcast_status": {
+        "KoreNetwork": "BROADCAST_SUCCESS",
+        "KorePulse": "BROADCAST_SUCCESS",
+        "KoreGuard": "BROADCAST_SUCCESS",
+        "KoreRouter": "BROADCAST_SUCCESS",
+        "KoreSettlement": "BROADCAST_SUCCESS",
+        "BALKC": "BROADCAST_SUCCESS",
+        "MasterVault": "BROADCAST_SUCCESS",
+        "CoreLedger": "BROADCAST_SUCCESS",
+        "KoreChain": "BROADCAST_SUCCESS",
+        "Sentinel": "BROADCAST_SUCCESS",
+        "GBCC": "BROADCAST_SUCCESS",
+        "OmniView": "BROADCAST_SUCCESS",
+        "KoreOrchestrator": "BROADCAST_SUCCESS"
+      }
+    }
+  },
+  "bank_pop_documents": {
+    "pop": {
+      "status": "REQUESTED",
+      "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+      "requested_at": "2026-04-17T00:47:57.109573+00:00"
+    },
+    "ach_confirmation": {
+      "status": "REQUESTED",
+      "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+      "requested_at": "2026-04-17T00:47:57.282211+00:00"
+    },
+    "settlement_advice": {
+      "status": "REQUESTED",
+      "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+      "requested_at": "2026-04-17T00:47:57.466217+00:00"
+    },
+    "debit_notification": {
+      "status": "REQUESTED",
+      "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+      "requested_at": "2026-04-17T00:47:57.648964+00:00"
+    },
+    "credit_notification": {
+      "status": "REQUESTED",
+      "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+      "requested_at": "2026-04-17T00:47:57.823711+00:00"
+    },
+    "receiver_reply": {
+      "status": "REQUESTED",
+      "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+      "requested_at": "2026-04-17T00:47:57.987718+00:00"
+    },
+    "fed_reference_report": {
+      "status": "REQUESTED",
+      "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+      "requested_at": "2026-04-17T00:47:58.151355+00:00"
+    },
+    "regions_credit_advice": {
+      "status": "REQUESTED",
+      "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+      "requested_at": "2026-04-17T00:47:58.329082+00:00"
+    },
+    "receiver_reply_branded": {
+      "branding": "SENDER_BRANDED",
+      "sender_name": "Bryan Maiden",
+      "sender_bank": "Wells Fargo Bank, N.A.",
+      "receiver_bank": "Regions Bank",
+      "beneficiary": "Leslie Peck Vierheilig",
+      "status": "CONFIGURED",
+      "configured_at": "2026-04-17T00:47:58.329302+00:00"
+    }
+  },
+  "receiver_reply_branding": {
+    "branded_as_sender": true,
+    "sender_name": "Bryan Maiden",
+    "sender_bank": "Wells Fargo Bank, N.A."
+  },
+  "nacha_batch_file": "wf_30k_ach_leslie_vierheilig_regions_20260417_004755/nacha_ach_debit_30k_20260417_004755.ach",
+  "kip_pack_path": "wf_30k_ach_leslie_vierheilig_regions_20260417_004755/KIP_TXN-ACH-30K-REG-20260417004755_20260417_004758.pdf",
+  "txt_documents": [
+    "wf_30k_ach_leslie_vierheilig_regions_20260417_004755/01_WF_PROOF_OF_PAYMENT_POP_TXN-ACH-30K-REG-20260417004755.txt",
+    "wf_30k_ach_leslie_vierheilig_regions_20260417_004755/02_WF_ACH_CONFIRMATION_TXN-ACH-30K-REG-20260417004755.txt",
+    "wf_30k_ach_leslie_vierheilig_regions_20260417_004755/03_WF_PAYMENT_SLIP_TXN-ACH-30K-REG-20260417004755.txt",
+    "wf_30k_ach_leslie_vierheilig_regions_20260417_004755/04_REGIONS_CREDIT_ADVICE_TXN-ACH-30K-REG-20260417004755.txt",
+    "wf_30k_ach_leslie_vierheilig_regions_20260417_004755/05_SETTLEMENT_ADVICE_TXN-ACH-30K-REG-20260417004755.txt",
+    "wf_30k_ach_leslie_vierheilig_regions_20260417_004755/06_RECEIVER_REPLY_TXN-ACH-30K-REG-20260417004755.txt",
+    "wf_30k_ach_leslie_vierheilig_regions_20260417_004755/07_BANK_API_DOCUMENT_RETRIEVAL_LOG_TXN-ACH-30K-REG-20260417004755.txt"
+  ],
+  "ach_debit_config": {
+    "secCode": "PPD",
+    "serviceClassCode": "225",
+    "originatingDfi": "121000248",
+    "receivingDfi": "062005690",
+    "effectiveEntryDate": "260417",
+    "settlementCycle": "SAME_DAY",
+    "priorityIndicator": "HIGH",
+    "chargeBearer": "OUR"
+  },
+  "compliance_checks": {
+    "amlScreening": true,
+    "sanctionsCheck": true,
+    "kycVerification": true,
+    "sourceOfFundsVerified": true,
+    "ofacCompliance": true,
+    "bsaCompliance": true,
+    "cftCompliance": true
+  },
+  "timestamp": "2026-04-17T00:47:58.411783+00:00",
+  "errors": [
+    "API status 405: "
+  ]
+}

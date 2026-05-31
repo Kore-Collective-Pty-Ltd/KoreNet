@@ -107,7 +107,7 @@ def get_production_jwt_token():
     """Generate production JWT token for KoreNet API"""
     logger.info("🔐 Generating production JWT token...")
 
-    prod_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    prod_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if prod_token and prod_token.startswith("eyJ"):
         logger.info("✅ Using existing production JWT token")
         return prod_token

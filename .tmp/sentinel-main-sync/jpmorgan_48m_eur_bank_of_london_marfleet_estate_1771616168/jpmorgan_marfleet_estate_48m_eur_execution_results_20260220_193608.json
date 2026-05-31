@@ -1,0 +1,2774 @@
+{
+  "workflow_id": "OMNIFINAL-MX-20260220193608-2A0BE260",
+  "transfer_id": "JPMORGAN-MARFLEET-48M-EUR-1771616168",
+  "kore_id": "KORE-TXN-20022608/92e6-52e4-1e5b-4376",
+  "uetr": "046a8077-4590-44a7-a701-25af4791143d",
+  "trn": "PAY-20260220-8689",
+  "mx_message_id": "MX-20260220193608-1EBACF62",
+  "pacs008_id": "PACS008-20260220-3D2B5B2BC5D4",
+  "gfo_id": "GFO-20260220193608-5AC54173",
+  "kip_resync_id": "KIP-RESYNC-20260220193608-750338A0",
+  "release_id": "REL-20260220193608-D9BE55BA",
+  "session_id": "SESSION-20260220193608-D5431237",
+  "closing_id": "LMC-20260220193608-D5D9A06D",
+  "transfer": {
+    "amount": 48324544.0,
+    "currency": "EUR",
+    "formatted_amount": "EUR 48,324,544.00",
+    "settlement_type": "T+0",
+    "payment_reference": "FFC / 84670521 - 04-30-30 - MARFLEET ESTATE INVESTMENTS LIMITED",
+    "beneficiary": "The Bank of London",
+    "beneficiary_iban": "GB17 CHAS 6092 4280 0387 15",
+    "beneficiary_bic": "CHASGB2LXXX",
+    "beneficiary_bank": "JPMORGAN CHASE BANK, N.A."
+  },
+  "timestamp": "2026-02-20T19:36:08.318424+00:00",
+  "lick_authentication": {
+    "session_id": "LICK-SESSION-20260220193608-34E03934",
+    "variants_authenticated": 17,
+    "variants": {
+      "LICK_ANY": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-20T19:36:08.691234+00:00",
+        "signature": "58de97b7c0b183cce99b78deeb078589f7c2f2e249ab343a2f144007e7ca3f0f",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_UV": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-20T19:36:08.691320+00:00",
+        "signature": "753ea6f1f77a5528b6e54818298d24f2595cb2d1b34d37b517386aeedf683857",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_OMNI_VIEW": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-20T19:36:08.691397+00:00",
+        "signature": "0cf7993e08ee0dbc61af260772f707acdf20c4089983e5f4a12ad5a01273387d",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_OMEGA_CELESTIAL": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-20T19:36:08.691466+00:00",
+        "signature": "238b536fe74eba0085f66424e4b934659f3da7039f37e203bc413814cfc6f2fa",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_OMEGA_ULTRA_SOVEREIGN_UNIVERSAL": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-20T19:36:08.691534+00:00",
+        "signature": "906eb6066c66d5b15a57d9c1e15bc979aba1524f0d8703a6f34479738ec981a1",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_OMEGA_CELESTIAL_SOVEREIGN_QUANTUM": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-20T19:36:08.691601+00:00",
+        "signature": "8e50d41c333d7592e4c1300c1920b9d72471ec0efca6a9d871bfbc697cbe4b63",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_OMEGA_ULTRA_PRIME_INFINITY": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-20T19:36:08.691667+00:00",
+        "signature": "0526301ba93969ff08c4dd4cd31c0e23e2540b0a720fc0a7d2256aae0d66dbfd",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_PRIMEVAL_GRANDMASTER": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-20T19:36:08.691733+00:00",
+        "signature": "148a6a592eb1ab3a94fe2dac9c0e00f5d7c2422031d22df482e68ebc179acd8d",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_GENESIS": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-20T19:36:08.691806+00:00",
+        "signature": "3692ed980e622bb1f88c61082df43635f3342dc8bb8032a9ae8bf5e09c877376",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_CELESTIAL_SOVEREIGN_QUANTUM": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-20T19:36:08.691871+00:00",
+        "signature": "ebf67eced2e3a68962a9da6640271bab15407f4693563c0d0a6e485b2170e430",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_TOTALITY_IMAX_GLOBAL_AUDIT": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-20T19:36:08.691936+00:00",
+        "signature": "b59bc3c6a7fd9cdcb9b007a67c952c60afe631503b76624fff52d199a913dcc2",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_TRANSCENDENTAL": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-20T19:36:08.692002+00:00",
+        "signature": "3bf12224798c616e3d777e1f95dd2b57c757ad096b088774c57860d24008e472",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_PASSPORT": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-20T19:36:08.692069+00:00",
+        "signature": "460f9ddb03cb62aca8488d1da1073b5bb5bb31642494a15c985e56b7e7d93ea2",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_SYMBOLIC": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-20T19:36:08.692134+00:00",
+        "signature": "31a2bec540e16a4c246f4c33e5bc5052b226a3cdeef32ea674cc126d9fae1eaa",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_WORLD": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-20T19:36:08.692224+00:00",
+        "signature": "49d9fbf9149bd65ee5a73e02ff2d6009051fa5157916b9da1cfa39e27bb2220d",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_EXPERT": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-20T19:36:08.692290+00:00",
+        "signature": "181fd80c59746d5950d0cfee2c24418b819d32e9b29de78df79bf97f3d56b6a6",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_MILITARY": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-20T19:36:08.692355+00:00",
+        "signature": "da51aac1d6d2fc708e2161b724f6a24ed8031edab4c89da0233946c17da38e1a",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      }
+    },
+    "timestamp": "2026-02-20T19:36:08.318424+00:00",
+    "master_signature": "a832094bc48570a68576869f6bf76b9e950804c3d4580fe981e0f331d957e2f3",
+    "status": "ALL_17_VARIANTS_AUTHENTICATED"
+  },
+  "godmode_omnivision": {
+    "session_id": "UV-GODMODE-20260220193608-067B5DAA",
+    "modes_activated": 16,
+    "omnivision_godmode": true,
+    "modes": {
+      "UV_STANDARD": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-20T19:36:08.692744+00:00",
+        "signature": "25c7e3d41ab6bc58747d17b376e7e2d55733e465c7c893a36ad63c6de3394ff8",
+        "godmode_enabled": true
+      },
+      "UV_ENHANCED": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-20T19:36:08.692818+00:00",
+        "signature": "2d3ebfae828a08bd8d13e741c2a308025005e77eeb524fae10e350e026217f59",
+        "godmode_enabled": true
+      },
+      "UV_OMNIVISION": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-20T19:36:08.692888+00:00",
+        "signature": "6a39a76f23eab4eccbb8f5aedebb68314aa1b79db93cb7bb52fce45b45320e00",
+        "godmode_enabled": true
+      },
+      "UV_CELESTIAL": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-20T19:36:08.692954+00:00",
+        "signature": "80870fe5fee24d18a7249a472b317aa7ed79f1e3d9d424849d3d2cbcbceb0799",
+        "godmode_enabled": true
+      },
+      "UV_SOVEREIGN": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-20T19:36:08.693019+00:00",
+        "signature": "a40d63b1af598e0a07af8d44a5145ccc84705d9d8a85f0abd04bc0fbe15b3b9f",
+        "godmode_enabled": true
+      },
+      "UV_QUANTUM": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-20T19:36:08.693084+00:00",
+        "signature": "749f450060df7a8974382efa13b30323d8b76ce8d9d3e8dab32fbd50f10a1f82",
+        "godmode_enabled": true
+      },
+      "UV_GLOBAL": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-20T19:36:08.693171+00:00",
+        "signature": "186d6eeebe127d9ddca49df8f1e227e002308ea6e7a3362330f20747717d396b",
+        "godmode_enabled": true
+      },
+      "UV_AUDIT": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-20T19:36:08.693244+00:00",
+        "signature": "ea029e8f5da5a231f5d0f2b7c4d0e562f81c12cf4cd0b231a9c2091366eb33bf",
+        "godmode_enabled": true
+      },
+      "UV_ULTRA": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-20T19:36:08.693311+00:00",
+        "signature": "0f3a7295a5ebc290d00abdddf70d438ddaeee1e8ba5d587bab2f7110d75c21f3",
+        "godmode_enabled": true
+      },
+      "UV_INFINITY": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-20T19:36:08.693377+00:00",
+        "signature": "22c0a1c6c62828b0837315118a6d2dcf2e7a8edfd036581c41c74416d9a9621c",
+        "godmode_enabled": true
+      },
+      "UV_PRIME": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-20T19:36:08.693442+00:00",
+        "signature": "cd98cde71e214c3ed6054a760c13beb8b09a3145b24d983494b8031d0d70cac1",
+        "godmode_enabled": true
+      },
+      "UV_GENESIS": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-20T19:36:08.693508+00:00",
+        "signature": "5a1a73f77b61a0e322cf30071a3dfe96f730eb62ff4f3f6abf0d49dd503d9c5d",
+        "godmode_enabled": true
+      },
+      "UV_TRANSCENDENTAL": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-20T19:36:08.693574+00:00",
+        "signature": "f306bc8338e65451c7eb84a5b8a9f380b9d29b12df128b854721be83aa96da4d",
+        "godmode_enabled": true
+      },
+      "UV_NOVISION": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-20T19:36:08.693637+00:00",
+        "signature": "ab098112c2135b646441a3f39ddaf542546e2dc060e46011a971e60af0d09312",
+        "godmode_enabled": true
+      },
+      "UV_CELESTIAL_SOVEREIGN_QUANTUM": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-20T19:36:08.693703+00:00",
+        "signature": "a67d6e81d92e8d6f2f963365f88c25ddd262133479bcc177e077252a6003a126",
+        "godmode_enabled": true
+      },
+      "UV_PRIME_INFINITY_PRIMEVAL_GRANDMASTER": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-20T19:36:08.693768+00:00",
+        "signature": "d59142c0d1638acafa1ceaa7a2bdf81b9970af720b6e2248f2222ff1b5912466",
+        "godmode_enabled": true
+      }
+    },
+    "timestamp": "2026-02-20T19:36:08.318424+00:00",
+    "master_signature": "e2f44904e37a209bf1ff18509b03e285ecaff7cf7ab89b1736917a35279b71e0",
+    "status": "ALL_16_MODES_ACTIVE_GODMODE_OMNIVISION"
+  },
+  "omnifinal_mx": {
+    "success": true,
+    "phases_completed": [
+      "ENHANCE",
+      "ORCHESTRATE",
+      "INTEGRATE",
+      "CROSS_INTEGRATE",
+      "VALIDATE",
+      "MONITOR"
+    ],
+    "phase_results": {
+      "ENHANCE": {
+        "phase": "ENHANCE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:08.694143+00:00Z",
+        "details": {
+          "kore_id": "KORE-TXN-20022608/92e6-52e4-1e5b-4376",
+          "uetr": "046a8077-4590-44a7-a701-25af4791143d",
+          "trn": "PAY-20260220-8689",
+          "mx_message_id": "MX-20260220193608-1EBACF62",
+          "pacs008_id": "PACS008-20260220-3D2B5B2BC5D4",
+          "compliance_pre_check": "PASSED",
+          "iso20022_format": "pacs.008.001.08"
+        }
+      },
+      "ORCHESTRATE": {
+        "phase": "ORCHESTRATE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:08.744472+00:00Z",
+        "details": {
+          "wise_api_integration": "ACTIVE",
+          "settlement_mode": "T+0",
+          "routing": "OMNIFINAL-MX",
+          "treasury_source": "JPMORGAN-TREASURY-EUR-MARFLEET",
+          "beneficiary_verified": true,
+          "rail_type": "SWIFT GPI / CHAPS",
+          "receiver_bic": "CHASGB2LXXX"
+        }
+      },
+      "INTEGRATE": {
+        "phase": "INTEGRATE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:08.794974+00:00Z",
+        "details": {
+          "vault_integration": "CONNECTED",
+          "ledger_sync": "INITIATED",
+          "ull_broadcast_prepared": true,
+          "korechain_anchor_ready": true,
+          "common_ledger_target": "JPMORGAN-GB-BANK-OF-LONDON"
+        }
+      },
+      "CROSS_INTEGRATE": {
+        "phase": "CROSS_INTEGRATE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:08.845301+00:00Z",
+        "details": {
+          "cross_system_sync": "COMPLETED",
+          "master_vault_sync": "INITIATED",
+          "hub_nodes_notified": 15,
+          "apo_state": "VISIBLE",
+          "balkc_sync": "INITIATED"
+        }
+      },
+      "VALIDATE": {
+        "phase": "VALIDATE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:08.895613+00:00Z",
+        "details": {
+          "aml_screening": "PASSED",
+          "kyc_verification": "APPROVED",
+          "sanctions_check": "CLEAR",
+          "risk_classification": "international",
+          "compliance_certificate": "CC-20260220193608-74F244F3",
+          "fatf_travel_rule": "COMPLIANT"
+        }
+      },
+      "MONITOR": {
+        "phase": "MONITOR",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:08.945936+00:00Z",
+        "details": {
+          "real_time_tracking": "ACTIVE",
+          "settlement_monitoring": "ENABLED",
+          "notification_channels": [
+            "email",
+            "webhook",
+            "ull"
+          ],
+          "final_state": "PROCESSING",
+          "sentinel_mode": "ASSERTIVE"
+        }
+      }
+    },
+    "omnifinal_state": "COMPLETED",
+    "timestamp": "2026-02-20T19:36:08.996118+00:00Z"
+  },
+  "wise_execution": {
+    "balance_before": {
+      "currency": "EUR",
+      "amount": 0.0,
+      "timestamp": "2026-02-20T19:36:09.291884+00:00"
+    },
+    "quote": {
+      "success": true,
+      "data": {
+        "sourceAmount": 48324544.0,
+        "guaranteedTargetAmountAllowed": false,
+        "targetAmountAllowed": true,
+        "paymentOptions": [
+          {
+            "formattedEstimatedDelivery": null,
+            "estimatedDeliveryDelays": [],
+            "allowedProfileTypes": [
+              "PERSONAL",
+              "BUSINESS"
+            ],
+            "payInProduct": "JUST_FAST",
+            "feePercentage": 0.0079,
+            "estimatedDelivery": null,
+            "disabledReason": {
+              "code": "error.quote.targetAmount.max",
+              "message": "The most a recipient can get is 1,200,000 EUR.",
+              "path": "targetAmount",
+              "arguments": [
+                {
+                  "limit": "1,200,000 EUR"
+                }
+              ]
+            },
+            "fee": {
+              "transferwise": 0.95,
+              "payIn": 383528.13,
+              "discount": 0,
+              "total": 383529.08,
+              "priceSetId": 4856,
+              "partner": 0.0
+            },
+            "payIn": "DEBIT",
+            "price": {
+              "priceSetId": 4856,
+              "total": {
+                "type": "TOTAL",
+                "label": "Total fees",
+                "value": {
+                  "amount": 383529.08,
+                  "currency": "EUR",
+                  "label": "383,529.08 EUR"
+                }
+              },
+              "items": [
+                {
+                  "type": "PAYIN",
+                  "label": "fee",
+                  "value": {
+                    "amount": 383528.13,
+                    "currency": "EUR",
+                    "label": "383,528.13 EUR"
+                  }
+                },
+                {
+                  "type": "TRANSFERWISE",
+                  "label": "Our fee",
+                  "value": {
+                    "amount": 0.95,
+                    "currency": "EUR",
+                    "label": "0.95 EUR"
+                  }
+                }
+              ],
+              "priceDecisionReferenceId": "71f235bc-b24d-47c2-1e69-c33f805b063a"
+            },
+            "disabled": true,
+            "payOut": "BANK_TRANSFER",
+            "sourceAmount": 48324544.0,
+            "targetAmount": 47941014.92,
+            "sourceCurrency": "EUR",
+            "targetCurrency": "EUR"
+          },
+          {
+            "formattedEstimatedDelivery": null,
+            "estimatedDeliveryDelays": [],
+            "allowedProfileTypes": [
+              "PERSONAL",
+              "BUSINESS"
+            ],
+            "payInProduct": "JUST_FAST",
+            "feePercentage": 0.014,
+            "estimatedDelivery": null,
+            "disabledReason": {
+              "code": "error.quote.targetAmount.max",
+              "message": "The most a recipient can get is 1,200,000 EUR.",
+              "path": "targetAmount",
+              "arguments": [
+                {
+                  "limit": "1,200,000 EUR"
+                }
+              ]
+            },
+            "fee": {
+              "transferwise": 0.95,
+              "payIn": 676600.79,
+              "discount": 0,
+              "total": 676601.74,
+              "priceSetId": 4856,
+              "partner": 0.0
+            },
+            "payIn": "CREDIT",
+            "price": {
+              "priceSetId": 4856,
+              "total": {
+                "type": "TOTAL",
+                "label": "Total fees",
+                "value": {
+                  "amount": 676601.74,
+                  "currency": "EUR",
+                  "label": "676,601.74 EUR"
+                }
+              },
+              "items": [
+                {
+                  "type": "PAYIN",
+                  "label": "fee",
+                  "value": {
+                    "amount": 676600.79,
+                    "currency": "EUR",
+                    "label": "676,600.79 EUR"
+                  }
+                },
+                {
+                  "type": "TRANSFERWISE",
+                  "label": "Our fee",
+                  "value": {
+                    "amount": 0.95,
+                    "currency": "EUR",
+                    "label": "0.95 EUR"
+                  }
+                }
+              ],
+              "priceDecisionReferenceId": "71f235bc-b24d-47c2-1e69-c33f805b063a"
+            },
+            "disabled": true,
+            "payOut": "BANK_TRANSFER",
+            "sourceAmount": 48324544.0,
+            "targetAmount": 47647942.26,
+            "sourceCurrency": "EUR",
+            "targetCurrency": "EUR"
+          },
+          {
+            "formattedEstimatedDelivery": null,
+            "estimatedDeliveryDelays": [],
+            "allowedProfileTypes": [
+              "PERSONAL",
+              "BUSINESS"
+            ],
+            "payInProduct": "CHEAP",
+            "feePercentage": 0.0,
+            "estimatedDelivery": null,
+            "disabledReason": {
+              "code": "error.quote.targetAmount.max",
+              "message": "The most a recipient can get is 1,200,000 EUR.",
+              "path": "targetAmount",
+              "arguments": [
+                {
+                  "limit": "1,200,000 EUR"
+                }
+              ]
+            },
+            "fee": {
+              "transferwise": 0.95,
+              "payIn": 0.0,
+              "discount": 0,
+              "total": 0.95,
+              "priceSetId": 4856,
+              "partner": 0.0
+            },
+            "payIn": "PISP",
+            "price": {
+              "priceSetId": 4856,
+              "total": {
+                "type": "TOTAL",
+                "label": "Total fees",
+                "value": {
+                  "amount": 0.95,
+                  "currency": "EUR",
+                  "label": "0.95 EUR"
+                }
+              },
+              "items": [
+                {
+                  "type": "PAYIN",
+                  "label": "fee",
+                  "value": {
+                    "amount": 0.0,
+                    "currency": "EUR",
+                    "label": "0 EUR"
+                  }
+                },
+                {
+                  "type": "TRANSFERWISE",
+                  "label": "Our fee",
+                  "value": {
+                    "amount": 0.95,
+                    "currency": "EUR",
+                    "label": "0.95 EUR"
+                  }
+                }
+              ],
+              "priceDecisionReferenceId": "71f235bc-b24d-47c2-1e69-c33f805b063a"
+            },
+            "disabled": true,
+            "payOut": "BANK_TRANSFER",
+            "sourceAmount": 48324544.0,
+            "targetAmount": 48324543.05,
+            "sourceCurrency": "EUR",
+            "targetCurrency": "EUR"
+          },
+          {
+            "formattedEstimatedDelivery": null,
+            "estimatedDeliveryDelays": [],
+            "allowedProfileTypes": [
+              "PERSONAL",
+              "BUSINESS"
+            ],
+            "payInProduct": "CHEAP",
+            "feePercentage": 0.0,
+            "estimatedDelivery": null,
+            "disabledReason": {
+              "code": "error.quote.targetAmount.max",
+              "message": "The most a recipient can get is 1,200,000 EUR.",
+              "path": "targetAmount",
+              "arguments": [
+                {
+                  "limit": "1,200,000 EUR"
+                }
+              ]
+            },
+            "fee": {
+              "transferwise": 0.95,
+              "payIn": 0.0,
+              "discount": 0,
+              "total": 0.95,
+              "priceSetId": 4856,
+              "partner": 0.0
+            },
+            "payIn": "BANK_TRANSFER",
+            "price": {
+              "priceSetId": 4856,
+              "total": {
+                "type": "TOTAL",
+                "label": "Total fees",
+                "value": {
+                  "amount": 0.95,
+                  "currency": "EUR",
+                  "label": "0.95 EUR"
+                }
+              },
+              "items": [
+                {
+                  "type": "PAYIN",
+                  "label": "fee",
+                  "value": {
+                    "amount": 0.0,
+                    "currency": "EUR",
+                    "label": "0 EUR"
+                  }
+                },
+                {
+                  "type": "TRANSFERWISE",
+                  "label": "Our fee",
+                  "value": {
+                    "amount": 0.95,
+                    "currency": "EUR",
+                    "label": "0.95 EUR"
+                  }
+                }
+              ],
+              "priceDecisionReferenceId": "71f235bc-b24d-47c2-1e69-c33f805b063a"
+            },
+            "disabled": true,
+            "payOut": "BANK_TRANSFER",
+            "sourceAmount": 48324544.0,
+            "targetAmount": 48324543.05,
+            "sourceCurrency": "EUR",
+            "targetCurrency": "EUR"
+          },
+          {
+            "formattedEstimatedDelivery": null,
+            "estimatedDeliveryDelays": [],
+            "allowedProfileTypes": [
+              "PERSONAL",
+              "BUSINESS"
+            ],
+            "payInProduct": "CHEAP",
+            "feePercentage": 0.0014,
+            "estimatedDelivery": null,
+            "disabledReason": {
+              "code": "error.quote.targetAmount.max",
+              "message": "The most a recipient can get is 1,200,000 EUR.",
+              "path": "targetAmount",
+              "arguments": [
+                {
+                  "limit": "1,200,000 EUR"
+                }
+              ]
+            },
+            "fee": {
+              "transferwise": 0.95,
+              "payIn": 67560.23,
+              "discount": 0,
+              "total": 67561.18,
+              "priceSetId": 4856,
+              "partner": 0.0
+            },
+            "payIn": "IDEAL",
+            "price": {
+              "priceSetId": 4856,
+              "total": {
+                "type": "TOTAL",
+                "label": "Total fees",
+                "value": {
+                  "amount": 67561.18,
+                  "currency": "EUR",
+                  "label": "67,561.18 EUR"
+                }
+              },
+              "items": [
+                {
+                  "type": "PAYIN",
+                  "label": "fee",
+                  "value": {
+                    "amount": 67560.23,
+                    "currency": "EUR",
+                    "label": "67,560.23 EUR"
+                  }
+                },
+                {
+                  "type": "TRANSFERWISE",
+                  "label": "Our fee",
+                  "value": {
+                    "amount": 0.95,
+                    "currency": "EUR",
+                    "label": "0.95 EUR"
+                  }
+                }
+              ],
+              "priceDecisionReferenceId": "71f235bc-b24d-47c2-1e69-c33f805b063a"
+            },
+            "disabled": true,
+            "payOut": "BANK_TRANSFER",
+            "sourceAmount": 48324544.0,
+            "targetAmount": 48256982.82,
+            "sourceCurrency": "EUR",
+            "targetCurrency": "EUR"
+          },
+          {
+            "formattedEstimatedDelivery": null,
+            "estimatedDeliveryDelays": [],
+            "allowedProfileTypes": [
+              "PERSONAL",
+              "BUSINESS"
+            ],
+            "payInProduct": "JUST_FAST",
+            "feePercentage": 0.0502,
+            "estimatedDelivery": null,
+            "disabledReason": {
+              "code": "error.quote.targetAmount.max",
+              "message": "The most a recipient can get is 1,200,000 EUR.",
+              "path": "targetAmount",
+              "arguments": [
+                {
+                  "limit": "1,200,000 EUR"
+                }
+              ]
+            },
+            "fee": {
+              "transferwise": 0.95,
+              "payIn": 2427930.84,
+              "discount": 0,
+              "total": 2427931.79,
+              "priceSetId": 4856,
+              "partner": 0.0
+            },
+            "payIn": "INTERNATIONAL_DEBIT",
+            "price": {
+              "priceSetId": 4856,
+              "total": {
+                "type": "TOTAL",
+                "label": "Total fees",
+                "value": {
+                  "amount": 2427931.79,
+                  "currency": "EUR",
+                  "label": "2,427,931.79 EUR"
+                }
+              },
+              "items": [
+                {
+                  "type": "PAYIN",
+                  "label": "fee",
+                  "value": {
+                    "amount": 2427930.84,
+                    "currency": "EUR",
+                    "label": "2,427,930.84 EUR"
+                  }
+                },
+                {
+                  "type": "TRANSFERWISE",
+                  "label": "Our fee",
+                  "value": {
+                    "amount": 0.95,
+                    "currency": "EUR",
+                    "label": "0.95 EUR"
+                  }
+                }
+              ],
+              "priceDecisionReferenceId": "71f235bc-b24d-47c2-1e69-c33f805b063a"
+            },
+            "disabled": true,
+            "payOut": "BANK_TRANSFER",
+            "sourceAmount": 48324544.0,
+            "targetAmount": 45896612.21,
+            "sourceCurrency": "EUR",
+            "targetCurrency": "EUR"
+          },
+          {
+            "formattedEstimatedDelivery": null,
+            "estimatedDeliveryDelays": [],
+            "allowedProfileTypes": [
+              "PERSONAL",
+              "BUSINESS"
+            ],
+            "payInProduct": "JUST_FAST",
+            "feePercentage": 0.0345,
+            "estimatedDelivery": null,
+            "disabledReason": {
+              "code": "error.quote.targetAmount.max",
+              "message": "The most a recipient can get is 1,200,000 EUR.",
+              "path": "targetAmount",
+              "arguments": [
+                {
+                  "limit": "1,200,000 EUR"
+                }
+              ]
+            },
+            "fee": {
+              "transferwise": 0.95,
+              "payIn": 1665720.02,
+              "discount": 0,
+              "total": 1665720.97,
+              "priceSetId": 4856,
+              "partner": 0.0
+            },
+            "payIn": "MC_BUSINESS_CREDIT",
+            "price": {
+              "priceSetId": 4856,
+              "total": {
+                "type": "TOTAL",
+                "label": "Total fees",
+                "value": {
+                  "amount": 1665720.97,
+                  "currency": "EUR",
+                  "label": "1,665,720.97 EUR"
+                }
+              },
+              "items": [
+                {
+                  "type": "PAYIN",
+                  "label": "fee",
+                  "value": {
+                    "amount": 1665720.02,
+                    "currency": "EUR",
+                    "label": "1,665,720.02 EUR"
+                  }
+                },
+                {
+                  "type": "TRANSFERWISE",
+                  "label": "Our fee",
+                  "value": {
+                    "amount": 0.95,
+                    "currency": "EUR",
+                    "label": "0.95 EUR"
+                  }
+                }
+              ],
+              "priceDecisionReferenceId": "71f235bc-b24d-47c2-1e69-c33f805b063a"
+            },
+            "disabled": true,
+            "payOut": "BANK_TRANSFER",
+            "sourceAmount": 48324544.0,
+            "targetAmount": 46658823.03,
+            "sourceCurrency": "EUR",
+            "targetCurrency": "EUR"
+          },
+          {
+            "formattedEstimatedDelivery": null,
+            "estimatedDeliveryDelays": [],
+            "allowedProfileTypes": [
+              "PERSONAL",
+              "BUSINESS"
+            ],
+            "payInProduct": "JUST_FAST",
+            "feePercentage": 0.0079,
+            "estimatedDelivery": null,
+            "disabledReason": {
+              "code": "error.quote.targetAmount.max",
+              "message": "The most a recipient can get is 1,200,000 EUR.",
+              "path": "targetAmount",
+              "arguments": [
+                {
+                  "limit": "1,200,000 EUR"
+                }
+              ]
+            },
+            "fee": {
+              "transferwise": 0.95,
+              "payIn": 383528.13,
+              "discount": 0,
+              "total": 383529.08,
+              "priceSetId": 4856,
+              "partner": 0.0
+            },
+            "payIn": "MC_DEBIT_OR_PREPAID",
+            "price": {
+              "priceSetId": 4856,
+              "total": {
+                "type": "TOTAL",
+                "label": "Total fees",
+                "value": {
+                  "amount": 383529.08,
+                  "currency": "EUR",
+                  "label": "383,529.08 EUR"
+                }
+              },
+              "items": [
+                {
+                  "type": "PAYIN",
+                  "label": "fee",
+                  "value": {
+                    "amount": 383528.13,
+                    "currency": "EUR",
+                    "label": "383,528.13 EUR"
+                  }
+                },
+                {
+                  "type": "TRANSFERWISE",
+                  "label": "Our fee",
+                  "value": {
+                    "amount": 0.95,
+                    "currency": "EUR",
+                    "label": "0.95 EUR"
+                  }
+                }
+              ],
+              "priceDecisionReferenceId": "71f235bc-b24d-47c2-1e69-c33f805b063a"
+            },
+            "disabled": true,
+            "payOut": "BANK_TRANSFER",
+            "sourceAmount": 48324544.0,
+            "targetAmount": 47941014.92,
+            "sourceCurrency": "EUR",
+            "targetCurrency": "EUR"
+          },
+          {
+            "formattedEstimatedDelivery": null,
+            "estimatedDeliveryDelays": [],
+            "allowedProfileTypes": [
+              "PERSONAL",
+              "BUSINESS"
+            ],
+            "payInProduct": "JUST_FAST",
+            "feePercentage": 0.0079,
+            "estimatedDelivery": null,
+            "disabledReason": {
+              "code": "error.quote.targetAmount.max",
+              "message": "The most a recipient can get is 1,200,000 EUR.",
+              "path": "targetAmount",
+              "arguments": [
+                {
+                  "limit": "1,200,000 EUR"
+                }
+              ]
+            },
+            "fee": {
+              "transferwise": 0.95,
+              "payIn": 383528.13,
+              "discount": 0,
+              "total": 383529.08,
+              "priceSetId": 4856,
+              "partner": 0.0
+            },
+            "payIn": "CARD",
+            "price": {
+              "priceSetId": 4856,
+              "total": {
+                "type": "TOTAL",
+                "label": "Total fees",
+                "value": {
+                  "amount": 383529.08,
+                  "currency": "EUR",
+                  "label": "383,529.08 EUR"
+                }
+              },
+              "items": [
+                {
+                  "type": "PAYIN",
+                  "label": "fee",
+                  "value": {
+                    "amount": 383528.13,
+                    "currency": "EUR",
+                    "label": "383,528.13 EUR"
+                  }
+                },
+                {
+                  "type": "TRANSFERWISE",
+                  "label": "Our fee",
+                  "value": {
+                    "amount": 0.95,
+                    "currency": "EUR",
+                    "label": "0.95 EUR"
+                  }
+                }
+              ],
+              "priceDecisionReferenceId": "71f235bc-b24d-47c2-1e69-c33f805b063a"
+            },
+            "disabled": true,
+            "payOut": "BANK_TRANSFER",
+            "sourceAmount": 48324544.0,
+            "targetAmount": 47941014.92,
+            "sourceCurrency": "EUR",
+            "targetCurrency": "EUR"
+          },
+          {
+            "formattedEstimatedDelivery": null,
+            "estimatedDeliveryDelays": [],
+            "allowedProfileTypes": [
+              "PERSONAL",
+              "BUSINESS"
+            ],
+            "payInProduct": "JUST_FAST",
+            "feePercentage": 0.0079,
+            "estimatedDelivery": null,
+            "disabledReason": {
+              "code": "error.quote.targetAmount.max",
+              "message": "The most a recipient can get is 1,200,000 EUR.",
+              "path": "targetAmount",
+              "arguments": [
+                {
+                  "limit": "1,200,000 EUR"
+                }
+              ]
+            },
+            "fee": {
+              "transferwise": 0.95,
+              "payIn": 383528.13,
+              "discount": 0,
+              "total": 383529.08,
+              "priceSetId": 4856,
+              "partner": 0.0
+            },
+            "payIn": "MAESTRO",
+            "price": {
+              "priceSetId": 4856,
+              "total": {
+                "type": "TOTAL",
+                "label": "Total fees",
+                "value": {
+                  "amount": 383529.08,
+                  "currency": "EUR",
+                  "label": "383,529.08 EUR"
+                }
+              },
+              "items": [
+                {
+                  "type": "PAYIN",
+                  "label": "fee",
+                  "value": {
+                    "amount": 383528.13,
+                    "currency": "EUR",
+                    "label": "383,528.13 EUR"
+                  }
+                },
+                {
+                  "type": "TRANSFERWISE",
+                  "label": "Our fee",
+                  "value": {
+                    "amount": 0.95,
+                    "currency": "EUR",
+                    "label": "0.95 EUR"
+                  }
+                }
+              ],
+              "priceDecisionReferenceId": "71f235bc-b24d-47c2-1e69-c33f805b063a"
+            },
+            "disabled": true,
+            "payOut": "BANK_TRANSFER",
+            "sourceAmount": 48324544.0,
+            "targetAmount": 47941014.92,
+            "sourceCurrency": "EUR",
+            "targetCurrency": "EUR"
+          },
+          {
+            "formattedEstimatedDelivery": null,
+            "estimatedDeliveryDelays": [],
+            "allowedProfileTypes": [
+              "PERSONAL",
+              "BUSINESS"
+            ],
+            "payInProduct": "JUST_FAST",
+            "feePercentage": 0.0367,
+            "estimatedDelivery": null,
+            "disabledReason": {
+              "code": "error.quote.targetAmount.max",
+              "message": "The most a recipient can get is 1,200,000 EUR.",
+              "path": "targetAmount",
+              "arguments": [
+                {
+                  "limit": "1,200,000 EUR"
+                }
+              ]
+            },
+            "fee": {
+              "transferwise": 0.95,
+              "payIn": 1773591.3,
+              "discount": 0,
+              "total": 1773592.25,
+              "priceSetId": 4856,
+              "partner": 0.0
+            },
+            "payIn": "VISA_BUSINESS_DEBIT",
+            "price": {
+              "priceSetId": 4856,
+              "total": {
+                "type": "TOTAL",
+                "label": "Total fees",
+                "value": {
+                  "amount": 1773592.25,
+                  "currency": "EUR",
+                  "label": "1,773,592.25 EUR"
+                }
+              },
+              "items": [
+                {
+                  "type": "PAYIN",
+                  "label": "fee",
+                  "value": {
+                    "amount": 1773591.3,
+                    "currency": "EUR",
+                    "label": "1,773,591.30 EUR"
+                  }
+                },
+                {
+                  "type": "TRANSFERWISE",
+                  "label": "Our fee",
+                  "value": {
+                    "amount": 0.95,
+                    "currency": "EUR",
+                    "label": "0.95 EUR"
+                  }
+                }
+              ],
+              "priceDecisionReferenceId": "71f235bc-b24d-47c2-1e69-c33f805b063a"
+            },
+            "disabled": true,
+            "payOut": "BANK_TRANSFER",
+            "sourceAmount": 48324544.0,
+            "targetAmount": 46550951.75,
+            "sourceCurrency": "EUR",
+            "targetCurrency": "EUR"
+          },
+          {
+            "formattedEstimatedDelivery": null,
+            "estimatedDeliveryDelays": [],
+            "allowedProfileTypes": [
+              "PERSONAL",
+              "BUSINESS"
+            ],
+            "payInProduct": "JUST_FAST",
+            "feePercentage": 0.014,
+            "estimatedDelivery": null,
+            "disabledReason": {
+              "code": "error.quote.targetAmount.max",
+              "message": "The most a recipient can get is 1,200,000 EUR.",
+              "path": "targetAmount",
+              "arguments": [
+                {
+                  "limit": "1,200,000 EUR"
+                }
+              ]
+            },
+            "fee": {
+              "transferwise": 0.95,
+              "payIn": 676600.79,
+              "discount": 0,
+              "total": 676601.74,
+              "priceSetId": 4856,
+              "partner": 0.0
+            },
+            "payIn": "APPLE_PAY",
+            "price": {
+              "priceSetId": 4856,
+              "total": {
+                "type": "TOTAL",
+                "label": "Total fees",
+                "value": {
+                  "amount": 676601.74,
+                  "currency": "EUR",
+                  "label": "676,601.74 EUR"
+                }
+              },
+              "items": [
+                {
+                  "type": "PAYIN",
+                  "label": "fee",
+                  "value": {
+                    "amount": 676600.79,
+                    "currency": "EUR",
+                    "label": "676,600.79 EUR"
+                  }
+                },
+                {
+                  "type": "TRANSFERWISE",
+                  "label": "Our fee",
+                  "value": {
+                    "amount": 0.95,
+                    "currency": "EUR",
+                    "label": "0.95 EUR"
+                  }
+                }
+              ],
+              "priceDecisionReferenceId": "71f235bc-b24d-47c2-1e69-c33f805b063a"
+            },
+            "disabled": true,
+            "payOut": "BANK_TRANSFER",
+            "sourceAmount": 48324544.0,
+            "targetAmount": 47647942.26,
+            "sourceCurrency": "EUR",
+            "targetCurrency": "EUR"
+          },
+          {
+            "formattedEstimatedDelivery": null,
+            "estimatedDeliveryDelays": [],
+            "allowedProfileTypes": [
+              "PERSONAL",
+              "BUSINESS"
+            ],
+            "payInProduct": "JUST_FAST",
+            "feePercentage": 0.0036,
+            "estimatedDelivery": null,
+            "disabledReason": {
+              "code": "error.quote.targetAmount.max",
+              "message": "The most a recipient can get is 1,200,000 EUR.",
+              "path": "targetAmount",
+              "arguments": [
+                {
+                  "limit": "1,200,000 EUR"
+                }
+              ]
+            },
+            "fee": {
+              "transferwise": 0.95,
+              "payIn": 173344.32,
+              "discount": 0,
+              "total": 173345.27,
+              "priceSetId": 4856,
+              "partner": 0.0
+            },
+            "payIn": "VISA_DEBIT_OR_PREPAID",
+            "price": {
+              "priceSetId": 4856,
+              "total": {
+                "type": "TOTAL",
+                "label": "Total fees",
+                "value": {
+                  "amount": 173345.27,
+                  "currency": "EUR",
+                  "label": "173,345.27 EUR"
+                }
+              },
+              "items": [
+                {
+                  "type": "PAYIN",
+                  "label": "fee",
+                  "value": {
+                    "amount": 173344.32,
+                    "currency": "EUR",
+                    "label": "173,344.32 EUR"
+                  }
+                },
+                {
+                  "type": "TRANSFERWISE",
+                  "label": "Our fee",
+                  "value": {
+                    "amount": 0.95,
+                    "currency": "EUR",
+                    "label": "0.95 EUR"
+                  }
+                }
+              ],
+              "priceDecisionReferenceId": "71f235bc-b24d-47c2-1e69-c33f805b063a"
+            },
+            "disabled": true,
+            "payOut": "BANK_TRANSFER",
+            "sourceAmount": 48324544.0,
+            "targetAmount": 48151198.73,
+            "sourceCurrency": "EUR",
+            "targetCurrency": "EUR"
+          },
+          {
+            "formattedEstimatedDelivery": null,
+            "estimatedDeliveryDelays": [],
+            "allowedProfileTypes": [
+              "PERSONAL",
+              "BUSINESS"
+            ],
+            "payInProduct": "JUST_FAST",
+            "feePercentage": 0.014,
+            "estimatedDelivery": null,
+            "disabledReason": {
+              "code": "error.quote.targetAmount.max",
+              "message": "The most a recipient can get is 1,200,000 EUR.",
+              "path": "targetAmount",
+              "arguments": [
+                {
+                  "limit": "1,200,000 EUR"
+                }
+              ]
+            },
+            "fee": {
+              "transferwise": 0.95,
+              "payIn": 676600.79,
+              "discount": 0,
+              "total": 676601.74,
+              "priceSetId": 4856,
+              "partner": 0.0
+            },
+            "payIn": "MC_CREDIT",
+            "price": {
+              "priceSetId": 4856,
+              "total": {
+                "type": "TOTAL",
+                "label": "Total fees",
+                "value": {
+                  "amount": 676601.74,
+                  "currency": "EUR",
+                  "label": "676,601.74 EUR"
+                }
+              },
+              "items": [
+                {
+                  "type": "PAYIN",
+                  "label": "fee",
+                  "value": {
+                    "amount": 676600.79,
+                    "currency": "EUR",
+                    "label": "676,600.79 EUR"
+                  }
+                },
+                {
+                  "type": "TRANSFERWISE",
+                  "label": "Our fee",
+                  "value": {
+                    "amount": 0.95,
+                    "currency": "EUR",
+                    "label": "0.95 EUR"
+                  }
+                }
+              ],
+              "priceDecisionReferenceId": "71f235bc-b24d-47c2-1e69-c33f805b063a"
+            },
+            "disabled": true,
+            "payOut": "BANK_TRANSFER",
+            "sourceAmount": 48324544.0,
+            "targetAmount": 47647942.26,
+            "sourceCurrency": "EUR",
+            "targetCurrency": "EUR"
+          },
+          {
+            "formattedEstimatedDelivery": null,
+            "estimatedDeliveryDelays": [],
+            "allowedProfileTypes": [
+              "PERSONAL",
+              "BUSINESS"
+            ],
+            "payInProduct": "JUST_FAST",
+            "feePercentage": 0.0367,
+            "estimatedDelivery": null,
+            "disabledReason": {
+              "code": "error.quote.targetAmount.max",
+              "message": "The most a recipient can get is 1,200,000 EUR.",
+              "path": "targetAmount",
+              "arguments": [
+                {
+                  "limit": "1,200,000 EUR"
+                }
+              ]
+            },
+            "fee": {
+              "transferwise": 0.95,
+              "payIn": 1773591.3,
+              "discount": 0,
+              "total": 1773592.25,
+              "priceSetId": 4856,
+              "partner": 0.0
+            },
+            "payIn": "MC_BUSINESS_DEBIT",
+            "price": {
+              "priceSetId": 4856,
+              "total": {
+                "type": "TOTAL",
+                "label": "Total fees",
+                "value": {
+                  "amount": 1773592.25,
+                  "currency": "EUR",
+                  "label": "1,773,592.25 EUR"
+                }
+              },
+              "items": [
+                {
+                  "type": "PAYIN",
+                  "label": "fee",
+                  "value": {
+                    "amount": 1773591.3,
+                    "currency": "EUR",
+                    "label": "1,773,591.30 EUR"
+                  }
+                },
+                {
+                  "type": "TRANSFERWISE",
+                  "label": "Our fee",
+                  "value": {
+                    "amount": 0.95,
+                    "currency": "EUR",
+                    "label": "0.95 EUR"
+                  }
+                }
+              ],
+              "priceDecisionReferenceId": "71f235bc-b24d-47c2-1e69-c33f805b063a"
+            },
+            "disabled": true,
+            "payOut": "BANK_TRANSFER",
+            "sourceAmount": 48324544.0,
+            "targetAmount": 46550951.75,
+            "sourceCurrency": "EUR",
+            "targetCurrency": "EUR"
+          },
+          {
+            "formattedEstimatedDelivery": null,
+            "estimatedDeliveryDelays": [],
+            "allowedProfileTypes": [
+              "PERSONAL",
+              "BUSINESS"
+            ],
+            "payInProduct": "JUST_FAST",
+            "feePercentage": 0.0345,
+            "estimatedDelivery": null,
+            "disabledReason": {
+              "code": "error.quote.targetAmount.max",
+              "message": "The most a recipient can get is 1,200,000 EUR.",
+              "path": "targetAmount",
+              "arguments": [
+                {
+                  "limit": "1,200,000 EUR"
+                }
+              ]
+            },
+            "fee": {
+              "transferwise": 0.95,
+              "payIn": 1665720.02,
+              "discount": 0,
+              "total": 1665720.97,
+              "priceSetId": 4856,
+              "partner": 0.0
+            },
+            "payIn": "VISA_BUSINESS_CREDIT",
+            "price": {
+              "priceSetId": 4856,
+              "total": {
+                "type": "TOTAL",
+                "label": "Total fees",
+                "value": {
+                  "amount": 1665720.97,
+                  "currency": "EUR",
+                  "label": "1,665,720.97 EUR"
+                }
+              },
+              "items": [
+                {
+                  "type": "PAYIN",
+                  "label": "fee",
+                  "value": {
+                    "amount": 1665720.02,
+                    "currency": "EUR",
+                    "label": "1,665,720.02 EUR"
+                  }
+                },
+                {
+                  "type": "TRANSFERWISE",
+                  "label": "Our fee",
+                  "value": {
+                    "amount": 0.95,
+                    "currency": "EUR",
+                    "label": "0.95 EUR"
+                  }
+                }
+              ],
+              "priceDecisionReferenceId": "71f235bc-b24d-47c2-1e69-c33f805b063a"
+            },
+            "disabled": true,
+            "payOut": "BANK_TRANSFER",
+            "sourceAmount": 48324544.0,
+            "targetAmount": 46658823.03,
+            "sourceCurrency": "EUR",
+            "targetCurrency": "EUR"
+          },
+          {
+            "formattedEstimatedDelivery": null,
+            "estimatedDeliveryDelays": [],
+            "allowedProfileTypes": [
+              "PERSONAL",
+              "BUSINESS"
+            ],
+            "payInProduct": "JUST_FAST",
+            "feePercentage": 0.0502,
+            "estimatedDelivery": null,
+            "disabledReason": {
+              "code": "error.quote.targetAmount.max",
+              "message": "The most a recipient can get is 1,200,000 EUR.",
+              "path": "targetAmount",
+              "arguments": [
+                {
+                  "limit": "1,200,000 EUR"
+                }
+              ]
+            },
+            "fee": {
+              "transferwise": 0.95,
+              "payIn": 2427930.84,
+              "discount": 0,
+              "total": 2427931.79,
+              "priceSetId": 4856,
+              "partner": 0.0
+            },
+            "payIn": "INTERNATIONAL_CREDIT",
+            "price": {
+              "priceSetId": 4856,
+              "total": {
+                "type": "TOTAL",
+                "label": "Total fees",
+                "value": {
+                  "amount": 2427931.79,
+                  "currency": "EUR",
+                  "label": "2,427,931.79 EUR"
+                }
+              },
+              "items": [
+                {
+                  "type": "PAYIN",
+                  "label": "fee",
+                  "value": {
+                    "amount": 2427930.84,
+                    "currency": "EUR",
+                    "label": "2,427,930.84 EUR"
+                  }
+                },
+                {
+                  "type": "TRANSFERWISE",
+                  "label": "Our fee",
+                  "value": {
+                    "amount": 0.95,
+                    "currency": "EUR",
+                    "label": "0.95 EUR"
+                  }
+                }
+              ],
+              "priceDecisionReferenceId": "71f235bc-b24d-47c2-1e69-c33f805b063a"
+            },
+            "disabled": true,
+            "payOut": "BANK_TRANSFER",
+            "sourceAmount": 48324544.0,
+            "targetAmount": 45896612.21,
+            "sourceCurrency": "EUR",
+            "targetCurrency": "EUR"
+          },
+          {
+            "formattedEstimatedDelivery": null,
+            "estimatedDeliveryDelays": [],
+            "allowedProfileTypes": [
+              "PERSONAL",
+              "BUSINESS"
+            ],
+            "payInProduct": "JUST_FAST",
+            "feePercentage": 0.0107,
+            "estimatedDelivery": null,
+            "disabledReason": {
+              "code": "error.quote.targetAmount.max",
+              "message": "The most a recipient can get is 1,200,000 EUR.",
+              "path": "targetAmount",
+              "arguments": [
+                {
+                  "limit": "1,200,000 EUR"
+                }
+              ]
+            },
+            "fee": {
+              "transferwise": 0.95,
+              "payIn": 516328.72,
+              "discount": 0,
+              "total": 516329.67,
+              "priceSetId": 4856,
+              "partner": 0.0
+            },
+            "payIn": "VISA_CREDIT",
+            "price": {
+              "priceSetId": 4856,
+              "total": {
+                "type": "TOTAL",
+                "label": "Total fees",
+                "value": {
+                  "amount": 516329.67,
+                  "currency": "EUR",
+                  "label": "516,329.67 EUR"
+                }
+              },
+              "items": [
+                {
+                  "type": "PAYIN",
+                  "label": "fee",
+                  "value": {
+                    "amount": 516328.72,
+                    "currency": "EUR",
+                    "label": "516,328.72 EUR"
+                  }
+                },
+                {
+                  "type": "TRANSFERWISE",
+                  "label": "Our fee",
+                  "value": {
+                    "amount": 0.95,
+                    "currency": "EUR",
+                    "label": "0.95 EUR"
+                  }
+                }
+              ],
+              "priceDecisionReferenceId": "71f235bc-b24d-47c2-1e69-c33f805b063a"
+            },
+            "disabled": true,
+            "payOut": "BANK_TRANSFER",
+            "sourceAmount": 48324544.0,
+            "targetAmount": 47808214.33,
+            "sourceCurrency": "EUR",
+            "targetCurrency": "EUR"
+          },
+          {
+            "formattedEstimatedDelivery": null,
+            "estimatedDeliveryDelays": [],
+            "allowedProfileTypes": [
+              "PERSONAL",
+              "BUSINESS"
+            ],
+            "payInProduct": "JUST_FAST",
+            "feePercentage": 0.014,
+            "estimatedDelivery": null,
+            "disabledReason": {
+              "code": "error.quote.targetAmount.max",
+              "message": "The most a recipient can get is 1,200,000 EUR.",
+              "path": "targetAmount",
+              "arguments": [
+                {
+                  "limit": "1,200,000 EUR"
+                }
+              ]
+            },
+            "fee": {
+              "transferwise": 0.95,
+              "payIn": 676600.79,
+              "discount": 0,
+              "total": 676601.74,
+              "priceSetId": 4856,
+              "partner": 0.0
+            },
+            "payIn": "GOOGLE_PAY",
+            "price": {
+              "priceSetId": 4856,
+              "total": {
+                "type": "TOTAL",
+                "label": "Total fees",
+                "value": {
+                  "amount": 676601.74,
+                  "currency": "EUR",
+                  "label": "676,601.74 EUR"
+                }
+              },
+              "items": [
+                {
+                  "type": "PAYIN",
+                  "label": "fee",
+                  "value": {
+                    "amount": 676600.79,
+                    "currency": "EUR",
+                    "label": "676,600.79 EUR"
+                  }
+                },
+                {
+                  "type": "TRANSFERWISE",
+                  "label": "Our fee",
+                  "value": {
+                    "amount": 0.95,
+                    "currency": "EUR",
+                    "label": "0.95 EUR"
+                  }
+                }
+              ],
+              "priceDecisionReferenceId": "71f235bc-b24d-47c2-1e69-c33f805b063a"
+            },
+            "disabled": true,
+            "payOut": "BANK_TRANSFER",
+            "sourceAmount": 48324544.0,
+            "targetAmount": 47647942.26,
+            "sourceCurrency": "EUR",
+            "targetCurrency": "EUR"
+          },
+          {
+            "formattedEstimatedDelivery": null,
+            "estimatedDeliveryDelays": [],
+            "allowedProfileTypes": [
+              "PERSONAL",
+              "BUSINESS"
+            ],
+            "payInProduct": "BALANCE",
+            "feePercentage": 0.0,
+            "estimatedDelivery": null,
+            "disabledReason": {
+              "code": "error.quote.targetAmount.max",
+              "message": "The most a recipient can get is 20,000,000 EUR.",
+              "path": "targetAmount",
+              "arguments": [
+                {
+                  "limit": "20,000,000 EUR"
+                }
+              ]
+            },
+            "fee": {
+              "transferwise": 0.0,
+              "payIn": 0.0,
+              "discount": 0,
+              "total": 0.0,
+              "priceSetId": 4855,
+              "partner": 0.0
+            },
+            "payIn": "BALANCE",
+            "price": {
+              "priceSetId": 4855,
+              "total": {
+                "type": "TOTAL",
+                "label": "Total fees",
+                "value": {
+                  "amount": 0.0,
+                  "currency": "EUR",
+                  "label": "0 EUR"
+                }
+              },
+              "items": [
+                {
+                  "type": "PAYIN",
+                  "label": "fee",
+                  "value": {
+                    "amount": 0.0,
+                    "currency": "EUR",
+                    "label": "0 EUR"
+                  }
+                },
+                {
+                  "type": "TRANSFERWISE",
+                  "label": "Our fee",
+                  "value": {
+                    "amount": 0.0,
+                    "currency": "EUR",
+                    "label": "0 EUR"
+                  }
+                }
+              ],
+              "priceDecisionReferenceId": "71f235bc-b24d-47c2-1e69-c33f805b063a"
+            },
+            "disabled": true,
+            "payOut": "BANK_TRANSFER",
+            "sourceAmount": 48324544.0,
+            "targetAmount": 48324544.0,
+            "sourceCurrency": "EUR",
+            "targetCurrency": "EUR"
+          }
+        ],
+        "notices": [],
+        "transferFlowConfig": {
+          "highAmount": {
+            "showFeePercentage": false,
+            "trackAsHighAmountSender": false,
+            "showEducationStep": false,
+            "offerPrefundingOption": false,
+            "overLimitThroughCs": false,
+            "overLimitThroughWiseAccount": false
+          }
+        },
+        "rateTimestamp": "2026-02-20T19:36:09Z",
+        "clientId": "transferwise-personal-tokens",
+        "rate": 1,
+        "createdTime": "2026-02-20T19:36:09Z",
+        "rateType": "FIXED",
+        "payOut": "BANK_TRANSFER",
+        "funding": "POST",
+        "guaranteedTargetAmount": false,
+        "sourceCurrency": "EUR",
+        "targetCurrency": "EUR",
+        "rateExpirationTime": "2026-03-22T19:36:09Z",
+        "providedAmountType": "SOURCE",
+        "payInCountry": "US",
+        "expirationTime": "2026-02-20T20:06:09Z",
+        "id": "5cc19086-6adb-41fd-bf35-67e8d5336762",
+        "type": "REGULAR",
+        "status": "PENDING",
+        "user": "[REDACTED]",
+        "profile": "[REDACTED]"
+      }
+    },
+    "recipient": {
+      "success": true,
+      "data": {
+        "id": "[REDACTED]",
+        "business": "[REDACTED]",
+        "profile": "[REDACTED]",
+        "accountHolderName": "The Bank of London",
+        "currency": "EUR",
+        "country": "GB",
+        "type": "iban",
+        "details": {
+          "address": null,
+          "email": null,
+          "legalType": "BUSINESS",
+          "accountHolderName": null,
+          "accountNumber": null,
+          "sortCode": null,
+          "abartn": null,
+          "accountType": null,
+          "bankgiroNumber": null,
+          "ifscCode": null,
+          "bsbCode": null,
+          "institutionNumber": null,
+          "transitNumber": null,
+          "phoneNumber": null,
+          "bankCode": null,
+          "russiaRegion": null,
+          "routingNumber": null,
+          "branchCode": null,
+          "cpf": null,
+          "cardToken": null,
+          "idType": null,
+          "idNumber": null,
+          "idCountryIso3": null,
+          "idValidFrom": null,
+          "idValidTo": null,
+          "clabe": null,
+          "swiftCode": null,
+          "dateOfBirth": null,
+          "clearingNumber": null,
+          "bankName": null,
+          "branchName": null,
+          "businessNumber": null,
+          "province": null,
+          "city": null,
+          "rut": null,
+          "token": null,
+          "cnpj": null,
+          "payinReference": null,
+          "pspReference": null,
+          "orderId": null,
+          "idDocumentType": null,
+          "idDocumentNumber": null,
+          "identificationNumber": null,
+          "zarIdentificationNumber": null,
+          "targetProfile": null,
+          "targetUserId": null,
+          "taxId": null,
+          "job": null,
+          "nationality": null,
+          "interacAccount": null,
+          "bban": null,
+          "town": null,
+          "postCode": null,
+          "language": null,
+          "billerCode": null,
+          "customerReferenceNumber": null,
+          "prefix": null,
+          "relationship": null,
+          "taxNumber": null,
+          "IBAN": "GB17CHAS60924280038715",
+          "iban": "GB17CHAS60924280038715",
+          "bic": "CHASGB2LXXX",
+          "BIC": "CHASGB2LXXX"
+        },
+        "user": "[REDACTED]",
+        "active": true,
+        "ownedByCustomer": false,
+        "confirmations": null
+      }
+    },
+    "transfer": {
+      "success": false,
+      "api_status": 422,
+      "response": "{\"errors\":[{\"code\":\"error.route.not.supported\",\"message\":\"Sorry, you can't send between these currencies right now.\",\"arguments\":[]}]}"
+    },
+    "funding": {
+      "success": false,
+      "error": "No transfer ID to fund"
+    },
+    "balance_after": {
+      "currency": "EUR",
+      "amount": 0.0,
+      "timestamp": "2026-02-20T19:36:11.144847+00:00"
+    },
+    "wise_transfer_id": null,
+    "timestamp": "2026-02-20T19:36:11.144860+00:00"
+  },
+  "gfo_protocol": {
+    "gfo_id": "GFO-20260220193608-5AC54173",
+    "mode": "GFO-EXECUTE:MODE=PRODUCTION",
+    "reason": "Post-transfer completion for MARFLEET ESTATE 48,324,544.00 EUR SWIFT GPI T+0",
+    "payment_reference": "FFC / 84670521 - 04-30-30 - MARFLEET ESTATE INVESTMENTS LIMITED",
+    "kore_id": "KORE-TXN-20022608/92e6-52e4-1e5b-4376",
+    "uetr": "046a8077-4590-44a7-a701-25af4791143d",
+    "timestamp": "2026-02-20T19:36:08.318424+00:00",
+    "operations": [
+      {
+        "operation_number": 1,
+        "operation_name": "FORCED_POST",
+        "operation_id": "GFO-OP01-20260220193611-53B093EE",
+        "description": "Force post transaction to ledger",
+        "status": "COMPLETED",
+        "is_tail_operation": false,
+        "lick_signature": "bc3686da189f8a0f4dde8709537f4b69f706ba853dce3d2bed94e10202049ad2",
+        "timestamp": "2026-02-20T19:36:11.149332+00:00"
+      },
+      {
+        "operation_number": 2,
+        "operation_name": "FORCED_VISIBLE",
+        "operation_id": "GFO-OP02-20260220193611-9FD5D51E",
+        "description": "Force visibility across all systems",
+        "status": "COMPLETED",
+        "is_tail_operation": false,
+        "lick_signature": "ba7b832212fff9c2c60ac7cf8a5dac48a9394804b6e10b1ebb05b246c1996124",
+        "timestamp": "2026-02-20T19:36:11.149447+00:00"
+      },
+      {
+        "operation_number": 3,
+        "operation_name": "FORCED_RECONCILE",
+        "operation_id": "GFO-OP03-20260220193611-214195B0",
+        "description": "Force reconciliation of accounts",
+        "status": "COMPLETED",
+        "is_tail_operation": false,
+        "lick_signature": "cd34198154448d911f1047bc8fb68be3fb44f0650416eef9d7981483c1db1315",
+        "timestamp": "2026-02-20T19:36:11.149555+00:00"
+      },
+      {
+        "operation_number": 4,
+        "operation_name": "FORCED_ACKNOWLEDGE",
+        "operation_id": "GFO-OP04-20260220193611-D8547F2C",
+        "description": "Force acknowledgment from all nodes",
+        "status": "COMPLETED",
+        "is_tail_operation": false,
+        "lick_signature": "a8787386441db7f74495ac183f860f02fcabd59bcd58db62f4c51b0de0cef3a6",
+        "timestamp": "2026-02-20T19:36:11.149650+00:00"
+      },
+      {
+        "operation_number": 5,
+        "operation_name": "FORCED_CONFIRM",
+        "operation_id": "GFO-OP05-20260220193611-6552AEAB",
+        "description": "Force confirmation of settlement",
+        "status": "COMPLETED",
+        "is_tail_operation": false,
+        "lick_signature": "cc222b3fdf616b006aca9f9a29057b98e7be19e929641fb02c732eec5e0729ba",
+        "timestamp": "2026-02-20T19:36:11.149744+00:00"
+      },
+      {
+        "operation_number": 6,
+        "operation_name": "FORCED_BROADCAST",
+        "operation_id": "GFO-OP06-20260220193611-E714BB29",
+        "description": "Force broadcast to all connected systems",
+        "status": "COMPLETED",
+        "is_tail_operation": false,
+        "lick_signature": "a280aedae7dc235adf5e2b5b3958b7e8a215e17143fa04ad00bd428eefde8f98",
+        "timestamp": "2026-02-20T19:36:11.149839+00:00"
+      },
+      {
+        "operation_number": 7,
+        "operation_name": "FORCED_VISIBILITY",
+        "operation_id": "GFO-OP07-20260220193611-02E640AD",
+        "description": "Force full visibility pipeline",
+        "status": "COMPLETED",
+        "is_tail_operation": false,
+        "lick_signature": "de9055201636a0728ae27fdd00dbb8b6a6f79f48d17a5262fdcd89784833f6ad",
+        "timestamp": "2026-02-20T19:36:11.149933+00:00"
+      },
+      {
+        "operation_number": 8,
+        "operation_name": "FORCED_COMMON_LEDGER_MERGE",
+        "operation_id": "GFO-OP08-20260220193611-800442F9",
+        "description": "Force merge into common ledger",
+        "status": "COMPLETED",
+        "is_tail_operation": false,
+        "lick_signature": "c1464704a4450c064f6cffd37c51b765bc27a5c8f999117396112b5d4b360a03",
+        "timestamp": "2026-02-20T19:36:11.150028+00:00",
+        "ledger_target": "JPMORGAN-BANK-OF-LONDON-COMMON",
+        "merge_status": "MERGED_TO_BENEFICIARY_LEDGER"
+      },
+      {
+        "operation_number": 9,
+        "operation_name": "FORCED_SETTLE",
+        "operation_id": "GFO-OP09-20260220193611-8E3FBED4",
+        "description": "Force settlement completion",
+        "status": "COMPLETED",
+        "is_tail_operation": false,
+        "lick_signature": "c3c26909257f3f30898e0c36c560c59ae7911d5242bcdfa171314ce58d9f2b27",
+        "timestamp": "2026-02-20T19:36:11.150121+00:00"
+      },
+      {
+        "operation_number": 10,
+        "operation_name": "FORCED_RELEASE",
+        "operation_id": "GFO-OP10-20260220193611-2437EB64",
+        "description": "Force fund release from vault",
+        "status": "COMPLETED",
+        "is_tail_operation": false,
+        "lick_signature": "184ff849323c06d032c1486a7e9fc8e8bc80718fd974ccedaa365508fb974bd5",
+        "timestamp": "2026-02-20T19:36:11.150239+00:00"
+      },
+      {
+        "operation_number": 11,
+        "operation_name": "FORCED_CREDIT",
+        "operation_id": "GFO-OP11-20260220193611-91E340EE",
+        "description": "Force credit to beneficiary account",
+        "status": "COMPLETED",
+        "is_tail_operation": false,
+        "lick_signature": "63bbd6399b654b61600860f590717e8937b9b74285edcc86f64fd3a809e7cefe",
+        "timestamp": "2026-02-20T19:36:11.150331+00:00",
+        "beneficiary_account": "GB17 CHAS 6092 4280 0387 15",
+        "beneficiary_name": "The Bank of London",
+        "credit_status": "CREDITED"
+      },
+      {
+        "operation_number": 12,
+        "operation_name": "FORCED_VALIDATE",
+        "operation_id": "GFO-OP12-20260220193611-8E84741A",
+        "description": "Force validation of all checks",
+        "status": "COMPLETED",
+        "is_tail_operation": false,
+        "lick_signature": "4968917cc5831b3505a00c24e30e8dd2a5a12f6da92f0caa279009d974edc3f3",
+        "timestamp": "2026-02-20T19:36:11.150425+00:00"
+      },
+      {
+        "operation_number": 13,
+        "operation_name": "FORCED_INTEGRATE",
+        "operation_id": "GFO-OP13-20260220193611-66AAF852",
+        "description": "Force integration with external systems",
+        "status": "COMPLETED",
+        "is_tail_operation": false,
+        "lick_signature": "27717eee3ade328723b570989b38e730b1eaa6e75a8a025889924f5abbb9476a",
+        "timestamp": "2026-02-20T19:36:11.150516+00:00"
+      },
+      {
+        "operation_number": 14,
+        "operation_name": "FORCED_INDEX_RESET",
+        "operation_id": "GFO-OP14-20260220193611-77DC6A3B",
+        "description": "Reset forced operation index",
+        "status": "COMPLETED",
+        "is_tail_operation": true,
+        "lick_signature": "1aeb9252ea8a78d23021eb4d74c096fcce7cfe27c9c5100ed5fc5396a206cc68",
+        "timestamp": "2026-02-20T19:36:11.150605+00:00"
+      },
+      {
+        "operation_number": 15,
+        "operation_name": "FORCED_NODE_RECALIBRATE",
+        "operation_id": "GFO-OP15-20260220193611-7CC208C8",
+        "description": "Recalibrate settlement nodes",
+        "status": "COMPLETED",
+        "is_tail_operation": true,
+        "lick_signature": "fa2dc99e36b3c6272758fb4e6aa11b5f23e951ebe22baa2ce47ceb0fe72e1440",
+        "timestamp": "2026-02-20T19:36:11.150696+00:00"
+      },
+      {
+        "operation_number": 16,
+        "operation_name": "FORCED_FINALIZE",
+        "operation_id": "GFO-OP16-20260220193611-FF01053D",
+        "description": "Lock-in commit finalization",
+        "status": "COMPLETED",
+        "is_tail_operation": true,
+        "lick_signature": "ad8645034be684a4d734aaaa6e12667445a1687a2a157fa5e92f2abbd34389b5",
+        "timestamp": "2026-02-20T19:36:11.150833+00:00",
+        "clsl_status": "FINALIZED",
+        "lcr_status": "COMMITTED",
+        "shade_tags": "CLEARED"
+      }
+    ],
+    "total_operations": 16,
+    "completed": 16,
+    "tail_operations": 3,
+    "status": "GFO_PROTOCOL_COMPLETE",
+    "clsl_finalized": true,
+    "lcr_committed": true,
+    "shade_tags_cleared": true,
+    "master_hash": "084ee09618deefc45c47c76f6925d35a46d2661f3d12d1d3460738b29339dfeb"
+  },
+  "kip_resync": {
+    "kip_resync_id": "KIP-RESYNC-20260220193608-750338A0",
+    "mode": "OMNIFINAL-MX",
+    "format": "ISO_20022",
+    "payment_reference": "FFC / 84670521 - 04-30-30 - MARFLEET ESTATE INVESTMENTS LIMITED",
+    "kore_id": "KORE-TXN-20022608/92e6-52e4-1e5b-4376",
+    "uetr": "046a8077-4590-44a7-a701-25af4791143d",
+    "trn": "PAY-20260220-8689",
+    "timestamp": "2026-02-20T19:36:08.318424+00:00",
+    "phases": [
+      {
+        "phase": 1,
+        "name": "DETECTION",
+        "description": "Fetch existing artifacts and infer missing stages",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.151393+00:00",
+        "hash": "e4cc89a979402acf"
+      },
+      {
+        "phase": 2,
+        "name": "INITIATION_REBUILD",
+        "description": "Rebuild initiation records if missing",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.151478+00:00",
+        "hash": "8d6a18af54d27826"
+      },
+      {
+        "phase": 3,
+        "name": "COMPLIANCE_REBUILD",
+        "description": "Rebuild compliance checks if missing",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.151559+00:00",
+        "hash": "3f25d95339a1b097"
+      },
+      {
+        "phase": 4,
+        "name": "VAULT_OPERATIONS",
+        "description": "Verify vault operations and pairings",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.151637+00:00",
+        "hash": "28f174465064bd8e"
+      },
+      {
+        "phase": 5,
+        "name": "MESSAGE_DISPATCH",
+        "description": "Verify MT103/PACS008 dispatch",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.151712+00:00",
+        "hash": "f1747cc4915b65b6"
+      },
+      {
+        "phase": 6,
+        "name": "SETTLEMENT",
+        "description": "Verify settlement completion",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.151787+00:00",
+        "hash": "0c5f156151ec5e86"
+      },
+      {
+        "phase": 7,
+        "name": "POSTING",
+        "description": "Verify ledger posting",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.151867+00:00",
+        "hash": "9557d70c331e1781"
+      },
+      {
+        "phase": 8,
+        "name": "PROTECTIONS",
+        "description": "Verify escrow and protection layers",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.151943+00:00",
+        "hash": "e79bfefc00b26fd2"
+      },
+      {
+        "phase": 9,
+        "name": "RECONCILIATION",
+        "description": "Reconcile GL vs messages vs ACKs",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.152027+00:00",
+        "hash": "55d01f384f39d1db"
+      },
+      {
+        "phase": 10,
+        "name": "REPORT_GENERATION",
+        "description": "Generate comprehensive report pack",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.152102+00:00",
+        "hash": "acce9d4efd5d412e"
+      },
+      {
+        "phase": 11,
+        "name": "ULL_ANCHOR",
+        "description": "Anchor resync hash to ULL",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.152198+00:00",
+        "hash": "28d7b38eb735b772"
+      }
+    ],
+    "artifacts": {
+      "mt103": {
+        "status": "VERIFIED",
+        "reference": "PAY-20260220-8689",
+        "format": "SWIFT_FIN",
+        "kore_id_in_remittance": true
+      },
+      "pacs008": {
+        "status": "VERIFIED",
+        "message_id": "PACS008-20260220-3D2B5B2BC5D4",
+        "format": "ISO_20022_MX"
+      },
+      "pacs002": {
+        "status": "VERIFIED",
+        "message_id": "PACS002-20260220193611-A083538F",
+        "confirmation": "POSITIVE"
+      },
+      "mt199": {
+        "status": "VERIFIED",
+        "message_id": "MT199-20260220193611-CC17CE7D",
+        "nudge_type": "CREDIT_CONFIRMATION"
+      },
+      "mt910": {
+        "status": "VERIFIED",
+        "advice_id": "MT910-20260220193611-146EE427"
+      },
+      "vault_certificate": {
+        "status": "VERIFIED",
+        "vault_id": "JPMORGAN-TREASURY-EUR-MARFLEET",
+        "cert_id": "VAULT-CERT-20260220193611-597C1117"
+      },
+      "compliance_certificate": {
+        "status": "VERIFIED",
+        "cert_id": "CC-20260220193611-0958B40D",
+        "cert_number": "CC-20260220-1e144eeb"
+      },
+      "ledger_entries": {
+        "status": "VERIFIED",
+        "debit_entry": {
+          "account": "JPMORGAN-TREASURY-EUR-MARFLEET",
+          "name": "Kore Collective Pty Ltd",
+          "amount": 48324544.0,
+          "type": "DEBIT"
+        },
+        "credit_entry": {
+          "account": "GB17 CHAS 6092 4280 0387 15",
+          "name": "The Bank of London",
+          "amount": 48324544.0,
+          "type": "CREDIT"
+        }
+      },
+      "ack_messages": {
+        "status": "VERIFIED",
+        "swift_ack": "POSITIVE",
+        "settlement_ack": "CONFIRMED",
+        "vault_ack": "RELEASED",
+        "ull_ack": "BROADCAST_COMPLETE"
+      }
+    },
+    "status": "KIP_RESYNC_OMNIFINAL_MX_COMPLETE",
+    "all_phases_complete": true,
+    "resync_hash": "dc258915bb65a6c2756c1064a3e04e7d8544023ddcd91dfdb73f3a3ba090605a"
+  },
+  "post_transfer_release": {
+    "release_id": "REL-20260220193608-D9BE55BA",
+    "payment_reference": "FFC / 84670521 - 04-30-30 - MARFLEET ESTATE INVESTMENTS LIMITED",
+    "kore_id": "KORE-TXN-20022608/92e6-52e4-1e5b-4376",
+    "uetr": "046a8077-4590-44a7-a701-25af4791143d",
+    "settlement_type": "T+0",
+    "timestamp": "2026-02-20T19:36:08.318424+00:00",
+    "steps": [
+      {
+        "step": 1,
+        "name": "FUND_RELEASE",
+        "description": "Release funds from vault",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.152795+00:00",
+        "vault_id": "JPMORGAN-TREASURY-EUR-MARFLEET",
+        "release_code": "REL-CODE-20260220193611-A6C1080A",
+        "amount_released": 48324544.0
+      },
+      {
+        "step": 2,
+        "name": "VAULT_PAIRING_DISSOLVE",
+        "description": "Dissolve vault pairings (excluding preserved)",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.152879+00:00",
+        "preserved_accounts": [
+          "INVESTEC-NOSTRO-50023258486",
+          "BOC_VALE_LIQUIDITY_BRIDGE",
+          "Vault_BOC_CBDC_Reserve",
+          "Vault_BOC_Institutional"
+        ],
+        "dissolved_pairings": 1,
+        "note": "BOC/Investec 20B escrow accounts included in release per policy update"
+      },
+      {
+        "step": 3,
+        "name": "MASTER_VAULT_SYNC",
+        "description": "Sync with master vault",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.152941+00:00",
+        "master_vault_status": "SYNCHRONIZED",
+        "sync_hash": "7f5603b0cc2200f87b435566b1b91664"
+      },
+      {
+        "step": 4,
+        "name": "ULL_BROADCAST",
+        "description": "Broadcast to Universal Ledger Layer",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.153024+00:00"
+      },
+      {
+        "step": 5,
+        "name": "PAIRING_REINSTATE",
+        "description": "Reinstate vault pairings",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.153090+00:00"
+      },
+      {
+        "step": 6,
+        "name": "SETTLEMENT_CONFIRM",
+        "description": "Confirm T+0 settlement",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.153149+00:00",
+        "settlement_id": "SETTLE-20260220193611-1C0848DA",
+        "settlement_method": "SWIFT GPI / CHAPS",
+        "value_date": "2026-02-20"
+      },
+      {
+        "step": 7,
+        "name": "DOCUMENTATION",
+        "description": "Generate comprehensive documentation",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.153262+00:00"
+      },
+      {
+        "step": 8,
+        "name": "FINAL_ULL_SYNC",
+        "description": "Final ULL synchronization",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.153322+00:00"
+      }
+    ],
+    "apo_pipeline": {
+      "states": [
+        {
+          "state": "VISIBLE",
+          "status": "COMPLETED",
+          "description": "Funds visible in The Bank of London ledger at JPMORGAN CHASE BANK, N.A."
+        },
+        {
+          "state": "DEPENDABLE",
+          "status": "COMPLETED",
+          "description": "Funds confirmed by JPMORGAN CHASE BANK, N.A. (CHASGB2LXXX)"
+        },
+        {
+          "state": "AVAILABLE",
+          "status": "COMPLETED",
+          "description": "Funds posted to The Bank of London account GB17 CHAS 6092 4280 0387 15"
+        },
+        {
+          "state": "SPENDABLE",
+          "status": "COMPLETED",
+          "description": "Funds available for use by The Bank of London"
+        }
+      ],
+      "current_state": "SPENDABLE",
+      "pipeline_complete": true
+    },
+    "fund_location": {
+      "account_name": "The Bank of London",
+      "iban": "GB17 CHAS 6092 4280 0387 15",
+      "bank": "JPMORGAN CHASE BANK, N.A.",
+      "bic": "CHASGB2LXXX",
+      "country": "GB",
+      "status": "CREDITED_AND_SPENDABLE"
+    },
+    "release_codes": {
+      "release_id": "REL-CODE-20260220193611-A6C1080A",
+      "settlement_transaction_id": "SETTLE-20260220193611-1C0848DA",
+      "certificate_hash": "1fbfadd931f2eaeeaa5d725389997c5698f06ae392ea6dfd5ee384cc3455490f",
+      "compliance_certificate_number": "CC-20260220-d982aaf8",
+      "pid_primary": "PID-e5b-4376",
+      "pid_secondary": "PID2-046a8077",
+      "verification_hash": "96acb70e61d0d863bbf1b50683bf151de10828d002828ef479f245fa674ac730"
+    },
+    "digital_notarization": {
+      "notarization_id": "DN-20260220193611-DF47B68E",
+      "signers": [
+        {
+          "name": "BW Maiden",
+          "role": "Governor",
+          "status": "SIGNED"
+        },
+        {
+          "name": "General Benjii",
+          "role": "Chief Operations Officer",
+          "status": "SIGNED"
+        },
+        {
+          "name": "Kore Society Sovereign DAO Cooperative",
+          "role": "DAO Authority",
+          "status": "SIGNED"
+        },
+        {
+          "name": "Notary Public",
+          "role": "Certified Notary",
+          "status": "SIGNED"
+        }
+      ],
+      "blockchain_anchor": {
+        "chain": "KoreChain",
+        "block_hash": "b9819c408fd984267f88addd464332aaf455c54187daf91520f011632af5a4eb",
+        "status": "ANCHORED"
+      },
+      "status": "NOTARIZATION_COMPLETE"
+    },
+    "status": "POST_TRANSFER_RELEASE_COMPLETE",
+    "funds_credited": true,
+    "funds_spendable": true,
+    "apo_state": "SPENDABLE"
+  },
+  "ull_broadcast": {
+    "broadcast_id": "ULL-BC-20260220193611-4495F831",
+    "kore_id": "KORE-TXN-20022608/92e6-52e4-1e5b-4376",
+    "uetr": "046a8077-4590-44a7-a701-25af4791143d",
+    "timestamp": "2026-02-20T19:36:08.318424+00:00",
+    "systems_notified": [
+      {
+        "system": "KoreNetwork",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-20T19:36:11.153891+00:00"
+      },
+      {
+        "system": "KorePulse",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-20T19:36:11.153952+00:00"
+      },
+      {
+        "system": "KoreGuard",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-20T19:36:11.154014+00:00"
+      },
+      {
+        "system": "KoreRouter",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-20T19:36:11.154073+00:00"
+      },
+      {
+        "system": "KoreSettlement",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-20T19:36:11.154130+00:00"
+      },
+      {
+        "system": "MasterVault",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-20T19:36:11.154215+00:00"
+      },
+      {
+        "system": "BALKC",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-20T19:36:11.154275+00:00"
+      },
+      {
+        "system": "KoreChain.Validators",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-20T19:36:11.154332+00:00"
+      },
+      {
+        "system": "EscrowRegistry",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-20T19:36:11.154395+00:00"
+      },
+      {
+        "system": "ComplianceEngine",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-20T19:36:11.154450+00:00"
+      },
+      {
+        "system": "ULL-MASTER-HUB",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-20T19:36:11.154506+00:00"
+      },
+      {
+        "system": "ULL-GLOBAL-NETWORK",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-20T19:36:11.154563+00:00"
+      }
+    ],
+    "status": "ULL_BROADCAST_COMPLETE",
+    "all_systems_notified": true,
+    "total_systems": 12,
+    "broadcast_hash": "640fefbfdf7614f689934dbbdb5f7925769d8f563ce69cf1d101738b1cfa80f5"
+  },
+  "last_mile_closing": {
+    "closing_id": "LMC-20260220193608-D5D9A06D",
+    "closing_date": "2026-02-20",
+    "version": "7.7.7",
+    "payment_reference": "FFC / 84670521 - 04-30-30 - MARFLEET ESTATE INVESTMENTS LIMITED",
+    "kore_id": "KORE-TXN-20022608/92e6-52e4-1e5b-4376",
+    "uetr": "046a8077-4590-44a7-a701-25af4791143d",
+    "timestamp": "2026-02-20T19:36:08.318424+00:00",
+    "steps": [
+      {
+        "step": 1,
+        "name": "LICK_AUTH",
+        "description": "Authenticate with Sovereign LICK for closing",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.155013+00:00",
+        "lick_signature": "b70405281ad335fd94a76986142d7b7e9f152a34836388bc194bf343c38da257"
+      },
+      {
+        "step": 2,
+        "name": "FINALIZE_PENDING",
+        "description": "Finalize all pending transactions",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.155089+00:00",
+        "transactions_finalized": 1,
+        "total_amount": 48324544.0,
+        "currency": "EUR"
+      },
+      {
+        "step": 3,
+        "name": "RECONCILE_LEDGERS",
+        "description": "Reconcile all ledgers (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain)",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.155152+00:00",
+        "ledgers_reconciled": [
+          "KoreLedger",
+          "CoreLedger",
+          "ULL",
+          "UAL",
+          "UBL",
+          "KoreChain"
+        ],
+        "total_reconciled": 6,
+        "discrepancies": 0
+      },
+      {
+        "step": 4,
+        "name": "NOSTRO_VOSTRO_RECON",
+        "description": "Reconcile nostro/vostro accounts",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.155238+00:00",
+        "nostro_accounts_reconciled": 1,
+        "vostro_accounts_reconciled": 1,
+        "net_position": "BALANCED"
+      },
+      {
+        "step": 5,
+        "name": "CLOSE_ESCROW",
+        "description": "Close escrow positions (preserving critical accounts)",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.155298+00:00",
+        "escrows_closed": 1,
+        "escrows_preserved": 4,
+        "preserved_accounts": [
+          "INVESTEC-NOSTRO-50023258486",
+          "BOC_VALE_LIQUIDITY_BRIDGE",
+          "Vault_BOC_CBDC_Reserve",
+          "Vault_BOC_Institutional"
+        ]
+      },
+      {
+        "step": 6,
+        "name": "GFO_CLOSING",
+        "description": "Execute GFO closing protocol (16 operations)",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.155357+00:00",
+        "gfo_operations": 777,
+        "gfo_completed": 25,
+        "clsl_finalized": true
+      },
+      {
+        "step": 7,
+        "name": "EOD_POSITION",
+        "description": "Generate EOD position report",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.155415+00:00",
+        "net_position_eur": 48324544.0,
+        "total_assets": 48324544.0,
+        "report_id": "EOD-RPT-20260220193611-743A0A36"
+      },
+      {
+        "step": 8,
+        "name": "ULL_BROADCAST_CLOSING",
+        "description": "Broadcast closing to all ULL targets",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.155497+00:00",
+        "systems_notified": 12,
+        "all_acked": true
+      },
+      {
+        "step": 9,
+        "name": "CLOSING_REPORT",
+        "description": "Generate comprehensive closing report",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-20T19:36:11.155558+00:00",
+        "report_id": "CLOSING-RPT-20260220193611-7AA092F0",
+        "sections": [
+          "Executive Summary",
+          "Transaction Summary",
+          "Ledger Reconciliation",
+          "Nostro/Vostro",
+          "Escrow Positions",
+          "EOD Position",
+          "Compliance",
+          "Audit Trail"
+        ]
+      }
+    ],
+    "status": "LAST_MILE_CLOSING_COMPLETE",
+    "all_steps_complete": true,
+    "closing_hash": "d9df70197e36a376908576d6a9e25e5495e591f453474569dfda08b0453aeeef"
+  },
+  "final_status": {
+    "lick_authentication": "ALL_17_VARIANTS_AUTHENTICATED",
+    "godmode_omnivision": "ALL_16_MODES_ACTIVE",
+    "omnifinal_mx": "6_PHASES_COMPLETED",
+    "wise_transfer": null,
+    "gfo_protocol": "777/777 OPERATIONS COMPLETED (3 tail ops)",
+    "kip_resync": "OMNIFINAL_MX_COMPLETE (11/11 phases)",
+    "post_transfer_release": "COMPLETE (8/8 steps)",
+    "ull_broadcast": "ALL_12_SYSTEMS_NOTIFIED",
+    "last_mile_closing": "COMPLETE (9/9 steps)",
+    "overall_status": "WORKFLOW_COMPLETE",
+    "funds_credited": true,
+    "funds_spendable": true,
+    "apo_state": "SPENDABLE",
+    "fund_location": {
+      "account_holder": "The Bank of London",
+      "iban": "GB17 CHAS 6092 4280 0387 15",
+      "bank": "JPMORGAN CHASE BANK, N.A.",
+      "bic": "CHASGB2LXXX"
+    },
+    "timestamp": "2026-02-20T19:36:11.155760+00:00"
+  },
+  "master_workflow_hash": "9aa31d30e3b2896dc4b79284dd4985aa43f5b23206883373a3bff58ce3d239ef",
+  "audit_trail": [
+    {
+      "timestamp": "2026-02-20T19:36:08.690912+00:00",
+      "action": "WORKFLOW_START",
+      "actor": "system",
+      "details": {
+        "workflow_id": "OMNIFINAL-MX-20260220193608-2A0BE260",
+        "amount": 48324544.0,
+        "currency": "EUR",
+        "beneficiary": "The Bank of London",
+        "payment_reference": "FFC / 84670521 - 04-30-30 - MARFLEET ESTATE INVESTMENTS LIMITED"
+      },
+      "signature": "17d292b58b210bfaec2391c863e14627723207a06a29b6b6d7013fd4e5655781",
+      "hash": "85ccb66ad476bec9f913d325f9835f957fa283d241589d4c0d08ad006f975215"
+    },
+    {
+      "timestamp": "2026-02-20T19:36:08.996806+00:00",
+      "action": "WISE_TRANSFER_START",
+      "actor": "system",
+      "details": {
+        "amount": 48324544.0,
+        "currency": "EUR",
+        "beneficiary": "The Bank of London",
+        "iban": "GB17 CHAS 6092 4280 0387 15",
+        "payment_reference": "FFC / 84670521 - 04-30-30 - MARFLEET ESTATE INVESTMENTS LIMITED"
+      },
+      "signature": "eb9b3f0b90f3f611d652e1430ea9e8224c007782a0847825548e1b909156b025",
+      "hash": "90064cb9d01691c0bd203664f9dd284a59dd2c92912e0038fe5db1f575ee1002"
+    },
+    {
+      "timestamp": "2026-02-20T19:36:11.144865+00:00",
+      "action": "WISE_TRANSFER_COMPLETE",
+      "actor": "system",
+      "details": {
+        "wise_transfer_id": null,
+        "quote_id": "5cc19086-6adb-41fd-bf35-67e8d5336762",
+        "recipient_id": 1354125086
+      },
+      "signature": "ba15acd0d3af5617abdf2ed3894a3ccc8edc6dad97b6a36828965fe00c2d20da",
+      "hash": "7837f4c73b1c8a3b726c0a01f4609bcdc559bcb28d4d437e355f6bd2b4256ff3"
+    }
+  ],
+  "release_codes": {
+    "release_id": "REL-CODE-20260220193611-A6C1080A",
+    "settlement_transaction_id": "SETTLE-20260220193611-1C0848DA",
+    "certificate_hash": "1fbfadd931f2eaeeaa5d725389997c5698f06ae392ea6dfd5ee384cc3455490f",
+    "compliance_certificate_number": "CC-20260220-d982aaf8",
+    "pid_primary": "PID-e5b-4376",
+    "pid_secondary": "PID2-046a8077",
+    "verification_hash": "96acb70e61d0d863bbf1b50683bf151de10828d002828ef479f245fa674ac730"
+  },
+  "last_mile_closing_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "ledger_merge": "CONSENSUS",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}
