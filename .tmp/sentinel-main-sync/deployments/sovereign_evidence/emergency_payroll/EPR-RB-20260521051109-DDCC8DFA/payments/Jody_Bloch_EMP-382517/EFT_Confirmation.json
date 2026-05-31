@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-F894D129",
+  "bankSide": "sender",
+  "uetr": "66dfb731-540b-490d-a59d-862e290d77f8",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-382517",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "824400.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Jody Bloch",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-382517",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:35Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-F894D129",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "c9ee4098c0fa6e779091b64f7d3319d26732c2eda8e4f91f6d7285f90150fa95",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

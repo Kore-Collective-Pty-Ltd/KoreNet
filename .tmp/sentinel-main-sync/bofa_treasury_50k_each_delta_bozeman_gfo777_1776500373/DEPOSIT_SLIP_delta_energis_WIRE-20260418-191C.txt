@@ -1,0 +1,31 @@
+============================================================
+  BANK OF AMERICA, N.A.
+  OFFICIAL DEPOSIT SLIP / INCOMING WIRE CREDIT
+============================================================
+  Issued:         2026-04-18T08:19:34.149547+00:00
+  Branch Ref:     BANK-OF-AMERICA-DEP-FD348F773B
+  UETR:           2c462ca2-7b19-4e9a-83ae-9c1084c5c95e
+  TRN:            WIRE-20260418-191C
+  GPI Tracker:    GPI-0F71FBFBFB854A0D
+------------------------------------------------------------
+  BENEFICIARY (CREDIT TO)
+    Name:         DELTA ENERGIS LLC
+    Bank:         Bank of America, N.A.
+    SWIFT/BIC:    BOFAUS3N
+    Routing/ABA:  026009593
+    Account:      898168099851
+------------------------------------------------------------
+  ORIGINATOR (FROM)
+    Name:         KORE COLLECTIVE PTY LTD
+    Bank:         Bank of America, N.A.
+    SWIFT/BIC:    BOFAUS3N
+    Routing/ABA:  026009593
+------------------------------------------------------------
+  AMOUNT
+    USD 50,000.00
+------------------------------------------------------------
+  STATUS
+    CREDITED
+    Rail:   BOA CashPro internal book transfer (same-bank)
+    Scheme: BOA_INTERNAL_BOOK_TRANSFER
+============================================================

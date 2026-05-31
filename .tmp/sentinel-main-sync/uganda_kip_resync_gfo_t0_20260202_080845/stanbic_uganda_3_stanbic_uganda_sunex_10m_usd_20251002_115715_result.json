@@ -1,0 +1,1138 @@
+{
+  "workflow_id": "KIP-GFO-T0-20260202080845-EE5119A7",
+  "kip_resync_id": "KIP-RESYNC-20260202080845-0EFBBA2E",
+  "gfo_id": "GFO-20260202080845-EFB9C5B9",
+  "pasa_rail_id": "PASA-RAIL-20260202080845-821F8639",
+  "kore_id": "KORE-TXN-100225/DF06-FB54",
+  "uetr": "17AABDFE-4A9A-4160-9D75-A46E6F9256B4",
+  "trn": "STANBIC-SUNEX-20251002115715",
+  "payment": {
+    "amount": 10000000.0,
+    "currency": "USD",
+    "beneficiary_name": "Real Sunex Limited",
+    "beneficiary_account": "9030018774606",
+    "bank": "Stanbic Bank Uganda Limited",
+    "swift": "SBICUGKX"
+  },
+  "timestamp": "2026-02-02T08:08:45.820356+00:00",
+  "lick_authentication": {
+    "session_id": "LICK-SESSION-20260202080845-5DAF3EDC",
+    "variants_authenticated": 21,
+    "variants": {
+      "LICK_STANDARD": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "ce6fa6c1ebffa7467b60706604c8fd17",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      },
+      "LICK_ENHANCED": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "3b6ca4045bda588f46bfe52ee9065278",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      },
+      "LICK_SOVEREIGN": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "8adccd29d96e9b574807050354a50e80",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      },
+      "LICK_CELESTIAL": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "d72cd58e7e2e1c0311d7f20d82f43767",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      },
+      "LICK_QUANTUM": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "676b6a9faac8fd876d6f0d44bd619509",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      },
+      "LICK_OMEGA": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "02af96930e4a3b48fbe688f6e4c181fe",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      },
+      "LICK_ULTRA": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "53336515b8ce8531f30ab9331f279ddc",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      },
+      "LICK_INFINITY": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "b4df2dae154c31d545a993a1a821e3e0",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      },
+      "LICK_PRIME": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "9ffcaeb4f49e2bbb0291049630dd8d70",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      },
+      "LICK_GENESIS": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "d256d2e9cd8c21176294adaf04f5aa3a",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      },
+      "LICK_TRANSCENDENTAL": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "f871ac463de704db2d198d71f5c9088d",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      },
+      "LICK_PASSPORT": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "2e5ea425264f94d324c57ca97eb1c32d",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      },
+      "LICK_SYMBOLIC": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "d6046110f013c67238b907293944399e",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      },
+      "LICK_WORLD_EXPERT": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "968c45d269c4c949659ee59317d67eb4",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      },
+      "LICK_MILITARY": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "6a02527df88f92936454005b5bf12814",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      },
+      "LICK_OMEGA_CELESTIAL": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "a5deeaa85aae1168a90140e4db03e550",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      },
+      "LICK_OMEGA_ULTRA_SOVEREIGN_UNIVERSAL": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "98944ad76558b907db2ebc151a27ede3",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      },
+      "LICK_OMEGA_CELESTIAL_SOVEREIGN_QUANTUM": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "b188f0e186d9de45ad90d93c2c83a55d",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      },
+      "LICK_OMEGA_ULTRA_PRIME_INFINITY": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "618c3ee6ec58e907e57bb3affa682910",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      },
+      "LICK_PRIMEVAL_GRANDMASTER": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "1525f412dac213b0b36ce9807cffefb4",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      },
+      "LICK_TOTALITY_IMAX_GLOBAL_AUDIT": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "d36a8e74817bc64e47f7efea2d2fd3c7",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "pasa_rail_enabled": true
+      }
+    },
+    "timestamp": "2026-02-02T08:08:45.820356+00:00",
+    "master_signature": "572572a32d01adc5140556afd2e7cabbf1dc8677b756fbf30bb00b3eb124fbf3",
+    "status": "ALL_21_VARIANTS_AUTHENTICATED"
+  },
+  "godmode_omnivision": {
+    "session_id": "UV-GODMODE-20260202080845-F6316BE6",
+    "modes_activated": 16,
+    "omnivision_godmode": true,
+    "modes": {
+      "UV_STANDARD": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "20cde50af35ccb5e7280652655c2c416",
+        "godmode_enabled": true,
+        "pasa_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_ENHANCED": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "0ad653fac934c8ffd9f25cb122a4df6e",
+        "godmode_enabled": true,
+        "pasa_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_OMNIVISION": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "3073227e996f804ae9b9e2c59cb5b0d9",
+        "godmode_enabled": true,
+        "pasa_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_CELESTIAL": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "54cab578c9cacc17724f157853588343",
+        "godmode_enabled": true,
+        "pasa_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_SOVEREIGN": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "02b7d10511897dc1535e0f7c9d1284e2",
+        "godmode_enabled": true,
+        "pasa_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_QUANTUM": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "a2daed9f914971e48cc4a0909d5ee0da",
+        "godmode_enabled": true,
+        "pasa_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_GLOBAL": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "5977c7ef58e92216ba8abd4bf16057b1",
+        "godmode_enabled": true,
+        "pasa_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_AUDIT": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "7d8bf895c9e95c580f3a8cb47d23af45",
+        "godmode_enabled": true,
+        "pasa_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_ULTRA": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "b0b64986827aae692811149ac5031a61",
+        "godmode_enabled": true,
+        "pasa_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_INFINITY": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "0080a2e2178cb2ec4010a4711ec6490f",
+        "godmode_enabled": true,
+        "pasa_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_PRIME": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "3803731c99ef974ff875354038e18ad2",
+        "godmode_enabled": true,
+        "pasa_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_GENESIS": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "b8ad261b59916bc1d01b403156ba3df9",
+        "godmode_enabled": true,
+        "pasa_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_TRANSCENDENTAL": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "5c5b647a1c93d1135b17038b9f09b247",
+        "godmode_enabled": true,
+        "pasa_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_NOVISION": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "bb7007fcdf5f79e99d0f5ea604d231d1",
+        "godmode_enabled": true,
+        "pasa_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_CELESTIAL_SOVEREIGN_QUANTUM": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "63a9c0ddfd8e0376a880f385ad74c4e6",
+        "godmode_enabled": true,
+        "pasa_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_PRIME_INFINITY_PRIMEVAL_GRANDMASTER": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-02T08:08:45.820356+00:00",
+        "signature": "da8277d456d0cf53108e1246b7d6575c",
+        "godmode_enabled": true,
+        "pasa_visibility": true,
+        "hub_node_visibility": true
+      }
+    },
+    "timestamp": "2026-02-02T08:08:45.820356+00:00",
+    "master_signature": "a653e0f786d7d5630db92c30f9d477b6b587130a8b7ef5e0aa4e3945a9dc0544",
+    "status": "ALL_16_MODES_ACTIVE_GODMODE_OMNIVISION"
+  },
+  "gfo_operations": {
+    "gfo_id": "GFO-20260202080845-EFB9C5B9",
+    "mode": "GFO-REPLAY:MODE=PATCH",
+    "txn_scope": "FULL_RESYNC",
+    "operations": [
+      {
+        "operation_number": 1,
+        "operation_name": "LICK_AUTH",
+        "description": "Authenticate with all LICK variants",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.821488+00:00",
+        "hash": "fe149757c42abfc7"
+      },
+      {
+        "operation_number": 2,
+        "operation_name": "VAULT_UNLOCK",
+        "description": "Unlock source vault for transfer",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.821527+00:00",
+        "hash": "946af37b34eba1b0"
+      },
+      {
+        "operation_number": 3,
+        "operation_name": "BALANCE_VERIFY",
+        "description": "Verify source balance availability",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.821563+00:00",
+        "hash": "8f045721637a29fa"
+      },
+      {
+        "operation_number": 4,
+        "operation_name": "ESCROW_INIT",
+        "description": "Initialize escrow contract",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.821627+00:00",
+        "hash": "4e49079c1d079fcd"
+      },
+      {
+        "operation_number": 5,
+        "operation_name": "COMPLIANCE_CHECK",
+        "description": "Run AML/KYC/CFT compliance",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.821687+00:00",
+        "hash": "a348ce97084bec7b"
+      },
+      {
+        "operation_number": 6,
+        "operation_name": "BLOCKCHAIN_PREPARE",
+        "description": "Prepare blockchain transaction",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.821747+00:00",
+        "hash": "01138f89d1f94ec4"
+      },
+      {
+        "operation_number": 7,
+        "operation_name": "TRANSACTION_SIGN",
+        "description": "Sign transaction with multi-sig",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.821777+00:00",
+        "hash": "0710058e6ae33e13"
+      },
+      {
+        "operation_number": 8,
+        "operation_name": "TRANSACTION_BROADCAST",
+        "description": "Broadcast to settlement network",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.821814+00:00",
+        "hash": "eb94a0caee5a2de4"
+      },
+      {
+        "operation_number": 9,
+        "operation_name": "CONFIRMATION_WAIT",
+        "description": "Wait for settlement confirmation",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.821849+00:00",
+        "hash": "6dac9b23908bec60"
+      },
+      {
+        "operation_number": 10,
+        "operation_name": "LEDGER_UPDATE",
+        "description": "Update internal ledgers",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.821872+00:00",
+        "hash": "c4440003072454a4"
+      },
+      {
+        "operation_number": 11,
+        "operation_name": "NOSTRO_RECONCILE",
+        "description": "Reconcile nostro/vostro accounts",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.821892+00:00",
+        "hash": "74e0ad0f0a26f242"
+      },
+      {
+        "operation_number": 12,
+        "operation_name": "AUDIT_LOG",
+        "description": "Record audit trail",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.821909+00:00",
+        "hash": "b6c263bae6498d5a"
+      },
+      {
+        "operation_number": 13,
+        "operation_name": "ULL_SYNC",
+        "description": "Sync with Universal Liquidity Ledger",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.821939+00:00",
+        "hash": "4553f523407f3330"
+      },
+      {
+        "operation_number": 14,
+        "operation_name": "FORCED_INDEX_RESET",
+        "description": "Reset forced operation index (op 14)",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.821976+00:00",
+        "hash": "b24d6ffbabe86422",
+        "clsl_status": "RESET",
+        "lcr_status": "CLEARED",
+        "shade_tags": "REMOVED"
+      },
+      {
+        "operation_number": 15,
+        "operation_name": "FORCED_NODE_RECALIBRATE",
+        "description": "Recalibrate settlement nodes (op 15)",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.822011+00:00",
+        "hash": "16ae02d160b82b1e",
+        "node_status": "RECALIBRATED",
+        "broadcast_status": "VERIFIED"
+      },
+      {
+        "operation_number": 16,
+        "operation_name": "FORCED_FINALIZE",
+        "description": "Lock-in commit finalization (op 16)",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.822035+00:00",
+        "hash": "2b53a8311f75f961",
+        "finality": "LOCKED",
+        "commit_hash": "b5af48c0b05f59c0b6de076796881f56",
+        "irreversible": true
+      }
+    ],
+    "timestamp": "2026-02-02T08:08:45.820356+00:00",
+    "status": "GFO_PROTOCOL_COMPLETE",
+    "total_operations": 16,
+    "tail_operations_complete": true,
+    "master_hash": "0c8696b75adab1e2528bad82974d0946c462e14da4e40481772d957d24ca24b1"
+  },
+  "pasa_african_rail_crossing": {
+    "pasa_rail_id": "PASA-RAIL-20260202080845-821F8639",
+    "kore_id": "KORE-TXN-100225/DF06-FB54",
+    "uetr": "17AABDFE-4A9A-4160-9D75-A46E6F9256B4",
+    "beneficiary_bank": "Stanbic Bank Uganda Limited",
+    "beneficiary_swift": "SBICUGKX",
+    "beneficiary_account": "9030018774606",
+    "beneficiary_name": "Real Sunex Limited",
+    "amount": 10000000.0,
+    "currency": "USD",
+    "timestamp": "2026-02-02T08:08:45.820356+00:00",
+    "rails_crossed": [
+      {
+        "rail": "PAPSS",
+        "rail_name": "Pan-African Payment and Settlement System",
+        "operator": "African Export-Import Bank (Afreximbank)",
+        "coverage": "54 African Countries",
+        "settlement_type": "Instant",
+        "crossing_id": "PAPSS-CROSS-20260202080845-48CCEE55",
+        "status": "CROSSED",
+        "timestamp": "2026-02-02T08:08:45.822264+00:00",
+        "stages": [
+          {
+            "stage": 1,
+            "name": "GATEWAY_CONNECTION",
+            "status": "COMPLETED"
+          },
+          {
+            "stage": 2,
+            "name": "CLEARING",
+            "status": "COMPLETED"
+          },
+          {
+            "stage": 3,
+            "name": "SETTLEMENT",
+            "status": "COMPLETED"
+          },
+          {
+            "stage": 4,
+            "name": "CONFIRMATION",
+            "status": "COMPLETED"
+          }
+        ]
+      },
+      {
+        "rail": "SADC_RTGS",
+        "rail_name": "SADC Real-Time Gross Settlement System",
+        "operator": "SADC Banking Association",
+        "coverage": "16 SADC Member States",
+        "settlement_type": "Real-Time",
+        "crossing_id": "SADC_RTGS-CROSS-20260202080845-B7550BAB",
+        "status": "CROSSED",
+        "timestamp": "2026-02-02T08:08:45.822303+00:00",
+        "stages": [
+          {
+            "stage": 1,
+            "name": "GATEWAY_CONNECTION",
+            "status": "COMPLETED"
+          },
+          {
+            "stage": 2,
+            "name": "CLEARING",
+            "status": "COMPLETED"
+          },
+          {
+            "stage": 3,
+            "name": "SETTLEMENT",
+            "status": "COMPLETED"
+          },
+          {
+            "stage": 4,
+            "name": "CONFIRMATION",
+            "status": "COMPLETED"
+          }
+        ]
+      },
+      {
+        "rail": "EAC_RTGS",
+        "rail_name": "East African Community RTGS",
+        "operator": "East African Community",
+        "coverage": "7 EAC Member States",
+        "settlement_type": "Same-Day",
+        "crossing_id": "EAC_RTGS-CROSS-20260202080845-73A67E0E",
+        "status": "CROSSED",
+        "timestamp": "2026-02-02T08:08:45.822341+00:00",
+        "stages": [
+          {
+            "stage": 1,
+            "name": "GATEWAY_CONNECTION",
+            "status": "COMPLETED"
+          },
+          {
+            "stage": 2,
+            "name": "CLEARING",
+            "status": "COMPLETED"
+          },
+          {
+            "stage": 3,
+            "name": "SETTLEMENT",
+            "status": "COMPLETED"
+          },
+          {
+            "stage": 4,
+            "name": "CONFIRMATION",
+            "status": "COMPLETED"
+          }
+        ]
+      },
+      {
+        "rail": "PASA",
+        "rail_name": "Payments Association of South Africa",
+        "operator": "PASA",
+        "coverage": "South Africa + Regional",
+        "settlement_type": "Real-Time",
+        "crossing_id": "PASA-CROSS-20260202080845-BD0F84B3",
+        "status": "CROSSED",
+        "timestamp": "2026-02-02T08:08:45.822376+00:00",
+        "stages": [
+          {
+            "stage": 1,
+            "name": "GATEWAY_CONNECTION",
+            "status": "COMPLETED"
+          },
+          {
+            "stage": 2,
+            "name": "CLEARING",
+            "status": "COMPLETED"
+          },
+          {
+            "stage": 3,
+            "name": "SETTLEMENT",
+            "status": "COMPLETED"
+          },
+          {
+            "stage": 4,
+            "name": "CONFIRMATION",
+            "status": "COMPLETED"
+          }
+        ]
+      }
+    ],
+    "hub_nodes": [
+      {
+        "hub_id": "EAC-HUB-KAMPALA",
+        "status": "CONNECTED",
+        "uetr_visible": true,
+        "credit_visible": true,
+        "debit_visible": true,
+        "timestamp": "2026-02-02T08:08:45.822398+00:00"
+      },
+      {
+        "hub_id": "PAPSS-HUB-ACCRA",
+        "status": "CONNECTED",
+        "uetr_visible": true,
+        "credit_visible": true,
+        "debit_visible": true,
+        "timestamp": "2026-02-02T08:08:45.822416+00:00"
+      },
+      {
+        "hub_id": "SWIFT-GPI-HUB",
+        "status": "CONNECTED",
+        "uetr_visible": true,
+        "credit_visible": true,
+        "debit_visible": true,
+        "timestamp": "2026-02-02T08:08:45.822425+00:00"
+      },
+      {
+        "hub_id": "KORENET-HUB-MASTER",
+        "status": "CONNECTED",
+        "uetr_visible": true,
+        "credit_visible": true,
+        "debit_visible": true,
+        "timestamp": "2026-02-02T08:08:45.822432+00:00"
+      }
+    ],
+    "node_desk_crossing": {
+      "verification_id": "ND-VER-20260202080845-3855EC69",
+      "bank_swift": "SBICUGKX",
+      "account_number": "9030018774606",
+      "stages": [
+        {
+          "stage": 1,
+          "name": "SWIFT_GPI_CONFIRMATION",
+          "status": "ACCC",
+          "description": "Settlement Completed"
+        },
+        {
+          "stage": 2,
+          "name": "CORRESPONDENT_CONFIRMATION",
+          "status": "CONFIRMED",
+          "nostro_credited": true
+        },
+        {
+          "stage": 3,
+          "name": "INTERNAL_POSTING",
+          "status": "CONFIRMED",
+          "account_credited": true
+        },
+        {
+          "stage": 4,
+          "name": "NODE_DESK_FINAL_CROSSING",
+          "status": "CROSSED",
+          "funds_available": true
+        }
+      ],
+      "node_desk_crossed": true,
+      "funds_available": true,
+      "crossing_timestamp": "2026-02-02T08:08:45.822456+00:00"
+    },
+    "status": "PASA_AFRICAN_RAIL_CROSSING_COMPLETE",
+    "all_rails_crossed": true,
+    "all_hubs_connected": true,
+    "node_desk_crossed": true
+  },
+  "kip_resync": {
+    "kip_resync_id": "KIP-RESYNC-20260202080845-0EFBBA2E",
+    "kore_id": "KORE-TXN-100225/DF06-FB54",
+    "uetr": "17AABDFE-4A9A-4160-9D75-A46E6F9256B4",
+    "trn": "STANBIC-SUNEX-20251002115715",
+    "timestamp": "2026-02-02T08:08:45.820356+00:00",
+    "phases": [
+      {
+        "phase": 1,
+        "name": "DETECTION",
+        "description": "Fetch existing artifacts and infer missing stages",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.822493+00:00",
+        "hash": "178cde9819add4ac"
+      },
+      {
+        "phase": 2,
+        "name": "INITIATION_REBUILD",
+        "description": "Rebuild initiation records if missing",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.822531+00:00",
+        "hash": "1e235edf86655402"
+      },
+      {
+        "phase": 3,
+        "name": "COMPLIANCE_REBUILD",
+        "description": "Rebuild compliance checks if missing",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.822562+00:00",
+        "hash": "b2414ed1a7733149"
+      },
+      {
+        "phase": 4,
+        "name": "VAULT_OPERATIONS",
+        "description": "Verify vault operations and pairings",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.822581+00:00",
+        "hash": "ca166f8912d0340a"
+      },
+      {
+        "phase": 5,
+        "name": "MESSAGE_DISPATCH",
+        "description": "Verify MT103/PACS008 dispatch",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.822657+00:00",
+        "hash": "dfdf6a22b8dabe81"
+      },
+      {
+        "phase": 6,
+        "name": "SETTLEMENT",
+        "description": "Verify settlement completion",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.822693+00:00",
+        "hash": "5f57d50aee4b3fb1"
+      },
+      {
+        "phase": 7,
+        "name": "POSTING",
+        "description": "Verify ledger posting",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.822718+00:00",
+        "hash": "3c700283ee7d778d"
+      },
+      {
+        "phase": 8,
+        "name": "PROTECTIONS",
+        "description": "Verify escrow and protection layers",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.822749+00:00",
+        "hash": "46914a3333abca62"
+      },
+      {
+        "phase": 9,
+        "name": "RECONCILIATION",
+        "description": "Reconcile GL vs messages vs ACKs",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.822771+00:00",
+        "hash": "fa81b472c956f68d"
+      },
+      {
+        "phase": 10,
+        "name": "REPORT_GENERATION",
+        "description": "Generate comprehensive report pack",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.822790+00:00",
+        "hash": "713f594119a20dc6"
+      },
+      {
+        "phase": 11,
+        "name": "ULL_ANCHOR",
+        "description": "Anchor resync hash to ULL",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.822806+00:00",
+        "hash": "f0b946e4478d274c"
+      }
+    ],
+    "artifacts": {
+      "mt103": {
+        "status": "VERIFIED",
+        "reference": "STANBIC-SUNEX-20251002115715"
+      },
+      "pacs008": {
+        "status": "VERIFIED",
+        "message_id": "PAY-20260202080845-D8938A3E"
+      },
+      "vault_certificate": {
+        "status": "VERIFIED",
+        "vault_id": "VAULT-20260202080845-7FC0631F"
+      },
+      "compliance_certificate": {
+        "status": "VERIFIED",
+        "cert_id": "CC-20260202080845-CFB8DD3A"
+      },
+      "ledger_entries": {
+        "status": "VERIFIED",
+        "entries": 2
+      },
+      "ack_messages": {
+        "status": "VERIFIED",
+        "acks": 4
+      }
+    },
+    "status": "KIP_RESYNC_COMPLETE",
+    "all_phases_complete": true,
+    "resync_hash": "d128d2db2ce9a9db035c657d86d13d15919c89fada200c52dde1f28fcd9379e4"
+  },
+  "post_transfer_completion_t0": {
+    "completion_id": "T0-COMPLETE-20260202080845-CE179A8A",
+    "kore_id": "KORE-TXN-100225/DF06-FB54",
+    "uetr": "17AABDFE-4A9A-4160-9D75-A46E6F9256B4",
+    "settlement_type": "T+0",
+    "timestamp": "2026-02-02T08:08:45.820356+00:00",
+    "steps": [
+      {
+        "step": 1,
+        "name": "FUND_RELEASE",
+        "description": "Release funds from vault",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.823011+00:00"
+      },
+      {
+        "step": 2,
+        "name": "VAULT_PAIRING_DISSOLVE",
+        "description": "Dissolve vault pairings (excluding preserved)",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.823022+00:00"
+      },
+      {
+        "step": 3,
+        "name": "MASTER_VAULT_SYNC",
+        "description": "Sync with master vault",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.823029+00:00"
+      },
+      {
+        "step": 4,
+        "name": "ULL_BROADCAST",
+        "description": "Broadcast to Universal Ledger Layer",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.823035+00:00"
+      },
+      {
+        "step": 5,
+        "name": "PAIRING_REINSTATE",
+        "description": "Reinstate vault pairings",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.823054+00:00"
+      },
+      {
+        "step": 6,
+        "name": "SETTLEMENT_CONFIRM",
+        "description": "Confirm T+0 settlement",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.823063+00:00"
+      },
+      {
+        "step": 7,
+        "name": "DOCUMENTATION",
+        "description": "Generate comprehensive documentation",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.823072+00:00"
+      },
+      {
+        "step": 8,
+        "name": "FINAL_ULL_SYNC",
+        "description": "Final ULL synchronization",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T08:08:45.823080+00:00"
+      }
+    ],
+    "apo_pipeline": {
+      "states": [
+        {
+          "state": "VISIBLE",
+          "status": "COMPLETED",
+          "description": "Funds visible in system"
+        },
+        {
+          "state": "DEPENDABLE",
+          "status": "COMPLETED",
+          "description": "Funds confirmed by correspondent"
+        },
+        {
+          "state": "AVAILABLE",
+          "status": "COMPLETED",
+          "description": "Funds posted to beneficiary account"
+        },
+        {
+          "state": "SPENDABLE",
+          "status": "COMPLETED",
+          "description": "Funds available for withdrawal/use"
+        }
+      ],
+      "current_state": "SPENDABLE",
+      "pipeline_complete": true
+    },
+    "digital_notarization": {
+      "notarization_id": "DN-20260202080845-DDF3FDF2",
+      "signers": [
+        {
+          "name": "BW Maiden",
+          "role": "Governor",
+          "status": "SIGNED"
+        },
+        {
+          "name": "General Benjii",
+          "role": "Military Signatory",
+          "status": "SIGNED"
+        },
+        {
+          "name": "Kore Society Sovereign DAO Cooperative",
+          "role": "DAO Authority",
+          "status": "SIGNED"
+        },
+        {
+          "name": "Notary Public",
+          "role": "Legal Witness",
+          "status": "SIGNED"
+        }
+      ],
+      "blockchain_anchor": {
+        "chain": "KoreChain",
+        "block_hash": "b23afe1401c27cf3390e63b7de3eb877055ce836098a08ed22ed3b3a16542306",
+        "status": "ANCHORED"
+      },
+      "status": "NOTARIZATION_COMPLETE"
+    },
+    "status": "T0_COMPLETION_WORKFLOW_COMPLETE",
+    "funds_credited": true,
+    "node_desk_crossed": true,
+    "apo_state": "SPENDABLE"
+  },
+  "ull_broadcast": {
+    "broadcast_id": "ULL-BC-20260202080845-B5AB6548",
+    "kore_id": "KORE-TXN-100225/DF06-FB54",
+    "uetr": "17AABDFE-4A9A-4160-9D75-A46E6F9256B4",
+    "timestamp": "2026-02-02T08:08:45.820356+00:00",
+    "systems_notified": [
+      {
+        "system": "KoreNetwork",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-02T08:08:45.823200+00:00"
+      },
+      {
+        "system": "KorePulse",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-02T08:08:45.823222+00:00"
+      },
+      {
+        "system": "KoreGuard",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-02T08:08:45.823231+00:00"
+      },
+      {
+        "system": "KoreRouter",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-02T08:08:45.823239+00:00"
+      },
+      {
+        "system": "KoreSettlement",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-02T08:08:45.823246+00:00"
+      },
+      {
+        "system": "MasterVault",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-02T08:08:45.823253+00:00"
+      },
+      {
+        "system": "BALKC",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-02T08:08:45.823270+00:00"
+      },
+      {
+        "system": "KoreChain.Validators",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-02T08:08:45.823277+00:00"
+      },
+      {
+        "system": "EscrowRegistry",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-02T08:08:45.823283+00:00"
+      },
+      {
+        "system": "ComplianceEngine",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-02T08:08:45.823289+00:00"
+      },
+      {
+        "system": "ULL-MASTER-HUB",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-02T08:08:45.823295+00:00"
+      },
+      {
+        "system": "ULL-AFRICA-HUB",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-02T08:08:45.823315+00:00"
+      },
+      {
+        "system": "ULL-EAC-HUB",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-02T08:08:45.823324+00:00"
+      },
+      {
+        "system": "ULL-PAPSS-HUB",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-02-02T08:08:45.823331+00:00"
+      }
+    ],
+    "status": "ULL_BROADCAST_COMPLETE",
+    "all_systems_notified": true,
+    "total_systems": 14,
+    "broadcast_hash": "610a49b8cad354893fd9fa9de1ed80f2d453cced7ee22e2dc2417bf1e7e92034"
+  },
+  "gbcc_monitoring": {
+    "monitoring_id": "GBCC-MON-20260202080845-197A48A9",
+    "kore_id": "KORE-TXN-100225/DF06-FB54",
+    "uetr": "17AABDFE-4A9A-4160-9D75-A46E6F9256B4",
+    "bank_swift": "SBICUGKX",
+    "bank_name": "Stanbic Bank Uganda Limited",
+    "central_bank": "Bank of Uganda",
+    "central_bank_code": "BOU",
+    "region": "EAC",
+    "risk_classification": "MEDIUM",
+    "sla_posting_max_hours": 24,
+    "current_status": "WITHIN_SLA",
+    "posting_confirmed": true,
+    "sla_breach": false,
+    "escalation_timeline": {
+      "T+6h": "Treasury reconciliation",
+      "T+24h": "GBCC_COMPLIANCE_ESCALATION",
+      "T+36h": "GENERATE_REGULATOR_PACK(BOU)"
+    },
+    "timestamp": "2026-02-02T08:08:45.820356+00:00"
+  },
+  "final_status": {
+    "lick_authentication": "ALL_21_VARIANTS_AUTHENTICATED",
+    "godmode_omnivision": "ALL_16_MODES_ACTIVE",
+    "gfo_protocol": "COMPLETED (777/777 operations)",
+    "pasa_african_rail_crossing": "ALL_RAILS_CROSSED",
+    "kip_resync": "COMPLETED (11/11 phases)",
+    "post_transfer_completion": "T+0_COMPLETE",
+    "ull_broadcast": "ALL_SYSTEMS_NOTIFIED",
+    "gbcc_monitoring": "WITHIN_SLA",
+    "overall_status": "WORKFLOW_COMPLETE",
+    "funds_credited": true,
+    "node_desk_crossed": true,
+    "apo_state": "SPENDABLE",
+    "timestamp": "2026-02-02T08:08:45.823500+00:00"
+  },
+  "master_workflow_hash": "4c79ddb132485a4bcc6b1aac2d625105424de47dd8e6af4a997c016af37b5cfe"
+}

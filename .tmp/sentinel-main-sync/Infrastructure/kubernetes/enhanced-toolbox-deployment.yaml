@@ -1,0 +1,173 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: toolbox-sa
+  namespace: default
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: toolbox-cluster-role
+rules:
+- apiGroups: ["*"]
+  resources: ["*"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: toolbox-cluster-role-binding
+subjects:
+- kind: ServiceAccount
+  name: toolbox-sa
+  namespace: default
+roleRef:
+  kind: ClusterRole
+  name: toolbox-cluster-role
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-toolbox-enhanced
+  namespace: default
+  labels:
+    app: korenet-toolbox
+    component: orchestration
+    security-level: maximum
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: korenet-toolbox
+  template:
+    metadata:
+      labels:
+        app: korenet-toolbox
+        component: orchestration
+        security-level: maximum
+    spec:
+      serviceAccountName: toolbox-sa
+      containers:
+      - name: toolbox
+        image: korenetsacr.azurecr.io/korenet-toolbox:7.7.7
+        command: ["sleep", "infinity"]
+        env:
+        - name: KORENET_API_SERVICE
+          value: "korenet-api.default.svc.cluster.local:8080"
+        - name: FABRIC_DATA_SERVICE
+          value: "fabric-data.default.svc.cluster.local:50051"
+        - name: KORECHAIN_API_SERVICE
+          value: "korechain-api.default.svc.cluster.local:8080"
+        - name: KOREORACLE_SERVICE
+          value: "koreoracle.default.svc.cluster.local:8080"
+        - name: KOREBRIDGE_SERVICE
+          value: "korenet-korebridge.default.svc.cluster.local:8080"
+        # Azure PostgreSQL Flexible Server
+        - name: POSTGRES_SERVICE
+          value: "korenetprog.postgres.database.azure.com:5432"
+        # Azure Cache for Redis
+        - name: REDIS_SERVICE
+          value: "korenet-redis.redis.cache.windows.net:6380"
+        # Azure Service Bus - replaces RabbitMQ
+        - name: AZURE_SERVICEBUS_NAMESPACE
+          value: "korenet-servicebus.servicebus.windows.net"
+        - name: SECURITY_LEVEL
+          value: "MAXIMUM"
+        - name: ORCHESTRATION_MODE
+          value: "EXTENDED"
+        - name: CROSS_SERVICE_INTEGRATION
+          value: "ENABLED"
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "2Gi"
+            cpu: "2000m"
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1000
+          capabilities:
+            drop:
+            - ALL
+            add:
+            - NET_BIND_SERVICE
+        volumeMounts:
+        - name: config
+          mountPath: /etc/toolbox
+        - name: scripts
+          mountPath: /opt/scripts
+      volumes:
+      - name: config
+        configMap:
+          name: toolbox-config
+      - name: scripts
+        configMap:
+          name: toolbox-scripts
+          defaultMode: 0755
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: toolbox-config
+  namespace: default
+data:
+  services.conf: |
+    # KoreNet Service Endpoints
+    KORENET_API=korenet-api.default.svc.cluster.local:8080
+    FABRIC_DATA=fabric-data.default.svc.cluster.local:50051
+    KORECHAIN_API=korechain-api.default.svc.cluster.local:8080
+    KOREORACLE=koreoracle.default.svc.cluster.local:8080
+    KOREBRIDGE=korenet-korebridge.default.svc.cluster.local:8080
+    # Azure PostgreSQL Flexible Server
+    POSTGRES=korenetprog.postgres.database.azure.com:5432
+    # Azure Cache for Redis
+    REDIS=korenet-redis.redis.cache.windows.net:6380
+    # Azure Service Bus - replaces RabbitMQ
+    AZURE_SERVICEBUS=korenet-servicebus.servicebus.windows.net
+    
+    # Security Configuration
+    SECURITY_LEVEL=MAXIMUM
+    ORCHESTRATION_MODE=EXTENDED
+    CROSS_SERVICE_INTEGRATION=ENABLED
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: toolbox-scripts
+  namespace: default
+data:
+  health-check.sh: |
+    #!/bin/sh
+    echo "Checking all KoreNet services..."
+    curl -s http://$KORENET_API_SERVICE/health || echo "KoreNet API: DOWN"
+    curl -s http://$KORECHAIN_API_SERVICE/health || echo "KoreChain API: DOWN"
+    curl -s http://$KOREORACLE_SERVICE/health || echo "KoreOracle: DOWN"
+    curl -s http://$KOREBRIDGE_SERVICE/health || echo "KoreBridge: DOWN"
+  
+  orchestrate.sh: |
+    #!/bin/sh
+    echo "Extended Orchestration Mode: ACTIVE"
+    echo "Cross-Service Integration: ENABLED"
+    echo "Security Level: MAXIMUM"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-toolbox
+  namespace: default
+  labels:
+    app: korenet-toolbox
+spec:
+  selector:
+    app: korenet-toolbox
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+  - name: grpc
+    port: 50051
+    targetPort: 50051
+  type: ClusterIP

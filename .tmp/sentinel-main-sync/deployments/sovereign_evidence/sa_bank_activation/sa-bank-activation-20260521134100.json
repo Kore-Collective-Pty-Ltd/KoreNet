@@ -1,0 +1,99 @@
+{
+  "correlationId": "SOV-SA-BANK-ACTIVATE-9F480A83AEFB4785",
+  "timestampUtc": "2026-05-21T13:41:06.087688+00:00",
+  "apiBase": "https://api.korenet.cloud",
+  "configPaths": {
+    "four_bank_vault_pairing": "config/vaults/sovereign-four-bank-vault-pairing.yaml",
+    "emergency_payroll_pairing": "config/vaults/emergency-payroll-sovereign-vault-pairing.yaml",
+    "emergency_payroll_pnr": "config/pnr/emergency-payroll.yaml",
+    "bryan_maiden_treasury": "config/coreledger/bryan-maiden-standard-treasury-pairing.yaml",
+    "helm_payroll_configmap": "Infrastructure/helm/KoreNet-umbrella/charts/korenet-api/templates/configmap-payroll-pairing.yaml",
+    "helm_values": "Infrastructure/helm/KoreNet-umbrella/charts/korenet-api/values.yaml",
+    "appsettings_coreledger": "KoreNet.API/appsettings.json"
+  },
+  "vaultPairingCounts": {
+    "four_bank": {
+      "vault_id_blocks": 8,
+      "bic_mentions": {
+        "SBZAZAJJ": 7,
+        "FIRNZAJJ": 6,
+        "ABSAZAJJ": 6,
+        "CITIUS33": 5
+      }
+    },
+    "emergency_payroll": {
+      "vault_id_blocks": 6,
+      "bic_mentions": {
+        "SBZAZAJJ": 3,
+        "FIRNZAJJ": 2,
+        "ABSAZAJJ": 3,
+        "CITIUS33": 4
+      }
+    },
+    "paired_bics": [
+      "SBZAZAJJ",
+      "FIRNZAJJ",
+      "ABSAZAJJ",
+      "CITIUS33"
+    ],
+    "paired_vault_count": 4
+  },
+  "payrollRail": {
+    "rail": "SAMOS_RTGS",
+    "settlementMethod": "RTGS",
+    "clearingSystem": "SAMOS",
+    "settlementCycle": "T+0"
+  },
+  "configPathsPresent": {
+    "four_bank_vault_pairing": true,
+    "emergency_payroll_pairing": true,
+    "emergency_payroll_pnr": true,
+    "bryan_maiden_treasury": true,
+    "helm_payroll_configmap": true,
+    "helm_values": true,
+    "appsettings_coreledger": true
+  },
+  "coreLedgerAudit": {
+    "standard_fnb_accounts_total": 12,
+    "required_accounts": 8,
+    "required_active": 7,
+    "all_required_active": false,
+    "inactive_required": []
+  },
+  "treasuryLink": {
+    "path": "/api/v1/admin/treasury/link-account",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "linkId": "LINK-STD-TREAS-4D967A07",
+      "accountNumber": "000411071",
+      "accountHolder": "Bryan Maiden",
+      "bankName": "Standard Bank of South Africa",
+      "swiftCode": "SBZAZAJJ",
+      "branchCode": "051001",
+      "treasuryLinked": true,
+      "escrowEnabled": true,
+      "ledgerSyncEnabled": true,
+      "stpEnabled": true,
+      "realTimeSettlement": true,
+      "status": "ACTIVE",
+      "linkedAt": "2026-05-21T13:41:06.5296216Z",
+      "apoState": "SPENDABLE",
+      "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+      "service": "V1Admin",
+      "timestamp": "2026-05-21T13:41:06.5296216Z"
+    }
+  },
+  "fnbOverdraftActivation": {
+    "skipped": true
+  },
+  "helmDeploy": {
+    "command": "helm upgrade korenet-api C:\\Code\\KoreNetFinal\\KoreNet\\Infrastructure\\helm\\KoreNet-umbrella\\charts\\korenet-api -n default --reuse-values --set emergencyPayrollPairing.enabled=true",
+    "exitCode": 1,
+    "ok": false,
+    "stdout_tail": "",
+    "stderr_tail": "Error: UPGRADE FAILED: \"korenet-api\" has no deployed releases\n"
+  }
+}

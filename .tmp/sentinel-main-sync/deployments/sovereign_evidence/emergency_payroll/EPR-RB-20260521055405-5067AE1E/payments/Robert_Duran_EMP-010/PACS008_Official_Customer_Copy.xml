@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-EPR-EPR-RB-20260521055405-5067AE1E-EMP-010</MsgId>
+      <CreDtTm>2026-05-21T05:54:53.2421997Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId><EndToEndId>EPR-EPR-RB-20260521055405-5067AE1E-EMP-010</EndToEndId><UETR>b012fff7-ffbe-40d8-8265-a0fc158e9f4b</UETR></PmtId>
+      <IntrBkSttlmAmt Ccy="USD">68955.00</IntrBkSttlmAmt>
+      <InstgAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></InstgAgt>
+      <InstdAgt><FinInstnId><BICFI>TRWIUS35XXX</BICFI></FinInstnId></InstdAgt>
+      <Dbtr><Nm>Kore Collective Treasury</Nm></Dbtr>
+      <Cdtr><Nm>Robert Duran</Nm></Cdtr>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

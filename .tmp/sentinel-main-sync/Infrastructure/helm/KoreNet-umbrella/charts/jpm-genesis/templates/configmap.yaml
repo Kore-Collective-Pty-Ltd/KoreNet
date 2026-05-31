@@ -1,0 +1,46 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "jpm-genesis.fullname" . }}-config
+  labels: {{ include "jpm-genesis.labels" . | nindent 4 }}
+data:
+  {{- range $key, $value := .Values.configMap.data }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}
+  # Genesis Configuration
+  GENESIS_VERSION: "7.7.7"
+  GENESIS_MODE: "SOVEREIGN"
+  GENESIS_VOLUMES: "33"
+  GENESIS_STEPS: "333"
+  GENESIS_ENGINES: "7"
+  GENESIS_INTEGRATIONS: "4"
+  GENESIS_REGULATORS: "5"
+  # Engine Configuration
+  GATEWAY_ENABLED: {{ .Values.genesis.engines.gateway.enabled | quote }}
+  LIQUID_FIELD_ENABLED: {{ .Values.genesis.engines.liquidField.enabled | quote }}
+  RAIL_SYMMETRY_ENABLED: {{ .Values.genesis.engines.railSymmetry.enabled | quote }}
+  LEDGER_ORACLE_ENABLED: {{ .Values.genesis.engines.ledgerOracle.enabled | quote }}
+  REGULATOR_MULTIFRAME_ENABLED: {{ .Values.genesis.engines.regulatorMultiframe.enabled | quote }}
+  IDENTITY_EXTRUSION_ENABLED: {{ .Values.genesis.engines.identityExtrusion.enabled | quote }}
+  UNIVERSAL_VISIBILITY_ENABLED: {{ .Values.genesis.engines.universalVisibility.enabled | quote }}
+  # Integration Configuration
+  OMNIVIEW_ENABLED: {{ .Values.genesis.integrations.omniView.enabled | quote }}
+  UVLICK_ENABLED: {{ .Values.genesis.integrations.uvLick.enabled | quote }}
+  KRPT_ENABLED: {{ .Values.genesis.integrations.krpt.enabled | quote }}
+  SENTINEL_ENABLED: {{ .Values.genesis.integrations.sentinel.enabled | quote }}
+  # Regulator Configuration
+  SARB_ENABLED: {{ .Values.genesis.regulators.sarb.enabled | quote }}
+  BOA_ENABLED: {{ .Values.genesis.regulators.boa.enabled | quote }}
+  AFRA_ENABLED: {{ .Values.genesis.regulators.afra.enabled | quote }}
+  ACB_ENABLED: {{ .Values.genesis.regulators.acb.enabled | quote }}
+  BIS_BASEL_V_ENABLED: {{ .Values.genesis.regulators.bisBaselV.enabled | quote }}
+  # Binder Configuration
+  BINDER_ENABLED: {{ .Values.genesis.binder.enabled | quote }}
+  BINDER_VOLUMES: {{ .Values.genesis.binder.volumes | quote }}
+  BINDER_FORMAT: {{ .Values.genesis.binder.format | quote }}
+  BINDER_STYLE: {{ .Values.genesis.binder.style | quote }}
+  # Flow Configuration
+  FLOW_ENABLED: {{ .Values.genesis.flow.enabled | quote }}
+  FLOW_STEPS: {{ .Values.genesis.flow.steps | quote }}
+  FLOW_PHASES: {{ .Values.genesis.flow.phases | quote }}
+  FLOW_MODE: {{ .Values.genesis.flow.mode | quote }}

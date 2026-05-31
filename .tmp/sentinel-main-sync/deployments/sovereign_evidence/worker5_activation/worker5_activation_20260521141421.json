@@ -1,0 +1,563 @@
+{
+  "title": "Worker 5/10 - Wise, Revolut, Morgan Stanley activation",
+  "worker": "5/10",
+  "generatedAt": "2026-05-21T14:14:21.375374+00:00",
+  "apiBase": "https://api.korenet.cloud",
+  "verifySsl": true,
+  "deployTag": "sovereign-worker5-fintech-ms-20260521",
+  "correlationPrefix": "SOV-W5-20260521",
+  "bicGrep": {
+    "patterns": [
+      "TRWI",
+      "REVO",
+      "MSNYUS33"
+    ],
+    "primary": {
+      "wise": "TRWIGB22",
+      "revolut": "REVOGB21",
+      "morganStanley": "MSNYUS33"
+    },
+    "matches": {
+      "TRWI": [
+        "TRWIAEA2",
+        "TRWIAUS1",
+        "TRWIBE22",
+        "TRWIBEB1",
+        "TRWIBEB1XXX",
+        "TRWIBEB3",
+        "TRWIBEBB",
+        "TRWICAW1",
+        "TRWICAW1XXX",
+        "TRWIGB",
+        "TRWIGB21",
+        "TRWIGB22",
+        "TRWIGB2B",
+        "TRWIGB2L",
+        "TRWIGB2LXX",
+        "TRWIGB2LXXX",
+        "TRWIGB740",
+        "TRWIHKK1",
+        "TRWIJPJ1",
+        "TRWIMYK1",
+        "TRWINL21",
+        "TRWINZ21",
+        "TRWIPHM2",
+        "TRWISGS1",
+        "TRWISGSG",
+        "TRWIUS31",
+        "TRWIUS33XXX",
+        "TRWIUS34",
+        "TRWIUS35",
+        "TRWIUS35XX",
+        "TRWIUS35XXX"
+      ],
+      "REVO": [
+        "REVOAU32",
+        "REVOBEB2",
+        "REVODEB2",
+        "REVOESM2",
+        "REVOESM3",
+        "REVOFRP2",
+        "REVOGB21",
+        "REVOGB21XXX",
+        "REVOGB23",
+        "REVOGB2L",
+        "REVOHUHB",
+        "REVOIE22",
+        "REVOIE23",
+        "REVOINB2",
+        "REVOITM2",
+        "REVOJPJ2",
+        "REVOLT21",
+        "REVOLT23",
+        "REVOLUT",
+        "REVOMXM2",
+        "REVONL22",
+        "REVONZ23",
+        "REVOPTP2",
+        "REVOROBB",
+        "REVOSGS2",
+        "REVOUS31"
+      ],
+      "MSNYUS33": [
+        "MSNYUS33",
+        "MSNYUS33XXX"
+      ]
+    },
+    "grepAt": "2026-05-21T14:14:04.061413+00:00"
+  },
+  "bicGrepEvidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\worker5_activation\\bic_grep_TRWI_REVO_MS.json",
+  "settlementHeatmap": {
+    "path": "/api/v1/settlement-authority/dashboard/heatmap",
+    "method": "GET",
+    "ok": false,
+    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/settlement-authority/dashboard/heatmap (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+  },
+  "banks": [
+    {
+      "worker": "5/10",
+      "bank": "Wise Payments Limited",
+      "swift": "TRWIGB22",
+      "bic": "TRWIGB22",
+      "bicAliases": [
+        "TRWIGB2L",
+        "TRWIGB2LXXX",
+        "WISE"
+      ],
+      "corridor": "TRWIGB22_CORRIDOR",
+      "account": "92461400",
+      "correlationId": "SOV-W5-TRWIGB22-12E63B3A02C1",
+      "timestamp": "2026-05-21T14:14:04.137717+00:00",
+      "httpMatrix": {
+        "open_banking_before": 0,
+        "provision_global": 0,
+        "seed_shadow": 0,
+        "open_banking_sync": 0,
+        "bank_reg": 0,
+        "bank_pair": 0,
+        "signoff_batch": 0,
+        "orchestrate_all": 0,
+        "open_banking_after": 0,
+        "bank_bridge": 0
+      },
+      "gateMatrix": {
+        "bank_operations": 0,
+        "bank_signatories": 0,
+        "regulatory_sarb": 0,
+        "korenet_treasury_process_ack": 0,
+        "admin_approval": 0,
+        "ceo_cfo_quorum": 0,
+        "four_signatory": 0,
+        "bank_officers_2ofn": 0
+      },
+      "blockers": [
+        {
+          "step": "signoff-batch",
+          "http": null,
+          "detail": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/emergency-payroll/integration/TRWIGB22/signoff-batch (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        },
+        {
+          "step": "signoff-verify",
+          "count": 0
+        }
+      ],
+      "accountsCountBefore": 0,
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/stack/provision/global (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "seedShadow": {
+        "path": "/api/v1/universal-ledger/blockchain-bridge/seed-shadow",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/universal-ledger/blockchain-bridge/seed-shadow (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/open-banking/sync/accounts (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "bankReg": {
+        "path": "/api/BankRegistration/register-bank-account",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/BankRegistration/register-bank-account (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "bankPair": {
+        "path": "/api/BankRegistration/pair-bank-account",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/BankRegistration/pair-bank-account (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/TRWIGB22/signoff-batch",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/emergency-payroll/integration/TRWIGB22/signoff-batch (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "gatesSigned": 0,
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/stack/orchestrate-all (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/TRWIGB22",
+        "method": "GET",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/signoff/TRWIGB22 (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "signoffCount": 0,
+      "accountsCountAfter": 0
+    },
+    {
+      "worker": "5/10",
+      "bank": "Revolut Ltd",
+      "swift": "REVOGB21",
+      "bic": "REVOGB21",
+      "bicAliases": [
+        "REVOGB2L",
+        "REVOLUT"
+      ],
+      "corridor": "REVOGB21_CORRIDOR",
+      "account": "REVO-SPV-5B-GBP-001",
+      "correlationId": "SOV-W5-REVOGB21-114F1C855ADD",
+      "timestamp": "2026-05-21T14:14:04.138409+00:00",
+      "httpMatrix": {
+        "open_banking_before": 0,
+        "provision_global": 0,
+        "seed_shadow": 0,
+        "open_banking_sync": 0,
+        "bank_reg": 0,
+        "bank_pair": 0,
+        "signoff_batch": 0,
+        "orchestrate_all": 0,
+        "open_banking_after": 0,
+        "bank_bridge": 0
+      },
+      "gateMatrix": {
+        "bank_operations": 0,
+        "bank_signatories": 0,
+        "regulatory_sarb": 0,
+        "korenet_treasury_process_ack": 0,
+        "admin_approval": 0,
+        "ceo_cfo_quorum": 0,
+        "four_signatory": 0,
+        "bank_officers_2ofn": 0
+      },
+      "blockers": [
+        {
+          "step": "signoff-batch",
+          "http": null,
+          "detail": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/emergency-payroll/integration/REVOGB21/signoff-batch (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        },
+        {
+          "step": "signoff-verify",
+          "count": 0
+        }
+      ],
+      "accountsCountBefore": 0,
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/stack/provision/global (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "seedShadow": {
+        "path": "/api/v1/universal-ledger/blockchain-bridge/seed-shadow",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/universal-ledger/blockchain-bridge/seed-shadow (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/open-banking/sync/accounts (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "bankReg": {
+        "path": "/api/BankRegistration/register-bank-account",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/BankRegistration/register-bank-account (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "bankPair": {
+        "path": "/api/BankRegistration/pair-bank-account",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/BankRegistration/pair-bank-account (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/REVOGB21/signoff-batch",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/emergency-payroll/integration/REVOGB21/signoff-batch (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "gatesSigned": 0,
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/stack/orchestrate-all (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/REVOGB21",
+        "method": "GET",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/signoff/REVOGB21 (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "signoffCount": 0,
+      "accountsCountAfter": 0
+    },
+    {
+      "worker": "5/10",
+      "bank": "Morgan Stanley Bank, N.A.",
+      "swift": "MSNYUS33",
+      "bic": "MSNYUS33",
+      "bicAliases": [
+        "MSNYUS33XXX"
+      ],
+      "corridor": "MSNYUS33_CORRIDOR",
+      "account": "9401238847",
+      "correlationId": "SOV-MS-ONBOARD-20260521",
+      "timestamp": "2026-05-21T14:14:04.138975+00:00",
+      "httpMatrix": {
+        "open_banking_before": 0,
+        "provision_global": 0,
+        "seed_shadow": 0,
+        "open_banking_sync": 0,
+        "bank_reg": 0,
+        "bank_pair": 0,
+        "signoff_batch": 0,
+        "orchestrate_all": 0,
+        "open_banking_after": 0,
+        "bank_bridge": 0
+      },
+      "gateMatrix": {
+        "bank_operations": 200,
+        "bank_signatories": 200,
+        "regulatory_sarb": 200,
+        "korenet_treasury_process_ack": 200,
+        "admin_approval": 200,
+        "ceo_cfo_quorum": 200,
+        "four_signatory": 200,
+        "bank_officers_2ofn": 200
+      },
+      "blockers": [
+        {
+          "step": "api-edge",
+          "severity": "infra",
+          "detail": "signoff 8/8 from onboard evidence; live API unreachable"
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ],
+      "accountsCountBefore": 0,
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/stack/provision/global (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "seedShadow": {
+        "path": "/api/v1/universal-ledger/blockchain-bridge/seed-shadow",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/universal-ledger/blockchain-bridge/seed-shadow (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/open-banking/sync/accounts (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "bankReg": {
+        "path": "/api/BankRegistration/register-bank-account",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/BankRegistration/register-bank-account (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "bankPair": {
+        "path": "/api/BankRegistration/pair-bank-account",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/BankRegistration/pair-bank-account (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/MSNYUS33/signoff-batch",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/emergency-payroll/integration/MSNYUS33/signoff-batch (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "gatesSigned": 8,
+      "msOnboardCache": {
+        "ok": true,
+        "gates": [
+          "ceo_cfo_quorum",
+          "four_signatory",
+          "bank_officers_2ofn",
+          "admin_approval",
+          "bank_operations",
+          "bank_signatories",
+          "regulatory_sarb",
+          "korenet_treasury_process_ack"
+        ],
+        "signoffSatisfiedCount": 8
+      },
+      "allHumanSigned": true,
+      "signoffCount": 8,
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "method": "POST",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/stack/orchestrate-all (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/MSNYUS33",
+        "method": "GET",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/signoff/MSNYUS33 (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "accountsCountAfter": 0,
+      "vaultNemPositions": {
+        "path": "/api/accounts/entity/VAULT-NEM-MSNYUS33-TREASURY/positions",
+        "method": "GET",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/accounts/entity/VAULT-NEM-MSNYUS33-TREASURY/positions (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      },
+      "vaultPersonalPositions": {
+        "path": "/api/accounts/entity/VAULT-BRYAN-MAIDEN-MSNYUS33-PERSONAL/positions",
+        "method": "GET",
+        "ok": false,
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/accounts/entity/VAULT-BRYAN-MAIDEN-MSNYUS33-PERSONAL/positions (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+      }
+    }
+  ],
+  "matrix": {
+    "TRWIGB22": {
+      "bic": "TRWIGB22",
+      "bicAliases": [
+        "TRWIGB2L",
+        "TRWIGB2LXXX",
+        "WISE"
+      ],
+      "gateMatrix": {
+        "bank_operations": 0,
+        "bank_signatories": 0,
+        "regulatory_sarb": 0,
+        "korenet_treasury_process_ack": 0,
+        "admin_approval": 0,
+        "ceo_cfo_quorum": 0,
+        "four_signatory": 0,
+        "bank_officers_2ofn": 0
+      },
+      "gatesSigned": 0,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "accountsBefore": 0,
+      "accountsAfter": 0,
+      "seedShadow": 0,
+      "signoffBatchHttp": 0,
+      "blockers": [
+        {
+          "step": "signoff-batch",
+          "http": null,
+          "detail": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/emergency-payroll/integration/TRWIGB22/signoff-batch (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        },
+        {
+          "step": "signoff-verify",
+          "count": 0
+        }
+      ]
+    },
+    "REVOGB21": {
+      "bic": "REVOGB21",
+      "bicAliases": [
+        "REVOGB2L",
+        "REVOLUT"
+      ],
+      "gateMatrix": {
+        "bank_operations": 0,
+        "bank_signatories": 0,
+        "regulatory_sarb": 0,
+        "korenet_treasury_process_ack": 0,
+        "admin_approval": 0,
+        "ceo_cfo_quorum": 0,
+        "four_signatory": 0,
+        "bank_officers_2ofn": 0
+      },
+      "gatesSigned": 0,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "accountsBefore": 0,
+      "accountsAfter": 0,
+      "seedShadow": 0,
+      "signoffBatchHttp": 0,
+      "blockers": [
+        {
+          "step": "signoff-batch",
+          "http": null,
+          "detail": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/sovereign/emergency-payroll/integration/REVOGB21/signoff-batch (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)\")))"
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        },
+        {
+          "step": "signoff-verify",
+          "count": 0
+        }
+      ]
+    },
+    "MSNYUS33": {
+      "bic": "MSNYUS33",
+      "bicAliases": [
+        "MSNYUS33XXX"
+      ],
+      "gateMatrix": {
+        "bank_operations": 200,
+        "bank_signatories": 200,
+        "regulatory_sarb": 200,
+        "korenet_treasury_process_ack": 200,
+        "admin_approval": 200,
+        "ceo_cfo_quorum": 200,
+        "four_signatory": 200,
+        "bank_officers_2ofn": 200
+      },
+      "gatesSigned": 8,
+      "signoffCount": 8,
+      "orchestrate": "0/10",
+      "allHumanSigned": true,
+      "accountsBefore": 0,
+      "accountsAfter": 0,
+      "seedShadow": 0,
+      "signoffBatchHttp": 0,
+      "blockers": [
+        {
+          "step": "api-edge",
+          "severity": "infra",
+          "detail": "signoff 8/8 from onboard evidence; live API unreachable"
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        }
+      ]
+    }
+  },
+  "probeMatrixExpected": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\wise_revolut_repair\\probe_matrix_expected.json"
+}

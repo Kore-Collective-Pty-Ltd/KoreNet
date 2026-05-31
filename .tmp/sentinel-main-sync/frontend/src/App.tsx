@@ -1,0 +1,309 @@
+import React, { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+import VIPLogin from './components/VIPLogin';
+import VaultManagement from './components/VaultManagement';
+import UserProfile from './components/UserProfile';
+import PersonaManagement from './components/PersonaManagement';
+import ChatInterface from './components/ChatInterface';
+import ProofOfReserves from './components/ProofOfReserves';
+import BondManagement from './components/BondManagement';
+import PaymentsManagement from './components/PaymentsManagement';
+import TransactionHistory from './components/TransactionHistory';
+import OrchestratorDashboard from './components/OrchestratorDashboard';
+import AIFoundryDashboard from './components/AIFoundryDashboard';
+import AccountProperties from './components/AccountProperties';
+import UnifiedAccountsManagement from './components/UnifiedAccountsManagement';
+import NcdManagement from './components/NcdManagement';
+import JPMorganTreasuryBlackscreen from './components/JPMorganTreasuryBlackscreen';
+import InternationalReceptorsDashboard from './components/InternationalReceptorsDashboard';
+import InternationalSwiftTransfer from './components/InternationalSwiftTransfer';
+import BankOnboardingAdmin from './components/BankOnboardingAdmin';
+import CorePlatformDashboard from './components/CorePlatformDashboard';
+import PlaybookViewer from './components/PlaybookViewer';
+import PartnerIntegrationAdmin from './components/PartnerIntegrationAdmin';
+import GovernanceDashboard from './components/GovernanceDashboard';
+import EntityIntegrationAdmin from './components/EntityIntegrationAdmin';
+import BankOnboardingPortal from './components/BankOnboardingPortal';
+import InvestecPaymentBluescreen from './components/InvestecPaymentBluescreen';
+import InvestecPaymentWhitescreen from './components/InvestecPaymentWhitescreen';
+import InvestecPaymentYellowscreen from './components/InvestecPaymentYellowscreen';
+import InvestecPaymentBlackscreen from './components/InvestecPaymentBlackscreen';
+import InvestecCov202Screen from './components/InvestecCov202Screen';
+import './App.css';
+
+interface User {
+  email: string;
+  username: string;
+  token: string;
+  isVIP: boolean;
+  permissions: string[];
+}
+
+function AppContent() {
+  const { user, login, logout, isSuperAdmin } = useAuth();
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(false);
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="loading-container">
+        <div className="loading-spinner"></div>
+        <p>Loading KoreNet Universal Portal...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="App">
+      <header className="app-header">
+        <div className="header-content">
+          <h1>KoreNet Universal Portal</h1>
+          {user && (
+            <nav className="main-nav">
+              <a href="/orchestrator" className="nav-link">🎛️ Orchestrator</a>
+              <a href="/ai-foundry" className="nav-link">🤖 AI Foundry</a>
+              <a href="/bonds" className="nav-link">Bonds</a>
+              <a href="/payments" className="nav-link">Payments</a>
+              <a href="/transactions" className="nav-link">Transactions</a>
+              <a href="/vault-management" className="nav-link">Vaults</a>
+              <a href="/ncds" className="nav-link">NCDs</a>
+              {isSuperAdmin && (
+                <a href="/personas" className="nav-link">AI Personas</a>
+              )}
+              <a href="/accounts" className="nav-link">Accounts</a>
+              <a href="/account-properties" className="nav-link">Account Properties</a>
+              <a href="/jpm-treasury" className="nav-link">JPM Treasury</a>
+              <a href="/international-receptors" className="nav-link">IRR</a>
+              <a href="/swift-transfer" className="nav-link">SWIFT</a>
+              <a href="/bank-onboarding" className="nav-link">Bank Onboarding</a>
+              <a href="/core-platform" className="nav-link">Core Platform</a>
+              <a href="/partner-integration" className="nav-link">Partners</a>
+              <a href="/playbook" className="nav-link">Playbook</a>
+              <a href="/entity-integration" className="nav-link">Entities</a>
+              <a href="/governance" className="nav-link">Governance</a>
+              <a href="/bank-onboarding-enhanced" className="nav-link">Enhanced Onboarding</a>
+              <a href="/investec-blue" className="nav-link">Investec Blue</a>
+              <a href="/investec-white" className="nav-link">Investec White</a>
+              <a href="/investec-yellow" className="nav-link">Investec Yellow</a>
+              <a href="/investec-black" className="nav-link">Investec Black</a>
+              <a href="/investec-cov202-blue" className="nav-link">COV202 Blue</a>
+              <a href="/investec-cov202-white" className="nav-link">COV202 White</a>
+              <a href="/investec-cov202-yellow" className="nav-link">COV202 Yellow</a>
+              <a href="/investec-cov202-black" className="nav-link">COV202 Black</a>
+              <a href="/chat" className="nav-link">Chat</a>
+              <a href="/profile" className="nav-link">Profile</a>
+            </nav>
+          )}
+          {user && (
+            <div className="user-info">
+              <span>Welcome, {user.username}</span>
+              {isSuperAdmin && <span className="role-badge superadmin">SUPERADMIN</span>}
+              <button onClick={logout} className="logout-btn">
+                Logout
+              </button>
+            </div>
+          )}
+        </div>
+      </header>
+
+      <main className="app-main">
+        <Routes>
+          <Route
+            path="/login"
+            element={
+              user ? <Navigate to="/orchestrator" /> : <VIPLogin onLogin={login} />
+            }
+          />
+          <Route
+            path="/orchestrator"
+            element={
+              user ? <OrchestratorDashboard user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/ai-foundry"
+            element={
+              user ? <AIFoundryDashboard user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/bonds"
+            element={
+              user ? <BondManagement user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/payments"
+            element={
+              user ? <PaymentsManagement user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/transactions"
+            element={
+              user ? <TransactionHistory user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/vault-management"
+            element={
+              user ? <VaultManagement user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/proof-of-reserves"
+            element={<ProofOfReserves />}
+          />
+          <Route
+            path="/profile"
+            element={
+              user ? <UserProfile user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/personas"
+            element={
+              user && isSuperAdmin ? <PersonaManagement user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/accounts"
+            element={
+              user ? <UnifiedAccountsManagement user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/account-properties"
+            element={
+              user ? <AccountProperties user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/ncds"
+            element={
+              user ? <NcdManagement user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/jpm-treasury"
+            element={
+              user ? <JPMorganTreasuryBlackscreen /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/chat"
+            element={
+              user ? <ChatInterface user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/international-receptors"
+            element={
+              user ? <InternationalReceptorsDashboard user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/swift-transfer"
+            element={
+              user ? <InternationalSwiftTransfer user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/bank-onboarding"
+            element={
+              user ? <BankOnboardingAdmin user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/core-platform"
+            element={
+              user ? <CorePlatformDashboard user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/partner-integration"
+            element={
+              user ? <PartnerIntegrationAdmin user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/playbook"
+            element={
+              user ? <PlaybookViewer user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/entity-integration"
+            element={
+              user ? <EntityIntegrationAdmin user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/bank-onboarding-enhanced"
+            element={
+              user ? <BankOnboardingPortal user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/governance"
+            element={
+              user ? <GovernanceDashboard user={user} /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/investec-blue"
+            element={user ? <InvestecPaymentBluescreen /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/investec-white"
+            element={user ? <InvestecPaymentWhitescreen /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/investec-yellow"
+            element={user ? <InvestecPaymentYellowscreen /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/investec-black"
+            element={user ? <InvestecPaymentBlackscreen /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/investec-cov202-blue"
+            element={user ? <InvestecCov202Screen theme="blue" /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/investec-cov202-white"
+            element={user ? <InvestecCov202Screen theme="white" /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/investec-cov202-yellow"
+            element={user ? <InvestecCov202Screen theme="yellow" /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/investec-cov202-black"
+            element={user ? <InvestecCov202Screen theme="black" /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/"
+            element={<Navigate to={user ? "/orchestrator" : "/login"} />}
+          />
+        </Routes>
+      </main>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <Router>
+        <AppContent />
+      </Router>
+    </AuthProvider>
+  );
+}
+
+export default App;

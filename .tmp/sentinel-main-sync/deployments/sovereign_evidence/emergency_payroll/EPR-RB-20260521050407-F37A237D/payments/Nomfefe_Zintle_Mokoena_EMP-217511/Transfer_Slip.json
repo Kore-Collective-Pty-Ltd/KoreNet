@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-F41DCE92",
+  "bankSide": "sender",
+  "uetr": "7a4e02b9-54d3-4a24-b6a5-2fc7efa263ec",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-217511",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "821025.12",
+  "currency": "ZAR",
+  "beneficiaryName": "Nomfefe Zintle Mokoena",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:50Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-F41DCE92",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "6488d24c00bfcd759e636ce6b250a571241c7d1d34e8bdd3de865af5487dd4dd",
+    "lickVersion": "V6"
+  }
+}

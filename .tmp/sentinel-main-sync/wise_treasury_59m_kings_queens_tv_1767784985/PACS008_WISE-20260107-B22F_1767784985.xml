@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>WISE-20260107-B22F</MsgId>
+      <CreDtTm>2026-01-07T11:23:05.167011+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>WISE-20260107-B22F</InstrId>
+        <EndToEndId>KORE-TXN-8269D2F2-26010711</EndToEndId>
+        <UETR>96FF52FE-B383-4430-963F-AF2E63B1B2B7</UETR>
+        <TxId>TRN-20260107-68E813</TxId>
+      </PmtId>
+      <PmtTpInf>
+        <SvcLvl><Cd>URGP</Cd></SvcLvl>
+        <LclInstrm><Cd>TRSY</Cd></LclInstrm>
+      </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="EUR">59000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-01-07</IntrBkSttlmDt>
+      <InstdAmt Ccy="EUR">59000000.00</InstdAmt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>TRWIGB2LXXX</BICFI>
+          <Nm>Wise Payments Limited</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>TRWIGB2LXXX</BICFI>
+          <Nm>Wise Payments Limited</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>Wise Treasury Account</Nm>
+        <PstlAdr>
+          <AdrLine>6th Floor, Tea Building, 56 Shoreditch High Street, London E1 6JJ, United Kingdom</AdrLine>
+          <Ctry>United Kingdom</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id><IBAN>GB82TRWI23146829123456</IBAN></Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>TRWIGB2LXXX</BICFI>
+          <Nm>Wise Payments Limited</Nm>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>TRWIGB2LXXX</BICFI>
+          <Nm>Wise Payments Limited</Nm>
+          <PstlAdr>
+            <AdrLine>6th Floor, Tea Building, 56 Shoreditch High Street, London E1 6JJ, United Kingdom</AdrLine>
+          </PstlAdr>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Kings and Queens TV LMT</Nm>
+        <PstlAdr>
+          <AdrLine>London, United Kingdom</AdrLine>
+          <Ctry>United Kingdom</Ctry>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id><IBAN>GB10TRWI7FA80AB76CFF49</IBAN></Id>
+      </CdtrAcct>
+      <Purp><Cd>TRSY</Cd></Purp>
+      <RmtInf>
+        <Ustrd>TREASURY TRANSFER TO KINGS AND QUEENS TV LMT</Ustrd>
+        <Ustrd>KoreID: KORE-TXN-8269D2F2-26010711</Ustrd>
+        <Ustrd>EUR Treasury Transfer - Wise</Ustrd>
+        <Ustrd>Treasury Transfer - EUR Funds</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

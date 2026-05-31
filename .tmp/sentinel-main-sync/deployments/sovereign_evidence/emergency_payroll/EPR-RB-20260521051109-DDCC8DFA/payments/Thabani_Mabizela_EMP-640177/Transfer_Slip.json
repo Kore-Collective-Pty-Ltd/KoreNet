@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-81180ED8",
+  "bankSide": "sender",
+  "uetr": "0b74a444-a65c-4b91-8861-487ee653fade",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-640177",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "806921.48",
+  "currency": "ZAR",
+  "beneficiaryName": "Thabani Mabizela",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-640177",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:45Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-81180ED8",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "f4e2d5b7994e560f94fbfa4747852a9a5c6435f97d879b2e8e6755f08919ce11",
+    "lickVersion": "V6"
+  }
+}

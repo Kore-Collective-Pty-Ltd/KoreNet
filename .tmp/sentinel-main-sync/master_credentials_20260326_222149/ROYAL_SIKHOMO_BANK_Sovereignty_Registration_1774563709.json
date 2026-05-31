@@ -1,0 +1,33 @@
+{
+  "registration_id": "UN-SOV-ROYAL_SIKHOMO_BANK-2026-D18977CF",
+  "entity_id": "ROYAL_SIKHOMO_BANK",
+  "entity_name": "Royal Sikhomo Bank of Africa",
+  "sovereignty_type": "FINANCIAL_SOVEREIGNTY",
+  "recognized_jurisdictions": [
+    "United Nations Member States",
+    "European Union",
+    "African Union",
+    "SADC Member States",
+    "Commonwealth Nations",
+    "G20 Countries",
+    "Basel Committee Member Jurisdictions",
+    "IOSCO Member Jurisdictions"
+  ],
+  "sovereign_rights": [
+    "Currency issuance rights",
+    "Monetary policy authority",
+    "Banking regulation authority",
+    "Cross-border payment authority",
+    "Securities market regulation",
+    "International treaty participation",
+    "Diplomatic financial immunity",
+    "Sovereign debt issuance",
+    "Central bank operations",
+    "Reserve asset management"
+  ],
+  "issuing_authority": "United Nations Sovereign Entity Registry",
+  "issuance_date": "2026-03-26T22:21:49.289770+00:00",
+  "status": "RECOGNIZED",
+  "hmac_signature": "SOVEREIGNTY-HMAC-5AE12345E244DD541EB637742A2EEC8A41A10A2D7153CF408E1173E6C590568D",
+  "un_reference": "UN/SOVEREIGNTY/2026/9E3B03051966"
+}

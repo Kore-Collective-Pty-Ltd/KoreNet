@@ -1,0 +1,23 @@
+{
+  "member_code": "EC-D3A7EFCF2F71",
+  "entity_id": "KORECHAIN",
+  "entity_name": "KoreChain DLT Banking Infrastructure",
+  "membership_type": "DIRECT_PARTICIPANT",
+  "cash_account": "EC-CASH-0B6BC2BFFE94",
+  "securities_account": "EC-SEC-167E58A6C398",
+  "authorized_activities": [
+    "International securities settlement",
+    "Cross-border collateral management",
+    "Securities lending and borrowing",
+    "Triparty collateral management",
+    "Fund settlement services",
+    "Investment fund processing",
+    "Global reach facilitation",
+    "Corporate actions processing"
+  ],
+  "issuing_authority": "Euroclear Bank SA/NV",
+  "issuance_date": "2026-03-26T22:21:49.289770+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "EUROCLEAR-HMAC-542B89D8867DCBC34E4AF07E7F335940E630C46D2BA2136B08E3376D921EB66F",
+  "participant_id": "EC-E3DB88CE7D"
+}

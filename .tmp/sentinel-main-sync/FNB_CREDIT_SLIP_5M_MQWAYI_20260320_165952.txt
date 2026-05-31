@@ -1,0 +1,47 @@
+
+================================================================================
+FIRST NATIONAL BANK (FNB)
+CREDIT TRANSACTION SLIP
+================================================================================
+
+SLIP NUMBER: FNB-CRE-887118F2C1BC
+DATE & TIME: 2026-03-20T14:59:52.465813+00:00
+
+ACCOUNT CREDITED:
+--------------------------------------------------------------------------------
+Account Holder:    Mqwayi Holdings
+Account Number:    63050183317
+Branch Code:       250655
+Account Type:      CHEQUES
+
+TRANSACTION DETAILS:
+--------------------------------------------------------------------------------
+Transaction Type:  INCOMING EFT RECEIPT
+Amount Credited:   ZAR 5,000,000.00
+Remitter:          Kore Collective Pty Ltd
+Remitter Acc:      000411071
+Remitter Bank:     Standard Bank of South Africa
+Reference:         GoLive Autonomous Payment - 5M ZAR
+
+TRANSACTION IDENTIFIERS:
+--------------------------------------------------------------------------------
+Transaction ID:    KORE-TXN-5M-STD-MQWAYI-9A56625F
+Bank Reference:    STD-20260320-493B6302E96D
+UETR:             32ee3135-61ef-44d1-b7c3-0c7438f17581
+Settlement ID:     SAMOS-C91CF7EBA6214D98
+
+STATUS:
+--------------------------------------------------------------------------------
+Credit Status:     CREDITED
+Settlement Type:   T+0 (Same Day Settlement)
+Settlement Rail:   SARB SAMOS RTGS
+
+VALUE DATE:
+--------------------------------------------------------------------------------
+Value Date:        2026-03-20
+Credit Time:       2026-03-20T14:59:52.455814+00:00
+
+================================================================================
+FIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED
+This is a computer-generated slip and does not require a signature
+================================================================================

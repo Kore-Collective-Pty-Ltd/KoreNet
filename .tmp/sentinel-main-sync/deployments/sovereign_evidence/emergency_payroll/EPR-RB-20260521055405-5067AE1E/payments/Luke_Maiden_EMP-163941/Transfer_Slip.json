@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-F4D75757",
+  "uetr": "fb2a00f6-d2b6-457f-ac4f-6db1c3912f5d",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-163941",
+  "slipNumber": "TRF-20260521-TS-F4D75757",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Luke Maiden",
+  "beneficiaryAccount": "NL38REVO8461355980",
+  "amount": "25120.00",
+  "currency": "EUR",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-163941",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:00.0641537Z",
+  "service": "BankBridge"
+}

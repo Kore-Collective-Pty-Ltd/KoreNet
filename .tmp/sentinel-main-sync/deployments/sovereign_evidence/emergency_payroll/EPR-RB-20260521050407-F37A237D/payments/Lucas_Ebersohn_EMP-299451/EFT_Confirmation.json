@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-A0985209",
+  "bankSide": "sender",
+  "uetr": "839648da-0296-490e-995e-6cdde6e557ad",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-299451",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "803450.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Lucas Ebersohn",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:53Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-A0985209",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "011cbd5dd1dd9ada5a5d79cd243eda3b285ff6cbdce2cc814b16ed266b3a8d70",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

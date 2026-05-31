@@ -1,0 +1,21 @@
+==============================================================================
+STATEMENT_EXTRACT - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : STX-D6AFFD7D
+Message Type  : 
+Bank Side     : receiver
+KoreID        : KORE-TXN-190526/45362728-8B8A
+UETR          : C5B7E2E7-3CEE-468C-93E4-3B7F05B9ABAF
+Issued By     : Lloyds Banking Group
+Bank Stamp    : LLOYDS BANKING GROUP PLC - AUTHORIZED
+Connector     : LLOYDS-UK-EU
+Status        : STATEMENT_ISSUED
+Issued At     : 2026-05-19T16:01:29.3528905Z
+Entry Dir     : CREDIT
+Stmt Line     : 4ONE7-EUR-CORRIDOR-KORE-TXN-190526/45362728-8B8A
+Statement No  : STM-20260519-RECEIVER
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-D7EF9FF9D04B
+API Seal      : SEAL-20260519160129-5C626705
+==============================================================================

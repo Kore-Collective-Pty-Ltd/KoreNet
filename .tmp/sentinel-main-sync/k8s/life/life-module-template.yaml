@@ -1,0 +1,107 @@
+---
+# ─────────────────────────────────────────────────────────────────────────────
+# L.I.F.E Platform — Shared Deployment Template
+# Render all 12 modules by substituting MODULE_NAME, ACR_IMAGE, LAYER.
+# CI uses envsubst; GitOps uses Kustomize overlays.
+# ─────────────────────────────────────────────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ${MODULE_NAME}
+  namespace: korenet-life
+  labels:
+    app: ${MODULE_NAME}
+    layer: ${LAYER}
+    environment: production
+    managed-by: korenet-gitops
+spec:
+  replicas: ${REPLICAS:-2}
+  selector:
+    matchLabels:
+      app: ${MODULE_NAME}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: ${MODULE_NAME}
+        layer: ${LAYER}
+        environment: production
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      automountServiceAccountToken: false
+      containers:
+        - name: ${MODULE_NAME}
+          image: ${ACR_IMAGE}
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: ${CPU_REQUEST:-100m}
+              memory: ${MEMORY_REQUEST:-128Mi}
+            limits:
+              cpu: ${CPU_LIMIT:-500m}
+              memory: ${MEMORY_LIMIT:-512Mi}
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: ASPNETCORE_URLS
+              value: "http://+:8080"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: logs
+              mountPath: /app/logs
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: logs
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${MODULE_NAME}
+  namespace: korenet-life
+  labels:
+    app: ${MODULE_NAME}
+    layer: ${LAYER}
+spec:
+  selector:
+    app: ${MODULE_NAME}
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
+  type: ClusterIP

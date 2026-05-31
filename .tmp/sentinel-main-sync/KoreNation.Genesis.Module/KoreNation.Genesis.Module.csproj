@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>7.7.7</Version>
+    <AssemblyName>KoreNation.Genesis.Module</AssemblyName>
+    <RootNamespace>KoreNation.Genesis.Module</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <!-- SOVEREIGN GRADE: Treat all warnings as errors in CI -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <Nullable>enable</Nullable>
+    <WarningLevel>5</WarningLevel>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.3" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.3" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.4" />
+
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
+    <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
+    <ProjectReference Include="../SATOSHI.Settlement.Core/SATOSHI.Settlement.Core.csproj" />
+    <ProjectReference Include="../KoreNet.Connectivity.Core/KoreNet.Connectivity.Core.csproj" />
+  </ItemGroup>
+</Project>

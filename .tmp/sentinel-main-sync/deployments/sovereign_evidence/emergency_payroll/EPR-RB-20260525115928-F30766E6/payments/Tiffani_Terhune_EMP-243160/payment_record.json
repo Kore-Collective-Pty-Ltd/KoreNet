@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-243160",
+  "beneficiaryName": "Tiffani Terhune",
+  "amount": 48997.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "korechainAnchor": "KORECHAIN-EPR-965F89DE6E28E382DD1EF0250F46CFA2AB0281A6",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-243160",
+    "amount": 48997.0,
+    "currency": "USD",
+    "holder": "Tiffani Terhune",
+    "account": "7871842188",
+    "bic": "WFBIUS6S",
+    "payable": true,
+    "email": "tiffani.terhune@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

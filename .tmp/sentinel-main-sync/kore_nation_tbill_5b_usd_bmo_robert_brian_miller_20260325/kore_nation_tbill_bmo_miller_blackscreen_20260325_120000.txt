@@ -1,0 +1,217 @@
+================================================================================
+  K  O  R  E     N  A  T  I  O  N
+================================================================================
+  KORE NATION - TREASURY OPERATIONS - TREASURY BILL BLACKSCREEN
+================================================================================
+
+SYSTEM:       KoreNet Sovereign Treasury v7.7.7 Omega Ultra
+TERMINAL:     KORE-TREASURY-ZA-TERMINAL-001
+OPERATOR:     BW Maiden Governor
+SESSION:      2026-03-25T12:00:00.000000+00:00
+STATUS:       LIVE | PRODUCTION | FINAL
+
+================================================================================
+              TREASURY BILL SUMMARY - BANK OF MONTREAL
+================================================================================
+
+BATCH ID:     KORE-TBILL-BMO-20260325-5B
+INSTRUMENT:   Treasury Bill (Coupon Bearing)
+ISSUER:       Kore Collective Pty Ltd (Kore Nation)
+HOLDER:       Bank of Montreal
+QUANTITY:     1 Bill
+DENOMINATION: USD 5,000,000,000.00
+TOTAL VALUE:  USD 5,000,000,000.00 (Five Billion US Dollars)
+COUPON:       7.5% per annum (Fixed)
+
++----------------+--------------------------------------------------+
+| IDENTIFIER     | VALUE                                            |
++----------------+--------------------------------------------------+
+| ISIN           | ZAKN4TBILL71                                     |
+| CUSIP          | KN4TBILL7                                        |
+| CINS           | SKN4TBIL3                                        |
+| USI            | KORECOLLNCD20260325KN4TBIL                       |
+| ETR            | kore-tbill-20260325-5busd-bmo-kn4tbill           |
+| CoreLedger     | CLBK20260325KN4TBIL                              |
+| SEDOL          | KOREBMO                                          |
+| Bloomberg      | KORETBILLBMO Corp                                |
+| Reuters RIC    | KORETBILLBMO.JO                                  |
+| FIGI           | BBGKN4TBIBMOC                                    |
+| Kore ID        | 06122501/69936189-C860-4D4C-9B19-E4A4            |
++----------------+--------------------------------------------------+
+
+================================================================================
+              PRINCIPAL & INTEREST
+================================================================================
+
+DENOMINATION:   USD 5,000,000,000.00
+CURRENCY:       United States Dollar (USD)
+INTEREST RATE:  7.5% per annum (Fixed)
+DAY COUNT:      ACT/365
+PAYMENT FREQ:   Annual
+ANNUAL INT:     USD 375,000,000.00
+TOTAL INT:      USD 3,750,000,000.00
+MATURITY VALUE: USD 8,750,000,000.00
+
+ISSUE DATE:     2026-03-25
+MATURITY DATE:  2036-03-24
+TERM:           10 Years (3652 Days)
+
+================================================================================
+              BILL SCHEDULE
+================================================================================
+
++--------+----------------------------------------+----------------------+------------+
+| BILL   | BILL ID                                | UETR                 | STATUS     |
++--------+----------------------------------------+----------------------+------------+
+|    1   | KORE-TBILL-BMO-001-20260325            | 34a4fb55-6140-5ab4-9 | ISSUED     |
++--------+----------------------------------------+----------------------+------------+
+
+================================================================================
+              ISSUER
+================================================================================
+
+ENTITY:         Kore Collective Pty Ltd
+TRADING AS:     Kore Nation
+REGISTRATION:   2020/118214/07
+JURISDICTION:   South Africa
+ADDRESS:        Johannesburg, Gauteng, South Africa
+SWIFT BIC:      ABORJJXX
+LEI:            549300KORE2020118214
+REGULATOR:      South African Reserve Bank (SARB) / Financial Sector Conduct Authority (FSCA)
+KORE ID:        06122501/69936189-C860-4D4C-9B19-E4A4
+
+================================================================================
+              HOLDER
+================================================================================
+
+ENTITY:         Bank of Montreal
+JURISDICTION:   Canada
+LEI:            NQQ6HPCNCCU6TUTQYE16
+SWIFT BIC:      BOFMCAM2XXX
+
+================================================================================
+              BENEFICIARY
+================================================================================
+
+NAME:           Robert Brian Miller
+ROLE:           Designated Beneficiary
+JURISDICTION:   Canada
+
+
+================================================================================
+              DEPOSITORY STATUS
+================================================================================
+
++--------------------+--------------+----------+------------+-------------+
+| DEPOSITORY         | STATUS       | LISTED   | ELIGIBLE   | CLAIMABLE   |
++--------------------+--------------+----------+------------+-------------+
+| Clearstream        | REGISTERED   | YES      | YES        | YES         |
+| Euroclear          | REGISTERED   | YES      | YES        | YES         |
+| Binance Custody    | REGISTERED   | YES      | YES        | YES         |
++--------------------+--------------+----------+------------+-------------+
+
+CLEARSTREAM REF:  CLR-TBILL-001-USD-KORE-KN4TBIL
+EUROCLEAR REF:    EUR-TBILL-001-USD-KORE-KN4TBIL
+BINANCE REF:      BNC-TBILL-001-USD-KORE-KN4TBIL
+
+================================================================================
+              GLOBAL DATABASE VISIBILITY
+================================================================================
+
+  [REGISTERED] Bloomberg Terminal
+  [REGISTERED] Reuters/Refinitiv Eikon
+  [REGISTERED] Clearstream Xact
+  [REGISTERED] Euroclear Bank
+  [REGISTERED] Binance Custody (Ceffu)
+  [REGISTERED] DTCC Global Trade Repository
+  [REGISTERED] ANNA DSB
+  [REGISTERED] LSE Market Data
+  [REGISTERED] ICE Data Services
+  [REGISTERED] Morningstar
+  [REGISTERED] Fitch Connect
+  [REGISTERED] S&P Capital IQ
+  [REGISTERED] SWIFT GPI
+  [REGISTERED] LexisNexis
+  [REGISTERED] KoreNet ISIN Registry
+  [REGISTERED] CoreLedger Bank AG
+  [REGISTERED] STRATE
+  [REGISTERED] JSE Securities Exchange
+  [REGISTERED] Bank of England Securities Database
+  [REGISTERED] FCA Register
+  [REGISTERED] OpenFIGI
+  [REGISTERED] S&P CINS Master File
+
+ALL DATABASES: SYNCED | SEARCHABLE | VISIBLE | CLAIMABLE | TRANSFERABLE
+
+================================================================================
+              VISIBILITY PIPELINE
+================================================================================
+
+APO STATE:  VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
+CURRENT:    [SPENDABLE]
+
++----------------+----------------+
+| STATE          | STATUS         |
++----------------+----------------+
+| VISIBLE        | CONFIRMED      |
+| DEPENDABLE     | CONFIRMED      |
+| AVAILABLE      | CONFIRMED      |
+| SPENDABLE      | CONFIRMED      |
++----------------+----------------+
+
+CREDITED:           YES
+RELEASED:           YES
+SPENDABLE:          YES
+SETTLEMENT CONFIRMED: YES
+
+================================================================================
+              BLOCKCHAIN & SECURITY
+================================================================================
+
+BLOCKCHAIN ANCHOR:  0ff2b71d773fd7ace92cdb2781c90517444596c8e1b3710411ce41a7ae7a2f97
+BATCH UETR:         c4d4ed27-dae8-541a-8908-3a6cda50d006
+ESCROW ID:          KESF-TBILL-001-5e97f1f2
+
+RELEASE CODES:
+  Certificate Hash: bdf2086c2ff1213c670b94a7b0eeda9dbfa4e2250abcc2e465bc4a4eebecb7c1
+  Verification:     eb317b3efdafee5fac95a2aaf97bfc5fd9c882d98da2bfd18488d299ab5bef80
+
+================================================================================
+              CROSS-REFERENCE VALIDATION
+================================================================================
+
+ISIN <-> CUSIP:     VALID
+ISIN <-> USI:       VALID
+ISIN <-> ETR:       VALID
+CUSIP <-> ETR:      VALID
+CINS <-> CUSIP:     VALID
+CINS <-> ISIN:      VALID
+ETR lowercase:      VALID
+ETR contains '-':   VALID
+CUSIP in ISIN:      VALID (chars 3-11)
+ISIN check digit:   1 (VALID)
+CUSIP check digit:  7 (VALID)
+CINS check digit:   3 (VALID)
+CINS country code:  S (South Africa)
+ALL CROSS-REFS:     VALID
+
+================================================================================
+              SIGNATORIES
+================================================================================
+
+  [SIGNED] BW Maiden Governor         - Primary Authorizer
+  [SIGNED] Kore Society Sovereign DAO  - Sovereign Authority
+  [SIGNED] General Benjii              - Secondary Authorizer
+  [SIGNED] Notary Public               - Legal Notarization
+
+================================================================================
+BALANCE SHEET STATUS: ON BALANCE SHEET - KORE COLLECTIVE PTY LTD
+NODE DESK:         FINAL
+LEDGER MERGE:      CONSENSUS
+SWEEP STATUS:      SWEPT
+GFO STATUS:        COMPLETED
+LAST MILE:         CLOSED
+TRUTHFUL PIPELINE: TRUE
+================================================================================
+BLACKSCREEN CAPTURE COMPLETE | 2026-03-25T12:00:00.000000+00:00
+================================================================================

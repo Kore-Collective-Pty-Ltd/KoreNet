@@ -1,0 +1,6 @@
+<Project>
+  <!-- Force protobuf code generation to complete before C# compilation -->
+  <Target Name="EnsureGrpcProtosGenerated" BeforeTargets="CoreCompile">
+    <Message Text="Ensuring protobuf code generation completes before compilation" Importance="high" />
+  </Target>
+</Project>

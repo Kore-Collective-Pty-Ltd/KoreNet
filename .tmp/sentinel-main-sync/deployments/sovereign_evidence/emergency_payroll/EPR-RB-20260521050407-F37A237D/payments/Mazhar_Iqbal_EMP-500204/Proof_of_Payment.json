@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-00005B4E",
+  "bankSide": "sender",
+  "uetr": "3ef0368c-9db5-471d-ad95-32823fa2b2e0",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-500204",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "810090.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Mazhar Iqbal",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:58Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-00005B4E",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "5bd11a7b268ee053bbd4090219d0fdf55c5fabbb8c4b43b3fc8c9572c5b6a9b2",
+    "lickVersion": "V6"
+  }
+}

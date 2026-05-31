@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-67CB835E",
+  "bankSide": "sender",
+  "uetr": "3bd5b2c9-df60-454c-bcf1-f7a87b436f83",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-811549",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "776900.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Latham William Dixon",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-811549",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:58Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-67CB835E",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "1fe0e8eba1036979339965004bfdcdf9bc3cadc707df18c62d6b5d07adf0b90a",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

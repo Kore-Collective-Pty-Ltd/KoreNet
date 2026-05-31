@@ -1,0 +1,109 @@
+{
+  "messageType": "pacs.008.001.08",
+  "groupHeader": {
+    "messageId": "PACS008-SUNNEX-20260319225318-86DA49CB",
+    "creationDateTime": "2026-03-19T22:53:19.150Z",
+    "numberOfTransactions": 1,
+    "settlementInformation": {
+      "settlementMethod": "CLRG",
+      "clearingSystem": "ACH",
+      "settlementDate": "2026-03-19"
+    },
+    "instructingAgent": "SBICUGKX",
+    "instructedAgent": "SBICUGKX"
+  },
+  "creditTransferTransactionInformation": {
+    "paymentId": {
+      "instructionId": "INSTR-4937477831",
+      "endToEndId": "0eb08984-5ba1-4727-8c03-15ee53fb1e02",
+      "uetr": "0eb08984-5ba1-4727-8c03-15ee53fb1e02",
+      "transactionId": "KC-STANBIC-ACH-20260319-70DB2C"
+    },
+    "interbankSettlementAmount": {
+      "currency": "USD",
+      "amount": "50000000.00"
+    },
+    "interbankSettlementDate": "2026-03-19",
+    "chargeBearer": "DEBT",
+    "instructingAgent": {
+      "financialInstitutionId": {
+        "bicfi": "SBICUGKX",
+        "name": "Stanbic Bank Uganda Limited",
+        "clearingSystemMemberId": "051001"
+      }
+    },
+    "intermediaryAgent1": {
+      "financialInstitutionId": {
+        "bicfi": "CITIUS33XXX",
+        "name": "Citibank N.A."
+      }
+    },
+    "instructedAgent": {
+      "financialInstitutionId": {
+        "bicfi": "SBICUGKX",
+        "name": "Stanbic Bank Uganda Limited"
+      }
+    },
+    "debtor": {
+      "name": "Kore Operations 1",
+      "postalAddress": {
+        "country": "ZA",
+        "addressLine": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+      },
+      "id": {
+        "organisationId": {
+          "othr": {
+            "id": "2020/118214/07"
+          }
+        }
+      }
+    },
+    "debtorAccount": {
+      "id": "9030051001",
+      "currency": "ZAR"
+    },
+    "debtorAgent": {
+      "financialInstitutionId": {
+        "bicfi": "SBICUGKX",
+        "name": "Stanbic Bank Uganda Limited"
+      }
+    },
+    "creditor": {
+      "name": "Real Sunnex Limited",
+      "postalAddress": {
+        "country": "UG",
+        "addressLine": "Lugogo, Kampala, Uganda"
+      }
+    },
+    "creditorAccount": {
+      "id": "9030018774606"
+    },
+    "creditorAgent": {
+      "financialInstitutionId": {
+        "bicfi": "SBICUGKX",
+        "name": "Stanbic Bank Uganda Limited"
+      }
+    },
+    "remittanceInformation": {
+      "unstructured": [
+        "ACH DIRECT DEBIT USD 50,000,000.00 - KORE COLLECTIVE - REAL SUNNEX LTD - TREASURY TRANSFER",
+        "Source: KORE-OPS-1-STANBIC -> Real Sunnex Limited",
+        "KoreID: KORE-TXN-19032602/5E663D0C-C64A",
+        "UETR: 0eb08984-5ba1-4727-8c03-15ee53fb1e02",
+        "/ACK/REQUEST ACKNOWLEDGMENT",
+        "/SETTLEMENT/T+0"
+      ]
+    }
+  },
+  "koreNetMetadata": {
+    "koreId": "KORE-TXN-19032602/5E663D0C-C64A",
+    "uetr": "0eb08984-5ba1-4727-8c03-15ee53fb1e02",
+    "trn": "KC-STANBIC-ACH-20260319-70DB2C",
+    "reference": "KORE COLLECTIVE - REAL SUNNEX LTD - TREASURY TRANSFER",
+    "settlementType": "T+0",
+    "generatedAt": "2026-03-19T22:53:19.150Z",
+    "gfoSession": "GFO-20260319225318-8E26D4F4",
+    "quantumSession": "QHS-20260319225318-744E677F",
+    "bankOfficer": "Matovu Fiona Zelda"
+  }
+}

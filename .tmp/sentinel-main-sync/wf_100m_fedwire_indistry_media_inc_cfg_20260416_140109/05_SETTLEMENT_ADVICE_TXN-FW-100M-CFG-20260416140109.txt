@@ -1,0 +1,21 @@
+================================================================================
+FEDERAL RESERVE — FEDWIRE SETTLEMENT ADVICE
+================================================================================
+
+Settlement Date:       April 16, 2026
+Settlement Type:       Same Day Fedwire (T+0)
+FED Reference:         FED20260416069516
+Fedwire IMAD:             121000248069516
+UETR:                  969e0fe8-63b6-4404-97ff-dead7d69880a
+
+Originating DFI:       121000248 — Wells Fargo Bank, N.A.
+Receiving DFI:         091311229 — Choice Financial Group
+Amount:                $100,000,000.00 USD
+Debit:                 Bryan Maiden (Wells Fargo)
+Credit:                Indistry Media, Inc. (Choice Financial Group)
+Account:               202585403434
+Reference:             Indistry Media, Inc.
+
+Settlement Status:     SETTLED
+Federal Reserve ACK:   CONFIRMED
+================================================================================

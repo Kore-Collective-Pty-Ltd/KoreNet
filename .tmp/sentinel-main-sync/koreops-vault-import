@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""
+KoreOps Vault Import CLI - Enterprise Edition
+Command-line interface for importing and managing vaults
+"""
+
+import sys
+import asyncio
+import argparse
+import json
+from pathlib import Path
+
+# Add core directory to path
+sys.path.insert(0, str(Path(__file__).parent / "core"))
+
+from vault_import_service import VaultImportService, VaultSource
+from vault_sync_service import VaultSyncService
+
+
+def print_banner():
+    """Print CLI banner"""
+    print("=" * 80)
+    print("🏦 KoreOps Vault Import & Sync CLI - Enterprise Edition")
+    print("=" * 80)
+    print()
+
+
+async def cmd_import_all(args):
+    """Import vaults from all sources"""
+    print_banner()
+    print("🚀 Starting master vault import from all sources...\n")
+    
+    service = VaultImportService()
+    result = await service.import_all_sources()
+    
+    print("\n📊 IMPORT SUMMARY")
+    print("=" * 80)
+    print(f"Total Vaults Imported: {result['total_vaults_imported']}")
+    print(f"Sources Successful: {result['sources_successful']}/{result['sources_attempted']}")
+    print(f"Sources Failed: {result['sources_failed']}")
+    
+    stats = service.get_import_statistics()
+    print(f"\nSuccess Rate: {stats['success_rate']:.2f}%")
+    print(f"Total Attempted: {stats['statistics']['total_attempted']}")
+    print(f"Successful: {stats['statistics']['successful']}")
+    print(f"Failed: {stats['statistics']['failed']}")
+    print(f"Duplicates Skipped: {stats['statistics']['duplicates']}")
+    print("=" * 80)
+    
+    if args.output:
+        with open(args.output, 'w') as f:
+            json.dump(result, f, indent=2)
+        print(f"\n💾 Full report saved to: {args.output}")
+    
+    return result
+
+
+async def cmd_import_paylockx(args):
+    """Import vaults from PayLockX only"""
+    print_banner()
+    print("🔄 Importing vaults from PayLockX...\n")
+    
+    service = VaultImportService()
+    try:
+        result = await service.import_from_paylockx()
+    except RuntimeError as e:
+        print(f"\n❌ PayLockX import failed: {e}")
+        result = {"source": "PayLockX", "status": "error", "vaults_imported": 0, "error": str(e)}
+        if args.output:
+            with open(args.output, 'w') as f:
+                json.dump(result, f, indent=2)
+            print(f"💾 Results saved to: {args.output}")
+        return result
+    
+    print(f"\n✅ Import complete: {result['vaults_imported']} vaults imported")
+    
+    if args.output:
+        with open(args.output, 'w') as f:
+            json.dump(result, f, indent=2)
+        print(f"💾 Results saved to: {args.output}")
+    
+    return result
+
+
+async def cmd_import_korevault(args):
+    """Import vaults from KoreVault"""
+    print_banner()
+    print("🔄 Importing vaults from KoreVault...\n")
+    
+    service = VaultImportService()
+    result = await service.import_from_korevault()
+    
+    print(f"\n✅ Import complete: {result['vaults_imported']} vaults imported")
+    
+    if args.output:
+        with open(args.output, 'w') as f:
+            json.dump(result, f, indent=2)
+        print(f"💾 Results saved to: {args.output}")
+    
+    return result
+
+
+async def cmd_import_controlcenter(args):
+    """Import vaults from ControlCenter"""
+    print_banner()
+    print("🔄 Importing vaults from ControlCenter...\n")
+    
+    service = VaultImportService()
+    result = await service.import_from_controlcenter()
+    
+    print(f"\n✅ Import complete: {result['vaults_imported']} vaults imported")
+    
+    if args.output:
+        with open(args.output, 'w') as f:
+            json.dump(result, f, indent=2)
+        print(f"💾 Results saved to: {args.output}")
+    
+    return result
+
+
+async def cmd_import_json(args):
+    """Import vaults from JSON file"""
+    print_banner()
+    print(f"📄 Importing vaults from JSON file: {args.file}\n")
+    
+    service = VaultImportService()
+    result = await service.import_from_json_file(args.file)
+    
+    print(f"\n✅ Import complete: {result['vaults_imported']} vaults imported")
+    
+    if args.output:
+        with open(args.output, 'w') as f:
+            json.dump(result, f, indent=2)
+        print(f"💾 Results saved to: {args.output}")
+    
+    return result
+
+
+async def cmd_sync(args):
+    """Sync vaults bidirectionally"""
+    print_banner()
+    print("🔄 Starting bidirectional vault synchronization...\n")
+    
+    # First import vaults
+    import_service = VaultImportService()
+    import_result = await import_service.import_all_sources()
+    
+    vaults = import_result['imported_vaults']
+    print(f"📦 Loaded {len(vaults)} vaults for synchronization\n")
+    
+    # Then sync them
+    sync_service = VaultSyncService()
+    sync_result = await sync_service.bidirectional_sync(vaults)
+    
+    print("\n📊 SYNCHRONIZATION SUMMARY")
+    print("=" * 80)
+    print(f"Total Vaults: {sync_result['total_vaults']}")
+    print(f"Successful Syncs: {sync_result['successful_syncs']}")
+    print(f"Failed Syncs: {sync_result['failed_syncs']}")
+    print(f"Conflicts Detected: {sync_result['conflicts_detected']}")
+    print(f"Conflicts Resolved: {sync_result['conflicts_resolved']}")
+    print("=" * 80)
+    
+    if args.output:
+        with open(args.output, 'w') as f:
+            json.dump(sync_result, f, indent=2)
+        print(f"\n💾 Sync report saved to: {args.output}")
+    
+    return sync_result
+
+
+async def cmd_stats(args):
+    """Show import statistics"""
+    print_banner()
+    print("📊 Current Import Statistics\n")
+    
+    service = VaultImportService()
+    stats = service.get_import_statistics()
+    
+    print(json.dumps(stats, indent=2))
+    
+    return stats
+
+
+def main():
+    """Main CLI entry point"""
+    parser = argparse.ArgumentParser(
+        description="KoreOps Vault Import & Sync CLI",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  # Import from all sources
+  %(prog)s import-all
+
+  # Import from specific source
+  %(prog)s import-paylockx
+  %(prog)s import-korevault
+  %(prog)s import-controlcenter
+
+  # Import from JSON file
+  %(prog)s import-json --file /path/to/vaults.json
+
+  # Bidirectional sync
+  %(prog)s sync
+
+  # Save output to file
+  %(prog)s import-all --output vault_import_report.json
+        """
+    )
+    
+    subparsers = parser.add_subparsers(dest='command', help='Available commands')
+    
+    # import-all command
+    parser_import_all = subparsers.add_parser('import-all', help='Import vaults from all sources')
+    parser_import_all.add_argument('--output', '-o', help='Output file for results (JSON)')
+    parser_import_all.set_defaults(func=cmd_import_all)
+    
+    # import-paylockx command
+    parser_paylockx = subparsers.add_parser('import-paylockx', help='Import from PayLockX')
+    parser_paylockx.add_argument('--output', '-o', help='Output file for results (JSON)')
+    parser_paylockx.set_defaults(func=cmd_import_paylockx)
+    
+    # import-korevault command
+    parser_korevault = subparsers.add_parser('import-korevault', help='Import from KoreVault')
+    parser_korevault.add_argument('--output', '-o', help='Output file for results (JSON)')
+    parser_korevault.set_defaults(func=cmd_import_korevault)
+    
+    # import-controlcenter command
+    parser_cc = subparsers.add_parser('import-controlcenter', help='Import from ControlCenter')
+    parser_cc.add_argument('--output', '-o', help='Output file for results (JSON)')
+    parser_cc.set_defaults(func=cmd_import_controlcenter)
+    
+    # import-json command
+    parser_json = subparsers.add_parser('import-json', help='Import from JSON file')
+    parser_json.add_argument('--file', '-f', required=True, help='Path to JSON file')
+    parser_json.add_argument('--output', '-o', help='Output file for results (JSON)')
+    parser_json.set_defaults(func=cmd_import_json)
+    
+    # sync command
+    parser_sync = subparsers.add_parser('sync', help='Bidirectional vault synchronization')
+    parser_sync.add_argument('--output', '-o', help='Output file for sync report (JSON)')
+    parser_sync.set_defaults(func=cmd_sync)
+    
+    # stats command
+    parser_stats = subparsers.add_parser('stats', help='Show import statistics')
+    parser_stats.set_defaults(func=cmd_stats)
+    
+    args = parser.parse_args()
+    
+    if not args.command:
+        parser.print_help()
+        sys.exit(1)
+    
+    # Execute command
+    try:
+        result = asyncio.run(args.func(args))
+        sys.exit(0)
+    except Exception as e:
+        print(f"\n❌ Error: {e}", file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

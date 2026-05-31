@@ -1,0 +1,73 @@
+{
+  "bank_api_document": "STANDARD_BANK_TRANSFER_SLIP",
+  "document_version": "2.1",
+  "issuing_bank": {
+    "name": "Standard Bank of South Africa Limited",
+    "swift_bic": "SBZAZAJJ",
+    "branch_code": "051001",
+    "branch_name": "Standard Bank Corporate",
+    "address": "5 Simmonds Street, Johannesburg, 2001, South Africa"
+  },
+  "transfer_details": {
+    "kore_id": "03052601/5177ee30-ae81-400d-8418-7bf868b0057e",
+    "uetr": "5a24a97f993642d193ca0e8edeeaf49187a9",
+    "rail_reference": "",
+    "confirmation_number": "",
+    "transfer_type": "PAYSHAP_INSTANT",
+    "settlement_type": "T+0",
+    "amount": 3000.0,
+    "currency": "ZAR",
+    "amount_formatted": "ZAR 3,000.00",
+    "purpose": "Food",
+    "purpose_code": "FDKP",
+    "value_date": "2026-05-03",
+    "execution_timestamp": "2026-05-03T01:15:53.232009+00:00",
+    "fee_amount": 1.5,
+    "fee_currency": "ZAR"
+  },
+  "debtor": {
+    "name": "Standard Bank Treasury",
+    "account": "STANDARD-BANK-TREASURY-ZAR-001",
+    "bank_name": "Standard Bank of South Africa Limited",
+    "swift_bic": "SBZAZAJJ",
+    "branch_code": "051001"
+  },
+  "creditor": {
+    "name": "BW Maiden",
+    "account": "0607430003",
+    "payshap_proxy": "0607430003@FNB",
+    "bank_name": "First National Bank",
+    "swift_bic": "FIRNZAJJ",
+    "branch_code": "250655"
+  },
+  "settlement": {
+    "status": "ACCEPTED_SETTLEMENT_COMPLETED",
+    "rail": "PAYSHAP",
+    "pasa_reference": "",
+    "sarb_settlement": "PASA_PAYSHAP_INSTANT",
+    "settlement_cycle": "T+0 (instant)",
+    "cleared_at": "2026-05-03T01:15:53.232009+00:00"
+  },
+  "compliance": {
+    "aml_check": "PASSED",
+    "sanctions_check": "PASSED",
+    "fica_compliant": true,
+    "pasa_compliant": true,
+    "purpose_code": "FDKP",
+    "purpose_description": "Food and keeping purchases"
+  },
+  "authentication": {
+    "lick_variant": "sovereign",
+    "lick_signed": true,
+    "gfo_777": true,
+    "multi_sig": true,
+    "signers": [
+      "Bryan Wayne Maiden",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative",
+      "Notary Public"
+    ]
+  },
+  "issued_at": "2026-05-03T01:15:53.232009+00:00",
+  "document_hash": "57b950ba702a87d0e9e4272345fab61efa804968b634d378c2608e635f389fd5"
+}

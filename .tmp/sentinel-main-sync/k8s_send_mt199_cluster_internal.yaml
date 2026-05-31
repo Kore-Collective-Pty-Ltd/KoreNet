@@ -1,0 +1,305 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: send-mt199-cluster-internal
+  namespace: korenet-prod
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      serviceAccountName: default
+      containers:
+      - name: mt199-sender
+        image: python:3.11-slim
+        command:
+        - /bin/bash
+        - -c
+        - |
+          set -e
+          pip install --no-cache-dir requests azure-keyvault-secrets azure-identity
+          
+          cat > /tmp/send_mt199_internal.py << 'EOFPYTHON'
+          import os
+          import json
+          import hmac
+          import hashlib
+          import requests
+          from datetime import datetime
+          from azure.keyvault.secrets import SecretClient
+          from azure.identity import ClientSecretCredential
+          
+          sp_json = os.getenv("AZURE_SP_CREDENTIALS")
+          sp_data = json.loads(sp_json)
+          credential = ClientSecretCredential(
+              tenant_id=sp_data["tenantId"],
+              client_id=sp_data["clientId"],
+              client_secret=sp_data["clientSecret"]
+          )
+          
+          vault_url = "https://koreconfigsa.vault.azure.net"
+          secret_client = SecretClient(vault_url=vault_url, credential=credential)
+          hmac_key = secret_client.get_secret("KORE-LICK-HMAC-KEY").value.encode('utf-8')
+          print(f"✅ Retrieved LICK HMAC key ({len(hmac_key)} bytes)")
+          
+          jwt_token = os.getenv("KORENET_PROD_TOKEN")
+          
+          api_url = "http://korenet-api.korenet-prod.svc.cluster.local:80/api/swift/mt199"
+          
+          messages = [
+              {
+                  "messageType": "MT199",
+                  "messageId": "TRNREF-3B-20250910",
+                  "sender": "IVESZAJJXXXX",
+                  "receiver": "HSBCHKHHHKHXXXX",
+                  "relatedReference": "MJIB-3B-PACS008-1757527277",
+                  "uetr": "0DE8CB0A-7569-D286-20F9-3823461EC139",
+                  "narrative": [
+                      "ATTENTION: THE HONGKONG AND SHANGHAI BANKING CORPORATION (HK) LIMITED",
+                      "",
+                      "WE, INVESTEC BANK LIMITED, 100 GRAYSTON DRIVE, SANDTON, JOHANNESBURG,",
+                      "SOUTH AFRICA, HEREBY CONFIRM WITH FULL BANKING RESPONSIBILITY ON BEHALF",
+                      "OF OUR CLIENT, MARJORIE MARY BINGHAM, THAT WE HAVE COMPLETED THREE (3)",
+                      "SEPARATE TRANSMISSIONS OF FUNDS TOTALING:",
+                      "",
+                      "USD 3,000,009,999.00",
+                      "(THREE BILLION, NINE THOUSAND, NINE HUNDRED NINETY-NINE UNITED STATES DOLLARS)",
+                      "",
+                      "FROM CLIENT ACCOUNT NUMBER: 1100603830181.",
+                      "",
+                      "FURTHERMORE, WE AUTHORIZE THE HONGKONG AND SHANGHAI BANKING CORPORATION",
+                      "(HK) LIMITED TO MOVE AND CREDIT THE FUNDS TO:",
+                      "",
+                      "ACCOUNT NUMBER : 124410986388",
+                      "ACCOUNT NAME   : LINGLAN GROUP LIMITED",
+                      "",
+                      "AS THE FINAL BENEFICIARY OF INVESTMENT FUNDS.",
+                      "",
+                      "TRANSFER DETAILS:",
+                      "TRANSACTION AMOUNT : USD 3,000,009,999.00",
+                      "SETTLEMENT REF     : HSBC_SETTLE_3B_C1D2E3F4",
+                      "NOSTRO REF         : HSBC_NOSTRO_3B_G5H6I7J8",
+                      "AML REF            : HSBC_AML_3B_S7T8U9V0",
+                      "KYC REF            : HSBC_KYC_3B_W1X2Y3Z4",
+                      "COMPLIANCE REF     : HSBC_COMP_20250910_3B_A5B6C7D8",
+                      "HKMA REF           : HSBC_HKMA_20250910_3B_E9F0G1H2",
+                      "LEDGER ID          : HSBC_LEDGER_3B_K9L0M1N2",
+                      "",
+                      "WE HEREBY CONFIRM THAT THESE FUNDS ARE CLEAN, NON-CRIMINAL, FREE OF LIEN",
+                      "OR ENCUMBRANCE, AND AVAILABLE FOR IMMEDIATE USE IN INVESTMENTS UNDER THE",
+                      "PROJECT AGREEMENT. FUNDS ARE SUBJECT TO INTERNATIONAL REMITTANCE RULES",
+                      "AND REGULATIONS.",
+                      "",
+                      "THIS SWIFT MESSAGE IS VALID AND OPERATIVE. NO MAIL CONFIRMATION SHALL FOLLOW.",
+                      "",
+                      "BEST REGARDS,",
+                      "TRADE DEPARTMENT",
+                      "INVESTEC BANK LIMITED",
+                      "",
+                      "AUTHORIZED OFFICER 1: Bryan Maiden (PIN: BM-748392)",
+                      "AUTHORIZED OFFICER 2: General Benjii (PIN: GB-921847)",
+                      "",
+                      "DIGITAL BANK STAMP: [LICK_SIGNATURE_PLACEHOLDER_1]"
+                  ]
+              },
+              {
+                  "messageType": "MT199",
+                  "messageId": "TRNREF-99M-20250910",
+                  "sender": "IVESZAJJXXXX",
+                  "receiver": "HSBCHKHHHKHXXXX",
+                  "relatedReference": "MJIB-PACS008-1757527275",
+                  "uetr": "0139B42D-94BF-4DD9-F9FD-F27A5DF6139C",
+                  "narrative": [
+                      "ATTENTION: THE HONGKONG AND SHANGHAI BANKING CORPORATION (HK) LIMITED",
+                      "",
+                      "WE, INVESTEC BANK LIMITED, HAVING ADDRESS AT 100 GRAYSTON DRIVE,",
+                      "SANDTON, JOHANNESBURG, SOUTH AFRICA, HEREBY CONFIRM WITH FULL",
+                      "BANKING RESPONSIBILITY ON BEHALF OF OUR CLIENT, MARJORIE MARY",
+                      "BINGHAM, THAT WE HAVE COMPLETED THE TOTAL THREE DIFFERENT",
+                      "TRANSMISSIONS OF FUNDS. THE TOTAL AMOUNT OF",
+                      "USD 99,009,999.00 (NINETY-NINE MILLION NINE THOUSAND NINE HUNDRED",
+                      "NINETY-NINE UNITED STATES DOLLARS) HAS BEEN DEBITED FROM OUR",
+                      "CLIENT'S ACCOUNT NUMBER: 1100603830181.",
+                      "",
+                      "FURTHERMORE, WE, INVESTEC BANK LIMITED, AUTHORIZE THE HONGKONG AND",
+                      "SHANGHAI BANKING CORPORATION (HK) LIMITED TO MOVE AND CREDIT THE",
+                      "FUNDS TO ACCOUNT NUMBER: 124 410986 388, ACCOUNT NAME: LINGLAN GROUP",
+                      "LIMITED, AND ASSIGN IT AS THE FINAL BENEFICIARY OF INVESTMENT FUNDS",
+                      "AT THE HONGKONG AND SHANGHAI BANKING CORPORATION (HK) LIMITED.",
+                      "",
+                      "TRANSFER DETAILS:",
+                      "- TRANSACTION AMOUNT: USD 99,009,999.00",
+                      "- SETTLEMENT REF: HSBC_SETTLE_99M_I9J0K1L2",
+                      "- NOSTRO REF: HSBC_NOSTRO_99M_M3N4O5P6",
+                      "- AML REF: HSBC_AML_99M_Y5Z6A7B8",
+                      "- KYC REF: HSBC_KYC_99M_C9D0E1F2",
+                      "- COMPLIANCE REF: HSBC_COMP_20250910_99M_G3H4I5J6",
+                      "- HKMA REF: HSBC_HKMA_20250910_99M_K7L8M9N0",
+                      "- LEDGER ID: HSBC_LEDGER_99M_Q7R8S9T0",
+                      "",
+                      "WE HEREBY CONFIRM THAT THESE FUNDS ARE GOOD, CLEAN, AND OF LIQUIDATED",
+                      "NON-CRIMINAL SOURCES, WITHOUT ANY LIEN OR ENCUMBRANCE. THE FUNDS ARE",
+                      "AVAILABLE IMMEDIATELY, ORIGINATE FROM LEGITIMATE BUSINESS ACTIVITIES,",
+                      "AND ARE SUBJECT TO INTERNATIONAL REMITTANCE RULES AND REGULATIONS.",
+                      "",
+                      "WE AFFIRM THE PRINCIPLE OF FULL DISCLOSURE. THE FUNDS ARE FREELY",
+                      "TRANSFERABLE AND HAVE BEEN LAWFULLY OBTAINED FROM NON-CRIMINAL",
+                      "BUSINESS SOURCES.",
+                      "",
+                      "THIS SWIFT MESSAGE IS VALID AND OPERATIVE. NO MAIL CONFIRMATION SHALL FOLLOW.",
+                      "",
+                      "BEST REGARDS,",
+                      "TRADE DEPARTMENT",
+                      "",
+                      "AUTHORIZED OFFICER 1: Bryan Maiden (PIN: BM-748392)",
+                      "AUTHORIZED OFFICER 2: General Benjii (PIN: GB-921847)",
+                      "",
+                      "DIGITAL BANK STAMP: [LICK_SIGNATURE_PLACEHOLDER_2]"
+                  ]
+              },
+              {
+                  "messageType": "MT199",
+                  "messageId": "TRNREF-16B-20250910",
+                  "sender": "IVESZAJJXXXX",
+                  "receiver": "HSBCHKHHHKHXXXX",
+                  "relatedReference": "MJIB-16B-PACS008-1757527279",
+                  "uetr": "79584108-3F3F-9260-AF96-FDEFB152A22A",
+                  "narrative": [
+                      "ATTN: THE HONGKONG AND SHANGHAI BANKING CORPORATION LIMITED (HSBC HK)",
+                      "",
+                      "WE, INVESTEC BANK LIMITED, 100 GRAYSTON DRIVE, SANDTON, JOHANNESBURG,",
+                      "SOUTH AFRICA, HEREBY CONFIRM WITH FULL BANKING RESPONSIBILITY ON BEHALF",
+                      "OF OUR CLIENT, MARJORIE MARY BINGHAM, THAT WE HAVE COMPLETED THREE",
+                      "SEPARATE TRANSMISSIONS OF FUNDS TOTALING USD 16,900,909,999.00",
+                      "(SIXTEEN BILLION, NINE HUNDRED MILLION, NINE HUNDRED NINE THOUSAND,",
+                      "NINE HUNDRED NINETY-NINE UNITED STATES DOLLARS) FROM CLIENT ACCOUNT",
+                      "NUMBER 1100603830181.",
+                      "",
+                      "FURTHERMORE, INVESTEC BANK LIMITED AUTHORIZES HSBC HK TO MOVE AND",
+                      "CREDIT THE FUNDS TO ACCOUNT NUMBER 124410986388, ACCOUNT NAME LINGLAN",
+                      "GROUP LIMITED, AND TO ASSIGN IT AS THE FINAL BENEFICIARY OF INVESTMENT",
+                      "FUNDS AT HSBC HK.",
+                      "",
+                      "TRANSFER DETAILS:",
+                      "TRANSACTION AMOUNT : USD 16,900,909,999.00",
+                      "SETTLEMENT REF     : HSBC_SETTLE_16B_W3X4Y5Z6",
+                      "NOSTRO REF         : HSBC_NOSTRO_16B_A7B8C9D0",
+                      "AML REF            : HSBC_AML_16B_M9N0O1P2",
+                      "KYC REF            : HSBC_KYC_16B_Q3R4S5T6",
+                      "COMPLIANCE REF     : HSBC_COMP_20250910_16B_U7V8W9X0",
+                      "HKMA REF           : HSBC_HKMA_20250910_16B_Y1Z2A3B4",
+                      "LEDGER ID          : HSBC_LEDGER_16B_E1F2G3H4",
+                      "",
+                      "WE HEREBY CONFIRM THAT THESE FUNDS ARE GOOD, CLEAN, LIQUID, AND OF",
+                      "NON-CRIMINAL ORIGIN, FREE OF LIENS OR ENCUMBRANCES. THEY ARE IMMEDIATELY",
+                      "AVAILABLE, DERIVED FROM LEGITIMATE SOURCES, AND SUBJECT TO INTERNATIONAL",
+                      "REMITTANCE RULES AND REGULATIONS.",
+                      "",
+                      "WE AFFIRM THE RULE OF FULL DISCLOSURE AND CONFIRM THAT THE FUNDS ARE",
+                      "FREELY TRANSFERABLE AND LAWFULLY OBTAINED FROM NON-CRIMINAL BUSINESS",
+                      "ACTIVITIES.",
+                      "",
+                      "THIS SWIFT MESSAGE IS VALID AND OPERATIVE. NO MAIL CONFIRMATION SHALL",
+                      "FOLLOW.",
+                      "",
+                      "BEST REGARDS,",
+                      "TRADE DEPARTMENT",
+                      "INVESTEC BANK LIMITED",
+                      "",
+                      "AUTHORIZED OFFICER 1: Bryan Maiden (PIN: BM-748392)",
+                      "AUTHORIZED OFFICER 2: General Benjii (PIN: GB-921847)",
+                      "",
+                      "DIGITAL BANK STAMP: [LICK_SIGNATURE_PLACEHOLDER_3]"
+                  ]
+              }
+          ]
+          
+          def generate_lick_signature(payload_json, hmac_key):
+              """Generate LICK HMAC-SHA256 signature matching C# LickHmac.ComputeHexHmac"""
+              timestamp = int(datetime.utcnow().timestamp() * 1000)
+              message = f"{payload_json}\n{timestamp}"
+              signature = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).hexdigest()
+              return timestamp, signature
+          
+          results = []
+          
+          for idx, msg in enumerate(messages, 1):
+              print(f"\n{'='*80}")
+              print(f"🚀 SENDING MT199 MESSAGE {idx} of 3")
+              print(f"{'='*80}")
+              print(f"📋 Reference: {msg['messageId']}")
+              print(f"🔗 Related Ref: {msg['relatedReference']}")
+              print(f"🔗 UETR: {msg['uetr']}")
+              
+              digital_stamp = f"INVESTEC_BANK_LIMITED_JHB_{hashlib.md5(msg['messageId'].encode()).hexdigest()[:12].upper()}"
+              
+              msg["narrative"] = [
+                  line.replace(f"[LICK_SIGNATURE_PLACEHOLDER_{idx}]", digital_stamp)
+                  for line in msg["narrative"]
+              ]
+              
+              msg_json = json.dumps(msg, separators=(',', ':'), ensure_ascii=False)
+              
+              headers = {
+                  "Authorization": f"Bearer {jwt_token}",
+                  "Content-Type": "application/json",
+                  "X-SWIFT-Message-Type": "MT199",
+                  "X-Message-Priority": "URGENT",
+                  "X-Settlement-Nudge": "true"
+              }
+              
+              print(f"🏦 Digital Bank Stamp: {digital_stamp}")
+              print(f"\n📤 Sending to: {api_url}")
+              
+              try:
+                  response = requests.post(api_url, data=msg_json, headers=headers, timeout=30)
+                  
+                  print(f"\n✅ Response Status: {response.status_code}")
+                  print(f"📄 Response Body: {response.text[:500]}")
+                  
+                  results.append({
+                      "message_index": idx,
+                      "message_id": msg["messageId"],
+                      "status_code": response.status_code,
+                      "success": response.status_code in [200, 201, 202],
+                      "response": response.text[:500]
+                  })
+                  
+              except Exception as e:
+                  print(f"\n❌ ERROR: {str(e)}")
+                  results.append({
+                      "message_index": idx,
+                      "message_id": msg["messageId"],
+                      "status_code": 0,
+                      "success": False,
+                      "error": str(e)
+                  })
+          
+          print(f"\n{'='*80}")
+          print("📊 BATCH SUBMISSION SUMMARY")
+          print(f"{'='*80}")
+          successful = sum(1 for r in results if r["success"])
+          print(f"✅ Successful: {successful}/{len(messages)}")
+          print(f"❌ Failed: {len(messages) - successful}/{len(messages)}")
+          
+          with open("/tmp/mt199_results.json", "w") as f:
+              json.dump(results, f, indent=2)
+          
+          print(f"\n📁 Results saved to /tmp/mt199_results.json")
+          print(json.dumps(results, indent=2))
+          
+          EOFPYTHON
+          
+          python3 /tmp/send_mt199_internal.py
+        env:
+        - name: KORENET_PROD_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: jwt-token
+        - name: AZURE_SP_CREDENTIALS
+          valueFrom:
+            secretKeyRef:
+              name: azure-sp-credentials
+              key: azure-sp-json

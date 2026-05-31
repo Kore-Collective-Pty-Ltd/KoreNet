@@ -1,0 +1,67 @@
+{
+  "timestamp": "2026-05-21T08:06:46.393124+00:00",
+  "phases": {
+    "preflight": {
+      "ok": true,
+      "database": "korenet_fabric",
+      "user": "bryanadmin"
+    },
+    "verify": {
+      "ok": true,
+      "migrations": {
+        "20251226015500_AddIsClientFacingToBankAccountPairing": true,
+        "20260114045300_FoundationalInvariantsSchema": true,
+        "20260114063900_AddSentinelShadowModeTables": true,
+        "20260114064600_AddSentinelLiveFireTables": true,
+        "20260206223700_SeedJpmUsaFedOfacRestrictions": true,
+        "20260206231300_ClearAllListedEntityAndAfricanRestrictions": true,
+        "20260128022000_AddRailSyncSchema": true,
+        "20260507000001_VaultReservationV2": true,
+        "20260507000002_AddBlackscreenAttestations": true,
+        "20260508000001_AddAllInMemoryToEFPersistence": true,
+        "20260508000002_SeedVzUsdVault": true,
+        "20260508000003_AddTreasuryReservationAuditColumns": true,
+        "20260508000010_AddMovementOrchestratorFieldsToTransfers": true,
+        "20260509000001_AddSettlementStatusToPaymentStatusView": true,
+        "20260521000001_AddGenesisAnchors": true
+      },
+      "checks": [
+        {
+          "migration": "20260128022000_AddRailSyncSchema",
+          "ok": true,
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'railsync' AND table_name = 'canonical_payment')"
+        },
+        {
+          "migration": "20260507000001_VaultReservationV2",
+          "ok": true,
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'VaultBalances')"
+        },
+        {
+          "migration": "20260507000002_AddBlackscreenAttestations",
+          "ok": true,
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'BlackscreenAttestations')"
+        },
+        {
+          "migration": "20260508000001_AddAllInMemoryToEFPersistence",
+          "ok": true,
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'SatoshiSettlementTransactions')"
+        },
+        {
+          "migration": "20260508000002_SeedVzUsdVault",
+          "ok": true,
+          "sql": "SELECT EXISTS (SELECT 1 FROM \"Vaults\" WHERE \"Id\" = 'VZ-USD-VAULT')"
+        },
+        {
+          "migration": "20260521000001_AddGenesisAnchors",
+          "ok": true,
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'genesis_anchors')"
+        },
+        {
+          "migration": "20260521000001_AddGenesisAnchors",
+          "ok": true,
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'genesis_audit_logs')"
+        }
+      ]
+    }
+  }
+}

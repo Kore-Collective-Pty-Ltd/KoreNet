@@ -1,0 +1,199 @@
+apiVersion: apps/v1
+
+kind: Deployment
+
+metadata:
+
+  creationTimestamp: null
+
+  labels:
+
+    app: korenet-api
+
+  name: korenet-api
+
+  namespace: korenet
+
+spec:
+  
+  replicas: 2
+
+  selector:
+
+    matchLabels:
+
+      app: korenet-api
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  template:
+
+    metadata:
+
+      creationTimestamp: null
+
+      labels:
+
+        app: korenet-api
+
+    spec:
+
+      imagePullSecrets:
+      - name: korenetsacr
+  
+      containers:
+      - name: api
+        image: korenetsacr.azurecr.io/korenet/api:77.7.7
+        ports:
+          - containerPort: 8080
+            name: http
+            protocol: TCP
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            add:
+              - NET_BIND_SERVICE
+            drop:
+              - ALL
+        env:
+          - name: ASPNETCORE_ENVIRONMENT
+            value: "Production"
+          - name: ASPNETCORE_HTTP_PORTS
+            value: "8080"
+          # Database
+          - name: ConnectionStrings__KoreNetDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: DB_CONNECTION_STRING
+          - name: ConnectionStrings__FabricDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: DB_CONNECTION_STRING
+          # Azure Service Bus
+          - name: Messaging__ServiceBus__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: SERVICEBUS_CONNECTION_STRING
+          # Microsoft Graph (email)
+          - name: MicrosoftGraph__TenantId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: GRAPH_TENANT_ID
+          - name: MicrosoftGraph__ClientId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: GRAPH_CLIENT_ID
+          - name: MicrosoftGraph__ClientSecret
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: GRAPH_CLIENT_SECRET
+          # M365 SSO login (AzureAd) — same Key Vault secrets as Microsoft Graph
+          - name: AzureAd__TenantId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: GRAPH_TENANT_ID
+          - name: AzureAd__ClientId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: GRAPH_CLIENT_ID
+          - name: AzureAd__ClientSecret
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: GRAPH_CLIENT_SECRET
+          - name: AZURE_AD_TENANT_ID
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: GRAPH_TENANT_ID
+          - name: AZURE_AD_CLIENT_ID
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: GRAPH_CLIENT_ID
+          - name: AZURE_AD_CLIENT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: GRAPH_CLIENT_SECRET
+          # Application Insights
+          - name: ApplicationInsights__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: APPLICATIONINSIGHTS_CONNECTION_STRING
+                optional: true
+          # Redis (optional — idempotency / failover)
+          - name: Redis__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: REDIS_CONNECTION_STRING
+                optional: true
+          # JWT secret (override appsettings placeholder)
+          - name: KORENET_JWT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: JWT_SECRET_KEY
+                optional: true
+          # Encryption key
+          - name: Encryption__Key
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: ENCRYPTION_KEY
+                optional: true
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 90
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+          successThreshold: 1
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 60
+          periodSeconds: 15
+          timeoutSeconds: 10
+          failureThreshold: 3
+          successThreshold: 1
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 30
+          periodSeconds: 15
+          timeoutSeconds: 10
+          failureThreshold: 20
+          successThreshold: 1
+        resources:
+          requests:
+            cpu: "500m"
+            memory: "1Gi"
+          limits:
+            cpu: "2000m"
+            memory: "4Gi"
+
+status: {}
+
+

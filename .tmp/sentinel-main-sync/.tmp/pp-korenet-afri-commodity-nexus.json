@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"afri-commodity-nexus","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

@@ -1,0 +1,4 @@
+[
+  {"op": "replace", "path": "/spec/template/spec/containers/0/image", "value": "korenetsacr.azurecr.io/controlcenter-frontend:20260427-ccfrontend-livefix1"},
+  {"op": "replace", "path": "/spec/template/spec/containers/0/ports/0/containerPort", "value": 8080}
+]

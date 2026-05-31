@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-60A0BCC0",
+  "bankSide": "sender",
+  "uetr": "d9d278da-5313-417a-9f0a-ead04b58df04",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-143105",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "2145943702",
+  "beneficiaryAccountNumber": "2145943702",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "252600.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Moegammad Zieyaad Hattas",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-143105",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:28Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-60A0BCC0",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "140c37adec2f73724f584505fe74cb1a60e7615ffc53932fb292f22e6a5086e0",
+    "lickVersion": "V6"
+  }
+}

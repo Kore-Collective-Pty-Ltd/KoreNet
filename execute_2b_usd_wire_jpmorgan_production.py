@@ -35,7 +35,7 @@ def execute_treasury_transfer():
     FABRIC_GRPC_ENDPOINT, LICK_HMAC_KEY, BEARER_TOKEN = (
         "fabric.korenet.cloud:443",
         __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure(),
-        os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")),
+        os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER"),
     )
     if not LICK_HMAC_KEY or not BEARER_TOKEN:
         print("ERROR: Missing KORE_LICK_HMAC_KEY or KORENET_PROD_TOKEN")

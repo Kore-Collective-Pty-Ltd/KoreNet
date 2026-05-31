@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-EF644B59",
+  "uetr": "495abc62-fec8-4bac-9289-538200ca5cc4",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-237221",
+  "slipNumber": "TRF-20260521-TS-EF644B59",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Zia  Mohammed Sheik",
+  "beneficiaryAccount": "GB13TRWI60846475409569",
+  "amount": "20075.00",
+  "currency": "GBP",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-237221",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:04.2513347Z",
+  "service": "BankBridge"
+}

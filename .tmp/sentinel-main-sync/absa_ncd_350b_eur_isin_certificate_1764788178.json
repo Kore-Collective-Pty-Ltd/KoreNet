@@ -1,0 +1,107 @@
+{
+  "certificate_number": "ABSA/NCD/20251203/788178",
+  "ncd_id": "NCD-ABSA-EUR-350B-1764788178",
+  "isin": "ZAAE4C6BC881",
+  "cusip": "D81D398A9",
+  "cfi_code": "DTFNFR",
+  "fisn": "KORE SOC DAO/NCD EUR 350B 5Y",
+  "instrument": {
+    "type": "Negotiable Certificate of Deposit",
+    "nominal_amount": 350000000000.0,
+    "currency": "EUR",
+    "formatted_amount": "EUR 350,000,000,000.00",
+    "maturity": "5 YEARS",
+    "maturity_date": "02 December 2030",
+    "interest_rate": "EURIBOR + 0.25%"
+  },
+  "issuer": {
+    "name": "Kore Society Sovereign DAO CoOperative & Strategic Five & AFRA & ACB",
+    "registration": "2020/118214/07"
+  },
+  "custodian": {
+    "bank": "ABSA Bank Limited",
+    "swift": "ABSAZAJJ",
+    "address": "ABSA Towers West, 15 Troye Street, Johannesburg, 2001, South Africa"
+  },
+  "compliance": {
+    "aml_kyc": "VERIFIED",
+    "fatf": "COMPLIANT",
+    "basel_iii": "COMPLIANT",
+    "sarb": "REGISTERED",
+    "fica": "COMPLIANT",
+    "sanctions": "CLEARED"
+  },
+  "verification": {
+    "document_hash": "c672e74cdc80f7348b91efcabfdc4f9f84ffcebd1a11b0d377c996c7de3f6a5b",
+    "verification_url": "https://verify.korenet.cloud/ncd/NCD-ABSA-EUR-350B-1764788178",
+    "blockchain_anchor": "6f4d962b5302acda73645090734a4ee3406df8440ca9cd330b10d1f2445f07d3",
+    "ull_reference": "ULL-NCD-1764788178"
+  },
+  "generated_at": "2025-12-03T18:56:18.708698+00:00",
+  "pdf_file": "ABSA_NCD_350B_EUR_ISIN_Certificate_1764788178.pdf",
+  "sync": {
+    "sync_id": "SYNC-NCD-ABSA-1764788178",
+    "sync_timestamp": "2025-12-03T18:56:18.708967+00:00",
+    "targets": {
+      "KoreNetwork": "SYNCED",
+      "KorePulse": "SYNCED",
+      "KoreGuard": "SYNCED",
+      "KoreRouter": "SYNCED",
+      "KoreSettlement": "SYNCED",
+      "MasterVault": "SYNCED",
+      "CoreLedger": "SYNCED",
+      "ULL": "SYNCED",
+      "ABSA Custodian": "SYNCED"
+    },
+    "ull_broadcast": {
+      "broadcast_id": "ULL-NCD-ABSA-1764788178",
+      "status": "COMPLETED"
+    },
+    "coreledger_sync": {
+      "asset_id": "CL-NCD-1764788178",
+      "status": "SYNCED"
+    }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_rail_crossed": true,
+  "requires_pasa_crossing": true,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.160724+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "pasa_crossing_confirmed": "2026-03-12T10:02:31.160724+00:00",
+  "pasa_post_sequence": "PASA_CROSSED -> FORCE_LOCAL_POST -> SPENDABLE",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.160734+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.160737+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.160740+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.160740+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.160740+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.160740+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.160740+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.160740+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.160740+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}
