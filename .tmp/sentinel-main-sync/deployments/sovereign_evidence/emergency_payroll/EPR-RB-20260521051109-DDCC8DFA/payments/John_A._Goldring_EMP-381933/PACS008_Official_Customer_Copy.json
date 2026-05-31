@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "documentType": "PACS008_FI_CREDIT_TRANSFER",
+  "documentId": "PACS008-E2A849EF",
+  "bankSide": "sender",
+  "uetr": "4621d5c3-f7ad-4ffd-b563-d260eb06d739",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-381933",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "55980.00",
+  "currency": "USD",
+  "beneficiaryName": "John A. Goldring",
+  "transactionRef": "UETR-AUTO-EMP-381933",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:35Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-PACS008-E2A849EF",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "6db7f6442e65d23875041a9ac38f7844a7a37621478b7a6ca0891da9c7eda98d",
+    "lickVersion": "V6"
+  },
+  "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n\n  <FIToFICstmrCdtTrf>\n\n    <GrpHdr>\n\n      <MsgId>UETR-AUTO-EMP-381933</MsgId>\n\n      <CreDtTm>2026-05-21T05:12:35</CreDtTm>\n\n      <NbOfTxs>1</NbOfTxs>\n\n      <CtrlSum>55980.00</CtrlSum>\n\n    </GrpHdr>\n\n    <CdtTrfTxInf>\n\n      <PmtId>\n\n        <InstrId>UETR-AUTO-EMP-381933</InstrId>\n\n        <EndToEndId>EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-381933</EndToEndId>\n\n        <UETR>4621d5c3-f7ad-4ffd-b563-d260eb06d739</UETR>\n\n      </PmtId>\n\n      <IntrBkSttlmAmt Ccy=\"USD\">55980.00</IntrBkSttlmAmt>\n\n      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>\n\n      <CdtrAgt><FinInstnId><BICFI>BOFAUS3N</BICFI></FinInstnId></CdtrAgt>\n\n      <Dbtr><Nm>The 4one7 Movement NPO</Nm></Dbtr>\n\n      <Cdtr><Nm>John A. Goldring</Nm></Cdtr>\n\n      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260521051109-DDCC8DFA</Ustrd></RmtInf>\n\n    </CdtTrfTxInf>\n\n  </FIToFICstmrCdtTrf>\n\n</Document>",
+  "messageType": "pacs.008.001.08"
+}

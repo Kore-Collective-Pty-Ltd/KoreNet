@@ -33,7 +33,7 @@ print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 print("=" * 80)
 
 # Get JWT token from environment
-jwt_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 if not jwt_token:
     # Generate fresh token
     print("\n🔑 Generating production JWT token...")

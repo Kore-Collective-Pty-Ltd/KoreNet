@@ -1,0 +1,35 @@
+==============================================================================
+MT950 STATEMENT MESSAGE — PAYROLL T+0 (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-PAY-6957AD31
+Message Type  : MT950
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-014
+UETR          : 606241b7-4196-4194-aaa5-0a704aef6c1e
+To Account    : 1378229858
+Issued By     : Eastman Savings and Loans Federal Credit Union
+Bank Stamp    : Eastman Savings and Loans Federal Credit Union - STAMPED AND SEALED
+Connector     : 
+Status        : STATEMENT_ISSUED_PAYROLL
+Issued At     : 2026-05-21T14:51:22Z
+Entry Dir     : CREDIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-PAY-606241B7-RCVR
+:25:1378229858
+:28C:00001/001
+:60F:CUSD0,00
+:61:260521C75556,00NTRFNONREF//UETR-AUTO-EMP-014
+:86:/PURP/SOV-SALARY
+     /EMPR/KORE COLLECTIVE (PTY) LTD
+     /PERIOD/2026-05
+     /EMP/EMP-014
+     /T0SETTL/CONFIRMED
+:62F:CUSD75556,00
+
+Statement No  : STM950-PAY-20260521-RCVR
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-E37879CA0793
+API Seal      : SEAL-MT950-PAY-6957AD31
+==============================================================================

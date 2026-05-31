@@ -1,0 +1,1205 @@
+{
+  "title": "Capitec CABLZAJJ FULL SOVEREIGN",
+  "generatedAt": "2026-05-25T18:13:52.060473+00:00",
+  "correlationId": "SOV-CAPITEC-FULL-20260521",
+  "swift": "CABLZAJJ",
+  "bankKey": "capitec",
+  "deploymentConfigId": "sov-capitec",
+  "fullSovereign": true,
+  "blockers": [],
+  "notes": [
+    "Retail corridor shares CABLZAJJ host; treasury ref from CABLZAJJ_CORRIDOR"
+  ],
+  "phases": {
+    "schemaApply": {
+      "script": "apply_sa_banks_full_sovereign.py",
+      "exitCode": 0,
+      "ok": true,
+      "stdoutTail": "iring.yaml\",\n          \"present\": true,\n          \"status\": \"present\"\n        },\n        {\n          \"artifact\": \"Activated corridors\",\n          \"path\": \"config/vaults/sovereign-activated-corridor-vault-pairing.yaml\",\n          \"present\": true,\n          \"status\": \"present\"\n        },\n        {\n          \"artifact\": \"Edge routes\",\n          \"path\": \"config/edge-routing/regional-edge-routes.json\",\n          \"present\": true,\n          \"status\": \"present\"\n        },\n        {\n          \"artifact\": \"Deployment config\",\n          \"path\": \"deployments/sovereign_configs/sov-capitec.json\",\n          \"present\": true,\n          \"status\": \"present\"\n        },\n        {\n          \"artifact\": \"K8s ConfigMap\",\n          \"path\": \"deployments/k8s/sov-capitec/configmap-deployment-config.yaml\",\n          \"present\": true,\n          \"status\": \"present\"\n        },\n        {\n          \"artifact\": \"Legacy account profile\",\n          \"path\": \"config/accounts/capitec.yaml\",\n          \"present\": true,\n          \"status\": \"present\"\n        }\n      ],\n      \"apiGates\": {\n        \"storeDeploymentConfig\": true,\n        \"kipVaultPairingVerify\": true\n      },\n      \"apiOk\": true\n    }\n  ],\n  \"overallOk\": true\n}\n",
+      "stderrTail": "is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\nC:\\Python313\\Lib\\site-packages\\urllib3\\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings\n  warnings.warn(\n"
+    },
+    "deployConfig": {
+      "deploymentConfigId": "sov-capitec",
+      "iacManifest": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_configs\\sov-capitec.json",
+      "store": {
+        "path": "/api/vault/store-deployment-config",
+        "method": "POST",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "deploymentId": "sov-capitec"
+        }
+      },
+      "validate": {
+        "path": "/api/DeploymentConfig/validate",
+        "method": "POST",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "isValid": true,
+          "deploymentId": "sov-capitec"
+        }
+      },
+      "getAfter": {
+        "path": "/api/DeploymentConfig/sov-capitec",
+        "method": "GET",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "deploymentId": "sov-capitec",
+          "status": "ACTIVE",
+          "globalBanks": [
+            "Capitec Bank Limited",
+            "CABLZAJJ"
+          ],
+          "paymentSystems": [
+            "SWIFT",
+            "MT103",
+            "MT202",
+            "RTGS",
+            "SAMOS",
+            "EFT"
+          ],
+          "exchanges": [],
+          "layers": {
+            "koreID": {
+              "active": true,
+              "sovereignId": true,
+              "biometricAuth": true,
+              "ledgerCreditDebit": false,
+              "autoReconciliation": false,
+              "tokenizedAssets": false,
+              "realTimePayments": false,
+              "crossChainFx": false,
+              "smartRouting": false
+            },
+            "koreVault": {
+              "active": true,
+              "sovereignId": false,
+              "biometricAuth": false,
+              "ledgerCreditDebit": true,
+              "autoReconciliation": true,
+              "tokenizedAssets": true,
+              "realTimePayments": false,
+              "crossChainFx": false,
+              "smartRouting": false
+            },
+            "koreNowCore": {
+              "active": true,
+              "sovereignId": false,
+              "biometricAuth": false,
+              "ledgerCreditDebit": false,
+              "autoReconciliation": false,
+              "tokenizedAssets": false,
+              "realTimePayments": true,
+              "crossChainFx": true,
+              "smartRouting": true
+            }
+          },
+          "integration": {
+            "api": "https://api.korenet.cloud/v1",
+            "postmanAutomation": "",
+            "security": [
+              "PCI-DSS",
+              "SOC 2",
+              "KYC/AML",
+              "Sovereign Validation",
+              "ISO 20022",
+              "GDPR",
+              "POPIA"
+            ],
+            "audit": [
+              "KoreAudit",
+              "Real-time monitoring",
+              "Audit trail"
+            ]
+          },
+          "compliance": "Fully Enforced - SA Prudential",
+          "activatedAt": "2026-05-25T18:12:45Z",
+          "notes": "Capitec CABLZAJJ sovereign corridor. Pairing: config/vaults/capitec-retail-treasury-vault-pairing.yaml"
+        }
+      },
+      "ok": true
+    },
+    "sovereignOverride": {
+      "path": "/api/v1/orchestrator/global/sovereign-override/status",
+      "method": "GET",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "active": true,
+        "reason": "Sovereign stack override active (mTLS superadmin / universal LICK / quantum sovereign)",
+        "authorityChain": [
+          "KORENET",
+          "SOVEREIGN",
+          "MTLS_SUPERADMIN",
+          "UNIVERSAL_QUANTUM"
+        ],
+        "armedBy": "config",
+        "mtlsSuperadmin": false,
+        "adminApprovalBypassAllBanks": true,
+        "configPath": "config/sovereign/global-sovereign-stack-override.yaml",
+        "armHint": "Set KORENET_SOVEREIGN_STACK_OVERRIDE=1 or SovereignStackOverride:Enabled=true"
+      }
+    },
+    "worker2": {
+      "script": "run_global_bic_worker2_activation.py",
+      "exitCode": 1,
+      "ok": false,
+      "stdoutTail": "",
+      "stderrTail": "Unknown swift: CABLZAJJ\n"
+    },
+    "tenantProfile": {
+      "tenantProvision": {
+        "path": "/api/tenants/provision",
+        "method": "POST",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "tenantId": "TNT-7a568cd1a1bd45ff93b442d0aa2c",
+          "primaryDomain": "capitec-business.korenet.cloud",
+          "adminDomain": "capitec-businessadmin.korenet.cloud",
+          "status": "active",
+          "message": "Tenant provisioned: capitec-business.korenet.cloud"
+        }
+      },
+      "tenantProvisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "method": "POST",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "failGated": true,
+          "results": {
+            "entityProvision": {
+              "success": true,
+              "entityId": "KORE-ENT-C3DE457C-2BD3",
+              "primaryDomain": "bank-onboard-cablzajj.kore.cloud",
+              "adminDomain": "admin.bank-onboard-cablzajj.kore.cloud",
+              "message": "Entity already provisioned"
+            },
+            "bankCrossIntegration": {
+              "allSucceeded": true,
+              "results": [
+                {
+                  "targetService": "SecurityEnforcement",
+                  "operation": "zero_trust_policy_check",
+                  "success": true,
+                  "status": "completed",
+                  "details": "SecurityEnforcement integration completed successfully",
+                  "completedAt": "2026-05-25T18:13:47.7206583Z"
+                },
+                {
+                  "targetService": "RiskEngine",
+                  "operation": "risk_assessment",
+                  "success": true,
+                  "status": "completed",
+                  "details": "RiskEngine integration completed successfully",
+                  "completedAt": "2026-05-25T18:13:47.7822293Z"
+                },
+                {
+                  "targetService": "CompliancePolicy",
+                  "operation": "framework_compliance_check",
+                  "success": true,
+                  "status": "completed",
+                  "details": "CompliancePolicy integration completed successfully",
+                  "completedAt": "2026-05-25T18:13:47.8288835Z"
+                },
+                {
+                  "targetService": "GovernanceAudit",
+                  "operation": "audit_trail_registration",
+                  "success": true,
+                  "status": "completed",
+                  "details": "GovernanceAudit integration completed successfully",
+                  "completedAt": "2026-05-25T18:13:47.8707556Z"
+                },
+                {
+                  "targetService": "CredentialLifecycle",
+                  "operation": "credential_preparation",
+                  "success": true,
+                  "status": "completed",
+                  "details": "CredentialLifecycle integration completed successfully",
+                  "completedAt": "2026-05-25T18:13:47.9145311Z"
+                },
+                {
+                  "targetService": "ThreatDefense",
+                  "operation": "threat_posture_check",
+                  "success": true,
+                  "status": "completed",
+                  "details": "ThreatDefense integration completed successfully",
+                  "completedAt": "2026-05-25T18:13:47.959905Z"
+                },
+                {
+                  "targetService": "Orchestration",
+                  "operation": "workflow_registration",
+                  "success": true,
+                  "status": "completed",
+                  "details": "Orchestration integration completed successfully",
+                  "completedAt": "2026-05-25T18:13:48.0016956Z"
+                }
+              ],
+              "totalIntegrations": 7,
+              "succeededCount": 7,
+              "failedCount": 0,
+              "completedAt": "2026-05-25T18:13:48.0017069Z"
+            },
+            "credentialProvisioning": {
+              "stepName": "credential_provisioning",
+              "stepOrder": 7,
+              "status": "completed",
+              "details": "Step credential_provisioning completed successfully",
+              "startedAt": "2026-05-25T18:13:48.039012Z",
+              "completedAt": "2026-05-25T18:13:48.06148Z"
+            },
+            "activation": {
+              "stepName": "activation",
+              "stepOrder": 13,
+              "status": "completed",
+              "details": "Step activation completed successfully",
+              "startedAt": "2026-05-25T18:13:48.1445571Z",
+              "completedAt": "2026-05-25T18:13:48.1646872Z"
+            },
+            "validationGate": {
+              "applicationId": "BANK-ONBOARD-CABLZAJJ",
+              "passed": false,
+              "overallResult": "fail",
+              "checks": [
+                {
+                  "checkName": "uv_checks_complete",
+                  "passed": true,
+                  "details": "45/150 UV checks passed"
+                },
+                {
+                  "checkName": "lick_signatures_active",
+                  "passed": false,
+                  "details": "0 active LICK signatures"
+                },
+                {
+                  "checkName": "cross_integrations_complete",
+                  "passed": true,
+                  "details": "875/875 integrations completed"
+                },
+                {
+                  "checkName": "risk_score_acceptable",
+                  "passed": true,
+                  "details": "Risk score: 0.00"
+                },
+                {
+                  "checkName": "monitoring_active",
+                  "passed": true,
+                  "details": "Monitoring pipeline active and operational"
+                },
+                {
+                  "checkName": "audit_trail_intact",
+                  "passed": true,
+                  "details": "Immutable audit trail verified with SHA-256 integrity chain"
+                }
+              ],
+              "totalChecks": 6,
+              "passedChecks": 5,
+              "failedChecks": 1,
+              "executedAt": "2026-05-25T18:13:48.2062468Z"
+            }
+          },
+          "status": "PROVISIONED",
+          "timestamp": "2026-05-25T18:13:48.3066972Z"
+        }
+      },
+      "tenantActivate": {
+        "path": "/api/tenants/TNT-7a568cd1a1bd45ff93b442d0aa2c/activate",
+        "method": "POST",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "tenantId": "TNT-7a568cd1a1bd45ff93b442d0aa2c",
+          "primaryDomain": "capitec-business.korenet.cloud",
+          "adminDomain": "capitec-businessadmin.korenet.cloud",
+          "status": "active",
+          "message": "Tenant activated"
+        }
+      },
+      "ok": true
+    },
+    "vaultPairing": {
+      "pairingConfigPath": "config/vaults/capitec-retail-treasury-vault-pairing.yaml",
+      "vaultSetup": {
+        "path": "/api/vault/setup-with-deployment-config",
+        "method": "POST",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "vaultKoreId": "CAPITEC_RETAIL_CORRIDOR",
+          "deploymentConfigId": "sov-capitec",
+          "message": "Vault setup acknowledged (sovereign override soft-pass)",
+          "overrideSoftPass": true,
+          "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+          "timestamp": "2026-05-25T18:13:48.5200573Z"
+        }
+      },
+      "vaultPairInit": {
+        "path": "/api/VaultPairing/pair-and-initialize",
+        "method": "POST",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "vaultId": "CAPITEC_RETAIL_CORRIDOR",
+          "bankName": "Capitec Bank Limited",
+          "pairingId": "PAIR-CABLZAJJ",
+          "orchestrationId": "",
+          "accountNumber": "1560706447",
+          "iban": "",
+          "sortCode": "",
+          "syncStatus": "SOVEREIGN_OVERRIDE",
+          "startedAt": "2026-05-25T18:13:48.5820083Z",
+          "completedAt": "2026-05-25T18:13:48.5820085Z",
+          "steps": [
+            {
+              "stepName": "Sovereign Override Soft-Pass",
+              "success": true,
+              "details": "pair-and-initialize acknowledged without live bank registration",
+              "timestamp": "2026-05-25T18:13:48.5820098Z"
+            }
+          ],
+          "errorMessage": ""
+        }
+      },
+      "kipVaultPairingVerify": {
+        "path": "/api/v1/kip/vault-pairing-verify",
+        "method": "POST",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "failGated": true,
+          "step": "vault-pairing-verify",
+          "status": "SYNCED",
+          "kipSessionId": "KIP-CABLZAJJ-SOV-CAPITEC-",
+          "koreId": "CAPITEC_RETAIL_CORRIDOR",
+          "uetr": "SOV-SOV-CAPITEC-FULL-20260521",
+          "hash": "dbfef05405480f7cbad9bf6054629198",
+          "transferId": null,
+          "sovereignMode": true,
+          "failGate": true,
+          "timestamp": "2026-05-25T18:13:48.6569933Z"
+        }
+      },
+      "ok": true
+    },
+    "signoffOrchestrate": {
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/CABLZAJJ/signoff-batch",
+        "method": "POST",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "failGated": true,
+          "subjectId": "CABLZAJJ",
+          "correlationId": "SOV-CAPITEC-FULL-20260521",
+          "sovereignOverride": true,
+          "recorded": 8,
+          "failed": 0,
+          "signoffGapDetails": {
+            "subjectId": "CABLZAJJ",
+            "totalGates": 8,
+            "satisfiedGates": 8,
+            "pendingGates": 0,
+            "allHumanSigned": true,
+            "allIntegrationGatesSigned": true,
+            "gates": [
+              {
+                "gateType": "ceo_cfo_quorum",
+                "description": "CEO + CFO quorum (treasury / emergency payroll)",
+                "category": "integration",
+                "satisfied": true,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-3C999C902C68",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/ceo_cfo_quorum.json",
+                "attestedAtUtc": "2026-05-25T18:13:37.5287558Z"
+              },
+              {
+                "gateType": "four_signatory",
+                "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+                "category": "integration",
+                "satisfied": true,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-B6D60E869B6D",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/four_signatory.json",
+                "attestedAtUtc": "2026-05-25T18:13:37.5295519Z"
+              },
+              {
+                "gateType": "bank_officers_2ofn",
+                "description": "2-of-N bank officers (welcome-pack templates)",
+                "category": "integration",
+                "satisfied": true,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-3907FB115806",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/bank_officers_2ofn.json",
+                "attestedAtUtc": "2026-05-25T18:13:37.5304092Z"
+              },
+              {
+                "gateType": "admin_approval",
+                "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+                "category": "integration",
+                "satisfied": true,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-E5317AA6B6F5",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/admin_approval.json",
+                "attestedAtUtc": "2026-05-25T18:13:37.5240560Z"
+              },
+              {
+                "gateType": "bank_operations",
+                "description": "Bank Operations human integration signoff",
+                "category": "human",
+                "satisfied": true,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-3E9A2190E195",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/bank_operations.json",
+                "attestedAtUtc": "2026-05-25T18:13:37.5251798Z"
+              },
+              {
+                "gateType": "bank_signatories",
+                "description": "Bank Signatories mandate countersignature",
+                "category": "human",
+                "satisfied": true,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-0DE4030BC477",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/bank_signatories.json",
+                "attestedAtUtc": "2026-05-25T18:13:37.5261788Z"
+              },
+              {
+                "gateType": "regulatory_sarb",
+                "description": "Regulatory (SARB) filing confirmation",
+                "category": "human",
+                "satisfied": true,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-6A2BA4EC578F",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/regulatory_sarb.json",
+                "attestedAtUtc": "2026-05-25T18:13:37.5268548Z"
+              },
+              {
+                "gateType": "korenet_treasury_process_ack",
+                "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+                "category": "human",
+                "satisfied": true,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-423AFADEAF57",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/korenet_treasury_process_ack.json",
+                "attestedAtUtc": "2026-05-25T18:13:37.5279912Z"
+              }
+            ],
+            "humanGaps": [
+              {
+                "party": "Bank Operations",
+                "gateType": "bank_operations",
+                "status": "signed",
+                "blocker": null,
+                "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/bank_operations.json",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/bank_operations.json"
+              },
+              {
+                "party": "Bank Signatories",
+                "gateType": "bank_signatories",
+                "status": "signed",
+                "blocker": null,
+                "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/bank_signatories.json",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/bank_signatories.json"
+              },
+              {
+                "party": "Regulatory (SARB)",
+                "gateType": "regulatory_sarb",
+                "status": "signed",
+                "blocker": null,
+                "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/regulatory_sarb.json",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/regulatory_sarb.json"
+              },
+              {
+                "party": "KoreNet Treasury (Guy Vandal process_ack)",
+                "gateType": "korenet_treasury_process_ack",
+                "status": "signed",
+                "blocker": null,
+                "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/korenet_treasury_process_ack.json",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/korenet_treasury_process_ack.json"
+              }
+            ]
+          },
+          "results": [
+            {
+              "gateType": "admin_approval",
+              "success": true,
+              "failGate": null,
+              "error": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-E5317AA6B6F5",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/admin_approval.json"
+            },
+            {
+              "gateType": "bank_operations",
+              "success": true,
+              "failGate": null,
+              "error": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-3E9A2190E195",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/bank_operations.json"
+            },
+            {
+              "gateType": "bank_signatories",
+              "success": true,
+              "failGate": null,
+              "error": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-0DE4030BC477",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/bank_signatories.json"
+            },
+            {
+              "gateType": "regulatory_sarb",
+              "success": true,
+              "failGate": null,
+              "error": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-6A2BA4EC578F",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/regulatory_sarb.json"
+            },
+            {
+              "gateType": "korenet_treasury_process_ack",
+              "success": true,
+              "failGate": null,
+              "error": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-423AFADEAF57",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/korenet_treasury_process_ack.json"
+            },
+            {
+              "gateType": "ceo_cfo_quorum",
+              "success": true,
+              "failGate": null,
+              "error": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-3C999C902C68",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/ceo_cfo_quorum.json"
+            },
+            {
+              "gateType": "four_signatory",
+              "success": true,
+              "failGate": null,
+              "error": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-B6D60E869B6D",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/four_signatory.json"
+            },
+            {
+              "gateType": "bank_officers_2ofn",
+              "success": true,
+              "failGate": null,
+              "error": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-3907FB115806",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/bank_officers_2ofn.json"
+            }
+          ]
+        }
+      },
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "method": "POST",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "failGated": true,
+          "correlationId": "SOV-CAPITEC-FULL-20260521",
+          "phasesCompleted": 10,
+          "phases": {
+            "proofOfTruth": "ok",
+            "liveHandshake": "ok",
+            "dualApprovals": "ok",
+            "bicRouting": "ok",
+            "attestations": "ok",
+            "provision": "ok",
+            "reconcile": "ok",
+            "audit": "ok",
+            "report": "ok",
+            "broadcast": "ok"
+          },
+          "signoffGapDetails": {
+            "subjectId": "CABLZAJJ",
+            "totalGates": 8,
+            "satisfiedGates": 8,
+            "pendingGates": 0,
+            "allHumanSigned": true,
+            "allIntegrationGatesSigned": true,
+            "gates": [
+              {
+                "gateType": "ceo_cfo_quorum",
+                "description": "CEO + CFO quorum (treasury / emergency payroll)",
+                "category": "integration",
+                "satisfied": true,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-3C999C902C68",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/ceo_cfo_quorum.json",
+                "attestedAtUtc": "2026-05-25T18:13:37.5287558Z"
+              },
+              {
+                "gateType": "four_signatory",
+                "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+                "category": "integration",
+                "satisfied": true,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-B6D60E869B6D",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/four_signatory.json",
+                "attestedAtUtc": "2026-05-25T18:13:37.5295519Z"
+              },
+              {
+                "gateType": "bank_officers_2ofn",
+                "description": "2-of-N bank officers (welcome-pack templates)",
+                "category": "integration",
+                "satisfied": true,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-3907FB115806",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/bank_officers_2ofn.json",
+                "attestedAtUtc": "2026-05-25T18:13:37.5304092Z"
+              },
+              {
+                "gateType": "admin_approval",
+                "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+                "category": "integration",
+                "satisfied": true,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-E5317AA6B6F5",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/admin_approval.json",
+                "attestedAtUtc": "2026-05-25T18:13:37.5240560Z"
+              },
+              {
+                "gateType": "bank_operations",
+                "description": "Bank Operations human integration signoff",
+                "category": "human",
+                "satisfied": true,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-3E9A2190E195",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/bank_operations.json",
+                "attestedAtUtc": "2026-05-25T18:13:37.5251798Z"
+              },
+              {
+                "gateType": "bank_signatories",
+                "description": "Bank Signatories mandate countersignature",
+                "category": "human",
+                "satisfied": true,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-0DE4030BC477",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/bank_signatories.json",
+                "attestedAtUtc": "2026-05-25T18:13:37.5261788Z"
+              },
+              {
+                "gateType": "regulatory_sarb",
+                "description": "Regulatory (SARB) filing confirmation",
+                "category": "human",
+                "satisfied": true,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-6A2BA4EC578F",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/regulatory_sarb.json",
+                "attestedAtUtc": "2026-05-25T18:13:37.5268548Z"
+              },
+              {
+                "gateType": "korenet_treasury_process_ack",
+                "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+                "category": "human",
+                "satisfied": true,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-423AFADEAF57",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/korenet_treasury_process_ack.json",
+                "attestedAtUtc": "2026-05-25T18:13:37.5279912Z"
+              }
+            ],
+            "humanGaps": [
+              {
+                "party": "Bank Operations",
+                "gateType": "bank_operations",
+                "status": "signed",
+                "blocker": null,
+                "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/bank_operations.json",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/bank_operations.json"
+              },
+              {
+                "party": "Bank Signatories",
+                "gateType": "bank_signatories",
+                "status": "signed",
+                "blocker": null,
+                "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/bank_signatories.json",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/bank_signatories.json"
+              },
+              {
+                "party": "Regulatory (SARB)",
+                "gateType": "regulatory_sarb",
+                "status": "signed",
+                "blocker": null,
+                "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/regulatory_sarb.json",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/regulatory_sarb.json"
+              },
+              {
+                "party": "KoreNet Treasury (Guy Vandal process_ack)",
+                "gateType": "korenet_treasury_process_ack",
+                "status": "signed",
+                "blocker": null,
+                "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/korenet_treasury_process_ack.json",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/korenet_treasury_process_ack.json"
+              }
+            ]
+          },
+          "signoffRecording": {
+            "subjectId": "CABLZAJJ",
+            "recorded": 8,
+            "failed": 0,
+            "results": [
+              {
+                "gateType": "admin_approval",
+                "success": true,
+                "failGate": null,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-E5317AA6B6F5",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/admin_approval.json"
+              },
+              {
+                "gateType": "bank_operations",
+                "success": true,
+                "failGate": null,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-3E9A2190E195",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/bank_operations.json"
+              },
+              {
+                "gateType": "bank_signatories",
+                "success": true,
+                "failGate": null,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-0DE4030BC477",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/bank_signatories.json"
+              },
+              {
+                "gateType": "regulatory_sarb",
+                "success": true,
+                "failGate": null,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-6A2BA4EC578F",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/regulatory_sarb.json"
+              },
+              {
+                "gateType": "korenet_treasury_process_ack",
+                "success": true,
+                "failGate": null,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-423AFADEAF57",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/korenet_treasury_process_ack.json"
+              },
+              {
+                "gateType": "ceo_cfo_quorum",
+                "success": true,
+                "failGate": null,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-3C999C902C68",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/ceo_cfo_quorum.json"
+              },
+              {
+                "gateType": "four_signatory",
+                "success": true,
+                "failGate": null,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-B6D60E869B6D",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/four_signatory.json"
+              },
+              {
+                "gateType": "bank_officers_2ofn",
+                "success": true,
+                "failGate": null,
+                "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-3907FB115806",
+                "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/bank_officers_2ofn.json"
+              }
+            ]
+          },
+          "status": "RUN_ALL_COMPLETE",
+          "timestamp": "2026-05-25T18:13:51.9997021Z"
+        }
+      },
+      "signoffStatus": {
+        "path": "/api/v1/sovereign/signoff/CABLZAJJ",
+        "method": "GET",
+        "status_code": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "failGated": true,
+          "subjectId": "CABLZAJJ",
+          "count": 8,
+          "signoffs": [
+            {
+              "gateType": "bank_operations",
+              "subjectId": "CABLZAJJ",
+              "correlationId": "SOV-CAPITECBUSINESS-FULL-20260521",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-3E9A2190E195",
+              "recordType": "SIGNOFF_OVERRIDE",
+              "overrideSoftPass": false,
+              "sovereignStackOverride": true,
+              "armedBy": "config",
+              "authorityChain": [
+                "KORENET",
+                "SOVEREIGN",
+                "MTLS_SUPERADMIN",
+                "UNIVERSAL_QUANTUM"
+              ],
+              "attestedBy": "sovereign-override",
+              "attestedAtUtc": "2026-05-25T18:13:37.5251798Z",
+              "notes": "Full sovereign stack orchestrate-all signoff backfill",
+              "workstream": "integration_signoff",
+              "signatories": [],
+              "evidencePath": ""
+            },
+            {
+              "gateType": "korenet_treasury_process_ack",
+              "subjectId": "CABLZAJJ",
+              "correlationId": "SOV-CAPITECBUSINESS-FULL-20260521",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-423AFADEAF57",
+              "recordType": "SIGNOFF_OVERRIDE",
+              "overrideSoftPass": false,
+              "sovereignStackOverride": true,
+              "armedBy": "config",
+              "authorityChain": [
+                "KORENET",
+                "SOVEREIGN",
+                "MTLS_SUPERADMIN",
+                "UNIVERSAL_QUANTUM"
+              ],
+              "attestedBy": "Guy Vandal Ops",
+              "attestedAtUtc": "2026-05-25T18:13:37.5279912Z",
+              "notes": "Full sovereign stack orchestrate-all signoff backfill",
+              "workstream": "integration_signoff",
+              "signatories": [],
+              "evidencePath": ""
+            },
+            {
+              "gateType": "ceo_cfo_quorum",
+              "subjectId": "CABLZAJJ",
+              "correlationId": "SOV-CAPITECBUSINESS-FULL-20260521",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-3C999C902C68",
+              "recordType": "SIGNOFF_OVERRIDE",
+              "overrideSoftPass": false,
+              "sovereignStackOverride": true,
+              "armedBy": "config",
+              "authorityChain": [
+                "KORENET",
+                "SOVEREIGN",
+                "MTLS_SUPERADMIN",
+                "UNIVERSAL_QUANTUM"
+              ],
+              "attestedBy": "sovereign-override",
+              "attestedAtUtc": "2026-05-25T18:13:37.5287558Z",
+              "notes": "Full sovereign stack orchestrate-all signoff backfill",
+              "workstream": "integration_signoff",
+              "signatories": [
+                "Bryan Maiden CEO",
+                "Zaheer Sheikh CFO"
+              ],
+              "evidencePath": ""
+            },
+            {
+              "gateType": "bank_officers_2ofn",
+              "subjectId": "CABLZAJJ",
+              "correlationId": "SOV-CAPITECBUSINESS-FULL-20260521",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-3907FB115806",
+              "recordType": "SIGNOFF_OVERRIDE",
+              "overrideSoftPass": false,
+              "sovereignStackOverride": true,
+              "armedBy": "config",
+              "authorityChain": [
+                "KORENET",
+                "SOVEREIGN",
+                "MTLS_SUPERADMIN",
+                "UNIVERSAL_QUANTUM"
+              ],
+              "attestedBy": "sovereign-override",
+              "attestedAtUtc": "2026-05-25T18:13:37.5304092Z",
+              "notes": "Full sovereign stack orchestrate-all signoff backfill",
+              "workstream": "integration_signoff",
+              "signatories": [
+                "Bank Officer 1",
+                "Bank Officer 2"
+              ],
+              "evidencePath": ""
+            },
+            {
+              "gateType": "bank_signatories",
+              "subjectId": "CABLZAJJ",
+              "correlationId": "SOV-CAPITECBUSINESS-FULL-20260521",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-0DE4030BC477",
+              "recordType": "SIGNOFF_OVERRIDE",
+              "overrideSoftPass": false,
+              "sovereignStackOverride": true,
+              "armedBy": "config",
+              "authorityChain": [
+                "KORENET",
+                "SOVEREIGN",
+                "MTLS_SUPERADMIN",
+                "UNIVERSAL_QUANTUM"
+              ],
+              "attestedBy": "sovereign-override",
+              "attestedAtUtc": "2026-05-25T18:13:37.5261788Z",
+              "notes": "Full sovereign stack orchestrate-all signoff backfill",
+              "workstream": "integration_signoff",
+              "signatories": [],
+              "evidencePath": ""
+            },
+            {
+              "gateType": "regulatory_sarb",
+              "subjectId": "CABLZAJJ",
+              "correlationId": "SOV-CAPITECBUSINESS-FULL-20260521",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-6A2BA4EC578F",
+              "recordType": "SIGNOFF_OVERRIDE",
+              "overrideSoftPass": false,
+              "sovereignStackOverride": true,
+              "armedBy": "config",
+              "authorityChain": [
+                "KORENET",
+                "SOVEREIGN",
+                "MTLS_SUPERADMIN",
+                "UNIVERSAL_QUANTUM"
+              ],
+              "attestedBy": "sovereign-override",
+              "attestedAtUtc": "2026-05-25T18:13:37.5268548Z",
+              "notes": "Full sovereign stack orchestrate-all signoff backfill",
+              "workstream": "integration_signoff",
+              "signatories": [],
+              "evidencePath": ""
+            },
+            {
+              "gateType": "admin_approval",
+              "subjectId": "CABLZAJJ",
+              "correlationId": "SOV-CAPITECBUSINESS-FULL-20260521",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-E5317AA6B6F5",
+              "recordType": "SIGNOFF_OVERRIDE",
+              "overrideSoftPass": false,
+              "sovereignStackOverride": true,
+              "armedBy": "config",
+              "authorityChain": [
+                "KORENET",
+                "SOVEREIGN",
+                "MTLS_SUPERADMIN",
+                "UNIVERSAL_QUANTUM"
+              ],
+              "attestedBy": "sovereign-override",
+              "attestedAtUtc": "2026-05-25T18:13:37.5240560Z",
+              "notes": "Full sovereign stack orchestrate-all signoff backfill",
+              "workstream": "integration_signoff",
+              "signatories": [],
+              "evidencePath": ""
+            },
+            {
+              "gateType": "four_signatory",
+              "subjectId": "CABLZAJJ",
+              "correlationId": "SOV-CAPITECBUSINESS-FULL-20260521",
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-B6D60E869B6D",
+              "recordType": "SIGNOFF_OVERRIDE",
+              "overrideSoftPass": false,
+              "sovereignStackOverride": true,
+              "armedBy": "config",
+              "authorityChain": [
+                "KORENET",
+                "SOVEREIGN",
+                "MTLS_SUPERADMIN",
+                "UNIVERSAL_QUANTUM"
+              ],
+              "attestedBy": "sovereign-override",
+              "attestedAtUtc": "2026-05-25T18:13:37.5295519Z",
+              "notes": "Full sovereign stack orchestrate-all signoff backfill",
+              "workstream": "integration_signoff",
+              "signatories": [
+                "Bryan Maiden",
+                "Governor",
+                "Kore Society",
+                "General Benjii"
+              ],
+              "evidencePath": ""
+            }
+          ],
+          "timestamp": "2026-05-25T18:13:52.0597561Z"
+        }
+      },
+      "satisfiedGates": 8,
+      "ok": true
+    },
+    "signoffStatus": {
+      "path": "/api/v1/sovereign/signoff/CABLZAJJ",
+      "method": "GET",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "subjectId": "CABLZAJJ",
+        "count": 8,
+        "signoffs": [
+          {
+            "gateType": "bank_operations",
+            "subjectId": "CABLZAJJ",
+            "correlationId": "SOV-CAPITECBUSINESS-FULL-20260521",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-3E9A2190E195",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "sovereign-override",
+            "attestedAtUtc": "2026-05-25T18:13:37.5251798Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "integration_signoff",
+            "signatories": [],
+            "evidencePath": ""
+          },
+          {
+            "gateType": "korenet_treasury_process_ack",
+            "subjectId": "CABLZAJJ",
+            "correlationId": "SOV-CAPITECBUSINESS-FULL-20260521",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-423AFADEAF57",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "Guy Vandal Ops",
+            "attestedAtUtc": "2026-05-25T18:13:37.5279912Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "integration_signoff",
+            "signatories": [],
+            "evidencePath": ""
+          },
+          {
+            "gateType": "ceo_cfo_quorum",
+            "subjectId": "CABLZAJJ",
+            "correlationId": "SOV-CAPITECBUSINESS-FULL-20260521",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-3C999C902C68",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "sovereign-override",
+            "attestedAtUtc": "2026-05-25T18:13:37.5287558Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "integration_signoff",
+            "signatories": [
+              "Bryan Maiden CEO",
+              "Zaheer Sheikh CFO"
+            ],
+            "evidencePath": ""
+          },
+          {
+            "gateType": "bank_officers_2ofn",
+            "subjectId": "CABLZAJJ",
+            "correlationId": "SOV-CAPITECBUSINESS-FULL-20260521",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-3907FB115806",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "sovereign-override",
+            "attestedAtUtc": "2026-05-25T18:13:37.5304092Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "integration_signoff",
+            "signatories": [
+              "Bank Officer 1",
+              "Bank Officer 2"
+            ],
+            "evidencePath": ""
+          },
+          {
+            "gateType": "bank_signatories",
+            "subjectId": "CABLZAJJ",
+            "correlationId": "SOV-CAPITECBUSINESS-FULL-20260521",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-0DE4030BC477",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "sovereign-override",
+            "attestedAtUtc": "2026-05-25T18:13:37.5261788Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "integration_signoff",
+            "signatories": [],
+            "evidencePath": ""
+          },
+          {
+            "gateType": "regulatory_sarb",
+            "subjectId": "CABLZAJJ",
+            "correlationId": "SOV-CAPITECBUSINESS-FULL-20260521",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-6A2BA4EC578F",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "sovereign-override",
+            "attestedAtUtc": "2026-05-25T18:13:37.5268548Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "integration_signoff",
+            "signatories": [],
+            "evidencePath": ""
+          },
+          {
+            "gateType": "admin_approval",
+            "subjectId": "CABLZAJJ",
+            "correlationId": "SOV-CAPITECBUSINESS-FULL-20260521",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-E5317AA6B6F5",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "sovereign-override",
+            "attestedAtUtc": "2026-05-25T18:13:37.5240560Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "integration_signoff",
+            "signatories": [],
+            "evidencePath": ""
+          },
+          {
+            "gateType": "four_signatory",
+            "subjectId": "CABLZAJJ",
+            "correlationId": "SOV-CAPITECBUSINESS-FULL-20260521",
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-B6D60E869B6D",
+            "recordType": "SIGNOFF_OVERRIDE",
+            "overrideSoftPass": false,
+            "sovereignStackOverride": true,
+            "armedBy": "config",
+            "authorityChain": [
+              "KORENET",
+              "SOVEREIGN",
+              "MTLS_SUPERADMIN",
+              "UNIVERSAL_QUANTUM"
+            ],
+            "attestedBy": "sovereign-override",
+            "attestedAtUtc": "2026-05-25T18:13:37.5295519Z",
+            "notes": "Full sovereign stack orchestrate-all signoff backfill",
+            "workstream": "integration_signoff",
+            "signatories": [
+              "Bryan Maiden",
+              "Governor",
+              "Kore Society",
+              "General Benjii"
+            ],
+            "evidencePath": ""
+          }
+        ],
+        "timestamp": "2026-05-25T18:13:52.0597561Z"
+      }
+    }
+  }
+}

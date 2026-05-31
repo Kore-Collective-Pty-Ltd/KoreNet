@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+
+  <FIToFICstmrCdtTrf>
+
+    <GrpHdr>
+
+      <MsgId>UETR-AUTO-EMP-589181</MsgId>
+
+      <CreDtTm>2026-05-21T14:51:55</CreDtTm>
+
+      <NbOfTxs>1</NbOfTxs>
+
+      <CtrlSum>98775.00</CtrlSum>
+
+    </GrpHdr>
+
+    <CdtTrfTxInf>
+
+      <PmtId>
+
+        <InstrId>UETR-AUTO-EMP-589181</InstrId>
+
+        <EndToEndId>EPR-EPR-RB-20260521144955-8BB72F9D-EMP-589181</EndToEndId>
+
+        <UETR>0b9ae916-1aa1-4be3-a42c-d154415c4379</UETR>
+
+      </PmtId>
+
+      <IntrBkSttlmAmt Ccy="USD">98775.00</IntrBkSttlmAmt>
+
+      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>
+
+      <CdtrAgt><FinInstnId><BICFI>BOFAUS3N</BICFI></FinInstnId></CdtrAgt>
+
+      <Dbtr><Nm>The 4one7 Movement NPO</Nm></Dbtr>
+
+      <DbtrAcct><Id><Othr><Id>62792142095</Id></Othr></Id></DbtrAcct>
+      <Cdtr><Nm>Donna Riley</Nm></Cdtr>
+
+      <CdtrAcct><Id><Othr><Id>325215607672</Id></Othr></Id></CdtrAcct>
+      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260521144955-8BB72F9D</Ustrd></RmtInf>
+
+    </CdtTrfTxInf>
+
+  </FIToFICstmrCdtTrf>
+
+</Document>

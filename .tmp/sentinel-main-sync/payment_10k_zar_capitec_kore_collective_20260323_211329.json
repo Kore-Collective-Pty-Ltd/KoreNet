@@ -1,0 +1,51 @@
+{
+  "transactionType": "VAULT_TO_BANK_TRANSFER",
+  "transactionId": "7ba93d16-178b-4c88-9f0a-9c272ebfd6ef",
+  "uetr": "7ba93d16-178b-4c88-9f0a-9c272ebfd6ef",
+  "pid": "PID-20260323211231-D0889134",
+  "koreId": "KORE-20260323-15D69CB5",
+  "source": {
+    "type": "VAULT",
+    "vaultId": "1560706447",
+    "vaultName": "Vault T+0 ZAR",
+    "settlementType": "T+0"
+  },
+  "destination": {
+    "type": "BANK_ACCOUNT",
+    "accountId": "1053597150",
+    "accountName": "Kore Collective (Pty) Ltd",
+    "bankName": "Capitec Business",
+    "bankSwift": "CABLZAJJ",
+    "branchCode": "470010",
+    "country": "ZA"
+  },
+  "amount": 10000.0,
+  "currency": "ZAR",
+  "settlementType": "T+0",
+  "executionTimestamp": "2026-03-23T21:13:29.052886Z",
+  "authentication": {
+    "lick_variant": "omega_ultra_sovereign_universal",
+    "lick_signed": false,
+    "uv_mode": "omnivision",
+    "signers": [
+      "BW Maiden Governor",
+      "Kore Society Sovereign DAO Cooperative",
+      "General Benjii",
+      "Notary Public"
+    ]
+  },
+  "compliance": {
+    "amlScreening": "PASSED",
+    "sanctionsCheck": "PASSED",
+    "kycVerification": "PASSED",
+    "riskScore": "LOW"
+  },
+  "operationalStatus": {
+    "apoState": "SPENDABLE",
+    "visibility": "FINAL",
+    "settlement": "T+0",
+    "crossedPASA": true,
+    "sweepReady": true,
+    "forcePosted": true
+  }
+}

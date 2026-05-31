@@ -1,0 +1,333 @@
+{
+  "metadata": {
+    "version": "7.7.7",
+    "generated": "2025-11-21T23:46:30Z",
+    "totalServices": 150,
+    "integrationLevel": "Military-Grade Omniversal",
+    "deploymentStatus": "Production"
+  },
+  "coreInfrastructure": {
+    "fabric": {
+      "service": "fabric-data",
+      "port": 5001,
+      "protocol": "gRPC",
+      "host": "fabric.korenet.cloud",
+      "internalDNS": "fabric-data.korenet-prod.svc.cluster.local:5001",
+      "capabilities": ["gRPC", "HTTP/2", "TLS", "mTLS", "LICK-HMAC"],
+      "status": "deployed"
+    },
+    "api": {
+      "service": "korenet-api",
+      "port": 8080,
+      "protocol": "HTTP/gRPC",
+      "host": "api.korenet.cloud",
+      "internalDNS": "korenet-api.korenet-prod.svc.cluster.local:8080",
+      "capabilities": ["REST", "gRPC", "JWT", "OpenAPI", "Swagger"],
+      "status": "deployed"
+    },
+    "postgres": {
+      "service": "postgres",
+      "port": 5432,
+      "internalDNS": "korenetprog.postgres.database.azure.com:5432",
+      "capabilities": ["PostgreSQL", "Replication", "Backup"],
+      "status": "deployed"
+    },
+    "servicebus": {
+      "service": "korenet-servicebus",
+      "port": 443,
+      "internalDNS": "korenet-servicebus.servicebus.windows.net",
+      "capabilities": ["Topics", "Queues", "PubSub"],
+      "status": "managed"
+    },
+    "redis": {
+      "service": "korenet-redis",
+      "port": 6380,
+      "internalDNS": "korenet-redis.redis.cache.windows.net:6380",
+      "capabilities": ["Cache", "PubSub", "Persistence"],
+      "status": "deployed"
+    }
+  },
+  "orchestrationServices": {
+    "koreOrchestrator": {
+      "service": "koreorchestrator",
+      "port": 80,
+      "host": "orchestrator.korenet.cloud",
+      "internalDNS": "koreorchestrator.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["Omniversal", "CrossModule", "Military-Grade", "AI", "Blockchain"],
+      "integrations": ["KoreRouter", "KoreOracle", "KoreNation", "Escrow", "KorePulse", "KoreID"],
+      "status": "deployed"
+    },
+    "koreRouter": {
+      "service": "korerouter",
+      "port": 80,
+      "host": "korerouter.korenet.cloud",
+      "internalDNS": "korerouter.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["IntelligentRouting", "LoadBalancing", "Failover", "AI-Powered"],
+      "status": "deployed"
+    },
+    "koreOracle": {
+      "service": "koreoracle",
+      "port": 80,
+      "host": "koreoracle.korenet.cloud",
+      "internalDNS": "koreoracle.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["DataEnrichment", "SanctionsScreening", "RiskScoring", "EntityValidation"],
+      "status": "deployed"
+    }
+  },
+  "identityAndPassport": {
+    "koreID": {
+      "service": "koreid",
+      "port": 5002,
+      "host": "koreid.korenet.cloud",
+      "internalDNS": "koreid.korenet-prod.svc.cluster.local:5002",
+      "capabilities": ["IdentityManagement", "KoreIDGeneration", "BiometricAuth", "JWT"],
+      "koreIdFormat": "DDMMYYTT/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX",
+      "entityTypes": ["Vault(01)", "Transaction(02)", "Message(03)", "Voucher(04)", "Krpt(05)", "Lick(06)", "Entity(07)", "BiometricIdentity(08)"],
+      "status": "deployed"
+    },
+    "koreNation": {
+      "service": "korenation",
+      "port": 80,
+      "host": "korenation.korenet.cloud",
+      "internalDNS": "korenation.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["SovereignPassport", "Citizenship", "GlobalRights", "UniversalAccess"],
+      "status": "deployed"
+    }
+  },
+  "monitoringAndHealth": {
+    "korePulse": {
+      "service": "korepulse",
+      "port": 5005,
+      "host": "korepulse.korenet.cloud",
+      "internalDNS": "korepulse.korenet-prod.svc.cluster.local:5005",
+      "capabilities": ["RealTimeMonitoring", "HealthChecks", "SLO", "Alerting", "Telemetry"],
+      "status": "deployed"
+    },
+    "koreguard": {
+      "service": "koreguard",
+      "port": 80,
+      "host": "koreguard.korenet.cloud",
+      "internalDNS": "koreguard.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["SecurityValidation", "ThreatDetection", "AccessControl"],
+      "status": "deployed"
+    },
+    "koredoctor": {
+      "service": "koredoctor",
+      "port": 80,
+      "host": "doctor.korenet.cloud",
+      "internalDNS": "koredoctor.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["SelfHealing", "Diagnostics", "AutoRecovery"],
+      "status": "deployed"
+    },
+    "globalmesh-dashboard": {
+      "service": "globalmesh-dashboard",
+      "port": 80,
+      "host": "globalmesh.korenet.cloud",
+      "internalDNS": "globalmesh-dashboard.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["GlobalVisibility", "ServiceMesh", "Telemetry", "SLO-Dashboards"],
+      "status": "deployed"
+    }
+  },
+  "escrowAndSmartContracts": {
+    "escrow": {
+      "service": "korenet-escrow-webhook",
+      "port": 8080,
+      "internalDNS": "korenet-escrow-webhook.korenet-prod.svc.cluster.local:8080",
+      "capabilities": ["SmartContracts", "MultiSig", "TimeLockedEscrow", "BlockchainIntegration"],
+      "networks": ["ethereum", "polygon", "bsc", "arbitrum"],
+      "status": "deployed"
+    },
+    "smartcontract": {
+      "service": "smartcontract",
+      "port": 80,
+      "internalDNS": "smartcontract.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["ContractDeployment", "ContractExecution", "ABI-Management"],
+      "status": "deployed"
+    }
+  },
+  "cardAndPayment": {
+    "koreCard": {
+      "service": "korecard",
+      "port": 80,
+      "host": "korecard.korenet.cloud",
+      "internalDNS": "korecard.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["CardIssuance", "CardManagement", "DynamicCVV", "Freeze/Unfreeze"],
+      "status": "deployed"
+    },
+    "cardPortal": {
+      "service": "cardportal",
+      "port": 80,
+      "host": "cards.korenet.cloud",
+      "internalDNS": "cardportal.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["UserPortal", "CardDisplay", "AccountManagement", "VaultAccess"],
+      "status": "deployed"
+    }
+  },
+  "vaultServices": {
+    "korevault-api": {
+      "service": "korevault-api",
+      "port": 80,
+      "internalDNS": "korevault-api.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["VaultOperations", "MultiSig", "TwoPhaseCommit", "QuantumLedger"],
+      "status": "deployed"
+    },
+    "korevault-master": {
+      "service": "korevault-master",
+      "port": 80,
+      "host": "korevault.korenet.cloud",
+      "internalDNS": "korevault-master.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["MasterVault", "Coordination", "Replication"],
+      "status": "deployed"
+    },
+    "paylockx-vault": {
+      "service": "paylockx-vault",
+      "port": 80,
+      "internalDNS": "paylockx-vault.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["SecureVault", "Encryption", "KeyManagement"],
+      "status": "deployed"
+    }
+  },
+  "blockchainIntegration": {
+    "korechain": {
+      "service": "korechain",
+      "port": 80,
+      "host": "korechain.korenet.cloud",
+      "internalDNS": "korechain.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["Layer0-Layer3", "QuantumLedger", "AtomicProofs", "SHA3-512"],
+      "status": "deployed"
+    },
+    "korebridge": {
+      "service": "korebridge",
+      "port": 80,
+      "internalDNS": "korebridge.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["CrossChain", "BridgeOperations", "MultiNetwork"],
+      "networks": ["ethereum", "bitcoin", "tron", "bsc", "polygon"],
+      "status": "deployed"
+    },
+    "crosschain": {
+      "service": "crosschain",
+      "port": 80,
+      "host": "crosschain.korenet.cloud",
+      "internalDNS": "crosschain.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["CrossChainSwaps", "AtomicSwaps", "BridgeCoordination"],
+      "status": "deployed"
+    }
+  },
+  "financialServices": {
+    "treasury": {
+      "service": "treasury",
+      "port": 80,
+      "host": "treasury.korenet.cloud",
+      "internalDNS": "treasury.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["FundReservation", "TreasuryManagement", "LiquidityPool"],
+      "status": "deployed"
+    },
+    "compliance": {
+      "service": "compliance",
+      "port": 5013,
+      "internalDNS": "compliance.korenet-prod.svc.cluster.local:5013",
+      "capabilities": ["AML", "KYC", "SanctionsScreening", "RegulatoryCompliance"],
+      "status": "deployed"
+    },
+    "governance": {
+      "service": "governance",
+      "port": 5012,
+      "internalDNS": "governance.korenet-prod.svc.cluster.local:5012",
+      "capabilities": ["GovernanceToken", "Voting", "ProposalManagement"],
+      "status": "deployed"
+    }
+  },
+  "realtimeProcessing": {
+    "korenow": {
+      "service": "korenow",
+      "port": 80,
+      "host": "korenow.korenet.cloud",
+      "internalDNS": "korenow.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["InstantProcessing", "RealTimeSettlement", "FastTrackValidation"],
+      "status": "deployed"
+    },
+    "korenet-realtime-service": {
+      "service": "korenet-realtime-service",
+      "port": 8765,
+      "host": "realtime.korenet.cloud",
+      "internalDNS": "korenet-realtime-service.korenet-prod.svc.cluster.local:8765",
+      "capabilities": ["WebSocket", "RealTimeUpdates", "EventStreaming"],
+      "status": "deployed"
+    }
+  },
+  "aiAndML": {
+    "fraud-ml": {
+      "service": "fraud-ml",
+      "port": 80,
+      "internalDNS": "fraud-ml.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["FraudDetection", "AnomalyDetection", "MLInference", "NVIDIA-AI"],
+      "status": "deployed"
+    },
+    "ml-inference": {
+      "service": "ml-inference",
+      "port": 80,
+      "internalDNS": "ml-inference.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["ModelInference", "Prediction", "AIFoundry"],
+      "status": "deployed"
+    }
+  },
+  "symbolicAndUniversal": {
+    "symbolic": {
+      "status": "integrated-via-orchestrator",
+      "capabilities": ["SymbolicReasoning", "KnowledgeBase", "InferenceEngine", "CrossModuleReasoning"],
+      "integration": "EnhancedOmniversalOrchestrationService"
+    },
+    "passport": {
+      "status": "integrated-via-korenation",
+      "capabilities": ["GlobalPassport", "SovereignIdentity", "UniversalRights", "BiometricVerification"],
+      "integration": "KoreNation + KoreID"
+    }
+  },
+  "observability": {
+    "prometheus": {
+      "service": "prometheus-server",
+      "port": 80,
+      "host": "prometheus.korenet.cloud",
+      "internalDNS": "prometheus-server.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["MetricsCollection", "Alerting", "TimeSeriesDB"],
+      "status": "deployed"
+    },
+    "grafana": {
+      "service": "grafana",
+      "port": 80,
+      "host": "grafana.korenet.cloud",
+      "internalDNS": "grafana.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["Visualization", "Dashboards", "Alerting"],
+      "status": "deployed"
+    },
+    "jaeger": {
+      "service": "jaeger",
+      "port": 80,
+      "host": "jaeger.korenet.cloud",
+      "internalDNS": "jaeger.korenet-prod.svc.cluster.local:80",
+      "capabilities": ["DistributedTracing", "OpenTelemetry", "SpanAnalysis"],
+      "status": "deployed"
+    }
+  },
+  "integrationCapabilities": {
+    "crossModuleIntegration": "enabled",
+    "crossLevelIntegration": "enabled",
+    "blockchainIntegration": "enabled",
+    "aiIntegration": "enabled",
+    "symbolicIntegration": "enabled",
+    "passportIntegration": "enabled",
+    "universalCapabilities": "enabled",
+    "omniversalCapabilities": "enabled",
+    "militaryGradeSecurity": "enabled",
+    "quantumLedger": "enabled",
+    "twoPhaseCommit": "enabled",
+    "atomicProofs": "enabled"
+  },
+  "securityFeatures": {
+    "authentication": ["JWT", "LICK-HMAC", "Biometric", "MultiSig"],
+    "encryption": ["TLS", "mTLS", "AES-256", "SHA3-512"],
+    "auditTrail": "immutable-quantum-ledger",
+    "accessControl": "RBAC-with-Persona-Validation",
+    "threatDetection": "AI-Powered-Real-Time"
+  }
+}

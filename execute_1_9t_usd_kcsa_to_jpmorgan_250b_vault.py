@@ -61,7 +61,7 @@ class KCSAToJPMorganVaultTransfer:
         self.kore_id = self._generate_kore_id()
         self.uetr = self._generate_uetr()
 
-        self.prod_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+        self.prod_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
         if not self.prod_token:
             logger.error("KORENET_PROD_TOKEN environment variable not set")
             raise ValueError("Missing KORENET_PROD_TOKEN")

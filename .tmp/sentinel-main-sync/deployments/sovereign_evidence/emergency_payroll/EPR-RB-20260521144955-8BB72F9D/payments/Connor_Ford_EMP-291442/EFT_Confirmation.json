@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-671698BA",
+  "bankSide": "sender",
+  "uetr": "c8494592-7b33-4ed6-86cc-7c01ed9fc510",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-291442",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "62724981263",
+  "beneficiaryAccountNumber": "62724981263",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "421150.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Connor Ford",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-291442",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:38Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-671698BA",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "49ca4509bffb5b11033cdaf6f09d65dbf05e7ee52c332052af426653f79c9f85",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

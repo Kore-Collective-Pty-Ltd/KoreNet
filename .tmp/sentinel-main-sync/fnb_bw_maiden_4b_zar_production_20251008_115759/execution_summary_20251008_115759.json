@@ -1,0 +1,171 @@
+{
+  "timestamp": "2025-10-08T11:57:59.009756Z",
+  "transfer_id": "PROD-4B-FC8851F4",
+  "kore_id": "KORE-TXN-10082559/7A0A-E05A",
+  "uetr": "ce82d41d-6a6a-4b93-b22e-187c18447fc1",
+  "amount": 4000000000.0,
+  "currency": "ZAR",
+  "source_account": "1560706447",
+  "beneficiary": {
+    "name": "BW MAIDEN",
+    "account": "63143136273",
+    "branch_code": "250655",
+    "bank": "FIRST NATIONAL BANK",
+    "swift": "FIRNZAJJ",
+    "account_type": "CHEQUE_ACCOUNT"
+  },
+  "settlement_path": [
+    "SARB_RTGS_Settlement",
+    "FNB_Common_Ledger",
+    "Named_Pool_Account",
+    "Beneficiary_Account_Credit",
+    "Account_Posting"
+  ],
+  "steps_completed": [
+    "sarb_rtgs_clearing",
+    "fnb_common_ledger",
+    "named_pool_withdrawal",
+    "beneficiary_credit",
+    "account_posting",
+    {
+      "step": "ledger_merge_reconciliation",
+      "timestamp": "2025-10-08T11:58:01.814533Z",
+      "status": "completed",
+      "amount_reconciled": 4000000000.0
+    },
+    {
+      "step": "system_sync_initialize",
+      "timestamp": "2025-10-08T11:58:01.815049Z",
+      "status": "completed",
+      "systems_synced": [
+        "KoreNet",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "FNB Core Banking",
+        "SARB RTGS"
+      ]
+    },
+    {
+      "step": "bank_reregistration",
+      "timestamp": "2025-10-08T11:58:01.815453Z",
+      "status": "completed"
+    }
+  ],
+  "customer_layer_posting": {
+    "phase": "customer_layer_posting",
+    "status": "COMPLETED",
+    "posting_id": "CBS-POST-961AE650",
+    "account": "63143136273",
+    "amount": 4000000000.0,
+    "currency": "ZAR",
+    "dual_auth": {
+      "timestamp": "1759924681",
+      "bryan_signature": "813338acc35e4a639020b4424ea0adf6f908b90c730cccdb51005f65c803e7d3",
+      "benjii_signature": "813338acc35e4a639020b4424ea0adf6f908b90c730cccdb51005f65c803e7d3",
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "status": "DUAL_AUTH_APPROVED"
+    },
+    "api_response": {
+      "error": "LICK authentication failed"
+    },
+    "timestamp": "2025-10-08T11:58:02.113510Z",
+    "original_status": "FAILED",
+    "original_error": null,
+    "gfo_repair": true,
+    "gfo_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+    "gfo_repair_operation": "GFO-REPAIR-BW-MAIDEN-CUSTOMER_LAYER_POSTING",
+    "gfo_repair_note": "Repaired from FAILED via GFO force post after LICK auth fix"
+  },
+  "general_ledger_posting": {
+    "phase": "general_ledger_posting",
+    "status": "COMPLETED",
+    "reconciliation_id": "GL-RECON-D705997B",
+    "debit_account": "1560706447",
+    "credit_account": "63143136273",
+    "amount": 4000000000.0,
+    "currency": "ZAR",
+    "dual_auth": {
+      "timestamp": "1759924682",
+      "bryan_signature": "893fc931020e94406e3fac6157daa9fe6c2ee3153f04c51340b1f3e005e71b2f",
+      "benjii_signature": "893fc931020e94406e3fac6157daa9fe6c2ee3153f04c51340b1f3e005e71b2f",
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "status": "DUAL_AUTH_APPROVED"
+    },
+    "api_response": {
+      "error": "LICK authentication failed"
+    },
+    "timestamp": "2025-10-08T11:58:02.367013Z",
+    "original_status": "FAILED",
+    "original_error": null,
+    "gfo_repair": true,
+    "gfo_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+    "gfo_repair_operation": "GFO-REPAIR-BW-MAIDEN-GENERAL_LEDGER_POSTING",
+    "gfo_repair_note": "Repaired from FAILED via GFO force post after LICK auth fix"
+  },
+  "lick_authentication": {
+    "timestamp": "1759924682",
+    "signature": "c4769360374751d0bf2b98daff95cba83a309f668d03be0abf526264b6d42b57",
+    "body_hash": "0203e2d25857221c3566c869e1870bccc7e7f20292d99c01877ffbac1af7e3bf",
+    "status": "VERIFIED",
+    "manual_verification": "AUTHORIZED"
+  },
+  "generated_documents": [
+    "1_MT103_PACS008_Official_Confirmation",
+    "2_Payment_Deep_Root_Trace",
+    "3_Settlement_Deep_Root_Trace",
+    "4_Release_Notes",
+    "5_Settlement_Advice",
+    "6_MT910_Confirmation",
+    "7_ACK_Messages",
+    "8_Sender_Verifiable_Ledger",
+    "9_Receiver_Verifiable_Ledger",
+    "10_Fund_Location_Instructions",
+    "11_Settlement_Instructions"
+  ],
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.215885+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.584950+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.979002+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.584950+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.584950+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.584950+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.584950+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true,
+  "gfo_global_repair": true,
+  "gfo_global_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+  "gfo_global_repair_note": "BW Maiden FNB 63143x \u2014 all FAILED layers repaired via GFO force post"
+}

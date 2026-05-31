@@ -1,0 +1,799 @@
+# KoreNet v7.7.7 Advanced Security & Compliance Implementation
+# Azure Security Center, Defender for Cloud, and security scanning integration
+# Implements financial services security standards and compliance
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-security-config
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: security
+    version: v7.7.7
+data:
+  # Security Scanning Configuration
+  ENABLE_SECURITY_SCANNING: "true"
+  VULNERABILITY_SCAN_INTERVAL: "daily"
+  COMPLIANCE_SCANNING: "enabled"
+  SECURITY_BASELINE: "cis-kubernetes-benchmark"
+  
+  # Azure Security Center Configuration
+  AZURE_SECURITY_CENTER_ENABLED: "true"
+  DEFENDER_FOR_CONTAINERS: "enabled"
+  DEFENDER_FOR_KEY_VAULT: "enabled"
+  DEFENDER_FOR_STORAGE: "enabled"
+  DEFENDER_FOR_APP_SERVICE: "enabled"
+  
+  # Policy Enforcement
+  AZURE_POLICY_ENABLED: "true"
+  REGULATORY_COMPLIANCE: "pci-dss,sox,iso27001"
+  DATA_CLASSIFICATION: "confidential"
+  ENCRYPTION_AT_REST: "required"
+  ENCRYPTION_IN_TRANSIT: "required"
+  
+  # Identity and Access Management
+  MANAGED_IDENTITY_ONLY: "true"
+  RBAC_STRICT_MODE: "enabled"
+  PRIVILEGED_ACCESS_MANAGEMENT: "enabled"
+  CONDITIONAL_ACCESS: "enabled"
+  
+  # Network Security
+  PRIVATE_ENDPOINTS_ONLY: "true"
+  NETWORK_SEGMENTATION: "enabled"
+  DLP_ENABLED: "true"
+  FIREWALL_RULES: "strict"
+  
+  # Audit and Compliance
+  AUDIT_LOGGING: "enabled"
+  COMPLIANCE_MONITORING: "continuous"
+  SECURITY_ALERTS: "realtime"
+  INCIDENT_RESPONSE: "automated"
+
+---
+# Azure Policy Assignment for Financial Services Compliance
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: korenet-azure-policy-setup
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: security
+    type: policy-setup
+spec:
+  template:
+    metadata:
+      labels:
+        app: korenet-azure-policy-setup
+    spec:
+      serviceAccountName: korenet-workload-identity
+      restartPolicy: OnFailure
+      containers:
+      - name: azure-policy-setup
+        image: mcr.microsoft.com/azure-cli:7.7.7
+        command: ["/bin/bash"]
+        args:
+        - -c
+        - |
+          set -e
+          echo "Setting up Azure Policy for Financial Services Compliance..."
+          
+          # Login using managed identity
+          az login --identity --username $AZURE_CLIENT_ID
+          az account set --subscription $AZURE_SUBSCRIPTION_ID
+          
+          # Assign PCI DSS v3.2.1 Initiative
+          echo "Assigning PCI DSS v3.2.1 compliance initiative..."
+          az policy assignment create \
+            --name "korenet-pci-dss-compliance" \
+            --display-name "KoreNet PCI DSS v3.2.1 Compliance" \
+            --scope "/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/korenet-production-rg" \
+            --policy-set-definition "/providers/Microsoft.Authorization/policySetDefinitions/496eeda9-8f2f-4d5e-8dfd-c04adeca7c1a" \
+            --params '{"effect":{"value":"AuditIfNotExists"}}' \
+            || echo "PCI DSS policy already assigned"
+          
+          # Assign ISO 27001 Initiative
+          echo "Assigning ISO 27001 compliance initiative..."
+          az policy assignment create \
+            --name "korenet-iso27001-compliance" \
+            --display-name "KoreNet ISO 27001 Compliance" \
+            --scope "/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/korenet-production-rg" \
+            --policy-set-definition "/providers/Microsoft.Authorization/policySetDefinitions/89c6cddc-1c73-4ac1-b19c-54d1a15a42f2" \
+            --params '{"effect":{"value":"AuditIfNotExists"}}' \
+            || echo "ISO 27001 policy already assigned"
+          
+          # Assign Azure Security Benchmark
+          echo "Assigning Azure Security Benchmark..."
+          az policy assignment create \
+            --name "korenet-azure-security-benchmark" \
+            --display-name "KoreNet Azure Security Benchmark" \
+            --scope "/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/korenet-production-rg" \
+            --policy-set-definition "/providers/Microsoft.Authorization/policySetDefinitions/1f3afdf9-d0c9-4c3d-847f-89da613e70a8" \
+            --params '{"effect":{"value":"AuditIfNotExists"}}' \
+            || echo "Security Benchmark policy already assigned"
+          
+          # Enable Microsoft Defender for Cloud
+          echo "Enabling Microsoft Defender for Cloud..."
+          az security pricing create \
+            --name "StorageAccounts" \
+            --tier "Standard" \
+            || echo "Defender for Storage already enabled"
+          
+          az security pricing create \
+            --name "KeyVaults" \
+            --tier "Standard" \
+            || echo "Defender for Key Vault already enabled"
+          
+          az security pricing create \
+            --name "KubernetesService" \
+            --tier "Standard" \
+            || echo "Defender for Kubernetes already enabled"
+          
+          az security pricing create \
+            --name "AppServices" \
+            --tier "Standard" \
+            || echo "Defender for App Service already enabled"
+          
+          # Configure Security Center contacts
+          echo "Configuring Security Center contacts..."
+          az security contact create \
+            --email "security@korecollective.korenet.cloud" \
+            --phone "+61-xxx-xxx-xxxx" \
+            --alert-notifications "On" \
+            --alerts-admins "On" \
+            || echo "Security contacts already configured"
+          
+          # Enable Advanced Threat Protection for Storage
+          echo "Enabling Advanced Threat Protection for Storage..."
+          az security atp storage update \
+            --resource-group korenet-production-rg \
+            --storage-account korenetprod777 \
+            --is-enabled true \
+            || echo "ATP for Storage already enabled"
+          
+          echo "Azure Policy and Security setup completed!"
+        env:
+        - name: AZURE_CLIENT_ID
+          valueFrom:
+            configMapKeyRef:
+              name: korenet-azure-config
+              key: AZURE_CLIENT_ID
+        - name: AZURE_SUBSCRIPTION_ID
+          valueFrom:
+            configMapKeyRef:
+              name: korenet-azure-config
+              key: AZURE_SUBSCRIPTION_ID
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+  backoffLimit: 3
+
+---
+# Advanced Key Vault Security Configuration
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: korenet-advanced-secrets
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: security
+    security-level: advanced
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "false"
+    userAssignedIdentityClientID: "your-managed-identity-client-id"
+    keyvaultName: "korenet-keyvault-prod"
+    tenantId: "your-tenant-id"
+    # Enable Key Vault logging and monitoring
+    enableSecretRotation: "true"
+    rotationPollInterval: "120s"
+    objects: |
+      array:
+        - |
+          objectName: database-master-key
+          objectType: key
+          objectVersion: ""
+        - |
+          objectName: payment-encryption-key
+          objectType: key
+          objectVersion: ""
+        - |
+          objectName: certificate-korenet-prod
+          objectType: cert
+          objectVersion: ""
+        - |
+          objectName: hsm-signing-key
+          objectType: key
+          objectVersion: ""
+        - |
+          objectName: pci-compliance-cert
+          objectType: cert
+          objectVersion: ""
+        - |
+          objectName: api-gateway-cert
+          objectType: cert
+          objectVersion: ""
+        - |
+          objectName: oauth-client-secret
+          objectType: secret
+          objectVersion: ""
+        - |
+          objectName: webhook-signing-secret
+          objectType: secret
+          objectVersion: ""
+        - |
+          objectName: audit-log-key
+          objectType: key
+          objectVersion: ""
+        - |
+          objectName: backup-encryption-key
+          objectType: key
+          objectVersion: ""
+  secretObjects:
+  - secretName: korenet-advanced-secrets
+    type: Opaque
+    data:
+    - objectName: oauth-client-secret
+      key: OAUTH_CLIENT_SECRET
+    - objectName: webhook-signing-secret
+      key: WEBHOOK_SIGNING_SECRET
+  - secretName: korenet-certificates
+    type: kubernetes.io/tls
+    data:
+    - objectName: certificate-korenet-prod
+      key: tls.crt
+    - objectName: certificate-korenet-prod
+      key: tls.key
+  - secretName: korenet-encryption-keys
+    type: Opaque
+    data:
+    - objectName: database-master-key
+      key: DATABASE_MASTER_KEY
+    - objectName: payment-encryption-key
+      key: PAYMENT_ENCRYPTION_KEY
+    - objectName: hsm-signing-key
+      key: HSM_SIGNING_KEY
+    - objectName: audit-log-key
+      key: AUDIT_LOG_KEY
+    - objectName: backup-encryption-key
+      key: BACKUP_ENCRYPTION_KEY
+
+---
+# Security Scanning and Compliance Monitoring
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: korenet-security-scanner
+  namespace: korenet-production
+  labels:
+    app: korenet-security-scanner
+    component: security
+    tier: monitoring
+spec:
+  selector:
+    matchLabels:
+      app: korenet-security-scanner
+  template:
+    metadata:
+      labels:
+        app: korenet-security-scanner
+        version: v7.7.7
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: korenet-security-scanner
+      hostNetwork: false
+      hostPID: false
+      hostIPC: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: security-scanner
+        image: korenetsacrv7.azurecr.io/korenet/security-scanner:v7.7.7
+        imagePullPolicy: Always
+        command: ["/usr/bin/security-scanner"]
+        args:
+        - "--config=/etc/scanner/config.yaml"
+        - "--scan-interval=1h"
+        - "--compliance-check=pci-dss,iso27001"
+        - "--vulnerability-db-update=daily"
+        - "--log-level=info"
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        - containerPort: 9090
+          name: metrics
+          protocol: TCP
+        env:
+        - name: NODE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: SCAN_MODE
+          value: "continuous"
+        - name: COMPLIANCE_FRAMEWORKS
+          value: "pci-dss,iso27001,sox,nist"
+        envFrom:
+        - configMapRef:
+            name: korenet-security-config
+        - secretRef:
+            name: korenet-advanced-secrets
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+            ephemeral-storage: "1Gi"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+            ephemeral-storage: "2Gi"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+            add:
+            - NET_ADMIN
+            - SYS_PTRACE
+        volumeMounts:
+        - name: scanner-config
+          mountPath: /etc/scanner
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        - name: var-log
+          mountPath: /var/log
+        - name: proc
+          mountPath: /host/proc
+          readOnly: true
+        - name: sys
+          mountPath: /host/sys
+          readOnly: true
+      volumes:
+      - name: scanner-config
+        configMap:
+          name: security-scanner-config
+      - name: tmp
+        emptyDir: {}
+      - name: var-log
+        emptyDir: {}
+      - name: proc
+        hostPath:
+          path: /proc
+      - name: sys
+        hostPath:
+          path: /sys
+      tolerations:
+      - key: node-role.kubernetes.io/master
+        effect: NoSchedule
+      - key: node-role.kubernetes.io/control-plane
+        effect: NoSchedule
+      updateStrategy:
+        type: RollingUpdate
+        rollingUpdate:
+          maxUnavailable: 1
+
+---
+# Security Scanner Configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: security-scanner-config
+  namespace: korenet-production
+  labels:
+    app: korenet-security-scanner
+    component: security
+data:
+  config.yaml: |
+    # KoreNet Security Scanner Configuration
+    scanner:
+      name: "korenet-security-scanner"
+      version: "7.7.7"
+      environment: "production"
+    
+    # Vulnerability Scanning
+    vulnerability:
+      enabled: true
+      databases:
+        - "cve"
+        - "nvd"
+        - "github-advisories"
+      update_interval: "24h"
+      severity_threshold: "medium"
+      scan_types:
+        - "container-images"
+        - "kubernetes-manifests"
+        - "secrets"
+        - "network-policies"
+    
+    # Compliance Scanning
+    compliance:
+      enabled: true
+      frameworks:
+        - name: "pci-dss"
+          version: "3.2.1"
+          enabled: true
+        - name: "iso27001"
+          version: "2013"
+          enabled: true
+        - name: "sox"
+          enabled: true
+        - name: "nist-csf"
+          version: "1.1"
+          enabled: true
+      baseline:
+        cis_kubernetes: true
+        azure_security_benchmark: true
+    
+    # Container Security
+    container:
+      scan_registries:
+        - "korenetsacrv7.azurecr.io"
+      scan_running_containers: true
+      check_for_secrets: true
+      validate_signatures: true
+      sbom_generation: true
+    
+    # Network Security
+    network:
+      scan_network_policies: true
+      check_encryption_in_transit: true
+      validate_certificates: true
+      monitor_network_flows: true
+    
+    # RBAC and IAM Security
+    rbac:
+      audit_permissions: true
+      check_privilege_escalation: true
+      validate_service_accounts: true
+      monitor_access_patterns: true
+    
+    # Data Security
+    data:
+      scan_for_pii: true
+      check_encryption_at_rest: true
+      validate_backup_encryption: true
+      monitor_data_access: true
+    
+    # Reporting
+    reporting:
+      enabled: true
+      formats: ["json", "sarif", "html"]
+      destinations:
+        - type: "azure-storage"
+          container: "security-reports"
+        - type: "event-grid"
+          topic: "korenet-security-events"
+        - type: "log-analytics"
+          workspace: "korenet-logs-prod"
+    
+    # Alerting
+    alerting:
+      enabled: true
+      channels:
+        - type: "webhook"
+          url: "https://korenet-functions-prod.azurewebsites.net/api/SecurityAlert"
+        - type: "email"
+          recipients: ["security@korecollective.korenet.cloud"]
+        - type: "teams"
+          webhook_url: "your-teams-webhook-url"
+      severity_levels:
+        critical: "immediate"
+        high: "15m"
+        medium: "1h"
+        low: "24h"
+
+---
+# Private Endpoint Configuration for Enhanced Security
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: korenet-private-endpoints-setup
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: security
+    type: network-security
+spec:
+  template:
+    metadata:
+      labels:
+        app: korenet-private-endpoints-setup
+    spec:
+      serviceAccountName: korenet-workload-identity
+      restartPolicy: OnFailure
+      containers:
+      - name: private-endpoints-setup
+        image: mcr.microsoft.com/azure-cli:7.7.7
+        command: ["/bin/bash"]
+        args:
+        - -c
+        - |
+          set -e
+          echo "Setting up Private Endpoints for enhanced security..."
+          
+          # Login using managed identity
+          az login --identity --username $AZURE_CLIENT_ID
+          az account set --subscription $AZURE_SUBSCRIPTION_ID
+          
+          # Create Virtual Network for private endpoints
+          echo "Creating Virtual Network for private endpoints..."
+          az network vnet create \
+            --resource-group korenet-production-rg \
+            --name korenet-private-vnet \
+            --address-prefix 10.1.0.0/16 \
+            --subnet-name private-endpoint-subnet \
+            --subnet-prefix 10.1.1.0/24 \
+            --location australiaeast \
+            || echo "VNet already exists"
+          
+          # Disable private endpoint network policies
+          az network vnet subnet update \
+            --resource-group korenet-production-rg \
+            --vnet-name korenet-private-vnet \
+            --name private-endpoint-subnet \
+            --disable-private-endpoint-network-policies true \
+            || echo "Subnet already configured"
+          
+          # Create Private Endpoint for Key Vault
+          echo "Creating Private Endpoint for Key Vault..."
+          az network private-endpoint create \
+            --resource-group korenet-production-rg \
+            --name korenet-keyvault-pe \
+            --vnet-name korenet-private-vnet \
+            --subnet private-endpoint-subnet \
+            --private-connection-resource-id "/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/korenet-production-rg/providers/Microsoft.KeyVault/vaults/korenet-keyvault-prod" \
+            --group-id vault \
+            --connection-name korenet-keyvault-connection \
+            --location australiaeast \
+            || echo "Key Vault private endpoint already exists"
+          
+          # Create Private Endpoint for Storage Account
+          echo "Creating Private Endpoint for Storage Account..."
+          az network private-endpoint create \
+            --resource-group korenet-production-rg \
+            --name korenet-storage-pe \
+            --vnet-name korenet-private-vnet \
+            --subnet private-endpoint-subnet \
+            --private-connection-resource-id "/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/korenet-production-rg/providers/Microsoft.Storage/storageAccounts/korenetprod777" \
+            --group-id blob \
+            --connection-name korenet-storage-connection \
+            --location australiaeast \
+            || echo "Storage private endpoint already exists"
+          
+          # Create Private Endpoint for Service Bus
+          echo "Creating Private Endpoint for Service Bus..."
+          az network private-endpoint create \
+            --resource-group korenet-production-rg \
+            --name korenet-servicebus-pe \
+            --vnet-name korenet-private-vnet \
+            --subnet private-endpoint-subnet \
+            --private-connection-resource-id "/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/korenet-production-rg/providers/Microsoft.ServiceBus/namespaces/korenet-servicebus-prod" \
+            --group-id namespace \
+            --connection-name korenet-servicebus-connection \
+            --location australiaeast \
+            || echo "Service Bus private endpoint already exists"
+          
+          # Create Private DNS Zones
+          echo "Creating Private DNS Zones..."
+          az network private-dns zone create \
+            --resource-group korenet-production-rg \
+            --name privatelink.vaultcore.azure.net \
+            || echo "Key Vault DNS zone already exists"
+          
+          az network private-dns zone create \
+            --resource-group korenet-production-rg \
+            --name privatelink.blob.core.windows.net \
+            || echo "Storage DNS zone already exists"
+          
+          az network private-dns zone create \
+            --resource-group korenet-production-rg \
+            --name privatelink.servicebus.windows.net \
+            || echo "Service Bus DNS zone already exists"
+          
+          # Link DNS zones to VNet
+          echo "Linking DNS zones to VNet..."
+          az network private-dns link vnet create \
+            --resource-group korenet-production-rg \
+            --zone-name privatelink.vaultcore.azure.net \
+            --name korenet-keyvault-dns-link \
+            --virtual-network korenet-private-vnet \
+            --registration-enabled false \
+            || echo "Key Vault DNS link already exists"
+          
+          echo "Private Endpoints setup completed!"
+        env:
+        - name: AZURE_CLIENT_ID
+          valueFrom:
+            configMapKeyRef:
+              name: korenet-azure-config
+              key: AZURE_CLIENT_ID
+        - name: AZURE_SUBSCRIPTION_ID
+          valueFrom:
+            configMapKeyRef:
+              name: korenet-azure-config
+              key: AZURE_SUBSCRIPTION_ID
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+  backoffLimit: 3
+
+---
+# Security Incident Response Automation
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-incident-response
+  namespace: korenet-production
+  labels:
+    app: korenet-incident-response
+    component: security
+    tier: automation
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: korenet-incident-response
+  template:
+    metadata:
+      labels:
+        app: korenet-incident-response
+        version: v7.7.7
+    spec:
+      serviceAccountName: korenet-workload-identity
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: incident-response
+        image: korenetsacrv7.azurecr.io/korenet/incident-response:v7.7.7
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: http
+        env:
+        - name: SERVICE_NAME
+          value: "incident-response"
+        - name: INCIDENT_SEVERITY_THRESHOLD
+          value: "medium"
+        - name: AUTO_REMEDIATION_ENABLED
+          value: "true"
+        - name: NOTIFICATION_CHANNELS
+          value: "email,teams,webhook"
+        envFrom:
+        - configMapRef:
+            name: korenet-security-config
+        - secretRef:
+            name: korenet-advanced-secrets
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: incident-data
+          mountPath: /app/data
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      - name: incident-data
+        emptyDir: {}
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-incident-response-service
+  namespace: korenet-production
+spec:
+  selector:
+    app: korenet-incident-response
+  ports:
+  - port: 8080
+    targetPort: 8080

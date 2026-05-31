@@ -1,0 +1,47 @@
+===============================================================================
+                        SWIFT MT103 - SINGLE CUSTOMER CREDIT TRANSFER
+                              BANK-ISSUED CUSTOMER COPY
+===============================================================================
+
+{1:F01FIRNZAJJAXXX0000000000}
+{2:O1031908260525FIRNZAJJAXXX000000000012002605251200N}
+{3:{108:7c60ddfa-d227-4c20-8f99-318ebcd13b8c}}
+{4:
+:20:KORE-TXN-05252654/D460-6C7B
+:23B:CRED
+:26T:K90
+:32A:260525ZAR10000.00
+:33B:ZAR10000.00
+:50K:/62792142095
+KORE COLLECTIVE PTY LTD
+70 Kruger Street, President Park AH, Midrand, 1605, South Africa
+:52A:FIRNZAJJ
+:53A:FIRNZAJJ
+:56A:FIRNZAJJ
+:57A:FIRNZAJJ
+:59:/63143136273
+BW MAIDEN
+South Africa
+:70:Treasury Transfer - BW Maiden - PASA RTC T+0
+KOREID: KORE-TXN-05252654/D460-6C7B
+UETR: 7c60ddfa-d227-4c20-8f99-318ebcd13b8c
+:71A:SHA
+:72:/ACC/KORE-TXN-05252654/D460-6C7B
+/REC/OMNIFINAL-MX-T0
+/INS/GODMODE-SOVEREIGN
+-}
+{5:{MAC:00000000}{CHK:4A00478D79E0}}
+
+===============================================================================
+UETR: 7c60ddfa-d227-4c20-8f99-318ebcd13b8c  (OPEN / VISIBLE / SEARCHABLE BY RECEIVER)
+KoreID: KORE-TXN-05252654/D460-6C7B
+TRN: RTC-202605251308542468
+Message ID: MX-20260525-0151A4454D55
+Settlement: T+0 RTC (PASA/BankservAfrica)
+Generated: 2026-05-25 19:08:21 UTC
+Status: ACCEPTED / SETTLED / CREDITED
+===============================================================================
+BANK CERTIFICATION: This MT103 message has been generated and transmitted by
+FIRST NATIONAL BANK (SWIFT: FIRNZAJJ) through the SWIFT network.
+This document is an official bank-issued customer copy for record-keeping.
+===============================================================================

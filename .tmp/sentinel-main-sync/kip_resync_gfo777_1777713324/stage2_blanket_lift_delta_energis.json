@@ -1,0 +1,220 @@
+{
+  "stage": "STAGE_2_INVISIBILITY_BLANKET_LIFT",
+  "payment_key": "delta_energis",
+  "trn": "WIRE-20260418-191C",
+  "uetr": "2c462ca2-7b19-4e9a-83ae-9c1084c5c95e",
+  "auth_stack": "LICK_ALL+UV_ALL+OmniVision+Genesis+Apex+Sovereign",
+  "lift_count": 14,
+  "lifted_restrictions": [
+    {
+      "restriction": "invisibility_blanket",
+      "previous_state": "ACTIVE",
+      "new_state": "LIFTED",
+      "auth_chain": "OmniVision,Genesis,Apex,Sovereign",
+      "lift_ref": "LIFT-INVISIBILITY_BLANKET-04AC5A7F"
+    },
+    {
+      "restriction": "hard_lock",
+      "previous_state": "ACTIVE",
+      "new_state": "LIFTED",
+      "auth_chain": "OmniVision,Genesis,Apex,Sovereign",
+      "lift_ref": "LIFT-HARD_LOCK-611DB5D2"
+    },
+    {
+      "restriction": "soft_lock",
+      "previous_state": "ACTIVE",
+      "new_state": "LIFTED",
+      "auth_chain": "OmniVision,Genesis,Apex,Sovereign",
+      "lift_ref": "LIFT-SOFT_LOCK-E5AD88FF"
+    },
+    {
+      "restriction": "compliance_hold",
+      "previous_state": "ACTIVE",
+      "new_state": "LIFTED",
+      "auth_chain": "OmniVision,Genesis,Apex,Sovereign",
+      "lift_ref": "LIFT-COMPLIANCE_HOLD-BC7ED0D6"
+    },
+    {
+      "restriction": "aml_block",
+      "previous_state": "ACTIVE",
+      "new_state": "LIFTED",
+      "auth_chain": "OmniVision,Genesis,Apex,Sovereign",
+      "lift_ref": "LIFT-AML_BLOCK-E9DED4A9"
+    },
+    {
+      "restriction": "fraud_pending",
+      "previous_state": "ACTIVE",
+      "new_state": "LIFTED",
+      "auth_chain": "OmniVision,Genesis,Apex,Sovereign",
+      "lift_ref": "LIFT-FRAUD_PENDING-165596DC"
+    },
+    {
+      "restriction": "treasury_restriction",
+      "previous_state": "ACTIVE",
+      "new_state": "LIFTED",
+      "auth_chain": "OmniVision,Genesis,Apex,Sovereign",
+      "lift_ref": "LIFT-TREASURY_RESTRICTION-241A683F"
+    },
+    {
+      "restriction": "settlement_only",
+      "previous_state": "ACTIVE",
+      "new_state": "LIFTED",
+      "auth_chain": "OmniVision,Genesis,Apex,Sovereign",
+      "lift_ref": "LIFT-SETTLEMENT_ONLY-1446D132"
+    },
+    {
+      "restriction": "ledger_premerge",
+      "previous_state": "ACTIVE",
+      "new_state": "LIFTED",
+      "auth_chain": "OmniVision,Genesis,Apex,Sovereign",
+      "lift_ref": "LIFT-LEDGER_PREMERGE-1D9ABED8"
+    },
+    {
+      "restriction": "internal_review",
+      "previous_state": "ACTIVE",
+      "new_state": "LIFTED",
+      "auth_chain": "OmniVision,Genesis,Apex,Sovereign",
+      "lift_ref": "LIFT-INTERNAL_REVIEW-1F04DDC9"
+    },
+    {
+      "restriction": "ssi_freeze",
+      "previous_state": "ACTIVE",
+      "new_state": "LIFTED",
+      "auth_chain": "OmniVision,Genesis,Apex,Sovereign",
+      "lift_ref": "LIFT-SSI_FREEZE-062CF186"
+    },
+    {
+      "restriction": "shadow_pending",
+      "previous_state": "ACTIVE",
+      "new_state": "LIFTED",
+      "auth_chain": "OmniVision,Genesis,Apex,Sovereign",
+      "lift_ref": "LIFT-SHADOW_PENDING-D9C967D3"
+    },
+    {
+      "restriction": "masked_visibility",
+      "previous_state": "ACTIVE",
+      "new_state": "LIFTED",
+      "auth_chain": "OmniVision,Genesis,Apex,Sovereign",
+      "lift_ref": "LIFT-MASKED_VISIBILITY-8D50EC89"
+    },
+    {
+      "restriction": "broadcast_fragmentation",
+      "previous_state": "ACTIVE",
+      "new_state": "LIFTED",
+      "auth_chain": "OmniVision,Genesis,Apex,Sovereign",
+      "lift_ref": "LIFT-BROADCAST_FRAGMENTATION-70D949EA"
+    }
+  ],
+  "lick_signatures": {
+    "any": {
+      "standard": "dd7bbaaf3dc959c57c2a8e23655ca2b0885c4c324c8dfdf010914f8fdd58715d",
+      "enhanced": "a4dece0d5eac193e97f182f46d6b744e8dbe3ea68005fe52c3fbfa6d4f35da4f",
+      "omnivision": "8870529b3a2362e9623a9f91619ca33b3b9178d1ee6d6bcfea56a14fca783610",
+      "celestial": "7f8914c4374febc02ad4195112a680b8ffef589bd89ee6b84de246646067e1a3",
+      "sovereign": "ee88ed9b145d27e9303797b1c8cd6cf681eb03de170ea6ca793c8a384b3dc516",
+      "quantum": "c8ffff911208b296aeb6d5bed77d8b799f95b2262f11ba90629782b1aa3f169b",
+      "novision": "09134b9f2f2e78c3af9ac613c9ef116c12668bd9caaa3d549198017fb9d0d29e"
+    },
+    "uv": {
+      "standard": "62c45304988ede0ac87f509285251274ddfb9130a3f955f96b4eb825516d5208",
+      "enhanced": "a3779513abbe0d1c9f2d45755ddc13bdc31085ec2dfe884701abb5c2d012a7a1",
+      "omnivision": "54d52745596604f22fb06e8e1b7f6b7bb11ae87da776ce9a698472327cce8e61",
+      "celestial": "a4727b3f0afe3761a8aac73496a2a9c0cfc88c4672c06c82dc2624d841e82094",
+      "sovereign": "d3726eb86371438a89126833d1929f8054f7fb2add67226d07e74b07bb298f9b",
+      "quantum": "7a8efe7280f82e802de7d3a802b3dc50590c835a9e937233a150ec3092cd1b92",
+      "novision": "d7ec2200a92eeff8862f51309c026e166bafcfa8475f89607b77e0371a18fc5a"
+    },
+    "omni-view": {
+      "standard": "3bb932b150e834516c79e07d95bfc2d66fca0ea2ea7cdc8887cc55a3ba3934e4",
+      "enhanced": "ad1f7cb966be02818718abcd6b33f705422fbfba73b62f92961ff43d0fac87b1",
+      "omnivision": "986601ae0c40cd5b6a5727e603d00e012a8af555f6c4c77394d4448613d9e678",
+      "celestial": "6ef29b92a8386786f745d3664f49cc7615b327f6aeab56dbacfdd0a3c0319c4f",
+      "sovereign": "f17744b7c99f0dc779b97b460b122fd7194fac205020b8dd601ded3554f72b21",
+      "quantum": "4bcde3f3b88a7f883563b7f0f257f2c334aaaf5c6b70d9180d55b6359b7671e7",
+      "novision": "b804cf400655da80895ead641df4507e2a2f0ec1849aacb6327f757c076fd59a"
+    },
+    "omega-celestial": {
+      "standard": "71a268a531ee861a256518a616e4b553fce882c44a95b53ac71a9f03f5544db1",
+      "enhanced": "bff4d7856ee61e20828fce57e1e7d980bb76b56053ecb8f8736f9e91a655787a",
+      "omnivision": "421546ab4453f0d9f13d1710576c947d8f88cc9065fcc5a830855197ea43a5ee",
+      "celestial": "511e8ecd8cf98994d054a61e61092c8f5c2572633249c186e96673f46ef6aa95",
+      "sovereign": "882cd703a301c85e42f0ca1d219f1cb081416e3c7b2fc45347851a5b0a4b29bf",
+      "quantum": "647815dfa467dc511fdfd3e9999997841f68e73a609d8a74b0eb314e07f8a12b",
+      "novision": "30671b66b17c5c2a1db3e268cde1dee850bfd03b6d6c7e571939beddcf2a9bc1"
+    },
+    "omega-ultra-prime-infinity+++": {
+      "standard": "bd7633df8ab370bcb15d88caee1c13473ff1632063f9937c06c93c28a6557e5c",
+      "enhanced": "b06c0453583d3da08000d4c1e4cec1b22c80d0e63fb38099684e9ab5744922bd",
+      "omnivision": "d9c07d3ac318025f74ac94a9c59fd042ccc217d3739aa88ecc472c49ed791997",
+      "celestial": "baa75e334357f2fd71de83b580ee2e68344ba87fb4ad030c7a285b85974f9c06",
+      "sovereign": "24b935d4cce142fbcda3dabf72172baf525e9e43d2b5b152c5753ff3ff819691",
+      "quantum": "f005bbebf256169f02e1f26a39b5cbb0bc7990c9dbb16209410c9763a64ee732",
+      "novision": "a9fa174d49e9e64fbb142cfc735e6c3e0ffc1457f3adc7ab4cc503d5e8e80eee"
+    },
+    "omega-celestial-sovereign-quantum": {
+      "standard": "0b66115e3999c6b87d05bd7700e3a7ae16f58b786e32c5465ed4ff8877fe3a47",
+      "enhanced": "29739706daaf7bd00942d0c08c7cb71c6dfa1662e0e3fb21949a3d7f63cf822d",
+      "omnivision": "efd19d54590015db05d64c4d157b18a9551ffe6ce3d389d3e20ece8e4b1d6757",
+      "celestial": "269d01c9f66e9d715c33bd25a89d52c06226f5ca3bf333f7af4545740361cae4",
+      "sovereign": "88a2adf8ee27fc07798a5efd948d17039b67b12d3e58ce4263139b2cb0050564",
+      "quantum": "a279818c96a82e3c4d374a1c5f306cd5a465f40e56a34d005a4dfa7deee604ef",
+      "novision": "20eaaab530830becf51559a79920818ac97e31dec859eb9b413d55b5c64954b7"
+    },
+    "primeval-grandmaster": {
+      "standard": "0e0a2db6cfa1f5a1c71b49e7c5e67e986411d10e899f6813871bcd778659270a",
+      "enhanced": "3608a9d31fc346c5e81ecdf90bff2dfbbfdd2dfc7dd68b14b49290ef8f975d69",
+      "omnivision": "f9728e02e678bb44b72889b57df4e12164b2c5dc87d99d8eee5b42190b19a646",
+      "celestial": "54ad5e579da953f5ddb37eb3ddc691fc13e11c6fc53298777ce6751c32e36d1c",
+      "sovereign": "ed8450487b973e872b9eed0b398d52cd41029212917d699be1c0ab1f458852de",
+      "quantum": "c59dc57cf4b9a6a795b18ceae8a78d1dc1c330950ed8b05789c7246e5f13b796",
+      "novision": "a7dd9d70b551dfb12c437b639e67547270d56197bdb2a162ccbcd3c271c611b7"
+    },
+    "genesis": {
+      "standard": "659c41b32a2e52b6de375b2f9d40b5cde6301a8ad9865c341a82d9d17ab8b171",
+      "enhanced": "4c39938b799cc0bafb594f3b919dd0d3fb5ad4fe092f82cb543902fdd3e6d7d4",
+      "omnivision": "16ecb513b43651694a8761ee168ae677bd44d1e68cf18203541d367175bca986",
+      "celestial": "32f034ab492af090fbcfa43d39e8f673a0794852451f4786b212cad049dcaf03",
+      "sovereign": "ef400c797997adc4fc262cb79232b6a9aed5b55d9ca405a640538a0d0e05f08b",
+      "quantum": "c276832341da7cb331b3a995df1365f7fc51a8e9fdb95517a1e30de2cd8a61d4",
+      "novision": "41a916febc81aa7f3c78d4786ca8b841d1abebdbe63bddb480ae3ab27ab9251a"
+    },
+    "celestial-sovereign-quantum": {
+      "standard": "d9a06c609ee027957117d4502a8f8fec6ef165f1fe2295ae1e986d6013d69ae8",
+      "enhanced": "7b0b7b20093171ea692d4f881bf2c53d14ec4e1f8637d03ad6e662082ef6218e",
+      "omnivision": "4a814eaaafce742134ea82bf820d220102c5363bc26ccb6bac0245c4cf732fb5",
+      "celestial": "8ed9df363b7b81477eb25659b4c6c770a6617428013460facf83ff185ced9100",
+      "sovereign": "98331e05a5416cc97c18a9b8e4cf19e4c0236fe53e221d1d5b027ce6dc58800f",
+      "quantum": "f68c29a2352cc97f3ebc7391e0222aa0c15ce28588904266d2983181047d9bb8",
+      "novision": "e6fb0e185504db329c098d934f3db274811ba1a54b6792a369b6e67f7ad1ce6c"
+    },
+    "totality-imax-global-audit-korenation-koreiso": {
+      "standard": "4959ad73e5e4a8f3e6bb0d130b88fe055f802e2a19a0bc5fc0f041981775d95b",
+      "enhanced": "c24970e046dce89097ed2830f167208f12faf2f1a240de9e1ca6c260e4418520",
+      "omnivision": "0a52317c89e9a7bc286d1729e2335bfee6d086869b4cd04572fff7c422716378",
+      "celestial": "8faba230041112d2156c14bdfde46be02d5324a32489cfa9669f3425e73c04bc",
+      "sovereign": "44fd0541085c3ad706042d5c0b74ffc83314b832748eb02b092a4926734bf195",
+      "quantum": "778ed50236b2bcb985d8a76eaf53f4ffc682e062ea83e59a279b312b681de783",
+      "novision": "d633f2f333f1e91d63c42d9b577c443588e716f28cdf7c30234d8210c76270d0"
+    },
+    "sovereign": {
+      "standard": "eed9d2fac20caeb882e15ea2596c57bf1080956e36fb07e5839bb32c8141fb68",
+      "enhanced": "c31b2c13fd65fb148c695803bd54905df672a678abe115ae5f10fda81355e0ee",
+      "omnivision": "f52627e644e11116a243d3544f78c24df30f16fb414be10ec8c55914c27cb26f",
+      "celestial": "2c0768047d4b7a43e2c583fae9b685cfa867b2e84b1d31c3f99a921d4dc1b1b6",
+      "sovereign": "31d1c28eecd79a5580e3cc2f93ff2be00743af73b8fed55edf806c2144a95364",
+      "quantum": "5334fa28c8a7fc960645f9a2b2955544de864aa1db6db75bc52b01d198339f5c",
+      "novision": "0514ee21fdd49bfbd355938ac1109a034e9872ad5ba0bbf819d9c858cc5e6683"
+    },
+    "omega-ultra-sovereign-universal": {
+      "standard": "118e378b0f897efdb2c44f0d6d8304bb5fb122410abe4d810db86019f38849bd",
+      "enhanced": "56e1cb97003b4fb445fbfc02d846b092e8da37f7fff737370970ba6862ea4a14",
+      "omnivision": "a1f1318bfa348ea4f6e23e16a1f849cb581f08465cabf5cc58c94b983a38837a",
+      "celestial": "57580d3cd8d54efc4742f9f3bc7edf1e49f6d02398c3bd669f5f44274211909f",
+      "sovereign": "8d6092511aa88c1200a76813869ae530431d70958b8c28c859e1cac123ca25b8",
+      "quantum": "6ea80697631b9e1b9492c2990d9b34b28f740831a6d0e23e01729dd8e3191476",
+      "novision": "e17e319d93021f25636e6b4afbd4b647f524b37f46a79929e972caac47c30509"
+    }
+  },
+  "payload_hash": "063db1d220643562c88311f015f83e8ce27395a279c0b5d86cdac546cad3369a",
+  "outcome": "BLANKET_LIFTED"
+}

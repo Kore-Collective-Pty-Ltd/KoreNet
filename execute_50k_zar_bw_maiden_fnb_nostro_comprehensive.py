@@ -46,7 +46,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 ORCHESTRATOR_URL = os.getenv(
     "ORCHESTRATOR_URL", "https://api.korenet.cloud/api/v1/orchestration"
 )
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 
 JWT_SECRET = None
 LICK_HMAC_KEY = None

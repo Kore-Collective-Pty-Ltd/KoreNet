@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"gbcc","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

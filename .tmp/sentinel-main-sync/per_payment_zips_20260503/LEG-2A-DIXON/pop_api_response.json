@@ -1,0 +1,16 @@
+{
+  "success": true,
+  "documentId": "POP-20260503022303-31B795",
+  "documentType": "PROOF_OF_PAYMENT",
+  "branding": "FNB",
+  "registrationNumber": "2020/118214/07",
+  "transactionId": "FNB-LEG-2A-DIXON-20260503-9B98E8C2",
+  "amount": 100000000000,
+  "currency": "ZAR",
+  "beneficiary": "Dixon Attorneys",
+  "beneficiaryAccount": "63042640359",
+  "paymentDate": "2026-05-03",
+  "referenceNumber": "REF-840EA19F",
+  "status": "GENERATED",
+  "generatedAt": "2026-05-03T02:23:03.6041953Z"
+}

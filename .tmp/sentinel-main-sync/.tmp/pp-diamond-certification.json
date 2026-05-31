@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"diamond-certification","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

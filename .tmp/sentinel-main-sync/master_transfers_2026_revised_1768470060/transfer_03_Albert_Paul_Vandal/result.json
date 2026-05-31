@@ -1,0 +1,16 @@
+{
+  "id": 3,
+  "name": "Albert Paul Vandal",
+  "bank": "Wise",
+  "account": "BE73905733199260",
+  "bic": "TRWIBEB1XXX",
+  "from": "Barclays",
+  "type": "SEPA",
+  "amount": 10000000,
+  "currency": "EUR",
+  "uetr": "d1b91eb3-e476-4090-b142-add61d39c927",
+  "trn": "SEPA-20260115-62E3",
+  "koreid": "KORE-20260115094100-A17AF784",
+  "status": "EXECUTED",
+  "settlement": "T+0 MX INSTANT"
+}

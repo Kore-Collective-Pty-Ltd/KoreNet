@@ -1,0 +1,8 @@
+{
+  "canonical_sha256": "3a56a5587b0f96573e54514aca82990ff69121542a2f89c9b4c9d09c81a5a699",
+  "evidence": {
+    "kip_session_id": "KIP-STD-20260519-51D073B6",
+    "success": true
+  },
+  "lick_signature_hex": "e68519db6cd9cbf263b91701d7c2b6262f38d31e642fb78ccb8bc1b7b2abd703"
+}

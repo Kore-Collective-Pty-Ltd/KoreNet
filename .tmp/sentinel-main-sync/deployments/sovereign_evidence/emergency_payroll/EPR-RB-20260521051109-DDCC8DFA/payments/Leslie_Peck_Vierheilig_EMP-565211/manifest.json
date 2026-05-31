@@ -1,0 +1,34 @@
+{
+  "version": "7.7.7",
+  "folderName": "Leslie_Peck_Vierheilig_EMP-565211",
+  "beneficiaryId": "EMP-565211",
+  "beneficiaryName": "Leslie Peck Vierheilig",
+  "runbookId": "EPR-RB-20260521051109-DDCC8DFA",
+  "documents": {
+    "proofOfPayment": {
+      "json": "Proof_of_Payment.json",
+      "txt": "Proof_of_Payment_STAMPED_SEALED.txt",
+      "pdf": "Proof_of_Payment_STAMPED_SEALED.pdf"
+    },
+    "transferSlip": {
+      "json": "Transfer_Slip.json",
+      "txt": "Transfer_Slip_STAMPED_SEALED.txt",
+      "pdf": "Transfer_Slip_STAMPED_SEALED.pdf"
+    },
+    "pacs008": {
+      "json": "PACS008_Official_Customer_Copy.json",
+      "txt": "PACS008_Official_Customer_Copy_STAMPED_SEALED.txt",
+      "pdf": "PACS008_Official_Customer_Copy_STAMPED_SEALED.pdf",
+      "xml": "PACS008_Official_Customer_Copy.xml",
+      "iso_pdf": "PACS008_Official_Customer_Copy_ISO.pdf"
+    }
+  },
+  "payslip": "Kore_Collective_Payslip.pdf",
+  "welcomeLetter": {
+    "welcomeLetterTxt": "Welcome_Letter.txt",
+    "welcomeLetterHtml": "Welcome_Letter.html",
+    "cardDetailsJson": "KoreOne_Card_Details.json",
+    "welcomeLetterPdf": "Welcome_Letter.pdf"
+  },
+  "generatedAtUtc": "2026-05-21T05:12:45Z"
+}

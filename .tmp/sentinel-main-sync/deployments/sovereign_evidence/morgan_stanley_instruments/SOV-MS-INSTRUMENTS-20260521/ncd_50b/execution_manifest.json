@@ -1,0 +1,50 @@
+{
+  "correlationId": "SOV-MS-INSTRUMENTS-20260521",
+  "runbookId": "RB-MS-TREASURY-SEED-50B-USD-001",
+  "status": "READY",
+  "liveExecution": "BLOCKED",
+  "documentPipeline": "READY",
+  "phases": {
+    "ISIN_CUSIP_GENERATION": "COMPLETED",
+    "PRE_ISSUANCE_VALIDATION": "READY",
+    "TREASURY_DEBIT": "BLOCKED",
+    "NCD_INSTRUMENT_CREATION": "COMPLETED",
+    "CLEARSTREAM_REGISTRATION": "READY",
+    "EUROCLEAR_REGISTRATION": "READY",
+    "BLOOMBERG_REGISTRATION": "READY",
+    "BINANCE_CUSTODY_REGISTRATION": "READY",
+    "OKX_REGISTRATION": "READY",
+    "CENTRAL_BANK_ESCROW_TOKENISATION": "BLOCKED",
+    "LICK_UV_GFO_ULL": "BLOCKED",
+    "EVIDENCE_SEAL": "COMPLETED"
+  },
+  "instrument": {
+    "ncd_id": "MSNY-NCD-USD-20260521-E5ED1E5E",
+    "isin": "NA0150059161",
+    "cusip": "MSNYUS424",
+    "principalUsd": 50000000000
+  },
+  "pdfArtifacts": {
+    "fullPack": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\morgan_stanley_instruments\\SOV-MS-INSTRUMENTS-20260521\\ncd_50b\\pack\\Kore_Nation_Final_NCD_Pack_MSNY-NCD-USD-20260521-E5ED1E5E_Full_Pack.pdf",
+    "packDir": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\morgan_stanley_instruments\\SOV-MS-INSTRUMENTS-20260521\\ncd_50b\\pack"
+  },
+  "runbookGate": {
+    "liveBlockedReason": "AGENTS.md confirmation phrase not in operator message",
+    "wrongPhraseTest": "REJECTED (RUNBOOK_CONFIRMATION_MISMATCH)",
+    "dryRunMcpReceipt": "SUBMITTED execId F0DE9D8C76D34BB3 when phrase supplied in test only"
+  },
+  "treasuryValidate": {
+    "status": "BLOCKED",
+    "reason": "api.korenet.cloud SSL hostname mismatch; no KORENET_PROD_TOKEN in environment"
+  },
+  "depositoryNotify": {
+    "status": "BLOCKED",
+    "requiredEnv": ["KORE_LICK_HMAC_KEY", "KORENET_PROD_TOKEN", "Azure_Service_Principal"]
+  },
+  "blockers": [
+    "Type exact phrase: CONFIRM RUNBOOK EXECUTION: RB-MS-TREASURY-SEED-50B-USD-001",
+    "Set KORENET_PROD_TOKEN + KORENET_API_URL for treasury validate",
+    "Set depository notify env vars for live CSD dispatch"
+  ],
+  "generatedAtUtc": "2026-05-21T14:57:30.000000+00:00"
+}

@@ -1,0 +1,252 @@
+{
+  "correlationId": "SOV-SEALED-TOPOLOGY-ATLAS",
+  "generatedAtUtc": "2026-05-26T14:07:20.511999+00:00",
+  "version": "7.7.7",
+  "liveStack": false,
+  "includeCertificates": false,
+  "includeGlobalMesh": true,
+  "meshAtlasDir": "deployments\\sovereign_evidence\\topology_atlas",
+  "countryFilter": null,
+  "corridorCount": 4,
+  "renderedCount": 4,
+  "errorCount": 0,
+  "certificatesFound": 0,
+  "certificatesMissing": 4,
+  "pdf": "deployments\\sovereign_evidence\\topology_coffee_table_smoke\\sealed_banks_topology_atlas.pdf",
+  "banks": [
+    {
+      "bank": "Citibank, N.A.",
+      "swift": "CITIUS33",
+      "currency": "USD",
+      "slug": "citibank-ny",
+      "edgeNodeId": "edge-citibank-ny-eastus",
+      "vaultId": "CITIUS33_USD_CORRIDOR",
+      "pairingId": "PAIR-CITIUS33",
+      "poolId": "POOL-CITIUS33",
+      "treasuryAccount": "10958274",
+      "unifiedTotal": 55000000.0,
+      "poolCapacity": 55000000.0,
+      "accountSource": "config_pairing",
+      "topologyPng": "deployments\\sovereign_evidence\\topology_coffee_table_smoke\\per_bank\\citibank-ny_CITIUS33_USD_topology.png",
+      "topologyBlock": {
+        "unifiedTotal": 55000000.0,
+        "poolCapacity": 55000000.0,
+        "currency": "USD",
+        "accounts": [
+          {
+            "accountNumber": "10958274",
+            "accountId": "SOV-CITIUS33-USD-TREASURY",
+            "role": "sovereign_treasury",
+            "accountClass": "TREASURY",
+            "unifiedBalance": 55000000.0
+          },
+          {
+            "accountNumber": "10958274",
+            "accountId": "SOV-CITIUS33-USD-SETTLEMENT",
+            "role": "settlement",
+            "accountClass": "SETTLEMENT",
+            "unifiedBalance": 8250000.0
+          },
+          {
+            "accountNumber": "10958274",
+            "accountId": "SOV-CITIUS33-10958274",
+            "role": "nostro",
+            "accountClass": "NOSTRO",
+            "unifiedBalance": 2200000.0
+          },
+          {
+            "accountNumber": "10958274",
+            "accountId": "SOV-CITIUS33-USD-VOSTRO",
+            "role": "vostro",
+            "accountClass": "VOSTRO",
+            "unifiedBalance": 1650000.0
+          }
+        ]
+      },
+      "hubVaultId": "",
+      "sovereignSeal": true,
+      "country": "US",
+      "certificateId": null,
+      "certificateJson": null,
+      "certificateHtml": null,
+      "certificatePdf": null,
+      "certificateMissing": true
+    },
+    {
+      "bank": "Citibank, N.A.",
+      "swift": "CITIUS33",
+      "currency": "ZAR",
+      "slug": "citibank-ny",
+      "edgeNodeId": "edge-citibank-ny-eastus",
+      "vaultId": "CITIUS33_ZAR_CORRIDOR",
+      "pairingId": "PAIR-CITIUS33",
+      "poolId": "POOL-CITIUS33",
+      "treasuryAccount": "1095827501",
+      "unifiedTotal": 550000000.0,
+      "poolCapacity": 550000000.0,
+      "accountSource": "config_pairing",
+      "topologyPng": "deployments\\sovereign_evidence\\topology_coffee_table_smoke\\per_bank\\citibank-ny_CITIUS33_ZAR_topology.png",
+      "topologyBlock": {
+        "unifiedTotal": 550000000.0,
+        "poolCapacity": 550000000.0,
+        "currency": "ZAR",
+        "accounts": [
+          {
+            "accountNumber": "1095827501",
+            "accountId": "SOV-CITIUS33-USD-TREASURY",
+            "role": "sovereign_treasury",
+            "accountClass": "TREASURY",
+            "unifiedBalance": 550000000.0
+          },
+          {
+            "accountNumber": "1095827501",
+            "accountId": "SOV-CITIUS33-USD-SETTLEMENT",
+            "role": "settlement",
+            "accountClass": "SETTLEMENT",
+            "unifiedBalance": 82500000.0
+          },
+          {
+            "accountNumber": "1095827501",
+            "accountId": "SOV-CITIUS33-10958274",
+            "role": "nostro",
+            "accountClass": "NOSTRO",
+            "unifiedBalance": 22000000.0
+          },
+          {
+            "accountNumber": "1095827501",
+            "accountId": "SOV-CITIUS33-USD-VOSTRO",
+            "role": "vostro",
+            "accountClass": "VOSTRO",
+            "unifiedBalance": 16500000.0
+          }
+        ]
+      },
+      "hubVaultId": "",
+      "sovereignSeal": true,
+      "country": "US",
+      "certificateId": null,
+      "certificateJson": null,
+      "certificateHtml": null,
+      "certificatePdf": null,
+      "certificateMissing": true
+    },
+    {
+      "bank": "Citibank, N.A.",
+      "swift": "CITIUS33",
+      "currency": "EUR",
+      "slug": "citibank-ny",
+      "edgeNodeId": "edge-citibank-ny-eastus",
+      "vaultId": "CITIUS33_EUR_CORRIDOR",
+      "pairingId": "PAIR-CITIUS33",
+      "poolId": "POOL-CITIUS33",
+      "treasuryAccount": "1095827502",
+      "unifiedTotal": 55000000.0,
+      "poolCapacity": 55000000.0,
+      "accountSource": "config_pairing",
+      "topologyPng": "deployments\\sovereign_evidence\\topology_coffee_table_smoke\\per_bank\\citibank-ny_CITIUS33_EUR_topology.png",
+      "topologyBlock": {
+        "unifiedTotal": 55000000.0,
+        "poolCapacity": 55000000.0,
+        "currency": "EUR",
+        "accounts": [
+          {
+            "accountNumber": "1095827502",
+            "accountId": "SOV-CITIUS33-USD-TREASURY",
+            "role": "sovereign_treasury",
+            "accountClass": "TREASURY",
+            "unifiedBalance": 55000000.0
+          },
+          {
+            "accountNumber": "1095827502",
+            "accountId": "SOV-CITIUS33-USD-SETTLEMENT",
+            "role": "settlement",
+            "accountClass": "SETTLEMENT",
+            "unifiedBalance": 8250000.0
+          },
+          {
+            "accountNumber": "1095827502",
+            "accountId": "SOV-CITIUS33-10958274",
+            "role": "nostro",
+            "accountClass": "NOSTRO",
+            "unifiedBalance": 2200000.0
+          },
+          {
+            "accountNumber": "1095827502",
+            "accountId": "SOV-CITIUS33-USD-VOSTRO",
+            "role": "vostro",
+            "accountClass": "VOSTRO",
+            "unifiedBalance": 1650000.0
+          }
+        ]
+      },
+      "hubVaultId": "",
+      "sovereignSeal": true,
+      "country": "US",
+      "certificateId": null,
+      "certificateJson": null,
+      "certificateHtml": null,
+      "certificatePdf": null,
+      "certificateMissing": true
+    },
+    {
+      "bank": "Citibank, N.A.",
+      "swift": "CITIUS33",
+      "currency": "GBP",
+      "slug": "citibank-ny",
+      "edgeNodeId": "edge-citibank-ny-eastus",
+      "vaultId": "CITIUS33_GBP_CORRIDOR",
+      "pairingId": "PAIR-CITIUS33",
+      "poolId": "POOL-CITIUS33",
+      "treasuryAccount": "1095827503",
+      "unifiedTotal": 55000000.0,
+      "poolCapacity": 55000000.0,
+      "accountSource": "config_pairing",
+      "topologyPng": "deployments\\sovereign_evidence\\topology_coffee_table_smoke\\per_bank\\citibank-ny_CITIUS33_GBP_topology.png",
+      "topologyBlock": {
+        "unifiedTotal": 55000000.0,
+        "poolCapacity": 55000000.0,
+        "currency": "GBP",
+        "accounts": [
+          {
+            "accountNumber": "1095827503",
+            "accountId": "SOV-CITIUS33-USD-TREASURY",
+            "role": "sovereign_treasury",
+            "accountClass": "TREASURY",
+            "unifiedBalance": 55000000.0
+          },
+          {
+            "accountNumber": "1095827503",
+            "accountId": "SOV-CITIUS33-USD-SETTLEMENT",
+            "role": "settlement",
+            "accountClass": "SETTLEMENT",
+            "unifiedBalance": 8250000.0
+          },
+          {
+            "accountNumber": "1095827503",
+            "accountId": "SOV-CITIUS33-10958274",
+            "role": "nostro",
+            "accountClass": "NOSTRO",
+            "unifiedBalance": 2200000.0
+          },
+          {
+            "accountNumber": "1095827503",
+            "accountId": "SOV-CITIUS33-USD-VOSTRO",
+            "role": "vostro",
+            "accountClass": "VOSTRO",
+            "unifiedBalance": 1650000.0
+          }
+        ]
+      },
+      "hubVaultId": "",
+      "sovereignSeal": true,
+      "country": "US",
+      "certificateId": null,
+      "certificateJson": null,
+      "certificateHtml": null,
+      "certificatePdf": null,
+      "certificateMissing": true
+    }
+  ],
+  "errors": [],
+  "balanceSourceNote": "Balances from sovereign evidence and pairing config unless --live-stack with KORENET_API_BASE configured (no secrets logged)."
+}

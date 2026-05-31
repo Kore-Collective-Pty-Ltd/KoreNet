@@ -1,0 +1,21 @@
+==============================================================================
+MT910 CONFIRMATION OF CREDIT — PAYROLL (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT910-PAY-45A7AD33
+Message Type  : MT910
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-893038
+UETR          : 4d878b35-c13b-46c1-a673-c88789f7504f
+To Account    : 1875220133
+Issued By     : CAPITEC BUSINESS BANK
+Bank Stamp    : CAPITEC BUSINESS BANK - STAMPED AND SEALED
+Connector     : 
+Status        : CREDIT_CONFIRMED_PAYROLL
+Issued At     : 2026-05-21T14:52:24Z
+Entry Dir     : CREDIT
+Credit        : ZAR 481198.00
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-C188FD27E68C
+API Seal      : SEAL-MT910-PAY-45A7AD33
+==============================================================================

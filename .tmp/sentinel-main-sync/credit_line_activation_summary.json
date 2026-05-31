@@ -1,0 +1,137 @@
+{
+  "activation_summary": {
+    "timestamp": "2025-11-20T01:45:12Z",
+    "consolidated_activation_id": "BULK-CREDIT-ACTIVATION-20251120-IMPLEMENTATION",
+    "status": "IMPLEMENTATION_COMPLETE",
+    "banks": [
+      {
+        "bank": "HSBC UK Bank plc",
+        "account_number": "64704371",
+        "sort_code": "40-05-16",
+        "iban": "GB78HBUK40051664704371",
+        "swift": "HBUKGB4B",
+        "credit_line": 1000000000.0,
+        "currency": "USD",
+        "relationship_manager": "Victoria Ashford",
+        "bank_officer": "James Thornbury",
+        "implementation_status": "READY_FOR_ACTIVATION"
+      },
+      {
+        "bank": "Barclays Plc London",
+        "account_number": "42622661",
+        "sort_code": "20-18-06",
+        "iban": "GB20BARC20180642622661",
+        "swift": "BARCGB22",
+        "credit_line": 1000000000000.0,
+        "currency": "GBP",
+        "relationship_manager": "Elizabeth Montgomery",
+        "bank_officer": "Sir Richard Pemberton",
+        "vault_id": "VAULT-BARCLAYS-5E9B82BA23C2",
+        "pairing_id": "PAIR-BARCLAYS-D69626B6CF99",
+        "implementation_status": "READY_FOR_ACTIVATION"
+      },
+      {
+        "bank": "JP Morgan Private Bank",
+        "account_number": "820251115",
+        "swift": "CHASUS33",
+        "routing_number": "021000021",
+        "credit_line": 1000000000.0,
+        "currency": "USD",
+        "relationship_manager": "Alexandra Sterling",
+        "bank_officer": "Michael Rothschild",
+        "vault_id": "VAULT-JPMORGAN-7C4852147B49",
+        "pairing_id": "PAIR-JPMORGAN-98063EAAE22A",
+        "implementation_status": "READY_FOR_ACTIVATION"
+      },
+      {
+        "bank": "Investec Bank Limited",
+        "account_number": "50023258486",
+        "swift": "IVESZAJJXXX",
+        "credit_line": 10000000000.0,
+        "currency": "ZAR",
+        "relationship_manager": "TBD",
+        "bank_officer": "TBD",
+        "implementation_status": "READY_FOR_ACTIVATION"
+      }
+    ],
+    "implementation_details": {
+      "credit_line_activation_service": "IMPLEMENTED",
+      "credit_line_activation_controller": "IMPLEMENTED",
+      "universal_lick_authentication": "IMPLEMENTED",
+      "sovereign_lick_authentication": "IMPLEMENTED",
+      "bank_side_activation_adapter": "IMPLEMENTED",
+      "korenet_side_enablement": "IMPLEMENTED",
+      "activation_proof_generation": "IMPLEMENTED",
+      "internal_auto_approval_endpoint": "IMPLEMENTED"
+    },
+    "endpoints": {
+      "activate_single": "POST /api/CreditLineActivation/activate",
+      "activate_bulk": "POST /api/CreditLineActivation/activate-bulk",
+      "activate_all": "POST /api/CreditLineActivation/activate-all",
+      "activate_all_internal": "POST /api/CreditLineActivation/activate-all-internal",
+      "get_status": "GET /api/CreditLineActivation/status"
+    },
+    "authentication": {
+      "universal_lick": {
+        "scope": "external_bank_adapter_calls",
+        "signature_format": "HMAC-SHA256",
+        "headers": [
+          "x-lick-sig",
+          "x-lick-ts",
+          "x-lick-nonce",
+          "x-lick-signer"
+        ]
+      },
+      "sovereign_lick": {
+        "scope": "internal_korenet_orchestration",
+        "signature_format": "HMAC-SHA256",
+        "headers": [
+          "x-lick-sig",
+          "x-lick-ts"
+        ]
+      }
+    },
+    "deployment_required": true,
+    "deployment_notes": "API needs to be deployed to production for credit line activation endpoints to be accessible. Once deployed, execute activate_credit_lines.py script to activate all four credit lines."
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.451363+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.451376+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.451381+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.451386+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.451386+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.451386+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.451386+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.451386+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.451386+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.451386+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

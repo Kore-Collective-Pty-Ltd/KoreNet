@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-C6064E10",
+  "bankSide": "sender",
+  "uetr": "fb3a1839-634f-41d9-ba5c-0cfd5ce2151c",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-128622",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "823500.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Ernest Saunders",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-128622",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:25Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-C6064E10",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "3d6f3a29f1c66c56428e5ba1725ac5c68536dbb9fd7195a64ea463cd9297900b",
+    "lickVersion": "V6"
+  }
+}

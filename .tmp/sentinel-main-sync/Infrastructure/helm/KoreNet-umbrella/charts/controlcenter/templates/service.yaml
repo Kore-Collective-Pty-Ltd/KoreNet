@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "controlcenter.fullname" . }}-frontend
+  labels: {{ include "controlcenter.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.service.http.port }}
+      targetPort: 80
+      protocol: TCP
+      name: http
+  selector:
+    app: controlcenter-frontend

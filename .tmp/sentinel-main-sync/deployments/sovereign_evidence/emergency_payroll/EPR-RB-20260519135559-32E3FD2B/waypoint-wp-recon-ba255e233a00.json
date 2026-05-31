@@ -1,0 +1,49 @@
+{
+  "canonical_sha256": "ba255e233a00abce70c68d3256318cd1620e7b60727cdedd94e49856c2603f70",
+  "evidence": {
+    "agent": "KIP.Agent",
+    "api_response": {
+      "blockchain-verify": {
+        "data": {},
+        "detail": "",
+        "success": false
+      },
+      "compute-hash": {
+        "data": {},
+        "detail": "",
+        "success": false
+      },
+      "finalize": {
+        "data": {},
+        "detail": "",
+        "success": false
+      },
+      "ledger-snapshot": {
+        "data": {},
+        "detail": "",
+        "success": false
+      },
+      "resync-anchor": {
+        "data": {},
+        "detail": "",
+        "success": false
+      },
+      "vault-pairing-verify": {
+        "data": {},
+        "detail": "",
+        "success": false
+      }
+    },
+    "api_step": "kip-reconcile",
+    "channel": "settlement-channel",
+    "payload": {
+      "kip_session_id": "KIP-STD-20260519-3E805BBC",
+      "runbook_id": "EPR-RB-20260519135559-32E3FD2B"
+    },
+    "phase": "RECONCILE",
+    "success": true,
+    "timestamp": "2026-05-19T13:56:20.145174+00:00",
+    "waypoint_id": "WP-RECON"
+  },
+  "lick_signature_hex": "6e058ee0da454cc75825f2008026dd83136491242de59fd40216a08b00e641a9"
+}

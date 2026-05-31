@@ -31,7 +31,7 @@ def generate_lick_signature(body, timestamp, hmac_key):
 def execute_blackstone_transfer_insecure():
     """Execute 250k GBP transfer using insecure gRPC connection"""
 
-    KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 
     KORE_LICK_HMAC_KEY = (
         "KORE-LICK-HMAC-KEY-2024-PRODUCTION-GRADE-256-BIT-MINIMUM-LENGTH-REQUIRED"

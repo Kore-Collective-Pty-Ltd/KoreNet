@@ -1,0 +1,9 @@
+{
+  "gateType": "admin_approval",
+  "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+  "category": "integration",
+  "satisfied": true,
+  "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-BB5EE9B60131",
+  "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABNGZAJJ/admin_approval.json",
+  "attestedAtUtc": "2026-05-21T14:14:10.2999647Z"
+}

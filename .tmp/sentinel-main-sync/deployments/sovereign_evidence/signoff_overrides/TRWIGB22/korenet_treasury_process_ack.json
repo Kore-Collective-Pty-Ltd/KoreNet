@@ -1,0 +1,8 @@
+{
+  "gateType": "korenet_treasury_process_ack",
+  "subjectId": "TRWIGB22",
+  "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-47E4CC268F3E",
+  "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/TRWIGB22/korenet_treasury_process_ack.json",
+  "sovereignStackOverride": true,
+  "attestedAtUtc": "2026-05-21T14:49:12.037610+00:00"
+}

@@ -1,0 +1,73 @@
+{
+  "$schema": "./dissolution_claim_evidence_pack.schema.json",
+  "schemaVersion": "1.0.0",
+  "packType": "dissolution-claim-evidence-pack",
+  "claim": {
+    "claimRef": "TRNS-2026-04-CHAIN-0001",
+    "kind": "TRNS",
+    "amountUsd6": "125000000",
+    "beneficiary": "0x1111111111111111111111111111111111111111",
+    "beneficiaryReference": "BW-MAIN-TREASURY",
+    "expiresAt": "2027-04-25T00:00:00Z",
+    "targetAsset": "KoreStable",
+    "reason": "audit-cutover",
+    "jurisdiction": "ZA"
+  },
+  "evidence": {
+    "sourceSystem": "TRNS",
+    "sourceRecordRef": "TRNS-LGR-2026-04-25-0001",
+    "assetDescriptor": "Audited TRNS ledger claim dissolved into new KoreStable",
+    "narrative": "Source claim reconciled to external ledger extracts and signed treasury statement.",
+    "artifactDigests": [
+      {
+        "label": "ledger-export",
+        "algorithm": "sha256",
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "uri": "file:///audit/trns-ledger-export.csv",
+        "mediaType": "text/csv"
+      },
+      {
+        "label": "signed-attestation-pdf",
+        "algorithm": "sha256",
+        "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "uri": "file:///audit/attestation.pdf",
+        "mediaType": "application/pdf"
+      }
+    ],
+    "externalHashes": [
+      {
+        "label": "legacy-ledger-root",
+        "value": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+    ]
+  },
+  "attestation": {
+    "attestor": "lick://korechain/signer/treasury-01",
+    "attestedAt": "2026-04-25T00:00:00Z",
+    "attestationBasis": "Treasury reconciliation complete and source artifacts sealed.",
+    "evidenceHashRule": "keccak256(canonical-json({claim,evidence,attestation}))",
+    "signatureRefs": [
+      "lick-signature://trns/2026-04-25/0001"
+    ],
+    "notes": "Use the same evidenceHash for claim registration and optional reserve top-up when no dedicated reserve evidence hash is supplied."
+  },
+  "reserveAttestation": {
+    "registerOnchain": true,
+    "attestationRef": "NCD-TRNS-2026-04-25-0001",
+    "kind": "NCD",
+    "valueUsd6": "500000000",
+    "expiresAt": "2027-04-25T00:00:00Z"
+  },
+  "execution": {
+    "network": "localhost",
+    "deploymentRegistry": "KoreNet.Blockchain/deployments/monetary-layer-v2-localhost.json",
+    "script": "KoreNet.Blockchain/scripts/dissolve-claim.js",
+    "hashMaterialPath": "claim,evidence,attestation",
+    "operator": "0x1111111111111111111111111111111111111111"
+  },
+  "derived": {
+    "claimIdHex": "0x6a6aeff1489063a319c0bfc00bc3ce31f2c14afadb38e12bff8ec4fbad93ef70",
+    "evidenceHashHex": "0x3ac34e3a0650dbf596369c5b56013947dbc11977940b394c5b2e9005c22a6ecf",
+    "reserveAttestationIdHex": "0x177127334d129c1bcdb8ff46c27533c576bd1b94ccc5b0bdee2b3a5b8582e98b"
+  }
+}

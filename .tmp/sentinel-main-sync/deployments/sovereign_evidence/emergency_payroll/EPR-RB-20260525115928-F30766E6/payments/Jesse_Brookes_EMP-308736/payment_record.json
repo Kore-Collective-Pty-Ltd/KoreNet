@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-308736",
+  "beneficiaryName": "Jesse Brookes",
+  "amount": 152350.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "korechainAnchor": "KORECHAIN-EPR-965F89DE6E28E382DD1EF0250F46CFA2AB0281A6",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-308736",
+    "amount": 152350.0,
+    "currency": "USD",
+    "holder": "Jesse Brookes",
+    "account": "140329829083917",
+    "bic": "TRWIUS35XXX",
+    "payable": true,
+    "email": "jesse.brookes@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

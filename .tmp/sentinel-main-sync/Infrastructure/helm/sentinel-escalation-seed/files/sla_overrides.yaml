@@ -1,0 +1,28 @@
+# Sentinel SLA Overrides Configuration
+# Bank-specific SLA timers and policies
+# Version: 1.0
+
+version: "1.0"
+
+default:
+  tier0_hours: 24
+  tier1_hours: 48
+  tier2_hours: 72
+  tier3_hours: 120
+  tier4_hours: 168
+
+banks:
+  - swift_bic: "TRWIGB2L"
+    bank_name: "Wise"
+    tier0_hours: 6
+    tier1_hours: 12
+    tier2_hours: 24
+    tier3_hours: 48
+    tier4_hours: 72
+  - swift_bic_prefix: "CHAS"
+    bank_name: "JPMorgan"
+    tier0_hours: 24
+    tier1_hours: 48
+    tier2_hours: 72
+    tier3_hours: 120
+    tier4_hours: 168
