@@ -28,6 +28,9 @@ public class BinanceExchangeController : ControllerBase
     [HttpDelete("orders/{orderId}")]
     public async Task<IActionResult> CancelOrderAsync([FromRoute] string orderId, string? tradingPair = null)
     {
+        if (string.IsNullOrWhiteSpace(tradingPair))
+            return BadRequest(new { error = "tradingPair is required" });
+
         var result = await _service.CancelOrderAsync(orderId, tradingPair);
         return Ok(result);
     }
@@ -91,7 +94,16 @@ public class BinanceExchangeController : ControllerBase
     [HttpPost("transfer")]
     public async Task<IActionResult> TransferBetweenAccountsAsync(string? currency = null, string? amount = null, string? fromAccount = null, string? toAccount = null)
     {
-        var result = await _service.TransferBetweenAccountsAsync(currency ?? string.Empty, ParseDecimal(amount), fromAccount ?? string.Empty, toAccount ?? string.Empty);
+        if (string.IsNullOrWhiteSpace(currency))
+            return BadRequest(new { error = "currency is required" });
+        if (string.IsNullOrWhiteSpace(fromAccount))
+            return BadRequest(new { error = "fromAccount is required" });
+        if (string.IsNullOrWhiteSpace(toAccount))
+            return BadRequest(new { error = "toAccount is required" });
+        if (!decimal.TryParse(amount, out var parsedAmount) || parsedAmount <= 0m)
+            return BadRequest(new { error = "amount is required and must be a positive number" });
+
+        var result = await _service.TransferBetweenAccountsAsync(currency, parsedAmount, fromAccount, toAccount);
         return Ok(result);
     }
 
@@ -105,9 +117,6 @@ public class BinanceExchangeController : ControllerBase
 
     private static int ParseInt(string? value, int fallback)
         => int.TryParse(value, out var parsed) ? parsed : fallback;
-
-    private static decimal ParseDecimal(string? value)
-        => decimal.TryParse(value, out var parsed) ? parsed : 0m;
 
     private static DateTime? ParseDate(string? value)
         => DateTime.TryParse(value, out var parsed) ? parsed : null;
