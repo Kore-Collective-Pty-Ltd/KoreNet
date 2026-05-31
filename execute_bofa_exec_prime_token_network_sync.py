@@ -218,7 +218,7 @@ class TokenNetworkSyncExecutor:
 
     def _get_jwt_token(self) -> str:
         """Get JWT token from environment or generate using production secret"""
-        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+        token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
         if token:
             print("[AUTH] Using JWT token from KORENET_PROD_TOKEN environment variable")
             return token
@@ -273,7 +273,7 @@ class TokenNetworkSyncExecutor:
 
         except ImportError:
             print("[AUTH] PyJWT not available, using fallback token")
-            return os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+            return os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
         except Exception as e:
             print(f"[AUTH] Token generation failed: {e}")
             return ""

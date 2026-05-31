@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-5B2E13A2",
+  "bankSide": "sender",
+  "uetr": "4a48fdc0-9dc2-400f-b825-2c994989fcda",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-201436",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1314011209",
+  "beneficiaryAccountNumber": "1314011209",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "825725.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Simphwevi Vilakazi",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-201436",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:34Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-5B2E13A2",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "6489bb6a90da1ed7f3b3c4a4a7fcc3901ef385a5909f5e59716e606ed2e39fc4",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

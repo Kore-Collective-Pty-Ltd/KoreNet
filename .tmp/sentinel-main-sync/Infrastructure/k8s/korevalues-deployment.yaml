@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korevalues
+  namespace: korenet
+  labels:
+    app: korevalues
+    version: "7.7.7"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: korevalues
+  template:
+    metadata:
+      labels:
+        app: korevalues
+        version: "7.7.7"
+    spec:
+      containers:
+      - name: korevalues
+        image: korenetsacr.azurecr.io/korenet/korevalues:7.7.7
+        ports:
+        - containerPort: 5007
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
+        - name: ASPNETCORE_URLS
+          value: "http://+:5007"
+        - name: ConnectionStrings__FabricDb
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: database-connection-string
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: 5007
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 5007
+          initialDelaySeconds: 3
+          periodSeconds: 5
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        securityContext:
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korevalues
+  namespace: korenet
+  labels:
+    app: korevalues
+spec:
+  selector:
+    app: korevalues
+  ports:
+  - name: http
+    port: 5007
+    targetPort: 5007
+  type: ClusterIP

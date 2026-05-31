@@ -1,0 +1,380 @@
+{
+  "requestId": "OPS-IB-ACT-20260119_061250",
+  "requestType": "INTERNET_BANKING_CUSTOMER_FACING_ACTIVATION",
+  "requestDate": "2026-01-19T06:12:50.966824+00:00",
+  "urgency": "URGENT",
+  "uetr": "33071a7b-158d-47c9-8c4a-b8a17d1e4778",
+  "bank": {
+    "name": "Investec Bank Limited",
+    "swiftCode": "IVESZAJJ",
+    "branchCode": "580105",
+    "opsEmail": "treasury.ops@investec.co.za",
+    "digitalBankingEmail": "digital.banking@investec.co.za",
+    "relationshipManager": {
+      "name": "Jarret Geldenhuys",
+      "email": "jarrett.geldenhuys@investec.com",
+      "phone": "+27 11 286 9481",
+      "title": "Vice President - Business Banking Central District"
+    }
+  },
+  "requestingEntity": {
+    "name": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07",
+    "authorizedSignatory": {
+      "fullName": "Bryan Wayne Maiden",
+      "title": "Governor",
+      "idNumber": "On file with bank",
+      "email": "bryan@korecollective.co.za",
+      "phone": "+27 73 855 5959"
+    },
+    "opsEmail": "ops@korenet.cloud",
+    "treasuryEmail": "bryan@korenet.cloud"
+  },
+  "activationRequirements": {
+    "internetBanking": true,
+    "mobileBanking": true,
+    "customerPortal": true,
+    "statementAccess": true,
+    "beneficiaryManagement": true,
+    "internalTransfers": true,
+    "paymentInitiation": true,
+    "cardManagement": true,
+    "alertConfiguration": true,
+    "apiAccess": true
+  },
+  "authentication": {
+    "lickVariants": [
+      "any",
+      "uv",
+      "omni-view",
+      "omega-celestial",
+      "omega-ultra-sovereign-universal",
+      "omega-celestial-sovereign-quantum",
+      "omega-ultra-prime-infinity+++",
+      "primeval-grandmaster",
+      "genesis",
+      "celestial-sovereign-quantum",
+      "totality-imax-global-audit-korenation-koreiso",
+      "sovereign",
+      "quantum",
+      "audit",
+      "global",
+      "infinite",
+      "passport",
+      "symbolic",
+      "koreHQ",
+      "kesf"
+    ],
+    "uvVariants": [
+      "uv-standard",
+      "uv-enhanced",
+      "uv-sovereign",
+      "uv-quantum",
+      "uv-celestial",
+      "uv-omniversal",
+      "uv-global-audit",
+      "NoVision"
+    ],
+    "allLickEnabled": true,
+    "allUvEnabled": true
+  },
+  "accounts": {
+    "totalAccounts": 35,
+    "individualAccounts": {
+      "count": 29,
+      "accounts": [
+        {
+          "name": "Bryan Wayne Maiden",
+          "accountNumber": "9022788817",
+          "koreId": "KORE-ENT-05530DDE-1D34"
+        },
+        {
+          "name": "David A Ford",
+          "accountNumber": "9077700620",
+          "koreId": "KORE-ENT-0309A318-1337"
+        },
+        {
+          "name": "Francis Hendrika van Heerden",
+          "accountNumber": "9047683782",
+          "koreId": "KORE-ENT-02448543-1D53"
+        },
+        {
+          "name": "Marjorie Bingham",
+          "accountNumber": "9042479716",
+          "koreId": "KORE-ENT-0232257B-0827"
+        },
+        {
+          "name": "Zelmarie Botha",
+          "accountNumber": "1057831684",
+          "koreId": "KORE-ENT-0322FE39-13EC"
+        },
+        {
+          "name": "Zaheer Sheikh",
+          "accountNumber": "1092398196",
+          "koreId": "KORE-ENT-034A4887-1502"
+        },
+        {
+          "name": "Cornelius Hlatswayo",
+          "accountNumber": "1065964873",
+          "koreId": "KORE-ENT-058BFF96-0C2E"
+        },
+        {
+          "name": "Philip Sklar Jr",
+          "accountNumber": "1066897792",
+          "koreId": "KORE-ENT-01380CF3-0B7E"
+        },
+        {
+          "name": "Erica Swart",
+          "accountNumber": "1091327456",
+          "koreId": "KORE-ENT-03C474FC-12B6"
+        },
+        {
+          "name": "Luke Anthony Maiden",
+          "accountNumber": "1060598878",
+          "koreId": "KORE-ENT-035B7968-24F3"
+        },
+        {
+          "name": "Promise Ncube",
+          "accountNumber": "1095776160",
+          "koreId": "KORE-ENT-02DAD691-1489"
+        },
+        {
+          "name": "Lwandisa Princess Majali",
+          "accountNumber": "1015752799",
+          "koreId": "KORE-ENT-036EE3FC-22DA"
+        },
+        {
+          "name": "Corne van Tonder",
+          "accountNumber": "1070215963",
+          "koreId": "KORE-ENT-03EDE831-1E6D"
+        },
+        {
+          "name": "Stephen Senkubuge",
+          "accountNumber": "1079922737",
+          "koreId": "KORE-ENT-040CBC9B-1E5E"
+        },
+        {
+          "name": "Thabiso Mokoena",
+          "accountNumber": "1049722300",
+          "koreId": "KORE-ENT-02B0458E-1527"
+        },
+        {
+          "name": "Kate Lily Maiden",
+          "accountNumber": "1045938133",
+          "koreId": "KORE-ENT-00C523F1-11CB"
+        },
+        {
+          "name": "Philip Sklar Snr",
+          "accountNumber": "1093454567",
+          "koreId": "KORE-ENT-00BC4261-1D73"
+        },
+        {
+          "name": "Christiaan Sklar",
+          "accountNumber": "1048564939",
+          "koreId": "KORE-ENT-015D6E85-1A92"
+        },
+        {
+          "name": "Jonathan Gumbi",
+          "accountNumber": "1069276220",
+          "koreId": "KORE-ENT-01E1E776-0E88"
+        },
+        {
+          "name": "Wyatt Milton",
+          "accountNumber": "1014032004",
+          "koreId": "KORE-ENT-04724F05-0B6B"
+        },
+        {
+          "name": "Eugene Joubert",
+          "accountNumber": "1078405400",
+          "koreId": "KORE-ENT-038E332C-17A7"
+        },
+        {
+          "name": "Corne Kotze",
+          "accountNumber": "1020053318",
+          "koreId": "KORE-ENT-00F210BB-0F62"
+        },
+        {
+          "name": "Elise Tshilumba",
+          "accountNumber": "1084898855",
+          "koreId": "KORE-ENT-034C0A66-0823"
+        },
+        {
+          "name": "Dr Neo Coangae",
+          "accountNumber": "1070309384",
+          "koreId": "KORE-ENT-02D7C81B-0FE3"
+        },
+        {
+          "name": "Philip Smith",
+          "accountNumber": "1035957385",
+          "koreId": "KORE-ENT-01749EBF-141F"
+        },
+        {
+          "name": "Jethro Rombwa",
+          "accountNumber": "1031627156",
+          "koreId": "KORE-ENT-05EF7AC9-1163"
+        },
+        {
+          "name": "Alexander Sklar",
+          "accountNumber": "1090438485",
+          "koreId": "KORE-ENT-03F541C3-0843"
+        },
+        {
+          "name": "Aloysius Christopher Obinna Grandson",
+          "accountNumber": "1021100457",
+          "koreId": "KORE-ENT-010E5111-230B"
+        },
+        {
+          "name": "Jerome Malcolm Van Der Byl",
+          "accountNumber": "1073668602",
+          "koreId": "KORE-ENT-053C0DFE-15A5"
+        }
+      ]
+    },
+    "companyAccounts": {
+      "count": 6,
+      "accounts": [
+        {
+          "name": "NOMFC",
+          "accountNumber": "7795487888",
+          "koreId": "KORE-ENT-0203A88D-0D81",
+          "registration": "N/A"
+        },
+        {
+          "name": "Kore Collective Pty Ltd",
+          "accountNumber": "7778979940",
+          "koreId": "KORE-ENT-058F062B-0E5A",
+          "registration": "2020/118214/07"
+        },
+        {
+          "name": "Attorneys Trust Account",
+          "accountNumber": "7785850300",
+          "koreId": "KORE-ENT-0593A574-0D95",
+          "registration": "Trust Account"
+        },
+        {
+          "name": "Strategic Five",
+          "accountNumber": "7744623385",
+          "koreId": "KORE-ENT-04A05870-14C0",
+          "registration": "N/A"
+        },
+        {
+          "name": "Morrison Connect",
+          "accountNumber": "7734246095",
+          "koreId": "KORE-ENT-0185C853-0CD8",
+          "registration": "N/A"
+        },
+        {
+          "name": "Ambient",
+          "accountNumber": "7799839834",
+          "koreId": "KORE-ENT-02EA66B9-0DD9",
+          "registration": "N/A"
+        }
+      ]
+    }
+  },
+  "slaRequirements": {
+    "acknowledgement": {
+      "hours": 4,
+      "description": "Acknowledgement of receipt"
+    },
+    "internetBankingActivation": {
+      "hours": 24,
+      "description": "Internet banking activation for all accounts"
+    },
+    "mobileBankingActivation": {
+      "hours": 24,
+      "description": "Mobile banking activation for all accounts"
+    },
+    "fullOperationalStatus": {
+      "hours": 48,
+      "description": "Full operational status confirmation"
+    }
+  },
+  "krptTriggers": [
+    {
+      "triggerId": "KRPT_INTERNET_BANKING_ACTIVATION_REQUESTED",
+      "name": "Internet Banking Activation Requested",
+      "owner": "Investec Digital Banking Ops",
+      "evidenceRequired": "Ops Pack received confirmation",
+      "slaHours": 4,
+      "escalationRule": "If no ACK within 4 hours, escalate to Head of Digital Banking"
+    },
+    {
+      "triggerId": "KRPT_CUSTOMER_FACING_ACTIVATION_REQUESTED",
+      "name": "Customer-Facing Features Activation Requested",
+      "owner": "Investec Ops",
+      "evidenceRequired": "Written acknowledgement from Ops team",
+      "slaHours": 4,
+      "escalationRule": "If no ACK within 4 hours, escalate to Head of Ops"
+    },
+    {
+      "triggerId": "KRPT_INDIVIDUAL_ACCOUNTS_ACTIVATED",
+      "name": "Individual Accounts Internet Banking Activated",
+      "owner": "Investec Digital Banking",
+      "evidenceRequired": "Login credentials issued for all individual accounts",
+      "slaHours": 24,
+      "escalationRule": "If not activated within 24 hours, escalate to Digital Banking Head"
+    },
+    {
+      "triggerId": "KRPT_COMPANY_ACCOUNTS_ACTIVATED",
+      "name": "Company Accounts Internet Banking Activated",
+      "owner": "Investec Business Banking",
+      "evidenceRequired": "Admin access confirmed for all company accounts",
+      "slaHours": 24,
+      "escalationRule": "If not activated within 24 hours, escalate to Business Banking Head"
+    },
+    {
+      "triggerId": "KRPT_MOBILE_BANKING_ENABLED",
+      "name": "Mobile Banking Enabled",
+      "owner": "Investec Digital Banking",
+      "evidenceRequired": "Mobile app access confirmed for all accounts",
+      "slaHours": 24,
+      "escalationRule": "If not enabled within 24 hours, escalate"
+    },
+    {
+      "triggerId": "KRPT_ALL_ACCOUNTS_OPERATIONAL",
+      "name": "All Accounts Fully Operational",
+      "owner": "Investec Ops",
+      "evidenceRequired": "Written confirmation of full operational status for all 35 accounts",
+      "slaHours": 48,
+      "escalationRule": "Final confirmation required within 48 hours of initial request"
+    }
+  ],
+  "status": "SUBMITTED",
+  "submittedAt": "2026-01-19T06:12:50.966837+00:00",
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.221395+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.585035+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.013968+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.585035+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.585035+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.585035+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.585035+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

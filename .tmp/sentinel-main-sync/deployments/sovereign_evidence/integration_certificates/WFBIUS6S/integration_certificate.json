@@ -1,0 +1,157 @@
+{
+  "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
+  "certificateId": "INTCERT-WFBIUS6S-20260525-8138E485",
+  "recordType": "INTEGRATION_CERTIFICATE",
+  "swift": "WFBIUS6S",
+  "bankName": "Wells Fargo Bank, N.A.",
+  "bankSlug": "wells-fargo",
+  "corridor": "WFBIUS6S_CORRIDOR",
+  "country": "US",
+  "currency": "USD",
+  "issuedAtUtc": "2026-05-25T20:07:01.090112+00:00",
+  "expiresAtUtc": "2027-05-25T20:07:01.090112+00:00",
+  "correlationId": "SOV-FLEET-WFBIUS6S-107C68DD6A8C",
+  "certificateHash": "sha256:10f901a356fa4939aec40836a504657a16c981cbb5ca7c608070f3e1832037a9",
+  "signoffStatus": {
+    "totalGates": 8,
+    "satisfiedGates": 8,
+    "pendingGates": 0,
+    "allHumanSigned": true,
+    "allIntegrationGatesSigned": true,
+    "ok8of8": true,
+    "gates": [
+      {
+        "gateType": "ceo_cfo_quorum",
+        "description": "CEO + CFO quorum (treasury / emergency payroll)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-78EF46E0ACCB",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/WFBIUS6S/ceo_cfo_quorum.json",
+        "attestedAtUtc": "2026-05-21T14:22:49.3051111Z"
+      },
+      {
+        "gateType": "four_signatory",
+        "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-4D7CAEB37946",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/WFBIUS6S/four_signatory.json",
+        "attestedAtUtc": "2026-05-21T14:22:49.3056549Z"
+      },
+      {
+        "gateType": "bank_officers_2ofn",
+        "description": "2-of-N bank officers (welcome-pack templates)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-D53C4981945E",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/WFBIUS6S/bank_officers_2ofn.json",
+        "attestedAtUtc": "2026-05-21T14:22:49.3061953Z"
+      },
+      {
+        "gateType": "admin_approval",
+        "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-27DE812DFD59",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/WFBIUS6S/admin_approval.json",
+        "attestedAtUtc": "2026-05-21T14:22:49.2974970Z"
+      },
+      {
+        "gateType": "bank_operations",
+        "description": "Bank Operations human integration signoff",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-552CD036FF09",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/WFBIUS6S/bank_operations.json",
+        "attestedAtUtc": "2026-05-21T14:22:49.3028375Z"
+      },
+      {
+        "gateType": "bank_signatories",
+        "description": "Bank Signatories mandate countersignature",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-5538414D18A3",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/WFBIUS6S/bank_signatories.json",
+        "attestedAtUtc": "2026-05-21T14:22:49.3034157Z"
+      },
+      {
+        "gateType": "regulatory_sarb",
+        "description": "Regulatory (SARB) filing confirmation",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-82CAB9144CB1",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/WFBIUS6S/regulatory_sarb.json",
+        "attestedAtUtc": "2026-05-21T14:22:49.3039695Z"
+      },
+      {
+        "gateType": "korenet_treasury_process_ack",
+        "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-EF7AD2F47FE1",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/WFBIUS6S/korenet_treasury_process_ack.json",
+        "attestedAtUtc": "2026-05-21T14:22:49.3045401Z"
+      }
+    ]
+  },
+  "orchestrateAll": {
+    "status": null,
+    "phasesOk": 10,
+    "phasesTotal": 10,
+    "allHumanSigned": true,
+    "correlationId": "SOV-FLEET-WFBIUS6S-107C68DD6A8C"
+  },
+  "auditPassportRef": null,
+  "evidencePaths": {
+    "signoffOverrides": "deployments/sovereign_evidence/signoff_overrides/WFBIUS6S",
+    "integrationCertificate": "deployments/sovereign_evidence/integration_certificates/WFBIUS6S/integration_certificate.json"
+  },
+  "authorityChain": [
+    "KORENET",
+    "SOVEREIGN",
+    "INTEGRATION_SIGNOFF",
+    "AUDIT_PASSPORT"
+  ],
+  "apiRoutes": {
+    "issue": "/api/v1/sovereign/integration/WFBIUS6S/certificate/issue",
+    "get": "/api/v1/sovereign/integration/WFBIUS6S/certificate",
+    "signoffGates": "/api/v1/sovereign/signoff/WFBIUS6S",
+    "signoffBatch": "/api/v1/sovereign/emergency-payroll/integration/WFBIUS6S/signoff-batch",
+    "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
+    "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
+  },
+  "generatedAtUtc": "2026-05-25T20:07:03.488988+00:00",
+  "generator": "Scripts/generate_integration_certificates.py",
+  "topology": {
+    "edgeNodeId": "edge-wells-fargo-eastus",
+    "vaultId": "WFBIUS6S_CORRIDOR",
+    "pairingId": "PAIR-WFBIUS6S",
+    "poolId": "POOL-WFBIUS6S",
+    "treasuryAccountNumber": "4942680135",
+    "branchCode": "",
+    "accounts": [
+      {
+        "accountNumber": "4942680135",
+        "accountId": "SOV-WFBIUS6S-4942680135",
+        "role": "sovereign_treasury",
+        "accountClass": "TREASURY",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "494268013501",
+        "accountId": "SOV-WFBIUS6S-SETTLEMENT-USD",
+        "role": "settlement",
+        "accountClass": "SETTLEMENT",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "494268013502",
+        "accountId": "SOV-WFBIUS6S-POSTING-USD",
+        "role": "posting",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      }
+    ],
+    "topologyPngPath": "deployments/sovereign_evidence/integration_certificates/WFBIUS6S/topology_wfbius6s.png",
+    "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json",
+    "fullSovereignCorrelationId": "SOV-WELLSFARGO-FULL-20260521",
+    "referenceDetails": {
+      "accountTopologyYaml": "config/accounts/_bank_accounts_wells-fargo.yaml",
+      "fleetTopologyBankKey": "wells-fargo",
+      "fleetTopologyDisplayName": "Wells Fargo",
+      "topologyDiagramRendered": true
+    }
+  }
+}

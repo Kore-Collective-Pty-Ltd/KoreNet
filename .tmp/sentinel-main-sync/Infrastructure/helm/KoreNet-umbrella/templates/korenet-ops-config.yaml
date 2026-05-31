@@ -1,0 +1,153 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-ops-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: korenet-ops
+    component: ops-control-plane
+data:
+  ops-config.json: |
+    {
+      "opsControlPlane": {
+        "version": "1.0.0",
+        "enabled": true,
+        "fabricGrpcEndpoint": "{{ .Values.fabricGrpc.endpoint | default "http://korenet-akskoreneet-fabric-data.korenet.svc.cluster.local:50051" }}"
+      },
+      "slaDefaults": {
+        "providerAckMinutes": 15,
+        "bankCreditHours": 4,
+        "statementHours": 24,
+        "resolutionHours": 72
+      },
+      "escalationLevels": {
+        "1": {
+          "name": "L1 - Operations",
+          "notifyChannels": ["teams"],
+          "autoEscalateAfterMinutes": 60
+        },
+        "2": {
+          "name": "L2 - Senior Operations",
+          "notifyChannels": ["teams", "email"],
+          "autoEscalateAfterMinutes": 120
+        },
+        "3": {
+          "name": "L3 - Compliance",
+          "notifyChannels": ["teams", "email", "sms"],
+          "autoEscalateAfterMinutes": 240
+        },
+        "4": {
+          "name": "L4 - Executive",
+          "notifyChannels": ["teams", "email", "sms", "phone"],
+          "autoEscalateAfterMinutes": null
+        }
+      },
+      "exceptionStates": [
+        "ESCALATED",
+        "MISMATCH",
+        "FROZEN",
+        "KILL_SWITCHED"
+      ],
+      "terminalStates": [
+        "RECONCILED",
+        "RESOLVED",
+        "CLOSED"
+      ],
+      "approvalChains": {
+        "FREEZE": ["OPS", "COMPLIANCE", "EXEC"],
+        "KILL_SWITCH": ["OPS", "COMPLIANCE", "EXEC", "CEO"],
+        "MISMATCH_RESOLUTION": ["OPS", "COMPLIANCE"],
+        "MANUAL_OVERRIDE": ["OPS"]
+      },
+      "notificationTemplates": {
+        "escalation": {
+          "teams": "ops-escalations",
+          "email": "escalation-notification",
+          "sms": "escalation-alert"
+        },
+        "freeze": {
+          "teams": "ops-critical",
+          "email": "freeze-notification",
+          "sms": "freeze-alert"
+        },
+        "killSwitch": {
+          "teams": "ops-critical",
+          "email": "kill-switch-notification",
+          "sms": "kill-switch-alert"
+        },
+        "resolution": {
+          "teams": "ops-resolved",
+          "email": "resolution-notification"
+        }
+      },
+      "circuitBreaker": {
+        "enabled": true,
+        "failureThreshold": 5,
+        "recoveryTimeSeconds": 60,
+        "halfOpenRequests": 3
+      }
+    }
+  sentinel-rules.json: |
+    {
+      "rules": [
+        {
+          "id": "SLA_BREACH_PROVIDER_ACK",
+          "name": "Provider ACK SLA Breach",
+          "description": "Escalate when provider ACK SLA is breached",
+          "triggerCondition": "state == 'SENT' && minutesSinceStateEntry > slaProviderAckMinutes",
+          "action": "ESCALATE",
+          "priority": 1,
+          "enabled": true
+        },
+        {
+          "id": "SLA_BREACH_BANK_CREDIT",
+          "name": "Bank Credit SLA Breach",
+          "description": "Escalate when bank credit SLA is breached",
+          "triggerCondition": "state == 'PROVIDER_ACKED' && hoursSinceStateEntry > slaBankCreditHours",
+          "action": "ESCALATE",
+          "priority": 1,
+          "enabled": true
+        },
+        {
+          "id": "BANK_CREDIT_NO_INTERNAL",
+          "name": "Bank Credit Without Internal Post",
+          "description": "Escalate when bank credit observed but no internal posting",
+          "triggerCondition": "state == 'BANK_CREDIT_OBSERVED' && hoursSinceStateEntry > 4 && !internalPosted",
+          "action": "ESCALATE",
+          "priority": 2,
+          "enabled": true
+        },
+        {
+          "id": "INTERNAL_NO_BANK_SIGNAL",
+          "name": "Internal Settled Without Bank Signal",
+          "description": "Escalate when internal settled but no bank signal received",
+          "triggerCondition": "state == 'INTERNAL_POSTED' && hoursSinceStateEntry > 24 && !bankSignalReceived",
+          "action": "ESCALATE",
+          "priority": 2,
+          "enabled": true
+        },
+        {
+          "id": "BENEFICIARY_CHANGE_FREEZE",
+          "name": "Beneficiary Change Freeze Request",
+          "description": "Request freeze when beneficiary details changed",
+          "triggerCondition": "eventType == 'BeneficiaryChanged' && amount > 100000",
+          "action": "REQUEST_FREEZE",
+          "priority": 1,
+          "enabled": true
+        },
+        {
+          "id": "NOISE_SUPPRESSION",
+          "name": "Noise Suppression",
+          "description": "Suppress duplicate events within time window",
+          "triggerCondition": "isDuplicate(eventId, eventType, koreId, correlationId, 300)",
+          "action": "SUPPRESS",
+          "priority": 0,
+          "enabled": false
+        }
+      ]
+    },
+    "globalPolicies": {
+      "uetrIuvSyncPolicy": "korenet-uetr-iuv-sync-policy",
+      "railCorridorPolicy": "korenet-rail-corridor-policy",
+      "atomicSettlementPolicy": "korenet-atomic-settlement-policy"
+    }

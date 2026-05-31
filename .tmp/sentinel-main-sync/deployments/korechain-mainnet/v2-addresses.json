@@ -1,0 +1,12 @@
+{
+  "network": "korechain-mainnet",
+  "chainId": 7777,
+  "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "KoreStableV2": "0x59b670e9fA9D0A427751Af201D676719a970857b",
+  "KoreSovereignV2": "0x4ed7c70F96B99c776995fB64377f0d4aB3B0e1C1",
+  "MonetaryLayerV2": "0x67d269191c92Caf3cD7723F116c85e6E9bf55933",
+  "blockDeployed": {
+    "KoreStableV2": 46135,
+    "KoreSovereignV2": 46135
+  }
+}

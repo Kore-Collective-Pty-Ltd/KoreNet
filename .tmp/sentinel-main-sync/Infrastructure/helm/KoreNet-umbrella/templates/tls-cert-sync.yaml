@@ -1,0 +1,208 @@
+{{- if (.Values.tlsSync | default dict).enabled }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: tls-cert-sync
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "korenet-umbrella.labels" . | nindent 4 }}
+    app.kubernetes.io/component: tls-cert-sync
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: tls-cert-sync
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "korenet-umbrella.labels" . | nindent 4 }}
+rules:
+- apiGroups: [""]
+  resources: ["secrets"]
+  verbs: ["get", "list", "create", "update", "patch", "delete"]
+- apiGroups: ["networking.k8s.io"]
+  resources: ["ingresses"]
+  verbs: ["get", "list", "patch", "update"]
+- apiGroups: [""]
+  resources: ["namespaces"]
+  verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: tls-cert-sync
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "korenet-umbrella.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: tls-cert-sync
+subjects:
+- kind: ServiceAccount
+  name: tls-cert-sync
+  namespace: {{ .Release.Namespace }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tls-cert-sync-script
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "korenet-umbrella.labels" . | nindent 4 }}
+    app.kubernetes.io/component: tls-cert-sync
+data:
+  sync-certs.sh: |
+    #!/bin/bash
+    set -e
+
+    NAMESPACE="{{ .Release.Namespace }}"
+    KEYVAULT_NAME="{{ .Values.tlsSync.keyVaultName }}"
+
+    echo "[tls-cert-sync] Authenticating to Azure..."
+    az login --service-principal \
+      -u "$AZURE_CLIENT_ID" \
+      -p "$AZURE_CLIENT_SECRET" \
+      --tenant "$AZURE_TENANT_ID" \
+      --output none
+
+    TEMP_DIR=$(mktemp -d)
+    trap "rm -rf $TEMP_DIR" EXIT
+
+    sync_certificate() {
+      local KV_CERT_NAME="$1"
+      local K8S_SECRET_NAME="$2"
+
+      echo "[tls-cert-sync] Syncing $KV_CERT_NAME -> $K8S_SECRET_NAME"
+
+      az keyvault secret show \
+        --vault-name "$KEYVAULT_NAME" \
+        -n "$KV_CERT_NAME" \
+        --query "value" -o tsv | base64 -d > "$TEMP_DIR/${K8S_SECRET_NAME}.pfx" 2>/dev/null
+
+      if [ ! -s "$TEMP_DIR/${K8S_SECRET_NAME}.pfx" ]; then
+        az keyvault secret download \
+          --vault-name "$KEYVAULT_NAME" \
+          --name "$KV_CERT_NAME" \
+          --file "$TEMP_DIR/${K8S_SECRET_NAME}.pfx" 2>/dev/null || true
+      fi
+
+      if [ ! -s "$TEMP_DIR/${K8S_SECRET_NAME}.pfx" ]; then
+        echo "[tls-cert-sync] WARNING: Could not download certificate $KV_CERT_NAME"
+        return 1
+      fi
+
+      openssl pkcs12 -in "$TEMP_DIR/${K8S_SECRET_NAME}.pfx" \
+        -clcerts -nokeys \
+        -out "$TEMP_DIR/${K8S_SECRET_NAME}.crt" \
+        -passin pass:"${PFX_PASSWORD:-}" -nodes 2>/dev/null
+
+      openssl pkcs12 -in "$TEMP_DIR/${K8S_SECRET_NAME}.pfx" \
+        -nocerts -nodes \
+        -out "$TEMP_DIR/${K8S_SECRET_NAME}.key" \
+        -passin pass:"${PFX_PASSWORD:-}" 2>/dev/null
+
+      if [ ! -s "$TEMP_DIR/${K8S_SECRET_NAME}.crt" ] || [ ! -s "$TEMP_DIR/${K8S_SECRET_NAME}.key" ]; then
+        echo "[tls-cert-sync] WARNING: Failed to extract cert/key from $KV_CERT_NAME"
+        return 1
+      fi
+
+      NEW_FINGERPRINT=$(openssl x509 -in "$TEMP_DIR/${K8S_SECRET_NAME}.crt" -noout -fingerprint -sha256 2>/dev/null | cut -d= -f2)
+
+      EXISTING_CERT=$(kubectl get secret "$K8S_SECRET_NAME" -n "$NAMESPACE" -o jsonpath='{.data.tls\.crt}' 2>/dev/null || echo "")
+      if [ -n "$EXISTING_CERT" ]; then
+        EXISTING_FINGERPRINT=$(echo "$EXISTING_CERT" | base64 -d | openssl x509 -noout -fingerprint -sha256 2>/dev/null | cut -d= -f2)
+        if [ "$NEW_FINGERPRINT" = "$EXISTING_FINGERPRINT" ]; then
+          echo "[tls-cert-sync] Certificate $K8S_SECRET_NAME is up-to-date (fingerprint: $NEW_FINGERPRINT)"
+          return 0
+        fi
+      fi
+
+      kubectl delete secret "$K8S_SECRET_NAME" -n "$NAMESPACE" 2>/dev/null || true
+      kubectl create secret tls "$K8S_SECRET_NAME" \
+        --cert="$TEMP_DIR/${K8S_SECRET_NAME}.crt" \
+        --key="$TEMP_DIR/${K8S_SECRET_NAME}.key" \
+        -n "$NAMESPACE"
+
+      EXPIRY=$(openssl x509 -in "$TEMP_DIR/${K8S_SECRET_NAME}.crt" -noout -enddate 2>/dev/null | cut -d= -f2)
+      echo "[tls-cert-sync] Updated $K8S_SECRET_NAME (fingerprint: $NEW_FINGERPRINT, expires: $EXPIRY)"
+    }
+
+    {{- range .Values.tlsSync.certificates }}
+    sync_certificate "{{ .keyVaultCertName }}" "{{ .secretName }}"
+    {{- end }}
+
+    echo "[tls-cert-sync] Certificate sync completed at $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: tls-cert-sync
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "korenet-umbrella.labels" . | nindent 4 }}
+    app.kubernetes.io/component: tls-cert-sync
+spec:
+  schedule: {{ .Values.tlsSync.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 600
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/component: tls-cert-sync
+        spec:
+          serviceAccountName: tls-cert-sync
+          restartPolicy: OnFailure
+          containers:
+          - name: cert-sync
+            image: mcr.microsoft.com/azure-cli:latest
+            command: ["/bin/bash", "-c"]
+            args:
+            - |
+              curl -sLO "https://dl.k8s.io/release/$(curl -sL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+              chmod +x kubectl && mv kubectl /usr/local/bin/
+              /scripts/sync-certs.sh
+            env:
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.tlsSync.azureCredentialsSecret }}
+                  key: tenantId
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.tlsSync.azureCredentialsSecret }}
+                  key: clientId
+            - name: AZURE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.tlsSync.azureCredentialsSecret }}
+                  key: clientSecret
+            {{- if .Values.tlsSync.pfxPasswordSecret }}
+            - name: PFX_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.tlsSync.pfxPasswordSecret }}
+                  key: password
+                  optional: true
+            {{- end }}
+            volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                cpu: 500m
+                memory: 256Mi
+          volumes:
+          - name: scripts
+            configMap:
+              name: tls-cert-sync-script
+              defaultMode: 0755
+{{- end }}

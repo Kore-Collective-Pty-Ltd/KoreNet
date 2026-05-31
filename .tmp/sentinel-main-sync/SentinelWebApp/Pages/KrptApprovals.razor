@@ -1,0 +1,426 @@
+@page "/krpt-approvals"
+@using System.Text.Json
+@inject HttpClient Http
+@inject IJSRuntime JSRuntime
+
+<PageTitle>KRPT Trigger Approvals</PageTitle>
+
+<div class="krpt-approvals-container">
+    <h1>🔐 KRPT Trigger Approval Dashboard</h1>
+    <p class="lead">Review and approve pending KRPT triggers requiring authorization</p>
+
+    <div class="approval-stats">
+        <div class="stat-card">
+            <h4>Pending Approvals</h4>
+            <h2>@pendingApprovals.Count</h2>
+        </div>
+        <div class="stat-card">
+            <h4>High Risk</h4>
+            <h2>@pendingApprovals.Count(a => a.RiskScore > 0.7)</h2>
+        </div>
+        <div class="stat-card">
+            <h4>Approved Today</h4>
+            <h2>@approvedToday</h2>
+        </div>
+    </div>
+
+    <div class="approvers-section">
+        <h4>Authorized Approvers</h4>
+        <div class="approvers-list">
+            <span class="approver-badge active">Bryan (Active)</span>
+            <span class="approver-badge active">General Benjii (Active)</span>
+            <span class="approver-badge active">Lara (Active)</span>
+            <span class="approver-badge active">Luke (Active)</span>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="loading-spinner">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p>Loading pending KRPT approvals...</p>
+        </div>
+    }
+    else if (pendingApprovals.Any())
+    {
+        <div class="approvals-grid">
+            @foreach (var approval in pendingApprovals)
+            {
+                <div class="approval-card @GetRiskClass(approval.RiskScore)">
+                    <div class="approval-header">
+                        <h5>@approval.TriggerType.Replace("_", " ").ToUpper()</h5>
+                        <span class="risk-badge @GetRiskClass(approval.RiskScore)">
+                            Risk: @approval.RiskScore.ToString("P0")
+                        </span>
+                    </div>
+                    
+                    <div class="approval-details">
+                        <p><strong>Action:</strong> @approval.ActionRequired</p>
+                        <p><strong>Summary:</strong> @approval.PayloadSummary</p>
+                        <p><strong>Trigger ID:</strong> <code>@approval.TriggerId.ToString()[..8]...</code></p>
+                        <p><strong>Submitted:</strong> @approval.Timestamp.ToString("yyyy-MM-dd HH:mm")</p>
+                        <p><strong>Required Approvals:</strong> @approval.RequiredApprovalCount of 4</p>
+                    </div>
+
+                    <div class="approval-actions">
+                        <button class="btn btn-success" @onclick="() => ShowApprovalModal(approval, true)" disabled="@isProcessing">
+                            <i class="fas fa-check"></i> Approve
+                        </button>
+                        <button class="btn btn-danger" @onclick="() => ShowApprovalModal(approval, false)" disabled="@isProcessing">
+                            <i class="fas fa-times"></i> Reject
+                        </button>
+                        <button class="btn btn-info" @onclick="() => ViewTriggerDetails(approval)">
+                            <i class="fas fa-eye"></i> View Details
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="no-approvals">
+            <i class="fas fa-check-circle fa-3x text-success"></i>
+            <h4>No Pending Approvals</h4>
+            <p>All KRPT triggers have been processed.</p>
+        </div>
+    }
+
+    @if (showModal)
+    {
+        <div class="modal fade show" style="display: block;" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            @(isApproving ? "Approve" : "Reject") KRPT Trigger
+                        </h5>
+                        <button type="button" class="btn-close" @onclick="CloseModal"></button>
+                    </div>
+                    <div class="modal-body">
+                        @if (selectedApproval != null)
+                        {
+                            <p><strong>Action:</strong> @selectedApproval.ActionRequired</p>
+                            <p><strong>Type:</strong> @selectedApproval.TriggerType</p>
+                            <p><strong>Risk Score:</strong> @selectedApproval.RiskScore.ToString("P0")</p>
+                            
+                            <div class="form-group">
+                                <label>Your Name:</label>
+                                <select @bind="approverName" class="form-select">
+                                    <option value="">Select Approver</option>
+                                    <option value="Bryan">Bryan</option>
+                                    <option value="GeneralBenjii">General Benjii</option>
+                                    <option value="Lara">Lara</option>
+                                    <option value="Luke">Luke</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>LICK Signature:</label>
+                                <input type="text" @bind="lickSignature" class="form-control" placeholder="Enter LICK signature" />
+                            </div>
+                            
+                            @if (!isApproving)
+                            {
+                                <div class="form-group">
+                                    <label>Rejection Reason:</label>
+                                    <textarea @bind="rejectionReason" class="form-control" rows="3" placeholder="Explain why this trigger is being rejected"></textarea>
+                                </div>
+                            }
+                        }
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="CloseModal">Cancel</button>
+                        <button type="button" class="btn @(isApproving ? "btn-success" : "btn-danger")" 
+                                @onclick="ProcessApproval" disabled="@(string.IsNullOrEmpty(approverName) || string.IsNullOrEmpty(lickSignature))">
+                            @(isApproving ? "Approve" : "Reject") Trigger
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-backdrop fade show"></div>
+    }
+</div>
+
+<style>
+.krpt-approvals-container {
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.approval-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+.stat-card h2 {
+    color: #007bff;
+    margin: 10px 0 0 0;
+}
+
+.approvers-section {
+    margin-bottom: 30px;
+}
+
+.approvers-list {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.approver-badge {
+    background: #28a745;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 0.9em;
+}
+
+.approvals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 20px;
+}
+
+.approval-card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    border-left: 4px solid #007bff;
+}
+
+.approval-card.high-risk {
+    border-left-color: #dc3545;
+}
+
+.approval-card.medium-risk {
+    border-left-color: #ffc107;
+}
+
+.approval-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.risk-badge {
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: bold;
+}
+
+.risk-badge.high-risk {
+    background: #dc3545;
+    color: white;
+}
+
+.risk-badge.medium-risk {
+    background: #ffc107;
+    color: black;
+}
+
+.risk-badge.low-risk {
+    background: #28a745;
+    color: white;
+}
+
+.approval-details p {
+    margin-bottom: 8px;
+}
+
+.approval-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.no-approvals {
+    text-align: center;
+    padding: 60px 20px;
+    background: #f8f9fa;
+    border-radius: 10px;
+}
+
+.loading-spinner {
+    text-align: center;
+    padding: 40px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+</style>
+
+@code {
+    private List<KrptApprovalRequest> pendingApprovals = new();
+    private bool isLoading = true;
+    private bool isProcessing = false;
+    private bool showModal = false;
+    private bool isApproving = false;
+    private KrptApprovalRequest? selectedApproval;
+    private string approverName = "";
+    private string lickSignature = "";
+    private string rejectionReason = "";
+    private int approvedToday = 12;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPendingApprovals();
+    }
+
+    private async Task LoadPendingApprovals()
+    {
+        try
+        {
+            isLoading = true;
+            var response = await Http.GetAsync("/api/krpt/pending-approvals");
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+                var result = JsonSerializer.Deserialize<JsonElement>(content);
+                
+                if (result.TryGetProperty("approvals", out var approvalsElement))
+                {
+                    pendingApprovals = JsonSerializer.Deserialize<List<KrptApprovalRequest>>(
+                        approvalsElement.GetRawText(),
+                        new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+                    ) ?? new List<KrptApprovalRequest>();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("console.error", "Error loading approvals:", ex.Message);
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private string GetRiskClass(double riskScore)
+    {
+        return riskScore switch
+        {
+            > 0.7 => "high-risk",
+            > 0.4 => "medium-risk",
+            _ => "low-risk"
+        };
+    }
+
+    private void ShowApprovalModal(KrptApprovalRequest approval, bool approve)
+    {
+        selectedApproval = approval;
+        isApproving = approve;
+        showModal = true;
+        approverName = "";
+        lickSignature = "";
+        rejectionReason = "";
+    }
+
+    private void CloseModal()
+    {
+        showModal = false;
+        selectedApproval = null;
+    }
+
+    private async Task ProcessApproval()
+    {
+        if (selectedApproval == null || string.IsNullOrEmpty(approverName) || string.IsNullOrEmpty(lickSignature))
+            return;
+
+        try
+        {
+            isProcessing = true;
+            
+            var approvalResponse = new
+            {
+                ApprovalId = selectedApproval.Id,
+                ApproverName = approverName,
+                Signature = lickSignature,
+                Decision = isApproving ? "approve" : "reject",
+                Reason = isApproving ? "Approved via dashboard" : rejectionReason
+            };
+
+            var response = await Http.PostAsJsonAsync($"/api/krpt/approve/{selectedApproval.Id}", approvalResponse);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", 
+                    $"KRPT trigger {(isApproving ? "approved" : "rejected")} successfully!");
+                
+                pendingApprovals.Remove(selectedApproval);
+                CloseModal();
+                StateHasChanged();
+            }
+            else
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Failed to process approval. Please try again.");
+            }
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("console.error", "Error processing approval:", ex.Message);
+            await JSRuntime.InvokeVoidAsync("alert", "An error occurred while processing the approval.");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private async Task ViewTriggerDetails(KrptApprovalRequest approval)
+    {
+        var details = $"Trigger Details:\n\n" +
+                     $"ID: {approval.TriggerId}\n" +
+                     $"Type: {approval.TriggerType}\n" +
+                     $"Action: {approval.ActionRequired}\n" +
+                     $"Summary: {approval.PayloadSummary}\n" +
+                     $"Risk Score: {approval.RiskScore:P0}\n" +
+                     $"Submitted: {approval.Timestamp:yyyy-MM-dd HH:mm}\n" +
+                     $"Required Approvals: {approval.RequiredApprovalCount}";
+        
+        await JSRuntime.InvokeVoidAsync("alert", details);
+    }
+
+    public class KrptApprovalRequest
+    {
+        public Guid Id { get; set; }
+        public Guid TriggerId { get; set; }
+        public string TriggerType { get; set; } = string.Empty;
+        public string ActionRequired { get; set; } = string.Empty;
+        public Guid SignerId { get; set; }
+        public DateTime Timestamp { get; set; }
+        public List<string> RequiredApprovers { get; set; } = new();
+        public List<string> ReceivedApprovals { get; set; } = new();
+        public int RequiredApprovalCount { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public string PayloadSummary { get; set; } = string.Empty;
+        public double RiskScore { get; set; }
+    }
+}

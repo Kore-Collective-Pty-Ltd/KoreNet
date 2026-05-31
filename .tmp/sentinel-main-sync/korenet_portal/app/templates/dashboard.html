@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ t.display }} · Dashboard{% endblock %}
+{% block content %}
+<section class="hero" style="padding: 30px 36px;">
+  <div class="tag">{{ t.tenant_type }}</div>
+  <h1 style="font-size: 30px;">{{ t.display }}</h1>
+  <p style="font-size: 13px; letter-spacing: 1px;">
+    Subdomain: <code style="background: rgba(255,255,255,0.08); color: var(--gold-2);">{{ t.subdomain }}</code> ·
+    {% if t.swift %}SWIFT: <code style="background: rgba(255,255,255,0.08); color: var(--gold-2);">{{ t.swift }}</code> · {% endif %}
+    {{ t.signatories_required }}-signatory quorum
+  </p>
+</section>
+
+<div class="grid-4">
+  <div class="card"><h3>Cert</h3>
+    <p style="font-size: 11px; margin: 0;">Valid until</p>
+    <p style="margin: 4px 0 0; font-weight: 700; color: var(--navy);">{{ t.cert_valid_until }}</p>
+    <p class="mono" style="font-size: 10px; margin-top: 8px;">{{ t.cert_sha256[:30] }}…</p>
+  </div>
+  <div class="card"><h3>JWT</h3>
+    <p style="font-size: 11px; margin: 0;">Expires</p>
+    <p style="margin: 4px 0 0; font-weight: 700; color: var(--navy);">{{ t.expires }}</p>
+    <p class="mono" style="font-size: 10px; margin-top: 8px;">kid: korenet-rails-hs256-g1</p>
+  </div>
+  <div class="card"><h3>Scopes</h3>
+    <p style="font-size: 11px; margin: 0;">Granted</p>
+    <p style="margin: 4px 0 0; font-weight: 700; color: var(--navy); font-size: 28px;">{{ t.scopes|length }}</p>
+    <p style="font-size: 10px; margin-top: 8px;">{{ t.permissions|length }} permissions</p>
+  </div>
+  <div class="card"><h3>Sentinel</h3>
+    <p style="font-size: 11px; margin: 0;">Tier</p>
+    <p style="margin: 4px 0 0; font-weight: 700; color: var(--navy); font-size: 28px;">{{ t.sentinel_tier }}</p>
+    <p style="font-size: 11px; margin-top: 8px;"><span class="pill ok">ARMED</span></p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Tenant Identity</h2>
+    <dl class="kv">
+      <dt>Tenant ID</dt><dd class="mono">{{ t.tenant_id }}</dd>
+      <dt>Display name</dt><dd>{{ t.display }}</dd>
+      <dt>Type</dt><dd>{{ t.tenant_type }}</dd>
+      <dt>Subdomain</dt><dd class="mono">{{ t.subdomain }}</dd>
+      <dt>Rails URL</dt><dd class="mono">{{ t.rails_url }}</dd>
+      {% if t.swift %}<dt>SWIFT</dt><dd class="mono">{{ t.swift }}</dd>{% endif %}
+      {% if t.jurisdiction %}<dt>Jurisdiction</dt><dd>{{ t.jurisdiction }}</dd>{% endif %}
+      {% if t.regulatory_tier %}<dt>Regulatory tier</dt><dd>{{ t.regulatory_tier }}</dd>{% endif %}
+      {% if t.weekly_limit %}<dt>Weekly limit</dt><dd>{{ t.weekly_limit }}</dd>{% endif %}
+    </dl>
+  </div>
+  <div class="card">
+    <h2>Roles</h2>
+    <div>
+      {% for r in t.roles %}<span class="scope-chip">{{ r }}</span>{% endfor %}
+    </div>
+    <h3>Granted scopes</h3>
+    <div>
+      {% for s in t.scopes %}
+        {% set is_reg = s.startswith('vault:admin') or s.startswith('regulator') or s.startswith('ncd') or s == 'lick:sign' or s == 'korechain:anchor' or s == 'apo:admin' or s == 'ledger:write' %}
+        <span class="scope-chip {% if is_reg %}reg{% endif %}">{{ s }}</span>
+      {% endfor %}
+    </div>
+    <h3>Permissions ({{ t.permissions|length }})</h3>
+    <div>
+      {% for p in t.permissions %}<span class="scope-chip">{{ p }}</span>{% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Quick Actions</h2>
+  <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+    <a class="button" href="/trade-finance">Usance LC Workflow</a>
+    <a class="button" href="/credentials">View Credentials</a>
+    <a class="button" href="/certificates">Certificate Posture</a>
+    <a class="button" href="/vault">{% if 'vault:admin' in t.scopes %}Sovereign Vault Console{% else %}Vault Pairing{% endif %}</a>
+    {% if 'ncd:issue' in t.scopes %}<a class="button" href="/ncd">NCD Workbench</a>{% endif %}
+    <a class="button" href="/sentinel">Sentinel Events</a>
+    <a class="button" href="/rotation">Rotation</a>
+    <a class="button alt" href="/packs/{{ t.tenant_id }}/download">Download Welcome Pack</a>
+  </div>
+</div>
+{% endblock %}

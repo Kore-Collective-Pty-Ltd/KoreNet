@@ -1,0 +1,310 @@
+{
+  "correlationId": "SOV-USDT-KRAKEN-RUN-20260521",
+  "priorCorrelationIds": [
+    "SOV-USDT-DB-ULL-KRAKEN-20260521",
+    "SOV-USDT-DB-ULL-KRAKEN-20260521-RETRY",
+    "SOV-USDT-KRAKEN-FINAL-20260521"
+  ],
+  "runbookId": "RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001",
+  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001",
+  "paymentId": "RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001-SOV-USDT-KRAKEN-RUN-20260521",
+  "koreId": "KORE-TXN-SOVUSDTKRAKENRUN",
+  "executedAt": "2026-05-25T12:25:48.121062+00:00",
+  "operatorId": "bryan@korenet.cloud",
+  "destWalletId": "KRAKEN-INST-WALLET",
+  "destVaultId": "VAULT-EXCH-20260202014758-9942DF5B",
+  "krakenDepositAddress": "0x365a49ce18f1aea1e883c8b50695589211055787",
+  "priorVaultTransfers": [
+    "TX-202605210445242278",
+    "TX-202605210446005152"
+  ],
+  "vaultDrawSkipped": true,
+  "phases": {
+    "phase1_evidence": {
+      "status": 200,
+      "body": {
+        "paths": {
+          "boardSignoff": true,
+          "globalActivation": true,
+          "e2eRepair": true
+        },
+        "ok": true
+      }
+    },
+    "phase2_ull_health": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/health",
+      "method": "GET",
+      "status": 200,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "status": "healthy",
+        "ready": true,
+        "ullReachable": false,
+        "overrideArmed": false,
+        "sovereignOverride": false,
+        "checks": {
+          "database": "connected",
+          "koreChain": "http://localhost:8080/api/korechain",
+          "universalLedgerEndpoint": "http://ull.korenet.svc:80"
+        },
+        "timestamp": "2026-05-25T12:24:44.3550479Z"
+      }
+    },
+    "phase2_ull_readiness": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/readiness",
+      "method": "GET",
+      "status": 200,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "status": "healthy",
+        "ready": true,
+        "ullReachable": true,
+        "overrideArmed": false,
+        "sovereignOverride": false,
+        "checks": {
+          "database": "connected",
+          "koreChain": "http://localhost:8080/api/korechain",
+          "universalLedgerEndpoint": "http://ull.korenet.svc:80",
+          "universalLedger": "reachable"
+        },
+        "timestamp": "2026-05-25T12:24:47.8229494Z"
+      }
+    },
+    "phase3_vault_balance": {
+      "path": "/api/vault/KORE-USDT-VAULT-20B-DEUTSCHE/aggregated-balance",
+      "method": "GET",
+      "status": 200,
+      "body": {
+        "vaultId": "KORE-USDT-VAULT-20B-DEUTSCHE",
+        "vaultBalances": {
+          "USDT": 20000000000
+        },
+        "pendingBalances": {},
+        "pairedWalletBalances": {},
+        "totalVaultBalanceUsd": 20000000000,
+        "totalPairedWalletBalanceUsd": 0,
+        "totalAggregatedBalanceUsd": 20000000000,
+        "lastUpdateTimestamp": 1779711891,
+        "balanceHash": "dab8aa9720100d27d6a90674aedd7b04051246bd9a531b6894694ef83d42ada0"
+      }
+    },
+    "phase3_paired_balances": {
+      "path": "/api/vault/KORE-USDT-VAULT-20B-DEUTSCHE/paired-wallet-balances",
+      "method": "GET",
+      "status": 200,
+      "body": {
+        "vaultId": "KORE-USDT-VAULT-20B-DEUTSCHE",
+        "walletBalances": {}
+      }
+    },
+    "phase4_kraken_before": {
+      "path": "/api/v1/exchange/kraken/balance",
+      "method": "GET",
+      "status": 200,
+      "body": {
+        "success": true,
+        "balances": {},
+        "exchange": "kraken",
+        "timestamp": "2026-05-25T12:24:59.2396063Z"
+      }
+    },
+    "phase5_seed_shadow": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/seed-shadow",
+      "method": "POST",
+      "status": 200,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "created": false,
+        "entryId": "ULB-73c1e44455e07dafb2991b7f",
+        "koreId": "KORE-TXN-SOVUSDTKRAKENRUN",
+        "timestamp": "2026-05-25T12:25:02.7743834Z"
+      }
+    },
+    "phase6_confirmation": {
+      "status": 200,
+      "body": {
+        "phrase": "CONFIRM RUNBOOK EXECUTION: RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001",
+        "authorized": true
+      }
+    },
+    "phase7_vault_draw": {
+      "path": "/api/vault/KORE-USDT-VAULT-20B-DEUTSCHE/transfer-usdt",
+      "method": "POST",
+      "status": 0,
+      "body": {
+        "skipped": true,
+        "reason": "idempotent - prior transfer-usdt already debited 20k ledger",
+        "priorTransferIds": [
+          "TX-202605210445242278",
+          "TX-202605210446005152"
+        ],
+        "priorCorrelationIds": [
+          "SOV-USDT-DB-ULL-KRAKEN-20260521",
+          "SOV-USDT-DB-ULL-KRAKEN-20260521-RETRY",
+          "SOV-USDT-KRAKEN-FINAL-20260521"
+        ]
+      }
+    },
+    "phase8_ull_phased": {
+      "anchor": {
+        "path": "/api/v1/universal-ledger/blockchain-bridge/anchor",
+        "method": "POST",
+        "status": 200,
+        "body": {
+          "success": true,
+          "failGated": true,
+          "anchorHash": "0x3127163a7e49dd4c61afeb6cbbab651373ed4989163acf5f56d079f3038578e6",
+          "txId": "0xd46eb336bc169ceaf6f3620de60abcba0fbb9c1387d09f6c7e32b2309d7f14fa",
+          "network": "korechain-mainnet",
+          "entryId": "ULB-73c1e44455e07dafb2991b7f",
+          "koreId": "KORE-TXN-SOVUSDTKRAKENRUN",
+          "timestamp": "2026-05-25T12:25:06.8100300Z"
+        }
+      },
+      "sync": {
+        "path": "/api/v1/universal-ledger/blockchain-bridge/sync",
+        "method": "POST",
+        "status": 200,
+        "body": {
+          "success": true,
+          "failGated": true,
+          "ledgerId": "ULL",
+          "recordsSynced": 1000,
+          "timestamp": "2026-05-25T12:25:10.4207807Z"
+        }
+      },
+      "bridge": {
+        "path": "/api/v1/universal-ledger/blockchain-bridge/bridge",
+        "method": "POST",
+        "status": 200,
+        "body": {
+          "success": true,
+          "failGated": true,
+          "chainId": "ethereum-mainnet",
+          "anchor": {
+            "success": true,
+            "failGate": null,
+            "error": null,
+            "anchorHash": "0xf41381aae8dd6d3d8d6f26d942eb2b2601669f461f61ba49c1731209c7ced827",
+            "txId": "0x86f5d011366d449012c967d9dca192c366c4dca06463b4b6fdcb9c0aece8a653",
+            "network": "korechain-mainnet",
+            "entryId": "ULB-73c1e44455e07dafb2991b7f",
+            "koreId": "KORE-TXN-SOVUSDTKRAKENRUN"
+          },
+          "sync": {
+            "success": true,
+            "failGate": null,
+            "error": null,
+            "ledgerId": "ULL",
+            "recordsSynced": 1000
+          },
+          "timestamp": "2026-05-25T12:25:15.5802610Z"
+        }
+      },
+      "reconcile": {
+        "path": "/api/v1/universal-ledger/blockchain-bridge/reconcile",
+        "method": "POST",
+        "status": 502,
+        "body": {
+          "success": false,
+          "failGated": true,
+          "failGate": "ANCHOR_NOT_FOUND",
+          "error": "No blockchain anchor recorded for ledger entry; run bridge/anchor first",
+          "context": null,
+          "timestamp": "2026-05-25T12:25:19.1346232Z"
+        }
+      },
+      "broadcast": {
+        "path": "/api/v1/universal-ledger/blockchain-bridge/broadcast",
+        "method": "POST",
+        "status": 200,
+        "body": {
+          "success": true,
+          "failGated": true,
+          "targetsBroadcast": 7,
+          "serviceBusTopic": "universal-ledger.blockchain-bridge.broadcast",
+          "timestamp": "2026-05-25T12:25:23.0574387Z"
+        }
+      }
+    },
+    "phase8_ull_run_all": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/run-all",
+      "method": "POST",
+      "status": 502,
+      "body": {
+        "success": false,
+        "failGated": true,
+        "failGate": "RUN_ALL_FAILED",
+        "error": "One or more phases failed",
+        "context": null,
+        "timestamp": "2026-05-25T12:25:30.2774134Z"
+      }
+    },
+    "phase9_liquidity_bridge": {
+      "path": "/api/transfer/liquidity-bridge-crypto-transfer",
+      "method": "POST",
+      "status": 400,
+      "body": {
+        "success": false,
+        "error": "String '${ETHEREUM_PRIVATE_KEY}' could not be converted to byte array (not hex?)."
+      }
+    },
+    "phase10_kraken_after": {
+      "path": "/api/v1/exchange/kraken/balance",
+      "method": "GET",
+      "status": 200,
+      "body": {
+        "success": true,
+        "balances": {},
+        "exchange": "kraken",
+        "timestamp": "2026-05-25T12:25:42.6798123Z"
+      }
+    },
+    "phase10_kraken_cross_sync": {
+      "path": "/api/v1/exchange/kraken/cross-integration/sync",
+      "method": "POST",
+      "status": 200,
+      "body": {
+        "synced": true,
+        "targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "ULL",
+          "MasterVault"
+        ],
+        "service": "Kraken",
+        "timestamp": "2026-05-25T12:25:47.589348Z"
+      }
+    },
+    "phase11_onchain_etherscan": {
+      "status": 502,
+      "body": {
+        "ok": false,
+        "message": "NOTOK",
+        "result": "Missing/Invalid API Key"
+      }
+    }
+  },
+  "ullSyncOk": true,
+  "ullRunAllOk": false,
+  "ullAnchorHash": null,
+  "ullAnchorTxId": null,
+  "liquidityBridgeTransferId": null,
+  "liquidityBridgeBlockchainTxId": null,
+  "liquidityBridgeError": "String '${ETHEREUM_PRIVATE_KEY}' could not be converted to byte array (not hex?).",
+  "krakenBefore": {},
+  "krakenAfter": {},
+  "krakenCreditVerified": false,
+  "onChainKrakenDepositUsdt": 0,
+  "onChainKrakenDepositConfirmed": false,
+  "etherscanPattern": "https://etherscan.io/address/0x365a49ce18f1aea1e883c8b50695589211055787#tokentxns",
+  "execution_complete": false,
+  "execution_status": "failed",
+  "apiBase": "http://127.0.0.1:18085"
+}

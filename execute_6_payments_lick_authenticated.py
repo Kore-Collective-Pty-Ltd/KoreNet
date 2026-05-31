@@ -134,7 +134,7 @@ def generate_lick_signature(payload, timestamp, hmac_key):
 
 def get_jwt_token():
     """Get JWT token from environment or generate one"""
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if not token:
         print("⚠️  No KORENET_PROD_TOKEN found in environment")
         token = os.getenv("UNIVERSAL_SETTLEMENT_TOKEN")

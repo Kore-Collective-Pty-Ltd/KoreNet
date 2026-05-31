@@ -1,0 +1,6 @@
+=ACQ nodeSelector=
+=ACQ affinity=
+{"podAntiAffinity":{"preferredDuringSchedulingIgnoredDuringExecution":[{"podAffinityTerm":{"labelSelector":{"matchExpressions":[{"key":"app","operator":"In","values":["acquisition-bond"]}]},"topologyKey":"kubernetes.io/hostname"},"weight":100}]}}
+=BTC nodeSelector=
+{"dedicated":"bitcoin-core"}
+=BTC affinity=

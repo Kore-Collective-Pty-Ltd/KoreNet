@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-842947",
+  "beneficiaryName": "Dr Gloria Neo Coangae",
+  "amount": 771900.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "korechainAnchor": "KORECHAIN-EPR-965F89DE6E28E382DD1EF0250F46CFA2AB0281A6",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-842947",
+    "amount": 771900.0,
+    "currency": "ZAR",
+    "holder": "Dr Gloria Neo Coangae",
+    "account": "4116927986",
+    "bic": "ABSAZAJJXXX",
+    "payable": true,
+    "email": "neo.coangae@gmail.com"
+  },
+  "refreshReason": "new"
+}

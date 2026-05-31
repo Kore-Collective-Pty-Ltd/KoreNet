@@ -1,0 +1,127 @@
+{
+  "FIToFICstmrCdtTrf": {
+    "GrpHdr": {
+      "MsgId": "KORENET20260127191257051DB9E4",
+      "CreDtTm": "2026-01-27T19:12:57.038732+00:00",
+      "NbOfTxs": "1",
+      "SttlmInf": {
+        "SttlmMtd": "INDA",
+        "SttlmAcct": {
+          "Id": {
+            "IBAN": "ZA10012345678"
+          }
+        }
+      },
+      "InstgAgt": {
+        "FinInstnId": {
+          "BICFI": "NEDSZAJJ"
+        }
+      },
+      "InstdAgt": {
+        "FinInstnId": {
+          "BICFI": "CABLZAJJ"
+        }
+      }
+    },
+    "CdtTrfTxInf": {
+      "PmtId": {
+        "InstrId": "PAY-20260127-462016",
+        "EndToEndId": "KORE-TXN-01272657/4048-9405",
+        "UETR": "f9f2e44ca7214c358c07cf675fa1e925",
+        "TxId": "PAY-20260127-462016"
+      },
+      "PmtTpInf": {
+        "InstrPrty": "HIGH",
+        "SvcLvl": {
+          "Cd": "URGP"
+        },
+        "LclInstrm": {
+          "Cd": "DOMESTIC_EFT"
+        },
+        "CtgyPurp": {
+          "Cd": "CASH"
+        }
+      },
+      "IntrBkSttlmAmt": {
+        "Ccy": "ZAR",
+        "value": "40000.00"
+      },
+      "IntrBkSttlmDt": "2026-01-27",
+      "SttlmTmIndctn": {
+        "DbtDtTm": "2026-01-27T19:12:57.038732+00:00"
+      },
+      "SttlmTmReq": {
+        "CLSTm": "19:12:57"
+      },
+      "InstdAmt": {
+        "Ccy": "ZAR",
+        "value": "40000.00"
+      },
+      "ChrgBr": "SLEV",
+      "Dbtr": {
+        "Nm": "KoreNet Treasury Operations - Marjorie Nostro",
+        "PstlAdr": {
+          "Ctry": "ZA"
+        }
+      },
+      "DbtrAcct": {
+        "Id": {
+          "Othr": {
+            "Id": "10012345678"
+          }
+        }
+      },
+      "DbtrAgt": {
+        "FinInstnId": {
+          "BICFI": "NEDSZAJJ",
+          "Nm": "Investec Bank Limited"
+        }
+      },
+      "CdtrAgt": {
+        "FinInstnId": {
+          "BICFI": "CABLZAJJ",
+          "Nm": "Capitec Bank",
+          "ClrSysMmbId": {
+            "ClrSysId": {
+              "Cd": "ZACSS"
+            },
+            "MmbId": "470010"
+          }
+        }
+      },
+      "Cdtr": {
+        "Nm": "Asindile Sipungu",
+        "PstlAdr": {
+          "Ctry": "ZA",
+          "AdrLine": "South Africa"
+        }
+      },
+      "CdtrAcct": {
+        "Id": {
+          "Othr": {
+            "Id": "1476485516"
+          }
+        },
+        "Tp": {
+          "Cd": "SAVINGS"
+        }
+      },
+      "RmtInf": {
+        "Ustrd": "Payment to Asindile Sipungu | KoreID: KORE-TXN-01272657/4048-9405"
+      },
+      "SplmtryData": {
+        "Envlp": {
+          "KoreNetData": {
+            "KoreID": "KORE-TXN-01272657/4048-9405",
+            "UETR": "f9f2e44ca7214c358c07cf675fa1e925",
+            "TRN": "PAY-20260127-462016",
+            "SettlementType": "T+0",
+            "OmniFinalState": "MX_DISPATCHED",
+            "ProcessingEntity": "Kore Collective Pty Ltd",
+            "RegistrationNumber": "2020/118214/07"
+          }
+        }
+      }
+    }
+  }
+}

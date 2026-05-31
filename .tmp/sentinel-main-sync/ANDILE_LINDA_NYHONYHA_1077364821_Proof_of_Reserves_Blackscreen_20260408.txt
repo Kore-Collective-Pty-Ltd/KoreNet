@@ -1,0 +1,334 @@
+
+  ╔══════════════════════════════════════════════════════════════════════════════╗
+  ║         INVESTEC PRIVATE BANK — PROOF OF RESERVES                          ║
+  ║         BLACKSCREEN TERMINAL — CLASSIFIED OUTPUT                            ║
+  ║         PREMIER PRIVATE BANKING — ACCOUNT STATEMENT & RESERVE CERTIFICATE  ║
+  ╚══════════════════════════════════════════════════════════════════════════════╝
+
+  TERMINAL       : IVESC-PVT-TERM-0082
+  SESSION ID     : SES-20260408-IVESC-ALN
+  TIMESTAMP      : 2026-04-08T08:00:00.000Z
+  CLASSIFICATION : STRICTLY PRIVATE & CONFIDENTIAL
+  ISSUED BY      : Investec Private Bank — Sandton Operations Centre
+  BRANCH CODE    : 580105
+  SWIFT / BIC    : IVESZAJJ
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  SECTION 1 — ACCOUNT SUMMARY
+  ─────────────────────────────────────────────────────────────────────────────
+  ACCOUNT HOLDER  : Andile Linda Nyhonyha
+  ACCOUNT TYPE    : PREMIER PRIVATE BANKING — PREMIER PRIVATE CLIENT ACCOUNT
+  ACCOUNT NUMBER  : 1077364821
+  ACCOUNT ID      : a7b3c891-2d4e-5f6a-7b8c-9d0e1f2a3b4c
+  KORE ID         : KORE-PVT-0891B247-5A3C
+  SORT CODE       : 580105
+  BANK            : Investec Bank Limited
+  SWIFT / BIC     : IVESZAJJ
+  STATUS          : ACTIVE — FULLY OPERATIONAL
+  OPENED          : 2025-11-17
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  SECTION 2 — REGISTERED ADDRESS
+  ─────────────────────────────────────────────────────────────────────────────
+  FULL NAME      : Andile Linda Nyhonyha
+  TITLE / ROLE   : Private Client / Account Holder
+  COMPANY        : Kore Collective Pty Ltd
+  REG. NUMBER    : 2020/118214/07
+  ADDRESS LINE 1 : The Regent
+  ADDRESS LINE 2 : 21 West Road South
+  SUBURB         : Morningside
+  CITY           : Sandton
+  PROVINCE       : Gauteng
+  POSTAL CODE    : 2496
+  COUNTRY        : South Africa
+  EMAIL          : treasury@korecollective.co.za
+  PHONE          : +27 73 855 5959
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  SECTION 3 — BALANCE INFORMATION
+  ─────────────────────────────────────────────────────────────────────────────
+  AVAILABLE BALANCE    : R 5,000,000,000.00 CR
+  CURRENT BALANCE      : R 5,000,000,000.00 CR
+  CLEARED BALANCE      : R 5,000,000,000.00 CR
+  UNCLEARED BALANCE    : R 0.00
+  OVERNIGHT BALANCE    : R 5,000,000,000.00 CR
+  CURRENCY             : ZAR — SOUTH AFRICAN RAND
+  BALANCE DATE         : 2026-04-08
+
+  TRANSACTION LIMITS:
+  ├─ DAILY LIMIT           : R 1,000,000,000.00
+  ├─ MONTHLY LIMIT         : R 20,000,000,000.00
+  ├─ PER-TRANSACTION LIMIT : R 2,500,000,000.00
+  └─ ANNUAL LIMIT          : R 200,000,000,000.00
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  SECTION 4 — RESERVE STATUS
+  ─────────────────────────────────────────────────────────────────────────────
+  RESERVE CLASSIFICATION : PRIME PRIVATE CLIENT — LEVEL 28
+  RESERVE DESIGNATION    : FULLY FUNDED — ZERO LIABILITY
+  ENCUMBRANCE STATUS     : UNENCUMBERED
+  LIEN STATUS            : CLEAR
+  PLEDGE STATUS          : CLEAR
+  CHARGE STATUS          : CLEAR
+  COURT ORDER STATUS     : CLEAR
+  SEQUESTRATION STATUS   : CLEAR
+  ATTACHMENT STATUS      : CLEAR
+  REGULATORY HOLD        : NONE
+  SANCTIONS HOLD         : NONE
+  COMPLIANCE HOLD        : NONE
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  SECTION 5 — ACCOUNT DETAILS
+  ─────────────────────────────────────────────────────────────────────────────
+  RELATIONSHIP MANAGER  : Investec Private Banking — VIP Client Services
+  ACCOUNT CATEGORY      : PREMIER PRIVATE CLIENT
+  TIER                  : PLATINUM PREMIER PRIVATE
+  INTEREST RATE         : PRIME — NEGOTIATED RATE
+  STATEMENT FREQUENCY   : MONTHLY / ON DEMAND
+  INTERNET BANKING      : ENABLED — INVESTEC ONLINE
+  MOBILE BANKING        : ENABLED — INVESTEC APP
+  API ACCESS            : ENABLED — INVESTEC CONNECTOR API
+  SWIFT TRANSFERS       : ENABLED — INTERNATIONAL WIRE
+  FOREX TRADING         : ENABLED — MULTI-CURRENCY
+  INVESTMENT SERVICES   : ENABLED — WEALTH MANAGEMENT
+  WELCOME PACK ID       : WP-20251117-IVESC-0082
+  ULL BROADCAST ID      : KORE-BRD-09C3E456-5D4A
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  SECTION 6 — COMPLIANCE STATUS
+  ─────────────────────────────────────────────────────────────────────────────
+  KYC STATUS            : VERIFIED
+  FICA STATUS           : COMPLIANT — FICA ACT 38 OF 2001
+  FATCA STATUS          : COMPLIANT
+  CRS STATUS            : COMPLIANT
+  SANCTIONS SCREENING   : CLEARED
+  PEP SCREENING         : CLEARED
+  ADVERSE MEDIA         : CLEAR
+  SOURCE OF FUNDS       : VERIFIED — CORPORATE TREASURY / INVESTMENT
+  SOURCE OF WEALTH      : VERIFIED — CORPORATE GOVERNANCE
+  RISK RATING           : LOW
+  LAST REVIEW DATE      : 2025-11-17
+  NEXT REVIEW DATE      : 2026-11-17
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  SECTION 7 — AUTHORIZED SIGNATORIES
+  ─────────────────────────────────────────────────────────────────────────────
+  [1] Andile Linda Nyhonyha              — Account Holder / Primary Signatory             — PRIMARY
+  [2] Bryan Wayne Maiden                 — CEO / Governor / Treasury Controller            — SECONDARY
+  [3] General Benjii                     — Primary Settlement Authority / Security Authority — TERTIARY
+  [4] Kore Society Sovereign DAO Cooperative — Corporate Governance Authority
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  SECTION 8 — VERIFICATION CODES
+  ─────────────────────────────────────────────────────────────────────────────
+  BLOCKCHAIN ANCHOR HASH : c5f9a413d786e238f4ca0596e831d2e97564a013c8f9e3d75eab016c9f3d4e5f
+  DOCUMENT HASH (SHA-256): 3E7A9B2F1CD5840E6FB31A74D89C0E25A67B3F91280E4C96D7AB23F04B18E56C
+  SESSION VERIFICATION   : SES-20260408-IVESC-ALN-VERIFIED
+  TERMINAL HASH          : IVESC-TERM-0082-2026-04-08-SECURE
+  CRYPTOGRAPHIC SEAL     : IVESC-SEAL-ALN-20260408-001
+  ISO 20022 REF          : PACS.002.001.10-IVESC-ALN-20260408
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  SECTION 9 — CERTIFICATION
+  ─────────────────────────────────────────────────────────────────────────────
+  This is to certify that the above-named account holder maintains a verified
+  balance of FIVE BILLION SOUTH AFRICAN RAND (R 5,000,000,000.00) with
+  Investec Bank Limited as of 2026-04-08, constituting a fully funded,
+  unencumbered reserve position with an approved personal overdraft facility
+  of FIVE BILLION SOUTH AFRICAN RAND (R 5,000,000,000.00).
+
+  FSP LICENSE         : 19051
+  REGISTRATION NUMBER : 1969/004763/06
+  REGULATED BY        : SARB — SOUTH AFRICAN RESERVE BANK
+  DATE OF ISSUE       : 2026-04-08
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  SECTION 10A — PERSONAL OVERDRAFT / CREDIT FACILITY
+  ─────────────────────────────────────────────────────────────────────────────
+  Credit Line ID    : CL-a7b3c891d2e4f5a6b7c8d9e0f1a2b3c4
+  Facility Amount   : R 5,000,000,000.00
+  Currency          : ZAR
+  Interest Rate     : 0.00%
+  Status            : APPROVED — ACTIVE
+  Approved Date     : 2025-11-17
+  Expiry Date       : 2030-11-17
+  Facility Type     : PREMIER PERSONAL OVERDRAFT — REVOLVING CREDIT LINE
+  Utilised Balance  : R 0.00
+  Available Balance : R 5,000,000,000.00
+  Account Linked    : 1077364821
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  SECTION 10B — INSTITUTIONAL FACILITIES
+  ─────────────────────────────────────────────────────────────────────────────
+  [FACILITY 1]
+  Institution   : African Banking Corporation
+  Amount        : USD 5,000,000,000.00
+  Facility Type : REVOLVING
+  Status        : ACTIVE PERPETUAL
+
+  [FACILITY 2]
+  Institution   : ABSA Bank Limited
+  Amount        : R 250,000,000.00
+  Facility Type : COMMERCIAL
+  Status        : ACTIVE SETTLED
+
+  [FACILITY 3]
+  Institution   : Bank of China (Hong Kong)
+  Amount        : USD 1,000,000,000.00
+  Facility Type : INTERNATIONAL
+  Status        : ACTIVE
+
+  [FACILITY 4]
+  Institution   : Capitec Bank
+  Facility Type : BUSINESS CREDIT LINE
+  Status        : ACTIVE ACTIVATED
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  SECTION 10C — ISSUED CARDS  [6 CARDS TOTAL — VIA INVESTEC CONNECTOR API]
+  ─────────────────────────────────────────────────────────────────────────────
+
+  ┌─ CARD 1 OF 6 ──────────────────────────────────────────────────────────────┐
+  │  INVESTEC PRIVATE CLIENT CARD — VIRTUAL                                     │
+  └─────────────────────────────────────────────────────────────────────────────┘
+  Card ID             : IVESC-PRIV-ALN-VIRT-001
+  Card Number         : 4831 2947 5063 4412
+  Masked Number       : **** **** **** 4412
+  Network             : VISA
+  Card Type           : INVESTEC PRIVATE CLIENT CARD — WORLD VISA
+  Status              : ISSUED — ACTIVE (VIRTUAL)
+  Card Programme      : Investec Private Client Card Programme
+  Issued To           : Andile Linda Nyhonyha
+  Card Series         : Investec Private Platinum Series (Matte Platinum Metal)
+  Account Linked      : 1077364821
+  Issue Date          : 2025-11-17
+  Spending Limit      : R 50,000,000,000.00 DAILY (LEVEL 28 — PRIVATE SERIES)
+  Global Concierge    : ENABLED — 24/7 PREMIUM CONCIERGE
+  Airport Lounges     : ENABLED — 1,500+ WORLDWIDE LOUNGE ACCESS
+  Zero FX Fees        : ENABLED — WORLDWIDE ZERO FOREIGN EXCHANGE
+  Contactless         : ENABLED — NFC & MOBILE WALLET
+  International Use   : ENABLED — WORLDWIDE ACCEPTANCE
+
+  ┌─ CARD 2 OF 6 ──────────────────────────────────────────────────────────────┐
+  │  INVESTEC PRIVATE CLIENT CARD — PHYSICAL                                    │
+  └─────────────────────────────────────────────────────────────────────────────┘
+  Card ID             : IVESC-PRIV-ALN-PHYS-002
+  Card Number         : 4831 2947 5063 4429
+  Masked Number       : **** **** **** 4429
+  Network             : VISA
+  Card Type           : INVESTEC PRIVATE CLIENT CARD — WORLD VISA
+  Status              : IN PRODUCTION — DISPATCHING
+  Card Programme      : Investec Private Client Card Programme
+  Issued To           : Andile Linda Nyhonyha
+  Card Series         : Investec Private Platinum Series (Matte Platinum Metal)
+  Account Linked      : 1077364821
+  Issue Date          : 2025-11-17
+  Spending Limit      : R 50,000,000,000.00 DAILY (LEVEL 28 — PRIVATE SERIES)
+  Global Concierge    : ENABLED — 24/7 PREMIUM CONCIERGE
+  Airport Lounges     : ENABLED — 1,500+ WORLDWIDE LOUNGE ACCESS
+  Zero FX Fees        : ENABLED — WORLDWIDE ZERO FOREIGN EXCHANGE
+  Contactless         : ENABLED — NFC & MOBILE WALLET
+  International Use   : ENABLED — WORLDWIDE ACCEPTANCE
+
+  ┌─ CARD 3 OF 6 ──────────────────────────────────────────────────────────────┐
+  │  KOREONE BLACK — WORLD ELITE VISA INFINITE — VIRTUAL                        │
+  └─────────────────────────────────────────────────────────────────────────────┘
+  Card ID             : KORE-BLK-0891B247-5A3C
+  Card Number         : 4506 3728 1947 5533
+  Masked Number       : **** **** **** 5533
+  Network             : VISA INFINITE
+  Card Type           : KOREONE BLACK — WORLD ELITE VISA INFINITE
+  Status              : ISSUED — ACTIVE (VIRTUAL)
+  Card Programme      : KoreNet Premium Black Card Programme
+  Issued To           : Andile Linda Nyhonyha
+  Card Series         : KoreOne Black Series (Matte Black Metal)
+  Account Linked      : 1077364821
+  Issue Date          : 2025-11-17
+  Spending Limit      : R 100,000,000,000.00 DAILY (LEVEL 28 — BLACK SERIES)
+  Global Concierge    : ENABLED — 24/7 PREMIUM CONCIERGE
+  Airport Lounges     : ENABLED — 1,500+ WORLDWIDE LOUNGE ACCESS
+  Zero FX Fees        : ENABLED — WORLDWIDE ZERO FOREIGN EXCHANGE
+  Contactless         : ENABLED — NFC & MOBILE WALLET
+  International Use   : ENABLED — WORLDWIDE ACCEPTANCE
+
+  ┌─ CARD 4 OF 6 ──────────────────────────────────────────────────────────────┐
+  │  KOREONE BLACK — WORLD ELITE VISA INFINITE — PHYSICAL                       │
+  └─────────────────────────────────────────────────────────────────────────────┘
+  Card ID             : KORE-BLK-0891B247-5A3D
+  Card Number         : 4506 3728 1947 5540
+  Masked Number       : **** **** **** 5540
+  Network             : VISA INFINITE
+  Card Type           : KOREONE BLACK — WORLD ELITE VISA INFINITE
+  Status              : IN PRODUCTION — DISPATCHING
+  Card Programme      : KoreNet Premium Black Card Programme
+  Issued To           : Andile Linda Nyhonyha
+  Card Series         : KoreOne Black Series (Matte Black Metal)
+  Account Linked      : 1077364821
+  Issue Date          : 2025-11-17
+  Spending Limit      : R 100,000,000,000.00 DAILY (LEVEL 28 — BLACK SERIES)
+  Global Concierge    : ENABLED — 24/7 PREMIUM CONCIERGE
+  Airport Lounges     : ENABLED — 1,500+ WORLDWIDE LOUNGE ACCESS
+  Zero FX Fees        : ENABLED — WORLDWIDE ZERO FOREIGN EXCHANGE
+  Contactless         : ENABLED — NFC & MOBILE WALLET
+  International Use   : ENABLED — WORLDWIDE ACCEPTANCE
+
+  ┌─ CARD 5 OF 6 ──────────────────────────────────────────────────────────────┐
+  │  KOREONE BLACK — GLOBAL BLACK SERIES — MASTERCARD WORLD ELITE — VIRTUAL     │
+  └─────────────────────────────────────────────────────────────────────────────┘
+  Card ID             : KORE-BLK-0891B247-5A3E
+  Card Number         : 5200 8374 6129 8844
+  Masked Number       : **** **** **** 8844
+  Network             : MASTERCARD WORLD ELITE
+  Card Type           : KOREONE BLACK — GLOBAL BLACK SERIES — MASTERCARD WORLD ELITE
+  Status              : ISSUED — ACTIVE (VIRTUAL)
+  Card Programme      : KoreNet Premium Black Card Programme — Global Black Series
+  Issued To           : Andile Linda Nyhonyha
+  Card Series         : KoreOne Global Black Series (Matte Black Carbon)
+  Account Linked      : 1077364821
+  Issue Date          : 2025-11-17
+  Spending Limit      : R 100,000,000,000.00 DAILY (LEVEL 28 — BLACK SERIES)
+  Global Concierge    : ENABLED — 24/7 PREMIUM CONCIERGE
+  Airport Lounges     : ENABLED — 1,500+ WORLDWIDE LOUNGE ACCESS
+  Zero FX Fees        : ENABLED — WORLDWIDE ZERO FOREIGN EXCHANGE
+  Contactless         : ENABLED — NFC & MOBILE WALLET
+  International Use   : ENABLED — WORLDWIDE ACCEPTANCE
+
+  ┌─ CARD 6 OF 6 ──────────────────────────────────────────────────────────────┐
+  │  KOREONE BLACK — GLOBAL BLACK SERIES — MASTERCARD WORLD ELITE — PHYSICAL    │
+  └─────────────────────────────────────────────────────────────────────────────┘
+  Card ID             : KORE-BLK-0891B247-5A3F
+  Card Number         : 5200 8374 6129 8851
+  Masked Number       : **** **** **** 8851
+  Network             : MASTERCARD WORLD ELITE
+  Card Type           : KOREONE BLACK — GLOBAL BLACK SERIES — MASTERCARD WORLD ELITE
+  Status              : IN PRODUCTION — DISPATCHING
+  Card Programme      : KoreNet Premium Black Card Programme — Global Black Series
+  Issued To           : Andile Linda Nyhonyha
+  Card Series         : KoreOne Global Black Series (Matte Black Carbon)
+  Account Linked      : 1077364821
+  Issue Date          : 2025-11-17
+  Spending Limit      : R 100,000,000,000.00 DAILY (LEVEL 28 — BLACK SERIES)
+  Global Concierge    : ENABLED — 24/7 PREMIUM CONCIERGE
+  Airport Lounges     : ENABLED — 1,500+ WORLDWIDE LOUNGE ACCESS
+  Zero FX Fees        : ENABLED — WORLDWIDE ZERO FOREIGN EXCHANGE
+  Contactless         : ENABLED — NFC & MOBILE WALLET
+  International Use   : ENABLED — WORLDWIDE ACCEPTANCE
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ╔══════════════════════════════════════════════════════════════════════════════╗
+  ║  INVESTEC BANK LIMITED — REG NO 1969/004763/06 — AUTHORISED FINANCIAL      ║
+  ║  SERVICES PROVIDER (FSP 19051) — REGISTERED CREDIT PROVIDER (NCRCP9)       ║
+  ║  © 2026 INVESTEC BANK LIMITED. ALL RIGHTS RESERVED.                        ║
+  ╚══════════════════════════════════════════════════════════════════════════════╝

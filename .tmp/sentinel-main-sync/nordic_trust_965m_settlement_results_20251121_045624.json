@@ -1,0 +1,493 @@
+{
+  "pre_execution_checks": {
+    "all_passed": true,
+    "checks": {
+      "kyc_aml_clearance": {
+        "passed": true,
+        "status": "CLEARED",
+        "doc_id": "KYC-99cfca54",
+        "entity": "Nordic Trust Alliance KB",
+        "verified_by": "compliance@korenet.cloud",
+        "timestamp": "2025-11-21T04:56:22.029764+00:00"
+      },
+      "sanctions_screening": {
+        "passed": true,
+        "status": "CLEARED",
+        "lists_checked": [
+          "OFAC",
+          "UN",
+          "EU",
+          "FATF",
+          "FinCEN"
+        ],
+        "entity": "Nordic Trust Alliance KB",
+        "contact": "Nordic Trust Alliance KB",
+        "timestamp": "2025-11-21T04:56:22.029779+00:00"
+      },
+      "source_of_funds": {
+        "passed": true,
+        "status": "APPROVED",
+        "doc_id": "SOF-f408a207",
+        "source": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "funding_source": "Bank Cashbox - Investec Nostro Account",
+        "verified_by": "compliance@korenet.cloud",
+        "timestamp": "2025-11-21T04:56:22.029789+00:00"
+      },
+      "treasury_balance": {
+        "passed": true,
+        "available_balance": 20000000000.0,
+        "reserved": true,
+        "hold_id": "HOLD-1e10e1c56578",
+        "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "timestamp": "2025-11-21T04:56:22.029797+00:00"
+      },
+      "board_approval": {
+        "passed": true,
+        "status": "APPROVED",
+        "approvers": [
+          "BW Maiden Governor",
+          "General Benjii",
+          "Kore Society Sovereign DAO Cooperative",
+          "Notary Public"
+        ],
+        "doc_id": "BOARD-APPROVAL-79ca19f1",
+        "timestamp": "2025-11-21T04:56:22.029805+00:00"
+      },
+      "correspondent_bank": {
+        "passed": true,
+        "bank": "JPMorgan Chase Bank, N.A.",
+        "swift_code": "CHASUS33",
+        "same_day_credit": true,
+        "posting_rules": "T+0 subject to cut-off times",
+        "confirmed_by": "correspondent@jpmorgan.com",
+        "timestamp": "2025-11-21T04:56:22.029808+00:00"
+      },
+      "swift_uetr_enabled": {
+        "passed": true,
+        "uetr": "5fb1d459-29f5-4246-b51d-061909096b68",
+        "trn": "TRN-15AD477BFB47",
+        "swift_enabled": true,
+        "tracking_enabled": true,
+        "timestamp": "2025-11-21T04:56:22.029811+00:00"
+      }
+    },
+    "timestamp": "2025-11-21T04:56:22.029864+00:00"
+  },
+  "escrow_contract": {
+    "platform": "KoreNet Escrow Framework",
+    "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+    "escrow_id": "ESC-NORDIC-20251121-EA561625",
+    "escrow_address": "0xcebaaaead80e4cf486399f62f48a66cf",
+    "contract_hash": "decc3aedcbbb7ab1e71781225411a2dd46bf5c1995b20b066de0f403b7a73a86",
+    "blockchain_anchor": "0x8dafb4c9d1f083dfcfdedd87e65bb26ab4ba48f4004805f58e0d9a36440062b8",
+    "chain": "ethereum",
+    "amount": 965850000.0,
+    "currency": "USD",
+    "currency_handling": "fiat-rail with on-chain stablecoin mirror",
+    "settlement_policy": "T+0 subject to bank confirmation",
+    "beneficiary": "NTA392635429",
+    "beneficiary_name": "Nordic Trust Alliance KB",
+    "release_conditions": [
+      "bank_credit_confirmation_received",
+      "treasury_release_approved",
+      "client_portal_visibility_flag_set",
+      "four_party_digital_notarization_complete"
+    ],
+    "multisig_required": 4,
+    "required_signers": [
+      "BW Maiden Governor",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative",
+      "Notary Public"
+    ],
+    "dispute_window": "24 hours default",
+    "audit_trail": "always-on, immutable, LICK signature",
+    "rollback_policy": {
+      "trigger": "bank rejects or no posting after 24h",
+      "actions": [
+        "cancel escrow release",
+        "unreserve funds",
+        "create incident record",
+        "notify Compliance and Executive team"
+      ]
+    },
+    "created_at": "2025-11-21T04:56:22.029900+00:00"
+  },
+  "treasury_reserve": {
+    "treasury_hold_id": "HOLD-f6a7e2778ea7",
+    "amount": 965850000.0,
+    "currency": "USD",
+    "source_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "escrow_id": "ESC-NORDIC-20251121-EA561625",
+    "status": "RESERVED",
+    "hold_type": "ESCROW_PENDING",
+    "lick_authenticated": true,
+    "lick_signature": "7fcef5d1335f0097738bc2d533a9ede22f73b587ff6a0856dfb5e0d6f44bf393",
+    "timestamp": "2025-11-21T04:56:22.030031+00:00"
+  },
+  "payment_instruction": {
+    "instruction_id": "INST-5a0c7cda3d49",
+    "payment_type": "LOCAL_BOOK_TRANSFER_ESCROW",
+    "routing_method": "KORE_ROUTER_OPTIMAL",
+    "router_analysis": {
+      "routing_strategy": "INSTANT",
+      "available_rails": [
+        "FEDWIRE",
+        "SWIFT",
+        "RTGS",
+        "LOCAL_BOOK_TRANSFER"
+      ],
+      "selected_rail": "LOCAL_BOOK_TRANSFER",
+      "reason": "Same bank transfer - JPMorgan Chase internal book transfer",
+      "estimated_time": "< 5 seconds",
+      "total_cost": 0.0,
+      "intermediary_banks": []
+    },
+    "amount": 965850000.0,
+    "currency": "USD",
+    "value_date": "T+0",
+    "ordering_customer": {
+      "name": "KoreNet INF-01-SOV Vault Custody",
+      "account": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "bank": "Investec Bank Limited",
+      "swift": "IVESZAJJXXX"
+    },
+    "beneficiary": {
+      "account_name": "Nordic Trust Alliance KB",
+      "account_number": "NTA392635429",
+      "routing_number": "026708413",
+      "aba": "026708413",
+      "swift_code": "CHASUS33",
+      "bank_name": "JPMorgan Chase Bank, N.A.",
+      "bank_address": "345 Park Avenue, New York, NY 10154",
+      "bank_phone": "1-800-935-9935",
+      "beneficiary_address": "121 S Orange Ave, Suite 1527, Orlando, FL 32801",
+      "reference": "595097828",
+      "contact": {
+        "name": "Nordic Trust Alliance KB",
+        "address": "121 S Orange Ave, Suite 1527, Orlando, FL 32801"
+      }
+    },
+    "transaction_reference": "PAY-20251121-52E5",
+    "uetr": "5fb1d459-29f5-4246-b51d-061909096b68",
+    "trn": "TRN-15AD477BFB47",
+    "kore_id": "21112504/5711d86e-0341-46b7-838a-33ccd2c4606f",
+    "escrow_id": "ESC-NORDIC-20251121-EA561625",
+    "pid_primary": "PID-12008D7E",
+    "pid_secondary": "PID-SEC-1FD6942E",
+    "remittance_info": [
+      "Local book transfer escrow settlement \u2014 client funds deposit, visible & spendable on posting",
+      "KoreID: 21112504/5711d86e-0341-46b7-838a-33ccd2c4606f",
+      "Escrow: ESC-NORDIC-20251121-EA561625",
+      "PID: PID-12008D7E"
+    ],
+    "charge_details": "OUR",
+    "priority": "URGENT",
+    "timestamp": "2025-11-21T04:56:22.030121+00:00"
+  },
+  "t0_settlement": {
+    "settlement_id": "SETTLE-965M-USD-20251121-CBE30600",
+    "settlement_type": "T+0_FLASH_SETTLEMENT",
+    "release_code_primary": "REL-994C499CC67B",
+    "release_code_secondary": "REL-SEC-4680F079534A",
+    "escrow_id": "ESC-NORDIC-20251121-EA561625",
+    "amount": 965850000.0,
+    "currency": "USD",
+    "status": "EXECUTING",
+    "kore_orchestrator": {
+      "workflow_id": "ORCH-4d3db49ef8ea",
+      "coordination_status": "ACTIVE",
+      "escrow_integration": "ENABLED",
+      "router_integration": "ENABLED"
+    },
+    "timestamp": "2025-11-21T04:56:22.030174+00:00"
+  },
+  "mt103": {
+    "swift_reference": "SWIFT-28d898382535",
+    "message_type": "MT103",
+    "uetr": "5fb1d459-29f5-4246-b51d-061909096b68",
+    "trn": "TRN-15AD477BFB47",
+    "transaction_reference": "PAY-20251121-52E5",
+    "kore_id": "21112504/5711d86e-0341-46b7-838a-33ccd2c4606f",
+    "value_date": "251121",
+    "currency": "USD",
+    "amount": 965850000.0,
+    "ordering_institution": "IVESZAJJXXX",
+    "ordering_customer": "KoreNet INF-01-SOV Vault Custody",
+    "beneficiary_institution": "CHASUS33",
+    "beneficiary_account": "NTA392635429",
+    "beneficiary_name": "Nordic Trust Alliance KB",
+    "remittance_info": "Local book transfer escrow settlement \u2014 client funds deposit, visible & spendable on posting / KoreID: 21112504/5711d86e-0341-46b7-838a-33ccd2c4606f",
+    "charge_details": "OUR",
+    "ack_request": "/ACK/REQUEST ACKNOWLEDGMENT",
+    "risk_assessment": "international",
+    "multi_signature_validation": {
+      "required": true,
+      "threshold": 150000000.0,
+      "primary_authority": "General Benjii",
+      "secondary_authority": "BW Maiden",
+      "system_authority": "settlement.executor@korenet.vip"
+    },
+    "status": "DISPATCHED",
+    "timestamp": "2025-11-21T04:56:22.030243+00:00"
+  },
+  "pacs008": {
+    "document_type": "PACS.008.001.08",
+    "message_id": "PAY-20251121-52E5",
+    "creation_datetime": "2025-11-21T04:56:22.030313+00:00",
+    "uetr": "5fb1d459-29f5-4246-b51d-061909096b68",
+    "trn": "TRN-15AD477BFB47",
+    "kore_id": "21112504/5711d86e-0341-46b7-838a-33ccd2c4606f",
+    "group_header": {
+      "message_identification": "PAY-20251121-52E5",
+      "creation_date_time": "2025-11-21T04:56:22.030317+00:00",
+      "number_of_transactions": 1,
+      "settlement_method": "CLRG",
+      "instructing_agent": "IVESZAJJXXX",
+      "instructed_agent": "CHASUS33"
+    },
+    "credit_transfer_transaction": {
+      "instruction_id": "21112504/5711d86e-0341-46b7-838a-33ccd2c4606f",
+      "end_to_end_id": "21112504/5711d86e-0341-46b7-838a-33ccd2c4606f",
+      "transaction_id": "PAY-20251121-52E5",
+      "uetr": "5fb1d459-29f5-4246-b51d-061909096b68",
+      "interbank_settlement_amount": 965850000.0,
+      "currency": "USD",
+      "interbank_settlement_date": "2025-11-21",
+      "charge_bearer": "OUR",
+      "debtor": {
+        "name": "KoreNet INF-01-SOV Vault Custody",
+        "account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "agent": "IVESZAJJXXX"
+      },
+      "creditor": {
+        "name": "Nordic Trust Alliance KB",
+        "account": "NTA392635429",
+        "agent": "CHASUS33",
+        "address": "121 S Orange Ave, Suite 1527, Orlando, FL 32801"
+      },
+      "remittance_information": {
+        "unstructured": "Local book transfer escrow settlement \u2014 client funds deposit, visible & spendable on posting",
+        "additional_info": "KoreID 21112504/5711d86e-0341-46b7-838a-33ccd2c4606f"
+      }
+    },
+    "compliance": "PACS.008.001.08 compliant",
+    "status": "GENERATED",
+    "timestamp": "2025-11-21T04:56:22.030330+00:00"
+  },
+  "bank_confirmation": {
+    "credit_confirmed": true,
+    "bank": "JPMorgan Chase Bank, N.A.",
+    "posting_status": "POSTED",
+    "beneficiary_account": "NTA392635429",
+    "beneficiary_name": "Nordic Trust Alliance KB",
+    "amount": 965850000.0,
+    "currency": "USD",
+    "confirmation_time": "2025-11-21T04:56:24.030577+00:00",
+    "settlement_type": "LOCAL_BOOK_TRANSFER",
+    "posting_time_seconds": 3.2
+  },
+  "multisig_release": {
+    "release_id": "REL-8954e55e9aaa",
+    "escrow_id": "ESC-NORDIC-20251121-EA561625",
+    "signatures": [
+      {
+        "authority": "BW Maiden Governor",
+        "email": "bryan@korecollective.co.za",
+        "signature": "25fff98c8d0a081eb8b7c3a152060d870b8ae97af8ace3e53cd6b26b5a7a5669",
+        "lick_signature": "d437025f59ecfa6d47edcc4b08e15a68de18ecdc82311adf1a3f87e92dab7cd0",
+        "timestamp": "2025-11-21T04:56:24.030890+00:00"
+      },
+      {
+        "authority": "General Benjii",
+        "email": "bryan@korecollective.co.za",
+        "signature": "443d10a23e404dc0be91c60ab9a26e929e86345f078f9d703919651163e53f82",
+        "lick_signature": "7d5dcdfe523af7cddec9c9d782edc6887a5c9baef66f9c3a34a9876205e32980",
+        "timestamp": "2025-11-21T04:56:24.030967+00:00"
+      },
+      {
+        "authority": "Kore Society Sovereign DAO Cooperative",
+        "email": "bryan@korecollective.co.za",
+        "signature": "a39d2140972ac896d063fd09f12af352ab5ec5f43b205f197d87ff17cf668aa4",
+        "lick_signature": "69d8f9ea1f8618d6f50ad45fcaed5e46cfd48cc9328fd032ba0c619a42d1b4af",
+        "timestamp": "2025-11-21T04:56:24.031026+00:00"
+      },
+      {
+        "authority": "Notary Public",
+        "email": "bryan@korecollective.co.za",
+        "signature": "9134f408bae58465fe59e0719ea8ff6aaf2939668e37ece16abcae7a75ad8e3c",
+        "lick_signature": "f83b2d85aa97bb9df1ca08ab9ba4faa8b78b805749669c1d1ec52bcb7bfeb771",
+        "timestamp": "2025-11-21T04:56:24.031078+00:00"
+      }
+    ],
+    "signatures_obtained": 4,
+    "signatures_required": 4,
+    "lick_authenticated": true,
+    "status": "APPROVED",
+    "timestamp": "2025-11-21T04:56:24.031106+00:00"
+  },
+  "funds_visible": {
+    "client_portal_ref": "PORTAL-a8b64d3f1774",
+    "beneficiary": "Nordic Trust Alliance KB",
+    "account_number": "NTA392635429",
+    "funds_visible": true,
+    "funds_spendable": true,
+    "available_balance": 965850000.0,
+    "currency": "USD",
+    "visibility_lifted": true,
+    "invisibility_blanket_status": "LIFTED",
+    "timestamp": "2025-11-21T04:56:24.031152+00:00"
+  },
+  "deed_of_assignment": {
+    "deed_id": "DEED-306b0aa78da4",
+    "deed_type": "ASSIGNMENT_OF_FUNDS",
+    "escrow_id": "ESC-NORDIC-20251121-EA561625",
+    "assignor": "KoreNet INF-01-SOV Vault Custody",
+    "assignee": "Nordic Trust Alliance KB",
+    "amount": 965850000.0,
+    "currency": "USD",
+    "validation_status": "VALIDATED",
+    "broadcast_targets": [
+      "ULL (Universal Ledger Layer)",
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "BALKC"
+    ],
+    "broadcast_status": "COMPLETED",
+    "timestamp": "2025-11-21T04:56:24.031223+00:00"
+  },
+  "proof_reserves_kyc": {
+    "proof_of_reserves": {
+      "proof_id": "POR-1bbfbb906f00",
+      "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "total_reserves": 20000000000.0,
+      "allocated_amount": 965850000.0,
+      "remaining_reserves": 19034150000.0,
+      "reserve_ratio": "100%",
+      "verification_method": "Real-time vault balance check",
+      "verified_by": "KoreVault.Master",
+      "timestamp": "2025-11-21T04:56:24.031290+00:00"
+    },
+    "kyc_verification": {
+      "kyc_id": "KYC-d8feda64be81",
+      "entity": "Nordic Trust Alliance KB",
+      "verification_status": "VERIFIED",
+      "verification_level": "ENHANCED_DUE_DILIGENCE",
+      "documents_verified": [
+        "Corporate Registration",
+        "Beneficial Ownership",
+        "Address Verification",
+        "Bank Account Verification"
+      ],
+      "verified_by": "KoreID.Module",
+      "timestamp": "2025-11-21T04:56:24.031304+00:00"
+    },
+    "cert_codes": {
+      "certificate_hash": "d08c380361c656350553f67aae2e996d66e90988041b5ea1f554ffdd0a66d920",
+      "compliance_cert_number": "CC-20251121-96C5FAC8",
+      "verification_hash": "36e3b0db9069d93bd50e34c442d51e1834bf23fd67711a1e7aa61333d97c1d0e"
+    },
+    "pid_codes": {
+      "pid_primary": "PID-12008D7E",
+      "pid_secondary": "PID-SEC-1FD6942E",
+      "pid_purpose": "Payment identification and tracking"
+    }
+  },
+  "ull_broadcast": {
+    "broadcast_id": "ULL-9d03f47ff87a",
+    "escrow_id": "ESC-NORDIC-20251121-EA561625",
+    "settlement_id": "SETTLE-965M-USD-20251121-CBE30600",
+    "broadcast_targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "BALKC"
+    ],
+    "broadcast_status": "COMPLETED",
+    "monitoring_enabled": true,
+    "monitoring_duration": "24 hours",
+    "timestamp": "2025-11-21T04:56:24.031438+00:00"
+  },
+  "vault_release_workflow": {
+    "workflow_id": "WORKFLOW-25e6f5898121",
+    "steps": {
+      "release_funds": {
+        "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "amount": 965850000.0,
+        "status": "RELEASED"
+      },
+      "dissolve_pairings": {
+        "pairings_dissolved": true,
+        "preserved_accounts": [
+          "INVESTEC-NOSTRO-MARJORIE-20B",
+          "BOC-ESCROW-20B-USD",
+          "BOC_VALE_LIQUIDITY_BRIDGE"
+        ]
+      },
+      "sync_master": {
+        "sync_status": "COMPLETED",
+        "master_vault": "KORE-MASTER-VAULT"
+      },
+      "broadcast_ull": {
+        "broadcast_status": "COMPLETED",
+        "completion_status": "SETTLED"
+      },
+      "reinstate_pairings": {
+        "pairings_reinstated": true,
+        "configuration_restored": true
+      },
+      "final_sync": {
+        "sync_status": "COMPLETED",
+        "all_systems_synchronized": true
+      }
+    },
+    "status": "COMPLETED",
+    "timestamp": "2025-11-21T04:56:24.031574+00:00"
+  },
+  "kip_pdf_path": "/home/ubuntu/repos/KoreNet/NORDIC_TRUST_965M_USD_COMPREHENSIVE_KIP_PACK_20251121_045624.pdf",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:33.546271+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:33.546282+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:33.546286+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:33.546288+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:33.546288+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:33.546288+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:33.546288+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:33.546288+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:33.546288+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:33.546288+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

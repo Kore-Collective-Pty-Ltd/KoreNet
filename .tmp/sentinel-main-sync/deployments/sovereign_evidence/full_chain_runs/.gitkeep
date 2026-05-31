@@ -1,0 +1,5 @@
+# KoreNet Sovereign Evidence — Full Chain Runs
+# LICK-signed full_chain_<uuid>.json files land here after FCMO completion.
+# Validate with:
+#   jq '.summary.global_autonomy_is_fully_active, .summary.global_autonomy_state' full_chain_*.json
+#   # expects: true  "ACTIVE"

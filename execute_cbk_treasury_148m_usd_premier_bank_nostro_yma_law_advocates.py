@@ -114,7 +114,7 @@ class EscalationTier(Enum):
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 KORENET_PROD_TOKEN = os.getenv(
-    "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 )
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",

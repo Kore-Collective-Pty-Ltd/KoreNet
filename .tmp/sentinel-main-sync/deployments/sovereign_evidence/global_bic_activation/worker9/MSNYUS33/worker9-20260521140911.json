@@ -1,0 +1,43 @@
+{
+  "swift": "MSNYUS33",
+  "bank": "Morgan Stanley",
+  "currency": "USD",
+  "vaultId": "MSNYUS33_CORRIDOR",
+  "cardId": "CARD-MSNYUS33-238847",
+  "correlationId": "SOV-W9-FC4F95F69F1945A3-MSNYUS33",
+  "ulBridge": {
+    "sync": {
+      "http": 200,
+      "ok": true,
+      "status": "",
+      "error": null
+    },
+    "bridge": {
+      "http": 200,
+      "ok": true,
+      "status": "",
+      "error": null
+    },
+    "reconcile": {
+      "http": 200,
+      "ok": true,
+      "status": "",
+      "error": null
+    },
+    "run-all": {
+      "http": 200,
+      "ok": true,
+      "status": "RUN_ALL_COMPLETE",
+      "error": null
+    }
+  },
+  "ulBridgeAllDegradedOk": false,
+  "cardsFund": {
+    "http": 200,
+    "ok": true,
+    "status": "DEGRADED_READY",
+    "error": null
+  },
+  "cardsFundDegradedReady": true,
+  "corridorOk": false
+}

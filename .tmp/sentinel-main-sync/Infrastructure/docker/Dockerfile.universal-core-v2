@@ -1,0 +1,89 @@
+# Universal Core - Multi-Chain RPC Orchestrator
+# Version 7.7.7
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+WORKDIR /app
+EXPOSE 8080 50051 9090
+EXPOSE 8332 8545 8575 8576 8547 8548 9650
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+# Copy project files
+COPY ["UniversalBridges.Service/UniversalBridges.Service.csproj", "UniversalBridges.Service/"]
+RUN dotnet restore "UniversalBridges.Service/UniversalBridges.Service.csproj"
+
+# Copy source code
+COPY . .
+WORKDIR "/src/UniversalBridges.Service"
+RUN dotnet build "UniversalBridges.Service.csproj" -c Release -o /app/build
+
+FROM build AS publish
+RUN dotnet publish "UniversalBridges.Service.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+
+# Install required packages for blockchain node management
+RUN apt-get update && apt-get install -y \
+    curl \
+    wget \
+    ca-certificates \
+    jq \
+    netcat-openbsd \
+    supervisor \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create directories
+RUN mkdir -p /var/lib/bitcoin \
+    /var/lib/ethereum \
+    /var/lib/bsc \
+    /var/lib/polygon \
+    /var/lib/tron \
+    /var/lib/avalanche \
+    /var/lib/arbitrum \
+    /var/lib/korechain \
+    /var/log/supervisor \
+    /etc/bitcoin \
+    /etc/ethereum \
+    /etc/bsc \
+    /etc/polygon \
+    /etc/avalanche \
+    /etc/arbitrum
+
+# Copy blockchain configurations
+COPY Infrastructure/blockchain/configs/bitcoin.conf /etc/bitcoin/bitcoin.conf
+COPY Infrastructure/blockchain/configs/ethereum.toml /etc/ethereum/config.toml
+COPY Infrastructure/blockchain/configs/bsc.toml /etc/bsc/config.toml
+COPY Infrastructure/blockchain/configs/polygon.toml /etc/polygon/config.toml
+COPY Infrastructure/blockchain/configs/avalanche.json /etc/avalanche/config.json
+COPY Infrastructure/blockchain/configs/arbitrum.json /etc/arbitrum/config.json
+
+# Copy entrypoint script
+COPY Infrastructure/blockchain/scripts/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+# Set environment variables
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_URLS=http://+:8080;http://+:50051
+ENV ENABLE_GRPC=true
+ENV ENABLE_HTTP2=true
+ENV SERVICE_TYPE=universal-core
+ENV MULTI_CHAIN_SYNC=fast
+ENV SUPERSONIC_SYNC=enabled
+ENV BITCOIN_SUPERSONIC=true
+ENV ETHEREUM_FAST_SYNC=true
+ENV BSC_FAST_SYNC=true
+ENV POLYGON_FAST_SYNC=true
+ENV AVALANCHE_FAST_SYNC=true
+ENV ARBITRUM_FAST_SYNC=true
+ENV CACHE_SIZE=65536
+ENV MEMPOOL_SIZE=32768
+ENV PARALLEL_THREADS=32
+ENV MAX_CONNECTIONS=500
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD curl -f http://localhost:8080/health || exit 1
+
+ENTRYPOINT ["dotnet", "UniversalBridges.Service.dll"]

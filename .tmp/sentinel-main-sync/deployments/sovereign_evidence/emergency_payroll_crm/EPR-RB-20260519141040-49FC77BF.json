@@ -1,0 +1,69 @@
+{
+  "caseType": "EMERGENCY-PAYROLL-RELEASE",
+  "priority": "CRITICAL",
+  "title": "EMERGENCY PAYROLL - EMERGENCY-PAYROLL",
+  "ticketId": "EPR-RB-20260519141040-49FC77BF",
+  "correlationId": "c3bea035-9909-4d3b-a564-d226a6d19ab9",
+  "batchName": "EMERGENCY-PAYROLL",
+  "payrollRunDate": "2026-05-19",
+  "payrollRosterHash": "831146028380817e9700a18232c07996c5c5c1d241044eb34e7e5b09c757acdc",
+  "employeeCount": 2,
+  "employees": [
+    {
+      "beneficiaryId": "EMP-ZA-001",
+      "amount": 1.0,
+      "currency": "ZAR",
+      "country": "ZA",
+      "rail": "PASA_199",
+      "ssiRef": "KORE-STD-SETTLEMENT-ZAR-001",
+      "bic": null,
+      "bankBranch": "051001",
+      "destinationAccountNumber": "0000000000",
+      "destinationAccountHolder": "Payroll Beneficiary ZA",
+      "destinationBankName": "Standard Bank",
+      "destinationBranchCode": "051001",
+      "email": "payroll-za@korenet.cloud",
+      "beneficiaryType": "SA"
+    },
+    {
+      "beneficiaryId": "EMP-INTL-0001",
+      "amount": 1.0,
+      "currency": "USD",
+      "country": "US",
+      "rail": "SWIFT_MX",
+      "ssiRef": "KORE-INTL-BENEFICIARY-001",
+      "bic": "CHASUS33",
+      "bankBranch": null,
+      "destinationAccountNumber": "0000000001",
+      "destinationAccountHolder": "Payroll Beneficiary INTL",
+      "destinationBankName": "JPMorgan Chase",
+      "destinationBranchCode": null,
+      "email": "payroll-intl@korenet.cloud",
+      "beneficiaryType": "INTERNATIONAL"
+    }
+  ],
+  "totalAmountByCurrency": {
+    "ZAR": 1.0,
+    "USD": 1.0
+  },
+  "sourceAccount": "The 4one7 Movement NPO",
+  "sourceSsiRef": "KORE-FNB-TREASURY-ZAR-001",
+  "sourceVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+  "sourceAccountNumber": "62792142095",
+  "executionRails": "ZA=PASA_199 from FNB; International=SWIFT_MX pacs.008",
+  "status": "INITIATED",
+  "approvals": [
+    {
+      "authority_ref": "Bryan Maiden CEO",
+      "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+      "approved_at_utc": "2026-05-19T14:10:40Z",
+      "justification": ""
+    },
+    {
+      "authority_ref": "Zaheer Sheikh CFO",
+      "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+      "approved_at_utc": "2026-05-19T14:10:40Z",
+      "justification": ""
+    }
+  ]
+}

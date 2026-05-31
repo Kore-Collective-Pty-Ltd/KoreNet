@@ -1,0 +1,10 @@
+﻿{
+    "operation":  {
+                      "sync":  {
+                                   "revision":  "HEAD"
+                               },
+                      "initiatedBy":  {
+                                          "username":  "admin"
+                                      }
+                  }
+}

@@ -1,0 +1,171 @@
+================================================================================
+  K  O  R  E     N  A  T  I  O  N
+================================================================================
+  KORE NATION - TREASURY OPERATIONS - GENESIS TREASURY BILL BLACKSCREEN
+================================================================================
+
+SYSTEM:       KoreNet Sovereign Treasury v7.7.7 Omega Ultra
+TERMINAL:     KORE-TREASURY-ZA-TERMINAL-001
+OPERATOR:     BW Maiden Governor
+SESSION:      2026-04-02T09:27:02.321663+00:00
+STATUS:       LIVE | PRODUCTION | FINAL | GENESIS
+
+================================================================================
+  GENESIS TREASURY BILL SUMMARY — Kore Nation Sovereign Treasury (Genesis)
+================================================================================
+
+BATCH ID:     KORE-TBILL-GENESIS-20260402-50B
+INSTRUMENT:   Genesis Treasury Bill (Coupon Bearing)
+ISSUER:       Kore Collective Pty Ltd (Kore Nation)
+HOLDER:       Kore Nation Sovereign Treasury (Genesis)
+QUANTITY:     1 Bill
+DENOMINATION: USD 50,000,000,000.00
+TOTAL VALUE:  USD 50,000,000,000.00 (Fifty Billion US Dollars)
+COUPON:       5.0% per annum (Fixed)
+
++────────────────+──────────────────────────────────────────────────+
+| IDENTIFIER     | VALUE                                            |
++────────────────+──────────────────────────────────────────────────+
+| ISIN           | ZAKN3TBILL68                                     |
+| CUSIP          | KN3TBILL6                                        |
+| USI            | KORECOLLNCD20260402KN3TBIL                       |
+| ETR            | kore-tbill-20260402-50busd-genesis-kn3tbill      |
+| CoreLedger     | CLBK20260402KN3TBIL                              |
+| SEDOL          | KOREGS2                                          |
+| Bloomberg      | KORETBILLGENESIS Corp                            |
+| Reuters RIC    | KORETBILLGEN.JO                                  |
+| FIGI           | BBGKN3TBIGENUS                                   |
+| Kore ID        | 06122501/69936189-C860-4D4C-9B19-E4A4            |
++────────────────+──────────────────────────────────────────────────+
+
+================================================================================
+  PRINCIPAL & INTEREST
+================================================================================
+
+DENOMINATION:   USD 50,000,000,000.00
+CURRENCY:       United States Dollar (USD)
+INTEREST RATE:  5.0% per annum (Fixed)
+DAY COUNT:      ACT/365
+PAYMENT FREQ:   Annual
+ANNUAL INT:     USD 2,500,000,000.00
+TOTAL INT:      USD 25,000,000,000.00
+MATURITY VALUE: USD 75,000,000,000.00
+ISSUE DATE:     2026-04-02
+MATURITY DATE:  2036-04-02
+TERM:           10 Years (3652 Days)
+
+================================================================================
+  DEPOSITORY STATUS
+================================================================================
+
++────────────────────+──────────────+──────────+────────────+─────────────+
+| DEPOSITORY         | STATUS       | LISTED   | ELIGIBLE   | CLAIMABLE   |
++────────────────────+──────────────+──────────+────────────+─────────────+
+| Clearstream        | REGISTERED   | YES      | YES        | YES         |
+| Euroclear          | REGISTERED   | YES      | YES        | YES         |
+| Binance Custody    | REGISTERED   | YES      | YES        | YES         |
+| DTCC               | REGISTERED   | YES      | YES        | YES         |
++────────────────────+──────────────+──────────+────────────+─────────────+
+
+================================================================================
+  LICK AUTHENTICATION — ALL 27 VARIANTS VALIDATED
+================================================================================
+
+  [ 1] standard                                 VALIDATED
+  [ 2] uv                                       VALIDATED
+  [ 3] omniVision                               VALIDATED
+  [ 4] omegaCelestial                           VALIDATED
+  [ 5] omegaUltraPrimeInfinity                  VALIDATED
+  [ 6] omegaCelestialSovereign0                 VALIDATED
+  [ 7] universal                                VALIDATED
+  [ 8] sovereign                                VALIDATED
+  [ 9] quantum                                  VALIDATED
+  [10] audit                                    VALIDATED
+  [11] global                                   VALIDATED
+  [12] omegaUltraInfinityPrime                  VALIDATED
+  [13] infinite                                 VALIDATED
+  [14] passport                                 VALIDATED
+  [15] symbolic                                 VALIDATED
+  [16] koreHQ                                   VALIDATED
+  [17] kesf                                     VALIDATED
+  [18] genesisCelestialUltraPrime               VALIDATED
+  [19] genesisCelestialQuantum                  VALIDATED
+  [20] genesisCelestialSovereign                VALIDATED
+  [21] genesisCelestialAudit                    VALIDATED
+  [22] genesisCelestialPassport                 VALIDATED
+  [23] genesisCelestialSymbolic                 VALIDATED
+  [24] ultraPrimeAuditQuantum                   VALIDATED
+  [25] omegaPassportSymbolic                    VALIDATED
+  [26] transcendental                           VALIDATED
+  [27] apexSovereign                            VALIDATED
+
+  ALL 27 LICK VARIANTS: VALIDATED | HMAC-SHA256 ACTIVE | Universal LICK: ENABLED
+
+================================================================================
+  UV (UNIVERSAL VISIBILITY) — ALL 9 MODES ACTIVE
+================================================================================
+
+  [1] uv_standard               Standard UV mode                    EMITTED
+  [2] uv_enhanced               Enhanced UV mode                    EMITTED
+  [3] uv_omnivision             OmniVision UV mode                  EMITTED
+  [4] uv_celestial              Celestial UV mode                   EMITTED
+  [5] uv_quantum                Quantum UV mode                     EMITTED
+  [6] uv_sovereign              Sovereign UV mode                   EMITTED
+  [7] uv_global                 Global UV mode                      EMITTED
+  [8] uv_military               Military-grade UV mode              EMITTED
+  [0] novision                  NoVision stealth mode               EMITTED
+
+  ALL 9 UV MODES: ACTIVE | BROADCAST TO 11 ULL TARGETS
+
+================================================================================
+  VISIBILITY PIPELINE
+================================================================================
+
+APO STATE:  VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
+CURRENT:    [SPENDABLE]
+
++────────────────+────────────────+
+| STATE          | STATUS         |
++────────────────+────────────────+
+| VISIBLE        | CONFIRMED      |
+| DEPENDABLE     | CONFIRMED      |
+| AVAILABLE      | CONFIRMED      |
+| SPENDABLE      | CONFIRMED      |
++────────────────+────────────────+
+
+CREDITED:           YES
+RELEASED:           YES
+SPENDABLE:          YES
+SETTLEMENT CONFIRMED: YES
+
+================================================================================
+  BLOCKCHAIN & SECURITY
+================================================================================
+
+BLOCKCHAIN ANCHOR:  332386eda4e113666821c9a72a333dc82f8dfa1677ae7c2e6777803e94a0f081
+BATCH UETR:         62a99d17c2c2410e98ec5b77165db97f
+BILL UETR:          8c7b8515057e4cf09f52610ae58417c0
+ESCROW ID:          KESF-TBILL-001-41ec78be
+CERTIFICATE HASH:   80746d9ea6d9152b497c67c921015210222460e3844bfc6d5bcfdfdf901dabe3
+VERIFICATION HASH:  54e880507c34343556318f5f3df10d629ad71a79c7433ca58f46be18cb56ce09
+
+================================================================================
+  SIGNATORIES
+================================================================================
+
+  [SIGNED] BW Maiden Governor                       - Primary Authorizer
+  [SIGNED] Kore Society Sovereign DAO Cooperative   - Sovereign Authority
+  [SIGNED] General Benjii                           - Secondary Authorizer
+  [SIGNED] Notary Public                            - Legal Notarization
+
+================================================================================
+BALANCE SHEET STATUS: ON BALANCE SHEET - KORE COLLECTIVE PTY LTD
+NODE DESK:         FINAL
+LEDGER MERGE:      CONSENSUS
+SWEEP STATUS:      SWEPT
+GFO STATUS:        COMPLETED
+LAST MILE:         CLOSED
+TRUTHFUL PIPELINE: TRUE
+================================================================================
+BLACKSCREEN CAPTURE COMPLETE | 2026-04-02T09:27:02.321663+00:00
+================================================================================

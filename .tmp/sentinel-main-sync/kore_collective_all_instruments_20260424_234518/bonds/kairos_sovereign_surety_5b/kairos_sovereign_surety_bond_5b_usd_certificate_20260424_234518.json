@@ -1,0 +1,25 @@
+{
+  "artefact_type": "BOND_CERTIFICATE",
+  "bond_id": "BOND-KAIROS5B-20260424-BC15D954",
+  "kore_id": "KORE-BOND-EFC52230-DC50",
+  "uetr": "b05aa312-912f-4040-b0f3-815dccdf8958",
+  "isin": "7B4DAE785FB2",
+  "coreledger_isin": "CLBK20260424C445B2",
+  "bond_name": "Kairos 5B USD Sovereign Surety Bond",
+  "bond_type": "SOVEREIGN SURETY BOND",
+  "principal": 5000000000,
+  "currency": "USD",
+  "rate": "5.00% per annum",
+  "term": "5 Years",
+  "issue_date": "2026-01-14",
+  "maturity_date": "2031-01-14",
+  "issuer": "Kore Collective Pty Ltd",
+  "beneficiary": "Kairos Investment Group",
+  "status": "ISSUED | ACTIVE | ANCHORED",
+  "hashes": {
+    "cert_hash": "d15028a0e31a7ac0b31e382c2c60e6058cfaef4c0b100219b56b1232688965a3",
+    "anchor": "ecca6eb3cf9fdfd686cdbb502aeebd2ff8be25fa0754a769dddef7437e3792cb",
+    "lick_sig": "a07fee42458a23dfaf73192f78a3349a1c1a3c7e4b886ede6c37a0cea87b27f1"
+  },
+  "generated_at": "2026-04-24T23:45:18Z"
+}

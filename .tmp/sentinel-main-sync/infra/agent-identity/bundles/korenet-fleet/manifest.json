@@ -1,0 +1,26 @@
+{
+  "agentSlug": "korenet-fleet",
+  "botId": "22db0c7d-6204-4c83-b06f-c972cc12dbf2",
+  "displayName": "KoreNet Fleet Intel",
+  "correlationId": "f06594a1-6b52-40d1-96be-41ce32c1aca4",
+  "provisionedAt": "2026-05-24T18:01:20.693525+00:00",
+  "lickSignerId": "korenet-fleet",
+  "lickHmacKeyRef": "agents/korenet-fleet/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-korenet-fleet",
+  "mtlsFingerprintSha256": "C8C15C5D0C7F7BFEE8DFBED7F2F3652A1E3F843540FB6B1132131857D610F0D8",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors",
+    "korenet-settlement-errors",
+    "korenet-payment-errors"
+  ],
+  "domainTopics": [
+    "korenet-fleet-events"
+  ]
+}

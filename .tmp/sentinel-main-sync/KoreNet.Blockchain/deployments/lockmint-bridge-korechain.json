@@ -1,0 +1,21 @@
+{
+  "network": {
+    "chainId": 7777,
+    "name": "korechain"
+  },
+  "deployer": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+  "admin": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+  "threshold": 1,
+  "configuredSigners": [
+    "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4"
+  ],
+  "configuredRelayers": [
+    "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4"
+  ],
+  "deployedAt": "2026-04-26T23:19:10.079Z",
+  "contracts": {
+    "EscrowVault": "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85",
+    "LockMintBridge": "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e",
+    "WrappedAsset": null
+  }
+}

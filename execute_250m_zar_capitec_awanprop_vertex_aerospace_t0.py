@@ -72,7 +72,7 @@ PRESERVED_ACCOUNTS = [
 
 def get_auth_token():
     """Retrieve production token for KoreNet API authentication"""
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if not token:
         logger.info("KORENET_PROD_TOKEN not set, attempting to generate...")
         try:

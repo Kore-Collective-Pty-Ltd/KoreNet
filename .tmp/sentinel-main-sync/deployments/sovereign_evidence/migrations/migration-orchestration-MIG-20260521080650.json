@@ -1,0 +1,73 @@
+{
+  "timestamp": "2026-05-21T08:06:48.785096+00:00",
+  "phases": {
+    "preflight": {
+      "ok": true,
+      "database": "korenet_fabric",
+      "user": "bryanadmin"
+    },
+    "apply": {
+      "ok": true,
+      "returncode": 0,
+      "stdout": "Already in history: {'20260509000001_AddSettlementStatusToPaymentStatusView', '20260508000003_AddTreasuryReservationAuditColumns', '20260508000001_AddAllInMemoryToEFPersistence', '20260128022000_AddRailSyncSchema', '20260508000010_AddMovementOrchestratorFieldsToTransfers', '20260114063900_AddSentinelShadowModeTables', '20260206223700_SeedJpmUsaFedOfacRestrictions', '20260114045300_FoundationalInvariantsSchema', '20260206231300_ClearAllListedEntityAndAfricanRestrictions', '20251226015500_AddIsClientFacingToBankAccountPairing', '20260114064600_AddSentinelLiveFireTables', '20260508000002_SeedVzUsdVault', '20260507000002_AddBlackscreenAttestations', '20260507000001_VaultReservationV2', '20260521000001_AddGenesisAnchors'}\n\n  20251226015500_AddIsClientFacingToBankAccountPairing: already applied, skipping\n\n  20260114045300_FoundationalInvariantsSchema: already applied, skipping\n\n  20260114063900_AddSentinelShadowModeTables: already applied, skipping\n\n  20260114064600_AddSentinelLiveFireTables: already applied, skipping\n\n  20260206223700_SeedJpmUsaFedOfacRestrictions: already applied, skipping\n\n  20260206231300_ClearAllListedEntityAndAfricanRestrictions: already applied, skipping\n\n  20260508000003_AddTreasuryReservationAuditColumns: already applied, skipping\n\n  20260128022000_AddRailSyncSchema: already applied, skipping\n\n  20260507000001_VaultReservationV2: already applied, skipping\n\n  20260507000002_AddBlackscreenAttestations: already applied, skipping\n\n  20260508000001_AddAllInMemoryToEFPersistence: already applied, skipping\n\n  20260508000002_SeedVzUsdVault: already applied, skipping\n\n  20260508000010_AddMovementOrchestratorFieldsToTransfers: already applied, skipping\n\n  20260509000001_AddSettlementStatusToPaymentStatusView: already applied, skipping\n\n  20260521000001_AddGenesisAnchors: already applied, skipping\n\n=== All migrations committed ===\nVerified in history: ['20251226015500_AddIsClientFacingToBankAccountPairing', '20260114045300_FoundationalInvariantsSchema', '20260114063900_AddSentinelShadowModeTables', '20260114064600_AddSentinelLiveFireTables', '20260128022000_AddRailSyncSchema', '20260206223700_SeedJpmUsaFedOfacRestrictions', '20260206231300_ClearAllListedEntityAndAfricanRestrictions', '20260507000001_VaultReservationV2', '20260507000002_AddBlackscreenAttestations', '20260508000001_AddAllInMemoryToEFPersistence', '20260508000002_SeedVzUsdVault', '20260508000003_AddTreasuryReservationAuditColumns', '20260508000010_AddMovementOrchestratorFieldsToTransfers', '20260509000001_AddSettlementStatusToPaymentStatusView', '20260521000001_AddGenesisAnchors']\n",
+      "stderr": ""
+    },
+    "verify": {
+      "ok": true,
+      "migrations": {
+        "20251226015500_AddIsClientFacingToBankAccountPairing": true,
+        "20260114045300_FoundationalInvariantsSchema": true,
+        "20260114063900_AddSentinelShadowModeTables": true,
+        "20260114064600_AddSentinelLiveFireTables": true,
+        "20260206223700_SeedJpmUsaFedOfacRestrictions": true,
+        "20260206231300_ClearAllListedEntityAndAfricanRestrictions": true,
+        "20260128022000_AddRailSyncSchema": true,
+        "20260507000001_VaultReservationV2": true,
+        "20260507000002_AddBlackscreenAttestations": true,
+        "20260508000001_AddAllInMemoryToEFPersistence": true,
+        "20260508000002_SeedVzUsdVault": true,
+        "20260508000003_AddTreasuryReservationAuditColumns": true,
+        "20260508000010_AddMovementOrchestratorFieldsToTransfers": true,
+        "20260509000001_AddSettlementStatusToPaymentStatusView": true,
+        "20260521000001_AddGenesisAnchors": true
+      },
+      "checks": [
+        {
+          "migration": "20260128022000_AddRailSyncSchema",
+          "ok": true,
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'railsync' AND table_name = 'canonical_payment')"
+        },
+        {
+          "migration": "20260507000001_VaultReservationV2",
+          "ok": true,
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'VaultBalances')"
+        },
+        {
+          "migration": "20260507000002_AddBlackscreenAttestations",
+          "ok": true,
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'BlackscreenAttestations')"
+        },
+        {
+          "migration": "20260508000001_AddAllInMemoryToEFPersistence",
+          "ok": true,
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'SatoshiSettlementTransactions')"
+        },
+        {
+          "migration": "20260508000002_SeedVzUsdVault",
+          "ok": true,
+          "sql": "SELECT EXISTS (SELECT 1 FROM \"Vaults\" WHERE \"Id\" = 'VZ-USD-VAULT')"
+        },
+        {
+          "migration": "20260521000001_AddGenesisAnchors",
+          "ok": true,
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'genesis_anchors')"
+        },
+        {
+          "migration": "20260521000001_AddGenesisAnchors",
+          "ok": true,
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'genesis_audit_logs')"
+        }
+      ]
+    }
+  }
+}

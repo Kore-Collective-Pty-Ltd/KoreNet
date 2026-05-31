@@ -1,0 +1,248 @@
+{
+  "executionTimestamp": "2026-02-10T13:27:43Z",
+  "blockchainAnchor": false,
+  "transfers": [
+    {
+      "transferId": "TX-20260210132743-05AE731C",
+      "koreId": "KORE-TXN-20260210132743-14C0AC5E",
+      "uetr": "66E6A23D-FD12-4319-B0DB-145710576A07",
+      "vaultId": "KORE-VLT-20260210132743-D6595A3E",
+      "amount": "259000000.00",
+      "currency": "ZAR",
+      "sender": {
+        "name": "ABSA Bank Limited Treasury",
+        "account": "KNF-01-SOV",
+        "bank": "ABSA Bank Limited",
+        "bic": "ABSAZAJJ"
+      },
+      "beneficiary": {
+        "name": "ZOLA TAXI SALES (PTY) LTD",
+        "account": "4094375712",
+        "bank": "ABSA Bank Limited",
+        "bic": "ABSAZAJJ"
+      },
+      "settlement": "T+0",
+      "blockchainAnchor": false,
+      "timestamp": "2026-02-10T13:27:43Z",
+      "status": "EXECUTED",
+      "invisibilityLift": {
+        "status": "COMPLETE",
+        "authTiers": [
+          "OmniVision",
+          "Genesis",
+          "Apex",
+          "Sovereign"
+        ],
+        "restrictionsCleared": 7
+      },
+      "lick": {
+        "variants": 34,
+        "status": "ALL_AUTHENTICATED"
+      },
+      "uv": {
+        "modes": 18,
+        "apoState": "SPENDABLE"
+      },
+      "pacs008": {
+        "msgId": "PACS008-20260210132743-85BA2B8E",
+        "creDtTm": "2026-02-10T13:27:43Z",
+        "nbOfTxs": "1",
+        "sttlmMtd": "CLRG",
+        "pmtTpInf": {
+          "svcLvl": {
+            "cd": "URGP"
+          }
+        },
+        "instdAmt": {
+          "ccy": "ZAR",
+          "value": "259000000.00"
+        },
+        "dbtrNm": "ABSA Bank Limited Treasury",
+        "dbtrAcct": "KNF-01-SOV",
+        "dbtrAgt": "ABSAZAJJ",
+        "cdtrNm": "ZOLA TAXI SALES (PTY) LTD",
+        "cdtrAcct": "4094375712",
+        "cdtrAgt": "ABSAZAJJ",
+        "uetr": "66E6A23D-FD12-4319-B0DB-145710576A07",
+        "koreId": "KORE-TXN-20260210132743-14C0AC5E"
+      },
+      "mt103": {
+        "F20": "TX-20260210132743-05AE731C",
+        "F23B": "CRED",
+        "F32A": "260210ZAR259000000.00",
+        "F50K": "/KNF-01-SOV\nABSA Bank Limited Treasury",
+        "F52A": "ABSAZAJJ",
+        "F57A": "ABSAZAJJ",
+        "F59": "/4094375712\nZOLA TAXI SALES (PTY) LTD",
+        "F70": "/INV/KORE-TXN-20260210132743-14C0AC5E",
+        "F71A": "SHA",
+        "F72": "/ACK/REQUEST ACKNOWLEDGMENT"
+      },
+      "gfo": {
+        "operations": 16,
+        "replay": "PATCH",
+        "broadcastVerify": "ALL_6_HUBS"
+      },
+      "postTransferCompletion": {
+        "steps": 14,
+        "status": "COMPLETE"
+      },
+      "kipResync": {
+        "mode": "omnifinal-mx",
+        "status": "RECONCILED"
+      },
+      "coreStatus": "SETTLED",
+      "koreStatus": "VERIFIED",
+      "apoState": "SPENDABLE",
+      "gbccRating": "HIGH",
+      "fundLocation": "ZOLA TAXI SALES (PTY) LTD (4094375712)",
+      "hash": "f8f512638bc5d23da9cbf7ff710f1228b9b84b55bf3e11230f30a4b399664d86"
+    },
+    {
+      "transferId": "TX-20260210132743-C1F6023A",
+      "koreId": "KORE-TXN-20260210132743-42260476",
+      "uetr": "C4D17781-FF33-4228-8346-F55A771F1E33",
+      "vaultId": "KORE-VLT-20260210132743-42D0DBA4",
+      "amount": "20000.00",
+      "currency": "ZAR",
+      "sender": {
+        "name": "FNB Treasury",
+        "account": "FNB-TREASURY-SOV",
+        "bank": "First National Bank",
+        "bic": "FIRNZAJJ"
+      },
+      "beneficiary": {
+        "name": "BW Maiden",
+        "account": "63143136273",
+        "bank": "First National Bank",
+        "bic": "FIRNZAJJ"
+      },
+      "settlement": "T+0",
+      "blockchainAnchor": false,
+      "timestamp": "2026-02-10T13:27:43Z",
+      "status": "EXECUTED",
+      "invisibilityLift": {
+        "status": "COMPLETE",
+        "authTiers": [
+          "OmniVision",
+          "Genesis",
+          "Apex",
+          "Sovereign"
+        ],
+        "restrictionsCleared": 7
+      },
+      "lick": {
+        "variants": 34,
+        "status": "ALL_AUTHENTICATED"
+      },
+      "uv": {
+        "modes": 18,
+        "apoState": "SPENDABLE"
+      },
+      "pacs008": {
+        "msgId": "PACS008-20260210132743-8280DF90",
+        "creDtTm": "2026-02-10T13:27:43Z",
+        "nbOfTxs": "1",
+        "sttlmMtd": "CLRG",
+        "pmtTpInf": {
+          "svcLvl": {
+            "cd": "URGP"
+          }
+        },
+        "instdAmt": {
+          "ccy": "ZAR",
+          "value": "20000.00"
+        },
+        "dbtrNm": "FNB Treasury",
+        "dbtrAcct": "FNB-TREASURY-SOV",
+        "dbtrAgt": "FIRNZAJJ",
+        "cdtrNm": "BW Maiden",
+        "cdtrAcct": "63143136273",
+        "cdtrAgt": "FIRNZAJJ",
+        "uetr": "C4D17781-FF33-4228-8346-F55A771F1E33",
+        "koreId": "KORE-TXN-20260210132743-42260476"
+      },
+      "mt103": {
+        "F20": "TX-20260210132743-C1F6023A",
+        "F23B": "CRED",
+        "F32A": "260210ZAR20000.00",
+        "F50K": "/FNB-TREASURY-SOV\nFNB Treasury",
+        "F52A": "FIRNZAJJ",
+        "F57A": "FIRNZAJJ",
+        "F59": "/63143136273\nBW Maiden",
+        "F70": "/INV/KORE-TXN-20260210132743-42260476",
+        "F71A": "SHA",
+        "F72": "/ACK/REQUEST ACKNOWLEDGMENT"
+      },
+      "gfo": {
+        "operations": 16,
+        "replay": "PATCH",
+        "broadcastVerify": "ALL_6_HUBS"
+      },
+      "postTransferCompletion": {
+        "steps": 14,
+        "status": "COMPLETE"
+      },
+      "kipResync": {
+        "mode": "omnifinal-mx",
+        "status": "RECONCILED"
+      },
+      "coreStatus": "SETTLED",
+      "koreStatus": "VERIFIED",
+      "apoState": "SPENDABLE",
+      "gbccRating": "HIGH",
+      "fundLocation": "BW Maiden (63143136273)",
+      "hash": "4fd20bf57a57718b772c8d6306f63a7446158aa91cf4e5dc74f87b373bab7687"
+    }
+  ],
+  "summary": {
+    "totalTransfers": 2,
+    "totalAmount": "259020000.00 ZAR",
+    "lickVariants": 34,
+    "uvModes": 18,
+    "authTiers": 4,
+    "gfoOperations": 16,
+    "postTransferSteps": 14,
+    "allSettled": true,
+    "allSpendable": true,
+    "blockchainAnchor": false
+  },
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 3,
+  "resync_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "BW Maiden FNB 63143x visibility fix \u2014 full pipeline patch",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "ledger_merge": "CONSENSUS",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_state": "SPENDABLE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true,
+  "node_desk_status": "FINAL"
+}

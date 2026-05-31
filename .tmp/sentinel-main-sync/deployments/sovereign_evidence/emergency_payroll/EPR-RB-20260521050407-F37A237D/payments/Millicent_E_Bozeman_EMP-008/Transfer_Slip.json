@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-46116F0B",
+  "bankSide": "sender",
+  "uetr": "768814e1-d233-427b-8a38-70a7075ff4eb",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-008",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "158787.00",
+  "currency": "USD",
+  "beneficiaryName": "Millicent E Bozeman",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:44Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-46116F0B",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "59f3c7452d6adb0ef2d89810b875965f03151dfb1f95f39ec9243f0e8ad5de4e",
+    "lickVersion": "V6"
+  }
+}

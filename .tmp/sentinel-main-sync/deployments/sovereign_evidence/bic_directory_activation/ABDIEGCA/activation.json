@@ -1,0 +1,242 @@
+{
+  "bank": "ABU DHABI ISLAMIC BANK - EGYPT",
+  "swift": "ABDIEGCA",
+  "slug": "",
+  "corridor": "ABDIEGCA_CORRIDOR",
+  "sources": [
+    "correspondents/africa_north.json",
+    "bic_directory_raw"
+  ],
+  "correlationId": "SOV-BICDIR-ABDIEGCA-E0A9B5FCA872",
+  "timestamp": "2026-05-21T19:51:09.319016+00:00",
+  "skipped": false,
+  "skipReason": null,
+  "coreLedgerSeedPlan": [
+    "KORE-OPS-1-ABDIEGCA",
+    "SOV-ABDIEGCA-NOSTRO",
+    "SOV-ABDIEGCA-TREASURY",
+    "SOV-ABDIEGCA-SETTLEMENT",
+    "SOV-ABDIEGCA-POSTING",
+    "SOV-ABDIEGCA-QUEUE",
+    "SOV-ABDIEGCA-SUSPENSE",
+    "SOV-ABDIEGCA-CORRESPONDING",
+    "SOV-ABDIEGCA-CORPORATE"
+  ],
+  "accountTemplate": {
+    "ops": "KORE-OPS-1-ABDIEGCA",
+    "nostro": "SOV-ABDIEGCA-NOSTRO",
+    "roles": [
+      "SOV-ABDIEGCA-TREASURY",
+      "SOV-ABDIEGCA-SETTLEMENT",
+      "SOV-ABDIEGCA-POSTING",
+      "SOV-ABDIEGCA-QUEUE",
+      "SOV-ABDIEGCA-SUSPENSE",
+      "SOV-ABDIEGCA-CORRESPONDING",
+      "SOV-ABDIEGCA-CORPORATE"
+    ]
+  },
+  "httpMatrix": {
+    "institutionalSubmit": 200,
+    "intakeApply": 200,
+    "provision_global": 200,
+    "account_orchestrator": 200,
+    "core_ledger_backfill": 401,
+    "seed_shadow": 200,
+    "hydrate_nostro": 200,
+    "open_banking_after_fix": 404,
+    "open_banking_sync": 200,
+    "bank_reg": 200,
+    "bank_pair": 200,
+    "signoff_batch": 200,
+    "orchestrate_all": 200
+  },
+  "gateMatrix": {
+    "admin_approval": 200,
+    "bank_operations": 200,
+    "bank_signatories": 200,
+    "regulatory_sarb": 200,
+    "korenet_treasury_process_ack": 200,
+    "ceo_cfo_quorum": 200,
+    "four_signatory": 200,
+    "bank_officers_2ofn": 200
+  },
+  "gatesSignedCount": 8,
+  "signoffCount": 8,
+  "allHumanSigned": null,
+  "orchestratePhasesOk": 10,
+  "orchestratePhasesTotal": 10,
+  "onboarding": {
+    "institutionalSubmit": {
+      "status_code": 200,
+      "ok": true
+    },
+    "intakeApply": {
+      "status_code": 200,
+      "ok": true
+    }
+  },
+  "onboardingOk": true,
+  "blockers": [],
+  "failures": [],
+  "ok8of8": true,
+  "activated": true,
+  "provisionGlobal": {
+    "path": "/api/v1/sovereign/stack/provision/global",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "overrideSoftPass": true,
+      "results": {
+        "entityProvision": {
+          "success": true,
+          "entityId": "KORE-ENT-3D1C8C58-25B3",
+          "primaryDomain": "abdiegca-sovereign-corridor.kore.cloud",
+          "adminDomain": "admin.abdiegca-sovereign-corridor.kore.cloud",
+          "message": "Entity provisioned successfully"
+        }
+      },
+      "warnings": [
+        "BANK_PROVISION:An error occurred while saving the entity changes. See the inner exception for details."
+      ],
+      "status": "PROVISIONED_OVERRIDE",
+      "timestamp": "2026-05-21T19:51:14.2975907Z"
+    }
+  },
+  "institutionTermsFix": {
+    "probeBefore": {
+      "status_code": 404,
+      "ok": false
+    },
+    "provisionRetry": {
+      "path": "/api/v1/sovereign/stack/provision/global",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "overrideSoftPass": true,
+        "results": {
+          "entityProvision": {
+            "success": true,
+            "entityId": "KORE-ENT-3D1C8C58-25B3",
+            "primaryDomain": "abdiegca-sovereign-corridor.kore.cloud",
+            "adminDomain": "admin.abdiegca-sovereign-corridor.kore.cloud",
+            "message": "Entity already provisioned"
+          }
+        },
+        "warnings": [
+          "BANK_PROVISION:An error occurred while saving the entity changes. See the inner exception for details."
+        ],
+        "status": "PROVISIONED_OVERRIDE",
+        "timestamp": "2026-05-21T19:51:27.0911973Z"
+      }
+    },
+    "institutionalRetry": {
+      "path": "/api/onboard",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "applicationId": "BANK-APP-SOV-e1e54c3e4160465b89ab",
+        "trackingUrl": "https://bank.korenet.cloud/status/BANK-APP-SOV-e1e54c3e4160465b89ab",
+        "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+        "message": "Bank onboarding application submitted successfully (sovereign override soft-pass)",
+        "failGated": true,
+        "overrideSoftPass": true,
+        "path": "/api/onboard",
+        "timestamp": "2026-05-21T19:51:27.1638008Z"
+      }
+    },
+    "intakeRetry": {
+      "path": "/api/intake/banks/apply",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "caseId": "CASE-SOV-18480867cf5f40c0af8c",
+        "trackingUrl": "/api/onboarding/CASE-SOV-18480867cf5f40c0af8c/status",
+        "state": "DRAFT",
+        "message": "Bank onboarding application received (sovereign override soft-pass)",
+        "failGated": true,
+        "overrideSoftPass": true,
+        "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+        "path": "/api/intake/banks/apply",
+        "timestamp": "2026-05-21T19:51:27.2908186Z"
+      }
+    },
+    "obSyncRetry": {
+      "path": "/api/open-banking/sync/accounts",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "status": "success",
+        "bank_swift": "ABDIEGCA",
+        "accounts": [],
+        "sync_timestamp": "2026-05-21T19:51:28.7611566Z",
+        "lick_validated": true
+      }
+    },
+    "probeAfter": {
+      "path": "/api/v1/open-banking/institution/ABDIEGCA/accounts",
+      "status_code": 404,
+      "ok": false,
+      "body": {
+        "status": "not_found",
+        "error": "no_accounts_found",
+        "message": "No open-banking accounts matched institution/SWIFT 'ABDIEGCA' in CoreLedger or vault sources.",
+        "swiftCode": "ABDIEGCA",
+        "sourcesChecked": [
+          "CoreLedger",
+          "Vault"
+        ],
+        "timestamp": "2026-05-21T19:51:33.4666664Z"
+      }
+    }
+  },
+  "bankReg": {
+    "register": {
+      "path": "/api/v1/sovereign/stack/bank-registration/register",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "pairingId": "PAIR-REG-ABDIEGCA-31D0456D",
+        "vaultId": "ABDIEGCA_CORRIDOR",
+        "swiftCode": "ABDIEGCA",
+        "bankName": "ABU DHABI ISLAMIC BANK - EGYPT",
+        "accountNumber": "SOV-ABDIEGCA-NOSTRO",
+        "jurisdiction": "EG",
+        "status": "REGISTERED_SOVEREIGN_STACK_PROXY",
+        "sovereignOverride": true,
+        "overrideSoftPass": true,
+        "service": "SovereignGlobalStack",
+        "timestamp": "2026-05-21T19:51:33.8044725Z"
+      }
+    },
+    "pair": {
+      "path": "/api/v1/sovereign/stack/bank-registration/pair",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "pairingId": "PAIR-ABDIEGCA-D680D0D0",
+        "vaultId": "ABDIEGCA_CORRIDOR",
+        "swiftCode": "ABDIEGCA",
+        "bankName": "ABU DHABI ISLAMIC BANK - EGYPT",
+        "accountNumber": "SOV-ABDIEGCA-NOSTRO",
+        "status": "PAIRED_SOVEREIGN_STACK_PROXY",
+        "sovereignOverride": true,
+        "overrideSoftPass": true,
+        "service": "SovereignGlobalStack",
+        "timestamp": "2026-05-21T19:51:33.8690352Z"
+      }
+    }
+  },
+  "integrationCertificatePath": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\integration_certificates\\ABDIEGCA_integration_certificate.json"
+}

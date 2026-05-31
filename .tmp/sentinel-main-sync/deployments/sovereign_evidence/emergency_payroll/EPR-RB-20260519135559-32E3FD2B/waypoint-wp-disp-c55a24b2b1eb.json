@@ -1,0 +1,24 @@
+{
+  "canonical_sha256": "c55a24b2b1ebe934d2aa3a388952e42a51f573b3153bf825f65520ea187a3c9c",
+  "evidence": {
+    "agent": "PayrollOrchestrator.Agent",
+    "api_response": {
+      "eftReference": "EFT-BATCH-EPR-RB-20260519135559-32E3FD2B-EMP",
+      "mode": "SOVEREIGN_AUTO"
+    },
+    "api_step": "domestic-eft",
+    "channel": "settlement-channel",
+    "payload": {
+      "batch_ref": "EFT-BATCH-EPR-RB-20260519135559-32E3FD2B",
+      "parallel_batch_id": "PB-529555905E",
+      "parallel_tier": "PARALLEL_40",
+      "payment_count": 1,
+      "runbook_id": "EPR-RB-20260519135559-32E3FD2B"
+    },
+    "phase": "DISPATCH",
+    "success": true,
+    "timestamp": "2026-05-19T13:56:07.893950+00:00",
+    "waypoint_id": "WP-DISP"
+  },
+  "lick_signature_hex": "88ef07694629460a37f26da2d885cd0ccdfd05209412f9f6602bbcdc32c8b6e9"
+}

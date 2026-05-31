@@ -1,0 +1,10 @@
+{
+  "canonical_sha256": "bf4639999c59aecfde518802e0ff49f3c0d16b5920c79a4e4d13ac36d88e1e3b",
+  "evidence": {
+    "crm_case_id": "EPR-RB-20260526102652-B86A8279",
+    "detail": "CRM API failed - local evidence: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1028)>",
+    "employees_synced": 180,
+    "mode": "LOCAL_FALLBACK"
+  },
+  "lick_signature_hex": "d1201c342d13bcdc6d8ccfc52a782db9a6b08860c477b8e3a7b518a1c2bec344"
+}

@@ -144,6 +144,35 @@ spec:
                 secretKeyRef:
                   name: korenet-portal-auth
                   key: KORENET_JWT_SECRET
+            # Backward/forward compatibility aliases required by newer
+            # customer-portal runtimes that read JWT secret via either
+            # JWT_SECRET_KEY or JWT__SecretKey.
+            - name: JWT_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: KORENET_JWT_SECRET
+            - name: JWT__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: KORENET_JWT_SECRET
+            # LICK HMAC aliases required by newer runtime validation.
+            - name: LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: KORENET_SERVICE_SECRET
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: KORENET_SERVICE_SECRET
+            - name: LICK_HMAC_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: KORENET_SERVICE_SECRET
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt

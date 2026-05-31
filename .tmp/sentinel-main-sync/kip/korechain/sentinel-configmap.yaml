@@ -1,0 +1,264 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sentinel-config
+  namespace: kip-system
+data:
+  sentinel.core.yaml: |
+    # Sentinel Core Configuration
+    # KoreNet Risk and Policy Triggering System
+    # Version: 1.1 - Active Mode Enabled
+
+    version: "1"
+    module: "sentinel-escalation"
+    description: "KoreNet Sentinel Escalation Workflow"
+
+    authority:
+      human_gate:
+        mode: SINGLE_STEP
+        required_actor: bryan@korenet.cloud
+        allowed_actors:
+          - bryan@korenet.cloud
+        delegation_allowed: false
+
+    invariants:
+      monotonic_escalation: true
+      tier5_prep_only: true
+      evidence_required_for_escalation: true
+      sha256_hash_required: true
+
+    integration:
+      service_bus:
+        topic: "sentinel.case.actions"
+      storage:
+        artifact_container: "sentinel"
+        signed_url_expiry_minutes: 15
+
+    audit:
+      log_config_hash_at_startup: true
+      emit_sev1_on_config_change: true
+  sla_overrides.yaml: |
+    # Sentinel SLA Overrides Configuration
+    # Bank-specific SLA timers and policies
+    # Version: 1.0
+
+    version: "1.0"
+
+    default:
+      tier0_hours: 24
+      tier1_hours: 48
+      tier2_hours: 72
+      tier3_hours: 120
+      tier4_hours: 168
+
+    banks:
+      - swift_bic: "TRWIGB2L"
+        bank_name: "Wise"
+        tier0_hours: 6
+        tier1_hours: 12
+        tier2_hours: 24
+        tier3_hours: 48
+        tier4_hours: 72
+      - swift_bic_prefix: "CHAS"
+        bank_name: "JPMorgan"
+        tier0_hours: 24
+        tier1_hours: 48
+        tier2_hours: 72
+        tier3_hours: 120
+        tier4_hours: 168
+  escalation_policy.yaml: |
+    # Sentinel Escalation Policy Configuration
+    # 6-Tier Escalation Workflow Definition
+    # Version: 1.0
+
+    version: "1.0"
+
+    tiers:
+      - tier: 0
+        name: "Observation"
+        state: TIER_0_OBSERVATION
+        description: "Initial observation of missing ACK"
+        auto_escalation:
+          enabled: true
+          trigger: "SLA_BREACH"
+        required_evidence: []
+        document_type: ""
+        document_mandatory: false
+        human_gate_required: false
+
+      - tier: 1
+        name: "Technical Nudge"
+        state: TIER_1_TECH_NUDGE
+        description: "Technical inquiry to counterparty"
+        auto_escalation:
+          enabled: true
+          trigger: "NO_RESPONSE"
+        required_evidence:
+          - "TECHNICAL_INQUIRY_PACK"
+        document_type: "TECHNICAL_INQUIRY_PACK"
+        document_mandatory: true
+        human_gate_required: false
+
+      - tier: 2
+        name: "Ops Escalation"
+        state: TIER_2_OPS_ESCALATION
+        description: "Operations team escalation with evidence pack"
+        auto_escalation:
+          enabled: true
+          trigger: "SILENCE"
+        required_evidence:
+          - "OPS_EVIDENCE_PACK"
+        document_type: "OPS_EVIDENCE_PACK"
+        document_mandatory: true
+        human_gate_required: false
+
+      - tier: 3
+        name: "Compliance Notice"
+        state: TIER_3_COMPLIANCE_NOTICE
+        description: "Formal compliance notice"
+        auto_escalation:
+          enabled: true
+          trigger: "SILENCE_OR_NON_RESPONSE"
+        required_evidence:
+          - "COMPLIANCE_NOTICE"
+        document_type: "COMPLIANCE_NOTICE"
+        document_mandatory: true
+        human_gate_required: false
+
+      - tier: 4
+        name: "Executive Notice"
+        state: TIER_4_EXEC_NOTICE
+        description: "Executive-level escalation"
+        auto_escalation:
+          enabled: true
+          trigger: "PROLONGED_NON_RESPONSE"
+        required_evidence:
+          - "EXECUTIVE_BRIEF"
+        document_type: "EXECUTIVE_BRIEF"
+        document_mandatory: true
+        human_gate_required: false
+
+      - tier: 5
+        name: "Regulatory Ready Draft"
+        state: TIER_5_REGULATORY_READY_DRAFT
+        description: "Regulatory readiness pack - requires human approval"
+        auto_escalation:
+          enabled: false
+          trigger: ""
+        required_evidence:
+          - "REGULATORY_READINESS_PACK"
+        document_type: "REGULATORY_READINESS_PACK"
+        document_mandatory: true
+        human_gate_required: true
+
+    terminal_states:
+      - "CLOSED_ACK_RECEIVED"
+      - "CLOSED_MANUAL"
+      - "SUBMITTED_TO_REGULATOR"
+  templates.yaml: |
+    # Sentinel Document Templates Configuration
+    # References to external markdown template files
+    # Version: 1.0
+
+    version: "1.0"
+
+    templates:
+      TECHNICAL_INQUIRY_PACK:
+        name: "Technical Inquiry Pack"
+        path: "templates/tier1_tech_inquiry.md"
+        description: "Technical inquiry for missing ACK"
+        required_fields:
+          - "kore_id"
+          - "bank"
+          - "amount"
+      OPS_EVIDENCE_PACK:
+        name: "Operations Evidence Pack"
+        path: "templates/tier2_ops_evidence.md"
+        description: "Operations evidence pack for escalation"
+        required_fields:
+          - "kore_id"
+          - "bank"
+          - "amount"
+          - "ack_status"
+      COMPLIANCE_NOTICE:
+        name: "Compliance Notice"
+        path: "templates/tier3_compliance_notice.md"
+        description: "Formal compliance notice"
+        required_fields:
+          - "kore_id"
+          - "bank"
+          - "amount"
+      EXECUTIVE_BRIEF:
+        name: "Executive Brief"
+        path: "templates/tier4_executive_brief.md"
+        description: "Executive-level escalation brief"
+        required_fields:
+          - "kore_id"
+          - "bank"
+          - "amount"
+          - "tier"
+      REGULATORY_READINESS_PACK:
+        name: "Regulatory Readiness Pack"
+        path: "templates/tier5_regulatory_pack.md"
+        description: "Regulatory readiness pack for submission"
+        required_fields:
+          - "kore_id"
+          - "bank"
+          - "amount"
+          - "tier"
+          - "evidence_pack_uris"
+  documents.yaml: |
+    # Sentinel Documents Configuration
+    # PDF generation, letterhead, signature, and output settings
+    # Version: 1.0
+
+    version: "1.0"
+
+    pdf_generation:
+      letterhead_path: "blob://korenetsastorage/sentinel/letterheads/kore-collective.pdf"
+      signature:
+        enabled: true
+        signatory_name: "Bryan Maiden"
+        signatory_title: "CEO"
+        signature_image_path: "blob://korenetsastorage/sentinel/signatures/bryan.png"
+      rendering:
+        deterministic: true
+        font_family: "Arial"
+        font_size: 11
+
+    hash_manifest:
+      algorithm: "SHA256"
+      include_input_payload_hash: true
+      include_template_id: true
+      include_timestamp: true
+  dashboard.schema.json: |
+    {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "version": "1.0",
+      "views": {
+        "OpsCockpit": {
+          "name": "OpsCockpit",
+          "description": "Operations team daily monitoring view",
+          "columns": ["kore_id", "bank", "channel", "ack_types_seen", "tier", "sla_deadline_at", "last_response_classification", "next_action"],
+          "allowedRoles": ["ops", "admin"],
+          "exportOnly": false,
+          "allowedExportFormats": ["csv", "json"]
+        },
+        "BoardView": {
+          "name": "BoardView",
+          "description": "High-value cases for board-level visibility",
+          "columns": ["kore_id", "bank", "amount", "currency", "tier", "ack_status", "sla_deadline_at", "risk_flags", "next_action"],
+          "allowedRoles": ["board", "exec", "admin"],
+          "exportOnly": false,
+          "allowedExportFormats": ["csv", "json", "pdf"]
+        },
+        "RegulatorView": {
+          "name": "RegulatorView",
+          "description": "Compliance view for regulatory reporting",
+          "columns": ["kore_id", "bank", "channel", "amount", "currency", "value_date", "posted_at", "tier", "ack_status", "evidence_pack_uris", "audit_hash_manifest_uri"],
+          "allowedRoles": ["compliance", "admin"],
+          "exportOnly": true,
+          "allowedExportFormats": ["pdf"]
+        }
+      }
+    }

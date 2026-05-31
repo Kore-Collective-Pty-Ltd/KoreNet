@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-BF6E79EC",
+  "uetr": "969d5a46-93d0-4642-8250-7ca09b5a7dc5",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-829087",
+  "slipNumber": "TRF-20260521-TS-BF6E79EC",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Chen Wei",
+  "beneficiaryAccount": "01288820050776",
+  "amount": "49987.00",
+  "currency": "USD",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-829087",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:45.8900667Z",
+  "service": "BankBridge"
+}

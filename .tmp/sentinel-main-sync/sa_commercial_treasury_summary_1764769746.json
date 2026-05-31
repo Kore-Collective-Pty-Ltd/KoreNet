@@ -1,0 +1,120 @@
+{
+  "timestamp": "2025-12-03T13:49:06.602577+00:00",
+  "total_banks": 10,
+  "successful": 10,
+  "failed": 0,
+  "accounts": [
+    {
+      "bank": "Ithala",
+      "vault_id": "VAULT-ITHALA-COMMERCIAL-TREASURY-1764769745",
+      "account_number": "7540001203134905",
+      "kore_id": "03122501/01140001-710c-0a1b-03e8-00010dae0bb3c",
+      "status": "ACTIVE"
+    },
+    {
+      "bank": "Bidvest",
+      "vault_id": "VAULT-BIDVEST-COMMERCIAL-TREASURY-1764769745",
+      "account_number": "4620051203134905",
+      "kore_id": "03122501/01140001-710c-0a1b-03e8-00010da1f49f1",
+      "status": "ACTIVE"
+    },
+    {
+      "bank": "StandardBank",
+      "vault_id": "VAULT-STANDARDBANK-COMMERCIAL-TREASURY-1764769745",
+      "account_number": "0510011203134905",
+      "kore_id": "03122501/01140001-710c-0a1b-03e8-00010dab72925",
+      "status": "ACTIVE"
+    },
+    {
+      "bank": "TymeBank",
+      "vault_id": "VAULT-TYMEBANK-COMMERCIAL-TREASURY-1764769745",
+      "account_number": "6789101203134905",
+      "kore_id": "03122501/01140001-710c-0a1b-03e8-00010da8bd38d",
+      "status": "ACTIVE"
+    },
+    {
+      "bank": "AfricanBank",
+      "vault_id": "VAULT-AFRICANBANK-COMMERCIAL-TREASURY-1764769745",
+      "account_number": "4300001203134905",
+      "kore_id": "03122501/01140001-710c-0a1b-03e8-00010dad1507f",
+      "status": "ACTIVE"
+    },
+    {
+      "bank": "ABSA",
+      "vault_id": "VAULT-ABSA-COMMERCIAL-TREASURY-1764769745",
+      "account_number": "6320051203134905",
+      "kore_id": "03122501/01140001-710c-0a1b-03e8-00010da88f50d",
+      "status": "ACTIVE"
+    },
+    {
+      "bank": "Investec",
+      "vault_id": "VAULT-INVESTEC-COMMERCIAL-TREASURY-1764769745",
+      "account_number": "5801051203134905",
+      "kore_id": "03122501/01140001-710c-0a1b-03e8-00010da381fba",
+      "status": "ACTIVE"
+    },
+    {
+      "bank": "Nedbank",
+      "vault_id": "VAULT-NEDBANK-COMMERCIAL-TREASURY-1764769745",
+      "account_number": "1987651203134905",
+      "kore_id": "03122501/01140001-710c-0a1b-03e8-00010da341f33",
+      "status": "ACTIVE"
+    },
+    {
+      "bank": "AccessBank",
+      "vault_id": "VAULT-ACCESSBANK-COMMERCIAL-TREASURY-1764769745",
+      "account_number": "4105061203134905",
+      "kore_id": "03122501/01140001-710c-0a1b-03e8-00010daf1a71c",
+      "status": "ACTIVE"
+    },
+    {
+      "bank": "Sasfin",
+      "vault_id": "VAULT-SASFIN-COMMERCIAL-TREASURY-1764769745",
+      "account_number": "6830001203134905",
+      "kore_id": "03122501/01140001-710c-0a1b-03e8-00010dae353b0",
+      "status": "ACTIVE"
+    }
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_rail_crossed": true,
+  "requires_pasa_crossing": true,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:34.551777+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "pasa_crossing_confirmed": "2026-03-12T10:02:34.551777+00:00",
+  "pasa_post_sequence": "PASA_CROSSED -> FORCE_LOCAL_POST -> SPENDABLE",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:34.551787+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:34.551790+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:34.551793+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:34.551793+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:34.551793+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:34.551793+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:34.551793+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:34.551793+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:34.551793+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

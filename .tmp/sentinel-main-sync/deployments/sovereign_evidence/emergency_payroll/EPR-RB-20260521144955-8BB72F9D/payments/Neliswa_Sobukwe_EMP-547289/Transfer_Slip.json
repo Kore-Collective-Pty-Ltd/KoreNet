@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-12DD7785",
+  "bankSide": "sender",
+  "uetr": "40073156-eb26-4a0f-9ae1-ab4fc08c947e",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-547289",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1352181787",
+  "beneficiaryAccountNumber": "1352181787",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "801120.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Neliswa Sobukwe",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-547289",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:52Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-12DD7785",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "c6af22dc6484c6278834a7c8c33e7ca49f8493c119863ab6333f60b737c81cdc",
+    "lickVersion": "V6"
+  }
+}

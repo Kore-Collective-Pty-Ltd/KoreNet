@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Version>7.7.7</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.15.3" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.12.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.12.0" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.15.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Common.Fabric\Common.Fabric.csproj" />
+    <ProjectReference Include="..\KoreNet.Payments.SA.Application\KoreNet.Payments.SA.Application.csproj" />
+    <ProjectReference Include="..\KoreNet.Payments.SA.Infrastructure\KoreNet.Payments.SA.Infrastructure.csproj" />
+    <ProjectReference Include="..\KoreNet.Payments.SA.Integration\KoreNet.Payments.SA.Integration.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Bankserv.SA\KoreNet.Bankserv.SA.Application\KoreNet.Bankserv.SA.Application.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Bankserv.SA\KoreNet.Bankserv.SA.Infrastructure\KoreNet.Bankserv.SA.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Clearing.SA\KoreNet.Clearing.SA.Application\KoreNet.Clearing.SA.Application.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Clearing.SA\KoreNet.Clearing.SA.Infrastructure\KoreNet.Clearing.SA.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\KoreNet.GLControl.SA\KoreNet.GLControl.SA.Application\KoreNet.GLControl.SA.Application.csproj" />
+    <ProjectReference Include="..\..\KoreNet.GLControl.SA\KoreNet.GLControl.SA.Infrastructure\KoreNet.GLControl.SA.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Compliance.SA\KoreNet.Compliance.SA.Application\KoreNet.Compliance.SA.Application.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Compliance.SA\KoreNet.Compliance.SA.Infrastructure\KoreNet.Compliance.SA.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Treasury.SA\KoreNet.Treasury.SA.Application\KoreNet.Treasury.SA.Application.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Treasury.SA\KoreNet.Treasury.SA.Infrastructure\KoreNet.Treasury.SA.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Channel.SA\KoreNet.Channel.SA.Application\KoreNet.Channel.SA.Application.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Channel.SA\KoreNet.Channel.SA.Infrastructure\KoreNet.Channel.SA.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\KoreNet.VisibilityEngine.SA\KoreNet.VisibilityEngine.SA.Application\KoreNet.VisibilityEngine.SA.Application.csproj" />
+    <ProjectReference Include="..\..\KoreNet.VisibilityEngine.SA\KoreNet.VisibilityEngine.SA.Infrastructure\KoreNet.VisibilityEngine.SA.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Cases\KoreNet.Cases.Application\KoreNet.Cases.Application.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Cases\KoreNet.Cases.Infrastructure\KoreNet.Cases.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Approvals\KoreNet.Approvals.Application\KoreNet.Approvals.Application.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Approvals\KoreNet.Approvals.Infrastructure\KoreNet.Approvals.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\KoreNet.PreGenesisReadiness\KoreNet.PreGenesisReadiness.Host\KoreNet.PreGenesisReadiness.Host.csproj" />
+    <ProjectReference Include="..\..\KoreNet.GenesisFinalization\KoreNet.GenesisFinalization.Host\KoreNet.GenesisFinalization.Host.csproj" />
+    <ProjectReference Include="..\..\KoreNet.PostGenesisVerification\KoreNet.PostGenesisVerification.Host\KoreNet.PostGenesisVerification.Host.csproj" />
+  </ItemGroup>
+
+</Project>

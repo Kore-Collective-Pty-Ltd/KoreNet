@@ -1,0 +1,144 @@
+{
+  "payment_execution": {
+    "status": "SUCCESS",
+    "timestamp": "2026-03-20T14:59:52.465813+00:00",
+    "kore_id": "KORE-TXN-5M-STD-MQWAYI-9A56625F",
+    "uetr": "32ee3135-61ef-44d1-b7c3-0c7438f17581",
+    "provider_reference": "STD-OPS-MQWAYI-5M-20260320165752"
+  },
+  "kore_id": "KORE-TXN-5M-STD-MQWAYI-9A56625F",
+  "uetr": "32ee3135-61ef-44d1-b7c3-0c7438f17581",
+  "provider_reference": "STD-OPS-MQWAYI-5M-20260320165752",
+  "bank_reference": "STD-20260320-493B6302E96D",
+  "timestamp": "2026-03-20T14:59:52.465813+00:00",
+  "payment_config": {
+    "timestamp": "2026-03-20T14:57:52.157084+00:00",
+    "kore_id": "KORE-TXN-5M-STD-MQWAYI-9A56625F",
+    "uetr": "32ee3135-61ef-44d1-b7c3-0c7438f17581",
+    "provider_reference": "STD-OPS-MQWAYI-5M-20260320165752",
+    "source_account": {
+      "name": "Kore Operations 1 - Standard Bank",
+      "account_type": "OPERATIONAL",
+      "account_number": "000411071",
+      "branch_code": "051001",
+      "bank_name": "Standard Bank of South Africa",
+      "swift_bic": "SBZAZAJJ",
+      "account_holder": "Kore Collective Pty Ltd",
+      "currency": "ZAR",
+      "kore_id": "KORE-OPS-1-STD",
+      "vault_id": "STD-OPS-1-VAULT"
+    },
+    "beneficiary": {
+      "name": "Mqwayi Holdings",
+      "account_type": "CHEQUES",
+      "account_number": "63050183317",
+      "branch_code": "250655",
+      "bank_name": "First National Bank",
+      "swift_bic": "FIRNZAJJ",
+      "currency": "ZAR"
+    },
+    "payment_details": {
+      "amount": 5000000.0,
+      "currency": "ZAR",
+      "settlement_type": "T+0",
+      "payment_method": "DOMESTIC_EFT",
+      "payment_rail": "PASA_EFT_SAMEDAY",
+      "settlement_rail": "SARB_SAMOS_RTGS",
+      "reference": "GoLive Autonomous Payment - 5M ZAR",
+      "purpose": "Operational Transfer",
+      "debit_method": "BANK_API_ACH_DEBIT"
+    },
+    "orchestration": {
+      "orchestrator": "GOLIVE_AUTONOMOUS",
+      "mode": "PRODUCTION",
+      "autonomous_approval": true,
+      "flash_settle": true,
+      "t0_settlement": true,
+      "blockchain_anchoring": true,
+      "escrow_enabled": true
+    },
+    "security": {
+      "mtls_enabled": true,
+      "lick_auth": true,
+      "quantum_handshake": true,
+      "uv_visibility": true
+    }
+  },
+  "workflow_results": {
+    "debit": {
+      "status": "EXECUTED",
+      "account": "000411071",
+      "amount": 5000000.0,
+      "currency": "ZAR",
+      "debit_method": "BANK_API_ACH_DEBIT",
+      "timestamp": "2026-03-20T14:59:52.441823+00:00",
+      "transaction_ref": "STD-OPS-MQWAYI-5M-20260320165752"
+    },
+    "settlement": {
+      "status": "SETTLED",
+      "settlement_type": "T+0_RTGS",
+      "rail": "SARB_SAMOS",
+      "timestamp": "2026-03-20T14:59:52.451813+00:00",
+      "settlement_id": "SAMOS-C91CF7EBA6214D98"
+    },
+    "credit": {
+      "status": "CREDITED",
+      "account": "63050183317",
+      "beneficiary": "Mqwayi Holdings",
+      "bank": "First National Bank",
+      "amount": 5000000.0,
+      "currency": "ZAR",
+      "timestamp": "2026-03-20T14:59:52.455814+00:00"
+    },
+    "blockchain": {
+      "status": "ANCHORED",
+      "blockchain": "KORENET_ENTERPRISE_CHAIN",
+      "block_height": 8547305,
+      "transaction_hash": "0x6989490de96c4b58aec5c0edf77b2305e4de8fd2fde544a4a97f574a2cd118a8",
+      "timestamp": "2026-03-20T14:59:52.461815+00:00"
+    }
+  },
+  "debit": {
+    "status": "EXECUTED",
+    "account": "000411071",
+    "amount": 5000000.0,
+    "currency": "ZAR",
+    "debit_method": "BANK_API_ACH_DEBIT",
+    "timestamp": "2026-03-20T14:59:52.441823+00:00",
+    "transaction_ref": "STD-OPS-MQWAYI-5M-20260320165752"
+  },
+  "settlement": {
+    "status": "SETTLED",
+    "settlement_type": "T+0_RTGS",
+    "rail": "SARB_SAMOS",
+    "timestamp": "2026-03-20T14:59:52.451813+00:00",
+    "settlement_id": "SAMOS-C91CF7EBA6214D98"
+  },
+  "credit": {
+    "status": "CREDITED",
+    "account": "63050183317",
+    "beneficiary": "Mqwayi Holdings",
+    "bank": "First National Bank",
+    "amount": 5000000.0,
+    "currency": "ZAR",
+    "timestamp": "2026-03-20T14:59:52.455814+00:00"
+  },
+  "blockchain": {
+    "status": "ANCHORED",
+    "blockchain": "KORENET_ENTERPRISE_CHAIN",
+    "block_height": 8547305,
+    "transaction_hash": "0x6989490de96c4b58aec5c0edf77b2305e4de8fd2fde544a4a97f574a2cd118a8",
+    "timestamp": "2026-03-20T14:59:52.461815+00:00"
+  },
+  "security": {
+    "lick_signature": "9d40a5e8e4927170b724ea35569a1f36a90697b49043c30508eaddb0f5f3793c",
+    "mtls_enabled": true,
+    "quantum_handshake": true
+  },
+  "compliance": {
+    "settlement_type": "T+0",
+    "regulatory_rail": "SARB_SAMOS_RTGS",
+    "anti_fraud_checks": "PASSED",
+    "aml_screening": "PASSED"
+  }
+}

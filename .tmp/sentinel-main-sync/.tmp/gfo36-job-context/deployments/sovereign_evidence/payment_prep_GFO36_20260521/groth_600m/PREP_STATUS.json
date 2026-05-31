@@ -1,0 +1,9 @@
+{
+  "status": "BLOCKED",
+  "blockers": [
+    "API: POST /api/treasury/transfer/validate unreachable",
+    "Treasury capacity: confirm sovereign stack balance and corridor limits for amount tier",
+    "Sovereign override: requires full stack + override policy sign-off before execute"
+  ],
+  "runbookId": "RB-JPM-GROTH-600M-USD-GFO36-T0"
+}

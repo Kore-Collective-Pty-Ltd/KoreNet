@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-904DC500",
+  "bankSide": "sender",
+  "uetr": "664b3978-cd16-4c3f-a729-5c92b7a9ebbf",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-557505",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "NL11REVO7199925689",
+  "beneficiaryAccountNumber": "NL11REVO7199925689",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "52765.00",
+  "currency": "EUR",
+  "beneficiaryName": "Willem Jan Scheele",
+  "transactionRef": "IBAN-AMD-AUTO-EMP-557505",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:52Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-904DC500",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "8210b2b5a6147c80717683fdeef4bdd332045d60b45745abf1829f818d4f56f8",
+    "lickVersion": "V6"
+  }
+}

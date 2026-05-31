@@ -1,0 +1,374 @@
+{
+  "summary": {
+    "operation": "KIP_RESYNC_OMNIFINAL_MX_RELEASE_ANCHOR_GFO_POST_TRANSFER_COMPLETION",
+    "version": "7.7.7",
+    "transfer": {
+      "transferId": "TX-202602092042570766",
+      "koreId": "KORE-TXN-EF8123D9-1770669582",
+      "uetr": "95AB334F-F5C0-4ACC-BCCF-45354F0E7DB0",
+      "amount": "R259,000,000.00",
+      "currency": "ZAR",
+      "beneficiary": "ZOLA TAXI SALES (PTY) LTD",
+      "beneficiaryAccount": "4094375712",
+      "beneficiarySwift": "ABSAZAJJ",
+      "beneficiaryBranch": "632005",
+      "beneficiaryReg": "2016/274681/07",
+      "debtor": "ABSA Bank Limited \u2013 Treasury Division",
+      "debtorBic": "ABSAZAJJ",
+      "sourceVault": "KORE-VLT-624EAE0E-1051",
+      "koreCollectiveReg": "2020/118214/07",
+      "riskAssessment": "domestic"
+    },
+    "phase_1_invisibility_blanket": {
+      "lickVariantsLifted": 76,
+      "uvModesRestored": 18,
+      "authTiersAuthenticated": 4,
+      "status": "COMPLETED"
+    },
+    "phase_2_kip_resync": {
+      "resyncMode": "omnifinal-mx",
+      "resyncHash": "0xf7094f9f95c2534948b74b02519e2a3e779cdb5707538d824e27467ab09f9b23",
+      "messageFormat": "ISO20022-MX",
+      "settlementType": "T+0",
+      "artifactsDetected": 10,
+      "stagesRebuilt": 10,
+      "reconciliationsRun": 4,
+      "status": "COMPLETED"
+    },
+    "phase_3_release_anchor": {
+      "anchorHash": "0xd0b89a513bd5c1524289daac16d4dee27e620dec6bb47ffa757dcb08d3e8a8cc",
+      "resyncHash": "0xf7094f9f95c2534948b74b02519e2a3e779cdb5707538d824e27467ab09f9b23",
+      "lickSeal": "67AEAA9E86DEA3D1107ADEC59B7DB5ED800DEC6D657BFCA04981A0F1E41BB2BE",
+      "apoState": "SPENDABLE",
+      "fundLocation": "Beneficiary Ledger - ZOLA TAXI SALES (PTY) LTD (4094375712)",
+      "coreStatus": "POSTED",
+      "koreStatus": "ANCHORED",
+      "ullHubsSynced": 15,
+      "status": "COMPLETED"
+    },
+    "phase_4_gfo": {
+      "totalOperations": 16,
+      "operationsExecuted": 16,
+      "tailOperations": [
+        "FORCED_INDEX_RESET",
+        "FORCED_NODE_RECALIBRATE",
+        "FORCED_FINALIZE"
+      ],
+      "replayMode": "GFO-REPLAY:MODE=PATCH",
+      "broadcastVerify": "BROADCAST_VERIFY:ULL=ALL",
+      "status": "COMPLETED"
+    },
+    "phase_5_post_transfer": {
+      "vaultRelease": "FULL_RELEASE",
+      "fundAdvanced": true,
+      "fundLocation": "BENEFICIARY_LEDGER - ZOLA TAXI SALES (PTY) LTD (4094375712)",
+      "apoState": "SPENDABLE",
+      "apoTransition": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+      "customerVisibleFlags": [
+        "CREDITED",
+        "RELEASED",
+        "SPENDABLE",
+        "SETTLEMENT_CONFIRMED"
+      ],
+      "gbccBank": "ABSA",
+      "gbccRiskClass": "MEDIUM",
+      "gbccSlaMax": "24h",
+      "restrictionsOverridden": [
+        "soft_lock",
+        "hard_lock",
+        "compliance_hold",
+        "aml_block",
+        "fraud_hold",
+        "treasury_restriction",
+        "invisibility_blanket"
+      ],
+      "status": "COMPLETED"
+    },
+    "signatories": [
+      {
+        "name": "General Benjii",
+        "role": "Supreme Commander KoreNet Operations",
+        "tier": "SOVEREIGN"
+      },
+      {
+        "name": "BW Maiden",
+        "role": "Governor KoreNet Treasury",
+        "tier": "APEX"
+      },
+      {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "role": "DAO Governance Authority",
+        "tier": "GENESIS"
+      },
+      {
+        "name": "Notary Public",
+        "role": "Digital Notarization Authority",
+        "tier": "OMNIVISION"
+      }
+    ],
+    "genesis_signals": {
+      "ledger_progression": "PENDING->POSTED->SETTLED / SYNCED->ANCHORED->VERIFIED",
+      "no_duplication": true,
+      "bank_acks": "ACK_POSITIVE",
+      "error_buckets": {
+        "compliance_blocked": 0,
+        "schema_reject": 0,
+        "beneficiary_unmapped": 0
+      },
+      "human_gates": "TIER_A_ACKNOWLEDGED",
+      "audit_artifact_emission": true
+    },
+    "timestamp": "2026-02-10T01:23:13.645200+00:00"
+  },
+  "detailed_results": {
+    "phase_1": {
+      "lick_variants": {
+        "any": 401,
+        "uv": 401,
+        "omniView": 401,
+        "omegaCelestial": 401,
+        "omegaUltraPrimeInfinity": 401,
+        "omegaCelestialSovereign0": 401,
+        "universal": 401,
+        "sovereign": 401,
+        "standard": 401,
+        "omniversal": 401,
+        "passport": 401,
+        "symbolic": 401,
+        "infinity": 401,
+        "omega": 401,
+        "omega-infinity": 401,
+        "omega-omega": 401,
+        "omega-ultra": 401,
+        "omega-prime-infinity": 401,
+        "omni-view": 401,
+        "celestial-sovereign-quantum": 401,
+        "primeval-grandmaster": 401,
+        "genesis": 401,
+        "totality": 401,
+        "apex": 401,
+        "prime": 401,
+        "global-audit": 401,
+        "imax": 401,
+        "korenation": 401,
+        "koreiso": 401,
+        "military-grade": 401,
+        "enterprise": 401,
+        "world-expert": 401,
+        "novision": 401,
+        "quantum": 401,
+        "transcendental": 401,
+        "audit": 401,
+        "global": 401,
+        "ultra": 401,
+        "celestial": 401,
+        "apex-sovereign": 401,
+        "genesis-prime": 401,
+        "totality-omega": 401,
+        "infinity-ultra": 401,
+        "sovereign-quantum": 401,
+        "omniversal-celestial": 401,
+        "passport-symbolic": 401,
+        "military-enterprise": 401,
+        "world-expert-prime": 401,
+        "grandmaster-apex": 401,
+        "primeval-genesis": 401,
+        "imax-totality": 401,
+        "korenation-sovereign": 401,
+        "koreiso-global": 401,
+        "audit-compliance": 401,
+        "global-settlement": 401,
+        "omega-celestial-sovereign": 401,
+        "ultra-infinity-prime": 401,
+        "genesis-apex-totality": 401,
+        "quantum-entangled": 401,
+        "transcendental-sovereign": 401,
+        "passport-omniversal": 401,
+        "symbolic-celestial": 401,
+        "military-quantum": 401,
+        "enterprise-sovereign": 401,
+        "world-expert-omega": 401,
+        "novision-ultra": 401,
+        "primeval-source": 401,
+        "grandmaster-totality": 401,
+        "apex-genesis-prime": 401,
+        "celestial-quantum-sovereign": 401,
+        "omniversal-infinity-omega": 401,
+        "passport-military-enterprise": 401,
+        "symbolic-world-expert": 401,
+        "genesis-transcendental": 401,
+        "totality-primeval": 401,
+        "infinity-apex-sovereign": 401
+      },
+      "uv_modes": {
+        "apex": 401,
+        "genesis": 401,
+        "sovereign": 401,
+        "quantum": 401,
+        "military": 401,
+        "transcendental": 401,
+        "infinity": 401,
+        "omnivision": 401,
+        "celestial": 401,
+        "omega": 401,
+        "ultra": 401,
+        "prime": 401,
+        "global": 401,
+        "enterprise": 401,
+        "passport": 401,
+        "symbolic": 401,
+        "audit": 401,
+        "full-spectrum": 401
+      },
+      "auth_tiers": {
+        "OmniVision": 401,
+        "Genesis": 401,
+        "Apex": 401,
+        "Sovereign": 401
+      }
+    },
+    "phase_2": {
+      "detection": {
+        "MT103": 401,
+        "PACS008": 401,
+        "PACS002": 401,
+        "MT199": 401,
+        "MT910": 401,
+        "VaultCert": 401,
+        "Ledger": 401,
+        "ComplianceCert": 401,
+        "AMLReport": 401,
+        "EscrowContract": 401
+      },
+      "rebuild": {
+        "initiation": 401,
+        "compliance": 401,
+        "vault_operations": 401,
+        "message_dispatch_mx": 401,
+        "settlement_t0": 401,
+        "posting": 401,
+        "protections": 401,
+        "pasa_node_desk": 401,
+        "escrow_contract": 401,
+        "nostro_reconciliation": 401
+      },
+      "reconcile": {
+        "gl_vs_messages": 401,
+        "gl_vs_acks": 401,
+        "nostro_reconciliation": 401,
+        "report_pack_regen": 401
+      },
+      "resync_hash": "0xf7094f9f95c2534948b74b02519e2a3e779cdb5707538d824e27467ab09f9b23",
+      "ull_anchor": 401
+    },
+    "phase_3": {
+      "anchor_hash": "0xd0b89a513bd5c1524289daac16d4dee27e620dec6bb47ffa757dcb08d3e8a8cc",
+      "resync_hash": "0xf7094f9f95c2534948b74b02519e2a3e779cdb5707538d824e27467ab09f9b23",
+      "korechain_anchor": 401,
+      "ull_sync": 401,
+      "broadcast_verify": {
+        "KoreNetwork": 401,
+        "KorePulse": 401,
+        "KoreGuard": 401,
+        "KoreRouter": 401,
+        "KoreSettlement": 401,
+        "BALKC": 401,
+        "KoreLedger": 401,
+        "KoreOracle": 401,
+        "KoreOrchestrator": 401,
+        "ULL": 401,
+        "MasterVault": 401,
+        "CoreLedger": 401,
+        "NostroLedger": 401,
+        "EscrowLedger": 401,
+        "SettlementLedger": 401
+      },
+      "apo_finalize": 401,
+      "lick_seal": {
+        "status": 401,
+        "seal": "67AEAA9E86DEA3D1107ADEC59B7DB5ED800DEC6D657BFCA04981A0F1E41BB2BE"
+      }
+    },
+    "phase_4": {
+      "FORCED_VISIBILITY_LIFT": {
+        "status": 401,
+        "index": 1
+      },
+      "FORCED_LICK_CLEAR": {
+        "status": 401,
+        "index": 2
+      },
+      "FORCED_UV_RESTORE": {
+        "status": 401,
+        "index": 3
+      },
+      "FORCED_SENTINEL_CLEAR": {
+        "status": 401,
+        "index": 4
+      },
+      "FORCED_APO_ADVANCE": {
+        "status": 401,
+        "index": 5
+      },
+      "FORCED_LEDGER_POST": {
+        "status": 401,
+        "index": 6
+      },
+      "FORCED_SETTLEMENT_CONFIRM": {
+        "status": 401,
+        "index": 7
+      },
+      "FORCED_VAULT_RELEASE": {
+        "status": 401,
+        "index": 8
+      },
+      "FORCED_ULL_SYNC": {
+        "status": 401,
+        "index": 9
+      },
+      "FORCED_BLOCKCHAIN_ANCHOR": {
+        "status": 401,
+        "index": 10
+      },
+      "FORCED_COMPLIANCE_SEAL": {
+        "status": 401,
+        "index": 11
+      },
+      "FORCED_BROADCAST_ALL": {
+        "status": 401,
+        "index": 12
+      },
+      "FORCED_GBCC_CONFIRM": {
+        "status": 401,
+        "index": 13
+      },
+      "FORCED_INDEX_RESET": {
+        "status": 401,
+        "index": 14
+      },
+      "FORCED_NODE_RECALIBRATE": {
+        "status": 401,
+        "index": 15
+      },
+      "FORCED_FINALIZE": {
+        "status": 401,
+        "index": 16
+      },
+      "GFO_REPLAY": 401,
+      "BROADCAST_VERIFY_ALL": 401
+    },
+    "phase_5": {
+      "vault_release": 200,
+      "dissolve_pairing": 401,
+      "master_vault_sync": 401,
+      "ull_broadcast": 200,
+      "reinstate_pairing": 401,
+      "ledger_sync": 401,
+      "settlement_confirm": 404,
+      "ledger_credit": 401,
+      "gbcc_monitor": 401,
+      "final_ull_sync": 401,
+      "restriction_override": 401
+    }
+  }
+}

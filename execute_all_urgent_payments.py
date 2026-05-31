@@ -19,7 +19,7 @@ def execute_williams_hunt_payment():
     print("=" * 60)
 
     api_url = "https://api.korenet.cloud/api/transfer/pay-williams-hunt-8500000-zar"
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 
     if not token:
         print("❌ KORENET_PROD_TOKEN not found in environment variables")

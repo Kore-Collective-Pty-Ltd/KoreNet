@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-77CE03A6",
+  "bankSide": "sender",
+  "uetr": "7ef2b65a-6861-4488-9f98-1f3231e972a1",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-523696",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "62381897259",
+  "beneficiaryAccountNumber": "62381897259",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "423570.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Ashley Stringer",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-523696",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:53Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-77CE03A6",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "94edb811e24edde290bd549b06b5afb19fea4be83e42f4220503f4f9c1bdd84f",
+    "lickVersion": "V6"
+  }
+}

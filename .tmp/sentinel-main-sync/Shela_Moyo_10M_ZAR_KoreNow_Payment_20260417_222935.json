@@ -1,0 +1,28 @@
+{
+  "payment_id": "KORE-TXN-08FE3C06-C0F8",
+  "timestamp": "20260417_222935",
+  "beneficiary": {
+    "name": "Shela Moyo Trading As Zaliro Investments",
+    "account": "1315857650",
+    "bank": "Nedbank Limited",
+    "branch_code": "198765",
+    "swift": "NEDSZAJJ"
+  },
+  "amount": 10000000.0,
+  "currency": "ZAR",
+  "payment_method": "KoreNow T+0",
+  "force_credit": true,
+  "mt199_nudge": true,
+  "status": "EXECUTED",
+  "api_response": {
+    "success": true,
+    "transactionId": "KORE-TXN-08FE3C06-C0F8",
+    "koreId": "17042601/b9b2cccf-fd7a-41df-9c14-96c61902fc35",
+    "amount": 10000000.0,
+    "currency": "ZAR",
+    "targetAccount": "1315857650",
+    "status": "PROCESSED",
+    "processedAt": "2026-04-17T22:29:35.8521601Z",
+    "koreNowIntegration": "connect.korenet.cloud"
+  }
+}
