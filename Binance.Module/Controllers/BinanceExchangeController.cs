@@ -42,14 +42,14 @@ public class BinanceExchangeController : ControllerBase
     [HttpGet("orders/open")]
     public async Task<IActionResult> GetOpenOrdersAsync(string? tradingPair = null, string? limit = null)
     {
-        var result = await _service.GetOpenOrdersAsync(tradingPair, limit);
+        var result = await _service.GetOpenOrdersAsync(tradingPair, ParseInt(limit, 100));
         return Ok(result);
     }
 
     [HttpGet("trades")]
     public async Task<IActionResult> GetTradeHistoryAsync(string? tradingPair = null, string? from = null, string? to = null, string? limit = null)
     {
-        var result = await _service.GetTradeHistoryAsync(tradingPair, from, to, limit);
+        var result = await _service.GetTradeHistoryAsync(tradingPair ?? string.Empty, ParseDate(from), ParseDate(to), ParseInt(limit, 100));
         return Ok(result);
     }
 
@@ -63,7 +63,7 @@ public class BinanceExchangeController : ControllerBase
     [HttpGet("orderbook/{tradingPair}")]
     public async Task<IActionResult> GetOrderBookAsync([FromRoute] string tradingPair, string? depth = null)
     {
-        var result = await _service.GetOrderBookAsync(tradingPair, depth);
+        var result = await _service.GetOrderBookAsync(tradingPair, ParseInt(depth, 20));
         return Ok(result);
     }
 
@@ -84,14 +84,14 @@ public class BinanceExchangeController : ControllerBase
     [HttpGet("deposits")]
     public async Task<IActionResult> GetDepositsAsync(string? currency = null, string? limit = null)
     {
-        var result = await _service.GetDepositsAsync(currency, limit);
+        var result = await _service.GetDepositsAsync(currency, ParseInt(limit, 100));
         return Ok(result);
     }
 
     [HttpPost("transfer")]
     public async Task<IActionResult> TransferBetweenAccountsAsync(string? currency = null, string? amount = null, string? fromAccount = null, string? toAccount = null)
     {
-        var result = await _service.TransferBetweenAccountsAsync(currency, amount, fromAccount, toAccount);
+        var result = await _service.TransferBetweenAccountsAsync(currency ?? string.Empty, ParseDecimal(amount), fromAccount ?? string.Empty, toAccount ?? string.Empty);
         return Ok(result);
     }
 
@@ -102,4 +102,13 @@ public class BinanceExchangeController : ControllerBase
         var healthy = await _service.GetHealthAsync();
         return healthy ? Ok(new { status = "healthy", version = "7.7.7" }) : StatusCode(503);
     }
+
+    private static int ParseInt(string? value, int fallback)
+        => int.TryParse(value, out var parsed) ? parsed : fallback;
+
+    private static decimal ParseDecimal(string? value)
+        => decimal.TryParse(value, out var parsed) ? parsed : 0m;
+
+    private static DateTime? ParseDate(string? value)
+        => DateTime.TryParse(value, out var parsed) ? parsed : null;
 }
