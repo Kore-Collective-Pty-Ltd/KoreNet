@@ -1,7 +1,7 @@
 ﻿# LiVinci Codex  -  KoreNet Foundry Agent Manifest
 
 **Version**: 80.0.16
-**Bot ID / App ID**: `d5e29a3f-7c14-4b8e-a9f1-623d08b47e5c`
+**Bot ID / App ID**: `6d201236-5ab5-4ac1-b36c-8f902fbdfe3d`
 **Folder**: `livinci-codex`
 **Generated**: 20260526_175957
 
