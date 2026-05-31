@@ -33,9 +33,9 @@ public class ChainDeploymentController : ControllerBase
     }
 
     [HttpPost("{chain}/configure")]
-    public async Task<IActionResult> ConfigureChainAsync([FromRoute] string chain, string? config = null, string? lickSignature = null)
+    public async Task<IActionResult> ConfigureChainAsync([FromRoute] string chain, [FromBody] Dictionary<string, object>? config = null, string? lickSignature = null)
     {
-        var result = await _service.ConfigureChainAsync(chain, config, lickSignature);
+        var result = await _service.ConfigureChainAsync(chain, config ?? new Dictionary<string, object>(), lickSignature ?? string.Empty);
         return Ok(result);
     }
 
