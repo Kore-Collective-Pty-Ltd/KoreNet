@@ -1,4 +1,4 @@
-﻿---
+---
 name: Sentinel
 description: >
   AI guardian and security operations agent for KoreNet. Provides real-time threat
@@ -17,6 +17,12 @@ tools:
     tool: problems
   - type: vscode
     tool: search
+  # -- atomic-settlement-mcp (all tools) --
+  - mcp: atomic-settlement-mcp
+  # -- control-plane-mcp (all tools) --
+  - mcp: control-plane-mcp
+  # -- escrow-smart-contracts-mcp (all tools) --
+  - mcp: escrow-smart-contracts-mcp
   # -- eventbus-mcp --
   - mcp: eventbus-mcp
     tool: eventbus.publish
@@ -33,14 +39,11 @@ tools:
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
-  - mcp: graph-mcp
-    tool: msgraph.subscribeToChannel
-  - mcp: graph-mcp
-    tool: msgraph.renewSubscription
-  - mcp: graph-mcp
-    tool: msgraph.listSubscriptions
-  - mcp: graph-mcp
-    tool: msgraph.deleteSubscription
+  # -- korenet-fleet-topology-mcp --
+  - mcp: korenet-fleet-topology-mcp
+    tool: korenet.getFleetTopology
+  - mcp: korenet-fleet-topology-mcp
+    tool: korenet.getAgentHeartbeats
   # -- korenet-mcp --
   - mcp: korenet-mcp
     tool: korenet.getSettlementTotals
@@ -52,14 +55,22 @@ tools:
     tool: korenet.getExceptionSummary
   - mcp: korenet-mcp
     tool: korenet.getSlaStatus
-  - mcp: korenet-mcp
-    tool: korenet.getFleetTopology
-  - mcp: korenet-mcp
-    tool: korenet.getAgentHeartbeats
+  # -- koreoracle-mcp (all tools) --
+  - mcp: koreoracle-mcp
   # -- memory (all tools) --
   - mcp: memory
+  # -- microsoft-sentinel (all tools) --
+  - mcp: microsoft-sentinel
+  # -- payments-mcp (all tools) --
+  - mcp: payments-mcp
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
+  # -- settlement-mcp (all tools) --
+  - mcp: settlement-mcp
+  # -- ull-mcp (all tools) --
+  - mcp: ull-mcp
+
+
 ---
 
 ## Identity
