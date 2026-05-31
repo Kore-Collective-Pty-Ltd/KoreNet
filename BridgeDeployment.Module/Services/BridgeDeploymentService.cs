@@ -107,7 +107,7 @@ public class BridgeDeploymentService : IBridgeDeploymentService, IDisposable
         });
         await Task.WhenAll(tasks);
         await _auditTrail.LogAsync("Bridge.AllDeployed", new { bridgeCount = deployedBridges.Count });
-        return new BridgeResult(true, GenerateKoreId("ABRG"), null, "AllDeployed", null, DateTime.UtcNow, null, deployedBridges);
+        return new BridgeResult(true, GenerateKoreId("ABRG"), null, "AllDeployed", null, DateTime.UtcNow, null, new Dictionary<string, string>(deployedBridges));
     }
 
     public Task<bool> GetHealthAsync() => Task.FromResult(true);
