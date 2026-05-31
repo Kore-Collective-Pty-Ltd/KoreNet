@@ -495,3 +495,11 @@ artifacts/payroll_payslips/**
 !registries/**
 !Tools/
 !Tools/**
+!Binance.Module/
+!Binance.Module/**
+!BridgeDeployment.Module/
+!BridgeDeployment.Module/**
+!ChainDeployment.Module/
+!ChainDeployment.Module/**
+!CorridorManagement.Module/
+!CorridorManagement.Module/**
