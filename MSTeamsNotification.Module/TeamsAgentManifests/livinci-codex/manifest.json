@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
   "manifestVersion": "1.19",
   "version": "80.0.16",
-  "id": "d5e29a3f-7c14-4b8e-a9f1-623d08b47e5c",
+  "id": "6d201236-5ab5-4ac1-b36c-8f902fbdfe3d",
   "developer": {
     "name": "Kore Collective Pty Ltd",
     "websiteUrl": "https://korenet.cloud",
@@ -24,7 +24,7 @@
   "accentColor": "#2D1B69",
   "bots": [
     {
-      "botId": "d5e29a3f-7c14-4b8e-a9f1-623d08b47e5c",
+      "botId": "6d201236-5ab5-4ac1-b36c-8f902fbdfe3d",
       "scopes": [
         "team",
         "personal",
@@ -190,8 +190,8 @@
     }
   ],
   "webApplicationInfo": {
-    "id": "d5e29a3f-7c14-4b8e-a9f1-623d08b47e5c",
-    "resource": "api://teams-bot.korenet.cloud/d5e29a3f-7c14-4b8e-a9f1-623d08b47e5c"
+    "id": "6d201236-5ab5-4ac1-b36c-8f902fbdfe3d",
+    "resource": "api://teams-bot.korenet.cloud/6d201236-5ab5-4ac1-b36c-8f902fbdfe3d"
   },
   "permissions": [
     "identity",
