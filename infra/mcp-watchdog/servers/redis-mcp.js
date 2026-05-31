@@ -18,7 +18,7 @@ const PORT = 9110;
 const SERVER_NAME = 'redis-mcp';
 const SERVER_VERSION = '1.1.0';
 const REDIS_URL = process.env.REDIS_URL || process.env.KORENET_REDIS_URL || '';
-const API_BASE = process.env.KORENET_API_URL || process.env.KORENET_API_BASE_URL || 'https://api.korenet.cloud';
+const API_BASE = (process.env.KORENET_API_URL || process.env.KORENET_API_BASE_URL || 'https://api.korenet.cloud').replace(/\/+$/, '');
 const REDIS_TIMEOUT_MS = Number(process.env.REDIS_TIMEOUT_MS || 8000);
 
 const TOOLS = [
@@ -56,6 +56,7 @@ function parseReply(buf) {
   }
   if (type === '*') {
     const count = Number(header);
+    if (count === -1) return { value: null, rest: buf.slice(nl + 2) };
     let rest = buf.slice(nl + 2);
     const arr = [];
     for (let i = 0; i < count; i++) {
@@ -95,6 +96,7 @@ function redisGet(key) {
 
     socket.setTimeout(REDIS_TIMEOUT_MS, () => done(new Error('Redis connection timeout')));
     socket.on('error', (e) => done(e));
+    socket.on('close', () => done(new Error('Redis connection closed before reply')));
     function onConnect() { socket.write(commands.map(encodeCommand).join('')); }
     socket.on('data', (chunk) => {
       buf = Buffer.concat([buf, chunk]);
