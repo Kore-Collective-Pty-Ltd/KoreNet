@@ -445,7 +445,7 @@ env:
         key: the-scribe-secret
         optional: true
   - name: BotAgents__19__AppId
-    value: dbaca42b-7731-49d7-a7f9-9a7f594e5443
+    value: 4e87a6ca-db47-4fbe-ad55-f8633d2c1823
   - name: BotAgents__19__AppPassword
     valueFrom:
       secretKeyRef:
@@ -453,7 +453,7 @@ env:
         key: general-benjii-secret
         optional: true
   - name: BotAgents__20__AppId
-    value: dcbe7b37-fc2f-43ed-84d0-a76f07442697
+    value: 1a5f94df-60e2-4bff-83b5-0da9afba2dc7
   - name: BotAgents__20__AppPassword
     valueFrom:
       secretKeyRef:
@@ -461,7 +461,7 @@ env:
         key: frontliners-secret
         optional: true
   - name: BotAgents__21__AppId
-    value: d6652e3d-9d78-4efd-b8a4-31233ba14c84
+    value: 84e5a88f-f0a9-418a-91a9-0a989221f761
   - name: BotAgents__21__AppPassword
     valueFrom:
       secretKeyRef:
@@ -469,7 +469,7 @@ env:
         key: hardkore-team-secret
         optional: true
   - name: BotAgents__22__AppId
-    value: 0058e9ee-5f40-426f-aa42-79a0c638a668
+    value: ed9e6eda-e675-4a43-aedb-88c094d2c25b
   - name: BotAgents__22__AppPassword
     valueFrom:
       secretKeyRef:
@@ -477,7 +477,7 @@ env:
         key: quantum-satellite-mesh-secret
         optional: true
   - name: BotAgents__23__AppId
-    value: a3f71c2e-85b4-4d9a-b6e3-721f08c94d5a
+    value: 03901b0d-dd4e-46d5-bacd-8d825323f448
   - name: BotAgents__23__AppPassword
     valueFrom:
       secretKeyRef:
@@ -485,7 +485,7 @@ env:
         key: captain-balto-secret
         optional: true
   - name: BotAgents__24__AppId
-    value: e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b
+    value: 6479bf13-bfc5-4524-ac92-229400f56156
   - name: BotAgents__24__AppPassword
     valueFrom:
       secretKeyRef:
@@ -493,7 +493,7 @@ env:
         key: copilot-prime-secret
         optional: true
   - name: BotAgents__25__AppId
-    value: 6c72117b-24e4-41ce-b820-c4e571b71ecd
+    value: 15d501a1-c147-40b5-b071-a9b8fb22d198
   - name: BotAgents__25__AppPassword
     valueFrom:
       secretKeyRef:
@@ -501,7 +501,7 @@ env:
         key: eternal-dragon-kingdom-secret
         optional: true
   - name: BotAgents__26__AppId
-    value: d5e29a3f-7c14-4b8e-a9f1-623d08b47e5c
+    value: 6d201236-5ab5-4ac1-b36c-8f902fbdfe3d
   - name: BotAgents__26__AppPassword
     valueFrom:
       secretKeyRef:
@@ -509,7 +509,7 @@ env:
         key: livinci-codex-secret
         optional: true
   - name: BotAgents__27__AppId
-    value: f8b2d47c-39e1-4a6b-8c0f-5e92ad163b87
+    value: 86d9c3a6-504a-4d79-8bbb-ddbaf379df07
   - name: BotAgents__27__AppPassword
     valueFrom:
       secretKeyRef:
@@ -1147,7 +1147,7 @@ botAgents:
       teamsBotSecret: true
     - slug: captain-balto
       name: CaptainBalto
-      appId: a3f71c2e-85b4-4d9a-b6e3-721f08c94d5a
+      appId: 03901b0d-dd4e-46d5-bacd-8d825323f448
       teamsBotSecret: true
     - slug: captain-benton
       name: CaptainBenton
@@ -1155,19 +1155,19 @@ botAgents:
       teamsBotSecret: true
     - slug: copilot-prime
       name: CopilotPrime
-      appId: e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b
+      appId: 6479bf13-bfc5-4524-ac92-229400f56156
       teamsBotSecret: true
     - slug: eternal-dragon-kingdom
       name: EternalDragonKingdom
-      appId: 6c72117b-24e4-41ce-b820-c4e571b71ecd
+      appId: 15d501a1-c147-40b5-b071-a9b8fb22d198
       teamsBotSecret: true
     - slug: frontliners
       name: Frontliners
-      appId: dcbe7b37-fc2f-43ed-84d0-a76f07442697
+      appId: 1a5f94df-60e2-4bff-83b5-0da9afba2dc7
       teamsBotSecret: true
     - slug: general-benjii
       name: GeneralBenjii
-      appId: dbaca42b-7731-49d7-a7f9-9a7f594e5443
+      appId: 4e87a6ca-db47-4fbe-ad55-f8633d2c1823
       teamsBotSecret: true
     - slug: hachiko
       name: Hachiko
@@ -1175,7 +1175,7 @@ botAgents:
       teamsBotSecret: true
     - slug: hardkore-team
       name: HardKoreTeam
-      appId: d6652e3d-9d78-4efd-b8a4-31233ba14c84
+      appId: 84e5a88f-f0a9-418a-91a9-0a989221f761
       teamsBotSecret: true
     - slug: hummingbird
       name: Hummingbird
@@ -1215,7 +1215,7 @@ botAgents:
       teamsBotSecret: true
     - slug: livinci-codex
       name: LiVinciCodex
-      appId: d5e29a3f-7c14-4b8e-a9f1-623d08b47e5c
+      appId: 6d201236-5ab5-4ac1-b36c-8f902fbdfe3d
       teamsBotSecret: true
     - slug: lord-vader
       name: LordVader
@@ -1227,7 +1227,7 @@ botAgents:
       teamsBotSecret: true
     - slug: quantum-satellite-mesh
       name: QuantumSatelliteMesh
-      appId: 0058e9ee-5f40-426f-aa42-79a0c638a668
+      appId: ed9e6eda-e675-4a43-aedb-88c094d2c25b
       teamsBotSecret: true
     - slug: sentinel
       name: Sentinel
@@ -1243,7 +1243,7 @@ botAgents:
       teamsBotSecret: true
     - slug: the-commander
       name: TheCommander
-      appId: f8b2d47c-39e1-4a6b-8c0f-5e92ad163b87
+      appId: 86d9c3a6-504a-4d79-8bbb-ddbaf379df07
       teamsBotSecret: true
     - slug: the-dominatrix
       name: TheDominatrix
