@@ -1,4 +1,4 @@
-﻿---
+---
 name: The Dominatrix
 description: >
   PCI-DSS 4.0, GDPR, Basel III, and MiFID II compliance enforcer for KoreNet.
@@ -16,9 +16,25 @@ tools:
     tool: problems
   - type: vscode
     tool: search
+  # -- atomic-settlement-mcp (all tools) --
+  - mcp: atomic-settlement-mcp
+  # -- control-plane-mcp (all tools) --
+  - mcp: control-plane-mcp
+  # -- escrow-smart-contracts-mcp (all tools) --
+  - mcp: escrow-smart-contracts-mcp
   # -- eventbus-mcp --
   - mcp: eventbus-mcp
     tool: eventbus.publish
+  - mcp: eventbus-mcp
+    tool: eventbus.peek
+  - mcp: eventbus-mcp
+    tool: eventbus.receive
+  - mcp: eventbus-mcp
+    tool: eventbus.complete
+  - mcp: eventbus-mcp
+    tool: eventbus.abandon
+  - mcp: eventbus-mcp
+    tool: eventbus.deadletter
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
@@ -33,10 +49,20 @@ tools:
     tool: korenet.getExceptionSummary
   - mcp: korenet-mcp
     tool: korenet.getSlaStatus
+  # -- koreoracle-mcp (all tools) --
+  - mcp: koreoracle-mcp
   # -- memory (all tools) --
   - mcp: memory
+  # -- payments-mcp (all tools) --
+  - mcp: payments-mcp
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
+  # -- settlement-mcp (all tools) --
+  - mcp: settlement-mcp
+  # -- ull-mcp (all tools) --
+  - mcp: ull-mcp
+
+
 ---
 
 ## Identity
